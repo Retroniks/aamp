@@ -110,12 +110,8 @@
        	<file name="func/string.cpp"/>
 		<file name="func/stringio.cpp"/>
 		<file name="func/timer.cpp"/>
-		<file name="func/pattern.cpp"/>
 		<file name="func/parser.cpp"/>
 		<file name="func/lexer.cpp"/>
-		<file name="func/regex/chartables.c"/>
-		<file name="func/regex/pcre.c"/>
-		<file name="func/regex/pcreposix.c"/>
 		<file name="func/normalcubemap.cpp"/>
 		<file name="func/resourceserver.cpp"/>
 

@@ -33,7 +33,7 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->SetMixerVolume(0.5f);
 
 	CModule Mod;
-	NFoo::CFileReader File("/home/sunray/media/music/mods/Forever.mod");
+	NFoo::CFileReader File("/home/sunray/media/music/mods/paul.mod");
 	
 	if (!Mod.Load(File))
 	{

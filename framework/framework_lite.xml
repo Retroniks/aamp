@@ -72,10 +72,6 @@
        	<file name="func/string.cpp"/>
 		<file name="func/stringio.cpp"/>
 		<file name="func/timer.cpp"/>
-		<file name="func/pattern.cpp"/>
-		<file name="func/regex/chartables.c"/>
-		<file name="func/regex/pcre.c"/>
-		<file name="func/regex/pcreposix.c"/>
 
 		<file name="math/math.cpp"/>
 		<file name="math/aabb.cpp"/>
