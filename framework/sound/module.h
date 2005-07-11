@@ -53,6 +53,7 @@ namespace NFramework
 			EEffect_SampleOffset,
 			EEffect_PatternJump,
 			EEffect_PatternBreak,
+			EEffect_PatternDelay,
 			EEffect_PatternRepeat,
 			EEffect_SetFineTune,
 			EEffect_SetVolume,
@@ -79,7 +80,7 @@ namespace NFramework
 			void						Reset();
 			void						ProcessEffect(int);
 			void						TriggSample(CSample &);
-			void						UpdateMixerFrequency(int);
+			void						UpdateMixerPeriod(int);
 			void						UpdateMixerVolume(int);
 
 			// Effects
@@ -147,7 +148,7 @@ namespace NFramework
 
 	private:
 		void							SetBPM(int);
-		void							ProcessTick();
+		void							ProcessRow();
 		void							ProcessEffects();
 
 		//
@@ -160,6 +161,7 @@ namespace NFramework
 
 		int16							m_PatternRepeatStart;
 		int16							m_PatternRepeatCount;
+		uint8							m_PatternDelay;
 
 		bool							m_Playing;
 		uint16							m_TickFrequency;

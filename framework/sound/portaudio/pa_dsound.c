@@ -39,6 +39,8 @@
  SUPPORT_AUDIO_CAPTURE - define this flag if you want to SUPPORT_AUDIO_CAPTURE
  */
 
+#ifdef FOO_PLATFORM_WIN32
+
 #include <stdio.h>
 #include <stdlib.h>
 #ifndef __MWERKS__
@@ -1040,3 +1042,5 @@ PaTimestamp Pa_StreamTime( PortAudioStream *stream )
     dsw = &pahsc->pahsc_DSoundWrapper;
     return dsw->dsw_FramesPlayed;
 }
+
+#endif

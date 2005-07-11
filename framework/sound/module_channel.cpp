@@ -63,19 +63,19 @@ void CModule::CChannel::TriggSample(CSample &_rSample)
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdatePeriod
+// Name:		UpdateMixerPeriod
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::UpdatePeriod(int _NewPeriod)
+void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 {
 	m_pMixerChannel->SetFrequency(AmigaPeriodToHz(_NewPeriod));
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateVolume
+// Name:		UpdateMixerVolume
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::UpdateVolume(int _NewVolume)
+void CModule::CChannel::UpdateMixerVolume(int _NewVolume)
 {
 	m_Volume = Clamp(_NewVolume, 0, 64);
 	m_pMixerChannel->m_Volume = m_Volume << 1;
@@ -181,7 +181,7 @@ void CModule::CChannel::DoSlideTo()
 			m_Period = 1;
 	}
 
-	UpdatePeriod(m_Period);
+	UpdateMixerPeriod(m_Period);
 }
 
 // ----------------------------------------------------------------
@@ -191,7 +191,7 @@ void CModule::CChannel::DoSlideTo()
 void CModule::CChannel::DoSlide(int _Amount)
 {
 	m_Period += _Amount;
-	UpdatePeriod(m_Period);
+	UpdateMixerPeriod(m_Period);
 }
 
 // ----------------------------------------------------------------
@@ -208,7 +208,7 @@ void CModule::CChannel::DoVolumeSlide()
 
 	int Volume = m_Volume + Up - Down;
 
-	UpdateVolume(Volume);
+	UpdateMixerVolume(Volume);
 }
 
 // ----------------------------------------------------------------
@@ -232,7 +232,7 @@ void CModule::CChannel::DoVibrato()
 {
 	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
 
-	UpdatePeriod(m_Period + Vibrato);
+	UpdateMixerPeriod(m_Period + Vibrato);
 
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }

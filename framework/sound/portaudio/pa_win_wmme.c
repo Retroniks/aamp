@@ -37,6 +37,8 @@
   All memory allocations and frees are marked with MEM for quick review.
 */
 
+#ifdef FOO_PLATFORM_WIN32
+
 /* Modification History:
  PLB = Phil Burk
  JM = Julien Maillard
@@ -1710,5 +1712,4 @@ PaTimestamp Pa_StreamTime( PortAudioStream *stream )
 }
 /*************************************************************************/
 
-
-
+#endif

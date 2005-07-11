@@ -4,7 +4,7 @@
 //  Supported:
 //  þ 4,6,8 Channels MOD's
 //  þ Effects
-//  Àþ ?Arppegio
+//  Àþ Arppegio
 //  Àþ Slide Up
 //  Àþ Slide Down
 //  Àþ Slide To Note
@@ -19,16 +19,16 @@
 //  Àþ Pattern Break
 //  Àþ Set Speed
 //  Àþ Set BPM
-//  Àþ -Fine Slide Up
-//  Àþ -Fine Slide Down
-//  Àþ -Fine Tune
-//  Àþ -Pattern Loop
+//  Àþ Fine Slide Up
+//  Àþ Fine Slide Down
+//  Àþ Set Fine Tune
+//  Àþ Pattern Repeat
 //  Àþ -Retrig Note
 //  Àþ -Note Cut
 //  Àþ -Note Delay
-//  Àþ -Fine Volume Slide Up
-//  Àþ -Fine Volume Slide Down
-//  Àþ -Pattern Delay
+//  Àþ Fine Volume Slide Up
+//  Àþ Fine Volume Slide Down
+//  Àþ Pattern Delay
 //
 //
 // Copyright (C) Markus Buretorp
@@ -285,6 +285,10 @@ void ModEffectToInternal(CModule::CNote &_rNote)
 					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
 					break;
 
+				case 0xE:
+					_rNote.m_Effect = CModule::EEffect_PatternDelay;
+					break;
+
 				default:
 					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
@@ -472,6 +476,7 @@ void CModule::Reset()
 	m_PatternCounter = 0;
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
+	m_PatternDelay = 0;
 
 	for (int i = 0; i < m_Channels.Length(); i++)
 		m_Channels[i].Reset();
@@ -535,7 +540,7 @@ void CModule::Player()
 	{
 		if (m_Tick == 0)
 		{
-			ProcessTick();
+			ProcessRow();
 			m_Tick++;
 		}
 		else
@@ -550,11 +555,18 @@ void CModule::Player()
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessTick
+// Name:		ProcessRow
 // Description: None
 // ----------------------------------------------------------------
-void CModule::ProcessTick()
+void CModule::ProcessRow()
 {
+	// Don't do anything if pattern delay is on
+	if (m_PatternDelay > 0)
+	{
+		m_PatternDelay--;
+		return;
+	}
+
 	uint8	PostEffect = 0;
 	uint16	PostEffectParam = 0;
 
@@ -590,7 +602,7 @@ void CModule::ProcessTick()
 			{
 				rChannel.m_Note = Note.m_Note;
 				rChannel.m_Period = Period;
-				rChannel.m_pMixerChannel->SetFrequency(AmigaPeriodToHz(rChannel.m_Period));
+				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 
 				if (rChannel.m_Instrument != -1)// && !(Note.m_Effect == 0xE && EffectParam0 == 0xD))
 					rChannel.TriggSample(m_Samples[rChannel.m_Instrument]);
@@ -608,21 +620,21 @@ void CModule::ProcessTick()
 				break;
 
 			case EEffect_FineSlideUp:
-				rChannel.UpdatePeriod(rChannel.m_Period - EffectParam1);
+				rChannel.UpdateMixerPeriod(rChannel.m_Period - EffectParam1);
 				rChannel.m_Period -= EffectParam1;
 				break;
 
 			case EEffect_FineSlideDown:
-				rChannel.UpdatePeriod(rChannel.m_Period + EffectParam1);
+				rChannel.UpdateMixerPeriod(rChannel.m_Period + EffectParam1);
 				rChannel.m_Period += EffectParam1;
 				break;
 
 			case EEffect_FineVolumeSlideUp:
-				rChannel.UpdateVolume(rChannel.m_Volume + EffectParam1);
+				rChannel.UpdateMixerVolume(rChannel.m_Volume + EffectParam1);
 				break;
 
 			case EEffect_FineVolumeSlideDown:
-				rChannel.UpdateVolume(rChannel.m_Volume - EffectParam1);
+				rChannel.UpdateMixerVolume(rChannel.m_Volume - EffectParam1);
 				break;
 
 			case EEffect_Vibrato:
@@ -641,7 +653,7 @@ void CModule::ProcessTick()
 				break;
 
 			case EEffect_SetVolume:
-				rChannel.UpdateVolume(Note.m_EffectParam);
+				rChannel.UpdateMixerVolume(Note.m_EffectParam);
 				break;
 
 			case EEffect_SetSpeed:
@@ -668,6 +680,10 @@ void CModule::ProcessTick()
 			case EEffect_PatternBreak:
 				PostEffect = EEffect_PatternBreak;
 				PostEffectParam = EffectParam0 * 10 + EffectParam1;
+				break;
+
+			case EEffect_PatternDelay:
+				m_PatternDelay = EffectParam1;
 				break;
 
 			case EEffect_PatternRepeat:
