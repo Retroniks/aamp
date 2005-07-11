@@ -4,11 +4,24 @@
 #include <framework/sound/soundserver.h>
 #include <framework/sound/sample.h>
 #include <framework/sound/module.h>
+#include <cstdio>
 
 using namespace NFramework;
 
-int32 FooMain(char *)
+class CPrintFLogger : public NFramework::CLog::CLogger
 {
+public:
+	void Write(const int8 *_pMsg)
+	{
+		printf(_pMsg);
+	}
+};
+
+int32 FooMain(char *_pCommandLine)
+{
+	CPrintFLogger Logger;
+	CLog::Attach(&Logger);
+	
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
 	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
@@ -19,9 +32,16 @@ int32 FooMain(char *)
 
 	pSoundServer->SetMixerVolume(0.5f);
 
-	CModule m;
-	m.Load(NFoo::CFileReader("e:/mig-29.mod"));
-	pSoundServer->PlayModule(&m);
+	CModule Mod;
+	NFoo::CFileReader File("/home/sunray/media/music/mods/Forever.mod");
+	
+	if (!Mod.Load(File))
+	{
+		CLog::Write("Can't load mod\n");
+		return 0;
+	}	
+	
+	pSoundServer->PlayModule(&Mod);
 
 	NFoo::Sleep(500);
 

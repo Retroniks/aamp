@@ -24,6 +24,8 @@
 		<file name="portaudio/pa_lib.c"/>
 		<file name="portaudio/pa_dsound.c"/>
 		<file name="portaudio/dsound_wrapper.c"/>
+		<file name="portaudio/pa_unix.c"/>
+		<file name="portaudio/pa_unix_oss.c"/>
 	</set>
 
 	<cxx name="objfiles">
@@ -35,6 +37,6 @@
 		<input>objfiles</input>
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
-		<rawoutput condition="system.platform=freebsd">pthread</rawoutput>
+		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>
 	</chain>
 </project>
