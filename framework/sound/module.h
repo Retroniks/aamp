@@ -36,23 +36,27 @@ namespace NFramework
 	public:
 		enum
 		{
-			EEffect_Arpeggio			= 0x0,
-			EEffect_SlideUp				= 0x1,
-			EEffect_SlideDown			= 0x2,
-			EEffect_SlideTo				= 0x3,
-			EEffect_Vibrato				= 0x4,
-			EEffect_SlideTo_VolumeSlide	= 0x5,
-			EEffect_Vibrato_VolumeSlide	= 0x6,
-			EEffect_Tremolo				= 0x7,
-			EEffect_Pan					= 0x8,
-			EEffect_SampleOffset		= 0x9,
-			EEffect_VolumeSlide			= 0xA,
-			EEffect_PatternJump			= 0xB,
-			EEffect_SetVolume			= 0xC,
-			EEffect_PatternBreak		= 0xD,
-			EEffect_PatternRepeat		= 0x6,
-			EEffect_Extended			= 0xE,
-			EEffect_SetSpeed			= 0xF,
+			EEffect_Arpeggio,
+			EEffect_SlideTo,
+			EEffect_SlideUp,
+			EEffect_SlideDown,
+			EEffect_FineSlideUp,
+			EEffect_FineSlideDown,
+			EEffect_VolumeSlide,
+			EEffect_FineVolumeSlideUp,
+			EEffect_FineVolumeSlideDown,
+			EEffect_Vibrato,
+			EEffect_Tremolo,
+			EEffect_SlideTo_VolumeSlide,
+			EEffect_Vibrato_VolumeSlide,
+			EEffect_Pan,
+			EEffect_SampleOffset,
+			EEffect_PatternJump,
+			EEffect_PatternBreak,
+			EEffect_PatternRepeat,
+			EEffect_SetFineTune,
+			EEffect_SetVolume,
+			EEffect_SetSpeed,
 
 			EDummy
 		};
@@ -74,8 +78,9 @@ namespace NFramework
 		public:
 			void						Reset();
 			void						ProcessEffect(int);
-			void						UpdatePeriod(int);
 			void						TriggSample(CSample &);
+			void						UpdateMixerFrequency(int);
+			void						UpdateMixerVolume(int);
 
 			// Effects
 			void						InitSlideTo(int _Period, int _Speed);
@@ -144,9 +149,9 @@ namespace NFramework
 		void							SetBPM(int);
 		void							ProcessTick();
 		void							ProcessEffects();
-		void							HandleEffects();
 
 		//
+		bool							m_Loaded;
 		CString							m_Name;
 		TStaticVector<CSample>			m_Samples;
 		TStaticVector<CPattern>			m_Patterns;

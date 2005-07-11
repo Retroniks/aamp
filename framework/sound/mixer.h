@@ -25,6 +25,8 @@ namespace NFramework
 		void				SetFrequency(uint32);
 		void				TriggSound(const CSoundSource &);
 
+		uint8				GetLVolume();
+		uint8				GetRVolume();
 		void				GetNextMonoData(int16 &);
 		void				GetNextStereoData(int16 &, int16 &);
 		void				Advance();
@@ -36,8 +38,8 @@ namespace NFramework
 		volatile bool		m_Enabled;
 		volatile bool		m_Stereo;
 		volatile bool		m_Reverse;
-		volatile uint8		m_Volume;
-		volatile uint8		m_Pan;
+		volatile int16		m_Pan;				// -128 - 128
+		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
 		volatile uint8		m_PlayMode;
 		volatile uint16		m_LoopStart;
 		volatile uint16		m_LoopEnd;

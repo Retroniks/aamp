@@ -39,6 +39,7 @@ void CModule::CChannel::Reset()
 	m_Instrument = -1;
 	m_FineTune = 0;
 	m_Period = 0;
+	m_Volume = 0;
 	m_SlideTo = 1;
 	m_SlideSpeed = 0;
 }
@@ -68,6 +69,16 @@ void CModule::CChannel::TriggSample(CSample &_rSample)
 void CModule::CChannel::UpdatePeriod(int _NewPeriod)
 {
 	m_pMixerChannel->SetFrequency(AmigaPeriodToHz(_NewPeriod));
+}
+
+// ----------------------------------------------------------------
+// Name:		UpdateVolume
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::UpdateVolume(int _NewVolume)
+{
+	m_Volume = Clamp(_NewVolume, 0, 64);
+	m_pMixerChannel->m_Volume = m_Volume << 1;
 }
 
 // ----------------------------------------------------------------
@@ -195,9 +206,9 @@ void CModule::CChannel::DoVolumeSlide()
 	if (Up > 0 && Down > 0)
 		return;
 
-	int Volume = Clamp(m_pMixerChannel->m_Volume + (Up - Down) * 2, 0, 128);
+	int Volume = m_Volume + Up - Down;
 
-	m_pMixerChannel->m_Volume = Volume;
+	UpdateVolume(Volume);
 }
 
 // ----------------------------------------------------------------

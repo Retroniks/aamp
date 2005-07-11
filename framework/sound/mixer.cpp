@@ -11,7 +11,7 @@ using namespace NFramework;
 
 const int FixedPointScale = 16;
 
-#define ENABLE_INTERPOLATION
+//#define ENABLE_INTERPOLATION
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -26,6 +26,7 @@ CMixerChannel::CMixerChannel()
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
+	m_Pan = 0;
 }
 
 // ----------------------------------------------------------------
@@ -69,20 +70,44 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 }
 
 // ----------------------------------------------------------------
+// Name:		GetLVolume
+// Description: None
+// ----------------------------------------------------------------
+uint8 CMixerChannel::GetLVolume()
+{
+	if (m_Pan > 0)
+		return m_Volume * (128 - m_Pan) >> 7;
+
+	return m_Volume;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetRVolume
+// Description: None
+// ----------------------------------------------------------------
+uint8 CMixerChannel::GetRVolume()
+{
+	if (m_Pan < 0)
+		return m_Volume * (128 + m_Pan) >> 7;
+
+	return m_Volume;
+}
+
+// ----------------------------------------------------------------
 // Name:		GetNextMonoData
 // Description: None
 // ----------------------------------------------------------------
 void CMixerChannel::GetNextMonoData(int16 &_rData)
 {
 #ifndef ENABLE_INTERPOLATION
-	_rData = (m_Volume * m_pData[m_Position >> FixedPointScale]) >> 7;
+	_rData = m_pData[m_Position >> FixedPointScale];
 #else
 	uint32 Position0 = m_Position >> FixedPointScale;
 	uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
 
 	fp32 Weight = fp32(m_Position & 0xFFFF) / 65536.0f;
 
-	_rData = int((m_pData[Position0] * (1.0f - Weight) + m_pData[Position1] * Weight) * m_Volume) >> 7;
+	_rData = int(m_pData[Position0] * (1.0f - Weight) + m_pData[Position1] * Weight);
 #endif
 
 	Advance();
@@ -96,16 +121,14 @@ void CMixerChannel::GetNextStereoData(int16 &_rL, int16 &_rR)
 {
 	int Position = (m_Position >> FixedPointScale);
 
-	Assert(Position + 1 < m_DataLength);
-
-	_rL = (m_Volume * m_pData[Position]) >> 7;
-	_rR = (m_Volume * m_pData[Position + 1]) >> 7;
+	_rL = m_pData[Position];
+	_rR = m_pData[Position + 1];
 
 	Advance();
 }
 
 // ----------------------------------------------------------------
-// Name:		GetNextStereoData
+// Name:		Advance
 // Description: None
 // ----------------------------------------------------------------
 void CMixerChannel::Advance()
@@ -115,6 +138,7 @@ void CMixerChannel::Advance()
 	else
 		m_Position += m_Speed;
 
+	// Looping
 	if (m_PlayMode == ISoundServer::EPlayMode_Loop)
 	{
 		if ((m_Position >> FixedPointScale) >= m_LoopEnd)
@@ -200,14 +224,14 @@ void CMixer::Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _N
 					int16 LData, RData;
 					_pVoices[j].GetNextStereoData(LData, RData);
 
-					_pOutput[i] += LData + RData;
+					_pOutput[i] += _pVoices[j].m_Volume * (LData + RData) >> 7;
 				}
 				else
 				{
 					int16 Data;
 					_pVoices[j].GetNextMonoData(Data);
 
-					_pOutput[i] += Data;
+					_pOutput[i] += _pVoices[j].m_Volume * Data >> 7;
 				}
 
 				if (!_pVoices[j].IsPlaying())
@@ -227,21 +251,24 @@ void CMixer::Mix2Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _N
 		for (int j = 0; j < _NumVoices; j++)
 			if (_pVoices[j].IsPlaying())
 			{
+				int LVolume = _pVoices[j].GetLVolume();
+				int RVolume = _pVoices[j].GetRVolume();
+
 				if (_pVoices[j].m_Stereo)
 				{
 					int16 LData, RData;
 					_pVoices[j].GetNextStereoData(LData, RData);
 
-					_pOutput[i] += LData;
-					_pOutput[i + 1] += RData;
+					_pOutput[i] += LVolume * LData >> 7;
+					_pOutput[i + 1] += RVolume * RData >> 7;
 				}
 				else
 				{
 					int16 Data;
 					_pVoices[j].GetNextMonoData(Data);
 
-					_pOutput[i] += Data;
-					_pOutput[i + 1] += Data;
+					_pOutput[i] += LVolume * Data >> 7;
+					_pOutput[i + 1] += RVolume * Data >> 7;
 				}
 
 				if (!_pVoices[j].IsPlaying())

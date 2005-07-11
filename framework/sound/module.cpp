@@ -150,7 +150,7 @@ static void LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 	// Assign
 	_rSample.m_Name	= Name;
 	_rSample.m_FineTune = FineTune;
-	_rSample.m_Volume = Volume * 2;
+	_rSample.m_Volume = Volume;
 	_rSample.m_Data.SetLength(Length * 2);
 	_rSample.m_LoopStart = LoopStart * 2;
 	_rSample.m_LoopEnd = _rSample.m_LoopStart + LoopLength * 2;
@@ -172,8 +172,8 @@ static void LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 // ----------------------------------------------------------------
 CModule::CModule()
 {
+	m_Loaded = false;
 	m_Playing = false;
-
 }
 
 // ----------------------------------------------------------------
@@ -226,9 +226,9 @@ void ModEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_Vibrato_VolumeSlide;
 			break;
 
-		case 0x7:
-			_rNote.m_Effect = CModule::EEffect_Tremolo;
-			break;
+//		case 0x7:
+//			_rNote.m_Effect = CModule::EEffect_Tremolo;
+//			break;
 
 		case 0x8:
 			_rNote.m_Effect = CModule::EEffect_Pan;
@@ -254,17 +254,46 @@ void ModEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_PatternBreak;
 			break;
 
-		case 0xE:
-			switch (_rNote.EffectParam0())
-			{
-				case 0x6:
-					_rNote.m_Effect = CModule::EEffect_PatternRepeat;
-					break;
-			}
-
 		case 0xF:
 			_rNote.m_Effect = CModule::EEffect_SetSpeed;
 			break;
+
+		case 0xE:
+			switch (_rNote.EffectParam0())
+			{
+				case 0x1:
+					_rNote.m_Effect = CModule::EEffect_FineSlideUp;
+					break;
+
+				case 0x2:
+					_rNote.m_Effect = CModule::EEffect_FineSlideDown;
+					break;
+
+				case 0x5:
+					_rNote.m_Effect = CModule::EEffect_SetFineTune;
+					break;
+
+				case 0x6:
+					_rNote.m_Effect = CModule::EEffect_PatternRepeat;
+					break;
+
+				case 0xA:
+					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
+					break;
+
+				case 0xB:
+					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
+					break;
+
+				default:
+					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+			}
+
+			_rNote.m_EffectParam &= 0xF;
+			break;
+
+		default:
+			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
 	}
 }
 
@@ -315,7 +344,10 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 		NumChannels = 8;
 	}
 	else
-		return false;
+	{
+		NumSamples = 15;
+		NumChannels = 4;
+	}
 
 	// Allocate Channels
 	m_Channels.SetLength(NumChannels);
@@ -324,6 +356,11 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 
 	for (int i = 0; i < NumChannels; i++)
 		m_Channels[i].m_pMixerChannel = pChannels + i;
+
+	pChannels[0].m_Pan = -128;
+	pChannels[1].m_Pan = -128;
+	pChannels[2].m_Pan = 128;
+	pChannels[3].m_Pan = 128;
 
 	// Song Name
 	int8 Name[21] = { 0 };
@@ -355,8 +392,9 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 
 	m_Patterns.SetLength(PatternCount + 1);
 
-	 // Signature, again.. so ignore it
-	_rStream.ReadBE<uint32>();
+	// Old mod format doesn't have these signature bytes
+	if (NumSamples != 15)
+		_rStream.ReadBE<uint32>();
 
 	// Pattern Data
 	int NotesPerPattern = m_Channels.Length() * 64;
@@ -378,14 +416,8 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 			rNote.m_Effect = Bytes[2] & 0xF;
 			rNote.m_EffectParam = Bytes[3];
 
-			// Convert volume scale [0, 64] to [0, 128]
-			if (rNote.m_Effect == EEffect_SetVolume)
-			{
-				if (rNote.m_EffectParam > 64)
-					rNote.m_EffectParam = 64;
-
-				rNote.m_EffectParam <<= 1;
-			}
+			// Convert effects
+			ModEffectToInternal(rNote);
 
 			// Convert amiga period to note
 			if (rNote.m_Note > 0)
@@ -402,7 +434,7 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 				if (Note != -1)
 					rNote.m_Note = Note;
 				else
-					CLog::Write("  *** warning: No matching note found for period '%d'\n", rNote.m_Note);
+					CLog::Write("  *** warning: no matching note found for period '%d'\n", rNote.m_Note);
 			}
 		}
 	}
@@ -419,6 +451,7 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 		}
 	}
 
+	m_Loaded = true;
 	m_Playing = false;
 
 	return true;
@@ -450,9 +483,11 @@ void CModule::Reset()
 // ----------------------------------------------------------------
 void CModule::Start()
 {
-	Reset();
-
-	m_Playing = true;
+	if (m_Loaded)
+	{
+		Reset();
+		m_Playing = true;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -514,41 +549,6 @@ void CModule::Player()
 	}
 }
 
-void CModule::HandleEffects()
-{
-	1+1;
-	/*
-	switch (EffectParam0)
-	{
-		case EEffectEx_PatternRepeat:
-		{
-			if (!EffectParam1)
-			{
-				m_PatternRepeatStart = m_CurrentRow;
-			}
-			else
-			{
-				// Start position set?
-				if (m_PatternRepeatStart != -1)
-				{
-					if (m_PatternRepeatCount == -1)
-						m_PatternRepeatCount = m_CurrentRow;
-					else
-					{
-						if (m_PatternRepeatCount > 0)
-							m_CurrentRow = m_PatternRepeatStart;
-
-						m_PatternRepeatCount--;
-					}
-				}
-			}
-
-			break;
-		}
-	}
-	*/
-}
-
 // ----------------------------------------------------------------
 // Name:		ProcessTick
 // Description: None
@@ -566,16 +566,8 @@ void CModule::ProcessTick()
 		CChannel &rChannel = m_Channels[i];
 		int Period = 0;
 
-		if (Note.m_Effect == 0 && Note.m_EffectParam == 0)
-		{
-			rChannel.m_Effect = -1;
-			rChannel.m_EffectParam = 0;
-		}
-		else
-		{
-			rChannel.m_Effect = Note.m_Effect;
-			rChannel.m_EffectParam = Note.m_EffectParam;
-		}
+		rChannel.m_Effect = Note.m_Effect;
+		rChannel.m_EffectParam = Note.m_EffectParam;
 
 		uint8 EffectParam0 = Note.m_EffectParam >> 4;
 		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
@@ -585,7 +577,8 @@ void CModule::ProcessTick()
 		{
 			rChannel.m_Instrument = Note.m_Instrument;
 			rChannel.m_FineTune = m_Samples[Note.m_Instrument].m_FineTune;
-			rChannel.m_pMixerChannel->m_Volume = m_Samples[Note.m_Instrument].m_Volume;
+			rChannel.m_Volume = m_Samples[Note.m_Instrument].m_Volume;
+			rChannel.UpdateMixerVolume(m_Samples[Note.m_Instrument].m_Volume);
 		}
 
 		// Has note?
@@ -614,6 +607,24 @@ void CModule::ProcessTick()
 				rChannel.InitSlideTo(Period, Note.m_EffectParam);
 				break;
 
+			case EEffect_FineSlideUp:
+				rChannel.UpdatePeriod(rChannel.m_Period - EffectParam1);
+				rChannel.m_Period -= EffectParam1;
+				break;
+
+			case EEffect_FineSlideDown:
+				rChannel.UpdatePeriod(rChannel.m_Period + EffectParam1);
+				rChannel.m_Period += EffectParam1;
+				break;
+
+			case EEffect_FineVolumeSlideUp:
+				rChannel.UpdateVolume(rChannel.m_Volume + EffectParam1);
+				break;
+
+			case EEffect_FineVolumeSlideDown:
+				rChannel.UpdateVolume(rChannel.m_Volume - EffectParam1);
+				break;
+
 			case EEffect_Vibrato:
 			//case EEffect_Tremolo:
 				rChannel.InitVibrato(EffectParam0, EffectParam1);
@@ -623,8 +634,14 @@ void CModule::ProcessTick()
 				rChannel.m_pMixerChannel->SetPosition(Note.m_EffectParam * 0x100);
 				break;
 
+			case EEffect_SetFineTune:
+				if (Note.m_Instrument != -1)
+					m_Samples[Note.m_Instrument].m_FineTune = EffectParam1;					
+
+				break;
+
 			case EEffect_SetVolume:
-				rChannel.m_pMixerChannel->m_Volume = Note.m_EffectParam;
+				rChannel.UpdateVolume(Note.m_EffectParam);
 				break;
 
 			case EEffect_SetSpeed:

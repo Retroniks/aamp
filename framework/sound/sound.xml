@@ -22,8 +22,7 @@
 		<file name="module_channel.cpp"/>
 		<file name="soundserver.cpp"/>
 		<file name="portaudio/pa_lib.c"/>
-		<file name="portaudio/pa_unix.c"/>
-		<file name="portaudio/pa_unix_oss.c"/>
+		<file name="portaudio/pa_win_wmme.c"/>
 	</set>
 
 	<cxx name="objfiles">
