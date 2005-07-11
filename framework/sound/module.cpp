@@ -666,34 +666,27 @@ void CModule::ProcessTick()
 				PostEffectParam = EffectParam0 * 10 + EffectParam1;
 				break;
 
-			case EEffect_Extended:
-				switch (EffectParam0)
+			case EEffect_PatternRepeat:
+				if (!EffectParam1)
 				{
-					case EEffect_PatternRepeat:
-					{
-						if (!EffectParam1)
-						{
-							// Set start position
-							m_PatternRepeatStart = m_CurrentRow;
-						}
-						else if (m_PatternRepeatStart != -1)
-						{
-							// Set repeat count
-							if (m_PatternRepeatCount == -1)
-								m_PatternRepeatCount = EffectParam1;
-
-							// Jump back
-							if (m_PatternRepeatCount > 0)
-								PostEffect = EEffect_PatternRepeat;
-
-							// End of repeat
-							if (--m_PatternRepeatCount == -1)
-								m_PatternRepeatStart = -1;
-						}
-
-						break;
-					}
+					// Set start position
+					m_PatternRepeatStart = m_CurrentRow;
 				}
+				else if (m_PatternRepeatStart != -1)
+				{
+					// Set repeat count
+					if (m_PatternRepeatCount == -1)
+						m_PatternRepeatCount = EffectParam1;
+
+					// Jump back
+					if (m_PatternRepeatCount > 0)
+						PostEffect = EEffect_PatternRepeat;
+
+					// End of repeat
+					if (--m_PatternRepeatCount == -1)
+						m_PatternRepeatStart = -1;
+				}
+
 				break;
 		}
 
