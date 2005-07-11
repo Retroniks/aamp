@@ -1,0 +1,44 @@
+<project name="sound">
+
+	<default action="build"/>
+
+	<workspace>
+		<file name="sound.cpp"/>
+	</workspace>
+
+	<set name="subprojects">
+		<subproject file="{path.foolib}/base/base.xml"/>
+		<subproject file="{path.foolib}/core/core.xml"/>
+		<subproject file="{path.foolib}/func/func.xml"/>
+		<subproject file="{path.foolib}/ext/input/input.xml"/>
+		<subproject file="{path.foolib}/ext/3d/opengl/opengl.xml"/>
+		<subproject file="{path.foolib}/ext/3d/3d.xml"/>
+		<subproject file="{path.foolib}/ext/3d/2dutils/2dutils.xml"/>
+		<subproject file="{path.foolib}/ext/loader/tga/tga.xml"/>
+		<subproject file="{path.foolib}/ext/loader/png/png.xml"/>
+		<subproject file="{path.foolib}/ext/loader/jpeg/jpeg.xml"/>
+		<subproject file="../../framework/framework.xml"/>
+		<subproject file="../../framework/sound/sound.xml"/>
+	</set>
+
+	<set name="sourcefiles">
+		<file name="sound.cpp"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.work}/objs/</outputdir>
+	</cxx>
+
+	<link name="exe">
+		<input>objfiles</input>
+		<input>subprojects</input>
+		<output>{path.work}/sound</output>
+		<type>executable</type>
+	</link>
+
+	<chain name="build">
+		<input>subprojects</input>
+		<input>exe</input>
+	</chain>
+</project>
