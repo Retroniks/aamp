@@ -590,7 +590,7 @@ void CModule::ProcessRow()
 			rChannel.m_Instrument = Note.m_Instrument;
 			rChannel.m_FineTune = m_Samples[Note.m_Instrument].m_FineTune;
 			rChannel.m_Volume = m_Samples[Note.m_Instrument].m_Volume;
-			rChannel.UpdateMixerVolume(m_Samples[Note.m_Instrument].m_Volume);
+			rChannel.UpdateMixerVolume(rChannel.m_Volume);
 		}
 
 		// Has note?
@@ -620,21 +620,23 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_FineSlideUp:
-				rChannel.UpdateMixerPeriod(rChannel.m_Period - EffectParam1);
 				rChannel.m_Period -= EffectParam1;
+				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 				break;
 
 			case EEffect_FineSlideDown:
-				rChannel.UpdateMixerPeriod(rChannel.m_Period + EffectParam1);
 				rChannel.m_Period += EffectParam1;
+				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 				break;
 
 			case EEffect_FineVolumeSlideUp:
-				rChannel.UpdateMixerVolume(rChannel.m_Volume + EffectParam1);
+				rChannel.m_Volume += EffectParam1;
+				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 
 			case EEffect_FineVolumeSlideDown:
-				rChannel.UpdateMixerVolume(rChannel.m_Volume - EffectParam1);
+				rChannel.m_Volume -= EffectParam1;
+				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 
 			case EEffect_Vibrato:
@@ -653,7 +655,8 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetVolume:
-				rChannel.UpdateMixerVolume(Note.m_EffectParam);
+				rChannel.m_Volume = Note.m_EffectParam;
+				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 
 			case EEffect_SetSpeed:

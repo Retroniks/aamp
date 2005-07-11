@@ -77,7 +77,6 @@ void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 // ----------------------------------------------------------------
 void CModule::CChannel::UpdateMixerVolume(int _NewVolume)
 {
-	m_Volume = Clamp(_NewVolume, 0, 64);
 	m_pMixerChannel->m_Volume = m_Volume << 1;
 }
 
