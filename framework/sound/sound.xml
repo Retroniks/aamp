@@ -1,0 +1,37 @@
+<project name="framework/sound">
+	<default action="build"/>
+
+	<workspace base="Framework">
+        <group name="Sound">
+   			<file name="sample.h"/>
+			<file name="sample.cpp"/>
+   			<file name="mixer.h"/>
+			<file name="mixer.cpp"/>
+   			<file name="module.h"/>
+			<file name="module.cpp"/>
+			<file name="module_channel.cpp"/>
+			<file name="soundserver.h"/>
+			<file name="soundserver.cpp"/>
+		</group>
+	</workspace>
+
+	<set name="sourcefiles">
+		<file name="sample.cpp"/>
+		<file name="mixer.cpp"/>
+		<file name="module.cpp"/>
+		<file name="module_channel.cpp"/>
+		<file name="soundserver.cpp"/>
+		<file name="portaudio/pa_lib.c"/>
+		<file name="portaudio/pa_win_wmme.c"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/sound/</outputdir>
+	</cxx>
+
+	<chain name="build">
+		<input>objfiles</input>
+		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
+	</chain>
+</project>

@@ -1,0 +1,68 @@
+// ----------------------------------------------------------------
+// File: mixer.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef _FRAMEWORK_MIXER_
+#define _FRAMEWORK_MIXER_
+
+#include <foo/base/base.h>
+
+namespace NFramework
+{
+	class CSoundSource;
+
+	//
+	// Mixer Channel
+	//
+	class CMixerChannel
+	{
+	public:
+		CMixerChannel();
+
+		void				SetPosition(uint32);
+		void				SetFrequency(uint32);
+		void				TriggSound(const CSoundSource &);
+
+		void				GetNextMonoData(int16 &);
+		void				GetNextStereoData(int16 &, int16 &);
+		void				Advance();
+		bool				IsPlaying() const;
+
+		void				Enable()	{ m_Enabled = true; }
+		void				Disable()	{ m_Enabled = false; }
+
+		volatile bool		m_Enabled;
+		volatile bool		m_Stereo;
+		volatile bool		m_Reverse;
+		volatile uint8		m_Volume;
+		volatile uint8		m_Pan;
+		volatile uint8		m_PlayMode;
+		volatile uint16		m_LoopStart;
+		volatile uint16		m_LoopEnd;
+		volatile uint64		m_Position;
+		volatile uint32		m_Speed;
+
+		uint32				m_DataLength;
+		const int16*		m_pData;
+	};
+
+	//
+	// Mixer
+	//
+	class CMixer
+	{
+		typedef void		(CMixer::*MixFunc)(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+
+	public:
+		bool				Init(int _FormatChannels);
+		MixFunc				Mix;
+
+	private:
+		void				Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		void				Mix2Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+	};
+}
+
+#endif

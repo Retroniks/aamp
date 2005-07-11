@@ -1,0 +1,106 @@
+<project name="framework">
+	<default action="build"/>
+
+	<setting name="cxx.include.framework" value="{path.proj}/../" process="path"/>
+
+	<workspace base="Framework">
+        <group name="Base">
+        	<file name="base/base.h"/>
+        	<file name="base/log.h"/>
+        	<file name="base/log.cpp"/>
+        	<file name="base/memory.h"/>
+		</group>
+
+        <group name="Func">
+	        <file name="func/configreader.h"/>
+	        <file name="func/configreader.cpp"/>
+        	<file name="func/nocopy.h"/>
+        	<file name="func/instance.h"/>
+        	<file name="func/instance.cpp"/>
+			<file name="func/func.h"/>
+			<file name="func/huffman.h"/>
+			<file name="func/huffman.cpp"/>
+			<file name="func/vector.h"/>
+			<file name="func/staticvector.h"/>
+			<file name="func/list.h"/>
+			<file name="func/map.h"/>
+			<file name="func/hash.h"/>
+			<file name="func/string.h"/>
+			<file name="func/string.cpp"/>
+			<file name="func/stringio.h"/>
+			<file name="func/stringio.cpp"/>
+			<file name="func/timer.h"/>
+			<file name="func/timer.cpp"/>
+			<file name="func/pattern.h"/>
+			<file name="func/pattern.cpp"/>
+		</group>
+
+        <group name="Math">
+	        <file name="math/math.h"/>
+			<file name="math/math.cpp"/>
+	        <file name="math/vector2.h"/>
+	        <file name="math/vector3.h"/>
+	        <file name="math/vector4.h"/>
+	        <file name="math/matrix3.h"/>
+	        <file name="math/matrix4.h"/>
+	        <file name="math/quaternion.h"/>
+	        <file name="math/spline.h"/>
+	        <file name="math/aabb.h"/>
+	        <file name="math/aabb.cpp"/>
+	        <file name="math/plane.h"/>
+	        <file name="math/plane.cpp"/>
+	        <file name="math/triangle.h"/>
+	        <file name="math/triangle.cpp"/>
+	        <file name="math/convexpolygon.h"/>
+			<file name="math/convexpolygon.cpp"/>
+	        <file name="math/ray.h"/>
+	        <file name="math/ray.cpp"/>
+	        <file name="math/sphere.h"/>
+		</group>
+	</workspace>
+
+	<set name="subprojects">
+		<subproject file="{path.foolib}/base/base.xml"/>
+		<subproject file="{path.foolib}/func/func.xml"/>
+	</set>
+
+	<set name="sourcefiles">
+       	<file name="base/log.cpp"/>
+
+        <file name="func/configreader.cpp"/>
+       	<file name="func/huffman.cpp"/>
+       	<file name="func/string.cpp"/>
+		<file name="func/stringio.cpp"/>
+		<file name="func/timer.cpp"/>
+		<file name="func/pattern.cpp"/>
+		<file name="func/regex/chartables.c"/>
+		<file name="func/regex/pcre.c"/>
+		<file name="func/regex/pcreposix.c"/>
+
+		<file name="math/math.cpp"/>
+		<file name="math/aabb.cpp"/>
+        <file name="math/plane.cpp"/>
+        <file name="math/triangle.cpp"/>
+        <file name="math/convexpolygon.cpp"/>
+        <file name="math/ray.cpp"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/framework/</outputdir>
+	</cxx>
+
+	<link name="lib.framework">
+		<input>objfiles</input>
+		<output>{path.output.libs}/framework.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input ignoreoutput="1">subprojects</input>
+		<input>lib.framework</input>
+
+		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>
+		<rawoutput condition="system.platform=win32">alleg.lib</rawoutput>
+	</chain>
+</project>

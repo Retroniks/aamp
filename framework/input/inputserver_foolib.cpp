@@ -1,0 +1,128 @@
+// ----------------------------------------------------------------
+// File: inputserver_foolib.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <foo/base/memory.h>
+#include <foo/ext/input/input.h>
+#include <foo/ext/input/mouse.h>
+#include <foo/ext/input/keyboard.h>
+#include <framework/base/log.h>
+#include "inputserver.h"
+
+using namespace NFramework;
+
+namespace
+{
+	//
+	// Foolib Mouse
+	//
+	class CMouse_Foolib : public IInputServer::CMouse
+	{
+	public:
+		int		MovementX()										const	{ return NFoo::CInput::GetMouse().MovementX(); }
+		int		MovementY()										const	{ return NFoo::CInput::GetMouse().MovementY(); }
+		bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
+	};
+
+	//
+	// Foolib Keyboard
+	//
+	class CKeyboard_Foolib : public IInputServer::CKeyboard
+	{
+	public:
+		bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
+		bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aPressedKeys_ScanCode[_Key]; }
+		bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aPressedKeys_Ascii[_Key]; }
+
+		uint8	m_aPressedKeys_Ascii[256];
+		uint8	m_aPressedKeys_ScanCode[256];
+	};
+
+	//
+	// Foolib Input Server
+	//
+	class CInputServer_Foolib : public IInputServer
+	{
+	public:
+		~CInputServer_Foolib() { Halt(); }
+
+		bool	Start();
+		bool	Halt();
+		void	Update();
+
+	private:
+		CMouse_Foolib*		m_pFooMouse;
+		CKeyboard_Foolib*	m_pFooKeyboard;
+	};
+	MACRO_REGISTER_CLASS(CInputServer_Foolib, "framework/inputserver");
+}
+
+IInputServer* IInputServer::ms_pInstance = 0x0;
+
+// ----------------------------------------------------------------
+// Name:		Start
+// Description: None
+// ----------------------------------------------------------------
+bool CInputServer_Foolib::Start()
+{
+	CLog::Write("Starting Input Server\n");
+
+	m_pMouse = m_pFooMouse = new CMouse_Foolib;
+	m_pKeyboard = m_pFooKeyboard = new CKeyboard_Foolib;
+
+	NFoo::CInput::InitDevice(NFoo::CInput::EDevice_Mouse);
+	NFoo::CInput::InitDevice(NFoo::CInput::EDevice_Keyboard);
+	NFoo::CInput::GetMouse().ResetAxis();
+	NFoo::CInput::GetMouse().UseEvents(true);
+	NFoo::CInput::GetKeyboard().UseEvents(true);
+
+	m_Started = true;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Halt
+// Description: None
+// ----------------------------------------------------------------
+bool CInputServer_Foolib::Halt()
+{
+	if (!m_Started)
+		return false;
+
+	CLog::Write("Halting Input Server\n");
+
+	m_pMouse = 0;
+	m_pKeyboard = 0;
+	SafeDelete(m_pFooMouse);
+	SafeDelete(m_pFooKeyboard);
+
+	m_Started = false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Update
+// Description: None
+// ----------------------------------------------------------------
+void CInputServer_Foolib::Update()
+{
+	NFoo::MemorySet(m_pFooKeyboard->m_aPressedKeys_Ascii, 0, 256);
+	NFoo::MemorySet(m_pFooKeyboard->m_aPressedKeys_ScanCode, 0, 256);
+
+	while (NFoo::CInput::GetKeyboard().NumEvents() > 0)
+	{
+		NFoo::CInput::CEvent Event = NFoo::CInput::GetKeyboard().GetEvent();
+
+		if (Event.m_Pressed)
+		{
+			Assert(Event.m_Key >= 0 && Event.m_Key < 256);
+
+			m_pFooKeyboard->m_aPressedKeys_Ascii[(uint8)Event.m_Char] = true;
+			m_pFooKeyboard->m_aPressedKeys_ScanCode[Event.m_Key] = true;
+		}
+	}
+}

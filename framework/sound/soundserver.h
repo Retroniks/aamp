@@ -1,0 +1,92 @@
+// ----------------------------------------------------------------
+// File: soundserver.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef _FRAMEWORK_SOUNDSERVER_
+#define _FRAMEWORK_SOUNDSERVER_
+
+#include <foo/func/classregistry.h>
+
+namespace NFramework
+{
+	class CSample;
+	class CModule;
+	class CMixerChannel;
+
+	//
+	// Sound Source 
+	//
+	class CSoundSource
+	{
+	public:
+		bool					m_Stereo;
+		uint8					m_Volume;
+		uint32					m_Frequency;
+		uint8					m_PlayMode;
+		uint16					m_LoopStart;
+		uint16					m_LoopEnd;
+		int8					m_Channel;
+
+		uint32					m_DataLength;
+		const int16*			m_pData;
+	};
+
+	//
+	// Abstract Sound Server
+	//
+	class ISoundServer : public NFoo::NClassRegistry::CClass
+	{
+	public:
+		enum 
+		{
+			ESampleRate_11025	= 1,
+			ESampleRate_22050	= 2,
+			ESampleRate_44100	= 4,
+			EChannels_1			= 8,
+			EChannels_2			= 16,
+
+			EPlayMode_Normal	= 0,
+			EPlayMode_Loop,
+			EPlayMode_PingPong
+		};
+
+		//
+		// Sound Format
+		//
+		class CSoundFormat
+		{
+		public:
+			uint8					m_Channels;
+			uint32					m_SampleRate;
+			uint16					m_BufferSize;
+		};
+
+		ISoundServer() : m_Started(false)															{ ms_pInstance = this; }
+		virtual ~ISoundServer()																		{ ms_pInstance = 0x0; }
+		
+		virtual bool				Start(int _Format, int _NumChannels)							pure;
+		virtual bool				Halt()															pure;
+		virtual CMixerChannel*		AllocateExtendedChannels(int)									pure;
+
+		virtual void				PlayModule(CModule *)											pure;
+		virtual void				TriggSound(const CSoundSource &)								pure;
+
+		virtual void				SetMixerVolume(fp32)											pure;
+		virtual fp32				MixerVolume()											const	pure;
+		virtual int					ActiveChannels()										const	pure;
+	
+		const CSoundFormat&			SoundFormat()											const	{ return m_SoundFormat; }
+		static ISoundServer&		Instance()														{ return *ms_pInstance; }
+
+	protected:
+		bool						m_Started;
+		CSoundFormat				m_SoundFormat;
+
+	private:
+		static ISoundServer*		ms_pInstance;
+	};
+}
+
+#endif

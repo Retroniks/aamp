@@ -1,0 +1,303 @@
+// ----------------------------------------------------------------
+// File: soundserver.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <foo/base/memory.h>
+#include <framework/base/log.h>
+#include <framework/func/vector.h>
+#include <framework/sound/portaudio/portaudio.h>
+#include "soundserver.h"
+#include "sample.h"
+#include "module.h"
+#include "mixer.h"
+
+using namespace NFramework;
+
+namespace
+{
+	enum
+	{
+		EBufferSize = 128
+	};
+
+	//
+	// Sound Server using Port Audio (the best)
+	//
+	class CSoundServer_PortAudio : public ISoundServer
+	{
+	public:
+		CSoundServer_PortAudio();
+		~CSoundServer_PortAudio();
+
+		bool							Start(int, int);
+		bool							Halt();
+		CMixerChannel*					AllocateExtendedChannels(int);
+		
+		void							PlayModule(CModule *);
+		void							TriggSound(const CSoundSource &);
+
+		void							SetMixerVolume(fp32 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
+		fp32							MixerVolume()													const	{ return m_MixerVolume; }
+		int								ActiveChannels()												const;
+
+		void							MixerCallback(int16 *, uint32);
+
+		// 
+		void							InitMixer();
+		int								GetFreeChannel();
+
+		CModule*						m_pModule;
+		CMixer							m_Mixer;
+		TStaticVector<fp32>				m_MixBuffer;
+		fp32							m_MixerVolume;
+
+		TStaticVector<CMixerChannel>	m_Channels;
+		TVector<CMixerChannel>			m_ExtendedChannels;
+
+		PortAudioStream*				m_pStream;
+	};
+	MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
+
+	CSoundServer_PortAudio *g_pSoundServer = 0x0;
+}
+
+ISoundServer* ISoundServer::ms_pInstance = 0x0;
+
+// ----------------------------------------------------------------
+// Name:		Callback
+// Description: Heart
+// ----------------------------------------------------------------
+static int Callback(void *_pInputBuffer, void *_pOutputBuffer, uint32 _Samples, PaTimestamp _OutTime, void *_pUserData )
+{
+	g_pSoundServer->MixerCallback((int16 *)_pOutputBuffer, _Samples);
+
+    return 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CSoundServer_PortAudio::CSoundServer_PortAudio()
+{
+	g_pSoundServer = this;
+	m_pStream = 0x0;
+	m_pModule = 0x0;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CSoundServer_PortAudio::~CSoundServer_PortAudio()
+{
+	g_pSoundServer = 0x0;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitMixer
+// Description: None
+// ----------------------------------------------------------------
+void CSoundServer_PortAudio::InitMixer()
+{
+	CLog::Write("  Initializing Software Mixer...\n");
+
+	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize);
+
+	m_Mixer.Init(m_SoundFormat.m_Channels);
+	m_MixerVolume = 1.0f;
+}
+
+// ----------------------------------------------------------------
+// Name:		Start
+// Description: None
+// ----------------------------------------------------------------
+bool CSoundServer_PortAudio::Start(int _Format, int _NumChannels)
+{
+	if (m_Started)
+	{
+		CLog::Write("Sound Server already started. Halting...\n");
+		Halt();
+	}
+
+	CLog::Write("Starting Sound Server\n");
+	CLog::Write("  Initializing...\n");
+
+	int Status = Pa_Initialize();
+
+	if (Status != paNoError)
+	{
+		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		return false;
+	}
+
+	// Create Stream
+	if (_Format & ESampleRate_11025)
+		m_SoundFormat.m_SampleRate = 11025;
+	else if (_Format & ESampleRate_22050)
+		m_SoundFormat.m_SampleRate = 22050;
+	else if (_Format & ESampleRate_44100)
+		m_SoundFormat.m_SampleRate = 44100;
+	else
+		return false;
+
+	if (_Format & EChannels_1)
+		m_SoundFormat.m_Channels = 1;
+	else if (_Format & EChannels_2)
+		m_SoundFormat.m_Channels = 2;
+	else
+		return false;
+
+	m_SoundFormat.m_BufferSize = EBufferSize * m_SoundFormat.m_Channels;
+
+	Status = Pa_OpenDefaultStream(
+				&m_pStream,
+				0,
+				m_SoundFormat.m_Channels,
+				paInt16,
+				m_SoundFormat.m_SampleRate,
+				EBufferSize,
+				0,
+				Callback,
+				0x0);
+
+	if (Status != paNoError)
+	{
+		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		return false;
+	}
+
+	InitMixer();
+
+	m_Channels.SetLength(_NumChannels);
+	m_Started = true;
+
+	Pa_StartStream(m_pStream);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Halt
+// Description: None
+// ----------------------------------------------------------------
+bool CSoundServer_PortAudio::Halt()
+{
+	if (m_Started == false)
+		return false;
+
+	Pa_StopStream(m_pStream);
+	Pa_CloseStream(m_pStream);
+	Pa_Terminate();
+
+	m_MixBuffer.Clear();
+	m_Started = false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		AllocateExtendedChannels
+// Description: None
+// ----------------------------------------------------------------
+CMixerChannel* CSoundServer_PortAudio::AllocateExtendedChannels(int _Num)
+{
+	m_ExtendedChannels.SetLength(_Num);
+
+	return m_ExtendedChannels.LinearAddress();
+}
+
+// ----------------------------------------------------------------
+// Name:		PlayModule
+// Description: None
+// ----------------------------------------------------------------
+void CSoundServer_PortAudio::PlayModule(CModule *_pModule)
+{
+	m_pModule = _pModule;
+	m_pModule->Start();
+}
+
+// ----------------------------------------------------------------
+// Name:		TriggSound
+// Description: None
+// ----------------------------------------------------------------
+void CSoundServer_PortAudio::TriggSound(const CSoundSource &_SoundSource)
+{
+	int iChannel = _SoundSource.m_Channel;
+
+	if (iChannel == -1)
+		iChannel = GetFreeChannel();
+
+	m_Channels[iChannel].TriggSound(_SoundSource);
+}
+
+// ----------------------------------------------------------------
+// Name:		ActiveChannels
+// Description: None
+// ----------------------------------------------------------------
+int CSoundServer_PortAudio::ActiveChannels() const
+{
+	int n = 0;
+
+	for (int i = 0; i < m_Channels.Length(); i++)
+		if (m_Channels[i].IsPlaying())
+			n++;
+
+	for (int i = 0; i < m_ExtendedChannels.Length(); i++)
+		if (m_ExtendedChannels[i].IsPlaying())
+			n++;
+
+	return n;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFreeChannel
+// Description: None
+// ----------------------------------------------------------------
+int CSoundServer_PortAudio::GetFreeChannel()
+{
+	for (int i = 0; i < m_Channels.Length(); i++)
+		if (!m_Channels[i].IsPlaying())
+			return i;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		MixerCallback
+// Description: None
+// ----------------------------------------------------------------
+void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
+{
+	static int SampleCounter;
+
+	// Module playing
+	if (m_pModule)
+	{
+		SampleCounter += _Samples;
+
+		int Threshold = m_SoundFormat.m_SampleRate / g_pSoundServer->m_pModule->TickFrequency();
+
+		if (SampleCounter >= Threshold)
+		{
+			SampleCounter -= Threshold;
+			m_pModule->Player();
+		}
+	}
+
+	// Mixing
+	fp32 *pMixBuffer = m_MixBuffer.LinearAddress();
+
+	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
+
+	(m_Mixer.*(m_Mixer.Mix))(pMixBuffer, m_SoundFormat.m_BufferSize, m_Channels.LinearAddress(), m_Channels.Length());
+
+	// Mix Extended Channels
+	if (m_ExtendedChannels.Length() > 0)
+		(m_Mixer.*(m_Mixer.Mix))(pMixBuffer, m_SoundFormat.m_BufferSize, m_ExtendedChannels.LinearAddress(), m_ExtendedChannels.Length());
+
+	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+		*_pOutput++ = int16(Clamp(m_MixerVolume * *pMixBuffer++, -32767, 32768));
+}

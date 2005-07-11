@@ -1,0 +1,222 @@
+// ----------------------------------------------------------------
+// File: convexpolygon.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/func/staticvector.h>
+#include "convexpolygon.h"
+#include "ray.h"
+
+using namespace NMath;
+using namespace NFramework;
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c)
+{
+	m_Vertices.InsertLast(a);
+	m_Vertices.InsertLast(b);
+	m_Vertices.InsertLast(c);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d)
+{
+	m_Vertices.InsertLast(a);
+	m_Vertices.InsertLast(b);
+	m_Vertices.InsertLast(c);
+	m_Vertices.InsertLast(d);
+}
+
+// ----------------------------------------------------------------
+// Name:		Clip
+// Description: None
+// ----------------------------------------------------------------
+bool CConvexPolygon::Clip(const CPlane &_Plane)
+{
+	if (m_Vertices.Empty())
+		return false;
+
+	int Classification = _Plane.ClassifyConvexPolygon(*this);
+
+	if (Classification == EClassify_Behind)
+	{
+		m_Vertices.Clear();
+		return true;
+	}
+	else if (Classification != EClassify_Cuts)
+		return false;
+
+	TStaticVector<int> VertexClassification(m_Vertices.Length());
+	TVector<vec3> NewVertices;
+	vec3 IntersectionPoint;
+
+	for (int i = 0; i < m_Vertices.Length(); i++)
+		VertexClassification[i] = _Plane.ClassifyPoint(m_Vertices[i]);
+
+	// Edges
+	for (int i = 0; i < m_Vertices.Length(); i++)
+	{
+		int i0 = i;
+		int i1 = (i + 1) % m_Vertices.Length();
+
+		// Edge In Front
+		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)
+		{
+			NewVertices.InsertUniqueLast(m_Vertices[i0]);
+			NewVertices.InsertUniqueLast(m_Vertices[i1]);
+		}
+		// Edge Behind
+		else if (VertexClassification[i0] == EClassify_Behind && VertexClassification[i1] == EClassify_Behind)
+		{
+		}
+		// Edge Coplanar
+		else if (VertexClassification[i0] == EClassify_Coplanar && VertexClassification[i1] == EClassify_Coplanar)
+		{
+			NewVertices.InsertUniqueLast(m_Vertices[i0]);
+			NewVertices.InsertUniqueLast(m_Vertices[i1]);
+		}
+		// Edge Cuts
+		else
+		{
+			// In
+			if (VertexClassification[i0] == EClassify_InFront)
+			{
+				NewVertices.InsertUniqueLast(m_Vertices[i0]);
+
+				if (VertexClassification[i1] == EClassify_Coplanar)
+				{
+					NewVertices.InsertUniqueLast(m_Vertices[i1]);
+				}
+				else
+				{
+					if (_Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+						NewVertices.InsertLast(IntersectionPoint);
+					else
+						NFoo::DebugBreak();
+				}
+			}
+			// Out
+			else 
+			{
+				if (VertexClassification[i0] == EClassify_Coplanar)
+				{
+					NewVertices.InsertUniqueLast(m_Vertices[i0]);
+				}
+				else
+				{
+					if (_Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+						NewVertices.InsertLast(IntersectionPoint);
+					else
+						NFoo::DebugBreak();
+				}
+
+				NewVertices.InsertUniqueLast(m_Vertices[i1]);
+			}
+		}
+	}
+
+	m_Vertices = NewVertices;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Split
+// Description: None
+// ----------------------------------------------------------------
+bool CConvexPolygon::Split(const CPlane &_Plane, CConvexPolygon &_rPosPolygon, CConvexPolygon &_rNegPolygon)
+{
+	if (m_Vertices.Empty())
+		return false;
+
+	if (_Plane.ClassifyConvexPolygon(*this) != EClassify_Cuts)
+		return false;
+
+	TStaticVector<int8> VertexClassification(m_Vertices.Length());
+
+	for (int i = 0; i < m_Vertices.Length(); i++)
+		VertexClassification[i] = _Plane.ClassifyPoint(m_Vertices[i]);
+
+	vec3 IntersectionPoint;
+
+	// Edges
+	for (int i = 0; i < m_Vertices.Length(); i++)
+	{
+		int i0 = i;
+		int i1 = (i + 1) % m_Vertices.Length();
+
+		// Edge In Front
+		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)
+		{
+			_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+			_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+		}
+		// Edge Behind
+		else if (VertexClassification[i0] == EClassify_Behind && VertexClassification[i1] == EClassify_Behind)
+		{
+			_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+			_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+		}
+		// Edge Coplanar
+		else if (VertexClassification[i0] == EClassify_Coplanar && VertexClassification[i1] == EClassify_Coplanar)
+		{
+			NFoo::DebugBreak();
+		}
+		// Edge Cuts
+		else
+		{
+			if (VertexClassification[i1] == EClassify_Coplanar)
+			{
+				if (VertexClassification[i0] == EClassify_InFront)
+				{
+					_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+					_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+				}
+				else
+				{
+					_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+					_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+				}
+			}
+			else if (VertexClassification[i0] == EClassify_Coplanar)
+			{
+				if (VertexClassification[i1] == EClassify_InFront)
+				{
+					_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+					_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+				}
+				else
+				{
+					_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+					_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
+				}
+			}
+			else
+			{
+				Assert(VertexClassification[i0] != VertexClassification[i1]);
+
+				if (VertexClassification[i0] == EClassify_InFront)
+					_rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+				else
+					_rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
+
+				if (_Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+				{
+					_rPosPolygon.m_Vertices.InsertLast(IntersectionPoint);
+					_rNegPolygon.m_Vertices.InsertLast(IntersectionPoint);
+				}
+				else
+					NFoo::DebugBreak();
+			}
+		}
+	}
+
+	return true;
+}

@@ -1,0 +1,37 @@
+// ----------------------------------------------------------------
+// File: framebuffer.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef _FRAMEWORK_RENDERTARGET_
+#define _FRAMEWORK_RENDERTARGET_
+
+#include <foo/base/base.h>
+
+namespace NFramework
+{
+	class CFramebuffer
+	{
+	public:
+		CFramebuffer();
+		~CFramebuffer();
+
+		bool	Create(int Width, int Height);
+		bool	Destroy();
+
+		void	Bind();
+		void	BindTexture();
+		void	Release();
+
+	private:
+		bool	CheckStatus();
+
+		uintr	m_hFrameBuffer;
+		uintr	m_hColorBuffer;
+		uintr	m_hDepthBuffer;
+		uintr	m_hStencilBuffer;
+	};
+}
+
+#endif

@@ -1,0 +1,251 @@
+// ----------------------------------------------------------------
+// File: mixer.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "soundserver.h"
+#include "mixer.h"
+
+using namespace NFramework;
+
+const int FixedPointScale = 16;
+
+#define ENABLE_INTERPOLATION
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CMixerChannel::CMixerChannel()
+{
+	m_Enabled	= false;
+	m_Reverse	= false;
+	m_Volume	= 128;
+	m_Position	= 0;
+	m_LoopStart = 0;
+	m_LoopEnd	= 0;
+	m_PlayMode	= ISoundServer::EPlayMode_Normal;
+}
+
+// ----------------------------------------------------------------
+// Name:		TriggSound
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::TriggSound(const CSoundSource &_SoundSource)
+{
+	m_Position		= 0;
+	m_pData			= _SoundSource.m_pData;
+	m_DataLength	= _SoundSource.m_DataLength;
+	m_Stereo		= _SoundSource.m_Stereo;
+	m_Volume		= _SoundSource.m_Volume;
+	m_PlayMode		= _SoundSource.m_PlayMode;
+	m_LoopStart		= _SoundSource.m_LoopStart;
+	m_LoopEnd		= _SoundSource.m_LoopEnd;
+	SetFrequency(_SoundSource.m_Frequency);
+	Enable();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetPosition
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetPosition(uint32 _Position)
+{
+	m_Position = uint64(Min(_Position, m_DataLength)) << FixedPointScale;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFrequency
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetFrequency(uint32 _Frequency)
+{
+	fp32 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
+	m_Speed = (_Frequency << FixedPointScale) / SampleRate;
+
+	if (m_Stereo)
+		m_Speed <<= 1;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetNextMonoData
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::GetNextMonoData(int16 &_rData)
+{
+#ifndef ENABLE_INTERPOLATION
+	_rData = (m_Volume * m_pData[m_Position >> FixedPointScale]) >> 7;
+#else
+	uint32 Position0 = m_Position >> FixedPointScale;
+	uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
+
+	fp32 Weight = fp32(m_Position & 0xFFFF) / 65536.0f;
+
+	_rData = int((m_pData[Position0] * (1.0f - Weight) + m_pData[Position1] * Weight) * m_Volume) >> 7;
+#endif
+
+	Advance();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetNextStereoData
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::GetNextStereoData(int16 &_rL, int16 &_rR)
+{
+	int Position = (m_Position >> FixedPointScale);
+
+	Assert(Position + 1 < m_DataLength);
+
+	_rL = (m_Volume * m_pData[Position]) >> 7;
+	_rR = (m_Volume * m_pData[Position + 1]) >> 7;
+
+	Advance();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetNextStereoData
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::Advance()
+{
+	if (m_Reverse)
+		m_Position -= m_Speed;
+	else
+		m_Position += m_Speed;
+
+	if (m_PlayMode == ISoundServer::EPlayMode_Loop)
+	{
+		if ((m_Position >> FixedPointScale) >= m_LoopEnd)
+			m_Position = uint64(m_LoopStart) << FixedPointScale;
+	}
+	else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
+	{
+		if (m_Reverse)
+		{
+			if ((m_Position >> FixedPointScale) <= m_LoopStart)
+			{
+				m_Position = (uint64(m_LoopStart) << FixedPointScale) + m_Speed;
+				m_Reverse = !m_Reverse;
+			}			
+		}
+		else
+		{
+			if ((m_Position >> FixedPointScale) >= m_LoopEnd)
+			{
+				m_Position = (uint64(m_LoopEnd) << FixedPointScale) - m_Speed;
+				m_Reverse = !m_Reverse;;
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		IsPlaying
+// Description: None
+// ----------------------------------------------------------------
+bool CMixerChannel::IsPlaying() const
+{
+	if (m_Enabled == false)
+		return false;
+
+	if (m_PlayMode != ISoundServer::EPlayMode_Normal)
+		return true;
+
+	if (m_Stereo)
+		return ((m_Position >> FixedPointScale) << 1) + 1 < m_DataLength;
+	else
+		return (m_Position >> FixedPointScale) < m_DataLength;
+}
+
+
+
+// ----------------------------------------------------------------
+// Name:		Init
+// Description: None
+// ----------------------------------------------------------------
+bool CMixer::Init(int _FormatChannels)
+{
+	switch (_FormatChannels)
+	{
+		case 1:
+			Mix = Mix1Ch;
+			break;
+
+		case 2:
+			Mix = Mix2Ch;
+			break;
+
+		default:
+			return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Mix1Ch
+// Description: Mono mixing
+// ----------------------------------------------------------------
+void CMixer::Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
+{
+	for (int i = 0; i < _Length; i++)
+	{
+		for (int j = 0; j < _NumVoices; j++)
+			if (_pVoices[j].IsPlaying())
+			{
+				if (_pVoices[j].m_Stereo)
+				{
+					int16 LData, RData;
+					_pVoices[j].GetNextStereoData(LData, RData);
+
+					_pOutput[i] += LData + RData;
+				}
+				else
+				{
+					int16 Data;
+					_pVoices[j].GetNextMonoData(Data);
+
+					_pOutput[i] += Data;
+				}
+
+				if (!_pVoices[j].IsPlaying())
+					_pVoices[j].Disable();
+			}
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		Mix2Ch
+// Description: None
+// ----------------------------------------------------------------
+void CMixer::Mix2Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
+{
+	for (int i = 0; i < _Length; i += 2)
+	{
+		for (int j = 0; j < _NumVoices; j++)
+			if (_pVoices[j].IsPlaying())
+			{
+				if (_pVoices[j].m_Stereo)
+				{
+					int16 LData, RData;
+					_pVoices[j].GetNextStereoData(LData, RData);
+
+					_pOutput[i] += LData;
+					_pOutput[i + 1] += RData;
+				}
+				else
+				{
+					int16 Data;
+					_pVoices[j].GetNextMonoData(Data);
+
+					_pOutput[i] += Data;
+					_pOutput[i + 1] += Data;
+				}
+
+				if (!_pVoices[j].IsPlaying())
+					_pVoices[j].Disable();
+			}
+	}
+}

@@ -1,0 +1,244 @@
+// ----------------------------------------------------------------
+// File: module_channel.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "soundserver.h"
+#include "module.h"
+#include "mixer.h"
+
+using namespace NFramework;
+
+extern uint16 PeriodTable[16][60];
+
+static int16 VibratoTable[64] = {
+	 0  ,  24,   49 ,  74 ,  97 ,  120,  141,  161,
+	 180,  197,  212,  224,  235,  244,  250,  253,
+	 255,  253,  250,  244,  235,  224,  212,  197,
+	 180,  161,  141,  120,  97 ,  74 ,  49 ,  24 ,
+	 0  ,  -24, -49 , -74,  -97 , -120, -141, -161,
+	-180, -197, -212, -224, -235, -244, -250, -253,
+	-255, -253, -250, -244, -235, -224, -212, -197,
+	-180, -161, -141, -120, -97 , -74 ,  -49, -24
+};
+
+// ----------------------------------------------------------------
+// Name:		Reset
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::Reset()
+{
+	m_pMixerChannel->m_Volume = 0;
+	m_pMixerChannel->m_Stereo = false;
+
+	m_VibratoPosition = 0;
+	m_VibratoSpeed = 0;
+	m_VibratoDepth = 0;
+
+	m_Instrument = -1;
+	m_FineTune = 0;
+	m_Period = 0;
+	m_SlideTo = 1;
+	m_SlideSpeed = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		TriggSample
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::TriggSample(CSample &_rSample)
+{
+	m_VibratoPosition = 0;
+
+	// Volume and Pitch is assumed to already been set
+	m_pMixerChannel->m_pData = _rSample.m_Data.LinearAddress();
+	m_pMixerChannel->m_DataLength = _rSample.m_Data.Length();
+	m_pMixerChannel->m_PlayMode = _rSample.m_PlayMode;
+	m_pMixerChannel->m_LoopStart = _rSample.m_LoopStart;
+	m_pMixerChannel->m_LoopEnd = _rSample.m_LoopEnd;
+	m_pMixerChannel->m_Position = 0;
+	m_pMixerChannel->Enable();
+}
+
+// ----------------------------------------------------------------
+// Name:		UpdatePeriod
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::UpdatePeriod(int _NewPeriod)
+{
+	m_pMixerChannel->SetFrequency(AmigaPeriodToHz(_NewPeriod));
+}
+
+// ----------------------------------------------------------------
+// Name:		ProcessEffect
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::ProcessEffect(int _Tick)
+{
+	// Effects
+	switch (m_Effect)
+	{
+		case EEffect_Arpeggio:
+			switch (_Tick % 3)
+			{
+				case 0:
+					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note]));
+					break;
+
+				case 1:
+					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note + (m_EffectParam >> 4)]));
+					break;
+
+				case 2:
+					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note + (m_EffectParam & 0xF)]));
+					break;
+			}
+
+			break;
+
+		case EEffect_SlideUp:
+			DoSlide(-m_EffectParam);
+			break;
+
+		case EEffect_SlideDown:
+			DoSlide(m_EffectParam);
+			break;
+
+		case EEffect_SlideTo:
+			DoSlideTo();
+			break;
+
+		case EEffect_VolumeSlide:
+			DoVolumeSlide();
+			break;
+
+		case EEffect_SlideTo_VolumeSlide:
+			DoSlideTo();
+			DoVolumeSlide();
+			break;
+
+		case EEffect_Vibrato_VolumeSlide:
+			DoVibrato();
+			DoVolumeSlide();
+			break;
+
+		case EEffect_Vibrato:
+			DoVibrato();
+			break;
+
+//		case EEffect_Tremolo:
+//			DoTremolo();
+//			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		InitSlideTo
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
+{
+	if (_Period)
+		m_SlideTo = _Period;
+
+	if (_Speed)
+		m_SlideSpeed = _Speed;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoSlideTo
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoSlideTo()
+{
+	if (m_Period < m_SlideTo)
+	{
+		m_Period += m_SlideSpeed;
+
+		if (m_Period > m_SlideTo)
+			m_Period = m_SlideTo;
+	}
+	else if (m_Period > m_SlideTo)
+	{
+		m_Period -= m_SlideSpeed;
+
+		if (m_Period < m_SlideTo)
+			m_Period = m_SlideTo;
+
+		if (m_Period < 1)
+			m_Period = 1;
+	}
+
+	UpdatePeriod(m_Period);
+}
+
+// ----------------------------------------------------------------
+// Name:		DoSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoSlide(int _Amount)
+{
+	m_Period += _Amount;
+	UpdatePeriod(m_Period);
+}
+
+// ----------------------------------------------------------------
+// Name:		DoVolumeSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoVolumeSlide()
+{
+	int Up = m_EffectParam >> 4;
+	int Down = m_EffectParam & 0xF;
+
+	if (Up > 0 && Down > 0)
+		return;
+
+	int Volume = Clamp(m_pMixerChannel->m_Volume + (Up - Down) * 2, 0, 128);
+
+	m_pMixerChannel->m_Volume = Volume;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitVibrato
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
+{
+	if (_Speed)
+		m_VibratoSpeed = _Speed;
+
+	if (_Depth)
+		m_VibratoDepth = _Depth;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoVibrato
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoVibrato()
+{
+	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+
+	UpdatePeriod(m_Period + Vibrato);
+
+	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoTremolo
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoTremolo()
+{
+	/*
+	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+
+	m_p
+
+	UpdatePeriod(m_Period + Vibrato);
+
+	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+	*/
+}
