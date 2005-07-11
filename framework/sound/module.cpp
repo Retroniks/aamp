@@ -126,9 +126,6 @@ uint16 PeriodTable[16][60] = {
 	 108 , 101 , 96  , 90  , 85  , 80  , 76  , 72  , 68  , 64  , 60  , 57 }
 };
 
-#include <foo/func/image.h>
-#include <foo/func/filestream.h>
-
 // ----------------------------------------------------------------
 // Name:		LoadSample
 // Description: None
@@ -421,16 +418,6 @@ bool CModule::Load(NFoo::CInputStream &_rStream)
 			m_Samples[i].m_Data[j] = Data << 7;
 		}
 	}
-
-	NFoo::CImage Image;
-	Image.Create(NFoo::CImage::CFormat(NFoo::CImage::EQuick_RGBi8, m_Samples[0].m_Data.Length(), 256));
-
-	Image.Clear();
-	
-	for (int i = 0; i < m_Samples[0].m_Data.Length(); i++)
-		Image.SetColor(i, (m_Samples[0].m_Data[i] >> 7) + 128, ~0);
-
-	Image.Write(NFoo::CFileWriter("e:/sample.tga"));
 
 	m_Playing = false;
 

@@ -25,7 +25,7 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	inline uint32 AmigaPeriodToHz(uint16 Period)
 	{
-		return 3579545.25 / Period;
+		return uint32(3579545.25f / Period);
 	}
 
 	//
