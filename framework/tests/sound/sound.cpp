@@ -33,13 +33,13 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->SetMixerVolume(0.5f);
 
 	CModule Mod;
-	NFoo::CFileReader File("/home/sunray/media/music/mods/paul.mod");
+	NFoo::CFileReader File("/home/sunray/media/music/mods/weather.xm");
 	
-	if (!Mod.Load(File))
+	if (!Mod.LoadXM(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;
-	}	
+	}
 	
 	pSoundServer->PlayModule(&Mod);
 

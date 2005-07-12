@@ -137,13 +137,15 @@ namespace NFramework
 		CModule();
 		~CModule();
 
-		bool							Load(NFoo::CInputStream &);
+		bool							LoadMOD(NFoo::CInputStream &);
+		bool							LoadXM(NFoo::CInputStream &);
 		void							Reset();
 		void							Start();
 		void							Stop();
 		void							NextPattern();
 		void							Player();
-		
+
+		bool							Loaded() const { return m_Loaded; }
 		int								TickFrequency() const { return m_TickFrequency; }
 
 	private:

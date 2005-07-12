@@ -215,8 +215,11 @@ CMixerChannel* CSoundServer_PortAudio::AllocateExtendedChannels(int _Num)
 // ----------------------------------------------------------------
 void CSoundServer_PortAudio::PlayModule(CModule *_pModule)
 {
-	m_pModule = _pModule;
-	m_pModule->Start();
+	if (_pModule && _pModule->Loaded())
+	{
+		m_pModule = _pModule;
+		m_pModule->Start();
+	}
 }
 
 // ----------------------------------------------------------------

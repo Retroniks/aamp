@@ -9,6 +9,8 @@
 			<file name="mixer.cpp"/>
    			<file name="module.h"/>
 			<file name="module.cpp"/>
+			<file name="module_xm.cpp"/>
+			<file name="module_mod.cpp"/>
 			<file name="module_channel.cpp"/>
 			<file name="soundserver.h"/>
 			<file name="soundserver.cpp"/>
@@ -19,6 +21,8 @@
 		<file name="sample.cpp"/>
 		<file name="mixer.cpp"/>
 		<file name="module.cpp"/>
+		<file name="module_xm.cpp"/>
+		<file name="module_mod.cpp"/>
 		<file name="module_channel.cpp"/>
 		<file name="soundserver.cpp"/>
 		<file name="portaudio/pa_lib.c"/>
