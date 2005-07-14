@@ -37,12 +37,6 @@
 			<file name="func/stringio.cpp"/>
 			<file name="func/timer.h"/>
 			<file name="func/timer.cpp"/>
-			<file name="func/pattern.h"/>
-			<file name="func/pattern.cpp"/>
-			<file name="func/lexer.h"/>
-			<file name="func/lexer.cpp"/>
-			<file name="func/parser.h"/>
-			<file name="func/parser.cpp"/>
 			<file name="func/normalcubemap.h"/>
 			<file name="func/normalcubemap.cpp"/>
 			<file name="func/resourceserver.h"/>
@@ -110,8 +104,6 @@
        	<file name="func/string.cpp"/>
 		<file name="func/stringio.cpp"/>
 		<file name="func/timer.cpp"/>
-		<file name="func/parser.cpp"/>
-		<file name="func/lexer.cpp"/>
 		<file name="func/normalcubemap.cpp"/>
 		<file name="func/resourceserver.cpp"/>
 

@@ -42,6 +42,7 @@ void CModule::CChannel::Reset()
 	m_Volume = 0;
 	m_SlideTo = 1;
 	m_SlideSpeed = 0;
+	m_SampleOffset = 0;
 }
 
 // ----------------------------------------------------------------
@@ -210,6 +211,10 @@ void CModule::CChannel::DoSlideTo()
 void CModule::CChannel::DoSlide(int _Amount)
 {
 	m_Period += _Amount;
+
+	if (m_Period < 1)
+		m_Period = 1;
+
 	UpdateMixerPeriod(m_Period);
 }
 
@@ -227,7 +232,8 @@ void CModule::CChannel::DoVolumeSlide()
 
 	int Volume = m_Volume + Up - Down;
 
-	UpdateMixerVolume(Volume);
+	m_Volume = Clamp(Volume, 0, 64);
+	UpdateMixerVolume(m_Volume);
 }
 
 // ----------------------------------------------------------------
@@ -250,8 +256,12 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 void CModule::CChannel::DoVibrato()
 {
 	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+	int Period = m_Period + Vibrato;
 
-	UpdateMixerPeriod(m_Period + Vibrato);
+	if (Period < 1)
+		Period = 1;
+
+	UpdateMixerPeriod(Period);
 
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
@@ -263,8 +273,9 @@ void CModule::CChannel::DoVibrato()
 void CModule::CChannel::DoTremolo()
 {
 	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+	int Volume = m_Volume + Vibrato;
 
-	UpdateMixerVolume(m_Volume + Vibrato);
+	UpdateMixerVolume(Clamp(Volume, 0, 64));
 
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }

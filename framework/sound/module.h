@@ -138,7 +138,10 @@ namespace NFramework
 			int8						m_Effect;
 			uint8						m_EffectParam;
 
+			uint16						m_SampleOffset;
+
 		private:
+
 			// Slide To
 			uint16						m_SlideTo;
 			uint8						m_SlideSpeed;

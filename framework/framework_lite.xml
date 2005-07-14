@@ -31,8 +31,6 @@
 			<file name="func/stringio.cpp"/>
 			<file name="func/timer.h"/>
 			<file name="func/timer.cpp"/>
-			<file name="func/pattern.h"/>
-			<file name="func/pattern.cpp"/>
 		</group>
 
         <group name="Math">

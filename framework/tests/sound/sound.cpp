@@ -17,6 +17,8 @@ public:
 	}
 };
 
+//#define PLAY_XM
+
 int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
@@ -30,24 +32,29 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(64);
+	pSoundServer->SetMixerVolume(48);
 
 	CModule Mod;
+
+#ifdef PLAY_XM
 	NFoo::CFileReader File("term.xm");
-	//NFoo::CFileReader File("e:/media/music/jogeir/tinytune.mod");
-	
 	if (!Mod.LoadXM(File))
+#else
+	NFoo::CFileReader File("popcorn7.mod");
+	if (!Mod.LoadMOD(File))
+#endif
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;
 	}
-	
+
 	pSoundServer->PlayModule(&Mod);
 
-	NFoo::Sleep(500);
-
 	while (1)
-		NFoo::Sleep(100);
+	{
+		NFoo::Sleep(600);
+		CLog::Write("%i Active Channels\n", pSoundServer->ActiveChannels());
+	}
 
 	pSoundServer->Halt();
 

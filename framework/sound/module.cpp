@@ -183,6 +183,9 @@ void CModule::Start()
 void CModule::Stop()
 {
 	m_Playing = false;
+
+	for (int i = 0; i < m_Channels.Length(); i++)
+		m_Channels[i].m_pMixerChannel->Disable();
 }
 
 // ----------------------------------------------------------------
@@ -203,7 +206,9 @@ void CModule::NextPattern()
 {
 	// End of song?
 	if (++m_PatternCounter >= m_SongLength)
-		m_Playing = false;
+	{
+		Stop();
+	}
 
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[m_PatternCounter];
@@ -257,6 +262,7 @@ void CModule::ProcessRow()
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
 		CChannel &rChannel = m_Channels[i];
+
 		int Period = 0;
 
 		rChannel.m_Effect = Note.m_Effect;
@@ -306,24 +312,36 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_FineSlideUp:
-				rChannel.m_Period -= EffectParam1;
+			{
+				int NewPeriod = rChannel.m_Period - EffectParam1;
+				rChannel.m_Period = Max(1, NewPeriod);
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 				break;
+			}
 
 			case EEffect_FineSlideDown:
-				rChannel.m_Period += EffectParam1;
+			{
+				int NewPeriod = rChannel.m_Period + EffectParam1;
+				rChannel.m_Period = Max(1, NewPeriod);
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 				break;
+			}
 
 			case EEffect_FineVolumeSlideUp:
-				rChannel.m_Volume += EffectParam1;
+			{
+				int NewVolume = rChannel.m_Volume + EffectParam1;
+				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
 				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
+			}
 
 			case EEffect_FineVolumeSlideDown:
-				rChannel.m_Volume -= EffectParam1;
+			{
+				int NewVolume = rChannel.m_Volume - EffectParam1;
+				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
 				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
+			}
 
 			case EEffect_Vibrato:
 			case EEffect_Tremolo:
@@ -331,7 +349,10 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SampleOffset:
-				rChannel.m_pMixerChannel->SetPosition(Note.m_EffectParam * 0x100);
+				if (Note.m_EffectParam)
+					rChannel.m_SampleOffset = Note.m_EffectParam * 0x100;
+
+				rChannel.m_pMixerChannel->SetPosition(rChannel.m_SampleOffset);
 				break;
 
 			case EEffect_SetFineTune:
@@ -341,7 +362,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetVolume:
-				rChannel.m_Volume = Note.m_EffectParam;
+				rChannel.m_Volume = Clamp(Note.m_EffectParam, 0, 64);
 				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 

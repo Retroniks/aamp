@@ -34,12 +34,9 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 	_rStream.ReadBE(LoopStart);
 	_rStream.ReadBE(LoopLength);
 
-	if (FineTune > 0xF)
-		return false;
-
 	// Assign
 	_rSample.m_Name	= Name;
-	_rSample.m_FineTune = FineTune;
+	_rSample.m_FineTune = FineTune & 0xF;
 	_rSample.m_Volume = Volume;
 	_rSample.m_Data.SetLength(Length * 2);
 	_rSample.m_LoopStart = LoopStart * 2;
@@ -133,6 +130,10 @@ static void ModEffectToInternal(CModule::CNote &_rNote)
 		case 0xE:
 			switch (_rNote.EffectParam0())
 			{
+				case 0x0:
+					_rNote.m_Effect = -1;
+					break;
+
 				case 0x1:
 					_rNote.m_Effect = CModule::EEffect_FineSlideUp;
 					break;
@@ -336,7 +337,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			int8 Data;
 			_rStream.Read(&Data, 1);
 
-			m_Samples[i].m_Data[j] = Data << 7;
+			m_Samples[i].m_Data[j] = Data << 8;
 		}
 	}
 
