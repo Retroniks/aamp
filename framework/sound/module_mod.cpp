@@ -17,7 +17,7 @@ extern uint16 PeriodTable[16][60];
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-static void LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
+static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 {
 	int8	Name[23] = { 0 };
 	uint16	Length;
@@ -34,6 +34,9 @@ static void LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 	_rStream.ReadBE(LoopStart);
 	_rStream.ReadBE(LoopLength);
 
+	if (FineTune > 0xF)
+		return false;
+
 	// Assign
 	_rSample.m_Name	= Name;
 	_rSample.m_FineTune = FineTune;
@@ -49,6 +52,8 @@ static void LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 		_rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
 	else
 		_rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -142,6 +147,10 @@ static void ModEffectToInternal(CModule::CNote &_rNote)
 
 				case 0x6:
 					_rNote.m_Effect = CModule::EEffect_PatternRepeat;
+					break;
+
+				case 0x9:
+					_rNote.m_Effect = CModule::EEffect_RetrigNote;
 					break;
 
 				case 0xA:
@@ -245,7 +254,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	m_Samples.SetLength(NumSamples);
 
 	for (int i = 0; i < m_Samples.Length(); i++)
-		LoadSample(_rStream, m_Samples[i]);
+		if (!LoadSample(_rStream, m_Samples[i]))
+			return false;
 
 	m_SongLength = _rStream.ReadBE<uint8>();
 	_rStream.ReadBE<uint8>();

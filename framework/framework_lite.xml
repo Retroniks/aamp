@@ -97,6 +97,5 @@
 		<input>lib.framework</input>
 
 		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>
-		<rawoutput condition="system.platform=win32">alleg.lib</rawoutput>
 	</chain>
 </project>

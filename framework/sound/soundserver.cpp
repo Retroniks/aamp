@@ -6,7 +6,6 @@
 
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
-#include <framework/func/vector.h>
 #include <framework/sound/portaudio/portaudio.h>
 #include "soundserver.h"
 #include "sample.h"
@@ -38,7 +37,7 @@ namespace
 		void							PlayModule(CModule *);
 		void							TriggSound(const CSoundSource &);
 
-		void							SetMixerVolume(fp32 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
+		void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
 		fp32							MixerVolume()													const	{ return m_MixerVolume; }
 		int								ActiveChannels()												const;
 
@@ -50,11 +49,11 @@ namespace
 
 		CModule*						m_pModule;
 		CMixer							m_Mixer;
-		TStaticVector<fp32>				m_MixBuffer;
-		fp32							m_MixerVolume;
+		TStaticVector<int32>			m_MixBuffer;
+		uint8							m_MixerVolume;
 
 		TStaticVector<CMixerChannel>	m_Channels;
-		TVector<CMixerChannel>			m_ExtendedChannels;
+		TStaticVector<CMixerChannel>	m_ExtendedChannels;
 
 		PortAudioStream*				m_pStream;
 	};
@@ -291,7 +290,7 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 	}
 
 	// Mixing
-	fp32 *pMixBuffer = m_MixBuffer.LinearAddress();
+	int32 *pMixBuffer = m_MixBuffer.LinearAddress();
 
 	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
 
@@ -302,5 +301,5 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 		(m_Mixer.*(m_Mixer.Mix))(pMixBuffer, m_SoundFormat.m_BufferSize, m_ExtendedChannels.LinearAddress(), m_ExtendedChannels.Length());
 
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-		*_pOutput++ = int16(Clamp(m_MixerVolume * *pMixBuffer++, -32767, 32768));
+		*_pOutput++ = int16(Clamp(m_MixerVolume * *pMixBuffer++ >> 7, -32768, 32767));
 }

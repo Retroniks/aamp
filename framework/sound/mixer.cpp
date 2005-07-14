@@ -212,7 +212,7 @@ bool CMixer::Init(int _FormatChannels)
 // Name:		Mix1Ch
 // Description: Mono mixing
 // ----------------------------------------------------------------
-void CMixer::Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
+void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
 	for (int i = 0; i < _Length; i++)
 	{
@@ -244,7 +244,7 @@ void CMixer::Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _N
 // Name:		Mix2Ch
 // Description: None
 // ----------------------------------------------------------------
-void CMixer::Mix2Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
+void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
 	for (int i = 0; i < _Length; i += 2)
 	{

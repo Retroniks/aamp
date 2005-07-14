@@ -58,6 +58,9 @@ namespace NFramework
 			EEffect_SetFineTune,
 			EEffect_SetVolume,
 			EEffect_SetSpeed,
+			EEffect_RetrigNote,
+			EEffect_NoteDelay,
+			EEffect_NoteCut,
 
 			EDummy
 		};
@@ -120,8 +123,9 @@ namespace NFramework
 			uint8						EffectParam0() const { return m_EffectParam >> 4; }
 			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
 
-			int8						m_Instrument;
+			int16						m_Instrument;
 			int16						m_Note;
+			int8						m_Volume;
 			int8						m_Effect;
 			uint8						m_EffectParam;
 		};

@@ -55,15 +55,15 @@ namespace NFramework
 	//
 	class CMixer
 	{
-		typedef void		(CMixer::*MixFunc)(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		typedef void		(CMixer::*MixFunc)(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
 
 	public:
 		bool				Init(int _FormatChannels);
 		MixFunc				Mix;
 
 	private:
-		void				Mix1Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
-		void				Mix2Ch(fp32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		void				Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		void				Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
 	};
 }
 

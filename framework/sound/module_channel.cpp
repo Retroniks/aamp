@@ -140,6 +140,19 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 //		case EEffect_Tremolo:
 //			DoTremolo();
 //			break;
+
+		case EEffect_RetrigNote:
+			if (_Tick % m_EffectParam == 0)
+				m_pMixerChannel->SetPosition(0);
+			break;
+
+		case EEffect_NoteDelay:
+			if (_Tick == m_EffectParam)
+				
+			break;
+
+		case EEffect_NoteCut:
+			break;
 	}
 }
 

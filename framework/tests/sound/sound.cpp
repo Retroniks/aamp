@@ -21,7 +21,7 @@ int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
-	
+
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
 	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
@@ -30,12 +30,13 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(0.5f);
+	pSoundServer->SetMixerVolume(64);
 
 	CModule Mod;
-	NFoo::CFileReader File("/home/sunray/media/music/mods/weather.xm");
+	//NFoo::CFileReader File("e:/media/music/mods/dd8bit.xm");
+	NFoo::CFileReader File("e:/media/music/jogeir/tinytune.mod");
 	
-	if (!Mod.LoadXM(File))
+	if (!Mod.LoadMOD(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;

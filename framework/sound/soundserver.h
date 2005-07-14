@@ -73,7 +73,7 @@ namespace NFramework
 		virtual void				PlayModule(CModule *)											pure;
 		virtual void				TriggSound(const CSoundSource &)								pure;
 
-		virtual void				SetMixerVolume(fp32)											pure;
+		virtual void				SetMixerVolume(uint8)											pure;
 		virtual fp32				MixerVolume()											const	pure;
 		virtual int					ActiveChannels()										const	pure;
 	
