@@ -65,6 +65,9 @@ namespace NFramework
 			EDummy
 		};
 
+		//
+		// 16-bit Sample
+		//
 		class CSample
 		{
 		public:
@@ -77,12 +80,42 @@ namespace NFramework
 			TStaticVector<int16>		m_Data;
 		};
 
+		//
+		// Instrument
+		//
+		class CInstrument
+		{
+		public:
+			TStaticVector<uint8>		m_VolEnvelopePoints;
+			TStaticVector<uint8>		m_PanEnvelopePoints;
+			uint8						m_VolSustainPoint;
+			uint8						m_VolLoopStart;
+			uint8						m_VolLoopEnd;
+			uint8						m_PanSustainPoint;
+			uint8						m_PanLoopStart;
+			uint8						m_PanLoopEnd;
+
+			uint8						m_VibType;
+			uint8						m_VibSweep;
+			uint8						m_VibDepth;
+			uint8						m_VibRate;
+
+			uint16						m_VolFadeout;
+
+			TStaticVector<CSample*>		m_Samples;
+		};
+
+		//
+		// Channel
+		//
 		class CChannel
 		{
 		public:
+			void						SetSample(CSample &);
+			void						Trigg();
+
 			void						Reset();
 			void						ProcessEffect(int);
-			void						TriggSample(CSample &);
 			void						UpdateMixerPeriod(int);
 			void						UpdateMixerVolume(int);
 
@@ -116,6 +149,9 @@ namespace NFramework
 			uint8						m_VibratoPosition;
 		};
 
+		//
+		// Note
+		//
 		class CNote
 		{
 		public:
@@ -130,6 +166,9 @@ namespace NFramework
 			uint8						m_EffectParam;
 		};
 
+		//
+		// Pattern
+		//
 		class CPattern
 		{
 		public:
@@ -160,6 +199,7 @@ namespace NFramework
 		//
 		bool							m_Loaded;
 		CString							m_Name;
+		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CSample>			m_Samples;
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;

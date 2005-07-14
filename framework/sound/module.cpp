@@ -11,7 +11,7 @@
 //  線 Vibrato
 //  線 Slide To Note + Volume Slide
 //  線 Slide To Note + Vibrato
-//  線 -Tremolo
+//  線 Tremolo
 //  線 Sample Offset
 //  線 Volume Slide
 //  線 Pattern Jump
@@ -23,9 +23,9 @@
 //  線 Fine Slide Down
 //  線 Set Fine Tune
 //  線 Pattern Repeat
-//  線 -Retrig Note
-//  線 -Note Cut
-//  線 -Note Delay
+//  線 Retrig Note
+//  線 Note Cut
+//  線 Note Delay
 //  線 Fine Volume Slide Up
 //  線 Fine Volume Slide Down
 //  線 Pattern Delay
@@ -285,8 +285,13 @@ void CModule::ProcessRow()
 				rChannel.m_Period = Period;
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 
-				if (rChannel.m_Instrument != -1)// && !(Note.m_Effect == 0xE && EffectParam0 == 0xD))
-					rChannel.TriggSample(m_Samples[rChannel.m_Instrument]);
+				if (rChannel.m_Instrument != -1)
+				{
+					rChannel.SetSample(m_Samples[rChannel.m_Instrument]);
+
+					if (Note.m_Effect != EEffect_NoteDelay)
+						rChannel.Trigg();
+				}
 			}
 		}
 
@@ -321,7 +326,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_Vibrato:
-			//case EEffect_Tremolo:
+			case EEffect_Tremolo:
 				rChannel.InitVibrato(EffectParam0, EffectParam1);
 				break;
 

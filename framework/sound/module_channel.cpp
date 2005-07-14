@@ -45,13 +45,11 @@ void CModule::CChannel::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		TriggSample
+// Name:		SetSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::TriggSample(CSample &_rSample)
+void CModule::CChannel::SetSample(CSample &_rSample)
 {
-	m_VibratoPosition = 0;
-
 	// Volume and Pitch is assumed to already been set
 	m_pMixerChannel->m_pData = _rSample.m_Data.LinearAddress();
 	m_pMixerChannel->m_DataLength = _rSample.m_Data.Length();
@@ -59,6 +57,15 @@ void CModule::CChannel::TriggSample(CSample &_rSample)
 	m_pMixerChannel->m_LoopStart = _rSample.m_LoopStart;
 	m_pMixerChannel->m_LoopEnd = _rSample.m_LoopEnd;
 	m_pMixerChannel->m_Position = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		Trigg
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::Trigg()
+{
+	m_VibratoPosition = 0;
 	m_pMixerChannel->Enable();
 }
 
@@ -137,9 +144,9 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 			DoVibrato();
 			break;
 
-//		case EEffect_Tremolo:
-//			DoTremolo();
-//			break;
+		case EEffect_Tremolo:
+			DoTremolo();
+			break;
 
 		case EEffect_RetrigNote:
 			if (_Tick % m_EffectParam == 0)
@@ -148,7 +155,7 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 
 		case EEffect_NoteDelay:
 			if (_Tick == m_EffectParam)
-				
+				m_pMixerChannel->Disable();
 			break;
 
 		case EEffect_NoteCut:
@@ -255,13 +262,9 @@ void CModule::CChannel::DoVibrato()
 // ----------------------------------------------------------------
 void CModule::CChannel::DoTremolo()
 {
-	/*
 	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
 
-	m_p
-
-	UpdatePeriod(m_Period + Vibrato);
+	UpdateMixerVolume(m_Volume + Vibrato);
 
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
-	*/
 }

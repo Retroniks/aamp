@@ -13,6 +13,21 @@ using namespace NFramework;
 
 extern uint16 PeriodTable[16][60];
 
+namespace
+{
+	struct SXMSample
+	{
+		uint32	m_DataLength;
+		uint32	m_LoopStart;
+		uint32	m_LoopLength;
+		uint8	m_Volume;
+		int8	m_FineTune;
+		uint8	m_Flags;
+		uint8	m_Panning;
+		uint8	m_RelativeNote;
+	};
+};
+
 // ----------------------------------------------------------------
 // Name:		XMEffectToInternal
 // Description: None
@@ -125,6 +140,116 @@ static void XMEffectToInternal(CModule::CNote &_rNote)
 }
 
 // ----------------------------------------------------------------
+// Name:		LoadInstrument
+// Description: None
+// ----------------------------------------------------------------
+static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
+{
+	uint32	InstrumentSize;
+	int8	InstrumentName[23];
+	int16	NumSamples = 0;
+
+	_rStream.ReadLE(InstrumentSize);
+	_rStream.Read(InstrumentName, 23);
+	_rStream.ReadLE(NumSamples);
+
+	if (NumSamples > 0)
+	{
+		_rInstrument.m_Samples.SetLength(NumSamples);
+
+		uint32 SampleHeaderSize;
+		uint8  SampleNumbers[96];
+		uint8  VolEnvelopePoints[48], PanEnvelopePoints[48];
+		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
+		uint8  VolType, PanType;
+		uint16 VolFadeout;
+
+		_rStream.ReadLE(SampleHeaderSize);
+		_rStream.Read(SampleNumbers, 96);
+		_rStream.Read(VolEnvelopePoints, 48);
+		_rStream.Read(PanEnvelopePoints, 48);
+		_rStream.ReadLE(NumVolEnvelopePoints);
+		_rStream.ReadLE(NumPanEnvelopePoints);
+		_rStream.ReadLE(_rInstrument.m_VolSustainPoint);
+		_rStream.ReadLE(_rInstrument.m_VolLoopStart);
+		_rStream.ReadLE(_rInstrument.m_VolLoopEnd);
+		_rStream.ReadLE(_rInstrument.m_PanSustainPoint);
+		_rStream.ReadLE(_rInstrument.m_PanLoopStart);
+		_rStream.ReadLE(_rInstrument.m_PanLoopEnd);
+		_rStream.ReadLE(VolType);
+		_rStream.ReadLE(PanType);
+		_rStream.ReadLE(_rInstrument.m_VibType);
+		_rStream.ReadLE(_rInstrument.m_VibSweep);
+		_rStream.ReadLE(_rInstrument.m_VibDepth);
+		_rStream.ReadLE(_rInstrument.m_VibRate);
+		_rStream.ReadLE(_rInstrument.m_VolFadeout);
+		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
+
+		// Volume Envelope
+		_rInstrument.m_VolEnvelopePoints.SetLength(NumVolEnvelopePoints);
+
+		for (int j = 0; j < NumVolEnvelopePoints; j++)
+			_rInstrument.m_VolEnvelopePoints[j] = VolEnvelopePoints[j];
+
+		// Panning Envelope
+		_rInstrument.m_PanEnvelopePoints.SetLength(NumPanEnvelopePoints);
+
+		for (int j = 0; j < NumPanEnvelopePoints; j++)
+			_rInstrument.m_PanEnvelopePoints[j] = PanEnvelopePoints[j];
+
+		TStaticVector<SXMSample> XMSamples(NumSamples);
+
+		// Samples
+		for (int j = 0; j < NumSamples; j++)
+		{
+			int8 SampleName[23] = { 0 };
+
+			_rStream.ReadLE(XMSamples[j].m_DataLength);
+			_rStream.ReadLE(XMSamples[j].m_LoopStart);
+			_rStream.ReadLE(XMSamples[j].m_LoopLength);
+			_rStream.ReadLE(XMSamples[j].m_Volume);
+			_rStream.ReadLE(XMSamples[j].m_FineTune);
+			_rStream.ReadLE(XMSamples[j].m_Flags);
+			_rStream.ReadLE(XMSamples[j].m_Panning);
+			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
+			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+			_rStream.Read(SampleName, 22);
+		}
+
+		// Sample Data
+		for (int j = 0; j < NumSamples; j++)
+		{
+			if (XMSamples[j].m_DataLength > 0)
+			{
+				int Bits = XMSamples[j].m_Flags & 16 ? 16 : 8;
+				int Bytes = XMSamples[j].m_DataLength;
+
+				_rInstrument.m_Samples[j] = new CModule::CSample;
+
+				if (Bits == 8)
+				{
+					int8 *pBuff = new int8 [Bytes];
+
+					_rStream.Read(pBuff, Bytes);
+					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes);
+
+					for (int k = 0; k < Bytes; k++)
+						_rInstrument.m_Samples[j]->m_Data[k] = pBuff[k] << 8;					}
+				else
+				{
+					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes / 2);
+					_rStream.Read(_rInstrument.m_Samples[j]->m_Data.LinearAddress(), Bytes);
+				}
+			}
+			else
+				_rInstrument.m_Samples[j] = 0x0;
+		}
+	}
+	else
+		NFoo::DebugBreak();
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadXM
 // Description: None
 // ----------------------------------------------------------------
@@ -188,12 +313,12 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);
 
-	uint32 PatternHeaderSize;
-	uint16 PatternLength;
-	uint16 PatternDataSize;
-
 	for (int i = 0; i < NumPatterns; i++)
 	{
+		uint32 PatternHeaderSize;
+		uint16 PatternLength;
+		uint16 PatternDataSize;
+
 		_rStream.ReadLE(PatternHeaderSize);
 		_rStream.ReadLE<uint8>();
 		_rStream.ReadLE(PatternLength);
@@ -247,78 +372,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	}
 
 	// Instruments
-	uint32 InstrumentSize;
+	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
-	{
-		int8 InstrumentName[23];
-		uint16 NumSamples = 0;
-
-		_rStream.ReadLE(InstrumentSize);
-		_rStream.Read(InstrumentName, 23);
-		_rStream.ReadLE(NumSamples);
-
-		if (NumSamples > 0)
-		{
-			uint32 SampleHeaderSize;
-			uint8  SampleNumbers[96];
-			uint8  VolEnvelopePoints[48], PanEnvelopePoints[48];
-			uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
-			uint8  VolSubstainPoint, VolLoopStart, VolLoopEnd;
-			uint8  PanSubstainPoint, PanLoopStart, PanLoopEnd;
-			uint8  VolType, PanType;
-			uint8  VibType, VibSweep, VibDepth, VibRate;
-			uint16 VolFadeout;
-
-			_rStream.ReadLE(SampleHeaderSize);
-			_rStream.Read(SampleNumbers, 96);
-			_rStream.Read(VolEnvelopePoints, 48);
-			_rStream.Read(PanEnvelopePoints, 48);
-			_rStream.ReadLE(NumVolEnvelopePoints);
-			_rStream.ReadLE(NumPanEnvelopePoints);
-			_rStream.ReadLE(VolSubstainPoint);
-			_rStream.ReadLE(VolLoopStart);
-			_rStream.ReadLE(VolLoopEnd);
-			_rStream.ReadLE(PanSubstainPoint);
-			_rStream.ReadLE(PanLoopStart);
-			_rStream.ReadLE(PanLoopEnd);
-			_rStream.ReadLE(VolType);
-			_rStream.ReadLE(PanType);
-			_rStream.ReadLE(VibType);
-			_rStream.ReadLE(VibSweep);
-			_rStream.ReadLE(VibDepth);
-			_rStream.ReadLE(VibRate);
-			_rStream.ReadLE(VolFadeout);
-			_rStream.ReadLE<uint32>();
-
-			for (int i = 0; i < NumSamples; i++)
-			{
-				uint32 Length;
-				uint32 LoopStart;
-				uint32 LoopLength;
-				uint8  Volume;
-				int8   FineTune;
-				uint8  Type;
-				uint8  Panning;
-				int8   RelNote;
-				int8   SampleName[23] = { 0 };
-
-				_rStream.ReadLE(Length);
-				_rStream.ReadLE(LoopStart);
-				_rStream.ReadLE(LoopLength);
-				_rStream.ReadLE(Volume);
-				_rStream.ReadLE(FineTune);
-				_rStream.ReadLE(Type);
-				_rStream.ReadLE(Panning);
-				_rStream.ReadLE(RelNote);
-				_rStream.ReadLE<uint8>();
-				_rStream.Read(SampleName, 22);
-
-
-				_rStream.Seek(Length, NFoo::CInputStream::ESeekCurrent);
-			}
-		}
-	}
+		LoadInstrument(_rStream, m_Instruments[i]);
 
 	return true;
 }

@@ -33,10 +33,10 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->SetMixerVolume(64);
 
 	CModule Mod;
-	//NFoo::CFileReader File("e:/media/music/mods/dd8bit.xm");
-	NFoo::CFileReader File("e:/media/music/jogeir/tinytune.mod");
+	NFoo::CFileReader File("term.xm");
+	//NFoo::CFileReader File("e:/media/music/jogeir/tinytune.mod");
 	
-	if (!Mod.LoadMOD(File))
+	if (!Mod.LoadXM(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;

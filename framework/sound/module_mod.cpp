@@ -98,9 +98,9 @@ static void ModEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_Vibrato_VolumeSlide;
 			break;
 
-//		case 0x7:
-//			_rNote.m_Effect = CModule::EEffect_Tremolo;
-//			break;
+		case 0x7:
+			_rNote.m_Effect = CModule::EEffect_Tremolo;
+			break;
 
 		case 0x8:
 			_rNote.m_Effect = CModule::EEffect_Pan;
@@ -159,6 +159,14 @@ static void ModEffectToInternal(CModule::CNote &_rNote)
 
 				case 0xB:
 					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
+					break;
+
+				case 0xC:
+					_rNote.m_Effect = CModule::EEffect_NoteCut;
+					break;
+
+				case 0xD:
+					_rNote.m_Effect = CModule::EEffect_NoteDelay;
 					break;
 
 				case 0xE:
