@@ -10,8 +10,6 @@
 
 using namespace NFramework;
 
-extern uint16 PeriodTable[16][60];
-
 static int16 VibratoTable[64] = {
 	 0  ,  24,   49 ,  74 ,  97 ,  120,  141,  161,
 	 180,  197,  212,  224,  235,  244,  250,  253,
@@ -22,6 +20,15 @@ static int16 VibratoTable[64] = {
 	-255, -253, -250, -244, -235, -224, -212, -197,
 	-180, -161, -141, -120, -97 , -74 ,  -49, -24
 };
+
+// ----------------------------------------------------------------
+// Name:		SetModule
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetModule(CModule *_pModule)
+{
+	m_pModule = _pModule;
+}
 
 // ----------------------------------------------------------------
 // Name:		Reset
@@ -38,7 +45,6 @@ void CModule::CChannel::Reset()
 	m_VibratoDepth = 0;
 
 	m_iInstrument = -1;
-	m_FineTune = 0;
 	m_Period = 0;
 	m_Volume = 0;
 	m_SlideTo = 1;
@@ -77,7 +83,7 @@ void CModule::CChannel::Trigg()
 // ----------------------------------------------------------------
 void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 {
-	m_pMixerChannel->SetFrequency(AmigaPeriodToHz(_NewPeriod));
+	m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(_NewPeriod));
 }
 
 // ----------------------------------------------------------------
@@ -102,15 +108,15 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 			switch (_Tick % 3)
 			{
 				case 0:
-					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note]));
+					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note, m_pSample->m_FineTune)));
 					break;
 
 				case 1:
-					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note + (m_EffectParam >> 4)]));
+					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note + (m_EffectParam >> 4), m_pSample->m_FineTune)));
 					break;
 
 				case 2:
-					m_pMixerChannel->SetFrequency(AmigaPeriodToHz(PeriodTable[m_FineTune][m_Note + (m_EffectParam & 0xF)]));
+					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note + (m_EffectParam & 0xF), m_pSample->m_FineTune)));
 					break;
 			}
 
@@ -186,14 +192,14 @@ void CModule::CChannel::DoSlideTo()
 {
 	if (m_Period < m_SlideTo)
 	{
-		m_Period += m_SlideSpeed;
+		m_Period += m_SlideSpeed << 2;
 
 		if (m_Period > m_SlideTo)
 			m_Period = m_SlideTo;
 	}
 	else if (m_Period > m_SlideTo)
 	{
-		m_Period -= m_SlideSpeed;
+		m_Period -= m_SlideSpeed << 2;
 
 		if (m_Period < m_SlideTo)
 			m_Period = m_SlideTo;

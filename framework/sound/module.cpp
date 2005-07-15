@@ -132,6 +132,7 @@ CModule::CModule()
 {
 	m_Loaded = false;
 	m_Playing = false;
+	m_PeriodType = -1;
 }
 
 // ----------------------------------------------------------------
@@ -153,7 +154,10 @@ void CModule::AllocateChannels(int _Num)
 	CMixerChannel *pChannels = ISoundServer::Instance().AllocateExtendedChannels(_Num);
 
 	for (int i = 0; i < _Num; i++)
+	{
+		m_Channels[i].SetModule(this);
 		m_Channels[i].m_pMixerChannel = pChannels + i;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -220,9 +224,7 @@ void CModule::NextPattern()
 {
 	// End of song?
 	if (++m_PatternCounter >= m_SongLength)
-	{
 		Stop();
-	}
 
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[m_PatternCounter];
@@ -255,6 +257,30 @@ void CModule::Player()
 }
 
 // ----------------------------------------------------------------
+// Name:		ComputePeriod
+// Description: None
+// ----------------------------------------------------------------
+int CModule::ComputePeriod(int Note, int FineTune)
+{
+	if (m_PeriodType == EPeriodType_Amiga)
+		return PeriodTable[FineTune][Note];
+	else
+		return 10*12*16*4 - Note*16*4 - FineTune/2;
+}
+
+// ----------------------------------------------------------------
+// Name:		ComputeFrequency
+// Description: None
+// ----------------------------------------------------------------
+int CModule::ComputeFrequency(int Period)
+{
+	if (m_PeriodType == EPeriodType_Amiga)
+		return uint32(3579545.25f / Period);
+	else
+		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4)));
+}
+
+// ----------------------------------------------------------------
 // Name:		ProcessRow
 // Description: None
 // ----------------------------------------------------------------
@@ -272,15 +298,13 @@ void CModule::ProcessRow()
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();
 	
-	CLog::Write("%i\n", m_CurrentRow);
-
 	// Process each channel/track
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
 		CChannel &rChannel = m_Channels[i];
 
-		int32 Period = 0;
+		int16 Period = 0;
 		uint8 EffectParam0 = Note.m_EffectParam >> 4;
 		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
 
@@ -292,17 +316,19 @@ void CModule::ProcessRow()
 			rChannel.m_iInstrument = Note.m_iInstrument;
 
 		// Has note?
-		if (Note.m_Note > 0)
+		if (Note.m_Note != -1)
 		{
 			// What sample is used to play this note on this instrument
 			rChannel.m_pSample = m_Instruments[rChannel.m_iInstrument].GetSampleForNote(Note.m_Note);
 
+			int RealNote = Note.m_Note + rChannel.m_pSample->m_RelativeNote;
+
 			// Calculate period value from note number and finetune
-			Period = PeriodTable[rChannel.m_FineTune][Note.m_Note];
+			Period = ComputePeriod(RealNote, rChannel.m_pSample->m_FineTune);
 
 			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_SlideTo_VolumeSlide)
 			{
-				rChannel.m_Note = Note.m_Note;
+				rChannel.m_Note = RealNote;
 				rChannel.m_Period = Period;
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 
@@ -319,8 +345,7 @@ void CModule::ProcessRow()
 		// Update volume if there is an instrument number
 		if (Note.m_iInstrument != -1 && rChannel.m_pSample)
 		{
-			rChannel.m_FineTune	= rChannel.m_pSample->m_FineTune;
-			rChannel.m_Volume	= rChannel.m_pSample->m_Volume;
+			rChannel.m_Volume = rChannel.m_pSample->m_Volume;
 			rChannel.UpdateMixerVolume(rChannel.m_Volume);
 		}
 

@@ -36,11 +36,14 @@ namespace
 // ----------------------------------------------------------------
 static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 {
+	if (_rNote.m_Effect == 0 && _rNote.m_EffectParam == 0)
+	{
+		_rNote.m_Effect = -1;
+		return;
+	}
+
 	switch (_rNote.m_Effect)
 	{
-		case -1:
-			return;
-		
 		case 0x0:
 			_rNote.m_Effect = CModule::EEffect_Arpeggio;
 			break;
@@ -69,9 +72,9 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_Vibrato_VolumeSlide;
 			break;
 
-//		case 0x7:
-//			_rNote.m_Effect = CModule::EEffect_Tremolo;
-//			break;
+		case 0x7:
+			_rNote.m_Effect = CModule::EEffect_Tremolo;
+			break;
 
 		case 0x8:
 			_rNote.m_Effect = CModule::EEffect_Pan;
@@ -132,15 +135,15 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					_rNote.m_Effect = CModule::EEffect_PatternDelay;
 					break;
 
-				//default:
-					//CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+				default:
+					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
-		//default:
-			//CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
+		default:
+			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
 	}
 }
 
@@ -177,7 +180,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	
 	StreamSampleOffset += InstrumentSize;
 
-	CLog::Write("Loading Instrument...\n  Name: '%s'\n  Num Samples: %i\n", InstrumentName, NumSamples);
+//	CLog::Write("Loading Instrument...\n  Name: '%s'\n  Num Samples: %i\n", InstrumentName, NumSamples);
 
 	if (NumSamples > 0)
 	{
@@ -247,7 +250,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
 
-			CLog::Write("  Sample Name: '%s', Size: %i b\n", SampleName, XMSamples[j].m_DataLength);
+//			CLog::Write("  Sample Name: '%s', Size: %i b\n", SampleName, XMSamples[j].m_DataLength);
 
 			if (XMSamples[j].m_DataLength > 1024*1024)
 				return false;
@@ -260,6 +263,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
 				pSample->m_FineTune = 0;
 				pSample->m_Volume = XMSamples[j].m_Volume;
+				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
 
 				// Looping
 				if (XMSamples[j].m_Flags & 1)
@@ -279,26 +283,32 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				int Bits = XMSamples[j].m_Flags & 16 ? 16 : 8;
 				int Bytes = XMSamples[j].m_DataLength;
 
+				CModule::CSample *pSample = _rInstrument.m_Samples[j];
+
 				if (Bits == 8)
 				{
 					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid this
 
 					_rStream.Read(pBuff, Bytes);
-					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes);
+					pSample->m_Data.SetLength(Bytes);
 
 					for (int k = 0; k < Bytes; k++)
-						_rInstrument.m_Samples[j]->m_Data[k] = pBuff[k] << 8;
+						pSample->m_Data[k] = pBuff[k] << 8;
 
 					SafeArrayDelete(pBuff);
 				}
 				else
 				{
-					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes / 2);
-					_rStream.Read(_rInstrument.m_Samples[j]->m_Data.LinearAddress(), Bytes);
+					pSample->m_Data.SetLength(Bytes / 2);
+					_rStream.Read(pSample->m_Data.LinearAddress(), Bytes);
+
+					// Fix loop points in 16 bit
+					pSample->m_LoopStart >>= 1;
+					pSample->m_LoopEnd >>= 1;
 				}
 
 				// Convert delta values
-				ConvertDeltaToPCM(_rInstrument.m_Samples[j]);
+				ConvertDeltaToPCM(pSample);
 			}
 		}
 	}
@@ -364,6 +374,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
+	m_SongLength = SongLength;
 
 	// Allocate Channels
 	AllocateChannels(NumChannels);
@@ -410,10 +421,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				uint8 Data;
 				CNote &rNote = m_Patterns[i].m_Notes[j];
 
-				int Note		= -1;
-				int Instrument	= -1;
+				int Note		= 0;
+				int Instrument	= 0;
 				int Volume		= 0;
-				int Effect		= -1;
+				int Effect		= 0;
 				int EffectParam = 0;
 
 				_rStream.ReadLE(Data);
@@ -442,7 +453,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				}
 
 				if (Note == 97)
-					Note = -1;
+					Note = 0;
 
 				if (Instrument > 0x80)
 					Instrument = 0;
@@ -465,7 +476,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
-	int i = 11;
+	/*
+	int i = 3;
 	int s = 0;
 
 	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])
@@ -474,11 +486,18 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		Sound.m_DataLength = m_Instruments[i].m_Samples[s]->m_Data.Length();
 		Sound.m_pData = m_Instruments[i].m_Samples[s]->m_Data.LinearAddress();
 		Sound.m_Frequency = 20000;
+		Sound.m_LoopStart = m_Instruments[i].m_Samples[s]->m_LoopStart;
+		Sound.m_LoopEnd = m_Instruments[i].m_Samples[s]->m_LoopEnd;
+		Sound.m_PlayMode = m_Instruments[i].m_Samples[s]->m_PlayMode;
 
 		ISoundServer::Instance().TriggSound(Sound);
 	}
+	*/
+
+	m_PeriodType = EPeriodType_Linear;
 
 	m_Loaded = true;
+	m_Playing = false;
 
 	return true;
 }

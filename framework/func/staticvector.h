@@ -187,6 +187,7 @@ namespace NFramework
 		//
 		void Resize(int _NewLength)
 		{
+			/*
 			if (_NewLength <= 0)
 			{
 				Clear();
@@ -202,6 +203,14 @@ namespace NFramework
 
 				SafeArrayDelete(m_pData);
 				m_pData = pTempBuffer;
+				m_Length = _NewLength;
+			}
+			*/
+			Clear();
+
+			if (_NewLength > 0)
+			{
+				m_pData = new T [_NewLength];
 				m_Length = _NewLength;
 			}
 		}

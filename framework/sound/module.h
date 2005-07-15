@@ -19,15 +19,6 @@ namespace NFoo
 
 namespace NFramework
 {
-	// ----------------------------------------------------------------
-	// Name:		AmigaPeriodToHz
-	// Description: None
-	// ----------------------------------------------------------------
-	inline uint32 AmigaPeriodToHz(uint16 Period)
-	{
-		return uint32(3579545.25f / Period);
-	}
-
 	//
 	// mod/xm Module
 	//
@@ -73,6 +64,7 @@ namespace NFramework
 		{
 		public:
 			CString						m_Name;
+			int8						m_RelativeNote;
 			int8						m_FineTune;
 			uint8						m_Volume;
 			uint8						m_PlayMode;
@@ -118,6 +110,7 @@ namespace NFramework
 		class CChannel
 		{
 		public:
+			void						SetModule(CModule *_pModule);
 			void						SetSample(CSample *);
 			void						Trigg();
 
@@ -137,18 +130,17 @@ namespace NFramework
 
 			CMixerChannel*				m_pMixerChannel;
 
-			int8						m_iInstrument;			// Last used instrument
+			int16						m_iInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
-			uint8						m_FineTune;				// Finetune (usually same as the samples finetune)
 			uint8						m_Volume;
 			int16						m_Period;
 			int8						m_Effect;
 			uint8						m_EffectParam;
-
-			uint16						m_SampleOffset;
+			uint16						m_SampleOffset;			// Last used sample offset
 
 		private:
+			CModule*					m_pModule;
 
 			// Slide To
 			uint16						m_SlideTo;
@@ -187,6 +179,8 @@ namespace NFramework
 			uint8						m_Length;
 		};
 
+		friend class					CChannel;
+
 
 		CModule();
 		~CModule();
@@ -209,6 +203,9 @@ namespace NFramework
 		void							ProcessRow();
 		void							ProcessEffects();
 
+		int								ComputePeriod(int Note, int FineTune);
+		int								ComputeFrequency(int Period);
+
 		//
 		bool							m_Loaded;
 		CString							m_Name;
@@ -216,6 +213,7 @@ namespace NFramework
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
 		TStaticVector<uint8>			m_PatternOrders;
+		int8							m_PeriodType;
 
 		int16							m_PatternRepeatStart;
 		int16							m_PatternRepeatCount;

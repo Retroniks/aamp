@@ -50,6 +50,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_Data.SetLength(Length * 2);
 	rSample.m_LoopStart = LoopStart * 2;
 	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2;
+	rSample.m_RelativeNote = 0;
 
 	if (rSample.m_LoopEnd > rSample.m_Data.Length())
 		rSample.m_LoopEnd = rSample.m_Data.Length();
@@ -330,6 +331,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 				else
 					CLog::Write("  *** warning: no matching note found for period '%d'\n", rNote.m_Note);
 			}
+			else
+				rNote.m_Note = -1;
 		}
 	}
 
@@ -347,6 +350,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 
 	m_InitialSpeed = 6;
 	m_InitialBPM = 125;
+	m_PeriodType = EPeriodType_Amiga;
 
 	m_Loaded = true;
 	m_Playing = false;

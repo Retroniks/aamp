@@ -195,7 +195,7 @@ bool CMixerChannel::IsPlaying() const
 bool CMixer::Init(int _FormatChannels)
 {
 #ifdef ENABLE_INTERPOLATION
-	CLog::Write("  þ Linear Interpolation is enabled\n");
+	CLog::Write("  - Linear Interpolation is enabled\n");
 #endif
 
 	switch (_FormatChannels)

@@ -32,7 +32,7 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(48);
+	pSoundServer->SetMixerVolume(16);
 
 	CModule Mod;
 
