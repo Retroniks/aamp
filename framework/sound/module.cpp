@@ -272,31 +272,30 @@ void CModule::ProcessRow()
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();
 
+	// Process each channel/track
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
 		CChannel &rChannel = m_Channels[i];
 
-		int Period = 0;
+		int32 Period = 0;
+		uint8 EffectParam0 = Note.m_EffectParam >> 4;
+		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
 
 		rChannel.m_Effect = Note.m_Effect;
 		rChannel.m_EffectParam = Note.m_EffectParam;
 
-		uint8 EffectParam0 = Note.m_EffectParam >> 4;
-		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
-
 		// Has instrument number?
-		if (Note.m_Instrument != -1)
-		{
-			rChannel.m_Instrument = Note.m_Instrument;
-			rChannel.m_FineTune = m_Samples[Note.m_Instrument].m_FineTune;
-			rChannel.m_Volume = m_Samples[Note.m_Instrument].m_Volume;
-			rChannel.UpdateMixerVolume(rChannel.m_Volume);
-		}
+		if (Note.m_iInstrument != -1)
+			rChannel.m_iInstrument = Note.m_iInstrument;
 
 		// Has note?
 		if (Note.m_Note > 0)
 		{
+			// What sample is used to play this note on this instrument
+			rChannel.m_pSample = m_Instruments[rChannel.m_iInstrument].GetSampleForNote(Note.m_Note);
+
+			// Calculate period value from note number and finetune
 			Period = PeriodTable[rChannel.m_FineTune][Note.m_Note];
 
 			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_SlideTo_VolumeSlide)
@@ -305,9 +304,9 @@ void CModule::ProcessRow()
 				rChannel.m_Period = Period;
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
 
-				if (rChannel.m_Instrument != -1)
+				if (rChannel.m_iInstrument != -1)
 				{
-					rChannel.SetSample(m_Samples[rChannel.m_Instrument]);
+					rChannel.SetSample(rChannel.m_pSample);
 
 					if (Note.m_Effect != EEffect_NoteDelay)
 						rChannel.Trigg();
@@ -315,12 +314,17 @@ void CModule::ProcessRow()
 			}
 		}
 
-		// Effects
+		// Update volume if there is an instrument number
+		if (Note.m_iInstrument != -1)
+		{
+			rChannel.m_FineTune	= rChannel.m_pSample->m_FineTune;
+			rChannel.m_Volume	= rChannel.m_pSample->m_Volume;
+			rChannel.UpdateMixerVolume(rChannel.m_Volume);
+		}
+
+		// Update note effects and init tick effects
 		switch (Note.m_Effect)
 		{
-			case EEffect_Arpeggio:
-				break;
-
 			case EEffect_SlideTo:
 				rChannel.InitSlideTo(Period, Note.m_EffectParam);
 				break;
@@ -370,8 +374,8 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetFineTune:
-				if (Note.m_Instrument != -1)
-					m_Samples[Note.m_Instrument].m_FineTune = EffectParam1;					
+				if (Note.m_iInstrument != -1) // only set finetune when instrument number is available?
+					rChannel.m_pSample->m_FineTune = EffectParam1;					
 
 				break;
 

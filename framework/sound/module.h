@@ -86,7 +86,9 @@ namespace NFramework
 		class CInstrument
 		{
 		public:
-			uint8						m_SampleNumbers[96];
+			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
+
+			uint8						m_SampleTable[96];
 			TStaticVector<CSample*>		m_Samples;
 
 			TStaticVector<uint8>		m_VolEnvelopePoints;
@@ -111,7 +113,7 @@ namespace NFramework
 		class CChannel
 		{
 		public:
-			void						SetSample(CSample &);
+			void						SetSample(CSample *);
 			void						Trigg();
 
 			void						Reset();
@@ -130,9 +132,10 @@ namespace NFramework
 
 			CMixerChannel*				m_pMixerChannel;
 
-			int8						m_Instrument;
-			uint8						m_Note;
-			uint8						m_FineTune;
+			int8						m_iInstrument;			// Last used instrument
+			CSample*					m_pSample;				// Last used sample
+			uint8						m_Note;					// Last played note
+			uint8						m_FineTune;				// Finetune (usually same as the samples finetune)
 			uint8						m_Volume;
 			int16						m_Period;
 			int8						m_Effect;
@@ -162,7 +165,7 @@ namespace NFramework
 			uint8						EffectParam0() const { return m_EffectParam >> 4; }
 			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
 
-			int16						m_Instrument;
+			int16						m_iInstrument;
 			int16						m_Note;
 			int8						m_Volume;
 			int8						m_Effect;

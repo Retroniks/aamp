@@ -11,7 +11,6 @@
 
 namespace NFramework
 {
-	class CSample;
 	class CModule;
 	class CMixerChannel;
 

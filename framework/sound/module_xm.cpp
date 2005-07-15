@@ -180,7 +180,7 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		uint8  VolType, PanType;
 
 		_rStream.ReadLE(SampleHeaderSize);
-		_rStream.Read(_rInstrument.m_SampleNumbers, 96);
+		_rStream.Read(_rInstrument.m_SampleTable, 96);
 		_rStream.Read(VolEnvelopePoints, 48);
 		_rStream.Read(PanEnvelopePoints, 48);
 		_rStream.ReadLE(NumVolEnvelopePoints);
@@ -217,6 +217,8 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 		for (int j = 0; j < NumSamples; j++)
 		{
+			CModule::CSample *pSample = _rInstrument.m_Samples[j];
+
 			int8 SampleName[23] = { 0 };
 
 			_rStream.ReadLE(XMSamples[j].m_DataLength);
@@ -229,6 +231,19 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
+
+			pSample->m_LoopStart = XMSamples[j].m_LoopStart;
+			pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
+			pSample->m_FineTune = 0;
+			pSample->m_Volume = XMSamples[j].m_Volume;
+
+			// Looping
+			if (XMSamples[j].m_Flags & 1)
+				pSample->m_PlayMode = ISoundServer::EPlayMode_Loop;
+			else if (XMSamples[j].m_Flags & 2)
+				pSample->m_PlayMode = ISoundServer::EPlayMode_PingPong;
+			else
+				pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
 		}
 
 		// Sample Data

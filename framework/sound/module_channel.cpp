@@ -31,12 +31,13 @@ void CModule::CChannel::Reset()
 {
 	m_pMixerChannel->m_Volume = 0;
 	m_pMixerChannel->m_Stereo = false;
+	m_pSample = 0x0;
 
 	m_VibratoPosition = 0;
 	m_VibratoSpeed = 0;
 	m_VibratoDepth = 0;
 
-	m_Instrument = -1;
+	m_iInstrument = -1;
 	m_FineTune = 0;
 	m_Period = 0;
 	m_Volume = 0;
@@ -49,15 +50,15 @@ void CModule::CChannel::Reset()
 // Name:		SetSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetSample(CSample &_rSample)
+void CModule::CChannel::SetSample(CSample *_pSample)
 {
 	// Volume and Pitch is assumed to already been set
-	m_pMixerChannel->m_pData = _rSample.m_Data.LinearAddress();
-	m_pMixerChannel->m_DataLength = _rSample.m_Data.Length();
-	m_pMixerChannel->m_PlayMode = _rSample.m_PlayMode;
-	m_pMixerChannel->m_LoopStart = _rSample.m_LoopStart;
-	m_pMixerChannel->m_LoopEnd = _rSample.m_LoopEnd;
-	m_pMixerChannel->m_Position = 0;
+	m_pMixerChannel->m_pData		= _pSample->m_Data.LinearAddress();
+	m_pMixerChannel->m_DataLength	= _pSample->m_Data.Length();
+	m_pMixerChannel->m_PlayMode		= _pSample->m_PlayMode;
+	m_pMixerChannel->m_LoopStart	= _pSample->m_LoopStart;
+	m_pMixerChannel->m_LoopEnd		= _pSample->m_LoopEnd;
+	m_pMixerChannel->m_Position		= 0;
 }
 
 // ----------------------------------------------------------------

@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/string.h>
+#include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include "module.h"
@@ -17,8 +18,16 @@ extern uint16 PeriodTable[16][60];
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
+static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
 {
+	// All mod-instruments has one sample
+	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
+
+	NFoo::MemorySet(_rInstrument.m_SampleTable, 0, 96);
+
+	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
+
+	//
 	int8	Name[23] = { 0 };
 	uint16	Length;
 	uint8	Volume;
@@ -35,20 +44,20 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CSample &_rSample)
 	_rStream.ReadBE(LoopLength);
 
 	// Assign
-	_rSample.m_Name	= Name;
-	_rSample.m_FineTune = FineTune & 0xF;
-	_rSample.m_Volume = Volume;
-	_rSample.m_Data.SetLength(Length * 2);
-	_rSample.m_LoopStart = LoopStart * 2;
-	_rSample.m_LoopEnd = _rSample.m_LoopStart + LoopLength * 2;
+	rSample.m_Name	= Name;
+	rSample.m_FineTune = FineTune & 0xF;
+	rSample.m_Volume = Volume;
+	rSample.m_Data.SetLength(Length * 2);
+	rSample.m_LoopStart = LoopStart * 2;
+	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2;
 
-	if (_rSample.m_LoopEnd > _rSample.m_Data.Length())
-		_rSample.m_LoopEnd = _rSample.m_Data.Length();
+	if (rSample.m_LoopEnd > rSample.m_Data.Length())
+		rSample.m_LoopEnd = rSample.m_Data.Length();
 
 	if (LoopLength > 2)
-		_rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
+		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
 	else
-		_rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
+		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
 
 	return true;
 }
@@ -255,10 +264,10 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	m_Name = Name;
 
 	// Samples
-	m_Samples.SetLength(NumSamples);
+	m_Instruments.SetLength(NumSamples);
 
-	for (int i = 0; i < m_Samples.Length(); i++)
-		if (!LoadSample(_rStream, m_Samples[i]))
+	for (int i = 0; i < m_Instruments.Length(); i++)
+		if (!LoadSample(_rStream, m_Instruments[i]))
 			return false;
 
 	m_SongLength = _rStream.ReadBE<uint8>();
@@ -296,7 +305,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			uint8 Bytes[4];
 			_rStream.Read(Bytes, 4);
 
-			rNote.m_Instrument = (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
+			rNote.m_iInstrument = (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
 			rNote.m_Note = ((Bytes[0] & 0xF) << 8) + Bytes[1];
 			rNote.m_Effect = Bytes[2] & 0xF;
 			rNote.m_EffectParam = Bytes[3];
@@ -325,14 +334,14 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	}
 
 	// Sample Data
-	for (int i = 0; i < m_Samples.Length(); i++)
+	for (int i = 0; i < m_Instruments.Length(); i++)
 	{
-		for (int j = 0; j < m_Samples[i].m_Data.Length(); j++)
+		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_Data.Length(); j++)
 		{
 			int8 Data;
 			_rStream.Read(&Data, 1);
 
-			m_Samples[i].m_Data[j] = Data << 8;
+			m_Instruments[i].m_Samples[0]->m_Data[j] = Data << 8;
 		}
 	}
 
