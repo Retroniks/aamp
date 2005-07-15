@@ -106,7 +106,7 @@ void CSoundServer_PortAudio::InitMixer()
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize);
 
 	m_Mixer.Init(m_SoundFormat.m_Channels);
-	m_MixerVolume = 1.0f;
+	m_MixerVolume = 128;
 }
 
 // ----------------------------------------------------------------
