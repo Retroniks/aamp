@@ -217,8 +217,6 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 		for (int j = 0; j < NumSamples; j++)
 		{
-			CModule::CSample *pSample = _rInstrument.m_Samples[j];
-
 			int8 SampleName[23] = { 0 };
 
 			_rStream.ReadLE(XMSamples[j].m_DataLength);
@@ -232,18 +230,25 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
 
-			pSample->m_LoopStart = XMSamples[j].m_LoopStart;
-			pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
-			pSample->m_FineTune = 0;
-			pSample->m_Volume = XMSamples[j].m_Volume;
+			CLog::Write("Sample Name: '%s', Size: %i kb\n", SampleName, XMSamples[j].m_DataLength / 1024);
 
-			// Looping
-			if (XMSamples[j].m_Flags & 1)
-				pSample->m_PlayMode = ISoundServer::EPlayMode_Loop;
-			else if (XMSamples[j].m_Flags & 2)
-				pSample->m_PlayMode = ISoundServer::EPlayMode_PingPong;
-			else
-				pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
+			if (XMSamples[j].m_DataLength > 0)
+			{
+				CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
+
+				pSample->m_LoopStart = XMSamples[j].m_LoopStart;
+				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
+				pSample->m_FineTune = 0;
+				pSample->m_Volume = XMSamples[j].m_Volume;
+
+				// Looping
+				if (XMSamples[j].m_Flags & 1)
+					pSample->m_PlayMode = ISoundServer::EPlayMode_Loop;
+				else if (XMSamples[j].m_Flags & 2)
+					pSample->m_PlayMode = ISoundServer::EPlayMode_PingPong;
+				else
+					pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
+			}
 		}
 
 		// Sample Data
@@ -254,17 +259,17 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				int Bits = XMSamples[j].m_Flags & 16 ? 16 : 8;
 				int Bytes = XMSamples[j].m_DataLength;
 
-				_rInstrument.m_Samples[j] = new CModule::CSample;
-
 				if (Bits == 8)
 				{
-					int8 *pBuff = new int8 [Bytes];
+					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid this
 
 					_rStream.Read(pBuff, Bytes);
 					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes);
 
 					for (int k = 0; k < Bytes; k++)
 						_rInstrument.m_Samples[j]->m_Data[k] = pBuff[k] << 8;
+
+					SafeArrayDelete(pBuff);
 				}
 				else
 				{
@@ -422,8 +427,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	for (int i = 0; i < NumInstruments; i++)
 		LoadInstrument(_rStream, m_Instruments[i]);
 
-	/*
-	int i = 4;
+	int i = 11;
 	int s = 0;
 
 	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])
@@ -435,9 +439,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 		ISoundServer::Instance().TriggSound(Sound);
 	}
-	*/
 
-	m_Loaded = true;
+	//m_Loaded = true;
 
 	return true;
 }
