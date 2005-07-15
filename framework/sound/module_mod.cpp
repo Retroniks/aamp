@@ -63,10 +63,10 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 }
 
 // ----------------------------------------------------------------
-// Name:		ModEffectToInternal
+// Name:		ConvertModEffectToInternal
 // Description: None
 // ----------------------------------------------------------------
-static void ModEffectToInternal(CModule::CNote &_rNote)
+static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 {
 	if (_rNote.m_Effect == 0 && _rNote.m_EffectParam == 0)
 	{
@@ -311,7 +311,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			rNote.m_EffectParam = Bytes[3];
 
 			// Convert effects
-			ModEffectToInternal(rNote);
+			ConvertModEffectToInternal(rNote);
 
 			// Convert amiga period to note
 			if (rNote.m_Note > 0)

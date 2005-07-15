@@ -271,6 +271,8 @@ void CModule::ProcessRow()
 	uint16	PostEffectParam = 0;
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();
+	
+	CLog::Write("%i\n", m_CurrentRow);
 
 	// Process each channel/track
 	for (int i = 0; i < m_Channels.Length(); i++)

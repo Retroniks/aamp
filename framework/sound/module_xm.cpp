@@ -31,13 +31,16 @@ namespace
 };
 
 // ----------------------------------------------------------------
-// Name:		XMEffectToInternal
+// Name:		ConvertXMEffectToInternal
 // Description: None
 // ----------------------------------------------------------------
-static void XMEffectToInternal(CModule::CNote &_rNote)
+static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 {
 	switch (_rNote.m_Effect)
 	{
+		case -1:
+			return;
+		
 		case 0x0:
 			_rNote.m_Effect = CModule::EEffect_Arpeggio;
 			break;
@@ -129,15 +132,15 @@ static void XMEffectToInternal(CModule::CNote &_rNote)
 					_rNote.m_Effect = CModule::EEffect_PatternDelay;
 					break;
 
-				default:
-					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+				//default:
+					//CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
-		default:
-			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
+		//default:
+			//CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
 	}
 }
 
@@ -163,17 +166,18 @@ static void ConvertDeltaToPCM(CModule::CSample *_pSample)
 static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
 {
 	uint32	InstrumentSize;
-	int8	InstrumentName[23];
+	int8	InstrumentName[23] = { 0 };
 	int16	NumSamples = 0;
 
 	uint32 StreamSampleOffset = _rStream.GetPosition();
 	_rStream.ReadLE(InstrumentSize);
-	_rStream.Read(InstrumentName, 23);
+	_rStream.Read(InstrumentName, 22);
+	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 	_rStream.ReadLE(NumSamples);
 	
 	StreamSampleOffset += InstrumentSize;
 
-	CLog::Write("Loading Instrument...\n  Name: %s\n  Num Samples: %i\n", InstrumentName, NumSamples);
+	CLog::Write("Loading Instrument...\n  Name: '%s'\n  Num Samples: %i\n", InstrumentName, NumSamples);
 
 	if (NumSamples > 0)
 	{
@@ -448,6 +452,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				rNote.m_Volume = Volume;
 				rNote.m_Effect = Effect;
 				rNote.m_EffectParam = EffectParam;
+				
+				ConvertXMEffectToInternal(rNote);
 			}
 		}
 	}
@@ -459,7 +465,6 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
-	/*
 	int i = 11;
 	int s = 0;
 
@@ -472,7 +477,6 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 		ISoundServer::Instance().TriggSound(Sound);
 	}
-	*/
 
 	m_Loaded = true;
 
