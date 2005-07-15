@@ -9,6 +9,8 @@
 #include <framework/base/log.h>
 #include "module.h"
 
+#include "soundserver.h"
+
 using namespace NFramework;
 
 extern uint16 PeriodTable[16][60];
@@ -140,6 +142,21 @@ static void XMEffectToInternal(CModule::CNote &_rNote)
 }
 
 // ----------------------------------------------------------------
+// Name:		ConvertDeltaToPCM
+// Description: None
+// ----------------------------------------------------------------
+static void ConvertDeltaToPCM(CModule::CSample *_pSample)
+{
+	int16 PCM = 0;
+
+	for (int i = 0; i < _pSample->m_Data.Length(); i++)
+	{
+		PCM += _pSample->m_Data[i];
+		_pSample->m_Data[i] = PCM;
+	}
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
@@ -155,17 +172,15 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 	if (NumSamples > 0)
 	{
-		_rInstrument.m_Samples.SetLength(NumSamples);
+		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
 
 		uint32 SampleHeaderSize;
-		uint8  SampleNumbers[96];
 		uint8  VolEnvelopePoints[48], PanEnvelopePoints[48];
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
 		uint8  VolType, PanType;
-		uint16 VolFadeout;
 
 		_rStream.ReadLE(SampleHeaderSize);
-		_rStream.Read(SampleNumbers, 96);
+		_rStream.Read(_rInstrument.m_SampleNumbers, 96);
 		_rStream.Read(VolEnvelopePoints, 48);
 		_rStream.Read(PanEnvelopePoints, 48);
 		_rStream.ReadLE(NumVolEnvelopePoints);
@@ -197,9 +212,9 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		for (int j = 0; j < NumPanEnvelopePoints; j++)
 			_rInstrument.m_PanEnvelopePoints[j] = PanEnvelopePoints[j];
 
+		// Samples
 		TStaticVector<SXMSample> XMSamples(NumSamples);
 
-		// Samples
 		for (int j = 0; j < NumSamples; j++)
 		{
 			int8 SampleName[23] = { 0 };
@@ -234,15 +249,17 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes);
 
 					for (int k = 0; k < Bytes; k++)
-						_rInstrument.m_Samples[j]->m_Data[k] = pBuff[k] << 8;					}
+						_rInstrument.m_Samples[j]->m_Data[k] = pBuff[k] << 8;
+				}
 				else
 				{
 					_rInstrument.m_Samples[j]->m_Data.SetLength(Bytes / 2);
 					_rStream.Read(_rInstrument.m_Samples[j]->m_Data.LinearAddress(), Bytes);
 				}
+
+				// Convert delta values
+				ConvertDeltaToPCM(_rInstrument.m_Samples[j]);
 			}
-			else
-				_rInstrument.m_Samples[j] = 0x0;
 		}
 	}
 	else
@@ -297,6 +314,16 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(Speed);
 	_rStream.ReadLE(BPM);
 
+	CLog::Write("Channels: %i\n", NumChannels);
+	CLog::Write("Speed: %i\n", Speed);
+	CLog::Write("BPM: %i\n", BPM);
+
+	m_InitialSpeed = Speed;
+	m_InitialBPM = BPM;
+
+	// Allocate Channels
+	AllocateChannels(NumChannels);
+
 	// Pattern Order
 	m_PatternOrders.SetLength(256);
 	_rStream.Read(m_PatternOrders.LinearAddress(), 256);
@@ -320,9 +347,12 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		uint16 PatternDataSize;
 
 		_rStream.ReadLE(PatternHeaderSize);
-		_rStream.ReadLE<uint8>();
+		_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 		_rStream.ReadLE(PatternLength);
 		_rStream.ReadLE(PatternDataSize);
+
+		if (PatternLength > 256)
+			return false;
 
 		m_Patterns[i].m_Length = PatternLength;
 		m_Patterns[i].m_Notes.SetLength(PatternLength * NumChannels);
@@ -334,10 +364,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				uint8 Data;
 				CNote &rNote = m_Patterns[i].m_Notes[j];
 
-				int Note = -1;
-				int Instrument = -1;
-				int Volume = 0;
-				int Effect = -1;
+				int Note		= -1;
+				int Instrument	= -1;
+				int Volume		= 0;
+				int Effect		= -1;
 				int EffectParam = 0;
 
 				_rStream.ReadLE(Data);
@@ -376,6 +406,23 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	for (int i = 0; i < NumInstruments; i++)
 		LoadInstrument(_rStream, m_Instruments[i]);
+
+	/*
+	int i = 4;
+	int s = 0;
+
+	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])
+	{
+		CSoundSource Sound;
+		Sound.m_DataLength = m_Instruments[i].m_Samples[s]->m_Data.Length();
+		Sound.m_pData = m_Instruments[i].m_Samples[s]->m_Data.LinearAddress();
+		Sound.m_Frequency = 9000;
+
+		ISoundServer::Instance().TriggSound(Sound);
+	}
+	*/
+
+	m_Loaded = true;
 
 	return true;
 }

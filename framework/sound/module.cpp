@@ -143,13 +143,27 @@ CModule::~CModule()
 }
 
 // ----------------------------------------------------------------
+// Name:		AllocateChannels
+// Description: None
+// ----------------------------------------------------------------
+void CModule::AllocateChannels(int _Num)
+{
+	m_Channels.SetLength(_Num);
+
+	CMixerChannel *pChannels = ISoundServer::Instance().AllocateExtendedChannels(_Num);
+
+	for (int i = 0; i < _Num; i++)
+		m_Channels[i].m_pMixerChannel = pChannels + i;
+}
+
+// ----------------------------------------------------------------
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
 void CModule::Reset()
 {
-	SetBPM(125);
-	m_Speed = 6;
+	SetBPM(m_InitialBPM);
+	m_Speed = m_InitialSpeed;;
 	m_Tick = 0;
 
 	m_CurrentRow = 0;

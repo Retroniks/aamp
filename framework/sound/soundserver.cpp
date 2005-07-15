@@ -64,6 +64,21 @@ namespace
 
 ISoundServer* ISoundServer::ms_pInstance = 0x0;
 
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CSoundSource::CSoundSource()
+{
+	m_PlayMode = ISoundServer::EPlayMode_Normal;
+	m_LoopStart = 0;
+	m_LoopEnd = 0;
+	m_Channel = -1;
+	m_Volume = 128;
+	m_Stereo = false;
+}
+
 // ----------------------------------------------------------------
 // Name:		Callback
 // Description: Heart

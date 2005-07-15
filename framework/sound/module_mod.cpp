@@ -239,17 +239,12 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	}
 
 	// Allocate Channels
-	m_Channels.SetLength(NumChannels);
+	AllocateChannels(NumChannels);
 
-	CMixerChannel *pChannels = ISoundServer::Instance().AllocateExtendedChannels(NumChannels);
-
-	for (int i = 0; i < NumChannels; i++)
-		m_Channels[i].m_pMixerChannel = pChannels + i;
-
-	pChannels[0].m_Pan = -128;
-	pChannels[1].m_Pan = -128;
-	pChannels[2].m_Pan = 128;
-	pChannels[3].m_Pan = 128;
+	m_Channels[0].m_pMixerChannel->m_Pan = -128;
+	m_Channels[1].m_pMixerChannel->m_Pan = -128;
+	m_Channels[2].m_pMixerChannel->m_Pan = 128;
+	m_Channels[3].m_pMixerChannel->m_Pan = 128;
 
 	// Song Name
 	int8 Name[21] = { 0 };
@@ -340,6 +335,9 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			m_Samples[i].m_Data[j] = Data << 8;
 		}
 	}
+
+	m_InitialSpeed = 6;
+	m_InitialBPM = 125;
 
 	m_Loaded = true;
 	m_Playing = false;

@@ -20,11 +20,11 @@ namespace NFramework
 	//
 	// Sound Sample
 	//
-	class CSample
+	class CMemorySample
 	{
 	public:
-		CSample();
-		~CSample();
+		CMemorySample();
+		~CMemorySample();
 
 		bool					Load(NFoo::CInputStream &);
 		void					Play(uint8 _Volume = 128);

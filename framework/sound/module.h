@@ -86,6 +86,9 @@ namespace NFramework
 		class CInstrument
 		{
 		public:
+			uint8						m_SampleNumbers[96];
+			TStaticVector<CSample*>		m_Samples;
+
 			TStaticVector<uint8>		m_VolEnvelopePoints;
 			TStaticVector<uint8>		m_PanEnvelopePoints;
 			uint8						m_VolSustainPoint;
@@ -94,15 +97,12 @@ namespace NFramework
 			uint8						m_PanSustainPoint;
 			uint8						m_PanLoopStart;
 			uint8						m_PanLoopEnd;
+			uint16						m_VolFadeout;
 
 			uint8						m_VibType;
 			uint8						m_VibSweep;
 			uint8						m_VibDepth;
 			uint8						m_VibRate;
-
-			uint16						m_VolFadeout;
-
-			TStaticVector<CSample*>		m_Samples;
 		};
 
 		//
@@ -185,6 +185,7 @@ namespace NFramework
 
 		bool							LoadMOD(NFoo::CInputStream &);
 		bool							LoadXM(NFoo::CInputStream &);
+
 		void							Reset();
 		void							Start();
 		void							Stop();
@@ -196,6 +197,7 @@ namespace NFramework
 
 	private:
 		void							SetBPM(int);
+		void							AllocateChannels(int);
 		void							ProcessRow();
 		void							ProcessEffects();
 
@@ -203,7 +205,6 @@ namespace NFramework
 		bool							m_Loaded;
 		CString							m_Name;
 		TStaticVector<CInstrument>		m_Instruments;
-		TStaticVector<CSample>			m_Samples;
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
 		TStaticVector<uint8>			m_PatternOrders;
@@ -211,6 +212,9 @@ namespace NFramework
 		int16							m_PatternRepeatStart;
 		int16							m_PatternRepeatCount;
 		uint8							m_PatternDelay;
+
+		uint8							m_InitialSpeed;
+		uint8							m_InitialBPM;
 
 		bool							m_Playing;
 		uint16							m_TickFrequency;

@@ -21,6 +21,8 @@ namespace NFramework
 	class CSoundSource
 	{
 	public:
+		CSoundSource();
+
 		bool					m_Stereo;
 		uint8					m_Volume;
 		uint32					m_Frequency;

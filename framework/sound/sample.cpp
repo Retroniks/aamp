@@ -35,7 +35,7 @@ namespace
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSample::CSample()
+CMemorySample::CMemorySample()
 {
 	m_SoundSource.m_Channel = -1;
 	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Normal;
@@ -45,7 +45,7 @@ CSample::CSample()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSample::~CSample()
+CMemorySample::~CMemorySample()
 {
 }
 
@@ -53,7 +53,7 @@ CSample::~CSample()
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CSample::Play(uint8 _Volume)
+void CMemorySample::Play(uint8 _Volume)
 {
 	if (m_Data.Empty())
 		return;
@@ -69,7 +69,7 @@ void CSample::Play(uint8 _Volume)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CSample::Load(NFoo::CInputStream &_rStream)
+bool CMemorySample::Load(NFoo::CInputStream &_rStream)
 {
 	SWavHeader Header;
 
