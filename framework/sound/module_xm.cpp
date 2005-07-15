@@ -160,7 +160,7 @@ static void ConvertDeltaToPCM(CModule::CSample *_pSample)
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
-static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
+static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[23];
@@ -169,6 +169,9 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	_rStream.ReadLE(InstrumentSize);
 	_rStream.Read(InstrumentName, 23);
 	_rStream.ReadLE(NumSamples);
+	
+	CLog::Write("Loading Instrument...\n  Name: %s\n", InstrumentName);
+	CLog::Write("Loading Instrument...\n  Name: %s\n", InstrumentName);
 
 	if (NumSamples > 0)
 	{
@@ -230,7 +233,10 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
 
-			CLog::Write("Sample Name: '%s', Size: %i kb\n", SampleName, XMSamples[j].m_DataLength / 1024);
+			CLog::Write("  Sample Name: '%s', Size: %i b\n", SampleName, XMSamples[j].m_DataLength);
+
+			if (XMSamples[j].m_DataLength > 1024*1024)
+				return false;
 
 			if (XMSamples[j].m_DataLength > 0)
 			{
@@ -283,7 +289,12 @@ static void LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		}
 	}
 	else
+	{
+		CLog::Write("No samples for instrument!!\n");
 		NFoo::DebugBreak();
+	}
+	
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -355,7 +366,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (m_PatternOrders[i] > NumRealPatterns)
 			NumRealPatterns = m_PatternOrders[i];
 	}
-
+	
 	// Patterns
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);
@@ -425,9 +436,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
-		LoadInstrument(_rStream, m_Instruments[i]);
+		if (!LoadInstrument(_rStream, m_Instruments[i]))
+			return false;
 
-	int i = 11;
+	int i = 0;
 	int s = 0;
 
 	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])

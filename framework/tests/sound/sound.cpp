@@ -37,7 +37,7 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("term.xm");
+	NFoo::CFileReader File("dd8bit.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("popcorn7.mod");
