@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/log.h>
 #include "soundserver.h"
 #include "mixer.h"
 
@@ -11,7 +12,7 @@ using namespace NFramework;
 
 const int FixedPointScale = 16;
 
-//#define ENABLE_INTERPOLATION
+#define ENABLE_INTERPOLATION
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -105,9 +106,11 @@ void CMixerChannel::GetNextMonoData(int16 &_rData)
 	uint32 Position0 = m_Position >> FixedPointScale;
 	uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
 
-	fp32 Weight = fp32(m_Position & 0xFFFF) / 65536.0f;
+	uint32 Weight = m_Position & 0xFFFF;
 
-	_rData = int(m_pData[Position0] * (1.0f - Weight) + m_pData[Position1] * Weight);
+	int32 Data0 = m_pData[Position0];
+	int32 Data1 = m_pData[Position1];
+	_rData = (Data0 * (0xFFFF - Weight) + Data1 * Weight) >> FixedPointScale;
 #endif
 
 	Advance();
@@ -191,6 +194,10 @@ bool CMixerChannel::IsPlaying() const
 // ----------------------------------------------------------------
 bool CMixer::Init(int _FormatChannels)
 {
+#ifdef ENABLE_INTERPOLATION
+	CLog::Write("  þ Linear Interpolation is enabled\n");
+#endif
+
 	switch (_FormatChannels)
 	{
 		case 1:

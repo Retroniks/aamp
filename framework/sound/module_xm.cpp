@@ -166,12 +166,14 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	int8	InstrumentName[23];
 	int16	NumSamples = 0;
 
+	uint32 StreamSampleOffset = _rStream.GetPosition();
 	_rStream.ReadLE(InstrumentSize);
 	_rStream.Read(InstrumentName, 23);
 	_rStream.ReadLE(NumSamples);
 	
-	CLog::Write("Loading Instrument...\n  Name: %s\n", InstrumentName);
-	CLog::Write("Loading Instrument...\n  Name: %s\n", InstrumentName);
+	StreamSampleOffset += InstrumentSize;
+
+	CLog::Write("Loading Instrument...\n  Name: %s\n  Num Samples: %i\n", InstrumentName, NumSamples);
 
 	if (NumSamples > 0)
 	{
@@ -204,19 +206,27 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
 
 		// Volume Envelope
-		_rInstrument.m_VolEnvelopePoints.SetLength(NumVolEnvelopePoints);
+		if (NumVolEnvelopePoints >= 2)
+		{
+			_rInstrument.m_VolEnvelopePoints.SetLength(NumVolEnvelopePoints);
 
-		for (int j = 0; j < NumVolEnvelopePoints; j++)
-			_rInstrument.m_VolEnvelopePoints[j] = VolEnvelopePoints[j];
+			for (int j = 0; j < NumVolEnvelopePoints; j++)
+				_rInstrument.m_VolEnvelopePoints[j] = VolEnvelopePoints[j];
+		}
 
 		// Panning Envelope
-		_rInstrument.m_PanEnvelopePoints.SetLength(NumPanEnvelopePoints);
+		if (NumPanEnvelopePoints >= 2)
+		{
+			_rInstrument.m_PanEnvelopePoints.SetLength(NumPanEnvelopePoints);
 
-		for (int j = 0; j < NumPanEnvelopePoints; j++)
-			_rInstrument.m_PanEnvelopePoints[j] = PanEnvelopePoints[j];
+			for (int j = 0; j < NumPanEnvelopePoints; j++)
+				_rInstrument.m_PanEnvelopePoints[j] = PanEnvelopePoints[j];
+		}
 
 		// Samples
 		TStaticVector<SXMSample> XMSamples(NumSamples);
+
+		_rStream.Seek(StreamSampleOffset);
 
 		for (int j = 0; j < NumSamples; j++)
 		{
@@ -290,8 +300,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	}
 	else
 	{
-		CLog::Write("No samples for instrument!!\n");
-		NFoo::DebugBreak();
+		_rStream.Seek(StreamSampleOffset);
 	}
 	
 	return true;
@@ -371,6 +380,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);
 
+	int l = 10000;
+
 	for (int i = 0; i < NumPatterns; i++)
 	{
 		uint32 PatternHeaderSize;
@@ -426,8 +437,17 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 					EffectParam = _rStream.ReadLE<uint8>();
 				}
 
+				if (Note == 97)
+					Note = -1;
+
 				if (Instrument > 0x80)
 					Instrument = 0;
+
+				rNote.m_Note = Note - 1;
+				rNote.m_iInstrument = Instrument - 1;
+				rNote.m_Volume = Volume;
+				rNote.m_Effect = Effect;
+				rNote.m_EffectParam = EffectParam;
 			}
 		}
 	}
@@ -439,7 +459,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
-	int i = 0;
+	/*
+	int i = 11;
 	int s = 0;
 
 	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])
@@ -447,12 +468,13 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		CSoundSource Sound;
 		Sound.m_DataLength = m_Instruments[i].m_Samples[s]->m_Data.Length();
 		Sound.m_pData = m_Instruments[i].m_Samples[s]->m_Data.LinearAddress();
-		Sound.m_Frequency = 9000;
+		Sound.m_Frequency = 20000;
 
 		ISoundServer::Instance().TriggSound(Sound);
 	}
+	*/
 
-	//m_Loaded = true;
+	m_Loaded = true;
 
 	return true;
 }

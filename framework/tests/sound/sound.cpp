@@ -17,7 +17,7 @@ public:
 	}
 };
 
-#define PLAY_XM
+//#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -40,7 +40,7 @@ int32 FooMain(char *_pCommandLine)
 	NFoo::CFileReader File("dd8bit.xm");
 	if (!Mod.LoadXM(File))
 #else
-	NFoo::CFileReader File("popcorn7.mod");
+	NFoo::CFileReader File("e:/media/music/mods/bridge.mod");
 	if (!Mod.LoadMOD(File))
 #endif
 	{

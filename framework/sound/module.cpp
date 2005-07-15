@@ -315,7 +315,7 @@ void CModule::ProcessRow()
 		}
 
 		// Update volume if there is an instrument number
-		if (Note.m_iInstrument != -1)
+		if (Note.m_iInstrument != -1 && rChannel.m_pSample)
 		{
 			rChannel.m_FineTune	= rChannel.m_pSample->m_FineTune;
 			rChannel.m_Volume	= rChannel.m_pSample->m_Volume;

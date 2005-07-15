@@ -62,7 +62,8 @@ namespace NFramework
 			EEffect_NoteDelay,
 			EEffect_NoteCut,
 
-			EDummy
+			EPeriodType_Amiga = 0,
+			EPeriodType_Linear
 		};
 
 		//
@@ -86,7 +87,11 @@ namespace NFramework
 		class CInstrument
 		{
 		public:
-			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
+			CSample*					GetSampleForNote(int _Note)
+			{
+				int i = m_SampleTable[_Note];
+				return m_Samples[i];
+			}
 
 			uint8						m_SampleTable[96];
 			TStaticVector<CSample*>		m_Samples;
@@ -167,7 +172,7 @@ namespace NFramework
 
 			int16						m_iInstrument;
 			int16						m_Note;
-			int8						m_Volume;
+			uint8						m_Volume;
 			int8						m_Effect;
 			uint8						m_EffectParam;
 		};
