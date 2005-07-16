@@ -216,7 +216,7 @@ int CModule::ComputePeriod(int Note, int FineTune)
 		return AmigaPeriodTable[FineTune][Note];
 	else
 		//return 10*12*16*4 - Note*16*4 - FineTune/2;
-		return 7680 - (Note << 6) - (FineTune >> 1)
+		return 7680 - (Note << 6) - (FineTune >> 1);
 }
 
 // ----------------------------------------------------------------
@@ -469,7 +469,7 @@ void CModule::ProcessRow()
 	// Post Effect
 	switch (PostEffect)
 	{
-		case -1;
+		case -1:
 			break;
 
 		case EEffect_PatternJump:

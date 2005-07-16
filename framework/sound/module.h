@@ -53,8 +53,12 @@ namespace NFramework
 			EEffect_NoteDelay,
 			EEffect_NoteCut,
 
-			EPeriodType_Amiga = 0,
-			EPeriodType_Linear
+			EPeriodType_Amiga			= 0,
+			EPeriodType_Linear,
+
+			EEnvelope_On				= 1,
+			EEnvelope_Sustain			= 2,
+			EEnvelope_Loop				= 4
 		};
 
 		//
@@ -79,25 +83,32 @@ namespace NFramework
 		class CInstrument
 		{
 		public:
-			CSample*					GetSampleForNote(int _Note)
-			{
-				int i = m_SampleTable[_Note];
-				return m_Samples[i];
-			}
+			CInstrument();
+			void						ProcessEnvelope();
+			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
 
+			// Samples
 			uint8						m_SampleTable[96];
 			TStaticVector<CSample*>		m_Samples;
 
+			// Envelope
+			uint8						m_VolEnvelopeType;
 			TStaticVector<uint8>		m_VolEnvelopePoints;
-			TStaticVector<uint8>		m_PanEnvelopePoints;
 			uint8						m_VolSustainPoint;
 			uint8						m_VolLoopStart;
 			uint8						m_VolLoopEnd;
+			uint8						m_VolEnvelopePosition;
+
+			uint8						m_PanEnvelopeType;
+			TStaticVector<uint8>		m_PanEnvelopePoints;
 			uint8						m_PanSustainPoint;
 			uint8						m_PanLoopStart;
 			uint8						m_PanLoopEnd;
+			uint8						m_PanEnvelopePosition;
+
 			uint16						m_VolFadeout;
 
+			// Vibrato
 			uint8						m_VibType;
 			uint8						m_VibSweep;
 			uint8						m_VibDepth;

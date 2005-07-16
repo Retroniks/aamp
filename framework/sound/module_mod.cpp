@@ -12,7 +12,7 @@
 
 using namespace NFramework;
 
-extern uint16 PeriodTable[16][60];
+extern uint16 AmigaPeriodTable[16][60];
 
 // ----------------------------------------------------------------
 // Name:		LoadSample
@@ -322,7 +322,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 				int Note = -1;
 
 				for (int k = 0; k < 60; k++)
-					if (rNote.m_Note >= PeriodTable[0][k] - 1 && rNote.m_Note <= PeriodTable[0][k] + 1)
+					if (rNote.m_Note >= AmigaPeriodTable[0][k] - 1 && rNote.m_Note <= AmigaPeriodTable[0][k] + 1)
 					{
 						Note = k;
 						break;

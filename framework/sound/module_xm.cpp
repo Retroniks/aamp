@@ -189,7 +189,6 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		uint32 SampleHeaderSize;
 		uint8  VolEnvelopePoints[48], PanEnvelopePoints[48];
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
-		uint8  VolType, PanType;
 
 		_rStream.ReadLE(SampleHeaderSize);
 		_rStream.Read(_rInstrument.m_SampleTable, 96);
@@ -203,8 +202,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.ReadLE(_rInstrument.m_PanSustainPoint);
 		_rStream.ReadLE(_rInstrument.m_PanLoopStart);
 		_rStream.ReadLE(_rInstrument.m_PanLoopEnd);
-		_rStream.ReadLE(VolType);
-		_rStream.ReadLE(PanType);
+		_rStream.ReadLE(_rInstrument.m_VolEnvelopeType);
+		_rStream.ReadLE(_rInstrument.m_PanEnvelopeType);
 		_rStream.ReadLE(_rInstrument.m_VibType);
 		_rStream.ReadLE(_rInstrument.m_VibSweep);
 		_rStream.ReadLE(_rInstrument.m_VibDepth);
