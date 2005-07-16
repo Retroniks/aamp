@@ -7,9 +7,10 @@
 #include <foo/base/string.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
+#include <framework/math/math.h>
+#include <framework/math/vector2.h>
+#include <framework/sound/soundserver.h>
 #include "module.h"
-
-#include "soundserver.h"
 
 using namespace NFramework;
 
@@ -163,6 +164,51 @@ static void ConvertDeltaToPCM(CModule::CSample *_pSample)
 }
 
 // ----------------------------------------------------------------
+// Name:		ComputeEnvelopeTable
+// Description: None
+// ----------------------------------------------------------------
+static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2<uint16> _aPoints[12])
+{
+	TStaticVector<uint8> Table;
+
+	int Length = -1;
+
+	// Find x max
+	for (int i = 0; i < _NumPoints; i++)
+	{
+		if (_aPoints[i].x > Length)
+			Length = _aPoints[i].x;
+	}
+
+	Table.SetLength(Length);
+
+	// Interpolate y
+	int Point0 = -1, Point1, DeltaX;
+
+	for (int i = 0; i < Length; i++)
+	{
+		Point1 = Min(Point0 + 1, _NumPoints - 1);
+
+		if (i >= _aPoints[Point1].x)
+		{
+			if (++Point0 == _NumPoints - 1)
+				break;
+
+			Point1 = Min(Point0 + 1, _NumPoints - 1);
+			DeltaX = _aPoints[Point1].x - _aPoints[Point0].x;
+
+			Assert(DeltaX != 0);
+		}
+
+		fp32 Weight = fp32(i - _aPoints[Point0].x) / DeltaX;
+
+		Table[i] = NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
+	}
+
+	return Table;
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
@@ -187,8 +233,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
 
 		uint32 SampleHeaderSize;
-		uint8  VolEnvelopePoints[48], PanEnvelopePoints[48];
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
+		NMath::TVector2<uint16> VolEnvelopePoints[12], PanEnvelopePoints[12];
 
 		_rStream.ReadLE(SampleHeaderSize);
 		_rStream.Read(_rInstrument.m_SampleTable, 96);
@@ -208,25 +254,24 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.ReadLE(_rInstrument.m_VibSweep);
 		_rStream.ReadLE(_rInstrument.m_VibDepth);
 		_rStream.ReadLE(_rInstrument.m_VibRate);
-		_rStream.ReadLE(_rInstrument.m_VolFadeout);
+		_rStream.ReadLE(_rInstrument.m_VolumeFadeOut);
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
 
-		// Volume Envelope
-		if (NumVolEnvelopePoints >= 2)
-		{
-			_rInstrument.m_VolEnvelopePoints.SetLength(NumVolEnvelopePoints);
+		_rInstrument.m_VolumeFadeOut *= 2;
 
-			for (int j = 0; j < NumVolEnvelopePoints; j++)
-				_rInstrument.m_VolEnvelopePoints[j] = VolEnvelopePoints[j];
+		// Volume Envelope
+		if (_rInstrument.m_VolEnvelopeType && NumVolEnvelopePoints >= 2)
+		{
+			_rInstrument.m_VolEnvelopeTable = ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints);
+			_rInstrument.m_VolSustainPoint = VolEnvelopePoints[_rInstrument.m_VolSustainPoint].x;
+			_rInstrument.m_VolLoopStart = VolEnvelopePoints[_rInstrument.m_VolLoopStart].x;
+			_rInstrument.m_VolLoopEnd = VolEnvelopePoints[_rInstrument.m_VolLoopEnd].x;
 		}
 
 		// Panning Envelope
 		if (NumPanEnvelopePoints >= 2)
 		{
-			_rInstrument.m_PanEnvelopePoints.SetLength(NumPanEnvelopePoints);
-
-			for (int j = 0; j < NumPanEnvelopePoints; j++)
-				_rInstrument.m_PanEnvelopePoints[j] = PanEnvelopePoints[j];
+		//	_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
 		}
 
 		// Samples
@@ -420,8 +465,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				uint8 Data;
 				CNote &rNote = m_Patterns[i].m_Notes[j];
 
-				int Note		= 0;
-				int Instrument	= 0;
+				int Note		= -1;
+				int Instrument	= -1;
 				int Volume		= 0;
 				int Effect		= 0;
 				int EffectParam = 0;
@@ -431,9 +476,9 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				if (Data & 0x80)
 				{
 					if (Data & 1)
-						Note = _rStream.ReadLE<uint8>();
+						Note = _rStream.ReadLE<uint8>() - 1;
 					if (Data & 2)
-						Instrument = _rStream.ReadLE<uint8>();
+						Instrument = _rStream.ReadLE<uint8>() - 1;
 					if (Data & 4)
 						Volume = _rStream.ReadLE<uint8>();
 					if (Data & 8)
@@ -443,22 +488,22 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 				}
 				else
 				{
-					Note = Data;
-
-					Instrument = _rStream.ReadLE<uint8>();
+					Note = Data - 1;
+					Instrument = _rStream.ReadLE<uint8>() - 1;
 					Volume = _rStream.ReadLE<uint8>();
 					Effect = _rStream.ReadLE<uint8>();
 					EffectParam = _rStream.ReadLE<uint8>();
 				}
 
-				if (Note == 97)
-					Note = 0;
+				// Key Off
+				if (Note == 96)
+					Note = ENote_KeyOff;
 
 				if (Instrument > 0x80)
-					Instrument = 0;
+					Instrument = -1;
 
-				rNote.m_Note = Note - 1;
-				rNote.m_iInstrument = Instrument - 1;
+				rNote.m_Note = Note;
+				rNote.m_iInstrument = Instrument;
 				rNote.m_Volume = Volume;
 				rNote.m_Effect = Effect;
 				rNote.m_EffectParam = EffectParam;

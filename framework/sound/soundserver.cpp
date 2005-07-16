@@ -7,9 +7,9 @@
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
 #include <framework/sound/portaudio/portaudio.h>
+#include "module/module.h"
 #include "soundserver.h"
 #include "sample.h"
-#include "module.h"
 #include "mixer.h"
 
 using namespace NFramework;

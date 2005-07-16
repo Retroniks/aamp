@@ -8,6 +8,8 @@
 #include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
+#include <framework/sound/soundserver.h>
+#include <framework/sound/mixer.h>
 #include "module.h"
 
 using namespace NFramework;

@@ -9,8 +9,6 @@
 
 #include <framework/func/string.h>
 #include <framework/func/staticvector.h>
-#include "soundserver.h"
-#include "mixer.h"
 
 namespace NFoo
 {
@@ -19,6 +17,8 @@ namespace NFoo
 
 namespace NFramework
 {
+	class CMixerChannel;
+
 	//
 	// mod/xm Module
 	//
@@ -27,7 +27,9 @@ namespace NFramework
 	public:
 		enum
 		{
-			EEffect_Arpeggio,
+			ENote_KeyOff				= 0xFF,
+
+			EEffect_Arpeggio			= 0,
 			EEffect_SlideTo,
 			EEffect_SlideUp,
 			EEffect_SlideDown,
@@ -84,7 +86,10 @@ namespace NFramework
 		{
 		public:
 			CInstrument();
-			void						ProcessEnvelope();
+			~CInstrument();
+
+			int							ProcessVolumeEnvelope(uint16 &, bool);
+			int							ProcessPanningEnvelope(uint16 &, bool);
 			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
 
 			// Samples
@@ -93,20 +98,19 @@ namespace NFramework
 
 			// Envelope
 			uint8						m_VolEnvelopeType;
-			TStaticVector<uint8>		m_VolEnvelopePoints;
+			TStaticVector<uint8>		m_VolEnvelopeTable;
 			uint8						m_VolSustainPoint;
 			uint8						m_VolLoopStart;
 			uint8						m_VolLoopEnd;
-			uint8						m_VolEnvelopePosition;
 
 			uint8						m_PanEnvelopeType;
-			TStaticVector<uint8>		m_PanEnvelopePoints;
+			TStaticVector<uint8>		m_PanEnvelopeTable;
 			uint8						m_PanSustainPoint;
 			uint8						m_PanLoopStart;
 			uint8						m_PanLoopEnd;
 			uint8						m_PanEnvelopePosition;
 
-			uint16						m_VolFadeout;
+			uint16						m_VolumeFadeOut;
 
 			// Vibrato
 			uint8						m_VibType;
@@ -121,14 +125,20 @@ namespace NFramework
 		class CChannel
 		{
 		public:
+			void						Reset();
+			void						Prepare();
+			void						TriggSample();
+
 			void						SetModule(CModule *_pModule);
 			void						SetSample(CSample *);
-			void						Trigg();
+			void						SetKeyOff() { m_KeyOff = true; }
 
-			void						Reset();
+			void						ProcessEnvelope();
 			void						ProcessEffect(int);
+
 			void						UpdateMixerPeriod(int);
-			void						UpdateMixerVolume(int);
+			void						UpdateMixerVolume(int _ChannelVolume);
+			int							ComputeFinalVolume(int _ChannelVolume, int _GlobalVolume);
 
 			// Effects
 			void						InitSlideTo(int _Period, int _Speed);
@@ -141,7 +151,7 @@ namespace NFramework
 
 			CMixerChannel*				m_pMixerChannel;
 
-			int16						m_iInstrument;			// Last used instrument
+			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
 			uint8						m_Volume;
@@ -153,6 +163,8 @@ namespace NFramework
 		private:
 			CModule*					m_pModule;
 
+			int32						m_FadeOutVolume;		// 0 - 0x10000
+
 			// Slide To
 			uint16						m_SlideTo;
 			uint8						m_SlideSpeed;
@@ -161,6 +173,13 @@ namespace NFramework
 			uint8						m_VibratoSpeed;
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
+
+			// Envelope
+			bool						m_KeyOff;
+			uint8						m_EnvelopeVolume;
+			uint8						m_EnvelopePanning;
+			uint16						m_VolEnvelopePosition;
+			uint16						m_PanEnvelopePosition;
 		};
 
 		//
@@ -199,7 +218,6 @@ namespace NFramework
 		bool							LoadMOD(NFoo::CInputStream &);
 		bool							LoadXM(NFoo::CInputStream &);
 
-		void							Reset();
 		void							Start();
 		void							Stop();
 		void							NextPattern();
@@ -209,6 +227,7 @@ namespace NFramework
 		int								TickFrequency() const { return m_TickFrequency; }
 
 	private:
+		void							Prepare();
 		void							SetBPM(int);
 		void							AllocateChannels(int);
 		void							ProcessRow();
@@ -232,6 +251,7 @@ namespace NFramework
 
 		uint8							m_InitialSpeed;
 		uint8							m_InitialBPM;
+		uint8							m_GlobalVolume;
 
 		bool							m_Playing;
 		uint16							m_TickFrequency;

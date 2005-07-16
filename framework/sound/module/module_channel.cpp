@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "soundserver.h"
+#include <framework/sound/soundserver.h>
+#include <framework/sound/mixer.h>
 #include "module.h"
-#include "mixer.h"
 
 using namespace NFramework;
 
@@ -22,12 +22,27 @@ static int16 VibratoTable[64] = {
 };
 
 // ----------------------------------------------------------------
-// Name:		SetModule
+// Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetModule(CModule *_pModule)
+void CModule::CChannel::Prepare()
 {
-	m_pModule = _pModule;
+	m_pMixerChannel->m_Volume = 0;
+	m_pMixerChannel->m_Stereo = false;
+	m_pInstrument = 0x0;
+	m_pSample = 0x0;
+
+	m_VibratoPosition = 0;
+	m_VibratoSpeed = 0;
+	m_VibratoDepth = 0;
+
+	m_Period = 0;
+	m_Volume = 0;
+	m_SlideTo = 1;
+	m_SlideSpeed = 0;
+	m_SampleOffset = 0;
+
+	Reset();
 }
 
 // ----------------------------------------------------------------
@@ -36,20 +51,20 @@ void CModule::CChannel::SetModule(CModule *_pModule)
 // ----------------------------------------------------------------
 void CModule::CChannel::Reset()
 {
-	m_pMixerChannel->m_Volume = 0;
-	m_pMixerChannel->m_Stereo = false;
-	m_pSample = 0x0;
+	if (m_pSample)
+	{
+		m_Volume = m_pSample->m_Volume;
+		UpdateMixerVolume(m_Volume);
+	}
+}
 
-	m_VibratoPosition = 0;
-	m_VibratoSpeed = 0;
-	m_VibratoDepth = 0;
-
-	m_iInstrument = -1;
-	m_Period = 0;
-	m_Volume = 0;
-	m_SlideTo = 1;
-	m_SlideSpeed = 0;
-	m_SampleOffset = 0;
+// ----------------------------------------------------------------
+// Name:		SetModule
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetModule(CModule *_pModule)
+{
+	m_pModule = _pModule;
 }
 
 // ----------------------------------------------------------------
@@ -68,12 +83,18 @@ void CModule::CChannel::SetSample(CSample *_pSample)
 }
 
 // ----------------------------------------------------------------
-// Name:		Trigg
+// Name:		TriggSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Trigg()
+void CModule::CChannel::TriggSample()
 {
 	m_VibratoPosition = 0;
+	m_VolEnvelopePosition = 0;
+	m_PanEnvelopePosition = 0;
+	m_FadeOutVolume = 0x10000;
+	m_EnvelopeVolume = 64;
+	m_KeyOff = false;
+
 	m_pMixerChannel->Enable();
 }
 
@@ -90,9 +111,46 @@ void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 // Name:		UpdateMixerVolume
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::UpdateMixerVolume(int _NewVolume)
+void CModule::CChannel::UpdateMixerVolume(int _ChannelVolume)
 {
-	m_pMixerChannel->m_Volume = m_Volume << 1;
+	m_pMixerChannel->m_Volume = ComputeFinalVolume(_ChannelVolume, m_pModule->m_GlobalVolume) << 1;
+	//m_pMixerChannel->m_Volume = _NewVolume << 1;
+}
+
+// ----------------------------------------------------------------
+// Name:		ComputeFinalVolume
+// Description: None
+// ----------------------------------------------------------------
+int CModule::CChannel::ComputeFinalVolume(int _ChannelVolume, int _GlobalVolume)
+{
+	uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(_GlobalVolume) * uint64(_ChannelVolume);
+
+	return int(FinalVolume >> 28);
+}
+
+// ----------------------------------------------------------------
+// Name:		ProcessEnvelope
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::ProcessEnvelope()
+{
+	if (!m_pInstrument)
+		return;
+
+	// Volume Fade Out
+	m_FadeOutVolume -= m_pInstrument->m_VolumeFadeOut;
+	
+	if (m_FadeOutVolume < 0)
+		m_FadeOutVolume = 0;
+
+	// Volume Envelope
+	if (m_pInstrument->m_VolEnvelopeType)
+		m_EnvelopeVolume = m_pInstrument->ProcessVolumeEnvelope(m_VolEnvelopePosition, m_KeyOff);
+
+	// Panning Envelope
+	if (m_pInstrument->m_PanEnvelopeType)
+	{
+	}
 }
 
 // ----------------------------------------------------------------
@@ -163,10 +221,12 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 
 		case EEffect_NoteDelay:
 			if (_Tick == m_EffectParam)
-				m_pMixerChannel->Disable();
+				TriggSample();
 			break;
 
 		case EEffect_NoteCut:
+			if (_Tick == m_EffectParam)
+				m_pMixerChannel->Disable();
 			break;
 	}
 }

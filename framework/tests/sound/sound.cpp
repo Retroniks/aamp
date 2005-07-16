@@ -3,7 +3,7 @@
 #include <framework/base/log.h>
 #include <framework/sound/soundserver.h>
 #include <framework/sound/sample.h>
-#include <framework/sound/module.h>
+#include <framework/sound/module/module.h>
 #include <cstdio>
 
 using namespace NFramework;
@@ -17,7 +17,7 @@ public:
 	}
 };
 
-#define PLAY_XM
+//#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -26,7 +26,7 @@ int32 FooMain(char *_pCommandLine)
 
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
+	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 0))
 	{
 		CLog::Write("Can't init sound\n");
 		return 0;
@@ -37,7 +37,7 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("term.xm");
+	NFoo::CFileReader File("test.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("popcorn7.mod");
@@ -52,8 +52,7 @@ int32 FooMain(char *_pCommandLine)
 
 	while (1)
 	{
-		NFoo::Sleep(600);
-		CLog::Write("%i Active Channels\n", pSoundServer->ActiveChannels());
+		NFoo::Sleep(2000);
 	}
 
 	pSoundServer->Halt();

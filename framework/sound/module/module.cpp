@@ -35,9 +35,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/log.h>
-#include "soundserver.h"
+#include <framework/sound/soundserver.h>
+#include <framework/sound/mixer.h>
 #include "module.h"
-#include "mixer.h"
 
 using namespace NFramework;
 
@@ -161,13 +161,14 @@ void CModule::AllocateChannels(int _Num)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CModule::Reset()
+void CModule::Prepare()
 {
 	SetBPM(m_InitialBPM);
 	m_Speed = m_InitialSpeed;;
+	m_GlobalVolume = 64;
 
 	m_Tick = 0;
 	m_CurrentRow = 0;
@@ -178,7 +179,7 @@ void CModule::Reset()
 	m_PatternDelay = 0;
 
 	for (int i = 0; i < m_Channels.Length(); i++)
-		m_Channels[i].Reset();
+		m_Channels[i].Prepare();
 }
 
 // ----------------------------------------------------------------
@@ -189,7 +190,8 @@ void CModule::Start()
 {
 	if (m_Loaded)
 	{
-		Reset();
+		Stop();
+		Prepare();
 		m_Playing = true;
 	}
 }
@@ -309,13 +311,13 @@ void CModule::ProcessRow()
 
 		// Has instrument number?
 		if (Note.m_iInstrument != -1)
-			rChannel.m_iInstrument = Note.m_iInstrument;
+			rChannel.m_pInstrument = &m_Instruments[Note.m_iInstrument];
 
 		// Has note?
-		if (Note.m_Note != -1)
+		if (Note.m_Note != -1 && Note.m_Note != ENote_KeyOff && rChannel.m_pInstrument)
 		{
 			// What sample is used to play this note on this instrument
-			rChannel.m_pSample = m_Instruments[rChannel.m_iInstrument].GetSampleForNote(Note.m_Note);
+			rChannel.m_pSample = rChannel.m_pInstrument->GetSampleForNote(Note.m_Note);
 
 			int RealNote = Note.m_Note + rChannel.m_pSample->m_RelativeNote;
 
@@ -327,23 +329,22 @@ void CModule::ProcessRow()
 				rChannel.m_Note = RealNote;
 				rChannel.m_Period = Period;
 				rChannel.UpdateMixerPeriod(rChannel.m_Period);
+				rChannel.SetSample(rChannel.m_pSample);
 
-				if (rChannel.m_iInstrument != -1)
-				{
-					rChannel.SetSample(rChannel.m_pSample);
-
-					if (Note.m_Effect != EEffect_NoteDelay)
-						rChannel.Trigg();
-				}
+				if (Note.m_Effect != EEffect_NoteDelay)
+					rChannel.TriggSample();
 			}
 		}
 
-		// Update volume if there is an instrument number
-		if (Note.m_iInstrument != -1 && rChannel.m_pSample)
-		{
-			rChannel.m_Volume = rChannel.m_pSample->m_Volume;
-			rChannel.UpdateMixerVolume(rChannel.m_Volume);
-		}
+		// Reset channel
+		if (Note.m_iInstrument != -1)
+			rChannel.Reset();
+
+		rChannel.ProcessEnvelope();
+
+		// Key Off
+		if (Note.m_Note == ENote_KeyOff)
+			rChannel.SetKeyOff();
 
 		// Update "tick 0" effects and init "tick >0" effects
 		switch (Note.m_Effect)
@@ -371,6 +372,7 @@ void CModule::ProcessRow()
 			case EEffect_FineVolumeSlideUp:
 			{
 				int NewVolume = rChannel.m_Volume + EffectParam1;
+
 				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
 				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
@@ -476,7 +478,8 @@ void CModule::ProcessRow()
 			if (PostEffectParam < m_SongLength)
 			{
 				m_CurrentRow = 0;
-				m_CurrentPattern = m_PatternOrders[PostEffectParam];
+				m_PatternCounter = PostEffectParam;
+				m_CurrentPattern = m_PatternOrders[m_PatternCounter];
 			}
 			break;
 
