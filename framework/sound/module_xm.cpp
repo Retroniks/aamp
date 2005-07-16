@@ -13,8 +13,6 @@
 
 using namespace NFramework;
 
-extern uint16 PeriodTable[16][60];
-
 namespace
 {
 	struct SXMSample
@@ -136,13 +134,15 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				default:
-					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					_rNote.m_Effect = -1;
+					CLog::Write("  *** warning: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
 		default:
+			_rNote.m_Effect = -1;
 			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
 	}
 }
@@ -261,7 +261,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 				pSample->m_LoopStart = XMSamples[j].m_LoopStart;
 				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
-				pSample->m_FineTune = 0;
+				pSample->m_FineTune = XMSamples[j].m_FineTune;
 				pSample->m_Volume = XMSamples[j].m_Volume;
 				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
 
@@ -299,7 +299,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				}
 				else
 				{
-					pSample->m_Data.SetLength(Bytes / 2);
+					pSample->m_Data.SetLength(Bytes >> 1);
 					_rStream.Read(pSample->m_Data.LinearAddress(), Bytes);
 
 					// Fix loop points in 16 bit

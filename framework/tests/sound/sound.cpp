@@ -17,7 +17,7 @@ public:
 	}
 };
 
-#define PLAY_XM
+//#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -32,12 +32,12 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(16);
+	pSoundServer->SetMixerVolume(64);
 
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("dd8bit.xm");
+	NFoo::CFileReader File("spell.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("popcorn7.mod");

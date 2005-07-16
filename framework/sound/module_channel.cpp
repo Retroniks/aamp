@@ -192,14 +192,14 @@ void CModule::CChannel::DoSlideTo()
 {
 	if (m_Period < m_SlideTo)
 	{
-		m_Period += m_SlideSpeed << 2;
+		m_Period += m_SlideSpeed;
 
 		if (m_Period > m_SlideTo)
 			m_Period = m_SlideTo;
 	}
 	else if (m_Period > m_SlideTo)
 	{
-		m_Period -= m_SlideSpeed << 2;
+		m_Period -= m_SlideSpeed;
 
 		if (m_Period < m_SlideTo)
 			m_Period = m_SlideTo;

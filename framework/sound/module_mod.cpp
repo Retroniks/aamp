@@ -185,13 +185,15 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				default:
-					CLog::Write("  *** warning: unsupported effect '%x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					_rNote.m_Effect = -1;
+					CLog::Write("  *** warning: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
 		default:
+			_rNote.m_Effect = -1;
 			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
 	}
 }

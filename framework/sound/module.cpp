@@ -41,7 +41,7 @@
 
 using namespace NFramework;
 
-uint16 PeriodTable[16][60] = {
+uint16 AmigaPeriodTable[16][60] = {
 	{1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960 , 906,		// Finetune 0
      856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480 , 453,
      428 , 404 , 381 , 360 , 339 , 320 , 302 , 285 , 269 , 254 , 240 , 226,
@@ -168,8 +168,8 @@ void CModule::Reset()
 {
 	SetBPM(m_InitialBPM);
 	m_Speed = m_InitialSpeed;;
-	m_Tick = 0;
 
+	m_Tick = 0;
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[0];
 	m_PatternCounter = 0;
@@ -207,6 +207,31 @@ void CModule::Stop()
 }
 
 // ----------------------------------------------------------------
+// Name:		ComputePeriod
+// Description: None
+// ----------------------------------------------------------------
+int CModule::ComputePeriod(int Note, int FineTune)
+{
+	if (m_PeriodType == EPeriodType_Amiga)
+		return AmigaPeriodTable[FineTune][Note];
+	else
+		//return 10*12*16*4 - Note*16*4 - FineTune/2;
+		return 7680 - (Note << 6) - (FineTune >> 1)
+}
+
+// ----------------------------------------------------------------
+// Name:		ComputeFrequency
+// Description: None
+// ----------------------------------------------------------------
+int CModule::ComputeFrequency(int Period)
+{
+	if (m_PeriodType == EPeriodType_Amiga)
+		return int(3579545.25f / Period);
+	else
+		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4)));
+}
+
+// ----------------------------------------------------------------
 // Name:		SetBPM
 // Description: None
 // ----------------------------------------------------------------
@@ -241,43 +266,13 @@ void CModule::Player()
 	if (m_Playing)
 	{
 		if (m_Tick == 0)
-		{
 			ProcessRow();
-			m_Tick++;
-		}
 		else
-		{
 			ProcessEffects();
-			m_Tick++;
-		}
-
-		if (m_Tick >= m_Speed)
+		
+		if (++m_Tick >= m_Speed)
 			m_Tick = 0;
 	}
-}
-
-// ----------------------------------------------------------------
-// Name:		ComputePeriod
-// Description: None
-// ----------------------------------------------------------------
-int CModule::ComputePeriod(int Note, int FineTune)
-{
-	if (m_PeriodType == EPeriodType_Amiga)
-		return PeriodTable[FineTune][Note];
-	else
-		return 10*12*16*4 - Note*16*4 - FineTune/2;
-}
-
-// ----------------------------------------------------------------
-// Name:		ComputeFrequency
-// Description: None
-// ----------------------------------------------------------------
-int CModule::ComputeFrequency(int Period)
-{
-	if (m_PeriodType == EPeriodType_Amiga)
-		return uint32(3579545.25f / Period);
-	else
-		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4)));
 }
 
 // ----------------------------------------------------------------
@@ -293,11 +288,11 @@ void CModule::ProcessRow()
 		return;
 	}
 
-	uint8	PostEffect = 0;
-	uint16	PostEffectParam = 0;
+	int8 PostEffect = -1;
+	uint16 PostEffectParam = 0;
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();
-	
+
 	// Process each channel/track
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
@@ -308,6 +303,7 @@ void CModule::ProcessRow()
 		uint8 EffectParam0 = Note.m_EffectParam >> 4;
 		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
 
+		// Assign current note effect to the channel
 		rChannel.m_Effect = Note.m_Effect;
 		rChannel.m_EffectParam = Note.m_EffectParam;
 
@@ -349,7 +345,7 @@ void CModule::ProcessRow()
 			rChannel.UpdateMixerVolume(rChannel.m_Volume);
 		}
 
-		// Update note effects and init tick effects
+		// Update "tick 0" effects and init "tick >0" effects
 		switch (Note.m_Effect)
 		{
 			case EEffect_SlideTo:
@@ -473,6 +469,9 @@ void CModule::ProcessRow()
 	// Post Effect
 	switch (PostEffect)
 	{
+		case -1;
+			break;
+
 		case EEffect_PatternJump:
 			if (PostEffectParam < m_SongLength)
 			{
