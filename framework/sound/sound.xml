@@ -13,8 +13,8 @@
 			<file name="module/module.cpp"/>
 			<file name="module/module_xm.cpp"/>
 			<file name="module/module_mod.cpp"/>
-			<file name="module/channel.cpp"/>
-			<file name="module/instrument.cpp"/>
+			<file name="module/module_channel.cpp"/>
+			<file name="module/module_instrument.cpp"/>
 		</group>
 	</workspace>
 
@@ -25,8 +25,8 @@
 		<file name="module/module.cpp"/>
 		<file name="module/module_xm.cpp"/>
 		<file name="module/module_mod.cpp"/>
-		<file name="module/channel.cpp"/>
-		<file name="module/instrument.cpp"/>
+		<file name="module/module_channel.cpp"/>
+		<file name="module/module_instrument.cpp"/>
 		<file name="portaudio/pa_lib.c"/>
 		<file name="portaudio/pa_dsound.c"/>
 		<file name="portaudio/dsound_wrapper.c"/>
