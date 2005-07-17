@@ -12,7 +12,7 @@ using namespace NFramework;
 
 const int FixedPointScale = 16;
 
-#define ENABLE_INTERPOLATION
+//#define ENABLE_INTERPOLATION
 
 // ----------------------------------------------------------------
 // Name:		None

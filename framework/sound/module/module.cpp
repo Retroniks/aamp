@@ -494,31 +494,25 @@ void CModule::ProcessRow()
 
 			case EEffect_FineSlideUp:
 			{
-				int NewPeriod = rChannel.m_Period - EffectParam1;
-				rChannel.m_Period = Max(1, NewPeriod);
-				rChannel.UpdateMixerPeriod(rChannel.m_Period);
+				rChannel.DoFineSlide(-EffectParam1);
 				break;
 			}
 
 			case EEffect_FineSlideDown:
 			{
-				int NewPeriod = rChannel.m_Period + EffectParam1;
-				rChannel.m_Period = Max(1, NewPeriod);
-				rChannel.UpdateMixerPeriod(rChannel.m_Period);
+				rChannel.DoFineSlide(EffectParam1);
 				break;
 			}
 
 			case EEffect_FineVolumeSlideUp:
 			{
-				int NewVolume = rChannel.m_Volume + EffectParam1;
-				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
+				rChannel.DoFineVolumeSlide(EffectParam1);
 				break;
 			}
 
 			case EEffect_FineVolumeSlideDown:
 			{
-				int NewVolume = rChannel.m_Volume - EffectParam1;
-				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
+				rChannel.DoFineVolumeSlide(-EffectParam1);
 				break;
 			}
 

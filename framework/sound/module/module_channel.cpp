@@ -34,14 +34,20 @@ void CModule::CChannel::Prepare()
 	m_pInstrument = 0x0;
 	m_pSample = 0x0;
 
+	m_Period = 0;
+	m_Volume = 0;
+//	m_Panning = 0;
+
+	// Reset effects
+	m_SlideSpeed = 0;
+	m_SlideTo = 0;
+	m_SlideToSpeed = 0;
+	m_VolumeSlideSpeed = 0;
+	m_FineSlideSpeed = 0;
+	m_FineVolumeSlideSpeed = 0;
 	m_VibratoPosition = 0;
 	m_VibratoSpeed = 0;
 	m_VibratoDepth = 0;
-
-	m_Period = 0;
-	m_Volume = 0;
-	m_SlideTo = 1;
-	m_SlideSpeed = 0;
 	m_SampleOffset = 0;
 
 	ResetNote();
@@ -74,7 +80,10 @@ void CModule::CChannel::ResetNote()
 void CModule::CChannel::ResetInstrument()
 {
 	if (m_pSample)
+	{
 		m_Volume = m_pSample->m_Volume;
+//		m_Panning = m_pSample->m_Panning;
+	}
 
 	m_VolEnvelopePosition = 0;
 	m_PanEnvelopePosition = 0;
@@ -299,7 +308,21 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 		m_VibratoSpeed = _Speed;
 
 	if (_Depth)
-		m_VibratoDepth = _Depth;
+		m_VibratoDepth = _Depth << 2;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoSlide(int _Amount)
+{
+	m_Period += m_SlideSpeed;
+
+	if (m_Period < 1)
+		m_Period = 1;
+
+	UpdateMixerPeriod(m_Period);
 }
 
 // ----------------------------------------------------------------
@@ -330,28 +353,38 @@ void CModule::CChannel::DoSlideTo()
 }
 
 // ----------------------------------------------------------------
-// Name:		DoSlide
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::DoSlide(int _Amount)
-{
-	m_Period += m_SlideSpeed;
-
-	if (m_Period < 1)
-		m_Period = 1;
-
-	UpdateMixerPeriod(m_Period);
-}
-
-// ----------------------------------------------------------------
 // Name:		DoVolumeSlide
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CChannel::DoVolumeSlide()
 {
-	int Volume = m_Volume + m_VolumeSlideSpeed;
+	m_Volume = Clamp(m_Volume + m_VolumeSlideSpeed, 0, 64);
+	UpdateMixerVolume(m_Volume);
+}
 
-	m_Volume = Clamp(Volume, 0, 64);
+// ----------------------------------------------------------------
+// Name:		DoFineSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoFineSlide(int _Speed)
+{
+	if (_Speed)
+		m_FineSlideSpeed = _Speed << 2;
+	
+	m_Period = Max(1, m_Period - m_FineSlideSpeed);
+	UpdateMixerPeriod(m_Period);
+}
+
+// ----------------------------------------------------------------
+// Name:		DoFineVolumeSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoFineVolumeSlide(int _Speed)
+{
+	if (_Speed)
+		m_FineVolumeSlideSpeed = _Speed << 2;
+
+	m_Volume = Clamp(m_Volume - m_FineVolumeSlideSpeed, 0, 64);
 	UpdateMixerVolume(m_Volume);
 }
 

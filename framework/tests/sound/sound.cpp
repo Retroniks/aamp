@@ -32,12 +32,12 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(48);
+	pSoundServer->SetMixerVolume(64);
 
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("test3.xm");
+	NFoo::CFileReader File("spell.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("idyll.mod");

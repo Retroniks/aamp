@@ -102,6 +102,10 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 		case 0xE:
 			switch (_rNote.EffectParam0())
 			{
+				case 0x0:
+					_rNote.m_Effect = -1;
+					break;
+
 				case 0x1:
 					_rNote.m_Effect = CModule::EEffect_FineSlideUp;
 					break;
@@ -124,6 +128,14 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 
 				case 0xB:
 					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
+					break;
+
+				case 0xC:
+					_rNote.m_Effect = CModule::EEffect_NoteCut;
+					break;
+
+				case 0xD:
+					_rNote.m_Effect = CModule::EEffect_NoteDelay;
 					break;
 
 				case 0xE:

@@ -133,6 +133,9 @@ namespace NFramework
 			void						Prepare();
 			void						TriggSample();
 			void						StopSample();
+		
+			void						SetVolume(int);
+			void						SetPanning(int);
 
 			void						SetModule(CModule *_pModule);
 			void						SetSample(CSample *);
@@ -151,7 +154,9 @@ namespace NFramework
 			void						InitVibrato(int _Speed, int _Depth);
 			void						DoSlide(int);
 			void						DoSlideTo();
-			void						DoVolumeSlide();;
+			void						DoVolumeSlide();
+			void						DoFineSlide(int);
+			void						DoFineVolumeSlide(int);
 			void						DoVibrato();
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
@@ -161,7 +166,7 @@ namespace NFramework
 			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
-			uint8						m_Volume;
+			int8						m_Volume;
 			int16						m_Period;
 
 			int8						m_Effect;
@@ -172,7 +177,7 @@ namespace NFramework
 
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 
-			// *** Effect parameters ***
+			// *** Remember Effect parameters ***
 
 			// Slide
 			int16						m_SlideSpeed;
@@ -183,6 +188,12 @@ namespace NFramework
 
 			// Volume Slide
 			int16						m_VolumeSlideSpeed;
+
+			// Fine Slide
+			int8						m_FineSlideSpeed;
+
+			// Fine Volume Slide
+			int8						m_FineVolumeSlideSpeed;
 
 			// Vibrato
 			uint8						m_VibratoSpeed;
