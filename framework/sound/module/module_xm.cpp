@@ -204,6 +204,8 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2
 
 		Table[i] = NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
 	}
+	
+	CLog::Write("Envelope Length: %i\n", Length);
 
 	return Table;
 }
@@ -257,8 +259,6 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.ReadLE(_rInstrument.m_VolumeFadeOut);
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
 
-		_rInstrument.m_VolumeFadeOut *= 2;
-
 		// Volume Envelope
 		if (_rInstrument.m_VolEnvelopeType && NumVolEnvelopePoints >= 2)
 		{
@@ -266,6 +266,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rInstrument.m_VolSustainPoint = VolEnvelopePoints[_rInstrument.m_VolSustainPoint].x;
 			_rInstrument.m_VolLoopStart = VolEnvelopePoints[_rInstrument.m_VolLoopStart].x;
 			_rInstrument.m_VolLoopEnd = VolEnvelopePoints[_rInstrument.m_VolLoopEnd].x;
+			
+			CLog::Write("Sustain Point: %i\n", _rInstrument.m_VolSustainPoint);
 		}
 
 		// Panning Envelope
@@ -545,3 +547,4 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	return true;
 }
+

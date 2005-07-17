@@ -8,6 +8,8 @@
 #include <framework/sound/mixer.h>
 #include "module.h"
 
+#include <framework/base/log.h>
+
 using namespace NFramework;
 
 static int16 VibratoTable[64] = {
@@ -42,20 +44,37 @@ void CModule::CChannel::Prepare()
 	m_SlideSpeed = 0;
 	m_SampleOffset = 0;
 
-	Reset();
+	ResetNote();
+	ResetInstrument();
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Name:		ResetNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Reset()
+void CModule::CChannel::ResetNote()
+{
+	m_VibratoPosition = 0;
+	m_pMixerChannel->m_Position = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		ResetInstrument
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::ResetInstrument()
 {
 	if (m_pSample)
 	{
 		m_Volume = m_pSample->m_Volume;
 		UpdateMixerVolume(m_Volume);
 	}
+
+	m_VolEnvelopePosition = 0;
+	m_PanEnvelopePosition = 0;
+	m_FadeOutVolume = 0x8000;
+	m_EnvelopeVolume = 64;
+	m_KeyOff = false;
 }
 
 // ----------------------------------------------------------------
@@ -79,7 +98,6 @@ void CModule::CChannel::SetSample(CSample *_pSample)
 	m_pMixerChannel->m_PlayMode		= _pSample->m_PlayMode;
 	m_pMixerChannel->m_LoopStart	= _pSample->m_LoopStart;
 	m_pMixerChannel->m_LoopEnd		= _pSample->m_LoopEnd;
-	m_pMixerChannel->m_Position		= 0;
 }
 
 // ----------------------------------------------------------------
@@ -88,13 +106,7 @@ void CModule::CChannel::SetSample(CSample *_pSample)
 // ----------------------------------------------------------------
 void CModule::CChannel::TriggSample()
 {
-	m_VibratoPosition = 0;
-	m_VolEnvelopePosition = 0;
-	m_PanEnvelopePosition = 0;
-	m_FadeOutVolume = 0x10000;
-	m_EnvelopeVolume = 64;
-	m_KeyOff = false;
-
+	UpdateMixerVolume(m_Volume);
 	m_pMixerChannel->Enable();
 }
 
@@ -125,32 +137,28 @@ int CModule::CChannel::ComputeFinalVolume(int _ChannelVolume, int _GlobalVolume)
 {
 	uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(_GlobalVolume) * uint64(_ChannelVolume);
 
-	return int(FinalVolume >> 28);
+	return int(FinalVolume >> 27);
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessEnvelope
+// Name:		ProcessEnvelopes
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ProcessEnvelope()
+void CModule::CChannel::ProcessEnvelopes()
 {
 	if (!m_pInstrument)
 		return;
 
 	// Volume Fade Out
-	m_FadeOutVolume -= m_pInstrument->m_VolumeFadeOut;
-	
-	if (m_FadeOutVolume < 0)
-		m_FadeOutVolume = 0;
+	m_FadeOutVolume = Max(int(m_FadeOutVolume) - m_pInstrument->m_VolumeFadeOut, 0);
 
 	// Volume Envelope
 	if (m_pInstrument->m_VolEnvelopeType)
 		m_EnvelopeVolume = m_pInstrument->ProcessVolumeEnvelope(m_VolEnvelopePosition, m_KeyOff);
+	
+	UpdateMixerVolume(m_Volume);
 
-	// Panning Envelope
-	if (m_pInstrument->m_PanEnvelopeType)
-	{
-	}
+	CLog::Write("Fadeout: %i%,  Envelope Position: %i\n", int(100.0f * m_FadeOutVolume/65536.0f), m_VolEnvelopePosition);
 }
 
 // ----------------------------------------------------------------

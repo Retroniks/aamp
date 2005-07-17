@@ -125,7 +125,8 @@ namespace NFramework
 		class CChannel
 		{
 		public:
-			void						Reset();
+			void						ResetNote();
+			void						ResetInstrument();
 			void						Prepare();
 			void						TriggSample();
 
@@ -133,7 +134,7 @@ namespace NFramework
 			void						SetSample(CSample *);
 			void						SetKeyOff() { m_KeyOff = true; }
 
-			void						ProcessEnvelope();
+			void						ProcessEnvelopes();
 			void						ProcessEffect(int);
 
 			void						UpdateMixerPeriod(int);
@@ -163,7 +164,7 @@ namespace NFramework
 		private:
 			CModule*					m_pModule;
 
-			int32						m_FadeOutVolume;		// 0 - 0x10000
+			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 
 			// Slide To
 			uint16						m_SlideTo;

@@ -118,7 +118,7 @@ namespace NMath
 	template <typename T>
 	inline T Lerp(const T &_a, const T &_b, fp32 _t)
 	{
-		return _a + _t * (_b - _a);
+		return T(_a + _t * (_b - _a));
 	}
 
 	/*

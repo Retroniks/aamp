@@ -17,7 +17,7 @@ public:
 	}
 };
 
-//#define PLAY_XM
+#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {

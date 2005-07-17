@@ -301,6 +301,7 @@ void CModule::ProcessRow()
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
 		CChannel &rChannel = m_Channels[i];
 
+		bool  TriggSample = false;
 		int16 Period = 0;
 		uint8 EffectParam0 = Note.m_EffectParam >> 4;
 		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
@@ -309,15 +310,18 @@ void CModule::ProcessRow()
 		rChannel.m_Effect = Note.m_Effect;
 		rChannel.m_EffectParam = Note.m_EffectParam;
 
-		// Has instrument number?
+		// Update channel instrument
 		if (Note.m_iInstrument != -1)
 			rChannel.m_pInstrument = &m_Instruments[Note.m_iInstrument];
 
-		// Has note?
+		// Update channel note
 		if (Note.m_Note != -1 && Note.m_Note != ENote_KeyOff && rChannel.m_pInstrument)
 		{
+			CLog::Write("Note\n");
+			
 			// What sample is used to play this note on this instrument
 			rChannel.m_pSample = rChannel.m_pInstrument->GetSampleForNote(Note.m_Note);
+			rChannel.ResetNote();
 
 			int RealNote = Note.m_Note + rChannel.m_pSample->m_RelativeNote;
 
@@ -332,19 +336,23 @@ void CModule::ProcessRow()
 				rChannel.SetSample(rChannel.m_pSample);
 
 				if (Note.m_Effect != EEffect_NoteDelay)
-					rChannel.TriggSample();
+					TriggSample = true;
 			}
 		}
 
-		// Reset channel
+		// Reset instrument
 		if (Note.m_iInstrument != -1)
-			rChannel.Reset();
+			rChannel.ResetInstrument();
 
-		rChannel.ProcessEnvelope();
+		// Envelopes
+		rChannel.ProcessEnvelopes();
 
 		// Key Off
 		if (Note.m_Note == ENote_KeyOff)
+		{
+			CLog::Write("Key Off\n");
 			rChannel.SetKeyOff();
+		}
 
 		// Update "tick 0" effects and init "tick >0" effects
 		switch (Note.m_Effect)
@@ -372,9 +380,7 @@ void CModule::ProcessRow()
 			case EEffect_FineVolumeSlideUp:
 			{
 				int NewVolume = rChannel.m_Volume + EffectParam1;
-
 				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
-				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 			}
 
@@ -382,7 +388,6 @@ void CModule::ProcessRow()
 			{
 				int NewVolume = rChannel.m_Volume - EffectParam1;
 				rChannel.m_Volume = Clamp(NewVolume, 0, 64);
-				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 			}
 
@@ -406,7 +411,6 @@ void CModule::ProcessRow()
 
 			case EEffect_SetVolume:
 				rChannel.m_Volume = Clamp(Note.m_EffectParam, 0, 64);
-				rChannel.UpdateMixerVolume(rChannel.m_Volume);
 				break;
 
 			case EEffect_SetSpeed:
@@ -462,6 +466,10 @@ void CModule::ProcessRow()
 
 				break;
 		}
+		
+		// Finaly, trigg sample
+		if (TriggSample)
+			rChannel.TriggSample();
 
 		CurrentNote++;
 	}
