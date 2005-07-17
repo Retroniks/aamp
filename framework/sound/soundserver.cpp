@@ -18,7 +18,7 @@ namespace
 {
 	enum
 	{
-		EBufferSize = 128
+		EBufferSize = 258
 	};
 
 	//
@@ -35,7 +35,7 @@ namespace
 		CMixerChannel*					AllocateExtendedChannels(int);
 		
 		void							PlayModule(CModule *);
-		void							TriggSound(const CSoundSource &);
+		CMixerChannel*					TriggSound(const CSoundSource &);
 
 		void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
 		fp32							MixerVolume()													const	{ return m_MixerVolume; }
@@ -43,7 +43,7 @@ namespace
 
 		void							MixerCallback(int16 *, uint32);
 
-		// 
+		//
 		void							InitMixer();
 		int								GetFreeChannel();
 
@@ -240,7 +240,7 @@ void CSoundServer_PortAudio::PlayModule(CModule *_pModule)
 // Name:		TriggSound
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer_PortAudio::TriggSound(const CSoundSource &_SoundSource)
+CMixerChannel* CSoundServer_PortAudio::TriggSound(const CSoundSource &_SoundSource)
 {
 	int iChannel = _SoundSource.m_Channel;
 
@@ -248,6 +248,8 @@ void CSoundServer_PortAudio::TriggSound(const CSoundSource &_SoundSource)
 		iChannel = GetFreeChannel();
 
 	m_Channels[iChannel].TriggSound(_SoundSource);
+
+	return &m_Channels[iChannel];
 }
 
 // ----------------------------------------------------------------

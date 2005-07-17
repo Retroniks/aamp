@@ -7,6 +7,7 @@
 #include <foo/base/string.h>
 #include <foo/func/stream.h>
 #include "soundserver.h"
+#include "mixer.h"
 #include "sample.h"
 
 using namespace NFramework;
@@ -37,6 +38,7 @@ namespace
 // ----------------------------------------------------------------
 CMemorySample::CMemorySample()
 {
+	m_pChannel = 0x0;
 	m_SoundSource.m_Channel = -1;
 	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Normal;
 }
@@ -53,7 +55,16 @@ CMemorySample::~CMemorySample()
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(uint8 _Volume)
+void CMemorySample::SetPanning(int8 _Panning)
+{
+	m_pChannel->m_Panning = _Panning;
+}
+
+// ----------------------------------------------------------------
+// Name:		Play
+// Description: None
+// ----------------------------------------------------------------
+void CMemorySample::Play(uint8 _Volume, int8 _Panning)
 {
 	if (m_Data.Empty())
 		return;
@@ -61,8 +72,9 @@ void CMemorySample::Play(uint8 _Volume)
 	m_SoundSource.m_pData = m_Data.LinearAddress();
 	m_SoundSource.m_DataLength = m_Data.Length();
 	m_SoundSource.m_Volume = _Volume;
+	m_SoundSource.m_Panning = _Panning;
 
-	ISoundServer::Instance().TriggSound(m_SoundSource);
+	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
 }
 
 // ----------------------------------------------------------------

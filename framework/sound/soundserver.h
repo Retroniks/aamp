@@ -24,6 +24,7 @@ namespace NFramework
 
 		bool					m_Stereo;
 		uint8					m_Volume;
+		int8					m_Panning;
 		uint32					m_Frequency;
 		uint8					m_PlayMode;
 		uint16					m_LoopStart;
@@ -72,7 +73,7 @@ namespace NFramework
 		virtual CMixerChannel*		AllocateExtendedChannels(int)									pure;
 
 		virtual void				PlayModule(CModule *)											pure;
-		virtual void				TriggSound(const CSoundSource &)								pure;
+		virtual CMixerChannel*		TriggSound(const CSoundSource &)								pure;
 
 		virtual void				SetMixerVolume(uint8)											pure;
 		virtual fp32				MixerVolume()											const	pure;

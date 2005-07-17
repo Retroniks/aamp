@@ -17,7 +17,7 @@ public:
 	}
 };
 
-#define PLAY_XM
+//#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -26,7 +26,7 @@ int32 FooMain(char *_pCommandLine)
 
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 0))
+	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 1))
 	{
 		CLog::Write("Can't init sound\n");
 		return 0;
@@ -37,10 +37,10 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("test.xm");
+	NFoo::CFileReader File("tech18.xm");
 	if (!Mod.LoadXM(File))
 #else
-	NFoo::CFileReader File("popcorn7.mod");
+	NFoo::CFileReader File("idyll.mod");
 	if (!Mod.LoadMOD(File))
 #endif
 	{
@@ -52,7 +52,7 @@ int32 FooMain(char *_pCommandLine)
 
 	while (1)
 	{
-		NFoo::Sleep(2000);
+		NFoo::Sleep(1000);
 	}
 
 	pSoundServer->Halt();

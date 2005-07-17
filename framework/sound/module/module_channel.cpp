@@ -65,15 +65,13 @@ void CModule::CChannel::ResetNote()
 void CModule::CChannel::ResetInstrument()
 {
 	if (m_pSample)
-	{
 		m_Volume = m_pSample->m_Volume;
-		UpdateMixerVolume(m_Volume);
-	}
 
 	m_VolEnvelopePosition = 0;
 	m_PanEnvelopePosition = 0;
 	m_FadeOutVolume = 0x8000;
 	m_EnvelopeVolume = 64;
+	m_EnvelopePanning = 0;
 	m_KeyOff = false;
 }
 
@@ -150,15 +148,23 @@ void CModule::CChannel::ProcessEnvelopes()
 		return;
 
 	// Volume Fade Out
-	m_FadeOutVolume = Max(int(m_FadeOutVolume) - m_pInstrument->m_VolumeFadeOut, 0);
+	if (m_KeyOff)
+		m_FadeOutVolume = Max(int(m_FadeOutVolume) - m_pInstrument->m_VolumeFadeOut, 0);
 
 	// Volume Envelope
 	if (m_pInstrument->m_VolEnvelopeType)
+	{
 		m_EnvelopeVolume = m_pInstrument->ProcessVolumeEnvelope(m_VolEnvelopePosition, m_KeyOff);
-	
-	UpdateMixerVolume(m_Volume);
+	}
 
-	CLog::Write("Fadeout: %i%,  Envelope Position: %i\n", int(100.0f * m_FadeOutVolume/65536.0f), m_VolEnvelopePosition);
+	// Panning Envelope
+	if (m_pInstrument->m_PanEnvelopeType)
+	{
+		m_EnvelopePanning = (m_pInstrument->ProcessPanningEnvelope(m_PanEnvelopePosition, m_KeyOff) - 32) << 1;
+	}
+
+	m_pMixerChannel->m_Panning = m_EnvelopePanning;
+	UpdateMixerVolume(m_Volume);
 }
 
 // ----------------------------------------------------------------

@@ -23,11 +23,11 @@ CMixerChannel::CMixerChannel()
 	m_Enabled	= false;
 	m_Reverse	= false;
 	m_Volume	= 128;
+	m_Panning	= 0;
 	m_Position	= 0;
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
-	m_Pan = 0;
 }
 
 // ----------------------------------------------------------------
@@ -41,9 +41,11 @@ void CMixerChannel::TriggSound(const CSoundSource &_SoundSource)
 	m_DataLength	= _SoundSource.m_DataLength;
 	m_Stereo		= _SoundSource.m_Stereo;
 	m_Volume		= _SoundSource.m_Volume;
+	m_Panning		= _SoundSource.m_Panning;
 	m_PlayMode		= _SoundSource.m_PlayMode;
 	m_LoopStart		= _SoundSource.m_LoopStart;
 	m_LoopEnd		= _SoundSource.m_LoopEnd;
+
 	SetFrequency(_SoundSource.m_Frequency);
 	Enable();
 }
@@ -63,8 +65,8 @@ void CMixerChannel::SetPosition(uint32 _Position)
 // ----------------------------------------------------------------
 void CMixerChannel::SetFrequency(uint32 _Frequency)
 {
-	fp32 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
-	m_Speed = uint32((_Frequency << FixedPointScale) / SampleRate); // FIXME: Fixed-point?
+	uint32 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
+	m_Speed = (_Frequency << FixedPointScale) / SampleRate; // FIXME: Fixed-point?
 
 	if (m_Stereo)
 		m_Speed <<= 1;
@@ -76,8 +78,12 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 // ----------------------------------------------------------------
 uint8 CMixerChannel::GetLVolume()
 {
-	if (m_Pan > 0)
-		return m_Volume * (128 - m_Pan) >> 7;
+#ifdef FOO_MODE_DEBUG
+	Assert(m_Panning >= -64 && m_Panning <= 64);
+#endif
+
+	if (m_Panning > 0)
+		return m_Volume * (64 - m_Panning) >> 6;
 
 	return m_Volume;
 }
@@ -88,8 +94,8 @@ uint8 CMixerChannel::GetLVolume()
 // ----------------------------------------------------------------
 uint8 CMixerChannel::GetRVolume()
 {
-	if (m_Pan < 0)
-		return m_Volume * (128 + m_Pan) >> 7;
+	if (m_Panning < 0)
+		return m_Volume * (64 + m_Panning) >> 6;
 
 	return m_Volume;
 }
@@ -141,28 +147,42 @@ void CMixerChannel::Advance()
 	else
 		m_Position += m_Speed;
 
-	// Looping
-	if (m_PlayMode == ISoundServer::EPlayMode_Loop)
+	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
-		if ((m_Position >> FixedPointScale) >= m_LoopEnd)
-			m_Position = uint64(m_LoopStart) << FixedPointScale;
-	}
-	else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
-	{
-		if (m_Reverse)
+		uint64 End = uint64(m_DataLength) << FixedPointScale;
+
+		if (m_Position >= End)
 		{
-			if ((m_Position >> FixedPointScale) <= m_LoopStart)
-			{
-				m_Position = (uint64(m_LoopStart) << FixedPointScale) + m_Speed;
-				m_Reverse = !m_Reverse;
-			}			
+			m_Position = End - FixedPointScale;
+			m_Enabled = false;
 		}
-		else
+	}
+	else
+    {
+		int32 Position = m_Position >> FixedPointScale;
+
+		if (m_PlayMode == ISoundServer::EPlayMode_Loop)
 		{
-			if ((m_Position >> FixedPointScale) >= m_LoopEnd)
+			if (Position > m_LoopEnd)
+				m_Position = uint64(m_LoopStart) << FixedPointScale;
+		}
+		else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
+		{
+			if (m_Reverse)
 			{
-				m_Position = (uint64(m_LoopEnd) << FixedPointScale) - m_Speed;
-				m_Reverse = !m_Reverse;;
+				if (Position < m_LoopStart)
+				{
+					m_Position = uint64(m_LoopStart) << FixedPointScale;
+					m_Reverse = !m_Reverse;
+				}
+			}
+			else
+			{
+				if (Position >= m_LoopEnd)
+				{
+					m_Position = uint64(m_LoopEnd) << FixedPointScale;
+					m_Reverse = !m_Reverse;;
+				}
 			}
 		}
 	}
@@ -185,8 +205,6 @@ bool CMixerChannel::IsPlaying() const
 	else
 		return (m_Position >> FixedPointScale) < m_DataLength;
 }
-
-
 
 // ----------------------------------------------------------------
 // Name:		Init
@@ -236,9 +254,6 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 
 					_pOutput[i] += _pVoices[j].m_Volume * Data >> 7;
 				}
-
-				if (!_pVoices[j].IsPlaying())
-					_pVoices[j].Disable();
 			}
 	}
 }
@@ -273,9 +288,6 @@ void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 					_pOutput[i] += LVolume * Data >> 7;
 					_pOutput[i + 1] += RVolume * Data >> 7;
 				}
-
-				if (!_pVoices[j].IsPlaying())
-					_pVoices[j].Disable();
 			}
 	}
 }

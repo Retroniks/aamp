@@ -38,12 +38,12 @@ namespace NFramework
 		volatile bool		m_Enabled;
 		volatile bool		m_Stereo;
 		volatile bool		m_Reverse;
-		volatile int16		m_Pan;				// -128 - 128
+		volatile int8		m_Panning;			// -64 - 64 where 0 is center
 		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
 		volatile uint8		m_PlayMode;
 		volatile uint16		m_LoopStart;
 		volatile uint16		m_LoopEnd;
-		volatile uint64		m_Position;
+		volatile int64		m_Position;
 		volatile uint32		m_Speed;
 
 		uint32				m_DataLength;

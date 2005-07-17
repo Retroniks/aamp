@@ -76,7 +76,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x8:
-			_rNote.m_Effect = CModule::EEffect_Pan;
+			_rNote.m_Effect = CModule::EEffect_SetPan;
 			break;
 
 		case 0x9:
@@ -97,10 +97,6 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 
 		case 0xD:
 			_rNote.m_Effect = CModule::EEffect_PatternBreak;
-			break;
-
-		case 0xF:
-			_rNote.m_Effect = CModule::EEffect_SetSpeed;
 			break;
 
 		case 0xE:
@@ -135,16 +131,28 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				default:
-					_rNote.m_Effect = -1;
 					CLog::Write("  *** warning: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					_rNote.m_Effect = -1;
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
+		case 0xF:
+			_rNote.m_Effect = CModule::EEffect_SetSpeed;
+			break;
+
+		case 0x10:
+			_rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
+			break;
+
+		case 0x11:
+			_rNote.m_Effect = CModule::EEffect_KeyOff;
+			break;
+
 		default:
-			_rNote.m_Effect = -1;
 			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
+			_rNote.m_Effect = -1;
 	}
 }
 
@@ -205,8 +213,6 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2
 		Table[i] = NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
 	}
 	
-	CLog::Write("Envelope Length: %i\n", Length);
-
 	return Table;
 }
 
@@ -266,15 +272,20 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rInstrument.m_VolSustainPoint = VolEnvelopePoints[_rInstrument.m_VolSustainPoint].x;
 			_rInstrument.m_VolLoopStart = VolEnvelopePoints[_rInstrument.m_VolLoopStart].x;
 			_rInstrument.m_VolLoopEnd = VolEnvelopePoints[_rInstrument.m_VolLoopEnd].x;
-			
-			CLog::Write("Sustain Point: %i\n", _rInstrument.m_VolSustainPoint);
 		}
+		else
+			_rInstrument.m_VolEnvelopeType = 0;
 
 		// Panning Envelope
 		if (NumPanEnvelopePoints >= 2)
 		{
-		//	_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
+			_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
+			_rInstrument.m_PanSustainPoint = PanEnvelopePoints[_rInstrument.m_PanSustainPoint].x;
+			_rInstrument.m_PanLoopStart = PanEnvelopePoints[_rInstrument.m_PanLoopStart].x;
+			_rInstrument.m_PanLoopEnd = PanEnvelopePoints[_rInstrument.m_PanLoopEnd].x;
 		}
+		else
+			_rInstrument.m_PanEnvelopeType = 0;
 
 		// Samples
 		TStaticVector<SXMSample> XMSamples(NumSamples);
@@ -296,8 +307,6 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
 
-//			CLog::Write("  Sample Name: '%s', Size: %i b\n", SampleName, XMSamples[j].m_DataLength);
-
 			if (XMSamples[j].m_DataLength > 1024*1024)
 				return false;
 
@@ -306,9 +315,10 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
 
 				pSample->m_LoopStart = XMSamples[j].m_LoopStart;
-				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
+				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
 				pSample->m_FineTune = XMSamples[j].m_FineTune;
 				pSample->m_Volume = XMSamples[j].m_Volume;
+				pSample->m_Panning = Clamp((XMSamples[j].m_Panning >> 1) - 64, -64, 64);
 				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
 
 				// Looping
@@ -355,6 +365,25 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 				// Convert delta values
 				ConvertDeltaToPCM(pSample);
+
+				// Sanity check
+				if (pSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
+				{
+					if (pSample->m_LoopEnd <= pSample->m_LoopStart)
+					{
+						pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
+						CLog::Write("*** warning: invalid loop\n");
+					}
+
+					if (pSample->m_LoopEnd >= pSample->m_Data.Length())
+						CLog::Write("*** warning: 'loop end' out of range\n");
+				}
+
+				// Reduce clicking (?)
+				if (pSample->m_PlayMode == ISoundServer::EPlayMode_Loop)
+					pSample->m_Data[pSample->m_LoopEnd] = pSample->m_Data[pSample->m_LoopStart];
+				else if (pSample->m_PlayMode == ISoundServer::EPlayMode_PingPong)
+					pSample->m_Data[pSample->m_LoopEnd] = pSample->m_Data[pSample->m_LoopEnd - 1];
 			}
 		}
 	}
@@ -436,7 +465,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (m_PatternOrders[i] > NumRealPatterns)
 			NumRealPatterns = m_PatternOrders[i];
 	}
-	
+
 	// Patterns
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);

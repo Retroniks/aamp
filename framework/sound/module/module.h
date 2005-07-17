@@ -42,18 +42,20 @@ namespace NFramework
 			EEffect_Tremolo,
 			EEffect_SlideTo_VolumeSlide,
 			EEffect_Vibrato_VolumeSlide,
-			EEffect_Pan,
 			EEffect_SampleOffset,
 			EEffect_PatternJump,
 			EEffect_PatternBreak,
 			EEffect_PatternDelay,
 			EEffect_PatternRepeat,
-			EEffect_SetFineTune,
-			EEffect_SetVolume,
 			EEffect_SetSpeed,
+			EEffect_SetFineTune,
+			EEffect_SetPan,
+			EEffect_SetVolume,
+			EEffect_SetGlobalVolume,
 			EEffect_RetrigNote,
 			EEffect_NoteDelay,
 			EEffect_NoteCut,
+			EEffect_KeyOff,
 
 			EPeriodType_Amiga			= 0,
 			EPeriodType_Linear,
@@ -72,6 +74,7 @@ namespace NFramework
 			CString						m_Name;
 			int8						m_RelativeNote;
 			int8						m_FineTune;
+			int8						m_Panning;
 			uint8						m_Volume;
 			uint8						m_PlayMode;
 			uint16						m_LoopStart;
@@ -178,7 +181,7 @@ namespace NFramework
 			// Envelope
 			bool						m_KeyOff;
 			uint8						m_EnvelopeVolume;
-			uint8						m_EnvelopePanning;
+			int8						m_EnvelopePanning;
 			uint16						m_VolEnvelopePosition;
 			uint16						m_PanEnvelopePosition;
 		};
@@ -233,6 +236,7 @@ namespace NFramework
 		void							AllocateChannels(int);
 		void							ProcessRow();
 		void							ProcessEffects();
+		void							ProcessEnvelopes();
 
 		int								ComputePeriod(int Note, int FineTune);
 		int								ComputeFrequency(int Period);

@@ -51,8 +51,9 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_Volume = Volume;
 	rSample.m_Data.SetLength(Length * 2);
 	rSample.m_LoopStart = LoopStart * 2;
-	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2;
+	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2 - 1;
 	rSample.m_RelativeNote = 0;
+	rSample.m_Panning = 0;
 
 	if (rSample.m_LoopEnd > rSample.m_Data.Length())
 		rSample.m_LoopEnd = rSample.m_Data.Length();
@@ -61,6 +62,16 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
 	else
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
+
+	// Sanity check
+	if (rSample.m_PlayMode != ISoundServer::EPlayMode_Normal)
+	{
+		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
+			CLog::Write("*** warning: invalid loop\n");
+
+		if (rSample.m_LoopEnd >= rSample.m_Data.Length())
+			CLog::Write("*** warning: 'loop end' out of range\n");
+	}
 
 	return true;
 }
@@ -111,9 +122,9 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_Tremolo;
 			break;
 
-		case 0x8:
-			_rNote.m_Effect = CModule::EEffect_Pan;
-			break;
+//		case 0x8:
+//			_rNote.m_Effect = CModule::EEffect_SetPan;
+//			break;
 
 		case 0x9:
 			_rNote.m_Effect = CModule::EEffect_SampleOffset;
@@ -255,10 +266,10 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 
-	m_Channels[0].m_pMixerChannel->m_Pan = -128;
-	m_Channels[1].m_pMixerChannel->m_Pan = -128;
-	m_Channels[2].m_pMixerChannel->m_Pan = 128;
-	m_Channels[3].m_pMixerChannel->m_Pan = 128;
+	m_Channels[0].m_pMixerChannel->m_Panning = -64;
+	m_Channels[1].m_pMixerChannel->m_Panning = -64;
+	m_Channels[2].m_pMixerChannel->m_Panning = 64;
+	m_Channels[3].m_pMixerChannel->m_Panning = 64;
 
 	// Song Name
 	int8 Name[21] = { 0 };
@@ -314,6 +325,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			rNote.m_Note = ((Bytes[0] & 0xF) << 8) + Bytes[1];
 			rNote.m_Effect = Bytes[2] & 0xF;
 			rNote.m_EffectParam = Bytes[3];
+			rNote.m_Volume = 0; // Volume column note used in mod
 
 			// Convert effects
 			ConvertModEffectToInternal(rNote);

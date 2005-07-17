@@ -17,8 +17,10 @@ namespace NFoo
 
 namespace NFramework
 {
+	class CMixerChannel;
+
 	//
-	// Sound Sample
+	// Memory Sample
 	//
 	class CMemorySample
 	{
@@ -27,7 +29,9 @@ namespace NFramework
 		~CMemorySample();
 
 		bool					Load(NFoo::CInputStream &);
-		void					Play(uint8 _Volume = 128);
+		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
+
+		void					SetPanning(int8);
 
 		/*
 		bool					Stereo()		const	{ return m_Stereo; }
@@ -39,6 +43,7 @@ namespace NFramework
 	private:
 		bool					m_Stereo;
 
+		CMixerChannel*			m_pChannel;
 		CSoundSource			m_SoundSource;
 		TStaticVector<int16>	m_Data;
 	};

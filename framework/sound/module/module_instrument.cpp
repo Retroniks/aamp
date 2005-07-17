@@ -36,13 +36,32 @@ int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &_rPosition, bool _KeyOff
 {
 	int EnvelopeVolume = m_VolEnvelopeTable[_rPosition++];
 
-//	if ((m_VolEnvelopeType & EEnvelope_Sustain) && _rPosition >= m_VolSustainPoint)
-//		_rPosition = m_VolSustainPoint;
-	if (m_VolEnvelopeType & EEnvelope_Loop && _rPosition >= m_VolLoopEnd)
+	if (!_KeyOff && (m_VolEnvelopeType & EEnvelope_Sustain) && _rPosition >= m_VolSustainPoint)
+		_rPosition = m_VolSustainPoint;
+	else if (m_VolEnvelopeType & EEnvelope_Loop && _rPosition >= m_VolLoopEnd)
 		_rPosition = m_VolLoopStart;
 
 	if (_rPosition > m_VolEnvelopeTable.Length() - 1)
 		_rPosition = m_VolEnvelopeTable.Length() - 1;
 
 	return EnvelopeVolume;
+}
+
+// ----------------------------------------------------------------
+// Name:		ProcessPanningEnvelope
+// Description: None
+// ----------------------------------------------------------------
+int CModule::CInstrument::ProcessPanningEnvelope(uint16 &_rPosition, bool _KeyOff)
+{
+	int EnvelopePanning = m_PanEnvelopeTable[_rPosition++];
+
+	if (!_KeyOff && (m_PanEnvelopeType & EEnvelope_Sustain) && _rPosition >= m_PanSustainPoint)
+		_rPosition = m_PanSustainPoint;
+	else if (m_PanEnvelopeType & EEnvelope_Loop && _rPosition >= m_PanLoopEnd)
+		_rPosition = m_PanLoopStart;
+
+	if (_rPosition > m_PanEnvelopeTable.Length() - 1)
+		_rPosition = m_PanEnvelopeTable.Length() - 1;
+
+	return EnvelopePanning;
 }
