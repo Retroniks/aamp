@@ -132,26 +132,29 @@ namespace NFramework
 			void						ResetInstrument();
 			void						Prepare();
 			void						TriggSample();
+			void						StopSample();
 
 			void						SetModule(CModule *_pModule);
 			void						SetSample(CSample *);
-			void						SetKeyOff() { m_KeyOff = true; }
+			void						OnKeyOff();
 
 			void						ProcessEnvelopes();
 			void						ProcessEffect(int);
 
 			void						UpdateMixerPeriod(int);
 			void						UpdateMixerVolume(int _ChannelVolume);
-			int							ComputeFinalVolume(int _ChannelVolume, int _GlobalVolume);
 
-			// Effects
+			// *** Effects ***
+			void						InitSlide(int _Speed);
 			void						InitSlideTo(int _Period, int _Speed);
+			void						InitVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
 			void						DoSlide(int);
 			void						DoSlideTo();
 			void						DoVolumeSlide();;
 			void						DoVibrato();
 			void						DoTremolo();
+			void						DoSampleOffset(int _SampleOffset);
 
 			CMixerChannel*				m_pMixerChannel;
 
@@ -160,25 +163,36 @@ namespace NFramework
 			uint8						m_Note;					// Last played note
 			uint8						m_Volume;
 			int16						m_Period;
+
 			int8						m_Effect;
 			uint8						m_EffectParam;
-			uint16						m_SampleOffset;			// Last used sample offset
 
 		private:
 			CModule*					m_pModule;
 
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 
+			// *** Effect parameters ***
+
+			// Slide
+			int16						m_SlideSpeed;
+
 			// Slide To
-			uint16						m_SlideTo;
-			uint8						m_SlideSpeed;
+			int16						m_SlideTo;
+			int16						m_SlideToSpeed;
+
+			// Volume Slide
+			int16						m_VolumeSlideSpeed;
 
 			// Vibrato
 			uint8						m_VibratoSpeed;
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
 
-			// Envelope
+			// Sample Offset
+			uint16						m_SampleOffset;
+
+			// *** Envelope ***
 			bool						m_KeyOff;
 			uint8						m_EnvelopeVolume;
 			int8						m_EnvelopePanning;

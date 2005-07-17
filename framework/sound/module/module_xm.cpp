@@ -443,6 +443,9 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(Speed);
 	_rStream.ReadLE(BPM);
 
+	if (!(Flags & 1))
+		return false;
+
 	CLog::Write("Channels: %i\n", NumChannels);
 	CLog::Write("Speed: %i\n", Speed);
 	CLog::Write("BPM: %i\n", BPM);

@@ -334,7 +334,7 @@ int CModule::ComputeFrequency(int Period)
 	if (m_PeriodType == EPeriodType_Amiga)
 		return int(3579545.25f / Period);
 	else
-		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table
+		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table;
 }
 
 // ----------------------------------------------------------------
@@ -448,7 +448,7 @@ void CModule::ProcessRow()
 
 		// Key Off
 		if (Note.m_Note == ENote_KeyOff)
-			rChannel.SetKeyOff();
+			rChannel.OnKeyOff();
 
 		// Envelopes
 		rChannel.ProcessEnvelopes();
@@ -466,9 +466,31 @@ void CModule::ProcessRow()
 		// Update "tick 0" effects and init "tick >0" effects
 		switch (Note.m_Effect)
 		{
+			case EEffect_SlideUp:
+				rChannel.InitSlide(-Note.m_EffectParam);
+				break;
+
+			case EEffect_SlideDown:
+				rChannel.InitSlide(Note.m_EffectParam);
+				break;
+
 			case EEffect_SlideTo:
 				rChannel.InitSlideTo(Period, Note.m_EffectParam);
 				break;
+
+			case EEffect_VolumeSlide:
+			{
+				int UpSpeed = Note.EffectParam0();
+				int DownSpeed = Note.EffectParam1();
+				
+				if (UpSpeed && DownSpeed)
+					rChannel.m_Effect = -1; // Disable effect
+				else if (UpSpeed)
+					rChannel.InitVolumeSlide(UpSpeed);
+				else
+					rChannel.InitVolumeSlide(-DownSpeed);
+				break;
+			}
 
 			case EEffect_FineSlideUp:
 			{
@@ -506,10 +528,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SampleOffset:
-				if (Note.m_EffectParam)
-					rChannel.m_SampleOffset = Note.m_EffectParam * 0x100;
-
-				rChannel.m_pMixerChannel->SetPosition(rChannel.m_SampleOffset);
+				rChannel.DoSampleOffset(int(Note.m_EffectParam) << 8);
 				break;
 
 			case EEffect_SetSpeed:
@@ -584,7 +603,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_KeyOff:
-				rChannel.SetKeyOff();
+				rChannel.OnKeyOff();
 				break;
 		}
 		

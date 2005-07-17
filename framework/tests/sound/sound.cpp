@@ -17,7 +17,7 @@ public:
 	}
 };
 
-//#define PLAY_XM
+#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -32,12 +32,12 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(64);
+	pSoundServer->SetMixerVolume(48);
 
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("tech18.xm");
+	NFoo::CFileReader File("test3.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("idyll.mod");

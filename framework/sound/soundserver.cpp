@@ -18,7 +18,7 @@ namespace
 {
 	enum
 	{
-		EBufferSize = 258
+		EBufferSize = 128
 	};
 
 	//

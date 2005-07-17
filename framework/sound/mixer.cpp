@@ -66,7 +66,7 @@ void CMixerChannel::SetPosition(uint32 _Position)
 void CMixerChannel::SetFrequency(uint32 _Frequency)
 {
 	uint32 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
-	m_Speed = (_Frequency << FixedPointScale) / SampleRate; // FIXME: Fixed-point?
+	m_Speed = (uint64(_Frequency) << FixedPointScale) / SampleRate; // FIXME: Fixed-point?
 
 	if (m_Stereo)
 		m_Speed <<= 1;

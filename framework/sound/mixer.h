@@ -44,7 +44,7 @@ namespace NFramework
 		volatile uint16		m_LoopStart;
 		volatile uint16		m_LoopEnd;
 		volatile int64		m_Position;
-		volatile uint32		m_Speed;
+		volatile uint64		m_Speed;
 
 		uint32				m_DataLength;
 		const int16*		m_pData;

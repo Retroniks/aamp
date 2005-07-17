@@ -55,8 +55,8 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_RelativeNote = 0;
 	rSample.m_Panning = 0;
 
-	if (rSample.m_LoopEnd > rSample.m_Data.Length())
-		rSample.m_LoopEnd = rSample.m_Data.Length();
+	if (rSample.m_LoopEnd > rSample.m_Data.Length() - 1)
+		rSample.m_LoopEnd = rSample.m_Data.Length() - 1;
 
 	if (LoopLength > 2)
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
@@ -68,9 +68,6 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	{
 		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
 			CLog::Write("*** warning: invalid loop\n");
-
-		if (rSample.m_LoopEnd >= rSample.m_Data.Length())
-			CLog::Write("*** warning: 'loop end' out of range\n");
 	}
 
 	return true;

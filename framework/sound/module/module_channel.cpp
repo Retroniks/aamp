@@ -49,6 +49,15 @@ void CModule::CChannel::Prepare()
 }
 
 // ----------------------------------------------------------------
+// Name:		SetModule
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetModule(CModule *_pModule)
+{
+	m_pModule = _pModule;
+}
+
+// ----------------------------------------------------------------
 // Name:		ResetNote
 // Description: None
 // ----------------------------------------------------------------
@@ -76,12 +85,15 @@ void CModule::CChannel::ResetInstrument()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetModule
+// Name:		OnKeyOff
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetModule(CModule *_pModule)
+void CModule::CChannel::OnKeyOff()
 {
-	m_pModule = _pModule;
+	m_KeyOff = true;
+
+	if (m_pInstrument && !m_pInstrument->m_VolEnvelopeType)
+		StopSample();
 }
 
 // ----------------------------------------------------------------
@@ -109,6 +121,15 @@ void CModule::CChannel::TriggSample()
 }
 
 // ----------------------------------------------------------------
+// Name:		StopSample
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::StopSample()
+{
+	m_pMixerChannel->Disable();
+}
+
+// ----------------------------------------------------------------
 // Name:		UpdateMixerPeriod
 // Description: None
 // ----------------------------------------------------------------
@@ -123,19 +144,9 @@ void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 // ----------------------------------------------------------------
 void CModule::CChannel::UpdateMixerVolume(int _ChannelVolume)
 {
-	m_pMixerChannel->m_Volume = ComputeFinalVolume(_ChannelVolume, m_pModule->m_GlobalVolume) << 1;
-	//m_pMixerChannel->m_Volume = _NewVolume << 1;
-}
+	uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * uint64(_ChannelVolume);
 
-// ----------------------------------------------------------------
-// Name:		ComputeFinalVolume
-// Description: None
-// ----------------------------------------------------------------
-int CModule::CChannel::ComputeFinalVolume(int _ChannelVolume, int _GlobalVolume)
-{
-	uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(_GlobalVolume) * uint64(_ChannelVolume);
-
-	return int(FinalVolume >> 27);
+	m_pMixerChannel->m_Volume = FinalVolume >> 26;
 }
 
 // ----------------------------------------------------------------
@@ -246,6 +257,16 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 }
 
 // ----------------------------------------------------------------
+// Name:		InitSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitSlide(int _Speed)
+{
+	if (_Speed)
+		m_SlideSpeed = _Speed << 2;
+}
+
+// ----------------------------------------------------------------
 // Name:		InitSlideTo
 // Description: None
 // ----------------------------------------------------------------
@@ -255,7 +276,30 @@ void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
 		m_SlideTo = _Period;
 
 	if (_Speed)
-		m_SlideSpeed = _Speed;
+		m_SlideToSpeed = _Speed << 2;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitVolumeSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitVolumeSlide(int _Speed)
+{
+	if (_Speed)
+		m_VolumeSlideSpeed = _Speed;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitVibrato
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
+{
+	if (_Speed)
+		m_VibratoSpeed = _Speed;
+
+	if (_Depth)
+		m_VibratoDepth = _Depth;
 }
 
 // ----------------------------------------------------------------
@@ -266,14 +310,14 @@ void CModule::CChannel::DoSlideTo()
 {
 	if (m_Period < m_SlideTo)
 	{
-		m_Period += m_SlideSpeed;
+		m_Period += m_SlideToSpeed;
 
 		if (m_Period > m_SlideTo)
 			m_Period = m_SlideTo;
 	}
 	else if (m_Period > m_SlideTo)
 	{
-		m_Period -= m_SlideSpeed;
+		m_Period -= m_SlideToSpeed;
 
 		if (m_Period < m_SlideTo)
 			m_Period = m_SlideTo;
@@ -291,7 +335,7 @@ void CModule::CChannel::DoSlideTo()
 // ----------------------------------------------------------------
 void CModule::CChannel::DoSlide(int _Amount)
 {
-	m_Period += _Amount;
+	m_Period += m_SlideSpeed;
 
 	if (m_Period < 1)
 		m_Period = 1;
@@ -305,29 +349,10 @@ void CModule::CChannel::DoSlide(int _Amount)
 // ----------------------------------------------------------------
 void CModule::CChannel::DoVolumeSlide()
 {
-	int Up = m_EffectParam >> 4;
-	int Down = m_EffectParam & 0xF;
-
-	if (Up > 0 && Down > 0)
-		return;
-
-	int Volume = m_Volume + Up - Down;
+	int Volume = m_Volume + m_VolumeSlideSpeed;
 
 	m_Volume = Clamp(Volume, 0, 64);
 	UpdateMixerVolume(m_Volume);
-}
-
-// ----------------------------------------------------------------
-// Name:		InitVibrato
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
-{
-	if (_Speed)
-		m_VibratoSpeed = _Speed;
-
-	if (_Depth)
-		m_VibratoDepth = _Depth;
 }
 
 // ----------------------------------------------------------------
@@ -359,4 +384,16 @@ void CModule::CChannel::DoTremolo()
 	UpdateMixerVolume(Clamp(Volume, 0, 64));
 
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoSampleOffset
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoSampleOffset(int _SampleOffset)
+{
+	if (_SampleOffset)
+		m_SampleOffset = _SampleOffset;
+
+	m_pMixerChannel->SetPosition(m_SampleOffset);
 }
