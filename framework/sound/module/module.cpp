@@ -32,6 +32,7 @@
 //
 //  Todo:
 //  þ Automatic Instrument Vibrato
+//  þ Some XM effects
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -554,7 +555,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetPan:
-				CLog::Write("DEBUG: Pan changed to 'i'\n", Note.m_EffectParam);
+				CLog::Write("DEBUG: Pan changed to '%i'\n", Note.m_EffectParam);
 				rChannel.SetPan(Note.m_EffectParam << 1);
 				break;
 

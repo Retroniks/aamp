@@ -246,8 +246,6 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 	StreamSampleOffset += InstrumentSize;
 
-//	CLog::Write("Loading Instrument...\n  Name: '%s'\n  Num Samples: %i\n", InstrumentName, NumSamples);
-
 	if (NumSamples > 0)
 	{
 		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
@@ -281,12 +279,12 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			CLog::Write("DEBUG: instrument auto-vibrato not implemented\n");
 
 		// Volume Envelope
-		if (_rInstrument.m_VolEnvelopeType && NumVolEnvelopePoints >= 2)
+		if ((_rInstrument.m_VolEnvelopeType & CModule::EEnvelope_On) && NumVolEnvelopePoints >= 2)
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
 				CLog::Write("Invalid .xm-file: Too many envelope points\n");
-				return false;
+				//return false;
 			}
 
 			_rInstrument.m_VolEnvelopeTable = ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints);
@@ -298,12 +296,12 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rInstrument.m_VolEnvelopeType = 0;
 
 		// Panning Envelope
-		if (NumPanEnvelopePoints >= 2)
+		if ((_rInstrument.m_PanEnvelopeType & CModule::EEnvelope_On) && NumPanEnvelopePoints >= 2)
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
 				CLog::Write("Invalid .xm-file: Too many envelope points\n");
-				return false;
+				//return false;
 			}
 
 			_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
@@ -341,11 +339,11 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			{
 				CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
 
-				pSample->m_LoopStart = XMSamples[j].m_LoopStart;
-				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
-				pSample->m_FineTune = XMSamples[j].m_FineTune;
-				pSample->m_Volume = XMSamples[j].m_Volume;
-				pSample->m_Pan = XMSamples[j].m_Pan;
+				pSample->m_LoopStart	= XMSamples[j].m_LoopStart;
+				pSample->m_LoopEnd		= XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
+				pSample->m_FineTune		= XMSamples[j].m_FineTune;
+				pSample->m_Volume		= XMSamples[j].m_Volume;
+				pSample->m_Pan			= XMSamples[j].m_Pan;
 				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
 
 				// Looping
@@ -442,8 +440,6 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	int8 Name[21] = { 0 };
 	_rStream.Read(Name, 20);
 	m_Name = Name;
-
-	CLog::Write("Module Name: %s\n", Name);
 
 	// Dummy
 	uint8 Dummy;

@@ -77,8 +77,8 @@ namespace NFramework
 			uint8						m_Pan;				// 0 - 255
 			uint8						m_Volume;			// 0 - 64
 			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-			uint16						m_LoopStart;
-			uint16						m_LoopEnd;
+			uint32						m_LoopStart;
+			uint32						m_LoopEnd;
 			TStaticVector<int16>		m_Data;
 		};
 

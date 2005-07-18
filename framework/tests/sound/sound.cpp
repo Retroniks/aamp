@@ -37,10 +37,10 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("dd8bit.xm");
+	NFoo::CFileReader File("songs/ktp.xm");
 	if (!Mod.LoadXM(File))
 #else
-	NFoo::CFileReader File("idyll.mod");
+	NFoo::CFileReader File("songs/idyll.mod");
 	if (!Mod.LoadMOD(File))
 #endif
 	{
