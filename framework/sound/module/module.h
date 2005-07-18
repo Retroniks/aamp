@@ -71,14 +71,13 @@ namespace NFramework
 		class CSample
 		{
 		public:
-			CString						m_Name;
 			int8						m_RelativeNote;
 			int8						m_FineTune;			// Value depends on mod type
 			uint8						m_Pan;				// 0 - 255
 			uint8						m_Volume;			// 0 - 64
 			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-			uint32						m_LoopStart;
-			uint32						m_LoopEnd;
+			int32						m_LoopStart;
+			int32						m_LoopEnd;
 			TStaticVector<int16>		m_Data;
 		};
 
@@ -102,15 +101,15 @@ namespace NFramework
 			// Envelope
 			uint8						m_VolEnvelopeType;
 			TStaticVector<uint8>		m_VolEnvelopeTable;
-			uint8						m_VolSustainPoint;
-			uint8						m_VolLoopStart;
-			uint8						m_VolLoopEnd;
+			uint16						m_VolSustainPoint;
+			uint16						m_VolLoopStart;
+			uint16						m_VolLoopEnd;
 
 			uint8						m_PanEnvelopeType;
 			TStaticVector<uint8>		m_PanEnvelopeTable;
-			uint8						m_PanSustainPoint;
-			uint8						m_PanLoopStart;
-			uint8						m_PanLoopEnd;
+			uint16						m_PanSustainPoint;
+			uint16						m_PanLoopStart;
+			uint16						m_PanLoopEnd;
 
 			uint16						m_VolumeFadeOut;
 

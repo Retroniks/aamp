@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
 #include "soundserver.h"
 #include "mixer.h"
 
@@ -12,7 +11,7 @@ using namespace NFramework;
 
 const int FixedPointScale = 16;
 
-#define ENABLE_INTERPOLATION
+//#define ENABLE_INTERPOLATION
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -32,6 +31,25 @@ CMixerChannel::CMixerChannel()
 }
 
 // ----------------------------------------------------------------
+// Name:		Enable
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::Enable()
+{
+	m_Enabled = true;
+	m_Reverse = false;
+}
+
+// ----------------------------------------------------------------
+// Name:		Disable
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::Disable()
+{
+	m_Enabled = false;
+}
+
+// ----------------------------------------------------------------
 // Name:		TriggSound
 // Description: None
 // ----------------------------------------------------------------
@@ -46,7 +64,8 @@ void CMixerChannel::TriggSound(const CSoundSource &_SoundSource)
 	m_PlayMode		= _SoundSource.m_PlayMode;
 	m_LoopStart		= _SoundSource.m_LoopStart;
 	m_LoopEnd		= _SoundSource.m_LoopEnd;
-
+	m_Reverse		= false;
+	
 	SetFrequency(_SoundSource.m_Frequency);
 	Enable();
 }
@@ -90,7 +109,7 @@ void CMixerChannel::SetPan(int _Pan)
 // ----------------------------------------------------------------
 void CMixerChannel::SetPosition(uint32 _Position)
 {
-	m_Position = uint64(Min(_Position, m_DataLength)) << FixedPointScale;
+	m_Position = int64(Min(_Position, m_DataLength - 1)) << FixedPointScale;
 }
 
 // ----------------------------------------------------------------
@@ -99,11 +118,11 @@ void CMixerChannel::SetPosition(uint32 _Position)
 // ----------------------------------------------------------------
 void CMixerChannel::SetFrequency(uint32 _Frequency)
 {
-	uint32 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
+	uint64 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
 	m_Speed = (uint64(_Frequency) << FixedPointScale) / SampleRate;
 
-	if (m_Stereo)
-		m_Speed <<= 1;
+//	if (m_Stereo)
+//		m_Speed <<= 1;
 }
 
 // ----------------------------------------------------------------
@@ -113,7 +132,7 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 void CMixerChannel::ReadMonoData(int16 &_rData)
 {
 #ifndef ENABLE_INTERPOLATION
-	_rData = m_pData[m_Position >> FixedPointScale];
+	_rData = m_pData[uint32(m_Position >> FixedPointScale)];
 #else
 	uint32 Position0 = m_Position >> FixedPointScale;
 	uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
@@ -134,7 +153,7 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
 // ----------------------------------------------------------------
 void CMixerChannel::ReadStereoData(int16 &_rL, int16 &_rR)
 {
-	int Position = (m_Position >> FixedPointScale);
+	uint32 Position = (m_Position >> FixedPointScale) << 1;
 
 	_rL = m_pData[Position];
 	_rR = m_pData[Position + 1];
@@ -153,13 +172,13 @@ void CMixerChannel::Advance()
 	else
 		m_Position += m_Speed;
 
-	int32 Position = GetDataPosition();
+	uint32 Position = GetDataPosition();
 
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
 		if (Position >= m_DataLength)
 		{
-			m_Position = (m_DataLength - 1) << FixedPointScale;
+			m_Position = uint64(m_DataLength - 1) << FixedPointScale;
 			m_Enabled = false; // Disable channel when the end is reached
 		}
 	}
@@ -185,7 +204,7 @@ void CMixerChannel::Advance()
 				if (Position >= m_LoopEnd)
 				{
 					m_Position = uint64(m_LoopEnd) << FixedPointScale;
-					m_Reverse = !m_Reverse;;
+					m_Reverse = !m_Reverse;
 				}
 			}
 		}
@@ -196,7 +215,7 @@ void CMixerChannel::Advance()
 // Name:		GetDataPosition
 // Description: None
 // ----------------------------------------------------------------
-int32 CMixerChannel::GetDataPosition()
+uint32 CMixerChannel::GetDataPosition()
 {
 	if (m_Stereo)
 		return ((m_Position >> FixedPointScale) << 1);

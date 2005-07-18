@@ -27,8 +27,8 @@ namespace NFramework
 		int8					m_Pan;
 		uint32					m_Frequency;
 		uint8					m_PlayMode;
-		uint16					m_LoopStart;
-		uint16					m_LoopEnd;
+		uint32					m_LoopStart;
+		uint32					m_LoopEnd;
 		int8					m_Channel;
 
 		uint32					m_DataLength;

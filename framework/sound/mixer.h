@@ -22,10 +22,10 @@ namespace NFramework
 
 	public:
 		CMixerChannel();
+		void				Enable();
+		void				Disable();
 		void				TriggSound(const CSoundSource &);
 
-		void				Enable()																{ m_Enabled = true; }
-		void				Disable()																{ m_Enabled = false; }
 		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
 		void				SetLoopStart(int l)														{ m_LoopStart = l; }
@@ -41,19 +41,18 @@ namespace NFramework
 
 		void				ReadMonoData(int16 &);
 		void				ReadStereoData(int16 &, int16 &);
+		uint32				GetDataPosition();
 		void				Advance();
 
 	private:
-		int32				GetDataPosition();
-
 		volatile bool		m_Enabled;
 		volatile bool		m_Stereo;
 		volatile bool		m_Reverse;
 		volatile int8		m_Pan;				// -64 - 64 where 0 is center
 		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
 		volatile uint8		m_PlayMode;
-		volatile uint16		m_LoopStart;
-		volatile uint16		m_LoopEnd;
+		volatile int32		m_LoopStart;
+		volatile int32		m_LoopEnd;
 		volatile int64		m_Position;
 		volatile uint64		m_Speed;
 

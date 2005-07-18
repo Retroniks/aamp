@@ -72,7 +72,7 @@ void CModule::CChannel::Prepare()
 void CModule::CChannel::ResetNote()
 {
 	m_VibratoPosition = 0;
-	m_pMixerChannel->SetPosition(0);
+	m_pMixerChannel->ResetPosition();
 }
 
 // ----------------------------------------------------------------

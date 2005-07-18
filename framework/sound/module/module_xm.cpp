@@ -19,8 +19,8 @@ namespace
 	struct SXMSample
 	{
 		uint32	m_DataLength;
-		uint32	m_LoopStart;
-		uint32	m_LoopLength;
+		int32	m_LoopStart;
+		int32	m_LoopLength;
 		uint8	m_Volume;
 		int8	m_FineTune;
 		uint8	m_Flags;
@@ -260,19 +260,19 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.Read(PanEnvelopePoints, 48);
 		_rStream.ReadLE(NumVolEnvelopePoints);
 		_rStream.ReadLE(NumPanEnvelopePoints);
-		_rStream.ReadLE(_rInstrument.m_VolSustainPoint);
-		_rStream.ReadLE(_rInstrument.m_VolLoopStart);
-		_rStream.ReadLE(_rInstrument.m_VolLoopEnd);
-		_rStream.ReadLE(_rInstrument.m_PanSustainPoint);
-		_rStream.ReadLE(_rInstrument.m_PanLoopStart);
-		_rStream.ReadLE(_rInstrument.m_PanLoopEnd);
-		_rStream.ReadLE(_rInstrument.m_VolEnvelopeType);
-		_rStream.ReadLE(_rInstrument.m_PanEnvelopeType);
-		_rStream.ReadLE(_rInstrument.m_VibType);
-		_rStream.ReadLE(_rInstrument.m_VibSweep);
-		_rStream.ReadLE(_rInstrument.m_VibDepth);
-		_rStream.ReadLE(_rInstrument.m_VibRate);
-		_rStream.ReadLE(_rInstrument.m_VolumeFadeOut);
+		_rInstrument.m_VolSustainPoint 	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VolLoopStart 	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VolLoopEnd 		= _rStream.ReadLE<uint8>();
+		_rInstrument.m_PanSustainPoint 	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_PanLoopStart 	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_PanLoopEnd		= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VolEnvelopeType	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_PanEnvelopeType	= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VibType			= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VibSweep			= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VibDepth			= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VibRate			= _rStream.ReadLE<uint8>();
+		_rInstrument.m_VolumeFadeOut	= _rStream.ReadLE<uint8>();
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
 
 		if (_rInstrument.m_VibDepth)
@@ -331,7 +331,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
-
+			
 			if (XMSamples[j].m_DataLength > 1024*1024)
 				return false;
 
@@ -374,8 +374,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					pSample->m_Data.SetLength(Bytes);
 
 					for (int k = 0; k < Bytes; k++)
-						pSample->m_Data[k] = pBuff[k] << 8;
-
+						pSample->m_Data[k] = int16(pBuff[k]) << 8;
+					
 					SafeArrayDelete(pBuff);
 				}
 				else

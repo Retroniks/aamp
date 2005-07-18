@@ -76,6 +76,7 @@ CSoundSource::CSoundSource()
 	m_LoopEnd = 0;
 	m_Channel = -1;
 	m_Volume = 128;
+	m_Pan = 0;
 	m_Stereo = false;
 }
 

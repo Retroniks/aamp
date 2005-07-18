@@ -30,7 +30,6 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
 
 	//
-	int8	Name[23] = { 0 };
 	uint16	Length;
 	uint8	Volume;
 	uint8	FineTune;
@@ -38,7 +37,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	uint16	LoopLength;
 
 	// Read
-	_rStream.Read(Name, 22);
+	_rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
 	_rStream.ReadBE(Length);
 	_rStream.ReadBE(FineTune);
 	_rStream.ReadBE(Volume);
@@ -46,7 +45,6 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	_rStream.ReadBE(LoopLength);
 
 	// Assign
-	rSample.m_Name	= Name;
 	rSample.m_FineTune = FineTune & 0xF;
 	rSample.m_Volume = Volume;
 	rSample.m_Data.SetLength(Length * 2);
