@@ -14,9 +14,9 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CModule::CInstrument::CInstrument()
 {
-	m_VolEnvelopeType = 0;
-	m_PanEnvelopeType = 0;
-	m_VolumeFadeOut   = 0;
+	m_VolEnvelopeType	= 0;
+	m_PanEnvelopeType	= 0;
+	m_VolumeFadeOut		= 0;
 }
 
 // ----------------------------------------------------------------

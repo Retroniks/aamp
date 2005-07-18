@@ -24,7 +24,7 @@ namespace
 		uint8	m_Volume;
 		int8	m_FineTune;
 		uint8	m_Flags;
-		uint8	m_Panning;
+		uint8	m_Pan;
 		uint8	m_RelativeNote;
 	};
 };
@@ -143,7 +143,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				default:
-					CLog::Write("  *** warning: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					CLog::Write("DEBUG: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 					_rNote.m_Effect = -1;
 			}
 
@@ -163,7 +163,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		default:
-			CLog::Write("  *** warning: unsupported effect '%x' used\n", _rNote.m_Effect);
+			CLog::Write("DEBUG: unsupported effect '%x' used\n", _rNote.m_Effect);
 			_rNote.m_Effect = -1;
 	}
 }
@@ -243,7 +243,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	_rStream.Read(InstrumentName, 22);
 	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 	_rStream.ReadLE(NumSamples);
-	
+
 	StreamSampleOffset += InstrumentSize;
 
 //	CLog::Write("Loading Instrument...\n  Name: '%s'\n  Num Samples: %i\n", InstrumentName, NumSamples);
@@ -277,9 +277,18 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rStream.ReadLE(_rInstrument.m_VolumeFadeOut);
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
 
+		if (_rInstrument.m_VibDepth)
+			CLog::Write("DEBUG: instrument auto-vibrato not implemented\n");
+
 		// Volume Envelope
 		if (_rInstrument.m_VolEnvelopeType && NumVolEnvelopePoints >= 2)
 		{
+			if (NumVolEnvelopePoints > 12)
+			{
+				CLog::Write("Invalid .xm-file: Too many envelope points\n");
+				return false;
+			}
+
 			_rInstrument.m_VolEnvelopeTable = ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints);
 			_rInstrument.m_VolSustainPoint = VolEnvelopePoints[_rInstrument.m_VolSustainPoint].x;
 			_rInstrument.m_VolLoopStart = VolEnvelopePoints[_rInstrument.m_VolLoopStart].x;
@@ -291,6 +300,12 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		// Panning Envelope
 		if (NumPanEnvelopePoints >= 2)
 		{
+			if (NumPanEnvelopePoints > 12)
+			{
+				CLog::Write("Invalid .xm-file: Too many envelope points\n");
+				return false;
+			}
+
 			_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
 			_rInstrument.m_PanSustainPoint = PanEnvelopePoints[_rInstrument.m_PanSustainPoint].x;
 			_rInstrument.m_PanLoopStart = PanEnvelopePoints[_rInstrument.m_PanLoopStart].x;
@@ -314,7 +329,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.ReadLE(XMSamples[j].m_Volume);
 			_rStream.ReadLE(XMSamples[j].m_FineTune);
 			_rStream.ReadLE(XMSamples[j].m_Flags);
-			_rStream.ReadLE(XMSamples[j].m_Panning);
+			_rStream.ReadLE(XMSamples[j].m_Pan);
 			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
 			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 			_rStream.Read(SampleName, 22);
@@ -330,7 +345,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				pSample->m_LoopEnd = XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
 				pSample->m_FineTune = XMSamples[j].m_FineTune;
 				pSample->m_Volume = XMSamples[j].m_Volume;
-				pSample->m_Panning = Clamp((XMSamples[j].m_Panning >> 1) - 64, -64, 64);
+				pSample->m_Pan = XMSamples[j].m_Pan;
 				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
 
 				// Looping
@@ -458,13 +473,9 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	if (!(Flags & 1))
 		return false;
 
-	CLog::Write("Channels: %i\n", NumChannels);
-	CLog::Write("Speed: %i\n", Speed);
-	CLog::Write("BPM: %i\n", BPM);
-
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
-	m_SongLength = SongLength;
+	m_SongLength = SongLength - 1;
 
 	// Allocate Channels
 	AllocateChannels(NumChannels);
@@ -566,23 +577,6 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
-	/*
-	int i = 3;
-	int s = 0;
-
-	if (m_Instruments[i].m_Samples.Length() > s && m_Instruments[i].m_Samples[s])
-	{
-		CSoundSource Sound;
-		Sound.m_DataLength = m_Instruments[i].m_Samples[s]->m_Data.Length();
-		Sound.m_pData = m_Instruments[i].m_Samples[s]->m_Data.LinearAddress();
-		Sound.m_Frequency = 20000;
-		Sound.m_LoopStart = m_Instruments[i].m_Samples[s]->m_LoopStart;
-		Sound.m_LoopEnd = m_Instruments[i].m_Samples[s]->m_LoopEnd;
-		Sound.m_PlayMode = m_Instruments[i].m_Samples[s]->m_PlayMode;
-
-		ISoundServer::Instance().TriggSound(Sound);
-	}
-	*/
 
 	m_PeriodType = EPeriodType_Linear;
 

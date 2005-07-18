@@ -52,19 +52,19 @@ CMemorySample::~CMemorySample()
 }
 
 // ----------------------------------------------------------------
-// Name:		Play
+// Name:		SetPan
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::SetPanning(int8 _Panning)
+void CMemorySample::SetPan(int8 _Pan)
 {
-	m_pChannel->m_Panning = _Panning;
+	m_pChannel->SetPan(_Pan);
 }
 
 // ----------------------------------------------------------------
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(uint8 _Volume, int8 _Panning)
+void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 {
 	if (m_Data.Empty())
 		return;
@@ -72,7 +72,7 @@ void CMemorySample::Play(uint8 _Volume, int8 _Panning)
 	m_SoundSource.m_pData = m_Data.LinearAddress();
 	m_SoundSource.m_DataLength = m_Data.Length();
 	m_SoundSource.m_Volume = _Volume;
-	m_SoundSource.m_Panning = _Panning;
+	m_SoundSource.m_Pan = _Pan;
 
 	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
 }

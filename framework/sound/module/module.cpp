@@ -258,10 +258,7 @@ void CModule::AllocateChannels(int _Num)
 	CMixerChannel *pChannels = ISoundServer::Instance().AllocateExtendedChannels(_Num);
 
 	for (int i = 0; i < _Num; i++)
-	{
-		m_Channels[i].SetModule(this);
-		m_Channels[i].m_pMixerChannel = pChannels + i;
-	}
+		m_Channels[i].Init(this, pChannels + i);
 }
 
 // ----------------------------------------------------------------
@@ -309,8 +306,11 @@ void CModule::Stop()
 	m_Playing = false;
 
 	for (int i = 0; i < m_Channels.Length(); i++)
-		m_Channels[i].m_pMixerChannel->Disable();
+		m_Channels[i].StopSample();
 }
+
+#define OCTAVE 12
+#define HIGH_OCTAVE 2
 
 // ----------------------------------------------------------------
 // Name:		ComputePeriod
@@ -323,6 +323,7 @@ int CModule::ComputePeriod(int Note, int FineTune)
 	else
 		//return 10*12*16*4 - Note*16*4 - FineTune/2;
 		return 7680 - (Note << 6) - (FineTune >> 1);
+		//return ((20L+2*HIGH_OCTAVE)*OCTAVE+2-Note)*32L-(FineTune>>1);;
 }
 
 // ----------------------------------------------------------------
@@ -334,7 +335,18 @@ int CModule::ComputeFrequency(int Period)
 	if (m_PeriodType == EPeriodType_Amiga)
 		return int(3579545.25f / Period);
 	else
+	{
+		/*
+		int32 Shift = Period / 768 - HIGH_OCTAVE;
+
+		if (Shift >= 0)
+			return LinearFrequencyTable[Period % 768] >> Shift;
+		else
+			return LinearFrequencyTable[Period % 768] << (-Shift);
+		*/
+
 		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -455,13 +467,7 @@ void CModule::ProcessRow()
 
 		// Volume column
 		if (Note.m_Volume > 0)
-		{
-			// Set Volume
-			if (Note.m_Volume >= 0x10 && Note.m_Volume <= 0x50)
-				rChannel.m_Volume = Note.m_Volume - 0x10;
-			else
-				CLog::Write("unkown volume column value '%x'\n", Note.m_Volume);
-		}
+			rChannel.ProcessVolumeColumn(Note.m_Volume);
 
 		// Update "tick 0" effects and init "tick >0" effects
 		switch (Note.m_Effect)
@@ -548,11 +554,12 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetPan:
-				//rChannel.m_Pan = Note.m_EffectParam - 0x40;
+				CLog::Write("DEBUG: Pan changed to 'i'\n", Note.m_EffectParam);
+				rChannel.SetPan(Note.m_EffectParam << 1);
 				break;
 
 			case EEffect_SetVolume:
-				rChannel.m_Volume = Clamp(Note.m_EffectParam, 0, 64);
+				rChannel.SetVolume(Clamp(Note.m_EffectParam, 0, 64));
 				break;
 
 			case EEffect_SetGlobalVolume:
@@ -600,6 +607,8 @@ void CModule::ProcessRow()
 				rChannel.OnKeyOff();
 				break;
 		}
+
+		rChannel.ApplyChanges();
 		
 		// Finaly, trigg sample
 		if (TriggSample)

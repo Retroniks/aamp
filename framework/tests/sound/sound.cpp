@@ -37,7 +37,7 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("spell.xm");
+	NFoo::CFileReader File("dd8bit.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("idyll.mod");
@@ -52,6 +52,7 @@ int32 FooMain(char *_pCommandLine)
 
 	while (1)
 	{
+		CLog::Write("Active Channels: %i\n", pSoundServer->ActiveChannels());
 		NFoo::Sleep(1000);
 	}
 

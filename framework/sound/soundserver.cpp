@@ -18,7 +18,7 @@ namespace
 {
 	enum
 	{
-		EBufferSize = 128
+		EBufferSize = 256
 	};
 
 	//
@@ -261,11 +261,11 @@ int CSoundServer_PortAudio::ActiveChannels() const
 	int n = 0;
 
 	for (int i = 0; i < m_Channels.Length(); i++)
-		if (m_Channels[i].IsPlaying())
+		if (m_Channels[i].IsEnabled())
 			n++;
 
 	for (int i = 0; i < m_ExtendedChannels.Length(); i++)
-		if (m_ExtendedChannels[i].IsPlaying())
+		if (m_ExtendedChannels[i].IsEnabled())
 			n++;
 
 	return n;
@@ -278,7 +278,7 @@ int CSoundServer_PortAudio::ActiveChannels() const
 int CSoundServer_PortAudio::GetFreeChannel()
 {
 	for (int i = 0; i < m_Channels.Length(); i++)
-		if (!m_Channels[i].IsPlaying())
+		if (!m_Channels[i].IsEnabled())
 			return i;
 
 	return 0;

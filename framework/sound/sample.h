@@ -31,7 +31,7 @@ namespace NFramework
 		bool					Load(NFoo::CInputStream &);
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
 
-		void					SetPanning(int8);
+		void					SetPan(int8);
 
 		/*
 		bool					Stereo()		const	{ return m_Stereo; }

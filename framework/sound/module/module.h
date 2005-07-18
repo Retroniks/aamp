@@ -73,10 +73,10 @@ namespace NFramework
 		public:
 			CString						m_Name;
 			int8						m_RelativeNote;
-			int8						m_FineTune;
-			int8						m_Panning;
-			uint8						m_Volume;
-			uint8						m_PlayMode;
+			int8						m_FineTune;			// Value depends on mod type
+			uint8						m_Pan;				// 0 - 255
+			uint8						m_Volume;			// 0 - 64
+			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
 			uint16						m_LoopStart;
 			uint16						m_LoopEnd;
 			TStaticVector<int16>		m_Data;
@@ -111,7 +111,6 @@ namespace NFramework
 			uint8						m_PanSustainPoint;
 			uint8						m_PanLoopStart;
 			uint8						m_PanLoopEnd;
-			uint8						m_PanEnvelopePosition;
 
 			uint16						m_VolumeFadeOut;
 
@@ -127,22 +126,29 @@ namespace NFramework
 		//
 		class CChannel
 		{
+			enum
+			{
+				EChange_Period			= 1,
+				EChange_Volume			= 2,
+				EChange_Pan				= 4
+			};
+
 		public:
+			void						Init(CModule *_pModule, CMixerChannel *_pChannel);
+			void						Prepare();
 			void						ResetNote();
 			void						ResetInstrument();
-			void						Prepare();
+			void						ApplyChanges();
+			void						ProcessEnvelopes();
+			void						ProcessEffect(int);
+			void						ProcessVolumeColumn(uint8);
 			void						TriggSample();
 			void						StopSample();
 		
-			void						SetVolume(int);
-			void						SetPanning(int);
-
-			void						SetModule(CModule *_pModule);
 			void						SetSample(CSample *);
+			void						SetVolume(int);
+			void						SetPan(int);
 			void						OnKeyOff();
-
-			void						ProcessEnvelopes();
-			void						ProcessEffect(int);
 
 			void						UpdateMixerPeriod(int);
 			void						UpdateMixerVolume(int _ChannelVolume);
@@ -161,12 +167,9 @@ namespace NFramework
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
 
-			CMixerChannel*				m_pMixerChannel;
-
 			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
-			int8						m_Volume;
 			int16						m_Period;
 
 			int8						m_Effect;
@@ -174,6 +177,12 @@ namespace NFramework
 
 		private:
 			CModule*					m_pModule;
+			CMixerChannel*				m_pMixerChannel;
+			uint8						m_Changes;
+
+			//
+			int8						m_Volume;
+			uint8						m_Pan;
 
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 

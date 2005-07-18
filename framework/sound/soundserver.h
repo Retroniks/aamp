@@ -24,7 +24,7 @@ namespace NFramework
 
 		bool					m_Stereo;
 		uint8					m_Volume;
-		int8					m_Panning;
+		int8					m_Pan;
 		uint32					m_Frequency;
 		uint8					m_PlayMode;
 		uint16					m_LoopStart;

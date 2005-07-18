@@ -53,7 +53,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_LoopStart = LoopStart * 2;
 	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2 - 1;
 	rSample.m_RelativeNote = 0;
-	rSample.m_Panning = 0;
+	rSample.m_Pan = 128;
 
 	if (rSample.m_LoopEnd > rSample.m_Data.Length() - 1)
 		rSample.m_LoopEnd = rSample.m_Data.Length() - 1;
@@ -263,10 +263,10 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 
-	m_Channels[0].m_pMixerChannel->m_Panning = -64;
-	m_Channels[1].m_pMixerChannel->m_Panning = -64;
-	m_Channels[2].m_pMixerChannel->m_Panning = 64;
-	m_Channels[3].m_pMixerChannel->m_Panning = 64;
+	m_Channels[0].SetPan(-64);
+	m_Channels[1].SetPan(-64);
+	m_Channels[2].SetPan( 64);
+	m_Channels[3].SetPan( 64);
 
 	// Song Name
 	int8 Name[21] = { 0 };
