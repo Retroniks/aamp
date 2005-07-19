@@ -338,7 +338,7 @@ int CModule::ComputePeriod(int Note, int FineTune)
 int CModule::ComputeFrequency(int Period)
 {
 	if (m_PeriodScale == EPeriodScale_Amiga)
-		return int(NTSC / Period);
+		return int(PAL / Period);
 	else
 	{
 		/*
