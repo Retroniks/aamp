@@ -57,12 +57,19 @@ namespace NFramework
 			EEffect_NoteCut,
 			EEffect_KeyOff,
 
-			EPeriodType_Amiga			= 0,
-			EPeriodType_Linear,
-
 			EEnvelope_On				= 1,
 			EEnvelope_Sustain			= 2,
-			EEnvelope_Loop				= 4
+			EEnvelope_Loop				= 4,
+			
+			EChange_Period				= 1,
+			EChange_Volume				= 2,
+			EChange_Pan					= 4,
+
+			EPeriodScale_Amiga			= 0,
+			EPeriodScale_Linear,
+			
+			EMode_ProTracker315			= 0,
+			EMode_FastTracker206
 		};
 
 		//
@@ -125,13 +132,6 @@ namespace NFramework
 		//
 		class CChannel
 		{
-			enum
-			{
-				EChange_Period			= 1,
-				EChange_Volume			= 2,
-				EChange_Pan				= 4
-			};
-
 		public:
 			void						Init(CModule *_pModule, CMixerChannel *_pChannel);
 			void						Prepare();
@@ -148,10 +148,11 @@ namespace NFramework
 			void						SetVolume(int);
 			void						SetPan(int);
 			void						OnKeyOff();
-
+		
 			void						UpdateMixerPeriod(int);
-			void						UpdateMixerVolume(int _ChannelVolume);
 
+			void						ReportChange(int b) { m_Changes |= b; }
+		
 			// *** Effects ***
 			void						InitSlide(int _Speed);
 			void						InitSlideTo(int _Period, int _Speed);
@@ -281,7 +282,9 @@ namespace NFramework
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
 		TStaticVector<uint8>			m_PatternOrders;
-		int8							m_PeriodType;
+	
+		int8							m_Mode;
+		int8							m_PeriodScale;
 
 		int16							m_PatternRepeatStart;
 		int16							m_PatternRepeatCount;

@@ -2,7 +2,8 @@
 // File: module.cpp
 //
 //  Supported:
-//  þ 4,6,8 Channels MOD's
+//  þ 2,4,6,8 Channels MOD's
+//  þ 2-32 Channels XM's
 //  þ Effects
 //  Àþ Arppegio
 //  Àþ Slide Up
@@ -31,8 +32,7 @@
 //  Àþ Pattern Delay
 //
 //  Todo:
-//  þ Automatic Instrument Vibrato
-//  þ Some XM effects
+//  þ Automatic Instrument Vibrato, Vibrato/Tremolo, Global Volume, Pattern Loop, Volume Column
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -43,6 +43,10 @@
 #include "module.h"
 
 using namespace NFramework;
+
+// Rates used by amiga mod player
+const fp32 PAL	= 3546894.60;
+const fp32 NTSC	= 3579545.25;
 
 // Note to amiga period translation table
 uint16 AmigaPeriodTable[16][60] = {
@@ -237,7 +241,7 @@ CModule::CModule()
 {
 	m_Loaded = false;
 	m_Playing = false;
-	m_PeriodType = -1;
+	m_PeriodScale = -1;
 }
 
 // ----------------------------------------------------------------
@@ -319,7 +323,7 @@ void CModule::Stop()
 // ----------------------------------------------------------------
 int CModule::ComputePeriod(int Note, int FineTune)
 {
-	if (m_PeriodType == EPeriodType_Amiga)
+	if (m_PeriodScale == EPeriodScale_Amiga)
 		return AmigaPeriodTable[FineTune][Note];
 	else
 		//return 10*12*16*4 - Note*16*4 - FineTune/2;
@@ -333,8 +337,8 @@ int CModule::ComputePeriod(int Note, int FineTune)
 // ----------------------------------------------------------------
 int CModule::ComputeFrequency(int Period)
 {
-	if (m_PeriodType == EPeriodType_Amiga)
-		return int(3579545.25f / Period);
+	if (m_PeriodScale == EPeriodScale_Amiga)
+		return int(NTSC / Period);
 	else
 	{
 		/*
@@ -555,8 +559,7 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetPan:
-				CLog::Write("DEBUG: Pan changed to '%i'\n", Note.m_EffectParam);
-				rChannel.SetPan(Note.m_EffectParam << 1);
+				rChannel.SetPan(Note.m_EffectParam); // EffectParam is 0 - 255 right?
 				break;
 
 			case EEffect_SetVolume:
@@ -564,6 +567,9 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetGlobalVolume:
+				for (int k = 0; k < m_Channels.Length(); k++)
+					m_Channels[k].ReportChange(EChange_Volume);
+
 				m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
 				break;
 

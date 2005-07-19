@@ -361,7 +361,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 
 	m_InitialSpeed = 6;
 	m_InitialBPM = 125;
-	m_PeriodType = EPeriodType_Amiga;
+	m_PeriodScale = EPeriodScale_Amiga;
+	m_Mode = EMode_ProTracker315;
 
 	m_Loaded = true;
 	m_Playing = false;

@@ -574,7 +574,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 			return false;
 
 
-	m_PeriodType = EPeriodType_Linear;
+	m_PeriodScale = EPeriodScale_Linear;
+	m_Mode = EMode_FastTracker206;
 
 	m_Loaded = true;
 	m_Playing = false;

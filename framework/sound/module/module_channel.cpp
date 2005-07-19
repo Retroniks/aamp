@@ -184,21 +184,11 @@ void CModule::CChannel::StopSample()
 
 // ----------------------------------------------------------------
 // Name:		UpdateMixerPeriod
-// Description: None// ----------------------------------------------------------------
+// Description: None
+// ----------------------------------------------------------------
 void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
 {
 	m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(_NewPeriod));
-}
-
-// ----------------------------------------------------------------
-// Name:		UpdateMixerVolume
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::UpdateMixerVolume(int _ChannelVolume)
-{
-	uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * uint64(_ChannelVolume);
-
-	m_pMixerChannel->SetVolume(FinalVolume >> 26);
 }
 
 // ----------------------------------------------------------------
