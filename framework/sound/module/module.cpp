@@ -32,7 +32,7 @@
 //  Àþ Pattern Delay
 //
 //  Todo:
-//  þ Automatic Instrument Vibrato, Vibrato/Tremolo, Pattern Loop, Volume Column
+//  þ Automatic Instrument Vibrato, Pattern Loop, Volume Column
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -422,7 +422,6 @@ void CModule::ProcessRow()
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
 		CChannel &rChannel = m_Channels[i];
 
-		bool  TriggSample = false;
 		int16 Period = 0;
 		uint8 EffectParam0 = Note.m_EffectParam >> 4;
 		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
@@ -430,6 +429,8 @@ void CModule::ProcessRow()
 		// Assign current note effect to the channel
 		rChannel.m_Effect = Note.m_Effect;
 		rChannel.m_EffectParam = Note.m_EffectParam;
+		rChannel.m_VolumeAdd = 0;
+		rChannel.m_PeriodAdd = 0;
 
 		// Update channel instrument
 		if (Note.m_iInstrument != -1)
@@ -450,12 +451,11 @@ void CModule::ProcessRow()
 			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_SlideTo_VolumeSlide)
 			{
 				rChannel.m_Note = RealNote;
-				rChannel.m_Period = Period;
-				rChannel.UpdateMixerPeriod(rChannel.m_Period);
+				rChannel.SetPeriod(Period);
 				rChannel.SetSample(rChannel.m_pSample);
 
 				if (Note.m_Effect != EEffect_NoteDelay)
-					TriggSample = true;
+					rChannel.TriggSample();
 			}
 		}
 
@@ -616,10 +616,6 @@ void CModule::ProcessRow()
 		}
 
 		rChannel.ApplyChanges();
-		
-		// Finaly, trigg sample
-		if (TriggSample)
-			rChannel.TriggSample();
 
 		CurrentNote++;
 	}

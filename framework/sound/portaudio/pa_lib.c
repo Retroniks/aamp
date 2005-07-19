@@ -1,5 +1,5 @@
 /*
- * $Id: pa_lib.c,v 1.3.4.2 2003/03/15 02:50:14 pieter Exp $
+ * $Id: pa_lib.c,v 1.4 2002/05/07 15:40:40 philburk Exp $
  * Portable Audio I/O Library
  * Host Independant Layer
  *
@@ -70,8 +70,8 @@ O- maybe not allocate past_InputBuffer and past_OutputBuffer if not needed for c
 
 #define PRINT(x) { printf x; fflush(stdout); }
 #define ERR_RPT(x) PRINT(x)
-#define DBUG(x)  /* PRINT(x) */
-#define DBUGX(x) /* PRINT(x) */
+#define DBUG(x)  /* PRINT(x) /**/
+#define DBUGX(x) /* PRINT(x) /**/
 
 static int gInitCount = 0; /* Count number of times Pa_Initialize() called to allow nesting and overlapping. */
 
@@ -152,10 +152,10 @@ PaError Pa_OpenStream(
     int                        bitsPerInputSample;
     int                        bitsPerOutputSample;
     /* Print passed parameters. */
-    DBUG(("Pa_OpenStream( %p, %d, %d, %d, %p, /* input */ \n",
+    DBUG(("Pa_OpenStream( %p, dev=%d, numChan=%d, format=%d, info=%p, /* input */ \n",
           streamPtrPtr, inputDeviceID, numInputChannels,
           inputSampleFormat, inputDriverInfo ));
-    DBUG(("               %d, %d, %d, %p, /* output */\n",
+    DBUG(("               dev=%d, numChan=%d, format=%d, info=%p, /* output */\n",
           outputDeviceID, numOutputChannels,
           outputSampleFormat, outputDriverInfo ));
     DBUG(("               %g, %d, %d, 0x%x, , %p )\n",
@@ -607,7 +607,7 @@ long Pa_CallConvertInt16( internalPortAudioStream   *past,
                 {
                     for( i=0; i<samplesPerBuffer; i++ )
                     {
-                        inBufPtr[i] = (unsigned char)((nativeInputBuffer[i] >> 8) + 0x80);
+                        inBufPtr[i] = ((unsigned char)(nativeInputBuffer[i] >> 8)) + 0x80;
                     }
                 }
                 else
@@ -635,7 +635,7 @@ long Pa_CallConvertInt16( internalPortAudioStream   *past,
     {
         /* May already be in native format so just write directly to native buffer. */
         outputBuffer = (past->past_OutputSampleFormat == paInt16) ?
-                       (void*)nativeOutputBuffer : past->past_OutputBuffer;
+                       nativeOutputBuffer : past->past_OutputBuffer;
     }
     /*
      AddTraceMessage("Pa_CallConvertInt16: inputBuffer = ", (int) inputBuffer );
@@ -720,7 +720,7 @@ long Pa_CallConvertInt16( internalPortAudioStream   *past,
                 char *outBufPtr = (char *) past->past_OutputBuffer;
                 for( i=0; i<samplesPerBuffer; i++ )
                 {
-                    *nativeOutputBuffer++ = (short) (((int)outBufPtr[i]) << 8);
+                    *nativeOutputBuffer++ = ((short)outBufPtr[i]) << 8;
                 }
                 break;
             }
@@ -730,7 +730,7 @@ long Pa_CallConvertInt16( internalPortAudioStream   *past,
                 unsigned char *outBufPtr = (unsigned char *) past->past_OutputBuffer;
                 for( i=0; i<samplesPerBuffer; i++ )
                 {
-                    *nativeOutputBuffer++ = (short) (((int)(outBufPtr[i] - 0x80)) << 8);
+                    *nativeOutputBuffer++ = ((short)(outBufPtr[i] - 0x80)) << 8;
                 }
                 break;
             }

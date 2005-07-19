@@ -149,11 +149,10 @@ namespace NFramework
 			void						StopSample();
 		
 			void						SetSample(CSample *);
+			void						SetPeriod(int);
 			void						SetVolume(int);
 			void						SetPan(int);
 			void						OnKeyOff();
-		
-			void						UpdateMixerPeriod(int);
 
 			void						ReportChange(int b) { m_Changes |= b; }
 		
@@ -175,17 +174,17 @@ namespace NFramework
 			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
-			int16						m_Period;
-
 			int8						m_Effect;
 			uint8						m_EffectParam;
+			int8						m_VolumeAdd;
+			int16						m_PeriodAdd;
 
 		private:
 			CModule*					m_pModule;
 			CMixerChannel*				m_pMixerChannel;
 			uint8						m_Changes;
 
-			//
+			int16						m_Period;
 			int8						m_Volume;
 			uint8						m_Pan;
 

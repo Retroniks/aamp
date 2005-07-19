@@ -28,10 +28,9 @@
 		<file name="module/module_channel.cpp"/>
 		<file name="module/module_instrument.cpp"/>
 		<file name="portaudio/pa_lib.c"/>
+		<file name="portaudio/pa_unix_oss.c"/>
 		<file name="portaudio/pa_dsound.c"/>
 		<file name="portaudio/dsound_wrapper.c"/>
-		<file name="portaudio/pa_unix.c"/>
-		<file name="portaudio/pa_unix_oss.c"/>
 	</set>
 
 	<cxx name="objfiles">

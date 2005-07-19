@@ -563,7 +563,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
 	m_SongLength = SongLength - 1;
-
+	
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 

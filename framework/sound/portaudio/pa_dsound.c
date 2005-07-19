@@ -1,5 +1,5 @@
 /*
- * $Id: pa_dsound.c,v 1.2.4.1 2002/11/19 20:46:06 philburk Exp $
+ * $Id: pa_dsound.c,v 1.2 2002/04/19 18:31:54 philburk Exp $
  * PortAudio Portable Real-Time Audio Library
  * Latest Version at: http://www.softsynth.com/portaudio/
  * DirectSound Implementation
@@ -38,7 +38,7 @@
 /* Compiler flags:
  SUPPORT_AUDIO_CAPTURE - define this flag if you want to SUPPORT_AUDIO_CAPTURE
  */
-
+ 
 #ifdef FOO_PLATFORM_WIN32
 
 #include <stdio.h>
@@ -804,32 +804,11 @@ PaError PaHost_StartEngine( internalPortAudioStream *past )
     {
         int msecPerBuffer;
         int resolution;
-        int bufsPerInterrupt;
-        
-        DBUG(("PaHost_StartEngine: past_NumUserBuffers = %d\n", past->past_NumUserBuffers));
-        /* Decide how often to wake up and fill the buffers. */
-        if( past->past_NumUserBuffers == 2 )
-        {
-            /* Generate two timer interrupts per user buffer. */
-            msecPerBuffer = (500 * past->past_FramesPerUserBuffer) / (int) past->past_SampleRate;
-        }
-        else
-        {
-            if ( past->past_NumUserBuffers >= 16 ) bufsPerInterrupt = past->past_NumUserBuffers/8; 
-            else if ( past->past_NumUserBuffers >= 8 ) bufsPerInterrupt = 2;
-            else bufsPerInterrupt = 1;
-                
-            msecPerBuffer = 1000 * (bufsPerInterrupt * past->past_FramesPerUserBuffer) / (int) past->past_SampleRate;
-
-            DBUG(("PaHost_StartEngine: bufsPerInterrupt = %d\n", bufsPerInterrupt));
-        }
-
-        DBUG(("PaHost_StartEngine: msecPerBuffer = %d\n", msecPerBuffer));
-
+        int bufsPerInterrupt = past->past_NumUserBuffers/4;
+        if( bufsPerInterrupt < 1 ) bufsPerInterrupt = 1;
+        msecPerBuffer = 1000 * (bufsPerInterrupt * past->past_FramesPerUserBuffer) / (int) past->past_SampleRate;
         if( msecPerBuffer < 10 ) msecPerBuffer = 10;
         else if( msecPerBuffer > 100 ) msecPerBuffer = 100;
-        DBUG(("PaHost_StartEngine: clipped msecPerBuffer = %d\n", msecPerBuffer));
-
         resolution = msecPerBuffer/4;
         pahsc->pahsc_TimerID = timeSetEvent( msecPerBuffer, resolution, (LPTIMECALLBACK) Pa_TimerCallback,
                                              (DWORD) past, TIME_PERIODIC );

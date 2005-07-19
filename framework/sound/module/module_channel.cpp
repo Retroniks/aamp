@@ -13,6 +13,7 @@
 
 using namespace NFramework;
 
+// Vibrato Table taken from ProTracker
 static int16 VibratoTable[64] = {
 	 0  ,  24,   49 ,  74 ,  97 ,  120,  141,  161,
 	 180,  197,  212,  224,  235,  244,  250,  253,
@@ -124,6 +125,16 @@ void CModule::CChannel::SetSample(CSample *_pSample)
 }
 
 // ----------------------------------------------------------------
+// Name:		SetPeriod
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetPeriod(int _Period)
+{
+	m_Period = _Period;
+	m_Changes |= EChange_Period;
+}
+
+// ----------------------------------------------------------------
 // Name:		SetVolume
 // Description: None
 // ----------------------------------------------------------------
@@ -142,27 +153,6 @@ void CModule::CChannel::SetPan(int _Pan)
 	m_Pan = _Pan;
 	m_Changes |= EChange_Pan;
 }
-
-// ----------------------------------------------------------------
-// Name:		ApplyChanges
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::ApplyChanges()
-{
-	if (m_Changes & EChange_Volume)
-	{
-		uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * uint64(m_Volume);
-		m_pMixerChannel->SetVolume(FinalVolume >> 26);
-	}
-	
-	if (m_Changes & EChange_Pan)
-	{
-		int FinalPan = m_Pan + ((m_EnvelopePanning - 32) * (128 - NMath::Abs(m_Pan - 128)) >> 5);
-		m_pMixerChannel->SetPan(Clamp((FinalPan >> 1) - 64, -64, 64));
-	}
-
-	m_Changes = 0;
-}			
 
 // ----------------------------------------------------------------
 // Name:		TriggSample
@@ -184,13 +174,44 @@ void CModule::CChannel::StopSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateMixerPeriod
+// Name:		ApplyChanges
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::UpdateMixerPeriod(int _NewPeriod)
+void CModule::CChannel::ApplyChanges()
 {
-	m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(_NewPeriod));
-}
+	if (m_Changes & EChange_Period)
+	{
+		int Period;
+
+		if (m_PeriodAdd)
+			Period = Max(1, m_Period + m_PeriodAdd);
+		else
+			Period = m_Period;
+		
+		m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(Period));
+	}
+
+	if (m_Changes & EChange_Volume)
+	{
+		uint64 ChannelVolume;
+		
+		if (m_VolumeAdd)
+			ChannelVolume = Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
+		else
+			ChannelVolume = m_Volume;
+
+		uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * ChannelVolume;
+		m_pMixerChannel->SetVolume(FinalVolume >> 26);
+	}
+
+	if (m_Changes & EChange_Pan)
+	{
+		int32 FinalPan = m_Pan + ((m_EnvelopePanning - 32) * (128 - NMath::Abs(m_Pan - 128)) >> 5);
+		m_pMixerChannel->SetPan(Clamp((FinalPan >> 1) - 64, -64, 64));
+	}
+	
+	m_Changes = 0;
+}			
 
 // ----------------------------------------------------------------
 // Name:		ProcessEnvelopes
@@ -233,6 +254,9 @@ void CModule::CChannel::ProcessEnvelopes()
 // ----------------------------------------------------------------
 void CModule::CChannel::ProcessEffect(int _Tick)
 {
+	m_VolumeAdd = 0;
+	m_PeriodAdd = 0;
+	
 	// Effects
 	switch (m_Effect)
 	{
@@ -404,7 +428,7 @@ void CModule::CChannel::DoSlide(int _Amount)
 	if (m_Period < 1)
 		m_Period = 1;
 
-	UpdateMixerPeriod(m_Period);
+	m_Changes |= EChange_Period;
 }
 
 // ----------------------------------------------------------------
@@ -431,7 +455,7 @@ void CModule::CChannel::DoSlideTo()
 			m_Period = 1;
 	}
 
-	UpdateMixerPeriod(m_Period);
+	m_Changes |= EChange_Period;
 }
 
 // ----------------------------------------------------------------
@@ -452,9 +476,9 @@ void CModule::CChannel::DoFineSlide(int _Speed)
 {
 	if (_Speed)
 		m_FineSlideSpeed = _Speed << 2;
-	
+
 	m_Period = Max(1, m_Period - m_FineSlideSpeed);
-	UpdateMixerPeriod(m_Period);
+	m_Changes |= EChange_Period;
 }
 
 // ----------------------------------------------------------------
@@ -476,14 +500,8 @@ void CModule::CChannel::DoFineVolumeSlide(int _Speed)
 // ----------------------------------------------------------------
 void CModule::CChannel::DoVibrato()
 {
-	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
-	int Period = m_Period + Vibrato;
-
-	if (Period < 1)
-		Period = 1;
-
-	UpdateMixerPeriod(Period);
-
+	m_Changes |= EChange_Period;
+	m_PeriodAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
 
@@ -493,11 +511,8 @@ void CModule::CChannel::DoVibrato()
 // ----------------------------------------------------------------
 void CModule::CChannel::DoTremolo()
 {
-	int Vibrato = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
-	int Volume = m_Volume + Vibrato;
-
-	m_pMixerChannel->SetVolume(Clamp(Volume, 0, 64));
-
+	m_Changes |= EChange_Volume;
+	m_VolumeAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
 

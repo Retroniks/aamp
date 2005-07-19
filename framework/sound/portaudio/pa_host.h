@@ -2,7 +2,7 @@
 #define PA_HOST_H
 
 /*
- * $Id: pa_host.h,v 1.3.4.1 2003/02/11 21:33:58 philburk Exp $
+ * $Id: pa_host.h,v 1.3 2002/04/17 06:28:18 rossb Exp $
  * Host dependant internal API for PortAudio
  *
  * Author: Phil Burk  <philburk@softsynth.com>
@@ -76,8 +76,7 @@ typedef void (PortAudioConverter)(
 typedef struct internalPortAudioStream
 {
     uint32                    past_Magic;  /* ID for struct to catch bugs. */
-    
-    /* Begin user specified information. */
+    /* User specified information. */
     uint32                    past_FramesPerUserBuffer;
     uint32                    past_NumUserBuffers;
     double                    past_SampleRate;     /* Closest supported sample rate. */
@@ -85,24 +84,21 @@ typedef struct internalPortAudioStream
     int                       past_NumOutputChannels;
     PaDeviceID                past_InputDeviceID;
     PaDeviceID                past_OutputDeviceID;
+    PaSampleFormat            past_NativeInputSampleFormat;
     PaSampleFormat            past_InputSampleFormat;
+    PaSampleFormat            past_NativeOutputSampleFormat;
     PaSampleFormat            past_OutputSampleFormat;
+    void                     *past_DeviceData;
     PortAudioCallback        *past_Callback;
     void                     *past_UserData;
     uint32                    past_Flags;
-    /* End user specified information. */
-    
-    void                     *past_DeviceData;
-    PaSampleFormat            past_NativeOutputSampleFormat;
-    PaSampleFormat            past_NativeInputSampleFormat;
-
     /* Flags for communicating between foreground and background. */
     volatile int              past_IsActive;      /* Background is still playing. */
     volatile int              past_StopSoon;      /* Background should keep playing when buffers empty. */
     volatile int              past_StopNow;       /* Background should stop playing now. */
     /* These buffers are used when the native format does not match the user format. */
     void                     *past_InputBuffer;
-    uint32                    past_InputBufferSize; /* Size in bytes of the input buffer. */
+    uint32                    past_InputBufferSize;
     void                     *past_OutputBuffer;
     uint32                    past_OutputBufferSize;
     /* Measurements */
