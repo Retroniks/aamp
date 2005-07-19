@@ -32,7 +32,7 @@
 //  Àþ Pattern Delay
 //
 //  Todo:
-//  þ Automatic Instrument Vibrato, Vibrato/Tremolo, Global Volume, Pattern Loop, Volume Column
+//  þ Automatic Instrument Vibrato, Vibrato/Tremolo, Pattern Loop, Volume Column
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------

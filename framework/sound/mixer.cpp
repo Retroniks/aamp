@@ -11,7 +11,7 @@ using namespace NFramework;
 
 const int FixedPointScale = 16;
 
-//#define ENABLE_INTERPOLATION
+#define ENABLE_INTERPOLATION
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -65,7 +65,7 @@ void CMixerChannel::TriggSound(const CSoundSource &_SoundSource)
 	m_LoopStart		= _SoundSource.m_LoopStart;
 	m_LoopEnd		= _SoundSource.m_LoopEnd;
 	m_Reverse		= false;
-	
+
 	SetFrequency(_SoundSource.m_Frequency);
 	Enable();
 }
@@ -172,7 +172,7 @@ void CMixerChannel::Advance()
 	else
 		m_Position += m_Speed;
 
-	uint32 Position = GetDataPosition();
+	int32 Position = GetDataPosition();
 
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
@@ -215,7 +215,7 @@ void CMixerChannel::Advance()
 // Name:		GetDataPosition
 // Description: None
 // ----------------------------------------------------------------
-uint32 CMixerChannel::GetDataPosition()
+int32 CMixerChannel::GetDataPosition()
 {
 	if (m_Stereo)
 		return ((m_Position >> FixedPointScale) << 1);

@@ -229,6 +229,84 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2
 }
 
 // ----------------------------------------------------------------
+// Name:		ComputeEnvelopeTable
+// Description: None
+// ----------------------------------------------------------------
+static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPattern, int _NumChannels)
+{
+	uint32 PatternHeaderSize;
+	uint16 PatternLength;
+	uint16 PatternDataSize;
+
+	_rStream.ReadLE(PatternHeaderSize);
+	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	_rStream.ReadLE(PatternLength);
+	_rStream.ReadLE(PatternDataSize);
+
+	if (PatternLength > 256)
+		return false;
+
+	_rPattern.m_Length = PatternLength;
+	_rPattern.m_Notes.SetLength(PatternLength * _NumChannels);
+
+	if (PatternDataSize > 0)
+	{
+		for (int j = 0; j < _rPattern.m_Notes.Length(); j++)
+		{
+			uint8 Data;
+			CModule::CNote &rNote = _rPattern.m_Notes[j];
+
+			int Note		= -1;
+			int Instrument	= -1;
+			int Volume		= 0;
+			int Effect		= 0;
+			int EffectParam = 0;
+
+			_rStream.ReadLE(Data);
+
+			if (Data & 0x80)
+			{
+				if (Data & 1)
+					Note = _rStream.ReadLE<uint8>() - 1;
+				if (Data & 2)
+					Instrument = _rStream.ReadLE<uint8>() - 1;
+				if (Data & 4)
+					Volume = _rStream.ReadLE<uint8>();
+				if (Data & 8)
+					Effect = _rStream.ReadLE<uint8>();
+				if (Data & 16)
+					EffectParam = _rStream.ReadLE<uint8>();
+			}
+			else
+			{
+				Note = Data - 1;
+				Instrument = _rStream.ReadLE<uint8>() - 1;
+				Volume = _rStream.ReadLE<uint8>();
+				Effect = _rStream.ReadLE<uint8>();
+				EffectParam = _rStream.ReadLE<uint8>();
+			}
+
+			// Key Off
+			if (Note == 96)
+				Note = CModule::ENote_KeyOff;
+
+			if (Instrument > 0x80)
+				Instrument = -1;
+
+			rNote.m_Note = Note;
+			rNote.m_iInstrument = Instrument;
+			rNote.m_Volume = Volume;
+			rNote.m_Effect = Effect;
+			rNote.m_EffectParam = EffectParam;
+			
+			ConvertXMEffectToInternal(rNote);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
@@ -248,8 +326,6 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 	if (NumSamples > 0)
 	{
-		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
-
 		uint32 SampleHeaderSize;
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
 		NMath::TVector2<uint16> VolEnvelopePoints[12], PanEnvelopePoints[12];
@@ -274,6 +350,18 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rInstrument.m_VibRate			= _rStream.ReadLE<uint8>();
 		_rInstrument.m_VolumeFadeOut	= _rStream.ReadLE<uint8>();
 		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
+
+		_rInstrument.m_Valid = true;
+
+		// Valid instrument?
+		for (int i = 0; i < 96; i++)
+		{
+			if (_rInstrument.m_SampleTable[i] >= NumSamples)
+			{
+				_rInstrument.m_Valid = false;
+				break;
+			}
+		}
 
 		if (_rInstrument.m_VibDepth)
 			CLog::Write("DEBUG: instrument auto-vibrato not implemented\n");
@@ -312,15 +400,17 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		else
 			_rInstrument.m_PanEnvelopeType = 0;
 
-		// Samples
+		// Load Samples
 		TStaticVector<SXMSample> XMSamples(NumSamples);
 
+		// Seek to sample data
 		_rStream.Seek(StreamSampleOffset);
+
+		// Allocate samples
+		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
 
 		for (int j = 0; j < NumSamples; j++)
 		{
-			int8 SampleName[23] = { 0 };
-
 			_rStream.ReadLE(XMSamples[j].m_DataLength);
 			_rStream.ReadLE(XMSamples[j].m_LoopStart);
 			_rStream.ReadLE(XMSamples[j].m_LoopLength);
@@ -329,16 +419,13 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			_rStream.ReadLE(XMSamples[j].m_Flags);
 			_rStream.ReadLE(XMSamples[j].m_Pan);
 			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
-			_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
-			_rStream.Read(SampleName, 22);
-			
-			if (XMSamples[j].m_DataLength > 1024*1024)
-				return false;
+			_rStream.Seek(23, NFoo::CInputStream::ESeekCurrent);
+
+			CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
 
 			if (XMSamples[j].m_DataLength > 0)
 			{
-				CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
-
+				pSample->m_Valid		= true;
 				pSample->m_LoopStart	= XMSamples[j].m_LoopStart;
 				pSample->m_LoopEnd		= XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
 				pSample->m_FineTune		= XMSamples[j].m_FineTune;
@@ -354,6 +441,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				else
 					pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
 			}
+			else
+				pSample->m_Valid = false; // FIXME: is the whole instrument invalid?
 		}
 
 		// Sample Data
@@ -414,6 +503,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	}
 	else
 	{
+		_rInstrument.m_Valid = false;
 		_rStream.Seek(StreamSampleOffset);
 	}
 	
@@ -466,6 +556,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(Speed);
 	_rStream.ReadLE(BPM);
 
+	// Only linear periods
 	if (!(Flags & 1))
 		return false;
 
@@ -492,79 +583,9 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);
 
-	int l = 10000;
-
 	for (int i = 0; i < NumPatterns; i++)
-	{
-		uint32 PatternHeaderSize;
-		uint16 PatternLength;
-		uint16 PatternDataSize;
-
-		_rStream.ReadLE(PatternHeaderSize);
-		_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
-		_rStream.ReadLE(PatternLength);
-		_rStream.ReadLE(PatternDataSize);
-
-		if (PatternLength > 256)
+		if (!LoadPattern(_rStream, m_Patterns[i], NumChannels))
 			return false;
-
-		m_Patterns[i].m_Length = PatternLength;
-		m_Patterns[i].m_Notes.SetLength(PatternLength * NumChannels);
-
-		if (PatternDataSize > 0)
-		{
-			for (int j = 0; j < m_Patterns[i].m_Notes.Length(); j++)
-			{
-				uint8 Data;
-				CNote &rNote = m_Patterns[i].m_Notes[j];
-
-				int Note		= -1;
-				int Instrument	= -1;
-				int Volume		= 0;
-				int Effect		= 0;
-				int EffectParam = 0;
-
-				_rStream.ReadLE(Data);
-
-				if (Data & 0x80)
-				{
-					if (Data & 1)
-						Note = _rStream.ReadLE<uint8>() - 1;
-					if (Data & 2)
-						Instrument = _rStream.ReadLE<uint8>() - 1;
-					if (Data & 4)
-						Volume = _rStream.ReadLE<uint8>();
-					if (Data & 8)
-						Effect = _rStream.ReadLE<uint8>();
-					if (Data & 16)
-						EffectParam = _rStream.ReadLE<uint8>();
-				}
-				else
-				{
-					Note = Data - 1;
-					Instrument = _rStream.ReadLE<uint8>() - 1;
-					Volume = _rStream.ReadLE<uint8>();
-					Effect = _rStream.ReadLE<uint8>();
-					EffectParam = _rStream.ReadLE<uint8>();
-				}
-
-				// Key Off
-				if (Note == 96)
-					Note = ENote_KeyOff;
-
-				if (Instrument > 0x80)
-					Instrument = -1;
-
-				rNote.m_Note = Note;
-				rNote.m_iInstrument = Instrument;
-				rNote.m_Volume = Volume;
-				rNote.m_Effect = Effect;
-				rNote.m_EffectParam = EffectParam;
-				
-				ConvertXMEffectToInternal(rNote);
-			}
-		}
-	}
 
 	// Instruments
 	m_Instruments.SetLength(NumInstruments);
@@ -573,7 +594,27 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
+	// Kill invalid notes
+	for (int i = 0; i < m_Patterns.Length(); i++)
+	{
+		for (int j = 0; j < m_Patterns[i].m_Notes.Length(); j++)
+		{
+			if (m_Patterns[i].m_Notes[j].m_iInstrument != -1 &&
+				(m_Patterns[i].m_Notes[j].m_iInstrument >= m_Instruments.Length() || m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument].m_Valid == false))
+			{
+				m_Patterns[i].m_Notes[j].m_Note = -1;
+				m_Patterns[i].m_Notes[j].m_iInstrument = -1;
+				m_Patterns[i].m_Notes[j].m_Effect = -1;
+			}
+		}
+	}
 
+	// Free invalid samples
+	for (int i = 0; i < m_Instruments.Length(); i++)
+		if (!m_Instruments[i].m_Valid)
+			m_Instruments[i].m_Samples.DeleteAndClear();
+
+	// Everythins seems fine...
 	m_PeriodScale = EPeriodScale_Linear;
 	m_Mode = EMode_FastTracker206;
 

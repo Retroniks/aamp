@@ -78,6 +78,7 @@ namespace NFramework
 		class CSample
 		{
 		public:
+			bool						m_Valid;
 			int8						m_RelativeNote;
 			int8						m_FineTune;			// Value depends on mod type
 			uint8						m_Pan;				// 0 - 255
@@ -100,6 +101,9 @@ namespace NFramework
 			int							ProcessVolumeEnvelope(uint16 &, bool);
 			int							ProcessPanningEnvelope(uint16 &, bool);
 			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
+
+			//
+			bool						m_Valid;
 
 			// Samples
 			uint8						m_SampleTable[96];
@@ -158,6 +162,7 @@ namespace NFramework
 			void						InitSlideTo(int _Period, int _Speed);
 			void						InitVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
+			void						InitRetrigNote(int _Rate);
 			void						DoSlide(int);
 			void						DoSlideTo();
 			void						DoVolumeSlide();
@@ -187,30 +192,17 @@ namespace NFramework
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 
 			// *** Remember Effect parameters ***
-
-			// Slide
 			int16						m_SlideSpeed;
-
-			// Slide To
 			int16						m_SlideTo;
 			int16						m_SlideToSpeed;
-
-			// Volume Slide
 			int16						m_VolumeSlideSpeed;
-
-			// Fine Slide
 			int8						m_FineSlideSpeed;
-
-			// Fine Volume Slide
 			int8						m_FineVolumeSlideSpeed;
-
-			// Vibrato
 			uint8						m_VibratoSpeed;
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
-
-			// Sample Offset
 			uint16						m_SampleOffset;
+			uint8						m_RetrigNote;
 
 			// *** Envelope ***
 			bool						m_KeyOff;

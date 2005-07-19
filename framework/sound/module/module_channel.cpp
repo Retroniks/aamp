@@ -60,6 +60,7 @@ void CModule::CChannel::Prepare()
 	m_VibratoSpeed = 0;
 	m_VibratoDepth = 0;
 	m_SampleOffset = 0;
+	m_RetrigNote = 0;
 
 	ResetNote();
 	ResetInstrument();
@@ -288,7 +289,7 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 			break;
 
 		case EEffect_RetrigNote:
-			if (_Tick % m_EffectParam == 0)
+			if (m_RetrigNote && _Tick % m_RetrigNote == 0)
 				m_pMixerChannel->SetPosition(0);
 			break;
 
@@ -380,6 +381,16 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 
 	if (_Depth)
 		m_VibratoDepth = _Depth << 2;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitRetrigNote
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitRetrigNote(int _Rate)
+{
+	if (_Rate)
+		m_RetrigNote = _Rate;
 }
 
 // ----------------------------------------------------------------

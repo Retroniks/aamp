@@ -9,7 +9,6 @@
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/sound/soundserver.h>
-#include <framework/sound/mixer.h>
 #include "module.h"
 
 using namespace NFramework;
@@ -45,6 +44,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	_rStream.ReadBE(LoopLength);
 
 	// Assign
+	rSample.m_Valid = true;
 	rSample.m_FineTune = FineTune & 0xF;
 	rSample.m_Volume = Volume;
 	rSample.m_Data.SetLength(Length * 2);
@@ -355,6 +355,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			int8 Data;
 			_rStream.Read(&Data, 1);
 
+			m_Instruments[i].m_Valid = true;
 			m_Instruments[i].m_Samples[0]->m_Data[j] = Data << 8;
 		}
 	}

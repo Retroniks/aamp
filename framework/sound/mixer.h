@@ -41,7 +41,7 @@ namespace NFramework
 
 		void				ReadMonoData(int16 &);
 		void				ReadStereoData(int16 &, int16 &);
-		uint32				GetDataPosition();
+		int32				GetDataPosition();
 		void				Advance();
 
 	private:
