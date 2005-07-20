@@ -370,7 +370,7 @@ void CModule::CChannel::ProcessVolumeColumn(uint8 _Data)
 void CModule::CChannel::InitSlide(int _Speed)
 {
 	if (_Speed)
-		m_SlideSpeed = _Speed << 2;
+		m_SlideSpeed = _Speed << m_pModule->m_EffectAmp;
 }
 
 // ----------------------------------------------------------------
@@ -383,7 +383,7 @@ void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
 		m_SlideTo = _Period;
 
 	if (_Speed)
-		m_SlideToSpeed = _Speed << 2;
+		m_SlideToSpeed = _Speed << m_pModule->m_EffectAmp;
 }
 
 // ----------------------------------------------------------------
@@ -406,7 +406,7 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 		m_VibratoSpeed = _Speed;
 
 	if (_Depth)
-		m_VibratoDepth = _Depth << 2;
+		m_VibratoDepth = _Depth << m_pModule->m_EffectAmp;
 }
 
 // ----------------------------------------------------------------
@@ -477,7 +477,7 @@ void CModule::CChannel::DoVolumeSlide()
 void CModule::CChannel::DoFineSlide(int _Speed)
 {
 	if (_Speed)
-		m_FineSlideSpeed = _Speed << 2;
+		m_FineSlideSpeed = _Speed << m_pModule->m_EffectAmp;
 
 	m_Period = Max(1, m_Period - m_FineSlideSpeed);
 	m_Changes |= EChange_Period;
@@ -490,7 +490,7 @@ void CModule::CChannel::DoFineSlide(int _Speed)
 void CModule::CChannel::DoFineVolumeSlide(int _Speed)
 {
 	if (_Speed)
-		m_FineVolumeSlideSpeed = _Speed << 2;
+		m_FineVolumeSlideSpeed = _Speed << m_pModule->m_EffectAmp;
 
 	m_Volume = Clamp(m_Volume - m_FineVolumeSlideSpeed, 0, 64);
 	m_Changes |= EChange_Volume;
@@ -514,7 +514,7 @@ void CModule::CChannel::DoVibrato()
 void CModule::CChannel::DoTremolo()
 {
 	m_Changes |= EChange_Volume;
-	m_VolumeAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+	m_VolumeAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 6;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
 

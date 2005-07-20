@@ -631,8 +631,9 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 			m_Instruments[i].m_Samples.DeleteAndClear();
 
 	// Everythins seems fine...
+	m_Mode = EMode_FastTracker;
 	m_PeriodScale = EPeriodScale_Linear;
-	m_Mode = EMode_FastTracker206;
+	m_EffectAmp = 2;
 
 	m_Loaded = true;
 	m_Playing = false;

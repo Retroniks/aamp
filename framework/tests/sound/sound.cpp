@@ -17,7 +17,7 @@ public:
 	}
 };
 
-#define PLAY_XM
+//#define PLAY_XM
 
 int32 FooMain(char *_pCommandLine)
 {
@@ -37,10 +37,10 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("songs/ut.xm");
+	NFoo::CFileReader File("songs/spell.xm");
 	if (!Mod.LoadXM(File))
 #else
-	NFoo::CFileReader File("songs/popcorn7.mod");
+	NFoo::CFileReader File("songs/idyll.mod");
 	if (!Mod.LoadMOD(File))
 #endif
 	{

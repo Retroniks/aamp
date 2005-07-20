@@ -492,6 +492,8 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_VolumeSlide:
+			case EEffect_Vibrato_VolumeSlide:
+			case EEffect_SlideTo_VolumeSlide:
 			{
 				int UpSpeed = Note.EffectParam0();
 				int DownSpeed = Note.EffectParam1();
@@ -560,12 +562,12 @@ void CModule::ProcessRow()
 
 			case EEffect_SetFineTune:
 				if (Note.m_iInstrument != -1) // only set finetune when instrument number is available?
-					rChannel.m_pSample->m_FineTune = EffectParam1;					
+					rChannel.m_pSample->m_FineTune = Note.m_EffectParam;					
 
 				break;
 
 			case EEffect_SetPan:
-				rChannel.SetPan(Note.m_EffectParam); // EffectParam is 0 - 255 right?
+				rChannel.SetPan(Note.m_EffectParam);
 				break;
 
 			case EEffect_SetVolume:

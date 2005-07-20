@@ -68,8 +68,8 @@ namespace NFramework
 			EPeriodScale_Amiga			= 0,
 			EPeriodScale_Linear,
 			
-			EMode_ProTracker315			= 0,
-			EMode_FastTracker206
+			EMode_ProTracker			= 0,
+			EMode_FastTracker
 		};
 
 		//
@@ -272,29 +272,32 @@ namespace NFramework
 
 		//
 		bool							m_Loaded;
+        bool							m_Playing;
 		CString							m_Name;
 		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
 		TStaticVector<uint8>			m_PatternOrders;
-	
-		int8							m_Mode;
-		int8							m_PeriodScale;
 
-		uint8							m_InitialSpeed;
-		uint8							m_InitialBPM;
-		uint8							m_GlobalVolume;
-		uint8							m_PatternDelay;
+        // Tracker specializations
+		int8							m_Mode;				// Tracker Emulate Mode
+		int8							m_PeriodScale;		// Linear, Amiga
+        int8							m_EffectAmp; 		// 0 for .mod, 2 for .xm
 
-		bool							m_Playing;
-		uint16							m_TickFrequency;
-		uint8							m_Speed;
-		int8							m_Tick;
-
-		int16							m_CurrentRow;
-		int16							m_CurrentPattern;
-		int16							m_PatternCounter;
-		int16							m_SongLength;
+        // Song
+		uint8							m_InitialSpeed;		// Initial Speed
+		uint8							m_InitialBPM;		// Initial BPM
+        uint8							m_Speed;			// Current Song Speed
+        uint8							m_Tick;				// Current Tick
+        uint16							m_TickFrequency;	// Current Tick Frequency (Hz)
+		uint8							m_GlobalVolume;		// Current Global Volume
+		int16							m_CurrentRow;		// Current Row
+		int16							m_CurrentPattern;	// Current Pattern
+		int16							m_PatternCounter;	// Current Position in m_PatternOrders
+		int16							m_SongLength;		// Length of Song
+        
+        // Effects
+		uint8							m_PatternDelay;		// Current Pattern Delay        
 	};
 }
 
