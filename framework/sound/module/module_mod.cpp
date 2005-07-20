@@ -106,11 +106,11 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x5:
-			_rNote.m_Effect = CModule::EEffect_SlideTo_VolumeSlide;
+			_rNote.m_Effect = CModule::EEffect_VolumeSlide_SlideTo;
 			break;
 
 		case 0x6:
-			_rNote.m_Effect = CModule::EEffect_Vibrato_VolumeSlide;
+			_rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
 			break;
 
 		case 0x7:

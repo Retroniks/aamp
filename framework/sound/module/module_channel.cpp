@@ -196,14 +196,14 @@ void CModule::CChannel::ApplyChanges()
 	if (m_Changes & EChange_Volume)
 	{
 		uint64 ChannelVolume;
-		
+	
 		if (m_VolumeAdd)
 			ChannelVolume = Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 		else
 			ChannelVolume = m_Volume;
 
-		uint64 FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * ChannelVolume;
-		m_pMixerChannel->SetVolume(FinalVolume >> 26);
+		int FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * ChannelVolume >> 26;
+		m_pMixerChannel->SetVolume(FinalVolume);
 	}
 
 	if (m_Changes & EChange_Pan)
@@ -296,12 +296,12 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 			DoVolumeSlide();
 			break;
 
-		case EEffect_SlideTo_VolumeSlide:
+		case EEffect_VolumeSlide_SlideTo:
 			DoSlideTo();
 			DoVolumeSlide();
 			break;
 
-		case EEffect_Vibrato_VolumeSlide:
+		case EEffect_VolumeSlide_Vibrato:
 			DoVibrato();
 			DoVolumeSlide();
 			break;
@@ -503,7 +503,7 @@ void CModule::CChannel::DoFineVolumeSlide(int _Speed)
 void CModule::CChannel::DoVibrato()
 {
 	m_Changes |= EChange_Period;
-	m_PeriodAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 7;
+	m_PeriodAdd = m_VibratoDepth * VibratoTable[m_VibratoPosition] >> 7;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
 
@@ -514,7 +514,7 @@ void CModule::CChannel::DoVibrato()
 void CModule::CChannel::DoTremolo()
 {
 	m_Changes |= EChange_Volume;
-	m_VolumeAdd = (m_VibratoDepth * VibratoTable[m_VibratoPosition]) >> 6;
+	m_VolumeAdd = m_VibratoDepth * VibratoTable[m_VibratoPosition] >> 6;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 }
 

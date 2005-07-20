@@ -450,7 +450,7 @@ void CModule::ProcessRow()
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(RealNote, rChannel.m_pSample->m_FineTune);
 
-			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_SlideTo_VolumeSlide)
+			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_VolumeSlide_SlideTo)
 			{
 				rChannel.m_Note = RealNote;
 				rChannel.SetPeriod(Period);
@@ -492,8 +492,8 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_VolumeSlide:
-			case EEffect_Vibrato_VolumeSlide:
-			case EEffect_SlideTo_VolumeSlide:
+			case EEffect_VolumeSlide_Vibrato:
+			case EEffect_VolumeSlide_SlideTo:
 			{
 				int UpSpeed = Note.EffectParam0();
 				int DownSpeed = Note.EffectParam1();

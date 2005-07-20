@@ -40,7 +40,7 @@ int32 FooMain(char *_pCommandLine)
 	NFoo::CFileReader File("songs/spell.xm");
 	if (!Mod.LoadXM(File))
 #else
-	NFoo::CFileReader File("songs/idyll.mod");
+	NFoo::CFileReader File("e:/idyll.mod");
 	if (!Mod.LoadMOD(File))
 #endif
 	{
