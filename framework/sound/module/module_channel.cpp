@@ -62,6 +62,8 @@ void CModule::CChannel::Prepare()
 	m_VibratoDepth = 0;
 	m_SampleOffset = 0;
 	m_RetrigNote = 0;
+	m_PatternRepeatStart = -1;
+	m_PatternRepeatCount = -1;
 
 	ResetNote();
 	ResetInstrument();
@@ -526,4 +528,35 @@ void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 		m_SampleOffset = _SampleOffset;
 
 	m_pMixerChannel->SetPosition(m_SampleOffset);
+}
+
+// ----------------------------------------------------------------
+// Name:		DoPatternRepeat
+// Description: None
+// ----------------------------------------------------------------
+int CModule::CChannel::DoPatternRepeat()
+{
+	int Res = -1;
+
+	if (!m_EffectParam)
+	{
+		// Set start position
+		m_PatternRepeatStart = m_pModule->m_CurrentRow;
+	}
+	else if (m_PatternRepeatStart != -1)
+	{
+		// Set repeat count
+		if (m_PatternRepeatCount == -1)
+			m_PatternRepeatCount = m_EffectParam;
+
+		// Jump back
+		if (m_PatternRepeatCount > 0)
+			Res = m_PatternRepeatStart;
+
+		// End of repeat
+		if (--m_PatternRepeatCount == -1)
+			m_PatternRepeatStart = -1;
+	}
+
+	return Res;
 }

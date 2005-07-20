@@ -32,7 +32,7 @@
 //  Àþ Pattern Delay
 //
 //  Todo:
-//  þ Automatic Instrument Vibrato, Pattern Loop, Volume Column
+//  þ Automatic Instrument Vibrato, Volume Column
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -280,8 +280,6 @@ void CModule::Prepare()
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[0];
 	m_PatternCounter = 0;
-	m_PatternRepeatStart = -1;
-	m_PatternRepeatCount = -1;
 	m_PatternDelay = 0;
 
 	for (int i = 0; i < m_Channels.Length(); i++)
@@ -333,7 +331,7 @@ int CModule::ComputePeriod(int Note, int FineTune)
 
 // ----------------------------------------------------------------
 // Name:		ComputeFrequency
-// Description: None
+// Description: None 
 // ----------------------------------------------------------------
 int CModule::ComputeFrequency(int Period)
 {
@@ -376,8 +374,12 @@ void CModule::NextPattern()
 
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[m_PatternCounter];
-	m_PatternRepeatStart = -1;
-	m_PatternRepeatCount = -1;
+
+	for (int i = 0; i < m_Channels.Length(); i++)
+	{
+		m_Channels[i].m_PatternRepeatCount = -1;
+		m_Channels[i].m_PatternRepeatStart = -1;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -536,6 +538,10 @@ void CModule::ProcessRow()
 				rChannel.DoSampleOffset(int(Note.m_EffectParam) << 8);
 				break;
 
+			case EEffect_RetrigNote:
+				rChannel.InitRetrigNote(Note.m_EffectParam);
+				break;
+
 			case EEffect_SetSpeed:
 				if (Note.m_EffectParam <= 0x1F)
 				{
@@ -588,27 +594,16 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_PatternRepeat:
-				if (!EffectParam1)
+			{
+				int Res;
+				if ((Res = rChannel.DoPatternRepeat()) != -1)
 				{
-					// Set start position
-					m_PatternRepeatStart = m_CurrentRow;
-				}
-				else if (m_PatternRepeatStart != -1)
-				{
-					// Set repeat count
-					if (m_PatternRepeatCount == -1)
-						m_PatternRepeatCount = EffectParam1;
-
-					// Jump back
-					if (m_PatternRepeatCount > 0)
-						PostEffect = EEffect_PatternRepeat;
-
-					// End of repeat
-					if (--m_PatternRepeatCount == -1)
-						m_PatternRepeatStart = -1;
+					PostEffect = EEffect_PatternRepeat;
+					PostEffectParam = Res;
 				}
 
 				break;
+			}
 
 			case EEffect_KeyOff:
 				rChannel.OnKeyOff();
@@ -643,12 +638,12 @@ void CModule::ProcessRow()
 			break;
 
 		case EEffect_PatternRepeat:
-			m_CurrentRow = m_PatternRepeatStart;
+			m_CurrentRow = PostEffectParam;
 			break;
 	}
 
 	// End of pattern?
-	if (m_CurrentRow >= m_Patterns[m_CurrentPattern].m_Length)
+	if (m_Playing && m_CurrentRow >= m_Patterns[m_CurrentPattern].m_Length)
 		NextPattern();
 }
 

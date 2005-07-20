@@ -124,6 +124,15 @@ namespace NFramework
 		}
 
 		//
+		bool IsValidIndex(int _Index) const
+		{
+			if (_Index < 0 || _Index >= Length())
+				return false;
+
+			return true;
+		}
+
+		//
 		T* LinearAddress()
 		{
 			return m_pData;
@@ -165,7 +174,7 @@ namespace NFramework
 		T& operator [](intr _Index)
 		{
 #ifdef FOO_MODE_DEBUG
-			if (_Index < 0 || _Index >= Length())
+			if (!IsValidIndex(_Index))
 				NFoo::DebugBreak();
 #endif
 
@@ -176,7 +185,7 @@ namespace NFramework
 		const T& operator [](intr _Index) const
 		{
 #ifdef FOO_MODE_DEBUG
-			if (_Index < 0 || _Index >= Length())
+			if (!IsValidIndex(_Index))
 				NFoo::DebugBreak();
 #endif
 

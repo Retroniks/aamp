@@ -37,7 +37,7 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("songs/term.xm");
+	NFoo::CFileReader File("songs/ut.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("songs/popcorn7.mod");
@@ -53,7 +53,7 @@ int32 FooMain(char *_pCommandLine)
 	while (1)
 	{
 		CLog::Write("Active Channels: %i\n", pSoundServer->ActiveChannels());
-		NFoo::Sleep(1000);
+		NFoo::Sleep(5000);
 	}
 
 	pSoundServer->Halt();

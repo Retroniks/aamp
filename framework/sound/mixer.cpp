@@ -120,9 +120,6 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 {
 	uint64 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
 	m_Speed = (uint64(_Frequency) << FixedPointScale) / SampleRate;
-
-//	if (m_Stereo)
-//		m_Speed <<= 1;
 }
 
 // ----------------------------------------------------------------
@@ -141,7 +138,8 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
 
 	int32 Data0 = m_pData[Position0];
 	int32 Data1 = m_pData[Position1];
-	_rData = (Data0 * (0xFFFF - Weight) + Data1 * Weight) >> FixedPointScale;
+//	_rData = (Data0 * (0xFFFF - Weight) + Data1 * Weight) >> FixedPointScale;
+	_rData = Data0 + ((Data1 - Data0) * Weight >> FixedPointScale);
 #endif
 
 	Advance();

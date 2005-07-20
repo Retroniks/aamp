@@ -170,6 +170,7 @@ namespace NFramework
 			void						DoVibrato();
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
+			int							DoPatternRepeat();
 
 			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
@@ -178,6 +179,9 @@ namespace NFramework
 			uint8						m_EffectParam;
 			int8						m_VolumeAdd;
 			int16						m_PeriodAdd;
+
+			int16						m_PatternRepeatStart;
+			int16						m_PatternRepeatCount;
 
 		private:
 			CModule*					m_pModule;
@@ -277,13 +281,10 @@ namespace NFramework
 		int8							m_Mode;
 		int8							m_PeriodScale;
 
-		int16							m_PatternRepeatStart;
-		int16							m_PatternRepeatCount;
-		uint8							m_PatternDelay;
-
 		uint8							m_InitialSpeed;
 		uint8							m_InitialBPM;
 		uint8							m_GlobalVolume;
+		uint8							m_PatternDelay;
 
 		bool							m_Playing;
 		uint16							m_TickFrequency;

@@ -122,6 +122,10 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					_rNote.m_Effect = CModule::EEffect_PatternRepeat;
 					break;
 
+				case 0x9:
+					_rNote.m_Effect = CModule::EEffect_RetrigNote;
+					break;
+
 				case 0xA:
 					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
 					break;
@@ -158,7 +162,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
 			break;
 
-		case 0x11:
+		case 0x14:
 			_rNote.m_Effect = CModule::EEffect_KeyOff;
 			break;
 
@@ -229,7 +233,7 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2
 }
 
 // ----------------------------------------------------------------
-// Name:		ComputeEnvelopeTable
+// Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPattern, int _NumChannels)
@@ -300,6 +304,15 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 			rNote.m_EffectParam = EffectParam;
 			
 			ConvertXMEffectToInternal(rNote);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < _rPattern.m_Notes.Length(); i++)
+		{
+			_rPattern.m_Notes[i].m_Note = -1;
+			_rPattern.m_Notes[i].m_iInstrument = -1;
+			_rPattern.m_Notes[i].m_Effect = -1;
 		}
 	}
 
@@ -562,7 +575,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
-	m_SongLength = SongLength - 1;
+	m_SongLength = SongLength;
 	
 	// Allocate Channels
 	AllocateChannels(NumChannels);
@@ -584,8 +597,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	m_Patterns.SetLength(NumPatterns);
 
 	for (int i = 0; i < NumPatterns; i++)
+	{
 		if (!LoadPattern(_rStream, m_Patterns[i], NumChannels))
 			return false;
+	}
 
 	// Instruments
 	m_Instruments.SetLength(NumInstruments);
@@ -600,7 +615,8 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		for (int j = 0; j < m_Patterns[i].m_Notes.Length(); j++)
 		{
 			if (m_Patterns[i].m_Notes[j].m_iInstrument != -1 &&
-				(m_Patterns[i].m_Notes[j].m_iInstrument >= m_Instruments.Length() || m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument].m_Valid == false))
+				(!m_Instruments.IsValidIndex(m_Patterns[i].m_Notes[j].m_iInstrument) |
+				m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument].m_Valid == false))
 			{
 				m_Patterns[i].m_Notes[j].m_Note = -1;
 				m_Patterns[i].m_Notes[j].m_iInstrument = -1;
