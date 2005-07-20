@@ -315,7 +315,7 @@ void CModule::CChannel::ProcessEffect(int _Tick)
 			break;
 
 		case EEffect_RetrigNote:
-			if (m_RetrigNote && _Tick % m_RetrigNote == 0)
+			if (m_EffectParam && _Tick % m_EffectParam == 0)
 				m_pMixerChannel->SetPosition(0);
 			break;
 
@@ -392,8 +392,11 @@ void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
 // ----------------------------------------------------------------
 void CModule::CChannel::InitVolumeSlide(int _Speed)
 {
-	if (_Speed)
+    // Only remember in FastTracker mode
+	if (m_pModule->m_Mode == EMode_FastTracker && _Speed)
 		m_VolumeSlideSpeed = _Speed;
+    else
+        m_VolumeSlideSpeed = _Speed;
 }
 
 // ----------------------------------------------------------------
@@ -407,16 +410,6 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 
 	if (_Depth)
 		m_VibratoDepth = _Depth << m_pModule->m_EffectAmp;
-}
-
-// ----------------------------------------------------------------
-// Name:		InitRetrigNote
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::InitRetrigNote(int _Rate)
-{
-	if (_Rate)
-		m_RetrigNote = _Rate;
 }
 
 // ----------------------------------------------------------------

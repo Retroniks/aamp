@@ -540,10 +540,6 @@ void CModule::ProcessRow()
 				rChannel.DoSampleOffset(int(Note.m_EffectParam) << 8);
 				break;
 
-			case EEffect_RetrigNote:
-				rChannel.InitRetrigNote(Note.m_EffectParam);
-				break;
-
 			case EEffect_SetSpeed:
 				if (Note.m_EffectParam <= 0x1F)
 				{
