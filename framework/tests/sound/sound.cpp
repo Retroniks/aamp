@@ -37,7 +37,7 @@ int32 FooMain(char *_pCommandLine)
 	CModule Mod;
 
 #ifdef PLAY_XM
-	NFoo::CFileReader File("songs/tew.xm");
+	NFoo::CFileReader File("songs/downtheway.xm");
 	if (!Mod.LoadXM(File))
 #else
 	NFoo::CFileReader File("songs/popcorn7.mod");
