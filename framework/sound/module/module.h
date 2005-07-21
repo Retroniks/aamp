@@ -7,12 +7,15 @@
 #ifndef _FRAMEWORK_MODULE_
 #define _FRAMEWORK_MODULE_
 
+#include <foo/func/classregistry.h>
 #include <framework/func/string.h>
 #include <framework/func/staticvector.h>
 
 namespace NFoo
 {
+	class CMime;
 	class CInputStream;
+	class COutputStream;
 }
 
 namespace NFramework
@@ -244,29 +247,30 @@ namespace NFramework
 
 		friend class					CChannel;
 
-
 		CModule();
 		~CModule();
 
-		bool							LoadMOD(NFoo::CInputStream &);
-		bool							LoadXM(NFoo::CInputStream &);
+		bool							Load(NFoo::CInputStream &);		// Loads any supported format
+		bool							LoadMOD(NFoo::CInputStream &);	// Loads a .mod module
+		bool							LoadXM(NFoo::CInputStream &);	// Loads a .xm module
 
-		void							Start();
-		void							Stop();
-		void							NextPattern();
-		void							Player();
+		void							Start();						// Start playing
+		void							Stop();							// Stop playing
+		void							NextPattern();					// Jump to next pattern
+		void							Player();						// Player code
 
-		bool							Loaded() const { return m_Loaded; }
-		int								TickFrequency() const { return m_TickFrequency; }
+		const CString&					Name()												const	{ return m_Name; }
+		bool							Loaded()											const	{ return m_Loaded; }
+		int								TickFrequency()										const	{ return m_TickFrequency; }
 
 	private:
 		void							Prepare();
-		void							SetBPM(int);
 		void							AllocateChannels(int);
 		void							ProcessRow();
 		void							ProcessEffects();
 		void							ProcessEnvelopes();
 
+		void							SetBPM(int);
 		int								ComputePeriod(int Note, int FineTune);
 		int								ComputeFrequency(int Period);
 
@@ -298,6 +302,17 @@ namespace NFramework
         
         // Effects
 		uint8							m_PatternDelay;		// Current Pattern Delay        
+	};
+
+	//
+	// Module Format (.mod, .xm)
+	//
+	class CModuleFormat : public NFoo::NClassRegistry::CClass
+	{
+	public:
+		virtual bool CanHandle(const NFoo::CMime &)													pure;
+		virtual bool Load(NFoo::CInputStream &, CModule &)											{ return false; }
+		virtual bool Write(NFoo::COutputStream &, const CModule &)									{ return false; }
 	};
 }
 

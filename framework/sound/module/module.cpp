@@ -272,18 +272,43 @@ void CModule::AllocateChannels(int _Num)
 // ----------------------------------------------------------------
 void CModule::Prepare()
 {
-	SetBPM(m_InitialBPM);
-	m_Speed = m_InitialSpeed;;
-	m_GlobalVolume = 64;
+	// Kill invalid notes/instruments
+	for (int i = 0; i < m_Patterns.Length(); i++)
+	{
+		for (int j = 0; j < m_Patterns[i].m_Notes.Length(); j++)
+		{
+			// If there is an instrument number
+			if (m_Patterns[i].m_Notes[j].m_iInstrument != -1)
+			{
+				int Note = m_Patterns[i].m_Notes[j].m_Note;
+				int iInstrument = m_Patterns[i].m_Notes[j].m_iInstrument;
+				const CInstrument &Instrument = m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument];
 
-	m_Tick = 0;
-	m_CurrentRow = 0;
-	m_CurrentPattern = m_PatternOrders[0];
-	m_PatternCounter = 0;
-	m_PatternDelay = 0;
+				// If there is an invalid instrument number or invalid instrument
+				if (!m_Instruments.IsValidIndex(iInstrument) || !Instrument.m_Valid)
+				{
+					m_Patterns[i].m_Notes[j].m_Note = -1;
+					m_Patterns[i].m_Notes[j].m_iInstrument = -1;
+				}
 
-	for (int i = 0; i < m_Channels.Length(); i++)
-		m_Channels[i].Prepare();
+				// If there is a note number
+				if (Note != -1)
+				{
+					if (!Instrument.m_Samples.IsValidIndex(Instrument.m_SampleTable[Note]) ||
+						!Instrument.m_Samples[Instrument.m_SampleTable[Note]]->m_Valid)
+					{
+						m_Patterns[i].m_Notes[j].m_Note = -1;
+						m_Patterns[i].m_Notes[j].m_Effect = -1;
+					}
+				}
+			}
+		}
+	}
+
+	// Free invalid samples
+	for (int i = 0; i < m_Instruments.Length(); i++)
+		if (!m_Instruments[i].m_Valid)
+			m_Instruments[i].m_Samples.DeleteAndClear();
 }
 
 // ----------------------------------------------------------------
@@ -295,7 +320,20 @@ void CModule::Start()
 	if (m_Loaded)
 	{
 		Stop();
-		Prepare();
+		SetBPM(m_InitialBPM);
+
+		m_Speed = m_InitialSpeed;;
+		m_GlobalVolume = 64;
+
+		m_Tick = 0;
+		m_CurrentRow = 0;
+		m_CurrentPattern = m_PatternOrders[0];
+		m_PatternCounter = 0;
+		m_PatternDelay = 0;
+
+		for (int i = 0; i < m_Channels.Length(); i++)
+			m_Channels[i].Prepare();
+
 		m_Playing = true;
 	}
 }

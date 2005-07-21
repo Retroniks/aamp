@@ -27,7 +27,36 @@ namespace
 		uint8	m_Pan;
 		uint8	m_RelativeNote;
 	};
+
+	//
+	// XM Format
+	//
+	class CXMFormat : public CModuleFormat
+	{
+	public:
+		bool	CanHandle(const NFoo::CMime &);
+		bool	Load(NFoo::CInputStream &, CModule &);
+
+	private:
+		static NFoo::CMime ms_Mime;
+	};
+
+	NFoo::CMime CXMFormat::ms_Mime("module/xm");
+	MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
+	MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
 };
+
+// ----------------------------------------------------------------
+// Name:		CanHandle
+// Description: None
+// ----------------------------------------------------------------
+bool CXMFormat::CanHandle(const NFoo::CMime &_Mime)
+{
+	if (_Mime == ms_Mime)
+		return true;
+
+	return false;
+}
 
 // ----------------------------------------------------------------
 // Name:		ConvertXMEffectToInternal
@@ -592,7 +621,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 			NumRealPatterns = m_PatternOrders[i];
 	}
 
-	// Patterns
+	// Load Patterns
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(NumPatterns);
 
@@ -602,33 +631,15 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 			return false;
 	}
 
-	// Instruments
+	// Load Instruments
 	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
 		if (!LoadInstrument(_rStream, m_Instruments[i]))
 			return false;
 
-	// Kill invalid notes
-	for (int i = 0; i < m_Patterns.Length(); i++)
-	{
-		for (int j = 0; j < m_Patterns[i].m_Notes.Length(); j++)
-		{
-			if (m_Patterns[i].m_Notes[j].m_iInstrument != -1 &&
-				(!m_Instruments.IsValidIndex(m_Patterns[i].m_Notes[j].m_iInstrument) |
-				m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument].m_Valid == false))
-			{
-				m_Patterns[i].m_Notes[j].m_Note = -1;
-				m_Patterns[i].m_Notes[j].m_iInstrument = -1;
-				m_Patterns[i].m_Notes[j].m_Effect = -1;
-			}
-		}
-	}
-
-	// Free invalid samples
-	for (int i = 0; i < m_Instruments.Length(); i++)
-		if (!m_Instruments[i].m_Valid)
-			m_Instruments[i].m_Samples.DeleteAndClear();
+	// Prepare module (remove invalid notes etc)
+	Prepare();
 
 	// Everythins seems fine...
 	m_Mode = EMode_FastTracker;
@@ -641,3 +652,11 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	return true;
 }
 
+// ----------------------------------------------------------------
+// Name:		Load
+// Description: None
+// ----------------------------------------------------------------
+bool CXMFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+{
+	return _rModule.LoadXM(_rStream);
+}

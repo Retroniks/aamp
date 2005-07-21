@@ -13,7 +13,39 @@
 
 using namespace NFramework;
 
+namespace
+{
+	//
+	// MOD Format
+	//
+	class CMODFormat : public CModuleFormat
+	{
+	public:
+		bool	CanHandle(const NFoo::CMime &);
+		bool	Load(NFoo::CInputStream &, CModule &);
+
+	private:
+		static NFoo::CMime ms_Mime;
+	};
+
+	NFoo::CMime CMODFormat::ms_Mime("module/mod");
+	MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
+	MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
+}
+
 extern uint16 AmigaPeriodTable[16][60];
+
+// ----------------------------------------------------------------
+// Name:		CanHandle
+// Description: None
+// ----------------------------------------------------------------
+bool CMODFormat::CanHandle(const NFoo::CMime &_Mime)
+{
+	if (_Mime == ms_Mime)
+		return true;
+
+	return false;
+}
 
 // ----------------------------------------------------------------
 // Name:		LoadSample
@@ -360,6 +392,9 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 		}
 	}
 
+	// Prepare module (remove invalid notes etc)
+	Prepare();
+
 	m_InitialSpeed = 6;
 	m_InitialBPM = 125;
 	m_Mode = EMode_ProTracker;
@@ -370,4 +405,13 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	m_Playing = false;
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Load
+// Description: None
+// ----------------------------------------------------------------
+bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+{
+	return _rModule.LoadMOD(_rStream);
 }

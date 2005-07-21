@@ -17,8 +17,6 @@ public:
 	}
 };
 
-#define PLAY_XM
-
 int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
@@ -32,17 +30,12 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(64);
+	pSoundServer->SetMixerVolume(48);
 
 	CModule Mod;
 
-#ifdef PLAY_XM
-	NFoo::CFileReader File("songs/downtheway.xm");
-	if (!Mod.LoadXM(File))
-#else
-	NFoo::CFileReader File("songs/popcorn7.mod");
-	if (!Mod.LoadMOD(File))
-#endif
+	NFoo::CFileReader File("songs/outrun2k.xm");
+	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;
@@ -50,13 +43,16 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->PlayModule(&Mod);
 
-	while (1)
+	NFoo::Sleep(5000);
+
+	while (pSoundServer->ActiveChannels())
 	{
 		CLog::Write("Active Channels: %i\n", pSoundServer->ActiveChannels());
-		NFoo::Sleep(5000);
+		NFoo::Sleep(2000);
 	}
 
 	pSoundServer->Halt();
+	SafeDelete(pSoundServer);
 
 	return 0;
 }

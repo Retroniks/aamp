@@ -9,9 +9,9 @@
 
 using namespace NFramework;
 
-const int FixedPointScale = 16;
-
 #define ENABLE_INTERPOLATION
+
+const int FixedPointScale = 16;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -138,7 +138,6 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
 
 	int32 Data0 = m_pData[Position0];
 	int32 Data1 = m_pData[Position1];
-//	_rData = (Data0 * (0xFFFF - Weight) + Data1 * Weight) >> FixedPointScale;
 	_rData = Data0 + ((Data1 - Data0) * Weight >> FixedPointScale);
 #endif
 

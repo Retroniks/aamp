@@ -45,23 +45,23 @@ namespace NFramework
 		void				Advance();
 
 	private:
-		volatile bool		m_Enabled;
-		volatile bool		m_Stereo;
-		volatile bool		m_Reverse;
-		volatile int8		m_Pan;				// -64 - 64 where 0 is center
-		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
-		volatile uint8		m_PlayMode;
-		volatile int32		m_LoopStart;
-		volatile int32		m_LoopEnd;
-		volatile int64		m_Position;
-		volatile uint64		m_Speed;
+		bool				m_Enabled;
+		bool				m_Stereo;
+		bool				m_Reverse;
+		int8				m_Pan;				// -64 - 64 where 0 is center
+		uint8				m_Volume;			// 0 - 255 where 128 is natural
+		uint8				m_PlayMode;
+		int32				m_LoopStart;
+		int32				m_LoopEnd;
+		int64				m_Position;
+		int64				m_Speed;
 
 		uint32				m_DataLength;
 		const int16*		m_pData;
 
-		//
-		volatile uint8		m_LVolume;
-		volatile uint8		m_RVolume;
+		// Internal
+		uint8				m_LVolume;
+		uint8				m_RVolume;
 	};
 
 	//

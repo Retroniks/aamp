@@ -18,7 +18,7 @@ namespace
 {
 	enum
 	{
-		EBufferSize = 256
+		EBufferSize = 128
 	};
 
 	//
@@ -47,10 +47,10 @@ namespace
 		void							InitMixer();
 		int								GetFreeChannel();
 
-		CModule*						m_pModule;
 		CMixer							m_Mixer;
 		TStaticVector<int32>			m_MixBuffer;
 		uint8							m_MixerVolume;
+		CModule*						m_pModule;
 
 		TStaticVector<CMixerChannel>	m_Channels;
 		TStaticVector<CMixerChannel>	m_ExtendedChannels;
@@ -63,7 +63,6 @@ namespace
 }
 
 ISoundServer* ISoundServer::ms_pInstance = 0x0;
-
 
 // ----------------------------------------------------------------
 // Name:		None
