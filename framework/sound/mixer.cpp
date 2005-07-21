@@ -23,6 +23,8 @@ CMixerChannel::CMixerChannel()
 	m_Reverse	= false;
 	m_Stereo	= false;
 	m_Volume	= 128;
+	m_LVolume	= 128;
+	m_RVolume	= 128;
 	m_Pan		= 0;
 	m_Position	= 0;
 	m_LoopStart = 0;
