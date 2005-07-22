@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/string.h>
+#include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include "soundserver.h"
 #include "mixer.h"
@@ -49,7 +50,8 @@ namespace
 	
 		if (NFoo::StringCompare(_rHeader.aRiffID, "RIFF", 4) ||
 			NFoo::StringCompare(_rHeader.aWaveID, "WAVE", 4) ||
-			NFoo::StringCompare(_rHeader.aDataID, "data", 4))
+			NFoo::StringCompare(_rHeader.aDataID, "data", 4) ||
+			!_rHeader.aDataID)
 			return false;
 		
 		return true;
@@ -191,7 +193,9 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 		return false;
 
 	SWavHeader Header;
-	ReadWavHeader(_rStream, Header);
+
+	if (!ReadWavHeader(_rStream, Header))
+		return false;
 
 	if (Header.Channels == 1)
 		m_SoundSource.m_Stereo = false;
@@ -202,9 +206,11 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 	
 	if (Header.FmtSpecific != 16)
 		return false;
-	
+
+	m_SoundSource.m_Frequency = Header.SamplesPerSec;
 	m_pStream = &_rStream;
-	
+	m_BufferFillBytes = EBufferSize;
+
 	return true;
 }
 
@@ -214,7 +220,7 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 // ----------------------------------------------------------------
 void CStreamSample::Play(uint8 _Volume, int8 _Pan)
 {
-	if (m_pStream)
+	if (!m_pStream)
 		return;
 
 	m_SoundSource.m_pData 		= m_pData;
@@ -225,8 +231,8 @@ void CStreamSample::Play(uint8 _Volume, int8 _Pan)
 	m_SoundSource.m_Volume 		= _Volume;
 	m_SoundSource.m_Pan 		= _Pan;
 	
-	m_BufferToFill = 0; // First half
-	Poll(); // Fill buffer
+	m_BufferToFill = 1; // Second half
+	m_pStream->Read(m_pData, m_BufferFillBytes); // Fill first half of buffer
 
 	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
 }
@@ -243,13 +249,39 @@ void CStreamSample::Poll()
 	if (m_BufferToFill)
 	{
 		// Second half
-		m_pStream->Read(m_pData + (EBufferSize >> 1), EBufferSize >> 1);
+		if (m_pChannel->GetDataPosition() < EBufferSize / 2)
+		{
+			int16 *pBuffer = m_pData + EBufferSize / 2;
+
+			int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
+
+			if (BytesRead < m_BufferFillBytes)
+			{
+				// End of sample. Fill with zeros and disable looping
+				NFoo::MemorySet(pBuffer + BytesRead / 2, 124, m_BufferFillBytes - BytesRead);
+				m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+			}
+
+			m_BufferToFill ^= 1;
+		}
 	}
 	else
 	{
 		// First half
-		m_pStream->Read(m_pData, EBufferSize >> 1);
-	}
+        if (m_pChannel->GetDataPosition() >= EBufferSize / 2)
+		{
+			int16 *pBuffer = m_pData;
 
-	m_BufferToFill ^= 1;
+			int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
+
+			if (BytesRead < m_BufferFillBytes)
+			{
+				// End of sample. Fill with zeros and disable looping
+				NFoo::MemorySet(pBuffer + BytesRead / 2, 0, 2 * m_BufferFillBytes - BytesRead);
+				m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+			}
+
+			m_BufferToFill ^= 1;
+		}
+	}
 }

@@ -287,16 +287,18 @@ void CModule::Prepare()
 				// If there is an invalid instrument number or invalid instrument
 				if (!m_Instruments.IsValidIndex(iInstrument) || !Instrument.m_Valid)
 				{
+					CLog::Write("DEBUG: killed invalid instrument number\n");
 					m_Patterns[i].m_Notes[j].m_Note = -1;
 					m_Patterns[i].m_Notes[j].m_iInstrument = -1;
 				}
 
 				// If there is a note number
-				if (Note != -1)
+				else if (Note != -1)
 				{
 					if (!Instrument.m_Samples.IsValidIndex(Instrument.m_SampleTable[Note]) ||
 						!Instrument.m_Samples[Instrument.m_SampleTable[Note]]->m_Valid)
 					{
+						CLog::Write("DEBUG: killed dead note\n");
 						m_Patterns[i].m_Notes[j].m_Note = -1;
 						m_Patterns[i].m_Notes[j].m_Effect = -1;
 					}
@@ -374,7 +376,7 @@ int CModule::ComputePeriod(int Note, int FineTune)
 int CModule::ComputeFrequency(int Period)
 {
 	if (m_PeriodScale == EPeriodScale_Amiga)
-		return int(PAL / Period);
+		return int(NTSC / Period);
 	else
 	{
 		/*
@@ -595,8 +597,8 @@ void CModule::ProcessRow()
 				break;
 
 			case EEffect_SetFineTune:
-				if (Note.m_iInstrument != -1) // only set finetune when instrument number is available?
-					rChannel.m_pSample->m_FineTune = Note.m_EffectParam;					
+				if (Note.m_iInstrument != -1)
+					rChannel.m_pSample->m_FineTune = Note.m_EffectParam;
 
 				break;
 

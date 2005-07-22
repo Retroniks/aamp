@@ -143,9 +143,9 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					_rNote.m_Effect = CModule::EEffect_FineSlideDown;
 					break;
 
-				case 0x5:
-					_rNote.m_Effect = CModule::EEffect_SetFineTune;
-					break;
+//				case 0x5:
+//					_rNote.m_Effect = CModule::EEffect_SetFineTune;
+//					break;
 
 				case 0x6:
 					_rNote.m_Effect = CModule::EEffect_PatternRepeat;

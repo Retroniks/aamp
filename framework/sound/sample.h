@@ -60,7 +60,7 @@ namespace NFramework
 	{
 		enum
 		{
-			EBufferSize = 65536
+			EBufferSize = 0x20000
 		};
 
 	public:
@@ -70,11 +70,12 @@ namespace NFramework
 		bool					Load(NFoo::CInputStream &);
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
 		void					Poll();
-	
+
 	private:
 		uint8					m_BufferToFill;
 		NFoo::CInputStream*		m_pStream;
 		int16*					m_pData;
+		uint32					m_BufferFillBytes;
 	};
 }
 

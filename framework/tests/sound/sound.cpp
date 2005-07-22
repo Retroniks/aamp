@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("songs/outrun2k.xm");
+	NFoo::CFileReader File("e:/media/music/mods/new/fmc_fnlr.xm");
 	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
@@ -42,13 +42,6 @@ int32 FooMain(char *_pCommandLine)
 	}
 
 	pSoundServer->PlayModule(&Mod);
-
-	NFoo::Sleep(5000);
-	
-	CMemorySample s;
-	NFoo::CFileReader f("/home/sunray/wondering.wav");
-	s.Load(f);
-	s.Play();
 	
 	while (1)
 	{

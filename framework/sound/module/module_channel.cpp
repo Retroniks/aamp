@@ -360,7 +360,7 @@ void CModule::CChannel::ProcessVolumeColumn(uint8 _Data)
 			return;
 	}
 
-	CLog::Write("DEBUG: unknown volume column value '%x'\n", _Data);
+	CLog::Write("DEBUG: unknown volume column value '0x%x'\n", _Data);
 }
 
 // ----------------------------------------------------------------
