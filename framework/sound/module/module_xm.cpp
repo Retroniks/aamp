@@ -662,7 +662,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	// Only linear periods
 	if (!(Flags & 1))
+	{
+		CLog::Write("DEBUG: amiga periods not yet supported\n");
 		return false;
+	}
 
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;

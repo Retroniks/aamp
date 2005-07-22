@@ -34,8 +34,15 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("songs/small.xm");
-	if (!Mod.Load(File))
+	NFoo::CFileReader File("/home/sunray/media/music/mods/VOYAGE.XM");
+	
+	if (!File.IsReady())
+	{
+		CLog::Write("Can't open file\n");
+		return 0;
+	}
+	
+	if (!Mod.LoadXM(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;

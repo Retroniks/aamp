@@ -56,6 +56,7 @@ namespace NFramework
 			EEffect_SetPan,
 			EEffect_SetVolume,
 			EEffect_SetGlobalVolume,
+			EEffect_GlobalVolumeSlide,
 			EEffect_RetrigNote,
 			EEffect_NoteDelay,
 			EEffect_NoteCut,
