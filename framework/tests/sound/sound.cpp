@@ -32,9 +32,9 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->SetMixerVolume(48);
 
-	CModule Mod;
+    CModule Mod;
 
-	NFoo::CFileReader File("songs/outrun2k.xm");
+	NFoo::CFileReader File("songs/downtheway.xm");
 	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
@@ -44,11 +44,15 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->PlayModule(&Mod);
 
 	NFoo::Sleep(5000);
-
-	while (pSoundServer->ActiveChannels())
+	
+	CMemorySample s;
+	NFoo::CFileReader f("/home/sunray/wondering.wav");
+	s.Load(f);
+	s.Play();
+	
+	while (1)
 	{
-		CLog::Write("Active Channels: %i\n", pSoundServer->ActiveChannels());
-		NFoo::Sleep(2000);
+		NFoo::Sleep(100);
 	}
 
 	pSoundServer->Halt();

@@ -31,37 +31,44 @@ namespace NFramework
 		void				SetLoopStart(int l)														{ m_LoopStart = l; }
 		void				SetLoopEnd(int l)														{ m_LoopEnd = l; }
 		void				SetData(int16 *_pData, int _Length)										{ m_pData = _pData; m_DataLength = _Length; }
-		void				ResetPosition()															{ m_Position = 0; }
-		bool				IsEnabled()														const	{ return m_Enabled; }
-
 		void				SetPosition(uint32);
 		void				SetFrequency(uint32);
 		void				SetVolume(int);
 		void				SetPan(int);
 
-		void				ReadMonoData(int16 &);
-		void				ReadStereoData(int16 &, int16 &);
-		int32				GetDataPosition();
-		void				Advance();
+		void				ResetPosition()															{ m_Position = 0; }
+		bool				IsEnabled()														const	{ return m_Enabled; }
+		
+		inline void			ReadMonoData(int16 &);
+		inline void			ReadStereoData(int16 &, int16 &);
+		inline int32		GetDataPosition();
+		inline void			Advance();
 
 	private:
 		bool				m_Enabled;
-		bool				m_Stereo;
-		bool				m_Reverse;
+		bool				m_Stereo;			// True if the data is stereo data
+		bool				m_Reverse;			// True if the samples is playing backwards
 		int8				m_Pan;				// -64 - 64 where 0 is center
 		uint8				m_Volume;			// 0 - 255 where 128 is natural
-		uint8				m_PlayMode;
+		uint8				m_PlayMode;			// Normal, Loop, Ping-Pong Loop
 		int32				m_LoopStart;
 		int32				m_LoopEnd;
 		int64				m_Position;
 		int64				m_Speed;
+        
+        // Echo
+        bool				m_Echo;
+        uint8				m_EchoCount;
+        uint8				m_EchoDecay;
+        uint32				m_EchoTime;
 
+        // Data
 		uint32				m_DataLength;
 		const int16*		m_pData;
 
 		// Internal
-		uint8				m_LVolume;
-		uint8				m_RVolume;
+		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
+		uint8				m_RVolume;			// Right volume
 	};
 
 	//

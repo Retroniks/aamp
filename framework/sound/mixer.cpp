@@ -10,6 +10,7 @@
 using namespace NFramework;
 
 #define ENABLE_INTERPOLATION
+//#define ENABLE_EFFECT_ECHO
 
 const int FixedPointScale = 16;
 
@@ -30,6 +31,11 @@ CMixerChannel::CMixerChannel()
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
+    
+    m_Echo = true;
+    m_EchoTime = 5000;
+    m_EchoCount = 1;
+    m_EchoDecay = 64;
 }
 
 // ----------------------------------------------------------------
@@ -131,12 +137,39 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 void CMixerChannel::ReadMonoData(int16 &_rData)
 {
 #ifndef ENABLE_INTERPOLATION
-	_rData = m_pData[uint32(m_Position >> FixedPointScale)];
-#else
-	uint32 Position0 = m_Position >> FixedPointScale;
-	uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
+ #ifdef ENABLE_EFFECT_ECHO
+	int32 Position = m_Position >> FixedPointScale;
 
-	uint32 Weight = m_Position & 0xFFFF;
+	if (Position < m_DataLength)
+		_rData = m_pData[Position];
+	else
+		_rData = 0;
+
+	if (m_Echo)
+	{
+		int32 EchoPosition = Position - (int32)m_EchoTime;
+		int32 EchoDecay = m_EchoDecay;
+
+		for (int i = 0; i < m_EchoCount; i++)
+		{
+			if (EchoPosition < 0)
+				break;
+
+			if (EchoPosition < m_DataLength)
+				_rData += m_pData[EchoPosition] * EchoDecay >> 7;
+
+			EchoPosition -= m_EchoTime;
+			EchoDecay = EchoDecay * EchoDecay >> 7;
+		}
+	}
+ #else
+	_rData = m_pData[m_Position >> FixedPointScale];
+ #endif
+#else
+    uint32 Position0 = m_Position >> FixedPointScale;
+    uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
+
+    uint32 Weight = m_Position & 0xFFFF;
 
 	int32 Data0 = m_pData[Position0];
 	int32 Data1 = m_pData[Position1];
@@ -175,11 +208,24 @@ void CMixerChannel::Advance()
 
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
+#ifdef ENABLE_EFFECT_ECHO
+    	if (m_Echo && Position - m_EchoTime * m_EchoCount >= m_DataLength)
+        {
+            m_Position = uint64(m_DataLength - 1) << FixedPointScale;
+            m_Enabled = false;
+        }
+		else if (!m_Echo && Position >= m_DataLength)
+		{
+            m_Position = uint64(m_DataLength - 1) << FixedPointScale;
+            m_Enabled = false;
+		}
+#else
 		if (Position >= m_DataLength)
 		{
 			m_Position = uint64(m_DataLength - 1) << FixedPointScale;
-			m_Enabled = false; // Disable channel when the end is reached
+			m_Enabled = false;
 		}
+#endif
 	}
 	else
     {
