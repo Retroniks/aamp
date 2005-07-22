@@ -20,9 +20,27 @@ namespace NFramework
 	class CMixerChannel;
 
 	//
+	// Sample
+	//
+	class ISample
+	{
+	public:
+		ISample();
+		virtual ~ISample() { }
+		virtual void Play(uint8 _Volume = 128, int8 _Panning = 0) pure;
+		virtual void Poll() { }
+
+		void					SetPan(int8);
+
+	protected:
+		CMixerChannel*			m_pChannel;
+		CSoundSource			m_SoundSource;
+	};
+
+	//
 	// Memory Sample
 	//
-	class CMemorySample
+	class CMemorySample : public ISample
 	{
 	public:
 		CMemorySample();
@@ -31,21 +49,32 @@ namespace NFramework
 		bool					Load(NFoo::CInputStream &);
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
 
-		void					SetPan(int8);
-
-		/*
-		bool					Stereo()		const	{ return m_Stereo; }
-		uint32					Frequency()		const	{ return m_Frequency; }
-		uint32					DataLength()	const	{ return m_DataLength; }
-		const int16*			Data()			const	{ return m_Data.LinearAddress(); }
-		*/
-
 	private:
-		bool					m_Stereo;
-
-		CMixerChannel*			m_pChannel;
-		CSoundSource			m_SoundSource;
 		TStaticVector<int16>	m_Data;
+	};
+
+	//
+	// Stream Sample
+	//
+	class CStreamSample : public ISample
+	{
+		enum
+		{
+			EBufferSize = 65536
+		};
+
+	public:
+		CStreamSample();
+		~CStreamSample();
+	
+		bool					Load(NFoo::CInputStream &);
+		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
+		void					Poll();
+	
+	private:
+		uint8					m_BufferToFill;
+		NFoo::CInputStream*		m_pStream;
+		int16*					m_pData;
 	};
 }
 

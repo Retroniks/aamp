@@ -30,7 +30,53 @@ namespace
 		int8		aDataID[4];
 		uint32		DataLength;
 	};
+	
+	bool ReadWavHeader(NFoo::CInputStream &_rStream, SWavHeader &_rHeader)
+	{
+		_rStream.Read(_rHeader.aRiffID, 4);
+		_rStream.ReadLE(_rHeader.RiffLength);
+		_rStream.Read(_rHeader.aWaveID, 4);
+		_rStream.Read(_rHeader.aFmtID, 4);
+		_rStream.ReadLE(_rHeader.FmtLength);
+		_rStream.ReadLE(_rHeader.FormatTag);
+		_rStream.ReadLE(_rHeader.Channels);
+		_rStream.ReadLE(_rHeader.SamplesPerSec);
+		_rStream.ReadLE(_rHeader.AvgBytesPerSec);
+		_rStream.ReadLE(_rHeader.BlockAlign);
+		_rStream.ReadLE(_rHeader.FmtSpecific);
+		_rStream.Read(_rHeader.aDataID, 4);
+		_rStream.ReadLE(_rHeader.DataLength);
+	
+		if (NFoo::StringCompare(_rHeader.aRiffID, "RIFF", 4) ||
+			NFoo::StringCompare(_rHeader.aWaveID, "WAVE", 4) ||
+			NFoo::StringCompare(_rHeader.aDataID, "data", 4))
+			return false;
+		
+		return true;
+	}
 }
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+ISample::ISample()
+{
+	m_pChannel = 0x0;
+	m_SoundSource.m_Channel = -1;
+	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Normal;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetPan
+// Description: None
+// ----------------------------------------------------------------
+void ISample::SetPan(int8 _Pan)
+{
+	m_pChannel->SetPan(_Pan);
+}
+
+/*** Memory Sample ***/
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -49,15 +95,6 @@ CMemorySample::CMemorySample()
 // ----------------------------------------------------------------
 CMemorySample::~CMemorySample()
 {
-}
-
-// ----------------------------------------------------------------
-// Name:		SetPan
-// Description: None
-// ----------------------------------------------------------------
-void CMemorySample::SetPan(int8 _Pan)
-{
-	m_pChannel->SetPan(_Pan);
 }
 
 // ----------------------------------------------------------------
@@ -83,29 +120,11 @@ void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 // ----------------------------------------------------------------
 bool CMemorySample::Load(NFoo::CInputStream &_rStream)
 {
-	SWavHeader Header;
-
 	if (!_rStream.IsReady())
 		return false;
 
-	_rStream.Read(Header.aRiffID, 4);
-	_rStream.ReadLE(Header.RiffLength);
-	_rStream.Read(Header.aWaveID, 4);
-	_rStream.Read(Header.aFmtID, 4);
-	_rStream.ReadLE(Header.FmtLength);
-	_rStream.ReadLE(Header.FormatTag);
-	_rStream.ReadLE(Header.Channels);
-	_rStream.ReadLE(Header.SamplesPerSec);
-	_rStream.ReadLE(Header.AvgBytesPerSec);
-	_rStream.ReadLE(Header.BlockAlign);
-	_rStream.ReadLE(Header.FmtSpecific);
-	_rStream.Read(Header.aDataID, 4);
-	_rStream.ReadLE(Header.DataLength);
-
-	if (NFoo::StringCompare(Header.aRiffID, "RIFF", 4) ||
-		NFoo::StringCompare(Header.aWaveID, "WAVE", 4) ||
-		NFoo::StringCompare(Header.aDataID, "data", 4))
-		return false;
+	SWavHeader Header;
+	ReadWavHeader(_rStream, Header);
 
 	if (Header.Channels == 1)
 		m_SoundSource.m_Stereo = false;
@@ -123,7 +142,7 @@ bool CMemorySample::Load(NFoo::CInputStream &_rStream)
 		_rStream.Read(pData, Header.DataLength);
 
 		for (int i = 0; i < Header.DataLength; i++)
-			m_Data[i] = (pData[i] - 128) << 7;
+			m_Data[i] = (pData[i] - 128) << 8;
 	}
 	else if (Header.FmtSpecific == 16)
 	{
@@ -139,4 +158,98 @@ bool CMemorySample::Load(NFoo::CInputStream &_rStream)
 		return false;
 
 	return true;
+}
+
+/*** Stream Sample ***/
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CStreamSample::CStreamSample()
+{
+	m_pStream = 0x0;
+	m_pData = new int16 [EBufferSize];
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CStreamSample::~CStreamSample()
+{
+	SafeArrayDelete(m_pData);
+}
+
+// ----------------------------------------------------------------
+// Name:		Load
+// Description: None
+// ----------------------------------------------------------------
+bool CStreamSample::Load(NFoo::CInputStream &_rStream)
+{
+	if (!_rStream.IsReady())
+		return false;
+
+	SWavHeader Header;
+	ReadWavHeader(_rStream, Header);
+
+	if (Header.Channels == 1)
+		m_SoundSource.m_Stereo = false;
+	else if (Header.Channels == 2)
+		m_SoundSource.m_Stereo = true;
+	else
+		return false;
+	
+	if (Header.FmtSpecific != 16)
+		return false;
+	
+	m_pStream = &_rStream;
+	
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Play
+// Description: None
+// ----------------------------------------------------------------
+void CStreamSample::Play(uint8 _Volume, int8 _Pan)
+{
+	if (m_pStream)
+		return;
+
+	m_SoundSource.m_pData 		= m_pData;
+	m_SoundSource.m_DataLength 	= EBufferSize;
+	m_SoundSource.m_PlayMode 	= ISoundServer::EPlayMode_Loop;
+	m_SoundSource.m_LoopStart 	= 0;
+	m_SoundSource.m_LoopEnd 	= EBufferSize - 1;
+	m_SoundSource.m_Volume 		= _Volume;
+	m_SoundSource.m_Pan 		= _Pan;
+	
+	m_BufferToFill = 0; // First half
+	Poll(); // Fill buffer
+
+	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
+}
+
+// ----------------------------------------------------------------
+// Name:		Poll
+// Description: None
+// ----------------------------------------------------------------
+void CStreamSample::Poll()
+{
+	if (!m_pStream)
+		return;
+
+	if (m_BufferToFill)
+	{
+		// Second half
+		m_pStream->Read(m_pData + (EBufferSize >> 1), EBufferSize >> 1);
+	}
+	else
+	{
+		// First half
+		m_pStream->Read(m_pData, EBufferSize >> 1);
+	}
+
+	m_BufferToFill ^= 1;
 }

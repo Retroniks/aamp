@@ -383,10 +383,7 @@ void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
 		m_SlideTo = _Period;
 
 	if (_Speed)
-	{
 		m_SlideToSpeed = _Speed << m_pModule->m_EffectAmp;
-		CLog::Write("Slide Speed: %i\n", m_SlideToSpeed);
-	}	
 }
 
 // ----------------------------------------------------------------
