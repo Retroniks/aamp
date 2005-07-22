@@ -143,10 +143,18 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x5:
+			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+				CLog::Write("DEBUG: illegal effect combination\n");
+
 			_rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
 			break;
 
 		case 0x6:
+			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+				CLog::Write("DEBUG: illegal effect combination\n");
+
 			_rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
 			break;
 
@@ -163,6 +171,10 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0xA:
+			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+				CLog::Write("DEBUG: illegal effect combination\n");
+
 			_rNote.m_Effect = CModule::EEffect_VolumeSlide;
 			break;
 

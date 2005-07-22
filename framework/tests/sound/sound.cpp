@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("songs/tech18.xm");
+	NFoo::CFileReader File("songs/small.xm");
 	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
