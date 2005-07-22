@@ -122,15 +122,15 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x1:
-			_rNote.m_Effect = CModule::EEffect_SlideUp;
+			_rNote.m_Effect = CModule::EEffect_PortaUp;
 			break;
 
 		case 0x2:
-			_rNote.m_Effect = CModule::EEffect_SlideDown;
+			_rNote.m_Effect = CModule::EEffect_PortaDown;
 			break;
 
 		case 0x3:
-			_rNote.m_Effect = CModule::EEffect_SlideTo;
+			_rNote.m_Effect = CModule::EEffect_PortaNote;
 			break;
 
         case 0x4:
@@ -138,7 +138,7 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x5:
-			_rNote.m_Effect = CModule::EEffect_VolumeSlide_SlideTo;
+			_rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
 			break;
 
 		case 0x6:
@@ -352,7 +352,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			rNote.m_Note = ((Bytes[0] & 0xF) << 8) + Bytes[1];
 			rNote.m_Effect = Bytes[2] & 0xF;
 			rNote.m_EffectParam = Bytes[3];
-			rNote.m_ExtEffect = 0; // Volume column note used in mod
+			rNote.m_ExtEffect = -1; // Volume column note used in mod
 
 			// Convert effects
 			ConvertModEffectToInternal(rNote);

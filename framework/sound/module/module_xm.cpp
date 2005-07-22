@@ -67,25 +67,75 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 	if (_rNote.m_Effect == 0 && _rNote.m_EffectParam == 0)
 	{
 		_rNote.m_Effect = -1;
-		return;
 	}
 
+	// Volume column
+	uint8 VolumeColumn = _rNote.m_ExtEffect;
+
+	if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+	{
+		_rNote.m_ExtEffect = CModule::EExtEffect_SetVolume;
+		_rNote.m_ExtEffectParam = VolumeColumn - 0x10;
+	}
+	else
+	{
+		switch (VolumeColumn >> 4)
+		{
+			case 0x0:
+				_rNote.m_ExtEffect = -1;
+				_rNote.m_ExtEffectParam = 0;
+				break;
+
+			case 0x6:
+				_rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideDown;
+				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				break;
+
+			case 0x7:
+				_rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideUp;
+				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				break;
+
+			case 0x8:
+				_rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideDown;
+				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				break;
+
+			case 0x9:
+				_rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideUp;
+				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				break;
+
+			case 0xC:
+				_rNote.m_ExtEffect = CModule::EExtEffect_SetPan;
+				_rNote.m_ExtEffectParam = (VolumeColumn & 0xF) * 255 / 0xF;
+				break;
+
+			default:
+				CLog::Write("DEBUG: unknown volume column value '0x%x'\n", VolumeColumn);
+		}
+	}
+
+	// Effect column
 	switch (_rNote.m_Effect)
 	{
+		case -1:
+			break;
+
 		case 0x0:
 			_rNote.m_Effect = CModule::EEffect_Arpeggio;
 			break;
 
 		case 0x1:
-			_rNote.m_Effect = CModule::EEffect_SlideUp;
+			_rNote.m_Effect = CModule::EEffect_PortaUp;
 			break;
 
 		case 0x2:
-			_rNote.m_Effect = CModule::EEffect_SlideDown;
+			_rNote.m_Effect = CModule::EEffect_PortaDown;
 			break;
 
 		case 0x3:
-			_rNote.m_Effect = CModule::EEffect_SlideTo;
+			_rNote.m_Effect = CModule::EEffect_PortaNote;
 			break;
 
         case 0x4:
@@ -93,7 +143,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			break;
 
 		case 0x5:
-			_rNote.m_Effect = CModule::EEffect_VolumeSlide_SlideTo;
+			_rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
 			break;
 
 		case 0x6:

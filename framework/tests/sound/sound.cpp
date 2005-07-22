@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("songs/ktp.xm");
+	NFoo::CFileReader File("songs/tech18.xm");
 	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
@@ -42,6 +42,14 @@ int32 FooMain(char *_pCommandLine)
 	}
 
 	pSoundServer->PlayModule(&Mod);
+
+	/*
+	NFoo::CFileReader f("e:/aha.wav");
+
+	CMemorySample s;
+	s.Load(f);
+	s.Play();
+	*/
 	
 	while (1)
 	{

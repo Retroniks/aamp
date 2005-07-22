@@ -60,7 +60,7 @@ namespace NFramework
         bool				m_Echo;
         uint8				m_EchoCount;
         uint8				m_EchoDecay;
-        uint32				m_EchoTime;
+        int32				m_EchoTime;
 
         // Data
 		uint32				m_DataLength;

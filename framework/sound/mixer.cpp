@@ -33,8 +33,8 @@ CMixerChannel::CMixerChannel()
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
     
     m_Echo = true;
-    m_EchoTime = 5000;
-    m_EchoCount = 1;
+    m_EchoTime = 2000;
+    m_EchoCount = 8;
     m_EchoDecay = 64;
 }
 
@@ -156,7 +156,7 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
 				break;
 
 			if (EchoPosition < m_DataLength)
-				_rData += m_pData[EchoPosition] * EchoDecay >> 7;
+				_rData += (int32)m_pData[EchoPosition] * EchoDecay >> 7;
 
 			EchoPosition -= m_EchoTime;
 			EchoDecay = EchoDecay * EchoDecay >> 7;
@@ -169,12 +169,16 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
     uint32 Position0 = m_Position >> FixedPointScale;
     uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
 
-    uint32 Weight = m_Position & 0xFFFF;
+	int32 Weight = m_Position & 0xFFFF;
 
 	int32 Data0 = m_pData[Position0];
 	int32 Data1 = m_pData[Position1];
-	_rData = Data0 + ((Data1 - Data0) * Weight >> FixedPointScale);
+	_rData = Data0 + (((Data1 - Data0) * Weight) >> FixedPointScale);
 #endif
+
+	int16 data16 = _rData;
+	if (_rData != data16)
+		NFoo::DebugBreak();
 
 	Advance();
 }
@@ -209,7 +213,7 @@ void CMixerChannel::Advance()
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
 #ifdef ENABLE_EFFECT_ECHO
-    	if (m_Echo && Position - m_EchoTime * m_EchoCount >= m_DataLength)
+    	if (m_Echo && (Position - m_EchoTime * m_EchoCount) >= (int32)m_DataLength)
         {
             m_Position = uint64(m_DataLength - 1) << FixedPointScale;
             m_Enabled = false;
@@ -298,6 +302,7 @@ bool CMixer::Init(int _FormatChannels)
 void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
 	static int16 LData, RData;
+	static int32 LVolume, RVolume;
 	static int32 *pOutput;
 
 	for (int i = 0; i < _NumVoices; i++)
@@ -307,8 +312,8 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 
 			for (int j = 0; j < _Length; j++)
 			{
-				int LVolume = _pVoices[i].m_LVolume;
-				int RVolume = _pVoices[i].m_RVolume;
+				LVolume = _pVoices[i].m_LVolume;
+				RVolume = _pVoices[i].m_RVolume;
 
 				if (_pVoices[i].m_Stereo)
 				{
@@ -334,6 +339,7 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
 	static int16 LData, RData;
+	static int32 LVolume, RVolume;
 	static int32 *pOutput;
 
 	for (int i = 0; i < _NumVoices; i++)
@@ -343,8 +349,8 @@ void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 
 			for (int j = 0; j < _Length; j += 2)
 			{
-				int LVolume = _pVoices[i].m_LVolume;
-				int RVolume = _pVoices[i].m_RVolume;
+				LVolume = _pVoices[i].m_LVolume;
+				RVolume = _pVoices[i].m_RVolume;
 
 				if (_pVoices[i].m_Stereo)
 				{

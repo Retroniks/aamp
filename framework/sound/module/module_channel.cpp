@@ -139,9 +139,9 @@ void CModule::CChannel::Prepare()
 	m_Pan = 128;
 
 	// Reset effects
-	m_SlideSpeed = 0;
-	m_SlideTo = 0;
-	m_SlideToSpeed = 0;
+	m_PortaSpeed = 0;
+	m_PortaNote = 0;
+	m_PortaNoteSpeed = 0;
 	m_VolumeSlideSpeed = 0;
 	m_FineSlideSpeed = 0;
 	m_FineVolumeSlideSpeed = 0;
@@ -389,8 +389,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	m_Effect 		= Note.m_Effect;
 	m_EffectParam 	= Note.m_EffectParam;
 	m_ExtEffect 	= Note.m_ExtEffect;
-	m_VolumeAdd 	= 0;
-	m_PeriodAdd 	= 0;
+	m_VolumeAdd 	= 0; // Used by tremolo
+	m_PeriodAdd 	= 0; // Used by vibrato
 
 	// Update channel instrument
 	if (Note.m_iInstrument != -1)
@@ -408,7 +408,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 		// Calculate period value from note number and finetune
 		Period = ComputePeriod(RealNote, m_pSample->m_FineTune);
 
-		if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_VolumeSlide_SlideTo)
+		if (Note.m_Effect != EEffect_PortaNote && Note.m_Effect != EEffect_VolumeSlide_PortaNote)
 		{
 			m_Note = RealNote;
 			SetPeriod(Period);
@@ -430,28 +430,58 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	// Envelopes
 	ProcessEnvelopes();
 
-	// Extended effect (volume column)
-	if (Note.m_ExtEffect > 0)
-		ProcessExtEffect(Note.m_ExtEffect);
+	// Extended effects (volume column)
+	switch (Note.m_ExtEffect)
+	{
+		case -1:
+			break;
 
-	// Update "tick 0" effects and init "tick >0" effects
+		case EExtEffect_SetVolume:
+			SetVolume(Note.m_ExtEffectParam);
+			break;
+
+		case EExtEffect_SetPan:
+			SetPan(Note.m_ExtEffectParam);
+			break;
+
+		case EExtEffect_VolumeSlideDown:
+			InitVolumeSlide(-Note.m_ExtEffectParam);
+			break;
+
+		case EExtEffect_VolumeSlideUp:
+			InitVolumeSlide(Note.m_ExtEffectParam);
+			break;
+
+		case EExtEffect_FineVolumeSlideDown:
+			DoFineVolumeSlide(-Note.m_ExtEffectParam);
+			break;
+
+		case EExtEffect_FineVolumeSlideUp:
+			DoFineVolumeSlide(Note.m_ExtEffectParam);
+			break;
+	}
+
+	// Effect column
 	switch (Note.m_Effect)
 	{
-		case EEffect_SlideUp:
-			InitSlide(-Note.m_EffectParam);
+		case -1:
 			break;
 
-		case EEffect_SlideDown:
-			InitSlide(Note.m_EffectParam);
+		case EEffect_PortaUp:
+			InitPorta(-Note.m_EffectParam);
 			break;
 
-		case EEffect_SlideTo:
-			InitSlideTo(Period, Note.m_EffectParam);
+		case EEffect_PortaDown:
+			InitPorta(Note.m_EffectParam);
+			break;
+
+		case EEffect_PortaNote:
+			InitPortaNote(Period, Note.m_EffectParam);
 			break;
 
 		case EEffect_VolumeSlide:
 		case EEffect_VolumeSlide_Vibrato:
-		case EEffect_VolumeSlide_SlideTo:
+		case EEffect_VolumeSlide_PortaNote:
 		{
 			int UpSpeed = Note.EffectParam0();
 			int DownSpeed = Note.EffectParam1();
@@ -503,14 +533,14 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			{
 				// Speed
 				if (Note.m_EffectParam == 0)
-					m_Speed = 1;
+					m_pModule->m_Speed = 1;
 				else
-					m_Speed = Note.m_EffectParam;
+					m_pModule->m_Speed = Note.m_EffectParam;
 			}
 			else
 			{
 				// BPM
-				SetBPM(Note.m_EffectParam);
+				m_pModule->SetBPM(Note.m_EffectParam);
 			}
 			break;
 
@@ -529,10 +559,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 
 		case EEffect_SetGlobalVolume:
-			for (int k = 0; k < m_Channels.Length(); k++)
-				m_Channels[k].ReportChange(EChange_Volume);
+			for (int k = 0; k < m_pModule->m_Channels.Length(); k++)
+				m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 
-			m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
+			m_pModule->m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
 			break;
 
 		case EEffect_PatternJump:
@@ -546,7 +576,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 
 		case EEffect_PatternDelay:
-			m_PatternDelay = EffectParam1;
+			m_pModule->m_PatternDelay = EffectParam1;
 			break;
 
 		case EEffect_PatternRepeat:
@@ -577,46 +607,61 @@ void CModule::CChannel::ProcessEffect()
 {
 	m_VolumeAdd = 0;
 	m_PeriodAdd = 0;
-	
+
+	// Extended effects
+	switch (m_ExtEffect)
+	{
+		case -1:
+			break;
+
+		case EExtEffect_VolumeSlideDown:
+		case EExtEffect_VolumeSlideUp:
+			DoVolumeSlide();
+			break;
+	}
+
 	// Effects
 	switch (m_Effect)
 	{
+		case -1:
+			break;
+
 		case EEffect_Arpeggio:
 			switch (m_pModule->m_Tick % 3)
 			{
 				case 0:
-					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note, m_pSample->m_FineTune)));
+					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note, m_pSample->m_FineTune)));
 					break;
 
 				case 1:
-					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note + (m_EffectParam >> 4), m_pSample->m_FineTune)));
+					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_EffectParam >> 4), m_pSample->m_FineTune)));
 					break;
 
 				case 2:
-					m_pMixerChannel->SetFrequency(m_pModule->ComputeFrequency(m_pModule->ComputePeriod(m_Note + (m_EffectParam & 0xF), m_pSample->m_FineTune)));
+					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_EffectParam & 0xF), m_pSample->m_FineTune)));
 					break;
 			}
 
 			break;
 
-		case EEffect_SlideUp:
-			DoSlide(-m_EffectParam);
+		case EEffect_PortaUp:
+			DoPorta(-m_EffectParam);
 			break;
 
-		case EEffect_SlideDown:
-			DoSlide(m_EffectParam);
+		case EEffect_PortaDown:
+			DoPorta(m_EffectParam);
 			break;
 
-		case EEffect_SlideTo:
-			DoSlideTo();
+		case EEffect_PortaNote:
+			DoPortaNote();
 			break;
 
 		case EEffect_VolumeSlide:
 			DoVolumeSlide();
 			break;
 
-		case EEffect_VolumeSlide_SlideTo:
-			DoSlideTo();
+		case EEffect_VolumeSlide_PortaNote:
+			DoPortaNote();
 			DoVolumeSlide();
 			break;
 
@@ -634,17 +679,17 @@ void CModule::CChannel::ProcessEffect()
 			break;
 
 		case EEffect_RetrigNote:
-			if (m_EffectParam && _Tick % m_EffectParam == 0)
+			if (m_EffectParam && m_pModule->m_Tick % m_EffectParam == 0)
 				m_pMixerChannel->SetPosition(0);
 			break;
 
 		case EEffect_NoteDelay:
-			if (_Tick == m_EffectParam)
+			if (m_pModule->m_Tick == m_EffectParam)
 				TriggSample();
 			break;
 
 		case EEffect_NoteCut:
-			if (_Tick == m_EffectParam)
+			if (m_pModule->m_Tick == m_EffectParam)
 				m_pMixerChannel->Disable();
 			break;
 	}
@@ -653,56 +698,26 @@ void CModule::CChannel::ProcessEffect()
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessExtEffect
+// Name:		InitPorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ProcessExtEffect(uint8 _Data)
-{
-	if (_Data >= 0x10 && _Data <= 0x50)
-	{
-		SetVolume(_Data - 0x10);
-		return;
-	}
-
-	switch (_Data >> 4)
-	{
-		case 0x8:
-			DoFineVolumeSlide(-(_Data & 0xF));
-			return;
-
-		case 0x9:
-			DoFineVolumeSlide(_Data & 0xF);
-			return;
-
-		case 0xC:
-			SetPan((_Data & 0xF) * 255 / 0xF);
-			return;
-	}
-
-	CLog::Write("DEBUG: unknown volume column value '0x%x'\n", _Data);
-}
-
-// ----------------------------------------------------------------
-// Name:		InitSlide
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::InitSlide(int _Speed)
+void CModule::CChannel::InitPorta(int _Speed)
 {
 	if (_Speed)
-		m_SlideSpeed = _Speed << m_pModule->m_EffectAmp;
+		m_PortaSpeed = _Speed << m_pModule->m_EffectAmp;
 }
 
 // ----------------------------------------------------------------
-// Name:		InitSlideTo
+// Name:		InitPortaNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitSlideTo(int _Period, int _Speed)
+void CModule::CChannel::InitPortaNote(int _Period, int _Speed)
 {
 	if (_Period)
-		m_SlideTo = _Period;
+		m_PortaNote = _Period;
 
 	if (_Speed)
-		m_SlideToSpeed = _Speed << m_pModule->m_EffectAmp;
+		m_PortaNoteSpeed = _Speed << m_pModule->m_EffectAmp;
 }
 
 // ----------------------------------------------------------------
@@ -732,12 +747,12 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 }
 
 // ----------------------------------------------------------------
-// Name:		DoSlide
+// Name:		DoPorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoSlide(int _Amount)
+void CModule::CChannel::DoPorta(int _Amount)
 {
-	m_Period += m_SlideSpeed;
+	m_Period += m_PortaSpeed;
 
 	if (m_Period < 1)
 		m_Period = 1;
@@ -746,24 +761,24 @@ void CModule::CChannel::DoSlide(int _Amount)
 }
 
 // ----------------------------------------------------------------
-// Name:		DoSlideTo
+// Name:		DoPortaNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoSlideTo()
+void CModule::CChannel::DoPortaNote()
 {
-	if (m_Period < m_SlideTo)
+	if (m_Period < m_PortaNote)
 	{
-		m_Period += m_SlideToSpeed;
+		m_Period += m_PortaNoteSpeed;
 
-		if (m_Period > m_SlideTo)
-			m_Period = m_SlideTo;
+		if (m_Period > m_PortaNote)
+			m_Period = m_PortaNote;
 	}
-	else if (m_Period > m_SlideTo)
+	else if (m_Period > m_PortaNote)
 	{
-		m_Period -= m_SlideToSpeed;
+		m_Period -= m_PortaNoteSpeed;
 
-		if (m_Period < m_SlideTo)
-			m_Period = m_SlideTo;
+		if (m_Period < m_PortaNote)
+			m_Period = m_PortaNote;
 
 		if (m_Period < 1)
 			m_Period = 1;

@@ -32,14 +32,15 @@ namespace NFramework
 		{
 			ENote_KeyOff				= 0xFF,
 
+			// Effect column
 			EEffect_Arpeggio			= 0,
-			EEffect_SlideTo,
-			EEffect_SlideUp,
-			EEffect_SlideDown,
+			EEffect_PortaNote,
+			EEffect_PortaUp,
+			EEffect_PortaDown,
 			EEffect_FineSlideUp,
 			EEffect_FineSlideDown,
 			EEffect_VolumeSlide,
-			EEffect_VolumeSlide_SlideTo,
+			EEffect_VolumeSlide_PortaNote,
 			EEffect_VolumeSlide_Vibrato,
 			EEffect_FineVolumeSlideUp,
 			EEffect_FineVolumeSlideDown,
@@ -60,10 +61,20 @@ namespace NFramework
 			EEffect_NoteCut,
 			EEffect_KeyOff,
 
+			// Volume column effects (XM only)
+			EExtEffect_SetVolume		= 0,
+			EExtEffect_SetPan,
+			EExtEffect_VolumeSlideUp,
+			EExtEffect_VolumeSlideDown,
+			EExtEffect_FineVolumeSlideUp,
+			EExtEffect_FineVolumeSlideDown,
+			EExtEffect_PortaNote,
+
+			// Instrument envelopes (XM only)
 			EEnvelope_On				= 1,
 			EEnvelope_Sustain			= 2,
 			EEnvelope_Loop				= 4,
-			
+
 			EChange_Period				= 1,
 			EChange_Volume				= 2,
 			EChange_Pan					= 4,
@@ -89,7 +100,8 @@ namespace NFramework
 			int16						m_Note;
 			int8						m_Effect;
 			uint8						m_EffectParam;
-			uint8						m_ExtEffect;	// 4 bits for effect and 4 bits for param
+			int8						m_ExtEffect;
+			uint8						m_ExtEffectParam;
 		};
 
 		//
@@ -166,7 +178,6 @@ namespace NFramework
 			void						ProcessEnvelopes();
 			void						ProcessNote(const CNote &, int8 &, uint16 &);
 			void						ProcessEffect();
-			void						ProcessExtEffect(uint8);
 
 			void						TriggSample();
 			void						StopSample();
@@ -180,13 +191,13 @@ namespace NFramework
 			void						ReportChange(int b) { m_Changes |= b; }
 		
 			// *** Effects ***
-			void						InitSlide(int _Speed);
-			void						InitSlideTo(int _Period, int _Speed);
+			void						InitPorta(int _Speed);
+			void						InitPortaNote(int _Period, int _Speed);
 			void						InitVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
 			void						InitRetrigNote(int _Rate);
-			void						DoSlide(int);
-			void						DoSlideTo();
+			void						DoPorta(int);
+			void						DoPortaNote();
 			void						DoVolumeSlide();
 			void						DoFineSlide(int);
 			void						DoFineVolumeSlide(int);
@@ -226,9 +237,9 @@ namespace NFramework
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 
 			// *** Remember Effect parameters ***
-			int16						m_SlideSpeed;
-			int16						m_SlideTo;
-			int16						m_SlideToSpeed;
+			int16						m_PortaSpeed;
+			int16						m_PortaNote;
+			int16						m_PortaNoteSpeed;
 			int16						m_VolumeSlideSpeed;
 			int8						m_FineSlideSpeed;
 			int8						m_FineVolumeSlideSpeed;
