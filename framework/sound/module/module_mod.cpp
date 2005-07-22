@@ -352,7 +352,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			rNote.m_Note = ((Bytes[0] & 0xF) << 8) + Bytes[1];
 			rNote.m_Effect = Bytes[2] & 0xF;
 			rNote.m_EffectParam = Bytes[3];
-			rNote.m_Volume = 0; // Volume column note used in mod
+			rNote.m_ExtEffect = 0; // Volume column note used in mod
 
 			// Convert effects
 			ConvertModEffectToInternal(rNote);

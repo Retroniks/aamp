@@ -328,9 +328,9 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 
 			rNote.m_Note = Note;
 			rNote.m_iInstrument = Instrument;
-			rNote.m_Volume = Volume;
 			rNote.m_Effect = Effect;
 			rNote.m_EffectParam = EffectParam;
+			rNote.m_ExtEffect = Volume;
 			
 			ConvertXMEffectToInternal(rNote);
 		}

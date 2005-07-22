@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("e:/media/music/mods/new/fmc_fnlr.xm");
+	NFoo::CFileReader File("songs/ktp.xm");
 	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");

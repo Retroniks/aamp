@@ -44,94 +44,6 @@
 
 using namespace NFramework;
 
-// Rates used by amiga mod player
-const fp32 PAL	= 3546894.60;
-const fp32 NTSC	= 3579545.25;
-
-// Note to amiga period translation table
-uint16 AmigaPeriodTable[16][60] = {
-	{1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960 , 906,		// Finetune 0
-     856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480 , 453,
-     428 , 404 , 381 , 360 , 339 , 320 , 302 , 285 , 269 , 254 , 240 , 226,
-     214 , 202 , 190 , 180 , 170 , 160 , 151 , 143 , 135 , 127 , 120 , 113,
-	 107 , 101 , 95  , 90  , 85  , 80  , 75  , 71  , 67  , 63  , 60  , 56 },	// Finetune +1
-	{1700, 1604, 1514, 1430, 1348, 1274, 1202, 1134, 1070, 1010, 954 , 900,
-     850 , 802 , 757 , 715 , 674 , 637 , 601 , 567 , 535 , 505 , 477 , 450,
-     425 , 401 , 379 , 357 , 337 , 318 , 300 , 284 , 268 , 253 , 239 , 225,
-     213 , 201 , 189 , 179 , 169 , 159 , 150 , 142 , 134 , 126 , 119 , 113,
-	 106 , 100 , 94  , 89  , 84  , 79  , 75  , 71  , 67  , 63  , 59  , 56 },	// Finetune +2
-	{1688, 1592, 1504, 1418, 1340, 1264, 1194, 1126, 1064, 1004, 948 , 894,
-     844 , 796 , 752 , 709 , 670 , 632 , 597 , 563 , 532 , 502 , 474 , 447,
-     422 , 398 , 376 , 355 , 335 , 316 , 298 , 282 , 266 , 251 , 237 , 224,
-     211 , 199 , 188 , 177 , 167 , 158 , 149 , 141 , 133 , 125 , 118 , 112,
-	 105 , 99  , 94  , 88  , 83  , 79  , 74  , 70  , 66  , 62  , 59  , 56 },	// Finetune +3
-	{1676, 1582, 1492, 1408, 1330, 1256, 1184, 1118, 1056, 996 , 940 , 888,
-     838 , 791 , 746 , 704 , 665 , 628 , 592 , 559 , 528 , 498 , 470 , 444,
-     419 , 395 , 373 , 352 , 332 , 314 , 296 , 280 , 264 , 249 , 235 , 222,
-     209 , 198 , 187 , 176 , 166 , 157 , 148 , 140 , 132 , 125 , 118 , 111,
-	 104 , 99  , 93  , 88  , 83  , 78  , 74  , 70  , 66  , 62  , 59  , 55 },	// Finetune +4
-	{1664, 1570, 1482, 1398, 1320, 1246, 1176, 1110, 1048, 990 , 934 , 882,
-     832 , 785 , 741 , 699 , 660 , 623 , 588 , 555 , 524 , 495 , 467 , 441,
-     416 , 392 , 370 , 350 , 330 , 312 , 294 , 278 , 262 , 247 , 233 , 220,
-     208 , 196 , 185 , 175 , 165 , 156 , 147 , 139 , 131 , 124 , 117 , 110,
-	 104 , 98  , 92  , 87  , 82  , 78  , 73  , 69  , 65  , 62  , 58  , 55 },	// Finetune +5
-	{1652, 1558, 1472, 1388, 1310, 1238, 1168, 1102, 1040, 982 , 926 , 874,
-     826 , 779 , 736 , 694 , 655 , 619 , 584 , 551 , 520 , 491 , 463 , 437,
-     413 , 390 , 368 , 347 , 328 , 309 , 292 , 276 , 260 , 245 , 232 , 219,
-     206 , 195 , 184 , 174 , 164 , 155 , 146 , 138 , 130 , 123 , 116 , 109,
-	 103 , 97  , 92  , 87  , 82  , 77  , 73  , 69  , 65  , 61  , 58  , 54 },	// Finetune +6
-	{1640, 1548, 1460, 1378, 1302, 1228, 1160, 1094, 1032, 974 , 920 , 868,
-     820 , 774 , 730 , 689 , 651 , 614 , 580 , 547 , 516 , 487 , 460 , 434,
-     410 , 387 , 365 , 345 , 325 , 307 , 290 , 274 , 258 , 244 , 230 , 217,
-     205 , 193 , 183 , 172 , 163 , 154 , 145 , 137 , 129 , 122 , 115 , 109,
-	 102 , 96  , 91  , 86  , 81  , 77  , 72  , 68  , 64  , 61  , 57  , 54 },	// Finetune +7
-	{1628, 1536, 1450, 1368, 1292, 1220, 1150, 1086, 1026, 968 , 914 , 862,
-     814 , 768 , 725 , 684 , 646 , 610 , 575 , 543 , 513 , 484 , 457 , 431,
-     407 , 384 , 363 , 342 , 323 , 305 , 288 , 272 , 256 , 242 , 228 , 216,
-     204 , 192 , 181 , 171 , 161 , 152 , 144 , 136 , 128 , 121 , 114 , 108,
-	 102 , 96  , 90  , 85  , 80  , 76  , 72  , 68  , 64  , 60  , 57  , 54 },	// Finetune -8
-	{1814, 1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960,
-     907 , 856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480,
-     453 , 428 , 404 , 381 , 360 , 339 , 320 , 302 , 285 , 269 , 254 , 240,
-     226 , 214 , 202 , 190 , 180 , 170 , 160 , 151 , 143 , 135 , 127 , 120,
-	 113 , 107 , 101 , 95  , 90  , 85  , 80  , 75  , 71  , 67  , 63  , 60 },	// Finetune -7
-	{1800, 1700, 1604, 1514, 1430, 1350, 1272, 1202, 1134, 1070, 1010, 954,
-     900 , 850 , 802 , 757 , 715 , 675 , 636 , 601 , 567 , 535 , 505 , 477,
-     450 , 425 , 401 , 379 , 357 , 337 , 318 , 300 , 284 , 268 , 253 , 238,
-     225 , 212 , 200 , 189 , 179 , 169 , 159 , 150 , 142 , 134 , 126 , 119,
-	 112 , 106 , 100 , 94  , 89  , 84  , 79  , 75  , 71  , 67  , 63  , 59 },	// Finetune -6
-	{1788, 1688, 1592, 1504, 1418, 1340, 1264, 1194, 1126, 1064, 1004, 948,
-     894 , 844 , 796 , 752 , 709 , 670 , 632 , 597 , 563 , 532 , 502 , 474,
-     447 , 422 , 398 , 376 , 355 , 335 , 316 , 298 , 282 , 266 , 251 , 237,
-     223 , 211 , 199 , 188 , 177 , 167 , 158 , 149 , 141 , 133 , 125 , 118,
-	 111 , 105 , 99  , 94  , 88  , 83  , 79  , 74  , 70  , 66  , 62  , 59 },	// Finetune -5
-	{1774, 1676, 1582, 1492, 1408, 1330, 1256, 1184, 1118, 1056, 996 , 940,
-     887 , 838 , 791 , 746 , 704 , 665 , 628 , 592 , 559 , 528 , 498 , 470,
-     444 , 419 , 395 , 373 , 352 , 332 , 314 , 296 , 280 , 264 , 249 , 235,
-     222 , 209 , 198 , 187 , 176 , 166 , 157 , 148 , 140 , 132 , 125 , 118,
-	 111 , 104 , 99  , 93  , 88  , 83  , 78  , 74  , 70  , 66  , 62  , 59 },	// Finetune -4
-	{1762, 1664, 1570, 1482, 1398, 1320, 1246, 1176, 1110, 1048, 988 , 934,
-     881 , 832 , 785 , 741 , 699 , 660 , 623 , 588 , 555 , 524 , 494 , 467,
-     441 , 416 , 392 , 370 , 350 , 330 , 312 , 294 , 278 , 262 , 247 , 233,
-     220 , 208 , 196 , 185 , 175 , 165 , 156 , 147 , 139 , 131 , 123 , 117,
-	 110 , 104 , 98  , 92  , 87  , 82  , 78  , 73  , 69  , 65  , 61  , 58 },	// Finetune -3
-	{1750, 1652, 1558, 1472, 1388, 1310, 1238, 1168, 1102, 1040, 982 , 926,
-     875 , 826 , 779 , 736 , 694 , 655 , 619 , 584 , 551 , 520 , 491 , 463,
-     437 , 413 , 390 , 368 , 347 , 328 , 309 , 292 , 276 , 260 , 245 , 232,
-     219 , 206 , 195 , 184 , 174 , 164 , 155 , 146 , 138 , 130 , 123 , 116,
-	 109 , 103 , 97  , 92  , 87  , 82  , 77  , 73  , 69  , 65  , 61  , 58 },	// Finetune -2
-	{1736, 1640, 1548, 1460, 1378, 1302, 1228, 1160, 1094, 1032, 974 , 920,
-     868 , 820 , 774 , 730 , 689 , 651 , 614 , 580 , 547 , 516 , 487 , 460,
-     434 , 410 , 387 , 365 , 345 , 325 , 307 , 290 , 274 , 258 , 244 , 230,
-     217 , 205 , 193 , 183 , 172 , 163 , 154 , 145 , 137 , 129 , 122 , 115,
-	 108 , 102 , 96  , 91  , 86  , 81  , 77  , 72  , 68  , 64  , 61  , 57 },	// Finetune -1
-	{1724, 1628, 1536, 1450, 1368, 1292, 1220, 1150, 1086, 1026, 968 , 914,
-     862 , 814 , 768 , 725 , 684 , 646 , 610 , 575 , 543 , 513 , 484 , 457,
-     431 , 407 , 384 , 363 , 342 , 323 , 305 , 288 , 272 , 256 , 242 , 228,
-     216 , 203 , 192 , 181 , 171 , 161 , 152 , 144 , 136 , 128 , 121 , 114,
-	 108 , 101 , 96  , 90  , 85  , 80  , 76  , 72  , 68  , 64  , 60  , 57 }
-};
-
 // Triton's linear periods to frequency translation table (for XM modules)
 static uint32 LinearFrequencyTable[768]= {
 	535232,534749,534266,533784,533303,532822,532341,531861,
@@ -231,7 +143,6 @@ static uint32 LinearFrequencyTable[768]= {
 	271508,271263,271018,270774,270530,270286,270042,269798,
 	269555,269312,269069,268826,268583,268341,268099,267857
 };
-
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -352,46 +263,6 @@ void CModule::Stop()
 		m_Channels[i].StopSample();
 }
 
-#define OCTAVE 12
-#define HIGH_OCTAVE 2
-
-// ----------------------------------------------------------------
-// Name:		ComputePeriod
-// Description: None
-// ----------------------------------------------------------------
-int CModule::ComputePeriod(int Note, int FineTune)
-{
-	if (m_PeriodScale == EPeriodScale_Amiga)
-		return AmigaPeriodTable[FineTune][Note];
-	else
-		//return 10*12*16*4 - Note*16*4 - FineTune/2;
-		return 7680 - (Note << 6) - (FineTune >> 1);
-		//return ((20L+2*HIGH_OCTAVE)*OCTAVE+2-Note)*32L-(FineTune>>1);;
-}
-
-// ----------------------------------------------------------------
-// Name:		ComputeFrequency
-// Description: None 
-// ----------------------------------------------------------------
-int CModule::ComputeFrequency(int Period)
-{
-	if (m_PeriodScale == EPeriodScale_Amiga)
-		return int(NTSC / Period);
-	else
-	{
-		/*
-		int32 Shift = Period / 768 - HIGH_OCTAVE;
-
-		if (Shift >= 0)
-			return LinearFrequencyTable[Period % 768] >> Shift;
-		else
-			return LinearFrequencyTable[Period % 768] << (-Shift);
-		*/
-
-		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table;
-	}
-}
-
 // ----------------------------------------------------------------
 // Name:		SetBPM
 // Description: None
@@ -461,196 +332,8 @@ void CModule::ProcessRow()
 	// Process each channel/track
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
-		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote];
-		CChannel &rChannel = m_Channels[i];
-
-		int16 Period = 0;
-		uint8 EffectParam0 = Note.m_EffectParam >> 4;
-		uint8 EffectParam1 = Note.m_EffectParam & 0xF;
-
-		// Assign current note effect to the channel
-		rChannel.m_Effect = Note.m_Effect;
-		rChannel.m_EffectParam = Note.m_EffectParam;
-		rChannel.m_VolumeAdd = 0;
-		rChannel.m_PeriodAdd = 0;
-
-		// Update channel instrument
-		if (Note.m_iInstrument != -1)
-			rChannel.m_pInstrument = &m_Instruments[Note.m_iInstrument];
-
-		// Update channel note
-		if (Note.m_Note != -1 && Note.m_Note != ENote_KeyOff && rChannel.m_pInstrument)
-		{
-			// What sample is used to play this note on this instrument
-			rChannel.m_pSample = rChannel.m_pInstrument->GetSampleForNote(Note.m_Note);
-			rChannel.ResetNote();
-
-			int RealNote = Note.m_Note + rChannel.m_pSample->m_RelativeNote;
-
-			// Calculate period value from note number and finetune
-			Period = ComputePeriod(RealNote, rChannel.m_pSample->m_FineTune);
-
-			if (Note.m_Effect != EEffect_SlideTo && Note.m_Effect != EEffect_VolumeSlide_SlideTo)
-			{
-				rChannel.m_Note = RealNote;
-				rChannel.SetPeriod(Period);
-				rChannel.SetSample(rChannel.m_pSample);
-
-				if (Note.m_Effect != EEffect_NoteDelay)
-					rChannel.TriggSample();
-			}
-		}
-
-		// Reset instrument
-		if (Note.m_iInstrument != -1)
-			rChannel.ResetInstrument();
-
-		// Key Off
-		if (Note.m_Note == ENote_KeyOff)
-			rChannel.OnKeyOff();
-
-		// Envelopes
-		rChannel.ProcessEnvelopes();
-
-		// Volume column
-		if (Note.m_Volume > 0)
-			rChannel.ProcessVolumeColumn(Note.m_Volume);
-
-		// Update "tick 0" effects and init "tick >0" effects
-		switch (Note.m_Effect)
-		{
-			case EEffect_SlideUp:
-				rChannel.InitSlide(-Note.m_EffectParam);
-				break;
-
-			case EEffect_SlideDown:
-				rChannel.InitSlide(Note.m_EffectParam);
-				break;
-
-			case EEffect_SlideTo:
-				rChannel.InitSlideTo(Period, Note.m_EffectParam);
-				break;
-
-			case EEffect_VolumeSlide:
-			case EEffect_VolumeSlide_Vibrato:
-			case EEffect_VolumeSlide_SlideTo:
-			{
-				int UpSpeed = Note.EffectParam0();
-				int DownSpeed = Note.EffectParam1();
-				
-				if (UpSpeed && DownSpeed)
-					rChannel.m_Effect = -1; // Disable effect
-				else if (UpSpeed)
-					rChannel.InitVolumeSlide(UpSpeed);
-				else
-					rChannel.InitVolumeSlide(-DownSpeed);
-				break;
-			}
-
-			case EEffect_FineSlideUp:
-			{
-				rChannel.DoFineSlide(-EffectParam1);
-				break;
-			}
-
-			case EEffect_FineSlideDown:
-			{
-				rChannel.DoFineSlide(EffectParam1);
-				break;
-			}
-
-			case EEffect_FineVolumeSlideUp:
-			{
-				rChannel.DoFineVolumeSlide(EffectParam1);
-				break;
-			}
-
-			case EEffect_FineVolumeSlideDown:
-			{
-				rChannel.DoFineVolumeSlide(-EffectParam1);
-				break;
-			}
-
-			case EEffect_Vibrato:
-			case EEffect_Tremolo:
-				rChannel.InitVibrato(EffectParam0, EffectParam1);
-				break;
-
-			case EEffect_SampleOffset:
-				rChannel.DoSampleOffset(int(Note.m_EffectParam) << 8);
-				break;
-
-			case EEffect_SetSpeed:
-				if (Note.m_EffectParam <= 0x1F)
-				{
-					// Speed
-					if (Note.m_EffectParam == 0)
-						m_Speed = 1;
-					else
-						m_Speed = Note.m_EffectParam;
-				}
-				else
-				{
-					// BPM
-					SetBPM(Note.m_EffectParam);
-				}
-				break;
-
-			case EEffect_SetFineTune:
-				if (Note.m_iInstrument != -1)
-					rChannel.m_pSample->m_FineTune = Note.m_EffectParam;
-
-				break;
-
-			case EEffect_SetPan:
-				rChannel.SetPan(Note.m_EffectParam);
-				break;
-
-			case EEffect_SetVolume:
-				rChannel.SetVolume(Clamp(Note.m_EffectParam, 0, 64));
-				break;
-
-			case EEffect_SetGlobalVolume:
-				for (int k = 0; k < m_Channels.Length(); k++)
-					m_Channels[k].ReportChange(EChange_Volume);
-
-				m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
-				break;
-
-			case EEffect_PatternJump:
-				PostEffect = EEffect_PatternJump;
-				PostEffectParam = Note.m_EffectParam;
-				break;
-
-			case EEffect_PatternBreak:
-				PostEffect = EEffect_PatternBreak;
-				PostEffectParam = EffectParam0 * 10 + EffectParam1;
-				break;
-
-			case EEffect_PatternDelay:
-				m_PatternDelay = EffectParam1;
-				break;
-
-			case EEffect_PatternRepeat:
-			{
-				int Res;
-				if ((Res = rChannel.DoPatternRepeat()) != -1)
-				{
-					PostEffect = EEffect_PatternRepeat;
-					PostEffectParam = Res;
-				}
-
-				break;
-			}
-
-			case EEffect_KeyOff:
-				rChannel.OnKeyOff();
-				break;
-		}
-
-		rChannel.ApplyChanges();
-
-		CurrentNote++;
+		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
+		m_Channels[i].ProcessNote(Note, PostEffect, PostEffectParam);
 	}
 
 	m_CurrentRow++;
@@ -694,6 +377,6 @@ void CModule::ProcessEffects()
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
 		m_Channels[i].ProcessEnvelopes();
-		m_Channels[i].ProcessEffect(m_Tick);
+		m_Channels[i].ProcessEffect();
 	}
 }

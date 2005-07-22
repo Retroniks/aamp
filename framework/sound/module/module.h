@@ -76,6 +76,23 @@ namespace NFramework
 		};
 
 		//
+		// Note
+		//
+		class CNote
+		{
+		public:
+			uint8						EffectParam() const { return m_EffectParam; }
+			uint8						EffectParam0() const { return m_EffectParam >> 4; }
+			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
+
+			int16						m_iInstrument;
+			int16						m_Note;
+			int8						m_Effect;
+			uint8						m_EffectParam;
+			uint8						m_ExtEffect;	// 4 bits for effect and 4 bits for param
+		};
+
+		//
 		// 16-bit Sample
 		//
 		class CSample
@@ -145,9 +162,12 @@ namespace NFramework
 			void						ResetNote();
 			void						ResetInstrument();
 			void						ApplyChanges();
+
 			void						ProcessEnvelopes();
-			void						ProcessEffect(int);
-			void						ProcessVolumeColumn(uint8);
+			void						ProcessNote(const CNote &, int8 &, uint16 &);
+			void						ProcessEffect();
+			void						ProcessExtEffect(uint8);
+
 			void						TriggSample();
 			void						StopSample();
 		
@@ -178,8 +198,13 @@ namespace NFramework
 			CInstrument*				m_pInstrument;			// Last used instrument
 			CSample*					m_pSample;				// Last used sample
 			uint8						m_Note;					// Last played note
-			int8						m_Effect;
+
+			// Effects
+			int8						m_Effect;				// Effect column
 			uint8						m_EffectParam;
+			int8						m_ExtEffect;			// Volume column in .xm
+			uint8						m_ExtEffectParam;
+
 			int8						m_VolumeAdd;
 			int16						m_PeriodAdd;
 
@@ -187,6 +212,9 @@ namespace NFramework
 			int16						m_PatternRepeatCount;
 
 		private:
+			int							ComputePeriod(int Note, int FineTune);
+			int							ComputeFrequency(int Period);
+
 			CModule*					m_pModule;
 			CMixerChannel*				m_pMixerChannel;
 			uint8						m_Changes;
@@ -216,23 +244,6 @@ namespace NFramework
 			int8						m_EnvelopePanning;
 			uint16						m_VolEnvelopePosition;
 			uint16						m_PanEnvelopePosition;
-		};
-
-		//
-		// Note
-		//
-		class CNote
-		{
-		public:
-			uint8						EffectParam() const { return m_EffectParam; }
-			uint8						EffectParam0() const { return m_EffectParam >> 4; }
-			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
-
-			int16						m_iInstrument;
-			int16						m_Note;
-			uint8						m_Volume;
-			int8						m_Effect;
-			uint8						m_EffectParam;
 		};
 
 		//
@@ -271,8 +282,6 @@ namespace NFramework
 		void							ProcessEnvelopes();
 
 		void							SetBPM(int);
-		int								ComputePeriod(int Note, int FineTune);
-		int								ComputeFrequency(int Period);
 
 		//
 		bool							m_Loaded;

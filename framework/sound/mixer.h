@@ -38,11 +38,11 @@ namespace NFramework
 
 		void				ResetPosition()															{ m_Position = 0; }
 		bool				IsEnabled()														const	{ return m_Enabled; }
-		
-		inline void			ReadMonoData(int16 &);
-		inline void			ReadStereoData(int16 &, int16 &);
-		inline int32		GetDataPosition();
-		inline void			Advance();
+
+		void				ReadMonoData(int16 &);
+		void				ReadStereoData(int16 &, int16 &);
+		int32				GetDataPosition();
+		void				Advance();
 
 	private:
 		bool				m_Enabled;
