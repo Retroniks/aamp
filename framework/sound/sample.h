@@ -46,7 +46,10 @@ namespace NFramework
 		CMemorySample();
 		~CMemorySample();
 
-		bool					Load(NFoo::CInputStream &);
+		bool					LoadWAV(NFoo::CInputStream &);
+		bool					LoadOGG(const int8 *);
+		bool					LoadRAW(const int16 *, uint32);
+
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
 
 	private:

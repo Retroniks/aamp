@@ -19,6 +19,11 @@
 		</group>
 	</workspace>
 
+   	<set name="subprojects">
+		<subproject file="../utils/ogg/ogg.xml"/>
+		<subproject file="../utils/vorbis/vorbis.xml"/>	
+	</set>
+
 	<set name="sourcefiles">
 		<file name="mixer.cpp"/>
 		<file name="sample.cpp"/>
@@ -41,6 +46,7 @@
 	</cxx>
 
 	<chain name="build">
+		<input ignoreoutput="1">subprojects</input>
 		<input>objfiles</input>
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>

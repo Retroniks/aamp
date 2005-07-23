@@ -1,0 +1,25 @@
+<project name="framework/ogg">
+	<default action="build"/>
+
+	<setting name="cxx.include.ogg" value="{path.proj}/../" process="path"/>
+
+   	<set name="sourcefiles">
+   	    <file name="bitwise.c"/>
+        <file name="framing.c"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/ogg/</outputdir>
+	</cxx>
+
+   	<link name="lib.ogg">
+		<input>objfiles</input>
+		<output>{path.output.libs}/ogg.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input>lib.ogg</input>
+	</chain>
+</project>

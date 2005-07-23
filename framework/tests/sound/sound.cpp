@@ -43,10 +43,11 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->SetMixerVolume(48);
 
+	/*
     CModule Mod;
-	NFoo::CFileReader ModFile(Args[1].CStr());
+	NFoo::CFileReader ModFile(Song.CStr());
 
-	if (!File.IsReady())
+	if (!ModFile.IsReady())
 	{
 		SafeDelete(pSoundServer);
 		CLog::Write("Can't open file\n");
@@ -61,19 +62,19 @@ int32 FooMain(char *_pCommandLine)
 	}
 
 	NFoo::Sleep(500);
-
 	pSoundServer->PlayModule(&Mod);
+	*/
 
-	/*
-	NFoo::CFileReader f("e:/aha.wav");
+	NFoo::CFileReader f("e:/lefay.wav");
 
-	CMemorySample s;
+	CStreamSample s;
 	s.Load(f);
 	s.Play();
-	*/
 
 	while (1)
 	{
+		s.Poll();
+
 		NFoo::Sleep(100);
 	}
 

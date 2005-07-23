@@ -1,0 +1,44 @@
+<project name="framework/vorbis">
+	<default action="build"/>
+
+	<setting name="cxx.include.vorbis" value="{path.proj}/../" process="path"/>
+
+   	<set name="sourcefiles">
+		<file name="analysis.c"/>
+		<file name="bitrate.c"/>
+		<file name="block.c"/>
+		<file name="codebook.c"/>
+		<file name="envelope.c"/>
+		<file name="floor0.c"/>
+		<file name="floor1.c"/>
+		<file name="info.c"/>
+		<file name="lookup.c"/>
+		<file name="lpc.c"/>
+		<file name="lsp.c"/>
+		<file name="mapping0.c"/>
+		<file name="mdct.c"/>
+		<file name="psy.c"/>
+		<file name="registry.c"/>
+		<file name="res0.c"/>
+		<file name="sharedbook.c"/>
+		<file name="smallft.c"/>
+		<file name="synthesis.c"/>
+		<file name="window.c"/>
+		<file name="vorbisfile.c"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/vorbis/</outputdir>
+	</cxx>
+
+   	<link name="lib.vorbis">
+		<input>objfiles</input>
+		<output>{path.output.libs}/vorbis.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input>lib.vorbis</input>
+	</chain>
+</project>

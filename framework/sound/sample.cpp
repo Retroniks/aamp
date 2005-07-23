@@ -7,6 +7,7 @@
 #include <foo/base/string.h>
 #include <foo/base/memory.h>
 #include <foo/func/stream.h>
+#include <framework/base/log.h>
 #include "soundserver.h"
 #include "mixer.h"
 #include "sample.h"
@@ -117,10 +118,10 @@ void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Name:		LoadWAV
 // Description: None
 // ----------------------------------------------------------------
-bool CMemorySample::Load(NFoo::CInputStream &_rStream)
+bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 {
 	if (!_rStream.IsReady())
 		return false;
@@ -158,6 +159,56 @@ bool CMemorySample::Load(NFoo::CInputStream &_rStream)
 	}
 	else
 		return false;
+
+	return true;
+}
+
+#include <cstdio>
+#include <framework/utils/vorbis/vorbisfile.h>
+
+// ----------------------------------------------------------------
+// Name:		LoadOGG
+// Description: None
+// ----------------------------------------------------------------
+bool CMemorySample::LoadOGG(const int8 *_pFilename)
+{
+    FILE *pFile = fopen(_pFilename, "rb");
+
+	if (!pFile)
+        return false;
+
+	OggVorbis_File vf;
+    int current_section = 0;
+   
+    if (ov_open(pFile, &vf, NULL, 0) < 0)
+		return false;
+
+    int32 DataSize = ov_pcm_total(&vf, -1)*4;
+	m_Data.SetLength(DataSize);
+
+	int8 *pDst = (int8*)m_Data.LinearAddress();
+    int32 Left = DataSize;
+ 
+    while(1)
+    {
+		int ret = ov_read(&vf, pDst, Left, 0, 2, 1, &current_section); // little endian
+
+		if (ret == 0)
+			break;
+		else if (ret < 0)
+		{
+			CLog::Write("Error in ogg");
+			break;
+		}
+		else
+		{
+			Left -= ret;
+			pDst += ret;
+		}
+	}
+
+    ov_clear(&vf);
+    fclose(pFile);
 
 	return true;
 }
@@ -230,8 +281,10 @@ void CStreamSample::Play(uint8 _Volume, int8 _Pan)
 	m_SoundSource.m_LoopEnd 	= EBufferSize - 1;
 	m_SoundSource.m_Volume 		= _Volume;
 	m_SoundSource.m_Pan 		= _Pan;
-	
+
 	m_BufferToFill = 1; // Second half
+
+	NFoo::MemorySet(m_pData, 0, 2 * EBufferSize);
 	m_pStream->Read(m_pData, m_BufferFillBytes); // Fill first half of buffer
 
 	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
@@ -262,6 +315,7 @@ void CStreamSample::Poll()
 				m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
 			}
 
+			CLog::Write("Filling\n");
 			m_BufferToFill ^= 1;
 		}
 	}
@@ -281,6 +335,7 @@ void CStreamSample::Poll()
 				m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
 			}
 
+			CLog::Write("Filling\n");
 			m_BufferToFill ^= 1;
 		}
 	}
