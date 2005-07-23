@@ -163,6 +163,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	return true;
 }
 
+/*
 #include <cstdio>
 #include <framework/utils/vorbis/vorbisfile.h>
 
@@ -212,6 +213,7 @@ bool CMemorySample::LoadOGG(const int8 *_pFilename)
 
 	return true;
 }
+*/
 
 /*** Stream Sample ***/
 

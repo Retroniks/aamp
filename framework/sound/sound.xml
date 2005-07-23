@@ -20,8 +20,6 @@
 	</workspace>
 
    	<set name="subprojects">
-		<subproject file="../utils/ogg/ogg.xml"/>
-		<subproject file="../utils/vorbis/vorbis.xml"/>	
 	</set>
 
 	<set name="sourcefiles">

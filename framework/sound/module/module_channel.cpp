@@ -270,11 +270,36 @@ void CModule::CChannel::StopSample()
 int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 {
 	if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
-		return AmigaPeriodTable[FineTune][Note];
+	{
+//		return AmigaPeriodTable[FineTune][Note];
+		
+		int period;
+	
+		period = (int)(NFoo::pow(2.0f, (float)(132-Note) / 12.0f) * 13.375f);
+	
+		// interpolate for finer tuning
+		if (FineTune < 0 && Note)
+		{
+			int diff = period - (int)(NFoo::pow(2.0f, (float)(132-(Note-1)) / 12.0f) * 13.375f);
+			diff *= NFoo::abs(FineTune);
+			diff /= 128;
+			period -= diff;
+		}
+		else
+		{
+			int diff = (int)(NFoo::pow(2.0f, (float)(132-(Note+1)) / 12.0f) * 13.375f) - period;
+			diff *= FineTune;
+			diff /= 128;
+			period += diff;
+		}
+		
+		if (period == 0)
+			CLog::Write("noo\n");
+	
+		return period;
+	}		
 	else
-		//return 10*12*16*4 - Note*16*4 - FineTune/2;
 		return 7680 - (Note << 6) - (FineTune >> 1);
-		//return ((20L+2*HIGH_OCTAVE)*OCTAVE+2-Note)*32L-(FineTune>>1);;
 }
 
 // ----------------------------------------------------------------
@@ -284,7 +309,8 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 int CModule::CChannel::ComputeFrequency(int Period)
 {
 	if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
-		return int(NTSC / Period);
+		//return int(NTSC / Period);
+		return 14317456L / Period;
 	else
 	{
 		/*
@@ -462,6 +488,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	switch (Note.m_Effect)
 	{
 		case -1:
+			break;
+		
+		case EEffect_Arpeggio:
+			m_Changes |= EChange_Period; // Force update
 			break;
 
 		case EEffect_PortaUp:

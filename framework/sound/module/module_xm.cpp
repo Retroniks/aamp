@@ -665,11 +665,10 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(BPM);
 
 	// Only linear periods
-	if (!(Flags & 1))
-	{
-		CLog::Write("DEBUG: amiga periods not yet supported\n");
-		return false;
-	}
+	if (Flags & 1)
+		m_PeriodScale = EPeriodScale_Linear;
+	else
+		m_PeriodScale = EPeriodScale_Amiga;
 
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
@@ -712,7 +711,6 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 
 	// Everythins seems fine...
 	m_Mode = EMode_FastTracker;
-	m_PeriodScale = EPeriodScale_Linear;
 	m_EffectAmp = 2;
 
 	m_Loaded = true;

@@ -21,7 +21,7 @@ int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
-	
+
 	CString Song;
 	TVector<CString> Args;
 	CString(_pCommandLine).Explode(Args);
@@ -43,7 +43,6 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->SetMixerVolume(48);
 
-	/*
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());
 
@@ -63,17 +62,18 @@ int32 FooMain(char *_pCommandLine)
 
 	NFoo::Sleep(500);
 	pSoundServer->PlayModule(&Mod);
-	*/
 
+	/*
 	NFoo::CFileReader f("e:/lefay.wav");
 
 	CStreamSample s;
 	s.Load(f);
 	s.Play();
+	*/
 
 	while (1)
 	{
-		s.Poll();
+//		s.Poll();
 
 		NFoo::Sleep(100);
 	}
