@@ -21,11 +21,22 @@ int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
+	
+	CString Song;
+	TVector<CString> Args;
+	CString(_pCommandLine).Explode(Args);
+	
+	if (Args.Length() < 2)
+		Song = "songs/outrun2k.xm";
+	else
+		Song = Args[1];
 
+	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
 	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
 	{
+		SafeDelete(pSoundServer);
 		CLog::Write("Can't init sound\n");
 		return 0;
 	}
@@ -33,17 +44,18 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->SetMixerVolume(48);
 
     CModule Mod;
-
-	NFoo::CFileReader File("e:/media/music/mods/new/After Hours.xm");
+	NFoo::CFileReader ModFile(Args[1].CStr());
 
 	if (!File.IsReady())
 	{
+		SafeDelete(pSoundServer);
 		CLog::Write("Can't open file\n");
 		return 0;
 	}
 
-	if (!Mod.Load(File))
+	if (!Mod.Load(ModFile))
 	{
+		SafeDelete(pSoundServer);
 		CLog::Write("Can't load mod\n");
 		return 0;
 	}
