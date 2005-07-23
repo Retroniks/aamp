@@ -34,19 +34,21 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("/home/sunray/gvolslide.xm");
-	
+	NFoo::CFileReader File("e:/media/music/mods/new/After Hours.xm");
+
 	if (!File.IsReady())
 	{
 		CLog::Write("Can't open file\n");
 		return 0;
 	}
-	
-	if (!Mod.LoadXM(File))
+
+	if (!Mod.Load(File))
 	{
 		CLog::Write("Can't load mod\n");
 		return 0;
 	}
+
+	NFoo::Sleep(500);
 
 	pSoundServer->PlayModule(&Mod);
 
@@ -57,7 +59,7 @@ int32 FooMain(char *_pCommandLine)
 	s.Load(f);
 	s.Play();
 	*/
-	
+
 	while (1)
 	{
 		NFoo::Sleep(100);

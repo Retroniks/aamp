@@ -190,14 +190,14 @@ void CModule::CChannel::ResetInstrument()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnKeyOff
+// Name:		KeyOff
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::OnKeyOff()
+void CModule::CChannel::KeyOff()
 {
 	m_KeyOff = true;
 
-	if (m_pInstrument && !m_pInstrument->m_VolEnvelopeType)
+	if (m_pInstrument && !m_pInstrument->m_VolEnvelopeType && !m_pInstrument->m_PanEnvelopeType)
 		StopSample();
 }
 
@@ -425,10 +425,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 
 	// Key Off
 	if (Note.m_Note == ENote_KeyOff)
-		OnKeyOff();
-
-	// Envelopes
-	ProcessEnvelopes();
+		KeyOff();
 
 	// Extended effects (volume column)
 	switch (Note.m_ExtEffect)
@@ -492,6 +489,22 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 				InitVolumeSlide(UpSpeed);
 			else
 				InitVolumeSlide(-DownSpeed);
+
+			break;
+		}
+
+		case EEffect_GlobalVolumeSlide:
+		{
+			int UpSpeed = Note.EffectParam0();
+			int DownSpeed = Note.EffectParam1();
+			
+			if (UpSpeed && DownSpeed)
+				m_Effect = -1; // Disable effect
+			else if (UpSpeed)
+				InitGlobalVolumeSlide(UpSpeed);
+			else
+				InitGlobalVolumeSlide(-DownSpeed);
+
 			break;
 		}
 
@@ -565,10 +578,6 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			m_pModule->m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
 			break;
 
-		case EEffect_GlobalVolumeSlide:
-			m_pModule->m_GlobalVolume = Clamp(m_pModule->m_GlobalVolume + Note.m_EffectParam, 0, 64);
-			break;
-
 		case EEffect_PatternJump:
 			_rPostEffect = EEffect_PatternJump;
 			_rPostEffectParam = Note.m_EffectParam;
@@ -596,11 +605,12 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 		}
 
 		case EEffect_KeyOff:
-			OnKeyOff();
+			KeyOff();
 			break;
 	}
 
-	ApplyChanges();
+	// Envelopes
+	ProcessEnvelopes();
 }
 
 // ----------------------------------------------------------------
@@ -664,6 +674,10 @@ void CModule::CChannel::ProcessEffect()
 			DoVolumeSlide();
 			break;
 
+		case EEffect_GlobalVolumeSlide:
+			DoGlobalVolumeSlide();
+			break;
+
 		case EEffect_VolumeSlide_PortaNote:
 			DoPortaNote();
 			DoVolumeSlide();
@@ -702,6 +716,16 @@ void CModule::CChannel::ProcessEffect()
 }
 
 // ----------------------------------------------------------------
+// Name:		ResetPatternRepeat
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::ResetPatternRepeat()
+{
+	m_PatternRepeatStart = -1;
+	m_PatternRepeatCount = -1;
+}
+
+// ----------------------------------------------------------------
 // Name:		InitPorta
 // Description: None
 // ----------------------------------------------------------------
@@ -730,11 +754,21 @@ void CModule::CChannel::InitPortaNote(int _Period, int _Speed)
 // ----------------------------------------------------------------
 void CModule::CChannel::InitVolumeSlide(int _Speed)
 {
-    // Only remember in FastTracker mode
+	// Only remember in FastTracker mode
 	if (m_pModule->m_Mode == EMode_FastTracker && _Speed)
 		m_VolumeSlideSpeed = _Speed;
-    else
+    else if (m_pModule->m_Mode == EMode_ProTracker)
         m_VolumeSlideSpeed = _Speed;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitGlobalVolumeSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitGlobalVolumeSlide(int _Speed)
+{
+	if (_Speed)
+		m_GlobalVolumeSlideSpeed = _Speed;
 }
 
 // ----------------------------------------------------------------
@@ -799,6 +833,18 @@ void CModule::CChannel::DoVolumeSlide()
 {
 	m_Volume = Clamp(m_Volume + m_VolumeSlideSpeed, 0, 64);
 	m_Changes |= EChange_Volume;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoGlobalVolumeSlide
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoGlobalVolumeSlide()
+{
+	m_pModule->m_GlobalVolume = Clamp(m_pModule->m_GlobalVolume + m_GlobalVolumeSlideSpeed, 0, 64);
+
+	for (int k = 0; k < m_pModule->m_Channels.Length(); k++)
+		m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 }
 
 // ----------------------------------------------------------------

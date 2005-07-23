@@ -172,34 +172,39 @@ namespace NFramework
 		public:
 			void						Init(CModule *_pModule, CMixerChannel *_pChannel);
 			void						Prepare();
-			void						ResetNote();
-			void						ResetInstrument();
+
 			void						ApplyChanges();
+			void						ReportChange(int b) { m_Changes |= b; }
+
+			void						StopSample();
+			void						SetPeriod(int);
+			void						SetVolume(int);
+			void						SetPan(int);
 
 			void						ProcessEnvelopes();
 			void						ProcessNote(const CNote &, int8 &, uint16 &);
 			void						ProcessEffect();
 
-			void						TriggSample();
-			void						StopSample();
-		
-			void						SetSample(CSample *);
-			void						SetPeriod(int);
-			void						SetVolume(int);
-			void						SetPan(int);
-			void						OnKeyOff();
+			void						ResetPatternRepeat();
 
-			void						ReportChange(int b) { m_Changes |= b; }
-		
+		private:
+			void						ResetNote();			// When note number
+			void						ResetInstrument();		// When instrument number
+			void						TriggSample();			// "Key down"
+			void						KeyOff();				// "Key up"
+			void						SetSample(CSample *);	// Assign sample parameters to channel
+
 			// *** Effects ***
 			void						InitPorta(int _Speed);
 			void						InitPortaNote(int _Period, int _Speed);
 			void						InitVolumeSlide(int _Speed);
+			void						InitGlobalVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
 			void						InitRetrigNote(int _Rate);
 			void						DoPorta(int);
 			void						DoPortaNote();
 			void						DoVolumeSlide();
+			void						DoGlobalVolumeSlide();
 			void						DoFineSlide(int);
 			void						DoFineVolumeSlide(int);
 			void						DoVibrato();
@@ -207,41 +212,37 @@ namespace NFramework
 			void						DoSampleOffset(int _SampleOffset);
 			int							DoPatternRepeat();
 
-			CInstrument*				m_pInstrument;			// Last used instrument
-			CSample*					m_pSample;				// Last used sample
-			uint8						m_Note;					// Last played note
-
-			// Effects
-			int8						m_Effect;				// Effect column
-			uint8						m_EffectParam;
-			int8						m_ExtEffect;			// Volume column in .xm
-			uint8						m_ExtEffectParam;
-
-			int8						m_VolumeAdd;
-			int16						m_PeriodAdd;
-
-			int16						m_PatternRepeatStart;
-			int16						m_PatternRepeatCount;
-
-		private:
 			int							ComputePeriod(int Note, int FineTune);
 			int							ComputeFrequency(int Period);
 
-			CModule*					m_pModule;
-			CMixerChannel*				m_pMixerChannel;
-			uint8						m_Changes;
 
-			int16						m_Period;
-			int8						m_Volume;
-			uint8						m_Pan;
 
+			//
+			CModule*					m_pModule;				// Pointer to module
+			CMixerChannel*				m_pMixerChannel;		// Pointer to a internal channel
+			uint8						m_Changes;				// Changes made in a tick (period, volume, pan)
+
+			CInstrument*				m_pInstrument;			// Last used instrument
+			CSample*					m_pSample;				// Last used sample
+			uint8						m_Note;					// Last played note
+			int16						m_Period;				// Current channel period
+			int8						m_Volume;				// Current channel volume
+			uint8						m_Pan;					// Current channel pan
+
+			int8						m_Effect;				// Effect column
+			uint8						m_EffectParam;			// Effect param
+			int8						m_ExtEffect;			// Volume column in .xm
+			uint8						m_ExtEffectParam;		// Volume column effect param
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
+			int8						m_VolumeAdd;			// Used by tremolo
+			int16						m_PeriodAdd;			// Used by vibrato
 
-			// *** Remember Effect parameters ***
+			// Remember Effect parameters
 			int16						m_PortaSpeed;
 			int16						m_PortaNote;
 			int16						m_PortaNoteSpeed;
 			int16						m_VolumeSlideSpeed;
+			int16						m_GlobalVolumeSlideSpeed;
 			int8						m_FineSlideSpeed;
 			int8						m_FineVolumeSlideSpeed;
 			uint8						m_VibratoSpeed;
@@ -249,8 +250,10 @@ namespace NFramework
 			uint8						m_VibratoPosition;
 			uint16						m_SampleOffset;
 			uint8						m_RetrigNote;
+			int16						m_PatternRepeatStart;
+			int16						m_PatternRepeatCount;
 
-			// *** Envelope ***
+			// Envelope
 			bool						m_KeyOff;
 			uint8						m_EnvelopeVolume;
 			int8						m_EnvelopePanning;

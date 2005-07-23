@@ -594,11 +594,11 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					if (pSample->m_LoopEnd <= pSample->m_LoopStart)
 					{
 						pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
-						CLog::Write("*** warning: invalid loop\n");
+						CLog::Write("DEBUG: invalid loop\n");
 					}
 
 					if (pSample->m_LoopEnd >= pSample->m_Data.Length())
-						CLog::Write("*** warning: 'loop end' out of range\n");
+						CLog::Write("DEBUG: 'loop end' out of range\n");
 				}
 
 				// Reduce clicking (?)

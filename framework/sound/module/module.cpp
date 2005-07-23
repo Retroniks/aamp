@@ -193,12 +193,10 @@ void CModule::Prepare()
 			{
 				int Note = m_Patterns[i].m_Notes[j].m_Note;
 				int iInstrument = m_Patterns[i].m_Notes[j].m_iInstrument;
-				const CInstrument &Instrument = m_Instruments[m_Patterns[i].m_Notes[j].m_iInstrument];
 
 				// If there is an invalid instrument number or invalid instrument
-				if (!m_Instruments.IsValidIndex(iInstrument) || !Instrument.m_Valid)
+				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid)
 				{
-					CLog::Write("DEBUG: killed invalid instrument number\n");
 					m_Patterns[i].m_Notes[j].m_Note = -1;
 					m_Patterns[i].m_Notes[j].m_iInstrument = -1;
 				}
@@ -206,10 +204,9 @@ void CModule::Prepare()
 				// If there is a note number
 				else if (Note != -1)
 				{
-					if (!Instrument.m_Samples.IsValidIndex(Instrument.m_SampleTable[Note]) ||
-						!Instrument.m_Samples[Instrument.m_SampleTable[Note]]->m_Valid)
+					if (!m_Instruments[iInstrument].m_Samples.IsValidIndex(m_Instruments[iInstrument].m_SampleTable[Note]) ||
+						!m_Instruments[iInstrument].m_Samples[m_Instruments[iInstrument].m_SampleTable[Note]]->m_Valid)
 					{
-						CLog::Write("DEBUG: killed dead note\n");
 						m_Patterns[i].m_Notes[j].m_Note = -1;
 						m_Patterns[i].m_Notes[j].m_Effect = -1;
 					}
@@ -286,11 +283,11 @@ void CModule::NextPattern()
 	m_CurrentRow = 0;
 	m_CurrentPattern = m_PatternOrders[m_PatternCounter];
 
+	if (!m_Patterns.IsValidIndex(m_CurrentPattern))
+		Stop();
+
 	for (int i = 0; i < m_Channels.Length(); i++)
-	{
-		m_Channels[i].m_PatternRepeatCount = -1;
-		m_Channels[i].m_PatternRepeatStart = -1;
-	}
+		m_Channels[i].ResetPatternRepeat();
 }
 
 // ----------------------------------------------------------------
@@ -336,6 +333,11 @@ void CModule::ProcessRow()
 		m_Channels[i].ProcessNote(Note, PostEffect, PostEffectParam);
 	}
 
+	// When all tracks are processed, apply changes
+	for (int i = 0; i < m_Channels.Length(); i++)
+		m_Channels[i].ApplyChanges();
+
+	// Advance
 	m_CurrentRow++;
 
 	// Post Effect

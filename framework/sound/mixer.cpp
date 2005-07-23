@@ -33,9 +33,9 @@ CMixerChannel::CMixerChannel()
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
     
     m_Echo = true;
-    m_EchoTime = 2000;
+    m_EchoTime = 1000;
     m_EchoCount = 8;
-    m_EchoDecay = 64;
+    m_EchoDecay = 96;
 }
 
 // ----------------------------------------------------------------
