@@ -238,7 +238,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				default:
-					CLog::Write("DEBUG: unsupported effect '%x:%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 					_rNote.m_Effect = -1;
 			}
 
@@ -253,12 +253,16 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
 			break;
 
+		case 0x11:
+			_rNote.m_Effect = CModule::EEffect_GlobalVolumeSlide;
+			break;
+
 		case 0x14:
 			_rNote.m_Effect = CModule::EEffect_KeyOff;
 			break;
 
 		default:
-			CLog::Write("DEBUG: unsupported effect '%x' used\n", _rNote.m_Effect);
+			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", _rNote.m_Effect);
 			_rNote.m_Effect = -1;
 	}
 }

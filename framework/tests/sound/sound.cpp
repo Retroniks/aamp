@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 
     CModule Mod;
 
-	NFoo::CFileReader File("/home/sunray/media/music/mods/VOYAGE.XM");
+	NFoo::CFileReader File("/home/sunray/gvolslide.xm");
 	
 	if (!File.IsReady())
 	{

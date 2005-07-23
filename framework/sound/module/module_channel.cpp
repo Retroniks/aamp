@@ -461,7 +461,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 	}
 
-	// Effect column
+	// Regular effects (effect column)
 	switch (Note.m_Effect)
 	{
 		case -1:
@@ -563,6 +563,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 				m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 
 			m_pModule->m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
+			break;
+
+		case EEffect_GlobalVolumeSlide:
+			m_pModule->m_GlobalVolume = Clamp(m_pModule->m_GlobalVolume + Note.m_EffectParam, 0, 64);
 			break;
 
 		case EEffect_PatternJump:
