@@ -269,36 +269,39 @@ void CModule::CChannel::StopSample()
 // ----------------------------------------------------------------
 int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 {
-	if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
+	if (m_pModule->m_Mode == EMode_FastTracker)
 	{
-//		return AmigaPeriodTable[FineTune][Note];
-		
-		int period;
-	
-		period = (int)(NFoo::pow(2.0f, (float)(132-Note) / 12.0f) * 13.375f);
-	
-		// interpolate for finer tuning
-		if (FineTune < 0 && Note)
+		// FastTracker
+		if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
 		{
-			int diff = period - (int)(NFoo::pow(2.0f, (float)(132-(Note-1)) / 12.0f) * 13.375f);
-			diff *= NFoo::abs(FineTune);
-			diff /= 128;
-			period -= diff;
-		}
+			int Period;
+		
+			Period = (int)(NFoo::pow(2.0f, (float)(132-Note) / 12.0f) * 13.375f);
+		
+			// Interpolate for finer tuning
+			if (FineTune < 0 && Note)
+			{
+				int Diff = Period - (int)(NFoo::pow(2.0f, (float)(132-(Note-1)) / 12.0f) * 13.375f);
+				Diff = Diff * NMath::Abs(FineTune) >> 7;
+				Period -= Diff;
+			}
+			else if (FineTune > 0)
+			{
+				int Diff = (int)(NFoo::pow(2.0f, (float)(132-(Note+1)) / 12.0f) * 13.375f) - Period;
+				Diff = Diff * FineTune >> 7;
+				Period += Diff;
+			}
+			
+			return Period;
+		}		
 		else
-		{
-			int diff = (int)(NFoo::pow(2.0f, (float)(132-(Note+1)) / 12.0f) * 13.375f) - period;
-			diff *= FineTune;
-			diff /= 128;
-			period += diff;
-		}
-		
-		CLog::Write("-> Period: %i\n", period);
-		
-		return period;
-	}		
+			return 7680 - (Note << 6) - (FineTune >> 1);
+	}
 	else
-		return 7680 - (Note << 6) - (FineTune >> 1);
+	{
+		// Protracker
+		return AmigaPeriodTable[FineTune][Note];
+	}
 }
 
 // ----------------------------------------------------------------
@@ -307,23 +310,29 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 // ----------------------------------------------------------------
 int CModule::CChannel::ComputeFrequency(int Period)
 {
-	CLog::Write("<- Period: %i\n", Period);
+	if (m_pModule->m_Mode == EMode_FastTracker)
+	{
+		// FastTracker
+		if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
+			return (uint32)14317456 / (uint32)Period;
+		else
+		{
+			/*
+			int32 Shift = Period / 768 - HIGH_OCTAVE;
 
-	if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
-		//return int(NTSC / Period);
-		return (uint32)14317456 / (uint32)Period;
+			if (Shift >= 0)
+				return LinearFrequencyTable[Period % 768] >> Shift;
+			else
+				return LinearFrequencyTable[Period % 768] << (-Shift);
+			*/
+
+			return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table;
+		}
+	}
 	else
 	{
-		/*
-		int32 Shift = Period / 768 - HIGH_OCTAVE;
-
-		if (Shift >= 0)
-			return LinearFrequencyTable[Period % 768] >> Shift;
-		else
-			return LinearFrequencyTable[Period % 768] << (-Shift);
-		*/
-
-		return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table;
+		// ProTracker
+		return int(NTSC / Period);
 	}
 }
 
@@ -333,7 +342,7 @@ int CModule::CChannel::ComputeFrequency(int Period)
 // ----------------------------------------------------------------
 void CModule::CChannel::ApplyChanges()
 {
-	if (m_Changes & EChange_Period)
+	if (m_Changes & EChange_Period && m_Period > 0)
 	{
 		int Period;
 
