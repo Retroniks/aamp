@@ -293,9 +293,8 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 			period += diff;
 		}
 		
-		if (period == 0)
-			CLog::Write("noo\n");
-	
+		CLog::Write("-> Period: %i\n", period);
+		
 		return period;
 	}		
 	else
@@ -308,9 +307,11 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 // ----------------------------------------------------------------
 int CModule::CChannel::ComputeFrequency(int Period)
 {
+	CLog::Write("<- Period: %i\n", Period);
+
 	if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
 		//return int(NTSC / Period);
-		return 14317456L / Period;
+		return (uint32)14317456 / (uint32)Period;
 	else
 	{
 		/*
