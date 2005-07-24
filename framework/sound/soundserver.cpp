@@ -14,54 +14,47 @@
 
 using namespace NFramework;
 
-namespace
+const int BufferSize = 128;
+
+//
+// Sound Server using Port Audio (the best)
+//
+class CSoundServer_PortAudio : public ISoundServer
 {
-	enum
-	{
-		EBufferSize = 128
-	};
+public:
+	CSoundServer_PortAudio();
+	~CSoundServer_PortAudio();
+
+	bool							Start(int, int);
+	bool							Halt();
+	CMixerChannel*					AllocateExtendedChannels(int);
+	
+	void							PlayModule(CModule *);
+	CMixerChannel*					TriggSound(const CSoundSource &);
+
+	void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
+	fp32							MixerVolume()													const	{ return m_MixerVolume; }
+	int								ActiveChannels()												const;
+
+	void							MixerCallback(int16 *, uint32);
 
 	//
-	// Sound Server using Port Audio (the best)
-	//
-	class CSoundServer_PortAudio : public ISoundServer
-	{
-	public:
-		CSoundServer_PortAudio();
-		~CSoundServer_PortAudio();
+	void							InitMixer();
+	int								GetFreeChannel();
 
-		bool							Start(int, int);
-		bool							Halt();
-		CMixerChannel*					AllocateExtendedChannels(int);
-		
-		void							PlayModule(CModule *);
-		CMixerChannel*					TriggSound(const CSoundSource &);
+	CMixer							m_Mixer;
+	TStaticVector<int32>			m_MixBuffer;
+	uint8							m_MixerVolume;
+	CModule*						m_pModule;
 
-		void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
-		fp32							MixerVolume()													const	{ return m_MixerVolume; }
-		int								ActiveChannels()												const;
+	TStaticVector<CMixerChannel>	m_Channels;
+	TStaticVector<CMixerChannel>	m_ExtendedChannels;
 
-		void							MixerCallback(int16 *, uint32);
+	PortAudioStream*				m_pStream;
+};
+MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
 
-		//
-		void							InitMixer();
-		int								GetFreeChannel();
-
-		CMixer							m_Mixer;
-		TStaticVector<int32>			m_MixBuffer;
-		uint8							m_MixerVolume;
-		CModule*						m_pModule;
-
-		TStaticVector<CMixerChannel>	m_Channels;
-		TStaticVector<CMixerChannel>	m_ExtendedChannels;
-
-		PortAudioStream*				m_pStream;
-	};
-	MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
-
-	CSoundServer_PortAudio *g_pSoundServer = 0x0;
-}
-
+CSoundServer_PortAudio *g_pSoundServer = 0x0;
 ISoundServer* ISoundServer::ms_pInstance = 0x0;
 
 // ----------------------------------------------------------------
@@ -164,7 +157,7 @@ bool CSoundServer_PortAudio::Start(int _Format, int _NumChannels)
 	else
 		return false;
 
-	m_SoundFormat.m_BufferSize = EBufferSize * m_SoundFormat.m_Channels;
+	m_SoundFormat.m_BufferSize = BufferSize * m_SoundFormat.m_Channels;
 
 	Status = Pa_OpenDefaultStream(
 				&m_pStream,
@@ -172,7 +165,7 @@ bool CSoundServer_PortAudio::Start(int _Format, int _NumChannels)
 				m_SoundFormat.m_Channels,
 				paInt16,
 				m_SoundFormat.m_SampleRate,
-				EBufferSize,
+				BufferSize,
 				0,
 				Callback,
 				0x0);

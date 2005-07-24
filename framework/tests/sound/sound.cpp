@@ -25,9 +25,9 @@ int32 FooMain(char *_pCommandLine)
 	CString Song;
 	TVector<CString> Args;
 	CString(_pCommandLine).Explode(Args);
-	
+
 	if (Args.Length() < 2)
-		Song = "songs/tech18.xm";
+		Song = "e:/private/music/ft2/new/soul.xm";
 	else
 		Song = Args[1];
 
@@ -41,7 +41,7 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(48);
+	pSoundServer->SetMixerVolume(32);
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());

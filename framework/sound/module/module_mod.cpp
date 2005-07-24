@@ -13,25 +13,22 @@
 
 using namespace NFramework;
 
-namespace
+//
+// MOD Format
+//
+class CMODFormat : public CModuleFormat
 {
-	//
-	// MOD Format
-	//
-	class CMODFormat : public CModuleFormat
-	{
-	public:
-		bool	CanHandle(const NFoo::CMime &);
-		bool	Load(NFoo::CInputStream &, CModule &);
+public:
+	bool	CanHandle(const NFoo::CMime &);
+	bool	Load(NFoo::CInputStream &, CModule &);
 
-	private:
-		static NFoo::CMime ms_Mime;
-	};
+private:
+	static NFoo::CMime ms_Mime;
+};
 
-	NFoo::CMime CMODFormat::ms_Mime("module/mod");
-	MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
-	MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
-}
+NFoo::CMime CMODFormat::ms_Mime("module/mod");
+MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
+MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
 
 extern uint16 AmigaPeriodTable[16][60];
 

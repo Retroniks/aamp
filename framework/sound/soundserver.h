@@ -81,6 +81,7 @@ namespace NFramework
 	
 		const CSoundFormat&			SoundFormat()											const	{ return m_SoundFormat; }
 		static ISoundServer&		Instance()														{ return *ms_pInstance; }
+		static ISoundServer*		Create()														{ return (ISoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
 
 	protected:
 		bool						m_Started;

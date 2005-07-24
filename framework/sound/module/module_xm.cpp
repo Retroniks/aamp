@@ -14,37 +14,34 @@
 
 using namespace NFramework;
 
-namespace
+struct SXMSample
 {
-	struct SXMSample
-	{
-		uint32	m_DataLength;
-		int32	m_LoopStart;
-		int32	m_LoopLength;
-		uint8	m_Volume;
-		int8	m_FineTune;
-		uint8	m_Flags;
-		uint8	m_Pan;
-		uint8	m_RelativeNote;
-	};
-
-	//
-	// XM Format
-	//
-	class CXMFormat : public CModuleFormat
-	{
-	public:
-		bool	CanHandle(const NFoo::CMime &);
-		bool	Load(NFoo::CInputStream &, CModule &);
-
-	private:
-		static NFoo::CMime ms_Mime;
-	};
-
-	NFoo::CMime CXMFormat::ms_Mime("module/xm");
-	MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
-	MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
+	uint32	m_DataLength;
+	int32	m_LoopStart;
+	int32	m_LoopLength;
+	uint8	m_Volume;
+	int8	m_FineTune;
+	uint8	m_Flags;
+	uint8	m_Pan;
+	uint8	m_RelativeNote;
 };
+
+//
+// XM Format
+//
+class CXMFormat : public CModuleFormat
+{
+public:
+	bool	CanHandle(const NFoo::CMime &);
+	bool	Load(NFoo::CInputStream &, CModule &);
+
+private:
+	static NFoo::CMime ms_Mime;
+};
+
+NFoo::CMime CXMFormat::ms_Mime("module/xm");
+MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
+MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
 
 // ----------------------------------------------------------------
 // Name:		CanHandle

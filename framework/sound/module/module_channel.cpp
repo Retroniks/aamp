@@ -274,6 +274,7 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 		// FastTracker
 		if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
 		{
+			// Amiga Periods
 			int Period;
 		
 			Period = (int)(NFoo::pow(2.0f, (float)(132-Note) / 12.0f) * 13.375f);
@@ -295,7 +296,10 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 			return Period;
 		}		
 		else
+		{
+			// Linear Periods :-)
 			return 7680 - (Note << 6) - (FineTune >> 1);
+		}
 	}
 	else
 	{

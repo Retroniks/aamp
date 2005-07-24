@@ -19,9 +19,6 @@
 		</group>
 	</workspace>
 
-   	<set name="subprojects">
-	</set>
-
 	<set name="sourcefiles">
 		<file name="mixer.cpp"/>
 		<file name="sample.cpp"/>
@@ -43,9 +40,22 @@
 		<outputdir>{path.output.objs}/sound/</outputdir>
 	</cxx>
 
-	<chain name="build">
-		<input ignoreoutput="1">subprojects</input>
+	<link name="lib.sound">
 		<input>objfiles</input>
+		<output>{path.output.libs}/sound.lib</output>
+		<type>library</type>
+	</link>
+
+	<file name="touch.cpp"/>
+	<cxx name="touchobj">
+		<input>touch.cpp</input>
+		<outputdir>{path.output.objs}/sound/</outputdir>
+	</cxx>
+
+	<chain name="build">
+		<input>lib.sound</input>
+		<input>touchobj</input>
+
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
 		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>

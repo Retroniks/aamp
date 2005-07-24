@@ -101,6 +101,7 @@ namespace NFramework
 		virtual const CMouse&		GetMouse()												const	{ return *m_pMouse; }
 		virtual const CKeyboard&	GetKeyboard()											const	{ return *m_pKeyboard; }
 		static IInputServer&		Instance()														{ return *ms_pInstance; }
+		static IInputServer*		Create()														{ return (IInputServer*)NFoo::NClassRegistry::CreateByTag("framework/inputserver"); }
 
 	protected:
 		bool						m_Started;
