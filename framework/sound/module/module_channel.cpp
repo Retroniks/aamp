@@ -390,14 +390,18 @@ void CModule::CChannel::ProcessEnvelopes()
 		return;
 
 	// Volume Fade Out
-	if (m_KeyOff && m_pInstrument->m_VolumeFadeOut)
+	if (m_KeyOff && m_FadeOutVolume && m_pInstrument->m_VolumeFadeOut)
 	{
-		int FadeOutVolume = int(m_FadeOutVolume) - m_pInstrument->m_VolumeFadeOut;
-
-		if (FadeOutVolume <= 0)
-			StopSample();
-		else
+		if (m_FadeOutVolume > m_pInstrument->m_VolumeFadeOut)
+		{
+			m_FadeOutVolume -= m_pInstrument->m_VolumeFadeOut;
 			m_Changes |= EChange_Volume;
+		}
+		else
+		{
+			m_FadeOutVolume = 0;
+			StopSample();
+		}
 	}
 
 	// Volume Envelope
