@@ -6,13 +6,17 @@
 
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
+#include <framework/math/math.h>
 #include <framework/sound/portaudio/portaudio.h>
 #include "module/module.h"
 #include "soundserver.h"
+#include "config.h"
 #include "sample.h"
 #include "mixer.h"
 
 using namespace NFramework;
+
+#define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 const int BufferSize = 128;
 
@@ -100,6 +104,7 @@ CSoundServer_PortAudio::CSoundServer_PortAudio()
 // ----------------------------------------------------------------
 CSoundServer_PortAudio::~CSoundServer_PortAudio()
 {
+	Halt();
 	g_pSoundServer = 0x0;
 }
 
@@ -277,15 +282,17 @@ int CSoundServer_PortAudio::GetFreeChannel()
 	return 0;
 }
 
+bool First = true;
+
 // ----------------------------------------------------------------
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
 void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 {
-	static int SampleCounter;
+	static int FirstSample, SampleCounter;
 
-	// Module playing
+	// Module player
 	if (m_pModule)
 	{
 		SampleCounter += _Samples;
@@ -299,17 +306,40 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 		}
 	}
 
-	// Mixing
 	int32 *pMixBuffer = m_MixBuffer.LinearAddress();
 
 	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
-
-	(m_Mixer.*(m_Mixer.Mix))(pMixBuffer, m_SoundFormat.m_BufferSize, m_Channels.LinearAddress(), m_Channels.Length());
+	MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_Channels.LinearAddress(), m_Channels.Length());
 
 	// Mix Extended Channels
 	if (m_ExtendedChannels.Length() > 0)
-		(m_Mixer.*(m_Mixer.Mix))(pMixBuffer, m_SoundFormat.m_BufferSize, m_ExtendedChannels.LinearAddress(), m_ExtendedChannels.Length());
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_ExtendedChannels.LinearAddress(), m_ExtendedChannels.Length());
+
+	//
+//	FirstSample = 0;
+
+#ifdef ENABLE_CLICKREMOVAL
+	// Detect clicks
+	int32 LastSample = m_OldMixBuffer.Last();
+
+	if (!First && NMath::Abs(LastSample - pMixBuffer[0]) > CLICKREMOVAL_THRESHOLD)
+	{
+		int32 Delta = (pMixBuffer[0] - LastSample) / CLICKREMOVAL_SAMPLES;
+
+		for (; FirstSample < CLICKREMOVAL_SAMPLES; FirstSample++)
+		{
+			LastSample += Delta;
+			*_pOutput++ = int16(Clamp(m_MixerVolume * LastSample >> 7, -32768, 32767));
+		}
+
+		CLog::Write("Click..\n");
+	}
+#endif
 
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
 		*_pOutput++ = int16(Clamp(m_MixerVolume * *pMixBuffer++ >> 7, -32768, 32767));
+
+	First = false;
+
+
 }

@@ -3,7 +3,8 @@
 
 	<workspace base="Framework">
         <group name="Sound">
-   			<file name="mixer.h"/>
+   			<file name="config.h"/>
+			<file name="mixer.h"/>
 			<file name="mixer.cpp"/>
    			<file name="sample.h"/>
 			<file name="sample.cpp"/>

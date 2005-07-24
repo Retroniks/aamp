@@ -5,12 +5,10 @@
 // ----------------------------------------------------------------
 
 #include "soundserver.h"
+#include "config.h"
 #include "mixer.h"
 
 using namespace NFramework;
-
-#define ENABLE_INTERPOLATION
-//#define ENABLE_EFFECT_ECHO
 
 const int FixedPointScale = 16;
 

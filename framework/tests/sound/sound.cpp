@@ -27,7 +27,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "e:/private/music/ft2/new/soul.xm";
+		Song = "songs/downtheway.xm";
 	else
 		Song = Args[1];
 
