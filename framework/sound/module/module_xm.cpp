@@ -272,10 +272,10 @@ static void ConvertDeltaToPCM(CModule::CSample *_pSample)
 {
 	int16 PCM = 0;
 
-	for (int i = 0; i < _pSample->m_Data.Length(); i++)
+	for (int i = 0; i < _pSample->m_DataLength; i++)
 	{
-		PCM += _pSample->m_Data[i];
-		_pSample->m_Data[i] = PCM;
+		PCM += _pSample->m_pData[i];
+		_pSample->m_pData[i] = PCM;
 	}
 }
 
@@ -562,20 +562,23 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 				if (Bits == 8)
 				{
-					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid this
+					pSample->m_DataLength = Bytes;
+					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
+					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid this
 					_rStream.Read(pBuff, Bytes);
-					pSample->m_Data.SetLength(Bytes);
 
 					for (int k = 0; k < Bytes; k++)
-						pSample->m_Data[k] = int16(pBuff[k]) << 8;
+						pSample->m_pData[k] = int16(pBuff[k]) << 8;
 					
 					SafeArrayDelete(pBuff);
 				}
 				else
 				{
-					pSample->m_Data.SetLength(Bytes >> 1);
-					_rStream.Read(pSample->m_Data.LinearAddress(), Bytes);
+					pSample->m_DataLength = Bytes >> 1;
+					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
+
+					_rStream.Read(pSample->m_pData, Bytes);
 
 					// Fix loop points in 16 bit
 					pSample->m_LoopStart >>= 1;
@@ -594,15 +597,15 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 						CLog::Write("DEBUG: invalid loop\n");
 					}
 
-					if (pSample->m_LoopEnd >= pSample->m_Data.Length())
+					if (pSample->m_LoopEnd >= pSample->m_DataLength)
 						CLog::Write("DEBUG: 'loop end' out of range\n");
 				}
 
 				// Reduce clicking (?)
 				if (pSample->m_PlayMode == ISoundServer::EPlayMode_Loop)
-					pSample->m_Data[pSample->m_LoopEnd] = pSample->m_Data[pSample->m_LoopStart];
+					pSample->m_pData[pSample->m_LoopEnd] = pSample->m_pData[pSample->m_LoopStart];
 				else if (pSample->m_PlayMode == ISoundServer::EPlayMode_PingPong)
-					pSample->m_Data[pSample->m_LoopEnd] = pSample->m_Data[pSample->m_LoopEnd - 1];
+					pSample->m_pData[pSample->m_LoopEnd] = pSample->m_pData[pSample->m_LoopEnd - 1];
 			}
 		}
 	}

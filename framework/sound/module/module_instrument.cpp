@@ -12,6 +12,38 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
+CModule::CSample::CSample()
+{
+	m_pData = 0x0;
+	m_DataLength = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CModule::CSample::~CSample()
+{
+	SafeDelete(m_pData);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CSample::Prepare()
+{
+	if (!m_pData)
+		return;
+
+	// This padding is needed by mixer interpolation
+	m_pData[m_DataLength] = m_pData[m_DataLength - 1];
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
 CModule::CInstrument::CInstrument()
 {
 	m_VolEnvelopeType	= 0;

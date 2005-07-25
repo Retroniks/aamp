@@ -10,8 +10,10 @@
 
 using namespace NFramework;
 
-const int FixedPointScale = 16;
-const int FixedPointMask = (uint64(1) << FixedPointScale) - 1;
+namespace
+{
+	int32 SampleRate = -1;
+}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -30,11 +32,6 @@ CMixerChannel::CMixerChannel()
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
-
-    m_Echo = true;
-    m_EchoTime = 1000;
-    m_EchoCount = 8;
-    m_EchoDecay = 96;
 }
 
 // ----------------------------------------------------------------
@@ -111,12 +108,43 @@ void CMixerChannel::SetPan(int _Pan)
 }
 
 // ----------------------------------------------------------------
+// Name:		SetData
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetData(int16 *_pData, int _Length)
+{
+	m_pData = _pData;
+	m_DataLength = _Length;
+	m_RateDataLength = int64(m_DataLength) * SampleRate;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetLoopStart
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetLoopStart(int l)
+{
+	m_LoopStart = l;
+	m_RateLoopStart = int64(m_LoopStart) * SampleRate;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetLoopEnd
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetLoopEnd(int l)
+{
+	m_LoopEnd = l;
+	m_RateLoopEnd = int64(m_LoopEnd) * SampleRate;
+}
+
+// ----------------------------------------------------------------
 // Name:		SetPosition
 // Description: None
 // ----------------------------------------------------------------
 void CMixerChannel::SetPosition(uint32 _Position)
 {
-	m_Position = int64(Min(_Position, m_DataLength - 1)) << FixedPointScale;
+	m_Position = _Position * SampleRate;;
 }
 
 // ----------------------------------------------------------------
@@ -125,59 +153,35 @@ void CMixerChannel::SetPosition(uint32 _Position)
 // ----------------------------------------------------------------
 void CMixerChannel::SetFrequency(uint32 _Frequency)
 {
-	uint64 SampleRate = ISoundServer::Instance().SoundFormat().m_SampleRate;
-	m_Speed = (uint64(_Frequency) << FixedPointScale) / SampleRate;
+	m_Speed = _Frequency;
 }
 
 // ----------------------------------------------------------------
 // Name:		ReadMonoData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::ReadMonoData(int16 &_rData)
+__declspec(noinline) void CMixerChannel::ReadMonoData(int16 &_rData)
 {
 #ifndef ENABLE_INTERPOLATION
- #ifdef ENABLE_EFFECT_ECHO
-	int32 Position = m_Position >> FixedPointScale;
-
-	if (Position < m_DataLength)
-		_rData = m_pData[Position];
-	else
-		_rData = 0;
-
-	if (m_Echo)
-	{
-		int32 EchoPosition = Position - (int32)m_EchoTime;
-		int32 EchoDecay = m_EchoDecay;
-
-		for (int i = 0; i < m_EchoCount; i++)
-		{
-			if (EchoPosition < 0)
-				break;
-
-			if (EchoPosition < m_DataLength)
-				_rData += (int32)m_pData[EchoPosition] * EchoDecay >> 7;
-
-			EchoPosition -= m_EchoTime;
-			EchoDecay = EchoDecay * EchoDecay >> 7;
-		}
-	}
- #else
-	_rData = m_pData[m_Position >> FixedPointScale];
- #endif
+	_rData = m_pData[m_Position / SampleRate];
 #else
-    uint32 Position0 = m_Position >> FixedPointScale;
-    uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
+ #ifdef INTERPOLATION_HINT
+	if (m_Speed < SampleRate)
+	{
+ #endif
+		int32 Position0 = m_Position / SampleRate;
+		int32 Position1 = Position0 + 1;
+		int32 Data0 = m_pData[Position0];
+		int32 Data1 = m_pData[Position1];
 
-	int32 Weight = m_Position & FixedPointMask;
+		_rData = Data0 + (Data1 - Data0) * int32(m_Position - Position0 * SampleRate) / SampleRate;
 
-	int32 Data0 = m_pData[Position0];
-	int32 Data1 = m_pData[Position1];
-	_rData = Data0 + (((Data1 - Data0) * Weight) >> FixedPointScale);
+ #ifdef INTERPOLATION_HINT
+	}
+	else
+		_rData = m_pData[m_Position / SampleRate];
+ #endif
 #endif
-
-	int16 data16 = _rData;
-	if (_rData != data16)
-		NFoo::DebugBreak();
 
 	Advance();
 }
@@ -188,7 +192,7 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
 // ----------------------------------------------------------------
 void CMixerChannel::ReadStereoData(int16 &_rL, int16 &_rR)
 {
-	uint32 Position = (m_Position >> FixedPointScale) << 1;
+	uint32 Position = (m_Position / SampleRate) << 1;
 
 	_rL = m_pData[Position];
 	_rR = m_pData[Position + 1];
@@ -202,81 +206,56 @@ void CMixerChannel::ReadStereoData(int16 &_rL, int16 &_rR)
 // ----------------------------------------------------------------
 void CMixerChannel::Advance()
 {
-	if (m_Reverse)
-		m_Position -= m_Speed;
-	else
-		m_Position += m_Speed;
-
-	int32 Position = GetDataPosition();
-
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
-#ifdef ENABLE_EFFECT_ECHO
-    	if (m_Echo && (Position - m_EchoTime * m_EchoCount) >= (int32)m_DataLength)
-        {
-            m_Position = uint64(m_DataLength - 1) << FixedPointScale;
-            m_Enabled = false;
-        }
-		else if (!m_Echo && Position >= m_DataLength)
-		{
-            m_Position = uint64(m_DataLength - 1) << FixedPointScale;
-            m_Enabled = false;
-		}
-#else
-		if (Position >= m_DataLength)
-		{
-			m_Position = uint64(m_DataLength - 1) << FixedPointScale;
+		m_Position += m_Speed;
+
+		if (m_Position >= m_RateDataLength)
 			m_Enabled = false;
-		}
-#endif
 	}
 	else
     {
 		if (m_PlayMode == ISoundServer::EPlayMode_Loop)
 		{
-			if (Position > m_LoopEnd)
-				m_Position = uint64(m_LoopStart) << FixedPointScale;
+			m_Position += m_Speed;
+
+			if (m_Position >= m_RateLoopEnd)
+				m_Position = m_RateLoopStart;
 		}
 		else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
 		{
 			if (m_Reverse)
 			{
-				if (Position < m_LoopStart)
+				m_Position -= m_Speed;
+
+				if (m_Position < m_RateLoopStart)
 				{
-					m_Position = uint64(m_LoopStart) << FixedPointScale;
+					m_Position = m_RateLoopStart;
 					m_Reverse = !m_Reverse;
 				}
 			}
 			else
 			{
-				if (Position >= m_LoopEnd)
+				m_Position += m_Speed;
+
+				if (m_Position >= m_RateLoopEnd)
 				{
-					m_Position = uint64(m_LoopEnd) << FixedPointScale;
+					m_Position = m_RateLoopEnd;
 					m_Reverse = !m_Reverse;
 				}
 			}
 		}
 	}
-}
-
-// ----------------------------------------------------------------
-// Name:		GetDataPosition
-// Description: None
-// ----------------------------------------------------------------
-int32 CMixerChannel::GetDataPosition()
-{
-	if (m_Stereo)
-		return ((m_Position >> FixedPointScale) << 1);
-	else
-		return (m_Position >> FixedPointScale);
 }
 
 // ----------------------------------------------------------------
 // Name:		Init
 // Description: None
 // ----------------------------------------------------------------
-bool CMixer::Init(int _FormatChannels)
+bool CMixer::Init(int32 _SampleRate, int _FormatChannels)
 {
+	SampleRate = _SampleRate;
+
 	switch (_FormatChannels)
 	{
 		case 1:
@@ -311,18 +290,18 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 
 			for (int j = 0; j < _Length; j++)
 			{
-				LVolume = _pVoices[i].m_LVolume;
-				RVolume = _pVoices[i].m_RVolume;
-
 				if (_pVoices[i].m_Stereo)
 				{
+					LVolume = _pVoices[i].m_LVolume;
+					RVolume = _pVoices[i].m_RVolume;
+		
 					_pVoices[i].ReadStereoData(LData, RData);
 					*pOutput++ += LVolume * (LData + RData) >> 7;
 				}
 				else
 				{
 					_pVoices[i].ReadMonoData(LData);
-					*pOutput++ += RVolume * LData >> 7;
+					*pOutput++ += _pVoices[i].m_Volume * LData >> 7;
 				}
 
 				if (!_pVoices[i].m_Enabled)

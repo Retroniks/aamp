@@ -141,11 +141,13 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 		m_SoundSource.m_Frequency = Header.SamplesPerSec;
 		m_Data.SetLength(Header.DataLength);
 
-		uint8 *pData = new uint8 [Header.DataLength];
+		uint8 *pData = new uint8 [Header.DataLength + 1];
 		_rStream.Read(pData, Header.DataLength);
 
 		for (int i = 0; i < Header.DataLength; i++)
 			m_Data[i] = (pData[i] - 128) << 8;
+
+		SafeArrayDelete(pData);
 	}
 	else if (Header.FmtSpecific == 16)
 	{

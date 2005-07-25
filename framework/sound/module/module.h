@@ -111,6 +111,11 @@ namespace NFramework
 		class CSample
 		{
 		public:
+			CSample();
+			~CSample();
+
+			void						Prepare();
+
 			bool						m_Valid;
 			int8						m_RelativeNote;
 			int8						m_FineTune;			// Value depends on mod type
@@ -119,7 +124,8 @@ namespace NFramework
 			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
 			int32						m_LoopStart;
 			int32						m_LoopEnd;
-			TStaticVector<int16>		m_Data;
+			uint32						m_DataLength;
+			int16*						m_pData;
 		};
 
 		//

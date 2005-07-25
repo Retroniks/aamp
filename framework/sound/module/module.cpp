@@ -217,8 +217,15 @@ void CModule::Prepare()
 
 	// Free invalid samples
 	for (int i = 0; i < m_Instruments.Length(); i++)
+	{
 		if (!m_Instruments[i].m_Valid)
 			m_Instruments[i].m_Samples.DeleteAndClear();
+		else
+		{
+			for (int j = 0; j < m_Instruments[i].m_Samples.Length(); j++)
+				m_Instruments[i].m_Samples[j]->Prepare();
+		}
+	}
 }
 
 // ----------------------------------------------------------------

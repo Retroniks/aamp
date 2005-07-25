@@ -208,7 +208,7 @@ void CModule::CChannel::KeyOff()
 void CModule::CChannel::SetSample(CSample *_pSample)
 {
 	// Volume and Pitch is assumed to already been set
-	m_pMixerChannel->SetData(_pSample->m_Data.LinearAddress(), _pSample->m_Data.Length());
+	m_pMixerChannel->SetData(_pSample->m_pData, _pSample->m_DataLength);
 	m_pMixerChannel->SetPlayMode(_pSample->m_PlayMode);
 	m_pMixerChannel->SetLoopStart(_pSample->m_LoopStart);
 	m_pMixerChannel->SetLoopEnd(_pSample->m_LoopEnd);

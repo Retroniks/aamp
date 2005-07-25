@@ -28,9 +28,9 @@ namespace NFramework
 
 		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
-		void				SetLoopStart(int l)														{ m_LoopStart = l; }
-		void				SetLoopEnd(int l)														{ m_LoopEnd = l; }
-		void				SetData(int16 *_pData, int _Length)										{ m_pData = _pData; m_DataLength = _Length; }
+		void				SetLoopStart(int l);
+		void				SetLoopEnd(int l);
+		void				SetData(int16 *_pData, int _Length);
 		void				SetPosition(uint32);
 		void				SetFrequency(uint32);
 		void				SetVolume(int);
@@ -54,13 +54,7 @@ namespace NFramework
 		int32				m_LoopStart;
 		int32				m_LoopEnd;
 		int64				m_Position;
-		int64				m_Speed;
-        
-        // Echo
-        bool				m_Echo;
-        uint8				m_EchoCount;
-        uint8				m_EchoDecay;
-        int32				m_EchoTime;
+		int32				m_Speed;
 
         // Data
 		uint32				m_DataLength;
@@ -69,6 +63,9 @@ namespace NFramework
 		// Internal
 		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
 		uint8				m_RVolume;			// Right volume
+		int64				m_RateDataLength;	// To avoid divisions in inner loop
+		int64				m_RateLoopStart;
+		int64				m_RateLoopEnd;
 	};
 
 	//
@@ -79,7 +76,7 @@ namespace NFramework
 		typedef void		(CMixer::*MixFunc)(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
 
 	public:
-		bool				Init(int _FormatChannels);
+		bool				Init(int32 _SampleRate, int _FormatChannels);
 		MixFunc				Mix;
 
 	private:

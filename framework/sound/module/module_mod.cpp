@@ -76,14 +76,15 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_Valid = true;
 	rSample.m_FineTune = FineTune & 0xF;
 	rSample.m_Volume = Volume;
-	rSample.m_Data.SetLength(Length * 2);
 	rSample.m_LoopStart = LoopStart * 2;
 	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2 - 1;
+	rSample.m_DataLength = Length * 2;
+	rSample.m_pData = new int16 [rSample.m_DataLength + 1];
 	rSample.m_RelativeNote = 0;
 	rSample.m_Pan = 128;
 
-	if (rSample.m_LoopEnd > rSample.m_Data.Length() - 1)
-		rSample.m_LoopEnd = rSample.m_Data.Length() - 1;
+	if (rSample.m_LoopEnd > rSample.m_DataLength - 1)
+		rSample.m_LoopEnd = rSample.m_DataLength - 1;
 
 	if (LoopLength > 2)
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
@@ -379,13 +380,13 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	// Sample Data
 	for (int i = 0; i < m_Instruments.Length(); i++)
 	{
-		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_Data.Length(); j++)
+		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_DataLength; j++)
 		{
 			int8 Data;
 			_rStream.Read(&Data, 1);
 
 			m_Instruments[i].m_Valid = true;
-			m_Instruments[i].m_Samples[0]->m_Data[j] = Data << 8;
+			m_Instruments[i].m_Samples[0]->m_pData[j] = Data << 8;
 		}
 	}
 

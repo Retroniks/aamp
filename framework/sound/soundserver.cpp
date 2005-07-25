@@ -118,7 +118,7 @@ void CSoundServer_PortAudio::InitMixer()
 
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize);
 
-	m_Mixer.Init(m_SoundFormat.m_Channels);
+	m_Mixer.Init(m_SoundFormat.m_SampleRate, m_SoundFormat.m_Channels);
 	m_MixerVolume = 64;
 }
 
@@ -282,15 +282,13 @@ int CSoundServer_PortAudio::GetFreeChannel()
 	return 0;
 }
 
-bool First = true;
-
 // ----------------------------------------------------------------
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
 void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 {
-	static int FirstSample, SampleCounter;
+	static int SampleCounter;
 
 	// Module player
 	if (m_pModule)
@@ -315,31 +313,6 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 	if (m_ExtendedChannels.Length() > 0)
 		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_ExtendedChannels.LinearAddress(), m_ExtendedChannels.Length());
 
-	//
-//	FirstSample = 0;
-
-#ifdef ENABLE_CLICKREMOVAL
-	// Detect clicks
-	int32 LastSample = m_OldMixBuffer.Last();
-
-	if (!First && NMath::Abs(LastSample - pMixBuffer[0]) > CLICKREMOVAL_THRESHOLD)
-	{
-		int32 Delta = (pMixBuffer[0] - LastSample) / CLICKREMOVAL_SAMPLES;
-
-		for (; FirstSample < CLICKREMOVAL_SAMPLES; FirstSample++)
-		{
-			LastSample += Delta;
-			*_pOutput++ = int16(Clamp(m_MixerVolume * LastSample >> 7, -32768, 32767));
-		}
-
-		CLog::Write("Click..\n");
-	}
-#endif
-
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
 		*_pOutput++ = int16(Clamp(m_MixerVolume * *pMixBuffer++ >> 7, -32768, 32767));
-
-	First = false;
-
-
 }
