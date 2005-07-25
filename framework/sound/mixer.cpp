@@ -160,7 +160,7 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 // Name:		ReadMonoData
 // Description: None
 // ----------------------------------------------------------------
-__declspec(noinline) void CMixerChannel::ReadMonoData(int16 &_rData)
+void CMixerChannel::ReadMonoData(int16 &_rData)
 {
 #ifndef ENABLE_INTERPOLATION
 	_rData = m_pData[m_Position / SampleRate];

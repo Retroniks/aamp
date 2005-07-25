@@ -34,7 +34,7 @@ int32 FooMain(char *_pCommandLine)
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
+	if (!pSoundServer->Start(ISoundServer::ESampleRate_22050 | ISoundServer::EChannels_2, 2))
 	{
 		SafeDelete(pSoundServer);
 		CLog::Write("Can't init sound\n");
