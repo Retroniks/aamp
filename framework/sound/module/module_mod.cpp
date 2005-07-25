@@ -77,14 +77,14 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_FineTune = FineTune & 0xF;
 	rSample.m_Volume = Volume;
 	rSample.m_LoopStart = LoopStart * 2;
-	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2 - 1;
+	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2;
 	rSample.m_DataLength = Length * 2;
 	rSample.m_pData = new int16 [rSample.m_DataLength + 1];
 	rSample.m_RelativeNote = 0;
 	rSample.m_Pan = 128;
 
-	if (rSample.m_LoopEnd > rSample.m_DataLength - 1)
-		rSample.m_LoopEnd = rSample.m_DataLength - 1;
+	if (rSample.m_LoopEnd > rSample.m_DataLength)
+		rSample.m_LoopEnd = rSample.m_DataLength;
 
 	if (LoopLength > 2)
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;

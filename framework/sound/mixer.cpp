@@ -220,7 +220,7 @@ void CMixerChannel::Advance()
 			m_Position += m_Speed;
 
 			if (m_Position >= m_RateLoopEnd)
-				m_Position = m_RateLoopStart;
+				m_Position -= m_RateLoopEnd - m_RateLoopStart;
 		}
 		else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
 		{
@@ -230,7 +230,7 @@ void CMixerChannel::Advance()
 
 				if (m_Position < m_RateLoopStart)
 				{
-					m_Position = m_RateLoopStart;
+					m_Position = m_RateLoopStart + (m_RateLoopStart - m_Position);
 					m_Reverse = !m_Reverse;
 				}
 			}
@@ -240,7 +240,7 @@ void CMixerChannel::Advance()
 
 				if (m_Position >= m_RateLoopEnd)
 				{
-					m_Position = m_RateLoopEnd;
+					m_Position = m_RateLoopEnd - (m_Position - m_RateLoopEnd);
 					m_Reverse = !m_Reverse;
 				}
 			}

@@ -532,7 +532,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			{
 				pSample->m_Valid		= true;
 				pSample->m_LoopStart	= XMSamples[j].m_LoopStart;
-				pSample->m_LoopEnd		= XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength - 1;
+				pSample->m_LoopEnd		= XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
 				pSample->m_FineTune		= XMSamples[j].m_FineTune;
 				pSample->m_Volume		= XMSamples[j].m_Volume;
 				pSample->m_Pan			= XMSamples[j].m_Pan;
@@ -547,7 +547,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					pSample->m_PlayMode = ISoundServer::EPlayMode_Normal;
 			}
 			else
-				pSample->m_Valid = false; // FIXME: is the whole instrument invalid?
+				pSample->m_Valid = false;
 		}
 
 		// Sample Data
@@ -597,15 +597,17 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 						CLog::Write("DEBUG: invalid loop\n");
 					}
 
-					if (pSample->m_LoopEnd >= pSample->m_DataLength)
+					if (pSample->m_LoopEnd > pSample->m_DataLength)
 						CLog::Write("DEBUG: 'loop end' out of range\n");
 				}
 
 				// Reduce clicking (?)
+				/*
 				if (pSample->m_PlayMode == ISoundServer::EPlayMode_Loop)
 					pSample->m_pData[pSample->m_LoopEnd] = pSample->m_pData[pSample->m_LoopStart];
 				else if (pSample->m_PlayMode == ISoundServer::EPlayMode_PingPong)
 					pSample->m_pData[pSample->m_LoopEnd] = pSample->m_pData[pSample->m_LoopEnd - 1];
+				*/
 			}
 		}
 	}

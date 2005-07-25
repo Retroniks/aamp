@@ -27,14 +27,14 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/tech18.xm";
+		Song = "e:/test.xm";
 	else
 		Song = Args[1];
 
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_22050 | ISoundServer::EChannels_2, 2))
+	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
 	{
 		SafeDelete(pSoundServer);
 		CLog::Write("Can't init sound\n");
