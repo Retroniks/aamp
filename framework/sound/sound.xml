@@ -36,6 +36,12 @@
 		<file name="portaudio/dsound_wrapper.c"/>
 	</set>
 
+	<file name="touch.cpp"/>
+	<cxx name="touchobj">
+		<input>touch.cpp</input>
+		<outputdir>{path.output.objs}/sound/</outputdir>
+	</cxx>
+
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
 		<outputdir>{path.output.objs}/sound/</outputdir>
@@ -47,15 +53,9 @@
 		<type>library</type>
 	</link>
 
-	<file name="touch.cpp"/>
-	<cxx name="touchobj">
-		<input>touch.cpp</input>
-		<outputdir>{path.output.objs}/sound/</outputdir>
-	</cxx>
-
 	<chain name="build">
-		<input>lib.sound</input>
 		<input>touchobj</input>
+		<input>lib.sound</input>
 
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>

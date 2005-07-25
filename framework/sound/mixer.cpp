@@ -11,6 +11,7 @@
 using namespace NFramework;
 
 const int FixedPointScale = 16;
+const int FixedPointMask = (uint64(1) << FixedPointScale) - 1;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -29,7 +30,7 @@ CMixerChannel::CMixerChannel()
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
-    
+
     m_Echo = true;
     m_EchoTime = 1000;
     m_EchoCount = 8;
@@ -167,7 +168,7 @@ void CMixerChannel::ReadMonoData(int16 &_rData)
     uint32 Position0 = m_Position >> FixedPointScale;
     uint32 Position1 = Min(Position0 + 1, m_DataLength - 1);
 
-	int32 Weight = m_Position & 0xFFFF;
+	int32 Weight = m_Position & FixedPointMask;
 
 	int32 Data0 = m_pData[Position0];
 	int32 Data1 = m_pData[Position1];
