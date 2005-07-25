@@ -110,7 +110,7 @@ void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 		return;
 
 	m_SoundSource.m_pData = m_Data.LinearAddress();
-	m_SoundSource.m_DataLength = m_Data.Length();
+	m_SoundSource.m_DataLength = m_Data.Length() - 1;
 	m_SoundSource.m_Volume = _Volume;
 	m_SoundSource.m_Pan = _Pan;
 
@@ -139,9 +139,9 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	if (Header.FmtSpecific == 8)
 	{
 		m_SoundSource.m_Frequency = Header.SamplesPerSec;
-		m_Data.SetLength(Header.DataLength);
+		m_Data.SetLength(Header.DataLength + 1);
 
-		uint8 *pData = new uint8 [Header.DataLength + 1];
+		uint8 *pData = new uint8 [Header.DataLength];
 		_rStream.Read(pData, Header.DataLength);
 
 		for (int i = 0; i < Header.DataLength; i++)
@@ -152,7 +152,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	else if (Header.FmtSpecific == 16)
 	{
 		m_SoundSource.m_Frequency = Header.SamplesPerSec;
-		m_Data.SetLength(Header.DataLength);
+		m_Data.SetLength(Header.DataLength + 1);
 
 		_rStream.Read(m_Data.LinearAddress(), Header.DataLength);
 
@@ -161,6 +161,8 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	}
 	else
 		return false;
+
+	m_Data[m_Data.Length() - 1] = m_Data[m_Data.Length() - 2];
 
 	return true;
 }
