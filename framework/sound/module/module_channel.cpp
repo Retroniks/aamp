@@ -509,7 +509,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 		
 		case EEffect_Arpeggio:
-			m_Changes |= EChange_Period; // Force update
+			if (!m_pSample)
+				m_Effect = -1;
+			else
+				m_Changes |= EChange_Period; // Force update
 			break;
 
 		case EEffect_PortaUp:
