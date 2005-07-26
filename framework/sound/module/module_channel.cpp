@@ -445,7 +445,6 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	{
 		// What sample is used to play this note on this instrument
 		m_pSample = m_pInstrument->GetSampleForNote(Note.m_Note);
-		ResetNote();
 
 		int RealNote = Note.m_Note + m_pSample->m_RelativeNote;
 
@@ -454,6 +453,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 
 		if (Note.m_Effect != EEffect_PortaNote && Note.m_Effect != EEffect_VolumeSlide_PortaNote)
 		{
+			ResetNote();
+
 			m_Note = RealNote;
 			SetPeriod(Period);
 			SetSample(m_pSample);
