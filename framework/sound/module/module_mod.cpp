@@ -254,36 +254,49 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	_rStream.Seek(1080);
 	_rStream.Read(Signature, 4);
 
-	// 2 Channels
 	if (!NFoo::StringCompare(Signature, "2CHN", 4))
 	{
+		// 2 channels, 31 instruments
 		NumSamples = 31;
 		NumChannels = 2;
 	}
-	// 4 Channels
 	else if(!NFoo::StringCompare(Signature, "M.K.", 4) ||
 			!NFoo::StringCompare(Signature, "M!K!", 4) ||
 			!NFoo::StringCompare(Signature, "FLT4", 4) ||
 			!NFoo::StringCompare(Signature, "4CHN", 4))
 	{
+		// 4 channels, 31 instruments
 		NumSamples = 31;
 		NumChannels = 4;
 	}
-	// 6 Channels
 	else if(!NFoo::StringCompare(Signature, "6CHN", 4))
 	{
+		// 4 channels, 31 instruments
 		NumSamples = 31;
 		NumChannels = 6;
 	}
-	// 8 Channels
 	else if(!NFoo::StringCompare(Signature, "8CHN", 4) ||
 			!NFoo::StringCompare(Signature, "CD81", 4))
 	{
+		// 8 channels, 31 instruments
 		NumSamples = 31;
 		NumChannels = 8;
 	}
+	else if(!NFoo::StringCompare(Signature, "10CH", 4))
+	{
+		// 10 channels, 31 instruments
+		NumSamples = 31;
+		NumChannels = 10;
+	}
+	else if(!NFoo::StringCompare(Signature, "12CH", 4))
+	{
+		// 12 channels, 31 instruments
+		NumSamples = 31;
+		NumChannels = 12;
+	}
 	else
 	{
+		// Oldest of them all... 4 channels, 15 instruments
 		NumSamples = 15;
 		NumChannels = 4;
 	}
