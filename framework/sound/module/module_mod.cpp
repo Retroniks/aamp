@@ -254,6 +254,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	_rStream.Seek(1080);
 	_rStream.Read(Signature, 4);
 
+	// FIXME: add support conditions for 10CH - 32CH mods
+
 	if (!NFoo::StringCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments

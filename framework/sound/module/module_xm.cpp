@@ -453,9 +453,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rInstrument.m_VibSweep			= _rStream.ReadLE<uint8>();
 		_rInstrument.m_VibDepth			= _rStream.ReadLE<uint8>();
 		_rInstrument.m_VibRate			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VolumeFadeOut	= _rStream.ReadLE<uint8>();
-		_rStream.Seek(2, NFoo::CInputStream::ESeekCurrent);
-
+		_rInstrument.m_VolumeFadeOut	= _rStream.ReadLE<uint16>();
 		_rInstrument.m_Valid = true;
 
 		// Valid instrument?
