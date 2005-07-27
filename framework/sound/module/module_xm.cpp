@@ -211,7 +211,7 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				case 0x9:
-					_rNote.m_Effect = CModule::EEffect_RetrigNote;
+					_rNote.m_Effect = CModule::EEffect_Retrig;
 					break;
 
 				case 0xA:
@@ -256,6 +256,14 @@ static void ConvertXMEffectToInternal(CModule::CNote &_rNote)
 
 		case 0x14:
 			_rNote.m_Effect = CModule::EEffect_KeyOff;
+			break;
+
+		case 0x15:
+			_rNote.m_Effect = CModule::EEffect_SetEnvelopePosition;
+			break;
+
+		case 0x1B:
+			_rNote.m_Effect = CModule::EEffect_MultiRetrig;
 			break;
 
 		default:
@@ -466,8 +474,11 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 			}
 		}
 
-		if (_rInstrument.m_VibDepth)
-			CLog::Write("DEBUG: instrument auto-vibrato not implemented\n");
+		if (_rInstrument.m_VibType > 3)
+		{
+			CLog::Write("DEBUG: invalid instrument vibrato type\n");
+			_rInstrument.m_VibType = 0;
+		}
 
 		// Volume Envelope
 		if ((_rInstrument.m_VolEnvelopeType & CModule::EEnvelope_On) && NumVolEnvelopePoints >= 2)

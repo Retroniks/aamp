@@ -149,7 +149,9 @@ void CModule::CChannel::Prepare()
 	m_VibratoSpeed = 0;
 	m_VibratoDepth = 0;
 	m_SampleOffset = 0;
-	m_RetrigNote = 0;
+	m_Retrig = 0;
+	m_MultiRetrigRate = 0;
+	m_MultiRetrigVol = 0;
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
 
@@ -181,12 +183,24 @@ void CModule::CChannel::ResetInstrument()
 		m_Changes |= EChange_Volume | EChange_Pan;
 	}
 
-	m_VolEnvelopePosition = 0;
-	m_PanEnvelopePosition = 0;
+	m_InstVolEnvelopePosition = 0;
+	m_InstPanEnvelopePosition = 0;
+	m_InstVibPosition = 0;
+	m_InstVibSweepPosition = 0;
 	m_FadeOutVolume = 0x8000;
 	m_EnvelopeVolume = 64;
 	m_EnvelopePanning = 32;
 	m_KeyOff = false;
+}
+
+// ----------------------------------------------------------------
+// Name:		ResetTick
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::ResetTick()
+{
+	m_VolumeAdd = 0;
+	m_PeriodAdd = 0;
 }
 
 // ----------------------------------------------------------------
@@ -381,13 +395,20 @@ void CModule::CChannel::ApplyChanges()
 }			
 
 // ----------------------------------------------------------------
-// Name:		ProcessEnvelopes
-// Description: None
+// Name:		ProcessInstrument
+// Description: Envelopes, Fade Out, Vibrato
 // ----------------------------------------------------------------
-void CModule::CChannel::ProcessEnvelopes()
+void CModule::CChannel::ProcessInstrument()
 {
 	if (!m_pInstrument)
 		return;
+
+	// Vibrato
+	if (m_pInstrument->m_VibRate && m_pInstrument->m_VibDepth)
+	{
+		m_PeriodAdd += m_pInstrument->ProcessVibrato(m_InstVibPosition, m_InstVibSweepPosition);
+		m_Changes |= EChange_Period;
+	}
 
 	// Volume Fade Out
 	if (m_KeyOff && m_FadeOutVolume && m_pInstrument->m_VolumeFadeOut)
@@ -407,14 +428,14 @@ void CModule::CChannel::ProcessEnvelopes()
 	// Volume Envelope
 	if (m_pInstrument->m_VolEnvelopeType)
 	{
-		m_EnvelopeVolume = m_pInstrument->ProcessVolumeEnvelope(m_VolEnvelopePosition, m_KeyOff);
+		m_EnvelopeVolume = m_pInstrument->ProcessVolumeEnvelope(m_InstVolEnvelopePosition, m_KeyOff);
 		m_Changes |= EChange_Volume;
 	}
 
 	// Panning Envelope
 	if (m_pInstrument->m_PanEnvelopeType)
 	{
-		m_EnvelopePanning = m_pInstrument->ProcessPanningEnvelope(m_PanEnvelopePosition, m_KeyOff);
+		m_EnvelopePanning = m_pInstrument->ProcessPanningEnvelope(m_InstPanEnvelopePosition, m_KeyOff);
 		m_Changes |= EChange_Pan;
 	}
 }
@@ -433,8 +454,6 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	m_Effect 		= Note.m_Effect;
 	m_EffectParam 	= Note.m_EffectParam;
 	m_ExtEffect 	= Note.m_ExtEffect;
-	m_VolumeAdd 	= 0; // Used by tremolo
-	m_PeriodAdd 	= 0; // Used by vibrato
 
 	// Update channel instrument
 	if (Note.m_iInstrument != -1)
@@ -593,6 +612,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			DoSampleOffset(int(Note.m_EffectParam) << 8);
 			break;
 
+		case EEffect_MultiRetrig:
+			InitMultiRetrigNote(EffectParam1, EffectParam0);
+			break;
+
 		case EEffect_SetSpeed:
 			if (Note.m_EffectParam <= 0x1F)
 			{
@@ -630,6 +653,14 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			m_pModule->m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
 			break;
 
+		case EEffect_SetEnvelopePosition:
+			if (m_pInstrument)
+			{
+				m_InstVolEnvelopePosition = Min((int)m_EffectParam, m_pInstrument->m_VolEnvelopeTable.Length() - 1);
+				m_InstPanEnvelopePosition = Min((int)m_EffectParam, m_pInstrument->m_PanEnvelopeTable.Length() - 1);
+			}
+			break;
+
 		case EEffect_PatternJump:
 			_rPostEffect = EEffect_PatternJump;
 			_rPostEffectParam = Note.m_EffectParam;
@@ -661,8 +692,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 	}
 
-	// Envelopes
-	ProcessEnvelopes();
+	// Instrument properties
+	ProcessInstrument();
 }
 
 // ----------------------------------------------------------------
@@ -671,9 +702,6 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 // ----------------------------------------------------------------
 void CModule::CChannel::ProcessEffect()
 {
-	m_VolumeAdd = 0;
-	m_PeriodAdd = 0;
-
 	// Extended effects
 	switch (m_ExtEffect)
 	{
@@ -748,9 +776,13 @@ void CModule::CChannel::ProcessEffect()
 			DoTremolo();
 			break;
 
-		case EEffect_RetrigNote:
+		case EEffect_Retrig:
 			if (m_EffectParam && m_pModule->m_Tick % m_EffectParam == 0)
-				m_pMixerChannel->SetPosition(0);
+				m_pMixerChannel->ResetPosition();
+			break;
+
+		case EEffect_MultiRetrig:
+			DoMultiRetrig();
 			break;
 
 		case EEffect_NoteDelay:
@@ -763,8 +795,6 @@ void CModule::CChannel::ProcessEffect()
 				m_pMixerChannel->Disable();
 			break;
 	}
-
-	ApplyChanges();
 }
 
 // ----------------------------------------------------------------
@@ -834,6 +864,19 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 
 	if (_Depth)
 		m_VibratoDepth = _Depth << m_pModule->m_EffectAmp;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitMultiRetrigNote
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitMultiRetrigNote(int _Rate, int _Vol)
+{
+	if (_Rate)
+		m_MultiRetrigRate = _Rate;
+
+	if (_Vol)
+		m_MultiRetrigVol = _Vol;
 }
 
 // ----------------------------------------------------------------
@@ -957,6 +1000,73 @@ void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 		m_SampleOffset = _SampleOffset;
 
 	m_pMixerChannel->SetPosition(m_SampleOffset);
+}
+
+// ----------------------------------------------------------------
+// Name:		DoMultiRetrig
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoMultiRetrig()
+{
+	if (!m_MultiRetrigRate)
+		return;
+
+	if (m_pModule->m_Tick % m_MultiRetrigRate == 0)
+	{
+		m_pMixerChannel->ResetPosition();
+
+		if (m_MultiRetrigVol)
+		{
+			switch (m_MultiRetrigVol) 
+			{
+				case 1:
+					m_Volume--;
+					break;
+				case 2:
+					m_Volume -= 2;
+					break;
+				case 3:
+					m_Volume -= 4;
+					break;
+				case 4:
+					m_Volume -= 8;
+					break;
+				case 5:
+					m_Volume -= 16;
+					break;
+				case 6:
+					m_Volume = m_Volume * 2 / 3;
+					break;
+				case 7:
+					m_Volume >>= 1;
+					break;
+				case 9:
+					m_Volume++;
+					break;
+				case 0xA:
+					m_Volume += 2;
+					break;
+				case 0xB:
+					m_Volume += 4;
+					break;
+				case 0xC:
+					m_Volume += 8;
+					break;
+				case 0xD:
+					m_Volume += 16;
+					break;
+				case 0xE:
+					m_Volume = m_Volume * 3 / 2;
+					break;
+				case 0xF:
+					m_Volume <<= 1;
+					break;
+			};
+
+			m_Volume = Clamp(m_Volume, 0, 64);
+			m_Changes |= EChange_Volume;
+		}
+	}
 }
 
 // ----------------------------------------------------------------

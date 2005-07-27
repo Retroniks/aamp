@@ -27,7 +27,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "e:/media/music/mods/new/theland.xm";
+		Song = "songs/ut.xm";
 	else
 		Song = Args[1];
 

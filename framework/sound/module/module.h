@@ -56,8 +56,10 @@ namespace NFramework
 			EEffect_SetPan,
 			EEffect_SetVolume,
 			EEffect_SetGlobalVolume,
+			EEffect_SetEnvelopePosition,
 			EEffect_GlobalVolumeSlide,
-			EEffect_RetrigNote,
+			EEffect_Retrig,
+			EEffect_MultiRetrig,
 			EEffect_NoteDelay,
 			EEffect_NoteCut,
 			EEffect_KeyOff,
@@ -137,6 +139,7 @@ namespace NFramework
 			CInstrument();
 			~CInstrument();
 
+			int							ProcessVibrato(uint16 &, uint16 &);
 			int							ProcessVolumeEnvelope(uint16 &, bool);
 			int							ProcessPanningEnvelope(uint16 &, bool);
 			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
@@ -187,10 +190,11 @@ namespace NFramework
 			void						SetVolume(int);
 			void						SetPan(int);
 
-			void						ProcessEnvelopes();
 			void						ProcessNote(const CNote &, int8 &, uint16 &);
 			void						ProcessEffect();
+			void						ProcessInstrument();
 
+			void						ResetTick();
 			void						ResetPatternRepeat();
 
 		private:
@@ -206,7 +210,7 @@ namespace NFramework
 			void						InitVolumeSlide(int _Speed);
 			void						InitGlobalVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
-			void						InitRetrigNote(int _Rate);
+			void						InitMultiRetrigNote(int _Rate, int _Vol);
 			void						DoPorta(int);
 			void						DoPortaNote();
 			void						DoVolumeSlide();
@@ -216,12 +220,11 @@ namespace NFramework
 			void						DoVibrato();
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
+			void						DoMultiRetrig();
 			int							DoPatternRepeat();
 
 			int							ComputePeriod(int Note, int FineTune);
 			int							ComputeFrequency(int Period);
-
-
 
 			//
 			CModule*					m_pModule;				// Pointer to module
@@ -255,16 +258,20 @@ namespace NFramework
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
 			uint16						m_SampleOffset;
-			uint8						m_RetrigNote;
+			uint8						m_Retrig;
+			uint8						m_MultiRetrigRate;
+			uint8						m_MultiRetrigVol;
 			int16						m_PatternRepeatStart;
 			int16						m_PatternRepeatCount;
 
-			// Envelope
+			// Instrument Envelope & Vibrato
 			bool						m_KeyOff;
 			uint8						m_EnvelopeVolume;
 			int8						m_EnvelopePanning;
-			uint16						m_VolEnvelopePosition;
-			uint16						m_PanEnvelopePosition;
+			uint16						m_InstVolEnvelopePosition;
+			uint16						m_InstPanEnvelopePosition;
+			uint16						m_InstVibPosition;
+			uint16						m_InstVibSweepPosition;
 		};
 
 		//
@@ -299,8 +306,8 @@ namespace NFramework
 		void							Prepare();
 		void							AllocateChannels(int);
 		void							ProcessRow();
-		void							ProcessEffects();
-		void							ProcessEnvelopes();
+		void							ProcessTick();
+		void							ProcessInstrument();
 
 		void							SetBPM(int);
 

@@ -199,7 +199,7 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				case 0x9:
-					_rNote.m_Effect = CModule::EEffect_RetrigNote;
+					_rNote.m_Effect = CModule::EEffect_Retrig;
 					break;
 
 				case 0xA:

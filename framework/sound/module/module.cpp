@@ -308,7 +308,7 @@ void CModule::Player()
 		if (m_Tick == 0)
 			ProcessRow();
 		else
-			ProcessEffects();
+			ProcessTick();
 
 		if (++m_Tick >= m_Speed)
 			m_Tick = 0;
@@ -337,6 +337,8 @@ void CModule::ProcessRow()
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
+		
+		m_Channels[i].ResetTick();
 		m_Channels[i].ProcessNote(Note, PostEffect, PostEffectParam);
 	}
 
@@ -378,14 +380,16 @@ void CModule::ProcessRow()
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessEffects
+// Name:		ProcessTick
 // Description: None
 // ----------------------------------------------------------------
-void CModule::ProcessEffects()
+void CModule::ProcessTick()
 {
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
-		m_Channels[i].ProcessEnvelopes();
+		m_Channels[i].ResetTick();
+		m_Channels[i].ProcessInstrument();
 		m_Channels[i].ProcessEffect();
+		m_Channels[i].ApplyChanges();
 	}
 }

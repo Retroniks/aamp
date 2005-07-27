@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <foo/base/math.h>
 #include "module.h"
 
 using namespace NFramework;
@@ -58,6 +59,53 @@ CModule::CInstrument::CInstrument()
 CModule::CInstrument::~CInstrument()
 {
 	m_Samples.DeleteAndClear();
+}
+
+#include <framework/base/log.h>
+
+// ----------------------------------------------------------------
+// Name:		ProcessVibrato
+// Description: None
+// ----------------------------------------------------------------
+int CModule::CInstrument::ProcessVibrato(uint16 &_rPosition, uint16 &_rSweepPosition)
+{
+	int Depth;
+
+	switch (m_VibType)
+	{
+		// Sine
+		case 0:
+			Depth = 64 * NFoo::sin(_rPosition * (2 * PI / 256.0f));
+			break;
+
+		// Square
+		case 1:
+			Depth = _rPosition < 128 ? 64 : -64;
+			break;
+
+		case 2:
+			Depth = (128 - ((_rPosition + 128) & 0xFF)) >> 1;
+			break;
+
+		case 3:
+			Depth = (128 - (((256 - _rPosition) + 128) & 0xFF)) >> 1;
+			break;
+	}
+
+	Depth *= m_VibDepth;
+
+	// Sweep
+	if (m_VibSweep)
+	{
+		Depth = Depth * _rSweepPosition / m_VibSweep;
+
+		if (_rSweepPosition < m_VibSweep)
+			_rSweepPosition++;
+	}
+
+	_rPosition = (_rPosition + m_VibRate) & 0xFF;
+
+	return Depth >> 6;
 }
 
 // ----------------------------------------------------------------
