@@ -49,6 +49,10 @@ CModule::CInstrument::CInstrument()
 {
 	m_VolEnvelopeType	= 0;
 	m_PanEnvelopeType	= 0;
+	m_VibType			= 0;
+	m_VibRate			= 0;
+	m_VibDepth			= 0;
+	m_VibSweep			= 0;
 	m_VolumeFadeOut		= 0;
 }
 
@@ -60,8 +64,6 @@ CModule::CInstrument::~CInstrument()
 {
 	m_Samples.DeleteAndClear();
 }
-
-#include <framework/base/log.h>
 
 // ----------------------------------------------------------------
 // Name:		ProcessVibrato

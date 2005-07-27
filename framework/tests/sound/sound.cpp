@@ -27,7 +27,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/ut.xm";
+		Song = "songs/term.xm";
 	else
 		Song = Args[1];
 

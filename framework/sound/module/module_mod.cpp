@@ -326,8 +326,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 		if (!LoadSample(_rStream, m_Instruments[i]))
 			return false;
 
-	m_SongLength = _rStream.ReadBE<uint8>();
-	_rStream.ReadBE<uint8>();
+	m_SongLength = Min((int)_rStream.ReadBE<uint8>(), 128);
+	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 
 	// Pattern Order
 	m_PatternOrders.SetLength(128);
