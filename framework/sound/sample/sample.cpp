@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "soundserver.h"
-#include "mixer.h"
+#include <framework/sound/soundserver.h>
+#include <framework/sound/softmixer/mixer.h>
 #include "sample.h"
 
 using namespace NFramework;

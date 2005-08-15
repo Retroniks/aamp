@@ -4,7 +4,7 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/sound/soundserver.h>
-#include <framework/sound/sample.h>
+#include <framework/sound/sample/sample.h>
 #include <framework/sound/module/module.h>
 #include <framework/opengl/device.h>
 #include <cstdio>
@@ -151,7 +151,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/ktp.xm";
+		Song = "d:/media/music/dan nyman/trust.xm";
 	else
 		Song = Args[1];
 

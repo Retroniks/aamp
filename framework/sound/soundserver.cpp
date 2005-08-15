@@ -8,11 +8,9 @@
 #include <framework/base/log.h>
 #include <framework/math/math.h>
 #include <framework/sound/portaudio/portaudio.h>
+#include "softmixer/mixer.h"
 #include "module/module.h"
 #include "soundserver.h"
-#include "config.h"
-#include "sample.h"
-#include "mixer.h"
 
 using namespace NFramework;
 

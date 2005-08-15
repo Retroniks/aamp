@@ -9,8 +9,6 @@
 #include <framework/sound/soundserver.h>
 #include "module.h"
 
-#include "../mixer.h"
-
 using namespace NFramework;
 
 //
