@@ -488,7 +488,7 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 	for (int i = 0; i < _NumVoices; i++)
 		if (_pVoices[i].m_Enabled)
 		{
-/*
+#ifdef ENABLE_ZEROVOL_OPT
 #ifdef ENABLE_RAMPING
 			if (!_pVoices[i].m_Ramping && !_pVoices[i].m_Volume)
 			{
@@ -502,7 +502,7 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 				continue;
 			}
 #endif
-*/
+#endif
 
 			pOutput = _pOutput;
 
@@ -529,7 +529,8 @@ void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 	for (int i = 0; i < _NumVoices; i++)
 		if (_pVoices[i].m_Enabled)
 		{
-/*
+
+#ifdef ENABLE_ZEROVOL_OPT
 #ifdef ENABLE_RAMPING
 			if (!_pVoices[i].m_Ramping && !_pVoices[i].m_Volume)
 			{
@@ -543,7 +544,7 @@ void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 				continue;
 			}
 #endif
-*/
+#endif
 			pOutput = _pOutput;
 
 			for (int j = 0; j < _Length; j += 2)

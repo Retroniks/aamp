@@ -124,6 +124,16 @@ namespace NFramework
 		};
 
 		//
+		// Pattern
+		//
+		class CPattern
+		{
+		public:
+			TStaticVector<CNote>		m_Notes;
+			uint8						m_Length;
+		};
+
+		//
 		// 16-bit Sample
 		//
 		class CSample
@@ -298,16 +308,6 @@ namespace NFramework
 			uint16						m_InstVibSweepPosition;
 		};
 
-		//
-		// Pattern
-		//
-		class CPattern
-		{
-		public:
-			TStaticVector<CNote>		m_Notes;
-			uint8						m_Length;
-		};
-
 		friend class					CChannel;
 
 		CModule();
@@ -357,7 +357,7 @@ namespace NFramework
 		uint8							m_GlobalVolume;		// Current Global Volume
 		int16							m_CurrentRow;		// Current Row
 		int16							m_CurrentPattern;	// Current Pattern
-		int16							m_PatternCounter;	// Current Position in m_PatternOrders
+		int16							m_SongPosition;			// Current Position in m_PatternOrders
 		int16							m_SongLength;		// Length of Song
         
         // Effects

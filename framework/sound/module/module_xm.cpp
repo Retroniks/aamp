@@ -733,7 +733,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(Speed);
 	_rStream.ReadLE(BPM);
 
-	// Only linear periods
+	// Period scale
 	if (Flags & 1)
 		m_PeriodScale = EPeriodScale_Linear;
 	else
@@ -742,7 +742,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
 	m_SongLength = SongLength;
-	
+
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 
@@ -766,6 +766,12 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	{
 		if (!LoadPattern(_rStream, m_Patterns[i], NumChannels))
 			return false;
+	}
+
+	for (int i = NumPatterns; i < NumRealPatterns; i++)
+	{
+		m_Patterns[i].m_Length = 64;
+		m_Patterns[i].m_Notes.SetLength(64 * NumChannels);
 	}
 
 	// Load Instruments

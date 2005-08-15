@@ -9,5 +9,6 @@
 
 #define ENABLE_INTERPOLATION
 #define ENABLE_RAMPING
+#define ENABLE_ZEROVOL_OPT
 
 #endif

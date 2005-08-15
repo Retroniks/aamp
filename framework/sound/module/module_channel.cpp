@@ -211,8 +211,18 @@ void CModule::CChannel::ResetInstrument()
 // ----------------------------------------------------------------
 void CModule::CChannel::ResetTick()
 {
-	m_VolumeAdd = 0;
-	m_PeriodAdd = 0;
+	if (m_VolumeAdd)
+	{
+		m_VolumeAdd = 0;
+		m_Changes |= EChange_Volume;
+	}
+
+
+	if (m_PeriodAdd)
+	{
+		m_PeriodAdd = 0;
+		m_Changes |= EChange_Period;
+	}
 }
 
 // ----------------------------------------------------------------

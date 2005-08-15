@@ -151,7 +151,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/dd8bit.xm";
+		Song = "songs/ktp.xm";
 	else
 		Song = Args[1];
 
@@ -191,7 +191,7 @@ int32 FooMain(char *_pCommandLine)
 	while (NFoo::NCore::UpdateAndPump())
 	{
 		Draw(0);
-		NFoo::Sleep(1);
+		NFoo::Sleep(10);
 	}
 
 	SafeDelete(pSoundServer);

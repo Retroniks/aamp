@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
 #include <framework/sound/soundserver.h>
 #include <framework/sound/mixer.h>
 #include "module.h"
@@ -63,9 +62,6 @@ void CModule::Prepare()
 	for (int i = 0; i < m_SongLength; i++)
 	{
 		int iPattern = m_PatternOrders[i];
-
-		if (iPattern >= m_Patterns.Length())
-			break;
 
 		CPattern &rPattern = m_Patterns[iPattern];
 
@@ -169,7 +165,7 @@ void CModule::Start()
 		m_Tick = 0;
 		m_CurrentRow = 0;
 		m_CurrentPattern = m_PatternOrders[0];
-		m_PatternCounter = 0;
+		m_SongPosition = 0;
 		m_PatternDelay = 0;
 
 		for (int i = 0; i < m_Channels.Length(); i++)
@@ -208,11 +204,11 @@ void CModule::SetBPM(int BPM)
 void CModule::NextPattern()
 {
 	// End of song?
-	if (++m_PatternCounter >= m_Patterns.Length())
+	if (++m_SongPosition >= m_SongLength)
 		Stop();
 
 	m_CurrentRow = 0;
-	m_CurrentPattern = m_PatternOrders[m_PatternCounter];
+	m_CurrentPattern = m_PatternOrders[m_SongPosition];
 
 	if (!m_Patterns.IsValidIndex(m_CurrentPattern))
 		Stop();
@@ -283,8 +279,8 @@ void CModule::ProcessRow()
 			if (PostEffectParam < m_SongLength)
 			{
 				m_CurrentRow = 0;
-				m_PatternCounter = PostEffectParam;
-				m_CurrentPattern = m_PatternOrders[m_PatternCounter];
+				m_SongPosition = PostEffectParam;
+				m_CurrentPattern = m_PatternOrders[m_SongPosition];
 			}
 			break;
 
