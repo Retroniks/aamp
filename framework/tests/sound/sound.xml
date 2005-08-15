@@ -17,7 +17,7 @@
 		<subproject file="{path.foolib}/ext/loader/tga/tga.xml"/>
 		<subproject file="{path.foolib}/ext/loader/png/png.xml"/>
 		<subproject file="{path.foolib}/ext/loader/jpeg/jpeg.xml"/>
-		<subproject file="../../framework_lite.xml"/>
+		<subproject file="../../framework.xml"/>
 		<subproject file="../../sound/sound.xml"/>
 	</set>
 

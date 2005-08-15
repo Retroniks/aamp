@@ -8,11 +8,10 @@
 #define _FRAMEWORK_MIXER_
 
 #include <foo/base/base.h>
+#include "config.h"
 
 namespace NFramework
 {
-	class CSoundSource;
-
 	//
 	// Mixer Channel
 	//
@@ -24,24 +23,23 @@ namespace NFramework
 		CMixerChannel();
 		void				Enable();
 		void				Disable();
-		void				TriggSound(const CSoundSource &);
 
 		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
 		void				SetLoopStart(int l);
 		void				SetLoopEnd(int l);
-		void				SetData(int16 *_pData, int _Length);
+		void				SetData(const int16 *_pData0, const int16 *_pData1, int _Length);
 		void				SetPosition(uint32);
 		void				SetFrequency(uint32);
 		void				SetVolume(int);
 		void				SetPan(int);
 
-		void				ResetPosition()															{ m_Position = 0; }
+		void				ResetPosition();
 		bool				IsEnabled()														const	{ return m_Enabled; }
 
-		void				ReadMonoData(int16 &);
-		void				ReadStereoData(int16 &, int16 &);
-		int32				GetDataPosition() { return m_Position >> 16; }
+		void				GetMonoData(int16 &);
+		void				GetStereoData(int16 &, int16 &);
+		int32				GetPosition() const;
 		void				Advance();
 
 	private:
@@ -56,9 +54,20 @@ namespace NFramework
 		int64				m_Position;
 		int32				m_Speed;
 
+#ifdef ENABLE_RAMPING
+		void				EnableRamping();
+		void				EnableRetrigRamping();
+
+		// Ramping
+		bool				m_Ramping;
+		uint8				m_RampStep;
+		int16				m_LastLOutput;
+		int16				m_LastROutput;
+#endif
+
         // Data
 		uint32				m_DataLength;
-		const int16*		m_pData;
+		const int16*		m_pData[2];
 
 		// Internal
 		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
@@ -69,7 +78,7 @@ namespace NFramework
 	};
 
 	//
-	// Mixer
+	// Softare Mixer
 	//
 	class CMixer
 	{

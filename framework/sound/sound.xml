@@ -3,30 +3,42 @@
 
 	<workspace base="Framework">
         <group name="Sound">
-   			<file name="config.h"/>
+			<file name="wav.h"/>
+			<file name="config.h"/>
 			<file name="mixer.h"/>
 			<file name="mixer.cpp"/>
    			<file name="sample.h"/>
 			<file name="sample.cpp"/>
+			<file name="memorysample.cpp"/>
+			<file name="streamsample.cpp"/>
 			<file name="soundserver.h"/>
 			<file name="soundserver.cpp"/>
    			<file name="module/module.h"/>
 			<file name="module/module.cpp"/>
+			<file name="module/module_mod.cpp"/>
+			<file name="module/module_s3m.cpp"/>
 			<file name="module/module_xm.cpp"/>
 			<file name="module/module_load.cpp"/>
-			<file name="module/module_mod.cpp"/>
 			<file name="module/module_channel.cpp"/>
 			<file name="module/module_instrument.cpp"/>
 		</group>
 	</workspace>
 
+	<set name="subprojects">
+		<subproject file="../utils/ogg/ogg.xml"/>
+		<subproject file="../utils/vorbis/vorbis.xml"/>
+	</set>
+
 	<set name="sourcefiles">
 		<file name="mixer.cpp"/>
 		<file name="sample.cpp"/>
+		<file name="memorysample.cpp"/>
+		<file name="streamsample.cpp"/>
 		<file name="soundserver.cpp"/>
 		<file name="module/module.cpp"/>
-		<file name="module/module_xm.cpp"/>
 		<file name="module/module_mod.cpp"/>
+		<file name="module/module_s3m.cpp"/>
+		<file name="module/module_xm.cpp"/>
 		<file name="module/module_load.cpp"/>
 		<file name="module/module_channel.cpp"/>
 		<file name="module/module_instrument.cpp"/>
@@ -54,6 +66,7 @@
 	</link>
 
 	<chain name="build">
+		<input>subprojects</input>
 		<input>touchobj</input>
 		<input>lib.sound</input>
 

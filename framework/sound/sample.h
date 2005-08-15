@@ -9,6 +9,7 @@
 
 #include <foo/base/base.h>
 #include <framework/func/staticvector.h>
+#include "soundserver.h"
 
 namespace NFoo
 {
@@ -53,7 +54,10 @@ namespace NFramework
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
 
 	private:
-		TStaticVector<int16>	m_Data;
+		void					DoPadding();
+
+		uint32					m_DataLength;
+		int16*					m_pData[2];
 	};
 
 	//
@@ -75,10 +79,16 @@ namespace NFramework
 		void					Poll();
 
 	private:
+		void					DoPadding();
+		void					FillFirstHalf();
+		void					FillSecondHalf();
+
 		uint8					m_BufferToFill;
 		NFoo::CInputStream*		m_pStream;
-		int16*					m_pData;
+		int16*					m_pData[2];
 		uint32					m_BufferFillBytes;
+
+		int16*					m_pTempBuffer;
 	};
 }
 

@@ -5,9 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/string.h>
-#include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
+#include <framework/func/string.h>
 #include <framework/sound/soundserver.h>
 #include "module.h"
 
@@ -45,6 +45,15 @@ bool CMODFormat::CanHandle(const NFoo::CMime &_Mime)
 }
 
 // ----------------------------------------------------------------
+// Name:		Load
+// Description: None
+// ----------------------------------------------------------------
+bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+{
+	return _rModule.LoadMOD(_rStream);
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
@@ -52,9 +61,6 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 {
 	// All mod-instruments has one sample
 	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-
-	NFoo::MemorySet(_rInstrument.m_SampleTable, 0, 96);
-
 	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
 
 	//
@@ -72,7 +78,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	_rStream.ReadBE(LoopStart);
 	_rStream.ReadBE(LoopLength);
 
-	// Assign
+    // Assign
 	rSample.m_Valid = true;
 	rSample.m_FineTune = FineTune & 0xF;
 	rSample.m_Volume = Volume;
@@ -82,6 +88,9 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	rSample.m_pData = new int16 [rSample.m_DataLength + 1];
 	rSample.m_RelativeNote = 0;
 	rSample.m_Pan = 128;
+
+	if (rSample.m_DataLength == 0)
+		rSample.m_Valid = false;
 
 	if (rSample.m_LoopEnd > rSample.m_DataLength)
 		rSample.m_LoopEnd = rSample.m_DataLength;
@@ -102,10 +111,10 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 }
 
 // ----------------------------------------------------------------
-// Name:		ConvertModEffectToInternal
+// Name:		TranslateEffects
 // Description: None
 // ----------------------------------------------------------------
-static void ConvertModEffectToInternal(CModule::CNote &_rNote)
+static void TranslateEffects(CModule::CNote &_rNote)
 {
 	if (_rNote.m_Effect == 0 && _rNote.m_EffectParam == 0)
 	{
@@ -147,9 +156,9 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 			_rNote.m_Effect = CModule::EEffect_Tremolo;
 			break;
 
-//		case 0x8:
-//			_rNote.m_Effect = CModule::EEffect_SetPan;
-//			break;
+		case 0x8:
+			_rNote.m_Effect = CModule::EEffect_SetPan;
+			break;
 
 		case 0x9:
 			_rNote.m_Effect = CModule::EEffect_SampleOffset;
@@ -183,11 +192,11 @@ static void ConvertModEffectToInternal(CModule::CNote &_rNote)
 					break;
 
 				case 0x1:
-					_rNote.m_Effect = CModule::EEffect_FineSlideUp;
+					_rNote.m_Effect = CModule::EEffect_FinePortaUp;
 					break;
 
 				case 0x2:
-					_rNote.m_Effect = CModule::EEffect_FineSlideDown;
+					_rNote.m_Effect = CModule::EEffect_FinePortaDown;
 					break;
 
 				case 0x5:
@@ -254,8 +263,6 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	_rStream.Seek(1080);
 	_rStream.Read(Signature, 4);
 
-	// FIXME: add support conditions for 10CH - 32CH mods
-
 	if (!NFoo::StringCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
@@ -284,17 +291,17 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 		NumSamples = 31;
 		NumChannels = 8;
 	}
-	else if(!NFoo::StringCompare(Signature, "10CH", 4))
+	else if(!NFoo::StringCompare(Signature + 2, "CH", 2))
 	{
-		// 10 channels, 31 instruments
+		// 10CH - 32CH, 31 instruments
+		Signature[2] = 0;
+		int Channels = CString(Signature).ToInt();
+
+		if (Channels < 10 || Channels > 32)
+			return false;
+
 		NumSamples = 31;
-		NumChannels = 10;
-	}
-	else if(!NFoo::StringCompare(Signature, "12CH", 4))
-	{
-		// 12 channels, 31 instruments
-		NumSamples = 31;
-		NumChannels = 12;
+		NumChannels = Channels;
 	}
 	else
 	{
@@ -306,25 +313,19 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 
-	m_Channels[0].SetPan(-64);
-	m_Channels[1].SetPan(-64);
-	m_Channels[2].SetPan( 64);
-	m_Channels[3].SetPan( 64);
-
 	// Song Name
-	int8 Name[21] = { 0 };
-
-	_rStream.Seek(0);
-	_rStream.Read(Name, 20);
-
-	m_Name = Name;
+	_rStream.Seek(20);
 
 	// Samples
 	m_Instruments.SetLength(NumSamples);
 
 	for (int i = 0; i < m_Instruments.Length(); i++)
+	{
 		if (!LoadSample(_rStream, m_Instruments[i]))
 			return false;
+
+		m_Instruments[i].m_Valid = m_Instruments[i].m_Samples[0]->m_Valid;
+	}
 
 	m_SongLength = Min((int)_rStream.ReadBE<uint8>(), 128);
 	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
@@ -367,10 +368,10 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 			rNote.m_EffectParam = Bytes[3];
 			rNote.m_ExtEffect = -1; // Volume column note used in mod
 
-			// Convert effects
-			ConvertModEffectToInternal(rNote);
+			// Trabslate effects
+			TranslateEffects(rNote);
 
-			// Convert amiga period to note
+			// Convert amiga periods to notes
 			if (rNote.m_Note > 0)
 			{
 				int Note = -1;
@@ -382,10 +383,14 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 						break;
 					}
 
-				if (Note != -1)
-					rNote.m_Note = Note;
-				else
+				if (Note == -1)
+				{
+					// FIXME: no note found (FastTracker MOD)
 					CLog::Write("  *** warning: no matching note found for period '%d'\n", rNote.m_Note);
+					return false;
+				}
+				else
+					rNote.m_Note = Note;
 			}
 			else
 				rNote.m_Note = -1;
@@ -395,36 +400,40 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	// Sample Data
 	for (int i = 0; i < m_Instruments.Length(); i++)
 	{
+		int8 Data;
+
 		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_DataLength; j++)
 		{
-			int8 Data;
 			_rStream.Read(&Data, 1);
-
-			m_Instruments[i].m_Valid = true;
 			m_Instruments[i].m_Samples[0]->m_pData[j] = Data << 8;
 		}
 	}
-
-	// Prepare module (remove invalid notes etc)
-	Prepare();
 
 	m_InitialSpeed = 6;
 	m_InitialBPM = 125;
 	m_Mode = EMode_ProTracker;
 	m_PeriodScale = EPeriodScale_Amiga;
-	m_EffectAmp = 0;
+
+	// Prepare module (remove invalid notes etc)
+	Prepare();
+
+	// Set channel panning
+	for (int i = 0; i < m_Channels.Length(); i += 4)
+	{
+		m_Channels[i].SetPan(0);
+
+		if (i+1 < m_Channels.Length())
+			m_Channels[i+1].SetPan(255);
+
+		if (i+2 < m_Channels.Length())
+			m_Channels[i+2].SetPan(255);
+
+		if (i+3 < m_Channels.Length())
+			m_Channels[i+3].SetPan(0);
+	}
 
 	m_Loaded = true;
 	m_Playing = false;
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		Load
-// Description: None
-// ----------------------------------------------------------------
-bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
-{
-	return _rModule.LoadMOD(_rStream);
 }

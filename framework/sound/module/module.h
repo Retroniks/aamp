@@ -8,7 +8,6 @@
 #define _FRAMEWORK_MODULE_
 
 #include <foo/func/classregistry.h>
-#include <framework/func/string.h>
 #include <framework/func/staticvector.h>
 
 namespace NFoo
@@ -30,20 +29,24 @@ namespace NFramework
 	public:
 		enum
 		{
-			ENote_KeyOff				= 0xFF,
+			ENote_KeyOff				= 0x100,
+			ENote_Cut,
 
 			// Effect column
 			EEffect_Arpeggio			= 0,
 			EEffect_PortaNote,
 			EEffect_PortaUp,
 			EEffect_PortaDown,
-			EEffect_FineSlideUp,
-			EEffect_FineSlideDown,
+			EEffect_FinePortaUp,
+			EEffect_FinePortaDown,
+			EEffect_ExtraFinePortaUp,
+			EEffect_ExtraFinePortaDown,
 			EEffect_VolumeSlide,
 			EEffect_VolumeSlide_PortaNote,
 			EEffect_VolumeSlide_Vibrato,
 			EEffect_FineVolumeSlideUp,
 			EEffect_FineVolumeSlideDown,
+			EEffect_PanSlide,
 			EEffect_Vibrato,
 			EEffect_Tremolo,
 			EEffect_SampleOffset,
@@ -71,6 +74,10 @@ namespace NFramework
 			EExtEffect_VolumeSlideDown,
 			EExtEffect_FineVolumeSlideUp,
 			EExtEffect_FineVolumeSlideDown,
+			EExtEffect_PanSlideLeft,
+			EExtEffect_PanSlideRight,
+			EExtEffect_SetVibratoSpeed,
+			EExtEffect_Vibrato,
 			EExtEffect_PortaNote,
 
 			// Instrument envelopes (XM only)
@@ -86,7 +93,8 @@ namespace NFramework
 			EPeriodScale_Linear,
 			
 			EMode_ProTracker			= 0,
-			EMode_FastTracker
+			EMode_FastTracker,
+			EMode_ScreamTracker
 		};
 
 		//
@@ -95,12 +103,20 @@ namespace NFramework
 		class CNote
 		{
 		public:
+			CNote()
+			{
+				m_Note = -1;
+				m_iInstrument = -1;
+				m_Effect = -1;
+				m_ExtEffect = -1;
+			}
+
 			uint8						EffectParam() const { return m_EffectParam; }
 			uint8						EffectParam0() const { return m_EffectParam >> 4; }
 			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
 
-			int16						m_iInstrument;
 			int16						m_Note;
+			int16						m_iInstrument;
 			int8						m_Effect;
 			uint8						m_EffectParam;
 			int8						m_ExtEffect;
@@ -120,7 +136,7 @@ namespace NFramework
 
 			bool						m_Valid;
 			int8						m_RelativeNote;
-			int8						m_FineTune;			// Value depends on mod type
+			int16						m_FineTune;			// Value depends on mod type
 			uint8						m_Pan;				// 0 - 255
 			uint8						m_Volume;			// 0 - 64
 			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
@@ -144,6 +160,8 @@ namespace NFramework
 			int							ProcessPanningEnvelope(uint16 &, bool);
 			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
 
+			bool						HasEnvelopes() const { return m_VolEnvelopeType > 0; }
+
 			//
 			bool						m_Valid;
 
@@ -164,6 +182,7 @@ namespace NFramework
 			uint16						m_PanLoopStart;
 			uint16						m_PanLoopEnd;
 
+			// Volume Fade Out
 			uint16						m_VolumeFadeOut;
 
 			// Vibrato
@@ -200,22 +219,24 @@ namespace NFramework
 		private:
 			void						ResetNote();			// When note number
 			void						ResetInstrument();		// When instrument number
-			void						TriggSample();			// "Key down"
-			void						KeyOff();				// "Key up"
+			void						TriggSample();			//
 			void						SetSample(CSample *);	// Assign sample parameters to channel
 
 			// *** Effects ***
 			void						InitPorta(int _Speed);
 			void						InitPortaNote(int _Period, int _Speed);
-			void						InitVolumeSlide(int _Speed);
+			void						InitVolumeSlide(int _Speed, bool _RememberLast);
+			void						InitPanSlide(int _Speed);
 			void						InitGlobalVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
 			void						InitMultiRetrigNote(int _Rate, int _Vol);
 			void						DoPorta(int);
 			void						DoPortaNote();
+			void						DoFinePorta(int);
+			void						DoExtraFinePorta(int);
 			void						DoVolumeSlide();
+			void						DoPanSlide();
 			void						DoGlobalVolumeSlide();
-			void						DoFineSlide(int);
 			void						DoFineVolumeSlide(int);
 			void						DoVibrato();
 			void						DoTremolo();
@@ -231,17 +252,18 @@ namespace NFramework
 			CMixerChannel*				m_pMixerChannel;		// Pointer to a internal channel
 			uint8						m_Changes;				// Changes made in a tick (period, volume, pan)
 
-			CInstrument*				m_pInstrument;			// Last used instrument
-			CSample*					m_pSample;				// Last used sample
-			uint8						m_Note;					// Last played note
+			int16						m_iInstrument;			// Last instrument number
+			CInstrument*				m_pActiveInstrument;	// Active instrument
+			CSample*					m_pActiveSample;		// Active sample
+			int16						m_Note;					// Last played note
 			int16						m_Period;				// Current channel period
-			int8						m_Volume;				// Current channel volume
-			uint8						m_Pan;					// Current channel pan
+			int8						m_Volume;				// Current channel volume (0 - 64)
+			uint8						m_Pan;					// Current channel pan (0 - 255)
 
 			int8						m_Effect;				// Effect column
 			uint8						m_EffectParam;			// Effect param
-			int8						m_ExtEffect;			// Volume column in .xm
-			uint8						m_ExtEffectParam;		// Volume column effect param
+			int8						m_ExtEffect;			// Volume column (.xm)
+			uint8						m_ExtEffectParam;		// Volume column effect param (.xm)
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 			int8						m_VolumeAdd;			// Used by tremolo
 			int16						m_PeriodAdd;			// Used by vibrato
@@ -250,10 +272,12 @@ namespace NFramework
 			int16						m_PortaSpeed;
 			int16						m_PortaNote;
 			int16						m_PortaNoteSpeed;
+			int8						m_FinePortaSpeed;
+			int8						m_ExtraFinePortaSpeed;
 			int16						m_VolumeSlideSpeed;
-			int16						m_GlobalVolumeSlideSpeed;
-			int8						m_FineSlideSpeed;
 			int8						m_FineVolumeSlideSpeed;
+			int16						m_PanSlideSpeed;
+			int16						m_GlobalVolumeSlideSpeed;
 			uint8						m_VibratoSpeed;
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
@@ -291,6 +315,7 @@ namespace NFramework
 
 		bool							Load(NFoo::CInputStream &);		// Loads any supported format
 		bool							LoadMOD(NFoo::CInputStream &);	// Loads a .mod module
+		bool							LoadS3M(NFoo::CInputStream &);	// Loads a .s3m module
 		bool							LoadXM(NFoo::CInputStream &);	// Loads a .xm module
 
 		void							Start();						// Start playing
@@ -298,8 +323,8 @@ namespace NFramework
 		void							NextPattern();					// Jump to next pattern
 		void							Player();						// Player code
 
-		const CString&					Name()												const	{ return m_Name; }
 		bool							Loaded()											const	{ return m_Loaded; }
+		bool							Playing()											const	{ return m_Playing; }
 		int								TickFrequency()										const	{ return m_TickFrequency; }
 
 	private:
@@ -314,7 +339,6 @@ namespace NFramework
 		//
 		bool							m_Loaded;
         bool							m_Playing;
-		CString							m_Name;
 		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
@@ -323,7 +347,6 @@ namespace NFramework
         // Tracker specializations
 		int8							m_Mode;				// Tracker Emulate Mode
 		int8							m_PeriodScale;		// Linear, Amiga
-        int8							m_EffectAmp; 		// 0 for .mod, 2 for .xm
 
         // Song
 		uint8							m_InitialSpeed;		// Initial Speed

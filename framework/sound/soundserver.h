@@ -32,7 +32,7 @@ namespace NFramework
 		int8					m_Channel;
 
 		uint32					m_DataLength;
-		const int16*			m_pData;
+		const int16*			m_pData[2];
 	};
 
 	//

@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/func/stream.h>
+#include <framework/func/vector.h>
 #include "module.h"
 
 using namespace NFramework;
@@ -24,9 +25,9 @@ namespace
 			if(m_Formats.Empty())
 				Load();
 
-			for(int32 i = 0; i < m_Formats.Length(); i++)
+			for (int i = 0; i < m_Formats.Length(); i++)
 			{
-				if(m_Formats[i]->CanHandle(rMime))
+				if (m_Formats[i]->CanHandle(rMime))
 					return m_Formats[i];
 			}
 
@@ -41,11 +42,11 @@ namespace
 			NFoo::TDynamicArray<NFoo::NClassRegistry::CHandle*> Handles;
 			NFoo::NClassRegistry::FindHandleByTag("moduleformat", Handles);
 
-			for(int32 i = 0; i < Handles.Len(); i++)
+			for (int i = 0; i < Handles.Len(); i++)
 			{
 				CModuleFormat *pFormat = (CModuleFormat*)NFoo::NClassRegistry::CreateByHandle(Handles[i]);
 
-				if(pFormat)
+				if (pFormat)
 					m_Formats.InsertLast(pFormat);
 			}
 		}

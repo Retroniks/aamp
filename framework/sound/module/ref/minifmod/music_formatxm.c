@@ -818,7 +818,7 @@ void FMUSIC_UpdateXMNote(FMUSIC_MODULE *mod)
 				cptr->period = FMUSIC_XM_GetAmigaPeriod(cptr->realnote, sptr->finetune);
 #endif
 			}
-			
+
 			// frequency only changes if there are no portamento effects
 			if (!porta)
 				cptr->freq = cptr->period;
