@@ -3,6 +3,8 @@
 
 	<workspace base="Framework">
         <group name="Sound">
+			<file name="utils.h"/>
+			<file name="utils.cpp"/>
 			<file name="soundserver.h"/>
 			<file name="soundserver.cpp"/>
 			<file name="softmixer/config.h"/>
@@ -30,6 +32,7 @@
 	</set>
 
 	<set name="sourcefiles">
+		<file name="utils.cpp"/>
 		<file name="soundserver.cpp"/>
 		<file name="softmixer/mixer.cpp"/>
 		<file name="sample/sample.cpp"/>

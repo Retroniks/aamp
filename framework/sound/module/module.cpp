@@ -91,6 +91,7 @@ void CModule::Prepare()
 			// Note but no instrument number
 			else if (iInstrument == -1 && Note != -1)
 			{
+				/*
 				if (Note != ENote_KeyOff)
 				{
 					if (!m_Instruments.IsValidIndex(LastInst[iChannel]) || !m_Instruments[LastInst[iChannel]].m_Valid)
@@ -104,6 +105,7 @@ void CModule::Prepare()
 						rPattern.m_Notes[j].m_Note = ENote_Cut;
 					}
 				}
+				*/
 			}
 			// Note and instrument number
 			else if (iInstrument != -1 && Note != -1)

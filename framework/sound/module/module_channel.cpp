@@ -274,8 +274,11 @@ void CModule::CChannel::SetPan(int _Pan)
 // ----------------------------------------------------------------
 void CModule::CChannel::TriggSample()
 {
-//	if (m_pActiveSample->m_Valid == false)
-//		return ;
+	if (m_pActiveSample->m_Valid == false)
+	{
+		StopSample();
+		return;
+	}
 
 	m_pMixerChannel->Enable();
 }

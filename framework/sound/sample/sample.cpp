@@ -10,10 +10,6 @@
 
 using namespace NFramework;
 
-namespace
-{
-}
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -26,10 +22,19 @@ ISample::ISample()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPan
+// Name:		AlterPan
 // Description: None
 // ----------------------------------------------------------------
-void ISample::SetPan(int8 _Pan)
+void ISample::AlterPan(int8 _Pan)
 {
 	m_pChannel->SetPan(_Pan);
+}
+
+// ----------------------------------------------------------------
+// Name:		AlterVolume
+// Description: None
+// ----------------------------------------------------------------
+void ISample::AlterVolume(uint8 _Volume)
+{
+	m_pChannel->SetVolume(_Volume);
 }

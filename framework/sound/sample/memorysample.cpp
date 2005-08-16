@@ -49,6 +49,26 @@ void CMemorySample::DoPadding()
 }
 
 // ----------------------------------------------------------------
+// Name:		EnableLooping
+// Description: None
+// ----------------------------------------------------------------
+void CMemorySample::EnableLooping(int32 _Start, int32 _End)
+{
+	if (_Start == -1)
+	{
+		m_SoundSource.m_LoopStart = 0;
+		m_SoundSource.m_LoopEnd = m_DataLength;
+	}
+	else
+	{
+		m_SoundSource.m_LoopStart = _Start;
+		m_SoundSource.m_LoopEnd = _End;
+	}
+
+	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Loop;
+}
+
+// ----------------------------------------------------------------
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------

@@ -701,7 +701,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 {
 	if (_rStream.IsReady() == false)
 		return false;
-	
+
 	// ID Text
 	int8 ID[18] = { 0 };
 	_rStream.Read(ID, 17);
@@ -722,7 +722,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	uint16 SongLength, RestartPosition;
 	uint16 NumChannels, NumPatterns, NumInstruments;
 	uint16 Flags, Speed, BPM;
-	
+
 	_rStream.ReadLE(MainHeaderSize);
 	_rStream.ReadLE(SongLength);
 	_rStream.ReadLE(RestartPosition);

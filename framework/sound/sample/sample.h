@@ -31,7 +31,8 @@ namespace NFramework
 		virtual void Play(uint8 _Volume = 128, int8 _Panning = 0) pure;
 		virtual void Poll() { }
 
-		void					SetPan(int8);
+		void					AlterPan(int8);
+		void					AlterVolume(uint8);
 
 	protected:
 		CMixerChannel*			m_pChannel;
@@ -52,6 +53,7 @@ namespace NFramework
 		bool					LoadRAW(const int16 *, uint32);
 
 		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
+		void					EnableLooping(int32 _Start = -1, int32 _End = -1);
 
 	private:
 		void					DoPadding();
