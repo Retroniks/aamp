@@ -204,6 +204,8 @@ bool CSoundServer_PortAudio::Halt()
 	if (m_Started == false)
 		return false;
 
+	m_pModule = 0x0;
+
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();

@@ -59,12 +59,12 @@ namespace
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::Load(NFoo::CInputStream &_rStream)
+bool CModule::Load(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 {
 	CModuleFormat *pFormat = g_FormatHandler.GetFormat(_rStream.GetMime());	
 
 	if (!pFormat)
 		return false;
 
-	return pFormat->Load(_rStream, *this);
+	return pFormat->Load(_rStream, *this, _pModuleInfo);
 }

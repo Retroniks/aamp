@@ -217,7 +217,6 @@ void CModule::CChannel::ResetTick()
 		m_Changes |= EChange_Volume;
 	}
 
-
 	if (m_PeriodAdd)
 	{
 		m_PeriodAdd = 0;
@@ -398,7 +397,7 @@ void CModule::CChannel::ApplyChanges()
 		else
 			ChannelVolume = m_Volume;
 
-		int FinalVolume = uint64(m_FadeOutVolume) * uint64(m_EnvelopeVolume) * uint64(m_pModule->m_GlobalVolume) * ChannelVolume >> 26;
+		int FinalVolume = uint64(uint32(m_pModule->m_MasterVolume) * uint32(m_pModule->m_GlobalVolume)) * uint64(uint32(m_FadeOutVolume) * uint32(m_EnvelopeVolume)) * ChannelVolume >> 32;
 		m_pMixerChannel->SetVolume(FinalVolume);
 	}
 
@@ -1027,13 +1026,14 @@ void CModule::CChannel::InitMultiRetrigNote(int _Rate, int _Vol)
 	if (_Vol)
 		m_MultiRetrigVol = _Vol;
 }
-
+#include <framework/base/log.h>
 // ----------------------------------------------------------------
 // Name:		DoPorta
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CChannel::DoPorta(int _Amount)
 {
+	// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
 	m_Period += m_PortaSpeed;
 
 	if (m_Period < 1)

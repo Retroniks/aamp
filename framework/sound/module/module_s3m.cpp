@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef NO_S3M_SUPPORT_AT_THE_MOMENT
+
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/sound/soundserver.h>
@@ -284,3 +286,5 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
 
 	return true;
 }
+
+#endif

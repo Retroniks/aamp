@@ -27,6 +27,9 @@ namespace NFramework
 	private:
 		bool	CheckStatus();
 
+		int16	m_Width;
+		int16	m_Height;
+
 		uintr	m_hFrameBuffer;
 		uintr	m_hColorBuffer;
 		uintr	m_hDepthBuffer;

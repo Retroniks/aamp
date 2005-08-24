@@ -51,7 +51,6 @@ CDevice::~CDevice()
 // ----------------------------------------------------------------
 bool CDevice::Init(int _Width,int _Height)
 {
-	glewExperimental = true;
 	glewInit();
 
 	if (!glewIsSupported("GL_ARB_multitexture"))

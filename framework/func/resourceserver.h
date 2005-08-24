@@ -21,6 +21,7 @@ namespace NFramework
 	class ITexture;
 	class CTexture;
 	class CAnimatedTexture;
+	class CMemorySample;
 
 	//
 	// Resource Server
@@ -29,14 +30,20 @@ namespace NFramework
 	{
 		struct STexture
 		{
-			CString m_Name;
-			CTexture *m_pTexture;
+			CString				m_Name;
+			CTexture*			m_pTexture;
 		};
 
 		struct SAnimTexture
 		{
-			CString	m_Name;
-			CAnimatedTexture *m_pTexture;
+			CString				m_Name;
+			CAnimatedTexture*	m_pTexture;
+		};
+
+		struct SSound
+		{
+			CString				m_Name;
+			CMemorySample*		m_pSound;
 		};
 
 	public:
@@ -64,6 +71,10 @@ namespace NFramework
 //		void					SetMaxTextureSize(int _Size) { m_MaxTextureSize = _Size; }
 //		int32					TextureCount() const { return m_Textures.Length(); }
 
+		// Sound
+		CMemorySample*			CreateSound(const CString &_Name, NFoo::CInputStream &, bool _Looped);
+		void					ReleaseAllSounds();
+
 	private:
 		bool					NeedPostProcessing(const NFoo::CImage &_Image) const;
 		NFoo::CImage			DoPostProcessing(const NFoo::CImage &_Image);
@@ -71,6 +82,7 @@ namespace NFramework
 		int16					m_MaxTextureSize;
 		TVector<STexture>		m_Textures;
 		TVector<SAnimTexture>	m_AnimatedTextures;
+		TVector<SSound>			m_Sounds;
 	};
 
 }

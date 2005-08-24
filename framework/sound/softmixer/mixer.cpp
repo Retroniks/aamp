@@ -248,7 +248,15 @@ void CMixerChannel::SetPan(int _Pan)
 	m_LVolume = m_Volume;
 	m_RVolume = m_Volume;
 
+	/*
 	// Compute Left and Right volume
+	if (m_Pan != 0)
+	{
+		m_LVolume += m_LVolume * -m_Pan >> 6;
+		m_RVolume += m_RVolume * m_Pan >> 6;
+	}
+	*/
+
 	if (m_Pan > 0)
 		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
 	else if (m_Pan < 0)

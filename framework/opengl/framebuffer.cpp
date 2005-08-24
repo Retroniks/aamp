@@ -52,21 +52,27 @@ bool CFramebuffer::CheckStatus()
 // ----------------------------------------------------------------
 bool CFramebuffer::Create(int Width, int Height)
 {
+	m_Width = Width;
+	m_Height = Height;
+
 	glGenFramebuffersEXT(1, &m_hFrameBuffer);
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 
-	// ColorBuffer
+	// Color Buffer
 	glGenTextures(1, &m_hColorBuffer);
 	glBindTexture(GL_TEXTURE_2D, m_hColorBuffer);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, Width, Height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0x0);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, m_hColorBuffer, 0);
 
-	// DepthBuffer
+	if (!CheckStatus())
+		return false;
+
+	// Depth Buffer
 	glGenRenderbuffersEXT(1, &m_hDepthBuffer);
 	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT24, Width, Height);
@@ -101,6 +107,7 @@ bool CFramebuffer::Destroy()
 // ----------------------------------------------------------------
 void CFramebuffer::Bind()
 {
+	glViewport(0, 0, m_Width, m_Height);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 }

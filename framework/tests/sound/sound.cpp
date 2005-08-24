@@ -151,7 +151,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/private/music/ft2/deathmetal.xm";
+		Song = "d:/99.xm";
 	else
 		Song = Args[1];
 

@@ -9,6 +9,7 @@
 #include <framework/base/log.h>
 #include <framework/opengl/device.h>
 #include <framework/opengl/texture.h>
+#include <framework/sound/sample/sample.h>
 #include "resourceserver.h"
 
 using namespace NFramework;
@@ -31,6 +32,7 @@ CResourceServer::CResourceServer()
 CResourceServer::~CResourceServer()
 {
 	ReleaseAllTextures();
+	ReleaseAllSounds();
 }
 
 // ----------------------------------------------------------------
@@ -269,4 +271,36 @@ void CResourceServer::Animate(fp32 _ElapsedTime)
 {
 	for (int i = 0; i < m_AnimatedTextures.Length(); i++)
 		m_AnimatedTextures[i].m_pTexture->Animate(_ElapsedTime);
+}
+
+// ----------------------------------------------------------------
+// Name:		Animate
+// Description: None
+// ----------------------------------------------------------------
+CMemorySample* CResourceServer::CreateSound(const CString &_Name, NFoo::CInputStream &_rStream, bool _Looped)
+{
+	for (int i = 0; i < m_Sounds.Length(); i++)
+		if (_Name == m_Sounds[i].m_Name)
+			return m_Sounds[i].m_pSound;
+
+	SSound Sound;
+	Sound.m_Name = _Name;
+	Sound.m_pSound = new CMemorySample;
+	Sound.m_pSound->LoadOGG(_Name.CStr()); // FIXME!!!!!!!
+
+	m_Sounds.InsertLast(Sound);
+
+	return Sound.m_pSound;
+}
+
+// ----------------------------------------------------------------
+// Name:		ReleaseAllSounds
+// Description: None
+// ----------------------------------------------------------------
+void CResourceServer::ReleaseAllSounds()
+{
+	for (int i = 0; i < m_Sounds.Length(); i++)
+		SafeDelete(m_Sounds[i].m_pSound);
+
+	m_Sounds.Clear();
 }

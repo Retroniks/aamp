@@ -33,7 +33,7 @@ class CXMFormat : public CModuleFormat
 {
 public:
 	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &);
+	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *_pModuleInfo);
 
 private:
 	static NFoo::CMime ms_Mime;
@@ -59,9 +59,9 @@ bool CXMFormat::CanHandle(const NFoo::CMime &_Mime)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CXMFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+bool CXMFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule, CModuleInfo *_pModuleInfo)
 {
-	return _rModule.LoadXM(_rStream);
+	return _rModule.LoadXM(_rStream, _pModuleInfo);
 }
 
 // ----------------------------------------------------------------
@@ -697,7 +697,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 // Name:		LoadXM
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadXM(NFoo::CInputStream &_rStream)
+bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 {
 	if (_rStream.IsReady() == false)
 		return false;
@@ -710,7 +710,17 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 		return false;
 
 	// Song Name
-	_rStream.Seek(20, NFoo::CInputStream::ESeekCurrent);
+	if (_pModuleInfo)
+	{
+		int8 Name[21] = { 0 };
+
+		_rStream.Read(Name, 20);
+
+		_pModuleInfo->m_pType = "Fast Tracker II";
+		_pModuleInfo->m_Name = Name;
+	}
+	else
+		_rStream.Seek(20, NFoo::CInputStream::ESeekCurrent);
 
 	if (_rStream.ReadLE<uint8>() != 0x1A)
 		return false;
@@ -732,6 +742,12 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream)
 	_rStream.ReadLE(Flags);
 	_rStream.ReadLE(Speed);
 	_rStream.ReadLE(BPM);
+
+	if (_pModuleInfo)
+	{
+		_pModuleInfo->m_NumChannels = NumChannels;
+		_pModuleInfo->m_NumInstruments = NumInstruments;
+	}
 
 	// Period scale
 	if (Flags & 1)

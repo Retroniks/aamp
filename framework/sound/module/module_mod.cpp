@@ -20,7 +20,7 @@ class CMODFormat : public CModuleFormat
 {
 public:
 	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &);
+	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *);
 
 private:
 	static NFoo::CMime ms_Mime;
@@ -48,9 +48,9 @@ bool CMODFormat::CanHandle(const NFoo::CMime &_Mime)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule, CModuleInfo *_pModuleInfo)
 {
-	return _rModule.LoadMOD(_rStream);
+	return _rModule.LoadMOD(_rStream, _pModuleInfo);
 }
 
 // ----------------------------------------------------------------
@@ -249,7 +249,7 @@ static void TranslateEffects(CModule::CNote &_rNote)
 // Name:		LoadMOD
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
+bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 {
 	if (_rStream.IsReady() == false)
 		return false;
@@ -314,7 +314,20 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream)
 	AllocateChannels(NumChannels);
 
 	// Song Name
-	_rStream.Seek(20);
+	if (_pModuleInfo)
+	{
+		int8 Name[21] = { 0 };
+
+		_rStream.Seek(0);
+		_rStream.Read(Name, 20);
+
+		_pModuleInfo->m_pType = "Sound/Pro/Fast Tracker";
+		_pModuleInfo->m_Name = Name;
+		_pModuleInfo->m_NumChannels = NumChannels;
+		_pModuleInfo->m_NumInstruments = NumSamples;
+	}
+	else
+		_rStream.Seek(20);
 
 	// Samples
 	m_Instruments.SetLength(NumSamples);

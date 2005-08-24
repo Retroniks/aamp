@@ -8,6 +8,7 @@
 #define _FRAMEWORK_MODULE_
 
 #include <foo/func/classregistry.h>
+#include <framework/func/string.h>
 #include <framework/func/staticvector.h>
 
 namespace NFoo
@@ -20,6 +21,18 @@ namespace NFoo
 namespace NFramework
 {
 	class CMixerChannel;
+
+	//
+	// Optional Module Information
+	//
+	class CModuleInfo
+	{
+	public:
+		CString		m_Name;
+		const char*	m_pType;
+		int32		m_NumChannels;
+		int32		m_NumInstruments;
+	};
 
 	//
 	// mod/xm Module
@@ -313,19 +326,20 @@ namespace NFramework
 		CModule();
 		~CModule();
 
-		bool							Load(NFoo::CInputStream &);		// Loads any supported format
-		bool							LoadMOD(NFoo::CInputStream &);	// Loads a .mod module
-		bool							LoadS3M(NFoo::CInputStream &);	// Loads a .s3m module
-		bool							LoadXM(NFoo::CInputStream &);	// Loads a .xm module
+		bool							Load(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads any supported format
+		bool							LoadMOD(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
+		bool							LoadS3M(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
+		bool							LoadXM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 
-		void							Start();						// Start playing
-		void							Stop();							// Stop playing
-		void							NextPattern();					// Jump to next pattern
-		void							Player();						// Player code
+		void							Start();											// Start playing
+		void							Stop();												// Stop playing
+		void							NextPattern();										// Jump to next pattern
+		void							Player();											// Player code
 
 		bool							Loaded()											const	{ return m_Loaded; }
 		bool							Playing()											const	{ return m_Playing; }
 		int								TickFrequency()										const	{ return m_TickFrequency; }
+		void							SetMasterVolume(uint8 _Volume)								{ m_MasterVolume = _Volume; }
 
 	private:
 		void							Prepare();
@@ -344,20 +358,22 @@ namespace NFramework
 		TStaticVector<CChannel>			m_Channels;
 		TStaticVector<uint8>			m_PatternOrders;
 
-        // Tracker specializations
+		uint8							m_MasterVolume;		// 0 - 64
+		
+		// Tracker specializations
 		int8							m_Mode;				// Tracker Emulate Mode
 		int8							m_PeriodScale;		// Linear, Amiga
 
         // Song
 		uint8							m_InitialSpeed;		// Initial Speed
 		uint8							m_InitialBPM;		// Initial BPM
-        uint8							m_Speed;			// Current Song Speed
+        uint8							m_Speed;			// Song Speed
         uint8							m_Tick;				// Current Tick
-        uint16							m_TickFrequency;	// Current Tick Frequency (Hz)
-		uint8							m_GlobalVolume;		// Current Global Volume
-		int16							m_CurrentRow;		// Current Row
+        uint16							m_TickFrequency;	// Tick Frequency (Hz)
+		uint8							m_GlobalVolume;		// 0 - 64
+		int16							m_CurrentRow;		// Pattern Row
 		int16							m_CurrentPattern;	// Current Pattern
-		int16							m_SongPosition;			// Current Position in m_PatternOrders
+		int16							m_SongPosition;		// Current Position in m_PatternOrders
 		int16							m_SongLength;		// Length of Song
         
         // Effects
@@ -371,7 +387,7 @@ namespace NFramework
 	{
 	public:
 		virtual bool CanHandle(const NFoo::CMime &)													pure;
-		virtual bool Load(NFoo::CInputStream &, CModule &)											{ return false; }
+		virtual bool Load(NFoo::CInputStream &, CModule &, CModuleInfo *)							{ return false; }
 		virtual bool Write(NFoo::COutputStream &, const CModule &)									{ return false; }
 	};
 }

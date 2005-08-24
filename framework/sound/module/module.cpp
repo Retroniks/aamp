@@ -19,6 +19,7 @@ CModule::CModule()
 	m_Loaded = false;
 	m_Playing = false;
 	m_PeriodScale = -1;
+	m_MasterVolume = 64;
 }
 
 // ----------------------------------------------------------------
