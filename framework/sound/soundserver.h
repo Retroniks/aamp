@@ -11,8 +11,20 @@
 
 namespace NFramework
 {
-	class CModule;
 	class CMixerChannel;
+
+	//
+	// MusicModule
+	//
+	class IMusicModule
+	{
+	public:
+		virtual void Start()				pure;
+		virtual void Player()				pure;
+		virtual int  TickFreq() 	const	pure;
+		virtual bool IsReady()		const	pure;
+		virtual bool IsPlaying()	const	pure;
+	};
 
 	//
 	// Sound Source 
@@ -72,7 +84,7 @@ namespace NFramework
 		virtual bool				Halt()															pure;
 		virtual CMixerChannel*		AllocateExtendedChannels(int)									pure;
 
-		virtual void				PlayModule(CModule *)											pure;
+		virtual void				PlayModule(IMusicModule *)										pure;
 		virtual CMixerChannel*		TriggSound(const CSoundSource &)								pure;
 
 		virtual void				SetMixerVolume(uint8)											pure;

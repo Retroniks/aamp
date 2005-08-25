@@ -46,7 +46,7 @@
         <group name="Input">
 	        <file name="input/inputserver.h"/>
 	        <file name="input/inputserver_foolib.cpp"/>
-		</group>
+	     </group>
 
         <group name="Math">
 	        <file name="math/math.h"/>
@@ -126,6 +126,12 @@
 		<file name="opengl/glew/glew.c"/>
 	</set>
 
+   	<file name="input/touch.cpp"/>
+	<cxx name="touchobj">
+		<input>input/touch.cpp</input>
+		<outputdir>{path.output.objs}/framework/</outputdir>
+	</cxx>
+
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
 		<outputdir>{path.output.objs}/framework/</outputdir>
@@ -138,7 +144,7 @@
 	</link>
 
 	<chain name="build">
-		<input ignoreoutput="1">subprojects</input>
+		<input>touchobj</input>
 		<input>lib.framework</input>
 
 		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>

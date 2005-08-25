@@ -29,7 +29,7 @@ public:
 	bool							Halt();
 	CMixerChannel*					AllocateExtendedChannels(int);
 
-	void							PlayModule(CModule *);
+	void							PlayModule(IMusicModule *);
 	CMixerChannel*					TriggSound(const CSoundSource &);
 
 	void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
@@ -45,7 +45,7 @@ public:
 	CMixer							m_Mixer;
 	TStaticVector<int32>			m_MixBuffer;
 	uint8							m_MixerVolume;
-	CModule*						m_pModule;
+	IMusicModule*					m_pModule;
 
 	TStaticVector<CMixerChannel>	m_Channels;
 	TStaticVector<CMixerChannel>	m_ExtendedChannels;
@@ -231,9 +231,9 @@ CMixerChannel* CSoundServer_PortAudio::AllocateExtendedChannels(int _Num)
 // Name:		PlayModule
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer_PortAudio::PlayModule(CModule *_pModule)
+void CSoundServer_PortAudio::PlayModule(IMusicModule *_pModule)
 {
-	if (_pModule && _pModule->Loaded())
+	if (_pModule && _pModule->IsReady())
 	{
 		m_pModule = _pModule;
 		m_pModule->Start();
@@ -305,11 +305,11 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 	static int SampleCounter;
 
 	// Module player
-	if (m_pModule && m_pModule->Playing())
+	if (m_pModule && m_pModule->IsPlaying())
 	{
 		SampleCounter += _Samples;
 
-		int Threshold = m_SoundFormat.m_SampleRate / g_pSoundServer->m_pModule->TickFrequency();
+		int Threshold = m_SoundFormat.m_SampleRate / g_pSoundServer->m_pModule->TickFreq();
 
 		if (SampleCounter >= Threshold)
 		{

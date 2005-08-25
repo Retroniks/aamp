@@ -12,8 +12,6 @@
 using namespace NFramework;
 
 // Rates used by amiga mod player
-//const fp32 PAL	= 3546894.60;
-//const fp32 NTSC	= 3579545.25;
 const int32 PAL		= 3546894;
 const int32 NTSC	= 3579545;
 
@@ -428,11 +426,11 @@ void CModule::CChannel::ProcessInstrument()
 	}
 
 	// Volume Fade Out
-	if (m_KeyOff && m_FadeOutVolume && m_pActiveInstrument->m_VolumeFadeOut)
+	if (m_KeyOff && m_FadeOutVolume && m_pActiveInstrument->m_FadeOut)
 	{
-		if (m_FadeOutVolume > m_pActiveInstrument->m_VolumeFadeOut)
+		if (m_FadeOutVolume > m_pActiveInstrument->m_FadeOut)
 		{
-			m_FadeOutVolume -= m_pActiveInstrument->m_VolumeFadeOut;
+			m_FadeOutVolume -= m_pActiveInstrument->m_FadeOut;
 			m_Changes |= EChange_Volume;
 		}
 		else
@@ -1026,7 +1024,7 @@ void CModule::CChannel::InitMultiRetrigNote(int _Rate, int _Vol)
 	if (_Vol)
 		m_MultiRetrigVol = _Vol;
 }
-#include <framework/base/log.h>
+
 // ----------------------------------------------------------------
 // Name:		DoPorta
 // Description: None

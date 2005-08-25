@@ -16,7 +16,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CModule::CModule()
 {
-	m_Loaded = false;
+	m_Ready = false;
 	m_Playing = false;
 	m_PeriodScale = -1;
 	m_MasterVolume = 64;
@@ -157,7 +157,7 @@ void CModule::Prepare()
 // ----------------------------------------------------------------
 void CModule::Start()
 {
-	if (m_Loaded)
+	if (m_Ready)
 	{
 		Stop();
 		SetBPM(m_InitialBPM);

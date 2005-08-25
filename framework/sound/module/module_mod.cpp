@@ -445,7 +445,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 			m_Channels[i+3].SetPan(0);
 	}
 
-	m_Loaded = true;
+	m_Ready = true;
 	m_Playing = false;
 
 	return true;

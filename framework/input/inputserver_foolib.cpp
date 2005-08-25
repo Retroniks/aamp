@@ -13,51 +13,48 @@
 
 using namespace NFramework;
 
-namespace
+//
+// Foolib Mouse
+//
+class CMouse_Foolib : public IInputServer::CMouse
 {
-	//
-	// Foolib Mouse
-	//
-	class CMouse_Foolib : public IInputServer::CMouse
-	{
-	public:
-		int		MovementX()										const	{ return NFoo::CInput::GetMouse().MovementX(); }
-		int		MovementY()										const	{ return NFoo::CInput::GetMouse().MovementY(); }
-		bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
-	};
+public:
+	int		MovementX()										const	{ return NFoo::CInput::GetMouse().MovementX(); }
+	int		MovementY()										const	{ return NFoo::CInput::GetMouse().MovementY(); }
+	bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
+};
 
-	//
-	// Foolib Keyboard
-	//
-	class CKeyboard_Foolib : public IInputServer::CKeyboard
-	{
-	public:
-		bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
-		bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aPressedKeys_ScanCode[_Key]; }
-		bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aPressedKeys_Ascii[_Key]; }
+//
+// Foolib Keyboard
+//
+class CKeyboard_Foolib : public IInputServer::CKeyboard
+{
+public:
+	bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
+	bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aPressedKeys_ScanCode[_Key]; }
+	bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aPressedKeys_Ascii[_Key]; }
 
-		uint8	m_aPressedKeys_Ascii[256];
-		uint8	m_aPressedKeys_ScanCode[256];
-	};
+	uint8	m_aPressedKeys_Ascii[256];
+	uint8	m_aPressedKeys_ScanCode[256];
+};
 
-	//
-	// Foolib Input Server
-	//
-	class CInputServer_Foolib : public IInputServer
-	{
-	public:
-		~CInputServer_Foolib() { Halt(); }
+//
+// Foolib Input Server
+//
+class CInputServer_Foolib : public IInputServer
+{
+public:
+	~CInputServer_Foolib() { Halt(); }
 
-		bool	Start();
-		bool	Halt();
-		void	Update();
+	bool	Start();
+	bool	Halt();
+	void	Update();
 
-	private:
-		CMouse_Foolib*		m_pFooMouse;
-		CKeyboard_Foolib*	m_pFooKeyboard;
-	};
-	MACRO_REGISTER_CLASS(CInputServer_Foolib, "framework/inputserver");
-}
+private:
+	CMouse_Foolib*		m_pFooMouse;
+	CKeyboard_Foolib*	m_pFooKeyboard;
+};
+MACRO_REGISTER_CLASS(CInputServer_Foolib, "framework/inputserver");
 
 IInputServer* IInputServer::ms_pInstance = 0x0;
 

@@ -85,7 +85,7 @@ CModule::CInstrument::CInstrument()
 	m_VibRate			= 0;
 	m_VibDepth			= 0;
 	m_VibSweep			= 0;
-	m_VolumeFadeOut		= 0;
+	m_FadeOut			= 0;
 
 	NFoo::MemorySet(m_SampleTable, 0, 96);
 }

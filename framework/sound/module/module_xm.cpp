@@ -530,7 +530,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		_rInstrument.m_VibSweep			= _rStream.ReadLE<uint8>();
 		_rInstrument.m_VibDepth			= _rStream.ReadLE<uint8>();
 		_rInstrument.m_VibRate			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VolumeFadeOut	= _rStream.ReadLE<uint16>();
+		_rInstrument.m_FadeOut			= _rStream.ReadLE<uint16>();
 		_rInstrument.m_Valid = true;
 
 		// Valid instrument?
@@ -643,12 +643,12 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					pSample->m_DataLength = Bytes;
 					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
-					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid this
+					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid allocation
 					_rStream.Read(pBuff, Bytes);
 
 					for (int k = 0; k < Bytes; k++)
 						pSample->m_pData[k] = int16(pBuff[k]) << 8;
-					
+
 					SafeArrayDelete(pBuff);
 				}
 				else
@@ -803,7 +803,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 	// Prepare module (remove invalid notes etc)
 	Prepare();
 
-	m_Loaded = true;
+	m_Ready = true;
 	m_Playing = false;
 
 	return true;

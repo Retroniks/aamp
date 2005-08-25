@@ -10,6 +10,7 @@
 #include <foo/func/classregistry.h>
 #include <framework/func/string.h>
 #include <framework/func/staticvector.h>
+#include <framework/sound/soundserver.h>
 
 namespace NFoo
 {
@@ -37,7 +38,7 @@ namespace NFramework
 	//
 	// mod/xm Module
 	//
-	class CModule
+	class CModule : public IMusicModule
 	{
 	public:
 		enum
@@ -205,8 +206,8 @@ namespace NFramework
 			uint16						m_PanLoopStart;
 			uint16						m_PanLoopEnd;
 
-			// Volume Fade Out
-			uint16						m_VolumeFadeOut;
+			// Fade Out
+			uint16						m_FadeOut;
 
 			// Vibrato
 			uint8						m_VibType;
@@ -336,9 +337,9 @@ namespace NFramework
 		void							NextPattern();										// Jump to next pattern
 		void							Player();											// Player code
 
-		bool							Loaded()											const	{ return m_Loaded; }
-		bool							Playing()											const	{ return m_Playing; }
-		int								TickFrequency()										const	{ return m_TickFrequency; }
+		bool							IsReady()											const	{ return m_Ready; }
+		bool							IsPlaying()											const	{ return m_Playing; }
+		int								TickFreq()											const	{ return m_TickFrequency; }
 		void							SetMasterVolume(uint8 _Volume)								{ m_MasterVolume = _Volume; }
 
 	private:
@@ -351,7 +352,7 @@ namespace NFramework
 		void							SetBPM(int);
 
 		//
-		bool							m_Loaded;
+		bool							m_Ready;
         bool							m_Playing;
 		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CPattern>			m_Patterns;
@@ -359,7 +360,7 @@ namespace NFramework
 		TStaticVector<uint8>			m_PatternOrders;
 
 		uint8							m_MasterVolume;		// 0 - 64
-		
+
 		// Tracker specializations
 		int8							m_Mode;				// Tracker Emulate Mode
 		int8							m_PeriodScale;		// Linear, Amiga
