@@ -31,11 +31,12 @@ class CKeyboard_Foolib : public IInputServer::CKeyboard
 {
 public:
 	bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
-	bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aPressedKeys_ScanCode[_Key]; }
-	bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aPressedKeys_Ascii[_Key]; }
+	bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 1; }
+	bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aKeyFlags[_Key] & 4; }
+	bool	IsKeyReleased_Ascii(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 2; }
+	bool	IsKeyReleased_ScanCode(uint8 _Key)				const	{ return m_aKeyFlags[_Key] & 8; }
 
-	uint8	m_aPressedKeys_Ascii[256];
-	uint8	m_aPressedKeys_ScanCode[256];
+	uint8	m_aKeyFlags[256];
 };
 
 //
@@ -107,8 +108,7 @@ bool CInputServer_Foolib::Halt()
 // ----------------------------------------------------------------
 void CInputServer_Foolib::Update()
 {
-	NFoo::MemorySet(m_pFooKeyboard->m_aPressedKeys_Ascii, 0, 256);
-	NFoo::MemorySet(m_pFooKeyboard->m_aPressedKeys_ScanCode, 0, 256);
+	NFoo::MemorySet(m_pFooKeyboard->m_aKeyFlags, 0, 256);
 
 	while (NFoo::CInput::GetKeyboard().NumEvents() > 0)
 	{
@@ -116,10 +116,13 @@ void CInputServer_Foolib::Update()
 
 		if (Event.m_Pressed)
 		{
-			Assert(Event.m_Key >= 0 && Event.m_Key < 256);
-
-			m_pFooKeyboard->m_aPressedKeys_Ascii[(uint8)Event.m_Char] = true;
-			m_pFooKeyboard->m_aPressedKeys_ScanCode[Event.m_Key] = true;
+			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 1;
+			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 4;
+		}
+		else
+		{
+			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 2;
+			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 8;
 		}
 	}
 }

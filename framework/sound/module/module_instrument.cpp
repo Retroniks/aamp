@@ -48,7 +48,7 @@ CModule::CSample::CSample()
 // ----------------------------------------------------------------
 CModule::CSample::~CSample()
 {
-	SafeDelete(m_pData);
+	SafeArrayDelete(m_pData);
 }
 
 // ----------------------------------------------------------------

@@ -160,6 +160,7 @@ void CModule::CChannel::Prepare()
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
 
+	ResetTick();
 	ResetNote();
 	ResetInstrument();
 }

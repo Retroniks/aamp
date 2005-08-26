@@ -35,7 +35,7 @@ namespace
 	// Name:		ReadMonoData
 	// Description: None
 	// ----------------------------------------------------------------
-	inline void ReadMonoData(int16 &rOutput, const int16 *pData, const int64 &Position)
+	inline void ReadMonoData(int16 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 	{
 #ifdef ENABLE_INTERPOLATION
 		int32 iSample	= Position >> FracBits;
@@ -53,7 +53,7 @@ namespace
 	// Name:		ReadStereoData
 	// Description: None
 	// ----------------------------------------------------------------
-	inline void ReadStereoData(int16 &rLOutput, int16 &rROutput, const int16 **pData, const int64 &Position)
+	inline void ReadStereoData(int16 &rLOutput, int16 &rROutput, const volatile int16 *pData[], const volatile int64 &Position)
 	{
 #ifdef ENABLE_INTERPOLATION
 		int32 iSample = Position >> FracBits;

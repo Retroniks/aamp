@@ -43,16 +43,16 @@ namespace NFramework
 		void				Advance();
 
 	private:
-		bool				m_Enabled;
-		bool				m_Stereo;			// True if the data is stereo data
-		bool				m_Reverse;			// True if the samples is playing backwards
-		int8				m_Pan;				// -64 - 64 where 0 is center
-		uint8				m_Volume;			// 0 - 255 where 128 is natural
-		uint8				m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-		int32				m_LoopStart;
-		int32				m_LoopEnd;
-		int64				m_Position;
-		int32				m_Speed;
+		volatile bool		m_Enabled;
+		volatile bool		m_Stereo;			// True if the data is stereo data
+		volatile bool		m_Reverse;			// True if the samples is playing backwards
+		volatile int8		m_Pan;				// -64 - 64 where 0 is center
+		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
+		volatile uint8		m_PlayMode;			// Normal, Loop, Ping-Pong Loop
+		volatile int32		m_LoopStart;
+		volatile int32		m_LoopEnd;
+		volatile int64		m_Position;
+		volatile int32		m_Speed;
 
 #ifdef ENABLE_RAMPING
 		void				EnableRamping();
@@ -66,8 +66,8 @@ namespace NFramework
 #endif
 
         // Data
-		uint32				m_DataLength;
-		const int16*		m_pData[2];
+		volatile uint32		m_DataLength;
+		const volatile int16* m_pData[2];
 
 		// Internal
 		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan

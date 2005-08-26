@@ -89,6 +89,8 @@ namespace NFramework
 			virtual bool			IsKeyDown(uint8 _Key)									const	pure;
 			virtual bool			IsKeyPressed_ScanCode(uint8 _Key)						const	pure;
 			virtual bool			IsKeyPressed_Ascii(uint8 _Key)							const	pure;
+			virtual bool			IsKeyReleased_ScanCode(uint8 _Key)						const	pure;
+			virtual bool			IsKeyReleased_Ascii(uint8 _Key)							const	pure;
 		};
 
 		IInputServer() : m_Started(false)															{ ms_pInstance = this; }
