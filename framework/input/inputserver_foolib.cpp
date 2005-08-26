@@ -19,9 +19,12 @@ using namespace NFramework;
 class CMouse_Foolib : public IInputServer::CMouse
 {
 public:
-	int		MovementX()										const	{ return NFoo::CInput::GetMouse().MovementX(); }
-	int		MovementY()										const	{ return NFoo::CInput::GetMouse().MovementY(); }
+	int		MovementX()										const	{ return m_MovementX; }
+	int		MovementY()										const	{ return m_MovementY; }
 	bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
+
+	int16	m_MovementX;
+	int16	m_MovementY;
 };
 
 //
@@ -125,4 +128,8 @@ void CInputServer_Foolib::Update()
 			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 8;
 		}
 	}
+
+	m_pFooMouse->m_MovementX = NFoo::CInput::GetMouse().MovementX();
+	m_pFooMouse->m_MovementY = NFoo::CInput::GetMouse().MovementY();
+	NFoo::CInput::GetMouse().ResetAxis();
 }

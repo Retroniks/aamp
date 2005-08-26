@@ -183,7 +183,6 @@ bool CTexture::Create(int _Width,int _Height,int _Format)
 	return true;
 }
 
-#include <foo/func/filestream.h>
 // ----------------------------------------------------------------
 // Name:		Create
 // Description: None
@@ -297,7 +296,9 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 // ----------------------------------------------------------------
 bool CTexture::Create(const CString &_Filename, bool _GenMipmaps)
 {
-	return Create(NFoo::CFileReader(_Filename.CStr()), _GenMipmaps);
+	NFoo::CFileReader File(_Filename.CStr());
+
+	return Create(File, _GenMipmaps);
 }
 
 // ----------------------------------------------------------------

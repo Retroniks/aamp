@@ -97,9 +97,7 @@ bool CDevice::Init(int _Width,int _Height)
 	glDrawBuffer(GL_BACK);
 
 	glColor4ub(255, 255, 255, 255);
-
 	glLoadIdentity();
-
 	glEnableClientState(GL_VERTEX_ARRAY);
 
 	//
@@ -1075,7 +1073,7 @@ void CDevice::SetOrthoProjection()
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluOrtho2D(0.5,m_DisplayWidth + 0.5,m_DisplayHeight + 0.5,0.5);
+	gluOrtho2D(0, m_DisplayWidth, m_DisplayHeight, 0);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 }
@@ -1107,8 +1105,7 @@ void CDevice::SwitchToOrtho()
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
-	//gluOrtho2D(0.5, m_DisplayWidth + 0.5, m_DisplayHeight + 0.5, 0.5);
-	gluOrtho2D(-0.5, m_DisplayWidth - 0.5, m_DisplayHeight + 0.5, 0.5);
+	gluOrtho2D(0, m_DisplayWidth, m_DisplayHeight, 0);
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
