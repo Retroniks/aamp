@@ -9,6 +9,7 @@
 #include <foo/ext/input/mouse.h>
 #include <foo/ext/input/keyboard.h>
 #include <framework/base/log.h>
+#include <framework/func/timer.h>
 #include "inputserver.h"
 
 using namespace NFramework;
@@ -25,6 +26,7 @@ public:
 	bool	IsButtonPressed(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 1; }
 	bool	IsButtonReleased(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 2; }
 
+//	bool	m_Repeating;
 	uint8	m_aButtonFlags[3];
 	int16	m_MovementX;
 	int16	m_MovementY;
@@ -58,6 +60,10 @@ public:
 	void	Update();
 
 private:
+//	CTimer				m_RepeatTimer;
+//	uint16				m_RepeatKey;
+//	fp32				m_RepeatTime;
+
 	CMouse_Foolib*		m_pFooMouse;
 	CKeyboard_Foolib*	m_pFooKeyboard;
 };
@@ -82,6 +88,7 @@ bool CInputServer_Foolib::Start()
 	NFoo::CInput::GetMouse().UseEvents(true);
 	NFoo::CInput::GetKeyboard().UseEvents(true);
 
+//	m_RepeatKey = 0;
 	m_Started = true;
 
 	return true;
@@ -125,13 +132,26 @@ void CInputServer_Foolib::Update()
 		{
 			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 1;
 			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 4;
+
+//			m_RepeatTimer.Reset();
+//			m_RepeatKey = Event.m_Key << 8 | (uint8)Event.m_Char;
 		}
 		else
 		{
+//			m_RepeatKey = 0;
 			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 2;
 			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 8;
 		}
 	}
+
+	/*
+	if (m_RepeatKey && m_RepeatTimer.ElapsedSeconds_fp32() > 1)
+	{
+		m_RepeatTimer.Reset();
+		m_pFooKeyboard->m_aKeyFlags[m_RepeatKey & 0xFF] |= 1;
+		m_pFooKeyboard->m_aKeyFlags[m_RepeatKey >> 8] |= 4;
+	}
+	*/
 
 	// Mouse
 	NFoo::MemorySet(m_pFooMouse->m_aButtonFlags, 0, 3);
@@ -149,5 +169,4 @@ void CInputServer_Foolib::Update()
 	m_pFooMouse->m_MovementX = NFoo::CInput::GetMouse().MovementX();
 	m_pFooMouse->m_MovementY = NFoo::CInput::GetMouse().MovementY();
 	NFoo::CInput::GetMouse().ResetAxis();
-
 }

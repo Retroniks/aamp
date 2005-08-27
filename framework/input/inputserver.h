@@ -28,8 +28,8 @@ namespace NFramework
 		EKey_Escape			= 0x1B,
 		EKey_Space			= 0x20,
 
-		EKey_LShift			= 0xA0,
-		EKey_RShift			= 0xA1,
+		EKey_LShift			= 0x10,
+		EKey_RShift			= 0x10,
 		EKey_LControl		= 0xA0,
 		EKey_RControl		= 0xA2,
 		EKey_LMenu			= 0xA4,
