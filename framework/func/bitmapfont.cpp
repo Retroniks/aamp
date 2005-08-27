@@ -19,7 +19,7 @@ using namespace NFramework;
 CBitmapFont::CBitmapFont()
 {
 	m_CharWidth = m_CharHeight = 0;
-	m_MemAllocated = false;
+	m_Ready = false;
 }
 
 // ----------------------------------------------------------------
@@ -37,36 +37,32 @@ CBitmapFont::~CBitmapFont()
 // ----------------------------------------------------------------
 bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, int _Spacing)
 {
-	if (m_MemAllocated)
+	if (m_Ready)
 		Clear();
 
-	m_pFontSet = new CTexture;
+	m_FontSet.SetTarget(ETextureRect);
 
-	if (!m_pFontSet->Create(_pFilename))
+	if (!m_FontSet.Create(_pFilename))
 		return false;
 
-	if (m_pFontSet->Width() % _CharWidth || m_pFontSet->Height() % _CharHeight)
-	{
-		SafeDelete(m_pFontSet);
+	if (m_FontSet.Width() % _CharWidth || m_FontSet.Height() % _CharHeight)
 		return false;
-	}
 
 	m_Spacing		= _Spacing;
 	m_CharWidth		= _CharWidth;
 	m_CharHeight	= _CharHeight;
 	m_FontList		= g_pGLDevice->DisplayList_CreateHandles(256);
-	m_MemAllocated	= true;
 
-	int  CharCountX		= m_pFontSet->Width() / _CharWidth;
-	int  CharCountY		= m_pFontSet->Height() / _CharHeight;
-	fp32 CharTileWidth	= 1.0f / (fp32)CharCountX;
-	fp32 CharTileHeight	= 1.0f / (fp32)CharCountY;
+	int CharCountX = m_FontSet.Width() / _CharWidth;
+	int CharCountY = m_FontSet.Height() / _CharHeight;
+
+	g_pGLDevice->PushMatrix();
 
 	for (int i = 0, y = 0; y < CharCountX; y++)
 		for (int x = 0; x < CharCountY; x++)
 		{
-			fp32 u = (fp32)x / (fp32)CharCountX;
-			fp32 v = (fp32)y / (fp32)CharCountY;
+			int u = x * m_CharWidth;
+			int v = y * m_CharHeight;
 
 			g_pGLDevice->DisplayList_New(m_FontList + i++);
 
@@ -74,13 +70,13 @@ bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, 
 				g_pGLDevice->TexCoord(0, u, v);
 				g_pGLDevice->Vertex(0, 0);
 
-				g_pGLDevice->TexCoord(0, u, (v + CharTileHeight));
+				g_pGLDevice->TexCoord(0, u, v + m_CharHeight);
 				g_pGLDevice->Vertex(0, _CharHeight);
 
-				g_pGLDevice->TexCoord(0, u + CharTileWidth, v + CharTileHeight);
+				g_pGLDevice->TexCoord(0, u + m_CharWidth, v + m_CharHeight);
 				g_pGLDevice->Vertex(_CharWidth, _CharHeight);
 
-				g_pGLDevice->TexCoord(0, u + CharTileWidth, v);
+				g_pGLDevice->TexCoord(0, u + m_CharWidth, v);
 				g_pGLDevice->Vertex(_CharWidth, 0);
 			g_pGLDevice->End();
 
@@ -88,7 +84,9 @@ bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, 
 			g_pGLDevice->DisplayList_End();
 		}
 
-	m_MemAllocated = true;
+	g_pGLDevice->PopMatrix();
+
+	m_Ready = true;
 
 	return true;
 }
@@ -99,13 +97,10 @@ bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, 
 // ----------------------------------------------------------------
 void CBitmapFont::Clear()
 {
-	if (m_MemAllocated && g_pGLDevice)
-	{
-		SafeDelete(m_pFontSet);
+	if (m_Ready && g_pGLDevice)
 		g_pGLDevice->DisplayList_DeleteHandles(m_FontList, 256);
-	}
 
-	m_MemAllocated = false;
+	m_Ready = false;
 }
 
 // ----------------------------------------------------------------
@@ -114,16 +109,16 @@ void CBitmapFont::Clear()
 // ----------------------------------------------------------------
 int CBitmapFont::StringWidth(const CString &String) const
 {
-	return m_Spacing * String.Length();// + (m_CharWidth - m_Spacing);
+	return m_Spacing * String.Length() + (m_CharWidth - m_Spacing);
 }
 
 // ----------------------------------------------------------------
-// Name:		PrepareForPrinting
+// Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CBitmapFont::PrepareForPrinting()
+void CBitmapFont::Bind()
 {
-	m_pFontSet->Bind();
+	m_FontSet.Bind();
 }
 
 // ----------------------------------------------------------------
@@ -146,8 +141,6 @@ void CBitmapFont::Print(int _x, int _y, const char *_pFormat, ...) const
 
 	int8 Buffer[1024];
 	NFoo::StringCFormatArgList(Buffer, &_pFormat);
-
-	m_pFontSet->Bind(); // FIXME
 
 	g_pGLDevice->PushMatrix();
 	g_pGLDevice->LoadIdentityMatrix();

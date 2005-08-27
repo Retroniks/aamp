@@ -10,6 +10,7 @@
 #include <foo/base/base.h>
 #include <foo/base/string.h>
 #include <framework/func/string.h>
+#include <framework/opengl/texture.h>
 
 namespace NFramework
 {
@@ -26,7 +27,7 @@ namespace NFramework
 		void					Clear();
 		bool					Load(const char *, int, int, int);
 
-		void					PrepareForPrinting();
+		void					Bind();
 		void					Print(int, int, const CString &) const;
 		void					Print(int, int, const char *, ...) const;
 
@@ -36,13 +37,13 @@ namespace NFramework
 		int						Spacing()													const	{ return m_Spacing;	}
 
 	private:
-		bool					m_MemAllocated;
+		bool					m_Ready;
 
 		int						m_CharWidth;
 		int						m_CharHeight;
 		int						m_Spacing;
 
-		class CTexture*			m_pFontSet;
+		CTexture				m_FontSet;
 		uint32					m_FontList;
 	};
 
