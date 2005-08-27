@@ -22,7 +22,10 @@ public:
 	int		MovementX()										const	{ return m_MovementX; }
 	int		MovementY()										const	{ return m_MovementY; }
 	bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
+	bool	IsButtonPressed(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 1; }
+	bool	IsButtonReleased(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 2; }
 
+	uint8	m_aButtonFlags[3];
 	int16	m_MovementX;
 	int16	m_MovementY;
 };
@@ -111,6 +114,7 @@ bool CInputServer_Foolib::Halt()
 // ----------------------------------------------------------------
 void CInputServer_Foolib::Update()
 {
+	// Keyboard
 	NFoo::MemorySet(m_pFooKeyboard->m_aKeyFlags, 0, 256);
 
 	while (NFoo::CInput::GetKeyboard().NumEvents() > 0)
@@ -129,7 +133,21 @@ void CInputServer_Foolib::Update()
 		}
 	}
 
+	// Mouse
+	NFoo::MemorySet(m_pFooMouse->m_aButtonFlags, 0, 3);
+
+	while (NFoo::CInput::GetMouse().NumEvents() > 0)
+	{
+		NFoo::CInput::CEvent Event = NFoo::CInput::GetMouse().GetEvent();
+
+		if (Event.m_Pressed)
+			m_pFooMouse->m_aButtonFlags[Event.m_Key] |= 1;
+		else
+			m_pFooMouse->m_aButtonFlags[Event.m_Key] |= 2;
+	}
+
 	m_pFooMouse->m_MovementX = NFoo::CInput::GetMouse().MovementX();
 	m_pFooMouse->m_MovementY = NFoo::CInput::GetMouse().MovementY();
 	NFoo::CInput::GetMouse().ResetAxis();
+
 }

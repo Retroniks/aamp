@@ -78,6 +78,8 @@ namespace NFramework
 			virtual int				MovementX()												const	pure;
 			virtual int				MovementY()												const	pure;
 			virtual bool			IsButtonDown(uint8 _Button)								const	pure;
+			virtual bool			IsButtonPressed(uint8 _Button)							const	pure;
+			virtual bool			IsButtonReleased(uint8 _Button)							const	pure;
 		};
 
 		//
