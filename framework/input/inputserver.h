@@ -30,8 +30,8 @@ namespace NFramework
 
 		EKey_LShift			= 0x10,
 		EKey_RShift			= 0x10,
-		EKey_LControl		= 0xA0,
-		EKey_RControl		= 0xA2,
+		EKey_LControl		= 0x11,
+		EKey_RControl		= 0x11,
 		EKey_LMenu			= 0xA4,
 		EKey_RMenu			= 0xA5,
 
@@ -89,10 +89,10 @@ namespace NFramework
 		{
 		public:
 			virtual bool			IsKeyDown(uint8 _Key)									const	pure;
-			virtual bool			IsKeyPressed_ScanCode(uint8 _Key)						const	pure;
-			virtual bool			IsKeyPressed_Ascii(uint8 _Key)							const	pure;
-			virtual bool			IsKeyReleased_ScanCode(uint8 _Key)						const	pure;
-			virtual bool			IsKeyReleased_Ascii(uint8 _Key)							const	pure;
+			virtual bool			IsKeyPressed(uint8 _Key)								const	pure;
+			virtual bool			IsAsciiKeyPressed(uint8 _Key)							const	pure;
+			virtual bool			IsKeyReleased(uint8 _Key)								const	pure;
+			virtual bool			IsAsciiKeyReleased(uint8 _Key)							const	pure;
 		};
 
 		IInputServer() : m_Started(false)															{ ms_pInstance = this; }

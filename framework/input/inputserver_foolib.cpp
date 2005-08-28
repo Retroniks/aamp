@@ -39,10 +39,10 @@ class CKeyboard_Foolib : public IInputServer::CKeyboard
 {
 public:
 	bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
-	bool	IsKeyPressed_Ascii(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 1; }
-	bool	IsKeyPressed_ScanCode(uint8 _Key)				const	{ return m_aKeyFlags[_Key] & 4; }
-	bool	IsKeyReleased_Ascii(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 2; }
-	bool	IsKeyReleased_ScanCode(uint8 _Key)				const	{ return m_aKeyFlags[_Key] & 8; }
+	bool	IsKeyPressed(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 4; }
+	bool	IsAsciiKeyPressed(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 1; }
+	bool	IsKeyReleased(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 8; }
+	bool	IsAsciiKeyReleased(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 2; }
 
 	uint8	m_aKeyFlags[256];
 };
