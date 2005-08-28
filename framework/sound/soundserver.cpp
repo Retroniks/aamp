@@ -75,7 +75,7 @@ CSoundSource::CSoundSource()
 	m_pData[1] = 0x0;
 }
 
-//int16 *pOutput = 0;
+int16 *pOutput = 0;
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -85,7 +85,7 @@ static int Callback(void *_pInputBuffer, void *_pOutputBuffer, uint32 _Samples, 
 {
 	g_pSoundServer->MixerCallback((int16 *)_pOutputBuffer, _Samples);
 
-//	pOutput = (int16 *)_pOutputBuffer; 
+	pOutput = (int16 *)_pOutputBuffer; 
 
     return 0;
 }

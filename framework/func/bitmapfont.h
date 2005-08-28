@@ -25,7 +25,7 @@ namespace NFramework
 		~CBitmapFont();
 
 		void					Clear();
-		bool					Load(const char *, int, int, int, int);
+		bool					Load(const char *, int, int, int, int = 0);
 
 		void					Bind();
 		void					Print(int, int, const CString &) const;
