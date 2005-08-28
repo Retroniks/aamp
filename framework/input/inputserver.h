@@ -14,12 +14,12 @@ namespace NFramework
 	enum
 	{
 		EKey_Delete			= 0x2E,
-		EKey_Insert			= 0x2F,
+		EKey_Insert			= 0x2D,
 		EKey_Home			= 0x30,
 		EKey_End			= 0x31,
 		EKey_Page_Up		= 0x32,
 		EKey_Page_Down		= 0x33,
-		
+
 		EKey_Backspace		= 0x08,
 		EKey_Tab			= 0x09,
 		EKey_Enter			= 0x0D,
