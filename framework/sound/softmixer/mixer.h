@@ -12,6 +12,8 @@
 
 namespace NFramework
 {
+	class IDSPEffect;
+
 	//
 	// Mixer Channel
 	//
@@ -37,8 +39,8 @@ namespace NFramework
 		void				ResetPosition();
 		bool				IsEnabled()														const	{ return m_Enabled; }
 
-		void				GetMonoData(int16 &);
-		void				GetStereoData(int16 &, int16 &);
+		void				GetMonoData(int32 &);
+		void				GetStereoData(int32 &, int32 &);
 		int32				GetPosition() const;
 		void				Advance();
 
@@ -75,6 +77,8 @@ namespace NFramework
 		int64				m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 		int64				m_ScaledLoopStart;
 		int64				m_ScaledLoopEnd;
+
+		IDSPEffect*			m_pEffect;
 	};
 
 	//

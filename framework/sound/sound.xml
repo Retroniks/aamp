@@ -8,6 +8,8 @@
 			<file name="softmixer/config.h"/>
 			<file name="softmixer/mixer.h"/>
 			<file name="softmixer/mixer.cpp"/>
+			<file name="softmixer/dsp.h"/>
+			<file name="softmixer/dsp.cpp"/>
 			<file name="sample/wav.h"/>
    			<file name="sample/sample.h"/>
 			<file name="sample/sample.cpp"/>
@@ -32,6 +34,7 @@
 	<set name="sourcefiles">
 		<file name="soundserver.cpp"/>
 		<file name="softmixer/mixer.cpp"/>
+		<file name="softmixer/dsp.cpp"/>
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>
 		<file name="sample/streamsample.cpp"/>

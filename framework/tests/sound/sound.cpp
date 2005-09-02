@@ -151,7 +151,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/huh.xm";
+		Song = "songs/idyll.mod";
 	else
 		Song = Args[1];
 

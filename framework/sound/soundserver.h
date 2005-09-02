@@ -91,6 +91,7 @@ namespace NFramework
 		virtual fp32				MixerVolume()											const	pure;
 		virtual int					ActiveChannels()										const	pure;
 	
+		int32						GetBufferSizeForTime(int32 ms)							const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
 		const CSoundFormat&			SoundFormat()											const	{ return m_SoundFormat; }
 		static ISoundServer&		Instance()														{ return *ms_pInstance; }
 		static ISoundServer*		Create()														{ return (ISoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }

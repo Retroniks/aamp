@@ -8,6 +8,7 @@
 #include <framework/sound/soundserver.h>
 #include "config.h"
 #include "mixer.h"
+#include "dsp.h"
 
 using namespace NFramework;
 
@@ -35,7 +36,7 @@ namespace
 	// Name:		ReadMonoData
 	// Description: None
 	// ----------------------------------------------------------------
-	inline void ReadMonoData(int16 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
+	inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 	{
 #ifdef ENABLE_INTERPOLATION
 		int32 iSample	= Position >> FracBits;
@@ -53,7 +54,7 @@ namespace
 	// Name:		ReadStereoData
 	// Description: None
 	// ----------------------------------------------------------------
-	inline void ReadStereoData(int16 &rLOutput, int16 &rROutput, const volatile int16 *pData[], const volatile int64 &Position)
+	inline void ReadStereoData(int32 &rLOutput, int32 &rROutput, const volatile int16 *pData[], const volatile int64 &Position)
 	{
 #ifdef ENABLE_INTERPOLATION
 		int32 iSample = Position >> FracBits;
@@ -152,6 +153,8 @@ CMixerChannel::CMixerChannel()
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 
+	m_pEffect =  new CDelay;
+
 #ifdef ENABLE_RAMPING
 	m_Ramping = false;
 	m_RampStep = 1;
@@ -175,6 +178,9 @@ int32 CMixerChannel::GetPosition() const
 // ----------------------------------------------------------------
 void CMixerChannel::Enable()
 {
+	if (m_pEffect)
+		m_pEffect->Reset();
+
 	m_Enabled = true;
 	m_Reverse = false;
 
@@ -189,6 +195,12 @@ void CMixerChannel::Enable()
 // ----------------------------------------------------------------
 void CMixerChannel::Disable()
 {
+	if (m_pEffect)
+	{
+		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
+			return;
+	}
+
 	m_Enabled = false;
 
 #ifdef ENABLE_RAMPING
@@ -247,15 +259,6 @@ void CMixerChannel::SetPan(int _Pan)
 	m_Pan = _Pan;
 	m_LVolume = m_Volume;
 	m_RVolume = m_Volume;
-
-	/*
-	// Compute Left and Right volume
-	if (m_Pan != 0)
-	{
-		m_LVolume += m_LVolume * -m_Pan >> 6;
-		m_RVolume += m_RVolume * m_Pan >> 6;
-	}
-	*/
 
 	if (m_Pan > 0)
 		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
@@ -325,12 +328,12 @@ void CMixerChannel::SetFrequency(uint32 _Frequency)
 // Name:		GetMonoData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::GetMonoData(int16 &Output)
+void CMixerChannel::GetMonoData(int32 &Output)
 {
 	if (m_Stereo)
 	{
 		// Stereo Data
-		int16 LOutput, ROutput;
+		int32 LOutput, ROutput;
 		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
 		Output = (LOutput + ROutput) * m_Volume >> VolumeBits;
@@ -365,7 +368,7 @@ void CMixerChannel::GetMonoData(int16 &Output)
 // Name:		GetStereoData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::GetStereoData(int16 &LOutput, int16 &ROutput)
+void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 {
 	if (m_Stereo)
 	{
@@ -378,12 +381,20 @@ void CMixerChannel::GetStereoData(int16 &LOutput, int16 &ROutput)
 	else
 	{
 		// Mono Data
-		int16 Data;
-		ReadMonoData(Data, m_pData[0], m_Position);
+		int32 Data;
 
-		LOutput = Data * m_LVolume >> VolumeBits;
-		//ROutput = (-Data - 1) * m_RVolume >> VolumeBits;
-		ROutput = Data * m_RVolume >> VolumeBits;
+		if (m_Position < m_ScaledDataLength)
+			ReadMonoData(Data, m_pData[0], m_Position);
+		else
+			Data = 0;
+
+		if (m_pEffect == 0x0)
+		{
+			LOutput = Data * m_LVolume >> VolumeBits;
+			ROutput = Data * m_RVolume >> VolumeBits;
+		}
+		else
+			m_pEffect->Process(Data * m_LVolume >> VolumeBits, Data * m_RVolume >> VolumeBits, LOutput, ROutput);
 	}
 
 #ifdef ENABLE_RAMPING
@@ -490,7 +501,7 @@ bool CMixer::Init(int32 _SampleRate, int _FormatChannels)
 // ----------------------------------------------------------------
 void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
-	static int16 LData;
+	static int32 LData;
 	static int32 *pOutput;
 
 	for (int i = 0; i < _NumVoices; i++)
@@ -531,7 +542,7 @@ void CMixer::Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _
 // ----------------------------------------------------------------
 void CMixer::Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices)
 {
-	static int16 LData, RData;
+	static int32 LData, RData;
 	static int32 *pOutput;
 
 	for (int i = 0; i < _NumVoices; i++)

@@ -64,13 +64,9 @@ void CModule::CSample::Prepare()
 	m_pData[m_DataLength] = m_pData[m_DataLength - 1];
 
 	if (m_PlayMode == ISoundServer::EPlayMode_Loop)
-	{
 		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
-	}
 	else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
-	{
 		m_pData[m_LoopEnd] = m_pData[m_LoopEnd - 1];
-	}
 }
 
 // ----------------------------------------------------------------
