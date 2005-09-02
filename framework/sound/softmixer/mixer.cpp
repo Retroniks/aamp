@@ -164,6 +164,15 @@ CMixerChannel::CMixerChannel()
 }
 
 // ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CMixerChannel::~CMixerChannel()
+{
+	SafeDelete(m_pEffect);
+}
+
+// ----------------------------------------------------------------
 // Name:		GetPosition
 // Description: None
 // ----------------------------------------------------------------
@@ -209,6 +218,19 @@ void CMixerChannel::Disable()
 #endif
 }
 
+// ----------------------------------------------------------------
+// Name:		ForceDisable
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::ForceDisable()
+{
+	m_Enabled = false;
+
+#ifdef ENABLE_RAMPING
+	m_LastLOutput = 0;
+	m_LastROutput = 0;
+#endif
+}
 
 // ----------------------------------------------------------------
 // Name:		ResetPosition

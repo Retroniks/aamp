@@ -90,8 +90,8 @@ namespace NFramework
 		public:
 			virtual bool			IsKeyDown(uint8 _Key)									const	pure;
 			virtual bool			IsKeyPressed(uint8 _Key)								const	pure;
-			virtual bool			IsAsciiKeyPressed(uint8 _Key)							const	pure;
 			virtual bool			IsKeyReleased(uint8 _Key)								const	pure;
+			virtual bool			IsAsciiKeyPressed(uint8 _Key)							const	pure;
 			virtual bool			IsAsciiKeyReleased(uint8 _Key)							const	pure;
 		};
 

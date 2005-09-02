@@ -23,8 +23,11 @@ namespace NFramework
 
 	public:
 		CMixerChannel();
+		~CMixerChannel();
+
 		void				Enable();
 		void				Disable();
+		void				ForceDisable();
 
 		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }

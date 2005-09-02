@@ -20,6 +20,7 @@ namespace NFramework
 		virtual ~IDSPEffect() { }
 		virtual bool IsDone(int Position, int Length) pure;
 		virtual void Reset() pure;
+		virtual void Process(int32 Input, int32 &Output) pure;
 		virtual void Process(int32 LInput, int32 RInput, int32 &LOutput, int32 &ROutput) pure;
 	};
 
@@ -100,6 +101,7 @@ namespace NFramework
 
 		bool	IsDone(int Position, int Length);
 		void	Reset();
+		void	Process(int32 Input, int32 &Output);
 		void	Process(int32 LInput, int32 RInput, int32 &LOutput, int32 &ROutput);
 
 	private:
@@ -109,6 +111,19 @@ namespace NFramework
 		int32	m_BufferIndex;
 		int32	m_BufferSize;
 		int32*	m_pBuffers[2];
+	};
+
+	//
+	// Distortion
+	//
+	class CDistortion : public IDSPEffect
+	{
+	public:
+		bool	IsDone(int Position, int Length);
+		void	Reset();
+		void	Process(int32 LInput, int32 RInput, int32 &LOutput, int32 &ROutput);
+
+	private:
 	};
 }
 

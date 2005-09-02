@@ -221,8 +221,7 @@ void CDelay::Reset()
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-/*
-void CDelay::Process(int32 Input int32 &Output)
+void CDelay::Process(int32 Input, int32 &Output)
 {
 	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
 	Output = Input + BufferOutput;
@@ -231,7 +230,6 @@ void CDelay::Process(int32 Input int32 &Output)
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
 }
-*/
 
 // ----------------------------------------------------------------
 // Name:		Process

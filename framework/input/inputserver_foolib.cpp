@@ -39,10 +39,10 @@ class CKeyboard_Foolib : public IInputServer::CKeyboard
 {
 public:
 	bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
-	bool	IsKeyPressed(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 4; }
-	bool	IsAsciiKeyPressed(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 1; }
-	bool	IsKeyReleased(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 8; }
-	bool	IsAsciiKeyReleased(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 2; }
+	bool	IsKeyPressed(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 1; }
+	bool	IsKeyReleased(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 2; }
+	bool	IsAsciiKeyPressed(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 4; }
+	bool	IsAsciiKeyReleased(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 8; }
 
 	uint8	m_aKeyFlags[256];
 };
@@ -130,17 +130,15 @@ void CInputServer_Foolib::Update()
 
 		if (Event.m_Pressed)
 		{
-			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 1;
-			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 4;
-
-//			m_RepeatTimer.Reset();
-//			m_RepeatKey = Event.m_Key << 8 | (uint8)Event.m_Char;
+			// Press
+			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 1;
+			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 4;
 		}
 		else
 		{
-//			m_RepeatKey = 0;
-			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 2;
-			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 8;
+			// Release
+			m_pFooKeyboard->m_aKeyFlags[Event.m_Key] |= 2;
+			m_pFooKeyboard->m_aKeyFlags[(uint8)Event.m_Char] |= 8;
 		}
 	}
 
