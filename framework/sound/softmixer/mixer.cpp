@@ -152,8 +152,7 @@ CMixerChannel::CMixerChannel()
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
-
-	m_pEffect =  new CDelay;
+	m_pEffect	= 0x0;
 
 #ifdef ENABLE_RAMPING
 	m_Ramping = false;
@@ -187,9 +186,6 @@ int32 CMixerChannel::GetPosition() const
 // ----------------------------------------------------------------
 void CMixerChannel::Enable()
 {
-	if (m_pEffect)
-		m_pEffect->Reset();
-
 	m_Enabled = true;
 	m_Reverse = false;
 
@@ -212,6 +208,9 @@ void CMixerChannel::Disable()
 
 	m_Enabled = false;
 
+	if (m_pEffect)
+		m_pEffect->Reset();
+
 #ifdef ENABLE_RAMPING
 	m_LastLOutput = 0;
 	m_LastROutput = 0;
@@ -225,6 +224,9 @@ void CMixerChannel::Disable()
 void CMixerChannel::ForceDisable()
 {
 	m_Enabled = false;
+
+	if (m_pEffect)
+		m_pEffect->Reset();
 
 #ifdef ENABLE_RAMPING
 	m_LastLOutput = 0;

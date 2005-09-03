@@ -155,7 +155,6 @@ int32 CAllPassFilter::Process(int16 Input)
 
 */
 
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -210,11 +209,13 @@ bool CDelay::IsDone(int Position, int Length)
 // ----------------------------------------------------------------
 void CDelay::Reset()
 {
-//	for (int i = m_BufferIndex; i < m_BufferSize; i++)
-//		m_pBuffer[i] = 0;
-
-//	m_BufferIndex = 0;
-//	NFoo::MemorySet(m_pBuffer, 0, 4 * m_BufferSize);;
+	m_BufferIndex = 0;
+	
+	if (m_pBuffers[0])
+		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
+	
+	if (m_pBuffers[1])
+		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);;
 }
 
 // ----------------------------------------------------------------
