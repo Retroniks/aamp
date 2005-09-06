@@ -22,7 +22,7 @@ namespace NFramework
 		//
 		TVector()
 		{
-			m_pData			= NULL;
+			m_pData			= 0x0;
 			m_NumElements	= 0;
 			m_Capacity		= 0;
 		}
@@ -36,7 +36,7 @@ namespace NFramework
 			if (m_Capacity)
 				m_pData	= new T [m_Capacity];
 			else
-				m_pData = NULL;
+				m_pData = 0x0;
 
 			for (int i = 0; i < m_NumElements; i++)
 				m_pData[i] = _V.m_pData[i];
@@ -45,7 +45,7 @@ namespace NFramework
 		//
 		TVector(const T &_Value)
 		{
-			m_pData			= NULL;
+			m_pData			= 0x0;
 			m_NumElements	= 0;
 			m_Capacity		= 0;
 
@@ -55,7 +55,7 @@ namespace NFramework
 		//
 		TVector(const T *_pValues, int _Length)
 		{
-			m_pData			= NULL;
+			m_pData			= 0x0;
 			m_NumElements	= 0;
 			m_Capacity		= 0;
 
@@ -347,7 +347,7 @@ namespace NFramework
 			if (m_Capacity)
 				m_pData	= new T [m_Capacity];
 			else
-				m_pData = NULL;
+				m_pData = 0x0;
 
 			for (int i = 0; i < m_NumElements; i++)
 				m_pData[i] = _V.m_pData[i];
@@ -434,10 +434,30 @@ namespace NFramework
 	private:
 		inline int CapacityFunc(int _NumElements)
 		{
-		//	int Size = (_NumElements > 0 ? (1 << (int)NFoo::ceil(NFoo::log(_NumElements) / NFoo::log(2))) : 0); // FIXME: slow
+			if (_NumElements > 0)
+			{
+				int s = _NumElements;
+
+				// Round s to nearest power-of-2. You gotta love this code!
+				s--;
+				s |= s >> 1;
+				s |= s >> 2;
+				s |= s >> 4;
+				s |= s >> 8;
+				s |= s >> 16;
+				s++;
+
+				return Max(TMINSIZE, s);
+			}
+
+			return 0;
+
+			/*
+			int Size = (_NumElements > 0 ? (1 << (int)NFoo::ceil(NFoo::log(_NumElements) / NFoo::log(2))) : 0); // FIXME: slow
 			int Size = (_NumElements > 0 ? (1 << int32(NFoo::ceil(NFoo::log((fp32)_NumElements) * 1.442695040888963f))) : 0);
 
 			return (Size < TMINSIZE) ? TMINSIZE : Size;
+			*/
 		}
 
 		int32	m_NumElements;

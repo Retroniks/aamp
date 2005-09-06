@@ -72,11 +72,13 @@ namespace NFramework
 		CString			SubString(int _Pos, int _Len)										const;
 		CString 		GetFirstSubString(int8 _Seperator)									const;
 		CString 		GetLastSubString(int8 _Seperator)									const;
-		CString 		BitStringToByteString();
-		CString 		ByteStringToBitString(int32 _Bits);
+		CString 		BitStringToByteString()												const;
+		CString 		ByteStringToBitString(int32 _Bits)									const;
 
 	private:
 		TVector<int8>	m_Vector;
+
+		mutable bool	m_Changed;
 		mutable int8*	m_pCString;
 	};
 

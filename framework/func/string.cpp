@@ -13,20 +13,23 @@ using namespace NFramework;
 //
 CString::CString()
 {
-	m_pCString = NULL;
+	m_Changed = true;
+	m_pCString = 0x0;
 }
 
 //
 CString::CString(const CString &_String)
 {
-	m_pCString = NULL;
+	m_Changed = true;
+	m_pCString = 0x0;
 	m_Vector = _String.m_Vector;
 }
 
 //
 CString::CString(const int8 *_pString)
 {
-	m_pCString = NULL;
+	m_Changed = true;
+	m_pCString = 0x0;
 	m_Vector.InsertLast(_pString,NFoo::StringLength(_pString));
 }
 
@@ -39,7 +42,8 @@ CString::~CString()
 //
 void CString::operator = (const CString &_String)
 {
-	m_pCString = NULL;
+	m_Changed = true;
+	m_pCString = 0x0;
 	m_Vector = _String.m_Vector;
 }
 
@@ -83,18 +87,21 @@ CString CString::operator + (const CString &_String) const
 //
 void CString::operator += (int8 _Char)
 {
+	m_Changed = true;
 	m_Vector.InsertLast(_Char);
 }
 
 //
 void CString::operator += (const CString &_String)
 {
+	m_Changed = true;
 	m_Vector.InsertLast(_String.CStr(), _String.Length());
 }
 
 //
 int8& CString::operator [] (int _Index)
 {
+	m_Changed = true;
 	return m_Vector[_Index];
 }
 
@@ -107,13 +114,17 @@ int8 CString::operator [] (int _Index) const
 //
 const int8 *CString::CStr() const
 {
-	SafeArrayDelete(m_pCString);
-	m_pCString = new int8 [Length() + 1];
+	if (m_Changed)
+	{
+		SafeArrayDelete(m_pCString);
+		m_pCString = new int8 [Length() + 1];
 
-	for (int i = 0; i < Length(); i++)
-		m_pCString[i] = m_Vector[i];
+		for (int i = 0; i < Length(); i++)
+			m_pCString[i] = m_Vector[i];
 
-	m_pCString[Length()] = 0;
+		m_pCString[Length()] = 0;
+		m_Changed = false;
+	}
 
 	return m_pCString;
 }
@@ -133,24 +144,28 @@ bool CString::BeginsWith(const CString &_String) const
 //
 void CString::EraseByIndex(int _Index)
 {
+	m_Changed = true;
 	m_Vector.EraseByIndex(_Index);
 }
 
 //
 void CString::EraseLast()
 {
+	m_Changed = true;
 	m_Vector.EraseLast();
 }
 
 //
 void CString::Clear()
 {
+	m_Changed = true;
 	m_Vector.Clear();
 }
 
 //
 void CString::SetLength(int _Size)
 {
+	m_Changed = true;
 	m_Vector.SetLength(_Size);
 }
 
@@ -177,6 +192,7 @@ const CString& CString::Format(const int8 *_pFormat,...)
 	NFoo::StringCFormatArgList(aBuffer,&_pFormat);
 
 	m_Vector.InsertLast(aBuffer, NFoo::StringLength(aBuffer));
+	m_Changed = true;
 
 	return *this;
 }
@@ -189,6 +205,8 @@ void CString::Trim()
 
 	while (Length() && (Last() == ' ' || Last() == '\t'))
 		EraseLast();
+
+	m_Changed = true;
 }
 
 //
@@ -207,6 +225,8 @@ void CString::RemoveFileExt()
 
 	while (Length() > Pos)
 		EraseLast();
+
+	m_Changed = true;
 }
 
 //
@@ -222,7 +242,9 @@ void CString::RemoveFilePath()
 	if (Pos != -1)
 		*this = CString(CStr() + Pos + 1);
 
+	m_Changed = true;
 }
+
 //
 int CString::Find(int8 _Char) const
 {
@@ -265,7 +287,7 @@ int CString::Find(const CString &_String) const
 }
 
 //
-bool CString::Replace(const CString &_Replace,const CString &_With)
+bool CString::Replace(const CString &_Replace, const CString &_With)
 {
 	int Pos = Find(_Replace);
 
@@ -278,6 +300,8 @@ bool CString::Replace(const CString &_Replace,const CString &_With)
 	for (int i = 0; i < _With.Length(); i++)
 		m_Vector.InsertByIndex(Pos++,_With[i]);
 
+	m_Changed = true;
+
 	return true;
 }
 
@@ -287,12 +311,14 @@ void CString::RemoveAll(int8 _Char)
 	for (int i = 0; i < Length(); i++)
 		if (m_Vector[i] == _Char)
 			m_Vector.EraseByIndex(i--);
+
+	m_Changed = true;
 }
 
 //
 int CString::ToInt() const
 {
-	if (m_Vector.Length() == 0)
+	if (m_Vector.Empty())
 		return 0; // Hmm
 
 	return NFoo::StringGetInt(CStr());
@@ -301,7 +327,7 @@ int CString::ToInt() const
 //
 fp32 CString::ToFloat() const
 {
-	if (m_Vector.Length() == 0)
+	if (m_Vector.Empty())
 		return 0.0f; // Hmm
 
 	return NFoo::StringGetFloat(CStr());
@@ -417,7 +443,7 @@ CString CString::GetLastSubString(int8 _Seperator) const
 }
 
 //
-CString CString::BitStringToByteString()
+CString CString::BitStringToByteString() const
 {
 	//	=> 010101010101
 	//	<= 01010101 01010000
@@ -449,7 +475,7 @@ CString CString::BitStringToByteString()
 }
 
 //
-CString CString::ByteStringToBitString(int32 _Bits)
+CString CString::ByteStringToBitString(int32 _Bits) const
 {
 	//	=> 01010101 0101000
 	//	<= 010101010101
