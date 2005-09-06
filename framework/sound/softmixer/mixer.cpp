@@ -44,7 +44,7 @@ namespace
 		int32 Data0		= pData[iSample];
 		int32 Data1		= pData[iSample + 1];
 
-		rOutput = Data0 + ((Data1 - Data0) * Weight >> FracBits);
+		rOutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
 #else
 		rOutput = pData[Position >> FracBits];
 #endif
@@ -66,11 +66,11 @@ namespace
 
 			Data0 = pData[0][iSample];
 			Data1 = pData[0][iSample + 1];
-			rLOutput = Data0 + ((Data1 - Data0) * Weight >> FracBits);
+			rLOutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
 
 			Data0 = pData[1][iSample];
 			Data1 = pData[1][iSample + 1];
-			rROutput = Data0 + ((Data1 - Data0) * Weight >> FracBits);
+			rROutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
 		}
 		else
 		{
@@ -153,6 +153,8 @@ CMixerChannel::CMixerChannel()
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_pEffect	= 0x0;
+
+//	m_pEffect = new CReverb;
 
 #ifdef ENABLE_RAMPING
 	m_Ramping = false;
@@ -419,6 +421,13 @@ void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 		}
 		else
 			m_pEffect->Process(Data * m_LVolume >> VolumeBits, Data * m_RVolume >> VolumeBits, LOutput, ROutput);
+
+		/*
+		ReadMonoData(Data, m_pData[0], m_Position);
+
+		LOutput = Data * m_LVolume >> VolumeBits;
+		ROutput = Data * m_RVolume >> VolumeBits;
+		*/
 	}
 
 #ifdef ENABLE_RAMPING

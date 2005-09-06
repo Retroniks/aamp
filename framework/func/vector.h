@@ -438,7 +438,7 @@ namespace NFramework
 			{
 				int s = _NumElements;
 
-				// Round s to nearest power-of-2. You gotta love this code!
+				// Round s to the next highest power-of-2. You gotta love this code!
 				s--;
 				s |= s >> 1;
 				s |= s >> 2;
@@ -451,13 +451,6 @@ namespace NFramework
 			}
 
 			return 0;
-
-			/*
-			int Size = (_NumElements > 0 ? (1 << (int)NFoo::ceil(NFoo::log(_NumElements) / NFoo::log(2))) : 0); // FIXME: slow
-			int Size = (_NumElements > 0 ? (1 << int32(NFoo::ceil(NFoo::log((fp32)_NumElements) * 1.442695040888963f))) : 0);
-
-			return (Size < TMINSIZE) ? TMINSIZE : Size;
-			*/
 		}
 
 		int32	m_NumElements;
