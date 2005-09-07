@@ -114,7 +114,7 @@ int8 CString::operator [] (int _Index) const
 //
 const int8 *CString::CStr() const
 {
-	if (m_Changed)
+	//if (m_Changed)
 	{
 		SafeArrayDelete(m_pCString);
 		m_pCString = new int8 [Length() + 1];

@@ -10,6 +10,8 @@
 #include "mixer.h"
 #include "dsp.h"
 
+#include <framework/base/log.h>
+
 using namespace NFramework;
 
 namespace 
