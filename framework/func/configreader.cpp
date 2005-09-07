@@ -72,7 +72,6 @@ bool CConfigReader::Parse(const CString &_Filename)
 
 	while (!m_File.EndOfStream())
 	{
-		TokenString = "nasse";
 		int Token = GetToken(TokenString);
 
 		if (!(ExpectedTokens & Token))
@@ -97,7 +96,6 @@ bool CConfigReader::Parse(const CString &_Filename)
 
 			case EToken_Value:
 				ExpectedTokens = EToken_Identifier | EToken_Value | EToken_Begin | EToken_End;
-				
 				SectionStack.Last()->m_Values.InsertLast(TokenString);
 				break;
 

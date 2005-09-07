@@ -35,9 +35,9 @@ namespace NFramework
 		int8			operator [] (int _Index)											const;
 
 		int8&			First()																		{ return m_Vector.First(); }
-		int8&			Last()																		{ return m_Vector.Last(); }
+		int8&			Last()																		{ return m_Vector[Length()-1]; }
 		const int8&		First()																const	{ return m_Vector.First(); }
-		const int8&		Last()																const	{ return m_Vector.Last(); }
+		const int8&		Last()																const	{ return m_Vector[Length()-1]; }
 		const int8*		LinearAddress()														const	{ return m_Vector.LinearAddress(); }
 		int8*			LinearAddress()																{ return m_Vector.LinearAddress(); }
 		const int8*		CStr()																const;
@@ -77,9 +77,6 @@ namespace NFramework
 
 	private:
 		TVector<int8>	m_Vector;
-
-		mutable bool	m_Changed;
-		mutable int8*	m_pCString;
 	};
 
 }

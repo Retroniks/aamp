@@ -13,37 +13,30 @@ using namespace NFramework;
 //
 CString::CString()
 {
-	m_Changed = true;
-	m_pCString = 0x0;
+	m_Vector.InsertLast(0); // Insert trailing zero
 }
 
 //
 CString::CString(const CString &_String)
 {
-	m_Changed = true;
-	m_pCString = 0x0;
 	m_Vector = _String.m_Vector;
 }
 
 //
 CString::CString(const int8 *_pString)
 {
-	m_Changed = true;
-	m_pCString = 0x0;
 	m_Vector.InsertLast(_pString,NFoo::StringLength(_pString));
+	m_Vector.InsertLast(0); // Insert trailing zero
 }
 
 //
 CString::~CString()
 {
-	SafeArrayDelete(m_pCString);
 }
 
 //
 void CString::operator = (const CString &_String)
 {
-	m_Changed = true;
-	m_pCString = 0x0;
 	m_Vector = _String.m_Vector;
 }
 
@@ -70,7 +63,10 @@ bool CString::operator != (const CString &_String) const
 CString CString::operator + (int8 _Char) const
 {
 	CString Copy = *this;
+
+	Copy.m_Vector.EraseLast();
 	Copy.m_Vector.InsertLast(_Char);
+	Copy.m_Vector.InsertLast(0);
 
 	return Copy;
 }
@@ -79,7 +75,10 @@ CString CString::operator + (int8 _Char) const
 CString CString::operator + (const CString &_String) const
 {
 	CString Copy = *this;
+
+	Copy.m_Vector.EraseLast();
 	Copy.m_Vector.InsertLast(_String.CStr(), _String.Length());
+	Copy.m_Vector.InsertLast(0);
 
 	return Copy;
 }
@@ -87,46 +86,43 @@ CString CString::operator + (const CString &_String) const
 //
 void CString::operator += (int8 _Char)
 {
-	m_Changed = true;
+	m_Vector.EraseLast(); // Remove traling zero
 	m_Vector.InsertLast(_Char);
+	m_Vector.InsertLast(0); // Insert trailing zero
 }
 
 //
 void CString::operator += (const CString &_String)
 {
-	m_Changed = true;
+	m_Vector.EraseLast(); // Remove traling zero
 	m_Vector.InsertLast(_String.CStr(), _String.Length());
+	m_Vector.InsertLast(0); // Insert trailing zero
 }
 
 //
 int8& CString::operator [] (int _Index)
 {
-	m_Changed = true;
+#ifdef FOO_MODE_DEBUG
+	Assert(_Index >= 0 && _Index < Length());
+#endif
+
 	return m_Vector[_Index];
 }
 
 //
 int8 CString::operator [] (int _Index) const
 {
+#ifdef FOO_MODE_DEBUG
+	Assert(_Index >= 0 && _Index < Length());
+#endif
+
 	return m_Vector[_Index];
 }
 
 //
 const int8 *CString::CStr() const
 {
-	//if (m_Changed)
-	{
-		SafeArrayDelete(m_pCString);
-		m_pCString = new int8 [Length() + 1];
-
-		for (int i = 0; i < Length(); i++)
-			m_pCString[i] = m_Vector[i];
-
-		m_pCString[Length()] = 0;
-		m_Changed = false;
-	}
-
-	return m_pCString;
+	return LinearAddress();
 }
 //
 bool CString::BeginsWith(const CString &_String) const
@@ -144,41 +140,41 @@ bool CString::BeginsWith(const CString &_String) const
 //
 void CString::EraseByIndex(int _Index)
 {
-	m_Changed = true;
-	m_Vector.EraseByIndex(_Index);
+	if (_Index >= 0 && _Index < Length())
+		m_Vector.EraseByIndex(_Index);
 }
 
 //
 void CString::EraseLast()
 {
-	m_Changed = true;
-	m_Vector.EraseLast();
+	m_Vector.EraseByIndex(Length() - 1);
 }
 
 //
 void CString::Clear()
 {
-	m_Changed = true;
 	m_Vector.Clear();
+	m_Vector.InsertLast(0);
 }
 
 //
 void CString::SetLength(int _Size)
 {
-	m_Changed = true;
+	m_Vector.EraseLast();
 	m_Vector.SetLength(_Size);
-}
-
-//
-bool CString::Empty() const
-{
-	return m_Vector.Empty();
+	m_Vector.InsertLast(0);
 }
 
 //
 int CString::Length() const
 {
-	return m_Vector.Length();
+	return m_Vector.Length() - 1;
+}
+
+//
+bool CString::Empty() const
+{
+	return Length() == 0;
 }
 
 //
@@ -191,8 +187,9 @@ const CString& CString::Format(const int8 *_pFormat,...)
 
 	NFoo::StringCFormatArgList(aBuffer,&_pFormat);
 
+	m_Vector.EraseLast();
 	m_Vector.InsertLast(aBuffer, NFoo::StringLength(aBuffer));
-	m_Changed = true;
+	m_Vector.InsertLast(0);
 
 	return *this;
 }
@@ -205,8 +202,6 @@ void CString::Trim()
 
 	while (Length() && (Last() == ' ' || Last() == '\t'))
 		EraseLast();
-
-	m_Changed = true;
 }
 
 //
@@ -225,8 +220,6 @@ void CString::RemoveFileExt()
 
 	while (Length() > Pos)
 		EraseLast();
-
-	m_Changed = true;
 }
 
 //
@@ -241,14 +234,12 @@ void CString::RemoveFilePath()
 
 	if (Pos != -1)
 		*this = CString(CStr() + Pos + 1);
-
-	m_Changed = true;
 }
 
 //
 int CString::Find(int8 _Char) const
 {
-	for (int i = 0; i < m_Vector.Length(); i++)
+	for (int i = 0; i < Length(); i++)
 		if (m_Vector[i] == _Char)
 			return i;
 
@@ -258,7 +249,7 @@ int CString::Find(int8 _Char) const
 //
 int CString::FindFromEnd(int8 _Char) const
 {
-	for (int i = m_Vector.Length() - 1; i >= 0; i--)
+	for (int i = Length() - 1; i >= 0; i--)
 		if (m_Vector[i] == _Char)
 			return i;
 
@@ -268,7 +259,7 @@ int CString::FindFromEnd(int8 _Char) const
 //
 int CString::Find(const CString &_String) const
 {
-	for (int i = 0; i <= m_Vector.Length() - _String.Length(); i++)
+	for (int i = 0; i <= Length() - _String.Length(); i++)
 	{
 		bool Found = true;
 
@@ -294,13 +285,15 @@ bool CString::Replace(const CString &_Replace, const CString &_With)
 	if (Pos == -1)
 		return false;
 
+	m_Vector.EraseLast();
+
 	for (int i = 0; i < _Replace.Length(); i++)
 		m_Vector.EraseByIndex(Pos);
 
 	for (int i = 0; i < _With.Length(); i++)
 		m_Vector.InsertByIndex(Pos++,_With[i]);
 
-	m_Changed = true;
+	m_Vector.InsertLast(0);
 
 	return true;
 }
@@ -311,8 +304,6 @@ void CString::RemoveAll(int8 _Char)
 	for (int i = 0; i < Length(); i++)
 		if (m_Vector[i] == _Char)
 			m_Vector.EraseByIndex(i--);
-
-	m_Changed = true;
 }
 
 //
@@ -385,23 +376,22 @@ CString CString::SubString(int _Pos,int _Len) const
 }
 
 //
-void CString::Explode(TVector<CString> &_SubStrings,int8 _Seperator) const
+void CString::Explode(TVector<CString> &_rSubStrings,int8 _Seperator) const
 {
-	CString SubString;
 	int Index = 0;			
 
 	while (Index < Length())
 	{
-		SubString = "";
-
 		while (m_Vector[Index] == _Seperator)
 			if (++Index >= Length())
 				return;
 
+		CString SubString;
+
 		while (Index < Length() && m_Vector[Index] != _Seperator)
 			SubString += m_Vector[Index++];
 
-		_SubStrings.InsertLast(SubString);
+		_rSubStrings.InsertLast(SubString);
 	}
 }
 
