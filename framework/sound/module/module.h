@@ -253,6 +253,7 @@ namespace NFramework
 			void						InitPanSlide(int _Speed);
 			void						InitGlobalVolumeSlide(int _Speed);
 			void						InitVibrato(int _Speed, int _Depth);
+			void						InitTremolo(int _Speed, int _Depth);
 			void						InitMultiRetrigNote(int _Rate, int _Vol);
 			void						DoPorta(int);
 			void						DoPortaNote();
@@ -305,6 +306,9 @@ namespace NFramework
 			uint8						m_VibratoSpeed;
 			uint8						m_VibratoDepth;
 			uint8						m_VibratoPosition;
+			uint8						m_TremoloSpeed;
+			uint8						m_TremoloDepth;
+			uint8						m_TremoloPosition;
 			uint16						m_SampleOffset;
 			uint8						m_Retrig;
 			uint8						m_MultiRetrigRate;

@@ -15,6 +15,8 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CFramebuffer::CFramebuffer()
 {
+	m_Ready = false;
+
 	m_hFrameBuffer = 0;
 	m_hDepthBuffer = 0;
 	m_hColorBuffer = 0;
@@ -83,6 +85,8 @@ bool CFramebuffer::Create(int Width, int Height)
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
+	m_Ready = true;
+
 	return true;
 }
 
@@ -92,11 +96,16 @@ bool CFramebuffer::Create(int Width, int Height)
 // ----------------------------------------------------------------
 bool CFramebuffer::Destroy()
 {
-	Release();
+	if (m_Ready)
+	{
+		Release();
 
-	glDeleteTextures(1, &m_hColorBuffer);
-	glDeleteRenderbuffersEXT(1, &m_hDepthBuffer);
-	glDeleteFramebuffersEXT(1, &m_hFrameBuffer);
+		glDeleteTextures(1, &m_hColorBuffer);
+		glDeleteRenderbuffersEXT(1, &m_hDepthBuffer);
+		glDeleteFramebuffersEXT(1, &m_hFrameBuffer);
+
+		m_Ready = false;
+	}
 
 	return true;
 }

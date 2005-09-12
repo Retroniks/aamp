@@ -27,6 +27,8 @@ namespace NFramework
 	private:
 		bool	CheckStatus();
 
+		bool	m_Ready;
+
 		int16	m_Width;
 		int16	m_Height;
 

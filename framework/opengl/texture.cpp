@@ -116,8 +116,6 @@ uintr CTexture::ChooseType(int _InternalFormat)
 // ----------------------------------------------------------------
 int CTexture::GetBytesPerPixelFromFormat(int _Format)
 {
-	NFoo::DebugBreak();
-
 	switch (_Format)
 	{
 		case EFormat_Luminance8:
@@ -159,7 +157,7 @@ void CTexture::Create()
 // Name:		Create
 // Description: Creates an empty 2D texture
 // ----------------------------------------------------------------
-bool CTexture::Create(int _Width,int _Height,int _Format)
+bool CTexture::Create(int _Width, int _Height, int _Format)
 {
 	//
 	Release();
@@ -172,13 +170,8 @@ bool CTexture::Create(int _Width,int _Height,int _Format)
 	m_Width = _Width;
 	m_Height = _Height;
 
-	//
-	uint8 *pTemp = new uint8 [(uint32)m_Width * (uint32)m_Height * (uint32)GetBytesPerPixelFromFormat(_Format)]; // FIXME
-
-	if (!SendImage2D(m_Target, pTemp, m_Width, m_Height, _Format, false))
+	if (!SendImage2D(m_Target, 0, m_Width, m_Height, _Format, false))
 		return false;
-
-	delete [] pTemp;
 
 	return true;
 }
@@ -468,7 +461,7 @@ void CTexture::EndRenderTo()
 {
 	Bind();
 
-	g_pGLDevice->Texture_CopyImage2D(ERGB8,0,0,m_Width,m_Height);
+	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGB8, 0, 0, m_Width, m_Height);
 	g_pGLDevice->PopAttrib();
 }
 
@@ -476,9 +469,9 @@ void CTexture::EndRenderTo()
 // Name:		CopyTo
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::CopyTo(int _x,int _y,int _w,int _h)
+void CTexture::CopyTo(int x, int y, int w, int h)
 {
 	Bind();
 
-	g_pGLDevice->Texture_CopyImage2D(ERGB8,_x,_y,_w,_h);
+	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGB8, x, y, w, h);
 }

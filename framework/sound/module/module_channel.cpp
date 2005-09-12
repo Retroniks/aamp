@@ -153,6 +153,9 @@ void CModule::CChannel::Prepare()
 	m_VibratoPosition = 0;
 	m_VibratoSpeed = 0;
 	m_VibratoDepth = 0;
+	m_TremoloPosition = 0;
+	m_TremoloSpeed = 0;
+	m_TremoloDepth = 0;
 	m_SampleOffset = 0;
 	m_Retrig = 0;
 	m_MultiRetrigRate = 0;
@@ -367,6 +370,8 @@ int CModule::CChannel::ComputeFrequency(int Period)
 	}
 }
 
+#include <framework/base/log.h>
+
 // ----------------------------------------------------------------
 // Name:		ApplyChanges
 // Description: None
@@ -376,6 +381,8 @@ void CModule::CChannel::ApplyChanges()
 	// Period
 	if (m_Changes & EChange_Period && m_Period > 0)
 	{
+		//CLog::Write("%i\n", m_PeriodAdd);
+
 		int Period;
 
 		if (m_PeriodAdd)
@@ -551,6 +558,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 
 			if (Note.m_iInstrument != -1)
 				ResetInstrument();
+			else
+				StopSample();
 		}
 	}
 	else if (Note.m_iInstrument != -1)
@@ -680,44 +689,35 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 		}
 
 		case EEffect_FinePortaUp:
-		{
 			DoFinePorta(-EffectParam1);
 			break;
-		}
 
 		case EEffect_FinePortaDown:
-		{
 			DoFinePorta(EffectParam1);
 			break;
-		}
 
 		case EEffect_ExtraFinePortaUp:
-		{
 			DoExtraFinePorta(-EffectParam1);
 			break;
-		}
 
 		case EEffect_ExtraFinePortaDown:
-		{
 			DoExtraFinePorta(EffectParam1);
 			break;
-		}
 
 		case EEffect_FineVolumeSlideUp:
-		{
 			DoFineVolumeSlide(EffectParam1);
 			break;
-		}
 
 		case EEffect_FineVolumeSlideDown:
-		{
 			DoFineVolumeSlide(-EffectParam1);
 			break;
-		}
 
 		case EEffect_Vibrato:
-		case EEffect_Tremolo:
 			InitVibrato(EffectParam0, EffectParam1);
+			break;
+
+		case EEffect_Tremolo:
+			InitTremolo(EffectParam0, EffectParam1);
 			break;
 
 		case EEffect_SampleOffset:
@@ -1011,6 +1011,25 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 		if (m_pModule->m_Mode == EMode_FastTracker)
 			m_VibratoDepth <<= 2;
 	}
+
+	m_Changes |= EChange_Period;
+	m_PeriodAdd = m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitTremolo
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitTremolo(int _Speed, int _Depth)
+{
+	if (_Speed)
+		m_TremoloSpeed = _Speed;
+
+	if (_Depth)
+		m_TremoloDepth = _Depth;
+
+	m_Changes |= EChange_Volume;
+	m_VolumeAdd = m_TremoloDepth * SinVibratoTable[m_TremoloPosition] >> 6;
 }
 
 // ----------------------------------------------------------------
@@ -1162,8 +1181,8 @@ void CModule::CChannel::DoVibrato()
 void CModule::CChannel::DoTremolo()
 {
 	m_Changes |= EChange_Volume;
-	m_VolumeAdd = m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 6;
-	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+	m_VolumeAdd = m_TremoloDepth * SinVibratoTable[m_TremoloPosition] >> 6;
+	m_TremoloPosition = (m_TremoloPosition + m_TremoloSpeed) & 63;
 }
 
 // ----------------------------------------------------------------

@@ -29,25 +29,26 @@ namespace NFramework
 		void				Disable();
 		void				ForceDisable();
 
+		void				ResetPosition();
 		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
 		void				SetLoopStart(int l);
 		void				SetLoopEnd(int l);
-		void				SetData(const int16 *_pData0, const int16 *_pData1, int _Length);
+		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
 		void				SetPosition(uint32);
 		void				SetFrequency(uint32);
 		void				SetVolume(int);
 		void				SetPan(int);
 
-		void				ResetPosition();
 		bool				IsEnabled()														const	{ return m_Enabled; }
-
-		void				GetMonoData(int32 &);
-		void				GetStereoData(int32 &, int32 &);
-		int32				GetPosition() const;
-		void				Advance();
+		int32				GetDataLength()													const	{ return m_DataLength; }
+		int32				GetPosition()													const;
 
 	private:
+		void				GetMonoData(int32 &);
+		void				GetStereoData(int32 &, int32 &);
+		void				Advance();
+
 		volatile bool		m_Enabled;
 		volatile bool		m_Stereo;			// True if the data is stereo data
 		volatile bool		m_Reverse;			// True if the samples is playing backwards
@@ -89,15 +90,15 @@ namespace NFramework
 	//
 	class CMixer
 	{
-		typedef void		(CMixer::*MixFunc)(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		typedef void		(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
 
 	public:
-		bool				Init(int32 _SampleRate, int _FormatChannels);
+		bool				Init(int32 SampleRate, int FormatChannels);
 		MixFunc				Mix;
 
 	private:
-		void				Mix1Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
-		void				Mix2Ch(int32 *_pOutput, int _Length, CMixerChannel *_pVoices, int _NumVoices);
+		void				Mix1Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
+		void				Mix2Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
 	};
 }
 

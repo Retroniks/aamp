@@ -440,10 +440,8 @@ namespace NFramework
 
 				// Round s to the next highest power-of-2. You gotta love this code!
 				s--;
-				s |= s >> 1;
-				s |= s >> 2;
-				s |= s >> 4;
-				s |= s >> 8;
+				s |= s >> 1; s |= s >> 2;
+				s |= s >> 4; s |= s >> 8;
 				s |= s >> 16;
 				s++;
 

@@ -260,7 +260,7 @@ void CModule::ProcessRow()
 	for (int i = 0; i < m_Channels.Length(); i++)
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
-		
+
 		m_Channels[i].ResetTick();
 		m_Channels[i].ProcessNote(Note, PostEffect, PostEffectParam);
 	}

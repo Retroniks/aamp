@@ -338,7 +338,7 @@ namespace NFramework
 		void						Texture_Parameter(int,int,int);
 		void						Texture_Parameter(int,int,fp32);
 		void						Texture_Env(int,int,int);
-		void						Texture_CopyImage2D(int,int,int,int,int);
+		void						Texture_CopyImage2D(int,int,int,int,int,int);
 		void						Texture_SetActiveUnit(uint8);
 		void						Texture_SetClientActiveUnit(uint8);
 

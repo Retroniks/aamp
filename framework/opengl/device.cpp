@@ -49,7 +49,7 @@ CDevice::~CDevice()
 // Name:		Init
 // Description: None
 // ----------------------------------------------------------------
-bool CDevice::Init(int _Width,int _Height)
+bool CDevice::Init(int _Width, int _Height)
 {
 	glewInit();
 
@@ -126,7 +126,7 @@ void CDevice::Shutdown()
 		Texture_DeleteHandle(m_TextureNames[0]);
 
 	while (m_DisplayLists.Length())
-		DisplayList_DeleteHandles(m_DisplayLists[0],1);
+		DisplayList_DeleteHandles(m_DisplayLists[0], 1);
 
 	while (m_ShaderObjects.Length())
 		GLSL_DeleteObject(m_ShaderObjects[0]);
@@ -171,7 +171,7 @@ void CDevice::SetAlphaFunc(int _Func, fp32 _v)
 	glAlphaFunc(_Func,_v);
 }
 
-void CDevice::SetBlendFunc(int _Src,int _Dest)
+void CDevice::SetBlendFunc(int _Src, int _Dest)
 {
 	glBlendFunc(_Src,_Dest);
 }
@@ -206,7 +206,7 @@ void CDevice::PointParameter(int _PName, const fp32 *_pParams)
 	glPointParameterfvARB(_PName, (fp32 *)_pParams);
 }
 
-void CDevice::ReadPixels(int _x,int _y,int _Width,int _Height,int _Format,int _Type,void *_pData)
+void CDevice::ReadPixels(int _x, int _y, int _Width, int _Height, int _Format, int _Type,void *_pData)
 {
 	glReadPixels(_x,_y,_Width,_Height,_Format,_Type,_pData);
 }
@@ -311,12 +311,12 @@ void CDevice::SetStencilMask(uintr _Mask)
 	glStencilMask(_Mask);
 }
 
-void CDevice::SetStencilFunc(int _Func,int _Ref,uintr _Mask)
+void CDevice::SetStencilFunc(int _Func, int _Ref,uintr _Mask)
 {
 	glStencilFunc(_Func,_Ref,_Mask);
 }
 
-void CDevice::SetStencilOp(int _Fail,int _ZFail,int _ZPass)
+void CDevice::SetStencilOp(int _Fail, int _ZFail, int _ZPass)
 {
 	glStencilOp(_Fail,_ZFail,_ZPass);
 }
@@ -326,12 +326,12 @@ void CDevice::SetCullFace(int _a)
 	glCullFace(_a);
 }
 
-void CDevice::SetViewportRaw(int _x,int _y,int _w,int _h)
+void CDevice::SetViewportRaw(int _x, int _y, int _w, int _h)
 {
 	glViewport(_x,_y,_w,_h);
 }
 
-void CDevice::SetPolygonMode(int _a,int _b)
+void CDevice::SetPolygonMode(int _a, int _b)
 {
 	glPolygonMode(_a,_b);
 }
@@ -365,7 +365,7 @@ void CDevice::Texture_Create2D(int _Target, int _InternalFormat, int _Format, in
 	glTexImage2D(_Target, 0, _InternalFormat, _Width, _Height, 0, _Format, _Size, _pData);
 }
 
-void CDevice::Texture_Create2DMipmap(int _Target, int _InternalFormat, int _Format, int _Size, int _Width,int _Height,const void *_pData)
+void CDevice::Texture_Create2DMipmap(int _Target, int _InternalFormat, int _Format, int _Size, int _Width, int _Height,const void *_pData)
 {
 	gluBuild2DMipmaps(_Target, _InternalFormat, _Width, _Height, _Format,_Size, _pData);
 }
@@ -375,24 +375,24 @@ void CDevice::Texture_Create3D(int _Target, int _InternalFormat, int _Format, in
 	glTexImage3DEXT(_Target, 0, _InternalFormat, _Width, _Height, _Depth, 0, _Format, _Size, _pData);
 }
 
-void CDevice::Texture_Parameter(int _Target,int _PName,int _Param)
+void CDevice::Texture_Parameter(int _Target, int _PName, int _Param)
 {
 	glTexParameteri(_Target,_PName,_Param);
 }
 
-void CDevice::Texture_Parameter(int _Target,int _PName,fp32 _Param)
+void CDevice::Texture_Parameter(int _Target, int _PName,fp32 _Param)
 {
 	glTexParameterf(_Target,_PName,_Param);
 }
 
-void CDevice::Texture_Env(int _Target,int _PName,int _Param)
+void CDevice::Texture_Env(int _Target, int _PName, int _Param)
 {
 	glTexEnvi(_Target,_PName,_Param);
 }
 
-void CDevice::Texture_CopyImage2D(int _Format,int _x,int _y,int _Width,int _Height)
+void CDevice::Texture_CopyImage2D(int Target, int InternalFormat, int x, int y, int Width, int Height)
 {
-	glCopyTexImage2D(GL_TEXTURE_2D,0,_Format,_x,_y,_Width,_Height,0);
+	glCopyTexImage2D(Target, 0, InternalFormat, x, y, Width, Height, 0);
 }
 
 void CDevice::Texture_SetActiveUnit(uint8 _ID)
@@ -433,12 +433,12 @@ void CDevice::SetColor(fp32 _,fp32 _g,fp32 _b,fp32 _a)
 	glColor4f(_,_g,_b,_a);
 }
 
-void CDevice::SetColor(int _,int _g,int _b)
+void CDevice::SetColor(int _, int _g, int _b)
 {
 	glColor3ub(_,_g,_b);
 }
 
-void CDevice::SetColor(int _,int _g,int _b,int _a)
+void CDevice::SetColor(int _, int _g, int _b, int _a)
 {
 	glColor4ub(_,_g,_b,_a);
 }
@@ -488,17 +488,17 @@ void CDevice::Vertex(fp32 _x,fp32 _y,fp32 _z,fp32 _w)
 	glVertex4f(_x,_y,_z,_w);
 }
 
-void CDevice::Vertex(int _x,int _y)
+void CDevice::Vertex(int _x, int _y)
 {
 	glVertex2i(_x,_y);
 }
 
-void CDevice::Vertex(int _x,int _y,int _z)
+void CDevice::Vertex(int _x, int _y, int _z)
 {
 	glVertex3i(_x,_y,_z);
 }
 
-void CDevice::Vertex(int _x,int _y,int _z,int _w)
+void CDevice::Vertex(int _x, int _y, int _z, int _w)
 {
 	glVertex4i(_x,_y,_z,_w);
 }
@@ -523,7 +523,7 @@ void CDevice::TexCoord(uint8 _TextureUnit,const vec3 &_TexCoord)
 	glMultiTexCoord3fARB(GL_TEXTURE0 + _TextureUnit,_TexCoord.x,_TexCoord.y,_TexCoord.z);
 }
 
-void CDevice::TexCoord(uint8 _TextureUnit,int _u,int _v)
+void CDevice::TexCoord(uint8 _TextureUnit, int _u, int _v)
 {
 	glMultiTexCoord2iARB(GL_TEXTURE0 + _TextureUnit,_u,_v);
 }
@@ -581,12 +581,12 @@ uintr CDevice::DisplayList_CreateHandles(uint16 _Num)
     return Handle;
 }
 
-void CDevice::DisplayList_DeleteHandles(uintr _Handle,uint16 _Num)
+void CDevice::DisplayList_DeleteHandles(uintr _Handle, uint16 _Num)
 {
 	for (int i = 0; i < _Num; i++)
 		m_DisplayLists.EraseElement(_Handle + i);
 
-	glDeleteLists(_Handle,_Num);
+	glDeleteLists(_Handle, _Num);
 }
 
 void CDevice::DisplayList_New(uintr _Handle)
@@ -617,32 +617,32 @@ void CDevice::DisplayList_Call(uintr _n,uintr _Type,const void *_pData)
 //
 // Vertex Arrays
 //
-void CDevice::VA_DrawArray(int _Mode,int _Count)
+void CDevice::VA_DrawArray(int _Mode, int _Count)
 {
 	glDrawArrays(_Mode,0,_Count);
 }
 
-void CDevice::VA_DrawElements(int _Mode,int _Type,int _Count,const void *_pPointer)
+void CDevice::VA_DrawElements(int _Mode, int _Type, int _Count,const void *_pPointer)
 {
 	glDrawElements(_Mode,_Count,_Type,_pPointer);
 }
 
-void CDevice::VA_MultiDrawArray(int _Mode,int *_pFirst,int *_pCount,int _PrimCount)
+void CDevice::VA_MultiDrawArray(int _Mode, int *_pFirst, int *_pCount, int _PrimCount)
 {
 	glMultiDrawArraysEXT(_Mode,_pFirst,_pCount,_PrimCount);
 }
 
-void CDevice::VA_MultiDrawElements(int _Mode,int _Type,int *_pCount,const void **_pIndices,int _PrimCount)
+void CDevice::VA_MultiDrawElements(int _Mode, int _Type, int *_pCount,const void **_pIndices, int _PrimCount)
 {
 	glMultiDrawElementsEXT(_Mode,_pCount,_Type,_pIndices,_PrimCount);
 }
 
-void CDevice::VA_VertexPointer(int _Size,int _Type,const void *_pPointer)
+void CDevice::VA_VertexPointer(int _Size, int _Type,const void *_pPointer)
 {
 	glVertexPointer(_Size,_Type,0,_pPointer);
 }
 
-void CDevice::VA_VertexPointer(int _Size,int _Type,int _Stride,const void *_pPointer)
+void CDevice::VA_VertexPointer(int _Size, int _Type, int _Stride,const void *_pPointer)
 {
 	glVertexPointer(_Size,_Type,_Stride,_pPointer);
 }
@@ -652,27 +652,27 @@ void CDevice::VA_NormalPointer(int _Type,const void *_pPointer)
 	glNormalPointer(_Type,0,_pPointer);
 }
 
-void CDevice::VA_NormalPointer(int _Type,int _Stride,const void *_pPointer)
+void CDevice::VA_NormalPointer(int _Type, int _Stride,const void *_pPointer)
 {
 	glNormalPointer(_Type,_Stride,_pPointer);
 }
 
-void CDevice::VA_TexCoordPointer(int _Size,int _Type,const void *_pPointer)
+void CDevice::VA_TexCoordPointer(int _Size, int _Type,const void *_pPointer)
 {
 	glTexCoordPointer(_Size,_Type,0,_pPointer);
 }
 
-void CDevice::VA_TexCoordPointer(int _Size,int _Type,int _Stride,const void *_pPointer)
+void CDevice::VA_TexCoordPointer(int _Size, int _Type, int _Stride,const void *_pPointer)
 {
 	glTexCoordPointer(_Size,_Type,_Stride,_pPointer);
 }
 
-void CDevice::VA_ColorPointer(int _Size,int _Type,const void *_pPointer)
+void CDevice::VA_ColorPointer(int _Size, int _Type,const void *_pPointer)
 {
 	glColorPointer(_Size,_Type,0,_pPointer);
 }
 
-void CDevice::VA_ColorPointer(int _Size,int _Type,int _Stride,const void *_pPointer)
+void CDevice::VA_ColorPointer(int _Size, int _Type, int _Stride,const void *_pPointer)
 {
 	glColorPointer(_Size,_Type,_Stride,_pPointer);
 }
@@ -783,17 +783,17 @@ void CDevice::OQ_EndQuery(int _a)
 	glEndQueryARB(_a);
 }
 
-void CDevice::OQ_GetQuery(int _a,int _b,int *_c)
+void CDevice::OQ_GetQuery(int _a, int _b, int *_c)
 {
 	glGetQueryivARB(_a,_b,_c);
 }
 
-void CDevice::OQ_GetQueryObject(uintr _a,int _b,int *_c)
+void CDevice::OQ_GetQueryObject(uintr _a, int _b, int *_c)
 {
 	glGetQueryObjectivARB(_a,_b,_c);
 }
 
-void CDevice::OQ_GetQueryObject(uintr _a,int _b,uintr *_c)
+void CDevice::OQ_GetQueryObject(uintr _a, int _b,uintr *_c)
 {
 	glGetQueryObjectuivARB(_a,_b,_c);
 }
@@ -834,7 +834,7 @@ void CDevice::GLSL_DeleteObject(uintr _hObject)
 	Assert(d != 2);
 }
 
-void CDevice::GLSL_GetObjectParameter(uintr _hShader,uintr _What,int &_Result)
+void CDevice::GLSL_GetObjectParameter(uintr _hShader,uintr _What, int &_Result)
 {
 	glGetObjectParameterivARB(_hShader,_What,&_Result);
 }
@@ -854,7 +854,7 @@ void CDevice::GLSL_AttachObject(uintr _hProgram,uintr _hShader)
 	glAttachObjectARB(_hProgram,_hShader);
 }
 
-void CDevice::GLSL_ShaderSource(uintr _hShader,int _Length,const char *_pSource)
+void CDevice::GLSL_ShaderSource(uintr _hShader, int _Length,const char *_pSource)
 {
 	glShaderSourceARB(_hShader,1,&_pSource,&_Length);
 }
@@ -884,7 +884,7 @@ int CDevice::GLSL_GetUniformLocation(uintr _hParam,const char *_pName)
 	return glGetUniformLocationARB(_hParam,_pName);
 }
 
-void CDevice::GLSL_SetUniform(int _hParam,int _Value)
+void CDevice::GLSL_SetUniform(int _hParam, int _Value)
 {
 	glUniform1iARB(_hParam,_Value);
 }
@@ -926,12 +926,12 @@ void CDevice::GLSL_SetUniform(int _hParam,const mat4 &_M,bool _Transpose)
 }
 
 
-void CDevice::SetStencilFuncSeparate(int _FrontFunc,int _BackFunc,int _Ref,int _Mask)
+void CDevice::SetStencilFuncSeparate(int _FrontFunc, int _BackFunc, int _Ref, int _Mask)
 {
 	glStencilFuncSeparate(_FrontFunc,_BackFunc,_Ref,_Mask);
 }
 
-void CDevice::SetStencilOpSeparate(int _Face,int _Fail,int _ZFail,int _ZPass)
+void CDevice::SetStencilOpSeparate(int _Face, int _Fail, int _ZFail, int _ZPass)
 {
 	glStencilOpSeparate(_Face,_Fail,_ZFail,_ZPass);
 }
@@ -970,7 +970,7 @@ void CDevice::SetFOV(int _FOV)
 // Name:		SetViewport
 // Description: None
 // ----------------------------------------------------------------
-void CDevice::SetViewport(int _x,int _y,int _Width,int _Height)
+void CDevice::SetViewport(int _x, int _y, int _Width, int _Height)
 {
 	m_ViewportWidth  = _Width;
 	m_ViewportHeight = _Height;
@@ -998,7 +998,7 @@ void CDevice::ResetViewport()
 // Name:		SetClipRegion
 // Description: None
 // ----------------------------------------------------------------
-void CDevice::SetClipRegion(int _x,int _y,int _Width,int _Height)
+void CDevice::SetClipRegion(int _x, int _y, int _Width, int _Height)
 {
 	//glScissor(_x,m_DisplayHeight - _Height - _y,_Width,_Height);
 	glScissor(_x, _y, _Width, _Height);
