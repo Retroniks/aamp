@@ -325,7 +325,7 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 			}
 
 			return Period;
-		}		
+		}
 		else
 		{
 			// Linear Periods
@@ -370,8 +370,6 @@ int CModule::CChannel::ComputeFrequency(int Period)
 	}
 }
 
-#include <framework/base/log.h>
-
 // ----------------------------------------------------------------
 // Name:		ApplyChanges
 // Description: None
@@ -381,8 +379,6 @@ void CModule::CChannel::ApplyChanges()
 	// Period
 	if (m_Changes & EChange_Period && m_Period > 0)
 	{
-		//CLog::Write("%i\n", m_PeriodAdd);
-
 		int Period;
 
 		if (m_PeriodAdd)

@@ -104,7 +104,7 @@ static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rIns
 	if (rSample.m_PlayMode != ISoundServer::EPlayMode_Normal)
 	{
 		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
-			CLog::Write("*** warning: invalid loop\n");
+			CLog::Write("DEBUG: invalid loop\n");
 	}
 
 	return true;
@@ -233,7 +233,7 @@ static void TranslateEffects(CModule::CNote &_rNote)
 
 				default:
 					_rNote.m_Effect = -1;
-					CLog::Write("  *** warning: unsupported effect '0x%x:0x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
 			}
 
 			_rNote.m_EffectParam &= 0xF;
@@ -241,7 +241,7 @@ static void TranslateEffects(CModule::CNote &_rNote)
 
 		default:
 			_rNote.m_Effect = -1;
-			CLog::Write("  *** warning: unsupported effect '0x%x' used\n", _rNote.m_Effect);
+			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", _rNote.m_Effect);
 	}
 }
 
@@ -389,6 +389,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 			{
 				int Note = -1;
 
+				// Reverse-search in the lookup table
 				for (int k = 0; k < 60; k++)
 					if (rNote.m_Note >= AmigaPeriodTable[0][k] - 1 && rNote.m_Note <= AmigaPeriodTable[0][k] + 1)
 					{
@@ -399,7 +400,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 				if (Note == -1)
 				{
 					// FIXME: no note found (FastTracker MOD)
-					CLog::Write("  *** warning: no matching note found for period '%d'\n", rNote.m_Note);
+					CLog::Write("DEBUG: no matching note found for period '%d'\n", rNote.m_Note);
 					return false;
 				}
 				else

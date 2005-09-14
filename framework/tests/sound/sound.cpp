@@ -3,6 +3,7 @@
 #include <foo/ext/3d/3d.h>
 #include <framework/base/log.h>
 #include <framework/func/string.h>
+#include <framework/input/inputserver.h>
 #include <framework/sound/soundserver.h>
 #include <framework/sound/sample/sample.h>
 #include <framework/sound/module/module.h>
@@ -151,7 +152,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/mig-29.mod";
+		Song = "songs/ph_grim.xm";
 	else
 		Song = Args[1];
 
@@ -188,8 +189,16 @@ int32 FooMain(char *_pCommandLine)
 
 	Init();
 
+	IInputServer *pInput = IInputServer::Create();
+	pInput->Start();
+
 	while (NFoo::NCore::UpdateAndPump())
 	{
+		pInput->Update();
+
+		if (pInput->GetKeyboard().IsKeyPressed('N'))
+			Mod.NextPattern();
+
 		Draw(0);
 		NFoo::Sleep(10);
 	}
