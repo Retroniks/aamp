@@ -54,63 +54,6 @@ bool CMODFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule, CModuleIn
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadSample
-// Description: None
-// ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
-{
-	// All mod-instruments has one sample
-	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
-
-	//
-	uint16	Length;
-	uint8	Volume;
-	uint8	FineTune;
-	uint16	LoopStart;
-	uint16	LoopLength;
-
-	// Read
-	_rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
-	_rStream.ReadBE(Length);
-	_rStream.ReadBE(FineTune);
-	_rStream.ReadBE(Volume);
-	_rStream.ReadBE(LoopStart);
-	_rStream.ReadBE(LoopLength);
-
-    // Assign
-	rSample.m_Valid = true;
-	rSample.m_FineTune = FineTune & 0xF;
-	rSample.m_Volume = Volume;
-	rSample.m_LoopStart = LoopStart * 2;
-	rSample.m_LoopEnd = rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_DataLength = Length * 2;
-	rSample.m_pData = new int16 [rSample.m_DataLength + 1];
-	rSample.m_RelativeNote = 0;
-	rSample.m_Pan = 128;
-
-	if (rSample.m_DataLength == 0)
-		rSample.m_Valid = false;
-
-	if (rSample.m_LoopEnd > rSample.m_DataLength)
-		rSample.m_LoopEnd = rSample.m_DataLength;
-
-	if (LoopLength > 2)
-		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
-	else
-		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
-
-	// Sanity check
-	if (rSample.m_PlayMode != ISoundServer::EPlayMode_Normal)
-	{
-		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
-			CLog::Write("DEBUG: invalid loop\n");
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Name:		TranslateEffects
 // Description: None
 // ----------------------------------------------------------------
@@ -181,7 +124,15 @@ static void TranslateEffects(CModule::CNote &_rNote)
 			break;
 
 		case 0xF:
-			_rNote.m_Effect = CModule::EEffect_SetSpeed;
+			if (_rNote.m_EffectParam <= 0x1F)
+			{
+				if (_rNote.m_EffectParam > 0)
+					_rNote.m_Effect = CModule::EEffect_SetSpeed;
+				else
+					_rNote.m_Effect = -1;
+			}
+			else
+				_rNote.m_Effect = CModule::EEffect_SetTempo;
 			break;
 
 		case 0xE:
@@ -232,17 +183,74 @@ static void TranslateEffects(CModule::CNote &_rNote)
 					break;
 
 				default:
-					_rNote.m_Effect = -1;
 					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
+					_rNote.m_Effect = -1;
 			}
 
 			_rNote.m_EffectParam &= 0xF;
 			break;
 
 		default:
-			_rNote.m_Effect = -1;
 			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", _rNote.m_Effect);
+			_rNote.m_Effect = -1;
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		LoadSample
+// Description: None
+// ----------------------------------------------------------------
+static bool LoadSample(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
+{
+	// All mod-instruments has one sample
+	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
+	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
+
+	//
+	uint16	Length;
+	uint8	Volume;
+	uint8	FineTune;
+	uint16	LoopStart;
+	uint16	LoopLength;
+
+	// Read
+	_rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
+	_rStream.ReadBE(Length);
+	_rStream.ReadBE(FineTune);
+	_rStream.ReadBE(Volume);
+	_rStream.ReadBE(LoopStart);
+	_rStream.ReadBE(LoopLength);
+
+    // Assign
+	rSample.m_Valid			= true;
+	rSample.m_FineTune		= FineTune & 0xF;
+	rSample.m_Volume		= Volume;
+	rSample.m_Pan			= 128;
+	rSample.m_LoopStart		= LoopStart * 2;
+	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
+	rSample.m_DataLength	= Length * 2;
+	rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
+	rSample.m_RelativeNote	= 0;
+
+	if (rSample.m_DataLength == 0)
+		rSample.m_Valid = false;
+
+	if (rSample.m_LoopEnd > rSample.m_DataLength)
+		rSample.m_LoopEnd = rSample.m_DataLength;
+
+	if (LoopLength > 2)
+		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
+	else
+		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
+
+	// Sanity check
+	if (rSample.m_PlayMode != ISoundServer::EPlayMode_Normal)
+	{
+		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
+			CLog::Write("DEBUG: invalid loop\n");
+	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -329,7 +337,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 	else
 		_rStream.Seek(20);
 
-	// Samples
+	// Read Samples
 	m_Instruments.SetLength(NumSamples);
 
 	for (int i = 0; i < m_Instruments.Length(); i++)
@@ -340,17 +348,22 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 		m_Instruments[i].m_Valid = m_Instruments[i].m_Samples[0]->m_Valid;
 	}
 
-	m_SongLength = Min((int)_rStream.ReadBE<uint8>(), 128);
+	int SongLength = Min((int)_rStream.ReadBE<uint8>(), 128);
 	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 
-	// Pattern Order
-	m_PatternOrders.SetLength(128);
-	_rStream.Read(m_PatternOrders.LinearAddress(), 128);
+	// Read Pattern Orders
+	uint8 Orders[128];
+	_rStream.Read(Orders, 128);
 
-	// Pattern Count
+	m_PatternOrders.SetLength(SongLength);
+
+	for (int i = 0; i < SongLength; i++)
+		m_PatternOrders[i] = Orders[i];
+
+	// Compute Pattern Count
 	int PatternCount = 0;
 
-	for (int i = 0; i < 128; i++)
+	for (int i = 0; i < SongLength; i++)
 		if (m_PatternOrders[i] > PatternCount)
 			PatternCount = m_PatternOrders[i];
 
@@ -360,7 +373,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 	if (NumSamples != 15)
 		_rStream.ReadBE<uint32>();
 
-	// Pattern Data
+	// Read Pattern Data
 	int NotesPerPattern = m_Channels.Length() * 64;
 
 	for (int i = 0; i < m_Patterns.Length(); i++)
@@ -411,7 +424,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 		}
 	}
 
-	// Sample Data
+	// Read Sample Data
 	for (int i = 0; i < m_Instruments.Length(); i++)
 	{
 		int8 Data;

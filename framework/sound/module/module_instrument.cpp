@@ -37,9 +37,9 @@ const int8 InstSinVibratoTable[] = {
 // ----------------------------------------------------------------
 CModule::CSample::CSample()
 {
+	m_Valid = false;
 	m_pData = 0x0;
 	m_DataLength = 0;
-
 }
 
 // ----------------------------------------------------------------
@@ -75,6 +75,7 @@ void CModule::CSample::Prepare()
 // ----------------------------------------------------------------
 CModule::CInstrument::CInstrument()
 {
+	m_Valid				= false;
 	m_VolEnvelopeType	= 0;
 	m_PanEnvelopeType	= 0;
 	m_VibType			= 0;

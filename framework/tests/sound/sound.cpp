@@ -10,6 +10,8 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
+#define CONSOLE
+
 using namespace NFramework;
 
 class CPrintFLogger : public NFramework::CLog::CLogger
@@ -20,6 +22,8 @@ public:
 		printf(_pMsg);
 	}
 };
+
+#ifndef CONSOLE
 
 NFoo::N3D::CDevice *pFooDevice = 0x0;
 
@@ -127,19 +131,6 @@ void Draw(const int16 *_pBuffer)
 	pFooDevice->SwapBuffers();
 }
 
-void GenTable()
-{
-	for (int i = 1536; i <= 7744; i++)
-	{
-		if (i % 16 == 0)
-			CLog::Write("\n");
-
-		int Value = int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - i) / fp32(12*16*4)) + 0.5f);
-
-		CLog::Write("%i, ", Value);
-	}
-}
-
 int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
@@ -152,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/ph_grim.xm";
+		Song = "d:/private/music/ft2/ut/2.s3m";
 	else
 		Song = Args[1];
 
@@ -162,7 +153,7 @@ int32 FooMain(char *_pCommandLine)
 	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
 	{
 		SafeDelete(pSoundServer);
-		CLog::Write("Can't init sound\n");
+		CLog::Write("Failed to start Sound Server\n");
 		return 0;
 	}
 
@@ -201,11 +192,78 @@ int32 FooMain(char *_pCommandLine)
 
 		Draw(0);
 		NFoo::Sleep(10);
+
+		NFoo::NMemoryManager::CheckMemory();
 	}
 
+	SafeDelete(pInput);
 	SafeDelete(pSoundServer);
 
 	Shutdown();
 
 	return 0;
 }
+
+#else
+
+int32 FooMain(char *_pCommandLine)
+{
+	TVector<CString> Args;
+	CString(_pCommandLine).Explode(Args);
+
+	if (Args.Length() < 2)
+	{
+		printf("Usage: modplay <mod/s3m/xm file>\n\n");
+		return 0;
+	}
+
+	// Start SoundServer
+	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
+
+	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
+	{
+		SafeDelete(pSoundServer);
+		printf("Failed to start Sound Server\n");
+		return 0;
+	}
+
+	CModule Module;
+	CModuleInfo Info;
+	NFoo::CFileReader ModFile(Args[1].CStr());
+
+	if (!ModFile.IsReady())
+	{
+		SafeDelete(pSoundServer);
+		printf("Failed to open file\n");
+		return 0;
+	}
+
+	if (!Module.Load(ModFile, &Info))
+	{
+		SafeDelete(pSoundServer);
+		printf("Failed to load module file\n");
+		return 0;
+	}
+
+	// Print Module Info
+	printf("\n\n", Info.m_Name.CStr());
+	printf("Module Name: %s\n", Info.m_Name.CStr());
+	printf("Module Type: %s\n", Info.m_pType);
+	printf("Num Channels: %i\n", Info.m_NumChannels);
+	printf("Num Instruments: %i\n\n", Info.m_NumInstruments);
+
+	pSoundServer->PlayModule(&Module);
+
+	while(1)
+	{
+		printf("Active Channels: %02i, Song Position: %02i/%02i, Row: %02i       \r",
+			pSoundServer->ActiveChannels(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow());
+	
+		NFoo::Sleep(100);
+	}
+
+	SafeDelete(pSoundServer);
+
+	return 0;
+}
+#endif

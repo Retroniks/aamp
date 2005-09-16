@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef NO_S3M_SUPPORT_AT_THE_MOMENT
-
+#include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/sound/soundserver.h>
@@ -20,7 +19,7 @@ class CS3MFormat : public CModuleFormat
 {
 public:
 	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &);
+	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *);
 
 private:
 	static NFoo::CMime ms_Mime;
@@ -29,6 +28,8 @@ private:
 NFoo::CMime CS3MFormat::ms_Mime("module/s3m");
 MACRO_ADD_MIME_FILEEXT(s3m, "s3m", "module/s3m");
 MACRO_REGISTER_CLASS(CS3MFormat, "moduleformat")
+
+static uint8 *g_pPortamentoParams = 0x0; // Used to translate S3M portamento to internal
 
 // ----------------------------------------------------------------
 // Name:		CanHandle
@@ -46,9 +47,217 @@ bool CS3MFormat::CanHandle(const NFoo::CMime &_Mime)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CS3MFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule)
+bool CS3MFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
 {
-	return _rModule.LoadS3M(_rStream);
+	return rModule.LoadS3M(rStream, pModuleInfo);
+}
+
+// ----------------------------------------------------------------
+// Name:		TranslateEffects
+// Description: None
+// ----------------------------------------------------------------
+static void TranslateEffects(CModule::CNote &rNote, int Channel)
+{
+	if (rNote.m_Effect == 0 && rNote.m_EffectParam == 0)
+	{
+		rNote.m_Effect = -1;
+		return;
+	}
+
+	switch (rNote.m_Effect)
+	{
+		case -1:
+			break;
+
+		// Set Speed
+		case 0x1:
+			rNote.m_Effect = CModule::EEffect_SetSpeed;
+			break;
+
+		// Pattern Jump
+		case 0x2:
+			rNote.m_Effect = CModule::EEffect_PatternJump;
+			break;
+
+		// Pattern Break
+		case 0x3:
+			rNote.m_Effect = CModule::EEffect_PatternBreak;
+			break;
+
+		// Volume Slide
+		case 0x4:
+		{
+			int LowNibble = rNote.m_EffectParam & 0xF;
+			int HighNibble = rNote.m_EffectParam >> 4;
+
+			if (LowNibble == 0xF)
+				rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
+			else if (HighNibble == 0xF)
+				rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
+			else
+				rNote.m_Effect = CModule::EEffect_VolumeSlide;
+
+			break;
+		}
+
+		// Portamento Down
+		case 0x5:
+		{
+			if (rNote.m_EffectParam)
+				g_pPortamentoParams[Channel] = rNote.m_EffectParam;
+
+			int HighNibble = g_pPortamentoParams[Channel] >> 4;
+
+			if (HighNibble == 0xF)
+			{
+				rNote.m_Effect = CModule::EEffect_FinePortaDown;
+				rNote.m_EffectParam &= 0xF;
+			}
+			else if (HighNibble == 0xE)
+			{
+				rNote.m_Effect = CModule::EEffect_ExtraFinePortaDown;
+				rNote.m_EffectParam &= 0xF;
+			}
+			else
+				rNote.m_Effect = CModule::EEffect_PortaDown;
+
+			break;
+		}
+
+		// Portamento Up
+		case 0x6:
+		{
+			if (rNote.m_EffectParam)
+				g_pPortamentoParams[Channel] = rNote.m_EffectParam;
+
+			int HighNibble = g_pPortamentoParams[Channel] >> 4;
+
+			if (HighNibble == 0xF)
+			{
+				rNote.m_Effect = CModule::EEffect_FinePortaUp;
+				rNote.m_EffectParam &= 0xF;
+			}
+			else if (HighNibble == 0xE)
+			{
+				rNote.m_Effect = CModule::EEffect_ExtraFinePortaUp;
+				rNote.m_EffectParam &= 0xF;
+			}
+			else
+				rNote.m_Effect = CModule::EEffect_PortaUp;
+
+			break;
+		}
+
+
+		// Portamento to Note
+		case 0x7:
+			rNote.m_Effect = CModule::EEffect_PortaNote;
+			break;
+
+		// Vibrato
+		case 0x8:
+			rNote.m_Effect = CModule::EEffect_Vibrato;
+			break;
+
+		// Tremor
+//		case 0x9:
+
+		// Arpeggio
+		case 0xA:
+			rNote.m_Effect = CModule::EEffect_Arpeggio;
+			break;
+
+		// Volume Slide + Vibrato
+		case 0xB:
+			rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
+			break;
+
+		// Volume Slide + Portamento to Note
+		case 0xC:
+			rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
+			break;
+
+		// Sample Offset
+		case 0xF:
+			rNote.m_Effect = CModule::EEffect_SampleOffset;
+			break;
+
+		// Retrig
+		case 0x11:
+			rNote.m_Effect = CModule::EEffect_MultiRetrig;
+			break;
+
+		// Tremolo
+		case 0x12:
+			rNote.m_Effect = CModule::EEffect_Tremolo;
+			break;
+
+		// Special
+		case 0x13:
+		{
+			switch (rNote.m_EffectParam >> 4)
+			{
+				// Set Pan
+				case 0x8:
+					rNote.m_Effect = CModule::EEffect_SetPan;
+					rNote.m_EffectParam &= 0xF;
+					rNote.m_EffectParam *= 17;
+					break;
+
+				// Pattern Repeat
+				case 0xB:
+					rNote.m_Effect = CModule::EEffect_PatternRepeat;
+					rNote.m_EffectParam &= 0xF;
+					break;
+
+				// Note Cut
+				case 0xC:
+					rNote.m_Effect = CModule::EEffect_NoteCut;
+					rNote.m_EffectParam &= 0xF;
+					break;
+
+				// Note Delay
+				case 0xD:
+					rNote.m_Effect = CModule::EEffect_NoteDelay;
+					rNote.m_EffectParam &= 0xF;
+					break;
+
+				// Pattern Delay
+				case 0xE:
+					rNote.m_Effect = CModule::EEffect_PatternDelay;
+					rNote.m_EffectParam &= 0xF;
+					break;
+
+				default:
+					CLog::Write("DEBUG: unsupported effect '0x%X:%X' used\n", rNote.m_Effect);
+					rNote.m_Effect = -1;
+			}
+
+			break;
+		}
+
+		// Set Tempo
+		case 0x14:
+			if (rNote.m_EffectParam >= 0x20)
+				rNote.m_Effect = CModule::EEffect_SetTempo;
+			else
+				rNote.m_Effect = -1;
+			break;
+
+		// Fine vibrato
+		case 0x15:
+			rNote.m_Effect = CModule::EEffect_FineVibrato;
+			break;
+
+		// Set Global Volume
+		case 0x16:
+			rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
+			break;
+
+		default:
+			CLog::Write("DEBUG: unsupported effect '0x%X' used\n", rNote.m_Effect);
+			rNote.m_Effect = -1;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -62,6 +271,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	uint32 Length, LoopStart, LoopEnd;
 	uint8  Volume, Pack, Flags;
 	uint32 C4Freq, Identification;
+
+	_rInstrument.m_Valid = true;
 
 	// Read
 	_rStream.ReadLE(MemSegHigh);
@@ -77,28 +288,30 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	_rStream.Seek(12 + 28, NFoo::CInputStream::ESeekCurrent);
 	_rStream.ReadLE(Identification);
 
-	if (Identification != 0x53524353 || Pack != 0)
+	if (Identification != 0x53524353)
 		return false;
-    
+
+	Assert(Pack == 0);
+
 	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
 	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
 
 	// Assign
-	rSample.m_Valid = true;
-	rSample.m_FineTune = C4Freq;
-	rSample.m_Volume = Volume;
-	rSample.m_LoopStart = LoopStart;
-	rSample.m_LoopEnd = LoopEnd;
-	rSample.m_DataLength = Length;
-	rSample.m_pData = new int16 [rSample.m_DataLength + 1];
-	rSample.m_RelativeNote = 0;
-	rSample.m_Pan = 128;
+	rSample.m_Valid			= true;
+	rSample.m_FineTune		= C4Freq & 0xFFFF;
+	rSample.m_Volume		= Volume;
+	rSample.m_Pan			= 128;
+	rSample.m_LoopStart		= LoopStart;
+	rSample.m_LoopEnd		= LoopEnd;
+	rSample.m_DataLength	= Length;
+	rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
+	rSample.m_RelativeNote	= 0;
 
 	// Looping
 	if (Flags & 1)
-		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
-	else
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
+	else
+		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
 
 	// Sample Data
 	_rStream.Seek((uint32(MemSegHigh) << 16 | MemSegLow) << 4);
@@ -136,36 +349,84 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPattern, int _NumChannels)
+static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
 {
 	int Row = 0;
 	uint8 Data;
-	
+
 	while (Row < 64)
 	{
-		_rStream.Read(&Data, 1);
+		rStream.Read(&Data, 1);
 
 		if (Data)
 		{
 			int Channel = Data & 31;
-			CModule::CNote &rNote = _rPattern.m_Notes[Row * _NumChannels + Channel];
 
-			if (Data & 32)
+			if (Channel < NumChannels)
 			{
-				rNote.m_Note = _rStream.ReadLE<uint8>() - 1;
-				rNote.m_iInstrument = _rStream.ReadLE<uint8>() - 1;
+				CModule::CNote &rNote = rPattern.m_Notes[Row * NumChannels + Channel];
+
+				// Has note
+				if (Data & 32)
+				{
+					int Byte = rStream.ReadLE<uint8>();
+
+					if (Byte == 255)
+						rNote.m_Note = -1;
+					else if (Byte == 254)
+						rNote.m_Note = CModule::ENote_KeyOff;
+					else
+					{
+						// 4 bits for note number and 4 bits for octave
+						int Note = Byte & 0xF;
+						int Octave = Byte >> 4;
+
+						// Compute note number
+						rNote.m_Note = Note + 12 * Octave;
+
+						if (rNote.m_Note >= 96)
+							rNote.m_Note = -1; // Huh?
+					}
+
+					rNote.m_iInstrument = int(rStream.ReadLE<uint8>()) - 1;
+				}
+
+				// Has volume
+				if (Data & 64)
+				{
+					rNote.m_ExtEffect = CModule::EExtEffect_SetVolume;
+					rNote.m_ExtEffectParam = Clamp(rStream.ReadLE<uint8>(), 0, 64);
+				}
+
+				// Has command
+				if (Data & 128)
+				{
+					rNote.m_Effect = rStream.ReadLE<uint8>();
+					rNote.m_EffectParam = rStream.ReadLE<uint8>();
+				}
+
+				// Translate ScreamTracker effects to internal
+				TranslateEffects(rNote, Channel);
 			}
-
-			if (Data & 64)
+			else
 			{
-				rNote.m_ExtEffect = CModule::EExtEffect_SetVolume;
-				rNote.m_ExtEffectParam = Clamp(_rStream.ReadLE<uint8>(), 0, 64);
-			}
+				CLog::Write("x\n");
 
-			if (Data & 128)
-			{
-				_rStream.ReadLE<uint8>();
-				_rStream.ReadLE<uint8>();
+				// Huh
+				if (Data & 32)
+				{
+					rStream.ReadLE<uint8>();
+					rStream.ReadLE<uint8>();
+				}
+
+				if (Data & 64)
+					rStream.ReadLE<uint8>();
+
+				if (Data & 128)
+				{
+					rStream.ReadLE<uint8>();
+					rStream.ReadLE<uint8>();
+				}
 			}
 		}
 		else
@@ -179,13 +440,21 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 // Name:		LoadS3M
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
+bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 {
 	if (_rStream.IsReady() == false)
 		return false;
 
 	// Song Name
-	_rStream.Seek(28);
+	if (pModuleInfo)
+	{
+		int8 Name[29] = {0};
+		_rStream.Read(Name, 28);
+
+		pModuleInfo->m_pType = "Scream Tracker";
+	}
+	else
+		_rStream.Seek(28);
 
 	if (_rStream.ReadLE<uint16>() != 0x101A)
 		return false;
@@ -204,6 +473,29 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
 
 	if (_rStream.ReadLE<uint32>() != 0x4D524353) // 'S' 'C' 'R' 'M'
 		return false;
+
+	uint16 Tracker = CreatedWith >> 12;
+	uint16 Version = CreatedWith & 0xFFF;
+
+	// Check flags
+	if (Flags & 1)
+		CLog::Write("DEBUG: \"st2vibrato\" not implemented\n");
+	if (Flags & 2)
+		CLog::Write("DEBUG: \"st2tempo\" not implemented\n");
+	if (Flags & 4)
+		CLog::Write("DEBUG: \"amigaslides\" not implemented\n");
+	if (Flags & 16)
+		CLog::Write("DEBUG: \"amiga limits\" not implemented\n");
+	if (Flags & 32)
+		CLog::Write("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
+
+	// 0 Vol Optimizations
+	if (Flags & 8)
+		m_Flags |= EFlag_S3M_0VolOpts;
+
+	// Volumes slides on every tick
+	if (Version == 0x300 || Flags & 64)
+		m_Flags |= EFlag_S3M_Slides;
 
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
 	uint8 ChannelSettings[32];
@@ -233,9 +525,23 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
 	m_GlobalVolume	= GlobalVolume;
     m_PatternOrders.SetLength(NumOrders);
 
-	// Read Orders
+	// Read Pattern Orders
+	uint8 *pOrders = new uint8 [NumOrders];
+	_rStream.Read(pOrders, NumOrders);
+
+	int NumRealOrders = 0;
+
 	for (int i = 0; i < NumOrders; i++)
-		_rStream.ReadLE(m_PatternOrders[i]);
+		if (pOrders[i] < 254)
+			NumRealOrders++;
+
+	m_PatternOrders.SetLength(NumRealOrders);
+
+	for (int i = 0, j = 0; i < NumOrders; i++)
+		if (pOrders[i] < 254)
+			m_PatternOrders[j++] = pOrders[i];
+
+	SafeArrayDelete(pOrders);
 
 	// Read Parapointers
 	TStaticVector<uint16> InstrumentPointers;
@@ -262,6 +568,9 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
 	}
 
 	// Read Patterns
+	g_pPortamentoParams = new uint8 [NumChannels];
+	NFoo::MemorySet(g_pPortamentoParams, 0, NumChannels);
+
 	m_Patterns.SetLength(NumPatterns);
 
 	for (int i = 0; i < NumPatterns; i++)
@@ -275,16 +584,27 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream)
 		LoadPattern(_rStream, m_Patterns[i], NumChannels);
 	}
 
+	SafeArrayDelete(g_pPortamentoParams);
+
 	// Everythins seems fine...
 	m_Mode = EMode_ScreamTracker;
 
 	// Prepare module (remove invalid notes etc)
 	Prepare();
 
-	m_Loaded = true;
+	// Set channel panning
+	for (int i = 0; i < m_Channels.Length(); i++)
+		m_Channels[i].SetPan(128);
+
+	m_Ready = true;
 	m_Playing = false;
+
+	// Module Info
+	if (pModuleInfo)
+	{
+		pModuleInfo->m_NumChannels = NumChannels;
+		pModuleInfo->m_NumInstruments = NumInstruments;
+	}
 
 	return true;
 }
-
-#endif

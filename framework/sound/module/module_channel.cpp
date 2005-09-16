@@ -141,6 +141,7 @@ void CModule::CChannel::Prepare()
 		m_Pan = 128;
 
 	// Reset effects
+	m_ArgeggioNotes = 0;
 	m_PortaSpeed = 0;
 	m_PortaNote = 0;
 	m_PortaNoteSpeed = 0;
@@ -162,6 +163,8 @@ void CModule::CChannel::Prepare()
 	m_MultiRetrigVol = 0;
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
+
+	m_S3M_0VolOpts = 0;
 
 	ResetTick();
 	ResetNote();
@@ -188,7 +191,7 @@ void CModule::CChannel::ResetInstrument()
 		m_Volume = m_pActiveSample->m_Volume;
 		m_Changes |= EChange_Volume;
 
-		if (m_pModule->m_Mode != EMode_ProTracker)
+		if (m_pModule->m_Mode == EMode_FastTracker)
 		{
 			m_Pan = m_pActiveSample->m_Pan;
 			m_Changes |= EChange_Pan;
@@ -335,7 +338,7 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 	else if (m_pModule->m_Mode == EMode_ScreamTracker)
 	{
 		// ScreamTracker
-		return 8363 * 16 * (AmigaPeriodTable[0][Note % 12] >> Note / 12);// / FineTune;
+		return (AmigaPeriodTable[0][Note % 12] << 4 >> (Note / 12)) * 8363 / FineTune;
 	}
 	else
 	{
@@ -470,9 +473,10 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	uint8 EffectParam1 = Note.m_EffectParam & 0xF;
 
 	// Assign current note effects to channel
-	m_Effect 		= Note.m_Effect;
-	m_EffectParam 	= Note.m_EffectParam;
-	m_ExtEffect 	= Note.m_ExtEffect;
+	m_Effect 			= Note.m_Effect;
+	m_EffectParam 		= Note.m_EffectParam;
+	m_ExtEffect 		= Note.m_ExtEffect;
+	m_ExtEffectParam	= Note.m_ExtEffectParam;
 
 	// Cut (when invalid instrument)
 	if (Note.m_Note == ENote_Cut)
@@ -486,7 +490,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	{
 		m_iInstrument = Note.m_iInstrument;
 
-		if (m_pModule->m_Mode == EMode_ProTracker)
+		if (m_pModule->m_Mode == EMode_ProTracker || m_pModule->m_Mode == EMode_ScreamTracker)
 		{
 			m_pActiveInstrument = &m_pModule->m_Instruments[m_iInstrument];
 			m_pActiveSample = m_pActiveInstrument->m_Samples[0];
@@ -546,74 +550,79 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	{
 		m_KeyOff = true;
 
-		// It seems that FT2 resets instruments only when envelope is disabled
-		if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+		if (m_pModule->m_Mode == EMode_FastTracker)
 		{
-			m_EnvelopeVolume = 0;
-			m_Changes |= EChange_Volume;
-
-			if (Note.m_iInstrument != -1)
-				ResetInstrument();
-			else
-				StopSample();
+			// It seems that FT2 resets instruments only when envelope is disabled
+			if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+			{
+				m_EnvelopeVolume = 0;
+				m_Changes |= EChange_Volume;
+	
+				if (Note.m_iInstrument != -1)
+					ResetInstrument();
+				else
+					StopSample();
+			}
 		}
+		else
+			StopSample();
 	}
 	else if (Note.m_iInstrument != -1)
 		ResetInstrument();
 
 	// Extended effects (volume column)
-	switch (Note.m_ExtEffect)
+	switch (m_ExtEffect)
 	{
 		case -1:
 			break;
 
 		case EExtEffect_SetVolume:
-			SetVolume(Note.m_ExtEffectParam);
+			SetVolume(m_ExtEffectParam);
 			break;
 
 		case EExtEffect_SetPan:
-			SetPan(Note.m_ExtEffectParam);
+			SetPan(m_ExtEffectParam);
 			break;
 
 		case EExtEffect_VolumeSlideDown:
-			InitVolumeSlide(-Note.m_ExtEffectParam, false);
+			InitVolumeSlide(-m_ExtEffectParam, false);
 			break;
 
 		case EExtEffect_VolumeSlideUp:
-			InitVolumeSlide(Note.m_ExtEffectParam, false);
+			InitVolumeSlide(m_ExtEffectParam, false);
 			break;
 
 		case EExtEffect_FineVolumeSlideDown:
-			DoFineVolumeSlide(-Note.m_ExtEffectParam);
+			DoFineVolumeSlide(-m_ExtEffectParam);
 			break;
 
 		case EExtEffect_FineVolumeSlideUp:
-			DoFineVolumeSlide(Note.m_ExtEffectParam);
+			DoFineVolumeSlide(m_ExtEffectParam);
 			break;
 
 		case EExtEffect_PanSlideLeft:
-			InitPanSlide(-Note.m_ExtEffectParam);
+			InitPanSlide(-m_ExtEffectParam);
 			break;
 
 		case EExtEffect_PanSlideRight:
-			InitPanSlide(Note.m_ExtEffectParam);
+			InitPanSlide(m_ExtEffectParam);
 			break;
 
 		case EExtEffect_SetVibratoSpeed:
-			InitVibrato(Note.m_ExtEffectParam, 0);
+			InitVibrato(m_ExtEffectParam, 0);
 			break;
 
 		case EExtEffect_Vibrato:
-			InitVibrato(0, Note.m_ExtEffectParam);
+			InitVibrato(0, m_ExtEffectParam);
 			break;
 
 		case EExtEffect_PortaNote:
-			InitPortaNote(Period, Note.m_ExtEffectParam);
+			InitPortaNote(Period, m_ExtEffectParam);
 			break;
 	}
 
 	// Regular effects (effect column)
-	switch (Note.m_Effect)
+	switch (m_Effect)
 	{
 		case -1:
 			break;
@@ -622,19 +631,19 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			if (!m_pActiveSample)
 				m_Effect = -1;
 			else
-				m_Changes |= EChange_Period; // Force update
+				InitArpeggio(m_EffectParam);
 			break;
 
 		case EEffect_PortaUp:
-			InitPorta(-Note.m_EffectParam);
+			InitPorta(-m_EffectParam);
 			break;
 
 		case EEffect_PortaDown:
-			InitPorta(Note.m_EffectParam);
+			InitPorta(m_EffectParam);
 			break;
 
 		case EEffect_PortaNote:
-			InitPortaNote(Period, Note.m_EffectParam);
+			InitPortaNote(Period, m_EffectParam);
 			break;
 
 		case EEffect_VolumeSlide:
@@ -647,17 +656,17 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			if (UpSpeed && DownSpeed)
 				m_Effect = -1; // Disable effect
 			else if (UpSpeed)
-				InitVolumeSlide(UpSpeed, m_pModule->m_Mode == EMode_FastTracker);
+				InitVolumeSlide(UpSpeed, m_pModule->m_Mode != EMode_ProTracker);
 			else
-				InitVolumeSlide(-DownSpeed, m_pModule->m_Mode == EMode_FastTracker);
+				InitVolumeSlide(-DownSpeed, m_pModule->m_Mode != EMode_ProTracker);
 
 			break;
 		}
 
 		case EEffect_PanSlide:
 		{
-			int LeftSpeed = Note.EffectParam0();
-			int RightSpeed = Note.EffectParam1();
+			int LeftSpeed = EffectParam0;
+			int RightSpeed = EffectParam1;
 
 			if (LeftSpeed && RightSpeed)
 				m_Effect = -1; // Disable effect
@@ -671,8 +680,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 
 		case EEffect_GlobalVolumeSlide:
 		{
-			int UpSpeed = Note.EffectParam0();
-			int DownSpeed = Note.EffectParam1();
+			int UpSpeed = EffectParam0;
+			int DownSpeed = EffectParam1;
 
 			if (UpSpeed && DownSpeed)
 				m_Effect = -1; // Disable effect
@@ -712,13 +721,17 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			InitVibrato(EffectParam0, EffectParam1);
 			break;
 
+		case EEffect_FineVibrato:
+			InitFineVibrato(EffectParam0, EffectParam1);
+			break;
+
 		case EEffect_Tremolo:
 			InitTremolo(EffectParam0, EffectParam1);
 			break;
 
 		case EEffect_SampleOffset:
-			if (Note.m_Note != -1)
-				DoSampleOffset(int(Note.m_EffectParam) << 8);
+			if (m_Note != -1)
+				DoSampleOffset(int32(m_EffectParam) << 8);
 			break;
 
 		case EEffect_MultiRetrig:
@@ -726,34 +739,26 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 
 		case EEffect_SetSpeed:
-			if (Note.m_EffectParam <= 0x1F)
-			{
-				// Speed
-				if (Note.m_EffectParam == 0)
-					m_pModule->m_Speed = 1;
-				else
-					m_pModule->m_Speed = Note.m_EffectParam;
-			}
-			else
-			{
-				// BPM
-				m_pModule->SetBPM(Note.m_EffectParam);
-			}
+			m_pModule->m_Speed = m_EffectParam;
+			break;
+
+		case EEffect_SetTempo:
+			m_pModule->SetBPM(m_EffectParam);
 			break;
 
 		case EEffect_SetPan:
-			SetPan(Note.m_EffectParam);
+			SetPan(m_EffectParam);
 			break;
 
 		case EEffect_SetVolume:
-			SetVolume(Clamp(Note.m_EffectParam, 0, 64));
+			SetVolume(Clamp(m_EffectParam, 0, 64));
 			break;
 
 		case EEffect_SetGlobalVolume:
 			for (int k = 0; k < m_pModule->m_Channels.Length(); k++)
 				m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 
-			m_pModule->m_GlobalVolume = Clamp(Note.m_EffectParam, 0, 64);
+			m_pModule->m_GlobalVolume = Clamp(m_EffectParam, 0, 64);
 			break;
 
 		case EEffect_SetEnvelopePosition:
@@ -763,7 +768,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 
 		case EEffect_PatternJump:
 			_rPostEffect = EEffect_PatternJump;
-			_rPostEffectParam = Note.m_EffectParam;
+			_rPostEffectParam = m_EffectParam;
 			break;
 
 		case EEffect_PatternBreak:
@@ -788,15 +793,30 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 		}
 	}
 
+	// ScreamTracker 0 Volume Optimitzation
+	if (m_pModule->m_Flags & EFlag_S3M_0VolOpts)
+	{
+		if (m_pMixerChannel->IsEnabled() && m_Volume == 0)
+		{
+			if (m_S3M_0VolOpts++ > 2)
+			{
+				StopSample();
+				m_S3M_0VolOpts = 0;
+			}
+		}
+		else
+			m_S3M_0VolOpts = 0;
+	}
+
 	// Instrument properties
 	ProcessInstrument();
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessEffect
+// Name:		ProcessEffects
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ProcessEffect()
+void CModule::CChannel::ProcessEffects()
 {
 	// Extended effects
 	switch (m_ExtEffect)
@@ -830,21 +850,7 @@ void CModule::CChannel::ProcessEffect()
 			break;
 
 		case EEffect_Arpeggio:
-			switch (m_pModule->m_Tick % 3)
-			{
-				case 0:
-					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note, m_pActiveSample->m_FineTune)));
-					break;
-
-				case 1:
-					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_EffectParam >> 4), m_pActiveSample->m_FineTune)));
-					break;
-
-				case 2:
-					m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_EffectParam & 0xF), m_pActiveSample->m_FineTune)));
-					break;
-			}
-
+			DoArpeggio();
 			break;
 
 		case EEffect_PortaUp:
@@ -883,6 +889,10 @@ void CModule::CChannel::ProcessEffect()
 
 		case EEffect_Vibrato:
 			DoVibrato();
+			break;
+
+		case EEffect_FineVibrato:
+			DoFineVibrato();
 			break;
 
 		case EEffect_Tremolo:
@@ -924,6 +934,20 @@ void CModule::CChannel::ResetPatternRepeat()
 }
 
 // ----------------------------------------------------------------
+// Name:		InitArpeggio
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitArpeggio(int Notes)
+{
+	m_Changes |= EChange_Period;
+
+	if (m_pModule->m_Mode != EMode_ScreamTracker)
+		m_ArgeggioNotes = Notes;
+	else if (Notes)
+		m_ArgeggioNotes = Notes;
+}
+
+// ----------------------------------------------------------------
 // Name:		InitPorta
 // Description: None
 // ----------------------------------------------------------------
@@ -933,7 +957,7 @@ void CModule::CChannel::InitPorta(int _Speed)
 	{
 		m_PortaSpeed = _Speed;
 
-		if (m_pModule->m_Mode == EMode_FastTracker)
+		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_PortaSpeed <<= 2;
 	}
 }
@@ -951,7 +975,7 @@ void CModule::CChannel::InitPortaNote(int _Period, int _Speed)
 	{
 		m_PortaNoteSpeed = _Speed;
 
-		if (m_pModule->m_Mode == EMode_FastTracker)
+		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_PortaNoteSpeed <<= 2;
 	}
 }
@@ -969,6 +993,10 @@ void CModule::CChannel::InitVolumeSlide(int _Speed, bool _RememberLast)
 	}
 	else
 		m_VolumeSlideSpeed = _Speed;
+
+	// ScreamTracker 3.00 Volumes Slides
+	if (m_pModule->m_Flags & EFlag_S3M_Slides)
+		DoVolumeSlide();
 }
 
 // ----------------------------------------------------------------
@@ -1001,12 +1029,28 @@ void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
 		m_VibratoSpeed = _Speed;
 
 	if (_Depth)
-	{
 		m_VibratoDepth = _Depth;
 
-		if (m_pModule->m_Mode == EMode_FastTracker)
-			m_VibratoDepth <<= 2;
-	}
+	int Depth = m_VibratoDepth;
+
+	if (m_pModule->m_Mode != EMode_ProTracker)
+		Depth <<= 2;
+
+	m_Changes |= EChange_Period;
+	m_PeriodAdd = Depth * SinVibratoTable[m_VibratoPosition] >> 7;
+}
+
+// ----------------------------------------------------------------
+// Name:		InitFineVibrato
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::InitFineVibrato(int _Speed, int _Depth)
+{
+	if (_Speed)
+		m_VibratoSpeed = _Speed;
+
+	if (_Depth)
+		m_VibratoDepth = _Depth;
 
 	m_Changes |= EChange_Period;
 	m_PeriodAdd = m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7;
@@ -1039,6 +1083,28 @@ void CModule::CChannel::InitMultiRetrigNote(int _Rate, int _Vol)
 
 	if (_Vol)
 		m_MultiRetrigVol = _Vol;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoArpeggio
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoArpeggio()
+{
+	switch (m_pModule->m_Tick % 3)
+	{
+		case 0:
+			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note, m_pActiveSample->m_FineTune)));
+			break;
+
+		case 1:
+			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_ArgeggioNotes >> 4), m_pActiveSample->m_FineTune)));
+			break;
+
+		case 2:
+			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(m_Note + (m_ArgeggioNotes & 0xF), m_pActiveSample->m_FineTune)));
+			break;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -1125,7 +1191,7 @@ void CModule::CChannel::DoFinePorta(int _Speed)
 	{
 		m_FinePortaSpeed = _Speed;
 
-		if (m_pModule->m_Mode == EMode_FastTracker)
+		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_FinePortaSpeed <<= 2;
 	}
 
@@ -1165,6 +1231,22 @@ void CModule::CChannel::DoFineVolumeSlide(int _Speed)
 // ----------------------------------------------------------------
 void CModule::CChannel::DoVibrato()
 {
+	int Depth = m_VibratoDepth;
+
+	if (m_pModule->m_Mode != EMode_ProTracker)
+		Depth <<= 2;
+
+	m_Changes |= EChange_Period;
+	m_PeriodAdd = Depth * SinVibratoTable[m_VibratoPosition] >> 7;
+	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+}
+
+// ----------------------------------------------------------------
+// Name:		DoFineVibrato
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::DoFineVibrato()
+{
 	m_Changes |= EChange_Period;
 	m_PeriodAdd = m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7;
 	m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
@@ -1187,6 +1269,9 @@ void CModule::CChannel::DoTremolo()
 // ----------------------------------------------------------------
 void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 {
+	if (!m_pActiveSample)
+		return;
+
 /*	if (m_pModule->m_Mode == EMode_ProTracker)
 	{
 		if (_SampleOffset)
@@ -1207,6 +1292,26 @@ void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 		}
 	}
 	else*/
+
+	if (m_pModule->m_Mode == EMode_ScreamTracker)
+	{
+		if (_SampleOffset)
+			m_SampleOffset = _SampleOffset;
+
+		// Stop if >= Loop End
+		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
+		{
+			while (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
+				m_SampleOffset -= m_pActiveSample->m_LoopEnd - m_pActiveSample->m_LoopStart;
+
+			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pActiveSample->m_DataLength);
+		}
+		else if (m_SampleOffset >= m_pActiveSample->m_DataLength)
+			m_pMixerChannel->Disable();
+
+		m_pMixerChannel->SetPosition(m_SampleOffset);
+	}
+	else
 	{
 		// FastTracker
 		if (_SampleOffset)

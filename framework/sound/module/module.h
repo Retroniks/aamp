@@ -62,6 +62,7 @@ namespace NFramework
 			EEffect_FineVolumeSlideDown,
 			EEffect_PanSlide,
 			EEffect_Vibrato,
+			EEffect_FineVibrato,
 			EEffect_Tremolo,
 			EEffect_SampleOffset,
 			EEffect_PatternJump,
@@ -69,6 +70,7 @@ namespace NFramework
 			EEffect_PatternDelay,
 			EEffect_PatternRepeat,
 			EEffect_SetSpeed,
+			EEffect_SetTempo,
 			EEffect_SetFineTune,
 			EEffect_SetPan,
 			EEffect_SetVolume,
@@ -108,7 +110,10 @@ namespace NFramework
 			
 			EMode_ProTracker			= 0,
 			EMode_FastTracker,
-			EMode_ScreamTracker
+			EMode_ScreamTracker,
+
+			EFlag_S3M_Slides			= 1,
+			EFlag_S3M_0VolOpts			= 2
 		};
 
 		//
@@ -117,13 +122,7 @@ namespace NFramework
 		class CNote
 		{
 		public:
-			CNote()
-			{
-				m_Note = -1;
-				m_iInstrument = -1;
-				m_Effect = -1;
-				m_ExtEffect = -1;
-			}
+			CNote() : m_Note(-1), m_iInstrument(-1), m_Effect(-1), m_ExtEffect(-1) { }
 
 			uint8						EffectParam() const { return m_EffectParam; }
 			uint8						EffectParam0() const { return m_EffectParam >> 4; }
@@ -160,7 +159,7 @@ namespace NFramework
 
 			bool						m_Valid;
 			int8						m_RelativeNote;
-			int16						m_FineTune;			// Value depends on mod type
+			int32						m_FineTune;			// Value depends on mod type
 			uint8						m_Pan;				// 0 - 255
 			uint8						m_Volume;			// 0 - 64
 			uint8						m_PlayMode;			// Normal, Loop, Ping-Pong Loop
@@ -234,7 +233,7 @@ namespace NFramework
 			void						SetPan(int);
 
 			void						ProcessNote(const CNote &, int8 &, uint16 &);
-			void						ProcessEffect();
+			void						ProcessEffects();
 			void						ProcessInstrument();
 
 			void						ResetTick();
@@ -247,14 +246,17 @@ namespace NFramework
 			void						SetSample(CSample *);	// Assign sample parameters to channel
 
 			// *** Effects ***
-			void						InitPorta(int _Speed);
-			void						InitPortaNote(int _Period, int _Speed);
-			void						InitVolumeSlide(int _Speed, bool _RememberLast);
-			void						InitPanSlide(int _Speed);
-			void						InitGlobalVolumeSlide(int _Speed);
-			void						InitVibrato(int _Speed, int _Depth);
-			void						InitTremolo(int _Speed, int _Depth);
-			void						InitMultiRetrigNote(int _Rate, int _Vol);
+			void						InitArpeggio(int Notes);
+			void						InitPorta(int Speed);
+			void						InitPortaNote(int Period, int _Speed);
+			void						InitVolumeSlide(int Speed, bool _RememberLast);
+			void						InitPanSlide(int Speed);
+			void						InitGlobalVolumeSlide(int Speed);
+			void						InitVibrato(int Speed, int Depth);
+			void						InitFineVibrato(int Speed, int Depth);
+			void						InitTremolo(int Speed, int Depth);
+			void						InitMultiRetrigNote(int Rate, int Vol);
+			void						DoArpeggio();
 			void						DoPorta(int);
 			void						DoPortaNote();
 			void						DoFinePorta(int);
@@ -264,6 +266,7 @@ namespace NFramework
 			void						DoGlobalVolumeSlide();
 			void						DoFineVolumeSlide(int);
 			void						DoVibrato();
+			void						DoFineVibrato();
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
 			void						DoMultiRetrig();
@@ -294,6 +297,7 @@ namespace NFramework
 			int16						m_PeriodAdd;			// Used by vibrato
 
 			// Remember Effect parameters
+			uint8						m_ArgeggioNotes;
 			int16						m_PortaSpeed;
 			int16						m_PortaNote;
 			int16						m_PortaNoteSpeed;
@@ -309,12 +313,15 @@ namespace NFramework
 			uint8						m_TremoloSpeed;
 			uint8						m_TremoloDepth;
 			uint8						m_TremoloPosition;
-			uint16						m_SampleOffset;
+			int32						m_SampleOffset;
 			uint8						m_Retrig;
 			uint8						m_MultiRetrigRate;
 			uint8						m_MultiRetrigVol;
 			int16						m_PatternRepeatStart;
 			int16						m_PatternRepeatCount;
+
+			// S3M
+			uint8						m_S3M_0VolOpts;
 
 			// Instrument Envelope & Vibrato
 			bool						m_KeyOff;
@@ -344,6 +351,11 @@ namespace NFramework
 		bool							IsReady()											const	{ return m_Ready; }
 		bool							IsPlaying()											const	{ return m_Playing; }
 		int								TickFreq()											const	{ return m_TickFrequency; }
+		int								GetCurrentRow()										const	{ return m_CurrentRow; }
+		int								GetCurrentPattern()									const	{ return m_CurrentPattern; }
+		int								GetSongPositon()									const	{ return m_SongPosition; }
+		int								GetSongLength()										const	{ return m_PatternOrders.Length(); }
+
 		void							SetMasterVolume(uint8 _Volume)								{ m_MasterVolume = _Volume; }
 
 	private:
@@ -368,6 +380,7 @@ namespace NFramework
 		// Tracker specializations
 		int8							m_Mode;				// Tracker Emulate Mode
 		int8							m_PeriodScale;		// Linear, Amiga
+		uint8							m_Flags;
 
         // Song
 		uint8							m_InitialSpeed;		// Initial Speed
@@ -379,8 +392,7 @@ namespace NFramework
 		int16							m_CurrentRow;		// Pattern Row
 		int16							m_CurrentPattern;	// Current Pattern
 		int16							m_SongPosition;		// Current Position in m_PatternOrders
-		int16							m_SongLength;		// Length of Song
-        
+
         // Effects
 		uint8							m_PatternDelay;		// Current Pattern Delay        
 	};

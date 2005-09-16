@@ -16,10 +16,11 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CModule::CModule()
 {
-	m_Ready = false;
-	m_Playing = false;
-	m_PeriodScale = -1;
-	m_MasterVolume = 64;
+	m_Ready			= false;
+	m_Playing		= false;
+	m_Flags			= 0;
+	m_PeriodScale	= -1;
+	m_MasterVolume	= 64;
 }
 
 // ----------------------------------------------------------------
@@ -60,7 +61,7 @@ void CModule::Prepare()
 	}
 
 	// Kill invalid notes/instruments... featuring messy code
-	for (int i = 0; i < m_SongLength; i++)
+	for (int i = 0; i < m_PatternOrders.Length(); i++)
 	{
 		int iPattern = m_PatternOrders[i];
 
@@ -115,9 +116,15 @@ void CModule::Prepare()
 				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid)
 				{
 					if (Note != ENote_KeyOff)
-						rPattern.m_Notes[j].m_Note = ENote_Cut;
-
-					rPattern.m_Notes[j].m_iInstrument = -1;
+					{
+						if (m_Mode != EMode_ScreamTracker)
+						{
+							rPattern.m_Notes[j].m_Note = ENote_Cut;
+							rPattern.m_Notes[j].m_iInstrument = -1;
+						}
+						else
+							rPattern.m_Notes[j].m_iInstrument = -1;
+					}
 				}
 				else if (Note != ENote_KeyOff)
 				{
@@ -125,7 +132,13 @@ void CModule::Prepare()
 					if (!m_Instruments[iInstrument].m_Samples.IsValidIndex(m_Instruments[iInstrument].m_SampleTable[Note]) ||
 						!m_Instruments[iInstrument].m_Samples[m_Instruments[iInstrument].m_SampleTable[Note]]->m_Valid)
 					{
-						rPattern.m_Notes[j].m_Note = ENote_Cut;
+						if (m_Mode != EMode_ScreamTracker)
+						{
+							rPattern.m_Notes[j].m_Note = ENote_Cut;
+							rPattern.m_Notes[j].m_iInstrument = -1;
+						}
+						else
+							rPattern.m_Notes[j].m_iInstrument = -1;
 					}
 				}
 			}
@@ -157,7 +170,7 @@ void CModule::Prepare()
 // ----------------------------------------------------------------
 void CModule::Start()
 {
-	if (m_Ready)
+	if (m_Ready && m_PatternOrders.Length())
 	{
 		Stop();
 		SetBPM(m_InitialBPM);
@@ -207,11 +220,12 @@ void CModule::SetBPM(int BPM)
 void CModule::NextPattern()
 {
 	// End of song?
-	if (++m_SongPosition >= m_SongLength)
+	if (++m_SongPosition < m_PatternOrders.Length())
+		m_CurrentPattern = m_PatternOrders[m_SongPosition];
+	else
 		Stop();
 
 	m_CurrentRow = 0;
-	m_CurrentPattern = m_PatternOrders[m_SongPosition];
 
 	if (!m_Patterns.IsValidIndex(m_CurrentPattern))
 		Stop();
@@ -279,7 +293,7 @@ void CModule::ProcessRow()
 			break;
 
 		case EEffect_PatternJump:
-			if (PostEffectParam < m_SongLength)
+			if (PostEffectParam < m_PatternOrders.Length())
 			{
 				m_CurrentRow = 0;
 				m_SongPosition = PostEffectParam;
@@ -312,7 +326,7 @@ void CModule::ProcessTick()
 	{
 		m_Channels[i].ResetTick();
 		m_Channels[i].ProcessInstrument();
-		m_Channels[i].ProcessEffect();
+		m_Channels[i].ProcessEffects();
 		m_Channels[i].ApplyChanges();
 	}
 }

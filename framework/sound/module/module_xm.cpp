@@ -284,7 +284,15 @@ static void TranslateEffects(CModule::CNote &_rNote)
 			break;
 
 		case 0xF:
-			_rNote.m_Effect = CModule::EEffect_SetSpeed;
+			if (_rNote.m_EffectParam <= 0x1F)
+			{
+				if (_rNote.m_EffectParam > 0)
+					_rNote.m_Effect = CModule::EEffect_SetSpeed;
+				else
+					_rNote.m_Effect = -1;
+			}
+			else
+				_rNote.m_Effect = CModule::EEffect_SetTempo;
 			break;
 
 		case 0x10:
@@ -749,7 +757,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 		_pModuleInfo->m_NumInstruments = NumInstruments;
 	}
 
-	// Period scale
+	// Period Scale
 	if (Flags & 1)
 		m_PeriodScale = EPeriodScale_Linear;
 	else
@@ -757,15 +765,20 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 
 	m_InitialSpeed = Speed;
 	m_InitialBPM = BPM;
-	m_SongLength = SongLength;
 
 	// Allocate Channels
 	AllocateChannels(NumChannels);
 
-	// Pattern Order
-	m_PatternOrders.SetLength(256);
-	_rStream.Read(m_PatternOrders.LinearAddress(), 256);
+	// Read Pattern Orders
+	uint8 Orders[256];
+	_rStream.Read(Orders, 256);
 
+	m_PatternOrders.SetLength(SongLength);
+
+	for (int i = 0; i < SongLength; i++)
+		m_PatternOrders[i] = Orders[i];
+
+	//
 	int NumRealPatterns = 0;
 
 	for (int i = 0; i < SongLength; i++)
@@ -774,7 +787,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 			NumRealPatterns = m_PatternOrders[i] + 1;
 	}
 
-	// Load Patterns
+	// Read Pattern Data
 	_rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(Max(NumPatterns, NumRealPatterns));
 
@@ -790,7 +803,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 		m_Patterns[i].m_Notes.SetLength(64 * NumChannels);
 	}
 
-	// Load Instruments
+	// Read Instruments
 	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
