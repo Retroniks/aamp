@@ -152,7 +152,10 @@ CMixerChannel::CMixerChannel()
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
+
+#ifdef ENABLE_DSP_EFFECTS
 	m_pEffect	= 0x0;
+#endif
 
 #ifdef ENABLE_RAMPING
 	m_Ramping = false;
@@ -168,7 +171,9 @@ CMixerChannel::CMixerChannel()
 // ----------------------------------------------------------------
 CMixerChannel::~CMixerChannel()
 {
+#ifdef ENABLE_DSP_EFFECTS	
 	SafeDelete(m_pEffect);
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -191,16 +196,17 @@ void CMixerChannel::Enable()
 // ----------------------------------------------------------------
 void CMixerChannel::Disable()
 {
+#ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 	{
 		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
 			return;
+
+		m_pEffect->Reset();
 	}
+#endif
 
 	m_Enabled = false;
-
-	if (m_pEffect)
-		m_pEffect->Reset();
 
 #ifdef ENABLE_RAMPING
 	m_LastLOutput = 0;
@@ -216,8 +222,10 @@ void CMixerChannel::ForceDisable()
 {
 	m_Enabled = false;
 
+#ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 		m_pEffect->Reset();
+#endif
 
 #ifdef ENABLE_RAMPING
 	m_LastLOutput = 0;
@@ -412,6 +420,7 @@ void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			Data = 0;
 
+#ifdef ENABLE_DSP_EFFECTS
 		if (m_pEffect == 0x0)
 		{
 			LOutput = Data * m_LVolume >> VolumeBits;
@@ -419,13 +428,12 @@ void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 		}
 		else
 			m_pEffect->Process(Data * m_LVolume >> VolumeBits, Data * m_RVolume >> VolumeBits, LOutput, ROutput);
-
-		/*
+#else
 		ReadMonoData(Data, m_pData[0], m_Position);
 
 		LOutput = Data * m_LVolume >> VolumeBits;
 		ROutput = Data * m_RVolume >> VolumeBits;
-		*/
+#endif
 	}
 
 #ifdef ENABLE_RAMPING

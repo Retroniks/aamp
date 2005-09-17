@@ -268,7 +268,10 @@ static void TranslateEffects(CModule::CNote &_rNote)
 					break;
 
 				case 0xD:
-					_rNote.m_Effect = CModule::EEffect_NoteDelay;
+					if ((_rNote.m_EffectParam & 0xF) > 0)
+						_rNote.m_Effect = CModule::EEffect_NoteDelay;
+					else
+						_rNote.m_Effect = -1;
 					break;
 
 				case 0xE:
@@ -397,12 +400,16 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2
 			Point1 = Min(Point0 + 1, _NumPoints - 1);
 			DeltaX = _aPoints[Point1].x - _aPoints[Point0].x;
 
-			Assert(DeltaX != 0);
+			if (DeltaX == 0)
+				continue;
 		}
 
-		fp32 Weight = fp32(i - _aPoints[Point0].x) / DeltaX;
+		//fp32 Weight = fp32(i - _aPoints[Point0].x) / DeltaX;
 
-		Table[i] = NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
+		int y0 = _aPoints[Point0].y;
+		int y1 = _aPoints[Point1].y;
+
+		Table[i] = y0 + (y1 - y0) * (i - _aPoints[Point0].x) / DeltaX;//NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
 	}
 
 	return Table;

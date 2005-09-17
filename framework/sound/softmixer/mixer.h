@@ -82,7 +82,9 @@ namespace NFramework
 		int64				m_ScaledLoopStart;
 		int64				m_ScaledLoopEnd;
 
+#ifdef ENABLE_DSP_EFFECTS
 		IDSPEffect*			m_pEffect;
+#endif
 	};
 
 	//

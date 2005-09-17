@@ -244,6 +244,7 @@ namespace NFramework
 			void						ResetInstrument();		// When instrument number
 			void						TriggSample();			//
 			void						SetSample(CSample *);	// Assign sample parameters to channel
+			int16						PlayNote();
 
 			// *** Effects ***
 			void						InitArpeggio(int Notes);
@@ -269,7 +270,10 @@ namespace NFramework
 			void						DoFineVibrato();
 			void						DoTremolo();
 			void						DoSampleOffset(int _SampleOffset);
+			void						DoRetrig();
 			void						DoMultiRetrig();
+			void						DoNoteCut();
+			void						DoNoteDelay();
 			int							DoPatternRepeat();
 
 			int							ComputePeriod(int Note, int FineTune);
@@ -280,18 +284,15 @@ namespace NFramework
 			CMixerChannel*				m_pMixerChannel;		// Pointer to a internal channel
 			uint8						m_Changes;				// Changes made in a tick (period, volume, pan)
 
+			CNote						m_Note;					// Current note
 			int16						m_iInstrument;			// Last instrument number
+			int16						m_NoteNumber;			// Last played note number
 			CInstrument*				m_pActiveInstrument;	// Active instrument
 			CSample*					m_pActiveSample;		// Active sample
-			int16						m_Note;					// Last played note
 			int16						m_Period;				// Current channel period
 			int8						m_Volume;				// Current channel volume (0 - 64)
 			uint8						m_Pan;					// Current channel pan (0 - 255)
 
-			int8						m_Effect;				// Effect column
-			uint8						m_EffectParam;			// Effect param
-			int8						m_ExtEffect;			// Volume column (.xm)
-			uint8						m_ExtEffectParam;		// Volume column effect param (.xm)
 			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
 			int8						m_VolumeAdd;			// Used by tremolo
 			int16						m_PeriodAdd;			// Used by vibrato
