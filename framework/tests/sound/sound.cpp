@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-//#define CONSOLE
+#define CONSOLE
 
 using namespace NFramework;
 
@@ -143,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/mods/tbo/tbo_insp.xm";
+		Song = "d:/return2.xm";
 	else
 		Song = Args[1];
 
@@ -157,7 +157,7 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(2);
+	pSoundServer->SetMixerVolume(1);
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());

@@ -80,6 +80,7 @@ namespace NFramework
 			EEffect_Retrig,
 			EEffect_MultiRetrig,
 			EEffect_NoteDelay,
+			EEffect_NoteDelay_Attempt,
 			EEffect_NoteCut,
 			EEffect_KeyOff,
 
@@ -232,7 +233,7 @@ namespace NFramework
 			void						SetVolume(int);
 			void						SetPan(int);
 
-			void						ProcessNote(const CNote &, int8 &, uint16 &);
+			void						ProcessNote(const CNote &);
 			void						ProcessEffects();
 			void						ProcessInstrument();
 
@@ -395,6 +396,8 @@ namespace NFramework
 		int16							m_SongPosition;		// Current Position in m_PatternOrders
 
         // Effects
+		int8							m_PostEffect;
+		uint16							m_PostEffectParam;
 		uint8							m_PatternDelay;		// Current Pattern Delay        
 	};
 

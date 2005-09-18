@@ -267,8 +267,7 @@ void CModule::ProcessRow()
 		return;
 	}
 
-	int8 PostEffect = -1;
-	uint16 PostEffectParam = 0;
+	m_PostEffect = -1;
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();
 
@@ -278,7 +277,7 @@ void CModule::ProcessRow()
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
 
 		m_Channels[i].ResetTick();
-		m_Channels[i].ProcessNote(Note, PostEffect, PostEffectParam);
+		m_Channels[i].ProcessNote(Note);
 	}
 
 	// When all tracks are processed, apply changes
@@ -289,27 +288,27 @@ void CModule::ProcessRow()
 	m_CurrentRow++;
 
 	// Post Effect
-	switch (PostEffect)
+	switch (m_PostEffect)
 	{
 		case -1:
 			break;
 
 		case EEffect_PatternJump:
-			if (PostEffectParam < m_PatternOrders.Length())
+			if (m_PostEffectParam < m_PatternOrders.Length())
 			{
 				m_CurrentRow = 0;
-				m_SongPosition = PostEffectParam;
+				m_SongPosition = m_PostEffectParam;
 				m_CurrentPattern = m_PatternOrders[m_SongPosition];
 			}
 			break;
 
 		case EEffect_PatternBreak:
 			NextPattern();
-			m_CurrentRow = PostEffectParam;
+			m_CurrentRow = m_PostEffectParam;
 			break;
 
 		case EEffect_PatternRepeat:
-			m_CurrentRow = PostEffectParam;
+			m_CurrentRow = m_PostEffectParam;
 			break;
 	}
 

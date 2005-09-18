@@ -518,14 +518,17 @@ int16 CModule::CChannel::PlayNote()
 // Name:		ProcessNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint16 &_rPostEffectParam)
+void CModule::CChannel::ProcessNote(const CNote &Note)
 {
+	m_Note = Note;
+
+	if (Note.m_Effect == EEffect_NoteDelay)
+		return;
+
 	int16 Period = 0, RealNote;
 	uint8 EffectParam  = Note.m_EffectParam;
 	uint8 EffectParam0 = EffectParam >> 4;
 	uint8 EffectParam1 = EffectParam & 0xF;
-
-	m_Note = Note;
 
 	// Cut (when invalid instrument)
 	if (Note.m_Note == ENote_Cut)
@@ -551,38 +554,33 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 	if (Note.m_Note != -1 && Note.m_Note != ENote_KeyOff && m_iInstrument != -1)
 	{
 		m_NoteNumber = Note.m_Note;
-
-		if (m_Note.m_Effect != EEffect_NoteDelay)
-			Period = PlayNote();
+		Period = PlayNote();
 	}
 
-	if (Note.m_Effect != EEffect_NoteDelay)
+	// Handle Key Off
+	if ((Note.m_Note == ENote_KeyOff || Note.m_Effect == EEffect_KeyOff) && Note.m_Effect != EEffect_NoteDelay_Attempt)
 	{
-		// Handle Key Off
-		if (Note.m_Note == ENote_KeyOff || Note.m_Effect == EEffect_KeyOff)
-		{
-			m_KeyOff = true;
+		m_KeyOff = true;
 
-			if (m_pModule->m_Mode == EMode_FastTracker)
+		if (m_pModule->m_Mode == EMode_FastTracker)
+		{
+			// It seems that FT2 resets instruments only when envelope is disabled
+			if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
 			{
-				// It seems that FT2 resets instruments only when envelope is disabled
-				if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
-				{
-					m_EnvelopeVolume = 0;
-					m_Changes |= EChange_Volume;
-		
-					if (Note.m_iInstrument != -1)
-						ResetInstrument();
-					else
-						StopSample();
-				}
+				m_EnvelopeVolume = 0;
+				m_Changes |= EChange_Volume;
+	
+				if (Note.m_iInstrument != -1)
+					ResetInstrument();
+				else
+					StopSample();
 			}
-			else
-				StopSample();
 		}
-		else if (Note.m_iInstrument != -1)
-			ResetInstrument();
+		else
+			StopSample();
 	}
+	else if (Note.m_iInstrument != -1)
+		ResetInstrument();
 
 	// Extended effects (volume column)
 	switch (m_Note.m_ExtEffect)
@@ -781,13 +779,13 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			break;
 
 		case EEffect_PatternJump:
-			_rPostEffect = EEffect_PatternJump;
-			_rPostEffectParam = EffectParam;
+			m_pModule->m_PostEffect = EEffect_PatternJump;
+			m_pModule->m_PostEffectParam = EffectParam;
 			break;
 
 		case EEffect_PatternBreak:
-			_rPostEffect = EEffect_PatternBreak;
-			_rPostEffectParam = EffectParam0 * 10 + EffectParam1;
+			m_pModule->m_PostEffect = EEffect_PatternBreak;
+			m_pModule->m_PostEffectParam = EffectParam0 * 10 + EffectParam1;
 			break;
 
 		case EEffect_PatternDelay:
@@ -799,8 +797,8 @@ void CModule::CChannel::ProcessNote(const CNote &Note, int8 &_rPostEffect, uint1
 			int Ret;
 			if ((Ret = DoPatternRepeat()) != -1)
 			{
-				_rPostEffect = EEffect_PatternRepeat;
-				_rPostEffectParam = Ret;
+				m_pModule->m_PostEffect = EEffect_PatternRepeat;
+				m_pModule->m_PostEffectParam = Ret;
 			}
 
 			break;
@@ -1442,11 +1440,8 @@ void CModule::CChannel::DoNoteDelay()
 {
 	if (m_pModule->m_Tick == m_Note.m_EffectParam)
 	{
-		if (m_Note.m_Note != ENote_KeyOff && m_iInstrument != -1)
-			PlayNote();
-
-		if (m_Note.m_iInstrument != -1)
-			ResetInstrument();
+		m_Note.m_Effect = EEffect_NoteDelay_Attempt;
+		ProcessNote(m_Note);
 	}
 }
 
