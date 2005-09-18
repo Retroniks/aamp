@@ -47,7 +47,7 @@ void CDelay::AllocateBuffers(int ms)
 {
 	m_BufferSize = ISoundServer::Instance().GetBufferSizeForTime(ms);
 
-	if (ISoundServer::Instance().SoundFormat().m_Channels == 1)
+	if (ISoundServer::Instance().SoundFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

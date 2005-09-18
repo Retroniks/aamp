@@ -515,7 +515,7 @@ void CMixerChannel::Advance()
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
 	SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	StereoOutput = ISoundServer::Instance().SoundFormat().m_Channels == 2;
+	StereoOutput = ISoundServer::Instance().SoundFormat().m_FormatChannels == 2;
 
 	switch (FormatChannels)
 	{

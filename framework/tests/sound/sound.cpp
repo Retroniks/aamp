@@ -143,21 +143,21 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/return2.xm";
+		Song = "d:/private/music/ft2/ph_grim.xm";
 	else
 		Song = Args[1];
 
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
+	if (!pSoundServer->Start(44100, 2))
 	{
 		SafeDelete(pSoundServer);
 		CLog::Write("Failed to start Sound Server\n");
 		return 0;
 	}
 
-	pSoundServer->SetMixerVolume(1);
+	pSoundServer->SetMixerVolume(2);
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());
@@ -176,7 +176,7 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
-	pSoundServer->PlayModule(&Mod);
+	pSoundServer->AttachModule(&Mod);
 
 	Init();
 
@@ -220,7 +220,7 @@ int32 FooMain(char *_pCommandLine)
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(ISoundServer::ESampleRate_44100 | ISoundServer::EChannels_2, 2))
+	if (!pSoundServer->Start(44100, 2))
 	{
 		SafeDelete(pSoundServer);
 		printf("Failed to start Sound Server\n");
@@ -252,9 +252,9 @@ int32 FooMain(char *_pCommandLine)
 	printf("Num Channels: %i\n", Info.m_NumChannels);
 	printf("Num Instruments: %i\n\n", Info.m_NumInstruments);
 
-	pSoundServer->PlayModule(&Module);
+	pSoundServer->AttachModule(&Module);
 
-	while(1)
+	while (Module.IsPlaying())
 	{
 		printf("Active Channels: %02i, Song Position: %02i/%02i, Row: %02i       \r",
 			pSoundServer->ActiveChannels(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow());

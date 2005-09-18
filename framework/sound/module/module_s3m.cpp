@@ -410,8 +410,6 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 			}
 			else
 			{
-				CLog::Write("x\n");
-
 				// Huh
 				if (Data & 32)
 				{

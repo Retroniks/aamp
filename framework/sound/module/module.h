@@ -352,7 +352,7 @@ namespace NFramework
 
 		bool							IsReady()											const	{ return m_Ready; }
 		bool							IsPlaying()											const	{ return m_Playing; }
-		int								TickFreq()											const	{ return m_TickFrequency; }
+		int								GetTickFreq()										const	{ return m_TickFrequency; }
 		int								GetCurrentRow()										const	{ return m_CurrentRow; }
 		int								GetCurrentPattern()									const	{ return m_CurrentPattern; }
 		int								GetSongPositon()									const	{ return m_SongPosition; }
@@ -399,6 +399,9 @@ namespace NFramework
 		int8							m_PostEffect;
 		uint16							m_PostEffectParam;
 		uint8							m_PatternDelay;		// Current Pattern Delay        
+
+		// Internal
+		ISoundServer::CChannelGroup*	m_pMixerChannels;
 	};
 
 	//

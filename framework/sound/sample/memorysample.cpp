@@ -52,17 +52,17 @@ void CMemorySample::DoPadding()
 // Name:		EnableLooping
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::EnableLooping(int32 _Start, int32 _End)
+void CMemorySample::EnableLooping(int32 Start, int32 End)
 {
-	if (_Start == -1)
+	if (Start == -1)
 	{
 		m_SoundSource.m_LoopStart = 0;
 		m_SoundSource.m_LoopEnd = m_DataLength;
 	}
 	else
 	{
-		m_SoundSource.m_LoopStart = _Start;
-		m_SoundSource.m_LoopEnd = _End;
+		m_SoundSource.m_LoopStart = Start;
+		m_SoundSource.m_LoopEnd = End;
 	}
 
 	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Loop;
@@ -72,7 +72,7 @@ void CMemorySample::EnableLooping(int32 _Start, int32 _End)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(uint8 _Volume, int8 _Pan)
+void CMemorySample::Play(uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;
@@ -80,10 +80,10 @@ void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 	m_SoundSource.m_pData[0] = m_pData[0];
 	m_SoundSource.m_pData[1] = m_pData[1];
 	m_SoundSource.m_DataLength = m_DataLength;
-	m_SoundSource.m_Volume = _Volume;
-	m_SoundSource.m_Pan = _Pan;
+	m_SoundSource.m_Volume = Volume;
+	m_SoundSource.m_Pan = Pan;
 
-	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
+//	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
 	m_pChannel->Enable();
 }
 
@@ -91,13 +91,13 @@ void CMemorySample::Play(uint8 _Volume, int8 _Pan)
 // Name:		LoadWAV
 // Description: None
 // ----------------------------------------------------------------
-bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
+bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 {
-	if (!_rStream.IsReady())
+	if (!rStream.IsReady())
 		return false;
 
 	SWavHeader Header;
-	ReadWavHeader(_rStream, Header);
+	ReadWavHeader(rStream, Header);
 
 	m_DataLength = Header.DataLength / Header.Channels;
 
@@ -122,7 +122,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	{
 		// 8-bit data
 		uint8 *pData = new uint8 [Header.DataLength];
-		_rStream.Read(pData, Header.DataLength);
+		rStream.Read(pData, Header.DataLength);
 
 		if (m_SoundSource.m_Stereo)
 		{
@@ -144,7 +144,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &_rStream)
 	{
 		// 16-bit data
 		int16 *pData = new int16 [Header.DataLength];
-		_rStream.Read(pData, Header.DataLength);
+		rStream.Read(pData, Header.DataLength);
 
 		if (m_SoundSource.m_Stereo)
 		{
