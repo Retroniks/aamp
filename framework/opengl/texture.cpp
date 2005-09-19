@@ -473,5 +473,5 @@ void CTexture::CopyTo(int x, int y, int w, int h)
 {
 	Bind();
 
-	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGB8, x, y, w, h);
+	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGBA8, x, y, w, h);
 }

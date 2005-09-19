@@ -23,16 +23,11 @@ namespace NMath
 	public:
 		TMatrix3<T>()
 		{
-			k[0][3] = k[1][3] = k[2][3] = k[3][0] = k[3][1] = k[3][2] = 0;
-			k[3][3] = 1;
 		}
 
 		//
 		TMatrix3<T>(T k00, T k01, T k02, T k10, T k11, T k12, T k20, T k21, T k22)
 		{
-			k[0][3] = k[1][3] = k[2][3] = k[3][0] = k[3][1] = k[3][2] = 0;
-			k[3][3] = 1;
-
 			k[0][0] = k00; k[0][1] = k01; k[0][2] = k02;
 			k[1][0] = k10; k[1][1] = k11; k[1][2] = k12;
 			k[2][0] = k20; k[2][1] = k21; k[2][2] = k22;
@@ -41,9 +36,6 @@ namespace NMath
 		//
 		TMatrix3<T>(const TVector3<T> &_Col0,const TVector3<T> &_Col1,const TVector3<T> &_Col2)
 		{
-			k[0][3] = k[1][3] = k[2][3] = k[3][0] = k[3][1] = k[3][2] = 0;
-			k[3][3] = 1;
-
 			k[0][0] = _Col0.x; k[0][1] = _Col0.y; k[0][2] = _Col0.z;
 			k[1][0] = _Col1.x; k[1][1] = _Col1.y; k[1][2] = _Col1.z;
 			k[2][0] = _Col2.x; k[2][1] = _Col2.y; k[2][2] = _Col2.z;
@@ -189,11 +181,10 @@ namespace NMath
 
 		static TMatrix3 Identity;
 
-		T k[4][4];		
+		T k[3][3];
 	};
 
 	template <typename T> TMatrix3<T> TMatrix3<T>::Identity(1,0,0, 0,1,0, 0,0,1);
-
 }
 
 // GLSL Compatibility

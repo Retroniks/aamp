@@ -229,7 +229,7 @@ int32 FooMain(char *_pCommandLine)
 
 	CModule Module;
 	CModuleInfo Info;
-	NFoo::CFileReader ModFile(Args[1].CStr());
+	NFoo::CFileReader ModFile(Args[1].ToLower().CStr());
 
 	if (!ModFile.IsReady())
 	{

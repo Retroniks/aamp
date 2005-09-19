@@ -28,6 +28,15 @@ namespace NMath
 		}
 
 		//
+		TMatrix4<T>(T k00, T k01, T k02, T k03, T k10, T k11, T k12, T k13, T k20, T k21, T k22, T k23, T k30, T k31, T k32, T k33)
+		{
+			k[0][0] = k00; k[0][1] = k01; k[0][2] = k02; k[0][3] = k03;
+			k[1][0] = k10; k[1][1] = k11; k[1][2] = k12; k[1][3] = k13;
+			k[2][0] = k20; k[2][1] = k21; k[2][2] = k22; k[2][3] = k23;
+			k[3][0] = k30; k[3][1] = k31; k[3][2] = k32; k[3][3] = k33;
+		}
+
+		//
 		TMatrix4(const T *_pMatrix)
 		{
 			int i = 0;
@@ -271,6 +280,7 @@ namespace NMath
 		T k[4][4];
 	};
 
+	template <typename T> TMatrix4<T> TMatrix4<T>::Identity(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1);
 }
 
 // GLSL Compatibility
