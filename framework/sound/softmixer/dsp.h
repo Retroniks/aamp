@@ -126,10 +126,8 @@ namespace NFramework
 	class CDelay : public IDSPEffect
 	{
 	public:
-		CDelay();
+		CDelay(int ms);
 		~CDelay();
-
-		void	AllocateBuffers(int ms);
 
 		void	Reset();
 		bool	IsDone(int Position, int Length);

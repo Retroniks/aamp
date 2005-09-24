@@ -19,7 +19,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CDelay::CDelay()
+CDelay::CDelay(int ms)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 128;
@@ -27,24 +27,8 @@ CDelay::CDelay()
 
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
-}
 
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CDelay::~CDelay()
-{
-	SafeArrayDelete(m_pBuffers[0]);
-	SafeArrayDelete(m_pBuffers[1]);
-}
-
-// ----------------------------------------------------------------
-// Name:		AllocateBuffers
-// Description: None
-// ----------------------------------------------------------------
-void CDelay::AllocateBuffers(int ms)
-{
+	// Allocate
 	m_BufferSize = ISoundServer::Instance().GetBufferSizeForTime(ms);
 
 	if (ISoundServer::Instance().SoundFormat().m_FormatChannels == 1)
@@ -58,9 +42,19 @@ void CDelay::AllocateBuffers(int ms)
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);;
+		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
+		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CDelay::~CDelay()
+{
+	SafeArrayDelete(m_pBuffers[0]);
+	SafeArrayDelete(m_pBuffers[1]);
 }
 
 // ----------------------------------------------------------------

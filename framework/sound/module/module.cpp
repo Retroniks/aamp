@@ -209,8 +209,6 @@ void CModule::Stop()
 // ----------------------------------------------------------------
 void CModule::SetBPM(int BPM)
 {
-	//BPM = 32;
-
 	// Convert BPM to Hz
 	m_TickFrequency = (Max(32, BPM) << 1) / 5;
 }

@@ -489,7 +489,7 @@ int16 CModule::CChannel::PlayNote()
 	if (m_pActiveSample)
 	{
 		// Note to play
-		int16 RealNote = m_NoteNumber + m_pActiveSample->m_RelativeNote;
+		int16 RealNote = Clamp(m_NoteNumber + m_pActiveSample->m_RelativeNote, 0, 118);
 
 		// Calculate period value from note number and finetune
 		if (m_Note.m_Effect == EEffect_SetFineTune)
