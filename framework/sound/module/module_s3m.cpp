@@ -281,8 +281,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	_rStream.ReadLE(LoopStart);
 	_rStream.ReadLE(LoopEnd);
 	_rStream.ReadLE(Volume);
-	_rStream.ReadLE(Pack);
 	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	_rStream.ReadLE(Pack);
 	_rStream.ReadLE(Flags);
 	_rStream.ReadLE(C4Freq);
 	_rStream.Seek(12 + 28, NFoo::CInputStream::ESeekCurrent);
@@ -497,6 +497,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
 	uint8 ChannelSettings[32];
+	uint8 ChannelPanSettings[32];
 
 	_rStream.ReadLE(GlobalVolume);
 	_rStream.ReadLE(InitialSpeed);
@@ -508,12 +509,8 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 	int NumChannels = 0;
 
 	for (int i = 0; i < 32; i++)
-	{
-		if (ChannelSettings[i] < 128)
+		if (ChannelSettings[i] < 32)
 			NumChannels++;
-		else if (ChannelSettings[i] >= 16 && ChannelSettings[i] <= 32) // Adlib shit, huh?
-			return false;
-	}
 
 	AllocateChannels(NumChannels);
 
@@ -530,13 +527,13 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 	int NumRealOrders = 0;
 
 	for (int i = 0; i < NumOrders; i++)
-		if (pOrders[i] < 254)
+		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
 			NumRealOrders++;
 
 	m_PatternOrders.SetLength(NumRealOrders);
 
 	for (int i = 0, j = 0; i < NumOrders; i++)
-		if (pOrders[i] < 254)
+		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
 			m_PatternOrders[j++] = pOrders[i];
 
 	SafeArrayDelete(pOrders);
@@ -553,6 +550,9 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 		_rStream.ReadLE(PatternPointers[i]);
+
+	// Default Pan Settings
+	_rStream.Read(ChannelPanSettings, 32);
 
 	// Read Instruments
 	m_Instruments.SetLength(NumInstruments);
@@ -573,7 +573,6 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		// Seek
 		_rStream.Seek(PatternPointers[i] * 16 + 2);
 
 		m_Patterns[i].m_Length = 64;
@@ -592,7 +591,17 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < m_Channels.Length(); i++)
-		m_Channels[i].SetPan(128);
+	{
+		// Is this correct?
+		if (ChannelSettings[i] < 8)
+			m_Channels[i].SetPan(0x30);
+		else
+			m_Channels[i].SetPan(0xC0);
+
+		// And this?
+		if (ChannelPanSettings[i] & 0x20)
+			m_Channels[i].SetPan((ChannelPanSettings[i] & 0xF) * 0xFF / 0xF);
+	}
 
 	m_Ready = true;
 	m_Playing = false;

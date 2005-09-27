@@ -25,7 +25,7 @@ namespace NFramework
 		virtual void 				Player()													pure;
 		virtual bool 				IsReady()											const	pure;
 		virtual bool 				IsPlaying()											const	pure;
-		virtual int  				GetTickFreq() 										const	pure;
+		virtual int  				GetBPM() 											const	pure;
 	};
 
 	//

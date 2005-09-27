@@ -65,6 +65,13 @@ void CModule::Prepare()
 	{
 		int iPattern = m_PatternOrders[i];
 
+		if (!m_Patterns.IsValidIndex(iPattern))
+		{
+			// Invalid order
+			m_PatternOrders.EraseByIndex(i--);
+			continue;
+		}
+
 		CPattern &rPattern = m_Patterns[iPattern];
 
 		for (int j = 0; j < rPattern.m_Notes.Length(); j++)
@@ -77,7 +84,7 @@ void CModule::Prepare()
 			if (iInstrument != -1 && Note == -1)
 			{
 				// If there is an invalid instrument number or invalid instrument
-				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid)
+				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid || m_Instruments[iInstrument].m_Samples.Empty())
 				{
 					if (m_Mode == EMode_ProTracker)
 					{
@@ -209,8 +216,7 @@ void CModule::Stop()
 // ----------------------------------------------------------------
 void CModule::SetBPM(int BPM)
 {
-	// Convert BPM to Hz
-	m_TickFrequency = (Max(32, BPM) << 1) / 5;
+	m_BPM = BPM;
 }
 
 // ----------------------------------------------------------------
@@ -247,8 +253,11 @@ void CModule::Player()
 		else
 			ProcessTick();
 
-		if (++m_Tick >= m_Speed)
+		if (++m_Tick >= m_Speed + m_PatternDelay)
+		{
 			m_Tick = 0;
+			m_PatternDelay = 0;
+		}
 	}
 }
 
@@ -258,13 +267,6 @@ void CModule::Player()
 // ----------------------------------------------------------------
 void CModule::ProcessRow()
 {
-	// Don't do anything if pattern delay is on
-	if (m_PatternDelay > 0)
-	{
-		m_PatternDelay--;
-		return;
-	}
-
 	m_PostEffect = -1;
 
 	int CurrentNote = m_CurrentRow * m_Channels.Length();

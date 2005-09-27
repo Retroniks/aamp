@@ -352,7 +352,7 @@ namespace NFramework
 
 		bool							IsReady()											const	{ return m_Ready; }
 		bool							IsPlaying()											const	{ return m_Playing; }
-		int								GetTickFreq()										const	{ return m_TickFrequency; }
+		int								GetBPM()											const	{ return m_BPM; }
 		int								GetCurrentRow()										const	{ return m_CurrentRow; }
 		int								GetCurrentPattern()									const	{ return m_CurrentPattern; }
 		int								GetSongPositon()									const	{ return m_SongPosition; }
@@ -375,7 +375,7 @@ namespace NFramework
 		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CPattern>			m_Patterns;
 		TStaticVector<CChannel>			m_Channels;
-		TStaticVector<uint8>			m_PatternOrders;
+		TVector<uint8>					m_PatternOrders;
 
 		uint8							m_MasterVolume;		// 0 - 64
 
@@ -388,8 +388,8 @@ namespace NFramework
 		uint8							m_InitialSpeed;		// Initial Speed
 		uint8							m_InitialBPM;		// Initial BPM
         uint8							m_Speed;			// Song Speed
+        uint16							m_BPM;				// Tempo
         uint8							m_Tick;				// Current Tick
-        uint16							m_TickFrequency;	// Tick Frequency (Hz)
 		uint8							m_GlobalVolume;		// 0 - 64
 		int16							m_CurrentRow;		// Pattern Row
 		int16							m_CurrentPattern;	// Current Pattern

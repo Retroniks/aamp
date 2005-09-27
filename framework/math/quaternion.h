@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_QUATERNION_
-#define _MATH_QUATERNION_
+#ifndef FRAMEWORK_MATH_QUATERNION
+#define FRAMEWORK_MATH_QUATERNION
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
@@ -29,56 +29,55 @@ namespace NMath
 		}
 
 		//
-		TQuaternion(fp32 _x, fp32 _y, fp32 _z, fp32 _w)
+		TQuaternion(fp32 x, fp32 y, fp32 z, fp32 w)
 		{
-			xyz = TVector3<T>(_x,_y,_z);
-			w = _w;
+			xyz = TVector3<T>(x, y, z);
+			this->w = w;
 		}
 
 		//
-		TQuaternion(const TVector3<T> &_Vector, fp32 _w)
+		TQuaternion(const TVector3<T> &v, fp32 w)
 		{
-			xyz = _Vector;
-			w = _w;
+			xyz = v;
+			this->w = w;
 		}
 
 		//
-		TQuaternion operator + (const TQuaternion &_Q) const { return TQuaternion(xyz + _Q.xyz, w + _Q.w); }
-		TQuaternion operator - (const TQuaternion &_Q) const { return TQuaternion(xyz - _Q.xyz, w - _Q.w); }
+		TQuaternion operator + (const TQuaternion &q) const { return TQuaternion(xyz + q.xyz, w + q.w); }
+		TQuaternion operator - (const TQuaternion &q) const { return TQuaternion(xyz - q.xyz, w - q.w); }
 
 		//
-		TQuaternion operator * (const TQuaternion &_Q) const
+		TQuaternion operator * (const TQuaternion &q) const
 		{
-			return TQuaternion(	w*_Q.xyz.x + xyz.x*_Q.w		+ xyz.y*_Q.xyz.z - xyz.z*_Q.xyz.y,
-								w*_Q.xyz.y + xyz.y*_Q.w		+ xyz.z*_Q.xyz.x - xyz.x*_Q.xyz.z,
-								w*_Q.xyz.z + xyz.z*_Q.w		+ xyz.x*_Q.xyz.y - xyz.y*_Q.xyz.x,
-								w*_Q.w     - xyz.x*_Q.xyz.x - xyz.y*_Q.xyz.y - xyz.z*_Q.xyz.z);
+			return TQuaternion(	w*q.xyz.x + xyz.x*q.w		+ xyz.y*q.xyz.z - xyz.z*q.xyz.y,
+								w*q.xyz.y + xyz.y*q.w		+ xyz.z*q.xyz.x - xyz.x*q.xyz.z,
+								w*q.xyz.z + xyz.z*q.w		+ xyz.x*q.xyz.y - xyz.y*q.xyz.x,
+								w*q.w     - xyz.x*q.xyz.x - xyz.y*q.xyz.y - xyz.z*q.xyz.z);
 		}
 
 		//
-		TVector3<T> operator * (const TVector3<T> &_V) const
+		TVector3<T> operator * (const TVector3<T> &v) const
 		{
-			T VScale = 2 * xyz.Dot(_V);
+			T VScale = 2 * xyz.Dot(v);
 			T CScale = 2 * w;
 			T PScale = CScale * w - 1;
 
-			return TVector3<T>(	PScale*_V.x + VScale*xyz.x + CScale*(xyz.y*_V.z - xyz.z*_V.y),
-								PScale*_V.y + VScale*xyz.y + CScale*(xyz.z*_V.x - xyz.x*_V.z),
-								PScale*_V.z + VScale*xyz.z + CScale*(xyz.x*_V.y - xyz.y*_V.x) );
+			return TVector3<T>(	PScale*v.x + VScale*xyz.x + CScale*(xyz.y*v.z - xyz.z*v.y),
+								PScale*v.y + VScale*xyz.y + CScale*(xyz.z*v.x - xyz.x*v.z),
+								PScale*v.z + VScale*xyz.z + CScale*(xyz.x*v.y - xyz.y*v.x) );
 		}
 
 		//
-		friend TQuaternion operator * (const TQuaternion &_Q, T _v) { return TQuaternion(_Q.xyz * _v, _Q.w * _v); }
-		friend TQuaternion operator * (T _v, const TQuaternion &_Q) { return TQuaternion(_Q.xyz * _v, _Q.w * _v); }
+		friend TQuaternion operator * (const TQuaternion &q, T v) { return TQuaternion(q.xyz * v, q.w * v); }
+		friend TQuaternion operator * (T v, const TQuaternion &q) { return TQuaternion(q.xyz * v, q.w * v); }
 
 		//
-		void Build(const vec3 &_Axis, fp32 _Angle)
+		void Build(const vec3 &Axis, fp32 Angle)
 		{
-			fp32 CosA = NFoo::cos(_Angle * 0.5f);
-			fp32 SinA = NFoo::sin(_Angle * 0.5f);
+			fp32 CosA = NFoo::cos(Angle * 0.5f);
+			fp32 SinA = NFoo::sin(Angle * 0.5f);
 
-			xyz = _Axis * SinA;
-			w = CosA;
+			xyz = Axis * SinA; w = CosA;
 		}
 
 		//
@@ -88,9 +87,9 @@ namespace NMath
 		}
 		
 		//
-		T Dot(const TQuaternion &_Q) const
+		T Dot(const TQuaternion &q) const
 		{
-			return xyz.x*_Q.xyz.x + xyz.y*_Q.xyz.y + xyz.z*_Q.xyz.z + w*_Q.w;
+			return xyz.x*q.xyz.x + xyz.y*q.xyz.y + xyz.z*q.xyz.z + w*q.w;
 		}
 
 		//

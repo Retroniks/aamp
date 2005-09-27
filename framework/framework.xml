@@ -129,7 +129,7 @@
    	<file name="input/touch.cpp"/>
 	<cxx name="touchobj">
 		<input>input/touch.cpp</input>
-		<outputdir>{path.output.objs}/framework/</outputdir>
+		<outputdir>{path.output.objs}/framework/input/</outputdir>
 	</cxx>
 
 	<cxx name="objfiles">
@@ -144,8 +144,9 @@
 	</link>
 
 	<chain name="build">
-		<input>touchobj</input>
+		<input ignoreoutput="1">subprojects</input>
 		<input>lib.framework</input>
+		<input>touchobj</input>
 
 		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>
 	</chain>

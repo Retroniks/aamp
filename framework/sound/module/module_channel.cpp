@@ -360,7 +360,7 @@ int CModule::CChannel::ComputeFrequency(int Period)
 		if (m_pModule->m_PeriodScale == EPeriodScale_Amiga)
 			return 14317456 / Period;
 		else
-			return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4))); // FIXME: use table
+			return int(8363.0f * NFoo::pow(2.0f, fp32(6*12*16*4 - Period) / fp32(12*16*4)));
 	}
 	else if (m_pModule->m_Mode == EMode_ScreamTracker)
 	{
@@ -370,7 +370,7 @@ int CModule::CChannel::ComputeFrequency(int Period)
 	else
 	{
 		// ProTracker
-		return NTSC / Period;
+		return PAL / Period;
 	}
 }
 

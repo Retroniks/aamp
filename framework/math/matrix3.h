@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_MATRIX3_
-#define _MATH_MATRIX3_
+#ifndef FRAMEWORK_MATH_MATRIX3
+#define FRAMEWORK_MATH_MATRIX3
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>

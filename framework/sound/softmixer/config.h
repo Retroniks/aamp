@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_SOUND_CONFIG_
-#define _FRAMEWORK_SOUND_CONFIG_
+#ifndef FRAMEWORK_SOUND_CONFIG
+#define FRAMEWORK_SOUND_CONFIG
 
 #define ENABLE_INTERPOLATION
 #define ENABLE_RAMPING

@@ -367,49 +367,47 @@ static void ConvertDeltaToPCM(CModule::CSample *_pSample)
 // Name:		ComputeEnvelopeTable
 // Description: None
 // ----------------------------------------------------------------
-static TStaticVector<uint8> ComputeEnvelopeTable(int _NumPoints, NMath::TVector2<uint16> _aPoints[12])
+static TStaticVector<uint8> ComputeEnvelopeTable(int NumPoints, NMath::TVector2<uint16> aPoints[12])
 {
 	TStaticVector<uint8> Table;
 
 	int Length = -1;
 
 	// Find x max
-	for (int i = 0; i < _NumPoints; i++)
+	for (int i = 0; i < NumPoints; i++)
 	{
-		if (_aPoints[i].x > Length)
-			Length = _aPoints[i].x;
+		if (aPoints[i].x > Length)
+			Length = aPoints[i].x;
 	}
 
 	Table.SetLength(++Length);
 
-	// Interpolate y
+	// Linear interpolate y
 	int Point0 = -1, Point1, DeltaX;
 
 	for (int i = 0; i < Length; i++)
 	{
-		Point1 = Min(Point0 + 1, _NumPoints - 1);
+		Point1 = Min(Point0 + 1, NumPoints - 1);
 
-		if (i >= _aPoints[Point1].x)
+		if (i >= aPoints[Point1].x)
 		{
-			if (++Point0 == _NumPoints - 1)
+			if (++Point0 == NumPoints - 1)
 			{
-				Table[i] = _aPoints[Point0].y;
+				Table[i] = aPoints[Point0].y;
 				break;
 			}
 
-			Point1 = Min(Point0 + 1, _NumPoints - 1);
-			DeltaX = _aPoints[Point1].x - _aPoints[Point0].x;
+			Point1 = Point0 + 1;
+			DeltaX = aPoints[Point1].x - aPoints[Point0].x;
 
 			if (DeltaX == 0)
 				continue;
 		}
 
-		//fp32 Weight = fp32(i - _aPoints[Point0].x) / DeltaX;
+		int y0 = aPoints[Point0].y;
+		int y1 = aPoints[Point1].y;
 
-		int y0 = _aPoints[Point0].y;
-		int y1 = _aPoints[Point1].y;
-
-		Table[i] = y0 + (y1 - y0) * (i - _aPoints[Point0].x) / DeltaX;//NMath::Lerp(_aPoints[Point0].y, _aPoints[Point1].y, Weight);
+		Table[i] = y0 + (y1-y0) * (i-aPoints[Point0].x) / DeltaX;
 	}
 
 	return Table;

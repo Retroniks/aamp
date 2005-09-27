@@ -147,7 +147,8 @@ void CString::EraseByIndex(int _Index)
 //
 void CString::EraseLast()
 {
-	m_Vector.EraseByIndex(Length() - 1);
+	if (Length() > 0)
+		m_Vector.EraseByIndex(Length() - 1);
 }
 
 //

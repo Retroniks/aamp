@@ -321,18 +321,16 @@ int CSoundServer_PortAudio::ActiveChannels() const
 // ----------------------------------------------------------------
 void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 {
-	static int SampleCounter;
+	static int32 TimeCounter;
 
 	// Module player
 	if (m_pModule && m_pModule->IsPlaying())
 	{
-		SampleCounter += _Samples;
+		TimeCounter += _Samples * g_pSoundServer->m_pModule->GetBPM() << 1;
 
-		int Threshold = m_SoundFormat.m_SampleRate / g_pSoundServer->m_pModule->GetTickFreq();
-
-		if (SampleCounter >= Threshold)
+		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
 		{
-			SampleCounter -= Threshold;
+			TimeCounter -= m_SoundFormat.m_SampleRate * 5;
 			m_pModule->Player();
 		}
 	}

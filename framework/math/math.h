@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_MATH_
-#define _FRAMEWORK_MATH_
+#ifndef FRAMEWORK_MATH
+#define FRAMEWORK_MATH
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
@@ -48,9 +48,9 @@ namespace NMath
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline TVector3<T> CrossProduct(const TVector3<T> &_v1, const TVector3<T> &_v2)
+	inline TVector3<T> CrossProduct(const TVector3<T> &v1, const TVector3<T> &v2)
 	{
-		return TVector3<T>(_v1.y * _v2.z - _v1.z * _v2.y, _v1.z * _v2.x - _v1.x * _v2.z, _v1.x * _v2.y - _v1.y * _v2.x);
+		return TVector3<T>(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);
 	}
 
 	// ----------------------------------------------------------------
@@ -58,9 +58,9 @@ namespace NMath
 	// Description: Return the angle between two 2-Dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline float GetAngle(const TVector2<T> &_U, const TVector2<T> &_v)
+	inline float GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 	{
-		return NFoo::acos(_U.Dot(_v) / (_U.Length() * _v.Length()));
+		return NFoo::acos(u.Dot(v) / (u.Length() * v.Length()));
 	}
 
 	// ----------------------------------------------------------------
@@ -68,9 +68,9 @@ namespace NMath
 	// Description: Return the angle between two 3-Dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline float GetAngle(const TVector3<T> &_U, const TVector3<T> &_v)
+	inline float GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 	{
-		return NFoo::acos(_U.Dot(_v) / (_U.Length() * _v.Length()));
+		return NFoo::acos(u.Dot(v) / (u.Length() * v.Length()));
 	}
 
 	// ----------------------------------------------------------------
@@ -78,9 +78,9 @@ namespace NMath
 	// Description: Return the absolute of a scalar
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline T Abs(const T &_Scalar)
+	inline T Abs(const T &Scalar)
 	{
-		return _Scalar < 0 ? -_Scalar : _Scalar;
+		return Scalar < 0 ? -Scalar : Scalar;
 	}
 
 	// ----------------------------------------------------------------
@@ -88,27 +88,27 @@ namespace NMath
 	// Description: Return the sign of a scalar
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline int Sign(const T &_Scalar)
+	inline int Sign(const T &Scalar)
 	{
-		return _Scalar < 0 ? -1 : 1;
+		return Scalar < 0 ? -1 : 1;
 	}
 
 	// ----------------------------------------------------------------
 	// Name:		DegToRad
 	// Description: None
 	// ----------------------------------------------------------------
-	inline fp32 DegToRad(fp32 _Deg)
+	inline fp32 DegToRad(fp32 Deg)
 	{
-		return _Deg * 0.01745329251;
+		return Deg * 0.01745329251;
 	}
 
 	// ----------------------------------------------------------------
 	// Name:		RadToDeg
 	// Description: None
 	// ----------------------------------------------------------------
-	inline fp32 RadToDeg(fp32 _Rad)
+	inline fp32 RadToDeg(fp32 Rad)
 	{
-		return _Rad * 57.29577951;
+		return Rad * 57.29577951;
 	}
 
 	// ----------------------------------------------------------------
@@ -116,9 +116,9 @@ namespace NMath
 	// Description: Linear Interpolation
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline T Lerp(const T &_a, const T &_b, fp32 _t)
+	inline T Lerp(const T &a, const T &b, fp32 t)
 	{
-		return T(_a + _t * (_b - _a));
+		return T(a + t * (b - a));
 	}
 
 	/*

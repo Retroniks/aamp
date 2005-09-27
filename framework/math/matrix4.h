@@ -4,13 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_MATRIX4_
-#define _MATH_MATRIX4_
+#ifndef FRAMEWORK_MATH_MATRIX4
+#define FRAMEWORK_MATH_MATRIX4
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
 #include "vector3.h"
 #include "vector4.h"
+#include "matrix3.h"
 
 namespace NMath
 {
@@ -47,12 +48,23 @@ namespace NMath
 		}
 
 		//
-		TMatrix4(const TVector3<T> &_Row0,const TVector3<T> &_Row1,const TVector3<T> &_Row2)
+		TMatrix4(const TMatrix3<T> &Matrix)
 		{
-			k[0][0] = _Row0.x; k[0][1] = _Row0.y; k[0][2] = _Row0.z; k[0][3] = 0;
-			k[1][0] = _Row1.x; k[1][1] = _Row1.y; k[1][2] = _Row1.z; k[1][3] = 0;
-			k[2][0] = _Row2.x; k[2][1] = _Row2.y; k[2][2] = _Row2.z; k[2][3] = 0;
-			k[3][0] = 0; k[3][1] = 0; k[3][2] = 0; k[3][3] = 0;
+			for (int y = 0; y < 3; y++)
+				for (int x = 0; x < 3; x++)
+					k[y][x] = Matrix.k[y][x];
+
+			k[3][0] = k[3][1] = k[3][2] = k[2][3] = k[1][3] = k[0][3] = 0;
+			k[3][3] = 1;
+		}
+
+		//
+		TMatrix4(const TVector3<T> &Row0, const TVector3<T> &Row1, const TVector3<T> &Row2)
+		{
+			k[0][0] = Row0.x; k[0][1] = Row0.y; k[0][2] = Row0.z; k[0][3] = 0;
+			k[1][0] = Row1.x; k[1][1] = Row1.y; k[1][2] = Row1.z; k[1][3] = 0;
+			k[2][0] = Row2.x; k[2][1] = Row2.y; k[2][2] = Row2.z; k[2][3] = 0;
+			k[3][0] = 0; k[3][1] = 0; k[3][2] = 0; k[3][3] = 1;
 		}
 
 		//
