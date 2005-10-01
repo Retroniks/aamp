@@ -69,7 +69,7 @@ int CPlane::ClassifyTriangle(const CTriangle &_Triangle) const
 
 	for (int i = 0; i < 3; i++)
 	{
-		int Class = ClassifyPoint(_Triangle.Vertex(i));
+		int Class = ClassifyPoint(_Triangle.GetVertex(i));
 		
 		if (Class == EClassify_InFront)
 			NumPositive++;

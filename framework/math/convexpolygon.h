@@ -14,7 +14,7 @@ namespace NMath
 {
 
 	//
-	// Convex Polygon
+	// Convex GetPolygon
 	//
 	//
 	class CConvexPolygon

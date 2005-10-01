@@ -126,10 +126,10 @@ void CFrustum::Extract()
 // Name:		PointInside
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::PointInside(const vec3 &_Point) const
+bool CFrustum::PointInside(const vec3 &Point) const
 {
 	for (int i = 0; i < 6; i++)
-		if (m_Frustum[i][0] * _Point.x + m_Frustum[i][1] * _Point.y + m_Frustum[i][2] * _Point.z + m_Frustum[i][3] <= 0)
+		if (m_Frustum[i][0] * Point.x + m_Frustum[i][1] * Point.y + m_Frustum[i][2] * Point.z + m_Frustum[i][3] <= 0)
 			return false;
 
 	return true;
@@ -139,10 +139,10 @@ bool CFrustum::PointInside(const vec3 &_Point) const
 // Name:		SphereInside
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::SphereInside(const vec3 &_SphereCenter, fp32 _Radius) const
+bool CFrustum::SphereInside(const vec3 &Center, fp32 Radius) const
 {
 	for (int i = 0; i < 6; i++)
-		if (m_Frustum[i][0] * _SphereCenter.x + m_Frustum[i][1] * _SphereCenter.y + m_Frustum[i][2] * _SphereCenter.z + m_Frustum[i][3] <= -_Radius)
+		if (m_Frustum[i][0] * Center.x + m_Frustum[i][1] * Center.y + m_Frustum[i][2] * Center.z + m_Frustum[i][3] <= -Radius)
 			return false;
 
 	return true;
@@ -152,35 +152,35 @@ bool CFrustum::SphereInside(const vec3 &_SphereCenter, fp32 _Radius) const
 // Name:		CubeInside
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::CubeInside(const vec3 &_CubeCenter, fp32 _Size) const
+bool CFrustum::CubeInside(const vec3 &Center, fp32 Extent) const
 {
 	for (int i = 0; i < 6; i++)
 	{
 		if (i == 4)
 			continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x - _Size) + m_Frustum[i][1] * (_CubeCenter.y - _Size) + m_Frustum[i][2] * (_CubeCenter.z - _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x - Extent) + m_Frustum[i][1] * (Center.y - Extent) + m_Frustum[i][2] * (Center.z - Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x + _Size) + m_Frustum[i][1] * (_CubeCenter.y - _Size) + m_Frustum[i][2] * (_CubeCenter.z - _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x + Extent) + m_Frustum[i][1] * (Center.y - Extent) + m_Frustum[i][2] * (Center.z - Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x - _Size) + m_Frustum[i][1] * (_CubeCenter.y + _Size) + m_Frustum[i][2] * (_CubeCenter.z - _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x - Extent) + m_Frustum[i][1] * (Center.y + Extent) + m_Frustum[i][2] * (Center.z - Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x + _Size) + m_Frustum[i][1] * (_CubeCenter.y + _Size) + m_Frustum[i][2] * (_CubeCenter.z - _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x + Extent) + m_Frustum[i][1] * (Center.y + Extent) + m_Frustum[i][2] * (Center.z - Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x - _Size) + m_Frustum[i][1] * (_CubeCenter.y - _Size) + m_Frustum[i][2] * (_CubeCenter.z + _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x - Extent) + m_Frustum[i][1] * (Center.y - Extent) + m_Frustum[i][2] * (Center.z + Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x + _Size) + m_Frustum[i][1] * (_CubeCenter.y - _Size) + m_Frustum[i][2] * (_CubeCenter.z + _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x + Extent) + m_Frustum[i][1] * (Center.y - Extent) + m_Frustum[i][2] * (Center.z + Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x - _Size) + m_Frustum[i][1] * (_CubeCenter.y + _Size) + m_Frustum[i][2] * (_CubeCenter.z + _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x - Extent) + m_Frustum[i][1] * (Center.y + Extent) + m_Frustum[i][2] * (Center.z + Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
-		if (m_Frustum[i][0] * (_CubeCenter.x + _Size) + m_Frustum[i][1] * (_CubeCenter.y + _Size) + m_Frustum[i][2] * (_CubeCenter.z + _Size) + m_Frustum[i][3] > 0)
+		if (m_Frustum[i][0] * (Center.x + Extent) + m_Frustum[i][1] * (Center.y + Extent) + m_Frustum[i][2] * (Center.z + Extent) + m_Frustum[i][3] > 0)
 		   continue;
 
 		return false;
@@ -190,17 +190,17 @@ bool CFrustum::CubeInside(const vec3 &_CubeCenter, fp32 _Size) const
 }
 
 // ----------------------------------------------------------------
-// Name:		BoxInside
+// Name:		AABBInside
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::BoxInside(const vec3 &_BoxCenter, const vec3 &_BoxSize) const
+bool CFrustum::AABBInside(const vec3 &Center, const vec3 &Extent) const
 {
-	fp32 x = _BoxCenter.x - _BoxSize.x;
-	fp32 x2 = _BoxCenter.x + _BoxSize.x;
-	fp32 y = _BoxCenter.y - _BoxSize.y;
-	fp32 y2 = _BoxCenter.y + _BoxSize.y;
-	fp32 z = _BoxCenter.z - _BoxSize.z;
-	fp32 z2 = _BoxCenter.z + _BoxSize.z;
+	fp32 x  = Center.x - Extent.x;
+	fp32 x2 = Center.x + Extent.x;
+	fp32 y  = Center.y - Extent.y;
+	fp32 y2 = Center.y + Extent.y;
+	fp32 z  = Center.z - Extent.z;
+	fp32 z2 = Center.z + Extent.z;
 
 	for (int i = 0; i < 6; i++)
 	{
@@ -237,12 +237,6 @@ bool CFrustum::BoxInside(const vec3 &_BoxCenter, const vec3 &_BoxSize) const
 	return true;
 }
 
-/*
- *
- *	Name:	RectInside
- *	Note:	N/0
- *
- */
 /*
 bool CFrustum::RectInside(const vec3 &p0,const vec3 &p1,const vec3 &p2,const vec3 &p3)
 {

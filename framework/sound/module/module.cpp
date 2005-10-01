@@ -39,7 +39,7 @@ void CModule::AllocateChannels(int Num)
 {
 	m_Channels.SetLength(Num);
 
-	m_pMixerChannels = ISoundServer::Instance().AllocateChannelGroup(Num);
+	m_pMixerChannels = ISoundServer::GetInstance().AllocateChannelGroup(Num);
 
 	for (int i = 0; i < Num; i++)
 		m_Channels[i].Init(this, &m_pMixerChannels->m_Channels[i]);

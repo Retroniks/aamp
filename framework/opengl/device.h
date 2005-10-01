@@ -261,16 +261,16 @@ namespace NFramework
 		void						SetColor(const ivec3 &);
 		void						SetColor(const vec3 &);
 
-		void						Vertex(const ivec2 &);
-		void						Vertex(const ivec3 &);
-		void						Vertex(const vec2 &);
-		void						Vertex(const vec3 &);
-		void						Vertex(int,int);
-		void						Vertex(int,int,int);
-		void						Vertex(int,int,int,int);
-		void						Vertex(fp32,fp32);
-		void						Vertex(fp32,fp32,fp32);
-		void						Vertex(fp32,fp32,fp32,fp32);
+		void						GetVertex(const ivec2 &);
+		void						GetVertex(const ivec3 &);
+		void						GetVertex(const vec2 &);
+		void						GetVertex(const vec3 &);
+		void						GetVertex(int,int);
+		void						GetVertex(int,int,int);
+		void						GetVertex(int,int,int,int);
+		void						GetVertex(fp32,fp32);
+		void						GetVertex(fp32,fp32,fp32);
+		void						GetVertex(fp32,fp32,fp32,fp32);
 
 		void						Normal(const vec3 &);
 
@@ -429,8 +429,8 @@ namespace NFramework
 		void						LoadProjectionBiasMatrix();
 
 		void						SetFOV(int);
-		void						SetNearClip(fp32 _NearClip)										{ m_NearClip	= _NearClip;		}
-		void						SetFarClip(fp32 _FarClip)										{ m_FarClip		= _FarClip;			}
+		void						SetNearClip(fp32);
+		void						SetFarClip(fp32);
 		uint8						FOV()													const	{ return m_FOV;						}
 		float						NearClip()												const	{ return m_NearClip;				}
 		float						FarClip()												const	{ return m_FarClip;					}

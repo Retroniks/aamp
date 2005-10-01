@@ -33,7 +33,7 @@ namespace NMath
 		bool			OverlapsSphere(const class CSphere &_Sphere) const;
 
 		void			SetVertex(int i, const vec3 &_V)			{ m_Vertices[i] = _V; }
-		const vec3&		Vertex(int i)						const	{ return m_Vertices[i]; }
+		const vec3&		GetVertex(int i)						const	{ return m_Vertices[i]; }
 		const vec3&		EdgeNormal(int i)					const	{ return m_EdgeNormals[i]; }
 		const CPlane&	Plane()								const	{ return m_Plane; }	
 

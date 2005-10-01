@@ -38,7 +38,7 @@ namespace NMath
 		vec3			m_Max;
 
 		vec3			m_Center;
-		vec3			m_Size;
+		vec3			m_Extent;
 	};
 
 }

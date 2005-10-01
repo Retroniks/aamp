@@ -68,16 +68,16 @@ bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, 
 
 			g_pGLDevice->Begin(EPrimitive_Quads);
 				g_pGLDevice->TexCoord(0, u, v);
-				g_pGLDevice->Vertex(0, _YOffset);
+				g_pGLDevice->GetVertex(0, _YOffset);
 
 				g_pGLDevice->TexCoord(0, u, v + m_CharHeight);
-				g_pGLDevice->Vertex(0, _YOffset + _CharHeight);
+				g_pGLDevice->GetVertex(0, _YOffset + _CharHeight);
 
 				g_pGLDevice->TexCoord(0, u + m_CharWidth, v + m_CharHeight);
-				g_pGLDevice->Vertex(_CharWidth, _YOffset + _CharHeight);
+				g_pGLDevice->GetVertex(_CharWidth, _YOffset + _CharHeight);
 
 				g_pGLDevice->TexCoord(0, u + m_CharWidth, v);
-				g_pGLDevice->Vertex(_CharWidth, _YOffset);
+				g_pGLDevice->GetVertex(_CharWidth, _YOffset);
 			g_pGLDevice->End();
 
 			g_pGLDevice->Translate(m_Spacing, 0, 0);

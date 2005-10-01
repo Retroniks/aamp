@@ -102,7 +102,7 @@ namespace NFramework
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
 		const CSoundFormat&				SoundFormat()										const	{ return m_SoundFormat; }
 
-		static ISoundServer&			Instance()													{ return *ms_pInstance; }
+		static ISoundServer&			GetInstance()												{ return *ms_pInstance; }
 		static ISoundServer*			Create()													{ return (ISoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
 
 	protected:

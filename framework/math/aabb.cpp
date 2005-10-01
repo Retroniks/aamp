@@ -18,17 +18,17 @@ using namespace NMath;
 CAABB::CAABB(const vec3 &_Min, const vec3 &_Max) : m_Min(_Min), m_Max(_Max)
 {
 	m_Center = (_Min + _Max) * 0.5f;
-	m_Size = (_Max - _Min) * 0.5f;
+	m_Extent = (_Max - _Min) * 0.5f;
 }
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAABB::CAABB(const vec3 &_Center, fp32 _HalfSizeX, fp32 _HalfSizeY, fp32 _HalfSizeZ) : m_Center(_Center), m_Size(_HalfSizeX, _HalfSizeY, _HalfSizeZ)
+CAABB::CAABB(const vec3 &_Center, fp32 _HalfSizeX, fp32 _HalfSizeY, fp32 _HalfSizeZ) : m_Center(_Center), m_Extent(_HalfSizeX, _HalfSizeY, _HalfSizeZ)
 {
-	m_Min = m_Center - m_Size;
-	m_Max = m_Center + m_Size;
+	m_Min = m_Center - m_Extent;
+	m_Max = m_Center + m_Extent;
 }
 
 // ----------------------------------------------------------------
@@ -56,14 +56,14 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 		p0 = a*v0.y - b*v0.z;										\
 		p2 = a*v2.y - b*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
-		rad = fa * m_Size.y + fb * m_Size.z;						\
+		rad = fa * m_Extent.y + fb * m_Extent.z;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	#define AXISTEST_X2(a,  b,  fa,  fb)								\
 		p0 = a*v0.y - b*v0.z;										\
 		p1 = a*v1.y - b*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
-		rad = fa * m_Size.y + fb * m_Size.z;						\
+		rad = fa * m_Extent.y + fb * m_Extent.z;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	/*======================== Y-tests ========================*/
@@ -71,14 +71,14 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 		p0 = -a*v0.x + b*v0.z;										\
 		p2 = -a*v2.x + b*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
-		rad = fa * m_Size.x + fb * m_Size.z;						\
+		rad = fa * m_Extent.x + fb * m_Extent.z;						\
 		if ( Min_ > rad || Max_ < -rad) return 0;
 
 	#define AXISTEST_Y1(a,  b,  fa,  fb)								\
 		p0 = -a*v0.x + b*v0.z;										\
 		p1 = -a*v1.x + b*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
-		rad = fa * m_Size.x + fb * m_Size.z;						\
+		rad = fa * m_Extent.x + fb * m_Extent.z;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	/*======================== Z-tests ========================*/
@@ -86,14 +86,14 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 		p1 = a*v1.x - b*v1.y;										\
 		p2 = a*v2.x - b*v2.y;										\
 		if (p2 < p1) { Min_=p2; Max_=p1; } else { Min_=p1; Max_=p2; }	\
-		rad = fa * m_Size.x + fb * m_Size.y;						\
+		rad = fa * m_Extent.x + fb * m_Extent.y;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	#define AXISTEST_Z0(a,  b,  fa,  fb)								\
 		p0 = a*v0.x - b*v0.y;										\
 		p1 = a*v1.x - b*v1.y;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
-		rad = fa * m_Size.x + fb * m_Size.y;						\
+		rad = fa * m_Extent.x + fb * m_Extent.y;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	vec3 v0, v1, v2;
@@ -101,9 +101,9 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 
 	fp32 Min_, Max_, p0, p1, p2, rad, fex, fey, fez;
 
-	v0 = _Triangle.Vertex(0) - m_Center;
-	v1 = _Triangle.Vertex(1) - m_Center;
-	v2 = _Triangle.Vertex(2) - m_Center;
+	v0 = _Triangle.GetVertex(0) - m_Center;
+	v1 = _Triangle.GetVertex(1) - m_Center;
+	v2 = _Triangle.GetVertex(2) - m_Center;
 
 	e0 = v1 - v0;
 	e1 = v2 - v1;
@@ -138,21 +138,21 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 	Min_ = Min(v0.x, Min(v1.x, v2.x));
 	Max_ = Max(v0.x, Max(v1.x, v2.x));
 
-	if (Min_ > m_Size.x || Max_ < -m_Size.x)
+	if (Min_ > m_Extent.x || Max_ < -m_Extent.x)
 		return false;
 
 	// Test in Y-direction
 	Min_ = Min(v0.y, Min(v1.y, v2.y));
 	Max_ = Max(v0.y, Max(v1.y, v2.y));
 
-	if (Min_ > m_Size.y || Max_ < -m_Size.y)
+	if (Min_ > m_Extent.y || Max_ < -m_Extent.y)
 		return false;
 
 	// Test in Z-direction
 	Min_ = Min(v0.z, Min(v1.z, v2.z));
 	Max_ = Max(v0.z, Max(v1.z, v2.z));
 
-	if (Min_ > m_Size.z || Max_ < -m_Size.z)
+	if (Min_ > m_Extent.z || Max_ < -m_Extent.z)
 		return false;
 
 	// 2. Plane Intersection?
@@ -163,35 +163,35 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 
 	if (Normal.x > 0.0f)
 	{
-		VMin.x = -m_Size.x;
-		VMax.x =  m_Size.x;
+		VMin.x = -m_Extent.x;
+		VMax.x =  m_Extent.x;
 	}
 	else
 	{
-		VMin.x =  m_Size.x;
-		VMax.x = -m_Size.x;
+		VMin.x =  m_Extent.x;
+		VMax.x = -m_Extent.x;
 	}
 
 	if (Normal.y > 0.0f)
 	{
-		VMin.y = -m_Size.y;
-		VMax.y =  m_Size.y;
+		VMin.y = -m_Extent.y;
+		VMax.y =  m_Extent.y;
 	}
 	else
 	{
-		VMin.y =  m_Size.y;
-		VMax.y = -m_Size.y;
+		VMin.y =  m_Extent.y;
+		VMax.y = -m_Extent.y;
 	}
 
 	if (Normal.z > 0.0f)
 	{
-		VMin.z = -m_Size.z;
-		VMax.z =  m_Size.z;
+		VMin.z = -m_Extent.z;
+		VMax.z =  m_Extent.z;
 	}
 	else
 	{
-		VMin.z =  m_Size.z;
-		VMax.z = -m_Size.z;
+		VMin.z =  m_Extent.z;
+		VMax.z = -m_Extent.z;
 	}
 
 	if (Normal.Dot(VMin) + D > 0.0f)
@@ -238,9 +238,9 @@ bool CAABB::OverlapsAABB(const CAABB &_AABB) const
 {
 	const vec3 v = m_Center - _AABB.m_Center;
 
-	return	NFoo::abs(v.x) <= m_Size.x + _AABB.m_Size.x &&
-			NFoo::abs(v.y) <= m_Size.y + _AABB.m_Size.y &&
-			NFoo::abs(v.z) <= m_Size.z + _AABB.m_Size.z;
+	return	NFoo::abs(v.x) <= m_Extent.x + _AABB.m_Extent.x &&
+			NFoo::abs(v.y) <= m_Extent.y + _AABB.m_Extent.y &&
+			NFoo::abs(v.z) <= m_Extent.z + _AABB.m_Extent.z;
 }
 
 // ----------------------------------------------------------------

@@ -173,8 +173,7 @@ CAnimatedTexture* CResourceServer::CreateAnimTexture(const CString &_Name, const
 			return 0x0;
 		}
 
-		pTex->SetMagFilter(CTexture::EFilter_Linear);
-		pTex->SetMinFilter(CTexture::EFilter_LinearMipMap);
+		pTex->SetFilter(CTexture::EFilter_LinearMipMap, CTexture::EFilter_Linear);
 
 		Texture.m_pTexture->AddFrame(pTex);
 	}

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_INSTANCE_
-#define _FRAMEWORK_INSTANCE_
+#ifndef FRAMEWORK_INSTANCE
+#define FRAMEWORK_INSTANCE
 
 #define MACRO_INIT_INSTANCE template <typename T> T TInstancePtr<T>::ms_Instance
 #define MACRO_INIT_INSTANCE_PTR template <typename T> T* TInstancePtr<T>::ms_pInstance = 0
@@ -23,7 +23,7 @@ namespace NFramework
 	class TInstance
 	{
 	public:
-		static T& Instance() { return ms_Instance; }
+		static T& GetInstance() { return ms_Instance; }
 
 	private:
 		static T ms_Instance;
@@ -38,7 +38,7 @@ namespace NFramework
 	public:
 		TInstancePtr() { ms_pInstance = (T*)this; }
 
-		static T& Instance() { return *ms_pInstance; }
+		static T& GetInstance() { return *ms_pInstance; }
 
 	private:
 		static T* ms_pInstance;

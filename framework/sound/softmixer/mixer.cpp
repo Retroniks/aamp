@@ -352,7 +352,7 @@ void CMixerChannel::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CMixerChannel::SetFrequency(uint32 Frequency)
 {
-//	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::Instance().SoundFormat().m_SampleRate;
+//	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().SoundFormat().m_SampleRate;
 	m_Speed = int64(Frequency) * SampleRateFactor >> RateBits;
 }
 
@@ -515,7 +515,7 @@ void CMixerChannel::Advance()
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
 	SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	StereoOutput = ISoundServer::Instance().SoundFormat().m_FormatChannels == 2;
+	StereoOutput = ISoundServer::GetInstance().SoundFormat().m_FormatChannels == 2;
 
 	switch (FormatChannels)
 	{

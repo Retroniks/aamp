@@ -149,8 +149,7 @@ void CTexture::Create()
 	m_hTexture = g_pGLDevice->Texture_CreateHandle();
 	Bind();
 
-	SetMinFilter(EFilter_Nearest);
-	SetMagFilter(EFilter_Nearest);
+	SetFilter(EFilter_Nearest, EFilter_Nearest);
 }
 
 // ----------------------------------------------------------------
@@ -164,8 +163,7 @@ bool CTexture::Create(int _Width, int _Height, int _Format)
 	m_hTexture = g_pGLDevice->Texture_CreateHandle();
 	Bind();
 
-	SetMinFilter(EFilter_Nearest);
-	SetMagFilter(EFilter_Nearest);
+	SetFilter(EFilter_Nearest, EFilter_Nearest);
 
 	m_Width = _Width;
 	m_Height = _Height;
@@ -217,8 +215,7 @@ bool CTexture::Create(NFoo::CInputStream &_rStream, bool _GenMipmaps)
 		m_hTexture = g_pGLDevice->Texture_CreateHandle();
 		Bind();
 
-		SetMinFilter(EFilter_Nearest);
-		SetMagFilter(EFilter_Nearest);
+		SetFilter(EFilter_Nearest, EFilter_Nearest);
 
 		m_Width = Image.Format().Width();
 		m_Height = Image.Format().Height();
@@ -271,8 +268,7 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 	m_hTexture = g_pGLDevice->Texture_CreateHandle();
 	Bind();
 
-	SetMinFilter(EFilter_Nearest);
-	SetMagFilter(EFilter_Nearest);
+	SetFilter(EFilter_Nearest, EFilter_Nearest);
 
 	m_Width  = _Image.Format().Width();
 	m_Height = _Image.Format().Height();
@@ -326,46 +322,43 @@ void CTexture::Bind(int _Unit) const
 }
 
 // ----------------------------------------------------------------
-// Name:		SetMinFilter
+// Name:		SetFilter
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::SetMinFilter(int _Filter)
+void CTexture::SetFilter(int Min, int Mag)
 {
 	Bind();
 
-	switch (_Filter)
+	switch (Min)
 	{
 		case EFilter_Nearest:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureMinFilter,ENearest);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ENearest);
 			break;
 
 		case EFilter_Linear:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureMinFilter,ELinear);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ELinear);
 			break;
 
 		case EFilter_LinearMipMap:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureMinFilter,ELinearMipMapLinear);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ELinearMipMapLinear);
 			break;
+
+		default:
+			NFoo::DebugBreak();
 	}
-}
 
-// ----------------------------------------------------------------
-// Name:		SetMagFilter
-// Description: None
-// ----------------------------------------------------------------
-void CTexture::SetMagFilter(int _Filter)
-{
-	Bind();
-
-	switch (_Filter)
+	switch (Mag)
 	{
 		case EFilter_Nearest:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureMagFilter,ENearest);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureMagFilter, ENearest);
 			break;
 
 		case EFilter_Linear:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureMagFilter,ELinear);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureMagFilter, ELinear);
 			break;
+
+		default:
+			NFoo::DebugBreak();
 	}
 }
 

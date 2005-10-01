@@ -38,13 +38,13 @@ namespace NMath
 		}
 
 		//
-		TMatrix4(const T *_pMatrix)
+		TMatrix4(const T *pMatrix)
 		{
 			int i = 0;
 
 			for (int y = 0; y < 4; y++)
 				for (int x = 0; x < 4; x++)
-					k[x][y] = _pMatrix[i++];
+					k[x][y] = pMatrix[i++];
 		}
 
 		//
@@ -68,32 +68,32 @@ namespace NMath
 		}
 
 		//
-		TVector3<T> operator *(const TVector3<T> &_Vector) const
+		TVector3<T> operator *(const TVector3<T> &v) const
 		{
-			return TVector3<T>(	_Vector.x*k[0][0] + _Vector.y*k[1][0] + _Vector.z*k[2][0] + k[3][0],
-								_Vector.x*k[0][1] + _Vector.y*k[1][1] + _Vector.z*k[2][1] + k[3][1],
-								_Vector.x*k[0][2] + _Vector.y*k[1][2] + _Vector.z*k[2][2] + k[3][2]);
+			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
+								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
+								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
 		}
 
 		//
-		TVector4<T> operator *(const TVector4<T> &_Vector) const
+		TVector4<T> operator *(const TVector4<T> &v) const
 		{
-			return TVector4<T>(_Vector.x*k[0][0] + _Vector.y*k[1][0] + _Vector.z*k[2][0] + _Vector.w*k[3][0],
-								_Vector.x*k[0][1] + _Vector.y*k[1][1] + _Vector.z*k[2][1] + _Vector.w*k[3][1],
-								_Vector.x*k[0][2] + _Vector.y*k[1][2] + _Vector.z*k[2][2] + _Vector.w*k[3][2],
-								_Vector.x*k[0][3] + _Vector.y*k[1][3] + _Vector.z*k[2][3] + _Vector.w*k[3][3]);
+			return TVector4<T>( v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
+								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
+								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
+								v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
 		}
 
 		//
-		friend TVector3<T> operator *(const TVector3<T> &_Vector,const TMatrix4<T> &_Matrix)
+		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix4<T> &m)
 		{
-			return TVector3<T>(	_Vector.x*_Matrix.k[0][0] + _Vector.y*_Matrix.k[0][1] + _Vector.z*_Matrix.k[0][2] + _Matrix.k[0][3],
-								_Vector.x*_Matrix.k[1][0] + _Vector.y*_Matrix.k[1][1] + _Vector.z*_Matrix.k[1][2] + _Matrix.k[1][3],
-								_Vector.x*_Matrix.k[2][0] + _Vector.y*_Matrix.k[2][1] + _Vector.z*_Matrix.k[2][2] + _Matrix.k[2][3]);
+			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
+								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
+								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
 		}
 
 		//
-		TMatrix4 operator *(const TMatrix4 &_Matrix) const
+		TMatrix4 operator *(const TMatrix4 &Matrix) const
 		{
 			TMatrix4 Result;
 
@@ -103,16 +103,16 @@ namespace NMath
 					Result.k[i][j] = 0;
 
 					for (int32 a = 0; a < 4; a++)
-						Result.k[i][j] += k[a][j] * _Matrix.k[i][a];
+						Result.k[i][j] += k[a][j] * Matrix.k[i][a];
 				}
 
 			return Result;
 		}
 
 		//
-		T* operator [](int32 _i)
+		T* operator [](int32 i)
 		{
-			return k[_i];
+			return k[i];
 		}
 
 		//
@@ -126,33 +126,33 @@ namespace NMath
 		}
 
 		//
-		void LoadTranslate(T _x,T _y,T _z)
+		void LoadTranslate(T x, T y, T z)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
 			k[2][0] = k[2][1] = k[2][3] = 0;
 			k[0][0] = k[1][1] = k[2][2] = k[3][3] = 1;
 
-			k[3][0] = _x;
-			k[3][1] = _y;
-			k[3][2] = _z;
+			k[3][0] = x;
+			k[3][1] = y;
+			k[3][2] = z;
 		}
 
 		//
-		void LoadTranslate(const TVector3<T> &_V)
+		void LoadTranslate(const TVector3<T> &v)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
 			k[2][0] = k[2][1] = k[2][3] = 0;
 			k[0][0] = k[1][1] = k[2][2] = k[3][3] = 1;
 
-			k[3][0] = _V.x;
-			k[3][1] = _V.y;
-			k[3][2] = _V.z;
+			k[3][0] = v.x;
+			k[3][1] = v.y;
+			k[3][2] = v.z;
 		}
 
 		//
-		void LoadScale(T _x,T _y,T _z)
+		void LoadScale(T x, T y, T z)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -160,16 +160,16 @@ namespace NMath
 			k[3][0] = k[3][1] = k[3][2] = 0;
 			k[3][3] = 1;
 
-			k[0][0] = _x;
-			k[1][1] = _y;
-			k[2][2] = _z;
+			k[0][0] = x;
+			k[1][1] = y;
+			k[2][2] = z;
 		}
 
 		//
-		void LoadRotateX(T _Angle)
+		void LoadRotateX(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][3] = 0;
@@ -182,10 +182,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateY(T _Angle)
+		void LoadRotateY(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][1] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -198,10 +198,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateZ(T _Angle)
+		void LoadRotateZ(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][2] = k[0][3] = 0;
 			k[1][2] = k[1][3] = 0;
@@ -214,62 +214,62 @@ namespace NMath
 		}
 
 		//
-		void Translate(T _x,T _y,T _z)
+		void Translate(T x, T y, T z)
 		{
 			// FIXME
 			TMatrix4<T> M;
-			M.LoadTranslate(_x,_y,_z);
+			M.LoadTranslate(x, y, z);
 
 			*this = M * *this;
 		}
 
 		//
-		void Translate(const TVector3<T> &_V)
+		void Translate(const TVector3<T> &v)
 		{
 			TMatrix4<T> M;
-			M.LoadTranslate(_V);
+			M.LoadTranslate(v);
 
 			*this = M * *this;
 		}
 
 		//
-		void Scale(T _x,T _y,T _z)
+		void Scale(T x, T y, T z)
 		{
 			TMatrix4<T> M;
-			M.LoadScale(_x,_y,_z);
+			M.LoadScale(x ,y, z);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateX(T _Angle)
+		void RotateX(T angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateX(_Angle);
+			M.LoadRotateX(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateY(T _Angle)
+		void RotateY(T angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateY(_Angle);
+			M.LoadRotateY(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateZ(T _Angle)
+		void RotateZ(T angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateZ(_Angle);
+			M.LoadRotateZ(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		TMatrix4 Transposed()
+		TMatrix4 Transposed() const
 		{
 			TMatrix4 Result;
 

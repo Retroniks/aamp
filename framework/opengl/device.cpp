@@ -281,7 +281,7 @@ void CDevice::PopMatrix()
 	glPopMatrix();
 }
 
-void CDevice::SetPerspectiveMatrix(fp32 _FOV,fp32 _Aspect,fp32 _Near,fp32 _Far)
+void CDevice::SetPerspectiveMatrix(fp32 _FOV, fp32 _Aspect, fp32 _Near, fp32 _Far)
 {
 	gluPerspective(_FOV,_Aspect,_Near,_Far);
 }
@@ -453,52 +453,52 @@ void CDevice::SetColor(const vec3 &_Color)
 	glColor3f(_Color.x,_Color.y,_Color.z);
 }
 
-void CDevice::Vertex(const vec2 &_Vertex)
+void CDevice::GetVertex(const vec2 &_Vertex)
 {
 	glVertex2f(_Vertex.x,_Vertex.y);
 }
 
-void CDevice::Vertex(const vec3 &_Vertex)
+void CDevice::GetVertex(const vec3 &_Vertex)
 {
 	glVertex3f(_Vertex.x,_Vertex.y,_Vertex.z);
 }
 
-void CDevice::Vertex(const ivec2 &_Vertex)
+void CDevice::GetVertex(const ivec2 &_Vertex)
 {
 	glVertex2i(_Vertex.x,_Vertex.y);
 }
 
-void CDevice::Vertex(const ivec3 &_Vertex)
+void CDevice::GetVertex(const ivec3 &_Vertex)
 {
 	glVertex3i(_Vertex.x,_Vertex.y,_Vertex.z);
 }
 
-void CDevice::Vertex(fp32 _x,fp32 _y)
+void CDevice::GetVertex(fp32 _x,fp32 _y)
 {
 	glVertex2f(_x,_y);
 }
 
-void CDevice::Vertex(fp32 _x,fp32 _y,fp32 _z)
+void CDevice::GetVertex(fp32 _x,fp32 _y,fp32 _z)
 {
 	glVertex3f(_x,_y,_z);
 }
 
-void CDevice::Vertex(fp32 _x,fp32 _y,fp32 _z,fp32 _w)
+void CDevice::GetVertex(fp32 _x,fp32 _y,fp32 _z,fp32 _w)
 {
 	glVertex4f(_x,_y,_z,_w);
 }
 
-void CDevice::Vertex(int _x, int _y)
+void CDevice::GetVertex(int _x, int _y)
 {
 	glVertex2i(_x,_y);
 }
 
-void CDevice::Vertex(int _x, int _y, int _z)
+void CDevice::GetVertex(int _x, int _y, int _z)
 {
 	glVertex3i(_x,_y,_z);
 }
 
-void CDevice::Vertex(int _x, int _y, int _z, int _w)
+void CDevice::GetVertex(int _x, int _y, int _z, int _w)
 {
 	glVertex4i(_x,_y,_z,_w);
 }
@@ -960,10 +960,29 @@ void CDevice::SetFOV(int _FOV)
 	m_FOV = _FOV;
 
 	fp32 InvAspect = (fp32)m_DisplayHeight / (fp32)m_DisplayWidth;
-	fp32 V = 1.0f / NFoo::tan(NMath::DegToRad(m_FOV) * 0.5f);
+	fp32 f = 1.0f / NFoo::tan(NMath::DegToRad(m_FOV) * 0.5f);
 
-	aInfPerProj[0][0] = V * InvAspect;
-	aInfPerProj[1][1] = V;
+	aInfPerProj[0][0] = f * InvAspect;
+	aInfPerProj[1][1] = f;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetNearClip
+// Description: None
+// ----------------------------------------------------------------
+void CDevice::SetNearClip(fp32 v)
+{
+	m_NearClip = v;
+	aInfPerProj[3][2] = -v;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFarClip
+// Description: None
+// ----------------------------------------------------------------
+void CDevice::SetFarClip(fp32 v)
+{
+	m_FarClip = v;
 }
 
 // ----------------------------------------------------------------
@@ -1046,7 +1065,7 @@ void CDevice::SetPerspectiveProjection()
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(m_FOV,(fp32)m_ViewportWidth / (fp32)m_ViewportHeight,m_NearClip,m_FarClip);
+	gluPerspective(m_FOV,(fp32)m_ViewportWidth / (fp32)m_ViewportHeight, m_NearClip, m_FarClip);
 	glMatrixMode(GL_MODELVIEW);
 }
 

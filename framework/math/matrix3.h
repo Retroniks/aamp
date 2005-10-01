@@ -34,31 +34,31 @@ namespace NMath
 		}
 
 		//
-		TMatrix3<T>(const TVector3<T> &_Col0,const TVector3<T> &_Col1,const TVector3<T> &_Col2)
+		TMatrix3<T>(const TVector3<T> &Col0, const TVector3<T> &Col1, const TVector3<T> &Col2)
 		{
-			k[0][0] = _Col0.x; k[0][1] = _Col0.y; k[0][2] = _Col0.z;
-			k[1][0] = _Col1.x; k[1][1] = _Col1.y; k[1][2] = _Col1.z;
-			k[2][0] = _Col2.x; k[2][1] = _Col2.y; k[2][2] = _Col2.z;
+			k[0][0] = Col0.x; k[0][1] = Col0.y; k[0][2] = Col0.z;
+			k[1][0] = Col1.x; k[1][1] = Col1.y; k[1][2] = Col1.z;
+			k[2][0] = Col2.x; k[2][1] = Col2.y; k[2][2] = Col2.z;
 		}
 
 		//
-		TVector3<T> operator *(const TVector3<T> &_Vector) const
+		TVector3<T> operator *(const TVector3<T> &v) const
 		{
-			return TVector3<T>(	_Vector.x*k[0][0] + _Vector.y*k[1][0] + _Vector.z*k[2][0],
-								_Vector.x*k[0][1] + _Vector.y*k[1][1] + _Vector.z*k[2][1],
-								_Vector.x*k[0][2] + _Vector.y*k[1][2] + _Vector.z*k[2][2]);
+			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
+								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
+								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
 		}
 
 		//
-		friend TVector3<T> operator *(const TVector3<T> &_Vector,const TMatrix3<T> &_Matrix)
+		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix3<T> &m)
 		{
-			return TVector3<T>(	_Vector.x*_Matrix.k[0][0] + _Vector.y*_Matrix.k[0][1] + _Vector.z*_Matrix.k[0][2],
-								_Vector.x*_Matrix.k[1][0] + _Vector.y*_Matrix.k[1][1] + _Vector.z*_Matrix.k[1][2],
-								_Vector.x*_Matrix.k[2][0] + _Vector.y*_Matrix.k[2][1] + _Vector.z*_Matrix.k[2][2]);
+			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2],
+								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2],
+								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2]);
 		}
 
 		//
-		TMatrix3 operator *(const TMatrix3 &_Matrix) const
+		TMatrix3 operator *(const TMatrix3 &Matrix) const
 		{
 			TMatrix3 Result;
 
@@ -68,22 +68,22 @@ namespace NMath
 					Result.k[i][j] = 0;
 
 					for (int32 a = 0; a < 3; a++)
-						Result.k[i][j] += k[a][j] * _Matrix.k[i][a];
+						Result.k[i][j] += k[a][j] * Matrix.k[i][a];
 				}
 
 			return Result;
 		}
 
 		//
-		T* operator [](int32 _i)
+		T* operator [](int32 i)
 		{
-			return k[_i];
+			return k[i];
 		}
 
 		//
-		const T* operator [](int32 _i) const
+		const T* operator [](int32 i) const
 		{
-			return k[_i];
+			return k[i];
 		}
 
 		//
@@ -96,10 +96,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateX(T _Angle)
+		void LoadRotateX(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][1] = k[0][2] = k[1][0] = k[2][0] = 0;
 			k[0][0] = 1;
@@ -109,10 +109,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateY(T _Angle)
+		void LoadRotateY(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][1] = k[1][0] = k[1][2] = k[2][1] = 0;
 			k[1][1] = 1;
@@ -122,10 +122,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateZ(T _Angle)
+		void LoadRotateZ(T angle)
 		{
-			T sina = (T)NFoo::sin(_Angle);
-			T cosa = (T)NFoo::cos(_Angle);
+			T sina = (T)NFoo::sin(angle);
+			T cosa = (T)NFoo::cos(angle);
 
 			k[0][2] = k[1][2] = k[2][0] = k[2][1] = 0;
 			k[2][2] = 1;
@@ -135,34 +135,34 @@ namespace NMath
 		}
 
 		//
-		void RotateX(T _Angle)
+		void RotateX(T angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateX(_Angle);
+			M.LoadRotateX(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateY(T _Angle)
+		void RotateY(T angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateY(_Angle);
+			M.LoadRotateY(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateZ(T _Angle)
+		void RotateZ(T angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateZ(_Angle);
+			M.LoadRotateZ(angle);
 
 			*this = M * *this;
 		}
 
 		//
-		TMatrix3 Transposed()
+		TMatrix3 Transposed() const
 		{
 			TMatrix3 Result;
 

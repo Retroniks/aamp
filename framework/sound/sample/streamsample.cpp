@@ -97,7 +97,7 @@ void CStreamSample::Play(uint8 _Volume, int8 _Pan)
 
 	m_BufferToFill = 1; // Second half
 
-//	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
+//	m_pChannel = ISoundServer::GetInstance().TriggSound(m_SoundSource);
 
 	FillFirstHalf();
 

@@ -83,7 +83,7 @@ void CMemorySample::Play(uint8 Volume, int8 Pan)
 	m_SoundSource.m_Volume = Volume;
 	m_SoundSource.m_Pan = Pan;
 
-//	m_pChannel = ISoundServer::Instance().TriggSound(m_SoundSource);
+//	m_pChannel = ISoundServer::GetInstance().TriggSound(m_SoundSource);
 	m_pChannel->Enable();
 }
 

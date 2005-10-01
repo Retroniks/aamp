@@ -91,8 +91,7 @@ namespace NFramework
 		void			CopyTo(int,int,int,int);
 
 		void			SetWrap(int);
-		void			SetMinFilter(int);
-		void			SetMagFilter(int);
+		void			SetFilter(int Min, int Mag);
 
 		bool			SendImage2D(uintr _Face,const NFoo::CImage &_Image, bool _GenMipmaps = false);
 		bool			SendImage2D(uintr _Face,const uint8 *_pData,int _Width,int _Height,int _Format, bool _GenMipmaps = false);
