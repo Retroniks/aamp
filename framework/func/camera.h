@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_CAMERA_
-#define _FRAMEWORK_CAMERA_
+#ifndef FRAMEWORK_CAMERA
+#define FRAMEWORK_CAMERA
 
 #include <framework/math/vector3.h>
 
@@ -30,11 +30,11 @@ namespace NFramework
 		void					SetViewByMouse(float);
 
 		void					SetUp(const vec3 &_Up)									{ m_Up = _Up; }
-		const vec3&				Position()										const	{ return m_Position; }
-		const vec3&				ViewVector()									const	{ return m_View; }
-		const vec3&				UpVector()										const	{ return m_Up; }
-		fp32					HAngle()										const	{ return m_HAngle; }
-		fp32					VAngle()										const	{ return m_VAngle; }
+		const vec3&				GetPosition()									const	{ return m_Position; }
+		const vec3&				GetViewVector()									const	{ return m_View; }
+		const vec3&				GetUpVector()									const	{ return m_Up; }
+		fp32					GetHAngle()										const	{ return m_HAngle; }
+		fp32					GetVAngle()										const	{ return m_VAngle; }
 
 	protected:
 		vec3					m_Position;

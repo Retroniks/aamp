@@ -23,8 +23,6 @@ CMemorySample::CMemorySample()
 	m_pData[1] = 0x0;
 	m_pChannel = 0x0;
 	m_DataLength = 0;
-	m_SoundSource.m_Channel = -1;
-	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Normal;
 }
 
 // ----------------------------------------------------------------
@@ -72,7 +70,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(uint8 Volume, int8 Pan)
+void CMemorySample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;
@@ -83,7 +81,7 @@ void CMemorySample::Play(uint8 Volume, int8 Pan)
 	m_SoundSource.m_Volume = Volume;
 	m_SoundSource.m_Pan = Pan;
 
-//	m_pChannel = ISoundServer::GetInstance().TriggSound(m_SoundSource);
+	m_pChannel = pChannels->TriggSound(m_SoundSource);
 	m_pChannel->Enable();
 }
 
@@ -99,12 +97,13 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 	SWavHeader Header;
 	ReadWavHeader(rStream, Header);
 
-	m_DataLength = Header.DataLength / Header.Channels;
+	m_DataLength = Header.DataLength * 8 / (Header.FmtSpecific * Header.Channels);
 
 	if (Header.Channels == 1)
 	{
 		m_SoundSource.m_Stereo = false;
 		m_pData[0] = new int16 [m_DataLength + 1];
+		m_pData[1] = 0x0;
 	}
 	else if (Header.Channels == 2)
 	{
@@ -126,10 +125,10 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 
 		if (m_SoundSource.m_Stereo)
 		{
-			for (int i = 0; i < Header.DataLength; i += 2)
+			for (int i = 0; i < m_DataLength; i++)
 			{
-				m_pData[0][i] = (pData[i] - 128) << 8;
-				m_pData[1][i + 1] = (pData[i + 1] - 128) << 8;
+				m_pData[0][i] = (pData[2*i] - 128) << 8;
+				m_pData[1][i] = (pData[2*i + 1] - 128) << 8;
 			}
 		}
 		else
@@ -148,15 +147,15 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 
 		if (m_SoundSource.m_Stereo)
 		{
-			for (int i = 0; i < Header.DataLength; i += 2)
+			for (int i = 0; i < m_DataLength; i++)
 			{
-				m_pData[0][i >> 1] = pData[i];
-				m_pData[1][i >> 1] = pData[i + 1];
+				m_pData[0][i] = pData[2*i];
+				m_pData[1][i] = pData[2*i + 1];
 			}
 		}
 		else
 		{
-			NFoo::MemoryCopy(m_pData[0], pData, Header.DataLength * 2);
+			NFoo::MemoryCopy(m_pData[0], pData, Header.DataLength);
 		}
 
 		SafeArrayDelete(pData);
@@ -173,9 +172,9 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 // Name:		LoadOGG
 // Description: None
 // ----------------------------------------------------------------
-bool CMemorySample::LoadOGG(const int8 *_pFilename)
+bool CMemorySample::LoadOGG(const int8 *pFilename)
 {
-    FILE *pFile = fopen(_pFilename, "rb");
+    FILE *pFile = fopen(pFilename, "rb");
 
 	if (!pFile)
         return false;
@@ -191,7 +190,7 @@ bool CMemorySample::LoadOGG(const int8 *_pFilename)
 
 	m_DataLength = ov_pcm_total(&vf, -1);
 	
-	int32 NumSamples = m_DataLength  * pInfo->channels;
+	int32 NumSamples = m_DataLength * pInfo->channels;
 	int32 NumBytes = NumSamples * 2; // 16 bit
 
 	m_SoundSource.m_Frequency = pInfo->rate;

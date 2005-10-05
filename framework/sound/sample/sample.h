@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_SAMPLE_
-#define _FRAMEWORK_SAMPLE_
+#ifndef FRAMEWORK_SOUND_SAMPLE
+#define FRAMEWORK_SOUND_SAMPLE
 
 #include <foo/base/base.h>
 #include <framework/func/staticvector.h>
@@ -28,8 +28,9 @@ namespace NFramework
 	public:
 		ISample();
 		virtual ~ISample() { }
-		virtual void Play(uint8 _Volume = 128, int8 _Panning = 0) pure;
-		virtual void Poll() { }
+
+		virtual void			Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0) pure;
+		virtual void			Poll() { }
 
 		void					AlterPan(int8);
 		void					AlterVolume(uint8);
@@ -52,8 +53,8 @@ namespace NFramework
 		bool					LoadOGG(const int8 *);
 		bool					LoadRAW(const int16 *, uint32);
 
-		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
-		void					EnableLooping(int32 _Start = -1, int32 _End = -1);
+		void					Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0);
+		void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 	private:
 		void					DoPadding();
@@ -77,7 +78,7 @@ namespace NFramework
 		~CStreamSample();
 	
 		bool					Load(NFoo::CInputStream &);
-		void					Play(uint8 _Volume = 128, int8 _Panning = 0);
+		void					Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0);
 		void					Poll();
 
 	private:

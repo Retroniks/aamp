@@ -6,8 +6,9 @@
 
 #include "convexpolygon.h"
 #include "triangle.h"
-#include "ray.h"
+#include "sphere.h"
 #include "aabb.h"
+#include "ray.h"
 
 using namespace NMath;
 
@@ -15,17 +16,17 @@ using namespace NMath;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAABB::CAABB(const vec3 &_Min, const vec3 &_Max) : m_Min(_Min), m_Max(_Max)
+CAABB::CAABB(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
 {
-	m_Center = (_Min + _Max) * 0.5f;
-	m_Extent = (_Max - _Min) * 0.5f;
+	m_Center = (Min + Max) * 0.5f;
+	m_Extent = (Max - Min) * 0.5f;
 }
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAABB::CAABB(const vec3 &_Center, fp32 _HalfSizeX, fp32 _HalfSizeY, fp32 _HalfSizeZ) : m_Center(_Center), m_Extent(_HalfSizeX, _HalfSizeY, _HalfSizeZ)
+CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
 {
 	m_Min = m_Center - m_Extent;
 	m_Max = m_Center + m_Extent;
@@ -35,11 +36,11 @@ CAABB::CAABB(const vec3 &_Center, fp32 _HalfSizeX, fp32 _HalfSizeY, fp32 _HalfSi
 // Name:		OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------
-bool CAABB::OverlapsPoint(const vec3 &_Point) const
+bool CAABB::OverlapsPoint(const vec3 &Point) const
 {
-	if (_Point.x >= m_Min.x && _Point.x <= m_Max.x &&
-		_Point.y >= m_Min.y && _Point.y <= m_Max.y &&
-		_Point.z >= m_Min.z && _Point.z <= m_Max.z)
+	if (Point.x >= m_Min.x && Point.x <= m_Max.x &&
+		Point.y >= m_Min.y && Point.y <= m_Max.y &&
+		Point.z >= m_Min.z && Point.z <= m_Max.z)
 		return true;
 
 	return false;
@@ -49,7 +50,7 @@ bool CAABB::OverlapsPoint(const vec3 &_Point) const
 // Name:		OverlapsTriangle
 // Description: None
 // ----------------------------------------------------------------
-bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
+bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 {
 	/*======================== X-tests ========================*/
 	#define AXISTEST_X01(a,  b,  fa,  fb)							    \
@@ -101,9 +102,9 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 
 	fp32 Min_, Max_, p0, p1, p2, rad, fex, fey, fez;
 
-	v0 = _Triangle.GetVertex(0) - m_Center;
-	v1 = _Triangle.GetVertex(1) - m_Center;
-	v2 = _Triangle.GetVertex(2) - m_Center;
+	v0 = Triangle.GetVertex(0) - m_Center;
+	v1 = Triangle.GetVertex(1) - m_Center;
+	v2 = Triangle.GetVertex(2) - m_Center;
 
 	e0 = v1 - v0;
 	e1 = v2 - v1;
@@ -156,7 +157,7 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 		return false;
 
 	// 2. Plane Intersection?
-	vec3 Normal = _Triangle.Plane().Normal();
+	vec3 Normal = Triangle.GetPlane().GetNormal();
 	fp32 D = -Normal.Dot(v0);  // Plane eq: normal.x + d = 0
 
 	vec3 VMin, VMax;
@@ -207,20 +208,20 @@ bool CAABB::OverlapsTriangle(const CTriangle &_Triangle) const
 // Name:		OverlapsConvexPolygon
 // Description: None
 // ----------------------------------------------------------------
-bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &_Polygon) const
+bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &Polygon) const
 {
-	if (_Polygon.m_Vertices.Length() < 2)
+	if (Polygon.m_Vertices.Length() < 2)
 		return false;
 
-	CTriangle Tri(_Polygon.m_Vertices[0], _Polygon.m_Vertices[1], _Polygon.m_Vertices[2]);
+	CTriangle Tri(Polygon.m_Vertices[0], Polygon.m_Vertices[1], Polygon.m_Vertices[2]);
 
 	if (OverlapsTriangle(Tri))
 		return true;
 
-	for (int i = 2; i < _Polygon.m_Vertices.Length() - 1; i++)
+	for (int i = 2; i < Polygon.m_Vertices.Length() - 1; i++)
 	{
-		Tri.SetVertex(1, _Polygon.m_Vertices[i]);
-		Tri.SetVertex(2, _Polygon.m_Vertices[i + 1]);
+		Tri.SetVertex(1, Polygon.m_Vertices[i]);
+		Tri.SetVertex(2, Polygon.m_Vertices[i + 1]);
 		Tri.Rebuild();
 
 		if (OverlapsTriangle(Tri))
@@ -234,24 +235,73 @@ bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &_Polygon) const
 // Name:		OverlapsAABB
 // Description: None
 // ----------------------------------------------------------------
-bool CAABB::OverlapsAABB(const CAABB &_AABB) const
+bool CAABB::OverlapsAABB(const CAABB &AABB) const
 {
-	const vec3 v = m_Center - _AABB.m_Center;
+	const vec3 v = m_Center - AABB.m_Center;
 
-	return	NFoo::abs(v.x) <= m_Extent.x + _AABB.m_Extent.x &&
-			NFoo::abs(v.y) <= m_Extent.y + _AABB.m_Extent.y &&
-			NFoo::abs(v.z) <= m_Extent.z + _AABB.m_Extent.z;
+	return	NFoo::abs(v.x) <= m_Extent.x + AABB.m_Extent.x &&
+			NFoo::abs(v.y) <= m_Extent.y + AABB.m_Extent.y &&
+			NFoo::abs(v.z) <= m_Extent.z + AABB.m_Extent.z;
 }
 
 // ----------------------------------------------------------------
 // Name:		OverlapsConvexPolygon
 // Description: None
 // ----------------------------------------------------------------
-bool CAABB::EnclosesConvexPolygon(const CConvexPolygon &_Polygon) const
+bool CAABB::EnclosesConvexPolygon(const CConvexPolygon &Polygon) const
 {
-	for (int i = 0; i < _Polygon.m_Vertices.Length(); i++)
-		if (!OverlapsPoint(_Polygon.m_Vertices[i]))
+	for (int i = 0; i < Polygon.m_Vertices.Length(); i++)
+		if (!OverlapsPoint(Polygon.m_Vertices[i]))
 			return false;
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OverlapsConvexPolygon
+// Description: Arvo's Algorithm
+// ----------------------------------------------------------------
+bool CAABB::OverlapsSphere(const CSphere &Sphere) const
+{
+	fp32 d = 0, a;
+
+	// X
+	if (Sphere.GetPosition().x < m_Min.x)
+	{
+		a = Sphere.GetPosition().x - m_Min.x;
+		d += a * a;
+	}
+	else if (Sphere.GetPosition().x > m_Max.x)
+	{
+		a = Sphere.GetPosition().x - m_Max.x;
+		d += a * a;
+	}
+
+	// Y
+	if (Sphere.GetPosition().y < m_Min.y)
+	{
+		a = Sphere.GetPosition().y - m_Min.y;
+		d += a * a;
+	}
+	else if (Sphere.GetPosition().y > m_Max.y)
+	{
+		a = Sphere.GetPosition().y - m_Max.y;
+		d += a * a;
+	}
+
+	// Z
+	if (Sphere.GetPosition().z < m_Min.z)
+	{
+		a = Sphere.GetPosition().z - m_Min.z;
+		d += a * a;
+	}
+	else if (Sphere.GetPosition().z > m_Max.z)
+	{
+		a = Sphere.GetPosition().z - m_Max.z;
+		d += a * a;
+	}
+
+	int r = Sphere.GetRadius();
+
+	return d <= r*r;
 }

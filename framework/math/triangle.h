@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_TRIANGLE_
-#define _MATH_TRIANGLE_
+#ifndef FRAMEWORK_MATH_TRIANGLE
+#define FRAMEWORK_MATH_TRIANGLE
 
 #include <framework/func/vector.h>
 #include "plane.h"
@@ -21,21 +21,21 @@ namespace NMath
 	{
 	public:
 		CTriangle() { }
-		CTriangle(const vec3 &_v0, const vec3 &_v1, const vec3 &_v2);
+		CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 
 		void			Rebuild();
-		bool			Split(const CPlane &_Plane, TVector<vec3> &_rPosConvexPoly, TVector<vec3> &_rNegConvexPoly) const;
+		bool			Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVector<vec3> &rNegConvexPoly) const;
 
 		// Overlapping tests
-		bool			OverlapsPoint(const vec3 &_Point) const;
-		bool			OverlapsRay(const class CRay &_Ray) const;
-		bool			OverlapsRay(const class CRay &_Ray, vec3 &_rIntersectionPoint) const;
-		bool			OverlapsSphere(const class CSphere &_Sphere) const;
+		bool			OverlapsPoint(const vec3 &Point) const;
+		bool			OverlapsRay(const class CRay &Ray) const;
+		bool			OverlapsRay(const class CRay &Ray, vec3 &rIntersectionPoint) const;
+		bool			OverlapsSphere(const class CSphere &Sphere) const;
 
-		void			SetVertex(int i, const vec3 &_V)			{ m_Vertices[i] = _V; }
-		const vec3&		GetVertex(int i)						const	{ return m_Vertices[i]; }
-		const vec3&		EdgeNormal(int i)					const	{ return m_EdgeNormals[i]; }
-		const CPlane&	Plane()								const	{ return m_Plane; }	
+		void			SetVertex(int i, const vec3 &v)				{ m_Vertices[i] = v; }
+		const vec3&		GetVertex(int i)					const	{ return m_Vertices[i]; }
+		const vec3&		GetEdgeNormal(int i)				const	{ return m_EdgeNormals[i]; }
+		const CPlane&	GetPlane()							const	{ return m_Plane; }	
 
 		mutable int8	m_Tag;
 

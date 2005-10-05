@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_AABB_
-#define _MATH_AABB_
+#ifndef FRAMEWORK_MATH_AABB
+#define FRAMEWORK_MATH_AABB
 
 #include "vector3.h"
 
@@ -19,19 +19,20 @@ namespace NMath
 	{
 	public:
 		CAABB() { }
-		CAABB(const vec3 &_Min, const vec3 &_Max);
-		CAABB(const vec3 &_Center, fp32 _HalfSizeX, fp32 _HalfSizeY, fp32 _HalfSizeZ);
+		CAABB(const vec3 &Min, const vec3 &Max);
+		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
 		// Overlapping tests
-		bool			OverlapsPoint(const vec3 &_Point) const;
-		bool			OverlapsTriangle(const class CTriangle &_Triangle) const;
-		bool			OverlapsConvexPolygon(const class CConvexPolygon &_Polygon) const;
-		bool			OverlapsRay(const class CRay &_Ray) const;
-		bool			OverlapsAABB(const CAABB &_AABB) const;
+		bool			OverlapsPoint(const vec3 &Point) const;
+		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
+		bool			OverlapsConvexPolygon(const class CConvexPolygon &Polygon) const;
+		bool			OverlapsRay(const class CRay &Ray) const;
+		bool			OverlapsAABB(const CAABB &AABB) const;
+		bool			OverlapsSphere(const class CSphere &) const;
 
-		bool			EnclosesTriangle(const class CTriangle &_Triangle) const;
-		bool			EnclosesConvexPolygon(const class CConvexPolygon &_Polygon) const;
-		bool			EnclosesAABB(const CAABB &_AABB) const;
+		bool			EnclosesTriangle(const class CTriangle &Triangle) const;
+		bool			EnclosesConvexPolygon(const class CConvexPolygon &Polygon) const;
+		bool			EnclosesAABB(const CAABB &AABB) const;
 
 	//private:
 		vec3			m_Min;

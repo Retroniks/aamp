@@ -41,9 +41,9 @@ CStreamSample::~CStreamSample()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CStreamSample::Load(NFoo::CInputStream &_rStream)
+bool CStreamSample::Load(NFoo::CInputStream &rStream)
 {
-	if (!_rStream.IsReady())
+	if (!rStream.IsReady())
 		return false;
 
 	SafeArrayDelete(m_pData[0]);
@@ -52,7 +52,7 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 
 	SWavHeader Header;
 
-	if (!ReadWavHeader(_rStream, Header))
+	if (!ReadWavHeader(rStream, Header))
 		return false;
 
 	if (Header.Channels == 1)
@@ -71,7 +71,7 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 		return false;
 	
 	m_SoundSource.m_Frequency = Header.SamplesPerSec;
-	m_pStream = &_rStream;
+	m_pStream = &rStream;
 	m_BufferFillBytes = EBufferSize / 2 * Header.Channels * Header.FmtSpecific / 8;
 
 	return true;
@@ -81,7 +81,7 @@ bool CStreamSample::Load(NFoo::CInputStream &_rStream)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CStreamSample::Play(uint8 _Volume, int8 _Pan)
+void CStreamSample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;
@@ -92,12 +92,12 @@ void CStreamSample::Play(uint8 _Volume, int8 _Pan)
 	m_SoundSource.m_PlayMode 	= ISoundServer::EPlayMode_Loop;
 	m_SoundSource.m_LoopStart 	= 0;
 	m_SoundSource.m_LoopEnd 	= EBufferSize;
-	m_SoundSource.m_Volume 		= _Volume;
-	m_SoundSource.m_Pan 		= _Pan;
+	m_SoundSource.m_Volume 		= Volume;
+	m_SoundSource.m_Pan 		= Pan;
 
 	m_BufferToFill = 1; // Second half
 
-//	m_pChannel = ISoundServer::GetInstance().TriggSound(m_SoundSource);
+	m_pChannel = pChannels->TriggSound(m_SoundSource);
 
 	FillFirstHalf();
 

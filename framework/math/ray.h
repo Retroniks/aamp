@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_RAY_
-#define _MATH_RAY_
+#ifndef FRAMEWORK_MATH_RAY
+#define FRAMEWORK_MATH_RAY
 
 #include "vector3.h"
 
@@ -19,11 +19,11 @@ namespace NMath
 	{
 	public:
 		CRay() { }
-		CRay(const vec3 &_Start, const vec3 &_End);
-		CRay(const vec3 &_Start, const vec3 &_End, const vec3 &_Dir);
+		CRay(const vec3 &Start, const vec3 &End);
+		CRay(const vec3 &Start, const vec3 &End, const vec3 &Dir);
 
-		bool	PointTouches(const vec3 &_Point);
-		vec3	ClosestPoint(const vec3 &_Point);
+		bool	TouchesPoint(const vec3 &Point);
+		vec3	ClosestPoint(const vec3 &Point);
 
 		//
 		vec3	m_Start;

@@ -17,8 +17,6 @@ using namespace NFramework;
 ISample::ISample()
 {
 	m_pChannel = 0x0;
-	m_SoundSource.m_Channel = -1;
-	m_SoundSource.m_PlayMode = ISoundServer::EPlayMode_Normal;
 }
 
 // ----------------------------------------------------------------

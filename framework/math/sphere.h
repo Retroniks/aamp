@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_SPHERE_
-#define _MATH_SPHERE_
+#ifndef FRAMEWORK_MATH_SPHERE
+#define FRAMEWOKR_MATH_SPHERE
 
 #include <framework/func/vector.h>
 #include "plane.h"
@@ -21,14 +21,13 @@ namespace NMath
 	{
 	public:
 		CSphere() { }
-		CSphere(const vec3 &_Position, fp32 _Radius) : m_Position(_Position), m_Radius(_Radius) { }
+		CSphere(const vec3 &Position, fp32 Radius) : m_Position(Position), m_Radius(Radius) { }
 
-		//
-		void		SetPosition(const vec3 &_Position)			{ m_Position = _Position; }
-		void		Displace(const vec3 &_Direction)			{ m_Position += _Direction; }
+		void		SetPosition(const vec3 &Position)			{ m_Position = Position; }
+		void		Displace(const vec3 &Direction)				{ m_Position += Direction; }
 
-		const vec3&	Position()							const	{ return m_Position; }
-		fp32		Radius()							const	{ return m_Radius; }
+		const vec3&	GetPosition()						const	{ return m_Position; }
+		fp32		GetRadius()							const	{ return m_Radius; }
 
 	private:
 		vec3		m_Position;

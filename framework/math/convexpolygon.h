@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_CONVEXPOLYGON_
-#define _MATH_CONVEXPOLYGON_
+#ifndef FRAMEWORK_MATH_CONVEXPOLYGON
+#define FRAMEWORK_MATH_CONVEXPOLYGON
 
 #include <framework/func/vector.h>
 #include "plane.h"
@@ -14,8 +14,7 @@ namespace NMath
 {
 
 	//
-	// Convex GetPolygon
-	//
+	// Convex Polygon
 	//
 	class CConvexPolygon
 	{
@@ -24,9 +23,10 @@ namespace NMath
 		CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c);
 		CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
 
-		bool	PointInside(const vec3 &_Point) const;
-		bool	Clip(const CPlane &_Plane);
-		bool	Split(const CPlane &_Plane, CConvexPolygon &_rPosPolygon, CConvexPolygon &_rNegPolygon);
+		bool	OverlapsPoint(const vec3 &Point) const;
+
+		bool	Clip(const CPlane &Plane);
+		bool	Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon);
 
 		NFramework::TVector<vec3> m_Vertices;
 	};

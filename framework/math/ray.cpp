@@ -12,7 +12,7 @@ using namespace NMath;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CRay::CRay(const vec3 &_Start, const vec3 &_End) : m_Start(_Start), m_End(_End)
+CRay::CRay(const vec3 &Start, const vec3 &End) : m_Start(Start), m_End(End)
 {
 	m_Direction = (m_End - m_Start).Normalize();
 }
@@ -21,6 +21,6 @@ CRay::CRay(const vec3 &_Start, const vec3 &_End) : m_Start(_Start), m_End(_End)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CRay::CRay(const vec3 &_Start, const vec3 &_End, const vec3 &_Dir) : m_Start(_Start), m_End(_End), m_Direction(_Dir)
+CRay::CRay(const vec3 &Start, const vec3 &End, const vec3 &Dir) : m_Start(Start), m_End(End), m_Direction(Dir)
 {
 }

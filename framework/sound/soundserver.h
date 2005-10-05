@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_SOUNDSERVER_
-#define _FRAMEWORK_SOUNDSERVER_
+#ifndef FRAMEWORK_SOUNDSERVER
+#define FRAMEWORK_SOUNDSERVER
 
 #include <foo/func/classregistry.h>
 #include <framework/func/staticvector.h>

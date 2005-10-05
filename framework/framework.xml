@@ -91,6 +91,7 @@
 		<subproject file="{path.foolib}/func/func.xml"/>
 		<subproject file="{path.foolib}/ext/loader/tga/tga.xml"/>
 		<subproject file="{path.foolib}/ext/loader/png/png.xml"/>
+		<subproject file="{path.foolib}/ext/loader/jpeg/jpeg.xml"/>
 	</set>
 
 	<set name="sourcefiles">
