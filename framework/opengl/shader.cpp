@@ -146,9 +146,9 @@ bool CShader::CompileShader(uintr _hShader)
 
 		int8 *pLog = new int8 [LogLength + 1];
 
-		g_pGLDevice->GLSL_GetInfoLog(_hShader,LogLength,pLog);
+		g_pGLDevice->GLSL_GetInfoLog(_hShader, LogLength, pLog);
 
-		CLog::Write(VerboseLevel, "Error: %s\n",pLog);
+		NFoo::MessageBox(pLog, "Shader Compilation Error");
 
 		delete [] pLog;
 	}
@@ -173,9 +173,9 @@ bool CShader::LinkProgram()
 
 		int8 *pLog = new int8 [LogLength + 1];
 
-		g_pGLDevice->GLSL_GetInfoLog(m_hProgram,LogLength,pLog);
+		g_pGLDevice->GLSL_GetInfoLog(m_hProgram, LogLength, pLog);
 
-		CLog::Write(VerboseLevel, "\nFailed : %s\n",pLog);
+		NFoo::MessageBox(pLog, "Shader Compilation Error");
 
 		delete [] pLog;
 	}
@@ -345,7 +345,7 @@ CShaderParameter& CShader::RegisterParameter(const char *_pName)
 }
 
 // ----------------------------------------------------------------
-// Name:		RegisterParameter
+// Name:		[]
 // Description: None
 // ----------------------------------------------------------------
 CShaderParameter& CShader::operator[](const char *_pParam)

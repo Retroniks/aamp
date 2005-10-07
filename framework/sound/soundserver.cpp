@@ -115,9 +115,7 @@ CSoundServer_PortAudio::~CSoundServer_PortAudio()
 // ----------------------------------------------------------------
 void CSoundServer_PortAudio::InitMixer()
 {
-	CLog::Write("  Initializing Software Mixer...\n");
-
-	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize);
+	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
 
 	m_Mixer.Init(m_SoundFormat.m_SampleRate, m_SoundFormat.m_FormatChannels);
 	m_MixerVolume = 2;
@@ -168,6 +166,8 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels)
 	}
 
 	// Open Stream
+	CLog::Write("  Open Stream: %i Hz, %s\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo");
+
 	Status = Pa_OpenDefaultStream(
 				&m_pStream,
 				0,
