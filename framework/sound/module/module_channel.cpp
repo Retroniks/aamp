@@ -6,7 +6,7 @@
 
 #include <framework/math/math.h>
 #include <framework/sound/soundserver.h>
-#include <framework/sound/softmixer/mixer.h>
+#include <framework/sound/mixer/mixer.h>
 #include "module.h"
 
 using namespace NFramework;

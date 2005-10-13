@@ -9,7 +9,7 @@
 
 #include <foo/func/classregistry.h>
 #include <framework/func/staticvector.h>
-#include "softmixer/mixer.h"
+#include "mixer/mixer.h"
 
 namespace NFramework
 {
@@ -92,14 +92,14 @@ namespace NFramework
 		virtual bool					Halt()														pure;
 
 		virtual CChannelGroup*			AllocateChannelGroup(int16)									pure;
-		virtual bool					ReleaseChannelGroup(CChannelGroup *)							pure;
+		virtual bool					ReleaseChannelGroup(CChannelGroup *)						pure;
 		virtual void					AttachModule(IMusicModule *)								pure;
 
 		virtual void					SetMixerVolume(uint8)										pure;
 		virtual fp32					MixerVolume()										const	pure;
 		virtual int						ActiveChannels()									const	pure;
 
-		int32							GetBufferSizeForTime(fp32 ms)						const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
+		int32							GetBufferSizeForTime(int32 ms)						const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
 		const CSoundFormat&				SoundFormat()										const	{ return m_SoundFormat; }
 
 		static ISoundServer&			GetInstance()												{ return *ms_pInstance; }

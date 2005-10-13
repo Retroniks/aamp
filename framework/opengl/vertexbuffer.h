@@ -45,9 +45,9 @@ namespace NFramework
 		class CAttribute
 		{
 		public:
-			uint8				m_Channel;
-			uint8				m_Size;
+			uint16				m_Channel;
 			uint8				m_Index;
+			uint8				m_Size;
 			fp32*				m_pData;
 		};
 

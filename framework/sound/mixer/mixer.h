@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_MIXER_
-#define _FRAMEWORK_MIXER_
+#ifndef FRAMEWORK_SOUND_MIXER
+#define FRAMEWORK_SOUND_MIXER
 
 #include <foo/base/base.h>
 #include "config.h"
@@ -34,11 +34,11 @@ namespace NFramework
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
 		void				SetLoopStart(int l);
 		void				SetLoopEnd(int l);
-		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
-		void				SetPosition(uint32);
-		void				SetFrequency(uint32);
 		void				SetVolume(int);
 		void				SetPan(int);
+		void				SetFrequency(uint32);
+		void				SetPosition(uint32);
+		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 		bool				IsEnabled()														const	{ return m_Enabled; }
 		int32				GetDataLength()													const	{ return m_DataLength; }
@@ -73,7 +73,7 @@ namespace NFramework
 
         // Data
 		volatile uint32		m_DataLength;
-		const volatile int16* m_pData[2];
+		volatile const int16* m_pData[2];
 
 		// Internal
 		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan

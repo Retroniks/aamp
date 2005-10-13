@@ -352,8 +352,8 @@ void CMixerChannel::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CMixerChannel::SetFrequency(uint32 Frequency)
 {
-//	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().SoundFormat().m_SampleRate;
-	m_Speed = int64(Frequency) * SampleRateFactor >> RateBits;
+//	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
+	m_Speed = Frequency * SampleRateFactor >> RateBits; // Hack to avoid division
 }
 
 // ----------------------------------------------------------------

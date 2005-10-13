@@ -50,6 +50,7 @@ bool CResourceServer::NeedPostProcessing(const NFoo::CImage &_Image) const
 // ----------------------------------------------------------------
 NFoo::CImage CResourceServer::DoPostProcessing(const NFoo::CImage &_Image)
 {
+	/*
 	int w = _Image.Format().Width();
 	int h = _Image.Format().Height();
 
@@ -61,6 +62,9 @@ NFoo::CImage CResourceServer::DoPostProcessing(const NFoo::CImage &_Image)
 		Scale = (fp32)m_MaxTextureSize / (fp32)h;
 
 	return _Image.Scale(w * Scale + 0.5f, w * Scale + 0.5f);
+	*/
+
+	return _Image;
 }
 
 // ----------------------------------------------------------------
@@ -107,7 +111,9 @@ CTexture* CResourceServer::Create2DTexture(const CString &_Name, NFoo::CInputStr
 // ----------------------------------------------------------------
 CTexture* CResourceServer::Create2DTexture(const CString &_Name, const CString &_Filename, bool _GenMipmaps)
 {
-	return Create2DTexture(_Name, NFoo::CFileReader(_Filename.CStr()), _GenMipmaps);
+	NFoo::CFileReader File(_Filename.CStr());
+
+	return Create2DTexture(_Name, File, _GenMipmaps);
 }
 
 // ----------------------------------------------------------------
@@ -119,8 +125,12 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &_Name, const CString
 	NFoo::CImage Images[6];
 
 	for (int i = 0; i < 6; i++)
-		if (!Images[i].Load(NFoo::CFileReader(_aFilenames[i].CStr())))
+	{
+		NFoo::CFileReader File(_aFilenames[i].CStr());
+
+		if (!Images[i].Load(File))
 			return 0x0;
+	}
 
 	return CreateCubeTexture(_Name, Images, _GenMipmaps);
 }
