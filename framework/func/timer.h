@@ -22,8 +22,8 @@ namespace NFramework
 		~CTimer();
 
 		void			Reset();
-		fp32			ElapsedSeconds_fp32();
-		fp64			ElapsedSeconds_fp64();
+		fp32			GetElapsedSeconds_fp32();
+		fp64			GetElapsedSeconds_fp64();
 
 	private:
 		uint64			m_StartTime;

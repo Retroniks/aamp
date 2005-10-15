@@ -36,10 +36,10 @@ void CTimer::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		ElapsedSeconds_fp32
+// Name:		GetElapsedSeconds_fp32
 // Description: None
 // ----------------------------------------------------------------
-fp32 CTimer::ElapsedSeconds_fp32()
+fp32 CTimer::GetElapsedSeconds_fp32()
 {
 	m_EndTime = NFoo::GetTickCount();
 
@@ -47,10 +47,10 @@ fp32 CTimer::ElapsedSeconds_fp32()
 }
 
 // ----------------------------------------------------------------
-// Name:		ElapsedSeconds_fp64
+// Name:		GetElapsedSeconds_fp64
 // Description: None
 // ----------------------------------------------------------------
-fp64 CTimer::ElapsedSeconds_fp64()
+fp64 CTimer::GetElapsedSeconds_fp64()
 {
 	m_EndTime = NFoo::GetTickCount();
 

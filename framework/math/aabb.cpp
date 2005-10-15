@@ -19,7 +19,7 @@ using namespace NMath;
 CAABB::CAABB(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
 {
 	m_Center = (Min + Max) * 0.5f;
-	m_Extent = (Max - Min) * 0.5f;
+	m_Extent = Max - m_Center;
 }
 
 // ----------------------------------------------------------------

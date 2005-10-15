@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-#define CONSOLE
+//#define CONSOLE
 
 using namespace NFramework;
 

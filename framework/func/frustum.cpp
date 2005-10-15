@@ -123,10 +123,10 @@ void CFrustum::Extract()
 }
 
 // ----------------------------------------------------------------
-// Name:		PointInside
+// Name:		OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::PointInside(const vec3 &Point) const
+bool CFrustum::OverlapsPoint(const vec3 &Point) const
 {
 	for (int i = 0; i < 6; i++)
 		if (m_Frustum[i][0] * Point.x + m_Frustum[i][1] * Point.y + m_Frustum[i][2] * Point.z + m_Frustum[i][3] <= 0)
@@ -136,10 +136,10 @@ bool CFrustum::PointInside(const vec3 &Point) const
 }
 
 // ----------------------------------------------------------------
-// Name:		SphereInside
+// Name:		OverlapsSphere
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::SphereInside(const vec3 &Center, fp32 Radius) const
+bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
 	for (int i = 0; i < 6; i++)
 		if (m_Frustum[i][0] * Center.x + m_Frustum[i][1] * Center.y + m_Frustum[i][2] * Center.z + m_Frustum[i][3] <= -Radius)
@@ -149,10 +149,10 @@ bool CFrustum::SphereInside(const vec3 &Center, fp32 Radius) const
 }
 
 // ----------------------------------------------------------------
-// Name:		CubeInside
+// Name:		OverlapsCube
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::CubeInside(const vec3 &Center, fp32 Extent) const
+bool CFrustum::OverlapsCube(const vec3 &Center, fp32 Extent) const
 {
 	for (int i = 0; i < 6; i++)
 	{
@@ -190,10 +190,10 @@ bool CFrustum::CubeInside(const vec3 &Center, fp32 Extent) const
 }
 
 // ----------------------------------------------------------------
-// Name:		AABBInside
+// Name:		OverlapsAABB
 // Description: None
 // ----------------------------------------------------------------
-bool CFrustum::AABBInside(const vec3 &Center, const vec3 &Extent) const
+bool CFrustum::OverlapsAABB(const vec3 &Center, const vec3 &Extent) const
 {
 	fp32 x  = Center.x - Extent.x;
 	fp32 x2 = Center.x + Extent.x;

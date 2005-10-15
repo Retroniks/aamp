@@ -27,26 +27,26 @@ struct SWavHeader
 	uint32		DataLength;
 };
 
-static bool ReadWavHeader(NFoo::CInputStream &_rStream, SWavHeader &_rHeader)
+static bool ReadWavHeader(NFoo::CInputStream &rStream, SWavHeader &rHeader)
 {
-	_rStream.Read(_rHeader.aRiffID, 4);
-	_rStream.ReadLE(_rHeader.RiffLength);
-	_rStream.Read(_rHeader.aWaveID, 4);
-	_rStream.Read(_rHeader.aFmtID, 4);
-	_rStream.ReadLE(_rHeader.FmtLength);
-	_rStream.ReadLE(_rHeader.FormatTag);
-	_rStream.ReadLE(_rHeader.Channels);
-	_rStream.ReadLE(_rHeader.SamplesPerSec);
-	_rStream.ReadLE(_rHeader.AvgBytesPerSec);
-	_rStream.ReadLE(_rHeader.BlockAlign);
-	_rStream.ReadLE(_rHeader.FmtSpecific);
-	_rStream.Read(_rHeader.aDataID, 4);
-	_rStream.ReadLE(_rHeader.DataLength);
+	rStream.Read(rHeader.aRiffID, 4);
+	rStream.ReadLE(rHeader.RiffLength);
+	rStream.Read(rHeader.aWaveID, 4);
+	rStream.Read(rHeader.aFmtID, 4);
+	rStream.ReadLE(rHeader.FmtLength);
+	rStream.ReadLE(rHeader.FormatTag);
+	rStream.ReadLE(rHeader.Channels);
+	rStream.ReadLE(rHeader.SamplesPerSec);
+	rStream.ReadLE(rHeader.AvgBytesPerSec);
+	rStream.ReadLE(rHeader.BlockAlign);
+	rStream.ReadLE(rHeader.FmtSpecific);
+	rStream.Read(rHeader.aDataID, 4);
+	rStream.ReadLE(rHeader.DataLength);
 
-	if (NFoo::StringCompare(_rHeader.aRiffID, "RIFF", 4) ||
-		NFoo::StringCompare(_rHeader.aWaveID, "WAVE", 4) ||
-		NFoo::StringCompare(_rHeader.aDataID, "data", 4) ||
-		!_rHeader.aDataID || _rHeader.FormatTag != 1)
+	if (NFoo::StringCompare(rHeader.aRiffID, "RIFF", 4) ||
+		NFoo::StringCompare(rHeader.aWaveID, "WAVE", 4) ||
+		NFoo::StringCompare(rHeader.aDataID, "data", 4) ||
+		!rHeader.aDataID || rHeader.FormatTag != 1)
 		return false;
 	
 	return true;

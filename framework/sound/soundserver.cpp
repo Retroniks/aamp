@@ -33,8 +33,8 @@ public:
 	void							AttachModule(IMusicModule *);
 
 	void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
-	fp32							MixerVolume()													const	{ return m_MixerVolume; }
-	int								ActiveChannels()												const;
+	fp32							GetMixerVolume()												const	{ return m_MixerVolume; }
+	int								GetNumVoices()													const;
 
 	void							MixerCallback(int16 *, uint32);
 
@@ -300,10 +300,10 @@ CMixerChannel* ISoundServer::CChannelGroup::TriggSound(const CSoundSource &_Soun
 }
 
 // ----------------------------------------------------------------
-// Name:		ActiveChannels
+// Name:		GetNumVoices
 // Description: None
 // ----------------------------------------------------------------
-int CSoundServer_PortAudio::ActiveChannels() const
+int CSoundServer_PortAudio::GetNumVoices() const
 {
 	int n = 0;
 

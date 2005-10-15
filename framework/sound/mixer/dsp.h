@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_DSPEFFECT_
-#define _FRAMEWORK_DSPEFFECT_
+#ifndef FRAMEWORK_SOUND_DSP
+#define FRAMEWORK_SOUND_DSP
 
 #include <foo/base/base.h>
 
@@ -19,9 +19,9 @@ namespace NFramework
 	public:
 		virtual ~IDSPEffect() { }
 		virtual void Reset() pure;
-		virtual bool IsDone(int Position, int Length) pure;
 		virtual void Process(int32 Input, int32 &rOutput) pure;
 		virtual void Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput) pure;
+		virtual bool IsDone(int Position, int Length) pure;
 	};
 
 	//
@@ -36,9 +36,9 @@ namespace NFramework
 		void	AllocateBuffers(int ms);
 
 		void	Reset();
-		bool	IsDone(int Position, int Length);
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool	IsDone(int Position, int Length);
 
 		void	SetFeedback(int Feedback) { m_Feedback = Feedback; }
 
@@ -62,9 +62,9 @@ namespace NFramework
 		void	AllocateBuffers(int ms);
 
 		void	Reset();
-		bool	IsDone(int Position, int Length);
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool	IsDone(int Position, int Length);
 
 		void	SetDamp(int);
 		void	SetFeedback(int Feedback) { m_Feedback = Feedback; }
@@ -96,9 +96,9 @@ namespace NFramework
 		~CReverb();
 
 		void			Reset();
-		bool			IsDone(int Position, int Length);
 		void			Process(int32 Input, int32 &rOutput);
 		void			Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool			IsDone(int Position, int Length);
 
 		void			SetDry(fp32);
 		void			SetWet(fp32);
@@ -130,9 +130,9 @@ namespace NFramework
 		~CDelay();
 
 		void	Reset();
-		bool	IsDone(int Position, int Length);
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool	IsDone(int Position, int Length);
 
 	private:
 		uint8	m_DelayMix;

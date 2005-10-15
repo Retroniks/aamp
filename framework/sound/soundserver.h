@@ -96,11 +96,11 @@ namespace NFramework
 		virtual void					AttachModule(IMusicModule *)								pure;
 
 		virtual void					SetMixerVolume(uint8)										pure;
-		virtual fp32					MixerVolume()										const	pure;
-		virtual int						ActiveChannels()									const	pure;
+		virtual fp32					GetMixerVolume()									const	pure;
+		virtual int						GetNumVoices()										const	pure;
 
 		int32							GetBufferSizeForTime(int32 ms)						const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
-		const CSoundFormat&				SoundFormat()										const	{ return m_SoundFormat; }
+		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
 
 		static ISoundServer&			GetInstance()												{ return *ms_pInstance; }
 		static ISoundServer*			Create()													{ return (ISoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
