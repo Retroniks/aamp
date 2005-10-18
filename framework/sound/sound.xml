@@ -12,6 +12,7 @@
 			<file name="mixer/dsp_delay.cpp"/>
 			<file name="mixer/dsp_reverb.cpp"/>
 			<file name="mixer/dsp_allpassfilter.cpp"/>
+			<file name="mixer/dsp_lowpassfilter.cpp"/>
 			<file name="mixer/dsp_combfilter.cpp"/>
 			<file name="sample/wav.h"/>
    			<file name="sample/sample.h"/>
@@ -40,6 +41,7 @@
 		<file name="mixer/dsp_delay.cpp"/>
 		<file name="mixer/dsp_reverb.cpp"/>
 		<file name="mixer/dsp_allpassfilter.cpp"/>
+		<file name="mixer/dsp_lowpassfilter.cpp"/>
 		<file name="mixer/dsp_combfilter.cpp"/>
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>

@@ -73,9 +73,10 @@ bool CTriangle::OverlapsRay(const CRay &Ray) const
 
 	fp32 Numerator   = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
 	fp32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
+
 	vec3 Point;
 
-	Denominator == 0.0f ? Point = Ray.m_Start : Point = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
+	Denominator == 0.0f ? Point = Ray.m_Start : Point = Ray.m_Start + Ray.m_Direction * Numerator / Denominator;
 
 	if (OverlapsPoint(Point))
 		return true;

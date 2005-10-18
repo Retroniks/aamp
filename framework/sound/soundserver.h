@@ -99,7 +99,7 @@ namespace NFramework
 		virtual fp32					GetMixerVolume()									const	pure;
 		virtual int						GetNumVoices()										const	pure;
 
-		int32							GetBufferSizeForTime(int32 ms)						const	{ return m_SoundFormat.m_SampleRate * ms / 1000; }
+		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
 		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
 
 		static ISoundServer&			GetInstance()												{ return *ms_pInstance; }

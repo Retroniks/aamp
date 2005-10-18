@@ -37,7 +37,7 @@ CAllPassFilter::~CAllPassFilter()
 // Name:		AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::AllocateBuffers(int ms)
+void CAllPassFilter::AllocateBuffers(fp32 ms)
 {
 	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime(ms);
 

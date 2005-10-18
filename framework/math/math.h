@@ -14,6 +14,7 @@
 
 namespace NMath
 {
+	bool	ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2);
 
 	//
 	vec3	TriangleNormal(const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2);
@@ -25,6 +26,7 @@ namespace NMath
 	vec3	ClosestPointOnPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal);
 	bool	PointInFrontOfPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal);
 	bool	PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint);
+	bool	PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2);
 	bool	PointInsideTriangle(const vec3 &_Point, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal);
 	bool	PointInsidePolygon(const vec3 &_Point, int32 _NumVertices, const vec3 _aVertices[], const vec3 &_Normal);
 

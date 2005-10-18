@@ -33,7 +33,7 @@ namespace NFramework
 		CAllPassFilter();
 		~CAllPassFilter();
 
-		void	AllocateBuffers(int ms);
+		void	AllocateBuffers(fp32 ms);
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
@@ -59,7 +59,7 @@ namespace NFramework
 		CCombFilter();
 		~CCombFilter();
 
-		void	AllocateBuffers(int ms);
+		void	AllocateBuffers(fp32 ms);
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
@@ -78,6 +78,29 @@ namespace NFramework
 		int32	m_BufferIndex;
 		int32	m_BufferSize;
 		int32*	m_pBuffers[2];
+	};
+
+	//
+	// Low-Pass Filter
+	//
+	class CLowPassFilter : public IDSPEffect
+	{
+	public:
+		CLowPassFilter();
+		~CLowPassFilter();
+
+		void	Reset();
+		void	Process(int32 Input, int32 &rOutput);
+		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool	IsDone(int Position, int Length);
+
+		void	SetCutOffFrequency(int32);
+
+	private:
+		int32	m_PrevL;
+		int32	m_PrevR;
+
+		fp32	m_A, m_B;
 	};
 
 	//

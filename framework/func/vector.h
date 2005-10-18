@@ -177,6 +177,7 @@ namespace NFramework
 
 			return true;
 		}
+
 		//
 		bool EraseLast()
 		{

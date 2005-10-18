@@ -301,7 +301,7 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 		d += a * a;
 	}
 
-	int r = Sphere.GetRadius();
+	fp32 r = Sphere.GetRadius();
 
 	return d <= r*r;
 }

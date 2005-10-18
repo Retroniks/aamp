@@ -302,8 +302,8 @@ namespace NFramework
 		void						SetBlendFunc(int,int);
 		void						SetDepthFunc(int);
 		void						SetCullFace(int);
-		void						SetPointSize(uint8);
-		void						SetLineWidth(uint8);
+		void						SetPointSize(fp32);
+		void						SetLineWidth(fp32);
 		void						SetClearColor(fp32,fp32,fp32,fp32);
 		void						SetViewportRaw(int,int,int,int);
 		void						SetPolygonMode(int,int);
@@ -313,6 +313,7 @@ namespace NFramework
 		// Transforming & Matrices
 		void						Translate(const vec3 &);
 		void						Translate(fp32,fp32,fp32);
+		void						Translate(int,int,int);
 		void						Rotate(fp32,const vec3 &);
 		void						Rotate(fp32,fp32,fp32,fp32);
 		void						Scale(fp32,fp32,fp32);

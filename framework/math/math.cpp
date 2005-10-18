@@ -15,6 +15,30 @@ using namespace NMath;
 const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
+bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2)
+{
+	vec2 b = p1 - p0;
+	vec2 c = p2 - p0;
+	vec2 h = p - p0;
+
+	w1 = (h.y * c.x - h.x * c.y) / (b.y * c.x - b.x * c.y);
+
+	if (w1 < 0)
+		return false;
+
+	w2 = (h.y * b.x - h.x * b.y) / (c.y * b.x - c.x * b.y);
+
+	if (w2 < 0)
+		return false;
+
+	w0 = 1.0f - w1 - w2;
+
+	if (w0 < 0)
+		return false;
+
+	return true;
+}
+
 // ----------------------------------------------------------------
 // Name:		TriangleNormal
 // Description: None
@@ -57,10 +81,10 @@ void NMath::RandomSphereCoords(vec3 &_Vector, fp32 _Radius)
 // Name:		ClosestPointOnLine
 // Description: None
 // ----------------------------------------------------------------
-vec2 NMath::ClosestPointOnLine(const vec2 &_Point, const vec2 &_LineStartPoint, const vec2 &_LineEndPoint)
+vec2 NMath::ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint)
 {
-    vec2 LineDirection	= _LineEndPoint - _LineStartPoint;
-	vec2 Vector1		= _Point - _LineStartPoint;
+    vec2 LineDirection	= LineEndPoint - LineStartPoint;
+	vec2 Vector1		= Point - LineStartPoint;
 
     fp32 LineLength = LineDirection.Length();
 
@@ -69,22 +93,22 @@ vec2 NMath::ClosestPointOnLine(const vec2 &_Point, const vec2 &_LineStartPoint, 
 	fp32 t = LineDirection.Dot(Vector1);
 
     if (t <= 0) 
-		return _LineStartPoint;
+		return LineStartPoint;
 
 	if (t >= LineLength) 
-		return _LineEndPoint;
+		return LineEndPoint;
 
-	return _LineStartPoint + LineDirection * t;
+	return LineStartPoint + LineDirection * t;
 }
 
 // ----------------------------------------------------------------
 // Name:		ClosestPointOnLine
 // Description: None
 // ----------------------------------------------------------------
-vec3 NMath::ClosestPointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint)
+vec3 NMath::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, const vec3 &LineEndPoint)
 {
-    vec3 LineDirection	= _LineEndPoint - _LineStartPoint;
-	vec3 Vector1		= _Point - _LineStartPoint;
+    vec3 LineDirection	= LineEndPoint - LineStartPoint;
+	vec3 Vector1		= Point - LineStartPoint;
 
     fp32 LineLength = LineDirection.Length();
 
@@ -93,12 +117,12 @@ vec3 NMath::ClosestPointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, 
 	fp32 t = LineDirection.Dot(Vector1);
 
     if (t <= 0) 
-		return _LineStartPoint;
+		return LineStartPoint;
 
 	if (t >= LineLength) 
-		return _LineEndPoint;
+		return LineEndPoint;
 
-	return _LineStartPoint + LineDirection * t;
+	return LineStartPoint + LineDirection * t;
 }
 
 // ----------------------------------------------------------------
@@ -142,6 +166,38 @@ bool NMath::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const v
 		return false;
 
 	if (v.Dot(-LineVector) < 1.0f - EPSILON)
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		PointInsideTriangle
+// Description: Check if a point lies inside a triangle
+// ----------------------------------------------------------------
+bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2)
+{
+	vec2 n, v;
+
+	//
+	v = p - v0;
+	n = vec2(-(v1 - v0).y, (v1 - v0).x);
+
+	if (v.Dot(n) < -0.0001f)
+		return false;
+
+	//
+	v = p - v1;
+	n = vec2(-(v2 - v1).y, (v2 - v1).x);
+
+	if (v.Dot(n) < -0.0001f)
+		return false;
+
+	//
+	v = p - v2;
+	n = vec2(-(v0 - v2).y, (v0 - v2).x);
+
+	if (v.Dot(n) < -0.0001f)
 		return false;
 
 	return true;

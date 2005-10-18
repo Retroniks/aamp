@@ -12,8 +12,8 @@ using namespace NFramework;
 
 const fp32 ScaleWet = 3;
 const fp32 ScaleDry = 2;
-const fp32 ScaleDamp = 0.4;
-const fp32 ScaleRoom = 0.28;
+const fp32 ScaleDamp = 0.4f;
+const fp32 ScaleRoom = 0.28f;
 const fp32 OffsetRoom = 0.7f;
 
 // ----------------------------------------------------------------
@@ -89,8 +89,8 @@ void CReverb::Update()
 
 	for (int i = 0; i < NumCombs; i++)
 	{
-		m_CombFilters[i].SetFeedback(256 * m_RoomSize);
-		m_CombFilters[i].SetDamp(256 * m_Damp);
+		m_CombFilters[i].SetFeedback(int(256 * m_RoomSize));
+		m_CombFilters[i].SetDamp(int(256 * m_Damp));
 	}
 
 	/*

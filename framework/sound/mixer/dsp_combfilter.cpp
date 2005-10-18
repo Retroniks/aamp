@@ -50,7 +50,7 @@ void CCombFilter::SetDamp(int Damp)
 // Name:		AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
-void CCombFilter::AllocateBuffers(int ms)
+void CCombFilter::AllocateBuffers(fp32 ms)
 {
 	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime(ms);
 

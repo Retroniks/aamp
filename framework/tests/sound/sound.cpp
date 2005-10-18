@@ -112,7 +112,7 @@ void Draw(const int16 *_pBuffer)
 	{
 		g_pGLDevice->Vertex(i / 256.0f, 0.5f + Maxs[i]);
 
-		 Maxs[i] *= 0.995;
+		 Maxs[i] *= 0.995f;
 	}
 
 	g_pGLDevice->End();
@@ -122,7 +122,7 @@ void Draw(const int16 *_pBuffer)
 	{
 		g_pGLDevice->Vertex(i / 256.0f, 0.5f + Mins[i]);
 
-		 Mins[i] *= 0.99;
+		 Mins[i] *= 0.99f;
 	}
 
 	g_pGLDevice->End();
@@ -143,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/mods/nes/overworld.mod";
+		Song = "d:/media/music/mods/inspect.mod";
 	else
 		Song = Args[1];
 

@@ -181,12 +181,12 @@ void CDevice::SetDepthFunc(int _Func)
 	glDepthFunc(_Func);
 }
 
-void CDevice::SetPointSize(uint8 _Size)
+void CDevice::SetPointSize(fp32 _Size)
 {
 	glPointSize(_Size);
 }
 
-void CDevice::SetLineWidth(uint8 _Width)
+void CDevice::SetLineWidth(fp32 _Width)
 {
 	glLineWidth(_Width);
 }
@@ -239,6 +239,11 @@ void CDevice::Translate(const vec3 &_Position)
 void CDevice::Translate(fp32 _x,fp32 _y,fp32 _z)
 {
 	glTranslatef(_x,_y,_z);
+}
+
+void CDevice::Translate(int _x,int _y,int _z)
+{
+	glTranslatef((fp32)_x,(fp32)_y,(fp32)_z);
 }
 
 void CDevice::Rotate(fp32 _Degrees,fp32 _x,fp32 _y,fp32 _z)
@@ -1008,9 +1013,7 @@ void CDevice::ResetViewport()
 	m_ViewportWidth  = m_DisplayWidth;
 	m_ViewportHeight = m_DisplayHeight;
 
-	glViewport(0,0,m_ViewportWidth,m_ViewportHeight);
-
-	SetCurrentProjection();
+	glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
 }
 
 // ----------------------------------------------------------------
