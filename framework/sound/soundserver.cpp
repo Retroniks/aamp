@@ -137,14 +137,7 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels)
 	CLog::Write("  Initializing...\n");
 
 	// Create Stream
-	if (SampleRate == 11025)
-		m_SoundFormat.m_SampleRate = 11025;
-	else if (SampleRate == 22050)
-		m_SoundFormat.m_SampleRate = 22050;
-	else if (SampleRate == 44100)
-		m_SoundFormat.m_SampleRate = 44100;
-	else
-		return false;
+	m_SoundFormat.m_SampleRate = SampleRate;
 
 	if (FormatChannels == 1)
 		m_SoundFormat.m_FormatChannels = 1;

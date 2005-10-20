@@ -59,24 +59,26 @@ namespace NFramework
 		void				Bind();
 		static void			Release();
 
-		bool				LoadProgram(const char *_pFilename);
-		void				SetDefine(const char *_pName, const char *_pValue = "");
-		CShaderParameter&	RegisterParameter(const char *_pName);
-		CShaderParameter&	operator[](const char *_pParam);
+		bool				LoadProgram(const char *pFilename);
+		void				SetDefine(const char *pName, const char *_pValue = "");
+		CShaderParameter&	RegisterParameter(const char *pName);
+		CShaderParameter&	operator[](const char *pParam);
+
+		bool				IsReady() { return m_Ready; }
 
 	private:
 		void				Clear();
 		bool				CompileShader(uintr);
 		bool				LinkProgram();
 
-		bool				m_Loaded;
+		bool				m_Ready;
 
 		uintr				m_hVertexShader;
 		uintr				m_hFragmentShader;
 		uintr				m_hProgram;
 
 		TVector< NFoo::TPair<CString, CString> > m_Defines;
-		THash<const int8 *,CShaderParameter,128> m_Params;
+		THash<const int8 *, CShaderParameter,128> m_Params;
 	};
 }
 

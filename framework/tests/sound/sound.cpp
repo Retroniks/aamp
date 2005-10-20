@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-//#define CONSOLE
+#define CONSOLE
 
 using namespace NFramework;
 
@@ -143,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/mods/inspect.mod";
+		Song = "d:/media/music/mods/mods/myst2.s3m";
 	else
 		Song = Args[1];
 
@@ -257,7 +257,7 @@ int32 FooMain(char *_pCommandLine)
 	while (Module.IsPlaying())
 	{
 		printf("Active Channels: %02i, Song Position: %02i/%02i, Row: %02i       \r",
-			pSoundServer->ActiveChannels(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow());
+			pSoundServer->GetNumVoices(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow());
 	
 		NFoo::Sleep(100);
 	}

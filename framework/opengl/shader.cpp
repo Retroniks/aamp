@@ -20,54 +20,54 @@ const int VerboseLevel = 1;
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(intr _Value)
+void CShaderParameter::operator =(intr v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_Value);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
 }
 
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(fp32 _Value)
+void CShaderParameter::operator =(fp32 v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_Value);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
 }
 
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const vec2 &_V)
+void CShaderParameter::operator =(const vec2 &v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_V);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
 }
 
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const vec3 &_V)
+void CShaderParameter::operator =(const vec3 &v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_V);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
 }
 
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const mat3 &_M)
+void CShaderParameter::operator =(const mat3 &m)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_M,false);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, m, false);
 }
 
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const mat4 &_M)
+void CShaderParameter::operator =(const mat4 &m)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam,_M,false);
+	g_pGLDevice->GLSL_SetUniform(m_hParam, m, false);
 }
 
 
@@ -78,7 +78,7 @@ void CShaderParameter::operator =(const mat4 &_M)
 // ----------------------------------------------------------------
 CShader::CShader()
 {
-	m_Loaded = false;
+	m_Ready = false;
 	m_hFragmentShader = 0;
 	m_hVertexShader = 0;
 	m_hProgram = 0;
@@ -108,7 +108,7 @@ void CShader::Clear()
 
 	m_Params.Clear();
 
-	m_Loaded = false;
+	m_Ready = false;
 }
 
 // ----------------------------------------------------------------
@@ -133,12 +133,12 @@ void CShader::Release()
 // Name:		CompileShader
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::CompileShader(uintr _hShader)
+bool CShader::CompileShader(uintr hShader)
 {
-	bool Status = g_pGLDevice->GLSL_CompilerShader(_hShader) != 0;
+	bool Status = g_pGLDevice->GLSL_CompilerShader(hShader) != 0;
 	intr LogLength;
 
-	g_pGLDevice->GLSL_GetObjectParameter(_hShader, EObjectInfoLogLength, LogLength);
+	g_pGLDevice->GLSL_GetObjectParameter(hShader, EObjectInfoLogLength, LogLength);
 
 	if (!Status && LogLength)
 	{
@@ -146,7 +146,7 @@ bool CShader::CompileShader(uintr _hShader)
 
 		int8 *pLog = new int8 [LogLength + 1];
 
-		g_pGLDevice->GLSL_GetInfoLog(_hShader, LogLength, pLog);
+		g_pGLDevice->GLSL_GetInfoLog(hShader, LogLength, pLog);
 
 		NFoo::MessageBox(pLog, "Shader Compilation Error");
 
@@ -187,10 +187,10 @@ bool CShader::LinkProgram()
 // Name:		LoadProgram
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::LoadProgram(const char *_pFilename)
+bool CShader::LoadProgram(const char *pFilename)
 {
 	CString VertexShader, FragmentShader, Line;
-	NFoo::CFileReader File(_pFilename);
+	NFoo::CFileReader File(pFilename);
 
 	if (!File.IsReady())
 		return false;
@@ -271,7 +271,7 @@ bool CShader::LoadProgram(const char *_pFilename)
 		}
 	}
 
-	CLog::Write(VerboseLevel, "Compiling '%s'\n",_pFilename);
+	CLog::Write(VerboseLevel, "Compiling '%s'\n", pFilename);
 
 	// Compile Vertex Shader
 	if (VertexShader.Length() > 0)
@@ -323,32 +323,32 @@ bool CShader::LoadProgram(const char *_pFilename)
 // Name:		SetDefine
 // Description: None
 // ----------------------------------------------------------------
-void CShader::SetDefine(const char *_pName, const char *_pValue)
+void CShader::SetDefine(const char *pName, const char *pValue)
 {
-	m_Defines.InsertLast(NFoo::TPair<CString, CString>(_pName, _pValue));
+	m_Defines.InsertLast(NFoo::TPair<CString, CString>(pName, pValue));
 }
 
 // ----------------------------------------------------------------
 // Name:		RegisterParameter
 // Description: None
 // ----------------------------------------------------------------
-CShaderParameter& CShader::RegisterParameter(const char *_pName)
+CShaderParameter& CShader::RegisterParameter(const char *pName)
 {
-	int32 hParam = g_pGLDevice->GLSL_GetUniformLocation(m_hProgram,_pName);
+	int32 hParam = g_pGLDevice->GLSL_GetUniformLocation(m_hProgram, pName);
 
 	if (hParam == -1)
-		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n",_pName);
+		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n", pName);
 
-	m_Params.Insert(_pName,CShaderParameter(hParam));
+	m_Params.Insert(pName, CShaderParameter(hParam));
 
-	return m_Params[_pName];
+	return m_Params[pName];
 }
 
 // ----------------------------------------------------------------
 // Name:		[]
 // Description: None
 // ----------------------------------------------------------------
-CShaderParameter& CShader::operator[](const char *_pParam)
+CShaderParameter& CShader::operator[](const char *pParam)
 {
-	return m_Params[_pParam];
+	return m_Params[pParam];
 }

@@ -15,25 +15,27 @@ using namespace NMath;
 const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
+// ----------------------------------------------------------------
+// Name:		ComputeBarycentricCoordinates
+// Description: None
+// ----------------------------------------------------------------
 bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2)
 {
 	vec2 b = p1 - p0;
 	vec2 c = p2 - p0;
 	vec2 h = p - p0;
 
-	w1 = (h.y * c.x - h.x * c.y) / (b.y * c.x - b.x * c.y);
+	fp32 i = (b.y * c.x - b.x * c.y);
+	fp32 j = (c.y * b.x - c.x * b.y);
 
-	if (w1 < 0)
+	if (i == 0 || j == 0)
 		return false;
 
-	w2 = (h.y * b.x - h.x * b.y) / (c.y * b.x - c.x * b.y);
-
-	if (w2 < 0)
-		return false;
-
+	w1 = (h.y * c.x - h.x * c.y) / i;
+	w2 = (h.y * b.x - h.x * b.y) / j;
 	w0 = 1.0f - w1 - w2;
 
-	if (w0 < 0)
+	if (w0 < 0 || w1 < 0 || w2 < 0)
 		return false;
 
 	return true;

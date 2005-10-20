@@ -90,12 +90,25 @@ static void TranslateEffects(CModule::CNote &rNote, int Channel)
 			int LowNibble = rNote.m_EffectParam & 0xF;
 			int HighNibble = rNote.m_EffectParam >> 4;
 
-			if (LowNibble == 0xF)
+			if (LowNibble == 0xF && HighNibble != 0x0)
+			{
+				// Fine Volume Slide Up
 				rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
-			else if (HighNibble == 0xF)
+				rNote.m_EffectParam >>= 4;
+			}
+			else if (HighNibble == 0xF && LowNibble != 0x0)
+			{
+				// Fine Volume Slide Down
 				rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
-			else
+				rNote.m_EffectParam &= 0xF;
+			}
+			else if (LowNibble == 0x0 || HighNibble == 0x0)
+			{
+				// Volume Slide Down/Up
 				rNote.m_Effect = CModule::EEffect_VolumeSlide;
+			}
+			else
+				rNote.m_Effect = -1;
 
 			break;
 		}
@@ -307,9 +320,25 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
 	rSample.m_RelativeNote	= 0;
 
+	Assert(rSample.m_DataLength <= 64000);
+
 	// Looping
 	if (Flags & 1)
+	{
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Loop;
+
+		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
+		{
+			CLog::Write("DEBUG: invalid loop\n");
+			rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
+		}
+
+		if (rSample.m_LoopEnd > rSample.m_DataLength)
+		{
+			CLog::Write("DEBUG: 'loop end' out of range\n");
+			rSample.m_LoopEnd = rSample.m_DataLength;
+		}
+	}
 	else
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
 
