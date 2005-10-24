@@ -20,7 +20,7 @@ CAllPassFilter::CAllPassFilter()
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-	SetFeedback(128);
+	SetFeedback(0.5f);
 }
 
 // ----------------------------------------------------------------
@@ -59,15 +59,6 @@ void CAllPassFilter::AllocateBuffers(fp32 ms)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsDone
-// Description: None
-// ----------------------------------------------------------------
-bool CAllPassFilter::IsDone(int Position, int Length)
-{
-	return false;//Position - m_Delay >= Length;
-}
-
-// ----------------------------------------------------------------
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
@@ -92,7 +83,7 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 	
 	rOutput = -Input + BufferOutput;
 
-	m_pBuffers[0][m_BufferIndex] = Input + (BufferOutput*m_Feedback >> 8);
+	m_pBuffers[0][m_BufferIndex] = Input + (BufferOutput*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
@@ -104,14 +95,14 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 // ----------------------------------------------------------------
 void CAllPassFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
 {
-	int32 LBufferOutput = m_pBuffers[0][m_BufferIndex];
-	int32 RBufferOutput = m_pBuffers[1][m_BufferIndex];
+	int32 LTemp = m_pBuffers[0][m_BufferIndex];
+	int32 RTemp = m_pBuffers[1][m_BufferIndex];
 
-	rLOutput = -LInput + LBufferOutput;
-	rROutput = -RInput + RBufferOutput;
-	
-	m_pBuffers[0][m_BufferIndex] = LInput + (LBufferOutput*m_Feedback >> 8);
-	m_pBuffers[1][m_BufferIndex] = RInput + (RBufferOutput*m_Feedback >> 8);
+	m_pBuffers[0][m_BufferIndex] = (LTemp*m_Feedback>>8) + LInput;
+	m_pBuffers[1][m_BufferIndex] = (RTemp*m_Feedback>>8) + RInput;
+
+	rLOutput = LTemp - (m_pBuffers[0][m_BufferIndex]*m_Feedback>>8);
+	rROutput = RTemp - (m_pBuffers[1][m_BufferIndex]*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

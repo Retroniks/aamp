@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-#define CONSOLE
+//#define CONSOLE
 
 using namespace NFramework;
 
@@ -143,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/mods/mods/myst2.s3m";
+		Song = "d:/private/music/ft2/urban/urban.xm";
 	else
 		Song = Args[1];
 

@@ -37,7 +37,7 @@ namespace NFramework
 
 	protected:
 		CMixerChannel*			m_pChannel;
-		CSoundSource			m_SoundSource;
+		CSound					m_Sound;
 	};
 
 	//

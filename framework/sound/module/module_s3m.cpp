@@ -320,7 +320,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
 	rSample.m_RelativeNote	= 0;
 
-	Assert(rSample.m_DataLength <= 64000);
+	rSample.m_DataLength = Min(rSample.m_DataLength, 64000);
+	//Assert(rSample.m_DataLength <= 64000);
 
 	// Looping
 	if (Flags & 1)

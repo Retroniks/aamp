@@ -14,10 +14,10 @@ namespace NFramework
 	//
 	// Effect
 	//
-	class IDSPEffect
+	class IMixerEffect
 	{
 	public:
-		virtual ~IDSPEffect() { }
+		virtual ~IMixerEffect() { }
 		virtual void Reset() pure;
 		virtual void Process(int32 Input, int32 &rOutput) pure;
 		virtual void Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput) pure;
@@ -27,7 +27,7 @@ namespace NFramework
 	//
 	// All Pass Filter
 	//
-	class CAllPassFilter : public IDSPEffect
+	class CAllPassFilter// : public IMixerEffect
 	{
 	public:
 		CAllPassFilter();
@@ -38,12 +38,11 @@ namespace NFramework
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
-		bool	IsDone(int Position, int Length);
 
-		void	SetFeedback(int Feedback) { m_Feedback = Feedback; }
+		void	SetFeedback(fp32 Feedback) { m_Feedback = int32(256 * Feedback); }
 
 	private:
-		uint8	m_Feedback;
+		int32	m_Feedback;
 
 		int32	m_BufferIndex;
 		int32	m_BufferSize;
@@ -53,7 +52,7 @@ namespace NFramework
 	//
 	// Comb Filter
 	//
-	class CCombFilter : public IDSPEffect
+	class CCombFilter// : public IMixerEffect
 	{
 	public:
 		CCombFilter();
@@ -64,17 +63,13 @@ namespace NFramework
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
-		bool	IsDone(int Position, int Length);
 
-		void	SetDamp(int);
-		void	SetFeedback(int Feedback) { m_Feedback = Feedback; }
+//		void	SetDamp(fp32 Damp) { m_Damp = int32(256 * Damp); }
+		void	SetFeedback(fp32 Feedback) { m_Feedback = int32(256 * Feedback); }
 
 	private:
-		uint8	m_Damp0;
-		uint8	m_Damp1;
-		uint8	m_Feedback;
+		int32	m_Feedback;
 
-		int32	m_FilterStore[2];
 		int32	m_BufferIndex;
 		int32	m_BufferSize;
 		int32*	m_pBuffers[2];
@@ -83,10 +78,10 @@ namespace NFramework
 	//
 	// Low-Pass Filter
 	//
-	class CLowPassFilter : public IDSPEffect
+	class CLowPassFilter : public IMixerEffect
 	{
 	public:
-		CLowPassFilter();
+		CLowPassFilter(int32 Freq);
 		~CLowPassFilter();
 
 		void	Reset();
@@ -106,7 +101,7 @@ namespace NFramework
 	//
 	// Reverb
 	//
-	class CReverb : public IDSPEffect
+	class CReverb : public IMixerEffect
 	{
 		enum
 		{
@@ -146,7 +141,7 @@ namespace NFramework
 	//
 	// Delay
 	//
-	class CDelay : public IDSPEffect
+	class CDelay : public IMixerEffect
 	{
 	public:
 		CDelay(int ms);
@@ -157,6 +152,9 @@ namespace NFramework
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
 		bool	IsDone(int Position, int Length);
 
+		void	SetDelayMix(fp32 DelayMix)	{ m_DelayMix = uint8(256 * DelayMix); }
+		void	SetFeedback(fp32 Feedback)	{ m_Feedback = uint8(256 * Feedback); }
+
 	private:
 		uint8	m_DelayMix;
 		uint8	m_Feedback;
@@ -165,7 +163,6 @@ namespace NFramework
 		int32	m_BufferSize;
 		int32*	m_pBuffers[2];
 	};
-
 }
 
 #endif

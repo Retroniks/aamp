@@ -12,7 +12,7 @@
 
 namespace NFramework
 {
-	class IDSPEffect;
+	class IMixerEffect;
 
 	//
 	// Mixer Channel
@@ -83,7 +83,7 @@ namespace NFramework
 		int64				m_ScaledLoopEnd;
 
 #ifdef ENABLE_DSP_EFFECTS
-		IDSPEffect*			m_pEffect;
+		IMixerEffect*		m_pEffect;
 #endif
 	};
 

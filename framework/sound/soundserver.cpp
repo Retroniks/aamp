@@ -32,7 +32,7 @@ public:
 	bool							ReleaseChannelGroup(CChannelGroup *);
 	void							AttachModule(IMusicModule *);
 
-	void							SetMixerVolume(uint8 _MixerVolume)										{ m_MixerVolume = _MixerVolume; }
+	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
 	fp32							GetMixerVolume()												const	{ return m_MixerVolume; }
 	int								GetNumVoices()													const;
 
@@ -59,7 +59,7 @@ ISoundServer* ISoundServer::ms_pInstance = 0x0;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSoundSource::CSoundSource()
+CSound::CSound()
 {
 	m_PlayMode = ISoundServer::EPlayMode_Normal;
 	m_LoopStart = 0;
@@ -79,11 +79,11 @@ int16 *pOutput = 0;
 // Name:		Callback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(void *_pInputBuffer, void *_pOutputBuffer, uint32 _Samples, PaTimestamp _OutTime, void *_pUserData )
+static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData )
 {
-	g_pSoundServer->MixerCallback((int16 *)_pOutputBuffer, _Samples);
+	g_pSoundServer->MixerCallback((int16 *)pOutputBuffer, Samples);
 
-	pOutput = (int16 *)_pOutputBuffer; 
+	pOutput = (int16 *)pOutputBuffer; 
 
     return 0;
 }
@@ -272,21 +272,21 @@ int16 ISoundServer::CChannelGroup::GetFreeChannel()
 // Name:		TriggSound
 // Description: None
 // ----------------------------------------------------------------
-CMixerChannel* ISoundServer::CChannelGroup::TriggSound(const CSoundSource &_SoundSource)
+CMixerChannel* ISoundServer::CChannelGroup::TriggSound(const CSound &Sound)
 {
-	int iChannel = _SoundSource.m_Channel;
+	int iChannel = Sound.m_Channel;
 
 	if (iChannel == -1)
 		iChannel = GetFreeChannel();
 
-	m_Channels[iChannel].SetData(_SoundSource.m_pData[0], _SoundSource.m_pData[1], _SoundSource.m_DataLength);
-	m_Channels[iChannel].SetPlayMode(_SoundSource.m_PlayMode);
-	m_Channels[iChannel].SetLoopStart(_SoundSource.m_LoopStart);
-	m_Channels[iChannel].SetLoopEnd(_SoundSource.m_LoopEnd);
-	m_Channels[iChannel].SetFrequency(_SoundSource.m_Frequency);
-	m_Channels[iChannel].SetVolume(_SoundSource.m_Volume);
-	m_Channels[iChannel].SetPan(_SoundSource.m_Pan);
-	m_Channels[iChannel].SetStereo(_SoundSource.m_Stereo);
+	m_Channels[iChannel].SetData(		Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
+	m_Channels[iChannel].SetPlayMode(	Sound.m_PlayMode);
+	m_Channels[iChannel].SetLoopStart(	Sound.m_LoopStart);
+	m_Channels[iChannel].SetLoopEnd(	Sound.m_LoopEnd);
+	m_Channels[iChannel].SetFrequency(	Sound.m_Frequency);
+	m_Channels[iChannel].SetVolume(		Sound.m_Volume);
+	m_Channels[iChannel].SetPan(		Sound.m_Pan);
+	m_Channels[iChannel].SetStereo(		Sound.m_Stereo);
 	m_Channels[iChannel].ResetPosition();
 
 	return &m_Channels[iChannel];
@@ -312,14 +312,14 @@ int CSoundServer_PortAudio::GetNumVoices() const
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
+void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 {
 	static int32 TimeCounter;
 
 	// Module player
 	if (m_pModule && m_pModule->IsPlaying())
 	{
-		TimeCounter += _Samples * g_pSoundServer->m_pModule->GetBPM() << 1;
+		TimeCounter += Samples * g_pSoundServer->m_pModule->GetBPM() << 1;
 
 		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
 		{
@@ -339,5 +339,5 @@ void CSoundServer_PortAudio::MixerCallback(int16 *_pOutput, uint32 _Samples)
 
 	// Fill output buffer
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-		*_pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
 }

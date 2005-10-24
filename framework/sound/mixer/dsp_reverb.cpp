@@ -10,12 +10,6 @@
 
 using namespace NFramework;
 
-const fp32 ScaleWet = 3;
-const fp32 ScaleDry = 2;
-const fp32 ScaleDamp = 0.4f;
-const fp32 ScaleRoom = 0.28f;
-const fp32 OffsetRoom = 0.7f;
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -31,21 +25,18 @@ CReverb::CReverb()
 	m_CombFilters[6].AllocateBuffers(35.3061f);
 	m_CombFilters[7].AllocateBuffers(36.6667f);
 
-	m_AllPassFilters[0].AllocateBuffers(12.6077f);
-	m_AllPassFilters[1].AllocateBuffers(10.0000f);
-	m_AllPassFilters[2].AllocateBuffers(7.7324f);
-	m_AllPassFilters[3].AllocateBuffers(5.1020f);
+//	for (int i = 1; i <= 8; i++)
+//		m_CombFilters[i-1].AllocateBuffers(50 * i / 8);
 
-	m_AllPassFilters[0].SetFeedback(128);
-	m_AllPassFilters[1].SetFeedback(128);
-	m_AllPassFilters[2].SetFeedback(128);
-	m_AllPassFilters[3].SetFeedback(128);
+	m_AllPassFilters[0].AllocateBuffers(3*12.6077f);
+	m_AllPassFilters[1].AllocateBuffers(3*10.0000f);
+	m_AllPassFilters[2].AllocateBuffers(3*7.7324f);
+	m_AllPassFilters[3].AllocateBuffers(2*5.1020f);
 
-	SetDry(0.0f);
-	SetWet(1.0f / ScaleWet);
-	SetDamp(0.5f);
-	SetWidth(1.0f);
-	SetRoomSize(0.5f);
+	m_AllPassFilters[0].SetFeedback(0.0f);
+	m_AllPassFilters[1].SetFeedback(0.0f);
+	m_AllPassFilters[2].SetFeedback(0.0f);
+	m_AllPassFilters[3].SetFeedback(0.0f);
 }
 
 // ----------------------------------------------------------------
@@ -84,24 +75,8 @@ void CReverb::Reset()
 // ----------------------------------------------------------------
 void CReverb::Update()
 {
-	m_Wet0 = m_Wet*(m_Width/2 + 0.5f);
-	m_Wet1 = m_Wet*((1-m_Width)/2);
-
 	for (int i = 0; i < NumCombs; i++)
-	{
-		m_CombFilters[i].SetFeedback(int(256 * m_RoomSize));
-		m_CombFilters[i].SetDamp(int(256 * m_Damp));
-	}
-
-	/*
-	m_Wet0 = 0.5f;
-	m_Wet1 = 0.5f;
-
-	for (int i = 0; i < NumCombs; i++)
-	{
-		m_CombFilters[i].SetFeedback(128);
-		m_CombFilters[i].SetDamp(127);
-	}*/
+		m_CombFilters[i].SetFeedback(0.5f);
 }
 
 // ----------------------------------------------------------------
@@ -110,7 +85,6 @@ void CReverb::Update()
 // ----------------------------------------------------------------
 void CReverb::SetDry(fp32 Dry)
 {
-	m_Dry = Dry * ScaleDry;
 	Update();
 }
 
@@ -120,7 +94,6 @@ void CReverb::SetDry(fp32 Dry)
 // ----------------------------------------------------------------
 void CReverb::SetWet(fp32 Wet)
 {
-	m_Wet = Wet * ScaleWet;
 	Update();
 }
 
@@ -130,7 +103,6 @@ void CReverb::SetWet(fp32 Wet)
 // ----------------------------------------------------------------
 void CReverb::SetDamp(fp32 Damp)
 {
-	m_Damp = Damp * ScaleDamp;
 	Update();
 }
 
@@ -150,7 +122,6 @@ void CReverb::SetWidth(fp32 Width)
 // ----------------------------------------------------------------
 void CReverb::SetRoomSize(fp32 RoomSize)
 {
-	m_RoomSize = RoomSize * ScaleRoom + OffsetRoom;
 	Update();
 }
 
@@ -170,13 +141,18 @@ void CReverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutp
 {
 	int32 LOutput = 0, ROutput = 0, LTemp = 0, RTemp = 0;
 
+	int32 LInputScaled = LInput >> 3;
+	int32 RInputScaled = RInput >> 3;
+
+	// Comb Filters in parallel
 	for (int i = 0; i < NumCombs; i++)
 	{
-		m_CombFilters[i].Process(LInput, RInput, LTemp, RTemp);
+		m_CombFilters[i].Process(LInputScaled, RInputScaled, LTemp, RTemp);
 		LOutput = LOutput + LTemp;
 		ROutput = ROutput + RTemp;
 	}
 
+	// All-Pass Filters in seriel
 	for (int i = 0; i < NumAllPasses; i++)
 	{
 		m_AllPassFilters[i].Process(LOutput, ROutput, LTemp, RTemp);
@@ -184,6 +160,6 @@ void CReverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutp
 		ROutput = ROutput + RTemp;
 	}
 
-	rLOutput = LOutput >> 4;// * m_Wet0 + ROutput * m_Wet1;
-	rROutput = ROutput >> 4;// * m_Wet0 + LOutput * m_Wet1;
+	rLOutput = LOutput;
+	rROutput = ROutput;
 }

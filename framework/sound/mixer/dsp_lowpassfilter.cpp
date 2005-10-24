@@ -14,10 +14,10 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLowPassFilter::CLowPassFilter()
+CLowPassFilter::CLowPassFilter(int32 Freq)
 {
 	Reset();	
-	SetCutOffFrequency(1000);
+	SetCutOffFrequency(Freq);
 }
 
 // ----------------------------------------------------------------

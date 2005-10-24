@@ -11,6 +11,6 @@
 #define ENABLE_RAMPING
 //#define ENABLE_ZEROVOL_OPT
 
-//#define ENABLE_DSP_EFFECTS
+#define ENABLE_DSP_EFFECTS
 
 #endif

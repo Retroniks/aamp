@@ -10,11 +10,6 @@
 
 using namespace NFramework;
 
-
-
-
-
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -22,7 +17,7 @@ using namespace NFramework;
 CDelay::CDelay(int ms)
 {
 	m_BufferIndex = 0;
-	m_DelayMix = 128;
+	m_DelayMix = 64;
 	m_Feedback = 64;
 
 	m_pBuffers[0] = 0x0;

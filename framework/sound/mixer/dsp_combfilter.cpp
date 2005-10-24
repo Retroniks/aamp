@@ -17,13 +17,11 @@ using namespace NFramework;
 CCombFilter::CCombFilter()
 {
 	m_BufferIndex = 0;
-	m_FilterStore[0] = 0;
-	m_FilterStore[1] = 0;
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-	SetDamp(64);
-	SetFeedback(128);
+//	SetDamp(0.25f);
+	SetFeedback(0.4f);
 }
 
 // ----------------------------------------------------------------
@@ -34,16 +32,6 @@ CCombFilter::~CCombFilter()
 {
 	SafeArrayDelete(m_pBuffers[0]);
 	SafeArrayDelete(m_pBuffers[1]);
-}
-
-// ----------------------------------------------------------------
-// Name:		SetDamp
-// Description: None
-// ----------------------------------------------------------------
-void CCombFilter::SetDamp(int Damp)
-{
-	m_Damp0 = Damp;
-	m_Damp1 = 256 - Damp;
 }
 
 // ----------------------------------------------------------------
@@ -72,23 +60,12 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsDone
-// Description: None
-// ----------------------------------------------------------------
-bool CCombFilter::IsDone(int Position, int Length)
-{
-	return false;//Position - m_Delay >= Length;
-}
-
-// ----------------------------------------------------------------
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
 void CCombFilter::Reset()
 {
 	m_BufferIndex = 0;
-	m_FilterStore[0] = 0;
-	m_FilterStore[1] = 0;
 
 	if (m_pBuffers[0])
 		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
@@ -105,8 +82,7 @@ void CCombFilter::Process(int32 Input, int32 &rOutput)
 {
 	rOutput = m_pBuffers[0][m_BufferIndex];
 
-	m_FilterStore[0] = (rOutput*m_Damp0 >> 8) + (m_FilterStore[0]*m_Damp1 >> 8);
-	m_pBuffers[0][m_BufferIndex] = Input + (m_FilterStore[0]*m_Feedback >> 8);
+	m_pBuffers[0][m_BufferIndex] = Input + (rOutput*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
@@ -121,11 +97,8 @@ void CCombFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rR
 	rLOutput = m_pBuffers[0][m_BufferIndex];
 	rROutput = m_pBuffers[1][m_BufferIndex];
 
-	m_FilterStore[0] = (rLOutput*m_Damp0 >> 8) + (m_FilterStore[0]*m_Damp1 >> 8);
-	m_FilterStore[1] = (rROutput*m_Damp0 >> 8) + (m_FilterStore[1]*m_Damp1 >> 8);
-
-	m_pBuffers[0][m_BufferIndex] = LInput + (m_FilterStore[0]*m_Feedback >> 8);
-	m_pBuffers[1][m_BufferIndex] = LInput + (m_FilterStore[0]*m_Feedback >> 8);
+	m_pBuffers[0][m_BufferIndex] = LInput;// + (rLOutput*m_Feedback>>8);
+	m_pBuffers[1][m_BufferIndex] = RInput;// + (rROutput*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

@@ -158,8 +158,8 @@ CMixerChannel::CMixerChannel()
 #endif
 
 #ifdef ENABLE_RAMPING
-	m_Ramping = false;
-	m_RampStep = 1;
+	m_Ramping	= false;
+	m_RampStep	= 1;
 	m_LastLOutput = 0;
 	m_LastROutput = 0;
 #endif
@@ -468,6 +468,7 @@ void CMixerChannel::Advance()
 {
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
+		// Normal Playback
 		m_Position += m_Speed;
 
 		if (m_Position >= m_ScaledDataLength)
@@ -477,6 +478,7 @@ void CMixerChannel::Advance()
     {
 		if (m_PlayMode == ISoundServer::EPlayMode_Loop)
 		{
+			// Looped Playback
 			m_Position += m_Speed;
 
 			if (m_Position >= m_ScaledLoopEnd)
@@ -484,6 +486,7 @@ void CMixerChannel::Advance()
 		}
 		else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
 		{
+			// Ping-Pong Looped Playback
 			if (m_Reverse)
 			{
 				m_Position -= m_Speed;

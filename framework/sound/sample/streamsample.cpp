@@ -57,12 +57,12 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 
 	if (Header.Channels == 1)
 	{
-		m_SoundSource.m_Stereo = false;
+		m_Sound.m_Stereo = false;
 		m_pData[0] = new int16 [EBufferSize + 1];
 	}
 	else if (Header.Channels == 2)
 	{
-		m_SoundSource.m_Stereo = true;
+		m_Sound.m_Stereo = true;
 		m_pData[0] = new int16 [EBufferSize + 1];
 		m_pData[1] = new int16 [EBufferSize + 1];
 		m_pTempBuffer = new int16 [EBufferSize];
@@ -70,7 +70,7 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 	else
 		return false;
 	
-	m_SoundSource.m_Frequency = Header.SamplesPerSec;
+	m_Sound.m_Frequency = Header.SamplesPerSec;
 	m_pStream = &rStream;
 	m_BufferFillBytes = EBufferSize / 2 * Header.Channels * Header.FmtSpecific / 8;
 
@@ -86,18 +86,18 @@ void CStreamSample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, i
 	if (!m_pStream)
 		return;
 
-	m_SoundSource.m_pData[0]	= m_pData[0];
-	m_SoundSource.m_pData[1]	= m_pData[1];
-	m_SoundSource.m_DataLength 	= EBufferSize;
-	m_SoundSource.m_PlayMode 	= ISoundServer::EPlayMode_Loop;
-	m_SoundSource.m_LoopStart 	= 0;
-	m_SoundSource.m_LoopEnd 	= EBufferSize;
-	m_SoundSource.m_Volume 		= Volume;
-	m_SoundSource.m_Pan 		= Pan;
+	m_Sound.m_pData[0]	= m_pData[0];
+	m_Sound.m_pData[1]	= m_pData[1];
+	m_Sound.m_DataLength 	= EBufferSize;
+	m_Sound.m_PlayMode 	= ISoundServer::EPlayMode_Loop;
+	m_Sound.m_LoopStart 	= 0;
+	m_Sound.m_LoopEnd 	= EBufferSize;
+	m_Sound.m_Volume 		= Volume;
+	m_Sound.m_Pan 		= Pan;
 
 	m_BufferToFill = 1; // Second half
 
-	m_pChannel = pChannels->TriggSound(m_SoundSource);
+	m_pChannel = pChannels->TriggSound(m_Sound);
 
 	FillFirstHalf();
 
@@ -110,7 +110,7 @@ void CStreamSample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, i
 // ----------------------------------------------------------------
 void CStreamSample::FillFirstHalf()
 {
-	if (m_SoundSource.m_Stereo)
+	if (m_Sound.m_Stereo)
 	{
 		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
@@ -148,7 +148,7 @@ void CStreamSample::FillFirstHalf()
 // ----------------------------------------------------------------
 void CStreamSample::FillSecondHalf()
 {
-	if (m_SoundSource.m_Stereo)
+	if (m_Sound.m_Stereo)
 	{
 		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
