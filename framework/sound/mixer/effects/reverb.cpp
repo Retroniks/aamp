@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------
-// File: dsp_reverb.cpp
+// File: reverb.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
 #include <framework/sound/soundserver.h>
-#include "dsp.h"
+#include "reverb.h"
 
 using namespace NFramework;
 

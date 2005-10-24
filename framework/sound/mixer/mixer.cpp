@@ -6,9 +6,8 @@
 
 #include <framework/math/math.h>
 #include <framework/sound/soundserver.h>
-#include "config.h"
+#include "mixereffect.h"
 #include "mixer.h"
-#include "dsp.h"
 
 using namespace NFramework;
 

@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------
-// File: dsp_allpassfilter.cpp
+// File: combfilter.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
 #include <framework/sound/soundserver.h>
-#include "dsp.h"
+#include "reverb.h"
 
 using namespace NFramework;
 
@@ -14,20 +14,21 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAllPassFilter::CAllPassFilter()
+CCombFilter::CCombFilter()
 {
 	m_BufferIndex = 0;
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-	SetFeedback(0.5f);
+//	SetDamp(0.25f);
+	SetFeedback(0.4f);
 }
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAllPassFilter::~CAllPassFilter()
+CCombFilter::~CCombFilter()
 {
 	SafeArrayDelete(m_pBuffers[0]);
 	SafeArrayDelete(m_pBuffers[1]);
@@ -37,7 +38,7 @@ CAllPassFilter::~CAllPassFilter()
 // Name:		AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::AllocateBuffers(fp32 ms)
+void CCombFilter::AllocateBuffers(fp32 ms)
 {
 	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime(ms);
 
@@ -62,7 +63,7 @@ void CAllPassFilter::AllocateBuffers(fp32 ms)
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::Reset()
+void CCombFilter::Reset()
 {
 	m_BufferIndex = 0;
 
@@ -77,13 +78,11 @@ void CAllPassFilter::Reset()
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::Process(int32 Input, int32 &rOutput)
+void CCombFilter::Process(int32 Input, int32 &rOutput)
 {
-	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
-	
-	rOutput = -Input + BufferOutput;
+	rOutput = m_pBuffers[0][m_BufferIndex];
 
-	m_pBuffers[0][m_BufferIndex] = Input + (BufferOutput*m_Feedback>>8);
+	m_pBuffers[0][m_BufferIndex] = Input + (rOutput*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
@@ -93,16 +92,13 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CCombFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
 {
-	int32 LTemp = m_pBuffers[0][m_BufferIndex];
-	int32 RTemp = m_pBuffers[1][m_BufferIndex];
+	rLOutput = m_pBuffers[0][m_BufferIndex];
+	rROutput = m_pBuffers[1][m_BufferIndex];
 
-	m_pBuffers[0][m_BufferIndex] = (LTemp*m_Feedback>>8) + LInput;
-	m_pBuffers[1][m_BufferIndex] = (RTemp*m_Feedback>>8) + RInput;
-
-	rLOutput = LTemp - (m_pBuffers[0][m_BufferIndex]*m_Feedback>>8);
-	rROutput = RTemp - (m_pBuffers[1][m_BufferIndex]*m_Feedback>>8);
+	m_pBuffers[0][m_BufferIndex] = LInput;// + (rLOutput*m_Feedback>>8);
+	m_pBuffers[1][m_BufferIndex] = RInput;// + (rROutput*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------
-// File: dsp_combfilter.cpp
+// File: delay.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
 #include <framework/sound/soundserver.h>
-#include "dsp.h"
+#include "delay.h"
 
 using namespace NFramework;
 
@@ -14,38 +14,21 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CCombFilter::CCombFilter()
+CDelay::CDelay(int ms)
 {
 	m_BufferIndex = 0;
+	m_DelayMix = 64;
+	m_Feedback = 64;
+
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-//	SetDamp(0.25f);
-	SetFeedback(0.4f);
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CCombFilter::~CCombFilter()
-{
-	SafeArrayDelete(m_pBuffers[0]);
-	SafeArrayDelete(m_pBuffers[1]);
-}
-
-// ----------------------------------------------------------------
-// Name:		AllocateBuffers
-// Description: None
-// ----------------------------------------------------------------
-void CCombFilter::AllocateBuffers(fp32 ms)
-{
-	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime(ms);
+	// Allocate
+	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime( fp32(ms) );
 
 	if (ISoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
-		m_pBuffers[1] = 0x0;
 
 		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
 	}
@@ -54,19 +37,38 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);;
+		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
+		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CDelay::~CDelay()
+{
+	SafeArrayDelete(m_pBuffers[0]);
+	SafeArrayDelete(m_pBuffers[1]);
+}
+
+// ----------------------------------------------------------------
+// Name:		IsDone
+// Description: None
+// ----------------------------------------------------------------
+bool CDelay::IsDone(int Position, int Length)
+{
+	return false;//Position - m_Delay >= Length;
 }
 
 // ----------------------------------------------------------------
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
-void CCombFilter::Reset()
+void CDelay::Reset()
 {
 	m_BufferIndex = 0;
-
+	
 	if (m_pBuffers[0])
 		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
 	
@@ -78,11 +80,11 @@ void CCombFilter::Reset()
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CCombFilter::Process(int32 Input, int32 &rOutput)
+void CDelay::Process(int32 Input, int32 &rOutput)
 {
-	rOutput = m_pBuffers[0][m_BufferIndex];
-
-	m_pBuffers[0][m_BufferIndex] = Input + (rOutput*m_Feedback>>8);
+	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
+	rOutput = Input + BufferOutput;
+	m_pBuffers[0][m_BufferIndex] = (Input*m_DelayMix >> 8) + (BufferOutput*m_Feedback >> 8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
@@ -92,13 +94,16 @@ void CCombFilter::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CCombFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CDelay::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
 {
-	rLOutput = m_pBuffers[0][m_BufferIndex];
-	rROutput = m_pBuffers[1][m_BufferIndex];
+	int32 LBufferOutput = m_pBuffers[0][m_BufferIndex];
+	int32 RBufferOutput = m_pBuffers[1][m_BufferIndex];
 
-	m_pBuffers[0][m_BufferIndex] = LInput;// + (rLOutput*m_Feedback>>8);
-	m_pBuffers[1][m_BufferIndex] = RInput;// + (rROutput*m_Feedback>>8);
+	rLOutput = LInput + LBufferOutput;
+	rROutput = RInput + RBufferOutput;
+
+	m_pBuffers[0][m_BufferIndex] = (LInput*m_DelayMix >> 8) + (LBufferOutput*m_Feedback >> 8);
+	m_pBuffers[1][m_BufferIndex] = (RInput*m_DelayMix >> 8) + (RBufferOutput*m_Feedback >> 8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

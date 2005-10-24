@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------
-// File: dsp_lowpassfilter.cpp
+// File: lowpassfilter.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
 #include <framework/sound/soundserver.h>
-#include "dsp.h"
+#include "lowpassfilter.h"
 
 using namespace NFramework;
 

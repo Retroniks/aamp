@@ -5,20 +5,26 @@
         <group name="Sound">
 			<file name="soundserver.h"/>
 			<file name="soundserver.cpp"/>
+
 			<file name="mixer/config.h"/>
 			<file name="mixer/mixer.h"/>
 			<file name="mixer/mixer.cpp"/>
-			<file name="mixer/dsp.h"/>
-			<file name="mixer/dsp_delay.cpp"/>
-			<file name="mixer/dsp_reverb.cpp"/>
-			<file name="mixer/dsp_allpassfilter.cpp"/>
-			<file name="mixer/dsp_lowpassfilter.cpp"/>
-			<file name="mixer/dsp_combfilter.cpp"/>
+			<file name="mixer/mixereffect.h"/>
+			<file name="mixer/effects/lowpassfilter.h"/>
+			<file name="mixer/effects/lowpassfilter.cpp"/>
+			<file name="mixer/effects/delay.h"/>
+			<file name="mixer/effects/delay.cpp"/>
+			<file name="mixer/effects/reverb.h"/>
+			<file name="mixer/effects/reverb.cpp"/>
+			<file name="mixer/effects/allpassfilter.cpp"/>
+			<file name="mixer/effects/combfilter.cpp"/>
+
 			<file name="sample/wav.h"/>
    			<file name="sample/sample.h"/>
 			<file name="sample/sample.cpp"/>
 			<file name="sample/memorysample.cpp"/>
 			<file name="sample/streamsample.cpp"/>
+
    			<file name="module/module.h"/>
 			<file name="module/module.cpp"/>
 			<file name="module/module_mod.cpp"/>
@@ -37,15 +43,18 @@
 
 	<set name="sourcefiles">
 		<file name="soundserver.cpp"/>
+
 		<file name="mixer/mixer.cpp"/>
-		<file name="mixer/dsp_delay.cpp"/>
-		<file name="mixer/dsp_reverb.cpp"/>
-		<file name="mixer/dsp_allpassfilter.cpp"/>
-		<file name="mixer/dsp_lowpassfilter.cpp"/>
-		<file name="mixer/dsp_combfilter.cpp"/>
+		<file name="mixer/effects/lowpassfilter.cpp"/>
+		<file name="mixer/effects/delay.cpp"/>
+		<file name="mixer/effects/reverb.cpp"/>
+		<file name="mixer/effects/allpassfilter.cpp"/>
+		<file name="mixer/effects/combfilter.cpp"/>
+
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>
 		<file name="sample/streamsample.cpp"/>
+
 		<file name="module/module.cpp"/>
 		<file name="module/module_mod.cpp"/>
 		<file name="module/module_s3m.cpp"/>
@@ -53,6 +62,7 @@
 		<file name="module/module_load.cpp"/>
 		<file name="module/module_channel.cpp"/>
 		<file name="module/module_instrument.cpp"/>
+
 		<file name="portaudio/pa_lib.c"/>
 		<file name="portaudio/pa_unix_oss.c"/>
 		<file name="portaudio/pa_dsound.c"/>
