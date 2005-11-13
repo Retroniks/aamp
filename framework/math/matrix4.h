@@ -19,7 +19,7 @@ namespace NMath
 	//
 	// 4x4 Matrix
 	//
-	template <class T>
+	template <typename T>
 	class TMatrix4
 	{
 	public:
@@ -48,11 +48,11 @@ namespace NMath
 		}
 
 		//
-		TMatrix4(const TMatrix3<T> &Matrix)
+		explicit TMatrix4(const TMatrix3<T> &M)
 		{
 			for (int y = 0; y < 3; y++)
 				for (int x = 0; x < 3; x++)
-					k[y][x] = Matrix.k[y][x];
+					k[y][x] = M.k[y][x];
 
 			k[3][0] = k[3][1] = k[3][2] = k[2][3] = k[1][3] = k[0][3] = 0;
 			k[3][3] = 1;
@@ -113,6 +113,18 @@ namespace NMath
 		T* operator [](int32 i)
 		{
 			return k[i];
+		}
+
+		//
+		TMatrix3<T> To3x3() const
+		{
+			TMatrix3<T> M;
+
+			for (int y = 0; y < 3; y++)
+				for (int x = 0; x < 3; x++)
+					M.k[x][y] = k[x][y];
+
+			return M;
 		}
 
 		//

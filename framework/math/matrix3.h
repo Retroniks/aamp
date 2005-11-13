@@ -17,7 +17,7 @@ namespace NMath
 	//
 	// 3x3 Matrix
 	//
-	template <class T>
+	template <typename T>
 	class TMatrix3
 	{
 	public:

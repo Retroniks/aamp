@@ -185,21 +185,21 @@ bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, c
 	v = p - v0;
 	n = vec2(-(v1 - v0).y, (v1 - v0).x);
 
-	if (v.Dot(n) < -0.0001f)
+	if (v.Dot(n) < 0.0001f)
 		return false;
 
 	//
 	v = p - v1;
 	n = vec2(-(v2 - v1).y, (v2 - v1).x);
 
-	if (v.Dot(n) < -0.0001f)
+	if (v.Dot(n) < 0.0001f)
 		return false;
 
 	//
 	v = p - v2;
 	n = vec2(-(v0 - v2).y, (v0 - v2).x);
 
-	if (v.Dot(n) < -0.0001f)
+	if (v.Dot(n) < 0.0001f)
 		return false;
 
 	return true;

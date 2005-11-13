@@ -277,6 +277,7 @@ namespace NFramework
 		void						TexCoord(uint8,const ivec2 &);
 		void						TexCoord(uint8,const vec2 &);
 		void						TexCoord(uint8,const vec3 &);
+		void						TexCoord(uint8,const vec4 &);
 		void						TexCoord(uint8,int,int);
 		void						TexCoord(uint8,fp32,fp32);
 		void						TexCoord(uint8,fp32,fp32,fp32);

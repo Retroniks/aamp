@@ -57,6 +57,8 @@ namespace NMath
 		TVector4		UnitProject(const TVector4 &_Vector)								const	{ return _Vector * DotProduct(_Vector); }
 		TVector4		Project(const TVector4 &_Vector)									const	{ return _Vector * (DotProduct(_Vector) / _Vector.Length_Squared()); }
 
+		TVector3<T>		ToVector3()															const	{ return TVector3<T>(x,y,z); }
+
 		//
 		const TVector4& Normalize()
 		{
@@ -66,6 +68,18 @@ namespace NMath
 			y *= InvLength;
 			z *= InvLength;
 			w *= InvLength;
+
+			return *this;
+		}
+
+		//
+		const TVector4& NormalizeVec3()
+		{
+			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z);
+
+			x *= InvLength;
+			y *= InvLength;
+			z *= InvLength;
 
 			return *this;
 		}

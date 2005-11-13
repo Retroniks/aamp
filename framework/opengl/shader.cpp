@@ -70,8 +70,6 @@ void CShaderParameter::operator =(const mat4 &m)
 	g_pGLDevice->GLSL_SetUniform(m_hParam, m, false);
 }
 
-
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None

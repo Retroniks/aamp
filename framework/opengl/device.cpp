@@ -528,6 +528,11 @@ void CDevice::TexCoord(uint8 _TextureUnit,const vec3 &_TexCoord)
 	glMultiTexCoord3fARB(GL_TEXTURE0 + _TextureUnit,_TexCoord.x,_TexCoord.y,_TexCoord.z);
 }
 
+void CDevice::TexCoord(uint8 _TextureUnit,const vec4 &_TexCoord)
+{
+	glMultiTexCoord4fARB(GL_TEXTURE0 + _TextureUnit,_TexCoord.x,_TexCoord.y,_TexCoord.z,_TexCoord.w);
+}
+
 void CDevice::TexCoord(uint8 _TextureUnit, int _u, int _v)
 {
 	glMultiTexCoord2iARB(GL_TEXTURE0 + _TextureUnit,_u,_v);
