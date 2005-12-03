@@ -17,25 +17,27 @@ namespace NFramework
 		CFramebuffer();
 		~CFramebuffer();
 
-		bool	Create(int Width, int Height);
-		bool	Destroy();
+		bool		Create(int Width, int Height);
+		bool		Destroy();
 
-		void	Bind();
-		void	BindTexture();
-		void	Release();
+		void		Bind();
+		void		BindTexture();
+		void		Release();
+
+		bool		IsReady() const { return m_Ready; }
 
 	private:
-		bool	CheckStatus();
+		bool		CheckStatus();
 
-		bool	m_Ready;
+		bool		m_Ready;
 
-		int16	m_Width;
-		int16	m_Height;
+		int16		m_Width;
+		int16		m_Height;
 
-		uintr	m_hFrameBuffer;
-		uintr	m_hColorBuffer;
-		uintr	m_hDepthBuffer;
-		uintr	m_hStencilBuffer;
+		uintr		m_hFrameBuffer;
+		uintr		m_hColorBuffer;
+		uintr		m_hDepthBuffer;
+		uintr		m_hStencilBuffer;
 	};
 }
 

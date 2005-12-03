@@ -16,6 +16,15 @@ const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ----------------------------------------------------------------
+// Name:		ComputeNormal
+// Description: None
+// ----------------------------------------------------------------
+vec3 NMath::ComputeNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
+{
+	return CrossProduct(v1 - v0, v2 - v0).Normalize();
+}
+
+// ----------------------------------------------------------------
 // Name:		ComputeBarycentricCoordinates
 // Description: None
 // ----------------------------------------------------------------
@@ -35,49 +44,38 @@ bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const 
 	w2 = (h.y * b.x - h.x * b.y) / j;
 	w0 = 1.0f - w1 - w2;
 
-	if (w0 < 0 || w1 < 0 || w2 < 0)
+	if (w0 < -0.0001f || w1 < -0.0001f || w2 < -0.0001f)
 		return false;
 
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Name:		TriangleNormal
+// Name:		ComputeSphericalCoordinate
 // Description: None
 // ----------------------------------------------------------------
-vec3 NMath::TriangleNormal(const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2)
+vec3 NMath::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
-	return CrossProduct(_Vertex1 - _Vertex0, _Vertex2 - _Vertex0).Normalize();
+	fp32 SinPhi = NFoo::sin(Phi);
+
+	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::cos(Phi), Radius * NFoo::sin(Theta) * SinPhi);
 }
 
-// ----------------------------------------------------------------
-// Name:		SphericalCoord
-// Description: None
-// ----------------------------------------------------------------
-vec3 NMath::SphericalCoord(fp32 _Radius, fp32 _Phi, fp32 _Theta)
-{
-	fp32 SinPhi = NFoo::sin(_Phi);
-
-	return vec3(_Radius * NFoo::cos(_Theta) * SinPhi, 
-							_Radius * NFoo::cos(_Phi), 
-							_Radius * NFoo::sin(_Theta) * SinPhi);
-}
-
+/*
 // ----------------------------------------------------------------
 // Name:		RandomSphereCoords
 // Description: None
 // ----------------------------------------------------------------
-void NMath::RandomSphereCoords(vec3 &_Vector, fp32 _Radius)
+vec3 NMath::RandomSphereCoords(fp32 Radius)
 {
 	fp32 Phi	= PI * NFoo::RandomFloat32();
 	fp32 Theta	= 2.0f * PI * NFoo::RandomFloat32();
 	fp32 SinPhi = NFoo::sin(Phi);
-	_Radius		= (_Radius - 0.01f) * NFoo::RandomFloat32() + 0.01f;
+	Radius		= (Radius - 0.01f) * NFoo::RandomFloat32() + 0.01f;
 
-	_Vector.x = _Radius * NFoo::cos(Theta) * SinPhi;
-	_Vector.y = _Radius * NFoo::sin(Theta) * SinPhi;
-	_Vector.z = _Radius * NFoo::cos(Phi);
+	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::sin(Theta) * SinPhi, Radius * NFoo::cos(Phi));
 }
+*/
 
 // ----------------------------------------------------------------
 // Name:		ClosestPointOnLine
@@ -131,22 +129,13 @@ vec3 NMath::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, co
 // Name:		ClosestPointOnPlane
 // Description: None
 // ----------------------------------------------------------------
-vec3 NMath::ClosestPointOnPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal)
+vec3 NMath::ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal)
 {
-	vec3 u = _Point - _PlaneOrigin;
+	vec3 u = Point - PlaneOrigin;
 
-	return _PlaneOrigin + u - u.UnitProject(_PlaneNormal);
+	return PlaneOrigin + u - u.UnitProject(PlaneNormal);
 }
-
-// ----------------------------------------------------------------
-// Name:		PointInFrontOfPlane
-// Description: None
-// ----------------------------------------------------------------
-bool NMath::PointInFrontOfPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal)
-{
-	return _PlaneNormal.Dot(_Point - _PlaneOrigin) >= 0;
-}
-
+/*
 // ----------------------------------------------------------------
 // Name:		PointOnLine
 // Description: Check if a point lies on a line
@@ -172,12 +161,13 @@ bool NMath::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const v
 
 	return true;
 }
+*/
 
 // ----------------------------------------------------------------
 // Name:		PointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
-bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2)
+bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon)
 {
 	vec2 n, v;
 
@@ -185,21 +175,21 @@ bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, c
 	v = p - v0;
 	n = vec2(-(v1 - v0).y, (v1 - v0).x);
 
-	if (v.Dot(n) < 0.0001f)
+	if (v.Dot(n) < Epsilon)
 		return false;
 
 	//
 	v = p - v1;
 	n = vec2(-(v2 - v1).y, (v2 - v1).x);
 
-	if (v.Dot(n) < 0.0001f)
+	if (v.Dot(n) < Epsilon)
 		return false;
 
 	//
 	v = p - v2;
 	n = vec2(-(v0 - v2).y, (v0 - v2).x);
 
-	if (v.Dot(n) < 0.0001f)
+	if (v.Dot(n) < Epsilon)
 		return false;
 
 	return true;
@@ -209,31 +199,62 @@ bool NMath::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, c
 // Name:		PointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
-bool NMath::PointInsideTriangle(const vec3 &_Point, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2, const vec3 &_Normal)
+bool NMath::PointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon)
 {
-	vec3 EdgeNormal, Vect;
+	vec3 v, EdgeNormal;
 
-	Vect		= _Point - _Vertex0;
-	EdgeNormal	= NMath::CrossProduct(_Normal, _Vertex1 - _Vertex0);
+	v = p - v0;
+	EdgeNormal = CrossProduct(n, v1 - v0);
 
-	if (Vect.Dot(EdgeNormal) < -0.0001f)
+	if (v.Dot(EdgeNormal) < Epsilon)
 		return false;
 
-	Vect		= _Point - _Vertex1;
-	EdgeNormal	= NMath::CrossProduct(_Normal, _Vertex2 - _Vertex1);
+	v = p - v1;
+	EdgeNormal = CrossProduct(n, v2 - v1);
 
-	if (Vect.Dot(EdgeNormal) < -0.0001f)
+	if (v.Dot(EdgeNormal) < Epsilon)
 		return false;
 
-	Vect		= _Point - _Vertex2;
-	EdgeNormal	= NMath::CrossProduct(_Normal, _Vertex0 - _Vertex2);
+	v = p - v2;
+	EdgeNormal = CrossProduct(n, v0 - v2);
 
-	if (Vect.Dot(EdgeNormal) < -0.0001f)
+	if (v.Dot(EdgeNormal) < Epsilon)
 		return false;
 
 	return true;
 }
 
+// ----------------------------------------------------------------
+// Name:		PointInsideTriangle
+// Description: Check if a point lies inside a triangle
+// ----------------------------------------------------------------
+bool NMath::LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1)
+{
+	fp32 u,n = (e1.y - s1.y)*(e0.x - s0.x) - (e1.x - s1.x)*(e0.y - s0.y);
+
+	if (Abs(n) < 0.00001f)
+		return false;
+
+	u = ((e1.x - s1.x)*(s0.y - s1.y) - (e1.y - s1.y)*(s0.x - s1.x)) / n;
+
+	if (u >= 0 && u <= 1)
+		return true;
+
+	u = ((e0.x - s0.x)*(s0.y - s1.y) - (e0.y - s0.y)*(s0.x - s1.x)) / n;
+
+	if (u >= 0 && u <= 1)
+		return true;
+
+	return false;
+}
+
+
+
+
+
+
+
+#ifdef FOOBAR
 // ----------------------------------------------------------------
 // Name:		PointInsidePolygon
 // Description: Check if a point lies inside a polygon
@@ -700,7 +721,7 @@ bool NMath::SphereSphereIntersectionTest(const vec3 &_Sphere1Center, fp32 _Spher
 // ----------------------------------------------------------------
 bool NMath::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32 _BoxYSize, fp32 _BoxZSize, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2)
 {
-	/*======================== X-tests ========================*/
+	//======================== X-tests ========================
 	#define AXISTEST_X01(a,  b,  fa,  fb)							    \
 		p0 = a*v0.y - b*v0.z;										\
 		p2 = a*v2.y - b*v2.z;										\
@@ -715,7 +736,7 @@ bool NMath::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32
 		rad = fa * _BoxYSize + fb * _BoxZSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-	/*======================== Y-tests ========================*/
+	//======================== Y-tests ========================
 	#define AXISTEST_Y02(a,  b,  fa,  fb)								\
 		p0 = -a*v0.x + b*v0.z;										\
 		p2 = -a*v2.x + b*v2.z;										\
@@ -730,7 +751,7 @@ bool NMath::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32
 		rad = fa * _BoxXSize + fb * _BoxZSize;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-	/*======================== Z-tests ========================*/
+	//======================== Z-tests ========================
 	#define AXISTEST_Z12(a,  b,  fa,  fb)								\
 		p1 = a*v1.x - b*v1.y;										\
 		p2 = a*v2.x - b*v2.y;										\
@@ -758,8 +779,6 @@ bool NMath::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32
 	e1 = v2 - v1;
 	e2 = v0 - v2;
 
-	/* Bullet 3:  */
-	/*  test the 9 tests first (this was faster) */
 	fex = NMath::Abs(e0.x);
 	fey = NMath::Abs(e0.y);
 	fez = NMath::Abs(e0.z);
@@ -851,3 +870,4 @@ bool NMath::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32
 
 	return false;
 }
+#endif

@@ -14,36 +14,17 @@
 
 namespace NMath
 {
+	vec3	ComputeNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 	bool	ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2);
+	vec3	ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);
 
-	//
-	vec3	TriangleNormal(const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2);
-	vec3	SphericalCoord(fp32 _Radius, fp32 _Phi, fp32 _Theta);
-	void	RandomSphereCoords(vec3 &_vector, fp32 _Radius);
+	vec2	ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint);
+	vec3	ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, const vec3 &LineEndPoint);
+	vec3	ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal);
+	bool	PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon);
+	bool	PointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon);
 
-	vec2	ClosestPointOnLine(const vec2 &_Point, const vec2 &_LineStartPoint, const vec2 &_LineEndPoint);
-	vec3	ClosestPointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint);
-	vec3	ClosestPointOnPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal);
-	bool	PointInFrontOfPlane(const vec3 &_Point, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal);
-	bool	PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint);
-	bool	PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2);
-	bool	PointInsideTriangle(const vec3 &_Point, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal);
-	bool	PointInsidePolygon(const vec3 &_Point, int32 _NumVertices, const vec3 _aVertices[], const vec3 &_Normal);
-
-	// Intersection Tests
-	bool	PointBoxIntersectionTest(const vec3 &_Point, const vec3 &_boxCenter, float _boxWidth, float _boxHeight, float _boxDepth);
-	bool	LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal, vec3 &_rIntersecionPoint);
-	bool	LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal, vec3 &_rIntersecionPoint, fp32 &_rWeight);
-	bool	LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal);
-	bool	LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_LightDirection, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal);
-	bool	LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal, vec3 &_rIntersecionPoint);
-	bool	LineCubeInsersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_CubeCenter, float _CubeSize);
-	bool	SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, float _SphereRadius, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, vec3 &_IntersectionNormal, float &_Distance);
-	bool	SphereTriIntersectionTest(const vec3 &_SphereCenter, float _SphereRadius, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2, const vec3 &_Normal, vec3 &_rIntersectionNormal, float &_Distance);
-	bool	SphereBoxIntersectionTest(const vec3 &_SphereCenter, float _SphereRadius, const vec3 &_boxCenter, float _boxWidth, float _boxHeight, float _boxDepth);
-	bool	SphereCubeIntersectionTest(const vec3 &_SphereCenter, float _SphereRadius, const vec3 &_CubeCenter, float _CubeSize);
-	bool	SphereSphereIntersectionTest(const vec3 &_Sphere1Center, float _Sphere1Radius, const vec3 &_Sphere2Center, float _Sphere2Radius);
-	bool	BoxFaceIntersectionTest(const vec3 &_boxCenter, float _boxWidth, float _boxHeight, float _boxDepth, const vec3 &_vertex0, const vec3 &_vertex1, const vec3 &_vertex2);
+	bool	LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1);
 
 	// ----------------------------------------------------------------
 	// Name:		CrossProduct
