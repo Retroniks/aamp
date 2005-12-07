@@ -315,10 +315,10 @@ void CTexture::Bind() const
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::Bind(int _Unit) const
+void CTexture::Bind(int Unit) const
 {
-	g_pGLDevice->Texture_SetActiveUnit(_Unit);
-	g_pGLDevice->Texture_Bind(m_Target,m_hTexture);
+	g_pGLDevice->Texture_SetActiveUnit(Unit);
+	g_pGLDevice->Texture_Bind(m_Target, m_hTexture);
 }
 
 // ----------------------------------------------------------------

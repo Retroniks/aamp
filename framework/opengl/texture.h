@@ -26,7 +26,7 @@ namespace NFramework
 	public:
 		virtual ~ITexture() { }
 		virtual void 	Bind() const pure;
-		virtual void	Bind(int _Unit) const pure;
+		virtual void	Bind(int Unit) const pure;
 //		virtual ivec3	Size() const pure;
 	};
 
@@ -80,7 +80,7 @@ namespace NFramework
 
 		void			SetTarget(uintr);
 		void			Create();
-		bool			Create(int _Width, int _Height, int _Format);
+		bool			Create(int Width, int Height, int Format);
 		bool			Create(NFoo::CInputStream &,			bool _GenMipmaps = false);
 		bool			Create(const NFoo::CImage &_Image,		bool _GenMipmaps = false);
 		bool			Create(const class CString &_Filename,	bool _GenMipmaps = false);
@@ -100,8 +100,8 @@ namespace NFramework
 		void			Bind()			const;
 		void			Bind(int)		const;
 //		ivec3			Size()			const	{ return ivec3(m_Width, m_Height, 0); }
-		intr			Width()			const	{ return m_Width;			}
-		intr			Height()		const	{ return m_Height;			}
+		intr			GetWidth()		const	{ return m_Width;			}
+		intr			GetHeight()		const	{ return m_Height;			}
 
 	private:
 		uintr			ChooseInternalFormat(const NFoo::CImage &);

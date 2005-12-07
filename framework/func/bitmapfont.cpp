@@ -35,26 +35,26 @@ CBitmapFont::~CBitmapFont()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, int _Spacing, int _YOffset)
+bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int Spacing, int YOffset)
 {
 	if (m_Ready)
 		Clear();
 
 	m_FontSet.SetTarget(ETextureRect);
 
-	if (!m_FontSet.Create(_pFilename))
+	if (!m_FontSet.Create(pFilename))
 		return false;
 
-	if (m_FontSet.Width() % _CharWidth || m_FontSet.Height() % _CharHeight)
+	if (m_FontSet.GetWidth() % CharWidth || m_FontSet.GetHeight() % CharHeight)
 		return false;
 
-	m_Spacing		= _Spacing;
-	m_CharWidth		= _CharWidth;
-	m_CharHeight	= _CharHeight;
+	m_Spacing		= Spacing;
+	m_CharWidth		= CharWidth;
+	m_CharHeight	= CharHeight;
 	m_FontList		= g_pGLDevice->DisplayList_CreateHandles(256);
 
-	int CharCountX = m_FontSet.Width() / _CharWidth;
-	int CharCountY = m_FontSet.Height() / _CharHeight;
+	int CharCountX = m_FontSet.GetWidth() / CharWidth;
+	int CharCountY = m_FontSet.GetHeight() / CharHeight;
 
 	g_pGLDevice->PushMatrix();
 
@@ -68,16 +68,16 @@ bool CBitmapFont::Load(const char *_pFilename, int _CharWidth, int _CharHeight, 
 
 			g_pGLDevice->Begin(EPrimitive_Quads);
 				g_pGLDevice->TexCoord(0, u, v);
-				g_pGLDevice->Vertex(0, _YOffset);
+				g_pGLDevice->Vertex(0, YOffset);
 
 				g_pGLDevice->TexCoord(0, u, v + m_CharHeight);
-				g_pGLDevice->Vertex(0, _YOffset + _CharHeight);
+				g_pGLDevice->Vertex(0, YOffset + CharHeight);
 
 				g_pGLDevice->TexCoord(0, u + m_CharWidth, v + m_CharHeight);
-				g_pGLDevice->Vertex(_CharWidth, _YOffset + _CharHeight);
+				g_pGLDevice->Vertex(CharWidth, YOffset + CharHeight);
 
 				g_pGLDevice->TexCoord(0, u + m_CharWidth, v);
-				g_pGLDevice->Vertex(_CharWidth, _YOffset);
+				g_pGLDevice->Vertex(CharWidth, YOffset);
 			g_pGLDevice->End();
 
 			g_pGLDevice->Translate(m_Spacing, 0, 0);
@@ -125,26 +125,26 @@ void CBitmapFont::Bind()
 // Name:		Print
 // Description: None
 // ----------------------------------------------------------------
-void CBitmapFont::Print(int _x, int _y, const CString &_Line) const
+void CBitmapFont::Print(int x, int y, const CString &Line) const
 {
-	Print(_x, _y, _Line.CStr());
+	Print(x, y, Line.CStr());
 }
 
 // ----------------------------------------------------------------
 // Name:		Print
 // Description: None
 // ----------------------------------------------------------------
-void CBitmapFont::Print(int _x, int _y, const char *_pFormat, ...) const
+void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 {
-	if (!_pFormat || !*_pFormat)
+	if (!pFormat || !*pFormat)
 		return;
 
 	int8 Buffer[1024];
-	NFoo::StringCFormatArgList(Buffer, &_pFormat);
+	NFoo::StringCFormatArgList(Buffer, &pFormat);
 
 	g_pGLDevice->PushMatrix();
 	g_pGLDevice->LoadIdentityMatrix();
-	g_pGLDevice->Translate(_x, _y, 0);
+	g_pGLDevice->Translate(x, y, 0);
 	g_pGLDevice->PushAttrib(EListBit);
 	g_pGLDevice->DisplayList_SetBase(m_FontList);
 	g_pGLDevice->DisplayList_Call(NFoo::StringLength(Buffer), EUnsignedByte, (uint8 *)Buffer);
