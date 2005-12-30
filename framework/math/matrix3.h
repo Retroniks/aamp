@@ -175,8 +175,8 @@ namespace NMath
 
 		T*			LinearAddress()																		{ return &k[0][0]; }
 		const T*	LinearAddress()																const	{ return &k[0][0]; }
-		TVector3<T> GetRow(int _Index)															const	{ return TVector3<T>(k[_Index][0], k[_Index][1], k[_Index][2]);	}
-		TVector3<T> GetColumn(int _Index)														const	{ return TVector3<T>(k[0][_Index], k[1][_Index], k[2][_Index]);	}
+		TVector3<T> GetRow(int i)																const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
+		TVector3<T> GetColumn(int i)															const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
 		TVector3<T> GetDirection()																const	{ return GetRow(0); }
 
 		static TMatrix3 Identity;

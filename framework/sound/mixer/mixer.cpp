@@ -130,7 +130,7 @@ void CMixerChannel::EnableRetrigRamping()
 	}
 }
 
-#endif ENABLE_RAMPING
+#endif
 
 // ----------------------------------------------------------------
 // Name:		None

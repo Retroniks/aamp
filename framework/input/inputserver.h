@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_INPUTSERVER_
-#define _FRAMEWORK_INPUTSERVER_
+#ifndef FRAMEWORK_INPUTSERVER
+#define FRAMEWORK_INPUTSERVER
 
 #include <foo/func/classregistry.h>
 
@@ -117,4 +117,4 @@ namespace NFramework
 	};
 }
 
-#endif _FRAMEWORK_INPUTSERVER_
+#endif
