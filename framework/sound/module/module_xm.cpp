@@ -33,7 +33,7 @@ class CXMFormat : public CModuleFormat
 {
 public:
 	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *_pModuleInfo);
+	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *pModuleInfo);
 
 private:
 	static NFoo::CMime ms_Mime;
@@ -47,9 +47,9 @@ MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
 // Name:		CanHandle
 // Description: None
 // ----------------------------------------------------------------
-bool CXMFormat::CanHandle(const NFoo::CMime &_Mime)
+bool CXMFormat::CanHandle(const NFoo::CMime &Mime)
 {
-	if (_Mime == ms_Mime)
+	if (Mime == ms_Mime)
 		return true;
 
 	return false;
@@ -59,85 +59,85 @@ bool CXMFormat::CanHandle(const NFoo::CMime &_Mime)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CXMFormat::Load(NFoo::CInputStream &_rStream, CModule &_rModule, CModuleInfo *_pModuleInfo)
+bool CXMFormat::Load(NFoo::CInputStream &rStream, CModule &_rModule, CModuleInfo *pModuleInfo)
 {
-	return _rModule.LoadXM(_rStream, _pModuleInfo);
+	return _rModule.LoadXM(rStream, pModuleInfo);
 }
 
 // ----------------------------------------------------------------
 // Name:		TranslateEffects
 // Description: None
 // ----------------------------------------------------------------
-static void TranslateEffects(CModule::CNote &_rNote)
+static void TranslateEffects(CModule::CNote &rNote)
 {
-	if (_rNote.m_Effect == 0 && _rNote.m_EffectParam == 0)
-		_rNote.m_Effect = -1;
+	if (rNote.m_Effect == 0 && rNote.m_EffectParam == 0)
+		rNote.m_Effect = -1;
 
 	// Volume column
-	uint8 VolumeColumn = _rNote.m_ExtEffect;
+	uint8 VolumeColumn = rNote.m_ExtEffect;
 
 	if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
 	{
-		_rNote.m_ExtEffect = CModule::EExtEffect_SetVolume;
-		_rNote.m_ExtEffectParam = VolumeColumn - 0x10;
+		rNote.m_ExtEffect = CModule::EExtEffect_SetVolume;
+		rNote.m_ExtEffectParam = VolumeColumn - 0x10;
 	}
 	else
 	{
 		switch (VolumeColumn >> 4)
 		{
 			case 0x0:
-				_rNote.m_ExtEffect = -1;
-				_rNote.m_ExtEffectParam = 0;
+				rNote.m_ExtEffect = -1;
+				rNote.m_ExtEffectParam = 0;
 				break;
 
 			case 0x6:
-				_rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideDown;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideDown;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0x7:
-				_rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideUp;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_VolumeSlideUp;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0x8:
-				_rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideDown;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideDown;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0x9:
-				_rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideUp;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_FineVolumeSlideUp;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0xA:
-				_rNote.m_ExtEffect = CModule::EExtEffect_SetVibratoSpeed;
-				_rNote.m_ExtEffectParam = (VolumeColumn & 0xF);
+				rNote.m_ExtEffect = CModule::EExtEffect_SetVibratoSpeed;
+				rNote.m_ExtEffectParam = (VolumeColumn & 0xF);
 				break;
 
 			case 0xB:
-				_rNote.m_ExtEffect = CModule::EExtEffect_Vibrato;
-				_rNote.m_ExtEffectParam = (VolumeColumn & 0xF);
+				rNote.m_ExtEffect = CModule::EExtEffect_Vibrato;
+				rNote.m_ExtEffectParam = (VolumeColumn & 0xF);
 				break;
 
 			case 0xC:
-				_rNote.m_ExtEffect = CModule::EExtEffect_SetPan;
-				_rNote.m_ExtEffectParam = (VolumeColumn & 0xF) * 255 / 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_SetPan;
+				rNote.m_ExtEffectParam = (VolumeColumn & 0xF) * 255 / 0xF;
 				break;
 
 			case 0xD:
-				_rNote.m_ExtEffect = CModule::EExtEffect_PanSlideLeft;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_PanSlideLeft;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0xE:
-				_rNote.m_ExtEffect = CModule::EExtEffect_PanSlideRight;
-				_rNote.m_ExtEffectParam = VolumeColumn & 0xF;
+				rNote.m_ExtEffect = CModule::EExtEffect_PanSlideRight;
+				rNote.m_ExtEffectParam = VolumeColumn & 0xF;
 				break;
 
 			case 0xF:
-				_rNote.m_ExtEffect = CModule::EExtEffect_PortaNote;
-				_rNote.m_ExtEffectParam = (VolumeColumn & 0xF) << 4;
+				rNote.m_ExtEffect = CModule::EExtEffect_PortaNote;
+				rNote.m_ExtEffectParam = (VolumeColumn & 0xF) << 4;
 				break;
 
 			default:
@@ -146,205 +146,205 @@ static void TranslateEffects(CModule::CNote &_rNote)
 	}
 
 	// Effect column
-	switch (_rNote.m_Effect)
+	switch (rNote.m_Effect)
 	{
 		case -1:
 			break;
 
 		case 0x0:
-			_rNote.m_Effect = CModule::EEffect_Arpeggio;
+			rNote.m_Effect = CModule::EEffect_Arpeggio;
 			break;
 
 		case 0x1:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_PortaUp;
+			rNote.m_Effect = CModule::EEffect_PortaUp;
 			break;
 
 		case 0x2:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_PortaDown;
+			rNote.m_Effect = CModule::EEffect_PortaDown;
 			break;
 
 		case 0x3:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_PortaNote)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_PortaNote;
+			rNote.m_Effect = CModule::EEffect_PortaNote;
 			break;
 
         case 0x4:
-			_rNote.m_Effect = CModule::EEffect_Vibrato;
+			rNote.m_Effect = CModule::EEffect_Vibrato;
 			break;
 
 		case 0x5:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
-				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
+			rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
 			break;
 
 		case 0x6:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
-				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
+			rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
 			break;
 
 		case 0x7:
-			_rNote.m_Effect = CModule::EEffect_Tremolo;
+			rNote.m_Effect = CModule::EEffect_Tremolo;
 			break;
 
 		case 0x8:
-			_rNote.m_Effect = CModule::EEffect_SetPan;
+			rNote.m_Effect = CModule::EEffect_SetPan;
 			break;
 
 		case 0x9:
-			_rNote.m_Effect = CModule::EEffect_SampleOffset;
+			rNote.m_Effect = CModule::EEffect_SampleOffset;
 			break;
 
 		case 0xA:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
-				_rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideDown ||
+				rNote.m_ExtEffect == CModule::EExtEffect_VolumeSlideUp)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_VolumeSlide;
+			rNote.m_Effect = CModule::EEffect_VolumeSlide;
 			break;
 
 		case 0xB:
-			_rNote.m_Effect = CModule::EEffect_PatternJump;
+			rNote.m_Effect = CModule::EEffect_PatternJump;
 			break;
 
 		case 0xC:
-			_rNote.m_Effect = CModule::EEffect_SetVolume;
+			rNote.m_Effect = CModule::EEffect_SetVolume;
 			break;
 
 		case 0xD:
-			_rNote.m_Effect = CModule::EEffect_PatternBreak;
+			rNote.m_Effect = CModule::EEffect_PatternBreak;
 			break;
 
 		case 0xE:
-			switch (_rNote.EffectParam0())
+			switch (rNote.EffectParam0())
 			{
 				case 0x0:
-					_rNote.m_Effect = -1;
+					rNote.m_Effect = -1;
 					break;
 
 				case 0x1:
-					_rNote.m_Effect = CModule::EEffect_FinePortaUp;
+					rNote.m_Effect = CModule::EEffect_FinePortaUp;
 					break;
 
 				case 0x2:
-					_rNote.m_Effect = CModule::EEffect_FinePortaDown;
+					rNote.m_Effect = CModule::EEffect_FinePortaDown;
 					break;
 
 				case 0x5:
-					_rNote.m_Effect = CModule::EEffect_SetFineTune;
+					rNote.m_Effect = CModule::EEffect_SetFineTune;
 					break;
 
 				case 0x6:
-					_rNote.m_Effect = CModule::EEffect_PatternRepeat;
+					rNote.m_Effect = CModule::EEffect_PatternRepeat;
 					break;
 
 				case 0x9:
-					_rNote.m_Effect = CModule::EEffect_Retrig;
+					rNote.m_Effect = CModule::EEffect_Retrig;
 					break;
 
 				case 0xA:
-					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
+					rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
 					break;
 
 				case 0xB:
-					_rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
+					rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
 					break;
 
 				case 0xC:
-					_rNote.m_Effect = CModule::EEffect_NoteCut;
+					rNote.m_Effect = CModule::EEffect_NoteCut;
 					break;
 
 				case 0xD:
-					if ((_rNote.m_EffectParam & 0xF) > 0)
-						_rNote.m_Effect = CModule::EEffect_NoteDelay;
+					if ((rNote.m_EffectParam & 0xF) > 0)
+						rNote.m_Effect = CModule::EEffect_NoteDelay;
 					else
-						_rNote.m_Effect = -1;
+						rNote.m_Effect = -1;
 					break;
 
 				case 0xE:
-					_rNote.m_Effect = CModule::EEffect_PatternDelay;
+					rNote.m_Effect = CModule::EEffect_PatternDelay;
 					break;
 
 				default:
-					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", _rNote.m_Effect, _rNote.EffectParam0());
-					_rNote.m_Effect = -1;
+					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", rNote.m_Effect, rNote.EffectParam0());
+					rNote.m_Effect = -1;
 			}
 
-			_rNote.m_EffectParam &= 0xF;
+			rNote.m_EffectParam &= 0xF;
 			break;
 
 		case 0xF:
-			if (_rNote.m_EffectParam <= 0x1F)
+			if (rNote.m_EffectParam <= 0x1F)
 			{
-				if (_rNote.m_EffectParam > 0)
-					_rNote.m_Effect = CModule::EEffect_SetSpeed;
+				if (rNote.m_EffectParam > 0)
+					rNote.m_Effect = CModule::EEffect_SetSpeed;
 				else
-					_rNote.m_Effect = -1;
+					rNote.m_Effect = -1;
 			}
 			else
-				_rNote.m_Effect = CModule::EEffect_SetTempo;
+				rNote.m_Effect = CModule::EEffect_SetTempo;
 			break;
 
 		case 0x10:
-			_rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
+			rNote.m_Effect = CModule::EEffect_SetGlobalVolume;
 			break;
 
 		case 0x11:
-			_rNote.m_Effect = CModule::EEffect_GlobalVolumeSlide;
+			rNote.m_Effect = CModule::EEffect_GlobalVolumeSlide;
 			break;
 
 		case 0x14:
-			_rNote.m_Effect = CModule::EEffect_KeyOff;
+			rNote.m_Effect = CModule::EEffect_KeyOff;
 			break;
 
 		case 0x15:
-			_rNote.m_Effect = CModule::EEffect_SetEnvelopePosition;
+			rNote.m_Effect = CModule::EEffect_SetEnvelopePosition;
 			break;
 
 		case 0x19:
-			if (_rNote.m_ExtEffect == CModule::EExtEffect_SetPan ||
-				_rNote.m_ExtEffect == CModule::EExtEffect_PanSlideLeft ||
-				_rNote.m_ExtEffect == CModule::EExtEffect_PanSlideRight)
+			if (rNote.m_ExtEffect == CModule::EExtEffect_SetPan ||
+				rNote.m_ExtEffect == CModule::EExtEffect_PanSlideLeft ||
+				rNote.m_ExtEffect == CModule::EExtEffect_PanSlideRight)
 				CLog::Write("DEBUG: illegal effect combination\n");
 
-			_rNote.m_Effect = CModule::EEffect_PanSlide;
+			rNote.m_Effect = CModule::EEffect_PanSlide;
 			break;
 
 		case 0x1B:
-			_rNote.m_Effect = CModule::EEffect_MultiRetrig;
+			rNote.m_Effect = CModule::EEffect_MultiRetrig;
 			break;
 
 		case 0x21:
-			switch (_rNote.EffectParam0())
+			switch (rNote.EffectParam0())
 			{
 				case 0x1:
-					_rNote.m_Effect = CModule::EEffect_ExtraFinePortaUp;
+					rNote.m_Effect = CModule::EEffect_ExtraFinePortaUp;
 					break;
 
 				case 0x2:
-					_rNote.m_Effect = CModule::EEffect_ExtraFinePortaDown;
+					rNote.m_Effect = CModule::EEffect_ExtraFinePortaDown;
 					break;
 			}
 
-			_rNote.m_EffectParam &= 0xF;
+			rNote.m_EffectParam &= 0xF;
 			break;
 
 		default:
-			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", _rNote.m_Effect);
-			_rNote.m_Effect = -1;
+			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", rNote.m_Effect);
+			rNote.m_Effect = -1;
 	}
 }
 
@@ -352,14 +352,14 @@ static void TranslateEffects(CModule::CNote &_rNote)
 // Name:		ConvertDeltaToPCM
 // Description: None
 // ----------------------------------------------------------------
-static void ConvertDeltaToPCM(CModule::CSample *_pSample)
+static void ConvertDeltaToPCM(CModule::CSample *pSample)
 {
 	int16 PCM = 0;
 
-	for (int i = 0; i < _pSample->m_DataLength; i++)
+	for (int i = 0; i < pSample->m_DataLength; i++)
 	{
-		PCM += _pSample->m_pData[i];
-		_pSample->m_pData[i] = PCM;
+		PCM += pSample->m_pData[i];
+		pSample->m_pData[i] = PCM;
 	}
 }
 
@@ -417,29 +417,29 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int NumPoints, NMath::TVector2<
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPattern, int _NumChannels)
+static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint16 PatternLength;
 	uint16 PatternDataSize;
 
-	_rStream.ReadLE(PatternHeaderSize);
-	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
-	_rStream.ReadLE(PatternLength);
-	_rStream.ReadLE(PatternDataSize);
+	rStream.ReadLE(PatternHeaderSize);
+	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	rStream.ReadLE(PatternLength);
+	rStream.ReadLE(PatternDataSize);
 
 	if (PatternLength > 256)
 		return false;
 
-	_rPattern.m_Length = PatternLength;
-	_rPattern.m_Notes.SetLength(PatternLength * _NumChannels);
+	rPattern.m_Length = PatternLength;
+	rPattern.m_Notes.SetLength(PatternLength * NumChannels);
 
 	if (PatternDataSize > 0)
 	{
-		for (int j = 0; j < _rPattern.m_Notes.Length(); j++)
+		for (int j = 0; j < rPattern.m_Notes.Length(); j++)
 		{
 			uint8 Data;
-			CModule::CNote &rNote = _rPattern.m_Notes[j];
+			CModule::CNote &rNote = rPattern.m_Notes[j];
 
 			int Note		= -1;
 			int Instrument	= -1;
@@ -447,28 +447,28 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 			int Effect		= 0;
 			int EffectParam = 0;
 
-			_rStream.ReadLE(Data);
+			rStream.ReadLE(Data);
 
 			if (Data & 0x80)
 			{
 				if (Data & 1)
-					Note = _rStream.ReadLE<uint8>() - 1;
+					Note = rStream.ReadLE<uint8>() - 1;
 				if (Data & 2)
-					Instrument = _rStream.ReadLE<uint8>() - 1;
+					Instrument = rStream.ReadLE<uint8>() - 1;
 				if (Data & 4)
-					Volume = _rStream.ReadLE<uint8>();
+					Volume = rStream.ReadLE<uint8>();
 				if (Data & 8)
-					Effect = _rStream.ReadLE<uint8>();
+					Effect = rStream.ReadLE<uint8>();
 				if (Data & 16)
-					EffectParam = _rStream.ReadLE<uint8>();
+					EffectParam = rStream.ReadLE<uint8>();
 			}
 			else
 			{
 				Note = Data - 1;
-				Instrument = _rStream.ReadLE<uint8>() - 1;
-				Volume = _rStream.ReadLE<uint8>();
-				Effect = _rStream.ReadLE<uint8>();
-				EffectParam = _rStream.ReadLE<uint8>();
+				Instrument = rStream.ReadLE<uint8>() - 1;
+				Volume = rStream.ReadLE<uint8>();
+				Effect = rStream.ReadLE<uint8>();
+				EffectParam = rStream.ReadLE<uint8>();
 			}
 
 			// Key Off
@@ -490,11 +490,11 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 	}
 	else
 	{
-		for (int i = 0; i < _rPattern.m_Notes.Length(); i++)
+		for (int i = 0; i < rPattern.m_Notes.Length(); i++)
 		{
-			_rPattern.m_Notes[i].m_Note = -1;
-			_rPattern.m_Notes[i].m_iInstrument = -1;
-			_rPattern.m_Notes[i].m_Effect = -1;
+			rPattern.m_Notes[i].m_Note = -1;
+			rPattern.m_Notes[i].m_iInstrument = -1;
+			rPattern.m_Notes[i].m_Effect = -1;
 		}
 	}
 
@@ -505,17 +505,17 @@ static bool LoadPattern(NFoo::CInputStream &_rStream, CModule::CPattern &_rPatte
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
+static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[23] = { 0 };
 	int16	NumSamples = 0;
 
-	uint32 StreamSampleOffset = _rStream.GetPosition();
-	_rStream.ReadLE(InstrumentSize);
-	_rStream.Read(InstrumentName, 22);
-	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
-	_rStream.ReadLE(NumSamples);
+	uint32 StreamSampleOffset = rStream.GetPosition();
+	rStream.ReadLE(InstrumentSize);
+	rStream.Read(InstrumentName, 22);
+	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	rStream.ReadLE(NumSamples);
 
 	StreamSampleOffset += InstrumentSize;
 
@@ -525,45 +525,46 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
 		NMath::TVector2<uint16> VolEnvelopePoints[12], PanEnvelopePoints[12];
 
-		_rStream.ReadLE(SampleHeaderSize);
-		_rStream.Read(_rInstrument.m_SampleTable, 96);
-		_rStream.Read(VolEnvelopePoints, 48);
-		_rStream.Read(PanEnvelopePoints, 48);
-		_rStream.ReadLE(NumVolEnvelopePoints);
-		_rStream.ReadLE(NumPanEnvelopePoints);
-		_rInstrument.m_VolSustainPoint 	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VolLoopStart 	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VolLoopEnd 		= _rStream.ReadLE<uint8>();
-		_rInstrument.m_PanSustainPoint 	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_PanLoopStart 	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_PanLoopEnd		= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VolEnvelopeType	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_PanEnvelopeType	= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VibType			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VibSweep			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VibDepth			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_VibRate			= _rStream.ReadLE<uint8>();
-		_rInstrument.m_FadeOut			= _rStream.ReadLE<uint16>();
-		_rInstrument.m_Valid = true;
+		rStream.ReadLE(SampleHeaderSize);
+		rStream.Read(rInstrument.m_SampleTable, 96);
+		rStream.Read(VolEnvelopePoints, 48);
+		rStream.Read(PanEnvelopePoints, 48);
+		rStream.ReadLE(NumVolEnvelopePoints);
+		rStream.ReadLE(NumPanEnvelopePoints);
+
+		rInstrument.m_VolSustainPoint 	= rStream.ReadLE<uint8>();
+		rInstrument.m_VolLoopStart 		= rStream.ReadLE<uint8>();
+		rInstrument.m_VolLoopEnd 		= rStream.ReadLE<uint8>();
+		rInstrument.m_PanSustainPoint 	= rStream.ReadLE<uint8>();
+		rInstrument.m_PanLoopStart		= rStream.ReadLE<uint8>();
+		rInstrument.m_PanLoopEnd		= rStream.ReadLE<uint8>();
+		rInstrument.m_VolEnvelopeType	= rStream.ReadLE<uint8>();
+		rInstrument.m_PanEnvelopeType	= rStream.ReadLE<uint8>();
+		rInstrument.m_VibType			= rStream.ReadLE<uint8>();
+		rInstrument.m_VibSweep			= rStream.ReadLE<uint8>();
+		rInstrument.m_VibDepth			= rStream.ReadLE<uint8>();
+		rInstrument.m_VibRate			= rStream.ReadLE<uint8>();
+		rInstrument.m_FadeOut			= rStream.ReadLE<uint16>();
+		rInstrument.m_Valid = true;
 
 		// Valid instrument?
 		for (int i = 0; i < 96; i++)
 		{
-			if (_rInstrument.m_SampleTable[i] >= NumSamples)
+			if (rInstrument.m_SampleTable[i] >= NumSamples)
 			{
-				_rInstrument.m_Valid = false;
+				rInstrument.m_Valid = false;
 				break;
 			}
 		}
 
-		if (_rInstrument.m_VibType > 3)
+		if (rInstrument.m_VibType > 3)
 		{
 			CLog::Write("DEBUG: invalid instrument vibrato type\n");
-			_rInstrument.m_VibType = 0;
+			rInstrument.m_VibType = 0;
 		}
 
 		// Volume Envelope
-		if ((_rInstrument.m_VolEnvelopeType & CModule::EEnvelope_On) && NumVolEnvelopePoints >= 2)
+		if ((rInstrument.m_VolEnvelopeType & CModule::EEnvelope_On) && NumVolEnvelopePoints >= 2)
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
@@ -571,16 +572,16 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				//return false;
 			}
 
-			_rInstrument.m_VolEnvelopeTable = ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints);
-			_rInstrument.m_VolSustainPoint = VolEnvelopePoints[_rInstrument.m_VolSustainPoint].x;
-			_rInstrument.m_VolLoopStart = VolEnvelopePoints[_rInstrument.m_VolLoopStart].x;
-			_rInstrument.m_VolLoopEnd = VolEnvelopePoints[_rInstrument.m_VolLoopEnd].x;
+			rInstrument.m_VolEnvelopeTable = ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints);
+			rInstrument.m_VolSustainPoint = VolEnvelopePoints[rInstrument.m_VolSustainPoint].x;
+			rInstrument.m_VolLoopStart = VolEnvelopePoints[rInstrument.m_VolLoopStart].x;
+			rInstrument.m_VolLoopEnd = VolEnvelopePoints[rInstrument.m_VolLoopEnd].x;
 		}
 		else
-			_rInstrument.m_VolEnvelopeType = 0;
+			rInstrument.m_VolEnvelopeType = 0;
 
 		// Panning Envelope
-		if ((_rInstrument.m_PanEnvelopeType & CModule::EEnvelope_On) && NumPanEnvelopePoints >= 2)
+		if ((rInstrument.m_PanEnvelopeType & CModule::EEnvelope_On) && NumPanEnvelopePoints >= 2)
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
@@ -588,36 +589,36 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				//return false;
 			}
 
-			_rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
-			_rInstrument.m_PanSustainPoint = PanEnvelopePoints[_rInstrument.m_PanSustainPoint].x;
-			_rInstrument.m_PanLoopStart = PanEnvelopePoints[_rInstrument.m_PanLoopStart].x;
-			_rInstrument.m_PanLoopEnd = PanEnvelopePoints[_rInstrument.m_PanLoopEnd].x;
+			rInstrument.m_PanEnvelopeTable = ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints);
+			rInstrument.m_PanSustainPoint = PanEnvelopePoints[rInstrument.m_PanSustainPoint].x;
+			rInstrument.m_PanLoopStart = PanEnvelopePoints[rInstrument.m_PanLoopStart].x;
+			rInstrument.m_PanLoopEnd = PanEnvelopePoints[rInstrument.m_PanLoopEnd].x;
 		}
 		else
-			_rInstrument.m_PanEnvelopeType = 0;
+			rInstrument.m_PanEnvelopeType = 0;
 
 		// Load Samples
 		TStaticVector<SXMSample> XMSamples(NumSamples);
 
 		// Seek to sample data
-		_rStream.Seek(StreamSampleOffset);
+		rStream.Seek(StreamSampleOffset);
 
 		// Allocate samples
-		_rInstrument.m_Samples.SetLength(NumSamples, 0x0);
+		rInstrument.m_Samples.SetLength(NumSamples, 0x0);
 
 		for (int j = 0; j < NumSamples; j++)
 		{
-			_rStream.ReadLE(XMSamples[j].m_DataLength);
-			_rStream.ReadLE(XMSamples[j].m_LoopStart);
-			_rStream.ReadLE(XMSamples[j].m_LoopLength);
-			_rStream.ReadLE(XMSamples[j].m_Volume);
-			_rStream.ReadLE(XMSamples[j].m_FineTune);
-			_rStream.ReadLE(XMSamples[j].m_Flags);
-			_rStream.ReadLE(XMSamples[j].m_Pan);
-			_rStream.ReadLE(XMSamples[j].m_RelativeNote);
-			_rStream.Seek(23, NFoo::CInputStream::ESeekCurrent);
+			rStream.ReadLE(XMSamples[j].m_DataLength);
+			rStream.ReadLE(XMSamples[j].m_LoopStart);
+			rStream.ReadLE(XMSamples[j].m_LoopLength);
+			rStream.ReadLE(XMSamples[j].m_Volume);
+			rStream.ReadLE(XMSamples[j].m_FineTune);
+			rStream.ReadLE(XMSamples[j].m_Flags);
+			rStream.ReadLE(XMSamples[j].m_Pan);
+			rStream.ReadLE(XMSamples[j].m_RelativeNote);
+			rStream.Seek(23, NFoo::CInputStream::ESeekCurrent);
 
-			CModule::CSample *pSample = _rInstrument.m_Samples[j] = new CModule::CSample;
+			CModule::CSample *pSample = rInstrument.m_Samples[j] = new CModule::CSample;
 
 			if (XMSamples[j].m_DataLength > 0)
 			{
@@ -649,7 +650,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 				int Bits = XMSamples[j].m_Flags & 16 ? 16 : 8;
 				int Bytes = XMSamples[j].m_DataLength;
 
-				CModule::CSample *pSample = _rInstrument.m_Samples[j];
+				CModule::CSample *pSample = rInstrument.m_Samples[j];
 
 				if (Bits == 8)
 				{
@@ -657,7 +658,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
 					int8 *pBuff = new int8 [Bytes]; // FIXME: avoid allocation
-					_rStream.Read(pBuff, Bytes);
+					rStream.Read(pBuff, Bytes);
 
 					for (int k = 0; k < Bytes; k++)
 						pSample->m_pData[k] = int16(pBuff[k]) << 8;
@@ -669,7 +670,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 					pSample->m_DataLength = Bytes >> 1;
 					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
-					_rStream.Read(pSample->m_pData, Bytes);
+					rStream.Read(pSample->m_pData, Bytes);
 
 					// Fix loop points in 16 bit
 					pSample->m_LoopStart >>= 1;
@@ -699,8 +700,8 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	}
 	else
 	{
-		_rInstrument.m_Valid = false;
-		_rStream.Seek(StreamSampleOffset);
+		rInstrument.m_Valid = false;
+		rStream.Seek(StreamSampleOffset);
 	}
 	
 	return true;
@@ -710,56 +711,56 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 // Name:		LoadXM
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
+bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
-	if (_rStream.IsReady() == false)
+	if (rStream.IsReady() == false)
 		return false;
 
 	// ID Text
 	int8 ID[18] = { 0 };
-	_rStream.Read(ID, 17);
+	rStream.Read(ID, 17);
 
 	if (NFoo::StringCompare(ID, "Extended Module: ", 17))
 		return false;
 
 	// Song Name
-	if (_pModuleInfo)
+	if (pModuleInfo)
 	{
 		int8 Name[21] = { 0 };
 
-		_rStream.Read(Name, 20);
+		rStream.Read(Name, 20);
 
-		_pModuleInfo->m_pType = "Fast Tracker II";
-		_pModuleInfo->m_Name = Name;
+		pModuleInfo->m_pType = "Fast Tracker II";
+		pModuleInfo->m_Name = Name;
 	}
 	else
-		_rStream.Seek(20, NFoo::CInputStream::ESeekCurrent);
+		rStream.Seek(20, NFoo::CInputStream::ESeekCurrent);
 
-	if (_rStream.ReadLE<uint8>() != 0x1A)
+	if (rStream.ReadLE<uint8>() != 0x1A)
 		return false;
 
 	// Header
-	_rStream.Seek(60);
+	rStream.Seek(60);
 
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
 	uint16 NumChannels, NumPatterns, NumInstruments;
 	uint16 Flags, Speed, BPM;
 
-	_rStream.ReadLE(MainHeaderSize);
-	_rStream.ReadLE(SongLength);
-	_rStream.ReadLE(RestartPosition);
-	_rStream.ReadLE(NumChannels);
-	_rStream.ReadLE(NumPatterns);
-	_rStream.ReadLE(NumInstruments);
-	_rStream.ReadLE(Flags);
-	_rStream.ReadLE(Speed);
-	_rStream.ReadLE(BPM);
+	rStream.ReadLE(MainHeaderSize);
+	rStream.ReadLE(SongLength);
+	rStream.ReadLE(RestartPosition);
+	rStream.ReadLE(NumChannels);
+	rStream.ReadLE(NumPatterns);
+	rStream.ReadLE(NumInstruments);
+	rStream.ReadLE(Flags);
+	rStream.ReadLE(Speed);
+	rStream.ReadLE(BPM);
 
-	if (_pModuleInfo)
+	if (pModuleInfo)
 	{
-		_pModuleInfo->m_NumChannels = NumChannels;
-		_pModuleInfo->m_NumInstruments = NumInstruments;
+		pModuleInfo->m_NumChannels = NumChannels;
+		pModuleInfo->m_NumInstruments = NumInstruments;
 	}
 
 	// Period Scale
@@ -776,7 +777,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 
 	// Read Pattern Orders
 	uint8 Orders[256];
-	_rStream.Read(Orders, 256);
+	rStream.Read(Orders, 256);
 
 	m_PatternOrders.SetLength(SongLength);
 
@@ -793,12 +794,12 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 	}
 
 	// Read Pattern Data
-	_rStream.Seek(60 + MainHeaderSize);
+	rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(Max(NumPatterns, NumRealPatterns));
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadPattern(_rStream, m_Patterns[i], NumChannels))
+		if (!LoadPattern(rStream, m_Patterns[i], NumChannels))
 			return false;
 	}
 
@@ -812,7 +813,7 @@ bool CModule::LoadXM(NFoo::CInputStream &_rStream, CModuleInfo *_pModuleInfo)
 	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
-		if (!LoadInstrument(_rStream, m_Instruments[i]))
+		if (!LoadInstrument(rStream, m_Instruments[i]))
 			return false;
 
 	// Everythins seems fine...

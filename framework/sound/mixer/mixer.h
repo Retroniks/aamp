@@ -10,8 +10,8 @@
 #include <foo/base/base.h>
 
 #define ENABLE_INTERPOLATION
-#define ENABLE_RAMPING
-#define ENABLE_ZEROVOL_OPT
+//#define ENABLE_RAMPING
+//#define ENABLE_ZEROVOL_OPT
 //#define ENABLE_DSP_EFFECTS
 
 namespace NFramework
@@ -42,6 +42,7 @@ namespace NFramework
 		void				SetPan(int);
 		void				SetFrequency(uint32);
 		void				SetPosition(uint32);
+		void				SetEffect(IMixerEffect *);
 		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 		bool				IsEnabled()														const	{ return m_Enabled; }
@@ -55,7 +56,7 @@ namespace NFramework
 
 		volatile bool		m_Enabled;
 		volatile bool		m_Stereo;			// True if the data is stereo data
-		volatile bool		m_Reverse;			// True if the samples is playing backwards
+		volatile bool		m_Reverse;			// True if the sample is playing backwards
 		volatile int8		m_Pan;				// -64 - 64 where 0 is center
 		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
 		volatile uint8		m_PlayMode;			// Normal, Loop, Ping-Pong Loop
@@ -63,17 +64,6 @@ namespace NFramework
 		volatile int32		m_LoopEnd;
 		volatile int64		m_Position;
 		volatile int32		m_Speed;
-
-#ifdef ENABLE_RAMPING
-		void				EnableRamping();
-		void				EnableRetrigRamping();
-
-		// Ramping
-		bool				m_Ramping;
-		uint8				m_RampStep;
-		int16				m_LastLOutput;
-		int16				m_LastROutput;
-#endif
 
         // Data
 		volatile uint32		m_DataLength;
@@ -85,6 +75,17 @@ namespace NFramework
 		int64				m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 		int64				m_ScaledLoopStart;
 		int64				m_ScaledLoopEnd;
+
+#ifdef ENABLE_RAMPING
+		void				EnableRamping();
+		void				EnableRetrigRamping();
+
+		// Ramping
+		bool				m_Ramping;
+		uint8				m_RampStep;
+		int16				m_LastLOutput;
+		int16				m_LastROutput;
+#endif
 
 #ifdef ENABLE_DSP_EFFECTS
 		IMixerEffect*		m_pEffect;

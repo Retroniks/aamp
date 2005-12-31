@@ -35,9 +35,9 @@ static uint8 *g_pPortamentoParams = 0x0; // Used to translate S3M portamento to 
 // Name:		CanHandle
 // Description: None
 // ----------------------------------------------------------------
-bool CS3MFormat::CanHandle(const NFoo::CMime &_Mime)
+bool CS3MFormat::CanHandle(const NFoo::CMime &Mime)
 {
-	if (_Mime == ms_Mime)
+	if (Mime == ms_Mime)
 		return true;
 
 	return false;
@@ -277,7 +277,7 @@ static void TranslateEffects(CModule::CNote &rNote, int Channel)
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_rInstrument)
+static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint8  MemSegHigh;
 	uint16 MemSegLow;
@@ -285,29 +285,29 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 	uint8  Volume, Pack, Flags;
 	uint32 C4Freq, Identification;
 
-	_rInstrument.m_Valid = true;
+	rInstrument.m_Valid = true;
 
 	// Read
-	_rStream.ReadLE(MemSegHigh);
-	_rStream.ReadLE(MemSegLow);
-	_rStream.ReadLE(Length);
-	_rStream.ReadLE(LoopStart);
-	_rStream.ReadLE(LoopEnd);
-	_rStream.ReadLE(Volume);
-	_rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
-	_rStream.ReadLE(Pack);
-	_rStream.ReadLE(Flags);
-	_rStream.ReadLE(C4Freq);
-	_rStream.Seek(12 + 28, NFoo::CInputStream::ESeekCurrent);
-	_rStream.ReadLE(Identification);
+	rStream.ReadLE(MemSegHigh);
+	rStream.ReadLE(MemSegLow);
+	rStream.ReadLE(Length);
+	rStream.ReadLE(LoopStart);
+	rStream.ReadLE(LoopEnd);
+	rStream.ReadLE(Volume);
+	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	rStream.ReadLE(Pack);
+	rStream.ReadLE(Flags);
+	rStream.ReadLE(C4Freq);
+	rStream.Seek(12 + 28, NFoo::CInputStream::ESeekCurrent);
+	rStream.ReadLE(Identification);
 
 	if (Identification != 0x53524353)
 		return false;
 
 	Assert(Pack == 0);
 
-	_rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *_rInstrument.m_Samples[0];
+	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
+	CModule::CSample &rSample = *rInstrument.m_Samples[0];
 
 	// Assign
 	rSample.m_Valid			= true;
@@ -344,7 +344,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 		rSample.m_PlayMode = ISoundServer::EPlayMode_Normal;
 
 	// Sample Data
-	_rStream.Seek((uint32(MemSegHigh) << 16 | MemSegLow) << 4);
+	rStream.Seek((uint32(MemSegHigh) << 16 | MemSegLow) << 4);
 
 	if (Flags & 2)
 		NFoo::DebugBreak();
@@ -356,7 +356,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 		for (int i = 0; i < rSample.m_DataLength; i++)
 		{
-			_rStream.ReadLE(Data);
+			rStream.ReadLE(Data);
 			rSample.m_pData[i] = Data - 0x8000;
 		}
 	}
@@ -367,7 +367,7 @@ static bool LoadInstrument(NFoo::CInputStream &_rStream, CModule::CInstrument &_
 
 		for (int i = 0; i < rSample.m_DataLength; i++)
 		{
-			_rStream.Read(&Data, 1);
+			rStream.Read(&Data, 1);
 			rSample.m_pData[i] = ((int)Data - 128) << 8;
 		}
 	}
@@ -468,38 +468,38 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // Name:		LoadS3M
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
+bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
-	if (_rStream.IsReady() == false)
+	if (rStream.IsReady() == false)
 		return false;
 
 	// Song Name
 	if (pModuleInfo)
 	{
 		int8 Name[29] = {0};
-		_rStream.Read(Name, 28);
+		rStream.Read(Name, 28);
 
 		pModuleInfo->m_pType = "Scream Tracker";
 	}
 	else
-		_rStream.Seek(28);
+		rStream.Seek(28);
 
-	if (_rStream.ReadLE<uint16>() != 0x101A)
+	if (rStream.ReadLE<uint16>() != 0x101A)
 		return false;
 
-	_rStream.Seek(0x20);
+	rStream.Seek(0x20);
 
 	uint16 NumOrders, NumInstruments, NumPatterns;
 	uint16 Flags, CreatedWith, FileFormatInfo;
 
-	_rStream.ReadLE(NumOrders);
-	_rStream.ReadLE(NumInstruments);
-	_rStream.ReadLE(NumPatterns);
-	_rStream.ReadLE(Flags);
-	_rStream.ReadLE(CreatedWith);
-	_rStream.ReadLE(FileFormatInfo);
+	rStream.ReadLE(NumOrders);
+	rStream.ReadLE(NumInstruments);
+	rStream.ReadLE(NumPatterns);
+	rStream.ReadLE(Flags);
+	rStream.ReadLE(CreatedWith);
+	rStream.ReadLE(FileFormatInfo);
 
-	if (_rStream.ReadLE<uint32>() != 0x4D524353) // 'S' 'C' 'R' 'M'
+	if (rStream.ReadLE<uint32>() != 0x4D524353) // 'S' 'C' 'R' 'M'
 		return false;
 
 	uint16 Tracker = CreatedWith >> 12;
@@ -529,12 +529,12 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 	uint8 ChannelSettings[32];
 	uint8 ChannelPanSettings[32];
 
-	_rStream.ReadLE(GlobalVolume);
-	_rStream.ReadLE(InitialSpeed);
-	_rStream.ReadLE(InitialBPM);
-	_rStream.ReadLE(MasterVolume);
-	_rStream.Seek(0x40);
-	_rStream.Read(ChannelSettings, 32);
+	rStream.ReadLE(GlobalVolume);
+	rStream.ReadLE(InitialSpeed);
+	rStream.ReadLE(InitialBPM);
+	rStream.ReadLE(MasterVolume);
+	rStream.Seek(0x40);
+	rStream.Read(ChannelSettings, 32);
 
 	int NumChannels = 0;
 
@@ -552,7 +552,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	// Read Pattern Orders
 	uint8 *pOrders = new uint8 [NumOrders];
-	_rStream.Read(pOrders, NumOrders);
+	rStream.Read(pOrders, NumOrders);
 
 	int NumRealOrders = 0;
 
@@ -576,13 +576,13 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 	PatternPointers.SetLength(NumPatterns);
 
 	for (int i = 0; i < NumInstruments; i++)
-		_rStream.ReadLE(InstrumentPointers[i]);
+		rStream.ReadLE(InstrumentPointers[i]);
 
 	for (int i = 0; i < NumPatterns; i++)
-		_rStream.ReadLE(PatternPointers[i]);
+		rStream.ReadLE(PatternPointers[i]);
 
 	// Default Pan Settings
-	_rStream.Read(ChannelPanSettings, 32);
+	rStream.Read(ChannelPanSettings, 32);
 
 	// Read Instruments
 	m_Instruments.SetLength(NumInstruments);
@@ -590,9 +590,9 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumInstruments; i++)
 	{
 		// Seek
-		_rStream.Seek(InstrumentPointers[i] * 16 + 13);
+		rStream.Seek(InstrumentPointers[i] * 16 + 13);
 
-		LoadInstrument(_rStream, m_Instruments[i]);
+		LoadInstrument(rStream, m_Instruments[i]);
 	}
 
 	// Read Patterns
@@ -603,12 +603,12 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		_rStream.Seek(PatternPointers[i] * 16 + 2);
+		rStream.Seek(PatternPointers[i] * 16 + 2);
 
 		m_Patterns[i].m_Length = 64;
 		m_Patterns[i].m_Notes.SetLength(64 * NumChannels);
 
-		LoadPattern(_rStream, m_Patterns[i], NumChannels);
+		LoadPattern(rStream, m_Patterns[i], NumChannels);
 	}
 
 	SafeArrayDelete(g_pPortamentoParams);

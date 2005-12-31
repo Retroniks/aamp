@@ -143,7 +143,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/code/projects/framework/tests/sound/songs/myown.xm";
+		Song = "d:/code/projects/framework/tests/sound/songs/dd8bit.xm";
 	else
 		Song = Args[1];
 

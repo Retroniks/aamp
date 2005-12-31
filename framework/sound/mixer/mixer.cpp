@@ -28,8 +28,8 @@ namespace
 	const int32		RampVolumeThreshold	= 20;
 
 	// Variables
-	int64			SampleRateFactor;
-	bool			StereoOutput;
+	int64			g_SampleRateFactor;
+	bool			g_StereoOutput;
 
 	// ----------------------------------------------------------------
 	// Name:		ReadMonoData
@@ -114,7 +114,7 @@ void CMixerChannel::EnableRetrigRamping()
 	}
 	else
 	{
-		if (StereoOutput)
+		if (g_StereoOutput)
 		{
 			int16 Data = m_pData[0][m_Position >> FracBits];
 
@@ -298,6 +298,17 @@ void CMixerChannel::SetPan(int Pan)
 }
 
 // ----------------------------------------------------------------
+// Name:		SetEffect
+// Description: None
+// ----------------------------------------------------------------
+void CMixerChannel::SetEffect(IMixerEffect *pEffect)
+{
+#ifdef ENABLE_DSP_EFFECTS
+	m_pEffect = pEffect;
+#endif
+}
+
+// ----------------------------------------------------------------
 // Name:		SetData
 // Description: None
 // ----------------------------------------------------------------
@@ -352,7 +363,7 @@ void CMixerChannel::SetPosition(uint32 Position)
 void CMixerChannel::SetFrequency(uint32 Frequency)
 {
 //	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
-	m_Speed = Frequency * SampleRateFactor >> RateBits; // Hack to avoid division
+	m_Speed = Frequency * g_SampleRateFactor >> RateBits; // Hack to avoid division
 }
 
 // ----------------------------------------------------------------
@@ -404,30 +415,45 @@ void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 	if (m_Stereo)
 	{
 		// Stereo Data
+#ifdef ENABLE_DSP_EFFECTS
+		if (m_Position < m_ScaledDataLength)
+		{
+			ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+
+			LOutput = LOutput * m_LVolume >> VolumeBits;
+			ROutput = ROutput * m_RVolume >> VolumeBits;
+		}
+		else
+			LOutput = ROutput = 0;
+
+		if (m_pEffect)
+			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
+#else
 		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
 		LOutput = LOutput * m_LVolume >> VolumeBits;
 		ROutput = ROutput * m_RVolume >> VolumeBits;
+#endif
 	}
 	else
 	{
 		// Mono Data
-		int32 Data;
-
-		if (m_Position < m_ScaledDataLength)
-			ReadMonoData(Data, m_pData[0], m_Position);
-		else
-			Data = 0;
-
 #ifdef ENABLE_DSP_EFFECTS
-		if (m_pEffect == 0x0)
+		if (m_Position < m_ScaledDataLength)
 		{
+			int32 Data;
+			ReadMonoData(Data, m_pData[0], m_Position);
+
 			LOutput = Data * m_LVolume >> VolumeBits;
 			ROutput = Data * m_RVolume >> VolumeBits;
 		}
 		else
-			m_pEffect->Process(Data * m_LVolume >> VolumeBits, Data * m_RVolume >> VolumeBits, LOutput, ROutput);
+			LOutput = ROutput = 0;
+
+		if (m_pEffect)
+			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
+		int32 Data;
 		ReadMonoData(Data, m_pData[0], m_Position);
 
 		LOutput = Data * m_LVolume >> VolumeBits;
@@ -513,8 +539,8 @@ void CMixerChannel::Advance()
 // ----------------------------------------------------------------
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
-	SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	StereoOutput = ISoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 2;
+	g_SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
+	g_StereoOutput = ISoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 2;
 
 	switch (FormatChannels)
 	{

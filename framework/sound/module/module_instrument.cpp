@@ -100,7 +100,7 @@ CModule::CInstrument::~CInstrument()
 // Name:		ProcessVibrato
 // Description: None
 // ----------------------------------------------------------------
-int CModule::CInstrument::ProcessVibrato(uint16 &_rPosition, uint16 &_rSweepPosition)
+int CModule::CInstrument::ProcessVibrato(uint16 &rPosition, uint16 &rSweepPosition)
 {
 	int Depth;
 
@@ -109,20 +109,20 @@ int CModule::CInstrument::ProcessVibrato(uint16 &_rPosition, uint16 &_rSweepPosi
 		// Sine
 		case 0:
 			//Depth = 64 * NFoo::sin(_rPosition * (2 * PI / 256.0f));
-			Depth = InstSinVibratoTable[_rPosition];
+			Depth = InstSinVibratoTable[rPosition];
 			break;
 
 		// Square
 		case 1:
-			Depth = _rPosition < 128 ? 64 : -64;
+			Depth = rPosition < 128 ? 64 : -64;
 			break;
 
 		case 2:
-			Depth = (128 - ((_rPosition + 128) & 0xFF)) >> 1;
+			Depth = (128 - ((rPosition + 128) & 0xFF)) >> 1;
 			break;
 
 		case 3:
-			Depth = (128 - (((256 - _rPosition) + 128) & 0xFF)) >> 1;
+			Depth = (128 - (((256 - rPosition) + 128) & 0xFF)) >> 1;
 			break;
 	}
 
@@ -131,13 +131,13 @@ int CModule::CInstrument::ProcessVibrato(uint16 &_rPosition, uint16 &_rSweepPosi
 	// Sweep
 	if (m_VibSweep)
 	{
-		Depth = Depth * _rSweepPosition / m_VibSweep;
+		Depth = Depth * rSweepPosition / m_VibSweep;
 
-		if (_rSweepPosition < m_VibSweep)
-			_rSweepPosition++;
+		if (rSweepPosition < m_VibSweep)
+			rSweepPosition++;
 	}
 
-	_rPosition = (int(_rPosition) + int(m_VibRate)) & 0xFF;
+	rPosition = (int(rPosition) + int(m_VibRate)) & 0xFF;
 
 	return -Depth >> 6;
 }
@@ -146,29 +146,29 @@ int CModule::CInstrument::ProcessVibrato(uint16 &_rPosition, uint16 &_rSweepPosi
 // Name:		ProcessVolumeEnvelope
 // Description: None
 // ----------------------------------------------------------------
-int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &_rPosition, bool KeyOff)
+int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &rPosition, bool KeyOff)
 {
 	// Loop End
-	if (m_VolEnvelopeType & EEnvelope_Loop && _rPosition == m_VolLoopEnd)
-		_rPosition = m_VolLoopStart;
+	if (m_VolEnvelopeType & EEnvelope_Loop && rPosition == m_VolLoopEnd)
+		rPosition = m_VolLoopStart;
 
-	int EnvelopeVolume = m_VolEnvelopeTable[_rPosition];
+	int EnvelopeVolume = m_VolEnvelopeTable[rPosition];
 
 	// Sustain
 	if ((m_VolEnvelopeType & EEnvelope_Sustain) && !KeyOff)
 	{
-		if (_rPosition != m_VolSustainPoint)
-			_rPosition++;
+		if (rPosition != m_VolSustainPoint)
+			rPosition++;
 	}
 	else
-		_rPosition++;
+		rPosition++;
 
-	if (_rPosition >= m_VolEnvelopeTable.Length())
-		_rPosition = m_VolEnvelopeTable.Length() - 1;
+	if (rPosition >= m_VolEnvelopeTable.Length())
+		rPosition = m_VolEnvelopeTable.Length() - 1;
 
 	// Loop End
-	if (m_VolEnvelopeType & EEnvelope_Loop && _rPosition == m_VolLoopEnd)
-		_rPosition = m_VolLoopStart;
+	if (m_VolEnvelopeType & EEnvelope_Loop && rPosition == m_VolLoopEnd)
+		rPosition = m_VolLoopStart;
 
 	return EnvelopeVolume;
 }
@@ -177,24 +177,24 @@ int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &_rPosition, bool KeyOff)
 // Name:		ProcessPanningEnvelope
 // Description: None
 // ----------------------------------------------------------------
-int CModule::CInstrument::ProcessPanningEnvelope(uint16 &_rPosition, bool KeyOff)
+int CModule::CInstrument::ProcessPanningEnvelope(uint16 &rPosition, bool KeyOff)
 {
-	int EnvelopePanning = m_PanEnvelopeTable[_rPosition];
+	int EnvelopePanning = m_PanEnvelopeTable[rPosition];
 
 	// Sustain
 	if ((m_PanEnvelopeType & EEnvelope_Sustain) && !KeyOff)
 	{
-		if (_rPosition != m_PanSustainPoint)
-			_rPosition++;
+		if (rPosition != m_PanSustainPoint)
+			rPosition++;
 	}
 	else
-		_rPosition++;
+		rPosition++;
 
-	if (_rPosition >= m_PanEnvelopeTable.Length())
-		_rPosition = m_PanEnvelopeTable.Length() - 1;
+	if (rPosition >= m_PanEnvelopeTable.Length())
+		rPosition = m_PanEnvelopeTable.Length() - 1;
 
-	if (m_PanEnvelopeType & EEnvelope_Loop && _rPosition >= m_PanLoopEnd)
-		_rPosition = m_PanLoopStart;
+	if (m_PanEnvelopeType & EEnvelope_Loop && rPosition >= m_PanLoopEnd)
+		rPosition = m_PanLoopStart;
 
 	return EnvelopePanning;
 }
