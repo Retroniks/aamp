@@ -115,10 +115,10 @@ static int16 SinVibratoTable[64] = {
 // Name:		Init
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Init(CModule *_pModule, CMixerChannel *_pChannel)
+void CModule::CChannel::Init(CModule *pModule, CMixerChannel *pChannel)
 {
-	m_pModule = _pModule;
-	m_pMixerChannel = _pChannel;
+	m_pModule = pModule;
+	m_pMixerChannel = pChannel;
 }
 
 // ----------------------------------------------------------------
@@ -165,7 +165,7 @@ void CModule::CChannel::Prepare()
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
 
-	m_S3M_0VolOpts = 0;
+	m_S3M_ZeroVolOpts = 0;
 
 	ResetTick();
 	ResetNote();
@@ -234,22 +234,22 @@ void CModule::CChannel::ResetTick()
 // Name:		SetSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetSample(CSample *_pSample)
+void CModule::CChannel::SetSample(CSample *pSample)
 {
 	// Volume and Pitch is assumed to already been set
-	m_pMixerChannel->SetData(_pSample->m_pData, 0x0, _pSample->m_DataLength);
-	m_pMixerChannel->SetPlayMode(_pSample->m_PlayMode);
-	m_pMixerChannel->SetLoopStart(_pSample->m_LoopStart);
-	m_pMixerChannel->SetLoopEnd(_pSample->m_LoopEnd);
+	m_pMixerChannel->SetData(pSample->m_pData, 0x0, pSample->m_DataLength);
+	m_pMixerChannel->SetPlayMode(pSample->m_PlayMode);
+	m_pMixerChannel->SetLoopStart(pSample->m_LoopStart);
+	m_pMixerChannel->SetLoopEnd(pSample->m_LoopEnd);
 }
 
 // ----------------------------------------------------------------
 // Name:		SetPeriod
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetPeriod(int _Period)
+void CModule::CChannel::SetPeriod(int Period)
 {
-	m_Period = _Period;
+	m_Period = Period;
 	m_Changes |= EChange_Period;
 }
 
@@ -257,9 +257,9 @@ void CModule::CChannel::SetPeriod(int _Period)
 // Name:		SetVolume
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetVolume(int _Volume)
+void CModule::CChannel::SetVolume(int Volume)
 {
-	m_Volume = _Volume;
+	m_Volume = Volume;
 	m_Changes |= EChange_Volume;
 }
 
@@ -267,9 +267,9 @@ void CModule::CChannel::SetVolume(int _Volume)
 // Name:		SetPan
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetPan(int _Pan)
+void CModule::CChannel::SetPan(int Pan)
 {
-	m_Pan = _Pan;
+	m_Pan = Pan;
 	m_Changes |= EChange_Pan;
 }
 
@@ -806,18 +806,18 @@ void CModule::CChannel::ProcessNote(const CNote &Note)
 	}
 
 	// ScreamTracker 0 Volume Optimitzation
-	if (m_pModule->m_Flags & EFlag_S3M_0VolOpts)
+	if (m_pModule->m_Flags & EFlag_S3M_ZeroVolOpts)
 	{
 		if (m_pMixerChannel->IsEnabled() && m_Volume == 0)
 		{
-			if (m_S3M_0VolOpts++ > 2)
+			if (m_S3M_ZeroVolOpts++ > 2)
 			{
 				StopSample();
-				m_S3M_0VolOpts = 0;
+				m_S3M_ZeroVolOpts = 0;
 			}
 		}
 		else
-			m_S3M_0VolOpts = 0;
+			m_S3M_ZeroVolOpts = 0;
 	}
 
 	// Instrument properties
@@ -866,11 +866,11 @@ void CModule::CChannel::ProcessEffects()
 			break;
 
 		case EEffect_PortaUp:
-			DoPorta(-m_Note.m_EffectParam);
+			DoPorta();
 			break;
 
 		case EEffect_PortaDown:
-			DoPorta(m_Note.m_EffectParam);
+			DoPorta();
 			break;
 
 		case EEffect_PortaNote:
@@ -957,11 +957,11 @@ void CModule::CChannel::InitArpeggio(int Notes)
 // Name:		InitPorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitPorta(int _Speed)
+void CModule::CChannel::InitPorta(int Speed)
 {
-	if (_Speed)
+	if (Speed)
 	{
-		m_PortaSpeed = _Speed;
+		m_PortaSpeed = Speed;
 
 		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_PortaSpeed <<= 2;
@@ -972,14 +972,14 @@ void CModule::CChannel::InitPorta(int _Speed)
 // Name:		InitPortaNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitPortaNote(int _Period, int _Speed)
+void CModule::CChannel::InitPortaNote(int Period, int Speed)
 {
-	if (_Period)
-		m_PortaNote = _Period;
+	if (Period)
+		m_PortaNote = Period;
 
-	if (_Speed)
+	if (Speed)
 	{
-		m_PortaNoteSpeed = _Speed;
+		m_PortaNoteSpeed = Speed;
 
 		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_PortaNoteSpeed <<= 2;
@@ -990,15 +990,15 @@ void CModule::CChannel::InitPortaNote(int _Period, int _Speed)
 // Name:		InitVolumeSlide
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitVolumeSlide(int _Speed, bool _RememberLast)
+void CModule::CChannel::InitVolumeSlide(int Speed, bool RememberLast)
 {
-	if (_RememberLast)
+	if (RememberLast)
 	{
-		if (_Speed)
-			m_VolumeSlideSpeed = _Speed;
+		if (Speed)
+			m_VolumeSlideSpeed = Speed;
 	}
 	else
-		m_VolumeSlideSpeed = _Speed;
+		m_VolumeSlideSpeed = Speed;
 
 	// ScreamTracker 3.00 Volumes Slides
 	if (m_pModule->m_Flags & EFlag_S3M_Slides)
@@ -1009,54 +1009,54 @@ void CModule::CChannel::InitVolumeSlide(int _Speed, bool _RememberLast)
 // Name:		InitPanSlide
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitPanSlide(int _Speed)
+void CModule::CChannel::InitPanSlide(int Speed)
 {
-	if (_Speed)
-		m_PanSlideSpeed = _Speed;
+	if (Speed)
+		m_PanSlideSpeed = Speed;
 }
 
 // ----------------------------------------------------------------
 // Name:		InitGlobalVolumeSlide
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitGlobalVolumeSlide(int _Speed)
+void CModule::CChannel::InitGlobalVolumeSlide(int Speed)
 {
-	if (_Speed)
-		m_GlobalVolumeSlideSpeed = _Speed;
+	if (Speed)
+		m_GlobalVolumeSlideSpeed = Speed;
 }
 
 // ----------------------------------------------------------------
 // Name:		InitVibrato
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitVibrato(int _Speed, int _Depth)
+void CModule::CChannel::InitVibrato(int Speed, int Depth)
 {
-	if (_Speed)
-		m_VibratoSpeed = _Speed;
+	if (Speed)
+		m_VibratoSpeed = Speed;
 
-	if (_Depth)
-		m_VibratoDepth = _Depth;
+	if (Depth)
+		m_VibratoDepth = Depth;
 
-	int Depth = m_VibratoDepth;
+	int RealDepth = m_VibratoDepth;
 
 	if (m_pModule->m_Mode != EMode_ProTracker)
-		Depth <<= 2;
+		RealDepth <<= 2;
 
 	m_Changes |= EChange_Period;
-	m_PeriodAdd = Depth * SinVibratoTable[m_VibratoPosition] >> 7;
+	m_PeriodAdd = RealDepth * SinVibratoTable[m_VibratoPosition] >> 7;
 }
 
 // ----------------------------------------------------------------
 // Name:		InitFineVibrato
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitFineVibrato(int _Speed, int _Depth)
+void CModule::CChannel::InitFineVibrato(int Speed, int Depth)
 {
-	if (_Speed)
-		m_VibratoSpeed = _Speed;
+	if (Speed)
+		m_VibratoSpeed = Speed;
 
-	if (_Depth)
-		m_VibratoDepth = _Depth;
+	if (Depth)
+		m_VibratoDepth = Depth;
 
 	m_Changes |= EChange_Period;
 	m_PeriodAdd = m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7;
@@ -1066,13 +1066,13 @@ void CModule::CChannel::InitFineVibrato(int _Speed, int _Depth)
 // Name:		InitTremolo
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitTremolo(int _Speed, int _Depth)
+void CModule::CChannel::InitTremolo(int Speed, int Depth)
 {
-	if (_Speed)
-		m_TremoloSpeed = _Speed;
+	if (Speed)
+		m_TremoloSpeed = Speed;
 
-	if (_Depth)
-		m_TremoloDepth = _Depth;
+	if (Depth)
+		m_TremoloDepth = Depth;
 
 	m_Changes |= EChange_Volume;
 	m_VolumeAdd = m_TremoloDepth * SinVibratoTable[m_TremoloPosition] >> 6;
@@ -1082,13 +1082,13 @@ void CModule::CChannel::InitTremolo(int _Speed, int _Depth)
 // Name:		InitMultiRetrigNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::InitMultiRetrigNote(int _Rate, int _Vol)
+void CModule::CChannel::InitMultiRetrigNote(int Rate, int Vol)
 {
-	if (_Rate)
-		m_MultiRetrigRate = _Rate;
+	if (Rate)
+		m_MultiRetrigRate = Rate;
 
-	if (_Vol)
-		m_MultiRetrigVol = _Vol;
+	if (Vol)
+		m_MultiRetrigVol = Vol;
 }
 
 // ----------------------------------------------------------------
@@ -1119,7 +1119,7 @@ void CModule::CChannel::DoArpeggio()
 // Name:		DoPorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoPorta(int _Amount)
+void CModule::CChannel::DoPorta()
 {
 	// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
 	m_Period += m_PortaSpeed;
@@ -1193,11 +1193,11 @@ void CModule::CChannel::DoGlobalVolumeSlide()
 // Name:		DoFinePorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoFinePorta(int _Speed)
+void CModule::CChannel::DoFinePorta(int Speed)
 {
-	if (_Speed)
+	if (Speed)
 	{
-		m_FinePortaSpeed = _Speed;
+		m_FinePortaSpeed = Speed;
 
 		if (m_pModule->m_Mode != EMode_ProTracker)
 			m_FinePortaSpeed <<= 2;
@@ -1211,10 +1211,10 @@ void CModule::CChannel::DoFinePorta(int _Speed)
 // Name:		DoExtraFinePorta
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoExtraFinePorta(int _Speed)
+void CModule::CChannel::DoExtraFinePorta(int Speed)
 {
-	if (_Speed)
-		m_ExtraFinePortaSpeed = _Speed;
+	if (Speed)
+		m_ExtraFinePortaSpeed = Speed;
 
 	m_Period = Max(1, m_Period + m_ExtraFinePortaSpeed);
 	m_Changes |= EChange_Period;
@@ -1224,10 +1224,10 @@ void CModule::CChannel::DoExtraFinePorta(int _Speed)
 // Name:		DoFineVolumeSlide
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoFineVolumeSlide(int _Speed)
+void CModule::CChannel::DoFineVolumeSlide(int Speed)
 {
-	if (_Speed)
-		m_FineVolumeSlideSpeed = _Speed;
+	if (Speed)
+		m_FineVolumeSlideSpeed = Speed;
 
 	m_Volume = Clamp(m_Volume + m_FineVolumeSlideSpeed, 0, 64);
 	m_Changes |= EChange_Volume;
@@ -1275,7 +1275,7 @@ void CModule::CChannel::DoTremolo()
 // Name:		DoSampleOffset
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::DoSampleOffset(int _SampleOffset)
+void CModule::CChannel::DoSampleOffset(int SampleOffset)
 {
 	if (!m_pActiveSample)
 		return;
@@ -1303,8 +1303,8 @@ void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 
 	if (m_pModule->m_Mode == EMode_ScreamTracker)
 	{
-		if (_SampleOffset)
-			m_SampleOffset = _SampleOffset;
+		if (SampleOffset)
+			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
 		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
@@ -1322,8 +1322,8 @@ void CModule::CChannel::DoSampleOffset(int _SampleOffset)
 	else
 	{
 		// FastTracker
-		if (_SampleOffset)
-			m_SampleOffset = _SampleOffset;
+		if (SampleOffset)
+			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
 		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)

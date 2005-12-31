@@ -68,10 +68,8 @@ bool CDelay::IsDone(int Position, int Length)
 void CDelay::Reset()
 {
 	m_BufferIndex = 0;
-	
-	if (m_pBuffers[0])
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
-	
+	NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
+
 	if (m_pBuffers[1])
 		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
 }
@@ -86,8 +84,10 @@ void CDelay::Process(int32 Input, int32 &rOutput)
 	rOutput = Input + BufferOutput;
 	m_pBuffers[0][m_BufferIndex] = (Input*m_DelayMix >> 8) + (BufferOutput*m_Feedback >> 8);
 
-	if (++m_BufferIndex >= m_BufferSize)
-		m_BufferIndex = 0;
+	m_BufferIndex = (m_BufferIndex + 1) % m_BufferSize;
+
+//	if (++m_BufferIndex >= m_BufferSize)
+//		m_BufferIndex = 0;
 }
 
 // ----------------------------------------------------------------
@@ -105,6 +105,8 @@ void CDelay::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutpu
 	m_pBuffers[0][m_BufferIndex] = (LInput*m_DelayMix >> 8) + (LBufferOutput*m_Feedback >> 8);
 	m_pBuffers[1][m_BufferIndex] = (RInput*m_DelayMix >> 8) + (RBufferOutput*m_Feedback >> 8);
 
-	if (++m_BufferIndex >= m_BufferSize)
-		m_BufferIndex = 0;
+	m_BufferIndex = (m_BufferIndex + 1) % m_BufferSize;
+
+//	if (++m_BufferIndex >= m_BufferSize)
+//		m_BufferIndex = 0;
 }

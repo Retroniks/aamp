@@ -5,8 +5,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_VECTOR4_
-#define _MATH_VECTOR4_
+#ifndef FRAMEWORK_MATH_VECTOR4
+#define FRAMEWORK_MATH_VECTOR4
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>

@@ -152,7 +152,7 @@ void CReverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutp
 		ROutput = ROutput + RTemp;
 	}
 
-	// All-Pass Filters in seriel
+	// All-Pass Filters in serial
 	for (int i = 0; i < NumAllPasses; i++)
 	{
 		m_AllPassFilters[i].Process(LOutput, ROutput, LTemp, RTemp);

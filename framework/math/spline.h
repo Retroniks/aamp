@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _MATH_SPLINE_
-#define _MATH_SPLINE_
+#ifndef FRAMEWORK_MATH_SPLINE
+#define FRAMEWORK_MATH_SPLINE
 
 #include <framework/func/vector.h>
 
@@ -20,15 +20,15 @@ namespace NMath
 	class TBSpline
 	{
 	public:
-		static T Evaluate(fp32 _t, const T &_P0, const T &_P1, const T &_P2, const T &_P3)
+		static T Evaluate(fp32 t, const T &p0, const T &p1, const T &p2, const T &p3)
 		{
-			fp32 t2 = _t * _t;
-			fp32 t3 = _t * _t * _t;
-			fp32 k1 = 1.0f - 3.0f * _t + 3.0f * t2 - t3;
+			fp32 t2 = t * t;
+			fp32 t3 = t2 * t;
+			fp32 k1 = 1.0f - 3.0f * t + 3.0f * t2 - t3;
 			fp32 k2 = 4.0f - 6.0f * t2 + 3.0f * t3;
-			fp32 k3 = 1.0f + 3.0f * _t + 3.0f * t2 - 3.0f * t3;
+			fp32 k3 = 1.0f + 3.0f * t + 3.0f * t2 - 3.0f * t3;
 
-			return (1.0f / 6.0f) * (k1 * _P0 + k2 * _P1 + k3 * _P2 + t3 * _P3);
+			return (1.0f / 6.0f) * (k1 * p0 + k2 * p1 + k3 * p2 + t3 * p3);
 		}
 	};
 
@@ -39,17 +39,17 @@ namespace NMath
 	class TCatmullRomSpline
 	{
 	public:
-		static T Evaluate(fp32 _t, const T &_P0, const T &_P1, const T &_P2, const T &_P3)
+		static T Evaluate(fp32 t, const T &p0, const T &p1, const T &p2, const T &p3)
 		{
-			fp32 t2 = _t * _t;
-			fp32 t3 = _t * _t * _t;
+			fp32 t2 = t * t;
+			fp32 t3 = t2 * t;
 
-			return 0.5f * (	2 * _P1 + 
-							(-_P0 + _P2) * _t +
-							(2 * _P0  - 5 * _P1 +
-							4 * _P2 - _P3) * t2 +
-							(-_P0 + 3 * _P1 -
-							3 * _P2 + _P3) * t3);
+			return 0.5f * (	2 * p1 + 
+							(-p0 + p2) * t +
+							(2 * p0  - 5 * p1 +
+							4 * p2 - p3) * t2 +
+							(-p0 + 3 * p1 -
+							3 * p2 + p3) * t3);
 
 		}
 	};
@@ -66,8 +66,8 @@ namespace NMath
 		void			AddControlPoint(const T &);
 		void			Clear();
 		int				NumControlPoints()												const	{ return m_ControlPoints.Length();				}
-		T&				ControlPoint(int _iControlPoint)										{ return m_ControlPoints[_iControlPoint];		}
-		const T&		ControlPoint(int _iControlPoint)								const	{ return m_ControlPoints[_iControlPoint];		}
+		T&				ControlPoint(int iControlPoint)										{ return m_ControlPoints[iControlPoint];		}
+		const T&		ControlPoint(int iControlPoint)								const	{ return m_ControlPoints[iControlPoint];		}
 
 	private:
 		T				EvaluateArc(int, fp32)											const;
@@ -80,9 +80,9 @@ namespace NMath
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>
-	void TSpline<TSPLINE,T>::AddControlPoint(const T &_ControlPoint)
+	void TSpline<TSPLINE,T>::AddControlPoint(const T &ControlPoint)
 	{
-		m_ControlPoints.InsertLast(_ControlPoint);
+		m_ControlPoints.InsertLast(ControlPoint);
 	}
 
 	// ----------------------------------------------------------------
@@ -100,15 +100,15 @@ namespace NMath
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>
-	T TSpline<TSPLINE,T>::EvaluateArc(int _Arc, fp32 _t) const
+	T TSpline<TSPLINE,T>::EvaluateArc(int Arc, fp32 t) const
 	{
 		int Len = m_ControlPoints.Length();
 
-		return TSPLINE::Evaluate(_t,
-								m_ControlPoints[Wrap(_Arc - 1, Len)],
-								m_ControlPoints[Wrap(_Arc,     Len)],
-								m_ControlPoints[Wrap(_Arc + 1, Len)],
-								m_ControlPoints[Wrap(_Arc + 2, Len)]);
+		return TSPLINE::Evaluate(t,
+								m_ControlPoints[Wrap(Arc - 1, Len)],
+								m_ControlPoints[Wrap(Arc,     Len)],
+								m_ControlPoints[Wrap(Arc + 1, Len)],
+								m_ControlPoints[Wrap(Arc + 2, Len)]);
 	}
 
 	// ----------------------------------------------------------------

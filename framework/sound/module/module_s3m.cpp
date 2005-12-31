@@ -519,7 +519,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &_rStream, CModuleInfo *pModuleInfo)
 
 	// 0 Vol Optimizations
 	if (Flags & 8)
-		m_Flags |= EFlag_S3M_0VolOpts;
+		m_Flags |= EFlag_S3M_ZeroVolOpts;
 
 	// Volumes slides on every tick
 	if (Version == 0x300 || Flags & 64)

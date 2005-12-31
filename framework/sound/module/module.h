@@ -114,7 +114,7 @@ namespace NFramework
 			EMode_ScreamTracker,
 
 			EFlag_S3M_Slides			= 1,
-			EFlag_S3M_0VolOpts			= 2
+			EFlag_S3M_ZeroVolOpts		= 2
 		};
 
 		//
@@ -182,7 +182,7 @@ namespace NFramework
 			int							ProcessVibrato(uint16 &, uint16 &);
 			int							ProcessVolumeEnvelope(uint16 &, bool);
 			int							ProcessPanningEnvelope(uint16 &, bool);
-			CSample*					GetSampleForNote(int _Note) { return m_Samples[m_SampleTable[_Note]]; }
+			CSample*					GetSampleForNote(int Note) { return m_Samples[m_SampleTable[Note]]; }
 
 			bool						HasEnvelopes() const { return m_VolEnvelopeType > 0; }
 
@@ -247,7 +247,8 @@ namespace NFramework
 			void						SetSample(CSample *);	// Assign sample parameters to channel
 			int16						PlayNote();
 
-			// *** Effects ***
+			// Effects
+			// FIXME: should be independent classes for easy maintenance
 			void						InitArpeggio(int Notes);
 			void						InitPorta(int Speed);
 			void						InitPortaNote(int Period, int _Speed);
@@ -259,7 +260,7 @@ namespace NFramework
 			void						InitTremolo(int Speed, int Depth);
 			void						InitMultiRetrigNote(int Rate, int Vol);
 			void						DoArpeggio();
-			void						DoPorta(int);
+			void						DoPorta();
 			void						DoPortaNote();
 			void						DoFinePorta(int);
 			void						DoExtraFinePorta(int);
@@ -323,7 +324,7 @@ namespace NFramework
 			int16						m_PatternRepeatCount;
 
 			// S3M
-			uint8						m_S3M_0VolOpts;
+			uint8						m_S3M_ZeroVolOpts;
 
 			// Instrument Envelope & Vibrato
 			bool						m_KeyOff;

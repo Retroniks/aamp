@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_WAVE_FILE_
-#define _FRAMEWORK_WAVE_FILE_
+#ifndef FRAMEWORK_SOUND_WAV
+#define FRAMEWORK_SOUND_WAV
 
 #include <foo/func/stream.h>
 #include <foo/base/string.h>
