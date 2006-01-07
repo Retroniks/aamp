@@ -10,7 +10,7 @@
 #include <foo/base/base.h>
 
 #define ENABLE_INTERPOLATION
-//#define ENABLE_RAMPING
+#define ENABLE_RAMPING
 //#define ENABLE_ZEROVOL_OPT
 //#define ENABLE_DSP_EFFECTS
 

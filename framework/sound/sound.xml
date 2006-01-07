@@ -17,6 +17,8 @@
 			<file name="mixer/effects/reverb.cpp"/>
 			<file name="mixer/effects/allpassfilter.cpp"/>
 			<file name="mixer/effects/combfilter.cpp"/>
+			<file name="mixer/effects/chaineffect.h"/>
+			<file name="mixer/effects/chaineffect.cpp"/>
 
 			<file name="sample/wav.h"/>
    			<file name="sample/sample.h"/>
@@ -49,6 +51,7 @@
 		<file name="mixer/effects/reverb.cpp"/>
 		<file name="mixer/effects/allpassfilter.cpp"/>
 		<file name="mixer/effects/combfilter.cpp"/>
+		<file name="mixer/effects/chaineffect.cpp"/>
 
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>

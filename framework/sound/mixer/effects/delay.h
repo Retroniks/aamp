@@ -1,39 +1,35 @@
 // ----------------------------------------------------------------
-// File: delay.h
+// File: chaineffect.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_DELAY
-#define FRAMEWORK_DELAY
+#ifndef FRAMEWORK_CHAINEFFECT
+#define FRAMEWORK_CHAINEFFECT
 
+#include <framework/func/vector.h>
 #include "../mixereffect.h"
 
 namespace NFramework
-{	//
-	// Delay
+{	
 	//
-	class CDelay : public IMixerEffect
+	// Chain Effect
+	//
+	class CChainEffect : public IMixerEffect
 	{
 	public:
-		CDelay(int ms);
-		~CDelay();
+		CChainEffect();
+		~CChainEffect();
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
 		bool	IsDone(int Position, int Length);
 
-		void	SetDelayMix(fp32 DelayMix)	{ m_DelayMix = uint8(256 * DelayMix); }
-		void	SetFeedback(fp32 Feedback)	{ m_Feedback = uint8(256 * Feedback); }
+		void	AddEffect(IMixerEffect *);
 
 	private:
-		uint8	m_DelayMix;
-		uint8	m_Feedback;
-
-		int32	m_BufferIndex;
-		int32	m_BufferSize;
-		int32*	m_pBuffers[2];
+		TVector<IMixerEffect*> m_Effects;
 	};
 }
 
