@@ -18,9 +18,6 @@ namespace NFramework
 	class CChainEffect : public IMixerEffect
 	{
 	public:
-		CChainEffect();
-		~CChainEffect();
-
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);

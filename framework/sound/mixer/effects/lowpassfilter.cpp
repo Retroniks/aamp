@@ -1,30 +1,35 @@
 // ----------------------------------------------------------------
 // File: lowpassfilter.cpp
+// Reference: http://musicdsp.org/showone.php?id=23
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
+#include <foo/base/math.h>
 #include <framework/sound/soundserver.h>
 #include "lowpassfilter.h"
 
 using namespace NFramework;
 
+const int32 PrecisionBits = 10;
+
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLowPassFilter::CLowPassFilter(int32 Freq)
+CChamberlinFilter::CChamberlinFilter(fp32 CutOff, EOutput Output)
 {
-	Reset();	
-	SetCutOffFrequency(Freq);
+	Reset();
+	SetOutput(Output);
+	SetCutOffFrequency(CutOff);
 }
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLowPassFilter::~CLowPassFilter()
+CChamberlinFilter::~CChamberlinFilter()
 {
 }
 
@@ -32,7 +37,7 @@ CLowPassFilter::~CLowPassFilter()
 // Name:		IsDone
 // Description: None
 // ----------------------------------------------------------------
-bool CLowPassFilter::IsDone(int Position, int Length)
+bool CChamberlinFilter::IsDone(int Position, int Length)
 {
 	return true;
 }
@@ -41,43 +46,62 @@ bool CLowPassFilter::IsDone(int Position, int Length)
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
-void CLowPassFilter::Reset()
+void CChamberlinFilter::Reset()
 {
-	m_PrevL = m_PrevR = 0;
+	m_Low[0] = m_Low[1] = m_High[0] = m_High[1] = m_Band[0] = m_Band[1] = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetOutput
+// Description: None
+// ----------------------------------------------------------------
+void CChamberlinFilter::SetOutput(EOutput Output)
+{
+	m_iSelectedOutput = Output << 1;
 }
 
 // ----------------------------------------------------------------
 // Name:		SetCutOffFrequency
 // Description: None
 // ----------------------------------------------------------------
-void CLowPassFilter::SetCutOffFrequency(int32 Freq)
+void CChamberlinFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	fp64 t  = 1.0 / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
-	fp64 rc = 1.732050807 / (2.0 * PI * Freq);
-
-	m_A = t / (t + rc);
-	m_B = rc / (t + rc);
+	f = (1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate);
+	q = (1 << PrecisionBits);
 }
 
 // ----------------------------------------------------------------
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CLowPassFilter::Process(int32 Input, int32 &rOutput)
+void CChamberlinFilter::Process(int32 Input, int32 &rOutput)
 {
-	rOutput = int32(m_A * Input + m_B * m_PrevL);
-	m_PrevL = rOutput;
+	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
+//	m_High[0] = (q*Input >> PrecisionBits) - (q*m_Band[0] >> PrecisionBits) - m_Low[0];
+	m_High[0] = Input - m_Band[0] - m_Low[0];
+	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
+	m_Notch[0] = m_High[0] + m_Low[0];
+
+	rOutput = (m_Low + m_iSelectedOutput)[0];
 }
 
 // ----------------------------------------------------------------
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CLowPassFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CChamberlinFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
 {
-	rLOutput = int32(m_A * LInput + m_B * m_PrevL);
-	rROutput = int32(m_A * RInput + m_B * m_PrevR);
+	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
+	m_Low[1] = m_Low[1] + (f*m_Band[1] >> PrecisionBits);
+//	m_High[0] = (q*LInput >> PrecisionBits) - (q*m_Band[0] >> PrecisionBits) - m_Low[0];
+//	m_High[1] = (q*RInput >> PrecisionBits) - (q*m_Band[1] >> PrecisionBits) - m_Low[1];
+	m_High[0] = LInput - m_Band[0]- m_Low[0];
+	m_High[1] = RInput - m_Band[1] - m_Low[1];
+	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
+	m_Band[1] = (f*m_High[1] >> PrecisionBits) + m_Band[1];
+	m_Notch[0] = m_High[0] + m_Low[0];
+	m_Notch[1] = m_High[1] + m_Low[1];
 
-	m_PrevL = rLOutput;
-	m_PrevR = rROutput;
+	rLOutput = (m_Low + m_iSelectedOutput)[0];
+	rROutput = (m_Low + m_iSelectedOutput)[1];
 }

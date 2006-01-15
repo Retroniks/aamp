@@ -346,6 +346,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 	// Sample Data
 	rStream.Seek((uint32(MemSegHigh) << 16 | MemSegLow) << 4);
 
+	// Stereo Sample
 	if (Flags & 2)
 		NFoo::DebugBreak();
 

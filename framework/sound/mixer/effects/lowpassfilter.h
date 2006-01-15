@@ -12,26 +12,38 @@
 namespace NFramework
 {
 	//
-	// Low-Pass Filter
+	// Chamberlin Filter
 	//
-	class CLowPassFilter : public IMixerEffect
+	class CChamberlinFilter  : public IMixerEffect
 	{
 	public:
-		CLowPassFilter(int32 Freq);
-		~CLowPassFilter();
+		enum EOutput
+		{
+			EOutput_Low,
+			EOutput_High,
+			EOutput_Band,
+			EOutput_Notch
+		};
+
+		CChamberlinFilter(fp32, EOutput);
+		~CChamberlinFilter();
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
 		bool	IsDone(int Position, int Length);
 
-		void	SetCutOffFrequency(int32);
+		void	SetOutput(EOutput);
+		void	SetCutOffFrequency(fp32);
 
 	private:
-		int32	m_PrevL;
-		int32	m_PrevR;
+		int		m_iSelectedOutput;
 
-		fp32	m_A, m_B;
+		int32	f, q;
+		int32	m_Low[2];
+		int32	m_High[2];
+		int32	m_Band[2];
+		int32	m_Notch[2];
 	};
 }
 
