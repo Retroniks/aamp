@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: lowpassfilter.h
+// File: chamberlinfilter.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -25,21 +25,22 @@ namespace NFramework
 			EOutput_Notch
 		};
 
+		CChamberlinFilter();
 		CChamberlinFilter(fp32, EOutput);
 		~CChamberlinFilter();
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
 		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
-		bool	IsDone(int Position, int Length);
+		bool	IsDone(int Position, int Length) { return true; }
 
 		void	SetOutput(EOutput);
 		void	SetCutOffFrequency(fp32);
 
 	private:
-		int		m_iSelectedOutput;
+		int8	m_iSelectedOutput;
 
-		int32	f, q;
+		int32	f;
 		int32	m_Low[2];
 		int32	m_High[2];
 		int32	m_Band[2];

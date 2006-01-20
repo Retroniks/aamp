@@ -131,6 +131,8 @@ void Draw(const int16 *_pBuffer)
 	pFooDevice->SwapBuffers();
 }
 
+#include <framework/sound/mixer/effects/equalizer.h>
+
 int32 FooMain(char *_pCommandLine)
 {
 	CPrintFLogger Logger;
@@ -143,7 +145,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/ktp.xm";
+		Song = "songs/term.xm";
 	else
 		Song = Args[1];
 
@@ -157,7 +159,17 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
+	CEqualizer *pEQ = new CEqualizer();
+	pSoundServer->SetPostEffect(pEQ);
 	pSoundServer->SetMixerVolume(2);
+
+	pEQ->SetBandLevel(0, -10);
+	pEQ->SetBandLevel(1, -20);
+	pEQ->SetBandLevel(2, -50);
+	pEQ->SetBandLevel(3, -42);
+	pEQ->SetBandLevel(4, -100);
+	pEQ->SetBandLevel(5, -50);
+	pEQ->SetBandLevel(6, -20);
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());

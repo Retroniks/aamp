@@ -106,7 +106,7 @@ void CMixerChannel::EnableRetrigRamping()
 		return;
 
 	// Stereo sample?
-	if (m_Stereo)
+	if (IsStereo())
 	{
 		if (NMath::Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 			NMath::Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
@@ -140,7 +140,6 @@ CMixerChannel::CMixerChannel()
 {
 	m_Enabled	= false;
 	m_Reverse	= false;
-	m_Stereo	= false;
 	m_Volume	= 128;
 	m_LVolume	= 128;
 	m_RVolume	= 128;
@@ -372,7 +371,7 @@ void CMixerChannel::SetFrequency(uint32 Frequency)
 // ----------------------------------------------------------------
 void CMixerChannel::GetMonoData(int32 &Output)
 {
-	if (m_Stereo)
+	if (IsStereo())
 	{
 		// Stereo Data
 		int32 LOutput, ROutput;
@@ -412,7 +411,7 @@ void CMixerChannel::GetMonoData(int32 &Output)
 // ----------------------------------------------------------------
 void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 {
-	if (m_Stereo)
+	if (IsStereo())
 	{
 		// Stereo Data
 #ifdef ENABLE_DSP_EFFECTS

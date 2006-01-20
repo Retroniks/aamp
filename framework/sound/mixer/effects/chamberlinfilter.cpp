@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: lowpassfilter.cpp
+// File: chamberlinfilter.cpp
 // Reference: http://musicdsp.org/showone.php?id=23
 //
 // Copyright (C) Markus Buretorp
@@ -8,11 +8,22 @@
 #include <foo/base/memory.h>
 #include <foo/base/math.h>
 #include <framework/sound/soundserver.h>
-#include "lowpassfilter.h"
+#include "chamberlinfilter.h"
 
 using namespace NFramework;
 
 const int32 PrecisionBits = 10;
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CChamberlinFilter::CChamberlinFilter()
+{
+	Reset();
+	SetOutput(EOutput_Band);
+	SetCutOffFrequency(1000);
+}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -31,15 +42,6 @@ CChamberlinFilter::CChamberlinFilter(fp32 CutOff, EOutput Output)
 // ----------------------------------------------------------------
 CChamberlinFilter::~CChamberlinFilter()
 {
-}
-
-// ----------------------------------------------------------------
-// Name:		IsDone
-// Description: None
-// ----------------------------------------------------------------
-bool CChamberlinFilter::IsDone(int Position, int Length)
-{
-	return true;
 }
 
 // ----------------------------------------------------------------
@@ -66,8 +68,7 @@ void CChamberlinFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CChamberlinFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	f = (1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate);
-	q = (1 << PrecisionBits);
+	f = (1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / (2*ISoundServer::GetInstance().GetSoundFormat().m_SampleRate));
 }
 
 // ----------------------------------------------------------------
@@ -77,7 +78,6 @@ void CChamberlinFilter::SetCutOffFrequency(fp32 CutOff)
 void CChamberlinFilter::Process(int32 Input, int32 &rOutput)
 {
 	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
-//	m_High[0] = (q*Input >> PrecisionBits) - (q*m_Band[0] >> PrecisionBits) - m_Low[0];
 	m_High[0] = Input - m_Band[0] - m_Low[0];
 	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
 	m_Notch[0] = m_High[0] + m_Low[0];
@@ -93,8 +93,15 @@ void CChamberlinFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int
 {
 	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
 	m_Low[1] = m_Low[1] + (f*m_Band[1] >> PrecisionBits);
-//	m_High[0] = (q*LInput >> PrecisionBits) - (q*m_Band[0] >> PrecisionBits) - m_Low[0];
-//	m_High[1] = (q*RInput >> PrecisionBits) - (q*m_Band[1] >> PrecisionBits) - m_Low[1];
+	m_High[0] = LInput - m_Band[0]- m_Low[0];
+	m_High[1] = RInput - m_Band[1] - m_Low[1];
+	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
+	m_Band[1] = (f*m_High[1] >> PrecisionBits) + m_Band[1];
+	m_Notch[0] = m_High[0] + m_Low[0];
+	m_Notch[1] = m_High[1] + m_Low[1];
+
+	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
+	m_Low[1] = m_Low[1] + (f*m_Band[1] >> PrecisionBits);
 	m_High[0] = LInput - m_Band[0]- m_Low[0];
 	m_High[1] = RInput - m_Band[1] - m_Low[1];
 	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];

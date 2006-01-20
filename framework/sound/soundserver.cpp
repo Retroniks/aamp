@@ -10,6 +10,7 @@
 #include <framework/sound/portaudio/portaudio.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
+#include "mixer/mixereffect.h"
 #include "soundserver.h"
 
 using namespace NFramework;
@@ -56,21 +57,33 @@ CSoundServer_PortAudio *g_pSoundServer = 0x0;
 ISoundServer* ISoundServer::ms_pInstance = 0x0;
 
 // ----------------------------------------------------------------
+// Name:		SetPostEffect
+// Description: None
+// ----------------------------------------------------------------
+void ISoundServer::SetPostEffect(IMixerEffect *pEffect)
+{
+#ifdef ENABLE_DSP_EFFECTS
+	m_pEffect = pEffect;
+#endif
+}
+
+
+
+// ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
 CSound::CSound()
 {
-	m_PlayMode = ISoundServer::EPlayMode_Normal;
+	m_PlayMode	= ISoundServer::EPlayMode_Normal;
 	m_LoopStart = 0;
-	m_LoopEnd = 0;
-	m_Channel = -1;
-	m_Volume = 128;
-	m_Pan = 0;
-	m_Stereo = false;
+	m_LoopEnd	= 0;
+	m_Channel	= -1;
+	m_Volume	= 128;
+	m_Pan		= 0;
 
-	m_pData[0] = 0x0;
-	m_pData[1] = 0x0;
+	m_pData[0]	= 0x0;
+	m_pData[1]	= 0x0;
 }
 
 int16 *pOutput = 0;
@@ -97,6 +110,10 @@ CSoundServer_PortAudio::CSoundServer_PortAudio()
 	g_pSoundServer = this;
 	m_pStream = 0x0;
 	m_pModule = 0x0;
+
+#ifdef ENABLE_DSP_EFFECTS
+	m_pEffect = 0x0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -286,7 +303,6 @@ CMixerChannel* ISoundServer::CChannelGroup::TriggSound(const CSound &Sound)
 	m_Channels[iChannel].SetFrequency(	Sound.m_Frequency);
 	m_Channels[iChannel].SetVolume(		Sound.m_Volume);
 	m_Channels[iChannel].SetPan(		Sound.m_Pan);
-	m_Channels[iChannel].SetStereo(		Sound.m_Stereo);
 	m_Channels[iChannel].ResetPosition();
 
 	return &m_Channels[iChannel];
@@ -338,6 +354,32 @@ void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_ChannelGroups[i]->m_Channels.LinearAddress(), m_ChannelGroups[i]->m_Channels.Length());
 
 	// Fill output buffer
+#ifdef ENABLE_DSP_EFFECTS
+	if (m_pEffect)
+	{
+		if (m_SoundFormat.m_FormatChannels == 1)
+		{
+			for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -32768, 32767));
+			}
+		}
+		else
+		{
+			for (int i = 0; i < m_SoundFormat.m_BufferSize; i += 2)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -32768, 32767));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -32768, 32767));
+			}
+		}
+	}
+	else
+		for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
+#else
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
 		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
+#endif
 }

@@ -9,8 +9,10 @@
 			<file name="mixer/mixer.h"/>
 			<file name="mixer/mixer.cpp"/>
 			<file name="mixer/mixereffect.h"/>
-			<file name="mixer/effects/lowpassfilter.h"/>
-			<file name="mixer/effects/lowpassfilter.cpp"/>
+			<file name="mixer/effects/equalizer.h"/>
+			<file name="mixer/effects/equalizer.cpp"/>
+			<file name="mixer/effects/chamberlinfilter.h"/>
+			<file name="mixer/effects/chamberlinfilter.cpp"/>
 			<file name="mixer/effects/delay.h"/>
 			<file name="mixer/effects/delay.cpp"/>
 			<file name="mixer/effects/reverb.h"/>
@@ -46,7 +48,8 @@
 		<file name="soundserver.cpp"/>
 
 		<file name="mixer/mixer.cpp"/>
-		<file name="mixer/effects/lowpassfilter.cpp"/>
+		<file name="mixer/effects/equalizer.cpp"/>
+		<file name="mixer/effects/chamberlinfilter.cpp"/>
 		<file name="mixer/effects/delay.cpp"/>
 		<file name="mixer/effects/reverb.cpp"/>
 		<file name="mixer/effects/allpassfilter.cpp"/>

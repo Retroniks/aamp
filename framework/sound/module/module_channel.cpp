@@ -128,7 +128,6 @@ void CModule::CChannel::Init(CModule *pModule, CMixerChannel *pChannel)
 void CModule::CChannel::Prepare()
 {
 	m_pMixerChannel->SetVolume(0);
-	m_pMixerChannel->SetStereo(false);
 	m_NoteNumber = -1;
 	m_iInstrument = -1;
 	m_pActiveInstrument = 0x0;

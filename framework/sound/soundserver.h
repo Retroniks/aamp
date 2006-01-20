@@ -36,7 +36,6 @@ namespace NFramework
 	public:
 		CSound();
 
-		bool			m_Stereo;
 		uint8			m_Volume;
 		int8			m_Pan;
 		uint32			m_Frequency;
@@ -99,6 +98,7 @@ namespace NFramework
 		virtual fp32					GetMixerVolume()									const	pure;
 		virtual int						GetNumVoices()										const	pure;
 
+		void							SetPostEffect(IMixerEffect *);
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
 		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
 
@@ -108,6 +108,10 @@ namespace NFramework
 	protected:
 		bool							m_Started;
 		CSoundFormat					m_SoundFormat;
+
+#ifdef ENABLE_DSP_EFFECTS
+		IMixerEffect*					m_pEffect;
+#endif
 
 	private:
 		static ISoundServer*			ms_pInstance;

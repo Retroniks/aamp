@@ -101,13 +101,11 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 
 	if (Header.Channels == 1)
 	{
-		m_Sound.m_Stereo = false;
 		m_pData[0] = new int16 [m_DataLength + 1];
 		m_pData[1] = 0x0;
 	}
 	else if (Header.Channels == 2)
 	{
-		m_Sound.m_Stereo = true;
 		m_pData[0] = new int16 [m_DataLength + 1];
 		m_pData[1] = new int16 [m_DataLength + 1];
 	}
@@ -123,7 +121,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 		uint8 *pData = new uint8 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
-		if (m_Sound.m_Stereo)
+		if (m_pData[1]) // If Stereo
 		{
 			for (int i = 0; i < m_DataLength; i++)
 			{
@@ -145,7 +143,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 		int16 *pData = new int16 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
-		if (m_Sound.m_Stereo)
+		if (m_pData[1]) // If Stereo
 		{
 			for (int i = 0; i < m_DataLength; i++)
 			{
@@ -197,12 +195,10 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 
 	if (pInfo->channels == 1)
 	{
-		m_Sound.m_Stereo = false;
 		m_pData[0] = new int16 [m_DataLength + 1];
 	}
 	else if (pInfo->channels == 2)
 	{
-		m_Sound.m_Stereo = true;
 		m_pData[0] = new int16 [m_DataLength + 1];
 		m_pData[1] = new int16 [m_DataLength + 1];
 	}
@@ -232,7 +228,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 		}
 	}
 
-	if (m_Sound.m_Stereo)
+	if (m_pData[1]) // If Stereo
 	{
 		for (int i = 0; i < NumSamples; i += 2)
 		{

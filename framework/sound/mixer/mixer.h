@@ -34,7 +34,6 @@ namespace NFramework
 		void				ForceDisable();
 
 		void				ResetPosition();
-		void				SetStereo(bool b)														{ m_Stereo = b; }
 		void				SetPlayMode(int p)														{ m_PlayMode = p; }
 		void				SetLoopStart(int l);
 		void				SetLoopEnd(int l);
@@ -46,6 +45,7 @@ namespace NFramework
 		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 		bool				IsEnabled()														const	{ return m_Enabled; }
+		bool				IsStereo()														const	{ return m_pData[1] != 0x0; }
 		int32				GetDataLength()													const	{ return m_DataLength; }
 		int32				GetPosition()													const;
 
@@ -55,7 +55,6 @@ namespace NFramework
 		void				Advance();
 
 		volatile bool		m_Enabled;
-		volatile bool		m_Stereo;			// True if the data is stereo data
 		volatile bool		m_Reverse;			// True if the sample is playing backwards
 		volatile int8		m_Pan;				// -64 - 64 where 0 is center
 		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural

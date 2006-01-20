@@ -57,12 +57,10 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 
 	if (Header.Channels == 1)
 	{
-		m_Sound.m_Stereo = false;
 		m_pData[0] = new int16 [EBufferSize + 1];
 	}
 	else if (Header.Channels == 2)
 	{
-		m_Sound.m_Stereo = true;
 		m_pData[0] = new int16 [EBufferSize + 1];
 		m_pData[1] = new int16 [EBufferSize + 1];
 		m_pTempBuffer = new int16 [EBufferSize];
@@ -110,7 +108,7 @@ void CStreamSample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, i
 // ----------------------------------------------------------------
 void CStreamSample::FillFirstHalf()
 {
-	if (m_Sound.m_Stereo)
+	if (m_pData[1]) // If Stereo
 	{
 		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
@@ -148,7 +146,7 @@ void CStreamSample::FillFirstHalf()
 // ----------------------------------------------------------------
 void CStreamSample::FillSecondHalf()
 {
-	if (m_Sound.m_Stereo)
+	if (m_pData[1]) // If Stereo
 	{
 		int BytesRead = m_pStream->Read(m_pTempBuffer, m_BufferFillBytes);
 
@@ -181,7 +179,6 @@ void CStreamSample::FillSecondHalf()
 		}
 	}
 }
-
 
 // ----------------------------------------------------------------
 // Name:		Poll
