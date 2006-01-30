@@ -15,7 +15,8 @@ namespace NFramework
 	enum EExceptions
 	{
 		EException_InvalidArgument,
-		EException_RunTimeError
+		EException_RunTimeError,
+		EException_FileNotFound
 	};
 
 }

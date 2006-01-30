@@ -159,17 +159,19 @@ int32 FooMain(char *_pCommandLine)
 		return 0;
 	}
 
+	/*
 	CEqualizer *pEQ = new CEqualizer();
 	pSoundServer->SetPostEffect(pEQ);
 	pSoundServer->SetMixerVolume(2);
 
-	pEQ->SetBandLevel(0, -10);
-	pEQ->SetBandLevel(1, -20);
-	pEQ->SetBandLevel(2, -50);
+	pEQ->SetBandLevel(0, -255);
+	pEQ->SetBandLevel(1, -255);
+	pEQ->SetBandLevel(2, -255);
 	pEQ->SetBandLevel(3, -42);
 	pEQ->SetBandLevel(4, -100);
 	pEQ->SetBandLevel(5, -50);
 	pEQ->SetBandLevel(6, -20);
+	*/
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());

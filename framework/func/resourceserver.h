@@ -53,15 +53,15 @@ namespace NFramework
 		void					Animate(fp32 _ElapsedTime);
 
 		// Texture
-		CTexture*				Create2DTexture(const CString &_Name, const NFoo::CImage &, bool GenMipmaps = false);
-		CTexture*				Create2DTexture(const CString &_Name, const CString &_Filename, bool GenMipmaps = false);
-		CTexture*				Create2DTexture(const CString &_Name, NFoo::CInputStream &, bool GenMipmaps = false);
-		CTexture*				CreateCubeTexture(const CString &_Name, const NFoo::CImage *, bool GenMipmaps = false);
-		CTexture*				CreateCubeTexture(const CString &_Name, const CString _aFilenames[6], bool GenMipmaps = false);
-		CAnimatedTexture*		CreateAnimTexture(const CString &_Name, const TVector<CString> _Filenames, bool GenMipmaps = false);
-		bool					RegisterTexture(const CString &_Name, CTexture *);
-		bool					RegisterTexture(const CString &_Name, CAnimatedTexture *);
-		bool					ReleaseTexture(const CString &_Name);
+		CTexture*				Create2DTexture(const CString &Name, const NFoo::CImage &, bool GenMipmaps = false);
+		CTexture*				Create2DTexture(const CString &Name, const CString &Filename, bool GenMipmaps = false);
+		CTexture*				Create2DTexture(const CString &Name, NFoo::CInputStream &, bool GenMipmaps = false);
+		CTexture*				CreateCubeTexture(const CString &Name, const NFoo::CImage *, bool GenMipmaps = false);
+		CTexture*				CreateCubeTexture(const CString &Name, const CString aFilenames[6], bool GenMipmaps = false);
+		CAnimatedTexture*		CreateAnimTexture(const CString &Name, const TVector<CString> Filenames, bool GenMipmaps = false);
+		bool					RegisterTexture(const CString &Name, CTexture *);
+		bool					RegisterTexture(const CString &Name, CAnimatedTexture *);
+		bool					ReleaseTexture(const CString &Name);
 		bool					ReleaseTexture(const CTexture *);
 
 		void					ReleaseAllTextures();
