@@ -13,10 +13,10 @@
 
 namespace NFramework
 {
-	class CMixerChannel;
+	class CMixerVoice;
 
 	//
-	// MusicModule
+	// Music Module
 	//
 	class IMusicModule
 	{
@@ -73,15 +73,15 @@ namespace NFramework
 		};
 
 		//
-		// Channel Group
+		// Voice Group
 		//
-		class CChannelGroup
+		class CVoiceLump
 		{
 		public:
 			int16						GetFreeChannel();
-			CMixerChannel*				TriggSound(const CSound &);
+			CMixerVoice*				TriggSound(const CSound &);
 
-			TStaticVector<CMixerChannel> m_Channels;
+			TStaticVector<CMixerVoice> m_Voices;
 		};
 
 		ISoundServer() : m_Started(false)															{ ms_pInstance = this; }
@@ -90,8 +90,8 @@ namespace NFramework
 		virtual bool					Start(int SampleRate, int FormatChannels)					pure;
 		virtual bool					Halt()														pure;
 
-		virtual CChannelGroup*			AllocateChannelGroup(int16)									pure;
-		virtual bool					ReleaseChannelGroup(CChannelGroup *)						pure;
+		virtual CVoiceLump*				AllocateChannelGroup(int16)									pure;
+		virtual bool					ReleaseChannelGroup(CVoiceLump *)							pure;
 		virtual void					AttachModule(IMusicModule *)								pure;
 
 		virtual void					SetMixerVolume(uint8)										pure;

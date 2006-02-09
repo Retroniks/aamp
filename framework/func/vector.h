@@ -307,9 +307,9 @@ namespace NFramework
 		}
 
 		//
-		bool IsValidIndex(int _Index) const
+		bool IsValidIndex(int Index) const
 		{
-			if (_Index < 0 || _Index >= Length())
+			if (Index < 0 || Index >= Length())
 				return false;
 
 			return true;

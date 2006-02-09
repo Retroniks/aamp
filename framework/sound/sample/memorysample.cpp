@@ -21,7 +21,6 @@ CMemorySample::CMemorySample()
 {
 	m_pData[0] = 0x0;
 	m_pData[1] = 0x0;
-	m_pChannel = 0x0;
 	m_DataLength = 0;
 }
 
@@ -31,6 +30,8 @@ CMemorySample::CMemorySample()
 // ----------------------------------------------------------------
 CMemorySample::~CMemorySample()
 {
+	SafeArrayDelete(m_pData[0]);
+	SafeArrayDelete(m_pData[1]);
 }
 
 // ----------------------------------------------------------------
@@ -52,6 +53,7 @@ void CMemorySample::DoPadding()
 // ----------------------------------------------------------------
 void CMemorySample::EnableLooping(int32 Start, int32 End)
 {
+	/*
 	if (Start == -1)
 	{
 		m_Sound.m_LoopStart = 0;
@@ -64,27 +66,29 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 	}
 
 	m_Sound.m_PlayMode = ISoundServer::EPlayMode_Loop;
+	*/
 }
-
+/*
 // ----------------------------------------------------------------
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, int8 Pan)
+void CMemorySample::Play(ISoundServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;
 
-	m_Sound.m_pData[0] = m_pData[0];
-	m_Sound.m_pData[1] = m_pData[1];
-	m_Sound.m_DataLength = m_DataLength;
-	m_Sound.m_Volume = Volume;
-	m_Sound.m_Pan = Pan;
+	m_Sound.m_pData[0]		= m_pData[0];
+	m_Sound.m_pData[1]		= m_pData[1];
+	m_Sound.m_DataLength	= m_DataLength;
+	m_Sound.m_Channel		= Channel;
+	m_Sound.m_Volume		= Volume;
+	m_Sound.m_Pan			= Pan;
 
-	m_pChannel = pChannels->TriggSound(m_Sound);
-	m_pChannel->Enable();
+	m_pVoice = pVoiceLump->TriggSound(m_Sound);
+	m_pVoice->Enable();
 }
-
+*/
 // ----------------------------------------------------------------
 // Name:		LoadWAV
 // Description: None
@@ -112,7 +116,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 	else
 		return false;
 
-	m_Sound.m_Frequency = Header.SamplesPerSec;
+	m_Frequency = Header.SamplesPerSec;
 
 	// Read Data
 	if (Header.FmtSpecific == 8)
@@ -191,7 +195,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 	int32 NumSamples = m_DataLength * pInfo->channels;
 	int32 NumBytes = NumSamples * 2; // 16 bit
 
-	m_Sound.m_Frequency = pInfo->rate;
+	m_Frequency = pInfo->rate;
 
 	if (pInfo->channels == 1)
 	{

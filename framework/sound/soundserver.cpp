@@ -29,8 +29,8 @@ public:
 	bool							Start(int, int);
 	bool							Halt();
 
-	CChannelGroup*					AllocateChannelGroup(int16);
-	bool							ReleaseChannelGroup(CChannelGroup *);
+	CVoiceLump*						AllocateChannelGroup(int16);
+	bool							ReleaseChannelGroup(CVoiceLump *);
 	void							AttachModule(IMusicModule *);
 
 	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
@@ -47,7 +47,7 @@ public:
 	uint8							m_MixerVolume;
 	IMusicModule*					m_pModule;
 
-	TVector<CChannelGroup*>			m_ChannelGroups;
+	TVector<CVoiceLump*>			m_VoiceLumps;
 
 	PortAudioStream*				m_pStream;
 };
@@ -220,7 +220,7 @@ bool CSoundServer_PortAudio::Halt()
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
 
-	m_ChannelGroups.DeleteAndClear();
+	m_VoiceLumps.DeleteAndClear();
 	m_MixBuffer.Clear();
 
 	return true;
@@ -230,28 +230,28 @@ bool CSoundServer_PortAudio::Halt()
 // Name:		AllocateExtendedChannels
 // Description: None
 // ----------------------------------------------------------------
-ISoundServer::CChannelGroup* CSoundServer_PortAudio::AllocateChannelGroup(int16 Num)
+ISoundServer::CVoiceLump* CSoundServer_PortAudio::AllocateChannelGroup(int16 Num)
 {
-	CChannelGroup *pCh = new CChannelGroup;
-	pCh->m_Channels.SetLength(Num);
+	CVoiceLump *pVoices = new CVoiceLump;
+	pVoices->m_Voices.SetLength(Num);
 
-	m_ChannelGroups.InsertLast(pCh);
+	m_VoiceLumps.InsertLast(pVoices);
 
-	return pCh;
+	return pVoices;
 }
 
 // ----------------------------------------------------------------
 // Name:		ReleaseChannelGroup
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_PortAudio::ReleaseChannelGroup(CChannelGroup *pChannelGroup)
+bool CSoundServer_PortAudio::ReleaseChannelGroup(CVoiceLump *pVoiceLump)
 {
-	int i = m_ChannelGroups.Find(pChannelGroup);
+	int i = m_VoiceLumps.Find(pVoiceLump);
 
 	if (i > -1)
 	{
-		SafeDelete(m_ChannelGroups[i]);
-		m_ChannelGroups.EraseByIndex(i);
+		SafeDelete(m_VoiceLumps[i]);
+		m_VoiceLumps.EraseByIndex(i);
 
 		return true;
 	}
@@ -276,10 +276,10 @@ void CSoundServer_PortAudio::AttachModule(IMusicModule *pModule)
 // Name:		GetFreeChannel
 // Description: None
 // ----------------------------------------------------------------
-int16 ISoundServer::CChannelGroup::GetFreeChannel()
+int16 ISoundServer::CVoiceLump::GetFreeChannel()
 {
-	for (int i = 0; i < m_Channels.Length(); i++)
-		if (!m_Channels[i].IsEnabled())
+	for (int i = 0; i < m_Voices.Length(); i++)
+		if (!m_Voices[i].IsEnabled())
 			return i;
 
 	return 0;
@@ -289,23 +289,23 @@ int16 ISoundServer::CChannelGroup::GetFreeChannel()
 // Name:		TriggSound
 // Description: None
 // ----------------------------------------------------------------
-CMixerChannel* ISoundServer::CChannelGroup::TriggSound(const CSound &Sound)
+CMixerVoice* ISoundServer::CVoiceLump::TriggSound(const CSound &Sound)
 {
 	int iChannel = Sound.m_Channel;
 
-	if (iChannel == -1)
-		iChannel = GetFreeChannel();
+//	if (iChannel == -1)
+//		iChannel = GetFreeChannel();
 
-	m_Channels[iChannel].SetData(		Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
-	m_Channels[iChannel].SetPlayMode(	Sound.m_PlayMode);
-	m_Channels[iChannel].SetLoopStart(	Sound.m_LoopStart);
-	m_Channels[iChannel].SetLoopEnd(	Sound.m_LoopEnd);
-	m_Channels[iChannel].SetFrequency(	Sound.m_Frequency);
-	m_Channels[iChannel].SetVolume(		Sound.m_Volume);
-	m_Channels[iChannel].SetPan(		Sound.m_Pan);
-	m_Channels[iChannel].ResetPosition();
+	m_Voices[iChannel].SetData(			Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
+	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
+	m_Voices[iChannel].SetLoopStart(	Sound.m_LoopStart);
+	m_Voices[iChannel].SetLoopEnd(		Sound.m_LoopEnd);
+	m_Voices[iChannel].SetFrequency(	Sound.m_Frequency);
+	m_Voices[iChannel].SetVolume(		Sound.m_Volume);
+	m_Voices[iChannel].SetPan(			Sound.m_Pan);
+	m_Voices[iChannel].ResetPosition();
 
-	return &m_Channels[iChannel];
+	return &m_Voices[iChannel];
 }
 
 // ----------------------------------------------------------------
@@ -316,9 +316,9 @@ int CSoundServer_PortAudio::GetNumVoices() const
 {
 	int n = 0;
 
-	for (int i = 0; i < m_ChannelGroups.Length(); i++)
-		for (int j = 0; j < m_ChannelGroups[i]->m_Channels.Length(); j++)
-		if (m_ChannelGroups[i]->m_Channels[j].IsEnabled())
+	for (int i = 0; i < m_VoiceLumps.Length(); i++)
+		for (int j = 0; j < m_VoiceLumps[i]->m_Voices.Length(); j++)
+		if (m_VoiceLumps[i]->m_Voices[j].IsEnabled())
 			n++;
 
 	return n;
@@ -350,8 +350,8 @@ void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
 
 	// Mix channels
-	for (int i = 0; i < m_ChannelGroups.Length(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_ChannelGroups[i]->m_Channels.LinearAddress(), m_ChannelGroups[i]->m_Channels.Length());
+	for (int i = 0; i < m_VoiceLumps.Length(); i++)
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_VoiceLumps[i]->m_Voices.LinearAddress(), m_VoiceLumps[i]->m_Voices.Length());
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS

@@ -14,7 +14,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CModule::CModule() : m_pMixerChannels(0x0)
+CModule::CModule() : m_pMixerVoices(0x0)
 {
 	m_Ready			= false;
 	m_Playing		= false;
@@ -39,10 +39,10 @@ void CModule::AllocateChannels(int Num)
 {
 	m_Channels.SetLength(Num);
 
-	m_pMixerChannels = ISoundServer::GetInstance().AllocateChannelGroup(Num);
+	m_pMixerVoices = ISoundServer::GetInstance().AllocateChannelGroup(Num);
 
 	for (int i = 0; i < Num; i++)
-		m_Channels[i].Init(this, &m_pMixerChannels->m_Channels[i]);
+		m_Channels[i].Init(this, &m_pMixerVoices->m_Voices[i]);
 }
 
 // ----------------------------------------------------------------

@@ -90,7 +90,7 @@ namespace
 // Name:		EnableRamping
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::EnableRamping()
+void CMixerVoice::EnableRamping()
 {
 	m_Ramping = true;
 	m_RampStep = 1;
@@ -100,7 +100,7 @@ void CMixerChannel::EnableRamping()
 // Name:		EnableRetrigRamping
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::EnableRetrigRamping()
+void CMixerVoice::EnableRetrigRamping()
 {
 	if (m_Ramping)
 		return;
@@ -136,7 +136,7 @@ void CMixerChannel::EnableRetrigRamping()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CMixerChannel::CMixerChannel()
+CMixerVoice::CMixerVoice()
 {
 	m_Enabled	= false;
 	m_Reverse	= false;
@@ -150,6 +150,7 @@ CMixerChannel::CMixerChannel()
 	m_PlayMode	= ISoundServer::EPlayMode_Normal;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
+	m_UserData	= 0;
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect	= 0x0;
@@ -167,7 +168,7 @@ CMixerChannel::CMixerChannel()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CMixerChannel::~CMixerChannel()
+CMixerVoice::~CMixerVoice()
 {
 #ifdef ENABLE_DSP_EFFECTS	
 	SafeDelete(m_pEffect);
@@ -178,7 +179,7 @@ CMixerChannel::~CMixerChannel()
 // Name:		Enable
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::Enable()
+void CMixerVoice::Enable()
 {
 	m_Enabled = true;
 	m_Reverse = false;
@@ -192,7 +193,7 @@ void CMixerChannel::Enable()
 // Name:		Disable
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::Disable()
+void CMixerVoice::Disable()
 {
 #ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
@@ -216,7 +217,7 @@ void CMixerChannel::Disable()
 // Name:		ForceDisable
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::ForceDisable()
+void CMixerVoice::ForceDisable()
 {
 	m_Enabled = false;
 
@@ -235,7 +236,7 @@ void CMixerChannel::ForceDisable()
 // Name:		GetPosition
 // Description: None
 // ----------------------------------------------------------------
-int32 CMixerChannel::GetPosition() const
+int32 CMixerVoice::GetPosition() const
 {
 	return m_Position >> FracBits;
 }
@@ -244,7 +245,7 @@ int32 CMixerChannel::GetPosition() const
 // Name:		ResetPosition
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::ResetPosition()
+void CMixerVoice::ResetPosition()
 {
 	m_Position = 0;
 
@@ -257,7 +258,7 @@ void CMixerChannel::ResetPosition()
 // Name:		SetVolume
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetVolume(int Volume)
+void CMixerVoice::SetVolume(int Volume)
 {
 #ifdef ENABLE_RAMPING
 	if (NMath::Abs(m_Volume - Volume) > RampVolumeThreshold)
@@ -279,7 +280,7 @@ void CMixerChannel::SetVolume(int Volume)
 // Name:		SetPan
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetPan(int Pan)
+void CMixerVoice::SetPan(int Pan)
 {
 #ifdef ENABLE_RAMPING
 	if (NMath::Abs(m_Pan - Pan) > RampVolumeThreshold)
@@ -300,7 +301,7 @@ void CMixerChannel::SetPan(int Pan)
 // Name:		SetEffect
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetEffect(IMixerEffect *pEffect)
+void CMixerVoice::SetEffect(IMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = pEffect;
@@ -311,7 +312,7 @@ void CMixerChannel::SetEffect(IMixerEffect *pEffect)
 // Name:		SetData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetData(const int16 *pData0, const int16 *pData1, int Length)
+void CMixerVoice::SetData(const int16 *pData0, const int16 *pData1, int Length)
 {
 	m_pData[0] = pData0;
 	m_pData[1] = pData1;
@@ -323,7 +324,7 @@ void CMixerChannel::SetData(const int16 *pData0, const int16 *pData1, int Length
 // Name:		SetLoopStart
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetLoopStart(int l)
+void CMixerVoice::SetLoopStart(int l)
 {
 	m_LoopStart = l;
 	m_ScaledLoopStart = int64(m_LoopStart) << FracBits;
@@ -333,7 +334,7 @@ void CMixerChannel::SetLoopStart(int l)
 // Name:		SetLoopEnd
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetLoopEnd(int l)
+void CMixerVoice::SetLoopEnd(int l)
 {
 	m_LoopEnd = l;
 	m_ScaledLoopEnd = int64(m_LoopEnd) << FracBits;
@@ -343,7 +344,7 @@ void CMixerChannel::SetLoopEnd(int l)
 // Name:		SetPosition
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetPosition(uint32 Position)
+void CMixerVoice::SetPosition(uint32 Position)
 {
 	if (Position >= m_DataLength)
 		return;
@@ -359,7 +360,7 @@ void CMixerChannel::SetPosition(uint32 Position)
 // Name:		SetFrequency
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::SetFrequency(uint32 Frequency)
+void CMixerVoice::SetFrequency(uint32 Frequency)
 {
 //	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
 	m_Speed = Frequency * g_SampleRateFactor >> RateBits; // Hack to avoid division
@@ -369,7 +370,7 @@ void CMixerChannel::SetFrequency(uint32 Frequency)
 // Name:		GetMonoData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::GetMonoData(int32 &Output)
+void CMixerVoice::GetMonoData(int32 &Output)
 {
 	if (IsStereo())
 	{
@@ -409,7 +410,7 @@ void CMixerChannel::GetMonoData(int32 &Output)
 // Name:		GetStereoData
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
+void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 {
 	if (IsStereo())
 	{
@@ -488,7 +489,7 @@ void CMixerChannel::GetStereoData(int32 &LOutput, int32 &ROutput)
 // Name:		Advance
 // Description: None
 // ----------------------------------------------------------------
-void CMixerChannel::Advance()
+void CMixerVoice::Advance()
 {
 	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
 	{
@@ -562,7 +563,7 @@ bool CMixer::Init(int32 SampleRate, int FormatChannels)
 // Name:		Mix1Ch
 // Description: Mono mixing
 // ----------------------------------------------------------------
-void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices)
+void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices)
 {
 	static int32 LData;
 	static int32 *pOut;
@@ -603,7 +604,7 @@ void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumV
 // Name:		Mix2Ch
 // Description: None
 // ----------------------------------------------------------------
-void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices)
+void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices)
 {
 	static int32 LData, RData;
 	static int32 *pOut;

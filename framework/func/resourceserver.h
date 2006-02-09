@@ -72,7 +72,7 @@ namespace NFramework
 //		int32					TextureCount() const { return m_Textures.Length(); }
 
 		// Sound
-		CMemorySample*			CreateSound(const CString &_Name, NFoo::CInputStream &, bool _Looped);
+		CMemorySample*			LoadSample(const CString &Name, NFoo::CInputStream &, bool Looped);
 		void					ReleaseAllSounds();
 
 	private:

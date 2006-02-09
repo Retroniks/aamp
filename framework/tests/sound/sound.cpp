@@ -145,7 +145,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "songs/term.xm";
+		Song = "d:/media/music/dan_nyman/dn-redc.xm";
 	else
 		Song = Args[1];
 

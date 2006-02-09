@@ -14,6 +14,8 @@
 
 using namespace NFramework;
 
+#ifdef ORKA
+
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -68,40 +70,42 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 	else
 		return false;
 	
-	m_Sound.m_Frequency = Header.SamplesPerSec;
+	m_Frequency = Header.SamplesPerSec;
 	m_pStream = &rStream;
 	m_BufferFillBytes = EBufferSize / 2 * Header.Channels * Header.FmtSpecific / 8;
 
 	return true;
 }
 
+/*
 // ----------------------------------------------------------------
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CStreamSample::Play(ISoundServer::CChannelGroup *pChannels, uint8 Volume, int8 Pan)
+void CStreamSample::Play(ISoundServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;
 
-	m_Sound.m_pData[0]	= m_pData[0];
-	m_Sound.m_pData[1]	= m_pData[1];
-	m_Sound.m_DataLength 	= EBufferSize;
-	m_Sound.m_PlayMode 	= ISoundServer::EPlayMode_Loop;
-	m_Sound.m_LoopStart 	= 0;
-	m_Sound.m_LoopEnd 	= EBufferSize;
-	m_Sound.m_Volume 		= Volume;
-	m_Sound.m_Pan 		= Pan;
+	m_Sound.m_pData[0]		= m_pData[0];
+	m_Sound.m_pData[1]		= m_pData[1];
+	m_Sound.m_DataLength	= EBufferSize;
+	m_Sound.m_PlayMode		= ISoundServer::EPlayMode_Loop;
+	m_Sound.m_LoopStart		= 0;
+	m_Sound.m_LoopEnd		= EBufferSize;
+	m_Sound.m_Channel		= Channel;
+	m_Sound.m_Volume		= Volume;
+	m_Sound.m_Pan 			= Pan;
 
 	m_BufferToFill = 1; // Second half
 
-	m_pChannel = pChannels->TriggSound(m_Sound);
+	m_pVoice = pVoiceLump->TriggSound(m_Sound);
 
 	FillFirstHalf();
 
-	m_pChannel->Enable();
+	m_pVoice->Enable();
 }
-
+*/
 // ----------------------------------------------------------------
 // Name:		FillFirstHalf
 // Description: None
@@ -116,7 +120,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+//			m_pVoice->SetPlayMode(ISoundServer::EPlayMode_Normal);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -135,7 +139,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, 2 * m_BufferFillBytes - BytesRead);
-			m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+//			m_pVoice->SetPlayMode(ISoundServer::EPlayMode_Normal);
 		}
 	}
 }
@@ -154,7 +158,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+//			m_pVoice->SetPlayMode(ISoundServer::EPlayMode_Normal);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -175,7 +179,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, m_BufferFillBytes - BytesRead);
-			m_pChannel->SetPlayMode(ISoundServer::EPlayMode_Normal);
+//			m_pVoice->SetPlayMode(ISoundServer::EPlayMode_Normal);
 		}
 	}
 }
@@ -186,13 +190,13 @@ void CStreamSample::FillSecondHalf()
 // ----------------------------------------------------------------
 void CStreamSample::Poll()
 {
-	if (!m_pStream || !m_pChannel->IsEnabled())
+	if (!m_pStream || !m_pVoice->IsEnabled())
 		return;
 
 	if (m_BufferToFill)
 	{
 		// Second half
-		if (m_pChannel->GetPosition() < EBufferSize / 2)
+		if (m_pVoice->GetPosition() < EBufferSize / 2)
 		{
 			FillSecondHalf();
 			m_BufferToFill ^= 1;
@@ -201,10 +205,12 @@ void CStreamSample::Poll()
 	else
 	{
 		// First half
-        if (m_pChannel->GetPosition() >= EBufferSize / 2)
+        if (m_pVoice->GetPosition() >= EBufferSize / 2)
 		{
 			FillFirstHalf();
 			m_BufferToFill ^= 1;
 		}
 	}
 }
+
+#endif

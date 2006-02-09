@@ -21,7 +21,7 @@ namespace NFoo
 
 namespace NFramework
 {
-	class CMixerChannel;
+	class CMixerVoice;
 
 	//
 	// Optional Module Information
@@ -222,7 +222,7 @@ namespace NFramework
 		class CChannel
 		{
 		public:
-			void						Init(CModule *_pModule, CMixerChannel *_pChannel);
+			void						Init(CModule *pModule, CMixerVoice *pVoice);
 			void						Prepare();
 
 			void						ApplyChanges();
@@ -283,7 +283,7 @@ namespace NFramework
 
 			//
 			CModule*					m_pModule;				// Pointer to module
-			CMixerChannel*				m_pMixerChannel;		// Pointer to a internal channel
+			CMixerVoice*				m_pMixerVoice;			// Pointer to a internal channel
 			uint8						m_Changes;				// Changes made in a tick (period, volume, pan)
 
 			CNote						m_Note;					// Current note
@@ -402,7 +402,7 @@ namespace NFramework
 		uint8							m_PatternDelay;		// Current Pattern Delay        
 
 		// Internal
-		ISoundServer::CChannelGroup*	m_pMixerChannels;
+		ISoundServer::CVoiceLump*		m_pMixerVoices;
 	};
 
 	//

@@ -283,10 +283,10 @@ void CResourceServer::Animate(fp32 ElapsedTime)
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateSound
+// Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-CMemorySample* CResourceServer::CreateSound(const CString &Name, NFoo::CInputStream &rStream, bool Looped)
+CMemorySample* CResourceServer::LoadSample(const CString &Name, NFoo::CInputStream &rStream, bool Looped)
 {
 	if (!rStream.IsReady())
 		return 0x0;

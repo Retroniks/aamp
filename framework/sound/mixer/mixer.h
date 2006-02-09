@@ -19,15 +19,16 @@ namespace NFramework
 	class IMixerEffect;
 
 	//
-	// Mixer Channel
+	// Mixer Voice
 	//
-	class CMixerChannel
+	class CMixerVoice
 	{
 		friend class		CMixer;
 
+
 	public:
-		CMixerChannel();
-		~CMixerChannel();
+		CMixerVoice();
+		~CMixerVoice();
 
 		void				Enable();
 		void				Disable();
@@ -48,6 +49,9 @@ namespace NFramework
 		bool				IsStereo()														const	{ return m_pData[1] != 0x0; }
 		int32				GetDataLength()													const	{ return m_DataLength; }
 		int32				GetPosition()													const;
+
+		// Public User Data
+		uint16				m_UserData;
 
 	private:
 		void				GetMonoData(int32 &);
@@ -96,15 +100,15 @@ namespace NFramework
 	//
 	class CMixer
 	{
-		typedef void		(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
+		typedef void		(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
 
 	public:
 		bool				Init(int32 SampleRate, int FormatChannels);
 		MixFunc				Mix;
 
 	private:
-		void				Mix1Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
-		void				Mix2Ch(int32 *pOutput, int Length, CMixerChannel *pVoices, int NumVoices);
+		void				Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+		void				Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
 	};
 }
 

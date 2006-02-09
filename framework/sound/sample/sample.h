@@ -18,7 +18,7 @@ namespace NFoo
 
 namespace NFramework
 {
-	class CMixerChannel;
+	class CMixerVoice;
 
 	//
 	// Sample
@@ -26,18 +26,8 @@ namespace NFramework
 	class ISample
 	{
 	public:
-		ISample();
-		virtual ~ISample() { }
-
-		virtual void			Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0) pure;
+		virtual ~ISample()	{ }
 		virtual void			Poll() { }
-
-		void					AlterPan(int8);
-		void					AlterVolume(uint8);
-
-	protected:
-		CMixerChannel*			m_pChannel;
-		CSound					m_Sound;
 	};
 
 	//
@@ -53,12 +43,17 @@ namespace NFramework
 		bool					LoadOGG(const int8 *);
 		bool					LoadRAW(const int16 *, uint32);
 
-		void					Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0);
 		void					EnableLooping(int32 Start = -1, int32 End = -1);
+
+		const int16*			GetData0()									const	{ return m_pData[0]; }
+		const int16*			GetData1()									const	{ return m_pData[1]; }
+		uint32					GetDataLength()								const	{ return m_DataLength; }
+		uint32					GetFrequency()								const	{ return m_Frequency; }
 
 	private:
 		void					DoPadding();
 
+		uint32					m_Frequency;
 		uint32					m_DataLength;
 		int16*					m_pData[2];
 	};
@@ -78,7 +73,7 @@ namespace NFramework
 		~CStreamSample();
 	
 		bool					Load(NFoo::CInputStream &);
-		void					Play(ISoundServer::CChannelGroup *, uint8 Volume = 128, int8 Panning = 0);
+		void					Play(ISoundServer::CVoiceLump *,int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					Poll();
 
 	private:
@@ -90,6 +85,7 @@ namespace NFramework
 		NFoo::CInputStream*		m_pStream;
 		int16*					m_pData[2];
 		uint32					m_BufferFillBytes;
+		uint32					m_Frequency;
 
 		int16*					m_pTempBuffer;
 	};

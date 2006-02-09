@@ -115,10 +115,10 @@ static int16 SinVibratoTable[64] = {
 // Name:		Init
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Init(CModule *pModule, CMixerChannel *pChannel)
+void CModule::CChannel::Init(CModule *pModule, CMixerVoice *pChannel)
 {
 	m_pModule = pModule;
-	m_pMixerChannel = pChannel;
+	m_pMixerVoice = pChannel;
 }
 
 // ----------------------------------------------------------------
@@ -127,7 +127,7 @@ void CModule::CChannel::Init(CModule *pModule, CMixerChannel *pChannel)
 // ----------------------------------------------------------------
 void CModule::CChannel::Prepare()
 {
-	m_pMixerChannel->SetVolume(0);
+	m_pMixerVoice->SetVolume(0);
 	m_NoteNumber = -1;
 	m_iInstrument = -1;
 	m_pActiveInstrument = 0x0;
@@ -177,7 +177,7 @@ void CModule::CChannel::Prepare()
 // ----------------------------------------------------------------
 void CModule::CChannel::ResetNote()
 {
-	m_pMixerChannel->ResetPosition();
+	m_pMixerVoice->ResetPosition();
 }
 
 // ----------------------------------------------------------------
@@ -236,10 +236,10 @@ void CModule::CChannel::ResetTick()
 void CModule::CChannel::SetSample(CSample *pSample)
 {
 	// Volume and Pitch is assumed to already been set
-	m_pMixerChannel->SetData(pSample->m_pData, 0x0, pSample->m_DataLength);
-	m_pMixerChannel->SetPlayMode(pSample->m_PlayMode);
-	m_pMixerChannel->SetLoopStart(pSample->m_LoopStart);
-	m_pMixerChannel->SetLoopEnd(pSample->m_LoopEnd);
+	m_pMixerVoice->SetData(pSample->m_pData, 0x0, pSample->m_DataLength);
+	m_pMixerVoice->SetPlayMode(pSample->m_PlayMode);
+	m_pMixerVoice->SetLoopStart(pSample->m_LoopStart);
+	m_pMixerVoice->SetLoopEnd(pSample->m_LoopEnd);
 }
 
 // ----------------------------------------------------------------
@@ -284,7 +284,7 @@ void CModule::CChannel::TriggSample()
 		return;
 	}
 
-	m_pMixerChannel->Enable();
+	m_pMixerVoice->Enable();
 }
 
 // ----------------------------------------------------------------
@@ -293,7 +293,7 @@ void CModule::CChannel::TriggSample()
 // ----------------------------------------------------------------
 void CModule::CChannel::StopSample()
 {
-	m_pMixerChannel->Disable();
+	m_pMixerVoice->Disable();
 	m_Changes = 0;
 }
 
@@ -389,7 +389,7 @@ void CModule::CChannel::ApplyChanges()
 		else
 			Period = m_Period;
 
-		m_pMixerChannel->SetFrequency(ComputeFrequency(Period));
+		m_pMixerVoice->SetFrequency(ComputeFrequency(Period));
 	}
 
 	// Volume
@@ -403,14 +403,14 @@ void CModule::CChannel::ApplyChanges()
 			ChannelVolume = m_Volume;
 
 		int FinalVolume = uint64(uint32(m_pModule->m_MasterVolume) * uint32(m_pModule->m_GlobalVolume)) * uint64(uint32(m_FadeOutVolume) * uint32(m_EnvelopeVolume)) * ChannelVolume >> 32;
-		m_pMixerChannel->SetVolume(FinalVolume);
+		m_pMixerVoice->SetVolume(FinalVolume);
 	}
 
 	// Pan
 	if (m_Changes & EChange_Pan)
 	{
 		int32 FinalPan = m_Pan + ((m_EnvelopePanning - 32) * (128 - NMath::Abs(m_Pan - 128)) >> 5);
-		m_pMixerChannel->SetPan(Clamp((FinalPan >> 1) - 64, -64, 64));
+		m_pMixerVoice->SetPan(Clamp((FinalPan >> 1) - 64, -64, 64));
 	}
 	
 	m_Changes = 0;
@@ -422,7 +422,7 @@ void CModule::CChannel::ApplyChanges()
 // ----------------------------------------------------------------
 void CModule::CChannel::ProcessInstrument()
 {
-	if (!m_pActiveInstrument || !m_pMixerChannel->IsEnabled())
+	if (!m_pActiveInstrument || !m_pMixerVoice->IsEnabled())
 		return;
 
 	// Vibrato
@@ -807,7 +807,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note)
 	// ScreamTracker 0 Volume Optimitzation
 	if (m_pModule->m_Flags & EFlag_S3M_ZeroVolOpts)
 	{
-		if (m_pMixerChannel->IsEnabled() && m_Volume == 0)
+		if (m_pMixerVoice->IsEnabled() && m_Volume == 0)
 		{
 			if (m_S3M_ZeroVolOpts++ > 2)
 			{
@@ -1101,15 +1101,15 @@ void CModule::CChannel::DoArpeggio()
 	switch (m_pModule->m_Tick % 3)
 	{
 		case 0:
-			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(Note, m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note, m_pActiveSample->m_FineTune)));
 			break;
 
 		case 1:
-			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes >> 4), m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes >> 4), m_pActiveSample->m_FineTune)));
 			break;
 
 		case 2:
-			m_pMixerChannel->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes & 0xF), m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes & 0xF), m_pActiveSample->m_FineTune)));
 			break;
 	}
 }
@@ -1287,15 +1287,15 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 			if (m_pSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
 			{
 				if (_SampleOffset >= m_pSample->m_LoopEnd)
-					m_pMixerChannel->Disable();
+					m_pMixerVoice->Disable();
 			}
 
 			// Stop if >= Data Length
 			if (_SampleOffset >= m_pSample->m_DataLength)
-				m_pMixerChannel->Disable();
+				m_pMixerVoice->Disable();
 
 			// ProTracker
-			m_pMixerChannel->SetPosition(_SampleOffset);
+			m_pMixerVoice->SetPosition(_SampleOffset);
 		}
 	}
 	else*/
@@ -1314,9 +1314,9 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pActiveSample->m_DataLength);
 		}
 		else if (m_SampleOffset >= m_pActiveSample->m_DataLength)
-			m_pMixerChannel->Disable();
+			m_pMixerVoice->Disable();
 
-		m_pMixerChannel->SetPosition(m_SampleOffset);
+		m_pMixerVoice->SetPosition(m_SampleOffset);
 	}
 	else
 	{
@@ -1328,14 +1328,14 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
 		{
 			if (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
-				m_pMixerChannel->Disable();
+				m_pMixerVoice->Disable();
 		}
 
 		// Stop if >= Data Length
 		if (m_SampleOffset >= m_pActiveSample->m_DataLength)
-			m_pMixerChannel->Disable();
+			m_pMixerVoice->Disable();
 
-		m_pMixerChannel->SetPosition(m_SampleOffset);
+		m_pMixerVoice->SetPosition(m_SampleOffset);
 	}
 }
 
@@ -1350,8 +1350,8 @@ void CModule::CChannel::DoMultiRetrig()
 
 	if (m_pModule->m_Tick % (m_MultiRetrigRate) == m_MultiRetrigRate - 1)
 	{
-		m_pMixerChannel->ResetPosition();
-		m_pMixerChannel->Enable();
+		m_pMixerVoice->ResetPosition();
+		m_pMixerVoice->Enable();
 
 		if (m_MultiRetrigVol)
 		{
@@ -1416,8 +1416,8 @@ void CModule::CChannel::DoRetrig()
 {
 	if (m_Note.m_EffectParam && m_pModule->m_Tick % m_Note.m_EffectParam == 0)
 	{
-		m_pMixerChannel->ResetPosition();
-		m_pMixerChannel->Enable();
+		m_pMixerVoice->ResetPosition();
+		m_pMixerVoice->Enable();
 	}
 }
 
@@ -1428,7 +1428,7 @@ void CModule::CChannel::DoRetrig()
 void CModule::CChannel::DoNoteCut()
 {
 	if (m_pModule->m_Tick == m_Note.m_EffectParam)
-		m_pMixerChannel->Disable();
+		m_pMixerVoice->Disable();
 }
 
 // ----------------------------------------------------------------

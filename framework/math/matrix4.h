@@ -296,8 +296,6 @@ namespace NMath
 		const T*	LinearAddress()				const	{ return &k[0][0]; }
 		TVector3<T> GetRow(int i)				const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
 		TVector3<T> GetColumn(int i)			const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
-		TVector3<T> GetDirection()				const	{ return GetRow(0); }
-		TVector3<T> GetPosition()				const	{ return GetRow(3); }
 
 		static TMatrix4 Identity;
 

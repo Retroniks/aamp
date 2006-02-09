@@ -166,6 +166,7 @@ bool CShader::LinkProgram()
 	g_pGLDevice->GLSL_GetObjectParameter(m_hProgram,EObjectInfoLogLength,LogLength);
 
 	if (!Status && LogLength)
+//	if (LogLength)
 	{
 		NFoo::Beep(440,100);
 
