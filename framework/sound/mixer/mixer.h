@@ -23,75 +23,75 @@ namespace NFramework
 	//
 	class CMixerVoice
 	{
-		friend class		CMixer;
-
+		friend class CMixer;
 
 	public:
 		CMixerVoice();
 		~CMixerVoice();
 
-		void				Enable();
-		void				Disable();
-		void				ForceDisable();
+		void					Enable();
+		void					Disable();
+		void					ForceDisable();
 
-		void				ResetPosition();
-		void				SetPlayMode(int p)														{ m_PlayMode = p; }
-		void				SetLoopStart(int l);
-		void				SetLoopEnd(int l);
-		void				SetVolume(int);
-		void				SetPan(int);
-		void				SetFrequency(uint32);
-		void				SetPosition(uint32);
-		void				SetEffect(IMixerEffect *);
-		void				SetData(const int16 *pData0, const int16 *pData1, int Length);
+		void					ResetPosition();
+		void					SetPlayMode(int p)														{ m_PlayMode = p; }
+		void					SetLoopStart(int l);
+		void					SetLoopEnd(int l);
+		void					SetVolume(int);
+		void					SetPan(int);
+		void					SetFrequency(uint32);
+		void					SetPosition(uint32);
+		void					SetEffect(IMixerEffect *);
+		void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
-		bool				IsEnabled()														const	{ return m_Enabled; }
-		bool				IsStereo()														const	{ return m_pData[1] != 0x0; }
-		int32				GetDataLength()													const	{ return m_DataLength; }
-		int32				GetPosition()													const;
+		bool					IsEnabled()														const	{ return m_Enabled; }
+		bool					IsStereo()														const	{ return m_pData[1] != 0x0; }
+		volatile const int16*	GetData(int i)													const	{ return m_pData[i]; }
+		int32					GetDataLength()													const	{ return m_DataLength; }
+		int32					GetPosition()													const;
 
 		// Public User Data
-		uint16				m_UserData;
+		uint16					m_UserData;
 
 	private:
-		void				GetMonoData(int32 &);
-		void				GetStereoData(int32 &, int32 &);
-		void				Advance();
+		void					GetMonoData(int32 &);
+		void					GetStereoData(int32 &, int32 &);
+		void					Advance();
 
-		volatile bool		m_Enabled;
-		volatile bool		m_Reverse;			// True if the sample is playing backwards
-		volatile int8		m_Pan;				// -64 - 64 where 0 is center
-		volatile uint8		m_Volume;			// 0 - 255 where 128 is natural
-		volatile uint8		m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-		volatile int32		m_LoopStart;
-		volatile int32		m_LoopEnd;
-		volatile int64		m_Position;
-		volatile int32		m_Speed;
+		volatile bool			m_Enabled;
+		volatile bool			m_Reverse;			// True if the sample is playing backwards
+		volatile int8			m_Pan;				// -64 - 64 where 0 is center
+		volatile uint8			m_Volume;			// 0 - 255 where 128 is natural
+		volatile uint8			m_PlayMode;			// Normal, Loop, Ping-Pong Loop
+		volatile int32			m_LoopStart;
+		volatile int32			m_LoopEnd;
+		volatile int64			m_Position;
+		volatile int32			m_Speed;
 
         // Data
-		volatile uint32		m_DataLength;
-		volatile const int16* m_pData[2];
+		volatile uint32			m_DataLength;
+		volatile const int16*	m_pData[2];
 
 		// Internal
-		uint8				m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
-		uint8				m_RVolume;			// Right volume
-		int64				m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
-		int64				m_ScaledLoopStart;
-		int64				m_ScaledLoopEnd;
+		uint8					m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
+		uint8					m_RVolume;			// Right volume
+		int64					m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
+		int64					m_ScaledLoopStart;
+		int64					m_ScaledLoopEnd;
 
 #ifdef ENABLE_RAMPING
-		void				EnableRamping();
-		void				EnableRetrigRamping();
+		void					EnableRamping();
+		void					EnableRetrigRamping();
 
 		// Ramping
-		bool				m_Ramping;
-		uint8				m_RampStep;
-		int16				m_LastLOutput;
-		int16				m_LastROutput;
+		bool					m_Ramping;
+		uint8					m_RampStep;
+		int16					m_LastLOutput;
+		int16					m_LastROutput;
 #endif
 
 #ifdef ENABLE_DSP_EFFECTS
-		IMixerEffect*		m_pEffect;
+		IMixerEffect*			m_pEffect;
 #endif
 	};
 
@@ -100,15 +100,15 @@ namespace NFramework
 	//
 	class CMixer
 	{
-		typedef void		(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+		typedef void			(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
 
 	public:
-		bool				Init(int32 SampleRate, int FormatChannels);
-		MixFunc				Mix;
+		bool					Init(int32 SampleRate, int FormatChannels);
+		MixFunc					Mix;
 
 	private:
-		void				Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
-		void				Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+		void					Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+		void					Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
 	};
 }
 

@@ -9,6 +9,8 @@
 
 #include "../mixereffect.h"
 
+#include "freeverb/revmodel.h"
+
 namespace NFramework
 {
 	//
@@ -99,6 +101,20 @@ namespace NFramework
 
 		CCombFilter		m_CombFilters[NumCombs];
 		CAllPassFilter	m_AllPassFilters[NumAllPasses];
+	};
+
+	class CFreeverb : public IMixerEffect
+	{
+	public:
+		CFreeverb();
+
+		void			Reset();
+		void			Process(int32 Input, int32 &rOutput);
+		void			Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		bool			IsDone(int Position, int Length);
+
+	private:
+		revmodel freeverb;
 	};
 }
 

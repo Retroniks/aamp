@@ -55,6 +55,10 @@
 		<file name="mixer/effects/allpassfilter.cpp"/>
 		<file name="mixer/effects/combfilter.cpp"/>
 		<file name="mixer/effects/chaineffect.cpp"/>
+		
+		<file name="mixer/effects/freeverb/allpass.cpp"/>
+		<file name="mixer/effects/freeverb/comb.cpp"/>
+		<file name="mixer/effects/freeverb/revmodel.cpp"/>
 
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>

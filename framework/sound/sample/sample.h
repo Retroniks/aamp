@@ -45,8 +45,7 @@ namespace NFramework
 
 		void					EnableLooping(int32 Start = -1, int32 End = -1);
 
-		const int16*			GetData0()									const	{ return m_pData[0]; }
-		const int16*			GetData1()									const	{ return m_pData[1]; }
+		const int16*			GetData(int i)								const	{ return m_pData[i]; }
 		uint32					GetDataLength()								const	{ return m_DataLength; }
 		uint32					GetFrequency()								const	{ return m_Frequency; }
 

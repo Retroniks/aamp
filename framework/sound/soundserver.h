@@ -90,8 +90,8 @@ namespace NFramework
 		virtual bool					Start(int SampleRate, int FormatChannels)					pure;
 		virtual bool					Halt()														pure;
 
-		virtual CVoiceLump*				AllocateChannelGroup(int16)									pure;
-		virtual bool					ReleaseChannelGroup(CVoiceLump *)							pure;
+		virtual CVoiceLump*				AllocateVoices(int16)										pure;
+		virtual bool					ReleaseVoices(CVoiceLump *)									pure;
 		virtual void					AttachModule(IMusicModule *)								pure;
 
 		virtual void					SetMixerVolume(uint8)										pure;

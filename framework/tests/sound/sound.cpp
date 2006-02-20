@@ -17,9 +17,9 @@ using namespace NFramework;
 class CPrintFLogger : public NFramework::CLog::CLogger
 {
 public:
-	void Write(const int8 *_pMsg)
+	void Write(const int8 *pMsg)
 	{
-		printf(_pMsg);
+		printf(pMsg);
 	}
 };
 
@@ -135,6 +135,9 @@ void Draw(const int16 *_pBuffer)
 
 int32 FooMain(char *_pCommandLine)
 {
+	long long a;
+	int b = sizeof(a);
+
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
 
@@ -145,7 +148,7 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/dan_nyman/dn-redc.xm";
+		Song = "d:/private/music/ft2/death.xm";
 	else
 		Song = Args[1];
 
@@ -164,10 +167,10 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->SetPostEffect(pEQ);
 	pSoundServer->SetMixerVolume(2);
 
-	pEQ->SetBandLevel(0, -255);
-	pEQ->SetBandLevel(1, -255);
-	pEQ->SetBandLevel(2, -255);
-	pEQ->SetBandLevel(3, -42);
+	pEQ->SetBandLevel(0, 0);
+	pEQ->SetBandLevel(1, -5);
+	pEQ->SetBandLevel(2, -50);
+	pEQ->SetBandLevel(3, -75);
 	pEQ->SetBandLevel(4, -100);
 	pEQ->SetBandLevel(5, -50);
 	pEQ->SetBandLevel(6, -20);

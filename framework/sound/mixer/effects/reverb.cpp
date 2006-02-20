@@ -10,6 +10,56 @@
 
 using namespace NFramework;
 
+CFreeverb::CFreeverb()
+{
+	freeverb.setdry(0.5f);
+//	freeverb.setroomsize(0.6f);
+}
+
+// ----------------------------------------------------------------
+// Name:		IsDone
+// Description: None
+// ----------------------------------------------------------------
+bool CFreeverb::IsDone(int Position, int Length)
+{
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Name:		Reset
+// Description: None
+// ----------------------------------------------------------------
+void CFreeverb::Reset()
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		Process
+// Description: None
+// ----------------------------------------------------------------
+void CFreeverb::Process(int32 Input, int32 &rOutput)
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		Process
+// Description: None
+// ----------------------------------------------------------------
+void CFreeverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+{
+	float inputL = float(LInput) / 0x10000;
+	float inputR = float(RInput) / 0x10000;
+	float outputL;
+	float outputR;
+
+	freeverb.processreplace(&inputL, &inputR, &outputL, &outputR, 1, 1);
+
+    rLOutput = int(0x10000 * outputL);
+	rROutput = int(0x10000 * outputR);
+}
+
+
+
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None

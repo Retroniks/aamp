@@ -29,8 +29,8 @@ public:
 	bool							Start(int, int);
 	bool							Halt();
 
-	CVoiceLump*						AllocateChannelGroup(int16);
-	bool							ReleaseChannelGroup(CVoiceLump *);
+	CVoiceLump*						AllocateVoices(int16);
+	bool							ReleaseVoices(CVoiceLump *);
 	void							AttachModule(IMusicModule *);
 
 	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
@@ -227,10 +227,10 @@ bool CSoundServer_PortAudio::Halt()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateExtendedChannels
+// Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
-ISoundServer::CVoiceLump* CSoundServer_PortAudio::AllocateChannelGroup(int16 Num)
+ISoundServer::CVoiceLump* CSoundServer_PortAudio::AllocateVoices(int16 Num)
 {
 	CVoiceLump *pVoices = new CVoiceLump;
 	pVoices->m_Voices.SetLength(Num);
@@ -241,10 +241,10 @@ ISoundServer::CVoiceLump* CSoundServer_PortAudio::AllocateChannelGroup(int16 Num
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseChannelGroup
+// Name:		ReleaseVoices
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_PortAudio::ReleaseChannelGroup(CVoiceLump *pVoiceLump)
+bool CSoundServer_PortAudio::ReleaseVoices(CVoiceLump *pVoiceLump)
 {
 	int i = m_VoiceLumps.Find(pVoiceLump);
 
