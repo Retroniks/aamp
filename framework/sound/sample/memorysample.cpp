@@ -68,7 +68,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 	m_Sound.m_PlayMode = ISoundServer::EPlayMode_Loop;
 	*/
 }
-/*
+
 // ----------------------------------------------------------------
 // Name:		Play
 // Description: None
@@ -78,17 +78,20 @@ void CMemorySample::Play(ISoundServer::CVoiceLump *pVoiceLump, int Channel, uint
 	if (m_DataLength == 0)
 		return;
 
-	m_Sound.m_pData[0]		= m_pData[0];
-	m_Sound.m_pData[1]		= m_pData[1];
-	m_Sound.m_DataLength	= m_DataLength;
-	m_Sound.m_Channel		= Channel;
-	m_Sound.m_Volume		= Volume;
-	m_Sound.m_Pan			= Pan;
+	CSound s;
 
-	m_pVoice = pVoiceLump->TriggSound(m_Sound);
+	s.m_pData[0]	= m_pData[0];
+	s.m_pData[1]	= m_pData[1];
+	s.m_DataLength	= m_DataLength;
+	s.m_Channel		= Channel;
+	s.m_Volume		= Volume;
+	s.m_Pan			= Pan;
+	s.m_Frequency	= m_Frequency;
+
+	m_pVoice = pVoiceLump->TriggSound(s);
 	m_pVoice->Enable();
 }
-*/
+
 // ----------------------------------------------------------------
 // Name:		LoadWAV
 // Description: None

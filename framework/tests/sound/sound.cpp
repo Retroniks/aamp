@@ -135,9 +135,6 @@ void Draw(const int16 *_pBuffer)
 
 int32 FooMain(char *_pCommandLine)
 {
-	long long a;
-	int b = sizeof(a);
-
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
 
@@ -195,6 +192,14 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->AttachModule(&Mod);
 
+	ISoundServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
+
+	NFoo::CFileReader File("d:/lefay.wav");
+
+	CStreamSample Sample;
+	Sample.Load(File);
+	Sample.Play(v, 0);
+
 	Init();
 
 	IInputServer *pInput = IInputServer::Create();
@@ -202,6 +207,8 @@ int32 FooMain(char *_pCommandLine)
 
 	while (NFoo::NCore::UpdateAndPump())
 	{
+		Sample.Poll();
+
 		pInput->Update();
 
 		if (pInput->GetKeyboard().IsKeyPressed('N'))

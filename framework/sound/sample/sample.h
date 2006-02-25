@@ -43,6 +43,7 @@ namespace NFramework
 		bool					LoadOGG(const int8 *);
 		bool					LoadRAW(const int16 *, uint32);
 
+		void					Play(ISoundServer::CVoiceLump *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 		const int16*			GetData(int i)								const	{ return m_pData[i]; }
@@ -55,6 +56,8 @@ namespace NFramework
 		uint32					m_Frequency;
 		uint32					m_DataLength;
 		int16*					m_pData[2];
+
+		CMixerVoice*			m_pVoice;
 	};
 
 	//
@@ -64,15 +67,15 @@ namespace NFramework
 	{
 		enum
 		{
-			EBufferSize = 0x20000
+			EBufferSize = 44100 * 5
 		};
 
 	public:
 		CStreamSample();
 		~CStreamSample();
-	
+
 		bool					Load(NFoo::CInputStream &);
-		void					Play(ISoundServer::CVoiceLump *,int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+		void					Play(ISoundServer::CVoiceLump *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					Poll();
 
 	private:
@@ -87,6 +90,8 @@ namespace NFramework
 		uint32					m_Frequency;
 
 		int16*					m_pTempBuffer;
+
+		CMixerVoice*			m_pVoice;
 	};
 }
 

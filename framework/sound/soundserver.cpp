@@ -135,7 +135,7 @@ void CSoundServer_PortAudio::InitMixer()
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
 
 	m_Mixer.Init(m_SoundFormat.m_SampleRate, m_SoundFormat.m_FormatChannels);
-	m_MixerVolume = 2;
+	m_MixerVolume = 0;
 }
 
 // ----------------------------------------------------------------
@@ -293,8 +293,8 @@ CMixerVoice* ISoundServer::CVoiceLump::TriggSound(const CSound &Sound)
 {
 	int iChannel = Sound.m_Channel;
 
-//	if (iChannel == -1)
-//		iChannel = GetFreeChannel();
+	if (iChannel == -1)
+		iChannel = GetFreeChannel();
 
 	m_Voices[iChannel].SetData(			Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
 	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
