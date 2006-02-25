@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-//#define CONSOLE
+#define CONSOLE
 
 using namespace NFramework;
 
@@ -230,10 +230,10 @@ int32 FooMain(char *_pCommandLine)
 
 #else
 
-int32 FooMain(char *_pCommandLine)
+int32 FooMain(char *pCommandLine)
 {
 	TVector<CString> Args;
-	CString(_pCommandLine).Explode(Args);
+	CString(pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
 	{
