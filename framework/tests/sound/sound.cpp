@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-#define CONSOLE
+//#define CONSOLE
 
 using namespace NFramework;
 
@@ -145,14 +145,14 @@ int32 FooMain(char *_pCommandLine)
 	CString(_pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/private/music/ft2/death.xm";
+		Song = "d:/private/music/ft2/popcorn7.mod";
 	else
 		Song = Args[1];
 
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(44100, 2))
+	if (!pSoundServer->Start(44100, 2, 128))
 	{
 		SafeDelete(pSoundServer);
 		CLog::Write("Failed to start Sound Server\n");
@@ -192,6 +192,7 @@ int32 FooMain(char *_pCommandLine)
 
 	pSoundServer->AttachModule(&Mod);
 
+	/*
 	ISoundServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
 
 	NFoo::CFileReader File("d:/lefay.wav");
@@ -199,6 +200,7 @@ int32 FooMain(char *_pCommandLine)
 	CStreamSample Sample;
 	Sample.Load(File);
 	Sample.Play(v, 0);
+	*/
 
 	Init();
 
@@ -207,7 +209,7 @@ int32 FooMain(char *_pCommandLine)
 
 	while (NFoo::NCore::UpdateAndPump())
 	{
-		Sample.Poll();
+		//Sample.Poll();
 
 		pInput->Update();
 
@@ -244,7 +246,7 @@ int32 FooMain(char *pCommandLine)
 	// Start SoundServer
 	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
-	if (!pSoundServer->Start(44100, 2))
+	if (!pSoundServer->Start(44100, 2, 128))
 	{
 		SafeDelete(pSoundServer);
 		printf("Failed to start Sound Server\n");
@@ -280,9 +282,9 @@ int32 FooMain(char *pCommandLine)
 
 	while (Module.IsPlaying())
 	{
-		printf("Active Channels: %02i, Song Position: %02i/%02i, Row: %02i       \r",
-			pSoundServer->GetNumVoices(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow());
-	
+		printf("Active Channels: %02i, Song Position: %02i/%02i, Row: %02i, CPU Load: %.2f%%       \r",
+			pSoundServer->GetNumVoices(), Module.GetSongPositon(), Module.GetSongLength(), Module.GetCurrentRow(), pSoundServer->GetCPULoad());
+
 		NFoo::Sleep(100);
 	}
 

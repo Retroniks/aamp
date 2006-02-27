@@ -26,7 +26,7 @@ public:
 	CSoundServer_PortAudio();
 	~CSoundServer_PortAudio();
 
-	bool							Start(int, int);
+	bool							Start(int, int, int);
 	bool							Halt();
 
 	CVoiceLump*						AllocateVoices(int16);
@@ -36,6 +36,7 @@ public:
 	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
 	fp32							GetMixerVolume()												const	{ return m_MixerVolume; }
 	int								GetNumVoices()													const;
+	fp32							GetCPULoad()													const;
 
 	void							MixerCallback(int16 *, uint32);
 
@@ -92,7 +93,7 @@ int16 *pOutput = 0;
 // Name:		Callback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData )
+static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
 {
 	g_pSoundServer->MixerCallback((int16 *)pOutputBuffer, Samples);
 
@@ -142,7 +143,7 @@ void CSoundServer_PortAudio::InitMixer()
 // Name:		Start
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels)
+bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
 {
 	if (m_Started)
 	{
@@ -163,7 +164,6 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels)
 	else
 		return false;
 
-	int BufferSize = 128 * m_SoundFormat.m_SampleRate / 44100;
 	m_SoundFormat.m_BufferSize = BufferSize * m_SoundFormat.m_FormatChannels;
 
 	// Init PA
@@ -188,6 +188,8 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels)
 				0,
 				Callback,
 				0x0);
+
+	int m = Pa_GetMinNumBuffers(128, 44100);
 
 	if (Status != paNoError)
 	{
@@ -325,6 +327,15 @@ int CSoundServer_PortAudio::GetNumVoices() const
 }
 
 // ----------------------------------------------------------------
+// Name:		GetCPULoad
+// Description: None
+// ----------------------------------------------------------------
+fp32 CSoundServer_PortAudio::GetCPULoad() const
+{
+	return fp32(100 * Pa_GetCPULoad(m_pStream));
+}
+
+// ----------------------------------------------------------------
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
@@ -335,6 +346,7 @@ void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 	// Module player
 	if (m_pModule && m_pModule->IsPlaying())
 	{
+		// Some Sample Rate -> BPM Conversion
 		TimeCounter += Samples * g_pSoundServer->m_pModule->GetBPM() << 1;
 
 		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
@@ -362,7 +374,7 @@ void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 			for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -32768, 32767));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
 			}
 		}
 		else
@@ -370,16 +382,16 @@ void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
 			for (int i = 0; i < m_SoundFormat.m_BufferSize; i += 2)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -32768, 32767));
-				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -32768, 32767));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -0x8000, 0x7FFF));
 			}
 		}
 	}
 	else
 		for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
 #else
 	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -32768, 32767));
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
 #endif
 }

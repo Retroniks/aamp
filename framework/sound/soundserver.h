@@ -87,7 +87,7 @@ namespace NFramework
 		ISoundServer() : m_Started(false)															{ ms_pInstance = this; }
 		virtual ~ISoundServer()																		{ ms_pInstance = 0x0; }
 		
-		virtual bool					Start(int SampleRate, int FormatChannels)					pure;
+		virtual bool					Start(int SampleRate, int FormatChannels, int BufferSize)	pure;
 		virtual bool					Halt()														pure;
 
 		virtual CVoiceLump*				AllocateVoices(int16)										pure;
@@ -97,6 +97,7 @@ namespace NFramework
 		virtual void					SetMixerVolume(uint8)										pure;
 		virtual fp32					GetMixerVolume()									const	pure;
 		virtual int						GetNumVoices()										const	pure;
+		virtual fp32					GetCPULoad()										const	pure;
 
 		void							SetPostEffect(IMixerEffect *);
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
