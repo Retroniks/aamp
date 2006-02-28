@@ -49,9 +49,9 @@ namespace NFramework
 	};
 
 	//
-	// Abstract Sound Server
+	// Sound Server
 	//
-	class ISoundServer : public NFoo::NClassRegistry::CClass
+	class CSoundServer : public NFoo::NClassRegistry::CClass
 	{
 	public:
 		enum 
@@ -84,22 +84,21 @@ namespace NFramework
 			TStaticVector<CMixerVoice> m_Voices;
 		};
 
-		ISoundServer() : m_Started(false)															{ ms_pInstance = this; }
-		virtual ~ISoundServer()																		{ ms_pInstance = 0x0; }
+		CSoundServer() : m_Started(false)															{ ms_pInstance = this; }
+		virtual ~CSoundServer()																		{ ms_pInstance = 0x0; }
 		
 		virtual bool					Start(int SampleRate, int FormatChannels, int BufferSize)	pure;
 		virtual bool					Halt()														pure;
-
-		virtual CVoiceLump*				AllocateVoices(int16)										pure;
-		virtual bool					ReleaseVoices(CVoiceLump *)									pure;
 		virtual void					AttachModule(IMusicModule *)								pure;
-
-		virtual void					SetMixerVolume(uint8)										pure;
-		virtual fp32					GetMixerVolume()									const	pure;
 		virtual int						GetNumVoices()										const	pure;
 		virtual fp32					GetCPULoad()										const	pure;
 
+		CVoiceLump*						AllocateVoices(int16);
+		bool							ReleaseVoices(CVoiceLump *);
+		
 		void							SetPostEffect(IMixerEffect *);
+		void							SetMixerVolume(uint8 MixerVolume)							{ m_MixerVolume = MixerVolume; }
+		fp32							GetMixerVolume()									const	{ return m_MixerVolume; }
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
 		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
 
@@ -115,6 +114,7 @@ namespace NFramework
 #endif
 
 	private:
+		uint8							m_MixerVolume;
 		static ISoundServer*			ms_pInstance;
 	};
 }
