@@ -125,7 +125,7 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 				paInt16,
 				m_SoundFormat.m_SampleRate,
 				BufferSize,
-				2,
+				0,
 				Callback,
 				0x0);
 

@@ -6,6 +6,7 @@
 
 #include <framework/sound/rtaudio/RtAudio.h>
 
+#include <foo/base/sys.h>
 #include <framework/base/log.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
@@ -57,6 +58,7 @@ CSoundServer_RtAudio::CSoundServer_RtAudio()
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = 0x0;
+
 #endif
 }
 
@@ -110,7 +112,7 @@ bool CSoundServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 	// Initialize RtAudio
 	try
 	{
-		m_pAudio = new RtAudio(0, m_SoundFormat.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 2);
+		m_pAudio = new RtAudio(0, m_SoundFormat.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 16);
 	}
 	catch (...)
 	{
