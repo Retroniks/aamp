@@ -4,6 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
+
+#include <foo/base/memory.h>
 #include "soundserver.h"
 
 using namespace NFramework;
@@ -134,4 +137,65 @@ int CSoundServer::GetNumVoices() const
 			n++;
 
 	return n;
+}
+
+// ----------------------------------------------------------------
+// Name:		MixerCallback
+// Description: None
+// ----------------------------------------------------------------
+void CSoundServer::MixerCallback(int16 *pOutput, uint32 Samples)
+{
+	static int32 TimeCounter;
+
+	// Module player
+	if (m_pModule && m_pModule->IsPlaying())
+	{
+		// Some Sample Rate -> BPM Conversion
+		TimeCounter += Samples * m_pModule->GetBPM() << 1;
+
+		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
+		{
+			TimeCounter -= m_SoundFormat.m_SampleRate * 5;
+			m_pModule->Player();
+		}
+	}
+
+	int32 *pMixBuffer = m_MixBuffer.LinearAddress();
+
+	// Make silence
+	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
+
+	// Mix channels
+	for (int i = 0; i < m_VoiceLumps.Length(); i++)
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_VoiceLumps[i]->m_Voices.LinearAddress(), m_VoiceLumps[i]->m_Voices.Length());
+
+	// Fill output buffer
+#ifdef ENABLE_DSP_EFFECTS
+	if (m_pEffect)
+	{
+		if (m_SoundFormat.m_FormatChannels == 1)
+		{
+			for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
+			}
+		}
+		else
+		{
+			for (int i = 0; i < m_SoundFormat.m_BufferSize; i += 2)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -0x8000, 0x7FFF));
+			}
+		}
+	}
+	else
+		for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
+#else
+	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
+#endif
 }

@@ -6,17 +6,13 @@
 
 #include <framework/sound/portaudio/portaudio.h>
 
-#include <foo/base/memory.h>
 #include <framework/base/log.h>
-#include <framework/math/math.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
 #include "soundserver.h"
 
 using namespace NFramework;
-
-#define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 //
 // Sound Server using PortAudio
@@ -34,16 +30,10 @@ public:
 	fp32					GetCPULoad() const;
 
 	void					InitMixer();
-	void					MixerCallback(int16 *, uint32);
-
-	CMixer					m_Mixer;
-	TStaticVector<int32>	m_MixBuffer;
 
 	PortAudioStream*		m_pStream;
 };
 //MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
-
-static CSoundServer_PortAudio *g_pSoundServer = 0x0;
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -51,7 +41,7 @@ static CSoundServer_PortAudio *g_pSoundServer = 0x0;
 // ----------------------------------------------------------------
 static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
 {
-	g_pSoundServer->MixerCallback((int16 *)pOutputBuffer, Samples);
+	CSoundServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
 
     return 0;
 }
@@ -62,7 +52,6 @@ static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaT
 // ----------------------------------------------------------------
 CSoundServer_PortAudio::CSoundServer_PortAudio()
 {
-	g_pSoundServer = this;
 	m_pStream = 0x0;
 	m_pModule = 0x0;
 
@@ -78,7 +67,6 @@ CSoundServer_PortAudio::CSoundServer_PortAudio()
 CSoundServer_PortAudio::~CSoundServer_PortAudio()
 {
 	Halt();
-	g_pSoundServer = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -130,8 +118,6 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 	}
 
 	// Open Stream
-	CLog::Write("  Open Stream: %i Hz, %s\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo");
-
 	Status = Pa_OpenDefaultStream(
 				&m_pStream,
 				0,
@@ -139,7 +125,7 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 				paInt16,
 				m_SoundFormat.m_SampleRate,
 				BufferSize,
-				0,
+				2,
 				Callback,
 				0x0);
 
@@ -148,6 +134,8 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
+
+	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Buffer Size: %i samples\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo", BufferSize);
 
 	// Initialize Mixer
 	InitMixer();
@@ -187,65 +175,4 @@ bool CSoundServer_PortAudio::Halt()
 fp32 CSoundServer_PortAudio::GetCPULoad() const
 {
 	return fp32(100 * Pa_GetCPULoad(m_pStream));
-}
-
-// ----------------------------------------------------------------
-// Name:		MixerCallback
-// Description: None
-// ----------------------------------------------------------------
-void CSoundServer_PortAudio::MixerCallback(int16 *pOutput, uint32 Samples)
-{
-	static int32 TimeCounter;
-
-	// Module player
-	if (m_pModule && m_pModule->IsPlaying())
-	{
-		// Some Sample Rate -> BPM Conversion
-		TimeCounter += Samples * g_pSoundServer->m_pModule->GetBPM() << 1;
-
-		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
-		{
-			TimeCounter -= m_SoundFormat.m_SampleRate * 5;
-			m_pModule->Player();
-		}
-	}
-
-	int32 *pMixBuffer = m_MixBuffer.LinearAddress();
-
-	// Make silence
-	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
-
-	// Mix channels
-	for (int i = 0; i < m_VoiceLumps.Length(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_VoiceLumps[i]->m_Voices.LinearAddress(), m_VoiceLumps[i]->m_Voices.Length());
-
-	// Fill output buffer
-#ifdef ENABLE_DSP_EFFECTS
-	if (m_pEffect)
-	{
-		if (m_SoundFormat.m_FormatChannels == 1)
-		{
-			for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-			{
-				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
-			}
-		}
-		else
-		{
-			for (int i = 0; i < m_SoundFormat.m_BufferSize; i += 2)
-			{
-				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
-				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -0x8000, 0x7FFF));
-			}
-		}
-	}
-	else
-		for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
-#else
-	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
-#endif
 }

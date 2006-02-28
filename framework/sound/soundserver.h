@@ -14,8 +14,6 @@
 
 namespace NFramework
 {
-	class CMixerVoice;
-
 	//
 	// Music Module
 	//
@@ -88,10 +86,12 @@ namespace NFramework
 		CSoundServer() : m_Started(false)															{ ms_pInstance = this; }
 		virtual ~CSoundServer()																		{ ms_pInstance = 0x0; }
 
+		// virtuals
 		virtual bool					Start(int SampleRate, int FormatChannels, int BufferSize)	pure;
 		virtual bool					Halt()														pure;
 		virtual fp32					GetCPULoad()										const	pure;
 
+		// 
 		CVoiceLump*						AllocateVoices(int16);
 		bool							ReleaseVoices(CVoiceLump *);
 		void							AttachModule(IMusicModule *);
@@ -106,10 +106,14 @@ namespace NFramework
 		static CSoundServer&			GetInstance()												{ return *ms_pInstance; }
 		static CSoundServer*			Create()													{ return (CSoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
 
+		void							MixerCallback(int16 *pOutput, uint32 Samples);
+
 	protected:
 		bool							m_Started;
 		uint8							m_MixerVolume;
 		CSoundFormat					m_SoundFormat;
+		CMixer							m_Mixer;
+		TStaticVector<int32>			m_MixBuffer;
 
 		IMusicModule*					m_pModule;
 		TVector<CVoiceLump*>			m_VoiceLumps;
