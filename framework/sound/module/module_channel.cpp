@@ -1284,7 +1284,7 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 		if (_SampleOffset)
 		{
 			// Stop if >= Loop End
-			if (m_pSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
+			if (m_pSample->m_PlayMode != CSoundServer::EPlayMode_Normal)
 			{
 				if (_SampleOffset >= m_pSample->m_LoopEnd)
 					m_pMixerVoice->Disable();
@@ -1306,7 +1306,7 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
+		if (m_pActiveSample->m_PlayMode != CSoundServer::EPlayMode_Normal)
 		{
 			while (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
 				m_SampleOffset -= m_pActiveSample->m_LoopEnd - m_pActiveSample->m_LoopStart;
@@ -1325,7 +1325,7 @@ void CModule::CChannel::DoSampleOffset(int SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pActiveSample->m_PlayMode != ISoundServer::EPlayMode_Normal)
+		if (m_pActiveSample->m_PlayMode != CSoundServer::EPlayMode_Normal)
 		{
 			if (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
 				m_pMixerVoice->Disable();

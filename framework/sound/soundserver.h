@@ -8,6 +8,7 @@
 #define FRAMEWORK_SOUNDSERVER
 
 #include <foo/func/classregistry.h>
+#include <framework/func/vector.h>
 #include <framework/func/staticvector.h>
 #include "mixer/mixer.h"
 
@@ -81,41 +82,44 @@ namespace NFramework
 			int16						GetFreeChannel();
 			CMixerVoice*				TriggSound(const CSound &);
 
-			TStaticVector<CMixerVoice> m_Voices;
+			TStaticVector<CMixerVoice>	m_Voices;
 		};
 
 		CSoundServer() : m_Started(false)															{ ms_pInstance = this; }
 		virtual ~CSoundServer()																		{ ms_pInstance = 0x0; }
-		
+
 		virtual bool					Start(int SampleRate, int FormatChannels, int BufferSize)	pure;
 		virtual bool					Halt()														pure;
-		virtual void					AttachModule(IMusicModule *)								pure;
-		virtual int						GetNumVoices()										const	pure;
 		virtual fp32					GetCPULoad()										const	pure;
 
 		CVoiceLump*						AllocateVoices(int16);
 		bool							ReleaseVoices(CVoiceLump *);
+		void							AttachModule(IMusicModule *);
 		
 		void							SetPostEffect(IMixerEffect *);
 		void							SetMixerVolume(uint8 MixerVolume)							{ m_MixerVolume = MixerVolume; }
 		fp32							GetMixerVolume()									const	{ return m_MixerVolume; }
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
 		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
+		int								GetNumVoices()										const;
 
-		static ISoundServer&			GetInstance()												{ return *ms_pInstance; }
-		static ISoundServer*			Create()													{ return (ISoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
+		static CSoundServer&			GetInstance()												{ return *ms_pInstance; }
+		static CSoundServer*			Create()													{ return (CSoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
 
 	protected:
 		bool							m_Started;
+		uint8							m_MixerVolume;
 		CSoundFormat					m_SoundFormat;
+
+		IMusicModule*					m_pModule;
+		TVector<CVoiceLump*>			m_VoiceLumps;
 
 #ifdef ENABLE_DSP_EFFECTS
 		IMixerEffect*					m_pEffect;
 #endif
 
 	private:
-		uint8							m_MixerVolume;
-		static ISoundServer*			ms_pInstance;
+		static CSoundServer*			ms_pInstance;
 	};
 }
 

@@ -4,10 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/sound/rtaudio/RtAudio.h>
+
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
 #include <framework/math/math.h>
-#include <framework/sound/rtaudioRtAudio.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
@@ -18,50 +19,49 @@ using namespace NFramework;
 #define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 //
-// Sound Server using Rt Audio
+// Sound Server using RtAudio
 //
-class CSoundServer_RtAudio : public ISoundServer
+class CSoundServer_RtAudio : public CSoundServer
 {
 public:
 	CSoundServer_RtAudio();
 	~CSoundServer_RtAudio();
 
-	bool							Start(int, int, int);
-	bool							Halt();
+	bool					Start(int, int, int);
+	bool					Halt();
 
-	CVoiceLump*						AllocateVoices(int16);
-	bool							ReleaseVoices(CVoiceLump *);
-	void							AttachModule(IMusicModule *);
+	int						GetNumVoices() const;
+	fp32					GetCPULoad() const;
 
-	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
-	fp32							GetMixerVolume()												const	{ return m_MixerVolume; }
-	int								GetNumVoices()													const;
-	fp32							GetCPULoad()													const;
+	void					InitMixer();
+	void					MixerCallback(int16 *, uint32);
 
-	void							MixerCallback(int16 *, uint32);
+	CMixer					m_Mixer;
+	TStaticVector<int32>	m_MixBuffer;
 
-	//
-	void							InitMixer();
-
-	CMixer							m_Mixer;
-	TStaticVector<int32>			m_MixBuffer;
-	IMusicModule*					m_pModule;
-
-	TVector<CVoiceLump*>			m_VoiceLumps;
-
-	PortAudioStream*				m_pStream;
+	RtAudio*				m_pAudio;
 };
 MACRO_REGISTER_CLASS(CSoundServer_RtAudio, "framework/soundserver");
 
-CSoundServer_RtAudio *g_pSoundServer = 0x0;
+static CSoundServer_RtAudio *g_pSoundServer = 0x0;
 
 // ----------------------------------------------------------------
 // Name:		Callback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
+static int Callback(char *pOutputBuffer, int Samples, void *)
 {
-	g_pSoundServer->MixerCallback((int16 *)pOutputBuffer, Samples);
+	static fp32 a;
+
+	for (int i = 0; i < 2*Samples; i += 2)
+	{
+		((int16*)pOutputBuffer)[i] = 2000 * NFoo::sin(a);
+		((int16*)pOutputBuffer)[i+1] = 0;
+	}
+
+	a += 0.1f;
+
+	//g_pSoundServer->MixerCallback((int16 *)pOutputBuffer, Samples);
 
     return 0;
 }
@@ -73,7 +73,7 @@ static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaT
 CSoundServer_RtAudio::CSoundServer_RtAudio()
 {
 	g_pSoundServer = this;
-	m_pStream = 0x0;
+	m_pAudio = 0x0;
 	m_pModule = 0x0;
 
 #ifdef ENABLE_DSP_EFFECTS
@@ -118,7 +118,6 @@ bool CSoundServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 	CLog::Write("Starting Sound Server\n");
 	CLog::Write("  Initializing...\n");
 
-	// Create Stream
 	m_SoundFormat.m_SampleRate = SampleRate;
 
 	if (FormatChannels == 1)
@@ -128,43 +127,39 @@ bool CSoundServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 	else
 		return false;
 
-	m_SoundFormat.m_BufferSize = BufferSize * m_SoundFormat.m_FormatChannels;
+	int RealBufferSize = BufferSize;
 
-	// Init RtAudio
-	int Status = Pa_Initialize();
-
-	if (Status != paNoError)
+	// Initialize RtAudio
+	try
 	{
-		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		m_pAudio = new RtAudio(0, m_SoundFormat.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 2);
+	}
+	catch (...)
+	{
+		SafeDelete(m_pAudio);
+		CLog::Write("  Failed: \n");
 		return false;
 	}
+
+	m_SoundFormat.m_BufferSize = RealBufferSize * m_SoundFormat.m_FormatChannels;
 
 	// Open Stream
 	CLog::Write("  Open Stream: %i Hz, %s\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo");
 
-	Status = Pa_OpenDefaultStream(
-				&m_pStream,
-				0,
-				m_SoundFormat.m_FormatChannels,
-				paInt16,
-				m_SoundFormat.m_SampleRate,
-				BufferSize,
-				0,
-				Callback,
-				0x0);
-
-	int m = Pa_GetMinNumBuffers(128, 44100);
-
-	if (Status != paNoError)
+	try
 	{
-		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		m_pAudio->setStreamCallback(&Callback, 0x0);
+	}
+	catch (...)
+	{
+		SafeDelete(m_pAudio);
 		return false;
 	}
 
-	// Init
+	// Initialize Mixer
 	InitMixer();
 
-	Pa_StartStream(m_pStream);
+	m_pAudio->startStream();
 	m_Started = true;
 
 	return true;
@@ -182,9 +177,8 @@ bool CSoundServer_RtAudio::Halt()
 	m_pModule = 0x0;
 	m_Started = false;
 
-	Pa_StopStream(m_pStream);
-	Pa_CloseStream(m_pStream);
-	Pa_Terminate();
+	m_pAudio->closeStream();
+	SafeDelete(m_pAudio);
 
 	m_VoiceLumps.DeleteAndClear();
 	m_MixBuffer.Clear();
@@ -193,110 +187,12 @@ bool CSoundServer_RtAudio::Halt()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateVoices
-// Description: None
-// ----------------------------------------------------------------
-ISoundServer::CVoiceLump* CSoundServer_RtAudio::AllocateVoices(int16 Num)
-{
-	CVoiceLump *pVoices = new CVoiceLump;
-	pVoices->m_Voices.SetLength(Num);
-
-	m_VoiceLumps.InsertLast(pVoices);
-
-	return pVoices;
-}
-
-// ----------------------------------------------------------------
-// Name:		ReleaseVoices
-// Description: None
-// ----------------------------------------------------------------
-bool CSoundServer_RtAudio::ReleaseVoices(CVoiceLump *pVoiceLump)
-{
-	int i = m_VoiceLumps.Find(pVoiceLump);
-
-	if (i > -1)
-	{
-		SafeDelete(m_VoiceLumps[i]);
-		m_VoiceLumps.EraseByIndex(i);
-
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		AttachModule
-// Description: None
-// ----------------------------------------------------------------
-void CSoundServer_RtAudio::AttachModule(IMusicModule *pModule)
-{
-	if (m_Started && pModule && pModule->IsReady())
-	{
-		m_pModule = pModule;
-		m_pModule->Start();
-	}
-}
-
-// ----------------------------------------------------------------
-// Name:		GetFreeChannel
-// Description: None
-// ----------------------------------------------------------------
-int16 ISoundServer::CVoiceLump::GetFreeChannel()
-{
-	for (int i = 0; i < m_Voices.Length(); i++)
-		if (!m_Voices[i].IsEnabled())
-			return i;
-
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Name:		TriggSound
-// Description: None
-// ----------------------------------------------------------------
-CMixerVoice* ISoundServer::CVoiceLump::TriggSound(const CSound &Sound)
-{
-	int iChannel = Sound.m_Channel;
-
-	if (iChannel == -1)
-		iChannel = GetFreeChannel();
-
-	m_Voices[iChannel].SetData(			Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
-	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
-	m_Voices[iChannel].SetLoopStart(	Sound.m_LoopStart);
-	m_Voices[iChannel].SetLoopEnd(		Sound.m_LoopEnd);
-	m_Voices[iChannel].SetFrequency(	Sound.m_Frequency);
-	m_Voices[iChannel].SetVolume(		Sound.m_Volume);
-	m_Voices[iChannel].SetPan(			Sound.m_Pan);
-	m_Voices[iChannel].ResetPosition();
-
-	return &m_Voices[iChannel];
-}
-
-// ----------------------------------------------------------------
-// Name:		GetNumVoices
-// Description: None
-// ----------------------------------------------------------------
-int CSoundServer_RtAudio::GetNumVoices() const
-{
-	int n = 0;
-
-	for (int i = 0; i < m_VoiceLumps.Length(); i++)
-		for (int j = 0; j < m_VoiceLumps[i]->m_Voices.Length(); j++)
-		if (m_VoiceLumps[i]->m_Voices[j].IsEnabled())
-			n++;
-
-	return n;
-}
-
-// ----------------------------------------------------------------
 // Name:		GetCPULoad
 // Description: None
 // ----------------------------------------------------------------
 fp32 CSoundServer_RtAudio::GetCPULoad() const
 {
-	return fp32(100 * Pa_GetCPULoad(m_pStream));
+	return -1;
 }
 
 // ----------------------------------------------------------------

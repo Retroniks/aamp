@@ -5,6 +5,8 @@
         <group name="Sound">
 			<file name="soundserver.h"/>
 			<file name="soundserver.cpp"/>
+			<file name="soundserver_rtaudio.cpp"/>
+			<file name="soundserver_portaudio.cpp"/>
 
 			<file name="mixer/mixer.h"/>
 			<file name="mixer/mixer.cpp"/>
@@ -46,6 +48,7 @@
 
 	<set name="sourcefiles">
 		<file name="soundserver.cpp"/>
+		<file name="soundserver_rtaudio.cpp"/>
 		<file name="soundserver_portaudio.cpp"/>
 
 		<file name="mixer/mixer.cpp"/>
@@ -56,7 +59,7 @@
 		<file name="mixer/effects/allpassfilter.cpp"/>
 		<file name="mixer/effects/combfilter.cpp"/>
 		<file name="mixer/effects/chaineffect.cpp"/>
-		
+
 		<file name="mixer/effects/freeverb/allpass.cpp"/>
 		<file name="mixer/effects/freeverb/comb.cpp"/>
 		<file name="mixer/effects/freeverb/revmodel.cpp"/>
@@ -84,7 +87,7 @@
 	
 	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
-	<setting condition="system.platform=windows" name="cxx.define.__WINDOWS_DS__"/>
+	<setting condition="system.platform=win32" name="cxx.define.__WINDOWS_DS__"/>
 
 	<file name="touch.cpp"/>
 	<cxx name="touchobj">
@@ -110,6 +113,7 @@
 
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
+		<rawoutput condition="system.platform=win32">ole32.lib</rawoutput>
 		<rawoutput condition="system.platform=linux">-lpthread</rawoutput>
 		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>
 	</chain>

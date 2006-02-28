@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-#define CONSOLE
+//#define CONSOLE
 
 using namespace NFramework;
 
@@ -46,13 +46,14 @@ void Shutdown()
 	SafeDelete(pFooDevice);
 }
 
-extern int16 *pOutput;
+//extern int16 *pOutput;
 
 fp32 Maxs[256] = {0};
 fp32 Mins[256] = {0};
 
 void Draw(const int16 *_pBuffer)
 {
+	/*
 	g_pGLDevice->ClearBuffers(EColorBuffer);
 
 	g_pGLDevice->LoadIdentityMatrix();
@@ -126,6 +127,7 @@ void Draw(const int16 *_pBuffer)
 	}
 
 	g_pGLDevice->End();
+	*/
 
 	//
 	pFooDevice->SwapBuffers();
@@ -150,7 +152,7 @@ int32 FooMain(char *_pCommandLine)
 		Song = Args[1];
 
 	// Start SoundServer
-	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
+	CSoundServer *pSoundServer = (CSoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{
@@ -193,7 +195,7 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->AttachModule(&Mod);
 
 	/*
-	ISoundServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
+	CSoundServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
 
 	NFoo::CFileReader File("d:/lefay.wav");
 
@@ -244,7 +246,7 @@ int32 FooMain(char *pCommandLine)
 	}
 
 	// Start SoundServer
-	ISoundServer *pSoundServer = (ISoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
+	CSoundServer *pSoundServer = (CSoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{

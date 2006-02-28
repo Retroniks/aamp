@@ -40,9 +40,9 @@ CCombFilter::~CCombFilter()
 // ----------------------------------------------------------------
 void CCombFilter::AllocateBuffers(fp32 ms)
 {
-	m_BufferSize = ISoundServer::GetInstance().GetBufferSizeForTime(ms);
+	m_BufferSize = CSoundServer::GetInstance().GetBufferSizeForTime(ms);
 
-	if (ISoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
+	if (CSoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;

@@ -4,10 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/sound/portaudio/portaudio.h>
+
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
 #include <framework/math/math.h>
-#include <framework/sound/portaudio/portaudio.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
@@ -18,40 +19,31 @@ using namespace NFramework;
 #define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 //
-// Sound Server using Port Audio
+// Sound Server using PortAudio
 //
-class CSoundServer_PortAudio : public ISoundServer
+class CSoundServer_PortAudio : public CSoundServer
 {
 public:
 	CSoundServer_PortAudio();
 	~CSoundServer_PortAudio();
 
-	bool							Start(int, int, int);
-	bool							Halt();
+	bool					Start(int, int, int);
+	bool					Halt();
 
-	void							AttachModule(IMusicModule *);
+	int						GetNumVoices() const;
+	fp32					GetCPULoad() const;
 
-	void							SetMixerVolume(uint8 MixerVolume)										{ m_MixerVolume = MixerVolume; }
-	fp32							GetMixerVolume()												const	{ return m_MixerVolume; }
-	int								GetNumVoices()													const;
-	fp32							GetCPULoad()													const;
+	void					InitMixer();
+	void					MixerCallback(int16 *, uint32);
 
-	void							MixerCallback(int16 *, uint32);
+	CMixer					m_Mixer;
+	TStaticVector<int32>	m_MixBuffer;
 
-	//
-	void							InitMixer();
-
-	CMixer							m_Mixer;
-	TStaticVector<int32>			m_MixBuffer;
-	IMusicModule*					m_pModule;
-
-	TVector<CVoiceLump*>			m_VoiceLumps;
-
-	PortAudioStream*				m_pStream;
+	PortAudioStream*		m_pStream;
 };
-MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
+//MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
 
-CSoundServer_PortAudio *g_pSoundServer = 0x0;
+static CSoundServer_PortAudio *g_pSoundServer = 0x0;
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -128,7 +120,7 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 
 	m_SoundFormat.m_BufferSize = BufferSize * m_SoundFormat.m_FormatChannels;
 
-	// Init Portaudio
+	// Initialize Portaudio
 	int Status = Pa_Initialize();
 
 	if (Status != paNoError)
@@ -151,15 +143,13 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 				Callback,
 				0x0);
 
-	int m = Pa_GetMinNumBuffers(128, 44100);
-
 	if (Status != paNoError)
 	{
 		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
-	// Init
+	// Initialize Mixer
 	InitMixer();
 
 	Pa_StartStream(m_pStream);
@@ -188,71 +178,6 @@ bool CSoundServer_PortAudio::Halt()
 	m_MixBuffer.Clear();
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		AttachModule
-// Description: None
-// ----------------------------------------------------------------
-void CSoundServer_PortAudio::AttachModule(IMusicModule *pModule)
-{
-	if (m_Started && pModule && pModule->IsReady())
-	{
-		m_pModule = pModule;
-		m_pModule->Start();
-	}
-}
-
-// ----------------------------------------------------------------
-// Name:		GetFreeChannel
-// Description: None
-// ----------------------------------------------------------------
-int16 ISoundServer::CVoiceLump::GetFreeChannel()
-{
-	for (int i = 0; i < m_Voices.Length(); i++)
-		if (!m_Voices[i].IsEnabled())
-			return i;
-
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Name:		TriggSound
-// Description: None
-// ----------------------------------------------------------------
-CMixerVoice* ISoundServer::CVoiceLump::TriggSound(const CSound &Sound)
-{
-	int iChannel = Sound.m_Channel;
-
-	if (iChannel == -1)
-		iChannel = GetFreeChannel();
-
-	m_Voices[iChannel].SetData(			Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
-	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
-	m_Voices[iChannel].SetLoopStart(	Sound.m_LoopStart);
-	m_Voices[iChannel].SetLoopEnd(		Sound.m_LoopEnd);
-	m_Voices[iChannel].SetFrequency(	Sound.m_Frequency);
-	m_Voices[iChannel].SetVolume(		Sound.m_Volume);
-	m_Voices[iChannel].SetPan(			Sound.m_Pan);
-	m_Voices[iChannel].ResetPosition();
-
-	return &m_Voices[iChannel];
-}
-
-// ----------------------------------------------------------------
-// Name:		GetNumVoices
-// Description: None
-// ----------------------------------------------------------------
-int CSoundServer_PortAudio::GetNumVoices() const
-{
-	int n = 0;
-
-	for (int i = 0; i < m_VoiceLumps.Length(); i++)
-		for (int j = 0; j < m_VoiceLumps[i]->m_Voices.Length(); j++)
-		if (m_VoiceLumps[i]->m_Voices[j].IsEnabled())
-			n++;
-
-	return n;
 }
 
 // ----------------------------------------------------------------

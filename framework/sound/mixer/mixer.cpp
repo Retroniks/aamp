@@ -147,7 +147,7 @@ CMixerVoice::CMixerVoice()
 	m_Position	= 0;
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
-	m_PlayMode	= ISoundServer::EPlayMode_Normal;
+	m_PlayMode	= CSoundServer::EPlayMode_Normal;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
@@ -362,7 +362,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CMixerVoice::SetFrequency(uint32 Frequency)
 {
-//	m_Speed = (int64(Frequency) << FracBits) / ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
+//	m_Speed = (int64(Frequency) << FracBits) / CSoundServer::GetInstance().GetSoundFormat().m_SampleRate;
 	m_Speed = Frequency * g_SampleRateFactor >> RateBits; // Hack to avoid division
 }
 
@@ -491,7 +491,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 // ----------------------------------------------------------------
 void CMixerVoice::Advance()
 {
-	if (m_PlayMode == ISoundServer::EPlayMode_Normal)
+	if (m_PlayMode == CSoundServer::EPlayMode_Normal)
 	{
 		// Normal Playback
 		m_Position += m_Speed;
@@ -499,7 +499,7 @@ void CMixerVoice::Advance()
 		if (m_Position >= m_ScaledDataLength)
 			Disable();
 	}
-	else if (m_PlayMode == ISoundServer::EPlayMode_Loop)
+	else if (m_PlayMode == CSoundServer::EPlayMode_Loop)
 	{
 		// Looped Playback
 		m_Position += m_Speed;
@@ -507,7 +507,7 @@ void CMixerVoice::Advance()
 		if (m_Position >= m_ScaledLoopEnd)
 			m_Position -= m_ScaledLoopEnd - m_ScaledLoopStart;
 	}
-	else// if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
+	else// if (m_PlayMode == CSoundServer::EPlayMode_PingPong)
 	{
 		// Ping-Pong Looped Playback
 		if (m_Reverse)
@@ -540,7 +540,7 @@ void CMixerVoice::Advance()
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
 	g_SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	g_StereoOutput = ISoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 2;
+	g_StereoOutput = CSoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 2;
 
 	switch (FormatChannels)
 	{

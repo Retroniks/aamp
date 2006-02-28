@@ -68,7 +68,7 @@ void CChamberlinFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CChamberlinFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = ISoundServer::GetInstance().GetSoundFormat().m_SampleRate;
+	int32 SampleRate = CSoundServer::GetInstance().GetSoundFormat().m_SampleRate;
 	f = (int32)((1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / (2*SampleRate)));
 }
 

@@ -63,9 +63,9 @@ void CModule::CSample::Prepare()
 	// This padding is needed by mixer interpolation
 	m_pData[m_DataLength] = m_pData[m_DataLength - 1];
 
-	if (m_PlayMode == ISoundServer::EPlayMode_Loop)
+	if (m_PlayMode == CSoundServer::EPlayMode_Loop)
 		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
-	else if (m_PlayMode == ISoundServer::EPlayMode_PingPong)
+	else if (m_PlayMode == CSoundServer::EPlayMode_PingPong)
 		m_pData[m_LoopEnd] = m_pData[m_LoopEnd - 1];
 }
 

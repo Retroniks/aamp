@@ -402,7 +402,7 @@ namespace NFramework
 		uint8							m_PatternDelay;		// Current Pattern Delay        
 
 		// Internal
-		ISoundServer::CVoiceLump*		m_pMixerVoices;
+		CSoundServer::CVoiceLump*		m_pMixerVoices;
 	};
 
 	//
