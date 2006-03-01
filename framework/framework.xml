@@ -43,11 +43,6 @@
 			<file name="func/resourceserver.cpp"/>
 		</group>
 
-        <group name="Input">
-	        <file name="input/inputserver.h"/>
-	        <file name="input/inputserver_foolib.cpp"/>
-	     </group>
-
         <group name="Math">
 	        <file name="math/math.h"/>
 			<file name="math/math.cpp"/>
@@ -115,8 +110,6 @@
         <file name="math/convexpolygon.cpp"/>
         <file name="math/ray.cpp"/>
 
-        <file name="input/inputserver_foolib.cpp"/>
-
 		<file name="opengl/device.cpp"/>
 		<file name="opengl/occlusion_query.cpp"/>
 		<file name="opengl/texture.cpp"/>
@@ -126,12 +119,6 @@
 		<file name="opengl/framebuffer.cpp"/>
 		<file name="opengl/glew/glew.c"/>
 	</set>
-
-   	<file name="input/touch.cpp"/>
-	<cxx name="touchobj">
-		<input>input/touch.cpp</input>
-		<outputdir>{path.output.objs}/framework/input/</outputdir>
-	</cxx>
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
@@ -147,7 +134,6 @@
 	<chain name="build">
 		<input ignoreoutput="1">subprojects</input>
 		<input>lib.framework</input>
-		<input>touchobj</input>
 
 		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>
 	</chain>

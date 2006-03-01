@@ -34,7 +34,7 @@ public:
 
 	RtAudio*				m_pAudio;
 };
-MACRO_REGISTER_CLASS(CAudioServer_RtAudio, "framework/audioserver");
+//MACRO_REGISTER_CLASS(CAudioServer_RtAudio, "framework/audioserver");
 
 // ----------------------------------------------------------------
 // Name:		Callback

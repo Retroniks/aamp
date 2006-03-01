@@ -33,7 +33,7 @@ public:
 
 	PortAudioStream*		m_pStream;
 };
-//MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
+MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
 
 // ----------------------------------------------------------------
 // Name:		Callback
