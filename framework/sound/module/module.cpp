@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/sound/soundserver.h>
+#include <framework/sound/audioserver.h>
 #include <framework/sound/mixer/mixer.h>
 #include "module.h"
 
@@ -39,7 +39,7 @@ void CModule::AllocateChannels(int Num)
 {
 	m_Channels.SetLength(Num);
 
-	m_pMixerVoices = CSoundServer::GetInstance().AllocateVoices(Num);
+	m_pMixerVoices = CAudioServer::GetInstance().AllocateVoices(Num);
 
 	for (int i = 0; i < Num; i++)
 		m_Channels[i].Init(this, &m_pMixerVoices->m_Voices[i]);

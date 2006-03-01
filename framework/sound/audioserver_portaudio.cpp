@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: soundserver_portaudio.cpp
+// File: audioserver_portaudio.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -10,18 +10,18 @@
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
-#include "soundserver.h"
+#include "audioserver.h"
 
 using namespace NFramework;
 
 //
 // Sound Server using PortAudio
 //
-class CSoundServer_PortAudio : public CSoundServer
+class CAudioServer_PortAudio : public CAudioServer
 {
 public:
-	CSoundServer_PortAudio();
-	~CSoundServer_PortAudio();
+	CAudioServer_PortAudio();
+	~CAudioServer_PortAudio();
 
 	bool					Start(int, int, int);
 	bool					Halt();
@@ -33,7 +33,7 @@ public:
 
 	PortAudioStream*		m_pStream;
 };
-//MACRO_REGISTER_CLASS(CSoundServer_PortAudio, "framework/soundserver");
+//MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -41,7 +41,7 @@ public:
 // ----------------------------------------------------------------
 static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
 {
-	CSoundServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+	CAudioServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
 
     return 0;
 }
@@ -50,7 +50,7 @@ static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaT
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSoundServer_PortAudio::CSoundServer_PortAudio()
+CAudioServer_PortAudio::CAudioServer_PortAudio()
 {
 	m_pStream = 0x0;
 	m_pModule = 0x0;
@@ -64,7 +64,7 @@ CSoundServer_PortAudio::CSoundServer_PortAudio()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSoundServer_PortAudio::~CSoundServer_PortAudio()
+CAudioServer_PortAudio::~CAudioServer_PortAudio()
 {
 	Halt();
 }
@@ -73,7 +73,7 @@ CSoundServer_PortAudio::~CSoundServer_PortAudio()
 // Name:		InitMixer
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer_PortAudio::InitMixer()
+void CAudioServer_PortAudio::InitMixer()
 {
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
 
@@ -85,7 +85,7 @@ void CSoundServer_PortAudio::InitMixer()
 // Name:		Start
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioServer_PortAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
 {
 	if (m_Started)
 	{
@@ -150,7 +150,7 @@ bool CSoundServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 // Name:		Halt
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_PortAudio::Halt()
+bool CAudioServer_PortAudio::Halt()
 {
 	if (m_Started == false)
 		return false;
@@ -172,7 +172,7 @@ bool CSoundServer_PortAudio::Halt()
 // Name:		GetCPULoad
 // Description: None
 // ----------------------------------------------------------------
-fp32 CSoundServer_PortAudio::GetCPULoad() const
+fp32 CAudioServer_PortAudio::GetCPULoad() const
 {
 	return fp32(100 * Pa_GetCPULoad(m_pStream));
 }

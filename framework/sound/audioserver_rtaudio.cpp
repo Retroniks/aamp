@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: soundserver_rtaudio.cpp
+// File: audioserver_rtaudio.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -11,18 +11,18 @@
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
-#include "soundserver.h"
+#include "audioserver.h"
 
 using namespace NFramework;
 
 //
 // Sound Server using RtAudio
 //
-class CSoundServer_RtAudio : public CSoundServer
+class CAudioServer_RtAudio : public CAudioServer
 {
 public:
-	CSoundServer_RtAudio();
-	~CSoundServer_RtAudio();
+	CAudioServer_RtAudio();
+	~CAudioServer_RtAudio();
 
 	bool					Start(int, int, int);
 	bool					Halt();
@@ -34,7 +34,7 @@ public:
 
 	RtAudio*				m_pAudio;
 };
-MACRO_REGISTER_CLASS(CSoundServer_RtAudio, "framework/soundserver");
+MACRO_REGISTER_CLASS(CAudioServer_RtAudio, "framework/audioserver");
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -42,7 +42,7 @@ MACRO_REGISTER_CLASS(CSoundServer_RtAudio, "framework/soundserver");
 // ----------------------------------------------------------------
 static int Callback(char *pOutputBuffer, int Samples, void *)
 {
-	CSoundServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+	CAudioServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
 
     return 0;
 }
@@ -51,7 +51,7 @@ static int Callback(char *pOutputBuffer, int Samples, void *)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSoundServer_RtAudio::CSoundServer_RtAudio()
+CAudioServer_RtAudio::CAudioServer_RtAudio()
 {
 	m_pAudio = 0x0;
 	m_pModule = 0x0;
@@ -66,7 +66,7 @@ CSoundServer_RtAudio::CSoundServer_RtAudio()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSoundServer_RtAudio::~CSoundServer_RtAudio()
+CAudioServer_RtAudio::~CAudioServer_RtAudio()
 {
 	Halt();
 }
@@ -75,7 +75,7 @@ CSoundServer_RtAudio::~CSoundServer_RtAudio()
 // Name:		InitMixer
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer_RtAudio::InitMixer()
+void CAudioServer_RtAudio::InitMixer()
 {
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
 
@@ -87,7 +87,7 @@ void CSoundServer_RtAudio::InitMixer()
 // Name:		Start
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
 {
 	if (m_Started)
 	{
@@ -150,7 +150,7 @@ bool CSoundServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 // Name:		Halt
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer_RtAudio::Halt()
+bool CAudioServer_RtAudio::Halt()
 {
 	if (m_Started == false)
 		return false;
@@ -171,7 +171,7 @@ bool CSoundServer_RtAudio::Halt()
 // Name:		GetCPULoad
 // Description: None
 // ----------------------------------------------------------------
-fp32 CSoundServer_RtAudio::GetCPULoad() const
+fp32 CAudioServer_RtAudio::GetCPULoad() const
 {
 	return -1;
 }

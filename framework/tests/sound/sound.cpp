@@ -4,7 +4,7 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/input/inputserver.h>
-#include <framework/sound/soundserver.h>
+#include <framework/sound/audioserver.h>
 #include <framework/sound/sample/sample.h>
 #include <framework/sound/module/module.h>
 #include <framework/opengl/device.h>
@@ -152,7 +152,7 @@ int32 FooMain(char *_pCommandLine)
 		Song = Args[1];
 
 	// Start SoundServer
-	CSoundServer *pSoundServer = (CSoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
+	CAudioServer *pSoundServer = (CAudioServer *)NFoo::NClassRegistry::CreateByTag("framework/audioserver");
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{
@@ -195,7 +195,7 @@ int32 FooMain(char *_pCommandLine)
 	pSoundServer->AttachModule(&Mod);
 
 	/*
-	CSoundServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
+	CAudioServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
 
 	NFoo::CFileReader File("d:/lefay.wav");
 
@@ -246,7 +246,7 @@ int32 FooMain(char *pCommandLine)
 	}
 
 	// Start SoundServer
-	CSoundServer *pSoundServer = (CSoundServer *)NFoo::NClassRegistry::CreateByTag("framework/soundserver");
+	CAudioServer *pSoundServer = (CAudioServer *)NFoo::NClassRegistry::CreateByTag("framework/audioserver");
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{

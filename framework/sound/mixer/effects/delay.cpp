@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
-#include <framework/sound/soundserver.h>
+#include <framework/sound/audioserver.h>
 #include "delay.h"
 
 using namespace NFramework;
@@ -24,9 +24,9 @@ CDelay::CDelay(int ms)
 	m_pBuffers[1] = 0x0;
 
 	// Allocate
-	m_BufferSize = CSoundServer::GetInstance().GetBufferSizeForTime( fp32(ms) );
+	m_BufferSize = CAudioServer::GetInstance().GetBufferSizeForTime( fp32(ms) );
 
-	if (CSoundServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
+	if (CAudioServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

@@ -3,10 +3,10 @@
 
 	<workspace base="Framework">
         <group name="Sound">
-			<file name="soundserver.h"/>
-			<file name="soundserver.cpp"/>
-			<file name="soundserver_rtaudio.cpp"/>
-			<file name="soundserver_portaudio.cpp"/>
+			<file name="audioserver.h"/>
+			<file name="audioserver.cpp"/>
+			<file name="audioserver_rtaudio.cpp"/>
+			<file name="audioserver_portaudio.cpp"/>
 
 			<file name="mixer/mixer.h"/>
 			<file name="mixer/mixer.cpp"/>
@@ -47,9 +47,9 @@
 	</set>
 
 	<set name="sourcefiles">
-		<file name="soundserver.cpp"/>
-		<file name="soundserver_rtaudio.cpp"/>
-		<file name="soundserver_portaudio.cpp"/>
+		<file name="audioserver.cpp"/>
+		<file name="audioserver_rtaudio.cpp"/>
+		<file name="audioserver_portaudio.cpp"/>
 
 		<file name="mixer/mixer.cpp"/>
 		<file name="mixer/effects/equalizer.cpp"/>

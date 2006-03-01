@@ -10,7 +10,7 @@
 #include <foo/func/classregistry.h>
 #include <framework/func/string.h>
 #include <framework/func/staticvector.h>
-#include <framework/sound/soundserver.h>
+#include <framework/sound/audioserver.h>
 
 namespace NFoo
 {
@@ -402,7 +402,7 @@ namespace NFramework
 		uint8							m_PatternDelay;		// Current Pattern Delay        
 
 		// Internal
-		CSoundServer::CVoiceLump*		m_pMixerVoices;
+		CAudioServer::CVoiceLump*		m_pMixerVoices;
 	};
 
 	//

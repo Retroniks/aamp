@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: soundserver.cpp
+// File: audioserver.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,17 +7,17 @@
 #define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 #include <foo/base/memory.h>
-#include "soundserver.h"
+#include "audioserver.h"
 
 using namespace NFramework;
 
-CSoundServer* CSoundServer::ms_pInstance = 0x0;
+CAudioServer* CAudioServer::ms_pInstance = 0x0;
 
 // ----------------------------------------------------------------
 // Name:		SetPostEffect
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer::SetPostEffect(IMixerEffect *pEffect)
+void CAudioServer::SetPostEffect(IMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = pEffect;
@@ -30,7 +30,7 @@ void CSoundServer::SetPostEffect(IMixerEffect *pEffect)
 // ----------------------------------------------------------------
 CSound::CSound()
 {
-	m_PlayMode	= CSoundServer::EPlayMode_Normal;
+	m_PlayMode	= CAudioServer::EPlayMode_Normal;
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
 	m_Channel	= -1;
@@ -45,7 +45,7 @@ CSound::CSound()
 // Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
-CSoundServer::CVoiceLump* CSoundServer::AllocateVoices(int16 Num)
+CAudioServer::CVoiceLump* CAudioServer::AllocateVoices(int16 Num)
 {
 	CVoiceLump *pVoices = new CVoiceLump;
 	pVoices->m_Voices.SetLength(Num);
@@ -59,7 +59,7 @@ CSoundServer::CVoiceLump* CSoundServer::AllocateVoices(int16 Num)
 // Name:		ReleaseVoices
 // Description: None
 // ----------------------------------------------------------------
-bool CSoundServer::ReleaseVoices(CVoiceLump *pVoiceLump)
+bool CAudioServer::ReleaseVoices(CVoiceLump *pVoiceLump)
 {
 	int i = m_VoiceLumps.Find(pVoiceLump);
 
@@ -78,7 +78,7 @@ bool CSoundServer::ReleaseVoices(CVoiceLump *pVoiceLump)
 // Name:		AttachModule
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer::AttachModule(IMusicModule *pModule)
+void CAudioServer::AttachModule(IMusicModule *pModule)
 {
 	if (m_Started && pModule && pModule->IsReady())
 	{
@@ -91,7 +91,7 @@ void CSoundServer::AttachModule(IMusicModule *pModule)
 // Name:		TriggSound
 // Description: None
 // ----------------------------------------------------------------
-CMixerVoice* CSoundServer::CVoiceLump::TriggSound(const CSound &Sound)
+CMixerVoice* CAudioServer::CVoiceLump::TriggSound(const CSound &Sound)
 {
 	int iChannel = Sound.m_Channel;
 
@@ -114,7 +114,7 @@ CMixerVoice* CSoundServer::CVoiceLump::TriggSound(const CSound &Sound)
 // Name:		GetFreeChannel
 // Description: None
 // ----------------------------------------------------------------
-int16 CSoundServer::CVoiceLump::GetFreeChannel()
+int16 CAudioServer::CVoiceLump::GetFreeChannel()
 {
 	for (int i = 0; i < m_Voices.Length(); i++)
 		if (!m_Voices[i].IsEnabled())
@@ -127,7 +127,7 @@ int16 CSoundServer::CVoiceLump::GetFreeChannel()
 // Name:		GetNumVoices
 // Description: None
 // ----------------------------------------------------------------
-int CSoundServer::GetNumVoices() const
+int CAudioServer::GetNumVoices() const
 {
 	int n = 0;
 
@@ -143,7 +143,7 @@ int CSoundServer::GetNumVoices() const
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void CSoundServer::MixerCallback(int16 *pOutput, uint32 Samples)
+void CAudioServer::MixerCallback(int16 *pOutput, uint32 Samples)
 {
 	static int32 TimeCounter;
 

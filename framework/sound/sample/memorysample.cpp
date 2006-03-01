@@ -65,7 +65,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 		m_Sound.m_LoopEnd = End;
 	}
 
-	m_Sound.m_PlayMode = CSoundServer::EPlayMode_Loop;
+	m_Sound.m_PlayMode = CAudioServer::EPlayMode_Loop;
 	*/
 }
 
@@ -73,7 +73,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(CSoundServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
+void CMemorySample::Play(CAudioServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;

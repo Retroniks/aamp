@@ -7,7 +7,7 @@
 
 #include <foo/base/memory.h>
 #include <foo/base/math.h>
-#include <framework/sound/soundserver.h>
+#include <framework/sound/audioserver.h>
 #include "chamberlinfilter.h"
 
 using namespace NFramework;
@@ -68,7 +68,7 @@ void CChamberlinFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CChamberlinFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = CSoundServer::GetInstance().GetSoundFormat().m_SampleRate;
+	int32 SampleRate = CAudioServer::GetInstance().GetSoundFormat().m_SampleRate;
 	f = (int32)((1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / (2*SampleRate)));
 }
 

@@ -79,7 +79,7 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CStreamSample::Play(CSoundServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
+void CStreamSample::Play(CAudioServer::CVoiceLump *pVoiceLump, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;
@@ -89,7 +89,7 @@ void CStreamSample::Play(CSoundServer::CVoiceLump *pVoiceLump, int Channel, uint
 	s.m_pData[0]	= m_pData[0];
 	s.m_pData[1]	= m_pData[1];
 	s.m_DataLength	= EBufferSize;
-	s.m_PlayMode	= CSoundServer::EPlayMode_Loop;
+	s.m_PlayMode	= CAudioServer::EPlayMode_Loop;
 	s.m_LoopStart	= 0;
 	s.m_LoopEnd		= EBufferSize;
 	s.m_Channel		= Channel;
@@ -120,7 +120,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CSoundServer::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CAudioServer::EPlayMode_Normal);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -139,7 +139,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, 2 * m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CSoundServer::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CAudioServer::EPlayMode_Normal);
 		}
 	}
 }
@@ -158,7 +158,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CSoundServer::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CAudioServer::EPlayMode_Normal);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -179,7 +179,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CSoundServer::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CAudioServer::EPlayMode_Normal);
 		}
 	}
 }

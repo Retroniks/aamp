@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: soundserver.h
+// File: audioserver.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUNDSERVER
-#define FRAMEWORK_SOUNDSERVER
+#ifndef FRAMEWORK_AUDIOSERVER
+#define FRAMEWORK_AUDIOSERVER
 
 #include <foo/func/classregistry.h>
 #include <framework/func/vector.h>
@@ -48,9 +48,9 @@ namespace NFramework
 	};
 
 	//
-	// Sound Server
+	// Audio Server
 	//
-	class CSoundServer : public NFoo::NClassRegistry::CClass
+	class CAudioServer : public NFoo::NClassRegistry::CClass
 	{
 	public:
 		enum 
@@ -83,8 +83,8 @@ namespace NFramework
 			TStaticVector<CMixerVoice>	m_Voices;
 		};
 
-		CSoundServer() : m_Started(false)															{ ms_pInstance = this; }
-		virtual ~CSoundServer()																		{ ms_pInstance = 0x0; }
+		CAudioServer() : m_Started(false)															{ ms_pInstance = this; }
+		virtual ~CAudioServer()																		{ ms_pInstance = 0x0; }
 
 		// virtuals
 		virtual bool					Start(int SampleRate, int FormatChannels, int BufferSize)	pure;
@@ -103,8 +103,8 @@ namespace NFramework
 		const CSoundFormat&				GetSoundFormat()									const	{ return m_SoundFormat; }
 		int								GetNumVoices()										const;
 
-		static CSoundServer&			GetInstance()												{ return *ms_pInstance; }
-		static CSoundServer*			Create()													{ return (CSoundServer*)NFoo::NClassRegistry::CreateByTag("framework/soundserver"); }
+		static CAudioServer&			GetInstance()												{ return *ms_pInstance; }
+		static CAudioServer*			Create()													{ return (CAudioServer*)NFoo::NClassRegistry::CreateByTag("framework/audioserver"); }
 
 		void							MixerCallback(int16 *pOutput, uint32 Samples);
 
@@ -123,7 +123,7 @@ namespace NFramework
 #endif
 
 	private:
-		static CSoundServer*			ms_pInstance;
+		static CAudioServer*			ms_pInstance;
 	};
 }
 
