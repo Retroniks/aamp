@@ -24,7 +24,9 @@ namespace NFramework
 		void		BindTexture();
 		void		Release();
 
-		bool		IsReady() const { return m_Ready; }
+		bool		IsReady()			const	{ return m_Ready; }
+		int16		GetWidth()			const	{ return m_Width; }
+		int16		GetHeight()			const	{ return m_Height; }
 
 	private:
 		bool		CheckStatus();

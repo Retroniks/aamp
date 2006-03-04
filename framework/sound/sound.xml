@@ -82,9 +82,8 @@
 		<file name="portaudio/pa_dsound.c"/>
 		<file name="portaudio/dsound_wrapper.c"/>
 	
-		<file name="rtaudio/RtAudio.cpp"/>
 	</set>
-	
+
 	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=win32" name="cxx.define.__WINDOWS_DS__"/>

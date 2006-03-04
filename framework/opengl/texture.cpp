@@ -366,28 +366,28 @@ void CTexture::SetFilter(int Min, int Mag)
 // Name:		SetWrap
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::SetWrap(int _Wrap)
+void CTexture::SetWrap(int Wrap)
 {
 	Bind();
 
-	switch (_Wrap)
+	switch (Wrap)
 	{
 		case EWrap_Repeat:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapR,ERepeat);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapS,ERepeat);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapT,ERepeat);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, ERepeat);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, ERepeat);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, ERepeat);
 			break;
 
 		case EWrap_Clamp:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapR,EClamp);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapS,EClamp);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapT,EClamp);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, EClamp);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, EClamp);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, EClamp);
 			break;
 
 		case EWrap_ClampToEdge:
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapR,EClampToEdge);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapS,EClampToEdge);
-			g_pGLDevice->Texture_Parameter(m_Target,ETextureWrapT,EClampToEdge);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, EClampToEdge);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, EClampToEdge);
+			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, EClampToEdge);
 			break;
 	}
 }

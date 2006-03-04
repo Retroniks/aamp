@@ -133,14 +133,100 @@ void Draw(const int16 *_pBuffer)
 	pFooDevice->SwapBuffers();
 }
 
-#include <framework/sound/mixer/effects/equalizer.h>
+uint32 ReadVarValue(NFoo::CFileReader &File)
+{
+	uint8 Data;
+	uint32 Value = 0;
+
+	do
+	{
+		File.Read(&Data, 1);
+		Value = (Value << 7) + (Data & 0x7F);
+	} while (Data & 0x80);
+
+	return Value;
+}
+
+void Test(const char *pFilename)
+{
+	NFoo::CFileReader File(pFilename);
+
+	uint16	FormatType;
+	uint16	NumTracks;
+	uint16	TimeDivision;
+
+	// Header Chunk
+	File.Seek(8);
+	File.ReadBE(FormatType);
+	File.ReadBE(NumTracks);
+	File.ReadBE(TimeDivision);
+
+	while (1)
+	{
+		uint32 TrackLength, When;
+		uint8 CommandByte;
+
+		File.Seek(4, NFoo::CInputStream::ESeekCurrent);
+		File.ReadBE(TrackLength);
+
+		When = ReadVarValue(File);
+		File.ReadBE(CommandByte);
+
+		if (CommandByte == 0xFF)
+		{
+			// Meta-event
+			File.ReadBE(CommandByte);
+
+			switch (CommandByte)
+			{
+				// Track Name
+				case 0x3:
+				{
+					uint8 Length;
+					int8 Name[256] = { 0 };
+
+					File.Read(&Length, 1);
+					File.Read(&Name, Length);
+
+					CLog::Write("Track Name: %s\n", Name);
+
+					break;
+				}
+
+				// Set Tempo
+				case 0x51:
+				{
+					uint32 Tempo;
+					uint8 a,b,c;
+					File.Read(&a,1);
+					File.Read(&b,1);
+					File.Read(&c,1);
+                    Tempo = c | (b << 8) | (a << 16);
+
+					int BPM = 60000000 / Tempo;
+
+					CLog::Write("BPM: %i\n", BPM);
+
+					break;
+				}
+			}
+		}
+		else
+		{
+			int Command = (CommandByte >> 4) & 0x7;
+			int Channel = CommandByte & 0xF;
+		}
+
+
+	}
+}
 
 int32 FooMain(char *_pCommandLine)
 {
+	Test("d:/arcade2.mid");
+
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
-
-//	GenTable();
 
 	CString Song;
 	TVector<CString> Args;
@@ -160,20 +246,6 @@ int32 FooMain(char *_pCommandLine)
 		CLog::Write("Failed to start Sound Server\n");
 		return 0;
 	}
-
-	/*
-	CEqualizer *pEQ = new CEqualizer();
-	pSoundServer->SetPostEffect(pEQ);
-	pSoundServer->SetMixerVolume(2);
-
-	pEQ->SetBandLevel(0, 0);
-	pEQ->SetBandLevel(1, -5);
-	pEQ->SetBandLevel(2, -50);
-	pEQ->SetBandLevel(3, -75);
-	pEQ->SetBandLevel(4, -100);
-	pEQ->SetBandLevel(5, -50);
-	pEQ->SetBandLevel(6, -20);
-	*/
 
     CModule Mod;
 	NFoo::CFileReader ModFile(Song.CStr());
