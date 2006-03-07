@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef __HUFFMAN_H__
-#define __HUFFMAN_H__
+#ifndef FRAMEWORK_HUFFMAN
+#define FRAMEWORK_HUFFMAN
 
 #include "string.h"
 
@@ -15,8 +15,8 @@
 namespace NFramework
 {
 
-	CString Huffman_Encode(const CString &);
-	CString Huffman_Decode(const CString &);
+	CString EncodeHuffmanString(const CString &);
+	CString DecodeHuffmanString(const CString &);
 
 }
 

@@ -37,18 +37,18 @@ CTexture::~CTexture()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::SetTarget(uintr _Target)
+void CTexture::SetTarget(uintr Target)
 {
-	m_Target = _Target;
+	m_Target = Target;
 }
 
 // ----------------------------------------------------------------
 // Name:		ChooseInternalFormat
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseInternalFormat(const NFoo::CImage &_Image)
+uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
 {
-	switch (_Image.Format().BPP())
+	switch (Image.Format().BPP())
 	{
 		case 8: return ELuminance8;
 		case 24: return ERGB8;
@@ -63,9 +63,9 @@ uintr CTexture::ChooseInternalFormat(const NFoo::CImage &_Image)
 // Name:		ChooseFormat
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseFormat(int _InternalFormat)
+uintr CTexture::ChooseFormat(int InternalFormat)
 {
-	switch (_InternalFormat)
+	switch (InternalFormat)
 	{
 		case EFormat_Luminance8:
 		case EFormat_Luminance16f:
@@ -114,9 +114,9 @@ uintr CTexture::ChooseType(int _InternalFormat)
 // Name:		GetBytesPerPixelFromFormat
 // Description: None
 // ----------------------------------------------------------------
-int CTexture::GetBytesPerPixelFromFormat(int _Format)
+int CTexture::GetBytesPerPixelFromFormat(int Format)
 {
-	switch (_Format)
+	switch (Format)
 	{
 		case EFormat_Luminance8:
 			return 1;
@@ -156,7 +156,7 @@ void CTexture::Create()
 // Name:		Create
 // Description: Creates an empty 2D texture
 // ----------------------------------------------------------------
-bool CTexture::Create(int _Width, int _Height, int _Format)
+bool CTexture::Create(int Width, int Height, int Format)
 {
 	//
 	Release();
@@ -165,10 +165,10 @@ bool CTexture::Create(int _Width, int _Height, int _Format)
 
 	SetFilter(EFilter_Nearest, EFilter_Nearest);
 
-	m_Width = _Width;
-	m_Height = _Height;
+	m_Width = Width;
+	m_Height = Height;
 
-	if (!SendImage2D(m_Target, 0, m_Width, m_Height, _Format, false))
+	if (!SendImage2D(m_Target, 0, m_Width, m_Height, Format, false))
 		return false;
 
 	return true;
@@ -178,11 +178,11 @@ bool CTexture::Create(int _Width, int _Height, int _Format)
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::Create(NFoo::CInputStream &_rStream, bool _GenMipmaps)
+bool CTexture::Create(NFoo::CInputStream &rStream, bool GenMipmaps)
 {
 	NFoo::CImage Image;
 
-	if (_rStream.IsReady() && Image.Load(_rStream))
+	if (rStream.IsReady() && Image.Load(rStream))
 	{
 		// BGR -> RGB
 		uint32 Channels = Image.Format().Channels();
@@ -220,7 +220,7 @@ bool CTexture::Create(NFoo::CInputStream &_rStream, bool _GenMipmaps)
 		m_Width = Image.Format().Width();
 		m_Height = Image.Format().Height();
 
-		if (!SendImage2D(m_Target, Image, _GenMipmaps))
+		if (!SendImage2D(m_Target, Image, GenMipmaps))
 			return false;
 	}
 	else
@@ -233,9 +233,9 @@ bool CTexture::Create(NFoo::CInputStream &_rStream, bool _GenMipmaps)
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
+bool CTexture::Create(const NFoo::CImage &Image, bool GenMipmaps)
 {
-	NFoo::CImage Image = _Image;
+	NFoo::CImage ImageCopy = Image;
 
 	// BGR -> RGB
 	uint32 Channels = Image.Format().Channels();
@@ -251,7 +251,7 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 			Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B);
 			Format.SetChannelDepths(8,8,8);
 
-			Image.Convert(Format);
+			ImageCopy.Convert(Format);
 		}
 		else if (Image.Format().NumChannels() == 4)
 		{
@@ -260,7 +260,7 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 			Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B, NFoo::CImage::EChannel_A);
 			Format.SetChannelDepths(8,8,8,8);
 
-			Image.Convert(Format);
+			ImageCopy.Convert(Format);
 		}
 	}
 
@@ -270,10 +270,10 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 
 	SetFilter(EFilter_Nearest, EFilter_Nearest);
 
-	m_Width  = _Image.Format().Width();
-	m_Height = _Image.Format().Height();
+	m_Width  = Image.Format().Width();
+	m_Height = Image.Format().Height();
 
-	if (!SendImage2D(m_Target, Image.Data(), Image.Format().Width(), Image.Format().Height(), ChooseInternalFormat(Image), _GenMipmaps))
+	if (!SendImage2D(m_Target, ImageCopy.Data(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
 		false;
 
 	return true;
@@ -283,11 +283,11 @@ bool CTexture::Create(const NFoo::CImage &_Image, bool _GenMipmaps)
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::Create(const CString &_Filename, bool _GenMipmaps)
+bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 {
-	NFoo::CFileReader File(_Filename.CStr());
+	NFoo::CFileReader File(Filename.CStr());
 
-	return Create(File, _GenMipmaps);
+	return Create(File, GenMipmaps);
 }
 
 // ----------------------------------------------------------------
@@ -396,26 +396,26 @@ void CTexture::SetWrap(int Wrap)
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr _Face, const NFoo::CImage &_Image, bool _GenMipmaps)
+bool CTexture::SendImage2D(uintr Face, const NFoo::CImage &Image, bool GenMipmaps)
 {
-	return SendImage2D(_Face, _Image.Data(), _Image.Format().Width(), _Image.Format().Height(), ChooseInternalFormat(_Image), _GenMipmaps);
+	return SendImage2D(Face, Image.Data(), Image.Format().Width(), Image.Format().Height(), ChooseInternalFormat(Image), GenMipmaps);
 }
 
 // ----------------------------------------------------------------
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr _Face, const uint8 *_pData, int _Width, int _Height, int _InternalFormat, bool _GenMipmaps)
+bool CTexture::SendImage2D(uintr Face, const uint8 *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
 {
 	Bind();
 
-	uintr Format = ChooseFormat(_InternalFormat);
-	uintr Type = ChooseType(_InternalFormat);
+	uintr Format = ChooseFormat(InternalFormat);
+	uintr Type = ChooseType(InternalFormat);
 
-	if (_GenMipmaps)
-		g_pGLDevice->Texture_Create2DMipmap(_Face, _InternalFormat, Format, Type, _Width, _Height, _pData);
+	if (GenMipmaps)
+		g_pGLDevice->Texture_Create2DMipmap(Face, InternalFormat, Format, Type, Width, Height, pData);
 	else
-		g_pGLDevice->Texture_Create2D(_Face, _InternalFormat, Format, Type, _Width, _Height, _pData);
+		g_pGLDevice->Texture_Create2D(Face, InternalFormat, Format, Type, Width, Height, pData);
 
 	return true;
 }
@@ -424,14 +424,14 @@ bool CTexture::SendImage2D(uintr _Face, const uint8 *_pData, int _Width, int _He
 // Name:		SendImage3D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage3D(uintr _Face, const uint8 *_pData, int _Width, int _Height, int _Depth, int _InternalFormat)
+bool CTexture::SendImage3D(uintr Face, const uint8 *pData, int Width, int Height, int Depth, int InternalFormat)
 {
 	Bind();
 
-	uintr Format = ChooseFormat(_InternalFormat);
-	uintr Type = ChooseType(_InternalFormat);
+	uintr Format = ChooseFormat(InternalFormat);
+	uintr Type = ChooseType(InternalFormat);
 
-	g_pGLDevice->Texture_Create3D(_Face, _InternalFormat, Format, Type, _Width, _Height, _Depth, _pData);
+	g_pGLDevice->Texture_Create3D(Face, InternalFormat, Format, Type, Width, Height, Depth, pData);
 
 	return true;
 }
@@ -443,7 +443,7 @@ bool CTexture::SendImage3D(uintr _Face, const uint8 *_pData, int _Width, int _He
 void CTexture::BeginRenderTo()
 {
 	g_pGLDevice->PushAttrib(EViewPortBit);
-	g_pGLDevice->SetViewportRaw(0,0,m_Width,m_Height);
+	g_pGLDevice->SetViewportRaw(0, 0, m_Width, m_Height);
 }
 
 // ----------------------------------------------------------------

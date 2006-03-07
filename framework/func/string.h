@@ -23,16 +23,16 @@ namespace NFramework
 		CString(const int8 *_pString);
 		~CString();
 
-		void			operator = (const CString &_String);
-		bool			operator == (const CString &_String) 								const;
-		bool			operator != (const CString &_String) 								const;
-		CString			operator + (int8 _Char)												const;
-		CString			operator + (const CString &_String)									const;
-		friend CString	operator + (const int8 *_pString1, const CString &_String2)					{ return CString(_pString1) + _String2; }
-		void 			operator += (int8 _Char);
-		void 			operator += (const CString &_String);
-		int8&			operator [] (int _Index);
-		int8			operator [] (int _Index)											const;
+		void			operator = (const CString &);
+		bool			operator == (const CString &) 										const;
+		bool			operator != (const CString &) 										const;
+		CString			operator + (int8)													const;
+		CString			operator + (const CString &)										const;
+		friend CString	operator + (const int8 *pString1, const CString &String2)					{ return CString(pString1) + String2; }
+		void 			operator += (int8);
+		void 			operator += (const CString &);
+		int8&			operator [] (int);
+		int8			operator [] (int)													const;
 
 		int8&			First()																		{ return m_Vector.First(); }
 		int8&			Last()																		{ return m_Vector[Length()-1]; }
@@ -42,7 +42,7 @@ namespace NFramework
 		int8*			LinearAddress()																{ return m_Vector.LinearAddress(); }
 		const int8*		CStr()																const;
 		
-		const CString&	Format(const int8 *_pFormat,...);
+		const CString&	Format(const int8 *pFormat, ...);
 		int				ToInt()																const;
 		fp32			ToFloat()															const;
 		bool			ToBool()															const;
@@ -50,11 +50,11 @@ namespace NFramework
 		CString			ToUpper()															const;
 
 		void 			Clear();
-		void 			SetLength(int _Size);
-		void 			EraseByIndex(int _Index);
+		void 			SetLength(int Size);
+		void 			EraseByIndex(int Index);
 		void 			EraseLast();
 		void			Trim();
-		bool 			BeginsWith(const CString &_String) 									const;
+		bool 			BeginsWith(const CString &String) 									const;
 		bool			Empty()																const;
 		int				Length()															const;
 
@@ -62,18 +62,18 @@ namespace NFramework
 		void			RemoveFileExt();
 		void			RemoveFilePath();
 
-		int				Find(int8 _Char)													const;
-		int				Find(const CString &_String)										const;
-		int				FindFromEnd(int8 _Char)												const;
-		bool			Replace(const CString &_Replace, const CString &_With);
-		void			RemoveAll(int8 _Char);
+		int				Find(int8 Char)														const;
+		int				Find(const CString &String)											const;
+		int				FindFromEnd(int8 Char)												const;
+		bool			Replace(const CString &Replace, const CString &With);
+		void			RemoveAll(int8 Char);
 
-		void			Explode(TVector<CString> &_SubStrings, int8 _Seperator = ' ')		const;
-		CString			SubString(int _Pos, int _Len)										const;
-		CString 		GetFirstSubString(int8 _Seperator)									const;
-		CString 		GetLastSubString(int8 _Seperator)									const;
+		void			Explode(TVector<CString> &SubStrings, int8 Seperator = ' ')			const;
+		CString			SubString(int Pos, int Len)											const;
+		CString 		GetFirstSubString(int8 Seperator)									const;
+		CString 		GetLastSubString(int8 Seperator)									const;
 		CString 		BitStringToByteString()												const;
-		CString 		ByteStringToBitString(int32 _Bits)									const;
+		CString 		ByteStringToBitString(int32 Bits)									const;
 
 	private:
 		TVector<int8>	m_Vector;

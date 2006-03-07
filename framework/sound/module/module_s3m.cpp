@@ -480,6 +480,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		int8 Name[29] = {0};
 		rStream.Read(Name, 28);
 
+		pModuleInfo->m_Name = Name;
 		pModuleInfo->m_pType = "Scream Tracker";
 	}
 	else

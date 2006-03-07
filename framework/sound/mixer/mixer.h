@@ -39,7 +39,7 @@ namespace NFramework
 		void					SetLoopEnd(int l);
 		void					SetVolume(int);
 		void					SetPan(int);
-		void					SetFrequency(uint32);
+		void					SetSampleRate(uint32);
 		void					SetPosition(uint32);
 		void					SetEffect(IMixerEffect *);
 		void					SetData(const int16 *pData0, const int16 *pData1, int Length);

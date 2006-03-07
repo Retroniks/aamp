@@ -18,7 +18,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigSection::CConfigSection(const CString &_Name) : m_Name(_Name)
+CConfigSection::CConfigSection(const CString &Name) : m_Name(Name)
 {
 }
 
@@ -50,16 +50,16 @@ void CConfigReader::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		Parse
+// Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfigReader::Parse(const CString &_Filename)
+bool CConfigReader::Read(const CString &Filename)
 {
 	// Open
-	if (!m_File.Open(_Filename.CStr()))
+	if (!m_File.Open(Filename.CStr()))
 		return false;
 
-	m_Filename = _Filename;
+	m_Filename = Filename;
 	m_CurrentLine = 1;
 
 	TVector<CConfigSection*> SectionStack;
@@ -129,28 +129,28 @@ bool CConfigReader::Parse(const CString &_Filename)
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CConfigReader::ReportError(const CString &_Msg)
+void CConfigReader::ReportError(const CString &Msg)
 {
-	CLog::Write((m_Filename + CString().Format("(%i) : ", m_CurrentLine + 1) + _Msg + "\n").CStr());
+	CLog::Write((m_Filename + CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").CStr());
 }
 
 // ----------------------------------------------------------------
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CConfigReader::GetToken(CString &_rString)
+int CConfigReader::GetToken(CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
 
 	bool IgnoreTokens = false;
 	
-	_rString = "";
+	rString = "";
 
 	do
 	{
 		// End comment block
-		if (_rString.BeginsWith("*/"))
+		if (rString.BeginsWith("*/"))
 			IgnoreTokens = false;
 
 		// No spaces
@@ -177,27 +177,27 @@ int CConfigReader::GetToken(CString &_rString)
 				Index++;
 		}
 
-		_rString = "";
+		rString = "";
 		Line = Line.ToLower();
 
 		while (Index < Line.Length() && Line[Index] != ' ' && Line[Index] != '\t')
-			_rString += Line[Index++];
+			rString += Line[Index++];
 
 		// Begin comment block
-		if (_rString.BeginsWith("/*"))
+		if (rString.BeginsWith("/*"))
 			IgnoreTokens = true;
 	} while (IgnoreTokens);
 
 	// Identify token type
-	if (_rString[0] == '"')
+	if (rString[0] == '"')
 	{
-		_rString.RemoveAll('"');
+		rString.RemoveAll('"');
 
 		return EToken_Value;
 	}
-	else if (_rString[0] == '{')
+	else if (rString[0] == '{')
 		return EToken_Begin;
-	else if (_rString[0] == '}')
+	else if (rString[0] == '}')
 		return EToken_End;
 	else
 		return EToken_Identifier;
@@ -207,22 +207,22 @@ int CConfigReader::GetToken(CString &_rString)
 // Name:		FindValue
 // Description: None
 // ----------------------------------------------------------------
-const CString& CConfigSection::FindValue(const CString &_Name) const
+const CString& CConfigSection::FindValue(const CString &Name) const
 {
-	return FindSection(_Name.ToLower()).Value(0);
+	return FindSection(Name.ToLower()).GetValue(0);
 }
 
 // ----------------------------------------------------------------
 // Name:		FindSection
 // Description: None
 // ----------------------------------------------------------------
-const CConfigSection& CConfigSection::FindSection(const CString &_Name) const
+const CConfigSection& CConfigSection::FindSection(const CString &Name) const
 {
-	CString Name = _Name.ToLower();
+	CString n = Name.ToLower();
 
-	for (int i = 0; i < NumSections(); i++)
-		if (Section(i).Name() == Name)
-			return Section(i);
+	for (int i = 0; i < GetNumSections(); i++)
+		if (GetSection(i).GetName() == n)
+			return GetSection(i);
 
 	throw EException_InvalidArgument;
 }

@@ -68,7 +68,7 @@ bool CStreamSample::Load(NFoo::CInputStream &rStream)
 	else
 		return false;
 	
-	m_Frequency = Header.SamplesPerSec;
+	m_SampleRate = Header.SamplesPerSec;
 	m_pStream = &rStream;
 	m_BufferFillBytes = EBufferSize / 2 * Header.Channels * Header.FmtSpecific / 8;
 
@@ -95,11 +95,11 @@ void CStreamSample::Play(CAudioServer::CVoiceLump *pVoiceLump, int Channel, uint
 	s.m_Channel		= Channel;
 	s.m_Volume		= Volume;
 	s.m_Pan 		= Pan;
-	s.m_Frequency	= m_Frequency;
+	s.m_SampleRate	= m_SampleRate;
 
 	m_BufferToFill = 1; // Second half
 
-	m_pVoice = pVoiceLump->TriggSound(s);
+	m_pVoice = pVoiceLump->QuickTriggSound(s);
 
 	FillFirstHalf();
 

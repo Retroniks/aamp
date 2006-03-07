@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_FRUSTUM_
-#define _FRAMEWORK_FRUSTUM_
+#ifndef FRAMEWORK_FRUSTUM
+#define FRAMEWORK_FRUSTUM
 
 #include <framework/math/vector3.h>
 

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_RENDERTARGET_
-#define _FRAMEWORK_RENDERTARGET_
+#ifndef FRAMEWORK_FRAMEBUFFER
+#define FRAMEWORK_FRAMEBUFFER
 
 #include <foo/base/base.h>
 

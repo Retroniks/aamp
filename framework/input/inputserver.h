@@ -75,11 +75,11 @@ namespace NFramework
 		class CMouse
 		{
 		public:
-			virtual int				MovementX()												const	pure;
-			virtual int				MovementY()												const	pure;
-			virtual bool			IsButtonDown(uint8 _Button)								const	pure;
-			virtual bool			IsButtonPressed(uint8 _Button)							const	pure;
-			virtual bool			IsButtonReleased(uint8 _Button)							const	pure;
+			virtual int				GetMovementX()											const	pure;
+			virtual int				GetMovementY()											const	pure;
+			virtual bool			IsButtonDown(uint8 Button)								const	pure;
+			virtual bool			IsButtonPressed(uint8 Button)							const	pure;
+			virtual bool			IsButtonReleased(uint8 Button)							const	pure;
 		};
 
 		//
@@ -88,11 +88,11 @@ namespace NFramework
 		class CKeyboard
 		{
 		public:
-			virtual bool			IsKeyDown(uint8 _Key)									const	pure;
-			virtual bool			IsKeyPressed(uint8 _Key)								const	pure;
-			virtual bool			IsKeyReleased(uint8 _Key)								const	pure;
-			virtual bool			IsAsciiKeyPressed(uint8 _Key)							const	pure;
-			virtual bool			IsAsciiKeyReleased(uint8 _Key)							const	pure;
+			virtual bool			IsKeyDown(uint8 Key)									const	pure;
+			virtual bool			IsKeyPressed(uint8 Key)									const	pure;
+			virtual bool			IsKeyReleased(uint8 Key)								const	pure;
+			virtual bool			IsAsciiKeyPressed(uint8 Key)							const	pure;
+			virtual bool			IsAsciiKeyReleased(uint8 Key)							const	pure;
 		};
 
 		IInputServer() : m_Started(false)															{ ms_pInstance = this; }

@@ -357,13 +357,13 @@ void CMixerVoice::SetPosition(uint32 Position)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFrequency
+// Name:		SetSampleRate
 // Description: None
 // ----------------------------------------------------------------
-void CMixerVoice::SetFrequency(uint32 Frequency)
+void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
-//	m_Speed = (int64(Frequency) << FracBits) / CAudioServer::GetInstance().GetSoundFormat().m_SampleRate;
-	m_Speed = Frequency * g_SampleRateFactor >> RateBits; // Hack to avoid division
+//	m_Speed = (int64(SampleRate) << FracBits) / CAudioServer::GetInstance().GetSoundFormat().m_SampleRate;
+	m_Speed = SampleRate * g_SampleRateFactor >> RateBits; // Hack to avoid division
 }
 
 // ----------------------------------------------------------------

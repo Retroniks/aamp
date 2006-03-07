@@ -28,10 +28,10 @@ namespace NFramework
 		}
 
 		//
-		TVector(const TVector<T> &_V)
+		TVector(const TVector<T> &v)
 		{
-			m_NumElements	= _V.m_NumElements;
-			m_Capacity		= _V.m_Capacity;
+			m_NumElements	= v.m_NumElements;
+			m_Capacity		= v.m_Capacity;
 
 			if (m_Capacity)
 				m_pData	= new T [m_Capacity];
@@ -39,21 +39,21 @@ namespace NFramework
 				m_pData = 0x0;
 
 			for (int i = 0; i < m_NumElements; i++)
-				m_pData[i] = _V.m_pData[i];
+				m_pData[i] = v.m_pData[i];
 		}
 
 		//
-		TVector(const T &_Value)
+		TVector(const T &v)
 		{
 			m_pData			= 0x0;
 			m_NumElements	= 0;
 			m_Capacity		= 0;
 
-			InsertLast(_Value);
+			InsertLast(v);
 		}
 
 		//
-		TVector(const T *_pValues, int _Length)
+		TVector(const T *pValues, int Length)
 		{
 			m_pData			= 0x0;
 			m_NumElements	= 0;
@@ -69,90 +69,94 @@ namespace NFramework
 		}
 
 		//
-		void InsertByIndex(int _Index, const T &_Element)
+		void InsertByIndex(int Index, const T &Element)
 		{
-			Assert(_Index >= 0 && _Index <= Length());
+			Assert(Index >= 0 && Index <= Length());
 
 			Resize(1);
 
-			for (int i = m_NumElements - 2; i >= _Index; i--)
+			for (int i = m_NumElements - 2; i >= Index; i--)
 				m_pData[i + 1] = m_pData[i];
 
-			m_pData[_Index] = _Element;
+			m_pData[Index] = Element;
 		}
 
 		//
-		void InsertFirst(const T &_Element)
+		void InsertFirst(const T &Element)
 		{
 			Resize(1);
 
 			for (int i = m_NumElements - 2; i >= 0; i--)
 				m_pData[i + 1] = m_pData[i];
 
-			m_pData[0] = _Element;
+			m_pData[0] = Element;
 		}
 
 		//
-		void InsertLast(const T &_Element)
+		void InsertLast(const T &Element)
 		{
 			Resize(1);
 
-			m_pData[m_NumElements - 1] = _Element;
+			m_pData[m_NumElements - 1] = Element;
 		}
 
 		//
-		void InsertLast(const T *_pElement,int _Length)
+		void InsertLast(const T *pElement, int Length)
 		{
-			Resize(_Length);
+			Resize(Length);
 
-			for (int i = 0; i < _Length; i++)
-				m_pData[m_NumElements + i - _Length] = _pElement[i];
+			for (int i = 0; i < Length; i++)
+				m_pData[m_NumElements + i - Length] = pElement[i];
 		}
 
 		//
-		void InsertLast(const TVector &_Vector)
+		void InsertLast(const TVector &v)
 		{
-			InsertLast(_Vector.LinearAddress(), _Vector.Length());
+			InsertLast(v.LinearAddress(), v.Length());
 		}
 
 		//
-		void InsertSorted(const T &_Element)
+		void InsertSorted(const T &Element)
 		{
 			Resize(1);
 
 			for (int i = 0; i < m_NumElements - 1; i++)
-				if (_Element > m_pData[i])
+				if (Element > m_pData[i])
 				{
 					for (int j = m_NumElements - 2; j >= i; j--)
 						m_pData[j + 1] = m_pData[j];
 
-					m_pData[i] = _Element;
+					m_pData[i] = Element;
 
 					return;
 				}
 
-			m_pData[m_NumElements - 1] = _Element;
+			m_pData[m_NumElements - 1] = Element;
 		}
 
 		//
-		bool InsertUniqueLast(const T &_Element)
+		bool InsertUniqueLast(const T &Element)
 		{
 			for (int i = 0; i < m_NumElements; i++)
-				if (_Element == m_pData[i])
+				if (Element == m_pData[i])
 					return false;
 
-			InsertLast(_Element);
+			InsertLast(Element);
 
 			return true;
 		}
 
 		//
-		bool EraseByIndex(int32 _Index)
+		bool EraseByIndex(int32 Index)
 		{
+#ifdef FOO_MODE_DEBUG
+			Assert(IsValidIndex(Index));
+#endif	
+
 			if (m_NumElements == 0)
 				return false;
 
-			for (int i = _Index; i < m_NumElements - 1; i++)
+			for (int i = Index; i < m_NumElements - 1; i++)
 				m_pData[i] = m_pData[i + 1];
 
 			Resize(-1);
@@ -161,10 +165,10 @@ namespace NFramework
 		}
 
 		//
-		bool EraseElement(const T &_Elem)
+		bool EraseElement(const T &Elem)
 		{
 			for (int i = 0; i < m_NumElements; i++)
-				if (m_pData[i] == _Elem)
+				if (m_pData[i] == Elem)
 					return EraseByIndex(i);
 
 			return false;
@@ -243,19 +247,19 @@ namespace NFramework
 		}
 
 		//
-		void SetLength(int _Length)
+		void SetLength(int Length)
 		{
-			Resize(_Length - m_NumElements);
+			Resize(Length - m_NumElements);
 		}
 
 		//
-		void SetLength(int _Length,T _Value)
+		void SetLength(int Length, T Value)
 		{
 			Clear();
-			Resize(_Length);
+			Resize(Length);
 
 			for (int i = 0; i < m_NumElements; i++)
-				m_pData[i] = _Value;
+				m_pData[i] = Value;
 		}
 
 		//
@@ -328,22 +332,22 @@ namespace NFramework
 		}
 
 		//
-		int Find(const T &_t)
+		int Find(const T &v)
 		{
 			for (int i = 0; i < Length(); i++)
-				if (m_pData[i] == _t)
+				if (m_pData[i] == v)
 					return i;
 
 			return -1;
 		}
 
 		//
-		void operator =(const TVector<T> &_V)
+		void operator =(const TVector<T> &v)
 		{
 			Clear();
 
-			m_NumElements	= _V.m_NumElements;
-			m_Capacity		= _V.m_Capacity;
+			m_NumElements	= v.m_NumElements;
+			m_Capacity		= v.m_Capacity;
 
 			if (m_Capacity)
 				m_pData	= new T [m_Capacity];
@@ -351,35 +355,34 @@ namespace NFramework
 				m_pData = 0x0;
 
 			for (int i = 0; i < m_NumElements; i++)
-				m_pData[i] = _V.m_pData[i];
+				m_pData[i] = v.m_pData[i];
 		}
 
 		//
-		T& operator [](intr _Index)
+		T& operator [](int i)
 		{
 #ifdef FOO_MODE_DEBUG
-			Assert(IsValidIndex(_Index));
+			Assert(IsValidIndex(i));
 #endif
 
-			return m_pData[_Index];
+			return m_pData[i];
 		}
 
 		//
-		const T& operator [](intr _Index) const
+		const T& operator [](int i) const
 		{
 #ifdef FOO_MODE_DEBUG
-			if (_Index < 0 || _Index >= Length())
-				NFoo::DebugBreak();
+			Assert(IsValidIndex(i));
 #endif
 
-			return m_pData[_Index];
+			return m_pData[i];
 		}
 
 	protected:
 		//
-		void Resize(intr _DeltaSize)
+		void Resize(intr DeltaSize)
 		{
-			int NewElementCount = m_NumElements + _DeltaSize;
+			int NewElementCount = m_NumElements + DeltaSize;
 
 			if (NewElementCount <= 0)
 			{
@@ -408,7 +411,7 @@ namespace NFramework
 					m_pData = new T [m_Capacity];					
 			}
 			// Decrease size
-			else if (_DeltaSize < 0)
+			else if (DeltaSize < 0)
 			{
 				int32 NewCapacity = CapacityFunc(NewElementCount);
 
@@ -433,23 +436,16 @@ namespace NFramework
 		}
 
 	private:
-		inline int CapacityFunc(int _NumElements)
+		inline int CapacityFunc(int n)
 		{
-			if (_NumElements > 0)
-			{
-				int s = _NumElements;
+			// Round n to the next highest power-of-2. You gotta love this code!
+			n--;
+			n |= n >> 1; n |= n >> 2;
+			n |= n >> 4; n |= n >> 8;
+			n |= n >> 16;
+			n++;
 
-				// Round s to the next highest power-of-2. You gotta love this code!
-				s--;
-				s |= s >> 1; s |= s >> 2;
-				s |= s >> 4; s |= s >> 8;
-				s |= s >> 16;
-				s++;
-
-				return Max(TMINSIZE, s);
-			}
-
-			return 0;
+			return Max(TMINSIZE, n);
 		}
 
 		int32	m_NumElements;

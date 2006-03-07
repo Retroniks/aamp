@@ -88,10 +88,10 @@ void CAudioServer::AttachModule(IMusicModule *pModule)
 }
 
 // ----------------------------------------------------------------
-// Name:		TriggSound
+// Name:		QuickTriggSound
 // Description: None
 // ----------------------------------------------------------------
-CMixerVoice* CAudioServer::CVoiceLump::TriggSound(const CSound &Sound)
+CMixerVoice* CAudioServer::CVoiceLump::QuickTriggSound(const CSound &Sound)
 {
 	int iChannel = Sound.m_Channel;
 
@@ -102,7 +102,7 @@ CMixerVoice* CAudioServer::CVoiceLump::TriggSound(const CSound &Sound)
 	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
 	m_Voices[iChannel].SetLoopStart(	Sound.m_LoopStart);
 	m_Voices[iChannel].SetLoopEnd(		Sound.m_LoopEnd);
-	m_Voices[iChannel].SetFrequency(	Sound.m_Frequency);
+	m_Voices[iChannel].SetSampleRate(	Sound.m_SampleRate);
 	m_Voices[iChannel].SetVolume(		Sound.m_Volume);
 	m_Voices[iChannel].SetPan(			Sound.m_Pan);
 	m_Voices[iChannel].ResetPosition();

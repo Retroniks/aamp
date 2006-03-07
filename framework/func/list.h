@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_LIST_
-#define _FRAMEWORK_LIST_
+#ifndef FRAMEWORK_LIST
+#define FRAMEWORK_LIST
 
 namespace NFramework
 {
@@ -26,7 +26,7 @@ namespace NFramework
 			// Name:		None
 			// Description: None
 			// ----------------------------------------------------------------
-			CNode(CNode *_pPrevNode,CNode *_pNextNode) : m_pPrevNode(_pPrevNode), m_pNextNode(_pNextNode)
+			CNode(CNode *pPrevNode, CNode *pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 			{
 				if (m_pPrevNode)
 					m_pPrevNode->m_pNextNode = this;
@@ -39,7 +39,7 @@ namespace NFramework
 			// Name:		None
 			// Description: None
 			// ----------------------------------------------------------------
-			CNode(const T &_Item,CNode *_pPrevNode,CNode *_pNextNode) : m_Item(_Item),m_pPrevNode(_pPrevNode),m_pNextNode(_pNextNode)
+			CNode(const T &Item, CNode *pPrevNode, CNode *pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 			{
 				if (m_pPrevNode)
 					m_pPrevNode->m_pNextNode = this;
@@ -86,7 +86,7 @@ namespace NFramework
 			// Name:		None
 			// Description: None
 			// ----------------------------------------------------------------
-			CIterator(CNode *_pNode) : m_pCurrentNode(_pNode)
+			CIterator(CNode *pNode) : m_pCurrentNode(pNode)
 			{
 			}
 
@@ -102,18 +102,18 @@ namespace NFramework
 			// Name:		operator =
 			// Description: Assign
 			// ----------------------------------------------------------------
-			void operator =(const CIterator &_Iterator)
+			void operator =(const CIterator &Iterator)
 			{
-				m_pCurrentNode = _Iterator.m_pCurrentNode;
+				m_pCurrentNode = Iterator.m_pCurrentNode;
 			}
 
 			// ----------------------------------------------------------------
 			// Name:		operator ==
 			// Description: Compare
 			// ----------------------------------------------------------------
-			bool operator ==(const CIterator &_Iterator) const
+			bool operator ==(const CIterator &Iterator) const
 			{
-				return m_pCurrentNode == _Iterator.m_pCurrentNode;
+				return m_pCurrentNode == Iterator.m_pCurrentNode;
 			}
 
 			// ----------------------------------------------------------------
@@ -190,14 +190,14 @@ namespace NFramework
 			// Name:		operator -
 			// Description: None
 			// ----------------------------------------------------------------
-			CIterator operator -(int _N)
+			CIterator operator -(int n)
 			{
-				if (_N < 0)
-					return operator +(_N);
+				if (n < 0)
+					return operator +(n);
 
 				CNode *pNode = m_pCurrentNode;
 
-				while (_N-- > 0)
+				while (n-- > 0)
 				{
 					pNode = pNode->m_pPrevNode;
 
@@ -230,18 +230,18 @@ namespace NFramework
 			// Name:		operator !=
 			// Description: None
 			// ----------------------------------------------------------------
-			bool operator !=(const void *_pPtr)
+			bool operator !=(const void *pPtr)
 			{
-				return m_pCurrentNode != (CNode *)_pPtr;
+				return m_pCurrentNode != (CNode *)pPtr;
 			}
 
 			// ----------------------------------------------------------------
 			// Name:		operator !=
 			// Description: None
 			// ----------------------------------------------------------------
-			bool operator !=(const CIterator &_Iterator)
+			bool operator !=(const CIterator &Iterator)
 			{
-				return m_pCurrentNode != _Iterator.m_pCurrentNode;
+				return m_pCurrentNode != Iterator.m_pCurrentNode;
 			}
 
 		private:
@@ -266,13 +266,13 @@ namespace NFramework
 		// Name:		None
 		// Description: None
 		// ----------------------------------------------------------------
-		TList(const Iterator &_Iterator)
+		TList(const Iterator &Iterator)
 		{
 			m_pFirstNode	= new CNode(-1,0,0);
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 
-			for (Iterator Iter = _Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
+			for (Iterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
 				InsertLast(*Iter);
 		}
 
@@ -280,13 +280,13 @@ namespace NFramework
 		// Name:		None
 		// Description: None
 		// ----------------------------------------------------------------
-		TList(const TList<T> &_List)
+		TList(const TList<T> &List)
 		{
 			m_pFirstNode	= new CNode(-1,0,0);
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 
-			for (Iterator Iter = _List.Begin(); Iter != _List.End(); Iter++)
+			for (Iterator Iter = List.Begin(); Iter != List.End(); Iter++)
 				InsertLast(*Iter);
 		}
 
@@ -306,12 +306,12 @@ namespace NFramework
 		// Name:		Insert
 		// Description: None
 		// ----------------------------------------------------------------
-		CIterator Insert(const Iterator &_Iterator,const T &_Item)
+		CIterator Insert(const Iterator &Iterator, const T &Item)
 		{
-			CNode *pNode = new CNode(_Item,_Iterator.m_pCurrentNode->m_pPrevNode,_Iterator.m_pCurrentNode);
+			CNode *pNode = new CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
 
-			if (_Iterator.m_pCurrentNode == m_pFirstNode)
-				m_pFirstNode = _Iterator.m_pCurrentNode->m_pPrevNode;
+			if (Iterator.m_pCurrentNode == m_pFirstNode)
+				m_pFirstNode = Iterator.m_pCurrentNode->m_pPrevNode;
 
 			m_ItemCount++;
 
@@ -322,33 +322,33 @@ namespace NFramework
 		// Name:		InsertFirst
 		// Description: None
 		// ----------------------------------------------------------------
-		CIterator InsertFirst(const T &_Item)
+		CIterator InsertFirst(const T &Item)
 		{
-			return Insert(Begin(),_Item);
+			return Insert(Begin(), Item);
 		}
 
 		// ----------------------------------------------------------------
 		// Name:		InsertLast
 		// Description: None
 		// ----------------------------------------------------------------
-		CIterator InsertLast(const T &_Item)
+		CIterator InsertLast(const T &Item)
 		{
-			return Insert(End(),_Item);
+			return Insert(End(), Item);
 		}
 
 		// ----------------------------------------------------------------
 		// Name:		Erase
 		// Description: None
 		// ----------------------------------------------------------------
-		bool Erase(const Iterator &_Iterator)
+		bool Erase(const Iterator &Iterator)
 		{
-			if (_Iterator == End())
+			if (Iterator == End())
 				return false;
 
-			if (_Iterator.m_pCurrentNode == m_pFirstNode)
-				m_pFirstNode = _Iterator.m_pCurrentNode->m_pNextNode;
+			if (Iterator.m_pCurrentNode == m_pFirstNode)
+				m_pFirstNode = Iterator.m_pCurrentNode->m_pNextNode;
 
-			delete _Iterator.m_pCurrentNode;
+			delete Iterator.m_pCurrentNode;
 
 			m_ItemCount--;
 
@@ -452,11 +452,11 @@ namespace NFramework
 		// Name:		Sort
 		// Description: None
 		// ----------------------------------------------------------------
-		void Sort(bool (*_pfnCmp)(T,T))
+		void Sort(bool (*pfnCmp)(T, T))
 		{
 			for (Iterator i = Begin(); i != End() - 1;)
 			{
-				if (_pfnCmp(*(i + 1), *i))
+				if (pfnCmp(*(i + 1), *i))
 				{
 					T Temp = *i;
 					*i = *(i + 1);

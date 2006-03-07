@@ -389,7 +389,7 @@ void CModule::CChannel::ApplyChanges()
 		else
 			Period = m_Period;
 
-		m_pMixerVoice->SetFrequency(ComputeFrequency(Period));
+		m_pMixerVoice->SetSampleRate(ComputeFrequency(Period));
 	}
 
 	// Volume
@@ -1101,15 +1101,15 @@ void CModule::CChannel::DoArpeggio()
 	switch (m_pModule->m_Tick % 3)
 	{
 		case 0:
-			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note, m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetSampleRate(ComputeFrequency(ComputePeriod(Note, m_pActiveSample->m_FineTune)));
 			break;
 
 		case 1:
-			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes >> 4), m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetSampleRate(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes >> 4), m_pActiveSample->m_FineTune)));
 			break;
 
 		case 2:
-			m_pMixerVoice->SetFrequency(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes & 0xF), m_pActiveSample->m_FineTune)));
+			m_pMixerVoice->SetSampleRate(ComputeFrequency(ComputePeriod(Note + (m_ArgeggioNotes & 0xF), m_pActiveSample->m_FineTune)));
 			break;
 	}
 }

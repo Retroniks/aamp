@@ -20,11 +20,11 @@ using namespace NFramework;
 class CMouse_Foolib : public IInputServer::CMouse
 {
 public:
-	int		MovementX()										const	{ return m_MovementX; }
-	int		MovementY()										const	{ return m_MovementY; }
-	bool	IsButtonDown(uint8 _Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(_Button); }
-	bool	IsButtonPressed(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 1; }
-	bool	IsButtonReleased(uint8 _Button)					const	{ return m_aButtonFlags[_Button] & 2; }
+	int		GetMovementX()									const	{ return m_MovementX; }
+	int		GetMovementY()									const	{ return m_MovementY; }
+	bool	IsButtonDown(uint8 Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(Button); }
+	bool	IsButtonPressed(uint8 Button)					const	{ return m_aButtonFlags[Button] & 1; }
+	bool	IsButtonReleased(uint8 Button)					const	{ return m_aButtonFlags[Button] & 2; }
 
 //	bool	m_Repeating;
 	uint8	m_aButtonFlags[3];
@@ -38,11 +38,11 @@ public:
 class CKeyboard_Foolib : public IInputServer::CKeyboard
 {
 public:
-	bool	IsKeyDown(uint8 _Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(_Key); }
-	bool	IsKeyPressed(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 1; }
-	bool	IsKeyReleased(uint8 _Key)						const	{ return m_aKeyFlags[_Key] & 2; }
-	bool	IsAsciiKeyPressed(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 4; }
-	bool	IsAsciiKeyReleased(uint8 _Key)					const	{ return m_aKeyFlags[_Key] & 8; }
+	bool	IsKeyDown(uint8 Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(Key); }
+	bool	IsKeyPressed(uint8 Key)							const	{ return m_aKeyFlags[Key] & 1; }
+	bool	IsKeyReleased(uint8 Key)						const	{ return m_aKeyFlags[Key] & 2; }
+	bool	IsAsciiKeyPressed(uint8 Key)					const	{ return m_aKeyFlags[Key] & 4; }
+	bool	IsAsciiKeyReleased(uint8 Key)					const	{ return m_aKeyFlags[Key] & 8; }
 
 	uint8	m_aKeyFlags[256];
 };

@@ -86,9 +86,9 @@ void CMemorySample::Play(CAudioServer::CVoiceLump *pVoiceLump, int Channel, uint
 	s.m_Channel		= Channel;
 	s.m_Volume		= Volume;
 	s.m_Pan			= Pan;
-	s.m_Frequency	= m_Frequency;
+	s.m_SampleRate	= m_SampleRate;
 
-	m_pVoice = pVoiceLump->TriggSound(s);
+	m_pVoice = pVoiceLump->QuickTriggSound(s);
 	m_pVoice->Enable();
 }
 
@@ -119,7 +119,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 	else
 		return false;
 
-	m_Frequency = Header.SamplesPerSec;
+	m_SampleRate = Header.SamplesPerSec;
 
 	// Read Data
 	if (Header.FmtSpecific == 8)
@@ -198,7 +198,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 	int32 NumSamples = m_DataLength * pInfo->channels;
 	int32 NumBytes = NumSamples * 2; // 16 bit
 
-	m_Frequency = pInfo->rate;
+	m_SampleRate = pInfo->rate;
 
 	if (pInfo->channels == 1)
 	{

@@ -14,13 +14,8 @@
 
 using namespace NFramework;
 
-//
-//
-//
 namespace
 {
-
-
 	//
 	// CCharacter
 	//
@@ -28,7 +23,7 @@ namespace
 	{
 	public:
 		CCharacter() { }
-		CCharacter(int8 _Char,const CString &_BitString) : m_Char(_Char), m_BitString(_BitString) { }
+		CCharacter(int8 Char, const CString &BitString) : m_Char(Char), m_BitString(BitString) { }
 
 		int8						m_Char;
 		CString						m_BitString;
@@ -46,7 +41,7 @@ namespace
 		{
 		public:
 			CByte() { }
-			CByte(int8 _Char) : m_Char(_Char), m_Frequency(1) { }
+			CByte(int8 Char) : m_Char(Char), m_Frequency(1) { }
 
 			int8					m_Char;
 			uint32					m_Frequency;
@@ -60,10 +55,10 @@ namespace
 		{
 		public:
 			CNode();
-			CNode(int8,uint32);
+			CNode(int8, uint32);
 			~CNode();
 
-			void					ComputeBitStrings(TVector<CCharacter> &_);
+			void					ComputeBitStrings(TVector<CCharacter> &);
 
 			int8					m_Char;
 			uint32					m_Weight;
@@ -73,9 +68,9 @@ namespace
 			CNode*					m_pLeftChild;
 			CNode*					m_pRightChild;
 
-			bool operator < (const CNode &_Node)
+			bool operator < (const CNode &Node)
 			{
-				return m_Weight < _Node.m_Weight;
+				return m_Weight < Node.m_Weight;
 			}
 		};
 
@@ -85,7 +80,7 @@ namespace
 		CString						Encode(const CString &);
 
 	private:
-		friend bool					CompareFunc(const CHuffmanEncoder::CNode *,const CHuffmanEncoder::CNode *);
+		friend bool					CompareFunc(const CHuffmanEncoder::CNode *, const CHuffmanEncoder::CNode *);
 
 		void						Clear();
 		void						BuildTree();
@@ -107,16 +102,15 @@ namespace
 		CString						Decode(const CString &);
 
 	private:
-//		TVector<CCharacter>			m_UniqueCharacters;
-		TMap<const int8*,int8>		m_UniqueCharacters;
+		TVector<CCharacter>			m_UniqueCharacters;
+//		TMap<const int8*,int8>		m_UniqueCharacters;
 	};
 
 	//
-	bool Cmp(CHuffmanEncoder::CNode *_pA,CHuffmanEncoder::CNode *_pB)
+	bool Cmp(CHuffmanEncoder::CNode *a, CHuffmanEncoder::CNode *b)
 	{
-		return _pA->m_Weight < _pB->m_Weight;
+		return a->m_Weight < b->m_Weight;
 	}
-
 }
 
 // ----------------------------------------------------------------
@@ -135,10 +129,10 @@ CHuffmanEncoder::CNode::CNode()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CHuffmanEncoder::CNode::CNode(int8 _Char,uint32 _Frequency)
+CHuffmanEncoder::CNode::CNode(int8 Char, uint32 Frequency)
 {
-  	m_Char			= _Char;
-	m_Weight		= _Frequency;
+  	m_Char			= Char;
+	m_Weight		= Frequency;
   	m_pRightChild	= NULL;
 	m_pLeftChild	= NULL;
 }
@@ -157,18 +151,18 @@ CHuffmanEncoder::CNode::~CNode()
 // Name:		ComputeBitStrings
 // Description: None
 // ----------------------------------------------------------------
-void CHuffmanEncoder::CNode::ComputeBitStrings(TVector<CCharacter> &_BitStrings)
+void CHuffmanEncoder::CNode::ComputeBitStrings(TVector<CCharacter> &BitStrings)
 {
 	if (m_pLeftChild == NULL && m_pRightChild == NULL)
 	{
-		_BitStrings.InsertLast(CCharacter(m_Char,m_BitString));
+		BitStrings.InsertLast(CCharacter(m_Char, m_BitString));
 		return;
 	}
 
 	m_pLeftChild->m_BitString = m_BitString + "0";
-	m_pLeftChild->ComputeBitStrings(_BitStrings);
+	m_pLeftChild->ComputeBitStrings(BitStrings);
 	m_pRightChild->m_BitString = m_BitString + "1";
-	m_pRightChild->ComputeBitStrings(_BitStrings);
+	m_pRightChild->ComputeBitStrings(BitStrings);
 }
 
 // ----------------------------------------------------------------
@@ -205,16 +199,16 @@ void CHuffmanEncoder::Clear()
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-TVector<CHuffmanEncoder::CByte> CHuffmanEncoder::Read(const CString &_Stream)
+TVector<CHuffmanEncoder::CByte> CHuffmanEncoder::Read(const CString &Stream)
 {
 	TVector<CByte> ByteList;
 
-	for (int i = 0; i < (int)_Stream.Length(); i++)
+	for (int i = 0; i < Stream.Length(); i++)
 	{
 		bool Found = false;
 
-		for (int j = 0; j < (int)ByteList.Length(); j++)
-			if (_Stream[i] == ByteList[j].m_Char)
+		for (int j = 0; j < ByteList.Length(); j++)
+			if (Stream[i] == ByteList[j].m_Char)
 			{
 				ByteList[j].m_Frequency++;
 				Found = true;
@@ -222,7 +216,7 @@ TVector<CHuffmanEncoder::CByte> CHuffmanEncoder::Read(const CString &_Stream)
 			}
 
 			if (!Found)
-				ByteList.InsertLast(CByte(_Stream[i]));
+				ByteList.InsertLast(CByte(Stream[i]));
 	}
 
 	return ByteList;
@@ -259,12 +253,12 @@ void CHuffmanEncoder::BuildTree()
 // Name:		BuildHeader
 // Description: None
 // ----------------------------------------------------------------
-CString CHuffmanEncoder::BuildHeader(uint8 _BitDiff)
+CString CHuffmanEncoder::BuildHeader(uint8 BitDiff)
 {
 	CString Header;
 
 	Header += (uint8)m_UniqueCharacters.Length() - 1;
-	Header += _BitDiff;
+	Header += BitDiff;
 
 	for (int i = 0; i < m_UniqueCharacters.Length(); i++)
 	{
@@ -279,11 +273,11 @@ CString CHuffmanEncoder::BuildHeader(uint8 _BitDiff)
 // ----------------------------------------------------------------
 // Name:		Encode
 // Description: Encode a stream of bytes
-// Fix:			· Need major speed optimizations
+// Fix:			Need major speed optimizations
 // ----------------------------------------------------------------
-CString CHuffmanEncoder::Encode(const CString &_Stream)
+CString CHuffmanEncoder::Encode(const CString &Stream)
 {
-	if (_Stream.Length() == 0)
+	if (Stream.Length() == 0)
 		return "";
 
 	TVector<CByte> ByteList;
@@ -294,11 +288,11 @@ CString CHuffmanEncoder::Encode(const CString &_Stream)
 	Clear();
 
 	// Read all bytes in the stream
-	ByteList = Read(_Stream);
+	ByteList = Read(Stream);
 
 	// Build the forest
 	for (int i = 0; i < ByteList.Length(); i++)
-		m_Forest.InsertLast(new CNode(ByteList[i].m_Char,ByteList[i].m_Frequency));
+		m_Forest.InsertLast(new CNode(ByteList[i].m_Char, ByteList[i].m_Frequency));
 
 	// Combine the forest into one tree
 	BuildTree();
@@ -306,9 +300,9 @@ CString CHuffmanEncoder::Encode(const CString &_Stream)
 	// Compute bit strings
 	m_Forest.First()->ComputeBitStrings(m_UniqueCharacters);
 
-	for (int i = 0; i < _Stream.Length(); i++)
+	for (int i = 0; i < Stream.Length(); i++)
 		for (int j = 0; j < m_UniqueCharacters.Length(); j++)
-			if (_Stream[i] == m_UniqueCharacters[j].m_Char)
+			if (Stream[i] == m_UniqueCharacters[j].m_Char)
 			{
 				BitString += m_UniqueCharacters[j].m_BitString;
 				break;
@@ -316,19 +310,17 @@ CString CHuffmanEncoder::Encode(const CString &_Stream)
 
 	ByteString = BitString.BitStringToByteString();
 
-//	NFoo::NLog::WriteF("Encoder: BitString: %s\n",BitString.CStr());
-
 	return BuildHeader(8 * (int)ByteString.Length() - (int)BitString.Length()) + ByteString;
 }
 
 // ----------------------------------------------------------------
 // Name:		Decode
 // Description: Decode an encoded stream
-// Fix:			· Need major speed optimizations
+// Fix:			Need major speed optimizations
 // ----------------------------------------------------------------
-CString CHuffmanDecoder::Decode(const CString &_Stream)
+CString CHuffmanDecoder::Decode(const CString &Stream)
 {
-	if (_Stream.Length() == 0)
+	if (Stream.Length() == 0)
 		return "";
 
 	CString	FinalData;
@@ -336,33 +328,33 @@ CString CHuffmanDecoder::Decode(const CString &_Stream)
 	CString	BitString;
 	CString	BitWord;
 
-	uint16	NumCharacters	= (uint16)(uint8)_Stream[0] + 1;
-	uint8	BitDiff			= (uint8)_Stream[1];
+	uint16	NumCharacters	= (uint16)(uint8)Stream[0] + 1;
+	uint8	BitDiff			= (uint8)Stream[1];
 	uint32	CurrentByte		= 2;
 
-//	m_UniqueCharacters.SetLength(NumCharacters);
+	m_UniqueCharacters.SetLength(NumCharacters);
 
 	for (int i = 0; i < NumCharacters; i++)
 	{
-//		m_UniqueCharacters[i].m_Char = _Stream[CurrentByte++];
-		int8 Char = _Stream[CurrentByte++];
+		m_UniqueCharacters[i].m_Char = Stream[CurrentByte++];
+//		int8 Char = Stream[CurrentByte++];
 
-		uint32 BitStringLength = (uint32)(uint8)_Stream[CurrentByte++] + 1;
+		uint32 BitStringLength = (uint32)(uint8)Stream[CurrentByte++] + 1;
 		uint32 BytesToScan = (int)std::ceil(BitStringLength / 8.0);
 
 		ByteString.SetLength(BytesToScan);
 
 		for (int j = 0; j < BytesToScan; j++)
-			ByteString[j] = _Stream[CurrentByte++];
+			ByteString[j] = Stream[CurrentByte++];
 
-//		m_UniqueCharacters[i].m_BitString = ByteString.ByteStringToBitString(BitStringLength);
-		m_UniqueCharacters.Insert(ByteString.ByteStringToBitString(BitStringLength).CStr(),Char);
+		m_UniqueCharacters[i].m_BitString = ByteString.ByteStringToBitString(BitStringLength);
+//		m_UniqueCharacters.Insert(ByteString.ByteStringToBitString(BitStringLength).CStr(),Char);
 	}
 
 	ByteString = "";
 
-	while (CurrentByte < _Stream.Length())
-		ByteString += _Stream[CurrentByte++];
+	while (CurrentByte < Stream.Length())
+		ByteString += Stream[CurrentByte++];
 
 	BitString = ByteString.ByteStringToBitString(8 * ByteString.Length() - BitDiff);
 
@@ -370,7 +362,6 @@ CString CHuffmanDecoder::Decode(const CString &_Stream)
 	{
 		BitWord += BitString[i];
 
-		/*
 		for (int j = 0; j < m_UniqueCharacters.Length(); j++)
 			if (m_UniqueCharacters[j].m_BitString == BitWord)
 			{
@@ -378,7 +369,7 @@ CString CHuffmanDecoder::Decode(const CString &_Stream)
 				FinalData += m_UniqueCharacters[j].m_Char;
 				break;
 			}
-		*/
+		/*
 		try
 		{
 			FinalData += m_UniqueCharacters[BitWord.CStr()];
@@ -388,31 +379,32 @@ CString CHuffmanDecoder::Decode(const CString &_Stream)
 		{
 			continue;
 		}
+		*/
 	}
 
 	return FinalData;
 }
 
 // ----------------------------------------------------------------
-// Name:		Huffman_Encode
+// Name:		EncodeHuffmanString
 // Description: None
 // ----------------------------------------------------------------
-CString Huffman_Encode(const CString &_String)
+CString NFramework::EncodeHuffmanString(const CString &String)
 {
 	CHuffmanEncoder Encoder;
 
-	return Encoder.Encode(_String);
+	return Encoder.Encode(String);
 }
 
 // ----------------------------------------------------------------
-// Name:		Huffman_Decode
+// Name:		DecodeHuffmanString
 // Description: None
 // ----------------------------------------------------------------
-CString Huffman_Decode(const CString &_String)
+CString NFramework::DecodeHuffmanString(const CString &String)
 {
 	CHuffmanDecoder Decoder;
 
-	return Decoder.Decode(_String);
+	return Decoder.Decode(String);
 }
 
 /*

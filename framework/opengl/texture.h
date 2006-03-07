@@ -25,9 +25,8 @@ namespace NFramework
 	{
 	public:
 		virtual ~ITexture() { }
-		virtual void 	Bind() const pure;
-		virtual void	Bind(int Unit) const pure;
-//		virtual ivec3	Size() const pure;
+		virtual void Bind() const pure;
+		virtual void Bind(int Unit) const pure;
 	};
 
 	//
@@ -81,9 +80,9 @@ namespace NFramework
 		void			SetTarget(uintr);
 		void			Create();
 		bool			Create(int Width, int Height, int Format);
-		bool			Create(NFoo::CInputStream &,			bool _GenMipmaps = false);
-		bool			Create(const NFoo::CImage &_Image,		bool _GenMipmaps = false);
-		bool			Create(const class CString &_Filename,	bool _GenMipmaps = false);
+		bool			Create(NFoo::CInputStream &,			bool GenMipmaps = false);
+		bool			Create(const NFoo::CImage &Image,		bool GenMipmaps = false);
+		bool			Create(const class CString &Filename,	bool GenMipmaps = false);
 		void			Release();
 
 		void			BeginRenderTo();
@@ -93,21 +92,20 @@ namespace NFramework
 		void			SetWrap(int);
 		void			SetFilter(int Min, int Mag);
 
-		bool			SendImage2D(uintr _Face,const NFoo::CImage &_Image, bool _GenMipmaps = false);
-		bool			SendImage2D(uintr _Face,const uint8 *_pData,int _Width,int _Height,int _Format, bool _GenMipmaps = false);
-		bool			SendImage3D(uintr _Face,const uint8 *_pData,int _Width,int _Height,int _Depth,int _Format);
+		bool			SendImage2D(uintr Face, const NFoo::CImage  &Image, bool GenMipmaps = false);
+		bool			SendImage2D(uintr Face, const uint8 *pData, int Width, int Height, int Format, bool GenMipmaps = false);
+		bool			SendImage3D(uintr Face, const uint8 *pData, int Width, int Height, int Depth, int Format);
 
 		void			Bind()			const;
 		void			Bind(int)		const;
-//		ivec3			Size()			const	{ return ivec3(m_Width, m_Height, 0); }
 		intr			GetWidth()		const	{ return m_Width;			}
 		intr			GetHeight()		const	{ return m_Height;			}
 
 	private:
 		uintr			ChooseInternalFormat(const NFoo::CImage &);
-		uintr			ChooseFormat(int _InternalFormat);	
-		uintr			ChooseType(int _InternalFormat);	
-		int				GetBytesPerPixelFromFormat(int _InternalFormat);
+		uintr			ChooseFormat(int InternalFormat);	
+		uintr			ChooseType(int InternalFormat);	
+		int				GetBytesPerPixelFromFormat(int InternalFormat);
 
 		uint16			m_Width;
 		uint16			m_Height;
@@ -125,12 +123,11 @@ namespace NFramework
 		CAnimatedTexture();
 
 		void			AddFrame(const ITexture *);
-		void			Animate(fp32 _ElapsedTime);
+		void			Animate(fp32 ElapsedTime);
 		void			Bind() const;
 		void			Bind(int) const;
 
 		void			SetFramerate(fp32);
-//		ivec3			Size() const { return ivec3(); }
 
 	private:
 		fp32			m_Framerate;

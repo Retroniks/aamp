@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef __CONFIGPARSER_H__
-#define __CONFIGPARSER_H__
+#ifndef CONFIGPARSER_H
+#define CONFIGPARSER_H
 
 #include <foo/func/filestream.h>
 #include <framework/func/vector.h>
@@ -55,11 +55,11 @@ namespace NFramework
 		const CString&				FindValue(const CString &)							const;
 		const CConfigSection&		FindSection(const CString &)						const;
 
-		int							NumValues()											const	{ return m_Values.Length(); }
-		int							NumSections()										const	{ return m_Sections.Length(); }
-		const CString&				Value(int i)										const	{ return m_Values[i]; }
-		const CConfigSection&		Section(int i)										const	{ return *m_Sections[i]; }
-		const CString&				Name()												const	{ return m_Name; }
+		int							GetNumValues()										const	{ return m_Values.Length(); }
+		int							GetNumSections()									const	{ return m_Sections.Length(); }
+		const CString&				GetValue(int i)										const	{ return m_Values[i]; }
+		const CConfigSection&		GetSection(int i)									const	{ return *m_Sections[i]; }
+		const CString&				GetName()											const	{ return m_Name; }
 
 	private:
 		CString						m_Name;
@@ -85,16 +85,16 @@ namespace NFramework
 		CConfigReader() : CConfigSection("root") { }
 		~CConfigReader();
 
-		void							Clear();
-		bool							Parse(const CString &);
+		void						Clear();
+		bool						Read(const CString &);
 
 	private:
-		void							ReportError(const CString &);
-		int								GetToken(CString &);
+		void						ReportError(const CString &);
+		int							GetToken(CString &);
 
-		uint32							m_CurrentLine;
-		CString							m_Filename;
-		NFoo::CFileReader				m_File;
+		uint32						m_CurrentLine;
+		CString						m_Filename;
+		NFoo::CFileReader			m_File;
 	};
 
 }

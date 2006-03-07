@@ -12,16 +12,16 @@ using namespace NFramework;
 // Name:		ReadTextFile
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::ReadTextFile(NFoo::CInputStream &_rFile, CString &_rString)
+void NFramework::ReadTextFile(NFoo::CInputStream &rFile, CString &rString)
 {
 	CString Line;
 
-	_rString.Clear();
+	rString.Clear();
 
-	while (!_rFile.EndOfStream())
+	while (!rFile.EndOfStream())
 	{
-		ReadLine(_rFile, Line);
-		_rString += Line + '\n';
+		ReadLine(rFile, Line);
+		rString += Line + '\n';
 	}
 }
 
@@ -29,30 +29,30 @@ void NFramework::ReadTextFile(NFoo::CInputStream &_rFile, CString &_rString)
 // Name:		ReadLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::ReadLine(NFoo::CInputStream &_rFile, CString &_rString)
+void NFramework::ReadLine(NFoo::CInputStream &rFile, CString &rString)
 {
 	int8 Char;
-	_rString.Clear();
+	rString.Clear();
 
 	do
 	{
-		if (_rFile.EndOfStream())
+		if (rFile.EndOfStream())
 			return;
 
-		_rFile.ReadNE(Char);
+		rFile.ReadNE(Char);
 	}
 	while (Char == 0 || Char == 10 || Char == 13);
 
-	_rString += Char;
+	rString += Char;
 
-	while (!_rFile.EndOfStream())
+	while (!rFile.EndOfStream())
 	{
-		_rFile.ReadNE(Char);
+		rFile.ReadNE(Char);
 
 		if (Char == 10 || Char == 13)
 			return;
 		else if (Char)
-			_rString += Char;
+			rString += Char;
 	}
 }
 
@@ -60,7 +60,7 @@ void NFramework::ReadLine(NFoo::CInputStream &_rFile, CString &_rString)
 // Name:		WriteLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::WriteLine(NFoo::COutputStream &_rFile, const CString &_String)
+void NFramework::WriteLine(NFoo::COutputStream &rFile, const CString &String)
 {
-	_rFile.Write(_String.CStr(),_String.Length());
+	rFile.Write(String.CStr(), String.Length());
 }

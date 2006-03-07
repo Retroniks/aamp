@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_FUNC_
-#define _FRAMEWORK_FUNC_
+#ifndef FRAMEWORK_FUNC
+#define FRAMEWORK_FUNC
 
 namespace NFramework
 {
@@ -15,11 +15,11 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline void Swap(T &_rA, T &_rB)
+	inline void Swap(T &a, T &b)
 	{
-		T C	= _rA;
-		_rA	= _rB;
-		_rB	= C;
+		T c	= a;
+		a	= b;
+		b	= C;
 	}
 
 	// ----------------------------------------------------------------
@@ -27,9 +27,9 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <>
-	inline void Swap<long>(long &_rA, long &_rB)
+	inline void Swap<long>(long &a, long &b)
 	{
-		_rA ^= _rB ^= _rA ^= _rB;
+		a ^= b ^= a ^= b;
 	}
 
 	// ----------------------------------------------------------------
@@ -37,9 +37,9 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <>
-	inline void Swap<int>(int &_rA, int &_rB)
+	inline void Swap<int>(int &a, int &b)
 	{
-		_rA ^= _rB ^= _rA ^= _rB;
+		a ^= b ^= a ^= b;
 	}
 
 }

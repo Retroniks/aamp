@@ -48,12 +48,12 @@ namespace NFramework
 
 		const int16*			GetData(int i)								const	{ return m_pData[i]; }
 		uint32					GetDataLength()								const	{ return m_DataLength; }
-		uint32					GetFrequency()								const	{ return m_Frequency; }
+		uint32					GetSampleRate()								const	{ return m_SampleRate; }
 
 	private:
 		void					DoPadding();
 
-		uint32					m_Frequency;
+		uint32					m_SampleRate;
 		uint32					m_DataLength;
 		int16*					m_pData[2];
 
@@ -87,7 +87,7 @@ namespace NFramework
 		NFoo::CInputStream*		m_pStream;
 		int16*					m_pData[2];
 		uint32					m_BufferFillBytes;
-		uint32					m_Frequency;
+		uint32					m_SampleRate;
 
 		int16*					m_pTempBuffer;
 

@@ -14,14 +14,14 @@ using namespace NFramework;
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-void CNormalCubeMap::Create(uint32 _Size)
+void CNormalCubeMap::Create(uint32 Size)
 {
-	uint8 *pData = new uint8 [_Size * _Size * 3];
+	uint8 *pData = new uint8 [Size * Size * 3];
 	uint8 *pCurrentByte;
 
 	NMath::TVector3<fp64> Vector;
 
-	fp64 HalfSize = _Size / 2.0;
+	fp64 HalfSize = Size / 2.0;
 
 	// Create texture
 	CTexture::SetTarget(ETextureCubeMap);
@@ -32,8 +32,8 @@ void CNormalCubeMap::Create(uint32 _Size)
 	// Positive X
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = HalfSize;
 			Vector.y = -(i - HalfSize + 0.5);
@@ -52,13 +52,13 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-		CTexture::SendImage2D(ETextureCubeMapPosX,pData,_Size,_Size,CTexture::EFormat_RGB8);
+		CTexture::SendImage2D(ETextureCubeMapPosX,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Negative X
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = -HalfSize;
 			Vector.y = -(i - HalfSize + 0.5);
@@ -77,13 +77,13 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegX,pData,_Size,_Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(ETextureCubeMapNegX,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Positive Y
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = j - HalfSize + 0.5;
 			Vector.y = HalfSize;
@@ -102,13 +102,13 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapPosY,pData,_Size,_Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(ETextureCubeMapPosY,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Negative Y
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = j - HalfSize + 0.5;
 			Vector.y = -HalfSize;
@@ -127,13 +127,13 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegY,pData,_Size,_Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(ETextureCubeMapNegY,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Positive Z
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = j - HalfSize + 0.5;
 			Vector.y = -(i - HalfSize + 0.5);
@@ -152,13 +152,13 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapPosZ,pData,_Size,_Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(ETextureCubeMapPosZ,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Negative Z
 	pCurrentByte = pData;
 
-	for (int i = 0; i < _Size; i++)
-		for (int j = 0; j < _Size; j++)
+	for (int i = 0; i < Size; i++)
+		for (int j = 0; j < Size; j++)
 		{
 			Vector.x = -(j - HalfSize + 0.5);
 			Vector.y = -(i - HalfSize + 0.5);
@@ -177,7 +177,7 @@ void CNormalCubeMap::Create(uint32 _Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegZ,pData,_Size,_Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(ETextureCubeMapNegZ,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	SafeArrayDelete(pData);
 }

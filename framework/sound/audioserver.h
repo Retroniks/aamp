@@ -37,7 +37,7 @@ namespace NFramework
 
 		uint8			m_Volume;
 		int8			m_Pan;
-		uint32			m_Frequency;
+		uint32			m_SampleRate;
 		uint8			m_PlayMode;
 		uint32			m_LoopStart;
 		uint32			m_LoopEnd;
@@ -72,13 +72,13 @@ namespace NFramework
 		};
 
 		//
-		// Voice Group
+		// Voice Lump
 		//
 		class CVoiceLump
 		{
 		public:
 			int16						GetFreeChannel();
-			CMixerVoice*				TriggSound(const CSound &);
+			CMixerVoice*				QuickTriggSound(const CSound &);
 
 			TStaticVector<CMixerVoice>	m_Voices;
 		};
