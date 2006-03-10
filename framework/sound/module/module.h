@@ -38,7 +38,7 @@ namespace NFramework
 	//
 	// mod/xm Module
 	//
-	class CModule : public IMusicModule
+	class CModule : public CMusicModule
 	{
 	public:
 		enum

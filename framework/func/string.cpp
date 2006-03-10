@@ -437,6 +437,22 @@ CString CString::GetLastSubString(int8 Seperator) const
 }
 
 //
+uint32 CString::BitStringToNumber() const
+{
+	uint32 Value = 0;
+
+	for (int i = 0; i < Length(); i++)
+	{
+		Value <<= 1;
+
+		if (m_Vector[i] == '1')
+			Value |= 1;
+	}
+
+	return Value;
+}
+
+//
 CString CString::BitStringToByteString() const
 {
 	//	=> 010101010101

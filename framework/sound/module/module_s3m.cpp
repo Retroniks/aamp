@@ -242,7 +242,7 @@ static void TranslateEffects(CModule::CNote &rNote, int Channel)
 					break;
 
 				default:
-					CLog::Write("DEBUG: unsupported effect '0x%X:%X' used\n", rNote.m_Effect);
+					CLog::Write("DEBUG: unsupported effect '0x13:0x%X' used\n", rNote.m_Effect);
 					rNote.m_Effect = -1;
 			}
 
@@ -380,10 +380,12 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
+static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int &rNumUsedChannels)
 {
 	int Row = 0;
 	uint8 Data;
+
+	int GreatestChannel = 0;
 
 	while (Row < 64)
 	{
@@ -395,6 +397,10 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 
 			if (Channel < NumChannels)
 			{
+				// Find out how many channels actually are used
+				if ((Data & ~31) && Channel > rNumUsedChannels)
+					rNumUsedChannels = Channel;
+
 				CModule::CNote &rNote = rPattern.m_Notes[Row * NumChannels + Channel];
 
 				// Has note
@@ -603,6 +609,8 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	m_Patterns.SetLength(NumPatterns);
 
+	int NumUsedChannels = 0;
+
 	for (int i = 0; i < NumPatterns; i++)
 	{
 		rStream.Seek(PatternPointers[i] * 16 + 2);
@@ -610,8 +618,10 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_Patterns[i].m_Length = 64;
 		m_Patterns[i].m_Notes.SetLength(64 * NumChannels);
 
-		LoadPattern(rStream, m_Patterns[i], NumChannels);
+		LoadPattern(rStream, m_Patterns[i], NumChannels, NumUsedChannels);
 	}
+
+	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
 
 	SafeArrayDelete(g_pPortamentoParams);
 

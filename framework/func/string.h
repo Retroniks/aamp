@@ -72,6 +72,7 @@ namespace NFramework
 		CString			SubString(int Pos, int Len)											const;
 		CString 		GetFirstSubString(int8 Seperator)									const;
 		CString 		GetLastSubString(int8 Seperator)									const;
+		uint32	 		BitStringToNumber()													const;
 		CString 		BitStringToByteString()												const;
 		CString 		ByteStringToBitString(int32 Bits)									const;
 

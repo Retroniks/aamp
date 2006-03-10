@@ -221,19 +221,17 @@ void Test(const char *pFilename)
 	}
 }
 
-int32 FooMain(char *_pCommandLine)
+int32 FooMain(char *pCommandLine)
 {
-	Test("d:/arcade2.mid");
-
 	CPrintFLogger Logger;
 	CLog::Attach(&Logger);
 
 	CString Song;
 	TVector<CString> Args;
-	CString(_pCommandLine).Explode(Args);
+	CString(pCommandLine).Explode(Args);
 
 	if (Args.Length() < 2)
-		Song = "d:/media/music/mods/mods/Amiga - Lotus2 - Title.mod";
+		Song = "sundrop.s3m";
 	else
 		Song = Args[1];
 

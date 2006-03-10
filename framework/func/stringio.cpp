@@ -4,9 +4,24 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <foo/func/stream.h>
 #include "stringio.h"
 
 using namespace NFramework;
+
+// ----------------------------------------------------------------
+// Name:		ReadFile
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::ReadFile(NFoo::CInputStream &rFile, CString &rString)
+{
+	NFoo::CBlockReader Reader(rFile);
+
+	rString.Clear();
+
+	while (!Reader.EndOfStream())
+		rString += Reader.ReadNE<int8>();;
+}
 
 // ----------------------------------------------------------------
 // Name:		ReadTextFile
@@ -14,13 +29,15 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 void NFramework::ReadTextFile(NFoo::CInputStream &rFile, CString &rString)
 {
+	NFoo::CBlockReader Reader(rFile);
+
 	CString Line;
 
 	rString.Clear();
 
-	while (!rFile.EndOfStream())
+	while (!Reader.EndOfStream())
 	{
-		ReadLine(rFile, Line);
+		ReadLine(Reader, Line);
 		rString += Line + '\n';
 	}
 }

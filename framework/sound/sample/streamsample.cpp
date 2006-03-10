@@ -84,26 +84,26 @@ void CStreamSample::Play(CAudioServer::CVoiceLump *pVoiceLump, int Channel, uint
 	if (!m_pStream)
 		return;
 
-	CSound s;
+	if (Channel < 0)
+		Channel = pVoiceLump->GetFreeChannel();
 
-	s.m_pData[0]	= m_pData[0];
-	s.m_pData[1]	= m_pData[1];
-	s.m_DataLength	= EBufferSize;
-	s.m_PlayMode	= CAudioServer::EPlayMode_Loop;
-	s.m_LoopStart	= 0;
-	s.m_LoopEnd		= EBufferSize;
-	s.m_Channel		= Channel;
-	s.m_Volume		= Volume;
-	s.m_Pan 		= Pan;
-	s.m_SampleRate	= m_SampleRate;
+	CMixerVoice &rVoice = pVoiceLump->m_Voices[Channel];
+
+	rVoice.Disable();
+	rVoice.SetData(m_pData[0], m_pData[1], EBufferSize);
+	rVoice.SetSampleRate(m_SampleRate);
+	rVoice.SetVolume(Volume);
+	rVoice.SetPan(Pan);
+	rVoice.SetPlayMode(CAudioServer::EPlayMode_Loop);
+	rVoice.SetLoopStart(0);
+	rVoice.SetLoopEnd(EBufferSize);
+	rVoice.ResetPosition();
 
 	m_BufferToFill = 1; // Second half
 
-	m_pVoice = pVoiceLump->QuickTriggSound(s);
-
 	FillFirstHalf();
 
-	m_pVoice->Enable();
+	rVoice.Enable();
 }
 
 // ----------------------------------------------------------------

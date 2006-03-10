@@ -4,12 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cmath>
-
+#include <framework/base/log.h>
 #include <framework/base/memory.h>
-#include "vector.h"
-#include "list.h"
-#include "map.h"
+#include <framework/func/vector.h>
+#include <framework/func/list.h>
 #include "huffman.h"
 
 using namespace NFramework;
@@ -17,31 +15,32 @@ using namespace NFramework;
 namespace
 {
 	//
-	// CCharacter
-	//
-	class CCharacter
-	{
-	public:
-		CCharacter() { }
-		CCharacter(int8 Char, const CString &BitString) : m_Char(Char), m_BitString(BitString) { }
-
-		int8						m_Char;
-		CString						m_BitString;
-	};
-
-	//
-	// CHuffmanEncoder
+	// Huffman Encoder
 	//
 	class CHuffmanEncoder
 	{
 		//
-		// CByte
+		// Character
+		//
+		class CCharacter
+		{
+		public:
+			CCharacter() { }
+			CCharacter(int8 Char, const CString &BitString) : m_Char(Char), m_BitString(BitString) { }
+
+			int8	m_Char;
+			CString	m_BitString;
+		};
+
+		//
+		// Byte
 		//
 		class CByte
 		{
 		public:
 			CByte() { }
 			CByte(int8 Char) : m_Char(Char), m_Frequency(1) { }
+			CByte(int8 Char, uint32 Frequency) : m_Char(Char), m_Frequency(Frequency) { }
 
 			int8					m_Char;
 			uint32					m_Frequency;
@@ -49,7 +48,7 @@ namespace
 
 	public:
 		//
-		// CNode
+		// Node
 		//
 		class CNode
 		{
@@ -59,6 +58,7 @@ namespace
 			~CNode();
 
 			void					ComputeBitStrings(TVector<CCharacter> &);
+			bool					operator < (const CNode &Node)	{ return m_Weight < Node.m_Weight; }
 
 			int8					m_Char;
 			uint32					m_Weight;
@@ -67,11 +67,6 @@ namespace
 
 			CNode*					m_pLeftChild;
 			CNode*					m_pRightChild;
-
-			bool operator < (const CNode &Node)
-			{
-				return m_Weight < Node.m_Weight;
-			}
 		};
 
 		CHuffmanEncoder();
@@ -94,16 +89,56 @@ namespace
 	};
 
 	//
-	// CHuffmanDecoder
+	// Huffman Decoder
 	//
 	class CHuffmanDecoder
 	{
+		//
+		// A binary tree for fast lookups
+		//
+		class CBinaryTree
+		{
+		public:
+			CBinaryTree() : m_pLeft(0x0), m_pRight(0x0), m_Leaf(false), m_Char(0) { }
+			~CBinaryTree() { delete m_pLeft; delete m_pRight; }
+
+			void Insert(const int8 *pStr, int8 Char)
+			{
+				int8 First = *pStr;
+
+				if (!First)
+				{
+					m_Char = Char;
+					m_Leaf = true;
+				}
+				else if (First == '0')
+				{
+					if (!m_pLeft)
+						m_pLeft = new CBinaryTree;
+
+					m_pLeft->Insert(pStr + 1, Char);
+				}
+				else
+				{
+					if (!m_pRight)
+						m_pRight = new CBinaryTree;
+
+					m_pRight->Insert(pStr + 1, Char);
+				}
+			}
+
+			CBinaryTree *m_pLeft;
+			CBinaryTree *m_pRight;
+
+			int8 m_Char;
+			bool m_Leaf;
+		};
+
 	public:
 		CString						Decode(const CString &);
 
 	private:
-		TVector<CCharacter>			m_UniqueCharacters;
-//		TMap<const int8*,int8>		m_UniqueCharacters;
+		CBinaryTree					m_Tree;
 	};
 
 	//
@@ -202,22 +237,14 @@ void CHuffmanEncoder::Clear()
 TVector<CHuffmanEncoder::CByte> CHuffmanEncoder::Read(const CString &Stream)
 {
 	TVector<CByte> ByteList;
+	uint32 aByteFrequency[256] = { 0 };
 
 	for (int i = 0; i < Stream.Length(); i++)
-	{
-		bool Found = false;
+		aByteFrequency[(uint8)Stream[i]]++;
 
-		for (int j = 0; j < ByteList.Length(); j++)
-			if (Stream[i] == ByteList[j].m_Char)
-			{
-				ByteList[j].m_Frequency++;
-				Found = true;
-				break;
-			}
-
-			if (!Found)
-				ByteList.InsertLast(CByte(Stream[i]));
-	}
+	for (int i = 0; i < 256; i++)
+		if (aByteFrequency[i] > 0)
+			ByteList.InsertLast(CByte(i, aByteFrequency[i]));
 
 	return ByteList;
 }
@@ -229,23 +256,24 @@ TVector<CHuffmanEncoder::CByte> CHuffmanEncoder::Read(const CString &Stream)
 void CHuffmanEncoder::BuildTree()
 {
 	// Combine nodes
-	while (m_Forest.Length() > 1)
+	int NumNodes = m_Forest.Length() - 1;
+
+	while (NumNodes)
 	{
 		m_Forest.Sort(Cmp);
 
 		CNode *pNode = new CNode;
 
 		pNode->m_Weight = m_Forest.First()->m_Weight;
-
 		pNode->m_pLeftChild = m_Forest.First();
 		m_Forest.EraseFirst();
 
 		pNode->m_Weight += m_Forest.First()->m_Weight;
-
 	 	pNode->m_pRightChild = m_Forest.First();
 		m_Forest.EraseFirst();
 
 		m_Forest.InsertFirst(pNode);
+		NumNodes--;
 	}
 }
 
@@ -253,12 +281,12 @@ void CHuffmanEncoder::BuildTree()
 // Name:		BuildHeader
 // Description: None
 // ----------------------------------------------------------------
-CString CHuffmanEncoder::BuildHeader(uint8 BitDiff)
+CString CHuffmanEncoder::BuildHeader(uint8 JunkBits)
 {
 	CString Header;
 
 	Header += (uint8)m_UniqueCharacters.Length() - 1;
-	Header += BitDiff;
+	Header += JunkBits;
 
 	for (int i = 0; i < m_UniqueCharacters.Length(); i++)
 	{
@@ -310,7 +338,7 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 
 	ByteString = BitString.BitStringToByteString();
 
-	return BuildHeader(8 * (int)ByteString.Length() - (int)BitString.Length()) + ByteString;
+	return BuildHeader(8 * ByteString.Length() - BitString.Length()) + ByteString;
 }
 
 // ----------------------------------------------------------------
@@ -324,62 +352,49 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 		return "";
 
 	CString	FinalData;
-	CString	ByteString;
-	CString	BitString;
-	CString	BitWord;
+	CBinaryTree *pNode = &m_Tree;
 
 	uint16	NumCharacters	= (uint16)(uint8)Stream[0] + 1;
-	uint8	BitDiff			= (uint8)Stream[1];
+	uint8	JunkBits		= (uint8)Stream[1];
 	uint32	CurrentByte		= 2;
 
-	m_UniqueCharacters.SetLength(NumCharacters);
-
+	// Build Char List
 	for (int i = 0; i < NumCharacters; i++)
 	{
-		m_UniqueCharacters[i].m_Char = Stream[CurrentByte++];
-//		int8 Char = Stream[CurrentByte++];
+		int8 Char = Stream[CurrentByte++];
 
-		uint32 BitStringLength = (uint32)(uint8)Stream[CurrentByte++] + 1;
-		uint32 BytesToScan = (int)std::ceil(BitStringLength / 8.0);
+		uint32 BitStringLength = (uint8)Stream[CurrentByte++] + 1;
+		uint32 BytesToScan = (BitStringLength + 7) >> 3;
 
+		CString	ByteString;
 		ByteString.SetLength(BytesToScan);
 
 		for (int j = 0; j < BytesToScan; j++)
 			ByteString[j] = Stream[CurrentByte++];
 
-		m_UniqueCharacters[i].m_BitString = ByteString.ByteStringToBitString(BitStringLength);
-//		m_UniqueCharacters.Insert(ByteString.ByteStringToBitString(BitStringLength).CStr(),Char);
+		CString BitString = ByteString.ByteStringToBitString(BitStringLength);
+		m_Tree.Insert(BitString.CStr(), Char);
 	}
 
-	ByteString = "";
+	uint32 NumBits = 8*(Stream.Length() - CurrentByte) - JunkBits;
+	int8 Byte, Bit;
 
-	while (CurrentByte < Stream.Length())
-		ByteString += Stream[CurrentByte++];
-
-	BitString = ByteString.ByteStringToBitString(8 * ByteString.Length() - BitDiff);
-
-	for (int i = 0; i < BitString.Length(); i++)
+	// Decode
+	for (uint32 i = 0; i < NumBits; i++)
 	{
-		BitWord += BitString[i];
+		Byte = Stream[CurrentByte + (i >> 3)];
+		Bit = (Byte >> (i & 7)) & 1;
 
-		for (int j = 0; j < m_UniqueCharacters.Length(); j++)
-			if (m_UniqueCharacters[j].m_BitString == BitWord)
-			{
-				BitWord = "";
-				FinalData += m_UniqueCharacters[j].m_Char;
-				break;
-			}
-		/*
-		try
-		{
-			FinalData += m_UniqueCharacters[BitWord.CStr()];
-			BitWord = "";
-		}
-		catch (EExceptions)
-		{
-			continue;
-		}
-		*/
+		if (!Bit)
+            pNode = pNode->m_pLeft;
+        else
+            pNode = pNode->m_pRight;
+
+		if (pNode->m_Leaf)
+        {
+			FinalData += pNode->m_Char;
+            pNode = &m_Tree;
+        }
 	}
 
 	return FinalData;
@@ -406,87 +421,3 @@ CString NFramework::DecodeHuffmanString(const CString &String)
 
 	return Decoder.Decode(String);
 }
-
-/*
-#include <iostream>
-#include <fstream>
-#include <sstream>
-
-// ----------------------------------------------------------------
-// Name:		PrintHelp
-// Description: None
-// ----------------------------------------------------------------
-void PrintHelp()
-{
-	std::cout << "Huffman Encoder/Decoder, written by Markus Buretorp.\n\n";
-	std::cout << "Usage: huffman -e <in file> <out file>, to encode a file\n";
-	std::cout << "       huffman -d <in file> <out file>, to decode a file\n\n";
-}
-
-// ----------------------------------------------------------------
-// Name:		main
-// Description: Params: <in file> <out file>
-// ----------------------------------------------------------------
-int main(int _NumArgs,const char **_pArgs)
-{
-	if (_NumArgs != 4)
-	{
-		PrintHelp();
-		return 1;
-	}
-
-	std::ifstream hInile;
-	std::ofstream hOutFile;
-	CString FileData;
-
-	// Encode
-	if (CString(_pArgs[1]) == "-e")
-	{
-		CHuffmanEncoder Encoder;
-
-		hInFile.open(_pArgs[2],std::ios_base::binary);
-		hOutFile.open(_pArgs[3],std::ios_base::binary);
-
-		if (!hInFile.is_open() || !hOutFile.is_open())
-		{
-			std::cout << "Error: Can't open file.\n";
-			return 1;
-		}
-
-		SStream << hInFile.rdbuf();
-
-		CString NewData = Encoder.Encode(SStream.str());
-
-		for (CString::const_iterator Iter = NewData.begin(); Iter != NewData.end(); Iter++)
-			hOutFile.put(*Iter);
-	}
-	// Decode
-	else if (CString(_pArgs[1]) == "-d")
-	{
-		CHuffmanDecoder Decoder;
-
-		hInFile.open(_pArgs[2],std::ios_base::binary);
-		hOutFile.open(_pArgs[3],std::ios_base::binary);
-
-		if (!hInFile.is_open() || !hOutFile.is_open())
-		{
-			std::cout << "Error: Can't open file.\n";
-			return 1;
-		}
-
-		SStream << hInFile.rdbuf();
-
-		CString NewData = Decoder.Decode(SStream.str());
-
-		for (CString::const_iterator Iter = NewData.begin(); Iter != NewData.end(); Iter++)
-			hOutFile.put(*Iter);
-	}
-	else
-	{
-		PrintHelp();
-		return 1;
-	}
-
-	return 0;
-}
-*/

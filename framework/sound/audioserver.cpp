@@ -25,23 +25,6 @@ void CAudioServer::SetPostEffect(IMixerEffect *pEffect)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CSound::CSound()
-{
-	m_PlayMode	= CAudioServer::EPlayMode_Normal;
-	m_LoopStart = 0;
-	m_LoopEnd	= 0;
-	m_Channel	= -1;
-	m_Volume	= 128;
-	m_Pan		= 0;
-
-	m_pData[0]	= 0x0;
-	m_pData[1]	= 0x0;
-}
-
-// ----------------------------------------------------------------
 // Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
@@ -78,36 +61,13 @@ bool CAudioServer::ReleaseVoices(CVoiceLump *pVoiceLump)
 // Name:		AttachModule
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer::AttachModule(IMusicModule *pModule)
+void CAudioServer::AttachModule(CMusicModule *pModule)
 {
 	if (m_Started && pModule && pModule->IsReady())
 	{
 		m_pModule = pModule;
 		m_pModule->Start();
 	}
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickTriggSound
-// Description: None
-// ----------------------------------------------------------------
-CMixerVoice* CAudioServer::CVoiceLump::QuickTriggSound(const CSound &Sound)
-{
-	int iChannel = Sound.m_Channel;
-
-	if (iChannel == -1)
-		iChannel = GetFreeChannel();
-
-	m_Voices[iChannel].SetData(			Sound.m_pData[0], Sound.m_pData[1], Sound.m_DataLength);
-	m_Voices[iChannel].SetPlayMode(		Sound.m_PlayMode);
-	m_Voices[iChannel].SetLoopStart(	Sound.m_LoopStart);
-	m_Voices[iChannel].SetLoopEnd(		Sound.m_LoopEnd);
-	m_Voices[iChannel].SetSampleRate(	Sound.m_SampleRate);
-	m_Voices[iChannel].SetVolume(		Sound.m_Volume);
-	m_Voices[iChannel].SetPan(			Sound.m_Pan);
-	m_Voices[iChannel].ResetPosition();
-
-	return &m_Voices[iChannel];
 }
 
 // ----------------------------------------------------------------

@@ -17,7 +17,7 @@ namespace NFramework
 	//
 	// Music Module
 	//
-	class IMusicModule
+	class CMusicModule
 	{
 	public:
 		virtual void	Start()					pure;
@@ -25,26 +25,6 @@ namespace NFramework
 		virtual bool	IsReady()		const	pure;
 		virtual bool	IsPlaying()		const	pure;
 		virtual int		GetBPM()		const	pure;
-	};
-
-	//
-	// Sound
-	//
-	class CSound
-	{
-	public:
-		CSound();
-
-		uint8			m_Volume;
-		int8			m_Pan;
-		uint32			m_SampleRate;
-		uint8			m_PlayMode;
-		uint32			m_LoopStart;
-		uint32			m_LoopEnd;
-		int8			m_Channel;
-
-		uint32			m_DataLength;
-		const int16*	m_pData[2];
 	};
 
 	//
@@ -78,7 +58,6 @@ namespace NFramework
 		{
 		public:
 			int16						GetFreeChannel();
-			CMixerVoice*				QuickTriggSound(const CSound &);
 
 			TStaticVector<CMixerVoice>	m_Voices;
 		};
@@ -94,7 +73,7 @@ namespace NFramework
 		// 
 		CVoiceLump*						AllocateVoices(int16);
 		bool							ReleaseVoices(CVoiceLump *);
-		void							AttachModule(IMusicModule *);
+		void							AttachModule(CMusicModule *);
 		
 		void							SetPostEffect(IMixerEffect *);
 		void							SetMixerVolume(uint8 MixerVolume)							{ m_MixerVolume = MixerVolume; }
@@ -115,7 +94,7 @@ namespace NFramework
 		CMixer							m_Mixer;
 		TStaticVector<int32>			m_MixBuffer;
 
-		IMusicModule*					m_pModule;
+		CMusicModule*					m_pModule;
 		TVector<CVoiceLump*>			m_VoiceLumps;
 
 #ifdef ENABLE_DSP_EFFECTS
