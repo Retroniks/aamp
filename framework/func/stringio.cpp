@@ -15,12 +15,14 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 void NFramework::ReadFile(NFoo::CInputStream &rFile, CString &rString)
 {
-	NFoo::CBlockReader Reader(rFile);
+	rFile.Seek(0, NFoo::CInputStream::ESeekEnd);
 
-	rString.Clear();
+	uint32 Length = rFile.GetPosition();
 
-	while (!Reader.EndOfStream())
-		rString += Reader.ReadNE<int8>();;
+	rString.SetLength(Length);
+
+	rFile.Seek(0, NFoo::CInputStream::ESeekSet);
+	rFile.Read(rString.LinearAddress(), Length);
 }
 
 // ----------------------------------------------------------------
