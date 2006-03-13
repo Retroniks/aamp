@@ -122,16 +122,16 @@ bool CDevice::Init(int _Width, int _Height)
 // ----------------------------------------------------------------
 void CDevice::Shutdown()
 {
-	while (m_TextureNames.Length())
+	while (m_TextureNames.GetLength())
 		Texture_DeleteHandle(m_TextureNames[0]);
 
-	while (m_DisplayLists.Length())
+	while (m_DisplayLists.GetLength())
 		DisplayList_DeleteHandles(m_DisplayLists[0], 1);
 
-	while (m_ShaderObjects.Length())
+	while (m_ShaderObjects.GetLength())
 		GLSL_DeleteObject(m_ShaderObjects[0]);
 
-	while (m_ProgramObjects.Length())
+	while (m_ProgramObjects.GetLength())
 		GLSL_DeleteObject(m_ProgramObjects[0]);
 }
 

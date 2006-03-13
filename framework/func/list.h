@@ -17,7 +17,7 @@ namespace NFramework
 	class TList
 	{
 		//
-		// CNode
+		// Node
 		//
 		class CNode
 		{
@@ -324,7 +324,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		CIterator InsertFirst(const T &Item)
 		{
-			return Insert(Begin(), Item);
+			return Insert(GetBegin(), Item);
 		}
 
 		// ----------------------------------------------------------------
@@ -333,7 +333,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		CIterator InsertLast(const T &Item)
 		{
-			return Insert(End(), Item);
+			return Insert(GetEnd(), Item);
 		}
 
 		// ----------------------------------------------------------------
@@ -342,7 +342,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool Erase(const Iterator &Iterator)
 		{
-			if (Iterator == End())
+			if (Iterator == GetEnd())
 				return false;
 
 			if (Iterator.m_pCurrentNode == m_pFirstNode)
@@ -361,7 +361,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool EraseFirst()
 		{
-			return Erase(Begin());
+			return Erase(GetBegin());
 		}
 
 		// ----------------------------------------------------------------
@@ -370,7 +370,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool EraseLast()
 		{
-			return Erase(--End());
+			return Erase(--GetEnd());
 		}
 
 		// ----------------------------------------------------------------
@@ -395,55 +395,55 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		First
+		// Name:		GetFirst
 		// Description: Returns the first element
 		// ----------------------------------------------------------------
-		T First() const
+		T GetFirst() const
 		{
 			return m_pFirstNode->m_Item;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Last
+		// Name:		GetLast
 		// Description: Returns the last element
 		// ----------------------------------------------------------------
-		T Last()
+		T GetLast()
 		{
 			return m_pLastNode->m_pPrevNode->m_Item;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Begin
+		// Name:		GetBegin
 		// Description: Returns an iterator to the last element
 		// ----------------------------------------------------------------
-		CIterator Begin()
+		CIterator GetBegin()
 		{
 			return Iterator(m_pFirstNode);
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		End
+		// Name:		GetEnd
 		// Description: Returns an iterator to the first element
 		// ----------------------------------------------------------------
-		CIterator End()
+		CIterator GetEnd()
 		{
 			return Iterator(m_pLastNode);
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Empty
+		// Name:		IsEmpty
 		// Description: None
 		// ----------------------------------------------------------------
-		bool Empty() const
+		bool IsEmpty() const
 		{
 			return m_ItemCount == 0;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Length
+		// Name:		GetLength
 		// Description: None
 		// ----------------------------------------------------------------
-		int Length() const
+		int GetLength() const
 		{
 			return m_ItemCount;
 		}
@@ -454,7 +454,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void Sort(bool (*pfnCmp)(T, T))
 		{
-			for (Iterator i = Begin(); i != End() - 1;)
+			for (Iterator i = GetBegin(); i != GetEnd() - 1;)
 			{
 				if (pfnCmp(*(i + 1), *i))
 				{
@@ -462,7 +462,7 @@ namespace NFramework
 					*i = *(i + 1);
 					*(i + 1) = Temp;
 					
-					i = Begin();
+					i = GetBegin();
 				}
 				else
 					i++;

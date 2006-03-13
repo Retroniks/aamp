@@ -56,7 +56,7 @@ void CConfigReader::Clear()
 bool CConfigReader::Read(const CString &Filename)
 {
 	// Open
-	if (!m_File.Open(Filename.CStr()))
+	if (!m_File.Open(Filename.GetPointer()))
 		return false;
 
 	m_Filename = Filename;
@@ -76,7 +76,7 @@ bool CConfigReader::Read(const CString &Filename)
 
 		if (!(ExpectedTokens & Token))
 		{
-			ReportError(CString().Format("error: unexpected token '%s': expected %d, got %d, previous %d", TokenString.CStr(), ExpectedTokens, Token, PreviousToken));
+			ReportError(CString().Format("error: unexpected token '%s': expected %d, got %d, previous %d", TokenString.GetPointer(), ExpectedTokens, Token, PreviousToken));
 			return false;
 		}
 
@@ -87,7 +87,7 @@ bool CConfigReader::Read(const CString &Filename)
 
 				if (PreviousToken == EToken_Value)
 				{
-					SectionStack[SectionStack.Length() - 2]->m_Sections.InsertLast(SectionStack.Last());
+					SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
 					SectionStack.EraseLast();
 				}
 
@@ -96,7 +96,7 @@ bool CConfigReader::Read(const CString &Filename)
 
 			case EToken_Value:
 				ExpectedTokens = EToken_Identifier | EToken_Value | EToken_Begin | EToken_End;
-				SectionStack.Last()->m_Values.InsertLast(TokenString);
+				SectionStack.GetLast()->m_Values.InsertLast(TokenString);
 				break;
 
 			case EToken_Begin:
@@ -108,11 +108,11 @@ bool CConfigReader::Read(const CString &Filename)
 
 				if (PreviousToken == EToken_Value)
 				{
-					SectionStack[SectionStack.Length() - 2]->m_Sections.InsertLast(SectionStack.Last());
+					SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
 					SectionStack.EraseLast();
 				}
 
-				SectionStack[SectionStack.Length() - 2]->m_Sections.InsertLast(SectionStack.Last());
+				SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
 				SectionStack.EraseLast();
 				break;
 		}
@@ -131,7 +131,7 @@ bool CConfigReader::Read(const CString &Filename)
 // ----------------------------------------------------------------
 void CConfigReader::ReportError(const CString &Msg)
 {
-	CLog::Write((m_Filename + CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").CStr());
+	CLog::Write((m_Filename + CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -154,11 +154,11 @@ int CConfigReader::GetToken(CString &rString)
 			IgnoreTokens = false;
 
 		// No spaces
-		while (Index < Line.Length() && (Line[Index] == ' ' || Line[Index] == '\t'))
+		while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
 			Index++;
 
 		// Read a new line?
-		while (Index >= Line.Length())
+		while (Index >= Line.GetLength())
 		{
 			if (m_File.EndOfStream())
 				return -1;
@@ -173,14 +173,14 @@ int CConfigReader::GetToken(CString &rString)
 			if (CommentPos != -1)
 				Line.SetLength(CommentPos);
 
-			while (Index < Line.Length() && (Line[Index] == ' ' || Line[Index] == '\t'))
+			while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
 				Index++;
 		}
 
 		rString = "";
 		Line = Line.ToLower();
 
-		while (Index < Line.Length() && Line[Index] != ' ' && Line[Index] != '\t')
+		while (Index < Line.GetLength() && Line[Index] != ' ' && Line[Index] != '\t')
 			rString += Line[Index++];
 
 		// Begin comment block

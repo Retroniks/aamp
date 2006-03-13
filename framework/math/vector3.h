@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_VECTOR3
-#define FRAMEWORK_MATH_VECTOR3
+#ifndef FRAMEWORK_MATHaECTOR3
+#define FRAMEWORK_MATHaECTOR3
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
@@ -24,37 +24,36 @@ namespace NMath
 
 						TVector3()																	{ x = y = z = 0; }
 		explicit		TVector3(T a)																{ x = a; y = a; z = a; }
-						TVector3(const TVector3 &_Vector)           								{ x = _Vector.x; y = _Vector.y; z = _Vector.z; }
-						TVector3(T a,T b,T c)														{ x = a; y = b; z = c; }
+						TVector3(const TVector3 &a)           										{ x = a.x; y = a.y; z = a.z; }
+						TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
 
-		bool			operator == (const TVector3 &_V)									const	{ return (x == _V.x && y == _V.y && z == _V.z); }
-//		bool			operator == (const TVector3 &_V)									const	{ return NFoo::abs(x - _V.x) < 0.1f && NFoo::abs(y - _V.y) < 0.1f && NFoo::abs(z - _V.z) < 0.1f; }
-		bool			operator != (const TVector3 &_V)									const	{ return (x != _V.x || y != _V.y || z != _V.z); }
-		const TVector3&	operator =  (const TVector3 &_V)											{ x = _V.x; y = _V.y; z = _V.z; return *this; }
-		void			operator += (const TVector3 &_V)											{ x += _V.x; y += _V.y; z += _V.z; }
-		void			operator -= (const TVector3 &_V)											{ x -= _V.x; y -= _V.y; z -= _V.z; }
-		void			operator *= (T _n)															{ x *= _n; y *= _n; z *= _n; }
-		void			operator /= (T _n)															{ x /= _n; y /= _n; z /= _n; }
+		bool			operator == (const TVector3 &a)										const	{ return (x == a.x && y == a.y && z == a.z); }
+		bool			operator != (const TVector3 &a)										const	{ return (x != a.x || y != a.y || z != a.z); }
+		const TVector3&	operator =  (const TVector3 &a)												{ x = a.x; y = a.y; z = a.z; return *this; }
+		void			operator += (const TVector3 &a)												{ x += a.x; y += a.y; z += a.z; }
+		void			operator -= (const TVector3 &a)												{ x -= a.x; y -= a.y; z -= a.z; }
+		void			operator *= (T v)															{ x *= vb y *= v; z *= vb }
+		void			operator /= (T v)															{ x /= v; y /= v; z /= v; }
 
-		TVector3		operator - ()														const	{ return TVector3(-x,-y,-z); }
-		TVector3		operator + (const TVector3 &_V)										const	{ return TVector3(x + _V.x,y + _V.y,z + _V.z); }
-		TVector3		operator - (const TVector3 &_V)										const	{ return TVector3(x - _V.x,y - _V.y,z - _V.z); }
+		TVector3		operator - ()														const	{ return TVector3(-x, -y, -z); }
+		TVector3		operator + (const TVector3 &a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
+		TVector3		operator - (const TVector3 &a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
 
 		// Friends
-		friend TVector3 operator * (const TVector3 &_V, const T &_N)								{ return TVector3(_V.x * _N,_V.y * _N,_V.z * _N); }
-		friend TVector3 operator * (const T &_N, const TVector3 &_V)								{ return TVector3(_V.x * _N,_V.y * _N,_V.z * _N); }
-		friend TVector3 operator / (const TVector3 &_V, const T &_N)								{ return TVector3(_V.x / _N,_V.y / _N,_V.z / _N); }
+		friend TVector3 operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+		friend TVector3 operator * (const T &a, const TVector3 &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+		friend TVector3 operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
 		// Operations
-		T				Dot(const TVector3 &_V)												const	{ return x * _V.x + y * _V.y + z * _V.z; }
-		T				Length()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
-		T				SquareLength()														const	{ return x * x + y * y + z * z; }
+		T				Dot(const TVector3 &a)												const	{ return x * a.x + y * a.y + z * a.z; }
+		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
+		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T				Sum()																const	{ return x + y + z; }
-        TVector3		SwapYZ()															const	{ return TVector3(x,z,-y); }
-		TVector3		UnitProject(const TVector3 &_Vector)								const	{ return _Vector * Dot(_Vector); }
-		TVector3		Project(const TVector3 &_Vector)									const	{ return _Vector * (Dot(_Vector) / _Vector.Length_Squared()); }
-		void			ProjectOnPlane(const TVector3 &_Normal)										{ *this = *this - Dot(_Normal) * _Normal; }
-		void			Reflect(const TVector3 &_Normal)											{ *this = *this - 2.0f * _Normal * Dot(_Normal); }
+        TVector3		SwapYZ()															const	{ return TVector3(x, z, -y); }
+		TVector3		UnitProject(const TVector3 &Vector)									const	{ return Vector * Dot(Vector); }
+		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
+		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
+		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
 
 		//

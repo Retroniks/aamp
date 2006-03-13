@@ -21,30 +21,30 @@ CAnimatedTexture::CAnimatedTexture()
 // Name:		SetFramerate
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::SetFramerate(fp32 _Framerate)
+void CAnimatedTexture::SetFramerate(fp32 Framerate)
 {
-	m_Framerate = _Framerate;
+	m_Framerate = Framerate;
 }
 
 // ----------------------------------------------------------------
 // Name:		AddFrame
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::AddFrame(const ITexture *_pFrame)
+void CAnimatedTexture::AddFrame(const ITexture *pFrame)
 {
-	m_Frames.InsertLast(_pFrame);
+	m_Frames.InsertLast(pFrame);
 }
 
 // ----------------------------------------------------------------
 // Name:		Animate
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::Animate(fp32 _ElapsedTime)
+void CAnimatedTexture::Animate(fp32 ElapsedTime)
 {
-	if (m_Frames.Empty())
+	if (m_Frames.IsEmpty())
 		return;
 
-	m_CurrentFrame = int(m_Framerate * _ElapsedTime) % m_Frames.Length();
+	m_CurrentFrame = int(m_Framerate * ElapsedTime) % m_Frames.GetLength();
 }
 
 // ----------------------------------------------------------------
@@ -53,7 +53,7 @@ void CAnimatedTexture::Animate(fp32 _ElapsedTime)
 // ----------------------------------------------------------------
 void CAnimatedTexture::Bind() const
 {
-	if (m_Frames.Empty())
+	if (m_Frames.IsEmpty())
 		return;
 
 	m_Frames[m_CurrentFrame]->Bind();
@@ -62,10 +62,10 @@ void CAnimatedTexture::Bind() const
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::Bind(int _Unit) const
+void CAnimatedTexture::Bind(int Unit) const
 {
-	if (m_Frames.Empty())
+	if (m_Frames.IsEmpty())
 		return;
 
-	m_Frames[m_CurrentFrame]->Bind(_Unit);
+	m_Frames[m_CurrentFrame]->Bind(Unit);
 }

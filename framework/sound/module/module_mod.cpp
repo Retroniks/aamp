@@ -340,7 +340,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Read Samples
 	m_Instruments.SetLength(NumSamples);
 
-	for (int i = 0; i < m_Instruments.Length(); i++)
+	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		if (!LoadSample(rStream, m_Instruments[i]))
 			return false;
@@ -374,9 +374,9 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		rStream.ReadBE<uint32>();
 
 	// Read Pattern Data
-	int NotesPerPattern = m_Channels.Length() * 64;
+	int NotesPerPattern = m_Channels.GetLength() * 64;
 
-	for (int i = 0; i < m_Patterns.Length(); i++)
+	for (int i = 0; i < m_Patterns.GetLength(); i++)
 	{
 		m_Patterns[i].m_Length = 64;
 		m_Patterns[i].m_Notes.SetLength(NotesPerPattern);
@@ -425,7 +425,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	}
 
 	// Read Sample Data
-	for (int i = 0; i < m_Instruments.Length(); i++)
+	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		int8 Data;
 
@@ -445,17 +445,17 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	Prepare();
 
 	// Set channel panning
-	for (int i = 0; i < m_Channels.Length(); i += 4)
+	for (int i = 0; i < m_Channels.GetLength(); i += 4)
 	{
 		m_Channels[i].SetPan(0);
 
-		if (i+1 < m_Channels.Length())
+		if (i+1 < m_Channels.GetLength())
 			m_Channels[i+1].SetPan(255);
 
-		if (i+2 < m_Channels.Length())
+		if (i+2 < m_Channels.GetLength())
 			m_Channels[i+2].SetPan(255);
 
-		if (i+3 < m_Channels.Length())
+		if (i+3 < m_Channels.GetLength())
 			m_Channels[i+3].SetPan(0);
 	}
 

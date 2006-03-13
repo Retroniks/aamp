@@ -55,8 +55,8 @@ namespace NFramework
 		const CString&				FindValue(const CString &)							const;
 		const CConfigSection&		FindSection(const CString &)						const;
 
-		int							GetNumValues()										const	{ return m_Values.Length(); }
-		int							GetNumSections()									const	{ return m_Sections.Length(); }
+		int							GetNumValues()										const	{ return m_Values.GetLength(); }
+		int							GetNumSections()									const	{ return m_Sections.GetLength(); }
 		const CString&				GetValue(int i)										const	{ return m_Values[i]; }
 		const CConfigSection&		GetSection(int i)									const	{ return *m_Sections[i]; }
 		const CString&				GetName()											const	{ return m_Name; }

@@ -46,7 +46,7 @@ void CVertexBuffer::Render()
 	g_pGLDevice->VA_VertexPointer(m_VertexComponents, EFloat, m_pVertexBuffer);
 
 	// Enable States
-	for (int i = 0; i < m_Attributes.Length(); i++)
+	for (int i = 0; i < m_Attributes.GetLength(); i++)
 	{
 		switch (m_Attributes[i].m_Channel)
 		{
@@ -74,7 +74,7 @@ void CVertexBuffer::Render()
 		g_pGLDevice->VA_DrawArray(m_Primitive, m_VertexCount);
 
 	// Disable States
-	for (int i = 0; i < m_Attributes.Length(); i++)
+	for (int i = 0; i < m_Attributes.GetLength(); i++)
 	{
 		if (m_Attributes[i].m_Channel == EAttributeChannel_TexCoord)
 			g_pGLDevice->Texture_SetClientActiveUnit(m_Attributes[i].m_Index);

@@ -34,13 +34,13 @@ namespace NFramework
 		int8&			operator [] (int);
 		int8			operator [] (int)													const;
 
-		int8&			First()																		{ return m_Vector.First(); }
-		int8&			Last()																		{ return m_Vector[Length()-1]; }
-		const int8&		First()																const	{ return m_Vector.First(); }
-		const int8&		Last()																const	{ return m_Vector[Length()-1]; }
-		const int8*		LinearAddress()														const	{ return m_Vector.LinearAddress(); }
-		int8*			LinearAddress()																{ return m_Vector.LinearAddress(); }
-		const int8*		CStr()																const;
+		int				GetLength()															const	{ return m_Vector.GetLength()-1; }
+		int8&			GetFirst()																	{ return m_Vector.GetFirst(); }
+		int8&			GetLast()																	{ return m_Vector[GetLength()-1]; }
+		const int8&		GetFirst()															const	{ return m_Vector.GetFirst(); }
+		const int8&		GetLast()															const	{ return m_Vector[GetLength()-1]; }
+		const int8*		GetPointer()														const	{ return m_Vector.GetPointer(); }
+		int8*			GetPointer()																{ return m_Vector.GetPointer(); }
 		
 		const CString&	Format(const int8 *pFormat, ...);
 		int				ToInt()																const;
@@ -55,8 +55,7 @@ namespace NFramework
 		void 			EraseLast();
 		void			Trim();
 		bool 			BeginsWith(const CString &String) 									const;
-		bool			Empty()																const;
-		int				Length()															const;
+		bool			IsEmpty()															const;
 
 		bool			HasFileExt()														const;
 		void			RemoveFileExt();

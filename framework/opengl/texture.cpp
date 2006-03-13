@@ -94,9 +94,9 @@ uintr CTexture::ChooseFormat(int InternalFormat)
 // Name:		ChooseType
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseType(int _InternalFormat)
+uintr CTexture::ChooseType(int InternalFormat)
 {
-	switch (_InternalFormat)
+	switch (InternalFormat)
 	{
 		case EFormat_Luminance16f:
 		case EFormat_Luminance32f:
@@ -285,7 +285,7 @@ bool CTexture::Create(const NFoo::CImage &Image, bool GenMipmaps)
 // ----------------------------------------------------------------
 bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 {
-	NFoo::CFileReader File(Filename.CStr());
+	NFoo::CFileReader File(Filename.GetPointer());
 
 	return Create(File, GenMipmaps);
 }

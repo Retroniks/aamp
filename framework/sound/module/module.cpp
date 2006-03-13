@@ -51,17 +51,17 @@ void CModule::AllocateChannels(int Num)
 // ----------------------------------------------------------------
 void CModule::Prepare()
 {
-	TStaticVector<int16> LastInst(m_Channels.Length());
-	TStaticVector<int16> LastValidInst(m_Channels.Length());
+	TStaticVector<int16> LastInst(m_Channels.GetLength());
+	TStaticVector<int16> LastValidInst(m_Channels.GetLength());
 
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
 		LastInst[i] = -1;
 		LastValidInst[i] = -1;
 	}
 
 	// Kill invalid notes/instruments... featuring messy code
-	for (int i = 0; i < m_PatternOrders.Length(); i++)
+	for (int i = 0; i < m_PatternOrders.GetLength(); i++)
 	{
 		int iPattern = m_PatternOrders[i];
 
@@ -74,17 +74,17 @@ void CModule::Prepare()
 
 		CPattern &rPattern = m_Patterns[iPattern];
 
-		for (int j = 0; j < rPattern.m_Notes.Length(); j++)
+		for (int j = 0; j < rPattern.m_Notes.GetLength(); j++)
 		{
 			int Note		= rPattern.m_Notes[j].m_Note;
 			int iInstrument = rPattern.m_Notes[j].m_iInstrument;
-			int iChannel	= j % m_Channels.Length();
+			int iChannel	= j % m_Channels.GetLength();
 
 			// Instrument number but no note
 			if (iInstrument != -1 && Note == -1)
 			{
 				// If there is an invalid instrument number or invalid instrument
-				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid || m_Instruments[iInstrument].m_Samples.Empty())
+				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid || m_Instruments[iInstrument].m_Samples.IsEmpty())
 				{
 					if (m_Mode == EMode_ProTracker)
 					{
@@ -159,11 +159,11 @@ void CModule::Prepare()
 	}
 
 	// Samples
-	for (int i = 0; i < m_Instruments.Length(); i++)
+	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		if (m_Instruments[i].m_Valid)
 		{
-			for (int j = 0; j < m_Instruments[i].m_Samples.Length(); j++)
+			for (int j = 0; j < m_Instruments[i].m_Samples.GetLength(); j++)
 				m_Instruments[i].m_Samples[j]->Prepare();
 		}
 		else
@@ -177,7 +177,7 @@ void CModule::Prepare()
 // ----------------------------------------------------------------
 void CModule::Start()
 {
-	if (m_Ready && m_PatternOrders.Length())
+	if (m_Ready && m_PatternOrders.GetLength())
 	{
 		Stop();
 		SetBPM(m_InitialBPM);
@@ -191,7 +191,7 @@ void CModule::Start()
 		m_SongPosition = 0;
 		m_PatternDelay = 0;
 
-		for (int i = 0; i < m_Channels.Length(); i++)
+		for (int i = 0; i < m_Channels.GetLength(); i++)
 			m_Channels[i].Prepare();
 
 		m_Playing = true;
@@ -206,7 +206,7 @@ void CModule::Stop()
 {
 	m_Playing = false;
 
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 		m_Channels[i].StopSample();
 }
 
@@ -226,7 +226,7 @@ void CModule::SetBPM(int BPM)
 void CModule::NextPattern()
 {
 	// End of song?
-	if (++m_SongPosition < m_PatternOrders.Length())
+	if (++m_SongPosition < m_PatternOrders.GetLength())
 		m_CurrentPattern = m_PatternOrders[m_SongPosition];
 	else
 		Stop();
@@ -236,7 +236,7 @@ void CModule::NextPattern()
 	if (!m_Patterns.IsValidIndex(m_CurrentPattern))
 		Stop();
 
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 		m_Channels[i].ResetPatternRepeat();
 }
 
@@ -269,10 +269,10 @@ void CModule::ProcessRow()
 {
 	m_PostEffect = -1;
 
-	int CurrentNote = m_CurrentRow * m_Channels.Length();
+	int CurrentNote = m_CurrentRow * m_Channels.GetLength();
 
 	// Process each channel/track
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
 		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
 
@@ -281,7 +281,7 @@ void CModule::ProcessRow()
 	}
 
 	// When all tracks are processed, apply changes
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 		m_Channels[i].ApplyChanges();
 
 	// Advance
@@ -294,7 +294,7 @@ void CModule::ProcessRow()
 			break;
 
 		case EEffect_PatternJump:
-			if (m_PostEffectParam < m_PatternOrders.Length())
+			if (m_PostEffectParam < m_PatternOrders.GetLength())
 			{
 				m_CurrentRow = 0;
 				m_SongPosition = m_PostEffectParam;
@@ -323,7 +323,7 @@ void CModule::ProcessRow()
 // ----------------------------------------------------------------
 void CModule::ProcessTick()
 {
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
 		m_Channels[i].ResetTick();
 		m_Channels[i].ProcessInstrument();

@@ -53,7 +53,7 @@ namespace NFramework
 	template <>
 	int32 THashFunction<CString>::Hash(CString String, int32 Max)
 	{
-		int Len = String.Length();
+		int Len = String.GetLength();
 		int Sum = Len;
 
 		for (int i = 0; i < Len; i++)
@@ -130,11 +130,11 @@ namespace NFramework
 		{
 			int Index = Hash(Key, TLENGTH);
 
-			if (m_Elements[Index].m_Elements.Length() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
+			if (m_Elements[Index].m_Elements.GetLength() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
 				return true;
-			else if (m_Elements[Index].m_Elements.Length() > 1)
+			else if (m_Elements[Index].m_Elements.GetLength() > 1)
 			{
-				for (int i = 0; i < m_Elements[Index].m_Elements.Length(); i++)
+				for (int i = 0; i < m_Elements[Index].m_Elements.GetLength(); i++)
 					if (KeysEqual(Key, m_Elements[Index].m_Elements[i].m_Key))
 						return true;
 			}
@@ -152,8 +152,8 @@ namespace NFramework
 		//
 		void DeleteAndClear()
 		{
-			for (int i = 0; i < m_Elements.Length(); i++)
-				for (int j = 0; j < m_Elements[i].m_Elements.Length(); j++)
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				for (int j = 0; j < m_Elements[i].m_Elements.GetLength(); j++)
 					delete m_Elements[i].m_Elements[j].m_Value;
 
 			Clear();
@@ -176,11 +176,11 @@ namespace NFramework
 		{
 			int Index = Hash(Key, TLENGTH);
 
-			if (m_Elements[Index].m_Elements.Length() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
+			if (m_Elements[Index].m_Elements.GetLength() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
 				return m_Elements[Index].m_Elements[0].m_Value;
 			else
 			{
-				for (int i = 0; i < m_Elements[Index].m_Elements.Length(); i++)
+				for (int i = 0; i < m_Elements[Index].m_Elements.GetLength(); i++)
 					if (KeysEqual(Key, m_Elements[Index].m_Elements[i].m_Key))
 						return m_Elements[Index].m_Elements[i].m_Value;
 			}
@@ -193,14 +193,14 @@ namespace NFramework
 		{
 			int Index = Hash(Key, TLENGTH);
 
-			if (m_Elements[Index].m_Elements.Length() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
+			if (m_Elements[Index].m_Elements.GetLength() == 1 && KeysEqual(Key, m_Elements[Index].m_Elements[0].m_Key))
 			{
 				rValue = m_Elements[Index].m_Elements[0].m_Value;
 				return true;
 			}
 			else
 			{
-				for (int i = 0; i < m_Elements[Index].m_Elements.Length(); i++)
+				for (int i = 0; i < m_Elements[Index].m_Elements.GetLength(); i++)
 					if (KeysEqual(Key, m_Elements[Index].m_Elements[i].m_Key))
 					{
 						rValue = m_Elements[Index].m_Elements[i].m_Value;

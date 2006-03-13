@@ -65,7 +65,7 @@ namespace NMath
 
 		void			AddControlPoint(const T &);
 		void			Clear();
-		int				NumControlPoints()												const	{ return m_ControlPoints.Length();				}
+		int				NumControlPoints()												const	{ return m_ControlPoints.GetLength();				}
 		T&				ControlPoint(int iControlPoint)										{ return m_ControlPoints[iControlPoint];		}
 		const T&		ControlPoint(int iControlPoint)								const	{ return m_ControlPoints[iControlPoint];		}
 
@@ -102,7 +102,7 @@ namespace NMath
 	template <typename TSPLINE, typename T>
 	T TSpline<TSPLINE,T>::EvaluateArc(int Arc, fp32 t) const
 	{
-		int Len = m_ControlPoints.Length();
+		int Len = m_ControlPoints.GetLength();
 
 		return TSPLINE::Evaluate(t,
 								m_ControlPoints[Wrap(Arc - 1, Len)],
@@ -118,7 +118,7 @@ namespace NMath
 	template <typename TSPLINE, typename T>
 	T TSpline<TSPLINE,T>::Evaluate(fp32 t) const
 	{
-		if (m_ControlPoints.Length() < 4)
+		if (m_ControlPoints.GetLength() < 4)
 			return T();
 
 		int  i = (int)t;

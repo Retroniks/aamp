@@ -109,7 +109,7 @@ void CBitmapFont::Clear()
 // ----------------------------------------------------------------
 int CBitmapFont::StringWidth(const CString &String) const
 {
-	return m_Spacing * String.Length() + (m_CharWidth - m_Spacing);
+	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }
 
 // ----------------------------------------------------------------
@@ -127,7 +127,7 @@ void CBitmapFont::Bind()
 // ----------------------------------------------------------------
 void CBitmapFont::Print(int x, int y, const CString &Line) const
 {
-	Print(x, y, Line.CStr());
+	Print(x, y, Line.GetPointer());
 }
 
 // ----------------------------------------------------------------

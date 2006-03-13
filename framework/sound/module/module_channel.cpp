@@ -481,8 +481,8 @@ int16 CModule::CChannel::PlayNote()
 			m_pActiveSample = m_pActiveInstrument->GetSampleForNote(m_NoteNumber);
 		}
 
-		m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pActiveInstrument->m_VolEnvelopeTable.Length() - 1);
-		m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pActiveInstrument->m_PanEnvelopeTable.Length() - 1);
+		m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
+		m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pActiveInstrument->m_PanEnvelopeTable.GetLength() - 1);
 	}
 
 	if (m_pActiveSample)
@@ -766,7 +766,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note)
 			break;
 
 		case EEffect_SetGlobalVolume:
-			for (int k = 0; k < m_pModule->m_Channels.Length(); k++)
+			for (int k = 0; k < m_pModule->m_Channels.GetLength(); k++)
 				m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 
 			m_pModule->m_GlobalVolume = Clamp(EffectParam, 0, 64);
@@ -774,7 +774,7 @@ void CModule::CChannel::ProcessNote(const CNote &Note)
 
 		case EEffect_SetEnvelopePosition:
 			if (m_pActiveInstrument)
-				m_InstVolEnvelopePosition = Min((int)EffectParam, m_pActiveInstrument->m_VolEnvelopeTable.Length() - 1);
+				m_InstVolEnvelopePosition = Min((int)EffectParam, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
 			break;
 
 		case EEffect_PatternJump:
@@ -1184,7 +1184,7 @@ void CModule::CChannel::DoGlobalVolumeSlide()
 {
 	m_pModule->m_GlobalVolume = Clamp(m_pModule->m_GlobalVolume + m_GlobalVolumeSlideSpeed, 0, 64);
 
-	for (int k = 0; k < m_pModule->m_Channels.Length(); k++)
+	for (int k = 0; k < m_pModule->m_Channels.GetLength(); k++)
 		m_pModule->m_Channels[k].ReportChange(EChange_Volume);
 }
 

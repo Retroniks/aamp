@@ -22,10 +22,10 @@ namespace
 
 		CModuleFormat *GetFormat(const NFoo::CMime &rMime)
 		{
-			if(m_Formats.Empty())
+			if(m_Formats.IsEmpty())
 				Load();
 
-			for (int i = 0; i < m_Formats.Length(); i++)
+			for (int i = 0; i < m_Formats.GetLength(); i++)
 			{
 				if (m_Formats[i]->CanHandle(rMime))
 					return m_Formats[i];

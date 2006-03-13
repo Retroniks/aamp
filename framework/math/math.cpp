@@ -86,7 +86,7 @@ vec2 NMath::ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, co
     vec2 LineDirection	= LineEndPoint - LineStartPoint;
 	vec2 Vector1		= Point - LineStartPoint;
 
-    fp32 LineLength = LineDirection.Length();
+    fp32 LineLength = LineDirection.GetLength();
 
 	LineDirection.Normalize();
 
@@ -110,7 +110,7 @@ vec3 NMath::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, co
     vec3 LineDirection	= LineEndPoint - LineStartPoint;
 	vec3 Vector1		= Point - LineStartPoint;
 
-    fp32 LineLength = LineDirection.Length();
+    fp32 LineLength = LineDirection.GetLength();
 
 	LineDirection.Normalize();
 
@@ -328,7 +328,7 @@ bool NMath::LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_
 		return false;
 
 	vec3 Direction		= _LineEndPoint - _LineStartPoint;
-	fp32 InvLength		=  1.0f / Direction.Length();
+	fp32 InvLength		=  1.0f / Direction.GetLength();
 	Direction			*= InvLength;
 	fp32 Numerator		= -_PlaneNormal.Dot(_LineStartPoint) - OriginDistance;
 	fp32 Denominator	=  _PlaneNormal.Dot(Direction);
@@ -530,9 +530,9 @@ bool NMath::SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
 
-	IntersectionNormals[0] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex0, _Vertex1); Distances[0] = IntersectionNormals[0].Length();
-	IntersectionNormals[1] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex1, _Vertex2); Distances[1] = IntersectionNormals[1].Length();
-	IntersectionNormals[2] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex2, _Vertex0); Distances[2] = IntersectionNormals[2].Length();
+	IntersectionNormals[0] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex0, _Vertex1); Distances[0] = IntersectionNormals[0].GetLength();
+	IntersectionNormals[1] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex1, _Vertex2); Distances[1] = IntersectionNormals[1].GetLength();
+	IntersectionNormals[2] = _SphereCenter - ClosestPointOnLine(_SphereCenter, _Vertex2, _Vertex0); Distances[2] = IntersectionNormals[2].GetLength();
 
 	if (Distances[0] < _SphereRadius || Distances[1] < _SphereRadius || Distances[2] < _SphereRadius)
 	{
@@ -566,7 +566,7 @@ bool NMath::SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 	// Edge 2
 	IntersectionNormal = _SphereCenter - ClosestPointOnLine(_Vertex1, _Vertex2, _SphereCenter);
 
-	if ((Distance = IntersectionNormal.Length()) < _SphereRadius)
+	if ((Distance = IntersectionNormal.GetLength()) < _SphereRadius)
 	{
 		_Distance = Distance;
 		_IntersectionNormal = IntersectionNormal;
@@ -578,7 +578,7 @@ bool NMath::SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 	// Edge 3
 	IntersectionNormal = _SphereCenter - ClosestPointOnLine(_Vertex2, _Vertex0, _SphereCenter);
 
-	if ((Distance = IntersectionNormal.Length()) < _SphereRadius)
+	if ((Distance = IntersectionNormal.GetLength()) < _SphereRadius)
 	{
 		_Distance = Distance;
 		_IntersectionNormal = IntersectionNormal;
@@ -709,7 +709,7 @@ bool NMath::SphereCubeIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRa
 // ----------------------------------------------------------------
 bool NMath::SphereSphereIntersectionTest(const vec3 &_Sphere1Center, fp32 _Sphere1Radius, const vec3 &_Sphere2Center, fp32 _Sphere2Radius)
 {
-	if ((_Sphere1Center - _Sphere2Center).Length() < _Sphere1Radius + _Sphere2Radius)
+	if ((_Sphere1Center - _Sphere2Center).GetLength() < _Sphere1Radius + _Sphere2Radius)
 		return true;
 	else
 		return false;

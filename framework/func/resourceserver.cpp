@@ -71,9 +71,9 @@ NFoo::CImage CResourceServer::DoPostProcessing(const NFoo::CImage &Image)
 // Name:		Create2DTexture
 // Description: None
 // ----------------------------------------------------------------
-CTexture* CResourceServer::Create2DTexture(const CString &Name, const NFoo::CImage &_Image, bool GenMipmaps)
+CTexture* CResourceServer::Create2DTexture(const CString &Name, const NFoo::CImage &Image, bool GenMipmaps)
 {
-	for (int i = 0; i < m_Textures.Length(); i++)
+	for (int i = 0; i < m_Textures.GetLength(); i++)
 		if (Name == m_Textures[i].m_Name)
 			return m_Textures[i].m_pTexture;
 
@@ -81,10 +81,10 @@ CTexture* CResourceServer::Create2DTexture(const CString &Name, const NFoo::CIma
 	Texture.m_Name = Name;
 	Texture.m_pTexture = new CTexture();
 
-	if (NeedPostProcessing(_Image))
-		Texture.m_pTexture->Create(DoPostProcessing(_Image), GenMipmaps);
+	if (NeedPostProcessing(Image))
+		Texture.m_pTexture->Create(DoPostProcessing(Image), GenMipmaps);
 	else
-		Texture.m_pTexture->Create(_Image, GenMipmaps);
+		Texture.m_pTexture->Create(Image, GenMipmaps);
 
 	m_Textures.InsertLast(Texture);
 
@@ -95,11 +95,11 @@ CTexture* CResourceServer::Create2DTexture(const CString &Name, const NFoo::CIma
 // Name:		Create2DTexture
 // Description: None
 // ----------------------------------------------------------------
-CTexture* CResourceServer::Create2DTexture(const CString &Name, NFoo::CInputStream &_rStream, bool GenMipmaps)
+CTexture* CResourceServer::Create2DTexture(const CString &Name, NFoo::CInputStream &rStream, bool GenMipmaps)
 {
 	NFoo::CImage Image;
 
-	if (!Image.Load(_rStream))
+	if (!Image.Load(rStream))
 		return false;
 
 	return Create2DTexture(Name, Image, GenMipmaps);
@@ -111,7 +111,7 @@ CTexture* CResourceServer::Create2DTexture(const CString &Name, NFoo::CInputStre
 // ----------------------------------------------------------------
 CTexture* CResourceServer::Create2DTexture(const CString &Name, const CString &Filename, bool GenMipmaps)
 {
-	NFoo::CFileReader File(Filename.CStr());
+	NFoo::CFileReader File(Filename.GetPointer());
 
 	return Create2DTexture(Name, File, GenMipmaps);
 }
@@ -120,13 +120,13 @@ CTexture* CResourceServer::Create2DTexture(const CString &Name, const CString &F
 // Name:		CreateCubeTexture
 // Description: None
 // ----------------------------------------------------------------
-CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const CString _aFilenames[6], bool GenMipmaps)
+CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const CString aFilenames[6], bool GenMipmaps)
 {
 	NFoo::CImage Images[6];
 
 	for (int i = 0; i < 6; i++)
 	{
-		NFoo::CFileReader File(_aFilenames[i].CStr());
+		NFoo::CFileReader File(aFilenames[i].GetPointer());
 
 		if (!Images[i].Load(File))
 			return 0x0;
@@ -139,9 +139,9 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const CString 
 // Name:		CreateCubeTexture
 // Description: None
 // ----------------------------------------------------------------
-CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CImage *_pImages, bool GenMipmaps)
+CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CImage *pImages, bool GenMipmaps)
 {
-	for (int i = 0; i < m_Textures.Length(); i++)
+	for (int i = 0; i < m_Textures.GetLength(); i++)
 		if (Name == m_Textures[i].m_Name)
 			return m_Textures[i].m_pTexture;
 
@@ -152,7 +152,7 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CI
 	Texture.m_pTexture->Create();
 
 	for (int i = 0; i < 6; i++)
-		Texture.m_pTexture->SendImage2D(ETextureCubeMapPosX + i, _pImages[i], GenMipmaps);
+		Texture.m_pTexture->SendImage2D(ETextureCubeMapPosX + i, pImages[i], GenMipmaps);
 
 	m_Textures.InsertLast(Texture);
 
@@ -165,7 +165,7 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CI
 // ----------------------------------------------------------------
 CAnimatedTexture* CResourceServer::CreateAnimTexture(const CString &Name, const TVector<CString> Filenames, bool GenMipmaps)
 {
-	for (int i = 0; i < m_AnimatedTextures.Length(); i++)
+	for (int i = 0; i < m_AnimatedTextures.GetLength(); i++)
 		if (Name == m_AnimatedTextures[i].m_Name)
 			return m_AnimatedTextures[i].m_pTexture;
 
@@ -173,7 +173,7 @@ CAnimatedTexture* CResourceServer::CreateAnimTexture(const CString &Name, const 
 	Texture.m_Name = Name;
 	Texture.m_pTexture = new CAnimatedTexture;
 
-	for (int i = 0; i < Filenames.Length(); i++)
+	for (int i = 0; i < Filenames.GetLength(); i++)
 	{
 		CTexture *pTex = Create2DTexture(Filenames[i], Filenames[i], GenMipmaps);
 
@@ -231,7 +231,7 @@ bool CResourceServer::RegisterTexture(const CString &Name, CAnimatedTexture *pTe
 // ----------------------------------------------------------------
 bool CResourceServer::ReleaseTexture(const CString &Name)
 {
-	for (int i = 0; i < m_Textures.Length(); i++)
+	for (int i = 0; i < m_Textures.GetLength(); i++)
 		if (Name == m_Textures[i].m_Name)
 		{
 			SafeDelete(m_Textures[i].m_pTexture);
@@ -248,10 +248,10 @@ bool CResourceServer::ReleaseTexture(const CString &Name)
 // ----------------------------------------------------------------
 void CResourceServer::ReleaseAllTextures()
 {
-	for (int i = 0; i < m_Textures.Length(); i++)
+	for (int i = 0; i < m_Textures.GetLength(); i++)
 		SafeDelete(m_Textures[i].m_pTexture);
 
-	for (int i = 0; i < m_AnimatedTextures.Length(); i++)
+	for (int i = 0; i < m_AnimatedTextures.GetLength(); i++)
 		SafeDelete(m_AnimatedTextures[i].m_pTexture);
 
 	m_Textures.Clear();
@@ -266,9 +266,9 @@ void CResourceServer::DumpTextures()
 {
 	CLog::Write("Texture Dump:\n");
 
-	for (int i = 0; i < m_Textures.Length(); i++)
+	for (int i = 0; i < m_Textures.GetLength(); i++)
 	{
-		CLog::Write("  Index: %i\tName: %s\n", i, m_Textures[i].m_Name.CStr());
+		CLog::Write("  Index: %i\tName: %s\n", i, m_Textures[i].m_Name.GetPointer());
 	}
 }
 
@@ -278,7 +278,7 @@ void CResourceServer::DumpTextures()
 // ----------------------------------------------------------------
 void CResourceServer::Animate(fp32 ElapsedTime)
 {
-	for (int i = 0; i < m_AnimatedTextures.Length(); i++)
+	for (int i = 0; i < m_AnimatedTextures.GetLength(); i++)
 		m_AnimatedTextures[i].m_pTexture->Animate(ElapsedTime);
 }
 
@@ -291,7 +291,7 @@ CMemorySample* CResourceServer::LoadSample(const CString &Name, NFoo::CInputStre
 	if (!rStream.IsReady())
 		return 0x0;
 
-	for (int i = 0; i < m_Sounds.Length(); i++)
+	for (int i = 0; i < m_Sounds.GetLength(); i++)
 		if (Name == m_Sounds[i].m_Name)
 			return m_Sounds[i].m_pSound;
 
@@ -311,7 +311,7 @@ CMemorySample* CResourceServer::LoadSample(const CString &Name, NFoo::CInputStre
 // ----------------------------------------------------------------
 void CResourceServer::ReleaseAllSounds()
 {
-	for (int i = 0; i < m_Sounds.Length(); i++)
+	for (int i = 0; i < m_Sounds.GetLength(); i++)
 		SafeDelete(m_Sounds[i].m_pSound);
 
 	m_Sounds.Clear();

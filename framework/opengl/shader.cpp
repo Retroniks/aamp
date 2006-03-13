@@ -203,7 +203,7 @@ bool CShader::LoadProgram(const char *pFilename)
 	int32 CurrentSection = ESection_Common;
 
 	// Defines
-	for (int i = 0; i < m_Defines.Length(); i++)
+	for (int i = 0; i < m_Defines.GetLength(); i++)
 	{
 		CString Define = "#define " + m_Defines[i].m_First + " " + m_Defines[i].m_Second + "\n";
 		VertexShader += Define;
@@ -225,10 +225,10 @@ bool CShader::LoadProgram(const char *pFilename)
 			// Read file
 			NFoo::CFileReader FileStream;
 
-			if (!FileStream.Open(Filename.CStr()))
+			if (!FileStream.Open(Filename.GetPointer()))
 			{
 				NFoo::Beep(220,50);
-				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.CStr());
+				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.GetPointer());
 				continue;
 			}
 
@@ -273,12 +273,12 @@ bool CShader::LoadProgram(const char *pFilename)
 	CLog::Write(VerboseLevel, "Compiling '%s'\n", pFilename);
 
 	// Compile Vertex Shader
-	if (VertexShader.Length() > 0)
+	if (VertexShader.GetLength() > 0)
 	{
 		m_hVertexShader = g_pGLDevice->GLSL_CreateShaderObject(EVertexShader);
 
 		g_pGLDevice->GLSL_AttachObject(m_hProgram, m_hVertexShader);
-		g_pGLDevice->GLSL_ShaderSource(m_hVertexShader, VertexShader.Length(), VertexShader.CStr());
+		g_pGLDevice->GLSL_ShaderSource(m_hVertexShader, VertexShader.GetLength(), VertexShader.GetPointer());
 
 		CLog::Write(VerboseLevel, "  Vertex Shader - ");
 
@@ -289,12 +289,12 @@ bool CShader::LoadProgram(const char *pFilename)
 	}
 
 	// Compile Fragment Shader
-	if (FragmentShader.Length() > 0)
+	if (FragmentShader.GetLength() > 0)
 	{
 		m_hFragmentShader = g_pGLDevice->GLSL_CreateShaderObject(EFragmentShader);
 
 		g_pGLDevice->GLSL_AttachObject(m_hProgram, m_hFragmentShader);
-		g_pGLDevice->GLSL_ShaderSource(m_hFragmentShader, FragmentShader.Length(), FragmentShader.CStr());
+		g_pGLDevice->GLSL_ShaderSource(m_hFragmentShader, FragmentShader.GetLength(), FragmentShader.GetPointer());
 
 		CLog::Write(VerboseLevel, "  Fragment Shader - ");
 

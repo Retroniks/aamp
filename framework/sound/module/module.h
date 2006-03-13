@@ -357,9 +357,9 @@ namespace NFramework
 		int								GetCurrentRow()										const	{ return m_CurrentRow; }
 		int								GetCurrentPattern()									const	{ return m_CurrentPattern; }
 		int								GetSongPositon()									const	{ return m_SongPosition; }
-		int								GetSongLength()										const	{ return m_PatternOrders.Length(); }
+		int								GetSongLength()										const	{ return m_PatternOrders.GetLength(); }
 
-		void							SetMasterVolume(uint8 _Volume)								{ m_MasterVolume = _Volume; }
+		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
 	private:
 		void							Prepare();

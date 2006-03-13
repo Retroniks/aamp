@@ -36,7 +36,7 @@ namespace NFramework
 	public:
 		void Insert(const TKEY &_Key,const TVALUE &_Value)
 		{
-			for (int i = 0; i < m_Elements.Length(); i++)
+			for (int i = 0; i < m_Elements.GetLength(); i++)
 				if (m_Elements[i].m_Value > _Value)
 				{
 					// Insert here
@@ -53,12 +53,12 @@ namespace NFramework
 
 		bool Exists(const TKEY &_Key)
 		{
-			if (m_Elements.Empty())
+			if (m_Elements.IsEmpty())
 				return false;
 
 			int iStart = 0;
-			int iEnd = m_Elements.Length() - 1;
-			int iMiddle = m_Elements.Length() >> 1;
+			int iEnd = m_Elements.GetLength() - 1;
+			int iMiddle = m_Elements.GetLength() >> 1;
 
 			while (iEnd != iStart)
 			{
@@ -88,8 +88,8 @@ namespace NFramework
 		TVALUE& operator [](const TKEY &_Key)
 		{
 			int iStart = 0;
-			int iEnd = m_Elements.Length() - 1;
-			int iMiddle = m_Elements.Length() >> 1;
+			int iEnd = m_Elements.GetLength() - 1;
+			int iMiddle = m_Elements.GetLength() >> 1;
 
 			while (iEnd != iStart)
 			{

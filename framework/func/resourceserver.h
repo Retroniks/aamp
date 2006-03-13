@@ -69,7 +69,7 @@ namespace NFramework
 		void					DumpTextures();
 
 //		void					SetMaxTextureSize(int _Size) { m_MaxTextureSize = _Size; }
-//		int32					TextureCount() const { return m_Textures.Length(); }
+//		int32					TextureCount() const { return m_Textures.GetLength(); }
 
 		// Sound
 		CMemorySample*			LoadSample(const CString &Name, NFoo::CInputStream &, bool Looped);

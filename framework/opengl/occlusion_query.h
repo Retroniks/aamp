@@ -4,17 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef __OCCLUSION_QUERY_H__
-#define __OCCLUSION_QUERY_H__
+#ifndef FRAMEWORK_OCCLUSION_QUERY
+#define FRAMEWORK_OCCLUSION_QUERY
 
-//
-// NFramework
-//
 namespace NFramework
 {
-
 	//
-	// COcclusionQuery
+	// Occlusion Query
 	//
 	class COcclusionQuery
 	{
@@ -33,7 +29,6 @@ namespace NFramework
 	private:
 		uintr			m_hQuery;
 	};
-
 }
 
 #endif

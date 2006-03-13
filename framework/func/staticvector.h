@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_STATICVECTOR_
-#define _FRAMEWORK_STATICVECTOR_
+#ifndef FRAMEWORK_STATICVECTOR
+#define FRAMEWORK_STATICVECTOR
 
 #include <foo/base/base.h>
 
@@ -22,31 +22,31 @@ namespace NFramework
 		//
 		TStaticVector()
 		{
-			m_pData		= NULL;
+			m_pData		= 0x0;
 			m_Length	= 0;
 		}
 
 		//
-		explicit TStaticVector(int _Length)
+		explicit TStaticVector(int Length)
 		{
-			m_pData		= NULL;
+			m_pData		= 0x0;
 			m_Length	= 0;
 
-			Resize(_Length);
+			Resize(Length);
 		}
 
 		//
-		TStaticVector(const TStaticVector<T> &_V)
+		TStaticVector(const TStaticVector<T> &v)
 		{
-			m_Length = _V.m_Length;
+			m_Length = v.m_Length;
 
 			if (m_Length)
 				m_pData	= new T [m_Length];
 			else
-				m_pData = NULL;
+				m_pData = 0x0;
 
 			for (int i = 0; i < m_Length; i++)
-				m_pData[i] = _V.m_pData[i];
+				m_pData[i] = v.m_pData[i];
 		}
 
 		//
@@ -88,58 +88,58 @@ namespace NFramework
 		}
 
 		//
-		T& First()
+		T& GetFirst()
 		{
 			return m_pData[0];
 		}
 
 		//
-		const T& First() const
+		const T& GetFirst() const
 		{
 			return m_pData[0];
 		}
 
 		//
-		T& Last()
+		T& GetLast()
 		{
 			return m_pData[m_Length - 1];
 		}
 
 		//
-		const T& Last() const
+		const T& GetLast() const
 		{
 			return m_pData[m_Length - 1];
 		}
 
 		//
-		bool Empty() const
+		bool IsEmpty() const
 		{
 			return m_Length == 0;
 		}
 
 		//
-		int Length() const
+		int GetLength() const
 		{
 			return m_Length;
 		}
 
 		//
-		bool IsValidIndex(int _Index) const
+		bool IsValidIndex(int Index) const
 		{
-			if (_Index < 0 || _Index >= Length())
+			if (Index < 0 || Index >= m_Length)
 				return false;
 
 			return true;
 		}
 
 		//
-		T* LinearAddress()
+		T* GetPointer()
 		{
 			return m_pData;
 		}
 
 		//
-		const T* LinearAddress() const
+		const T* GetPointer() const
 		{
 			return m_pData;
 		}
@@ -155,46 +155,46 @@ namespace NFramework
 		}
 
 		//
-		void operator =(const TStaticVector<T> &_V)
+		void operator =(const TStaticVector<T> &v)
 		{
 			Clear();
 
-			m_Length = _V.m_Length;
+			m_Length = v.m_Length;
 
 			if (m_Length)
 				m_pData	= new T [m_Length];
 			else
-				m_pData = NULL;
+				m_pData = 0x0;
 
 			for (int i = 0; i < m_Length; i++)
-				m_pData[i] = _V.m_pData[i];
+				m_pData[i] = v.m_pData[i];
 		}
 
 		//
-		T& operator [](intr _Index)
+		T& operator [](intr i)
 		{
 #ifdef FOO_MODE_DEBUG
-			if (!IsValidIndex(_Index))
+			if (!IsValidIndex(i))
 				NFoo::DebugBreak();
 #endif
 
-			return m_pData[_Index];
+			return m_pData[i];
 		}
 
 		//
-		const T& operator [](intr _Index) const
+		const T& operator [](intr i) const
 		{
 #ifdef FOO_MODE_DEBUG
-			if (!IsValidIndex(_Index))
+			if (!IsValidIndex(i))
 				NFoo::DebugBreak();
 #endif
 
-			return m_pData[_Index];
+			return m_pData[i];
 		}
 
 	private:
 		//
-		void Resize(int _NewLength)
+		void Resize(int NewLength)
 		{
 			/*
 			if (_NewLength <= 0)
@@ -217,10 +217,10 @@ namespace NFramework
 			*/
 			Clear();
 
-			if (_NewLength > 0)
+			if (NewLength > 0)
 			{
-				m_pData = new T [_NewLength];
-				m_Length = _NewLength;
+				m_pData = new T [NewLength];
+				m_Length = NewLength;
 			}
 		}
 

@@ -43,10 +43,10 @@ void CString::operator = (const CString &String)
 //
 bool CString::operator == (const CString &String) const
 {
-	if (Length() != String.Length())
+	if (GetLength() != String.GetLength())
 		return false;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		if (m_Vector[i] != String[i])
 			return false;
 
@@ -77,7 +77,7 @@ CString CString::operator + (const CString &String) const
 	CString Copy = *this;
 
 	Copy.m_Vector.EraseLast();
-	Copy.m_Vector.InsertLast(String.CStr(), String.Length());
+	Copy.m_Vector.InsertLast(String.GetPointer(), String.GetLength());
 	Copy.m_Vector.InsertLast(0);
 
 	return Copy;
@@ -95,7 +95,7 @@ void CString::operator += (int8 Char)
 void CString::operator += (const CString &String)
 {
 	m_Vector.EraseLast(); // Remove traling zero
-	m_Vector.InsertLast(String.CStr(), String.Length());
+	m_Vector.InsertLast(String.GetPointer(), String.GetLength());
 	m_Vector.InsertLast(0); // Insert trailing zero
 }
 
@@ -103,7 +103,7 @@ void CString::operator += (const CString &String)
 int8& CString::operator [] (int i)
 {
 #ifdef FOO_MODE_DEBUG
-	Assert(i >= 0 && i < Length());
+	Assert(i >= 0 && i < GetLength());
 #endif
 
 	return m_Vector[i];
@@ -113,24 +113,19 @@ int8& CString::operator [] (int i)
 int8 CString::operator [] (int i) const
 {
 #ifdef FOO_MODE_DEBUG
-	Assert(i >= 0 && i < Length());
+	Assert(i >= 0 && i < GetLength());
 #endif
 
 	return m_Vector[i];
 }
 
 //
-const int8 *CString::CStr() const
-{
-	return LinearAddress();
-}
-//
 bool CString::BeginsWith(const CString &String) const
 {
-	if (String.Length() > Length())
+	if (String.GetLength() > GetLength())
 		return false;
 
-	for (int i = 0; i < String.Length(); i++)
+	for (int i = 0; i < String.GetLength(); i++)
 		if (m_Vector[i] != String[i])
 			return false;
 
@@ -141,7 +136,7 @@ bool CString::BeginsWith(const CString &String) const
 void CString::EraseByIndex(int i)
 {
 #ifdef FOO_MODE_DEBUG
-	Assert(i >= 0 && i < Length());
+	Assert(i >= 0 && i < GetLength());
 #endif
 
 	m_Vector.EraseByIndex(i);
@@ -150,8 +145,8 @@ void CString::EraseByIndex(int i)
 //
 void CString::EraseLast()
 {
-	if (Length() > 0)
-		m_Vector.EraseByIndex(Length() - 1);
+	if (GetLength() > 0)
+		m_Vector.EraseByIndex(GetLength() - 1);
 }
 
 //
@@ -162,23 +157,17 @@ void CString::Clear()
 }
 
 //
-void CString::SetLength(int _Size)
+void CString::SetLength(int Size)
 {
 	m_Vector.EraseLast();
-	m_Vector.SetLength(_Size);
+	m_Vector.SetLength(Size);
 	m_Vector.InsertLast(0);
 }
 
 //
-int CString::Length() const
+bool CString::IsEmpty() const
 {
-	return m_Vector.Length() - 1;
-}
-
-//
-bool CString::Empty() const
-{
-	return Length() == 0;
+	return GetLength() == 0;
 }
 
 //
@@ -201,10 +190,10 @@ const CString& CString::Format(const int8 *pFormat,...)
 //
 void CString::Trim()
 {
-	while (Length() && (First() == ' ' || First() == '\t'))
+	while (GetLength() && (GetFirst() == ' ' || GetFirst() == '\t'))
 		EraseByIndex(0);
 
-	while (Length() && (Last() == ' ' || Last() == '\t'))
+	while (GetLength() && (GetLast() == ' ' || GetLast() == '\t'))
 		EraseLast();
 }
 
@@ -222,7 +211,7 @@ void CString::RemoveFileExt()
 	if (Pos == -1)
 		return;
 
-	while (Length() > Pos)
+	while (GetLength() > Pos)
 		EraseLast();
 }
 
@@ -232,18 +221,18 @@ void CString::RemoveFilePath()
 	int Pos = FindFromEnd('/');
 
 	if (Pos != -1)
-		*this = CString(CStr() + Pos + 1);
+		*this = CString(GetPointer() + Pos + 1);
 
 	Pos = FindFromEnd('\\');
 
 	if (Pos != -1)
-		*this = CString(CStr() + Pos + 1);
+		*this = CString(GetPointer() + Pos + 1);
 }
 
 //
 int CString::Find(int8 Char) const
 {
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		if (m_Vector[i] == Char)
 			return i;
 
@@ -253,7 +242,7 @@ int CString::Find(int8 Char) const
 //
 int CString::FindFromEnd(int8 Char) const
 {
-	for (int i = Length() - 1; i >= 0; i--)
+	for (int i = GetLength() - 1; i >= 0; i--)
 		if (m_Vector[i] == Char)
 			return i;
 
@@ -263,11 +252,11 @@ int CString::FindFromEnd(int8 Char) const
 //
 int CString::Find(const CString &String) const
 {
-	for (int i = 0; i <= Length() - String.Length(); i++)
+	for (int i = 0; i <= GetLength() - String.GetLength(); i++)
 	{
 		bool Found = true;
 
-		for (int j = 0; j < String.Length(); j++)
+		for (int j = 0; j < String.GetLength(); j++)
 			if (m_Vector[i + j] != String[j])
 			{
 				Found = false;
@@ -291,10 +280,10 @@ bool CString::Replace(const CString &Replace, const CString &With)
 
 	m_Vector.EraseLast();
 
-	for (int i = 0; i < Replace.Length(); i++)
+	for (int i = 0; i < Replace.GetLength(); i++)
 		m_Vector.EraseByIndex(Pos);
 
-	for (int i = 0; i < With.Length(); i++)
+	for (int i = 0; i < With.GetLength(); i++)
 		m_Vector.InsertByIndex(Pos++, With[i]);
 
 	m_Vector.InsertLast(0);
@@ -305,7 +294,7 @@ bool CString::Replace(const CString &Replace, const CString &With)
 //
 void CString::RemoveAll(int8 Char)
 {
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		if (m_Vector[i] == Char)
 			m_Vector.EraseByIndex(i--);
 }
@@ -313,19 +302,19 @@ void CString::RemoveAll(int8 Char)
 //
 int CString::ToInt() const
 {
-	if (m_Vector.Empty())
+	if (m_Vector.IsEmpty())
 		return 0; // Hmm
 
-	return NFoo::StringGetInt(CStr());
+	return NFoo::StringGetInt(GetPointer());
 }
 
 //
 fp32 CString::ToFloat() const
 {
-	if (m_Vector.Empty())
+	if (m_Vector.IsEmpty())
 		return 0.0f; // Hmm
 
-	return NFoo::StringGetFloat(CStr());
+	return NFoo::StringGetFloat(GetPointer());
 }
 
 //
@@ -344,7 +333,7 @@ CString CString::ToLower() const
 {
 	CString String = *this;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		if (String[i] >= 'A' && String[i] <= 'Z')
 			String[i] += 'a' - 'A';
 
@@ -356,7 +345,7 @@ CString CString::ToUpper() const
 {
 	CString String = *this;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		if (String[i] >= 'a' && String[i] <= 'z')
 			String[i] -= 'a' - 'A';
 
@@ -370,7 +359,7 @@ CString CString::SubString(int Pos, int Len) const
 
 	for (int i = Pos; i < Pos + Len; i++)
 	{
-		if (i >= Length())
+		if (i >= GetLength())
 			break;
 
 		SubString += m_Vector[i];
@@ -384,15 +373,15 @@ void CString::Explode(TVector<CString> &rSubStrings, int8 Seperator) const
 {
 	int Index = 0;			
 
-	while (Index < Length())
+	while (Index < GetLength())
 	{
 		while (m_Vector[Index] == Seperator)
-			if (++Index >= Length())
+			if (++Index >= GetLength())
 				return;
 
 		CString SubString;
 
-		while (Index < Length() && m_Vector[Index] != Seperator)
+		while (Index < GetLength() && m_Vector[Index] != Seperator)
 			SubString += m_Vector[Index++];
 
 		rSubStrings.InsertLast(SubString);
@@ -406,10 +395,10 @@ CString CString::GetFirstSubString(int8 Seperator) const
 	int Index = 0;			
 
 	while (m_Vector[Index] == Seperator)
-		if (++Index >= Length())
+		if (++Index >= GetLength())
 			return SubString;
 
-	while (Index < Length() && m_Vector[Index] != Seperator)
+	while (Index < GetLength() && m_Vector[Index] != Seperator)
 		SubString += m_Vector[Index++];
 
 	return SubString;
@@ -421,15 +410,15 @@ CString CString::GetLastSubString(int8 Seperator) const
 	CString SubString;
 	int Index = 0;			
 
-	while (Index < Length())
+	while (Index < GetLength())
 	{
 		SubString = "";
 
 		while (m_Vector[Index] == Seperator)
-			if (++Index >= Length())
+			if (++Index >= GetLength())
 				return SubString;
 
-		while (Index < Length() && m_Vector[Index] != Seperator)
+		while (Index < GetLength() && m_Vector[Index] != Seperator)
 			SubString += m_Vector[Index++];
 	}
 
@@ -441,7 +430,7 @@ uint32 CString::BitStringToNumber() const
 {
 	uint32 Value = 0;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 	{
 		Value <<= 1;
 
@@ -465,7 +454,7 @@ CString CString::BitStringToByteString() const
 
 	ByteString += 0;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 	{
 		if (++CurrentBit > 7)
 		{
@@ -493,7 +482,7 @@ CString CString::ByteStringToBitString(int32 Bits) const
 	CString BitString;
 	int CurrentBit = 0;
 
-	for (int i = 0; i < Length(); i++)
+	for (int i = 0; i < GetLength(); i++)
 		for (int iBit = 0; iBit < 8; iBit++)
 		{
 			BitString += BitSet(m_Vector[i], iBit) ? '1' : '0';

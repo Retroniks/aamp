@@ -71,7 +71,7 @@ namespace NFramework
 		//
 		void InsertByIndex(int Index, const T &Element)
 		{
-			Assert(Index >= 0 && Index <= Length());
+			Assert(Index >= 0 && Index <= GetLength());
 
 			Resize(1);
 
@@ -112,7 +112,7 @@ namespace NFramework
 		//
 		void InsertLast(const TVector &v)
 		{
-			InsertLast(v.LinearAddress(), v.Length());
+			InsertLast(v.LinearAddress(), v.GetLength());
 		}
 
 		//
@@ -230,7 +230,7 @@ namespace NFramework
 			{
 				if (m_Capacity > m_NumElements)
 				{
-					// Allocate memory for a new TVector
+					// Allocate memory for a new vector
 					T *pTempVector = new T [m_NumElements];
 
 					// Copy
@@ -275,37 +275,37 @@ namespace NFramework
 		}
 
 		//
-		T& First()
+		T& GetFirst()
 		{
 			return m_pData[0];
 		}
 
 		//
-		const T& First() const
+		const T& GetFirst() const
 		{
 			return m_pData[0];
 		}
 
 		//
-		T& Last()
+		T& GetLast()
 		{
 			return m_pData[m_NumElements - 1];
 		}
 
 		//
-		const T& Last() const
+		const T& GetLast() const
 		{
 			return m_pData[m_NumElements - 1];
 		}
 
 		//
-		bool Empty() const
+		bool IsEmpty() const
 		{
 			return m_NumElements == 0;
 		}
 
 		//
-		int Length() const
+		int GetLength() const
 		{
 			return m_NumElements;
 		}
@@ -313,20 +313,20 @@ namespace NFramework
 		//
 		bool IsValidIndex(int Index) const
 		{
-			if (Index < 0 || Index >= Length())
+			if (Index < 0 || Index >= m_NumElements)
 				return false;
 
 			return true;
 		}
 
 		//
-		T* LinearAddress()
+		T* GetPointer()
 		{
 			return m_pData;
 		}
 
 		//
-		const T* LinearAddress() const
+		const T* GetPointer() const
 		{
 			return m_pData;
 		}
@@ -334,7 +334,7 @@ namespace NFramework
 		//
 		int Find(const T &v)
 		{
-			for (int i = 0; i < Length(); i++)
+			for (int i = 0; i < GetLength(); i++)
 				if (m_pData[i] == v)
 					return i;
 
@@ -379,7 +379,6 @@ namespace NFramework
 		}
 
 	protected:
-		//
 		void Resize(intr DeltaSize)
 		{
 			int NewElementCount = m_NumElements + DeltaSize;
@@ -438,7 +437,7 @@ namespace NFramework
 	private:
 		inline int CapacityFunc(int n)
 		{
-			// Round n to the next highest power-of-2. You gotta love this code!
+			// Round n to the smallest power-of-2 that is greater than n
 			n--;
 			n |= n >> 1; n |= n >> 2;
 			n |= n >> 4; n |= n >> 8;

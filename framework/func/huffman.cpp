@@ -159,7 +159,7 @@ void CHuffmanEncoder::CNode::ComputeBitStrings(CString *pBitStrings)
 {
 	if (m_pLeftChild == 0x0 && m_pRightChild == 0x0)
 	{
-		if (ms_CurrentBitString.Empty())
+		if (ms_CurrentBitString.IsEmpty())
 			pBitStrings[(uint8)m_Char] = "0"; // This happens only when there are one char in the string
 		else
 			pBitStrings[(uint8)m_Char] = ms_CurrentBitString;
@@ -172,7 +172,7 @@ void CHuffmanEncoder::CNode::ComputeBitStrings(CString *pBitStrings)
 	m_pLeftChild->ComputeBitStrings(pBitStrings);
 
 	// Right Node
-	ms_CurrentBitString.Last() = '1'; // Replace '0' with '1'
+	ms_CurrentBitString.GetLast() = '1'; // Replace '0' with '1'
 	m_pRightChild->ComputeBitStrings(pBitStrings);
 	ms_CurrentBitString.EraseLast();
 }
@@ -191,7 +191,7 @@ CHuffmanEncoder::CHuffmanEncoder()
 // ----------------------------------------------------------------
 CHuffmanEncoder::~CHuffmanEncoder()
 {
-	for (TList<CNode*>::Iterator Iter = m_Forest.Begin(); Iter != m_Forest.End(); Iter++)
+	for (TList<CNode*>::Iterator Iter = m_Forest.GetBegin(); Iter != m_Forest.GetEnd(); Iter++)
 		delete *Iter;
 
 	m_Forest.Clear();
@@ -204,7 +204,7 @@ CHuffmanEncoder::~CHuffmanEncoder()
 void CHuffmanEncoder::BuildTree()
 {
 	// Combine nodes until there only are one left (a tree)
-	int NumNodes = m_Forest.Length() - 1;
+	int NumNodes = m_Forest.GetLength() - 1;
 
 	while (NumNodes)
 	{
@@ -212,12 +212,12 @@ void CHuffmanEncoder::BuildTree()
 
 		CNode *pNode = new CNode;
 
-		pNode->m_Weight = m_Forest.First()->m_Weight;
-		pNode->m_pLeftChild = m_Forest.First();
+		pNode->m_Weight = m_Forest.GetFirst()->m_Weight;
+		pNode->m_pLeftChild = m_Forest.GetFirst();
 		m_Forest.EraseFirst();
 
-		pNode->m_Weight += m_Forest.First()->m_Weight;
-	 	pNode->m_pRightChild = m_Forest.First();
+		pNode->m_Weight += m_Forest.GetFirst()->m_Weight;
+	 	pNode->m_pRightChild = m_Forest.GetFirst();
 		m_Forest.EraseFirst();
 
 		m_Forest.InsertFirst(pNode);
@@ -239,10 +239,10 @@ CString CHuffmanEncoder::BuildHeader(CString *pBitStrings, uint8 JunkBits)
 
 	for (int i = 0; i < 256; i++)
 	{
-		if (pBitStrings[i].Length())
+		if (pBitStrings[i].GetLength())
 		{
 			Header += i;
-			Header += (uint8)(pBitStrings[i].Length() - 1);
+			Header += (uint8)(pBitStrings[i].GetLength() - 1);
 			Header += pBitStrings[i].BitStringToByteString();
 			NumChars++;
 		}
@@ -259,7 +259,7 @@ CString CHuffmanEncoder::BuildHeader(CString *pBitStrings, uint8 JunkBits)
 // ----------------------------------------------------------------
 CString CHuffmanEncoder::Encode(const CString &Stream)
 {
-	if (Stream.Empty())
+	if (Stream.IsEmpty())
 		return "";
 
 	CString BitString;
@@ -269,7 +269,7 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 	// Count each byte in the string
 	uint32 aByteCounts[256] = { 0 };
 
-	for (int i = 0; i < Stream.Length(); i++)
+	for (int i = 0; i < Stream.GetLength(); i++)
 		aByteCounts[(uint8)Stream[i]]++;
 
 	for (int i = 0; i < 256; i++)
@@ -280,14 +280,14 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 	BuildTree();
 
 	// Compute bit strings
-	m_Forest.First()->ComputeBitStrings(BitStrings);
+	m_Forest.GetFirst()->ComputeBitStrings(BitStrings);
 
-	for (int i = 0; i < Stream.Length(); i++)
+	for (int i = 0; i < Stream.GetLength(); i++)
 		BitString += BitStrings[(uint8)Stream[i]];
 
 	ByteString = BitString.BitStringToByteString();
 
-	return BuildHeader(BitStrings, 8 * ByteString.Length() - BitString.Length()) + ByteString;
+	return BuildHeader(BitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
 }
 
 // ----------------------------------------------------------------
@@ -296,7 +296,7 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 // ----------------------------------------------------------------
 CString CHuffmanDecoder::Decode(const CString &Stream)
 {
-	if (Stream.Length() == 0)
+	if (Stream.IsEmpty())
 		return "";
 
 	CString	FinalData;
@@ -321,10 +321,10 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 			ByteString[j] = Stream[CurrentByte++];
 
 		CString BitString = ByteString.ByteStringToBitString(BitStringLength);
-		m_Tree.Insert(BitString.CStr(), Char);
+		m_Tree.Insert(BitString.GetPointer(), Char);
 	}
 
-	uint32 NumBits = 8 * (Stream.Length() - CurrentByte) - JunkBits;
+	uint32 NumBits = 8 * (Stream.GetLength() - CurrentByte) - JunkBits;
 	int8 Byte, Bit;
 
 	// Decode

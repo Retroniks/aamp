@@ -33,7 +33,7 @@ COcclusionQuery::~COcclusionQuery()
 // ----------------------------------------------------------------
 void COcclusionQuery::Create()
 {
-	g_pGLDevice->OQ_CreateHandles(1,&m_hQuery);
+	g_pGLDevice->OQ_CreateHandles(1, &m_hQuery);
 }
 
 // ----------------------------------------------------------------
@@ -42,7 +42,7 @@ void COcclusionQuery::Create()
 // ----------------------------------------------------------------
 void COcclusionQuery::Release()
 {
-	g_pGLDevice->OQ_DeleteHandles(1,&m_hQuery);
+	g_pGLDevice->OQ_DeleteHandles(1, &m_hQuery);
 }
 
 // ----------------------------------------------------------------
@@ -71,7 +71,7 @@ bool COcclusionQuery::ResultAvailable()
 {
 	intr Available;
 
-	g_pGLDevice->OQ_GetQueryObject(m_hQuery,EQueryResultAvailable,&Available);
+	g_pGLDevice->OQ_GetQueryObject(m_hQuery, EQueryResultAvailable,&Available);
 
 	return Available != 0;
 }

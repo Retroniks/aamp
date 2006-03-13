@@ -436,7 +436,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 
 	if (PatternDataSize > 0)
 	{
-		for (int j = 0; j < rPattern.m_Notes.Length(); j++)
+		for (int j = 0; j < rPattern.m_Notes.GetLength(); j++)
 		{
 			uint8 Data;
 			CModule::CNote &rNote = rPattern.m_Notes[j];
@@ -490,7 +490,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 	}
 	else
 	{
-		for (int i = 0; i < rPattern.m_Notes.Length(); i++)
+		for (int i = 0; i < rPattern.m_Notes.GetLength(); i++)
 		{
 			rPattern.m_Notes[i].m_Note = -1;
 			rPattern.m_Notes[i].m_iInstrument = -1;

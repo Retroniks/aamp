@@ -24,41 +24,41 @@ uint8 CLog::ms_VerboseThreshold = 0xFF;
 // Name:		Attach
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Attach(CLog::CLogger *_pLogger)
+void CLog::Attach(CLog::CLogger *pLogger)
 {
-	g_Loggers.InsertLast(_pLogger);
+	g_Loggers.InsertLast(pLogger);
 }
 
 // ----------------------------------------------------------------
 // Name:		Detach
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Detach(CLog::CLogger *_pLogger)
+void CLog::Detach(CLog::CLogger *pLogger)
 {
-	g_Loggers.EraseElement(_pLogger);
+	g_Loggers.EraseElement(pLogger);
 }
 
 // ----------------------------------------------------------------
 // Name:		SetVerboseThreshold
 // Description: None
 // ----------------------------------------------------------------
-void CLog::SetVerboseThreshold(uint8 _Threshold)
+void CLog::SetVerboseThreshold(uint8 Threshold)
 {
-	ms_VerboseThreshold = _Threshold;
+	ms_VerboseThreshold = Threshold;
 }
 
 // ----------------------------------------------------------------
 // Name:		Write
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Write(const char *_pFormat, ...)
+void CLog::Write(const char *pFormat, ...)
 {
 	int8 Buffer[BufferSize];
-	NFoo::StringCFormatArgList(Buffer, &_pFormat);
+	NFoo::StringCFormatArgList(Buffer, &pFormat);
 
 	NFoo::NLog::Write(Buffer);
 
-	for (int i = 0; i < g_Loggers.Length(); i++)
+	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);
 }
 
@@ -66,16 +66,16 @@ void CLog::Write(const char *_pFormat, ...)
 // Name:		Write
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Write(int _VerboseLevel, const char *_pFormat, ...)
+void CLog::Write(int VerboseLevel, const char *pFormat, ...)
 {
-	if (_VerboseLevel <= ms_VerboseThreshold)
+	if (VerboseLevel <= ms_VerboseThreshold)
 	{
 		int8 Buffer[BufferSize];
-		NFoo::StringCFormatArgList(Buffer, &_pFormat);
+		NFoo::StringCFormatArgList(Buffer, &pFormat);
 
 		NFoo::NLog::Write(Buffer);
 
-		for (int i = 0; i < g_Loggers.Length(); i++)
+		for (int i = 0; i < g_Loggers.GetLength(); i++)
 			g_Loggers[i]->Write(Buffer);
 	}
 }

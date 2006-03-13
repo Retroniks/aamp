@@ -40,7 +40,7 @@ CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, cons
 // ----------------------------------------------------------------
 bool CConvexPolygon::Clip(const CPlane &Plane)
 {
-	if (m_Vertices.Empty())
+	if (m_Vertices.IsEmpty())
 		return false;
 
 	int Classification = Plane.ClassifyConvexPolygon(*this);
@@ -53,18 +53,18 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 	else if (Classification != EClassify_Cuts)
 		return false;
 
-	TStaticVector<int> VertexClassification(m_Vertices.Length());
+	TStaticVector<int> VertexClassification(m_Vertices.GetLength());
 	TVector<vec3> NewVertices;
 	vec3 IntersectionPoint;
 
-	for (int i = 0; i < m_Vertices.Length(); i++)
+	for (int i = 0; i < m_Vertices.GetLength(); i++)
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
 	// Edges
-	for (int i = 0; i < m_Vertices.Length(); i++)
+	for (int i = 0; i < m_Vertices.GetLength(); i++)
 	{
 		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.Length();
+		int i1 = (i + 1) % m_Vertices.GetLength();
 
 		// Edge In Front
 		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)
@@ -133,24 +133,24 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 // ----------------------------------------------------------------
 bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon)
 {
-	if (m_Vertices.Empty())
+	if (m_Vertices.IsEmpty())
 		return false;
 
 	if (Plane.ClassifyConvexPolygon(*this) != EClassify_Cuts)
 		return false;
 
-	TStaticVector<int8> VertexClassification(m_Vertices.Length());
+	TStaticVector<int8> VertexClassification(m_Vertices.GetLength());
 
-	for (int i = 0; i < m_Vertices.Length(); i++)
+	for (int i = 0; i < m_Vertices.GetLength(); i++)
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
 	vec3 IntersectionPoint;
 
 	// Edges
-	for (int i = 0; i < m_Vertices.Length(); i++)
+	for (int i = 0; i < m_Vertices.GetLength(); i++)
 	{
 		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.Length();
+		int i1 = (i + 1) % m_Vertices.GetLength();
 
 		// Edge In Front
 		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)

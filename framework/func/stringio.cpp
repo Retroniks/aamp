@@ -22,7 +22,7 @@ void NFramework::ReadFile(NFoo::CInputStream &rFile, CString &rString)
 	rString.SetLength(Length);
 
 	rFile.Seek(0, NFoo::CInputStream::ESeekSet);
-	rFile.Read(rString.LinearAddress(), Length);
+	rFile.Read(rString.GetPointer(), Length);
 }
 
 // ----------------------------------------------------------------
@@ -81,5 +81,5 @@ void NFramework::ReadLine(NFoo::CInputStream &rFile, CString &rString)
 // ----------------------------------------------------------------
 void NFramework::WriteLine(NFoo::COutputStream &rFile, const CString &String)
 {
-	rFile.Write(String.CStr(), String.Length());
+	rFile.Write(String.GetPointer(), String.GetLength());
 }

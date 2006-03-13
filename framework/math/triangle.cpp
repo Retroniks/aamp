@@ -144,9 +144,9 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 	IntersectionNormals[1] = Sphere.GetPosition() - ClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
 	IntersectionNormals[2] = Sphere.GetPosition() - ClosestPointOnLine(Sphere.GetPosition(), m_Vertices[2], m_Vertices[0]);
 
-	Distances[0] = IntersectionNormals[0].Length();
-	Distances[1] = IntersectionNormals[1].Length();
-	Distances[2] = IntersectionNormals[2].Length();
+	Distances[0] = IntersectionNormals[0].GetLength();
+	Distances[1] = IntersectionNormals[1].GetLength();
+	Distances[2] = IntersectionNormals[2].GetLength();
 
 	if (Distances[0] < Sphere.GetRadius() || Distances[1] < Sphere.GetRadius() || Distances[2] < Sphere.GetRadius())
 		return true;

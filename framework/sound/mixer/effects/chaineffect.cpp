@@ -14,7 +14,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 bool CChainEffect::IsDone(int Position, int Length)
 {
-	for (int i = 0; i < m_Effects.Length(); i++)
+	for (int i = 0; i < m_Effects.GetLength(); i++)
 		if (!m_Effects[i]->IsDone(Position, Length))
 			return false;
 
@@ -27,7 +27,7 @@ bool CChainEffect::IsDone(int Position, int Length)
 // ----------------------------------------------------------------
 void CChainEffect::Reset()
 {
-	for (int i = 0; i < m_Effects.Length(); i++)
+	for (int i = 0; i < m_Effects.GetLength(); i++)
 		m_Effects[i]->Reset();
 }
 
@@ -48,7 +48,7 @@ void CChainEffect::Process(int32 Input, int32 &rOutput)
 {
 	int32 Temp = Input;
 
-	for (int i = 0; i < m_Effects.Length(); i++)
+	for (int i = 0; i < m_Effects.GetLength(); i++)
 		m_Effects[i]->Process(Temp, Temp);
 
 	rOutput = Temp;
@@ -63,7 +63,7 @@ void CChainEffect::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &r
 	int32 LTemp = LInput;
 	int32 RTemp = RInput;
 
-	for (int i = 0; i < m_Effects.Length(); i++)
+	for (int i = 0; i < m_Effects.GetLength(); i++)
 		m_Effects[i]->Process(LTemp, RTemp, LTemp, RTemp);
 
 	rLOutput = LTemp;

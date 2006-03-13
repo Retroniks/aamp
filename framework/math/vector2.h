@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_VECTOR2
-#define FRAMEWORK_MATH_VECTOR2
+#ifndef FRAMEWORK_MATHvECTOR2
+#define FRAMEWORK_MATHvECTOR2
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
@@ -24,33 +24,33 @@ namespace NMath
 
 						TVector2()																	{ x = y = 0; }
 		explicit		TVector2(T a)																{ x = a; y = a; }
-						TVector2(const TVector2<T> &_Vector)										{ x = _Vector.x; y = _Vector.y; }
+						TVector2(const TVector2<T> &a)												{ x = a.x; y = a.y; }
 						TVector2(T a,T b)															{ x = a; y = b; }
 
-		bool			operator ==(const TVector2 &_V)										const	{ return (x == _V.x && y == _V.y); }
-		bool			operator !=(const TVector2 &_V)										const	{ return (x != _V.x || y != _V.y); }
-		const TVector2& operator =	(const TVector2 &_V)											{ x = _V.x; y = _V.y; return *this; }
-		void			operator +=(const TVector2 &_V)												{ x += _V.x; y += _V.y; }
-		void			operator -=(const TVector2 &_V)												{ x -= _V.x; y -= _V.y; }
-		void			operator *=(T _n)															{ x *= _n; y *= _n; }
-		void			operator /=(T _n)															{ x /= _n; y /= _n; }
+		bool			operator ==(const TVector2 &a)										const	{ return (x == a.x && y == a.y); }
+		bool			operator !=(const TVector2 &a)										const	{ return (x != a.x || y != a.y); }
+		const TVector2& operator =	(const TVector2 &a)												{ x = a.x; y = a.y; return *this; }
+		void			operator +=(const TVector2 &a)												{ x += a.x; y += a.y; }
+		void			operator -=(const TVector2 &a)												{ x -= a.x; y -= a.y; }
+		void			operator *=(T a)															{ x *= _n; y *= _n; }
+		void			operator /=(T a)															{ x /= _n; y /= _n; }
 
-		TVector2		operator -()														const	{ return TVector2(-x,-y); }
-		TVector2		operator +(const TVector2 &_V)										const	{ return TVector2(x + _V.x,y + _V.y); }
-		TVector2		operator -(const TVector2 &_V)										const	{ return TVector2(x - _V.x,y - _V.y); }
+		TVector2		operator -()														const	{ return TVector2(-x, -y); }
+		TVector2		operator +(const TVector2 &a)										const	{ return TVector2(x + a.x, y + a.y); }
+		TVector2		operator -(const TVector2 &a)										const	{ return TVector2(x - a.x, y - a.y); }
 
 		// Friends
-		friend TVector2 operator *(const TVector2 &_V,const T &_N)									{ return TVector2(_V.x * _N,_V.y * _N); }
-		friend TVector2 operator *(const T &_N,const TVector2 &_V)									{ return TVector2(_V.x * _N,_V.y * _N); }
-		friend TVector2 operator /(const TVector2 &_V,const T &_N)									{ return TVector2(_V.x / _N,_V.y / _N); }
+		friend TVector2 operator *(const TVector2 &a, const T &b)									{ return TVector2(a.x * b, a.y * b); }
+		friend TVector2 operator *(const T &a, const TVector2 &b)									{ return TVector2(avx * b, a.y * b); }
+		friend TVector2 operator /(const TVector2 &a, const T &b)									{ return TVector2(a.x / b, a.y / b); }
 
 		// Operations
-		T				Dot(const TVector2 &_V)												const	{ return x * _V.x + y * _V.y; }
-		T				Length()															const	{ return (T)NFoo::sqrt(x * x + y * y); }
-		T				SquareLength()														const	{ return x * x + y * y; }
-		TVector2		UnitProject(const TVector2 &_Vector)								const	{ return _Vector * DotProduct(_Vector); }
-		TVector2		Project(const TVector2 &_Vector)									const	{ return _Vector * (DotProduct(_Vector) / _Vector.Length_Squared()); }
-		void			Reflect(const TVector2 &_Normal)											{ *this = *this - 2.0f * _Normal * DotProduct(_Normal); }
+		T				Dot(const TVector2 &a)												const	{ return x * a.x + y * a.y; }
+		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y); }
+		T				GetSquaredLength()													const	{ return x * x + y * y; }
+		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * DotProduct(Vector); }
+		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (DotProduct(Vector) / Vector.GetSquaredLength()); }
+		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * DotProduct(Normal); }
 
 		//
 		const TVector2& Normalize()
@@ -70,9 +70,9 @@ namespace NMath
 		}
 
 		//	
-		TVector2 Clamped(T _Lower,T _Higher) const
+		TVector2 Clamped(T a, T b) const
 		{
-			return TVector2<T>(Clamp(x,_Lower,_Higher), Clamp(y,_Lower,_Higher));
+			return TVector2<T>(Clamp(x, a, b), Clamp(y, a, b));
 		}
 	};
 

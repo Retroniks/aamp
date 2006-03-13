@@ -632,7 +632,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	Prepare();
 
 	// Set channel panning
-	for (int i = 0; i < m_Channels.Length(); i++)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
 		// Is this correct?
 		if (ChannelSettings[i] < 8)

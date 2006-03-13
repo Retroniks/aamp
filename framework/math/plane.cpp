@@ -95,7 +95,7 @@ int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
-	for (int i = 0; i < Polygon.m_Vertices.Length(); i++)
+	for (int i = 0; i < Polygon.m_Vertices.GetLength(); i++)
 	{
 		int Class = ClassifyPoint(Polygon.m_Vertices[i]);
 		

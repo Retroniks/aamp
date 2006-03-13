@@ -163,8 +163,8 @@ int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &rPosition, bool KeyOff)
 	else
 		rPosition++;
 
-	if (rPosition >= m_VolEnvelopeTable.Length())
-		rPosition = m_VolEnvelopeTable.Length() - 1;
+	if (rPosition >= m_VolEnvelopeTable.GetLength())
+		rPosition = m_VolEnvelopeTable.GetLength() - 1;
 
 	// Loop End
 	if (m_VolEnvelopeType & EEnvelope_Loop && rPosition == m_VolLoopEnd)
@@ -190,8 +190,8 @@ int CModule::CInstrument::ProcessPanningEnvelope(uint16 &rPosition, bool KeyOff)
 	else
 		rPosition++;
 
-	if (rPosition >= m_PanEnvelopeTable.Length())
-		rPosition = m_PanEnvelopeTable.Length() - 1;
+	if (rPosition >= m_PanEnvelopeTable.GetLength())
+		rPosition = m_PanEnvelopeTable.GetLength() - 1;
 
 	if (m_PanEnvelopeType & EEnvelope_Loop && rPosition >= m_PanLoopEnd)
 		rPosition = m_PanLoopStart;
