@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_MEMORY_
-#define _FRAMEWORK_MEMORY_
+#ifndef FRAMEWORK_MEMORY
+#define FRAMEWORK_MEMORY
 
 #include <foo/base/base.h>
 

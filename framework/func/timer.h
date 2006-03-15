@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_TIMER_
-#define _FRAMEWORK_TIMER_
+#ifndef FRAMEWORK_TIMER
+#define FRAMEWORK_TIMER
 
 #include <foo/base/base.h>
 

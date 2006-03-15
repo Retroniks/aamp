@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef CONFIGPARSER_H
-#define CONFIGPARSER_H
+#ifndef FRAMEWORK_CONFIGREADER
+#define FRAMEWORK_CONFIGREADER
 
 #include <foo/func/filestream.h>
 #include <framework/func/vector.h>

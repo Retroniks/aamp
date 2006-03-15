@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_NORMALIZATION_CUBE_MAP_
-#define _FRAMEWORK_NORMALIZATION_CUBE_MAP_
+#ifndef FRAMEWORK_NORMALIZATION_CUBE_MAP
+#define FRAMEWORK_NORMALIZATION_CUBE_MAP
 
 #include <framework/opengl/texture.h>
 

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATHvECTOR2
-#define FRAMEWORK_MATHvECTOR2
+#ifndef FRAMEWORK_MATH_VECTOR2
+#define FRAMEWORK_MATH_VECTOR2
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>

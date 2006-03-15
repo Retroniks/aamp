@@ -4,8 +4,8 @@
 // (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_RESOURCESERVER_
-#define _FRAMEWORK_RESOURCESERVER_
+#ifndef FRAMEWORK_RESOURCESERVER
+#define FRAMEWORK_RESOURCESERVER
 
 #include <framework/func/string.h>
 #include <framework/func/instance.h>

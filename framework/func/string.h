@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_STRING_
-#define _FRAMEWORK_STRING_
+#ifndef FRAMEWORK_STRING
+#define FRAMEWORK_STRING
 
 #include <framework/func/vector.h>
 

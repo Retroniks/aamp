@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_BITMAP_FONT_
-#define _FRAMEWORK_BITMAP_FONT_
+#ifndef FRAMEWORK_BITMAPFONT
+#define FRAMEWORK_BITMAPFONT
 
 #include <foo/base/base.h>
 #include <foo/base/string.h>

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_LOG_
-#define _FRAMEWORK_LOG_
+#ifndef FRAMEWORK_LOG
+#define FRAMEWORK_LOG
 
 #include <foo/base/base.h>
 
