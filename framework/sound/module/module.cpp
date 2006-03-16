@@ -42,7 +42,7 @@ void CModule::AllocateChannels(int Num)
 	m_pMixerVoices = CAudioServer::GetInstance().AllocateVoices(Num);
 
 	for (int i = 0; i < Num; i++)
-		m_Channels[i].Init(this, &m_pMixerVoices->m_Voices[i]);
+		m_Channels[i].Init(this, &m_pMixerVoices->GetVoice(i));
 }
 
 // ----------------------------------------------------------------

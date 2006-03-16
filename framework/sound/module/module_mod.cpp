@@ -239,12 +239,12 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 		rSample.m_LoopEnd = rSample.m_DataLength;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = CAudioServer::EPlayMode_Loop;
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
 	else
-		rSample.m_PlayMode = CAudioServer::EPlayMode_Normal;
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
 
 	// Sanity check
-	if (rSample.m_PlayMode != CAudioServer::EPlayMode_Normal)
+	if (rSample.m_PlayMode != CMixerVoice::EPlayMode_Normal)
 	{
 		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
 			CLog::Write("DEBUG: invalid loop\n");

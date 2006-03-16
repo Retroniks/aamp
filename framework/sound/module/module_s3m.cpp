@@ -326,12 +326,12 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 	// Looping
 	if (Flags & 1)
 	{
-		rSample.m_PlayMode = CAudioServer::EPlayMode_Loop;
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
 
 		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
 		{
 			CLog::Write("DEBUG: invalid loop\n");
-			rSample.m_PlayMode = CAudioServer::EPlayMode_Normal;
+			rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
 		}
 
 		if (rSample.m_LoopEnd > rSample.m_DataLength)
@@ -341,7 +341,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		}
 	}
 	else
-		rSample.m_PlayMode = CAudioServer::EPlayMode_Normal;
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
 
 	// Sample Data
 	rStream.Seek((uint32(MemSegHigh) << 16 | MemSegLow) << 4);

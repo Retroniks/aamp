@@ -162,7 +162,7 @@ bool CAudioServer_PortAudio::Halt()
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
 
-	m_VoiceLumps.DeleteAndClear();
+	m_MixerChunks.DeleteAndClear();
 	m_MixBuffer.Clear();
 
 	return true;

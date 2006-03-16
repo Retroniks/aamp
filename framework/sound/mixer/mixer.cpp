@@ -147,7 +147,7 @@ CMixerVoice::CMixerVoice()
 	m_Position	= 0;
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
-	m_PlayMode	= CAudioServer::EPlayMode_Normal;
+	m_PlayMode	= EPlayMode_Normal;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
@@ -491,7 +491,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 // ----------------------------------------------------------------
 void CMixerVoice::Advance()
 {
-	if (m_PlayMode == CAudioServer::EPlayMode_Normal)
+	if (m_PlayMode == EPlayMode_Normal)
 	{
 		// Normal Playback
 		m_Position += m_Speed;
@@ -499,7 +499,7 @@ void CMixerVoice::Advance()
 		if (m_Position >= m_ScaledDataLength)
 			Disable();
 	}
-	else if (m_PlayMode == CAudioServer::EPlayMode_Loop)
+	else if (m_PlayMode == EPlayMode_Loop)
 	{
 		// Looped Playback
 		m_Position += m_Speed;
@@ -507,7 +507,7 @@ void CMixerVoice::Advance()
 		if (m_Position >= m_ScaledLoopEnd)
 			m_Position -= m_ScaledLoopEnd - m_ScaledLoopStart;
 	}
-	else// if (m_PlayMode == CAudioServer::EPlayMode_PingPong)
+	else// if (m_PlayMode == EPlayMode_PingPong)
 	{
 		// Ping-Pong Looped Playback
 		if (m_Reverse)
@@ -532,6 +532,42 @@ void CMixerVoice::Advance()
 		}
 	}
 }
+
+
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CMixerChunk::CMixerChunk(int n)
+{
+	m_pVoices = new CMixerVoice [n];
+	m_NumVoices = n;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CMixerChunk::~CMixerChunk()
+{
+	SafeArrayDelete(m_pVoices);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFreeVoice
+// Description: None
+// ----------------------------------------------------------------
+int CMixerChunk::GetFreeVoice()
+{
+	for (int i = 0; i < m_NumVoices; i++)
+		if (!m_pVoices[i].IsEnabled())
+			return i;
+
+	return 0;
+}
+
+
 
 // ----------------------------------------------------------------
 // Name:		Init

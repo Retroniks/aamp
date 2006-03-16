@@ -632,11 +632,11 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 				// Looping
 				if (XMSamples[j].m_Flags & 1)
-					pSample->m_PlayMode = CAudioServer::EPlayMode_Loop;
+					pSample->m_PlayMode = CMixerVoice::EPlayMode_Loop;
 				else if (XMSamples[j].m_Flags & 2)
-					pSample->m_PlayMode = CAudioServer::EPlayMode_PingPong;
+					pSample->m_PlayMode = CMixerVoice::EPlayMode_PingPong;
 				else
-					pSample->m_PlayMode = CAudioServer::EPlayMode_Normal;
+					pSample->m_PlayMode = CMixerVoice::EPlayMode_Normal;
 			}
 			else
 				pSample->m_Valid = false;
@@ -681,12 +681,12 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 				ConvertDeltaToPCM(pSample);
 
 				// Sanity checks
-				if (pSample->m_PlayMode != CAudioServer::EPlayMode_Normal)
+				if (pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
 				{
 					if (pSample->m_LoopEnd <= pSample->m_LoopStart)
 					{
 						CLog::Write("DEBUG: invalid loop\n");
-						pSample->m_PlayMode = CAudioServer::EPlayMode_Normal;
+						pSample->m_PlayMode = CMixerVoice::EPlayMode_Normal;
 					}
 
 					if (pSample->m_LoopEnd > pSample->m_DataLength)

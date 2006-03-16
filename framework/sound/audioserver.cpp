@@ -28,28 +28,27 @@ void CAudioServer::SetPostEffect(IMixerEffect *pEffect)
 // Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
-CAudioServer::CVoiceLump* CAudioServer::AllocateVoices(int16 Num)
+CMixerChunk* CAudioServer::AllocateVoices(int n)
 {
-	CVoiceLump *pVoices = new CVoiceLump;
-	pVoices->m_Voices.SetLength(Num);
+	CMixerChunk *pChunk = new CMixerChunk(n);
 
-	m_VoiceLumps.InsertLast(pVoices);
+	m_MixerChunks.InsertLast(pChunk);
 
-	return pVoices;
+	return pChunk;
 }
 
 // ----------------------------------------------------------------
 // Name:		ReleaseVoices
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer::ReleaseVoices(CVoiceLump *pVoiceLump)
+bool CAudioServer::ReleaseVoices(CMixerChunk *pMixerChunk)
 {
-	int i = m_VoiceLumps.Find(pVoiceLump);
+	int i = m_MixerChunks.Find(pMixerChunk);
 
 	if (i > -1)
 	{
-		SafeDelete(m_VoiceLumps[i]);
-		m_VoiceLumps.EraseByIndex(i);
+		SafeDelete(m_MixerChunks[i]);
+		m_MixerChunks.EraseByIndex(i);
 
 		return true;
 	}
@@ -71,19 +70,6 @@ void CAudioServer::AttachModule(CMusicModule *pModule)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFreeChannel
-// Description: None
-// ----------------------------------------------------------------
-int16 CAudioServer::CVoiceLump::GetFreeChannel()
-{
-	for (int i = 0; i < m_Voices.GetLength(); i++)
-		if (!m_Voices[i].IsEnabled())
-			return i;
-
-	return 0;
-}
-
-// ----------------------------------------------------------------
 // Name:		GetNumVoices
 // Description: None
 // ----------------------------------------------------------------
@@ -91,9 +77,9 @@ int CAudioServer::GetNumVoices() const
 {
 	int n = 0;
 
-	for (int i = 0; i < m_VoiceLumps.GetLength(); i++)
-		for (int j = 0; j < m_VoiceLumps[i]->m_Voices.GetLength(); j++)
-		if (m_VoiceLumps[i]->m_Voices[j].IsEnabled())
+	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
+		for (int j = 0; j < m_MixerChunks[i]->GetNumVoices(); j++)
+		if (m_MixerChunks[i]->GetVoice(j).IsEnabled())
 			n++;
 
 	return n;
@@ -125,9 +111,9 @@ void CAudioServer::MixerCallback(int16 *pOutput, uint32 Samples)
 	// Make silence
 	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
 
-	// Mix channels
-	for (int i = 0; i < m_VoiceLumps.GetLength(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_VoiceLumps[i]->m_Voices.GetPointer(), m_VoiceLumps[i]->m_Voices.GetLength());
+	// Mix voices
+	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS

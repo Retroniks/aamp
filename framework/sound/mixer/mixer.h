@@ -26,6 +26,13 @@ namespace NFramework
 		friend class CMixer;
 
 	public:
+		enum 
+		{
+			EPlayMode_Normal	= 0,
+			EPlayMode_Loop,
+			EPlayMode_PingPong
+		};
+
 		CMixerVoice();
 		~CMixerVoice();
 
@@ -34,7 +41,7 @@ namespace NFramework
 		void					ForceDisable();
 
 		void					ResetPosition();
-		void					SetPlayMode(int p)														{ m_PlayMode = p; }
+		void					SetPlayMode(int p)													{ m_PlayMode = p; }
 		void					SetLoopStart(int l);
 		void					SetLoopEnd(int l);
 		void					SetVolume(int);
@@ -44,11 +51,11 @@ namespace NFramework
 		void					SetEffect(IMixerEffect *);
 		void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
-		bool					IsEnabled()														const	{ return m_Enabled; }
-		bool					IsStereo()														const	{ return m_pData[1] != 0x0; }
-		volatile const int16*	GetData(int i)													const	{ return m_pData[i]; }
-		int32					GetDataLength()													const	{ return m_DataLength; }
-		int32					GetPosition()													const;
+		bool					IsEnabled()													const	{ return m_Enabled; }
+		bool					IsStereo()													const	{ return m_pData[1] != 0x0; }
+		volatile const int16*	GetData(int i)												const	{ return m_pData[i]; }
+		int32					GetDataLength()												const	{ return m_DataLength; }
+		int32					GetPosition()												const;
 
 		// Public User Data
 		uint16					m_UserData;
@@ -60,8 +67,8 @@ namespace NFramework
 
 		volatile bool			m_Enabled;
 		volatile bool			m_Reverse;			// True if the sample is playing backwards
-		volatile int8			m_Pan;				// -64 - 64 where 0 is center
-		volatile uint8			m_Volume;			// 0 - 255 where 128 is natural
+		volatile int8			m_Pan;				// -64 - 64, 0 = center
+		volatile uint8			m_Volume;			// 0 - 255, 128 = natural
 		volatile uint8			m_PlayMode;			// Normal, Loop, Ping-Pong Loop
 		volatile int32			m_LoopStart;
 		volatile int32			m_LoopEnd;
@@ -93,6 +100,25 @@ namespace NFramework
 #ifdef ENABLE_DSP_EFFECTS
 		IMixerEffect*			m_pEffect;
 #endif
+	};
+
+	//
+	// Mixer Chunk
+	//
+	class CMixerChunk
+	{
+	public:
+		CMixerChunk(int);
+		~CMixerChunk();
+
+		int						GetNumVoices()												const	{ return m_NumVoices; }
+		CMixerVoice&			GetVoice(int i)														{ return m_pVoices[i]; }
+		CMixerVoice*			GetVoices()															{ return m_pVoices; }
+        int						GetFreeVoice();
+
+	private:
+		int16					m_NumVoices;
+		CMixerVoice*			m_pVoices;
 	};
 
 	//

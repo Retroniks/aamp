@@ -438,11 +438,7 @@ namespace NFramework
 		inline int CapacityFunc(int n)
 		{
 			// Round n to the smallest power-of-2 that is greater than n
-			n--;
-			n |= n >> 1; n |= n >> 2;
-			n |= n >> 4; n |= n >> 8;
-			n |= n >> 16;
-			n++;
+			n--; n |= n >> 1; n |= n >> 2; n |= n >> 4; n |= n >> 8; n |= n >> 16; n++;
 
 			return Max(TMINSIZE, n);
 		}

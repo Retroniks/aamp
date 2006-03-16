@@ -33,13 +33,6 @@ namespace NFramework
 	class CAudioServer : public NFoo::NClassRegistry::CClass
 	{
 	public:
-		enum 
-		{
-			EPlayMode_Normal	= 0,
-			EPlayMode_Loop,
-			EPlayMode_PingPong
-		};
-
 		//
 		// Sound Format
 		//
@@ -51,17 +44,6 @@ namespace NFramework
 			uint16						m_BufferSize;
 		};
 
-		//
-		// Voice Lump
-		//
-		class CVoiceLump
-		{
-		public:
-			int16						GetFreeChannel();
-
-			TStaticVector<CMixerVoice>	m_Voices;
-		};
-
 		CAudioServer() : m_Started(false)															{ ms_pInstance = this; }
 		virtual ~CAudioServer()																		{ ms_pInstance = 0x0; }
 
@@ -71,8 +53,8 @@ namespace NFramework
 		virtual fp32					GetCPULoad()										const	pure;
 
 		// 
-		CVoiceLump*						AllocateVoices(int16);
-		bool							ReleaseVoices(CVoiceLump *);
+		CMixerChunk*					AllocateVoices(int);
+		bool							ReleaseVoices(CMixerChunk *);
 		void							AttachModule(CMusicModule *);
 		
 		void							SetPostEffect(IMixerEffect *);
@@ -95,7 +77,7 @@ namespace NFramework
 		TStaticVector<int32>			m_MixBuffer;
 
 		CMusicModule*					m_pModule;
-		TVector<CVoiceLump*>			m_VoiceLumps;
+		TVector<CMixerChunk*>			m_MixerChunks;
 
 #ifdef ENABLE_DSP_EFFECTS
 		IMixerEffect*					m_pEffect;

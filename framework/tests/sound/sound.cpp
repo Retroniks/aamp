@@ -230,13 +230,13 @@ int32 FooMain(char *pCommandLine)
 	TVector<CString> Args;
 	CString(pCommandLine).Explode(Args);
 
-	if (Args.Length() < 2)
-		Song = "sundrop.s3m";
+	if (Args.GetLength() < 2)
+		Song = "d:/amiga mods/techno.s3m";
 	else
 		Song = Args[1];
 
 	// Start SoundServer
-	CAudioServer *pSoundServer = (CAudioServer *)NFoo::NClassRegistry::CreateByTag("framework/audioserver");
+	CAudioServer *pSoundServer = CAudioServer::Create();
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{
@@ -246,7 +246,7 @@ int32 FooMain(char *pCommandLine)
 	}
 
     CModule Mod;
-	NFoo::CFileReader ModFile(Song.CStr());
+	NFoo::CFileReader ModFile(Song.GetPointer());
 
 	if (!ModFile.IsReady())
 	{
@@ -265,7 +265,7 @@ int32 FooMain(char *pCommandLine)
 	pSoundServer->AttachModule(&Mod);
 
 	/*
-	CAudioServer::CVoiceLump *v = pSoundServer->AllocateVoices(1);
+	CVoiceLump *v = pSoundServer->AllocateVoices(1);
 
 	NFoo::CFileReader File("d:/lefay.wav");
 
@@ -316,7 +316,7 @@ int32 FooMain(char *pCommandLine)
 	}
 
 	// Start SoundServer
-	CAudioServer *pSoundServer = (CAudioServer *)NFoo::NClassRegistry::CreateByTag("framework/audioserver");
+	CAudioServer *pSoundServer = CAudioServer::Create();
 
 	if (!pSoundServer->Start(44100, 2, 128))
 	{

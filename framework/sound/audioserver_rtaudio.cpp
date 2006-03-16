@@ -161,7 +161,7 @@ bool CAudioServer_RtAudio::Halt()
 	m_pAudio->closeStream();
 	SafeDelete(m_pAudio);
 
-	m_VoiceLumps.DeleteAndClear();
+	m_MixerChunks.DeleteAndClear();
 	m_MixBuffer.Clear();
 
 	return true;
