@@ -1,0 +1,35 @@
+<project name="test">
+	<default action="build"/>
+
+	<workspace>
+		<file name="test.cpp"/>
+	</workspace>
+
+	<set name="subprojects">
+		<subproject file="../foolib/source/foo/base/base.xml"/>
+		<subproject file="../foolib/source/foo/core/core.xml"/>
+		<subproject file="../foolib/source/foo/func/func.xml"/>
+		<subproject file="opengl/opengl.xml"/>
+	</set>
+
+	<set name="sourcefiles">
+		<file name="test.cpp"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.work}/objs/test</outputdir>
+	</cxx>
+
+	<link name="exe">
+		<input>objfiles</input>
+		<input>subprojects</input>
+		<output>{path.work}/test</output>
+		<type>executable</type>
+	</link>
+
+	<chain name="build">
+		<input>subprojects</input>
+		<input>exe</input>
+	</chain>
+</project>
