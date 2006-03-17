@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_LOWPASSFILTER
-#define FRAMEWORK_LOWPASSFILTER
+#ifndef FRAMEWORK_SOUND_STATEFILTER
+#define FRAMEWORK_SOUND_STATEFILTER
 
 #include "../mixereffect.h"
 
@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// Chamberlin Filter
 	//
-	class CChamberlinFilter  : public IMixerEffect
+	class CChamberlinFilter  : public CMixerEffect
 	{
 	public:
 		enum EOutput
@@ -31,7 +31,7 @@ namespace NFramework
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 		bool	IsDone(int Position, int Length) { return true; }
 
 		void	SetOutput(EOutput);

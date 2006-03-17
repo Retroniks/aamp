@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_AUDIOSERVER
-#define FRAMEWORK_AUDIOSERVER
+#ifndef FRAMEWORK_SOUND_AUDIOSERVER
+#define FRAMEWORK_SOUND_AUDIOSERVER
 
 #include <foo/func/classregistry.h>
 #include <framework/func/vector.h>
@@ -57,7 +57,7 @@ namespace NFramework
 		bool							ReleaseVoices(CMixerChunk *);
 		void							AttachModule(CMusicModule *);
 		
-		void							SetPostEffect(IMixerEffect *);
+		void							SetPostEffect(CMixerEffect *);
 		void							SetMixerVolume(uint8 MixerVolume)							{ m_MixerVolume = MixerVolume; }
 		fp32							GetMixerVolume()									const	{ return m_MixerVolume; }
 		int32							GetBufferSizeForTime(fp32 ms)						const	{ return int32(m_SoundFormat.m_SampleRate * ms / 1000); }
@@ -80,7 +80,7 @@ namespace NFramework
 		TVector<CMixerChunk*>			m_MixerChunks;
 
 #ifdef ENABLE_DSP_EFFECTS
-		IMixerEffect*					m_pEffect;
+		CMixerEffect*					m_pEffect;
 #endif
 
 	private:

@@ -90,12 +90,12 @@ void CChamberlinFilter::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CChamberlinFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CChamberlinFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
 	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
 	m_Low[1] = m_Low[1] + (f*m_Band[1] >> PrecisionBits);
-	m_High[0] = LInput - m_Band[0]- m_Low[0];
-	m_High[1] = RInput - m_Band[1] - m_Low[1];
+	m_High[0] = InputL - m_Band[0]- m_Low[0];
+	m_High[1] = InputR - m_Band[1] - m_Low[1];
 	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
 	m_Band[1] = (f*m_High[1] >> PrecisionBits) + m_Band[1];
 	m_Notch[0] = m_High[0] + m_Low[0];
@@ -103,13 +103,13 @@ void CChamberlinFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int
 
 	m_Low[0] = m_Low[0] + (f*m_Band[0] >> PrecisionBits);
 	m_Low[1] = m_Low[1] + (f*m_Band[1] >> PrecisionBits);
-	m_High[0] = LInput - m_Band[0]- m_Low[0];
-	m_High[1] = RInput - m_Band[1] - m_Low[1];
+	m_High[0] = InputL - m_Band[0]- m_Low[0];
+	m_High[1] = InputR - m_Band[1] - m_Low[1];
 	m_Band[0] = (f*m_High[0] >> PrecisionBits) + m_Band[0];
 	m_Band[1] = (f*m_High[1] >> PrecisionBits) + m_Band[1];
 	m_Notch[0] = m_High[0] + m_Low[0];
 	m_Notch[1] = m_High[1] + m_Low[1];
 
-	rLOutput = (m_Low + m_iSelectedOutput)[0];
-	rROutput = (m_Low + m_iSelectedOutput)[1];
+	rOutputL = (m_Low + m_iSelectedOutput)[0];
+	rOutputR = (m_Low + m_iSelectedOutput)[1];
 }

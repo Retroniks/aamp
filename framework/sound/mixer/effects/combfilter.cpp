@@ -92,13 +92,13 @@ void CCombFilter::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CCombFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CCombFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
-	rLOutput = m_pBuffers[0][m_BufferIndex];
-	rROutput = m_pBuffers[1][m_BufferIndex];
+	rOutputL = m_pBuffers[0][m_BufferIndex];
+	rOutputR = m_pBuffers[1][m_BufferIndex];
 
-	m_pBuffers[0][m_BufferIndex] = LInput;// + (rLOutput*m_Feedback>>8);
-	m_pBuffers[1][m_BufferIndex] = RInput;// + (rROutput*m_Feedback>>8);
+	m_pBuffers[0][m_BufferIndex] = InputL;// + (rOutputL*m_Feedback>>8);
+	m_pBuffers[1][m_BufferIndex] = InputR;// + (rOutputR*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

@@ -14,13 +14,13 @@ namespace NFramework
 	//
 	// Mixer Effect
 	//
-	class IMixerEffect
+	class CMixerEffect
 	{
 	public:
-		virtual ~IMixerEffect() { }
+		virtual ~CMixerEffect() { }
 		virtual void Reset() pure;
 		virtual void Process(int32 Input, int32 &rOutput) pure;
-		virtual void Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput) pure;
+		virtual void Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR) pure;
 		virtual bool IsDone(int Position, int Length) pure;
 	};
 }

@@ -19,6 +19,8 @@
 			<file name="mixer/effects/delay.cpp"/>
 			<file name="mixer/effects/reverb.h"/>
 			<file name="mixer/effects/reverb.cpp"/>
+			<file name="mixer/effects/chorus.h"/>
+			<file name="mixer/effects/chorus.cpp"/>
 			<file name="mixer/effects/allpassfilter.cpp"/>
 			<file name="mixer/effects/combfilter.cpp"/>
 			<file name="mixer/effects/chaineffect.h"/>
@@ -56,6 +58,7 @@
 		<file name="mixer/effects/chamberlinfilter.cpp"/>
 		<file name="mixer/effects/delay.cpp"/>
 		<file name="mixer/effects/reverb.cpp"/>
+		<file name="mixer/effects/chorus.cpp"/>
 		<file name="mixer/effects/allpassfilter.cpp"/>
 		<file name="mixer/effects/combfilter.cpp"/>
 		<file name="mixer/effects/chaineffect.cpp"/>

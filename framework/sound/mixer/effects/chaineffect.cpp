@@ -35,7 +35,7 @@ void CChainEffect::Reset()
 // Name:		AddEffect
 // Description: None
 // ----------------------------------------------------------------
-void CChainEffect::AddEffect(IMixerEffect *pEffect)
+void CChainEffect::AddEffect(CMixerEffect *pEffect)
 {
 	m_Effects.InsertLast(pEffect);
 }
@@ -58,14 +58,14 @@ void CChainEffect::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CChainEffect::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CChainEffect::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
-	int32 LTemp = LInput;
-	int32 RTemp = RInput;
+	int32 LTemp = InputL;
+	int32 RTemp = InputR;
 
 	for (int i = 0; i < m_Effects.GetLength(); i++)
 		m_Effects[i]->Process(LTemp, RTemp, LTemp, RTemp);
 
-	rLOutput = LTemp;
-	rROutput = RTemp;
+	rOutputL = LTemp;
+	rOutputR = RTemp;
 }

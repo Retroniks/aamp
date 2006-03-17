@@ -68,18 +68,18 @@ void CEqualizer::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CEqualizer::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
 	int32 FilterOutput[2];
 
-	rLOutput = LInput;
-	rROutput = RInput;
+	rOutputL = InputL;
+	rOutputR = InputR;
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i].Process(LInput, RInput, FilterOutput[0], FilterOutput[1]);
-		rLOutput += m_aBandLevel[i] * FilterOutput[0] >> 8;
-		rROutput += m_aBandLevel[i] * FilterOutput[1] >> 8;
+		m_aBand[i].Process(InputL, InputR, FilterOutput[0], FilterOutput[1]);
+		rOutputL += m_aBandLevel[i] * FilterOutput[0] >> 8;
+		rOutputR += m_aBandLevel[i] * FilterOutput[1] >> 8;
 	}	
 }
 

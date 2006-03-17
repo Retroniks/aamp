@@ -45,17 +45,17 @@ void CFreeverb::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CFreeverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
-	float inputL = float(LInput) / 0x10000;
-	float inputR = float(RInput) / 0x10000;
+	float inputL = float(InputL) / 0x10000;
+	float inputR = float(InputR) / 0x10000;
 	float outputL;
 	float outputR;
 
 	freeverb.processreplace(&inputL, &inputR, &outputL, &outputR, 1, 1);
 
-    rLOutput = int(0x10000 * outputL);
-	rROutput = int(0x10000 * outputR);
+    rOutputL = int(0x10000 * outputL);
+	rOutputR = int(0x10000 * outputR);
 }
 
 
@@ -187,12 +187,12 @@ void CReverb::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CReverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CReverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
 	int32 LOutput = 0, ROutput = 0, LTemp = 0, RTemp = 0;
 
-	int32 LInputScaled = LInput >> 3;
-	int32 RInputScaled = RInput >> 3;
+	int32 LInputScaled = InputL >> 3;
+	int32 RInputScaled = InputR >> 3;
 
 	// Comb Filters in parallel
 	for (int i = 0; i < NumCombs; i++)
@@ -210,6 +210,6 @@ void CReverb::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutp
 		ROutput = ROutput + RTemp;
 	}
 
-	rLOutput = LOutput;
-	rROutput = ROutput;
+	rOutputL = LOutput;
+	rOutputR = ROutput;
 }

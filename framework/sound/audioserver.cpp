@@ -7,6 +7,7 @@
 #define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
 
 #include <foo/base/memory.h>
+#include "mixer/mixereffect.h"
 #include "audioserver.h"
 
 using namespace NFramework;
@@ -17,7 +18,7 @@ CAudioServer* CAudioServer::ms_pInstance = 0x0;
 // Name:		SetPostEffect
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer::SetPostEffect(IMixerEffect *pEffect)
+void CAudioServer::SetPostEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = pEffect;

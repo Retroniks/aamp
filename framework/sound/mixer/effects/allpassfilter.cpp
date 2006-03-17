@@ -93,16 +93,16 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 // Name:		Process
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput)
+void CAllPassFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
 	int32 LTemp = m_pBuffers[0][m_BufferIndex];
 	int32 RTemp = m_pBuffers[1][m_BufferIndex];
 
-	m_pBuffers[0][m_BufferIndex] = (LTemp*m_Feedback>>8) + LInput;
-	m_pBuffers[1][m_BufferIndex] = (RTemp*m_Feedback>>8) + RInput;
+	m_pBuffers[0][m_BufferIndex] = (LTemp*m_Feedback>>8) + InputL;
+	m_pBuffers[1][m_BufferIndex] = (RTemp*m_Feedback>>8) + InputR;
 
-	rLOutput = LTemp - (m_pBuffers[0][m_BufferIndex]*m_Feedback>>8);
-	rROutput = RTemp - (m_pBuffers[1][m_BufferIndex]*m_Feedback>>8);
+	rOutputL = LTemp - (m_pBuffers[0][m_BufferIndex]*m_Feedback>>8);
+	rOutputR = RTemp - (m_pBuffers[1][m_BufferIndex]*m_Feedback>>8);
 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;

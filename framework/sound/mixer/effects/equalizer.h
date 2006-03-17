@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_EQUALIZER
-#define FRAMEWORK_EQUALIZER
+#ifndef FRAMEWORK_SOUND_EQUALIZER
+#define FRAMEWORK_SOUND_EQUALIZER
 
 #include "chamberlinfilter.h"
 
@@ -14,14 +14,14 @@ namespace NFramework
 	//
 	// 10-Band Equalizer
 	//
-	class CEqualizer  : public IMixerEffect
+	class CEqualizer  : public CMixerEffect
 	{
 	public:
 		CEqualizer();
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 		bool	IsDone(int Position, int Length) { return true; }
 
 		void	SetBandLevel(int Index, int Level);

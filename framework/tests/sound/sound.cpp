@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-//#define CONSOLE
+#define CONSOLE
 
 using namespace NFramework;
 
@@ -221,6 +221,8 @@ void Test(const char *pFilename)
 	}
 }
 
+#include <framework/sound/mixer/effects/chorus.h>
+
 int32 FooMain(char *pCommandLine)
 {
 	CPrintFLogger Logger;
@@ -231,7 +233,7 @@ int32 FooMain(char *pCommandLine)
 	CString(pCommandLine).Explode(Args);
 
 	if (Args.GetLength() < 2)
-		Song = "d:/amiga mods/techno.s3m";
+		Song = "songs/myown.xm";
 	else
 		Song = Args[1];
 
@@ -245,7 +247,10 @@ int32 FooMain(char *pCommandLine)
 		return 0;
 	}
 
-    CModule Mod;
+	CChorus Chorus(30, 10, 2000);
+	CAudioServer::GetInstance().SetPostEffect(&Chorus);
+
+	CModule Mod;
 	NFoo::CFileReader ModFile(Song.GetPointer());
 
 	if (!ModFile.IsReady())
@@ -309,7 +314,7 @@ int32 FooMain(char *pCommandLine)
 	TVector<CString> Args;
 	CString(pCommandLine).Explode(Args);
 
-	if (Args.Length() < 2)
+	if (Args.GetLength() < 2)
 	{
 		printf("Usage: modplay <mod/s3m/xm file>\n\n");
 		return 0;
@@ -327,7 +332,7 @@ int32 FooMain(char *pCommandLine)
 
 	CModule Module;
 	CModuleInfo Info;
-	NFoo::CFileReader ModFile(Args[1].ToLower().CStr());
+	NFoo::CFileReader ModFile(Args[1].ToLower().GetPointer());
 
 	if (!ModFile.IsReady())
 	{
@@ -344,8 +349,8 @@ int32 FooMain(char *pCommandLine)
 	}
 
 	// Print Module Info
-	printf("\n\n", Info.m_Name.CStr());
-	printf("Module Name: %s\n", Info.m_Name.CStr());
+	printf("\n\n", Info.m_Name.GetPointer());
+	printf("Module Name: %s\n", Info.m_Name.GetPointer());
 	printf("Module Type: %s\n", Info.m_pType);
 	printf("Num Channels: %i\n", Info.m_NumChannels);
 	printf("Num Instruments: %i\n\n", Info.m_NumInstruments);

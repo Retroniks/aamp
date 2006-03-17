@@ -16,7 +16,7 @@ namespace NFramework
 	//
 	// All Pass Filter
 	//
-	class CAllPassFilter// : public IMixerEffect
+	class CAllPassFilter// : public CMixerEffect
 	{
 	public:
 		CAllPassFilter();
@@ -26,7 +26,7 @@ namespace NFramework
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 
 		void	SetFeedback(fp32 Feedback) { m_Feedback = int32(256 * Feedback); }
 
@@ -41,7 +41,7 @@ namespace NFramework
 	//
 	// Comb Filter
 	//
-	class CCombFilter// : public IMixerEffect
+	class CCombFilter// : public CMixerEffect
 	{
 	public:
 		CCombFilter();
@@ -51,7 +51,7 @@ namespace NFramework
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 
 		void	SetFeedback(fp32 Feedback) { m_Feedback = int32(256 * Feedback); }
 
@@ -66,7 +66,7 @@ namespace NFramework
 	//
 	// Reverb
 	//
-	class CReverb : public IMixerEffect
+	class CReverb : public CMixerEffect
 	{
 		enum
 		{
@@ -80,7 +80,7 @@ namespace NFramework
 
 		void			Reset();
 		void			Process(int32 Input, int32 &rOutput);
-		void			Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void			Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 		bool			IsDone(int Position, int Length);
 
 		void			SetDry(fp32);
@@ -103,14 +103,14 @@ namespace NFramework
 		CAllPassFilter	m_AllPassFilters[NumAllPasses];
 	};
 
-	class CFreeverb : public IMixerEffect
+	class CFreeverb : public CMixerEffect
 	{
 	public:
 		CFreeverb();
 
 		void			Reset();
 		void			Process(int32 Input, int32 &rOutput);
-		void			Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void			Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 		bool			IsDone(int Position, int Length);
 
 	private:

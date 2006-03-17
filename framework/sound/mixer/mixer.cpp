@@ -53,7 +53,7 @@ namespace
 	// Name:		ReadStereoData
 	// Description: None
 	// ----------------------------------------------------------------
-	inline void ReadStereoData(int32 &rLOutput, int32 &rROutput, const volatile int16 *pData[], const volatile int64 &Position)
+	inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
 	{
 #ifdef ENABLE_INTERPOLATION
 		int32 iSample = Position >> FracBits;
@@ -65,21 +65,21 @@ namespace
 
 			Data0 = pData[0][iSample];
 			Data1 = pData[0][iSample + 1];
-			rLOutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
+			rOutputL = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
 
 			Data0 = pData[1][iSample];
 			Data1 = pData[1][iSample + 1];
-			rROutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
+			rOutputR = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
 		}
 		else
 		{
-			rLOutput = pData[0][iSample];
-			rROutput = pData[1][iSample];
+			rOutputL = pData[0][iSample];
+			rOutputR = pData[1][iSample];
 		}
 #else
 		int32 iSample = Position >> FracBits;
-		rLOutput = pData[0][iSample];
-		rROutput = pData[1][iSample];
+		rOutputL = pData[0][iSample];
+		rOutputR = pData[1][iSample];
 #endif
 	}
 }
@@ -301,7 +301,7 @@ void CMixerVoice::SetPan(int Pan)
 // Name:		SetEffect
 // Description: None
 // ----------------------------------------------------------------
-void CMixerVoice::SetEffect(IMixerEffect *pEffect)
+void CMixerVoice::SetEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = pEffect;

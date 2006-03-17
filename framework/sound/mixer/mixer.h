@@ -12,11 +12,11 @@
 #define ENABLE_INTERPOLATION
 #define ENABLE_RAMPING
 //#define ENABLE_ZEROVOL_OPT
-//#define ENABLE_DSP_EFFECTS
+#define ENABLE_DSP_EFFECTS
 
 namespace NFramework
 {
-	class IMixerEffect;
+	class CMixerEffect;
 
 	//
 	// Mixer Voice
@@ -48,7 +48,7 @@ namespace NFramework
 		void					SetPan(int);
 		void					SetSampleRate(uint32);
 		void					SetPosition(uint32);
-		void					SetEffect(IMixerEffect *);
+		void					SetEffect(CMixerEffect *);
 		void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 		bool					IsEnabled()													const	{ return m_Enabled; }
@@ -98,7 +98,7 @@ namespace NFramework
 #endif
 
 #ifdef ENABLE_DSP_EFFECTS
-		IMixerEffect*			m_pEffect;
+		CMixerEffect*			m_pEffect;
 #endif
 	};
 

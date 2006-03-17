@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_CHAINEFFECT
-#define FRAMEWORK_CHAINEFFECT
+#ifndef FRAMEWORK_SOUND_CHAINEFFECT
+#define FRAMEWORK_SOUND_CHAINEFFECT
 
 #include <framework/func/vector.h>
 #include "../mixereffect.h"
@@ -15,18 +15,18 @@ namespace NFramework
 	//
 	// Chain Effect
 	//
-	class CChainEffect : public IMixerEffect
+	class CChainEffect : public CMixerEffect
 	{
 	public:
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 LInput, int32 RInput, int32 &rLOutput, int32 &rROutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 		bool	IsDone(int Position, int Length);
 
-		void	AddEffect(IMixerEffect *);
+		void	AddEffect(CMixerEffect *);
 
 	private:
-		TVector<IMixerEffect*> m_Effects;
+		TVector<CMixerEffect*> m_Effects;
 	};
 }
 
