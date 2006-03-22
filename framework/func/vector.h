@@ -59,7 +59,7 @@ namespace NFramework
 			m_NumElements	= 0;
 			m_Capacity		= 0;
 
-			InsertLast(_pValues,_Length);
+			InsertLast(pValues, Length);
 		}
 
 		//
@@ -112,7 +112,7 @@ namespace NFramework
 		//
 		void InsertLast(const TVector &v)
 		{
-			InsertLast(v.LinearAddress(), v.GetLength());
+			InsertLast(v.GetPointer(), v.GetLength());
 		}
 
 		//

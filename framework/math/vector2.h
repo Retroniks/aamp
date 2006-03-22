@@ -41,7 +41,7 @@ namespace NMath
 
 		// Friends
 		friend TVector2 operator *(const TVector2 &a, const T &b)									{ return TVector2(a.x * b, a.y * b); }
-		friend TVector2 operator *(const T &a, const TVector2 &b)									{ return TVector2(avx * b, a.y * b); }
+		friend TVector2 operator *(const T &b, const TVector2 &a)									{ return TVector2(a.x * b, a.y * b); }
 		friend TVector2 operator /(const TVector2 &a, const T &b)									{ return TVector2(a.x / b, a.y / b); }
 
 		// Operations

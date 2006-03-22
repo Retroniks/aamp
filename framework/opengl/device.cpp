@@ -932,7 +932,7 @@ void CDevice::GLSL_SetUniform(int _hParam,const mat3 &_M,bool _Transpose)
 
 void CDevice::GLSL_SetUniform(int _hParam,const mat4 &_M,bool _Transpose)
 {
-	glUniformMatrix4fvARB(_hParam,1,_Transpose,_M.LinearAddress());
+	glUniformMatrix4fvARB(_hParam,1,_Transpose,_M.GetPointer());
 }
 
 
@@ -958,7 +958,7 @@ void CDevice::UpdateMatrices()
 
 void CDevice::LoadProjectionBiasMatrix()
 {
-	glLoadMatrixf(m_ProjectionBiasMatrix.LinearAddress());
+	glLoadMatrixf(m_ProjectionBiasMatrix.GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -1133,6 +1133,24 @@ void CDevice::SwitchToOrtho()
 	glPushMatrix();
 	glLoadIdentity();
 	gluOrtho2D(0, m_DisplayWidth, m_DisplayHeight, 0);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+}
+
+// ----------------------------------------------------------------
+// Name:		SwitchToOrtho
+// Description: None
+// ----------------------------------------------------------------
+void CDevice::SwitchToOrtho(int w, int h)
+{
+	m_PrevProjection = m_CurrentProjection;
+	m_CurrentProjection = EProjection_Ortho;
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, w, h, 0);
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();

@@ -449,6 +449,7 @@ namespace NFramework
 		void						SetOrthoProjection();
 		void						SetNormOrthoProjection();
 		void						SwitchToOrtho();
+		void						SwitchToOrtho(int w, int h);
 		void						SwitchToNormOrtho();
 		void						PopProjection();
 

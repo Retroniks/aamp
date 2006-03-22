@@ -65,9 +65,9 @@ namespace NMath
 
 		void			AddControlPoint(const T &);
 		void			Clear();
-		int				NumControlPoints()												const	{ return m_ControlPoints.GetLength();				}
-		T&				ControlPoint(int iControlPoint)										{ return m_ControlPoints[iControlPoint];		}
-		const T&		ControlPoint(int iControlPoint)								const	{ return m_ControlPoints[iControlPoint];		}
+		int				GetNumControlPoints()											const	{ return m_ControlPoints.GetLength(); }
+		const T&		GetControlPoint(int i)											const	{ return m_ControlPoints[i]; }
+		T&				GetControlPoint(int i)													{ return m_ControlPoints[i]; }
 
 	private:
 		T				EvaluateArc(int, fp32)											const;

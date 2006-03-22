@@ -10,7 +10,7 @@
 #include <framework/opengl/device.h>
 #include <cstdio>
 
-#define CONSOLE
+//#define CONSOLE
 
 using namespace NFramework;
 
@@ -233,7 +233,7 @@ int32 FooMain(char *pCommandLine)
 	CString(pCommandLine).Explode(Args);
 
 	if (Args.GetLength() < 2)
-		Song = "songs/myown.xm";
+		Song = "songs/small.xm";
 	else
 		Song = Args[1];
 
@@ -247,7 +247,7 @@ int32 FooMain(char *pCommandLine)
 		return 0;
 	}
 
-	CChorus Chorus(30, 10, 2000);
+	CChorus Chorus(30, 4, 3000);
 	CAudioServer::GetInstance().SetPostEffect(&Chorus);
 
 	CModule Mod;

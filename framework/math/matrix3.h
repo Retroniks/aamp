@@ -173,8 +173,8 @@ namespace NMath
 			return Result;
 		}
 
-		T*			LinearAddress()																		{ return &k[0][0]; }
-		const T*	LinearAddress()																const	{ return &k[0][0]; }
+		T*			GetPointer()																		{ return &k[0][0]; }
+		const T*	GetPointer()																const	{ return &k[0][0]; }
 		TVector3<T> GetRow(int i)																const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
 		TVector3<T> GetColumn(int i)															const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
 

@@ -45,7 +45,7 @@ namespace NMath
 
 		// Friends
 		friend TVector4 operator * (const TVector4 &a,const T &b)									{ return TVector4(a.x * b, a.y * b,a.z * b, a.w * b); }
-		friend TVector4 operator * (const T &a, const TVector4 &b)									{ return TVector4(a.x * b, a.y * b,a.z * b, a.w * b); }
+		friend TVector4 operator * (const T &b, const TVector4 &a)									{ return TVector4(a.x * b, a.y * b,a.z * b, a.w * b); }
 		friend TVector4 operator / (const TVector4 &a,const T &b)									{ return TVector4(a.x / b, a.y / b,a.z / b, a.w / b); }
 
 		// Operations

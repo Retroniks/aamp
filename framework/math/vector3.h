@@ -32,7 +32,7 @@ namespace NMath
 		const TVector3&	operator =  (const TVector3 &a)												{ x = a.x; y = a.y; z = a.z; return *this; }
 		void			operator += (const TVector3 &a)												{ x += a.x; y += a.y; z += a.z; }
 		void			operator -= (const TVector3 &a)												{ x -= a.x; y -= a.y; z -= a.z; }
-		void			operator *= (T v)															{ x *= vb y *= v; z *= vb }
+		void			operator *= (T v)															{ x *= v; y *= v; z *= v; }
 		void			operator /= (T v)															{ x /= v; y /= v; z /= v; }
 
 		TVector3		operator - ()														const	{ return TVector3(-x, -y, -z); }
@@ -41,7 +41,7 @@ namespace NMath
 
 		// Friends
 		friend TVector3 operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
-		friend TVector3 operator * (const T &a, const TVector3 &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+		friend TVector3 operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
 		friend TVector3 operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
 		// Operations
