@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_SAMPLE
-#define FRAMEWORK_SOUND_SAMPLE
+#ifndef FRAMEWORK_AUDIO_SAMPLE
+#define FRAMEWORK_AUDIO_SAMPLE
 
 #include <foo/base/base.h>
 #include <framework/func/staticvector.h>

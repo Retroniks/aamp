@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_CHAINEFFECT
-#define FRAMEWORK_SOUND_CHAINEFFECT
+#ifndef FRAMEWORK_AUDIO_CHAINEFFECT
+#define FRAMEWORK_AUDIO_CHAINEFFECT
 
 #include <framework/func/vector.h>
 #include "../mixereffect.h"

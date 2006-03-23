@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_DELAY
-#define FRAMEWORK_SOUND_DELAY
+#ifndef FRAMEWORK_AUDIO_DELAY
+#define FRAMEWORK_AUDIO_DELAY
 
 #include "../mixereffect.h"
 

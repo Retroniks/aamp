@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_CHORUS
-#define FRAMEWORK_SOUND_CHORUS
+#ifndef FRAMEWORK_AUDIO_CHORUS
+#define FRAMEWORK_AUDIO_CHORUS
 
 #include "../mixereffect.h"
 

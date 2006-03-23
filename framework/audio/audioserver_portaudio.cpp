@@ -35,6 +35,8 @@ public:
 };
 MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
 
+int16 *pOutput;
+
 // ----------------------------------------------------------------
 // Name:		Callback
 // Description: Heart
@@ -42,6 +44,8 @@ MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
 static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
 {
 	CAudioServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+
+	pOutput = (int16 *)pOutputBuffer;
 
     return 0;
 }

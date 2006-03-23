@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_EQUALIZER
-#define FRAMEWORK_SOUND_EQUALIZER
+#ifndef FRAMEWORK_AUDIO_EQUALIZER
+#define FRAMEWORK_AUDIO_EQUALIZER
 
 #include "chamberlinfilter.h"
 

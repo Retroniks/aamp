@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_MIXER
-#define FRAMEWORK_SOUND_MIXER
+#ifndef FRAMEWORK_AUDIO_MIXER
+#define FRAMEWORK_AUDIO_MIXER
 
 #include <foo/base/base.h>
 

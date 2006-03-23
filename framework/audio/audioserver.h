@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_AUDIOSERVER
-#define FRAMEWORK_SOUND_AUDIOSERVER
+#ifndef FRAMEWORK_AUDIO_AUDIOSERVER
+#define FRAMEWORK_AUDIO_AUDIOSERVER
 
 #include <foo/func/classregistry.h>
 #include <framework/func/vector.h>

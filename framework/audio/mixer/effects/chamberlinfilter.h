@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_STATEFILTER
-#define FRAMEWORK_SOUND_STATEFILTER
+#ifndef FRAMEWORK_AUDIO_STATEFILTER
+#define FRAMEWORK_AUDIO_STATEFILTER
 
 #include "../mixereffect.h"
 

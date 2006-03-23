@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SOUND_MODULE
-#define FRAMEWORK_SOUND_MODULE
+#ifndef FRAMEWORK_AUDIO_MODULE
+#define FRAMEWORK_AUDIO_MODULE
 
 #include <foo/func/classregistry.h>
 #include <framework/func/string.h>
