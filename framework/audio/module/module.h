@@ -10,7 +10,7 @@
 #include <foo/func/classregistry.h>
 #include <framework/func/string.h>
 #include <framework/func/staticvector.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 
 namespace NFoo
 {

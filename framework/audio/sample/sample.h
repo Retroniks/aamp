@@ -9,7 +9,7 @@
 
 #include <foo/base/base.h>
 #include <framework/func/staticvector.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 
 namespace NFoo
 {

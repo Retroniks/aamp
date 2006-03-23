@@ -4,9 +4,9 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/input/inputserver.h>
-#include <framework/sound/audioserver.h>
-#include <framework/sound/sample/sample.h>
-#include <framework/sound/module/module.h>
+#include <framework/audio/audioserver.h>
+#include <framework/audio/sample/sample.h>
+#include <framework/audio/module/module.h>
 #include <framework/opengl/device.h>
 #include <cstdio>
 
@@ -221,7 +221,9 @@ void Test(const char *pFilename)
 	}
 }
 
-#include <framework/sound/mixer/effects/chorus.h>
+#include <framework/audio/mixer/effects/chorus.h>
+
+extern bool g_Trace;
 
 int32 FooMain(char *pCommandLine)
 {
@@ -233,7 +235,7 @@ int32 FooMain(char *pCommandLine)
 	CString(pCommandLine).Explode(Args);
 
 	if (Args.GetLength() < 2)
-		Song = "songs/small.xm";
+		Song = "d:/temp/xr-marie.xm";
 	else
 		Song = Args[1];
 
@@ -247,8 +249,8 @@ int32 FooMain(char *pCommandLine)
 		return 0;
 	}
 
-	CChorus Chorus(30, 4, 3000);
-	CAudioServer::GetInstance().SetPostEffect(&Chorus);
+//	CChorus Chorus(30, 4, 3000);
+//	CAudioServer::GetInstance().SetPostEffect(&Chorus);
 
 	CModule Mod;
 	NFoo::CFileReader ModFile(Song.GetPointer());
@@ -266,6 +268,9 @@ int32 FooMain(char *pCommandLine)
 		CLog::Write("Can't load mod\n");
 		return 0;
 	}
+
+	g_Trace = true;
+
 
 	pSoundServer->AttachModule(&Mod);
 

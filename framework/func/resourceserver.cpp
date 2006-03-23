@@ -9,7 +9,7 @@
 #include <framework/base/log.h>
 #include <framework/opengl/device.h>
 #include <framework/opengl/texture.h>
-#include <framework/sound/sample/sample.h>
+#include <framework/audio/sample/sample.h>
 #include "resourceserver.h"
 
 using namespace NFramework;

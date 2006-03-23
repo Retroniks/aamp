@@ -7,7 +7,7 @@
 
 #include <foo/base/memory.h>
 #include <foo/base/math.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 #include "chamberlinfilter.h"
 
 using namespace NFramework;

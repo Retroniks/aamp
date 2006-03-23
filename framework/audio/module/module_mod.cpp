@@ -8,7 +8,7 @@
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/func/string.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 #include "module.h"
 
 using namespace NFramework;

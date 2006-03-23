@@ -8,7 +8,7 @@
 #include <foo/base/memory.h>
 #include <framework/base/log.h>
 #include <framework/utils/vorbis/vorbisfile.h>
-#include <framework/sound/mixer/mixer.h>
+#include <framework/audio/mixer/mixer.h>
 #include "sample.h"
 #include "wav.h"
 

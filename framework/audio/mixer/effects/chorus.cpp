@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 #include "chorus.h"
 
 using namespace NFramework;

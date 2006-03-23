@@ -1,11 +1,12 @@
 // ----------------------------------------------------------------
-// File: audioserver_portaudio.cpp
+// File: audioserver_rtaudio.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/sound/portaudio/portaudio.h>
+#include <framework/audio/rtaudio/RtAudio.h>
 
+#include <foo/base/sys.h>
 #include <framework/base/log.h>
 #include "module/module.h"
 #include "mixer/mixer.h"
@@ -15,13 +16,13 @@
 using namespace NFramework;
 
 //
-// Sound Server using PortAudio
+// Sound Server using RtAudio
 //
-class CAudioServer_PortAudio : public CAudioServer
+class CAudioServer_RtAudio : public CAudioServer
 {
 public:
-	CAudioServer_PortAudio();
-	~CAudioServer_PortAudio();
+	CAudioServer_RtAudio();
+	~CAudioServer_RtAudio();
 
 	bool					Start(int, int, int);
 	bool					Halt();
@@ -31,15 +32,15 @@ public:
 
 	void					InitMixer();
 
-	PortAudioStream*		m_pStream;
+	RtAudio*				m_pAudio;
 };
-MACRO_REGISTER_CLASS(CAudioServer_PortAudio, "framework/audioserver");
+//MACRO_REGISTER_CLASS(CAudioServer_RtAudio, "framework/audioserver");
 
 // ----------------------------------------------------------------
 // Name:		Callback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
+static int Callback(char *pOutputBuffer, int Samples, void *)
 {
 	CAudioServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
 
@@ -50,13 +51,14 @@ static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaT
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAudioServer_PortAudio::CAudioServer_PortAudio()
+CAudioServer_RtAudio::CAudioServer_RtAudio()
 {
-	m_pStream = 0x0;
+	m_pAudio = 0x0;
 	m_pModule = 0x0;
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = 0x0;
+
 #endif
 }
 
@@ -64,7 +66,7 @@ CAudioServer_PortAudio::CAudioServer_PortAudio()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAudioServer_PortAudio::~CAudioServer_PortAudio()
+CAudioServer_RtAudio::~CAudioServer_RtAudio()
 {
 	Halt();
 }
@@ -73,7 +75,7 @@ CAudioServer_PortAudio::~CAudioServer_PortAudio()
 // Name:		InitMixer
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer_PortAudio::InitMixer()
+void CAudioServer_RtAudio::InitMixer()
 {
 	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
 
@@ -85,7 +87,7 @@ void CAudioServer_PortAudio::InitMixer()
 // Name:		Start
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer_PortAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
 {
 	if (m_Started)
 	{
@@ -96,7 +98,6 @@ bool CAudioServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 	CLog::Write("Starting Sound Server\n");
 	CLog::Write("  Initializing...\n");
 
-	// Create Stream
 	m_SoundFormat.m_SampleRate = SampleRate;
 
 	if (FormatChannels == 1)
@@ -106,41 +107,40 @@ bool CAudioServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 	else
 		return false;
 
-	m_SoundFormat.m_BufferSize = BufferSize * m_SoundFormat.m_FormatChannels;
+	int RealBufferSize = BufferSize;
 
-	// Initialize Portaudio
-	int Status = Pa_Initialize();
-
-	if (Status != paNoError)
+	// Initialize RtAudio
+	try
 	{
-		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		m_pAudio = new RtAudio(0, m_SoundFormat.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 16);
+	}
+	catch (...)
+	{
+		SafeDelete(m_pAudio);
+		CLog::Write("  Failed: \n");
 		return false;
 	}
+
+	m_SoundFormat.m_BufferSize = RealBufferSize * m_SoundFormat.m_FormatChannels;
 
 	// Open Stream
-	Status = Pa_OpenDefaultStream(
-				&m_pStream,
-				0,
-				m_SoundFormat.m_FormatChannels,
-				paInt16,
-				m_SoundFormat.m_SampleRate,
-				BufferSize,
-				0,
-				Callback,
-				0x0);
-
-	if (Status != paNoError)
+	try
 	{
-		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		m_pAudio->setStreamCallback(&Callback, 0x0);
+	}
+	catch (...)
+	{
+		SafeDelete(m_pAudio);
+		CLog::Write("  Failed: \n");
 		return false;
 	}
 
-	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Buffer Size: %i samples\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo", BufferSize);
+	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Buffer Size: %i samples\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo", RealBufferSize);
 
 	// Initialize Mixer
 	InitMixer();
 
-	Pa_StartStream(m_pStream);
+	m_pAudio->startStream();
 	m_Started = true;
 
 	return true;
@@ -150,7 +150,7 @@ bool CAudioServer_PortAudio::Start(int SampleRate, int FormatChannels, int Buffe
 // Name:		Halt
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer_PortAudio::Halt()
+bool CAudioServer_RtAudio::Halt()
 {
 	if (m_Started == false)
 		return false;
@@ -158,9 +158,8 @@ bool CAudioServer_PortAudio::Halt()
 	m_pModule = 0x0;
 	m_Started = false;
 
-	Pa_StopStream(m_pStream);
-	Pa_CloseStream(m_pStream);
-	Pa_Terminate();
+	m_pAudio->closeStream();
+	SafeDelete(m_pAudio);
 
 	m_MixerChunks.DeleteAndClear();
 	m_MixBuffer.Clear();
@@ -172,7 +171,8 @@ bool CAudioServer_PortAudio::Halt()
 // Name:		GetCPULoad
 // Description: None
 // ----------------------------------------------------------------
-fp32 CAudioServer_PortAudio::GetCPULoad() const
+fp32 CAudioServer_RtAudio::GetCPULoad() const
 {
-	return fp32(100 * Pa_GetCPULoad(m_pStream));
+	return -1;
 }
+

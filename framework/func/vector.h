@@ -15,11 +15,14 @@ namespace NFramework
 	//
 	// Dynamic Array/Vector
 	//
-	template <typename T,int TMINSIZE = 8>
+	template <typename T, int TMINSIZE = 8>
 	class TVector
 	{
 	public:
-		//
+		// ----------------------------------------------------------------
+		// Name:		None
+		// Description: None
+		// ----------------------------------------------------------------
 		TVector()
 		{
 			m_pData			= 0x0;
@@ -27,7 +30,10 @@ namespace NFramework
 			m_Capacity		= 0;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		None
+		// Description: None
+		// ----------------------------------------------------------------
 		TVector(const TVector<T> &v)
 		{
 			m_NumElements	= v.m_NumElements;
@@ -42,7 +48,10 @@ namespace NFramework
 				m_pData[i] = v.m_pData[i];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		None
+		// Description: None
+		// ----------------------------------------------------------------
 		TVector(const T &v)
 		{
 			m_pData			= 0x0;
@@ -52,7 +61,10 @@ namespace NFramework
 			InsertLast(v);
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		None
+		// Description: None
+		// ----------------------------------------------------------------
 		TVector(const T *pValues, int Length)
 		{
 			m_pData			= 0x0;
@@ -62,13 +74,19 @@ namespace NFramework
 			InsertLast(pValues, Length);
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		None
+		// Description: None
+		// ----------------------------------------------------------------
 		virtual ~TVector()
 		{
 			SafeArrayDelete(m_pData);
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertByIndex
+		// Description: None
+		// ----------------------------------------------------------------
 		void InsertByIndex(int Index, const T &Element)
 		{
 			Assert(Index >= 0 && Index <= GetLength());
@@ -81,7 +99,10 @@ namespace NFramework
 			m_pData[Index] = Element;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertFirst
+		// Description: None
+		// ----------------------------------------------------------------
 		void InsertFirst(const T &Element)
 		{
 			Resize(1);
@@ -92,7 +113,10 @@ namespace NFramework
 			m_pData[0] = Element;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertLast
+		// Description: None
+		// ----------------------------------------------------------------
 		void InsertLast(const T &Element)
 		{
 			Resize(1);
@@ -100,7 +124,10 @@ namespace NFramework
 			m_pData[m_NumElements - 1] = Element;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertLast
+		// Description: None
+		// ----------------------------------------------------------------
 		void InsertLast(const T *pElement, int Length)
 		{
 			Resize(Length);
@@ -109,32 +136,19 @@ namespace NFramework
 				m_pData[m_NumElements + i - Length] = pElement[i];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertLast
+		// Description: None
+		// ----------------------------------------------------------------
 		void InsertLast(const TVector &v)
 		{
 			InsertLast(v.GetPointer(), v.GetLength());
 		}
 
-		//
-		void InsertSorted(const T &Element)
-		{
-			Resize(1);
-
-			for (int i = 0; i < m_NumElements - 1; i++)
-				if (Element > m_pData[i])
-				{
-					for (int j = m_NumElements - 2; j >= i; j--)
-						m_pData[j + 1] = m_pData[j];
-
-					m_pData[i] = Element;
-
-					return;
-				}
-
-			m_pData[m_NumElements - 1] = Element;
-		}
-
-		//
+		// ----------------------------------------------------------------
+		// Name:		InsertUniqueLast
+		// Description: None
+		// ----------------------------------------------------------------
 		bool InsertUniqueLast(const T &Element)
 		{
 			for (int i = 0; i < m_NumElements; i++)
@@ -146,7 +160,19 @@ namespace NFramework
 			return true;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		Grow
+		// Description: None
+		// ----------------------------------------------------------------
+		void Grow(int n = 1)
+		{
+			Resize(n);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		EraseByIndex
+		// Description: None
+		// ----------------------------------------------------------------
 		bool EraseByIndex(int32 Index)
 		{
 #ifdef FOO_MODE_DEBUG
@@ -164,7 +190,10 @@ namespace NFramework
 			return true;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		EraseElement
+		// Description: None
+		// ----------------------------------------------------------------
 		bool EraseElement(const T &Elem)
 		{
 			for (int i = 0; i < m_NumElements; i++)
@@ -174,7 +203,10 @@ namespace NFramework
 			return false;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		EraseFirst
+		// Description: None
+		// ----------------------------------------------------------------
 		bool EraseFirst()
 		{
 			EraseByIndex(0);
@@ -182,7 +214,10 @@ namespace NFramework
 			return true;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		EraseLast
+		// Description: None
+		// ----------------------------------------------------------------
 		bool EraseLast()
 		{
 			if (m_NumElements == 0)
@@ -193,7 +228,10 @@ namespace NFramework
 			return true;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		Clear
+		// Description: None
+		// ----------------------------------------------------------------
 		void Clear()
 		{
 			SafeArrayDelete(m_pData);
@@ -201,7 +239,10 @@ namespace NFramework
 			m_Capacity		= 0;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		DeleteAndClear
+		// Description: None
+		// ----------------------------------------------------------------
 		void DeleteAndClear()
 		{
 			for (int i = 0; i < m_NumElements; i++)
@@ -212,7 +253,10 @@ namespace NFramework
 			m_Capacity		= 0;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		ArrayDeleteAndClear
+		// Description: None
+		// ----------------------------------------------------------------
 		void ArrayDeleteAndClear()
 		{
 			for (int i = 0; i < m_NumElements; i++)
@@ -223,7 +267,10 @@ namespace NFramework
 			m_Capacity		= 0;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		Optimize
+		// Description: None
+		// ----------------------------------------------------------------
 		void Optimize()
 		{
 			if (m_NumElements > 0)
@@ -246,71 +293,86 @@ namespace NFramework
 				Clear();
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		SetLength
+		// Description: None
+		// ----------------------------------------------------------------
 		void SetLength(int Length)
 		{
 			Resize(Length - m_NumElements);
 		}
 
-		//
-		void SetLength(int Length, T Value)
+		// ----------------------------------------------------------------
+		// Name:		SetLength
+		// Description: None
+		// ----------------------------------------------------------------
+		void SetLength(int Length, T InitialValue)
 		{
 			Clear();
 			Resize(Length);
 
 			for (int i = 0; i < m_NumElements; i++)
-				m_pData[i] = Value;
+				m_pData[i] = InitialValue;
 		}
 
-		//
-		void Increase()
-		{
-			Resize(1);
-		}
-
-		//
-		void Decrease()
-		{
-			Resize(-1);
-		}
-
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetFirst
+		// Description: None
+		// ----------------------------------------------------------------
 		T& GetFirst()
 		{
 			return m_pData[0];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetFirst
+		// Description: None
+		// ----------------------------------------------------------------
 		const T& GetFirst() const
 		{
 			return m_pData[0];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetLast
+		// Description: None
+		// ----------------------------------------------------------------
 		T& GetLast()
 		{
 			return m_pData[m_NumElements - 1];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetLast
+		// Description: None
+		// ----------------------------------------------------------------
 		const T& GetLast() const
 		{
 			return m_pData[m_NumElements - 1];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		IsEmpty
+		// Description: None
+		// ----------------------------------------------------------------
 		bool IsEmpty() const
 		{
 			return m_NumElements == 0;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetLength
+		// Description: None
+		// ----------------------------------------------------------------
 		int GetLength() const
 		{
 			return m_NumElements;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		IsValidIndex
+		// Description: None
+		// ----------------------------------------------------------------
 		bool IsValidIndex(int Index) const
 		{
 			if (Index < 0 || Index >= m_NumElements)
@@ -319,19 +381,28 @@ namespace NFramework
 			return true;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		GetPointer
+		// Description: None
+		// ----------------------------------------------------------------
 		T* GetPointer()
 		{
 			return m_pData;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		Find
+		// Description: None
+		// ----------------------------------------------------------------
 		const T* GetPointer() const
 		{
 			return m_pData;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		Find
+		// Description: None
+		// ----------------------------------------------------------------
 		int Find(const T &v)
 		{
 			for (int i = 0; i < GetLength(); i++)
@@ -341,7 +412,10 @@ namespace NFramework
 			return -1;
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		operator =
+		// Description: None
+		// ----------------------------------------------------------------
 		void operator =(const TVector<T> &v)
 		{
 			Clear();
@@ -358,7 +432,10 @@ namespace NFramework
 				m_pData[i] = v.m_pData[i];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		operator []
+		// Description: None
+		// ----------------------------------------------------------------
 		T& operator [](int i)
 		{
 #ifdef FOO_MODE_DEBUG
@@ -368,7 +445,10 @@ namespace NFramework
 			return m_pData[i];
 		}
 
-		//
+		// ----------------------------------------------------------------
+		// Name:		operator []
+		// Description: None
+		// ----------------------------------------------------------------
 		const T& operator [](int i) const
 		{
 #ifdef FOO_MODE_DEBUG
@@ -379,6 +459,10 @@ namespace NFramework
 		}
 
 	protected:
+		// ----------------------------------------------------------------
+		// Name:		Resize
+		// Description: None
+		// ----------------------------------------------------------------
 		void Resize(intr DeltaSize)
 		{
 			int NewElementCount = m_NumElements + DeltaSize;

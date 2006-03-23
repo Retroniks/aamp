@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/math/math.h>
-#include <framework/sound/audioserver.h>
-#include <framework/sound/mixer/mixer.h>
+#include <framework/audio/audioserver.h>
+#include <framework/audio/mixer/mixer.h>
 #include "module.h"
 
 using namespace NFramework;

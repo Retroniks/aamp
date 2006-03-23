@@ -6,7 +6,7 @@
 
 #include <foo/base/math.h>
 #include <foo/base/memory.h>
-#include <framework/sound/audioserver.h>
+#include <framework/audio/audioserver.h>
 #include "module.h"
 
 using namespace NFramework;

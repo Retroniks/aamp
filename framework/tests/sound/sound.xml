@@ -19,7 +19,7 @@
 		<subproject file="{path.foolib}/ext/loader/jpeg/jpeg.xml"/>
 		<subproject file="../../framework.xml"/>
 		<subproject file="../../input/input.xml"/>
-		<subproject file="../../sound/sound.xml"/>
+		<subproject file="../../audio/audio.xml"/>
 	</set>
 
 	<set name="sourcefiles">
