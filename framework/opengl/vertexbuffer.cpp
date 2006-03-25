@@ -15,6 +15,8 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CVertexBuffer::CVertexBuffer()
 {
+	m_Mode = -1;
+	m_Primitive = -1;
 }
 
 // ----------------------------------------------------------------
@@ -43,6 +45,8 @@ void CVertexBuffer::Clear()
 // ----------------------------------------------------------------
 void CVertexBuffer::Render()
 {
+	Assert(m_Mode != -1 && m_Primitive != -1);
+
 	g_pGLDevice->VA_VertexPointer(m_VertexComponents, EFloat, m_pVertexBuffer);
 
 	// Enable States
@@ -91,7 +95,6 @@ void CVertexBuffer::Render()
 // ----------------------------------------------------------------
 void CVertexBuffer::RenderNoAttributes()
 {
-	g_pGLDevice->VA_EnableVertexArray();
 	g_pGLDevice->VA_VertexPointer(m_VertexComponents, EFloat, m_pVertexBuffer);
 
 	// Draw
@@ -99,8 +102,6 @@ void CVertexBuffer::RenderNoAttributes()
 		g_pGLDevice->VA_DrawElements(m_Primitive, EUnsignedShort, m_IndexCount, m_pIndexBuffer);
 	else
 		g_pGLDevice->VA_DrawArray(m_Primitive, m_VertexCount);
-
-	g_pGLDevice->Texture_SetClientActiveUnit(0);
 }
 
 // ----------------------------------------------------------------

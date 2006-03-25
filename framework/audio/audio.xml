@@ -1,0 +1,125 @@
+<project name="framework/sound">
+	<default action="build"/>
+
+	<workspace base="Framework">
+        <group name="Audio">
+			<file name="audioserver.h"/>
+			<file name="audioserver.cpp"/>
+			<file name="audioserver_rtaudio.cpp"/>
+			<file name="audioserver_portaudio.cpp"/>
+
+			<file name="mixer/mixer.h"/>
+			<file name="mixer/mixer.cpp"/>
+			<file name="mixer/mixereffect.h"/>
+			<file name="mixer/effects/equalizer.h"/>
+			<file name="mixer/effects/equalizer.cpp"/>
+			<file name="mixer/effects/chamberlinfilter.h"/>
+			<file name="mixer/effects/chamberlinfilter.cpp"/>
+			<file name="mixer/effects/delay.h"/>
+			<file name="mixer/effects/delay.cpp"/>
+			<file name="mixer/effects/reverb.h"/>
+			<file name="mixer/effects/reverb.cpp"/>
+			<file name="mixer/effects/chorus.h"/>
+			<file name="mixer/effects/chorus.cpp"/>
+			<file name="mixer/effects/allpassfilter.cpp"/>
+			<file name="mixer/effects/combfilter.cpp"/>
+			<file name="mixer/effects/chaineffect.h"/>
+			<file name="mixer/effects/chaineffect.cpp"/>
+
+			<file name="sample/wav.h"/>
+   			<file name="sample/sample.h"/>
+			<file name="sample/sample.cpp"/>
+			<file name="sample/memorysample.cpp"/>
+			<file name="sample/streamsample.cpp"/>
+
+   			<file name="module/module.h"/>
+			<file name="module/module.cpp"/>
+			<file name="module/module_mod.cpp"/>
+			<file name="module/module_s3m.cpp"/>
+			<file name="module/module_xm.cpp"/>
+			<file name="module/module_load.cpp"/>
+			<file name="module/module_channel.cpp"/>
+			<file name="module/module_instrument.cpp"/>
+			<file name="module/tables.h"/>
+			<file name="module/tables.cpp"/>
+		</group>
+	</workspace>
+
+	<set name="subprojects">
+		<subproject file="../utils/ogg/ogg.xml"/>
+		<subproject file="../utils/vorbis/vorbis.xml"/>
+	</set>
+
+	<set name="sourcefiles">
+		<file name="audioserver.cpp"/>
+		<file name="audioserver_rtaudio.cpp"/>
+		<file name="audioserver_portaudio.cpp"/>
+
+		<file name="mixer/mixer.cpp"/>
+		<file name="mixer/effects/equalizer.cpp"/>
+		<file name="mixer/effects/chamberlinfilter.cpp"/>
+		<file name="mixer/effects/delay.cpp"/>
+		<file name="mixer/effects/reverb.cpp"/>
+		<file name="mixer/effects/chorus.cpp"/>
+		<file name="mixer/effects/allpassfilter.cpp"/>
+		<file name="mixer/effects/combfilter.cpp"/>
+		<file name="mixer/effects/chaineffect.cpp"/>
+
+		<file name="mixer/effects/freeverb/allpass.cpp"/>
+		<file name="mixer/effects/freeverb/comb.cpp"/>
+		<file name="mixer/effects/freeverb/revmodel.cpp"/>
+
+		<file name="sample/sample.cpp"/>
+		<file name="sample/memorysample.cpp"/>
+		<file name="sample/streamsample.cpp"/>
+
+		<file name="module/module.cpp"/>
+		<file name="module/module_mod.cpp"/>
+		<file name="module/module_s3m.cpp"/>
+		<file name="module/module_xm.cpp"/>
+		<file name="module/module_load.cpp"/>
+		<file name="module/module_channel.cpp"/>
+		<file name="module/module_instrument.cpp"/>
+		<file name="module/tables.cpp"/>
+
+		<file name="portaudio/pa_lib.c"/>
+		<file name="portaudio/pa_unix.c"/>
+		<file name="portaudio/pa_unix_oss.c"/>
+		<file name="portaudio/pa_dsound.c"/>
+		<file name="portaudio/dsound_wrapper.c"/>
+
+	</set>
+
+	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
+	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
+	<setting condition="system.platform=win32" name="cxx.define.__WINDOWS_DS__"/>
+
+	<file name="touch.cpp"/>
+	<cxx name="touchobj">
+		<input>touch.cpp</input>
+		<outputdir>{path.output.objs}/audio/</outputdir>
+	</cxx>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/audio/</outputdir>
+	</cxx>
+
+	<link name="lib.audio">
+		<input>objfiles</input>
+		<output>{path.output.libs}/audio.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input>subprojects</input>
+		<input>touchobj</input>
+		<input>lib.audio</input>
+
+		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
+		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
+		<rawoutput condition="system.platform=win32">ole32.lib</rawoutput>
+		<rawoutput condition="system.platform=linux">-lpthread</rawoutput>
+		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>
+	</chain>
+</project>

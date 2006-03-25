@@ -25,7 +25,7 @@ namespace NMath
 
 						TVector4()																	{ x = y = z = w = 0;  }
 		explicit		TVector4(const TVector3<T> &v)												{ x = v.x; y = v.y; z = v.z; w = 1; }
-						TVector4(const TVector3<T> &v, T w)											{ x = v.x; y = v.y; z = v.z; w = w; }
+						TVector4(const TVector3<T> &v, T a)											{ x = v.x; y = v.y; z = v.z; w = a; }
 						TVector4(const TVector4 &v)				 									{ x = v.x; y = v.y; z = v.z; w = v.w; }
 						TVector4(T a)																{ x = a; y = a; z = a; w = a; }
 						TVector4(T a, T b, T c)														{ x = a; y = b; z = c; w = 1; }
@@ -44,9 +44,9 @@ namespace NMath
 		TVector4		operator - (const TVector4 &a)										const	{ return TVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
 
 		// Friends
-		friend TVector4 operator * (const TVector4 &a,const T &b)									{ return TVector4(a.x * b, a.y * b,a.z * b, a.w * b); }
-		friend TVector4 operator * (const T &b, const TVector4 &a)									{ return TVector4(a.x * b, a.y * b,a.z * b, a.w * b); }
-		friend TVector4 operator / (const TVector4 &a,const T &b)									{ return TVector4(a.x / b, a.y / b,a.z / b, a.w / b); }
+		friend TVector4 operator * (const TVector4 &a, const T &b)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+		friend TVector4 operator * (const T &b, const TVector4 &a)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
+		friend TVector4 operator / (const TVector4 &a, const T &b)									{ return TVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 		// Operations
 		T				Dot(const TVector3<T> &a)											const	{ return x * a.x + y * a.y + z * a.z; }

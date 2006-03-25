@@ -10,6 +10,9 @@
 #include <framework/func/string.h>
 #include <framework/audio/audioserver.h>
 #include "module.h"
+#include "tables.h"
+
+#include "commands.h"
 
 using namespace NFramework;
 
@@ -29,8 +32,6 @@ private:
 NFoo::CMime CMODFormat::ms_Mime("module/mod");
 MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
 MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
-
-extern uint16 AmigaPeriodTable[16][60];
 
 // ----------------------------------------------------------------
 // Name:		CanHandle
@@ -136,7 +137,7 @@ static void TranslateEffects(CModule::CNote &rNote)
 			break;
 
 		case 0xE:
-			switch (rNote.EffectParam0())
+			switch (rNote.GetEffectParam0())
 			{
 				case 0x0:
 					rNote.m_Effect = -1;
@@ -183,7 +184,7 @@ static void TranslateEffects(CModule::CNote &rNote)
 					break;
 
 				default:
-					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", rNote.m_Effect, rNote.EffectParam0());
+					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", rNote.m_Effect, rNote.GetEffectParam0());
 					rNote.m_Effect = -1;
 			}
 

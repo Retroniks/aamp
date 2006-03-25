@@ -245,6 +245,8 @@ namespace NFramework
 		bool						Init(int,int);
 		void						Shutdown();
 
+		void						DumpStates();
+
 		//
 		// Low-Level Operations
 		//

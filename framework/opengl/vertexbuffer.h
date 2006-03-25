@@ -65,13 +65,13 @@ namespace NFramework
 		void					SetIndexBuffer(const uint16 *_pData, int _Count);
 		void					SetVertexBuffer(const fp32 *_pData, int _Components, int _Count);
 
-		uint8					Mode()														const	{ return m_Mode; }
-		uint8					Primitive()													const	{ return m_Primitive; }
-		const fp32*				VertexBuffer()												const	{ return m_pVertexBuffer; }
+		uint8					GetMode()													const	{ return m_Mode; }
+		uint8					GetPrimitive()												const	{ return m_Primitive; }
+		const fp32*				GetVertexBuffer()											const	{ return m_pVertexBuffer; }
 
 	private:
-		uint8					m_Mode;
-		uint8					m_Primitive;
+		int8					m_Mode;
+		int8					m_Primitive;
 
 		uint32					m_IndexCount;
 		uint32					m_VertexCount;

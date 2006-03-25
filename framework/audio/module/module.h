@@ -36,7 +36,7 @@ namespace NFramework
 	};
 
 	//
-	// mod/xm Module
+	// Module Player
 	//
 	class CModule : public CMusicModule
 	{
@@ -125,9 +125,9 @@ namespace NFramework
 		public:
 			CNote() : m_Note(-1), m_iInstrument(-1), m_Effect(-1), m_ExtEffect(-1) { }
 
-			uint8						EffectParam() const { return m_EffectParam; }
-			uint8						EffectParam0() const { return m_EffectParam >> 4; }
-			uint8						EffectParam1() const { return m_EffectParam & 0xF; }
+			uint8						GetEffectParam()	const { return m_EffectParam; }
+			uint8						GetEffectParam0()	const { return m_EffectParam >> 4; }
+			uint8						GetEffectParam1()	const { return m_EffectParam & 0xF; }
 
 			int16						m_Note;
 			int16						m_iInstrument;
@@ -217,6 +217,16 @@ namespace NFramework
 		};
 
 		//
+		// Command
+		//
+		class CCommand
+		{
+		public:
+			virtual void				Init(const CNote &) pure;
+			virtual void				Update(const CNote &) pure;
+		};
+
+		//
 		// Channel
 		//
 		class CChannel
@@ -230,7 +240,9 @@ namespace NFramework
 
 			void						StopSample();
 			void						SetPeriod(int);
+			void						SetPeriodAdd(int);
 			void						SetVolume(int);
+			void						SetVolumeAdd(int);
 			void						SetPan(int);
 
 			void						ProcessNote(const CNote &);

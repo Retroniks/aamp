@@ -23,6 +23,69 @@ namespace NFramework
 		{ 0, 0, -2, 0}
 	};
 
+	struct SOpenGLState
+	{
+		const char *m_pName;
+		uint32 m_State;
+	};
+
+	// Useful OpenGL States
+	const SOpenGLState aOpenGLStates[] = {
+		"Alpha Test",				GL_ALPHA_TEST,
+		"Alpha Test Func",			GL_ALPHA_TEST_FUNC,
+		"Alpha Test Ref",			GL_ALPHA_TEST_REF,
+		"Blend",					GL_BLEND,
+		"Blend Dst",				GL_BLEND_DST,
+		"Blend Src",				GL_BLEND_SRC,
+		"Cull Face",				GL_CULL_FACE,
+		"Cull Face Mode",			GL_CULL_FACE_MODE,
+		"Current Color",			GL_CURRENT_COLOR,
+		"Current Normal",			GL_CURRENT_NORMAL,
+		"Current Tex Coords",		GL_CURRENT_TEXTURE_COORDS,
+		"Depth Clear Value",		GL_DEPTH_CLEAR_VALUE,
+		"Depth Func",				GL_DEPTH_FUNC,
+		"Depth Range",				GL_DEPTH_RANGE,
+		"Depth Writemask",			GL_DEPTH_WRITEMASK,
+		"Draw Buffer",				GL_DRAW_BUFFER,
+		"Edge Flag",				GL_EDGE_FLAG,
+		"Fog",						GL_FOG,
+		"Lighting",					GL_LIGHTING,
+		"Line Smooth",				GL_LINE_SMOOTH,
+		"Line Stipple",				GL_LINE_STIPPLE,
+		"Line Width",				GL_LINE_WIDTH,
+		"List Base",				GL_LIST_BASE,
+		"List Index",				GL_LIST_INDEX,
+		"List Mode",				GL_LIST_MODE,
+		"Maxrix Mode",				GL_MATRIX_MODE,
+		"Modelview Stack Depth",	GL_MODELVIEW_STACK_DEPTH,
+		"Normalize",				GL_NORMALIZE,
+		"Point Size",				GL_POINT_SIZE,
+		"Point Smooth",				GL_POINT_SMOOTH,
+		"Polygon Mode",				GL_POLYGON_MODE,
+		"Polygon Smooth",			GL_POLYGON_SMOOTH,
+		"Polygon Stripple",			GL_POLYGON_STIPPLE,
+		"Projection Stack Depth",	GL_PROJECTION_STACK_DEPTH,
+		"Read Buffer",				GL_READ_BUFFER,
+		"Render Mode",				GL_RENDER_MODE,
+		"Scissor Test",				GL_SCISSOR_TEST,
+		"Stencil Clear Value",		GL_STENCIL_CLEAR_VALUE,
+		"Stencil Fail",				GL_STENCIL_FAIL,
+		"Stencil Func",				GL_STENCIL_FUNC,
+		"Stencil Pass Depth Fail",	GL_STENCIL_PASS_DEPTH_FAIL,
+		"Stencil Pass Depth Pass",	GL_STENCIL_PASS_DEPTH_PASS,
+		"Stencil Ref",				GL_STENCIL_REF,
+		"Stencil Test",				GL_STENCIL_TEST,
+		"Stencil Value Mask",		GL_STENCIL_VALUE_MASK,
+		"Stencil Writemask",		GL_STENCIL_WRITEMASK,
+		"Texture 1D",				GL_TEXTURE_1D,
+		"Texture 2D",				GL_TEXTURE_2D,
+		"Texture 3D",				GL_TEXTURE_3D,
+		"Texture Cube",				GL_TEXTURE_CUBE_MAP_ARB,
+		"Texture Rect",				GL_TEXTURE_RECTANGLE_ARB,
+		"Texture Stack Depth",		GL_TEXTURE_STACK_DEPTH,
+		0x0,						0
+	};
+
 	CDevice *g_pGLDevice = 0;
 }
 
@@ -133,6 +196,21 @@ void CDevice::Shutdown()
 
 	while (m_ProgramObjects.GetLength())
 		GLSL_DeleteObject(m_ProgramObjects[0]);
+}
+
+void CDevice::DumpStates()
+{
+	fp32 Param[8];
+	SOpenGLState *pState = (SOpenGLState *)aOpenGLStates;
+
+	CLog::Write("Dumping OpenGL States:\n");
+
+	while (pState->m_pName)
+	{
+		glGetFloatv(pState->m_State, Param);
+		CLog::Write("  %s: %f\n", pState->m_pName, Param[0]);
+		pState++;
+	}
 }
 
 //

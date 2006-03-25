@@ -49,7 +49,7 @@ namespace NMath
 		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T				Sum()																const	{ return x + y + z; }
-        TVector3		SwapYZ()															const	{ return TVector3(x, z, -y); }
+//        TVector3		SwapYZ()															const	{ return TVector3(x, z, -y); }
 		TVector3		UnitProject(const TVector3 &Vector)									const	{ return Vector * Dot(Vector); }
 		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
