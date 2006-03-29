@@ -272,7 +272,7 @@ namespace NFramework
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 
-			for (Iterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
+			for (CIterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
 				InsertLast(*Iter);
 		}
 

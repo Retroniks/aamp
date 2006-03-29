@@ -12,8 +12,6 @@
 #include "module.h"
 #include "tables.h"
 
-#include "commands.h"
-
 using namespace NFramework;
 
 //

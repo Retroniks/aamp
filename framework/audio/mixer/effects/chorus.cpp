@@ -29,7 +29,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 	m_pSinTable = new uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = 255 * NFoo::abs(NFoo::sin(2 * PI * i / m_SinTableLength));
+		m_pSinTable[i] = uint8(255 * NFoo::abs(NFoo::sin(2 * PI * i / m_SinTableLength)));
 
 	// Allocate
 	m_BufferSize = CAudioServer::GetInstance().GetBufferSizeForTime( BufferLength );

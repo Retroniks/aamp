@@ -145,10 +145,10 @@ namespace NFramework
 		}
 
 		//
-		int Find(const T &_t)
+		int Find(const T &e)
 		{
-			for (int i = 0; i < Length(); i++)
-				if (m_pData[i] == _t)
+			for (int i = 0; i < GetLength(); i++)
+				if (m_pData[i] == e)
 					return i;
 
 			return -1;
