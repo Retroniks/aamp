@@ -41,7 +41,7 @@ namespace NFramework
 	private:
 		int8	m_iSelectedOutput;
 
-		int32	m_Freq, m_Q;
+		int32	m_F, m_Q;
 		int32	m_Low[2];
 		int32	m_High[2];
 		int32	m_Band[2];

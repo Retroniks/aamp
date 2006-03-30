@@ -526,7 +526,7 @@ void CDevice::SetColor(int _, int _g, int _b, int _a)
 	glColor4ub(_,_g,_b,_a);
 }
 
-void CDevice::SetColor(const ivec3 &_Color)
+void CDevice::SetColor(const vec3i &_Color)
 {
 	glColor3ub(_Color.x,_Color.y,_Color.z);
 }
@@ -546,12 +546,12 @@ void CDevice::Vertex(const vec3 &_Vertex)
 	glVertex3f(_Vertex.x,_Vertex.y,_Vertex.z);
 }
 
-void CDevice::Vertex(const ivec2 &_Vertex)
+void CDevice::Vertex(const vec2i &_Vertex)
 {
 	glVertex2i(_Vertex.x,_Vertex.y);
 }
 
-void CDevice::Vertex(const ivec3 &_Vertex)
+void CDevice::Vertex(const vec3i &_Vertex)
 {
 	glVertex3i(_Vertex.x,_Vertex.y,_Vertex.z);
 }
@@ -591,7 +591,7 @@ void CDevice::Normal(const vec3 &_Normal)
 	glNormal3f(_Normal.x,_Normal.y,_Normal.z);
 }
 
-void CDevice::TexCoord(uint8 _TextureUnit,const ivec2 &_TexCoord)
+void CDevice::TexCoord(uint8 _TextureUnit,const vec2i &_TexCoord)
 {
 	glMultiTexCoord2iARB(GL_TEXTURE0 + _TextureUnit,_TexCoord.x,_TexCoord.y);
 }

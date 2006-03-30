@@ -1,11 +1,10 @@
 // ----------------------------------------------------------------
-// File: rendertarget.cpp
+// File: framebuffer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/opengl/device.h>
-#include <framework/opengl/glew/glew.h>
 #include "framebuffer.h"
 
 using namespace NFramework;
@@ -138,5 +137,5 @@ void CFramebuffer::BindTexture()
 void CFramebuffer::Release()
 {
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-	g_pGLDevice->ResetViewport();
+	NOpenGL::ResetViewport();
 }

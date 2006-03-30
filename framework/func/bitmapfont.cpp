@@ -116,7 +116,7 @@ int CBitmapFont::StringWidth(const CString &String) const
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CBitmapFont::Bind()
+void CBitmapFont::Bind() const
 {
 	m_FontSet.Bind();
 }

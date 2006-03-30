@@ -27,9 +27,9 @@ namespace NFramework
 		void					Clear();
 		bool					Load(const char *, int, int, int, int = 0);
 
-		void					Bind();
-		void					Print(int, int, const CString &) const;
-		void					Print(int, int, const char *, ...) const;
+		void					Bind()														const;
+		void					Print(int, int, const CString &)							const;
+		void					Print(int, int, const char *, ...)							const;
 
 		int						StringWidth(const CString &)								const;
 		int						CharWidth()													const	{ return m_CharWidth; }

@@ -110,13 +110,13 @@
         <file name="math/convexpolygon.cpp"/>
         <file name="math/ray.cpp"/>
 
+        <file name="opengl/opengl.cpp"/>
 		<file name="opengl/device.cpp"/>
 		<file name="opengl/occlusion_query.cpp"/>
 		<file name="opengl/texture.cpp"/>
 		<file name="opengl/animatedtexture.cpp"/>
 		<file name="opengl/shader.cpp"/>
 		<file name="opengl/vertexbuffer.cpp"/>
-		<file name="opengl/framebuffer.cpp"/>
 		<file name="opengl/glew/glew.c"/>
 	</set>
 

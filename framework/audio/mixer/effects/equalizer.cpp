@@ -18,10 +18,10 @@ CEqualizer::CEqualizer()
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i].SetOutput(CChamberlinFilter::EOutput_Band);
+		m_aBand[i].SetOutput(CStateFilter::EOutput_Band);
 		m_aBand[i].SetCutOffFrequency(aBandFreqs[i]);
 
-		m_aBandLevel[i] = 0;
+		m_aBandGain[i] = 0;
 	}
 }
 
@@ -33,7 +33,7 @@ void CEqualizer::SetBandLevel(int Index, int Level)
 {
 	Assert(Index >= 0 && Index < 10);
 
-	m_aBandLevel[Index] = Level;
+	m_aBandGain[Index] = Level;
 }
 
 // ----------------------------------------------------------------
@@ -58,7 +58,7 @@ void CEqualizer::Process(int32 Input, int32 &rOutput)
 	for (int i = 0; i < 10; i++)
 	{
 		m_aBand[i].Process(Input, FilterOutput);
-		EqOutput += m_aBandLevel[i] * FilterOutput >> 8;
+		EqOutput += m_aBandGain[i] * FilterOutput >> 8;
 	}	
 
 	rOutput = Input + EqOutput;
@@ -78,8 +78,8 @@ void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOu
 	for (int i = 0; i < 10; i++)
 	{
 		m_aBand[i].Process(InputL, InputR, FilterOutput[0], FilterOutput[1]);
-		rOutputL += m_aBandLevel[i] * FilterOutput[0] >> 8;
-		rOutputR += m_aBandLevel[i] * FilterOutput[1] >> 8;
+		rOutputL += m_aBandGain[i] * FilterOutput[0] >> 8;
+		rOutputR += m_aBandGain[i] * FilterOutput[1] >> 8;
 	}	
 }
 
