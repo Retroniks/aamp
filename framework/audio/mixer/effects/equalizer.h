@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_EQUALIZER
 #define FRAMEWORK_AUDIO_EQUALIZER
 
-#include "chamberlinfilter.h"
+#include "statefilter.h"
 
 namespace NFramework
 {
@@ -27,8 +27,8 @@ namespace NFramework
 		void	SetBandLevel(int Index, int Level);
 
 	private:
-		int16	m_aBandLevel[10]; // -256 - 256
-		CChamberlinFilter m_aBand[10];
+		int16	m_aBandGain[10]; // -256 - 256
+		CStateFilter m_aBand[10];
 	};
 }
 

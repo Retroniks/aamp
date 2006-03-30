@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: chamberlinfilter.h
+// File: statefilter.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -12,9 +12,9 @@
 namespace NFramework
 {
 	//
-	// Chamberlin Filter
+	// State Filter
 	//
-	class CChamberlinFilter  : public CMixerEffect
+	class CStateFilter  : public CMixerEffect
 	{
 	public:
 		enum EOutput
@@ -25,9 +25,9 @@ namespace NFramework
 			EOutput_Notch
 		};
 
-		CChamberlinFilter();
-		CChamberlinFilter(fp32, EOutput);
-		~CChamberlinFilter();
+		CStateFilter();
+		CStateFilter(fp32, EOutput);
+		~CStateFilter();
 
 		void	Reset();
 		void	Process(int32 Input, int32 &rOutput);
@@ -36,11 +36,12 @@ namespace NFramework
 
 		void	SetOutput(EOutput);
 		void	SetCutOffFrequency(fp32);
+		void	SetResonance(fp32);
 
 	private:
 		int8	m_iSelectedOutput;
 
-		int32	f;
+		int32	m_Freq, m_Q;
 		int32	m_Low[2];
 		int32	m_High[2];
 		int32	m_Band[2];
