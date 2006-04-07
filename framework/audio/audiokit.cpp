@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: audioserver.cpp
+// File: audiokit.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,17 +8,17 @@
 
 #include <foo/base/memory.h>
 #include "mixer/mixereffect.h"
-#include "audioserver.h"
+#include "audiokit.h"
 
 using namespace NFramework;
 
-CAudioServer* CAudioServer::ms_pInstance = 0x0;
+CAudioKit* CAudioKit::ms_pInstance = 0x0;
 
 // ----------------------------------------------------------------
 // Name:		SetPostEffect
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer::SetPostEffect(CMixerEffect *pEffect)
+void CAudioKit::SetPostEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = pEffect;
@@ -29,7 +29,7 @@ void CAudioServer::SetPostEffect(CMixerEffect *pEffect)
 // Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
-CMixerChunk* CAudioServer::AllocateVoices(int n)
+CMixerChunk* CAudioKit::AllocateVoices(int n)
 {
 	CMixerChunk *pChunk = new CMixerChunk(n);
 
@@ -42,7 +42,7 @@ CMixerChunk* CAudioServer::AllocateVoices(int n)
 // Name:		ReleaseVoices
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer::ReleaseVoices(CMixerChunk *pMixerChunk)
+bool CAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
 {
 	int i = m_MixerChunks.Find(pMixerChunk);
 
@@ -61,7 +61,7 @@ bool CAudioServer::ReleaseVoices(CMixerChunk *pMixerChunk)
 // Name:		AttachModule
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer::AttachModule(CMusicModule *pModule)
+void CAudioKit::AttachModule(CMusicModule *pModule)
 {
 	if (m_Started && pModule && pModule->IsReady())
 	{
@@ -74,7 +74,7 @@ void CAudioServer::AttachModule(CMusicModule *pModule)
 // Name:		GetNumVoices
 // Description: None
 // ----------------------------------------------------------------
-int CAudioServer::GetNumVoices() const
+int CAudioKit::GetNumVoices() const
 {
 	int n = 0;
 
@@ -90,7 +90,7 @@ int CAudioServer::GetNumVoices() const
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer::MixerCallback(int16 *pOutput, uint32 Samples)
+void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
 {
 	static int32 TimeCounter;
 
@@ -100,9 +100,9 @@ void CAudioServer::MixerCallback(int16 *pOutput, uint32 Samples)
 		// Some Sample Rate -> BPM Conversion
 		TimeCounter += Samples * m_pModule->GetBPM() << 1;
 
-		if (TimeCounter >= m_SoundFormat.m_SampleRate * 5)
+		if (TimeCounter >= m_Format.m_SampleRate * 5)
 		{
-			TimeCounter -= m_SoundFormat.m_SampleRate * 5;
+			TimeCounter -= m_Format.m_SampleRate * 5;
 			m_pModule->Player();
 		}
 	}
@@ -110,39 +110,39 @@ void CAudioServer::MixerCallback(int16 *pOutput, uint32 Samples)
 	int32 *pMixBuffer = m_MixBuffer.GetPointer();
 
 	// Make silence
-	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_SoundFormat.m_BufferSize);
+	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_Format.m_BufferSize);
 
 	// Mix voices
 	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_SoundFormat.m_BufferSize, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_Format.m_BufferSize, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 	{
-		if (m_SoundFormat.m_FormatChannels == 1)
+		if (m_Format.m_FormatChannels == 1)
 		{
-			for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
+			for (int i = 0; i < m_Format.m_BufferSize; i++)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
 			}
 		}
 		else
 		{
-			for (int i = 0; i < m_SoundFormat.m_BufferSize; i += 2)
+			for (int i = 0; i < m_Format.m_BufferSize; i += 2)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixerVolume, -0x8000, 0x7FFF));
-				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixerVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixVolume, -0x8000, 0x7FFF));
 			}
 		}
 	}
 	else
-		for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
+		for (int i = 0; i < m_Format.m_BufferSize; i++)
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixVolume, -0x8000, 0x7FFF));
 #else
-	for (int i = 0; i < m_SoundFormat.m_BufferSize; i++)
-		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixerVolume, -0x8000, 0x7FFF));
+	for (int i = 0; i < m_Format.m_BufferSize; i++)
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixVolume, -0x8000, 0x7FFF));
 #endif
 }

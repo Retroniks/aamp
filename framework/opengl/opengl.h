@@ -17,9 +17,9 @@ namespace NOpenGL
 	{
 		EFlag_Fullscreen						= 1,
 
-		EColorBuffer							= 0x00004000,
-		EDepthBuffer							= 0x00000100,
-		EStencilBuffer							= 0x00000400,
+		EColorBuffer							= 0x4000,
+		EDepthBuffer							= 0x0100,
+		EStencilBuffer							= 0x0400,
 
 		EPolygonMode_Point						= 0x1B00,
 		EPolygonMode_Line						= 0x1B01,
@@ -51,6 +51,9 @@ namespace NOpenGL
 	bool	Initialize(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
 	bool	Finalize();
 
+	int		GetScreenWidth();
+	int		GetScreenHeight();
+
 	//
 	void	ClearBuffers(int);
 	void	SwapBuffers();
@@ -68,10 +71,11 @@ namespace NOpenGL
 
 	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
 	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 InvAspectRatio);
+	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
 	void	LoadOrthoProjection();
 	void	LoadOrthoProjection(fp32 x, fp32 y, fp32 w, fp32 h);
+	void	LoadPickMatrix(int x, int y, int w, int h);
 
 	void	PushTransform();
 	void	PushProjection();
@@ -79,9 +83,11 @@ namespace NOpenGL
 	void	PopProjection();
 
 	// States
+	void	SetRenderMode(int);
+
 	void	SetColor(const vec3 &);
-	void	SetColor(const vec3i &);
-	void	SetColor(const vec3ub &);
+	void	SetColor(const ivec3 &);
+	void	SetColor(const ubvec3 &);
 	void	SetColor(fp32, fp32, fp32);
 	void	SetColor(fp32, fp32, fp32, fp32);
 	void	SetColor(int, int, int);
@@ -115,14 +121,27 @@ namespace NOpenGL
 	void	SetViewport(int x, int y, int w, int h);
 	void	ResetViewport();
 
+	void	EnableScissorTest(int x0, int y0, int x1, int y1);
+	void	DisableScissorTest();
+		
 	void	EnableLineStipple(int Factor, uint16 Pattern);
 	void	DisableLineStipple();
 
+	// Selection
+	void	BeginSelection(uintr BufferSize, uintr *pBuffer);
+	int		EndSelection();
+	void	LoadName(int);
+
 	// Handy Functions
+	//  2D
+	void	QuickDrawRect(int x0, int y0, int x1, int y2);
+	void	QuickDrawRect(int x0, int y0, int x1, int y2, int u0, int v0, int u1, int v1);
+	void	QuickDrawLine(int x0, int y0, int x1, int y2);
+
+	//  3D
 	void	QuickDrawTri();
 	void	QuickDrawQuad(const vec2 aVertices[4], const vec2 aUV[4]);
-	void	QuickDrawQuad(const vec2i aVertices[4], const vec2 aUV[4]);
-	void	QuickDrawLine();
+	void	QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4]);
 }
 
 #endif

@@ -86,15 +86,13 @@ namespace NFramework
 		~CConfigReader();
 
 		void						Clear();
-		bool						Read(const CString &);
+		bool						Read(NFoo::CInputStream &);
 
 	private:
 		void						ReportError(const CString &);
-		int							GetToken(CString &);
+		int							GetToken(NFoo::CInputStream &, CString &);
 
 		uint32						m_CurrentLine;
-		CString						m_Filename;
-		NFoo::CFileReader			m_File;
 	};
 
 }

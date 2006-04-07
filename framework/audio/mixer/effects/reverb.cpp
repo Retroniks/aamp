@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "reverb.h"
 
 using namespace NFramework;

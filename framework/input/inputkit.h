@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: inputserver.h
+// File: inputkit.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_INPUTSERVER
-#define FRAMEWORK_INPUTSERVER
+#ifndef FRAMEWORK_INPUTKIT
+#define FRAMEWORK_INPUTKIT
 
 #include <foo/func/classregistry.h>
 
@@ -64,9 +64,9 @@ namespace NFramework
 	};
 
 	//
-	// Abstract Input Server
+	// Abstract Input Kit
 	//
-	class IInputServer : public NFoo::NClassRegistry::CClass
+	class CInputKit : public NFoo::NClassRegistry::CClass
 	{
 	public:
 		//
@@ -80,6 +80,7 @@ namespace NFramework
 			virtual bool			IsButtonDown(uint8 Button)								const	pure;
 			virtual bool			IsButtonPressed(uint8 Button)							const	pure;
 			virtual bool			IsButtonReleased(uint8 Button)							const	pure;
+			virtual bool			HasMoved()												const	pure;
 		};
 
 		//
@@ -95,17 +96,17 @@ namespace NFramework
 			virtual bool			IsAsciiKeyReleased(uint8 Key)							const	pure;
 		};
 
-		IInputServer() : m_Started(false)															{ ms_pInstance = this; }
-		virtual ~IInputServer()																		{ ms_pInstance = 0x0; }
+		CInputKit() : m_Started(false)																{ ms_pInstance = this; }
+		virtual ~CInputKit()																		{ ms_pInstance = 0x0; }
 
-		virtual bool				Start()															pure;
-		virtual bool				Halt()															pure;
+		virtual bool				Initialize()													pure;
+		virtual bool				Finalize()														pure;
 		virtual void				Update()														pure;
 
 		virtual const CMouse&		GetMouse()												const	{ return *m_pMouse; }
 		virtual const CKeyboard&	GetKeyboard()											const	{ return *m_pKeyboard; }
-		static IInputServer&		GetInstance()													{ return *ms_pInstance; }
-		static IInputServer*		Create()														{ return (IInputServer*)NFoo::NClassRegistry::CreateByTag("framework/inputserver"); }
+		static CInputKit&			GetInstance()													{ return *ms_pInstance; }
+		static CInputKit*			Create()														{ return (CInputKit*)NFoo::NClassRegistry::CreateByTag("framework/inputserver"); }
 
 	protected:
 		bool						m_Started;
@@ -113,7 +114,7 @@ namespace NFramework
 		CKeyboard*					m_pKeyboard;
 
 	private:
-		static IInputServer*		ms_pInstance;
+		static CInputKit*			ms_pInstance;
 	};
 }
 

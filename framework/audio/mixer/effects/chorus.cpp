@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "chorus.h"
 
 using namespace NFramework;
@@ -24,7 +24,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 
 	// Create Sin Table
 	m_SinTableIndex = 0;
-	m_SinTableLength = CAudioServer::GetInstance().GetBufferSizeForTime( Rate );
+	m_SinTableLength = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Rate );
 	m_SinStereoSeparation = m_SinTableLength >> 2;
 	m_pSinTable = new uint8 [m_SinTableLength];
 
@@ -32,10 +32,10 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 		m_pSinTable[i] = uint8(255 * NFoo::abs(NFoo::sin(2 * PI * i / m_SinTableLength)));
 
 	// Allocate
-	m_BufferSize = CAudioServer::GetInstance().GetBufferSizeForTime( BufferLength );
-	m_BufferDepth = CAudioServer::GetInstance().GetBufferSizeForTime( Depth );
+	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)BufferLength );
+	m_BufferDepth = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Depth );
 
-	if (CAudioServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
+	if (CAudioKit::GetInstance().GetFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

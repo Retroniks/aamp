@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: audioserver_rtaudio.cpp
+// File: audiokit_rtaudio.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -11,30 +11,30 @@
 #include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
-#include "audioserver.h"
+#include "audiokit.h"
 
 using namespace NFramework;
 
 //
 // Sound Server using RtAudio
 //
-class CAudioServer_RtAudio : public CAudioServer
+class CAudioKit_RtAudio : public CAudioKit
 {
 public:
-	CAudioServer_RtAudio();
-	~CAudioServer_RtAudio();
+	CAudioKit_RtAudio();
+	~CAudioKit_RtAudio();
 
-	bool					Start(int, int, int);
-	bool					Halt();
+	bool		Initialize(int, int, int);
+	bool		Finalize();
 
-	int						GetNumVoices() const;
-	fp32					GetCPULoad() const;
+	int			GetNumVoices() const;
+	fp32		GetCPULoad() const;
 
-	void					InitMixer();
+	void		InitMixer();
 
-	RtAudio*				m_pAudio;
+	RtAudio*	m_pAudio;
 };
-//MACRO_REGISTER_CLASS(CAudioServer_RtAudio, "framework/audioserver");
+//MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -42,7 +42,7 @@ public:
 // ----------------------------------------------------------------
 static int Callback(char *pOutputBuffer, int Samples, void *)
 {
-	CAudioServer::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
 
     return 0;
 }
@@ -51,7 +51,7 @@ static int Callback(char *pOutputBuffer, int Samples, void *)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAudioServer_RtAudio::CAudioServer_RtAudio()
+CAudioKit_RtAudio::CAudioKit_RtAudio()
 {
 	m_pAudio = 0x0;
 	m_pModule = 0x0;
@@ -66,44 +66,44 @@ CAudioServer_RtAudio::CAudioServer_RtAudio()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CAudioServer_RtAudio::~CAudioServer_RtAudio()
+CAudioKit_RtAudio::~CAudioKit_RtAudio()
 {
-	Halt();
+	Finalize();
 }
 
 // ----------------------------------------------------------------
 // Name:		InitMixer
 // Description: None
 // ----------------------------------------------------------------
-void CAudioServer_RtAudio::InitMixer()
+void CAudioKit_RtAudio::InitMixer()
 {
-	m_MixBuffer.SetLength(m_SoundFormat.m_BufferSize, 0);
+	m_MixBuffer.SetLength(m_Format.m_BufferSize, 0);
 
-	m_Mixer.Init(m_SoundFormat.m_SampleRate, m_SoundFormat.m_FormatChannels);
-	m_MixerVolume = 2;
+	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_FormatChannels);
+	m_MixVolume = 2;
 }
 
 // ----------------------------------------------------------------
-// Name:		Start
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int BufferSize)
 {
 	if (m_Started)
 	{
 		CLog::Write("Sound Server already started. Halting...\n");
-		Halt();
+		Finalize();
 	}
 
 	CLog::Write("Starting Sound Server\n");
 	CLog::Write("  Initializing...\n");
 
-	m_SoundFormat.m_SampleRate = SampleRate;
+	m_Format.m_SampleRate = SampleRate;
 
 	if (FormatChannels == 1)
-		m_SoundFormat.m_FormatChannels = 1;
+		m_Format.m_FormatChannels = 1;
 	else if (FormatChannels == 2)
-		m_SoundFormat.m_FormatChannels = 2;
+		m_Format.m_FormatChannels = 2;
 	else
 		return false;
 
@@ -112,7 +112,7 @@ bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 	// Initialize RtAudio
 	try
 	{
-		m_pAudio = new RtAudio(0, m_SoundFormat.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 16);
+		m_pAudio = new RtAudio(0, m_Format.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 16);
 	}
 	catch (...)
 	{
@@ -121,7 +121,7 @@ bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 		return false;
 	}
 
-	m_SoundFormat.m_BufferSize = RealBufferSize * m_SoundFormat.m_FormatChannels;
+	m_Format.m_BufferSize = RealBufferSize * m_Format.m_FormatChannels;
 
 	// Open Stream
 	try
@@ -147,10 +147,10 @@ bool CAudioServer_RtAudio::Start(int SampleRate, int FormatChannels, int BufferS
 }
 
 // ----------------------------------------------------------------
-// Name:		Halt
+// Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioServer_RtAudio::Halt()
+bool CAudioKit_RtAudio::Finalize()
 {
 	if (m_Started == false)
 		return false;
@@ -171,7 +171,7 @@ bool CAudioServer_RtAudio::Halt()
 // Name:		GetCPULoad
 // Description: None
 // ----------------------------------------------------------------
-fp32 CAudioServer_RtAudio::GetCPULoad() const
+fp32 CAudioKit_RtAudio::GetCPULoad() const
 {
 	return -1;
 }

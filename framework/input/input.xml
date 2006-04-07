@@ -3,13 +3,13 @@
 
 	<workspace base="Framework">
         <group name="Input">
-			<file name="inputserver.h"/>
-			<file name="inputserver_foolib.cpp"/>
+			<file name="inputkit.h"/>
+			<file name="inputkit_foolib.cpp"/>
 		</group>
 	</workspace>
 
 	<set name="sourcefiles">
-		<file name="inputserver_foolib.cpp"/>
+		<file name="inputkit_foolib.cpp"/>
 	</set>
 
 	<file name="touch.cpp"/>

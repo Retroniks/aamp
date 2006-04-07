@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include <framework/audio/mixer/mixer.h>
 #include "module.h"
 
@@ -39,7 +39,7 @@ void CModule::AllocateChannels(int Num)
 {
 	m_Channels.SetLength(Num);
 
-	m_pMixerVoices = CAudioServer::GetInstance().AllocateVoices(Num);
+	m_pMixerVoices = CAudioKit::GetInstance().AllocateVoices(Num);
 
 	for (int i = 0; i < Num; i++)
 		m_Channels[i].Init(this, &m_pMixerVoices->GetVoice(i));

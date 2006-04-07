@@ -104,10 +104,10 @@ void CBitmapFont::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		StringWidth
+// Name:		GetStringWidth
 // Description: None
 // ----------------------------------------------------------------
-int CBitmapFont::StringWidth(const CString &String) const
+int CBitmapFont::GetStringWidth(const CString &String) const
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }

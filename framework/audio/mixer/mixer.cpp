@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/math/math.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "mixereffect.h"
 #include "mixer.h"
 
@@ -362,7 +362,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
-//	m_Speed = (int64(SampleRate) << FracBits) / CAudioServer::GetInstance().GetSoundFormat().m_SampleRate;
+//	m_Speed = (int64(SampleRate) << FracBits) / CAudioKit::GetInstance().GetFormat().m_SampleRate;
 	m_Speed = SampleRate * g_SampleRateFactor >> RateBits; // Hack to avoid division
 }
 
@@ -576,7 +576,7 @@ int CMixerChunk::GetFreeVoice()
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
 	g_SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	g_StereoOutput = CAudioServer::GetInstance().GetSoundFormat().m_FormatChannels == 2;
+	g_StereoOutput = CAudioKit::GetInstance().GetFormat().m_FormatChannels == 2;
 
 	switch (FormatChannels)
 	{

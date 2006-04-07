@@ -6,7 +6,7 @@
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
-#include <framework/input/inputserver.h>
+#include <framework/input/inputkit.h>
 #include <framework/opengl/device.h>
 #include <framework/math/math.h>
 #include "camera.h"
@@ -114,8 +114,8 @@ void CCamera::SetViewByMouse(float MouseSens)
 {
 	static int16 DeltaX, DeltaY;
 
-	DeltaX = IInputServer::GetInstance().GetMouse().GetMovementX();
-	DeltaY = IInputServer::GetInstance().GetMouse().GetMovementY();
+	DeltaX = CInputKit::GetInstance().GetMouse().GetMovementX();
+	DeltaY = CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	if (DeltaX == 0 && DeltaY == 0)
 		return;

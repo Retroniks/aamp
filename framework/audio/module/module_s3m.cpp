@@ -7,7 +7,7 @@
 #include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "module.h"
 
 using namespace NFramework;

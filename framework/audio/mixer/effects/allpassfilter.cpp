@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/memory.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "reverb.h"
 
 using namespace NFramework;
@@ -39,9 +39,9 @@ CAllPassFilter::~CAllPassFilter()
 // ----------------------------------------------------------------
 void CAllPassFilter::AllocateBuffers(fp32 ms)
 {
-	m_BufferSize = CAudioServer::GetInstance().GetBufferSizeForTime(ms);
+	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime(ms);
 
-	if (CAudioServer::GetInstance().GetSoundFormat().m_FormatChannels == 1)
+	if (CAudioKit::GetInstance().GetFormat().m_FormatChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;

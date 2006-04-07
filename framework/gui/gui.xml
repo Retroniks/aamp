@@ -1,0 +1,42 @@
+<project name="framework/gui">
+	<default action="build"/>
+
+	<workspace base="Framework">
+        <group name="GUI">
+			<file name="gui.h"/>
+			<file name="gui.cpp"/>
+			<file name="skin.h"/>
+			<file name="skin.cpp"/>
+			<file name="button.cpp"/>
+			<file name="arrowbutton.cpp"/>
+			<file name="listview.cpp"/>
+			<file name="scrollbar.cpp"/>
+			<file name="levelcontrol.cpp"/>
+		</group>
+	</workspace>
+
+	<set name="sourcefiles">
+		<file name="gui.cpp"/>
+		<file name="skin.cpp"/>
+		<file name="button.cpp"/>
+		<file name="arrowbutton.cpp"/>
+		<file name="listview.cpp"/>
+		<file name="scrollbar.cpp"/>
+		<file name="levelcontrol.cpp"/>
+	</set>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/gui/</outputdir>
+	</cxx>
+
+	<link name="lib.gui">
+		<input>objfiles</input>
+		<output>{path.output.libs}/gui.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input>lib.gui</input>
+	</chain>
+</project>

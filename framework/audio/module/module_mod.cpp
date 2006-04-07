@@ -8,7 +8,7 @@
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/func/string.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "module.h"
 #include "tables.h"
 

@@ -7,7 +7,7 @@
 
 #include <foo/base/memory.h>
 #include <foo/base/math.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include "statefilter.h"
 
 using namespace NFramework;
@@ -72,7 +72,7 @@ void CStateFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = CAudioServer::GetInstance().GetSoundFormat().m_SampleRate;
+	int32 SampleRate = CAudioKit::GetInstance().GetFormat().m_SampleRate;
 
 #ifdef DOUBLE_SAMPLED
 	SampleRate <<= 1;

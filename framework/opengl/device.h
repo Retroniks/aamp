@@ -260,11 +260,11 @@ namespace NFramework
 		void						SetColor(int,int,int,int);
 		void						SetColor(fp32,fp32,fp32);
 		void						SetColor(fp32,fp32,fp32,fp32);
-		void						SetColor(const vec3i &);
+		void						SetColor(const ivec3 &);
 		void						SetColor(const vec3 &);
 
-		void						Vertex(const vec2i &);
-		void						Vertex(const vec3i &);
+		void						Vertex(const ivec2 &);
+		void						Vertex(const ivec3 &);
 		void						Vertex(const vec2 &);
 		void						Vertex(const vec3 &);
 		void						Vertex(int,int);
@@ -276,7 +276,7 @@ namespace NFramework
 
 		void						Normal(const vec3 &);
 
-		void						TexCoord(uint8,const vec2i &);
+		void						TexCoord(uint8,const ivec2 &);
 		void						TexCoord(uint8,const vec2 &);
 		void						TexCoord(uint8,const vec3 &);
 		void						TexCoord(uint8,const vec4 &);

@@ -80,8 +80,8 @@ namespace NMath
 
 // GLSL Compatibility
 typedef NMath::TVector2<fp32>	vec2;
-typedef NMath::TVector2<int32>	vec2i;
-typedef NMath::TVector2<int8>	vec2b;
-typedef NMath::TVector2<uint8>	vec2ub;
+typedef NMath::TVector2<int32>	ivec2;
+typedef NMath::TVector2<int8>	bvec2;
+typedef NMath::TVector2<uint8>	ubvec2;
 
 #endif

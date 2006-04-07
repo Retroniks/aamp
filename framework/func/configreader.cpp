@@ -53,14 +53,13 @@ void CConfigReader::Clear()
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfigReader::Read(const CString &Filename)
+bool CConfigReader::Read(NFoo::CInputStream &Stream)
 {
 	// Open
-	if (!m_File.Open(Filename.GetPointer()))
+	if (!Stream.IsReady())
 		return false;
 
-	m_Filename = Filename;
-	m_CurrentLine = 1;
+	NFoo::CBlockReader Reader = NFoo::CBlockReader(Stream);
 
 	TVector<CConfigSection*> SectionStack;
 	CString TokenString;
@@ -68,11 +67,13 @@ bool CConfigReader::Read(const CString &Filename)
 	int ExpectedTokens = EToken_Identifier;
 	int PreviousToken = -1;
 
-	SectionStack.InsertLast(this);
+    SectionStack.InsertLast(this);
 
-	while (!m_File.EndOfStream())
+	m_CurrentLine = 1;
+
+	while (!Reader.EndOfStream())
 	{
-		int Token = GetToken(TokenString);
+		int Token = GetToken(Reader, TokenString);
 
 		if (!(ExpectedTokens & Token))
 		{
@@ -120,8 +121,6 @@ bool CConfigReader::Read(const CString &Filename)
 		PreviousToken = Token;
 	}
 
-	m_File.Close();
-
 	return true;
 }
 
@@ -131,14 +130,14 @@ bool CConfigReader::Read(const CString &Filename)
 // ----------------------------------------------------------------
 void CConfigReader::ReportError(const CString &Msg)
 {
-	CLog::Write((m_Filename + CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
+	CLog::Write((CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
 }
 
 // ----------------------------------------------------------------
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CConfigReader::GetToken(CString &rString)
+int CConfigReader::GetToken(NFoo::CInputStream &Reader, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
@@ -160,10 +159,10 @@ int CConfigReader::GetToken(CString &rString)
 		// Read a new line?
 		while (Index >= Line.GetLength())
 		{
-			if (m_File.EndOfStream())
+			if (Reader.EndOfStream())
 				return -1;
 
-			ReadLine(m_File, Line);
+			ReadLine(Reader, Line);
 			Index = 0;
 			m_CurrentLine++;
 

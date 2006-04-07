@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: inputserver_foolib.cpp
+// File: inputkit_foolib.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -10,14 +10,14 @@
 #include <foo/ext/input/keyboard.h>
 #include <framework/base/log.h>
 #include <framework/func/timer.h>
-#include "inputserver.h"
+#include "inputkit.h"
 
 using namespace NFramework;
 
 //
 // Foolib Mouse
 //
-class CMouse_Foolib : public IInputServer::CMouse
+class CMouse_Foolib : public CInputKit::CMouse
 {
 public:
 	int		GetMovementX()									const	{ return m_MovementX; }
@@ -25,8 +25,8 @@ public:
 	bool	IsButtonDown(uint8 Button)						const	{ return NFoo::CInput::GetMouse().IsButtonPressed(Button); }
 	bool	IsButtonPressed(uint8 Button)					const	{ return m_aButtonFlags[Button] & 1; }
 	bool	IsButtonReleased(uint8 Button)					const	{ return m_aButtonFlags[Button] & 2; }
+	bool	HasMoved()										const	{ return m_MovementX != 0 || m_MovementY != 0; }
 
-//	bool	m_Repeating;
 	uint8	m_aButtonFlags[3];
 	int16	m_MovementX;
 	int16	m_MovementY;
@@ -35,7 +35,7 @@ public:
 //
 // Foolib Keyboard
 //
-class CKeyboard_Foolib : public IInputServer::CKeyboard
+class CKeyboard_Foolib : public CInputKit::CKeyboard
 {
 public:
 	bool	IsKeyDown(uint8 Key)							const	{ return NFoo::CInput::GetKeyboard().IsButtonPressed(Key); }
@@ -48,15 +48,15 @@ public:
 };
 
 //
-// Foolib Input Server
+// Foolib Input Kit
 //
-class CInputServer_Foolib : public IInputServer
+class CInputKit_Foolib : public CInputKit
 {
 public:
-	~CInputServer_Foolib() { Halt(); }
+	~CInputKit_Foolib() { Finalize(); }
 
-	bool	Start();
-	bool	Halt();
+	bool	Initialize();
+	bool	Finalize();
 	void	Update();
 
 private:
@@ -67,15 +67,15 @@ private:
 	CMouse_Foolib*		m_pFooMouse;
 	CKeyboard_Foolib*	m_pFooKeyboard;
 };
-MACRO_REGISTER_CLASS(CInputServer_Foolib, "framework/inputserver");
+MACRO_REGISTER_CLASS(CInputKit_Foolib, "framework/inputserver");
 
-IInputServer* IInputServer::ms_pInstance = 0x0;
+CInputKit* CInputKit::ms_pInstance = 0x0;
 
 // ----------------------------------------------------------------
-// Name:		Start
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CInputServer_Foolib::Start()
+bool CInputKit_Foolib::Initialize()
 {
 	CLog::Write("Starting Input Server\n");
 
@@ -95,10 +95,10 @@ bool CInputServer_Foolib::Start()
 }
 
 // ----------------------------------------------------------------
-// Name:		Halt
+// Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-bool CInputServer_Foolib::Halt()
+bool CInputKit_Foolib::Finalize()
 {
 	if (!m_Started)
 		return false;
@@ -119,7 +119,7 @@ bool CInputServer_Foolib::Halt()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CInputServer_Foolib::Update()
+void CInputKit_Foolib::Update()
 {
 	// Keyboard
 	NFoo::MemorySet(m_pFooKeyboard->m_aKeyFlags, 0, 256);

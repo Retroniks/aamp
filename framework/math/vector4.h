@@ -110,6 +110,6 @@ namespace NMath
 
 // GLSL Compatibility
 typedef NMath::TVector4<fp32>	vec4;
-typedef NMath::TVector4<int32>	vec4i;
+typedef NMath::TVector4<int32>	ivec4;
 
 #endif

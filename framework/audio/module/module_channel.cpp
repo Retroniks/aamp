@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/math/math.h>
-#include <framework/audio/audioserver.h>
+#include <framework/audio/audiokit.h>
 #include <framework/audio/mixer/mixer.h>
 #include "module.h"
 #include "tables.h"

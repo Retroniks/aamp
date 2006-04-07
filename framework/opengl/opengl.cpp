@@ -73,6 +73,24 @@ void NOpenGL::SwapBuffers()
 }
 
 // ----------------------------------------------------------------
+// Name:		GetScreenWidth
+// Description: None
+// ----------------------------------------------------------------
+int NOpenGL::GetScreenWidth()
+{
+	return g_Width;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetScreenHeight
+// Description: None
+// ----------------------------------------------------------------
+int NOpenGL::GetScreenHeight()
+{
+	return g_Height;
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
@@ -97,19 +115,20 @@ void NOpenGL::LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, f
 // Name:		LoadInfPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
+void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
-	LoadInfPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Height / (fp32)g_Width);
+	LoadInfPerspectiveProjection(FOV, NearClip, (fp32)g_Height / (fp32)g_Width);
 }
 
 // ----------------------------------------------------------------
 // Name:		LoadInfPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 InvAspectRatio)
+void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
 	fp32 f = 1.0f / NFoo::tan(FOV * PI / (180 * 2));
 
+	g_InfProjectionMaxtrix[3][2] = -NearClip;
 	g_InfProjectionMaxtrix[0][0] = f * InvAspectRatio;
 	g_InfProjectionMaxtrix[1][1] = f;
 
@@ -139,7 +158,75 @@ void NOpenGL::LoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
 	glMatrixMode(GL_MODELVIEW);
 }
 
-void NOpenGL::QuickDrawQuad(const vec2i aVertices[4], const vec2 aUV[4])
+// ----------------------------------------------------------------
+// Name:		LoadPickMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::LoadPickMatrix(int x, int y, int w, int h)
+{
+	fp32 ProjMatrix[16];
+	int Viewport[4];
+
+	glGetFloatv(GL_PROJECTION_MATRIX, ProjMatrix);
+	glGetIntegerv(GL_VIEWPORT, Viewport);
+
+	glMatrixMode(GL_PROJECTION);	
+	glPushMatrix();
+	glLoadIdentity();
+	gluPickMatrix(x, Viewport[3] - y, w, h, Viewport);
+	glMultMatrixf(ProjMatrix);
+	glMatrixMode(GL_MODELVIEW);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawRect
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1)
+{
+	glBegin(GL_QUADS);
+	glVertex2i(x0, y0);
+	glVertex2i(x0, y1);
+	glVertex2i(x1, y1);
+	glVertex2i(x1, y0);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawRect
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1)
+{
+	glBegin(GL_QUADS);
+	glTexCoord2i(u0, v0);
+	glVertex2i(x0, y0);
+	glTexCoord2i(u0, v1);
+	glVertex2i(x0, y1);
+	glTexCoord2i(u1, v1);
+	glVertex2i(x1, y1);
+	glTexCoord2i(u1, v0);
+	glVertex2i(x1, y0);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawLine
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawLine(int x0, int y0, int x1, int y1)
+{
+	glBegin(GL_LINES);
+	glVertex2i(x0, y0);
+	glVertex2i(x1, y1);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawQuad
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4])
 {
 	glBegin(GL_QUADS);
 	glTexCoord2f(aUV[0].x, aUV[0].y);
@@ -176,8 +263,8 @@ void NOpenGL::SetViewport(int x, int y, int w, int h)			{ glViewport(x, y, w, h)
 void NOpenGL::ResetViewport()									{ glViewport(0, 0, g_Width, g_Height); }
 
 void NOpenGL::SetColor(const vec3 &v)							{ glColor3f(v.x, v.y, v.z); }
-void NOpenGL::SetColor(const vec3i &v)							{ glColor3ub(v.x, v.y, v.z); }
-void NOpenGL::SetColor(const vec3ub &v)							{ glColor3ub(v.x, v.y, v.z); }
+void NOpenGL::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
+void NOpenGL::SetColor(const ubvec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
 void NOpenGL::SetColor(fp32 a, fp32 b, fp32 c)					{ glColor3f(a, b, c); }
 void NOpenGL::SetColor(fp32 a, fp32 b, fp32 c, fp32 d)			{ glColor4f(a, b, c, d); }
 void NOpenGL::SetColor(int a, int b, int c)						{ glColor3ub(a, b, c); }
@@ -208,8 +295,14 @@ void NOpenGL::SetPointSize(fp32 Size)							{ glPointSize(Size); }
 void NOpenGL::SetLineWidth(fp32 Size)							{ glLineWidth(Size); }
 void NOpenGL::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
 
+void NOpenGL::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, g_Height-y1, x1-x0, y1-y0); }
+void NOpenGL::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
+
 void NOpenGL::EnableLineStipple(int Factor, uint16 Pattern)		{ glEnable(GL_LINE_STIPPLE); glLineStipple(Factor, Pattern); }
 void NOpenGL::DisableLineStipple()								{ glDisable(GL_LINE_STIPPLE); }
 
+void NOpenGL::BeginSelection(uintr BufferSize, uintr *pBuffer)	{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
+int  NOpenGL::EndSelection()									{ glPopName(); return glRenderMode(GL_RENDER); }
+void NOpenGL::LoadName(int n)									{ glLoadName(n); }
 
 #include "framebuffer.cpp"
