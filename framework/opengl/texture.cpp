@@ -7,7 +7,6 @@
 #include <foo/func/image.h>
 #include <foo/func/filestream.h>
 #include <framework/func/string.h>
-#include <framework/opengl/device.h>
 #include "texture.h"
 
 using namespace NFramework;
@@ -21,7 +20,7 @@ CTexture::CTexture()
 	m_Width = m_Height = 0;
 	m_hTexture = 0;
 
-	SetTarget(ETexture2D);
+	SetTarget(ETarget_Texture2D);
 }
 
 // ----------------------------------------------------------------
@@ -50,9 +49,9 @@ uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
 {
 	switch (Image.Format().BPP())
 	{
-		case 8: return ELuminance8;
-		case 24: return ERGB8;
-		case 32: return ERGBA8;
+		case 8: return GL_LUMINANCE8;
+		case 24: return GL_RGB8;
+		case 32: return GL_RGBA8;
 	}
 
 	NFoo::DebugBreak();
@@ -70,20 +69,20 @@ uintr CTexture::ChooseFormat(int InternalFormat)
 		case EFormat_Luminance8:
 		case EFormat_Luminance16f:
 		case EFormat_Luminance32f:
-			return ELuminance;
+			return GL_LUMINANCE;
 
 		case EFormat_RGB8:
 		case EFormat_RGB16f:
 		case EFormat_RGB32f:
-		case EFormat_Compress_RGB_DXT1:
-			return ERGB;
+//		case EFormat_Compress_RGB_DXT1:
+			return GL_RGB;
 
 		case EFormat_RGBA8:
 		case EFormat_RGBA16f:
 		case EFormat_RGBA32f:
-		case EFormat_Compress_RGBA_DXT3:
-		case EFormat_Compress_RGBA_DXT5:
-			return ERGBA;
+//		case EFormat_Compress_RGBA_DXT3:
+//		case EFormat_Compress_RGBA_DXT5:
+			return GL_RGBA;
 	}
 
 	NFoo::DebugBreak();
@@ -100,10 +99,10 @@ uintr CTexture::ChooseType(int InternalFormat)
 	{
 		case EFormat_Luminance16f:
 		case EFormat_Luminance32f:
-			return EFloat;
+			return GL_FLOAT;
 
 		default:
-			return EUnsignedByte;
+			return GL_UNSIGNED_BYTE;
 	}
 
 	NFoo::DebugBreak();
@@ -126,12 +125,12 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 			return 4;
 
 		case EFormat_RGB8:
-		case EFormat_Compress_RGB_DXT1:
+//		case EFormat_Compress_RGB_DXT1:
 			return 3;
 
 		case EFormat_RGBA8:
-		case EFormat_Compress_RGBA_DXT3:
-		case EFormat_Compress_RGBA_DXT5:
+//		case EFormat_Compress_RGBA_DXT3:
+//		case EFormat_Compress_RGBA_DXT5:
 			return 4;
 	}
 
@@ -146,7 +145,7 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 void CTexture::Create()
 {
 	Release();
-	m_hTexture = g_pGLDevice->Texture_CreateHandle();
+	glGenTextures(1, &m_hTexture);
 	Bind();
 
 	SetFilter(EFilter_Nearest, EFilter_Nearest);
@@ -158,12 +157,7 @@ void CTexture::Create()
 // ----------------------------------------------------------------
 bool CTexture::Create(int Width, int Height, int Format)
 {
-	//
-	Release();
-	m_hTexture = g_pGLDevice->Texture_CreateHandle();
-	Bind();
-
-	SetFilter(EFilter_Nearest, EFilter_Nearest);
+	Create();
 
 	m_Width = Width;
 	m_Height = Height;
@@ -211,11 +205,7 @@ bool CTexture::Create(NFoo::CInputStream &rStream, bool GenMipmaps)
 			}
 		}
 
-		Release();
-		m_hTexture = g_pGLDevice->Texture_CreateHandle();
-		Bind();
-
-		SetFilter(EFilter_Nearest, EFilter_Nearest);
+		Create();
 
 		m_Width = Image.Format().Width();
 		m_Height = Image.Format().Height();
@@ -264,11 +254,7 @@ bool CTexture::Create(const NFoo::CImage &Image, bool GenMipmaps)
 		}
 	}
 
-	Release();
-	m_hTexture = g_pGLDevice->Texture_CreateHandle();
-	Bind();
-
-	SetFilter(EFilter_Nearest, EFilter_Nearest);
+	Create();
 
 	m_Width  = Image.Format().Width();
 	m_Height = Image.Format().Height();
@@ -296,8 +282,7 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // ----------------------------------------------------------------
 void CTexture::Release()
 {
-	if (g_pGLDevice)
-		g_pGLDevice->Texture_DeleteHandle(m_hTexture);
+	glDeleteTextures(1, &m_hTexture);
 
 	m_Width = m_Height = 0;
 }
@@ -308,7 +293,7 @@ void CTexture::Release()
 // ----------------------------------------------------------------
 void CTexture::Bind() const
 {
-	g_pGLDevice->Texture_Bind(m_Target,m_hTexture);
+	glBindTexture(m_Target, m_hTexture);
 }
 
 // ----------------------------------------------------------------
@@ -317,8 +302,8 @@ void CTexture::Bind() const
 // ----------------------------------------------------------------
 void CTexture::Bind(int Unit) const
 {
-	g_pGLDevice->Texture_SetActiveUnit(Unit);
-	g_pGLDevice->Texture_Bind(m_Target, m_hTexture);
+	glActiveTextureARB(GL_TEXTURE0 + Unit);
+	glBindTexture(m_Target, m_hTexture);
 }
 
 // ----------------------------------------------------------------
@@ -332,15 +317,15 @@ void CTexture::SetFilter(int Min, int Mag)
 	switch (Min)
 	{
 		case EFilter_Nearest:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ENearest);
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 			break;
 
 		case EFilter_Linear:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ELinear);
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			break;
 
 		case EFilter_LinearMipMap:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureMinFilter, ELinearMipMapLinear);
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 			break;
 
 		default:
@@ -350,11 +335,11 @@ void CTexture::SetFilter(int Min, int Mag)
 	switch (Mag)
 	{
 		case EFilter_Nearest:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureMagFilter, ENearest);
+			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
 
 		case EFilter_Linear:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureMagFilter, ELinear);
+			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 
 		default:
@@ -373,21 +358,21 @@ void CTexture::SetWrap(int Wrap)
 	switch (Wrap)
 	{
 		case EWrap_Repeat:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, ERepeat);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, ERepeat);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, ERepeat);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_REPEAT);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_REPEAT);
 			break;
 
 		case EWrap_Clamp:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, EClamp);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, EClamp);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, EClamp);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP);
 			break;
 
 		case EWrap_ClampToEdge:
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapR, EClampToEdge);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapS, EClampToEdge);
-			g_pGLDevice->Texture_Parameter(m_Target, ETextureWrapT, EClampToEdge);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
 	}
 }
@@ -396,16 +381,16 @@ void CTexture::SetWrap(int Wrap)
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr Face, const NFoo::CImage &Image, bool GenMipmaps)
+bool CTexture::SendImage2D(uintr Target, const NFoo::CImage &Image, bool GenMipmaps)
 {
-	return SendImage2D(Face, Image.Data(), Image.Format().Width(), Image.Format().Height(), ChooseInternalFormat(Image), GenMipmaps);
+	return SendImage2D(Target, Image.Data(), Image.Format().Width(), Image.Format().Height(), ChooseInternalFormat(Image), GenMipmaps);
 }
 
 // ----------------------------------------------------------------
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr Face, const uint8 *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
+bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
 {
 	Bind();
 
@@ -413,9 +398,9 @@ bool CTexture::SendImage2D(uintr Face, const uint8 *pData, int Width, int Height
 	uintr Type = ChooseType(InternalFormat);
 
 	if (GenMipmaps)
-		g_pGLDevice->Texture_Create2DMipmap(Face, InternalFormat, Format, Type, Width, Height, pData);
+		gluBuild2DMipmaps(Target, InternalFormat, Width, Height, Format, Type, pData);
 	else
-		g_pGLDevice->Texture_Create2D(Face, InternalFormat, Format, Type, Width, Height, pData);
+		glTexImage2D(Target, 0, InternalFormat, Width, Height, 0, Format, Type, pData);
 
 	return true;
 }
@@ -424,38 +409,16 @@ bool CTexture::SendImage2D(uintr Face, const uint8 *pData, int Width, int Height
 // Name:		SendImage3D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage3D(uintr Face, const uint8 *pData, int Width, int Height, int Depth, int InternalFormat)
+bool CTexture::SendImage3D(uintr Target, const uint8 *pData, int Width, int Height, int Depth, int InternalFormat)
 {
 	Bind();
 
 	uintr Format = ChooseFormat(InternalFormat);
 	uintr Type = ChooseType(InternalFormat);
 
-	g_pGLDevice->Texture_Create3D(Face, InternalFormat, Format, Type, Width, Height, Depth, pData);
+	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		BeginRenderTo
-// Description: None
-// ----------------------------------------------------------------
-void CTexture::BeginRenderTo()
-{
-	g_pGLDevice->PushAttrib(EViewPortBit);
-	g_pGLDevice->SetViewportRaw(0, 0, m_Width, m_Height);
-}
-
-// ----------------------------------------------------------------
-// Name:		EndRenderTo
-// Description: None
-// ----------------------------------------------------------------
-void CTexture::EndRenderTo()
-{
-	Bind();
-
-	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGB8, 0, 0, m_Width, m_Height);
-	g_pGLDevice->PopAttrib();
 }
 
 // ----------------------------------------------------------------
@@ -466,5 +429,5 @@ void CTexture::CopyTo(int x, int y, int w, int h)
 {
 	Bind();
 
-	g_pGLDevice->Texture_CopyImage2D(m_Target, ERGBA8, x, y, w, h);
+	glCopyTexImage2D(m_Target, 0, GL_RGBA8, x, y, w, h, 0);
 }

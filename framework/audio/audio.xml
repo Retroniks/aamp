@@ -25,6 +25,8 @@
 			<file name="mixer/effects/combfilter.cpp"/>
 			<file name="mixer/effects/chaineffect.h"/>
 			<file name="mixer/effects/chaineffect.cpp"/>
+			<file name="mixer/effects/foldbackdistortion.h"/>
+			<file name="mixer/effects/foldbackdistortion.cpp"/>
 
 			<file name="sample/wav.h"/>
    			<file name="sample/sample.h"/>
@@ -64,6 +66,7 @@
 		<file name="mixer/effects/allpassfilter.cpp"/>
 		<file name="mixer/effects/combfilter.cpp"/>
 		<file name="mixer/effects/chaineffect.cpp"/>
+		<file name="mixer/effects/foldbackdistortion.cpp"/>
 
 		<file name="mixer/effects/freeverb/allpass.cpp"/>
 		<file name="mixer/effects/freeverb/comb.cpp"/>

@@ -4,22 +4,19 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_TEXTURE_
-#define _FRAMEWORK_TEXTURE_
+#ifndef FRAMEWORK_TEXTURE
+#define FRAMEWORK_TEXTURE
 
 #include <foo/base/base.h>
-#include <foo/func/stream.h>
-#include <framework/base/base.h>
 #include <framework/func/nocopy.h>
-#include <framework/opengl/device.h>
+#include <framework/func/vector.h>
 
-namespace NFoo
-{
-	class CImage;
-}
+namespace NFoo { class CImage; class CInputStream; }
 
 namespace NFramework
 {
+	//
+	// Abstract Texture
 	//
 	class ITexture : CNonCopyable
 	{
@@ -29,6 +26,8 @@ namespace NFramework
 		virtual void Bind(int Unit) const pure;
 	};
 
+	//
+	// ???
 	//
 	class IAnimatedTexture : public ITexture
 	{
@@ -53,22 +52,29 @@ namespace NFramework
 			EWrap_Clamp,
 			EWrap_ClampToEdge,
 
+			// Texture Targets
+			ETarget_Texture1D					= 0x0DE0,						// GL_TEXTURE_1D
+			ETarget_Texture2D					= 0x0DE1,						// GL_TEXTURE_2D
+			ETarget_Texture3D					= 0x806F,						// GL_TEXTURE_3D
+			ETarget_TextureRect					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
+			ETarget_TextureCubeMap				= 0x8513,						// GL_TEXTURE_CUBE_MAP
+
 			// Integer Formats
-			EFormat_Luminance8					= ELuminance8,
-			EFormat_RGB8						= ERGB8,
-			EFormat_RGBA8						= ERGBA8,
+			EFormat_Luminance8					= 0x8040,						// GL_LUMINANCE8
+			EFormat_RGB8						= 0x8051,						// GL_RGB8
+			EFormat_RGBA8						= 0x8058,						// GL_RGBA8
 
 			// Float Formats
-			EFormat_Luminance16f				= ELuminance16f,
-			EFormat_Luminance32f				= ELuminance32f,
-			EFormat_RGB16f						= ERGB16f,
-			EFormat_RGB32f						= ERGB32f,
-			EFormat_RGBA16f						= ERGBA16f,
-			EFormat_RGBA32f						= ERGBA32f,
+			EFormat_Luminance16f				= 0x881E,						// GL_LUMINANCE16F_ARB
+			EFormat_Luminance32f				= 0x8818,						// GL_LUMINANCE32F_ARB
+			EFormat_RGB16f						= 0x881B,						// GL_RGB16F_ARB
+			EFormat_RGB32f						= 0x8815,						// GL_RGB32F_ARB
+			EFormat_RGBA16f						= 0x881A,						// GL_RGBA16F_ARB
+			EFormat_RGBA32f						= 0x8814,						// GL_RGBA32F_ARB
 
-			EFormat_Compress_RGB_DXT1			= ECompressedRGB_DXT1,
-			EFormat_Compress_RGBA_DXT3			= ECompressedRGBA_DXT3,
-			EFormat_Compress_RGBA_DXT5			= ECompressedRGBA_DXT5
+//			EFormat_Compress_RGB_DXT1			= ECompressedRGB_DXT1,
+//			EFormat_Compress_RGBA_DXT3			= ECompressedRGBA_DXT3,
+//			EFormat_Compress_RGBA_DXT5			= ECompressedRGBA_DXT5
 //			EFormat_IsCompressed_RGB_DXT1,
 //			EFormat_IsCompressed_RGBA_DXT3,
 //			EFormat_IsCompressed_RGBA_DXT5
@@ -85,16 +91,14 @@ namespace NFramework
 		bool			Create(const class CString &Filename,	bool GenMipmaps = false);
 		void			Release();
 
-		void			BeginRenderTo();
-		void			EndRenderTo();
-		void			CopyTo(int,int,int,int);
-
 		void			SetWrap(int);
 		void			SetFilter(int Min, int Mag);
 
-		bool			SendImage2D(uintr Face, const NFoo::CImage  &Image, bool GenMipmaps = false);
-		bool			SendImage2D(uintr Face, const uint8 *pData, int Width, int Height, int Format, bool GenMipmaps = false);
-		bool			SendImage3D(uintr Face, const uint8 *pData, int Width, int Height, int Depth, int Format);
+		bool			SendImage2D(uintr Target, const NFoo::CImage  &Image, bool GenMipmaps = false);
+		bool			SendImage2D(uintr Target, const uint8 *pData, int Width, int Height, int Format, bool GenMipmaps = false);
+		bool			SendImage3D(uintr Target, const uint8 *pData, int Width, int Height, int Depth, int Format);
+
+		void			CopyTo(int,int,int,int);
 
 		void			Bind()			const;
 		void			Bind(int)		const;

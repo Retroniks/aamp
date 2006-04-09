@@ -376,15 +376,41 @@ void CMixerVoice::GetMonoData(int32 &Output)
 	{
 		// Stereo Data
 		int32 LOutput, ROutput;
-		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
-		Output = (LOutput + ROutput) * m_Volume >> VolumeBits;
+#ifdef ENABLE_DSP_EFFECTS
+		if (m_Position < m_ScaledDataLength)
+		{
+			ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+			Output = (LOutput + ROutput) * m_Volume >> VolumeBits; // Apply Volume
+		}
+		else
+			Output = 0;
+
+		if (m_pEffect)
+			m_pEffect->Process(Output, Output);
+#else
+		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+		Output = (LOutput + ROutput) * m_Volume >> VolumeBits; // Apply Volume
+#endif
 	}
 	else
 	{
 		// Mono Data
+#ifdef ENABLE_DSP_EFFECTS
+		if (m_Position < m_ScaledDataLength)
+		{
+			ReadMonoData(Output, m_pData[0], m_Position);
+			Output = Output * m_Volume >> VolumeBits; // Apply Volume
+		}
+		else
+			Output = 0;
+
+		if (m_pEffect)
+			m_pEffect->Process(Output, Output);
+#else
 		ReadMonoData(Output, m_pData[0], m_Position);
-		Output = Output * m_Volume >> VolumeBits;
+		Output = Output * m_Volume >> VolumeBits; // Apply Volume
+#endif
 	}
 
 #ifdef ENABLE_RAMPING
@@ -420,8 +446,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		{
 			ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
-			LOutput = LOutput * m_LVolume >> VolumeBits;
-			ROutput = ROutput * m_RVolume >> VolumeBits;
+			LOutput = LOutput * m_LVolume >> VolumeBits; // Apply Volume and Pan
+			ROutput = ROutput * m_RVolume >> VolumeBits; // Apply Volume and Pan
 		}
 		else
 			LOutput = ROutput = 0;
@@ -431,8 +457,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #else
 		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
-		LOutput = LOutput * m_LVolume >> VolumeBits;
-		ROutput = ROutput * m_RVolume >> VolumeBits;
+		LOutput = LOutput * m_LVolume >> VolumeBits; // Apply Volume and Pan
+		ROutput = ROutput * m_RVolume >> VolumeBits; // Apply Volume and Pan
 #endif
 	}
 	else
@@ -444,8 +470,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 			int32 Data;
 			ReadMonoData(Data, m_pData[0], m_Position);
 
-			LOutput = Data * m_LVolume >> VolumeBits;
-			ROutput = Data * m_RVolume >> VolumeBits;
+			LOutput = Data * m_LVolume >> VolumeBits; // Apply Volume and Pan
+			ROutput = Data * m_RVolume >> VolumeBits; // Apply Volume and Pan
 		}
 		else
 			LOutput = ROutput = 0;
@@ -456,8 +482,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		int32 Data;
 		ReadMonoData(Data, m_pData[0], m_Position);
 
-		LOutput = Data * m_LVolume >> VolumeBits;
-		ROutput = Data * m_RVolume >> VolumeBits;
+		LOutput = Data * m_LVolume >> VolumeBits; // Apply Volume and Pan
+		ROutput = Data * m_RVolume >> VolumeBits; // Apply Volume and Pan
 #endif
 	}
 

@@ -55,7 +55,6 @@ namespace NMath
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
 		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
-
 		//
 		const TVector3& Normalize()
 		{

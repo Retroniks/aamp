@@ -49,6 +49,43 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 	if (!g_pFooDevice->Init(DisplayMode))
 		return false;
 
+	glewInit();
+
+	// Init OpenGL States
+	glActiveTextureARB(0);
+	glClientActiveTextureARB(0);
+
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClearDepth(1);
+	glClearStencil(0);
+
+	glColorMask(1,1,1,1);
+	glDepthMask(1);
+	glStencilMask(~0);
+
+	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	glDepthFunc(GL_LESS);
+	glCullFace(GL_BACK);
+	glFrontFace(GL_CCW);
+
+	glDisable(GL_FOG);
+	glDisable(GL_BLEND);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_STENCIL_TEST);
+	glDisable(GL_ALPHA_TEST);
+	glDisable(GL_TEXTURE_2D);
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+
+	glReadBuffer(GL_BACK);
+	glDrawBuffer(GL_BACK);
+
+	glColor4ub(255, 255, 255, 255);
+	glLoadIdentity();
+	glEnableClientState(GL_VERTEX_ARRAY);
+
 	return true;
 }
 
@@ -305,4 +342,8 @@ void NOpenGL::BeginSelection(uintr BufferSize, uintr *pBuffer)	{ glSelectBuffer(
 int  NOpenGL::EndSelection()									{ glPopName(); return glRenderMode(GL_RENDER); }
 void NOpenGL::LoadName(int n)									{ glLoadName(n); }
 
+#include "texture.cpp"
+#include "animatedtexture.cpp"
 #include "framebuffer.cpp"
+#include "occlusionquery.cpp"
+#include "vertexbuffer.cpp"

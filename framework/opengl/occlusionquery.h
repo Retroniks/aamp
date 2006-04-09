@@ -1,11 +1,13 @@
 // ----------------------------------------------------------------
-// File: occlusion_query.h
+// File: occlusionquery.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #ifndef FRAMEWORK_OCCLUSION_QUERY
 #define FRAMEWORK_OCCLUSION_QUERY
+
+#include <foo/base/base.h>
 
 namespace NFramework
 {
@@ -18,16 +20,16 @@ namespace NFramework
 		COcclusionQuery();
 		~COcclusionQuery();
 
-		void			Create();
-		void			Release();
+		void	Create();
+		void	Release();
 
-		void			Begin();
-		void			End();
-		bool			ResultAvailable();
-		int32			Result();
+		void	Begin();
+		void	End();
+		bool	IsResultAvailable();
+		int32	GetResult();
 
 	private:
-		uintr			m_hQuery;
+		uintr	m_hQuery;
 	};
 }
 

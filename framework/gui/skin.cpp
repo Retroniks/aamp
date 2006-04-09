@@ -53,7 +53,7 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 				return false;
 			}
 
-			m_Skin.SetTarget(ETextureRect);
+			m_Skin.SetTarget(CTexture::ETarget_TextureRect);
 
 			if (!m_Skin.Create(s.GetValue(0)))
 				return false;

@@ -1,0 +1,42 @@
+// ----------------------------------------------------------------
+// File: foldbackdistortion.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <foo/base/memory.h>
+#include <framework/audio/audiokit.h>
+#include "foldbackdistortion.h"
+
+using namespace NFramework;
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CFoldBackDistortion::CFoldBackDistortion(int Threshold)
+{
+	m_Threshold = Threshold;
+}
+
+// ----------------------------------------------------------------
+// Name:		Process
+// Description: None
+// ----------------------------------------------------------------
+void CFoldBackDistortion::Process(int32 Input, int32 &rOutput)
+{
+	if (Input > m_Threshold)
+		rOutput = m_Threshold*2 - Input;
+	else if (Input < -m_Threshold)
+		rOutput = -m_Threshold*2 - Input;
+	else
+		rOutput = Input;
+}
+
+// ----------------------------------------------------------------
+// Name:		Process
+// Description: None
+// ----------------------------------------------------------------
+void CFoldBackDistortion::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+{
+}

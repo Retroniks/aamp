@@ -67,6 +67,8 @@
 		</group>
 
         <group name="OpenGL">
+			<file name="opengl/opengl.h"/>
+			<file name="opengl/opengl.cpp"/>
 			<file name="opengl/device.h"/>
 			<file name="opengl/device.cpp"/>
 			<file name="opengl/occlusion_query.h"/>
@@ -78,6 +80,8 @@
 			<file name="opengl/shader.cpp"/>
 			<file name="opengl/framebuffer.h"/>
 			<file name="opengl/framebuffer.cpp"/>
+			<file name="opengl/vertexbuffer.h"/>
+			<file name="opengl/vertexbuffer.cpp"/>
 		</group>
 	</workspace>
 
@@ -112,11 +116,7 @@
 
         <file name="opengl/opengl.cpp"/>
 		<file name="opengl/device.cpp"/>
-		<file name="opengl/occlusion_query.cpp"/>
-		<file name="opengl/texture.cpp"/>
-		<file name="opengl/animatedtexture.cpp"/>
 		<file name="opengl/shader.cpp"/>
-		<file name="opengl/vertexbuffer.cpp"/>
 		<file name="opengl/glew/glew.c"/>
 	</set>
 

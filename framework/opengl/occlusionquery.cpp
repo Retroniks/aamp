@@ -1,11 +1,10 @@
 // ----------------------------------------------------------------
-// File: occlusion_query.cpp
+// File: occlusionquery.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/device.h>
-#include "occlusion_query.h"
+#include "occlusionquery.h"
 
 using namespace NFramework;
 
@@ -33,7 +32,7 @@ COcclusionQuery::~COcclusionQuery()
 // ----------------------------------------------------------------
 void COcclusionQuery::Create()
 {
-	g_pGLDevice->OQ_CreateHandles(1, &m_hQuery);
+	glGenQueriesARB(1, &m_hQuery);
 }
 
 // ----------------------------------------------------------------
@@ -42,7 +41,7 @@ void COcclusionQuery::Create()
 // ----------------------------------------------------------------
 void COcclusionQuery::Release()
 {
-	g_pGLDevice->OQ_DeleteHandles(1, &m_hQuery);
+	glDeleteQueriesARB(1, &m_hQuery);
 }
 
 // ----------------------------------------------------------------
@@ -51,7 +50,7 @@ void COcclusionQuery::Release()
 // ----------------------------------------------------------------
 void COcclusionQuery::Begin()
 {
-	g_pGLDevice->OQ_BeginQuery(ESamplesPassed,m_hQuery);
+	glBeginQueryARB(GL_SAMPLES_PASSED_ARB, m_hQuery);
 }
 
 // ----------------------------------------------------------------
@@ -60,31 +59,31 @@ void COcclusionQuery::Begin()
 // ----------------------------------------------------------------
 void COcclusionQuery::End()
 {
-	g_pGLDevice->OQ_EndQuery(ESamplesPassed);
+	glEndQueryARB(GL_SAMPLES_PASSED_ARB);
 }
 
 // ----------------------------------------------------------------
-// Name:		ResultAvailable
+// Name:		IsResultAvailable
 // Description: None
 // ----------------------------------------------------------------
-bool COcclusionQuery::ResultAvailable()
+bool COcclusionQuery::IsResultAvailable()
 {
 	intr Available;
 
-	g_pGLDevice->OQ_GetQueryObject(m_hQuery, EQueryResultAvailable,&Available);
+	glGetQueryObjectivARB(m_hQuery, GL_QUERY_RESULT_AVAILABLE_ARB, &Available);
 
 	return Available != 0;
 }
 
 // ----------------------------------------------------------------
-// Name:		Result
+// Name:		GetResult
 // Description: None
 // ----------------------------------------------------------------
-int32 COcclusionQuery::Result()
+int32 COcclusionQuery::GetResult()
 {
-	uintr Samples;
+	intr Samples;
 
-	g_pGLDevice->OQ_GetQueryObject(m_hQuery,EQueryResult,&Samples);
+	glGetQueryObjectivARB(m_hQuery, GL_QUERY_RESULT_ARB, &Samples);
 
 	return Samples;
 }

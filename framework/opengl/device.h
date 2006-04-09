@@ -13,6 +13,8 @@
 #include <framework/math/matrix3.h>
 #include <framework/math/matrix4.h>
 
+//#error "legacy"
+
 //
 // NFramework
 //

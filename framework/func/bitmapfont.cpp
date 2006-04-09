@@ -6,7 +6,7 @@
 
 #include <foo/base/string.h>
 #include <framework/func/string.h>
-#include <framework/opengl/device.h>
+#include <framework/opengl/glew/glew.h>
 #include <framework/opengl/texture.h>
 #include "bitmapfont.h"
 
@@ -40,7 +40,7 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 	if (m_Ready)
 		Clear();
 
-	m_FontSet.SetTarget(ETextureRect);
+	m_FontSet.SetTarget(CTexture::ETarget_TextureRect);
 
 	if (!m_FontSet.Create(pFilename))
 		return false;
@@ -51,12 +51,12 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 	m_Spacing		= Spacing;
 	m_CharWidth		= CharWidth;
 	m_CharHeight	= CharHeight;
-	m_FontList		= g_pGLDevice->DisplayList_CreateHandles(256);
+	m_FontList		= glGenLists(256);
 
 	int CharCountX = m_FontSet.GetWidth() / CharWidth;
 	int CharCountY = m_FontSet.GetHeight() / CharHeight;
 
-	g_pGLDevice->PushMatrix();
+	glPushMatrix();
 
 	for (int i = 0, y = 0; y < CharCountX; y++)
 		for (int x = 0; x < CharCountY; x++)
@@ -64,27 +64,27 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 			int u = x * m_CharWidth;
 			int v = y * m_CharHeight;
 
-			g_pGLDevice->DisplayList_New(m_FontList + i++);
+			glNewList(m_FontList + i++, GL_COMPILE);
 
-			g_pGLDevice->Begin(EPrimitive_Quads);
-				g_pGLDevice->TexCoord(0, u, v);
-				g_pGLDevice->Vertex(0, YOffset);
+			glBegin(GL_QUADS);
+				glTexCoord2i(u, v);
+				glVertex2i(0, YOffset);
 
-				g_pGLDevice->TexCoord(0, u, v + m_CharHeight);
-				g_pGLDevice->Vertex(0, YOffset + CharHeight);
+				glTexCoord2i(u, v + CharHeight);
+				glVertex2i(0, YOffset + CharHeight);
 
-				g_pGLDevice->TexCoord(0, u + m_CharWidth, v + m_CharHeight);
-				g_pGLDevice->Vertex(CharWidth, YOffset + CharHeight);
+				glTexCoord2i(u + CharWidth, v + CharHeight);
+				glVertex2i(CharWidth, YOffset + CharHeight);
 
-				g_pGLDevice->TexCoord(0, u + m_CharWidth, v);
-				g_pGLDevice->Vertex(CharWidth, YOffset);
-			g_pGLDevice->End();
+				glTexCoord2i(u + CharWidth, v);
+				glVertex2i(CharWidth, YOffset);
+			glEnd();
 
-			g_pGLDevice->Translate(m_Spacing, 0, 0);
-			g_pGLDevice->DisplayList_End();
+			glTranslatef((fp32)m_Spacing, 0, 0);
+			glEndList();
 		}
 
-	g_pGLDevice->PopMatrix();
+	glPopMatrix();
 
 	m_Ready = true;
 
@@ -97,8 +97,8 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 // ----------------------------------------------------------------
 void CBitmapFont::Clear()
 {
-	if (m_Ready && g_pGLDevice)
-		g_pGLDevice->DisplayList_DeleteHandles(m_FontList, 256);
+	if (m_Ready)
+		glDeleteLists(m_FontList, 256);
 
 	m_Ready = false;
 }
@@ -142,12 +142,12 @@ void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 	int8 Buffer[1024];
 	NFoo::StringCFormatArgList(Buffer, &pFormat);
 
-	g_pGLDevice->PushMatrix();
-	g_pGLDevice->LoadIdentityMatrix();
-	g_pGLDevice->Translate(x, y, 0);
-	g_pGLDevice->PushAttrib(EListBit);
-	g_pGLDevice->DisplayList_SetBase(m_FontList);
-	g_pGLDevice->DisplayList_Call(NFoo::StringLength(Buffer), EUnsignedByte, (uint8 *)Buffer);
-	g_pGLDevice->PopAttrib();
-	g_pGLDevice->PopMatrix();
+	glPushMatrix();
+	glLoadIdentity();
+	glTranslatef((fp32)x, (fp32)y, 0);
+	glPushAttrib(GL_LIST_BIT);
+	glListBase(m_FontList);
+	glCallLists(NFoo::StringLength(Buffer), GL_UNSIGNED_BYTE, Buffer);
+	glPopAttrib();
+	glPopMatrix();
 }
