@@ -13,7 +13,11 @@ using namespace NOpenGL;
 // Local variables
 namespace
 {
+#ifdef FOO_PLATFORM_WIN32
 	void (__stdcall *g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
+#else
+	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
+#endif
 
 	NFoo::N3D::CDevice *g_pFooDevice;
 
