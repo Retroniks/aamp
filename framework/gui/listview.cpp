@@ -22,6 +22,7 @@ CListView::CListView(int x, int y, int w, int h)
 	m_Size.x		= w;
 	m_Size.y		= h;
 
+	m_ButtonStatus	= 0;
 	m_SelectedItem	= -1;
 	m_pScroll		= 0x0;
 
@@ -193,6 +194,50 @@ void CListView::RemoveItem(int Index)
 void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
+		return;
+
+	m_ButtonStatus = 1;
+
+	int x = MousePosition.x - m_Position.x;
+	int y = MousePosition.y - m_Position.y;
+
+	if (x >= 2 && y >= 2 && x < m_Size.x - 24 && y < m_Size.y - 2)
+	{
+		int Item = (y - 2) / 13;
+
+		if (Item < m_Items.GetLength())
+		{
+			m_SelectedItem = Min(Item + m_pScroll->GetCurValue(), m_Items.GetLength() - 1);
+			PostEvent(CGUI::EEvent_MouseClick, m_SelectedItem);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseUp
+// Description: None
+// ----------------------------------------------------------------
+void CListView::OnMouseUp(const ivec2 &MousePosition, int Button)
+{
+	m_ButtonStatus = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseLeave
+// Description: None
+// ----------------------------------------------------------------
+void CListView::OnMouseLeave()
+{
+	m_ButtonStatus = 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseMove
+// Description: None
+// ----------------------------------------------------------------
+void CListView::OnMouseMove(const ivec2 &MousePosition)
+{
+	if (m_ButtonStatus == 0)
 		return;
 
 	int x = MousePosition.x - m_Position.x;

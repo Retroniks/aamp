@@ -202,6 +202,7 @@ namespace NFramework
 		void				OnMouseMove(const ivec2 &);
 		void				OnMouseEnter();
 		void				OnMouseLeave();
+
 		int					GetValueFromPoint(int p);
 	};
 
@@ -254,6 +255,11 @@ namespace NFramework
 
 	private:
 		void				OnMouseDown(const ivec2 &, int);
+		void				OnMouseUp(const ivec2 &, int);
+		void				OnMouseMove(const ivec2 &);
+		void				OnMouseLeave();
+
+		int8				m_ButtonStatus;
 
 		int16				m_SelectedItem;
 		int16				m_MaxVisibleItems;
