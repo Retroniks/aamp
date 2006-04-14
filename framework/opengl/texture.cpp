@@ -148,7 +148,7 @@ void CTexture::Create()
 	glGenTextures(1, &m_hTexture);
 	Bind();
 
-	SetFilter(EFilter_Nearest, EFilter_Nearest);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -314,6 +314,13 @@ void CTexture::SetFilter(int Min, int Mag)
 {
 	Bind();
 
+	glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+	NOpenGL::CheckError();
+
+	return;
+
 	switch (Min)
 	{
 		case EFilter_Nearest:
@@ -345,6 +352,8 @@ void CTexture::SetFilter(int Min, int Mag)
 		default:
 			NFoo::DebugBreak();
 	}
+
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -375,6 +384,8 @@ void CTexture::SetWrap(int Wrap)
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
 	}
+
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -394,6 +405,8 @@ bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Heig
 {
 	Bind();
 
+	Assert(Target == ETarget_TextureRect);
+
 	uintr Format = ChooseFormat(InternalFormat);
 	uintr Type = ChooseType(InternalFormat);
 
@@ -401,6 +414,8 @@ bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Heig
 		gluBuild2DMipmaps(Target, InternalFormat, Width, Height, Format, Type, pData);
 	else
 		glTexImage2D(Target, 0, InternalFormat, Width, Height, 0, Format, Type, pData);
+
+	NOpenGL::CheckError();
 
 	return true;
 }
@@ -417,6 +432,8 @@ bool CTexture::SendImage3D(uintr Target, const uint8 *pData, int Width, int Heig
 	uintr Type = ChooseType(InternalFormat);
 
 	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
+
+	NOpenGL::CheckError();
 
 	return true;
 }

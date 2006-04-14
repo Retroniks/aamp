@@ -39,4 +39,17 @@ void CFoldBackDistortion::Process(int32 Input, int32 &rOutput)
 // ----------------------------------------------------------------
 void CFoldBackDistortion::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
+	if (InputL > m_Threshold)
+		rOutputL = m_Threshold*2 - InputL;
+	else if (InputL < -m_Threshold)
+		rOutputL = -m_Threshold*2 - InputL;
+	else
+		rOutputL = InputL;
+
+	if (InputR > m_Threshold)
+		rOutputR = m_Threshold*2 - InputR;
+	else if (InputR < -m_Threshold)
+		rOutputR = -m_Threshold*2 - InputR;
+	else
+		rOutputR = InputR;
 }

@@ -13,12 +13,12 @@
 namespace NFramework
 {
 	//
-	// XM Vibrato
+	// Vibrato Template
 	//
-	class XM_Vibarto : public CModule::CCommand
+	template <int DEPTH>
+	class TVibarto : public CModule::CCommand
 	{
 	public:
-		//
 		void Init(CModule::CChannel &Channel, const CModule::CNote &Note)
 		{
 			int Speed = Note.GetEffectParam0();
@@ -28,12 +28,11 @@ namespace NFramework
 				m_VibratoSpeed = Speed;
 
 			if (Depth)
-				m_VibratoDepth = Depth << 2;
+				m_VibratoDepth = Depth * DEPTH;
 
 			Channel.SetPeriodAdd(m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7);
 		}
 
-		//
 		void Update(CModule::CChannel &Channel, const CModule::CNote &Note)
 		{
 			Channel.SetPeriodAdd(m_VibratoDepth * SinVibratoTable[m_VibratoPosition] >> 7);

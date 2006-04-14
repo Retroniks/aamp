@@ -9,7 +9,6 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/func/stringio.h>
-#include <framework/opengl/device.h>
 #include "shader.h"
 
 using namespace NFramework;
@@ -22,7 +21,7 @@ const int VerboseLevel = 1;
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(intr v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
+	glUniform1iARB(m_Location, v);
 }
 
 // ----------------------------------------------------------------
@@ -31,7 +30,7 @@ void CShaderParameter::operator =(intr v)
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(fp32 v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
+	glUniform1fARB(m_Location, v);
 }
 
 // ----------------------------------------------------------------
@@ -40,7 +39,7 @@ void CShaderParameter::operator =(fp32 v)
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(const vec2 &v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
+	glUniform2fvARB(m_Location, 1, &v.x);
 }
 
 // ----------------------------------------------------------------
@@ -49,7 +48,7 @@ void CShaderParameter::operator =(const vec2 &v)
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(const vec3 &v)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, v);
+	glUniform3fvARB(m_Location, 1, &v.x);
 }
 
 // ----------------------------------------------------------------
@@ -58,7 +57,18 @@ void CShaderParameter::operator =(const vec3 &v)
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(const mat3 &m)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, m, false);
+	static fp32 k[3][3];
+	k[0][0] = m[0][0];
+	k[1][0] = m[1][0];
+	k[2][0] = m[2][0];
+	k[0][1] = m[0][1];
+	k[1][1] = m[1][1];
+	k[2][1] = m[2][1];
+	k[0][2] = m[0][2];
+	k[1][2] = m[1][2];
+	k[2][2] = m[2][2];
+
+	glUniformMatrix3fvARB(m_Location, 1, false, &k[0][0]);
 }
 
 // ----------------------------------------------------------------
@@ -67,7 +77,7 @@ void CShaderParameter::operator =(const mat3 &m)
 // ----------------------------------------------------------------
 void CShaderParameter::operator =(const mat4 &m)
 {
-	g_pGLDevice->GLSL_SetUniform(m_hParam, m, false);
+	glUniformMatrix4fvARB(m_Location, 1, false, m.GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -97,12 +107,9 @@ CShader::~CShader()
 // ----------------------------------------------------------------
 void CShader::Clear()
 {
-	if (g_pGLDevice)
-	{
-		g_pGLDevice->GLSL_DeleteObject(m_hFragmentShader);
-		g_pGLDevice->GLSL_DeleteObject(m_hVertexShader);
-		g_pGLDevice->GLSL_DeleteObject(m_hProgram);
-	}
+	glDeleteObjectARB(m_hFragmentShader);
+	glDeleteObjectARB(m_hVertexShader);
+	glDeleteObjectARB(m_hProgram);
 
 	m_Params.Clear();
 
@@ -115,7 +122,7 @@ void CShader::Clear()
 // ----------------------------------------------------------------
 void CShader::Bind()
 {
-	g_pGLDevice->GLSL_UseProgramObject(m_hProgram);
+	glUseProgramObjectARB(m_hProgram);
 }
 
 // ----------------------------------------------------------------
@@ -124,7 +131,7 @@ void CShader::Bind()
 // ----------------------------------------------------------------
 void CShader::Release()
 {
-	g_pGLDevice->GLSL_UseProgramObject(0);
+	glUseProgramObjectARB(0);
 }
 
 // ----------------------------------------------------------------
@@ -133,22 +140,21 @@ void CShader::Release()
 // ----------------------------------------------------------------
 bool CShader::CompileShader(uintr hShader)
 {
-	bool Status = g_pGLDevice->GLSL_CompilerShader(hShader) != 0;
-	intr LogLength;
+	int Status, LogLength;
 
-	g_pGLDevice->GLSL_GetObjectParameter(hShader, EObjectInfoLogLength, LogLength);
+	glCompileShaderARB(hShader);
+	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
+	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
 	if (!Status && LogLength)
 	{
-		NFoo::Beep(440,100);
-
+		NFoo::Beep(440, 100);
 		int8 *pLog = new int8 [LogLength + 1];
 
-		g_pGLDevice->GLSL_GetInfoLog(hShader, LogLength, pLog);
+		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
-		NFoo::MessageBox(pLog, "Shader Compilation Error");
-
-		delete [] pLog;
+		NFoo::MessageBox(pLog, "Shader Compile Error");
+		SafeArrayDelete(pLog);
 	}
 
 	return Status;
@@ -160,23 +166,21 @@ bool CShader::CompileShader(uintr hShader)
 // ----------------------------------------------------------------
 bool CShader::LinkProgram()
 {
-	bool Status = g_pGLDevice->GLSL_LinkProgram(m_hProgram) != 0;
-	intr LogLength;
+	int Status, LogLength;
 
-	g_pGLDevice->GLSL_GetObjectParameter(m_hProgram,EObjectInfoLogLength,LogLength);
+	glLinkProgramARB(m_hProgram);
+	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
+	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
 	if (!Status && LogLength)
-//	if (LogLength)
 	{
-		NFoo::Beep(440,100);
-
+		NFoo::Beep(440, 100);
 		int8 *pLog = new int8 [LogLength + 1];
 
-		g_pGLDevice->GLSL_GetInfoLog(m_hProgram, LogLength, pLog);
+		glGetInfoLogARB(m_hProgram, LogLength, 0x0, pLog);
 
-		NFoo::MessageBox(pLog, "Shader Compilation Error");
-
-		delete [] pLog;
+		NFoo::MessageBox(pLog, "Shader Link Error");
+		SafeArrayDelete(pLog);
 	}
 
 	return Status != 0;
@@ -198,7 +202,7 @@ bool CShader::LoadProgram(const char *pFilename)
 	Clear();
 
 	// Create program object
-	m_hProgram = g_pGLDevice->GLSL_CreateProgramObject();
+	m_hProgram = glCreateProgramObjectARB();
 
 	int32 CurrentSection = ESection_Common;
 
@@ -275,10 +279,13 @@ bool CShader::LoadProgram(const char *pFilename)
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
 	{
-		m_hVertexShader = g_pGLDevice->GLSL_CreateShaderObject(EVertexShader);
+		m_hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 
-		g_pGLDevice->GLSL_AttachObject(m_hProgram, m_hVertexShader);
-		g_pGLDevice->GLSL_ShaderSource(m_hVertexShader, VertexShader.GetLength(), VertexShader.GetPointer());
+		const char *pSource = VertexShader.GetPointer();
+		int Length = VertexShader.GetLength();
+
+		glAttachObjectARB(m_hProgram, m_hVertexShader);
+		glShaderSourceARB(m_hVertexShader, 1, &pSource, &Length);
 
 		CLog::Write(VerboseLevel, "  Vertex Shader - ");
 
@@ -291,10 +298,13 @@ bool CShader::LoadProgram(const char *pFilename)
 	// Compile Fragment Shader
 	if (FragmentShader.GetLength() > 0)
 	{
-		m_hFragmentShader = g_pGLDevice->GLSL_CreateShaderObject(EFragmentShader);
+		m_hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 
-		g_pGLDevice->GLSL_AttachObject(m_hProgram, m_hFragmentShader);
-		g_pGLDevice->GLSL_ShaderSource(m_hFragmentShader, FragmentShader.GetLength(), FragmentShader.GetPointer());
+		const char *pSource = FragmentShader.GetPointer();
+		int Length = FragmentShader.GetLength();
+
+		glAttachObjectARB(m_hProgram, m_hFragmentShader);
+		glShaderSourceARB(m_hFragmentShader, 1, &pSource, &Length);
 
 		CLog::Write(VerboseLevel, "  Fragment Shader - ");
 
@@ -333,7 +343,7 @@ void CShader::SetDefine(const char *pName, const char *pValue)
 // ----------------------------------------------------------------
 CShaderParameter& CShader::RegisterParameter(const char *pName)
 {
-	int32 hParam = g_pGLDevice->GLSL_GetUniformLocation(m_hProgram, pName);
+	int32 hParam = glGetUniformLocationARB(m_hProgram, pName);
 
 	if (hParam == -1)
 		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n", pName);

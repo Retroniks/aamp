@@ -51,6 +51,8 @@ namespace NOpenGL
 	bool	Initialize(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
 	bool	Finalize();
 
+	bool	CheckExtension(const int8 *pName);
+
 	int		GetScreenWidth();
 	int		GetScreenHeight();
 
@@ -134,14 +136,19 @@ namespace NOpenGL
 
 	// Handy Functions
 	//  2D
-	void	QuickDrawRect(int x0, int y0, int x1, int y2);
-	void	QuickDrawRect(int x0, int y0, int x1, int y2, int u0, int v0, int u1, int v1);
-	void	QuickDrawLine(int x0, int y0, int x1, int y2);
+	void	QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
+	void	QuickDrawRect(int x0, int y0, int x1, int y1);
+	void	QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
+	void	QuickDrawLine(int x0, int y0, int x1, int y1);
 
 	//  3D
 	void	QuickDrawTri();
 	void	QuickDrawQuad(const vec2 aVertices[4], const vec2 aUV[4]);
 	void	QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4]);
+
+	// Error
+	#define CheckError() _CheckError(__FILE__, __LINE__)
+	bool	_CheckError(const int8 *pFile, int Line);
 }
 
 #endif

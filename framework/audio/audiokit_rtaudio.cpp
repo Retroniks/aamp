@@ -16,7 +16,7 @@
 using namespace NFramework;
 
 //
-// Sound Server using RtAudio
+// Audio Kit using RtAudio
 //
 class CAudioKit_RtAudio : public CAudioKit
 {

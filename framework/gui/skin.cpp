@@ -58,6 +58,8 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 			if (!m_Skin.Create(s.GetValue(0)))
 				return false;
 
+			m_Skin.SetFilter(CTexture::EFilter_Nearest, CTexture::EFilter_Nearest);
+
 			RequiredSectionRead |= 1;
 		}
 		else if (s.GetName() == "fontimage")

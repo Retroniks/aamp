@@ -71,8 +71,8 @@
 			<file name="opengl/opengl.cpp"/>
 			<file name="opengl/device.h"/>
 			<file name="opengl/device.cpp"/>
-			<file name="opengl/occlusion_query.h"/>
-			<file name="opengl/occlusion_query.cpp"/>
+			<file name="opengl/occlusionquery.h"/>
+			<file name="opengl/occlusionquery.cpp"/>
 			<file name="opengl/texture.h"/>
 			<file name="opengl/texture.cpp"/>
 			<file name="opengl/animatedtexture.cpp"/>
@@ -115,8 +115,6 @@
         <file name="math/ray.cpp"/>
 
         <file name="opengl/opengl.cpp"/>
-		<file name="opengl/device.cpp"/>
-		<file name="opengl/shader.cpp"/>
 		<file name="opengl/glew/glew.c"/>
 	</set>
 

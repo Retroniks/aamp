@@ -15,7 +15,7 @@
 using namespace NFramework;
 
 //
-// Sound Server using PortAudio
+// Audio Kit using PortAudio
 //
 class CAudioKit_PortAudio : public CAudioKit
 {

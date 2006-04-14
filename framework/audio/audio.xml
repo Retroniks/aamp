@@ -36,12 +36,12 @@
 
    			<file name="module/module.h"/>
 			<file name="module/module.cpp"/>
-			<file name="module/module_mod.cpp"/>
-			<file name="module/module_s3m.cpp"/>
-			<file name="module/module_xm.cpp"/>
-			<file name="module/module_load.cpp"/>
 			<file name="module/module_channel.cpp"/>
 			<file name="module/module_instrument.cpp"/>
+			<file name="module/loader.cpp"/>
+			<file name="module/loader_mod.cpp"/>
+			<file name="module/loader_s3m.cpp"/>
+			<file name="module/loader_xm.cpp"/>
 			<file name="module/tables.h"/>
 			<file name="module/tables.cpp"/>
 		</group>
@@ -77,12 +77,12 @@
 		<file name="sample/streamsample.cpp"/>
 
 		<file name="module/module.cpp"/>
-		<file name="module/module_mod.cpp"/>
-		<file name="module/module_s3m.cpp"/>
-		<file name="module/module_xm.cpp"/>
-		<file name="module/module_load.cpp"/>
 		<file name="module/module_channel.cpp"/>
 		<file name="module/module_instrument.cpp"/>
+		<file name="module/loader.cpp"/>
+		<file name="module/loader_mod.cpp"/>
+		<file name="module/loader_s3m.cpp"/>
+		<file name="module/loader_xm.cpp"/>
 		<file name="module/tables.cpp"/>
 
 		<file name="portaudio/pa_lib.c"/>

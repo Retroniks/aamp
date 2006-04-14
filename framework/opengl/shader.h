@@ -26,7 +26,7 @@ namespace NFramework
 	{
 	public:
 		CShaderParameter() { }
-		CShaderParameter(intr _hParam) : m_hParam(_hParam) { }
+		CShaderParameter(intr Location) : m_Location(Location) { }
 
 		void				operator =(intr);
 		void				operator =(fp32);
@@ -37,7 +37,7 @@ namespace NFramework
 		// ...
 
 	private:
-		intr				m_hParam;
+		intr				m_Location;
 	};
 
 	//

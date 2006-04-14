@@ -37,6 +37,8 @@ CFramebuffer::~CFramebuffer()
 // ----------------------------------------------------------------
 bool CFramebuffer::CheckStatus()
 {
+	NOpenGL::CheckError();
+
 	int Status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
 
 	if (Status == GL_FRAMEBUFFER_COMPLETE_EXT)

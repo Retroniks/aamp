@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: module_xm.cpp
+// File: loader_xm.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -14,18 +14,6 @@
 
 using namespace NFramework;
 
-struct SXMSample
-{
-	uint32	m_DataLength;
-	int32	m_LoopStart;
-	int32	m_LoopLength;
-	uint8	m_Volume;
-	int8	m_FineTune;
-	uint8	m_Flags;
-	uint8	m_Pan;
-	uint8	m_RelativeNote;
-};
-
 //
 // XM Format
 //
@@ -37,6 +25,21 @@ public:
 
 private:
 	static NFoo::CMime ms_Mime;
+};
+
+//
+// XM Sample
+//
+struct XMSample
+{
+	uint32	m_DataLength;
+	int32	m_LoopStart;
+	int32	m_LoopLength;
+	uint8	m_Volume;
+	int8	m_FineTune;
+	uint8	m_Flags;
+	uint8	m_Pan;
+	uint8	m_RelativeNote;
 };
 
 NFoo::CMime CXMFormat::ms_Mime("module/xm");
@@ -598,7 +601,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rInstrument.m_PanEnvelopeType = 0;
 
 		// Load Samples
-		TStaticVector<SXMSample> XMSamples(NumSamples);
+		TStaticVector<XMSample> XMSamples(NumSamples);
 
 		// Seek to sample data
 		rStream.Seek(StreamSampleOffset);

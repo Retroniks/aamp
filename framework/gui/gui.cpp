@@ -21,6 +21,16 @@ void CComponent::PostEvent(int Event, int32 Param)
 }
 
 // ----------------------------------------------------------------
+// Name:		DrawSubComponents
+// Description: None
+// ----------------------------------------------------------------
+void CComponent::DrawSubComponents(const CSkin &Skin)
+{
+	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
+		m_SubComponenets[i]->Draw(Skin);
+}
+
+// ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
