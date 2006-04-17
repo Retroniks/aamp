@@ -32,14 +32,14 @@ private:
 //
 struct XMSample
 {
-	uint32	m_DataLength;
-	int32	m_LoopStart;
-	int32	m_LoopLength;
-	uint8	m_Volume;
-	int8	m_FineTune;
-	uint8	m_Flags;
-	uint8	m_Pan;
-	uint8	m_RelativeNote;
+	uint32	DataLength;
+	int32	LoopStart;
+	int32	LoopLength;
+	uint8	Volume;
+	int8	FineTune;
+	uint8	Flags;
+	uint8	Pan;
+	uint8	RelativeNote;
 };
 
 NFoo::CMime CXMFormat::ms_Mime("module/xm");
@@ -611,32 +611,32 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 		for (int j = 0; j < NumSamples; j++)
 		{
-			rStream.ReadLE(XMSamples[j].m_DataLength);
-			rStream.ReadLE(XMSamples[j].m_LoopStart);
-			rStream.ReadLE(XMSamples[j].m_LoopLength);
-			rStream.ReadLE(XMSamples[j].m_Volume);
-			rStream.ReadLE(XMSamples[j].m_FineTune);
-			rStream.ReadLE(XMSamples[j].m_Flags);
-			rStream.ReadLE(XMSamples[j].m_Pan);
-			rStream.ReadLE(XMSamples[j].m_RelativeNote);
+			rStream.ReadLE(XMSamples[j].DataLength);
+			rStream.ReadLE(XMSamples[j].LoopStart);
+			rStream.ReadLE(XMSamples[j].LoopLength);
+			rStream.ReadLE(XMSamples[j].Volume);
+			rStream.ReadLE(XMSamples[j].FineTune);
+			rStream.ReadLE(XMSamples[j].Flags);
+			rStream.ReadLE(XMSamples[j].Pan);
+			rStream.ReadLE(XMSamples[j].RelativeNote);
 			rStream.Seek(23, NFoo::CInputStream::ESeekCurrent);
 
 			CModule::CSample *pSample = rInstrument.m_Samples[j] = new CModule::CSample;
 
-			if (XMSamples[j].m_DataLength > 0)
+			if (XMSamples[j].DataLength > 0)
 			{
 				pSample->m_Valid		= true;
-				pSample->m_LoopStart	= XMSamples[j].m_LoopStart;
-				pSample->m_LoopEnd		= XMSamples[j].m_LoopStart + XMSamples[j].m_LoopLength;
-				pSample->m_FineTune		= XMSamples[j].m_FineTune;
-				pSample->m_Volume		= XMSamples[j].m_Volume;
-				pSample->m_Pan			= XMSamples[j].m_Pan;
-				pSample->m_RelativeNote = XMSamples[j].m_RelativeNote;
+				pSample->m_LoopStart	= XMSamples[j].LoopStart;
+				pSample->m_LoopEnd		= XMSamples[j].LoopStart + XMSamples[j].LoopLength;
+				pSample->m_FineTune		= XMSamples[j].FineTune;
+				pSample->m_Volume		= XMSamples[j].Volume;
+				pSample->m_Pan			= XMSamples[j].Pan;
+				pSample->m_RelativeNote = XMSamples[j].RelativeNote;
 
 				// Looping
-				if (XMSamples[j].m_Flags & 1)
+				if (XMSamples[j].Flags & 1)
 					pSample->m_PlayMode = CMixerVoice::EPlayMode_Loop;
-				else if (XMSamples[j].m_Flags & 2)
+				else if (XMSamples[j].Flags & 2)
 					pSample->m_PlayMode = CMixerVoice::EPlayMode_PingPong;
 				else
 					pSample->m_PlayMode = CMixerVoice::EPlayMode_Normal;
@@ -648,10 +648,10 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		// Sample Data
 		for (int j = 0; j < NumSamples; j++)
 		{
-			if (XMSamples[j].m_DataLength > 0)
+			if (XMSamples[j].DataLength > 0)
 			{
-				int Bits = XMSamples[j].m_Flags & 16 ? 16 : 8;
-				int Bytes = XMSamples[j].m_DataLength;
+				int Bits = XMSamples[j].Flags & 16 ? 16 : 8;
+				int Bytes = XMSamples[j].DataLength;
 
 				CModule::CSample *pSample = rInstrument.m_Samples[j];
 
@@ -682,22 +682,6 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 				// Convert delta values
 				ConvertDeltaToPCM(pSample);
-
-				// Sanity checks
-				if (pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
-				{
-					if (pSample->m_LoopEnd <= pSample->m_LoopStart)
-					{
-						CLog::Write("DEBUG: invalid loop\n");
-						pSample->m_PlayMode = CMixerVoice::EPlayMode_Normal;
-					}
-
-					if (pSample->m_LoopEnd > pSample->m_DataLength)
-					{
-						CLog::Write("DEBUG: 'loop end' out of range\n");
-						pSample->m_LoopEnd = pSample->m_DataLength;
-					}
-				}
 			}
 		}
 	}

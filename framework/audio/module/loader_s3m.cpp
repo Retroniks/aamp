@@ -325,21 +325,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 	// Looping
 	if (Flags & 1)
-	{
 		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
-
-		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
-		{
-			CLog::Write("DEBUG: invalid loop\n");
-			rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
-		}
-
-		if (rSample.m_LoopEnd > rSample.m_DataLength)
-		{
-			CLog::Write("DEBUG: 'loop end' out of range\n");
-			rSample.m_LoopEnd = rSample.m_DataLength;
-		}
-	}
 	else
 		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
 
@@ -369,7 +355,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		for (int i = 0; i < rSample.m_DataLength; i++)
 		{
 			rStream.Read(&Data, 1);
-			rSample.m_pData[i] = ((int)Data - 128) << 8;
+			rSample.m_pData[i] = (Data - 0x80) << 8;
 		}
 	}
 
@@ -625,12 +611,6 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	SafeArrayDelete(g_pPortamentoParams);
 
-	// Everythins seems fine...
-	m_Mode = EMode_ScreamTracker;
-
-	// Prepare module (remove invalid notes etc)
-	Prepare();
-
 	// Set channel panning
 	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
@@ -644,6 +624,10 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		if (ChannelPanSettings[i] & 0x20)
 			m_Channels[i].SetPan((ChannelPanSettings[i] & 0xF) * 0xFF / 0xF);
 	}
+
+	// Prepare
+	m_Mode = EMode_ScreamTracker;
+	Prepare();
 
 	m_Ready = true;
 	m_Playing = false;

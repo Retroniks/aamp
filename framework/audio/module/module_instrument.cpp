@@ -6,6 +6,7 @@
 
 #include <foo/base/math.h>
 #include <foo/base/memory.h>
+#include <framework/base/log.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 
@@ -57,8 +58,27 @@ CModule::CSample::~CSample()
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
 {
-	if (!m_pData)
+	if (!m_pData || m_DataLength == 0)
+	{
+		m_Valid = false;
 		return;
+	}
+
+	// Sanity checks
+	if (m_PlayMode != CMixerVoice::EPlayMode_Normal)
+	{
+		if (m_LoopEnd <= m_LoopStart)
+		{
+			CLog::Write("DEBUG: invalid loop\n");
+			m_PlayMode = CMixerVoice::EPlayMode_Normal;
+		}
+
+		if (m_LoopEnd > m_DataLength)
+		{
+			CLog::Write("DEBUG: 'loop end' out of range\n");
+			m_LoopEnd = m_DataLength;
+		}
+	}
 
 	// This padding is needed by mixer interpolation
 	m_pData[m_DataLength] = m_pData[m_DataLength - 1];

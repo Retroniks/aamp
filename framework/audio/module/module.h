@@ -193,7 +193,7 @@ namespace NFramework
 			uint8						m_SampleTable[96];
 			TStaticVector<CSample*>		m_Samples;
 
-			// Envelope
+			// Envelopes
 			uint8						m_VolEnvelopeType;
 			TStaticVector<uint8>		m_VolEnvelopeTable;
 			uint16						m_VolSustainPoint;
@@ -214,16 +214,6 @@ namespace NFramework
 			uint8						m_VibSweep;
 			uint8						m_VibDepth;
 			uint8						m_VibRate;
-		};
-
-		//
-		// Command
-		//
-		class CCommand
-		{
-		public:
-			virtual void				Init(const CNote &) pure;
-			virtual void				Update(const CNote &) pure;
 		};
 
 		//
@@ -311,6 +301,9 @@ namespace NFramework
 			int8						m_VolumeAdd;			// Used by tremolo
 			int16						m_PeriodAdd;			// Used by vibrato
 
+			// Commands
+			class CCommand*				m_pCommands[256];
+
 			// Remember Effect parameters
 			uint8						m_ArgeggioNotes;
 			int16						m_PortaSpeed;
@@ -348,6 +341,16 @@ namespace NFramework
 			uint16						m_InstVibSweepPosition;
 		};
 
+		//
+		// Command
+		//
+		class CCommand
+		{
+		public:
+			virtual void				Init(CChannel &, const CNote &) pure;
+			virtual void				Update(CChannel &, const CNote &) pure;
+		};
+
 		friend class					CChannel;
 
 		CModule();
@@ -355,6 +358,7 @@ namespace NFramework
 
 		bool							Load(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads any supported format
 		bool							LoadMOD(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
+		bool							LoadMTM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mtm module
 		bool							LoadS3M(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
 		bool							LoadXM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 

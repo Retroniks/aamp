@@ -215,20 +215,23 @@ int CModule::CChannel::ComputePeriod(int Note, int FineTune)
 		{
 			// Amiga Periods
 			int16 Period;
+			
+			int RelNote = Note % 12;	// Note
+			int Octave  = Note / 12;	// Octave
 
-			Period = AmigaPeriodTable[0][Note % 12] << 4 >> (Note / 12);
+			Period = AmigaPeriodTable[0][RelNote] << 4 >> Octave;
 
 			// Interpolate for finetune
 			if (FineTune > 0)
 			{
 				Note++;
-				int16 NextPeriod = AmigaPeriodTable[0][Note % 12] << 4 >> (Note / 12);
+				int16 NextPeriod = AmigaPeriodTable[0][RelNote] << 4 >> Octave;
 				Period += (NextPeriod - Period) * FineTune >> 7;
 			}
 			else if (FineTune < 0)
 			{
 				Note--;
-				int16 NextPeriod = AmigaPeriodTable[0][Note % 12] << 4 >> (Note / 12);
+				int16 NextPeriod = AmigaPeriodTable[0][RelNote] << 4 >> Octave;
 				Period += (NextPeriod - Period) * -FineTune >> 7;
 			}
 

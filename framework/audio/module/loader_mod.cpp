@@ -9,6 +9,7 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/audio/audiokit.h>
+#include "commands.h"
 #include "module.h"
 #include "tables.h"
 
@@ -27,6 +28,7 @@ private:
 	static NFoo::CMime ms_Mime;
 };
 
+// MIME
 NFoo::CMime CMODFormat::ms_Mime("module/mod");
 MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
 MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
@@ -82,7 +84,8 @@ static void TranslateEffects(CModule::CNote &rNote)
 			rNote.m_Effect = CModule::EEffect_PortaNote;
 			break;
 
-        case 0x4:
+		case 0x4:
+//			rModule.SetChannelCommand<TVibrato<>>(0x4);
 			rNote.m_Effect = CModule::EEffect_Vibrato;
 			break;
 
@@ -196,80 +199,11 @@ static void TranslateEffects(CModule::CNote &rNote)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadSample
+// Name:		CheckType
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool CheckType(int8 Signature[4], int &NumSamples, int &NumChannels)
 {
-	// All mod-instruments has one sample
-	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *rInstrument.m_Samples[0];
-
-	//
-	uint16	Length;
-	uint8	Volume;
-	uint8	FineTune;
-	uint16	LoopStart;
-	uint16	LoopLength;
-
-	// Read
-	rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
-	rStream.ReadBE(Length);
-	rStream.ReadBE(FineTune);
-	rStream.ReadBE(Volume);
-	rStream.ReadBE(LoopStart);
-	rStream.ReadBE(LoopLength);
-
-    // Assign
-	rSample.m_Valid			= true;
-	rSample.m_FineTune		= FineTune & 0xF;
-	rSample.m_Volume		= Volume;
-	rSample.m_Pan			= 128;
-	rSample.m_LoopStart		= LoopStart * 2;
-	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_DataLength	= Length * 2;
-	rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
-	rSample.m_RelativeNote	= 0;
-
-	if (rSample.m_DataLength == 0)
-		rSample.m_Valid = false;
-
-	if (rSample.m_LoopEnd > rSample.m_DataLength)
-		rSample.m_LoopEnd = rSample.m_DataLength;
-
-	if (LoopLength > 2)
-		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
-	else
-		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
-
-	// Sanity check
-	if (rSample.m_PlayMode != CMixerVoice::EPlayMode_Normal)
-	{
-		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
-			CLog::Write("DEBUG: invalid loop\n");
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		LoadMOD
-// Description: None
-// ----------------------------------------------------------------
-bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
-{
-	if (rStream.IsReady() == false)
-		return false;
-
-	int NumSamples;
-	int NumChannels;
-
-	// Signature
-	int8 Signature[4] = { 0 };
-
-	rStream.Seek(1080);
-	rStream.Read(Signature, 4);
-
 	if (!NFoo::StringCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
@@ -316,6 +250,80 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		NumSamples = 15;
 		NumChannels = 4;
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		LoadSample
+// Description: None
+// ----------------------------------------------------------------
+static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
+{
+	// All mod-instruments has one sample
+	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
+	CModule::CSample &rSample = *rInstrument.m_Samples[0];
+
+	//
+	uint16	Length;
+	uint8	Volume;
+	uint8	FineTune;
+	uint16	LoopStart;
+	uint16	LoopLength;
+
+	// Read
+	rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
+	rStream.ReadBE(Length);
+	rStream.ReadBE(FineTune);
+	rStream.ReadBE(Volume);
+	rStream.ReadBE(LoopStart);
+	rStream.ReadBE(LoopLength);
+
+    // Assign
+	rSample.m_Valid			= true;
+	rSample.m_FineTune		= FineTune & 0xF;
+	rSample.m_Volume		= Volume;
+	rSample.m_Pan			= 128;
+	rSample.m_LoopStart		= LoopStart * 2;
+	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
+	rSample.m_DataLength	= Length * 2;
+	rSample.m_pData			= 0x0;
+	rSample.m_RelativeNote	= 0;
+
+	if (rSample.m_DataLength == 0)
+		rSample.m_Valid = false;
+
+	if (rSample.m_LoopEnd > rSample.m_DataLength)
+		rSample.m_LoopEnd = rSample.m_DataLength;
+
+	if (LoopLength > 2)
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
+	else
+		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		LoadMOD
+// Description: None
+// ----------------------------------------------------------------
+bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
+{
+	if (rStream.IsReady() == false)
+		return false;
+
+	int NumSamples;
+	int NumChannels;
+
+	// Signature
+	int8 Signature[4] = { 0 };
+
+	rStream.Seek(1080);
+	rStream.Read(Signature, 4);
+
+	if (!CheckType(Signature, NumSamples, NumChannels))
+		return false;
 
 	// Allocate Channels
 	AllocateChannels(NumChannels);
@@ -368,7 +376,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	m_Patterns.SetLength(PatternCount + 1);
 
-	// Old mod format doesn't have these signature bytes
+	// Old mod format doesn't have signature bytes
 	if (NumSamples != 15)
 		rStream.ReadBE<uint32>();
 
@@ -426,6 +434,15 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Read Sample Data
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
+		CSample *pSample = m_Instruments[i].m_Samples[0];
+
+		if (pSample->m_DataLength == 0)
+			continue;
+
+		// Allocate
+		pSample->m_pData = new int16 [pSample->m_DataLength + 1];
+
+		// Read
 		int8 Data;
 
 		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_DataLength; j++)
@@ -434,14 +451,6 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			m_Instruments[i].m_Samples[0]->m_pData[j] = Data << 8;
 		}
 	}
-
-	m_InitialSpeed = 6;
-	m_InitialBPM = 125;
-	m_Mode = EMode_ProTracker;
-	m_PeriodScale = EPeriodScale_Amiga;
-
-	// Prepare module (remove invalid notes etc)
-	Prepare();
 
 	// Set channel panning
 	for (int i = 0; i < m_Channels.GetLength(); i += 4)
@@ -457,6 +466,14 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		if (i+3 < m_Channels.GetLength())
 			m_Channels[i+3].SetPan(0);
 	}
+
+	// Prepare
+	m_InitialSpeed = 6;
+	m_InitialBPM = 125;
+	m_Mode = EMode_ProTracker;
+	m_PeriodScale = EPeriodScale_Amiga;
+
+	Prepare();
 
 	m_Ready = true;
 	m_Playing = false;

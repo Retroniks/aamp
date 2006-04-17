@@ -15,8 +15,8 @@ namespace NFramework
 	//
 	// Vibrato Template
 	//
-	template <int DEPTH>
-	class TVibarto : public CModule::CCommand
+	template <int DEPTH = 0>
+	class TVibrato : public CModule::CCommand
 	{
 	public:
 		void Init(CModule::CChannel &Channel, const CModule::CNote &Note)

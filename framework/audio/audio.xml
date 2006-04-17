@@ -40,6 +40,7 @@
 			<file name="module/module_instrument.cpp"/>
 			<file name="module/loader.cpp"/>
 			<file name="module/loader_mod.cpp"/>
+			<file name="module/loader_mtm.cpp"/>
 			<file name="module/loader_s3m.cpp"/>
 			<file name="module/loader_xm.cpp"/>
 			<file name="module/tables.h"/>
@@ -81,6 +82,7 @@
 		<file name="module/module_instrument.cpp"/>
 		<file name="module/loader.cpp"/>
 		<file name="module/loader_mod.cpp"/>
+		<file name="module/loader_mtm.cpp"/>
 		<file name="module/loader_s3m.cpp"/>
 		<file name="module/loader_xm.cpp"/>
 		<file name="module/tables.cpp"/>
