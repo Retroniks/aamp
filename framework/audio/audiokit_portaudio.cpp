@@ -93,11 +93,11 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int Buf
 {
 	if (m_Started)
 	{
-		CLog::Write("Sound Server already started. Halting...\n");
+		CLog::Write("Audio Kit already started. Halting...\n");
 		Finalize();
 	}
 
-	CLog::Write("Starting Sound Server\n");
+	CLog::Write("Starting Audio Kit\n");
 	CLog::Write("  Initializing...\n");
 
 	// Create Stream

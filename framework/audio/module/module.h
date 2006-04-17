@@ -118,6 +118,9 @@ namespace NFramework
 		};
 
 		//
+		class CCommand;
+
+		//
 		// Note
 		//
 		class CNote
@@ -234,6 +237,7 @@ namespace NFramework
 			void						SetVolume(int);
 			void						SetVolumeAdd(int);
 			void						SetPan(int);
+			void						SetCommand(int i, CCommand *);
 
 			void						ProcessNote(const CNote &);
 			void						ProcessEffects();
@@ -253,8 +257,8 @@ namespace NFramework
 			// FIXME: should be independent classes for easy maintenance
 			void						InitArpeggio(int Notes);
 			void						InitPorta(int Speed);
-			void						InitPortaNote(int Period, int _Speed);
-			void						InitVolumeSlide(int Speed, bool _RememberLast);
+			void						InitPortaNote(int Period, int Speed);
+			void						InitVolumeSlide(int Speed, bool RememberLast);
 			void						InitPanSlide(int Speed);
 			void						InitGlobalVolumeSlide(int Speed);
 			void						InitVibrato(int Speed, int Depth);
@@ -302,7 +306,7 @@ namespace NFramework
 			int16						m_PeriodAdd;			// Used by vibrato
 
 			// Commands
-			class CCommand*				m_pCommands[256];
+			CCommand*					m_pCommands[256];
 
 			// Remember Effect parameters
 			uint8						m_ArgeggioNotes;
@@ -377,14 +381,20 @@ namespace NFramework
 
 		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
+		template <typename T>
+		void AllocChannelCommand(int)
+		{
+			for (int i = 0; i < m_Channels.GetLength(); i++)
+				m_Channels[i].SetCommand(new T);
+		}
+
 	private:
 		void							Prepare();
+		void							SetBPM(int);
 		void							AllocateChannels(int);
 		void							ProcessRow();
 		void							ProcessTick();
 		void							ProcessInstrument();
-
-		void							SetBPM(int);
 
 		//
 		bool							m_Ready;

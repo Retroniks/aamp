@@ -91,11 +91,11 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 {
 	if (m_Started)
 	{
-		CLog::Write("Sound Server already started. Halting...\n");
+		CLog::Write("Audio Kit already started. Halting...\n");
 		Finalize();
 	}
 
-	CLog::Write("Starting Sound Server\n");
+	CLog::Write("Starting Audio Kit\n");
 	CLog::Write("  Initializing...\n");
 
 	m_Format.m_SampleRate = SampleRate;

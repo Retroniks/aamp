@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <foo/base/memory.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiokit.h>
 #include <framework/audio/mixer/mixer.h>
@@ -24,6 +25,8 @@ void CModule::CChannel::Init(CModule *pModule, CMixerVoice *pChannel)
 {
 	m_pModule = pModule;
 	m_pMixerVoice = pChannel;
+
+	NFoo::MemorySet(m_pCommands, 0, sizeof m_pCommands);
 }
 
 // ----------------------------------------------------------------
@@ -74,6 +77,18 @@ void CModule::CChannel::Prepare()
 	ResetTick();
 	ResetNote();
 	ResetInstrument();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetCommand
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetCommand(int i, CModule::CCommand *pCommand)
+{
+//	if (m_pCommands[i])
+//		SafeDelete(m_pCommands[i]);
+
+	m_pCommands[i] = pCommand;
 }
 
 // ----------------------------------------------------------------
