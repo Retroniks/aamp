@@ -1,0 +1,6 @@
+#include <foo/func/classregistry.h>
+
+MACRO_TOUCH_CLASS(CMODFormat)
+MACRO_TOUCH_CLASS(CMTMFormat)
+MACRO_TOUCH_CLASS(CS3MFormat)
+MACRO_TOUCH_CLASS(CXMFormat)

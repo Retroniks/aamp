@@ -1,0 +1,53 @@
+<project name="framework/module">
+	<default action="build"/>
+
+	<workspace base="Framework">
+        <group name="Audio/Module">
+   			<file name="module.h"/>
+			<file name="module.cpp"/>
+			<file name="module_channel.cpp"/>
+			<file name="module_instrument.cpp"/>
+			<file name="loader.cpp"/>
+			<file name="loader_mod.cpp"/>
+			<file name="loader_mtm.cpp"/>
+			<file name="loader_s3m.cpp"/>
+			<file name="loader_xm.cpp"/>
+			<file name="tables.h"/>
+			<file name="tables.cpp"/>
+		</group>
+	</workspace>
+
+	<set name="sourcefiles">
+		<file name="module.cpp"/>
+		<file name="module_channel.cpp"/>
+		<file name="module_instrument.cpp"/>
+		<file name="loader.cpp"/>
+		<file name="loader_mod.cpp"/>
+		<file name="loader_mtm.cpp"/>
+		<file name="loader_s3m.cpp"/>
+		<file name="loader_xm.cpp"/>
+		<file name="tables.cpp"/>
+	</set>
+
+	<file name="touch.cpp"/>
+	<cxx name="touchobj">
+		<input>touch.cpp</input>
+		<outputdir>{path.output.objs}/module/</outputdir>
+	</cxx>
+
+	<cxx name="objfiles">
+		<input>sourcefiles</input>
+		<outputdir>{path.output.objs}/module/</outputdir>
+	</cxx>
+
+	<link name="lib.module">
+		<input>objfiles</input>
+		<output>{path.output.libs}/module.lib</output>
+		<type>library</type>
+	</link>
+
+	<chain name="build">
+		<input>touchobj</input>
+		<input>lib.module</input>
+	</chain>
+</project>
