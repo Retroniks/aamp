@@ -337,7 +337,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	// Tracks
 	TStaticVector<MTMTrack> Tracks(h.NumTracks + 1);
-	NFoo::MemorySet(&Tracks[0], 0, sizeof MTMTrack); // Track 0 is the empty track
+	NFoo::MemorySet(&Tracks[0], 0, sizeof (MTMTrack)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetLength(); i++)
 		for (int j = 0; j < 64; j++)
