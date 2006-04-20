@@ -1,6 +1,9 @@
 #include <foo/func/classregistry.h>
 
-MACRO_TOUCH_CLASS(CMODFormat)
-MACRO_TOUCH_CLASS(CMTMFormat)
-MACRO_TOUCH_CLASS(CS3MFormat)
-MACRO_TOUCH_CLASS(CXMFormat)
+#ifdef AUDIO_USE_PORTAUDIO
+MACRO_TOUCH_CLASS(CAudioKit_PortAudio)
+#endif
+
+#ifdef AUDIO_USE_RTAUDIO
+MACRO_TOUCH_CLASS(CAudioKit_RtAudio)
+#endif

@@ -65,24 +65,6 @@
 	        <file name="math/ray.cpp"/>
 	        <file name="math/sphere.h"/>
 		</group>
-
-        <group name="OpenGL">
-			<file name="opengl/opengl.h"/>
-			<file name="opengl/opengl.cpp"/>
-			<file name="opengl/device.h"/>
-			<file name="opengl/device.cpp"/>
-			<file name="opengl/occlusionquery.h"/>
-			<file name="opengl/occlusionquery.cpp"/>
-			<file name="opengl/texture.h"/>
-			<file name="opengl/texture.cpp"/>
-			<file name="opengl/animatedtexture.cpp"/>
-			<file name="opengl/shader.h"/>
-			<file name="opengl/shader.cpp"/>
-			<file name="opengl/framebuffer.h"/>
-			<file name="opengl/framebuffer.cpp"/>
-			<file name="opengl/vertexbuffer.h"/>
-			<file name="opengl/vertexbuffer.cpp"/>
-		</group>
 	</workspace>
 
 	<set name="subprojects">
@@ -113,9 +95,6 @@
         <file name="math/triangle.cpp"/>
         <file name="math/convexpolygon.cpp"/>
         <file name="math/ray.cpp"/>
-
-        <file name="opengl/opengl.cpp"/>
-		<file name="opengl/glew/glew.c"/>
 	</set>
 
 	<cxx name="objfiles">

@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef AUDIO_USE_PORTAUDIO
+
 #include <framework/audio/portaudio/portaudio.h>
 
 #include <framework/base/log.h>
@@ -98,7 +100,7 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int Buf
 	}
 
 	CLog::Write("Starting Audio Kit\n");
-	CLog::Write("  Initializing...\n");
+	CLog::Write("  Initializing [PortAudio]...\n");
 
 	// Create Stream
 	m_Format.m_SampleRate = SampleRate;
@@ -180,3 +182,5 @@ fp32 CAudioKit_PortAudio::GetCPULoad() const
 {
 	return fp32(100 * Pa_GetCPULoad(m_pStream));
 }
+
+#endif

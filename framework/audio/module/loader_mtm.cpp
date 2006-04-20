@@ -432,5 +432,14 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_Ready = true;
 	m_Playing = false;
 
+	// Module Information
+	if (pModuleInfo)
+	{
+		pModuleInfo->m_Name = h.aSongName;
+		pModuleInfo->m_pType = "MultiTracker";
+		pModuleInfo->m_NumChannels = h.NumChannels;
+		pModuleInfo->m_NumInstruments = h.NumSamples;
+	}
+
 	return true;
 }

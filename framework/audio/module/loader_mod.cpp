@@ -336,7 +336,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		rStream.Seek(0);
 		rStream.Read(Name, 20);
 
-		pModuleInfo->m_pType = "Sound/Pro/Fast Tracker";
+		pModuleInfo->m_pType = "Pro Tracker or similar";
 		pModuleInfo->m_Name = Name;
 		pModuleInfo->m_NumChannels = NumChannels;
 		pModuleInfo->m_NumInstruments = NumSamples;

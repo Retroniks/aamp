@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef AUDIO_USE_RTAUDIO
+
 #include <framework/audio/rtaudio/RtAudio.h>
 
 #include <foo/base/sys.h>
@@ -34,7 +36,7 @@ public:
 
 	RtAudio*	m_pAudio;
 };
-//MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
+MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
 
 // ----------------------------------------------------------------
 // Name:		Callback
@@ -96,7 +98,7 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 	}
 
 	CLog::Write("Starting Audio Kit\n");
-	CLog::Write("  Initializing...\n");
+	CLog::Write("  Initializing [RTAudio]...\n");
 
 	m_Format.m_SampleRate = SampleRate;
 
@@ -176,3 +178,4 @@ fp32 CAudioKit_RtAudio::GetCPULoad() const
 	return -1;
 }
 
+#endif
