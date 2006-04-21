@@ -56,6 +56,9 @@ namespace NOpenGL
 	int		GetScreenWidth();
 	int		GetScreenHeight();
 
+	void	GetModelviewMatrix(fp32 [16]);
+	void	GetProjectionMatrix(fp32 [16]);
+
 	//
 	void	ClearBuffers(int);
 	void	SwapBuffers();
@@ -107,6 +110,7 @@ namespace NOpenGL
 	void	EnableBlend(int Src, int Dst);
 	void	DisableBlend();
 
+	void	SetTextureUnit(int);
 	void	SetTexture1D(bool);
 	void	SetTexture2D(bool);
 	void	SetTexture3D(bool);
@@ -135,20 +139,25 @@ namespace NOpenGL
 	void	LoadName(int);
 
 	// Handy Functions
+	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
+
 	//  2D
 	void	QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
 	void	QuickDrawRect(int x0, int y0, int x1, int y1);
-	void	QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
+	void	QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
 	void	QuickDrawLine(int x0, int y0, int x1, int y1);
 
 	//  3D
-	void	QuickDrawTri();
+	void	QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);
 	void	QuickDrawQuad(const vec2 aVertices[4], const vec2 aUV[4]);
 	void	QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4]);
+	void	QuickDrawLine(const vec3 &a, const vec3 &b);
+	void	QuickDrawPoint(const vec3 &p);
+	void	DrawBillboard(const vec3 &Position, fp32 Size);
 
 	// Error
-	#define CheckError() _CheckError(__FILE__, __LINE__)
-	bool	_CheckError(const int8 *pFile, int Line);
+	#define CheckError() CheckErrorInternal(__FILE__, __LINE__)
+	bool	CheckErrorInternal(const int8 *pFile, int Line);
 }
 
 #endif

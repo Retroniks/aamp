@@ -6,9 +6,9 @@
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
-#include <framework/input/inputkit.h>
-#include <framework/opengl/device.h>
 #include <framework/math/math.h>
+#include <framework/opengl/opengl.h>
+#include <framework/input/inputkit.h>
 #include "camera.h"
 
 using namespace NFramework;
@@ -37,7 +37,7 @@ CCamera::~CCamera()
 // ----------------------------------------------------------------
 void CCamera::Apply() const
 {
-	g_pGLDevice->LookAt(m_Position, m_Position + m_View, m_Up);
+	NOpenGL::LookAt(m_Position, m_Position + m_View, m_Up);
 }
 
 // ----------------------------------------------------------------

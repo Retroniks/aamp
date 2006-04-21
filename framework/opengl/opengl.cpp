@@ -25,7 +25,7 @@ namespace
 
 	int16 g_Width, g_Height;
 
-	// Inf Perspective PRojection
+	// Inf Perspective Projection
 	fp32 g_InfProjectionMaxtrix[4][4] =	{
 		(1.0f / NFoo::tan(PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
 		0, 1.0f / NFoo::tan(PI / 4.0f), 0, 0,
@@ -200,10 +200,10 @@ void NOpenGL::SwapBuffers()
 }
 
 // ----------------------------------------------------------------
-// Name:		_CheckError
+// Name:		CheckErrorInternal
 // Description: None
 // ----------------------------------------------------------------
-bool NOpenGL::_CheckError(const int8 *pFile, int Line)
+bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 {
 	int Error = glGetError();
 
@@ -373,16 +373,16 @@ void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1)
 // Name:		QuickDrawRect
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1)
+void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1)
 {
 	glBegin(GL_QUADS);
-	glTexCoord2i(u0, v0);
+	glTexCoord2f(u0, v0);
 	glVertex2i(x0, y0);
-	glTexCoord2i(u0, v1);
+	glTexCoord2f(u0, v1);
 	glVertex2i(x0, y1);
-	glTexCoord2i(u1, v1);
+	glTexCoord2f(u1, v1);
 	glVertex2i(x1, y1);
-	glTexCoord2i(u1, v0);
+	glTexCoord2f(u1, v0);
 	glVertex2i(x1, y0);
 	glEnd();
 }
@@ -396,6 +396,29 @@ void NOpenGL::QuickDrawLine(int x0, int y0, int x1, int y1)
 	glBegin(GL_LINES);
 	glVertex2i(x0, y0);
 	glVertex2i(x1, y1);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawLine
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawLine(const vec3 &a, const vec3 &b)
+{
+	glBegin(GL_LINES);
+	glVertex3f(a.x, a.y, a.z);
+	glVertex3f(b.x, b.y, b.z);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawPoint
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawPoint(const vec3 &p)
+{
+	glBegin(GL_POINTS);
+	glVertex3f(p.x, p.y, p.z);
 	glEnd();
 }
 
@@ -417,6 +440,38 @@ void NOpenGL::QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4])
 
 	glTexCoord2f(aUV[3].x, aUV[3].y);
 	glVertex2i(aVertices[3].x, aVertices[3].y);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawBillboard
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::DrawBillboard(const vec3 &Position, fp32 Size)
+{
+	static vec3 v[4];
+	static fp32 Modelview[16];
+
+	GetModelviewMatrix(Modelview);
+
+	// Billboard
+	vec3 Right(Modelview[0], Modelview[4], Modelview[8]);
+	vec3 Up(Modelview[1], Modelview[5], Modelview[9]);
+
+	v[0] = Position - Size*(Right + Up);
+	v[1] = Position + Size*(Right - Up);
+	v[2] = Position + Size*(Right + Up);
+	v[3] = Position + Size*(Up - Right);
+
+	glBegin(GL_QUADS);
+	glTexCoord2i(0, 1);
+	glVertex3f(v[0].x, v[0].y, v[0].z);
+	glTexCoord2i(1, 1);
+	glVertex3f(v[1].x, v[1].y, v[1].z);
+	glTexCoord2i(1, 0);
+	glVertex3f(v[2].x, v[2].y, v[2].z);
+	glTexCoord2i(0, 0);
+	glVertex3f(v[3].x, v[3].y, v[3].z);
 	glEnd();
 }
 
@@ -456,6 +511,7 @@ void NOpenGL::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NOpenGL::SetDepthMask(bool b)								{ glDepthMask(b); }
 void NOpenGL::SetDepthFunc(int Func)							{ glDepthFunc(Func); }
 
+void NOpenGL::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
 void NOpenGL::SetTexture1D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_1D); }
 void NOpenGL::SetTexture2D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_2D); }
 void NOpenGL::SetTexture3D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_3D); }

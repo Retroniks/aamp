@@ -18,6 +18,7 @@
 			<file name="framebuffer.cpp"/>
 			<file name="vertexbuffer.h"/>
 			<file name="vertexbuffer.cpp"/>
+		</group>
 	</workspace>
 
 	<set name="sourcefiles">

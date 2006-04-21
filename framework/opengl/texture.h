@@ -59,6 +59,13 @@ namespace NFramework
 			ETarget_TextureRect					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
 			ETarget_TextureCubeMap				= 0x8513,						// GL_TEXTURE_CUBE_MAP
 
+			EFace_CubeMapPosX					= 0x8515,						// GL_TEXTURE_CUBE_MAP_POSITIVE_X
+			EFace_CubeMapNegX					= 0x8516,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_X
+			EFace_CubeMapPosY					= 0x8517,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Y
+			EFace_CubeMapNegY					= 0x8518,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
+			EFace_CubeMapPosZ					= 0x8519,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
+			EFace_CubeMapNegZ					= 0x851A,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+
 			// Integer Formats
 			EFormat_Luminance8					= 0x8040,						// GL_LUMINANCE8
 			EFormat_RGB8						= 0x8051,						// GL_RGB8

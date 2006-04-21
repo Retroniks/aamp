@@ -114,7 +114,7 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 	// Initialize RtAudio
 	try
 	{
-		m_pAudio = new RtAudio(0, m_Format.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 16);
+		m_pAudio = new RtAudio(0, m_Format.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 0);
 	}
 	catch (...)
 	{

@@ -66,7 +66,7 @@ namespace NFramework
 		int32					GetBufferSizeForTime(fp32 ms)								const	{ return int32(m_Format.m_SampleRate * ms / 1000); }
 		int						GetNumVoices()												const;
 
-		static CAudioKit*		Create()															{ return (CAudioKit*)NFoo::NClassRegistry::CreateByTag("framework/audioserver"); }
+		static CAudioKit*		Create()															{ return (CAudioKit*)NFoo::NClassRegistry::CreateByTag("framework/audiokit"); }
 		static CAudioKit&		GetInstance()														{ return *ms_pInstance; }
 
 		void					MixerCallback(int16 *pOutput, uint32 Samples);

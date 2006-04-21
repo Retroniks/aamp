@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/math/math.h>
-#include <framework/opengl/device.h>
 #include "normalcubemap.h"
 
 using namespace NFramework;
@@ -24,10 +23,10 @@ void CNormalCubeMap::Create(uint32 Size)
 	fp64 HalfSize = Size / 2.0;
 
 	// Create texture
-	CTexture::SetTarget(ETextureCubeMap);
+	CTexture::SetTarget(CTexture::ETarget_TextureCubeMap);
 	CTexture::Create();
 	CTexture::Bind();
-	CTexture::SetWrap(EWrap_ClampToEdge);
+	CTexture::SetWrap(CTexture::EWrap_ClampToEdge);
 
 	// Positive X
 	pCurrentByte = pData;
@@ -52,7 +51,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-		CTexture::SendImage2D(ETextureCubeMapPosX,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapPosX, pData, Size, Size, CTexture::EFormat_RGB8);
 
 	// Negative X
 	pCurrentByte = pData;
@@ -77,7 +76,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegX,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapNegX,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Positive Y
 	pCurrentByte = pData;
@@ -102,7 +101,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapPosY,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapPosY,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Negative Y
 	pCurrentByte = pData;
@@ -127,7 +126,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegY,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapNegY,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Positive Z
 	pCurrentByte = pData;
@@ -152,7 +151,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapPosZ,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapPosZ,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	// Negative Z
 	pCurrentByte = pData;
@@ -177,7 +176,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(ETextureCubeMapNegZ,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::EFace_CubeMapNegZ,pData,Size,Size,CTexture::EFormat_RGB8);
 
 	SafeArrayDelete(pData);
 }

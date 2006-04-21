@@ -7,13 +7,13 @@
 #ifndef __OPENGL_DEVICE_H__
 #define __OPENGL_DEVICE_H__
 
+#error REMOVEME: legacy crap
+
 #include <framework/func/vector.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 #include <framework/math/matrix3.h>
 #include <framework/math/matrix4.h>
-
-//#error "legacy"
 
 //
 // NFramework

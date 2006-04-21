@@ -7,7 +7,6 @@
 #include <foo/func/image.h>
 #include <foo/func/filestream.h>
 #include <framework/base/log.h>
-#include <framework/opengl/device.h>
 #include <framework/opengl/texture.h>
 #include <framework/audio/sample/sample.h>
 #include "resourceserver.h"
@@ -148,11 +147,11 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CI
 	STexture Texture;
 	Texture.m_Name = Name;
 	Texture.m_pTexture = new CTexture;
-	Texture.m_pTexture->SetTarget(ETextureCubeMap);
+	Texture.m_pTexture->SetTarget(CTexture::ETarget_TextureCubeMap);
 	Texture.m_pTexture->Create();
 
 	for (int i = 0; i < 6; i++)
-		Texture.m_pTexture->SendImage2D(ETextureCubeMapPosX + i, pImages[i], GenMipmaps);
+		Texture.m_pTexture->SendImage2D(CTexture::EFace_CubeMapPosX + i, pImages[i], GenMipmaps);
 
 	m_Textures.InsertLast(Texture);
 

@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/base.h>
-#include <framework/opengl/device.h>
+#include <framework/opengl/opengl.h>
 #include "frustum.h"
 
 using namespace NFramework;
@@ -16,11 +16,13 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 void CFrustum::Extract()
 {
-	static float clip[16];
-	float t;
+	static fp32 ModelviewMatrix[16];
+	static fp32 ProjectionMatrix[16];
+	static fp32 clip[16];
+	fp32 t;
 
-	const fp32 *ModelviewMatrix  = g_pGLDevice->ModelviewMatrix();
-	const fp32 *ProjectionMatrix = g_pGLDevice->ProjectionMatrix();
+	NOpenGL::GetModelviewMatrix(ModelviewMatrix);
+	NOpenGL::GetProjectionMatrix(ProjectionMatrix);
 
 	// Combine the two matrices (multiply ProjectionMatrixection by model view)
 	clip[ 0] = ModelviewMatrix[ 0] * ProjectionMatrix[ 0] + ModelviewMatrix[ 1] * ProjectionMatrix[ 4] + ModelviewMatrix[ 2] * ProjectionMatrix[ 8] + ModelviewMatrix[ 3] * ProjectionMatrix[12];

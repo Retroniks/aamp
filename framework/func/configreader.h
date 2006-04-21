@@ -87,6 +87,7 @@ namespace NFramework
 
 		void						Clear();
 		bool						Read(NFoo::CInputStream &);
+		bool						Read(const CString &Filename);
 
 	private:
 		void						ReportError(const CString &);

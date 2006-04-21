@@ -53,6 +53,17 @@ void CConfigReader::Clear()
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
+bool CConfigReader::Read(const CString &Filename)
+{
+	NFoo::CFileReader File(Filename.GetPointer());
+
+	return Read(File);
+}
+
+// ----------------------------------------------------------------
+// Name:		Read
+// Description: None
+// ----------------------------------------------------------------
 bool CConfigReader::Read(NFoo::CInputStream &Stream)
 {
 	// Open

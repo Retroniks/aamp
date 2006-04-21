@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/device.h>
 #include "framebuffer.h"
 
 using namespace NFramework;

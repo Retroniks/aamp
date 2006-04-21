@@ -35,7 +35,7 @@ public:
 
 	PortAudioStream*	m_pStream;
 };
-MACRO_REGISTER_CLASS(CAudioKit_PortAudio, "framework/audioserver");
+MACRO_REGISTER_CLASS(CAudioKit_PortAudio, "framework/audiokit");
 
 int16 *pOutput;
 
