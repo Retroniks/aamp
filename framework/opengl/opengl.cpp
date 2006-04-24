@@ -255,6 +255,24 @@ int NOpenGL::GetScreenHeight()
 }
 
 // ----------------------------------------------------------------
+// Name:		GetModelviewMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::GetModelviewMatrix(fp32 *pMatrix)
+{
+	glGetFloatv(GL_MODELVIEW_MATRIX, pMatrix);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetProjectionMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::GetProjectionMatrix(fp32 *pMatrix)
+{
+	glGetFloatv(GL_MODELVIEW_MATRIX, pMatrix);
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
@@ -373,6 +391,24 @@ void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1)
 // Name:		QuickDrawRect
 // Description: None
 // ----------------------------------------------------------------
+void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1)
+{
+	glBegin(GL_QUADS);
+	glTexCoord2i(u0, v0);
+	glVertex2i(x0, y0);
+	glTexCoord2i(u0, v1);
+	glVertex2i(x0, y1);
+	glTexCoord2i(u1, v1);
+	glVertex2i(x1, y1);
+	glTexCoord2i(u1, v0);
+	glVertex2i(x1, y0);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickDrawRect
+// Description: None
+// ----------------------------------------------------------------
 void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1)
 {
 	glBegin(GL_QUADS);
@@ -477,8 +513,9 @@ void NOpenGL::DrawBillboard(const vec3 &Position, fp32 Size)
 
 void NOpenGL::ClearBuffers(int Buffers)							{ glClear(Buffers); }
 
-void NOpenGL::LoadMatrix(fp32 *pMatrix)							{ glLoadMatrixf(pMatrix); }
-void NOpenGL::MultMatrix(fp32 *pMatrix)							{ glMultMatrixf(pMatrix); }
+void NOpenGL::LoadMatrix(const fp32 *pMatrix)					{ glLoadMatrixf(pMatrix); }
+void NOpenGL::MultMatrix(const fp32 *pMatrix)					{ glMultMatrixf(pMatrix); }
+void NOpenGL::LoadIdentityTransform()							{ glLoadIdentity(); }
 void NOpenGL::Translate(const vec3 &v)							{ glTranslatef(v.x, v.y, v.z); }
 void NOpenGL::Translate(fp32 x, fp32 y, fp32 z)					{ glTranslatef(x, y, z); }
 void NOpenGL::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x, Axis.y, Axis.z); }
@@ -502,6 +539,7 @@ void NOpenGL::SetColor(fp32 a, fp32 b, fp32 c, fp32 d)			{ glColor4f(a, b, c, d)
 void NOpenGL::SetColor(int a, int b, int c)						{ glColor3ub(a, b, c); }
 void NOpenGL::SetColor(int a, int b, int c, int d)				{ glColor4ub(a, b, c, d); }
 
+void NOpenGL::SetColorMask(bool r, bool g, bool b, bool a)		{ glColorMask(r, g, b, a); }
 void NOpenGL::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
 
 void NOpenGL::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
@@ -510,6 +548,13 @@ void NOpenGL::SetCullFace(bool b)								{ g_pfnSetState[b](GL_CULL_FACE); }
 void NOpenGL::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NOpenGL::SetDepthMask(bool b)								{ glDepthMask(b); }
 void NOpenGL::SetDepthFunc(int Func)							{ glDepthFunc(Func); }
+
+void NOpenGL::SetStencilTest(bool b)							{ g_pfnSetState[b](GL_STENCIL_TEST); }
+void NOpenGL::SetStencilOp(int Fail, int ZFail, int ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
+void NOpenGL::SetStencilOpBack(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
+void NOpenGL::SetStencilOpFront(int Fail, int ZFail, int ZPass) { glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
+void NOpenGL::SetStencilFunc(int Func, int Ref, int Mask)		{ glStencilFunc(Func, Ref, Mask); }
+void NOpenGL::SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask) { glStencilFuncSeparate(FrontFunc, BackFunc, Ref, Mask); }
 
 void NOpenGL::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
 void NOpenGL::SetTexture1D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_1D); }

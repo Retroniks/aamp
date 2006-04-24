@@ -39,7 +39,7 @@ namespace NFramework
 		class CFormat
 		{
 		public:
-			uint8				m_FormatChannels;
+			uint8				m_Channels;
 			uint32				m_SampleRate;
 			uint16				m_BufferSize;
 		};
@@ -48,7 +48,7 @@ namespace NFramework
 		virtual ~CAudioKit()																		{ ms_pInstance = 0x0; }
 
 		// virtuals
-		virtual bool			Initialize(int SampleRate, int FormatChannels, int BufferSize)		pure;
+		virtual bool			Initialize(int SampleRate, int Channels, int BufferLengthMSec)		pure;
 		virtual bool			Finalize()															pure;
 		virtual fp32			GetCPULoad()												const	pure;
 

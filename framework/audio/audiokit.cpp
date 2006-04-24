@@ -120,7 +120,7 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
 #ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 	{
-		if (m_Format.m_FormatChannels == 1)
+		if (m_Format.m_Channels == 1)
 		{
 			for (int i = 0; i < m_Format.m_BufferSize; i++)
 			{

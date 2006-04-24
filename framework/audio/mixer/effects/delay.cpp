@@ -26,7 +26,7 @@ CDelay::CDelay(int ms)
 	// Allocate
 	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime( fp32(ms) );
 
-	if (CAudioKit::GetInstance().GetFormat().m_FormatChannels == 1)
+	if (CAudioKit::GetInstance().GetFormat().m_Channels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

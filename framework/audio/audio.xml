@@ -5,7 +5,7 @@
 	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=win32" name="cxx.define.__WINDOWS_DS__"/>
 
-	<setting name="cxx.define.AUDIO_USE_PORTAUDIO"/>
+	<setting name="cxx.define.AUDIO_USE_RTAUDIO"/>
 
 	<workspace base="Framework">
         <group name="Audio">

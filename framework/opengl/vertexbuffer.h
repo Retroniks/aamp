@@ -62,7 +62,7 @@ namespace NFramework
 		void					SetMode(uint8);
 		void					SetPrimitive(uint8);
 		void					SetIndexBuffer(const uint16 *pData, int Count);
-		void					SetVertexBuffer(const fp32 *pData, int Components, int Count);
+		void					SetVertexBuffer(const fp32 *pData, int Components, int Count = 0);
 
 		uint8					GetMode()													const	{ return m_Mode; }
 		uint8					GetPrimitive()												const	{ return m_Primitive; }

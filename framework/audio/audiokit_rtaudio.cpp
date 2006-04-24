@@ -38,6 +38,8 @@ public:
 };
 MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
 
+int16 *pOutput;
+
 // ----------------------------------------------------------------
 // Name:		Callback
 // Description: Heart
@@ -45,6 +47,8 @@ MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
 static int Callback(char *pOutputBuffer, int Samples, void *)
 {
 	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+
+	pOutput = (int16 *)pOutputBuffer;
 
     return 0;
 }
@@ -81,7 +85,7 @@ void CAudioKit_RtAudio::InitMixer()
 {
 	m_MixBuffer.SetLength(m_Format.m_BufferSize, 0);
 
-	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_FormatChannels);
+	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_Channels);
 	m_MixVolume = 2;
 }
 
@@ -89,7 +93,7 @@ void CAudioKit_RtAudio::InitMixer()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioKit_RtAudio::Initialize(int SampleRate, int Channels, int BufferLengthMSec)
 {
 	if (m_Started)
 	{
@@ -102,19 +106,18 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 
 	m_Format.m_SampleRate = SampleRate;
 
-	if (FormatChannels == 1)
-		m_Format.m_FormatChannels = 1;
-	else if (FormatChannels == 2)
-		m_Format.m_FormatChannels = 2;
+	if (Channels == 1 || Channels == 2)
+		m_Format.m_Channels = Channels;
 	else
 		return false;
 
-	int RealBufferSize = BufferSize;
-
 	// Initialize RtAudio
+	int BufferSize = 128;
+	int NumBuffers = Max( (BufferLengthMSec * SampleRate + (BufferSize-1)*1000) / (1000 * BufferSize), 2);
+
 	try
 	{
-		m_pAudio = new RtAudio(0, m_Format.m_FormatChannels, 0, 0, RTAUDIO_SINT16, SampleRate, &RealBufferSize, 0);
+		m_pAudio = new RtAudio(0, m_Format.m_Channels, 0, 0, RTAUDIO_SINT16, SampleRate, &BufferSize, NumBuffers);
 	}
 	catch (...)
 	{
@@ -123,7 +126,7 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 		return false;
 	}
 
-	m_Format.m_BufferSize = RealBufferSize * m_Format.m_FormatChannels;
+	m_Format.m_BufferSize = BufferSize * m_Format.m_Channels;
 
 	// Open Stream
 	try
@@ -137,7 +140,7 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int FormatChannels, int Buffe
 		return false;
 	}
 
-	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Buffer Size: %i samples\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo", RealBufferSize);
+	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Latency: %i msec\n", SampleRate, Channels == 1 ? "Mono" : "Stereo", 1000 * NumBuffers * BufferSize / SampleRate);
 
 	// Initialize Mixer
 	InitMixer();

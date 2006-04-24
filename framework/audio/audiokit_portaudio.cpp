@@ -83,7 +83,7 @@ void CAudioKit_PortAudio::InitMixer()
 {
 	m_MixBuffer.SetLength(m_Format.m_BufferSize, 0);
 
-	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_FormatChannels);
+	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_Channels);
 	m_MixVolume = 2;
 }
 
@@ -91,8 +91,10 @@ void CAudioKit_PortAudio::InitMixer()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int BufferSize)
+bool CAudioKit_PortAudio::Initialize(int SampleRate, int Channels, int BufferLengthMSec)
 {
+	const int BufferSize = 128;
+
 	if (m_Started)
 	{
 		CLog::Write("Audio Kit already started. Halting...\n");
@@ -102,17 +104,23 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int Buf
 	CLog::Write("Starting Audio Kit\n");
 	CLog::Write("  Initializing [PortAudio]...\n");
 
-	// Create Stream
-	m_Format.m_SampleRate = SampleRate;
+	//
+	int NumBuffers = Max( (BufferLengthMSec * SampleRate + (BufferSize-1)*1000) / (1000 * BufferSize), 2);
+	int MinNumBuffers = Pa_GetMinNumBuffers(SampleRate, BufferSize);
 
-	if (FormatChannels == 1)
-		m_Format.m_FormatChannels = 1;
-	else if (FormatChannels == 2)
-		m_Format.m_FormatChannels = 2;
+	if (NumBuffers < MinNumBuffers)
+	{
+		CLog::Write("  WARNING: Requested latency to low - Fixed");
+		NumBuffers = MinNumBuffers;
+	}
+
+	if (Channels == 1 || Channels == 2)
+		m_Format.m_Channels = Channels;
 	else
 		return false;
 
-	m_Format.m_BufferSize = BufferSize * m_Format.m_FormatChannels;
+	m_Format.m_SampleRate = SampleRate;
+	m_Format.m_BufferSize = BufferSize * m_Format.m_Channels;
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -127,11 +135,11 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int Buf
 	Status = Pa_OpenDefaultStream(
 				&m_pStream,
 				0,
-				m_Format.m_FormatChannels,
+				m_Format.m_Channels,
 				paInt16,
 				m_Format.m_SampleRate,
 				BufferSize,
-				0,
+				NumBuffers,
 				Callback,
 				0x0);
 
@@ -141,7 +149,7 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int FormatChannels, int Buf
 		return false;
 	}
 
-	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Buffer Size: %i samples\n", SampleRate, FormatChannels == 1 ? "Mono" : "Stereo", BufferSize);
+	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Latency: %i msec\n", SampleRate, Channels == 1 ? "Mono" : "Stereo", 1000 * NumBuffers * BufferSize / SampleRate);
 
 	// Initialize Mixer
 	InitMixer();

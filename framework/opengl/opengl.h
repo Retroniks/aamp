@@ -34,6 +34,14 @@ namespace NOpenGL
 		EFunc_GEqual							= 0x0206,
 		EFunc_Always							= 0x0207,
 
+		EOp_Keep								= 0x1E00,
+		EOp_Replace								= 0x1E01,
+		EOp_Increase							= 0x1E02,
+		EOp_Decrease							= 0x1E03,
+		EOp_IncreaseWrap						= 0x8507,
+		EOp_DecreaseWrap						= 0x8508,
+		EOp_Invert								= 0x150A,
+
 		EZero									= 0x0,
 		EOne									= 0x1,
 		ESrcColor								= 0x0300,
@@ -65,8 +73,8 @@ namespace NOpenGL
 	void	DumpStates();
 
 	// Matrices
-	void	LoadMatrix(fp32 *);
-	void	MultMatrix(fp32 *);
+	void	LoadMatrix(const fp32 *);
+	void	MultMatrix(const fp32 *);
 	void	Translate(const vec3 &);
 	void	Translate(fp32 x, fp32 y, fp32 z);
 	void	Rotate(fp32 Angle, const vec3 &Axis);
@@ -74,6 +82,7 @@ namespace NOpenGL
 	void	Scale(const vec3 &);
 	void	Scale(fp32 x, fp32 y, fp32 z);
 
+	void	LoadIdentityTransform();
 	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
 	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
 	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
@@ -88,7 +97,8 @@ namespace NOpenGL
 	void	PopProjection();
 
 	// States
-	void	SetRenderMode(int);
+	void	SetClearColor(fp32, fp32, fp32, fp32);
+	void	SetColorMask(bool, bool, bool, bool);
 
 	void	SetColor(const vec3 &);
 	void	SetColor(const ivec3 &);
@@ -98,14 +108,19 @@ namespace NOpenGL
 	void	SetColor(int, int, int);
 	void	SetColor(int, int, int, int);
 
-	void	SetClearColor(fp32, fp32, fp32, fp32);
-
 	void	SetAlphaTest(bool);
 	void	SetAlphaFunc(int Func, fp32 Ref);
 	void	SetCullFace(bool);
 	void	SetDepthTest(bool);
 	void	SetDepthMask(bool);
 	void	SetDepthFunc(int);
+
+	void	SetStencilTest(bool);
+	void	SetStencilOp(int Fail, int ZFail, int ZPass);
+	void	SetStencilOpBack(int Fail, int ZFail, int ZPass);
+	void	SetStencilOpFront(int Fail, int ZFail, int ZPass);
+	void	SetStencilFunc(int Func, int Ref, int Mask);
+	void	SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask);
 
 	void	EnableBlend(int Src, int Dst);
 	void	DisableBlend();
@@ -144,6 +159,7 @@ namespace NOpenGL
 	//  2D
 	void	QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
 	void	QuickDrawRect(int x0, int y0, int x1, int y1);
+	void	QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
 	void	QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
 	void	QuickDrawLine(int x0, int y0, int x1, int y1);
 

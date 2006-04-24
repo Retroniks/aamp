@@ -602,7 +602,7 @@ int CMixerChunk::GetFreeVoice()
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
 	g_SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	g_StereoOutput = CAudioKit::GetInstance().GetFormat().m_FormatChannels == 2;
+	g_StereoOutput = CAudioKit::GetInstance().GetFormat().m_Channels == 2;
 
 	switch (FormatChannels)
 	{

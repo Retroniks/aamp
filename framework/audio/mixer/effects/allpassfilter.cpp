@@ -41,7 +41,7 @@ void CAllPassFilter::AllocateBuffers(fp32 ms)
 {
 	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime(ms);
 
-	if (CAudioKit::GetInstance().GetFormat().m_FormatChannels == 1)
+	if (CAudioKit::GetInstance().GetFormat().m_Channels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;
