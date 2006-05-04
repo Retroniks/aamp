@@ -149,15 +149,15 @@ namespace NFramework
 		// Name:		InsertUniqueLast
 		// Description: None
 		// ----------------------------------------------------------------
-		bool InsertUniqueLast(const T &Element)
+		int InsertUniqueLast(const T &Element)
 		{
 			for (int i = 0; i < m_NumElements; i++)
 				if (Element == m_pData[i])
-					return false;
+					return i;
 
 			InsertLast(Element);
 
-			return true;
+			return m_NumElements-1;
 		}
 
 		// ----------------------------------------------------------------

@@ -1,20 +1,31 @@
 // ----------------------------------------------------------------
-// File: vertexbuffer.h
+// File: vertexarray.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_VERTEX_BUFFER
-#define FRAMEWORK_VERTEX_BUFFER
+#ifndef FRAMEWORK_VERTEX_ARRAY
+#define FRAMEWORK_VERTEX_ARRAY
 
 #include <framework/func/vector.h>
+
+namespace NMath
+{
+	template <typename> class TVector2;
+	template <typename> class TVector3;
+	template <typename> class TVector4;
+}
+
+typedef NMath::TVector2<fp32> vec2;
+typedef NMath::TVector3<fp32> vec3;
+typedef NMath::TVector4<fp32> vec4;
 
 namespace NFramework
 {
 	//
-	// Vertex Buffer
+	// Vertex Array
 	//
-	class CVertexBuffer
+	class CVertexArray
 	{
 	public:
 		enum
@@ -35,8 +46,7 @@ namespace NFramework
 
 			EAttributeChannel_Normal			= 0x8075,	// From gl.h
 			EAttributeChannel_TexCoord			= 0x8078,	// From gl.h
-			EAttributeChannel_Color				= 0x8076,	// From gl.h
-
+			EAttributeChannel_Color				= 0x8076	// From gl.h
 		};
 
 		//
@@ -45,28 +55,50 @@ namespace NFramework
 		class CAttribute
 		{
 		public:
+			CAttribute() : m_Enabled(true)															{ }
+			virtual ~CAttribute() { }
+
+			void				SetEnabled(bool b)													{ m_Enabled = b; }
+
+			bool				IsEnabled()													const	{ return m_Enabled; }
+			uint16				GetChannel()												const	{ return m_Channel; }
+			uint8				GetSize()													const	{ return m_Size; }
+			uint8				GetIndex()													const	{ return m_Index; }
+
+			const vec2&			GetVector2(int i)											const	{ return *(vec2*)&m_pData[m_Size * i]; }
+			const vec3&			GetVector3(int i)											const	{ return *(vec3*)&m_pData[m_Size * i]; }
+			const vec4&			GetVector4(int i)											const	{ return *(vec4*)&m_pData[m_Size * i]; }
+			vec2&				GetVector2(int i)													{ return *(vec2*)&m_pData[m_Size * i]; }
+			vec3&				GetVector3(int i)													{ return *(vec3*)&m_pData[m_Size * i]; }
+			vec4&				GetVector4(int i)													{ return *(vec4*)&m_pData[m_Size * i]; }
+
+			fp32*				m_pData;
+
+			bool				m_Enabled;
 			uint16				m_Channel;
 			uint8				m_Index;
 			uint8				m_Size;
-			fp32*				m_pData;
 		};
 
-		CVertexBuffer();
-		~CVertexBuffer();
+		CVertexArray();
+		~CVertexArray();
 
 		void					Clear();
-		void					Render();
-		void					RenderNoAttributes();
-		void					AddAttribute(const fp32 *pData, int Size, int Index);
-
+		void					Render() const;
+		void					RenderNoAttributes() const;
+		void					AddAttribute(CAttribute *a)											{ m_Attributes.InsertLast(a); }
+	
 		void					SetMode(uint8);
 		void					SetPrimitive(uint8);
-		void					SetIndexBuffer(const uint16 *pData, int Count);
-		void					SetVertexBuffer(const fp32 *pData, int Components, int Count = 0);
+		void					SetIndexArray(const uint16 *pData, int Count);
+		void					SetVertexArray(const fp32 *pData, int Components, int Count = 0);
 
 		uint8					GetMode()													const	{ return m_Mode; }
 		uint8					GetPrimitive()												const	{ return m_Primitive; }
-		const fp32*				GetVertexBuffer()											const	{ return m_pVertexBuffer; }
+		int						GetAttributeCount()											const	{ return m_Attributes.GetLength(); }
+		const fp32*				GetVertexArray()											const	{ return m_pVertexArray; }
+		const CAttribute*		GetAttribute(int i)											const	{ return m_Attributes[i]; }
+		CAttribute*				GetAttribute(int i)													{ return m_Attributes[i]; }
 
 	private:
 		int8					m_Mode;
@@ -75,9 +107,9 @@ namespace NFramework
 		uint32					m_IndexCount;
 		uint32					m_VertexCount;
 		uint8					m_VertexComponents; // 2, 3, 4
-		const uint16*			m_pIndexBuffer;
-		const fp32*				m_pVertexBuffer;
-		TVector<CAttribute>		m_Attributes;
+		const uint16*			m_pIndexArray;
+		const fp32*				m_pVertexArray;
+		TVector<CAttribute*>	m_Attributes;
 	};
 }
 

@@ -52,7 +52,6 @@ namespace NMath
 		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (DotProduct(Vector) / Vector.GetSquaredLength()); }
 		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * DotProduct(Normal); }
 
-		//
 		const TVector2& Normalize()
 		{
 			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y);
@@ -63,16 +62,9 @@ namespace NMath
 			return *this;
 		}
 
-		//
 		TVector2 Normalized() const
 		{
 			return TVector2<T>(*this).Normalize();
-		}
-
-		//	
-		TVector2 Clamped(T a, T b) const
-		{
-			return TVector2<T>(Clamp(x, a, b), Clamp(y, a, b));
 		}
 	};
 

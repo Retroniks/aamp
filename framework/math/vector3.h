@@ -49,16 +49,20 @@ namespace NMath
 		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T				Sum()																const	{ return x + y + z; }
-//        TVector3		SwapYZ()															const	{ return TVector3(x, z, -y); }
 		TVector3		UnitProject(const TVector3 &Vector)									const	{ return Vector * Dot(Vector); }
 		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
 		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
-		//
 		const TVector3& Normalize()
 		{
-			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z);
+			T Length = (T)NFoo::sqrt(x * x + y * y + z * z);
+
+#ifdef FOO_MODE_DEBUG
+			Assert(Length > 0.0f);
+#endif
+
+			T InvLength = 1 / Length;
 
 			x *= InvLength;
 			y *= InvLength;
@@ -67,16 +71,9 @@ namespace NMath
 			return *this;
 		}
 
-		//
 		TVector3 Normalized() const
 		{
 			return TVector3<T>(*this).Normalize();
-		}
-
-		//
-		TVector3 Clamped(T _Lower,T _Higher) const
-		{
-			return TVector3<T>(Clamp(x,_Lower,_Higher), Clamp(y,_Lower,_Higher), Clamp(z,_Lower,_Higher));
 		}
 	};
 

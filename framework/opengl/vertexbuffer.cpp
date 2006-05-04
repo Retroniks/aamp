@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: vertexbuffer.cpp
+// File: vertexarray.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -12,7 +12,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CVertexBuffer::CVertexBuffer()
+CVertexArray::CVertexArray()
 {
 	m_Mode = -1;
 	m_Primitive = -1;
@@ -22,7 +22,7 @@ CVertexBuffer::CVertexBuffer()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CVertexBuffer::~CVertexBuffer()
+CVertexArray::~CVertexArray()
 {
 }
 
@@ -30,59 +30,65 @@ CVertexBuffer::~CVertexBuffer()
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::Clear()
+void CVertexArray::Clear()
 {
 	m_IndexCount	= 0;
 	m_VertexCount	= 0;
-	m_pIndexBuffer	= 0;
-	m_pVertexBuffer = 0;	
+	m_pIndexArray	= 0;
+	m_pVertexArray	= 0;	
 }
 
 // ----------------------------------------------------------------
 // Name:		Render
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::Render()
+void CVertexArray::Render() const
 {
 	Assert(m_Mode != -1 && m_Primitive != -1);
 
-	glVertexPointer(m_VertexComponents, GL_FLOAT, 0, m_pVertexBuffer);
+	glVertexPointer(m_VertexComponents, GL_FLOAT, 0, m_pVertexArray);
 
 	// Enable States
 	for (int i = 0; i < m_Attributes.GetLength(); i++)
 	{
-		switch (m_Attributes[i].m_Channel)
+		if (!m_Attributes[i]->IsEnabled())
+			continue;
+
+		switch (m_Attributes[i]->GetChannel())
 		{
 			case EAttributeChannel_Normal:
-				glNormalPointer(GL_FLOAT, 0, m_Attributes[i].m_pData);
+				glNormalPointer(GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 
 			case EAttributeChannel_TexCoord:
-				glClientActiveTextureARB(m_Attributes[i].m_Index);
-				glTexCoordPointer(m_Attributes[i].m_Size, GL_FLOAT, 0, m_Attributes[i].m_pData);
+				glClientActiveTextureARB(m_Attributes[i]->GetIndex());
+				glTexCoordPointer(m_Attributes[i]->GetSize(), GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 
 			case EAttributeChannel_Color:
-				glColorPointer(m_Attributes[i].m_Size, GL_FLOAT, 0, m_Attributes[i].m_pData);
+				glColorPointer(m_Attributes[i]->GetSize(), GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 		}
 
-		glEnableClientState(m_Attributes[i].m_Channel);
+		glEnableClientState(m_Attributes[i]->GetChannel());
 	}
 
 	// Draw
 	if (m_Mode == EMode_Indexed)
-		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexBuffer);
+		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexArray);
 	else
 		glDrawArrays(m_Primitive, 0, m_VertexCount);
 
 	// Disable States
 	for (int i = 0; i < m_Attributes.GetLength(); i++)
 	{
-		if (m_Attributes[i].m_Channel == EAttributeChannel_TexCoord)
-			glClientActiveTextureARB(m_Attributes[i].m_Index);
+		if (!m_Attributes[i]->IsEnabled())
+			continue;
 
-		glDisableClientState(m_Attributes[i].m_Channel);
+		if (m_Attributes[i]->GetChannel() == EAttributeChannel_TexCoord)
+			glClientActiveTextureARB(m_Attributes[i]->GetIndex());
+
+		glDisableClientState(m_Attributes[i]->GetChannel());
 	}
 
 	glClientActiveTextureARB(0);
@@ -92,13 +98,13 @@ void CVertexBuffer::Render()
 // Name:		RenderNoAttributes
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::RenderNoAttributes()
+void CVertexArray::RenderNoAttributes() const
 {
-	glVertexPointer(m_VertexComponents, GL_FLOAT, 0, m_pVertexBuffer);
+	glVertexPointer(m_VertexComponents, GL_FLOAT, 0, m_pVertexArray);
 
 	// Draw
 	if (m_Mode == EMode_Indexed)
-		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexBuffer);
+		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexArray);
 	else
 		glDrawArrays(m_Primitive, 0, m_VertexCount);
 }
@@ -107,7 +113,7 @@ void CVertexBuffer::RenderNoAttributes()
 // Name:		SetMode
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::SetMode(uint8 Mode)
+void CVertexArray::SetMode(uint8 Mode)
 {
 	m_Mode = Mode;
 }
@@ -116,28 +122,28 @@ void CVertexBuffer::SetMode(uint8 Mode)
 // Name:		SetPrimitive
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::SetPrimitive(uint8 Primitive)
+void CVertexArray::SetPrimitive(uint8 Primitive)
 {
 	m_Primitive = Primitive;
 }
 
 // ----------------------------------------------------------------
-// Name:		SetIndexBuffer
+// Name:		SetIndexArray
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::SetIndexBuffer(const uint16 *pData, int Count)
+void CVertexArray::SetIndexArray(const uint16 *pData, int Count)
 {
 	m_IndexCount = Count;
-	m_pIndexBuffer = pData;
+	m_pIndexArray = pData;
 }
 
 // ----------------------------------------------------------------
-// Name:		SetVertexBuffer
+// Name:		SetVertexArray
 // Description: None
 // ----------------------------------------------------------------
-void CVertexBuffer::SetVertexBuffer(const fp32 *pData, int Components, int Count)
+void CVertexArray::SetVertexArray(const fp32 *pData, int Components, int Count)
 {
 	m_VertexCount = Count;
 	m_VertexComponents = Components;
-	m_pVertexBuffer = pData;
+	m_pVertexArray = pData;
 }

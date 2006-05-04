@@ -81,6 +81,7 @@ namespace NOpenGL
 	void	Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z);
 	void	Scale(const vec3 &);
 	void	Scale(fp32 x, fp32 y, fp32 z);
+	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
 
 	void	LoadIdentityTransform();
 	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
@@ -154,8 +155,6 @@ namespace NOpenGL
 	void	LoadName(int);
 
 	// Handy Functions
-	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
-
 	//  2D
 	void	QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
 	void	QuickDrawRect(int x0, int y0, int x1, int y1);

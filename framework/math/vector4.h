@@ -55,7 +55,6 @@ namespace NMath
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }
 		TVector3<T>		ToVector3()															const	{ return TVector3<T>(x, y, z); }
 
-		//
 		const TVector4& Normalize()
 		{
 			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z + w * w);
@@ -68,7 +67,6 @@ namespace NMath
 			return *this;
 		}
 
-		//
 		const TVector4& NormalizeVec3()
 		{
 			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z);
@@ -80,13 +78,11 @@ namespace NMath
 			return *this;
 		}
 
-		//
 		TVector4 Normalized() const
 		{
 			return TVector4<T>(*this).Normalize();
 		}
 
-		//
 		const TVector4& HomogenousNormalize()
 		{
 			Assert(w != 0);
@@ -99,7 +95,6 @@ namespace NMath
 			return *this;
 		}
 
-		//
 		TVector4 HomogenousNormalized() const
 		{
 			return TVector4<T>(*this).HomogenousNormalize();

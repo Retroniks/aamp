@@ -269,7 +269,7 @@ void NOpenGL::GetModelviewMatrix(fp32 *pMatrix)
 // ----------------------------------------------------------------
 void NOpenGL::GetProjectionMatrix(fp32 *pMatrix)
 {
-	glGetFloatv(GL_MODELVIEW_MATRIX, pMatrix);
+	glGetFloatv(GL_PROJECTION_MATRIX, pMatrix);
 }
 
 // ----------------------------------------------------------------
@@ -459,6 +459,19 @@ void NOpenGL::QuickDrawPoint(const vec3 &p)
 }
 
 // ----------------------------------------------------------------
+// Name:		QuickDrawTri
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c)
+{
+	glBegin(GL_TRIANGLES);
+	glVertex3f(a.x, a.y, a.z);
+	glVertex3f(b.x, b.y, b.z);
+	glVertex3f(c.x, c.y, c.z);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
 // Name:		QuickDrawQuad
 // Description: None
 // ----------------------------------------------------------------
@@ -522,6 +535,7 @@ void NOpenGL::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x,
 void NOpenGL::Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z)		{ glRotatef(Angle, x, y, z); }
 void NOpenGL::Scale(const vec3 &v)								{ glScalef(v.x, v.y, v.z); }
 void NOpenGL::Scale(fp32 x, fp32 y, fp32 z)						{ glScalef(x, y, z); }
+void NOpenGL::LookAt(const vec3 &o, const vec3 &p, const vec3 &u) { gluLookAt(o.x, o.y, o.z, p.x, p.y, p.z, u.x, u.y, u.z); }
 
 void NOpenGL::PushTransform()									{ glPushMatrix(); }
 void NOpenGL::PushProjection()									{ glMatrixMode(GL_PROJECTION); glPushMatrix(); glMatrixMode(GL_MODELVIEW); }

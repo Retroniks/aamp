@@ -6,22 +6,33 @@
 
 #include <foo/func/math.h>
 #include <foo/func/random.h>
+
+#include <framework/base/log.h>
 #include "matrix4.h"
 #include "matrix3.h"
 #include "math.h"
 
 using namespace NMath;
+using namespace NFramework;
 
 const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ----------------------------------------------------------------
-// Name:		ComputeNormal
+// Name:		ComputeFaceNormal
 // Description: None
 // ----------------------------------------------------------------
-vec3 NMath::ComputeNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
+vec3 NMath::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 {
-	return CrossProduct(v1 - v0, v2 - v0).Normalize();
+	vec3 c = CrossProduct(v1 - v0, v2 - v0);
+
+	if (c.x == 0.0f && c.y == 0.0f && c.z == 0.0f)
+	{
+		CLog::Write("WARNING: bad face normal\n");
+		return c;
+	}
+
+	return c.Normalize();
 }
 
 // ----------------------------------------------------------------

@@ -287,12 +287,8 @@ bool CShader::LoadProgram(const char *pFilename)
 		glAttachObjectARB(m_hProgram, m_hVertexShader);
 		glShaderSourceARB(m_hVertexShader, 1, &pSource, &Length);
 
-		CLog::Write(VerboseLevel, "  Vertex Shader - ");
-
 		if (!CompileShader(m_hVertexShader))
 			return false;
-		else
-			CLog::Write(VerboseLevel, "Success\n");
 	}
 
 	// Compile Fragment Shader
@@ -306,21 +302,13 @@ bool CShader::LoadProgram(const char *pFilename)
 		glAttachObjectARB(m_hProgram, m_hFragmentShader);
 		glShaderSourceARB(m_hFragmentShader, 1, &pSource, &Length);
 
-		CLog::Write(VerboseLevel, "  Fragment Shader - ");
-
 		if (!CompileShader(m_hFragmentShader))
 			return false;
-		else
-			CLog::Write(VerboseLevel, "Success\n");
 	}
-
-	CLog::Write(VerboseLevel, "  Linking - ");
 
 	// Link
 	if (!LinkProgram())
 		return false;
-	else
-		CLog::Write(VerboseLevel, "Success\n");
 
 	m_Defines.Clear();
 	File.Close();

@@ -314,13 +314,6 @@ void CTexture::SetFilter(int Min, int Mag)
 {
 	Bind();
 
-	glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-	NOpenGL::CheckError();
-
-	return;
-
 	switch (Min)
 	{
 		case EFilter_Nearest:
@@ -404,8 +397,6 @@ bool CTexture::SendImage2D(uintr Target, const NFoo::CImage &Image, bool GenMipm
 bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
 {
 	Bind();
-
-	Assert(Target == ETarget_TextureRect);
 
 	uintr Format = ChooseFormat(InternalFormat);
 	uintr Type = ChooseType(InternalFormat);
