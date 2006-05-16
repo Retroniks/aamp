@@ -1,11 +1,12 @@
 <project name="framework/audio">
 	<default action="build"/>
 
-	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
-	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=win32" name="cxx.define.__WINDOWS_DS__"/>
+	<setting condition="system.platform=freebsd" name="cxx.define.__LINUX_OSS__"/>
+	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
+	<setting condition="system.platform=linux" name="cxx.define.__LINUX_ALSA__"/>
 
-	<setting name="cxx.define.AUDIO_USE_PORTAUDIO"/>
+	<setting name="cxx.define.AUDIO_USE_RTAUDIO"/>
 
 	<workspace base="Framework">
         <group name="Audio">
@@ -100,7 +101,8 @@
 		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">ole32.lib</rawoutput>
-		<rawoutput condition="system.platform=linux">-lpthread</rawoutput>
 		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>
+		<rawoutput condition="system.platform=linux">-lpthread</rawoutput>
+		<rawoutput condition="system.platform=linux">-lasound</rawoutput>
 	</chain>
 </project>

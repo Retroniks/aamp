@@ -64,7 +64,6 @@ CAudioKit_RtAudio::CAudioKit_RtAudio()
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect = 0x0;
-
 #endif
 }
 
@@ -160,14 +159,13 @@ bool CAudioKit_RtAudio::Finalize()
 	if (m_Started == false)
 		return false;
 
-	m_pModule = 0x0;
-	m_Started = false;
-
-	m_pAudio->closeStream();
 	SafeDelete(m_pAudio);
 
 	m_MixerChunks.DeleteAndClear();
 	m_MixBuffer.Clear();
+
+	m_pModule = 0x0;
+	m_Started = false;
 
 	return true;
 }

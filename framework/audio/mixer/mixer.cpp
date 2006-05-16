@@ -4,84 +4,94 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+// TODO: Better volume ramping code
+
 #include <framework/math/math.h>
-#include <framework/audio/audiokit.h>
 #include "mixereffect.h"
 #include "mixer.h"
 
 using namespace NFramework;
 
-namespace 
+// Precision
+const int32		FracBits			= 24;
+const int32		FracMask			= (1UL << FracBits) - 1;
+const int32		RateHackBits		= 32;
+
+// Volume Bits
+const int32		VolumeBits 			= 7;
+
+// Volume Ramping
+const int32		RampBits			= 4;
+const int32		RampSteps			= 1 << RampBits;
+const int32		RampSampleThreshold	= 5000;
+const int32		RampVolumeThreshold	= 20;
+
+// Variables
+static uint64	g_SampleRateFactor;
+static bool		g_StereoOutput;
+
+// ----------------------------------------------------------------
+// Name:		ReadMonoData
+// Description: Reads a sample from a mono signal and interpolates
+// ----------------------------------------------------------------
+inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 {
-	// Precision
-	const int32		RateBits			= 24;
-	const int32		FracBits			= 16;
-	const int32		FracMask			= (1UL << FracBits) - 1;
-
-	// Volume Bits
-	const int32		VolumeBits 			= 7;
-
-	// Ramping
-	const int32		RampBits			= 4;
-	const int32		RampSteps			= 1 << RampBits;
-	const int32		RampSampleThreshold	= 5000;
-	const int32		RampVolumeThreshold	= 20;
-
-	// Variables
-	int64			g_SampleRateFactor;
-	bool			g_StereoOutput;
-
-	// ----------------------------------------------------------------
-	// Name:		ReadMonoData
-	// Description: None
-	// ----------------------------------------------------------------
-	inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
-	{
 #ifdef ENABLE_INTERPOLATION
-		int32 iSample	= Position >> FracBits;
-		int32 Weight	= Position & FracMask;
-		int32 Data0		= pData[iSample];
-		int32 Data1		= pData[iSample + 1];
+	int32 iSample	= Position >> FracBits;
+	int32 Weight	= Position & FracMask;
+	int32 Data0		= pData[iSample];
+	int32 Data1		= pData[iSample + 1];
 
-		rOutput = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
+  #if FracBits == 16
+	rOutput = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
+  #else
+	rOutput = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
+  #endif
 #else
-		rOutput = pData[Position >> FracBits];
+	rOutput = pData[Position >> FracBits];
 #endif
-	}
+}
 
-	// ----------------------------------------------------------------
-	// Name:		ReadStereoData
-	// Description: None
-	// ----------------------------------------------------------------
-	inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
-	{
+// ----------------------------------------------------------------
+// Name:		ReadStereoData
+// Description: Reads a sample from a stereo signal and interpolates
+// ----------------------------------------------------------------
+inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
+{
 #ifdef ENABLE_INTERPOLATION
-		int32 iSample = Position >> FracBits;
-		int32 Weight = Position & FracMask;
+	int32 iSample = Position >> FracBits;
+	int32 Weight = Position & FracMask;
 
-		if (Weight != 0)
-		{
-			int32 Data0, Data1;
+	if (Weight != 0)
+	{
+		int32 Data0, Data1;
 
-			Data0 = pData[0][iSample];
-			Data1 = pData[0][iSample + 1];
-			rOutputL = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
+		Data0 = pData[0][iSample];
+		Data1 = pData[0][iSample + 1];
+  #if FracBits == 16
+		rOutputL = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
+  #else
+		rOutputL = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
+  #endif
 
-			Data0 = pData[1][iSample];
-			Data1 = pData[1][iSample + 1];
-			rOutputR = int16(Data0 + ((Data1 - Data0) * Weight >> FracBits));
-		}
-		else
-		{
-			rOutputL = pData[0][iSample];
-			rOutputR = pData[1][iSample];
-		}
-#else
-		int32 iSample = Position >> FracBits;
+		Data0 = pData[1][iSample];
+		Data1 = pData[1][iSample + 1];
+  #if FracBits == 16
+		rOutputR = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
+  #else
+		rOutputR = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
+  #endif
+	}
+	else
+	{
 		rOutputL = pData[0][iSample];
 		rOutputR = pData[1][iSample];
-#endif
 	}
+#else
+	int32 iSample = Position >> FracBits;
+	rOutputL = pData[0][iSample];
+	rOutputR = pData[1][iSample];
+#endif
 }
 
 #ifdef ENABLE_RAMPING
@@ -363,7 +373,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
 //	m_Speed = (int64(SampleRate) << FracBits) / CAudioKit::GetInstance().GetFormat().m_SampleRate;
-	m_Speed = SampleRate * g_SampleRateFactor >> RateBits; // Hack to avoid division
+	m_Speed = SampleRate * g_SampleRateFactor >> RateHackBits; // Hack to avoid division
 }
 
 // ----------------------------------------------------------------
@@ -601,8 +611,8 @@ int CMixerChunk::GetFreeVoice()
 // ----------------------------------------------------------------
 bool CMixer::Init(int32 SampleRate, int FormatChannels)
 {
-	g_SampleRateFactor = (int64(1) << (FracBits + RateBits)) / SampleRate;
-	g_StereoOutput = CAudioKit::GetInstance().GetFormat().m_Channels == 2;
+	g_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
+	g_StereoOutput = FormatChannels == 2;
 
 	switch (FormatChannels)
 	{
@@ -627,34 +637,34 @@ bool CMixer::Init(int32 SampleRate, int FormatChannels)
 // ----------------------------------------------------------------
 void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices)
 {
-	static int32 LData;
-	static int32 *pOut;
+	int32 Data;
+	int32 *pOut;
 
 	for (int i = 0; i < NumVoices; i++)
 		if (pVoices[i].m_Enabled)
 		{
 #ifdef ENABLE_ZEROVOL_OPT
-#ifdef ENABLE_RAMPING
+  #ifdef ENABLE_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
 			{
 				pVoices[i].Advance();
 				continue;
 			}
-#else
+  #else
 			if (!pVoices[i].m_Volume)
 			{
 				pVoices[i].Advance();
 				continue;
 			}
-#endif
+  #endif
 #endif
 
 			pOut = pOutput;
 
 			for (int j = 0; j < Length; j++)
 			{
-				pVoices[i].GetMonoData(LData);
-				*pOut++ += LData;
+				pVoices[i].GetMonoData(Data);
+				*pOut++ += Data;
 
 				if (!pVoices[i].m_Enabled)
 					break;
@@ -668,27 +678,27 @@ void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 // ----------------------------------------------------------------
 void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices)
 {
-	static int32 LData, RData;
-	static int32 *pOut;
+	int32 LData, RData;
+	int32 *pOut;
 
 	for (int i = 0; i < NumVoices; i++)
 		if (pVoices[i].m_Enabled)
 		{
 
 #ifdef ENABLE_ZEROVOL_OPT
-#ifdef ENABLE_RAMPING
+  #ifdef ENABLE_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
 			{
 				pVoices[i].Advance();
 				continue;
 			}
-#else
+  #else
 			if (!pVoices[i].m_Volume)
 			{
 				pVoices[i].Advance();
 				continue;
 			}
-#endif
+  #endif
 #endif
 			pOut = pOutput;
 
