@@ -30,7 +30,6 @@ public:
 	bool		Finalize();
 
 	int			GetNumVoices() const;
-	fp32		GetCPULoad() const;
 
 	void		InitMixer();
 
@@ -168,15 +167,6 @@ bool CAudioKit_RtAudio::Finalize()
 	m_Started = false;
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetCPULoad
-// Description: None
-// ----------------------------------------------------------------
-fp32 CAudioKit_RtAudio::GetCPULoad() const
-{
-	return -1;
 }
 
 #endif

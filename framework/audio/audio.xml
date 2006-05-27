@@ -6,7 +6,7 @@
 	<setting condition="system.platform=linux" name="cxx.define.__LINUX_OSS__"/>
 	<setting condition="system.platform=linux" name="cxx.define.__LINUX_ALSA__"/>
 
-	<setting name="cxx.define.AUDIO_USE_RTAUDIO"/>
+	<setting name="cxx.define.AUDIO_USE_PORTAUDIO"/>
 
 	<workspace base="Framework">
         <group name="Audio">

@@ -52,7 +52,7 @@ namespace NMath
 			return TQuaternion(	w*q.xyz.x + xyz.x*q.w		+ xyz.y*q.xyz.z - xyz.z*q.xyz.y,
 								w*q.xyz.y + xyz.y*q.w		+ xyz.z*q.xyz.x - xyz.x*q.xyz.z,
 								w*q.xyz.z + xyz.z*q.w		+ xyz.x*q.xyz.y - xyz.y*q.xyz.x,
-								w*q.w     - xyz.x*q.xyz.x - xyz.y*q.xyz.y - xyz.z*q.xyz.z);
+								w*q.w     - xyz.x*q.xyz.x	- xyz.y*q.xyz.y - xyz.z*q.xyz.z);
 		}
 
 		//
@@ -74,10 +74,22 @@ namespace NMath
 		//
 		void Build(const vec3 &Axis, fp32 Angle)
 		{
-			fp32 CosA = NFoo::cos(Angle * 0.5f);
-			fp32 SinA = NFoo::sin(Angle * 0.5f);
+			fp32 a = Angle * 0.5f;
 
-			xyz = Axis * SinA; w = CosA;
+			xyz = Axis * NFoo::sin(a);
+			w = NFoo::cos(a);
+		}
+
+		//
+		void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+		{
+			fp32 a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
+
+			TQuaternion<T> x(vec3(NFoo::sin(a[0]), 0, 0), NFoo::cos(a[0]));
+			TQuaternion<T> y(vec3(0, NFoo::sin(a[1]), 0), NFoo::cos(a[1]));
+			TQuaternion<T> z(vec3(0, 0, NFoo::sin(a[2])), NFoo::cos(a[2]));
+
+			*this = x*y*z;
 		}
 
 		//

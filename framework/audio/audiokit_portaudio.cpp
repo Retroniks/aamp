@@ -29,7 +29,6 @@ public:
 	bool				Finalize();
 
 	int					GetNumVoices() const;
-	fp32				GetCPULoad() const;
 
 	void				InitMixer();
 
@@ -180,15 +179,6 @@ bool CAudioKit_PortAudio::Finalize()
 	m_MixBuffer.Clear();
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetCPULoad
-// Description: None
-// ----------------------------------------------------------------
-fp32 CAudioKit_PortAudio::GetCPULoad() const
-{
-	return fp32(100 * Pa_GetCPULoad(m_pStream));
 }
 
 #endif

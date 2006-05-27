@@ -50,7 +50,6 @@ namespace NFramework
 		// virtuals
 		virtual bool			Initialize(int SampleRate, int Channels, int BufferLengthMSec)		pure;
 		virtual bool			Finalize()															pure;
-		virtual fp32			GetCPULoad()												const	pure;
 
 		// 
 		CMixerChunk*			AllocateVoices(int);
@@ -58,10 +57,8 @@ namespace NFramework
 		void					AttachModule(CMusicModule *);
 		
 		void					SetPostEffect(CMixerEffect *);
-
 		void					SetMixVolume(uint8 Bits)											{ m_MixVolume = Bits; }
 		fp32					GetMixVolume()												const	{ return m_MixVolume; }
-
 		const CFormat&			GetFormat()													const	{ return m_Format; }
 		int32					GetBufferSizeForTime(fp32 ms)								const	{ return int32(m_Format.m_SampleRate * ms / 1000); }
 		int						GetNumVoices()												const;

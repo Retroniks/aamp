@@ -13,7 +13,6 @@
 
 namespace NMath
 {
-
 	//
 	// 3x3 Matrix
 	//
@@ -21,12 +20,12 @@ namespace NMath
 	class TMatrix3
 	{
 	public:
-		TMatrix3<T>()
+		TMatrix3()
 		{
 		}
 
 		//
-		TMatrix3<T>(T k00, T k01, T k02, T k10, T k11, T k12, T k20, T k21, T k22)
+		TMatrix3(T k00, T k01, T k02, T k10, T k11, T k12, T k20, T k21, T k22)
 		{
 			k[0][0] = k00; k[0][1] = k01; k[0][2] = k02;
 			k[1][0] = k10; k[1][1] = k11; k[1][2] = k12;
@@ -34,7 +33,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix3<T>(const TVector3<T> &Col0, const TVector3<T> &Col1, const TVector3<T> &Col2)
+		TMatrix3(const TVector3<T> &Col0, const TVector3<T> &Col1, const TVector3<T> &Col2)
 		{
 			k[0][0] = Col0.x; k[0][1] = Col0.y; k[0][2] = Col0.z;
 			k[1][0] = Col1.x; k[1][1] = Col1.y; k[1][2] = Col1.z;
@@ -42,19 +41,25 @@ namespace NMath
 		}
 
 		//
+		TMatrix3(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+		{
+			LoadEuler(AngleX, AngleY, AngleZ);
+		}
+
+		//
 		TVector3<T> operator *(const TVector3<T> &v) const
 		{
-			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
-								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
-								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+			return TVector3<T>(	v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
+								v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
+								v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
 		}
 
 		//
 		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix3<T> &m)
 		{
-			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2],
-								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2],
-								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2]);
+			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[1][0] + v.z*m.k[2][0],
+								v.x*m.k[0][1] + v.y*m.k[1][1] + v.z*m.k[2][1],
+								v.x*m.k[0][2] + v.y*m.k[1][2] + v.z*m.k[2][2]);
 		}
 
 		//
@@ -96,10 +101,18 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateX(T angle)
+		void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			LoadRotateX(AngleX);
+			RotateY(AngleY);
+			RotateZ(AngleZ);
+		}
+
+		//
+		void LoadRotateX(fp32 Angle)
+		{
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][1] = k[0][2] = k[1][0] = k[2][0] = 0;
 			k[0][0] = 1;
@@ -109,10 +122,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateY(T angle)
+		void LoadRotateY(fp32 Angle)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][1] = k[1][0] = k[1][2] = k[2][1] = 0;
 			k[1][1] = 1;
@@ -122,10 +135,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateZ(T angle)
+		void LoadRotateZ(fp32 Angle)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][2] = k[1][2] = k[2][0] = k[2][1] = 0;
 			k[2][2] = 1;
@@ -135,28 +148,28 @@ namespace NMath
 		}
 
 		//
-		void RotateX(T angle)
+		void RotateX(fp32 Angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateX(angle);
+			M.LoadRotateX(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateY(T angle)
+		void RotateY(fp32 Angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateY(angle);
+			M.LoadRotateY(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateZ(T angle)
+		void RotateZ(fp32 Angle)
 		{
 			TMatrix3<T> M;
-			M.LoadRotateZ(angle);
+			M.LoadRotateZ(Angle);
 
 			*this = M * *this;
 		}

@@ -15,7 +15,7 @@ namespace NFramework
 	//
 	// Dynamic Array/Vector
 	//
-	template <typename T, int TMINSIZE = 8>
+	template <typename T, int TMINSIZE = 16>
 	class TVector
 	{
 	public:

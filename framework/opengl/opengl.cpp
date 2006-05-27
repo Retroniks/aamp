@@ -21,7 +21,7 @@ namespace
 	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
 #endif
 
-	NFoo::N3D::CDevice *g_pFooDevice;
+	NFoo::N3D::CDevice *g_pFooDevice = 0x0;
 
 	int16 g_Width, g_Height;
 
@@ -114,7 +114,10 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 	DisplayMode.Set(NFoo::N3D::CMode::EFullscreen,	NFoo::N3D::CMode::EType_Specified, Flags & EFlag_Fullscreen);
 
 	if (!g_pFooDevice->Init(DisplayMode))
+	{
+		SafeDelete(g_pFooDevice);
 		return false;
+	}
 
 	CheckError();
 
@@ -166,7 +169,7 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 // ----------------------------------------------------------------
 bool NOpenGL::Finalize()
 {
-	SafeDelete(g_pFooDevice);
+//	SafeDelete(g_pFooDevice);
 
 	return true;
 }
@@ -475,20 +478,13 @@ void NOpenGL::QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c)
 // Name:		QuickDrawQuad
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::QuickDrawQuad(const ivec2 aVertices[4], const vec2 aUV[4])
+void NOpenGL::QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d)
 {
 	glBegin(GL_QUADS);
-	glTexCoord2f(aUV[0].x, aUV[0].y);
-	glVertex2i(aVertices[0].x, aVertices[0].y);
-
-	glTexCoord2f(aUV[1].x, aUV[1].y);
-	glVertex2i(aVertices[1].x, aVertices[1].y);
-
-	glTexCoord2f(aUV[2].x, aUV[2].y);
-	glVertex2i(aVertices[2].x, aVertices[2].y);
-
-	glTexCoord2f(aUV[3].x, aUV[3].y);
-	glVertex2i(aVertices[3].x, aVertices[3].y);
+	glVertex3f(a.x, a.y, a.z);
+	glVertex3f(b.x, b.y, b.z);
+	glVertex3f(c.x, c.y, c.z);
+	glVertex3f(d.x, d.y, d.z);
 	glEnd();
 }
 

@@ -15,7 +15,6 @@
 
 namespace NMath
 {
-
 	//
 	// 4x4 Matrix
 	//
@@ -29,7 +28,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix4<T>(T k00, T k01, T k02, T k03, T k10, T k11, T k12, T k13, T k20, T k21, T k22, T k23, T k30, T k31, T k32, T k33)
+		TMatrix4(T k00, T k01, T k02, T k03, T k10, T k11, T k12, T k13, T k20, T k21, T k22, T k23, T k30, T k31, T k32, T k33)
 		{
 			k[0][0] = k00; k[0][1] = k01; k[0][2] = k02; k[0][3] = k03;
 			k[1][0] = k10; k[1][1] = k11; k[1][2] = k12; k[1][3] = k13;
@@ -45,6 +44,12 @@ namespace NMath
 			for (int y = 0; y < 4; y++)
 				for (int x = 0; x < 4; x++)
 					k[x][y] = pMatrix[i++];
+		}
+
+		//
+		TMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+		{
+			LoadEuler(AngleX, AngleY, AngleZ);
 		}
 
 		//
@@ -70,26 +75,26 @@ namespace NMath
 		//
 		TVector3<T> operator *(const TVector3<T> &v) const
 		{
-			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
-								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
-								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
+			return TVector3<T>(	v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
+								v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
+								v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
 		}
 
 		//
 		TVector4<T> operator *(const TVector4<T> &v) const
 		{
-			return TVector4<T>( v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
-								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
-								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
-								v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
+			return TVector4<T>( v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2] + v.w*k[0][3],
+								v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2] + v.w*k[1][3],
+								v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2] + v.w*k[2][3],
+								v.x*k[3][0] + v.y*k[3][1] + v.z*k[3][2] + v.w*k[3][3]);
 		}
 
 		//
 		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix4<T> &m)
 		{
-			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
-								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
-								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
+			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[1][0] + v.z*m.k[2][0] + m.k[3][0],
+								v.x*m.k[0][1] + v.y*m.k[1][1] + v.z*m.k[2][1] + m.k[3][1],
+								v.x*m.k[0][2] + v.y*m.k[1][2] + v.z*m.k[2][2] + m.k[3][2]);
 		}
 
 		//
@@ -138,6 +143,14 @@ namespace NMath
 		}
 
 		//
+		void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+		{
+			LoadRotateX(AngleX);
+			RotateY(AngleY);
+			RotateZ(AngleZ);
+		}
+
+		//
 		void LoadTranslate(T x, T y, T z)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
@@ -178,10 +191,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateX(T angle)
+		void LoadRotateX(T Angle)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][3] = 0;
@@ -194,10 +207,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateY(T angle)
+		void LoadRotateY(T Angle)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][1] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -210,10 +223,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateZ(T angle)
+		void LoadRotateZ(T Angle)
 		{
-			T sina = (T)NFoo::sin(angle);
-			T cosa = (T)NFoo::cos(angle);
+			T sina = (T)NFoo::sin(Angle);
+			T cosa = (T)NFoo::cos(Angle);
 
 			k[0][2] = k[0][3] = 0;
 			k[1][2] = k[1][3] = 0;
@@ -254,28 +267,28 @@ namespace NMath
 		}
 
 		//
-		void RotateX(T angle)
+		void RotateX(T Angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateX(angle);
+			M.LoadRotateX(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateY(T angle)
+		void RotateY(T Angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateY(angle);
+			M.LoadRotateY(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateZ(T angle)
+		void RotateZ(T Angle)
 		{
 			TMatrix4<T> M;
-			M.LoadRotateZ(angle);
+			M.LoadRotateZ(Angle);
 
 			*this = M * *this;
 		}
