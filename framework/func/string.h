@@ -19,8 +19,8 @@ namespace NFramework
 	{
 	public:
 		CString();
-		CString(const CString &_String);
-		CString(const int8 *_pString);
+		CString(const CString &String);
+		CString(const int8 *pString);
 		~CString();
 
 		void			operator = (const CString &);
@@ -75,7 +75,7 @@ namespace NFramework
 		CString 		BitStringToByteString()												const;
 		CString 		ByteStringToBitString(int32 Bits)									const;
 
-	private:
+	protected:
 		TVector<int8>	m_Vector;
 	};
 

@@ -62,7 +62,7 @@ namespace NMath
 			return *this;
 		}
 
-		TVector2 Normalized() const
+		TVector2 GetNormalized() const
 		{
 			return TVector2<T>(*this).Normalize();
 		}

@@ -143,7 +143,7 @@ void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 	NFoo::StringCFormatArgList(Buffer, &pFormat);
 
 	glPushMatrix();
-	glLoadIdentity();
+//	glLoadIdentity();
 	glTranslatef((fp32)x, (fp32)y, 0);
 	glPushAttrib(GL_LIST_BIT);
 	glListBase(m_FontList);

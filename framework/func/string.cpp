@@ -23,9 +23,9 @@ CString::CString(const CString &String)
 }
 
 //
-CString::CString(const int8 *String)
+CString::CString(const int8 *pString)
 {
-	m_Vector.InsertLast(String,NFoo::StringLength(String));
+	m_Vector.InsertLast(pString, NFoo::StringLength(pString));
 	m_Vector.InsertLast(0); // Insert trailing zero
 }
 

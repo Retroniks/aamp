@@ -170,9 +170,8 @@ namespace NMath
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T1, typename T2>
-	TQuaternion<T1> Slerp(const TQuaternion<T1> &q0, const TQuaternion<T1> &_q1, T2 t)
+	TQuaternion<T1> Slerp(const TQuaternion<T1> &q0, TQuaternion<T1> q1, T2 t)
 	{
-		TQuaternion<T1> q1 = _q1;
 		T2 CosTheta = q0.Dot(q1);
 
 		if (CosTheta > 0.9995)

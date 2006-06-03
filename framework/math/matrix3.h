@@ -27,17 +27,17 @@ namespace NMath
 		//
 		TMatrix3(T k00, T k01, T k02, T k10, T k11, T k12, T k20, T k21, T k22)
 		{
-			k[0][0] = k00; k[0][1] = k01; k[0][2] = k02;
-			k[1][0] = k10; k[1][1] = k11; k[1][2] = k12;
-			k[2][0] = k20; k[2][1] = k21; k[2][2] = k22;
+			k[0][0] = k00; k[1][0] = k01; k[2][0] = k02;
+			k[0][1] = k10; k[1][1] = k11; k[2][1] = k12;
+			k[0][2] = k20; k[1][2] = k21; k[2][2] = k22;
 		}
 
 		//
 		TMatrix3(const TVector3<T> &Col0, const TVector3<T> &Col1, const TVector3<T> &Col2)
 		{
-			k[0][0] = Col0.x; k[0][1] = Col0.y; k[0][2] = Col0.z;
-			k[1][0] = Col1.x; k[1][1] = Col1.y; k[1][2] = Col1.z;
-			k[2][0] = Col2.x; k[2][1] = Col2.y; k[2][2] = Col2.z;
+			k[0][0] = Col0.x; k[1][0] = Col0.y; k[2][0] = Col0.z;
+			k[0][1] = Col1.x; k[1][1] = Col1.y; k[2][1] = Col1.z;
+			k[0][2] = Col2.x; k[1][2] = Col2.y; k[2][2] = Col2.z;
 		}
 
 		//
@@ -49,17 +49,17 @@ namespace NMath
 		//
 		TVector3<T> operator *(const TVector3<T> &v) const
 		{
-			return TVector3<T>(	v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
-								v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
-								v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
+			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
+								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
+								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
 		}
 
 		//
 		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix3<T> &m)
 		{
-			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[1][0] + v.z*m.k[2][0],
-								v.x*m.k[0][1] + v.y*m.k[1][1] + v.z*m.k[2][1],
-								v.x*m.k[0][2] + v.y*m.k[1][2] + v.z*m.k[2][2]);
+			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2],
+								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2],
+								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2]);
 		}
 
 		//
@@ -80,7 +80,7 @@ namespace NMath
 		}
 
 		//
-		T* operator [](int32 i)
+		T* operator [](int i)
 		{
 			return k[i];
 		}
@@ -117,8 +117,8 @@ namespace NMath
 			k[0][1] = k[0][2] = k[1][0] = k[2][0] = 0;
 			k[0][0] = 1;
 
-			k[1][1] = cosa; k[2][1] =-sina;
-			k[1][2] = sina; k[2][2] = cosa;
+			k[1][1] = cosa; k[1][2] =-sina;
+			k[2][1] = sina; k[2][2] = cosa;
 		}
 
 		//
@@ -130,8 +130,8 @@ namespace NMath
 			k[0][1] = k[1][0] = k[1][2] = k[2][1] = 0;
 			k[1][1] = 1;
 
-			k[0][0] = cosa; k[2][0] =-sina;
-			k[0][2] = sina; k[2][2] = cosa;
+			k[0][0] = cosa; k[0][2] =-sina;
+			k[2][0] = sina; k[2][2] = cosa;
 		}
 
 		//
@@ -143,8 +143,8 @@ namespace NMath
 			k[0][2] = k[1][2] = k[2][0] = k[2][1] = 0;
 			k[2][2] = 1;
 
-			k[0][0] = cosa; k[1][0] =-sina;
-			k[0][1] = sina; k[1][1] = cosa;
+			k[0][0] = cosa; k[0][1] =-sina;
+			k[1][0] = sina; k[1][1] = cosa;
 		}
 
 		//

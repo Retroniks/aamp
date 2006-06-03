@@ -78,7 +78,7 @@ namespace NMath
 			return *this;
 		}
 
-		TVector4 Normalized() const
+		TVector4 GetNormalized() const
 		{
 			return TVector4<T>(*this).Normalize();
 		}
@@ -95,7 +95,7 @@ namespace NMath
 			return *this;
 		}
 
-		TVector4 HomogenousNormalized() const
+		TVector4 GetHomogenousNormalized() const
 		{
 			return TVector4<T>(*this).HomogenousNormalize();
 		}

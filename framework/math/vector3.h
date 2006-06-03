@@ -71,9 +71,14 @@ namespace NMath
 			return *this;
 		}
 
-		TVector3 Normalized() const
+		TVector3 GetNormalized() const
 		{
-			return TVector3<T>(*this).Normalize();
+			return TVector3(*this).Normalize();
+		}
+
+		TVector3 GetClamped(T a, T b) const
+		{
+			return TVector3(Clamp(x, a, b), Clamp(y, a, b), Clamp(z, a, b));
 		}
 	};
 
