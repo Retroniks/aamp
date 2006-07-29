@@ -20,11 +20,10 @@ namespace NFramework
 	class CMusicModule
 	{
 	public:
-		virtual void			Start()																pure;
-		virtual void			Player()															pure;
+		virtual void			PlayTick()															pure;
+		virtual int				GetBPM()													const	pure;
 		virtual bool			IsReady()													const	pure;
 		virtual bool			IsPlaying()													const	pure;
-		virtual int				GetBPM()													const	pure;
 	};
 
 	//

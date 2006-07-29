@@ -427,6 +427,17 @@ void NOpenGL::QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp
 }
 
 // ----------------------------------------------------------------
+// Name:		QuickDrawPoint
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawPoint(int x, int y)
+{
+	glBegin(GL_POINTS);
+	glVertex2i(x, y);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
 // Name:		QuickDrawLine
 // Description: None
 // ----------------------------------------------------------------

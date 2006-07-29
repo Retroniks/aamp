@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: loader_mtm.cpp
+// File: format_mtm.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -12,6 +12,7 @@
 #include <framework/audio/audiokit.h>
 #include "module.h"
 #include "tables.h"
+#include "protracker.h"
 
 using namespace NFramework;
 
@@ -87,157 +88,10 @@ bool CMTMFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo
 }
 
 // ----------------------------------------------------------------
-// Name:		TranslateEffects
-// Description: None
-// ----------------------------------------------------------------
-static void TranslateEffects(CModule::CNote &rNote)
-{
-	if (rNote.m_Effect == 0 && rNote.m_EffectParam == 0)
-	{
-		rNote.m_Effect = -1;
-		return;
-	}
-
-	switch (rNote.m_Effect)
-	{
-		case 0x0:
-			rNote.m_Effect = CModule::EEffect_Arpeggio;
-			break;
-
-		case 0x1:
-			rNote.m_Effect = CModule::EEffect_PortaUp;
-			break;
-
-		case 0x2:
-			rNote.m_Effect = CModule::EEffect_PortaDown;
-			break;
-
-		case 0x3:
-			rNote.m_Effect = CModule::EEffect_PortaNote;
-			break;
-
-        case 0x4:
-			rNote.m_Effect = CModule::EEffect_Vibrato;
-			break;
-
-		case 0x5:
-			rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
-			break;
-
-		case 0x6:
-			rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
-			break;
-
-		case 0x7:
-			rNote.m_Effect = CModule::EEffect_Tremolo;
-			break;
-
-		case 0x8:
-			rNote.m_Effect = CModule::EEffect_SetPan;
-			break;
-
-		case 0x9:
-			rNote.m_Effect = CModule::EEffect_SampleOffset;
-			break;
-
-		case 0xA:
-			if (rNote.m_EffectParam & 0xF0)
-				rNote.m_EffectParam &= 0xF0;
-
-			rNote.m_Effect = CModule::EEffect_VolumeSlide;
-			break;
-
-		case 0xB:
-			rNote.m_Effect = CModule::EEffect_PatternJump;
-			break;
-
-		case 0xC:
-			rNote.m_Effect = CModule::EEffect_SetVolume;
-			break;
-
-		case 0xD:
-			rNote.m_Effect = CModule::EEffect_PatternBreak;
-			rNote.m_EffectParam = (((rNote.m_EffectParam&0xf0)>>4)*10)+(rNote.m_EffectParam&0xf); // Convert DEC to HEX
-			break;
-
-		case 0xF:
-			if (rNote.m_EffectParam <= 0x1F)
-			{
-				if (rNote.m_EffectParam > 0)
-					rNote.m_Effect = CModule::EEffect_SetSpeed;
-				else
-					rNote.m_Effect = -1;
-			}
-			else
-				rNote.m_Effect = CModule::EEffect_SetTempo;
-			break;
-
-		case 0xE:
-			switch (rNote.GetEffectParam0())
-			{
-				case 0x0:
-					rNote.m_Effect = -1;
-					break;
-
-				case 0x1:
-					rNote.m_Effect = CModule::EEffect_FinePortaUp;
-					break;
-
-				case 0x2:
-					rNote.m_Effect = CModule::EEffect_FinePortaDown;
-					break;
-
-				case 0x5:
-					rNote.m_Effect = CModule::EEffect_SetFineTune;
-					break;
-
-				case 0x6:
-					rNote.m_Effect = CModule::EEffect_PatternRepeat;
-					break;
-
-				case 0x9:
-					rNote.m_Effect = CModule::EEffect_Retrig;
-					break;
-
-				case 0xA:
-					rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
-					break;
-
-				case 0xB:
-					rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
-					break;
-
-				case 0xC:
-					rNote.m_Effect = CModule::EEffect_NoteCut;
-					break;
-
-				case 0xD:
-					rNote.m_Effect = CModule::EEffect_NoteDelay;
-					break;
-
-				case 0xE:
-					rNote.m_Effect = CModule::EEffect_PatternDelay;
-					break;
-
-				default:
-					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", rNote.m_Effect, rNote.GetEffectParam0());
-					rNote.m_Effect = -1;
-			}
-
-			rNote.m_EffectParam &= 0xF;
-			break;
-
-		default:
-			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", rNote.m_Effect);
-			rNote.m_Effect = -1;
-	}
-}
-
-// ----------------------------------------------------------------
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument, bool &Is16Bit)
+static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	MTMSample s;
 	NFoo::MemorySet(&s, 0, sizeof s);
@@ -261,10 +115,10 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 		s.Length >>= 1;
 		s.LoopStart >>= 1;
 		s.LoopEnd >>= 1;
-		Is16Bit = true;
+		rIs16Bit = true;
 	}
 	else
-		Is16Bit = false;
+		rIs16Bit = false;
 
 	// Assign
 	rSample.m_Valid			= true;
@@ -311,7 +165,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(h.NumChannels);
 	rStream.Read(h.aPanPositions, 32);
 
-	AllocateChannels(h.NumChannels);
+	AllocateChannels<CProTrackerChannel>(h.NumChannels);
 
 	// Read Samples
 	bool aSample16Bit[256] = { false };
@@ -354,32 +208,37 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			rStream.ReadLE(aTracks[j]);
 
 		m_Patterns[i].m_Length = 64;
-		m_Patterns[i].m_Notes.SetLength(64 * h.NumChannels);
-		CNote *pNote = m_Patterns[i].m_Notes.GetPointer();
 
-		for (int j = 0; j < h.NumChannels; j++)
+		for (int j = 0; j < 64; j++)
 		{
-			for (int k = 0; k < 64; k++)
+			for (int k = 0; k < h.NumChannels; k++)
 			{
-				uint8 *b = Tracks[aTracks[j]].aByte[k];
-				CNote &rNote = m_Patterns[i].m_Notes[k*h.NumChannels + j];
+				uint8 *b = Tracks[aTracks[k]].aByte[j];
 
-				rNote.m_Note = (b[0] >> 2) - 1;
-				rNote.m_iInstrument = (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
-				rNote.m_Effect = b[1] & 0xF;
-				rNote.m_EffectParam = b[2];
-				rNote.m_ExtEffect = -1;
+				CNote Note;
+				Note.m_Note			= (b[0] >> 2) - 1;
+				Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
+				Note.m_Effect		= b[1] & 0xF;
+				Note.m_EffectParam	= b[2];
+				Note.m_VolumeColumn	= 0;
+				Note.m_Index		= j*h.NumChannels+k;
 
-				if (rNote.m_Note != -1)
-					rNote.m_Note++; // Why is this needed anyway...
+				if (Note.m_Note != -1)
+					Note.m_Note++; // Why is this needed anyway...
 
-				TranslateEffects(rNote);
+				m_Patterns[i].AddNote(Note);
 			}
 		}
 	}
 
-	// Skip Comments
-	rStream.Seek(h.CommentSize, NFoo::CInputStream::ESeekCurrent);
+	// Comment
+	if (pModuleInfo)
+	{
+		pModuleInfo->m_Comment.SetLength(h.CommentSize);
+		rStream.Read(pModuleInfo->m_Comment.GetPointer(), h.CommentSize);
+	}
+	else
+		rStream.Seek(h.CommentSize, NFoo::CInputStream::ESeekCurrent);
 
 	// Read Sample Data
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
@@ -407,7 +266,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		else
 		{
 			// 8-bit
-			int8 Data;
+			uint8 Data;
 
 			for (int j = 0; j < pSample->m_DataLength; j++)
 			{
@@ -419,26 +278,21 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	// Set channel panning
 	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i].SetPan(255 * h.aPanPositions[i] / 0xF);
+		m_Channels[i]->SetPan(255 * h.aPanPositions[i] / 0xF);
 
 	// Prepare
-	m_InitialSpeed = 6;
-	m_InitialBPM = 125;
-	m_Mode = EMode_ProTracker;
-	m_PeriodScale = EPeriodScale_Amiga;
+	PrepareForPlaying();
 
-	Prepare();
-
-	m_Ready = true;
-	m_Playing = false;
+	m_InitialSpeed	= 6;
+	m_InitialBPM	= 125;
+	m_Ready			= true;
+	m_Playing		= false;
 
 	// Module Information
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = h.aSongName;
 		pModuleInfo->m_pType = "MultiTracker";
-		pModuleInfo->m_NumChannels = h.NumChannels;
-		pModuleInfo->m_NumInstruments = h.NumSamples;
 	}
 
 	return true;

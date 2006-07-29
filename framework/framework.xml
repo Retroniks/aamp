@@ -112,7 +112,6 @@
 		<input ignoreoutput="1">subprojects</input>
 		<input>lib.framework</input>
 
-		<rawoutput condition="system.platform=win32">alleg.lib</rawoutput>
 		<rawoutput condition="system.platform=win32">glu32.lib</rawoutput>
 	</chain>
 </project>

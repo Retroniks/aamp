@@ -25,7 +25,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 	// Create Sin Table
 	m_SinTableIndex = 0;
 	m_SinTableLength = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Rate );
-	m_SinStereoSeparation = m_SinTableLength >> 2;
+	m_SinStereoSeparation = m_SinTableLength >> 2; // PI/2
 	m_pSinTable = new uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)

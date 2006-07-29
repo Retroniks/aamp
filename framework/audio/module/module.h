@@ -29,10 +29,9 @@ namespace NFramework
 	class CModuleInfo
 	{
 	public:
-		CString		m_Name;
-		const char*	m_pType;
-		int32		m_NumChannels;
-		int32		m_NumInstruments;
+		CString								m_Name;
+		CString								m_Comment;
+		const char*							m_pType;
 	};
 
 	//
@@ -43,82 +42,21 @@ namespace NFramework
 	public:
 		enum
 		{
-			ENote_KeyOff				= 0x100,
-			ENote_Cut,
+			NOTE_KEYOFF						= 0x7F,
 
-			// Effect column
-			EEffect_Arpeggio			= 0,
-			EEffect_PortaNote,
-			EEffect_PortaUp,
-			EEffect_PortaDown,
-			EEffect_FinePortaUp,
-			EEffect_FinePortaDown,
-			EEffect_ExtraFinePortaUp,
-			EEffect_ExtraFinePortaDown,
-			EEffect_VolumeSlide,
-			EEffect_VolumeSlide_PortaNote,
-			EEffect_VolumeSlide_Vibrato,
-			EEffect_FineVolumeSlideUp,
-			EEffect_FineVolumeSlideDown,
-			EEffect_PanSlide,
-			EEffect_Vibrato,
-			EEffect_FineVibrato,
-			EEffect_Tremolo,
-			EEffect_SampleOffset,
-			EEffect_PatternJump,
-			EEffect_PatternBreak,
-			EEffect_PatternDelay,
-			EEffect_PatternRepeat,
-			EEffect_SetSpeed,
-			EEffect_SetTempo,
-			EEffect_SetFineTune,
-			EEffect_SetPan,
-			EEffect_SetVolume,
-			EEffect_SetGlobalVolume,
-			EEffect_SetEnvelopePosition,
-			EEffect_GlobalVolumeSlide,
-			EEffect_Retrig,
-			EEffect_MultiRetrig,
-			EEffect_NoteDelay,
-			EEffect_NoteDelay_Attempt,
-			EEffect_NoteCut,
-			EEffect_KeyOff,
+			// Pattern effects
+			PATTERNEFFECT_JUMP				= 0,
+			PATTERNEFFECT_LOOP,
+			PATTERNEFFECT_BREAK,
 
-			// Volume column effects (XM only)
-			EExtEffect_SetVolume		= 0,
-			EExtEffect_SetPan,
-			EExtEffect_VolumeSlideUp,
-			EExtEffect_VolumeSlideDown,
-			EExtEffect_FineVolumeSlideUp,
-			EExtEffect_FineVolumeSlideDown,
-			EExtEffect_PanSlideLeft,
-			EExtEffect_PanSlideRight,
-			EExtEffect_SetVibratoSpeed,
-			EExtEffect_Vibrato,
-			EExtEffect_PortaNote,
+			// Instrument envelopes
+			ENVELOPE_ON						= 0x1,
+			ENVELOPE_SUSTAIN				= 0x2,
+			ENVELOPE_LOOP					= 0x4,
 
-			// Instrument envelopes (XM only)
-			EEnvelope_On				= 1,
-			EEnvelope_Sustain			= 2,
-			EEnvelope_Loop				= 4,
-
-			EChange_Period				= 1,
-			EChange_Volume				= 2,
-			EChange_Pan					= 4,
-
-			EPeriodScale_Amiga			= 0,
-			EPeriodScale_Linear,
-			
-			EMode_ProTracker			= 0,
-			EMode_FastTracker,
-			EMode_ScreamTracker,
-
-			EFlag_S3M_Slides			= 1,
-			EFlag_S3M_ZeroVolOpts		= 2
+			// Flags
+			FLAG_RESET_PAN					= 0x1
 		};
-
-		//
-		class CCommand;
 
 		//
 		// Note
@@ -126,18 +64,19 @@ namespace NFramework
 		class CNote
 		{
 		public:
-			CNote() : m_Note(-1), m_iInstrument(-1), m_Effect(-1), m_ExtEffect(-1) { }
+			CNote() : m_Note(-1), m_iInstrument(-1), m_Effect(0), m_EffectParam(0), m_VolumeColumn(0) { }
 
-			uint8						GetEffectParam()	const { return m_EffectParam; }
-			uint8						GetEffectParam0()	const { return m_EffectParam >> 4; }
-			uint8						GetEffectParam1()	const { return m_EffectParam & 0xF; }
+			uint8						GetEffectParam0()									const	{ return m_EffectParam >> 4; }
+			uint8						GetEffectParam1()									const	{ return m_EffectParam & 0xF; }
 
-			int16						m_Note;
-			int16						m_iInstrument;
-			int8						m_Effect;
+			int8						m_Note;
+			int8						m_iInstrument;
+
+			uint8						m_Effect;
 			uint8						m_EffectParam;
-			int8						m_ExtEffect;
-			uint8						m_ExtEffectParam;
+			uint8						m_VolumeColumn;
+
+			uint16						m_Index;
 		};
 
 		//
@@ -146,8 +85,11 @@ namespace NFramework
 		class CPattern
 		{
 		public:
-			TStaticVector<CNote>		m_Notes;
-			uint8						m_Length;
+			void						AddNote(const CNote &Note);
+			const CNote&				GetNote(int Index);
+
+			TVector<CNote>				m_Notes;
+			uint16						m_Length;
 		};
 
 		//
@@ -225,152 +167,112 @@ namespace NFramework
 		class CChannel
 		{
 		public:
-			void						Init(CModule *pModule, CMixerVoice *pVoice);
-			void						Prepare();
+			// Abstract functions that should be implemented by a tracker emulation layer
+			virtual ~CChannel()			{ }
 
-			void						ApplyChanges();
-			void						ReportChange(int b) { m_Changes |= b; }
+			virtual void				OnReset()													pure;
+			virtual void				HandleNote(const CNote &)									pure;
+			virtual void				UpdateEffects(int Tick)									pure;
 
+			virtual int					ComputePeriod(int Note, int FineTune)						pure;
+			virtual int					ComputeFrequency(int Period)								pure;
+			virtual int					ComputeChannelVolume()										pure;
+			virtual int					ComputeChannelPan()											pure;
+
+			// Non-abstract functions
+			void						Initialize(CModule *pModule, CMixerVoice *pVoice);
+			void						Reset();
+			void						ResetPatternRepeat();
+
+			// State changes
+			void						ReportChange(int b)											{ m_Changes |= b; }
+			void						ApplyMixerChanges();
+
+			void						TriggSample();
 			void						StopSample();
+			void						SetPan(int);
+
+			bool						IsPlaying()											const	{ return m_pMixerVoice->IsEnabled(); }
+			CMixerVoice*				GetMixerVoice()										const	{ return m_pMixerVoice; }
+
+		protected:
+			enum
+			{
+				CHANGE_PERIOD			= 0x1,
+				CHANGE_VOLUME			= 0x2,
+				CHANGE_PAN				= 0x4
+			};
+
 			void						SetPeriod(int);
 			void						SetPeriodAdd(int);
 			void						SetVolume(int);
 			void						SetVolumeAdd(int);
-			void						SetPan(int);
-			void						SetCommand(int i, CCommand *);
 
-			void						ProcessNote(const CNote &);
-			void						ProcessEffects();
-			void						ProcessInstrument();
+			// Module Access
+			void						SetModuleBPM(int BPM)										{ m_pModule->SetBPM(BPM); }
+			void						SetModuleSpeed(int Speed)									{ m_pModule->m_Speed = Speed; }
+			void						SetModulePatternEffect(int v)								{ m_pModule->m_PatternEffect = v; }
+			void						SetModulePatternEffectParam(int v)							{ m_pModule->m_PatternEffectParam = v; }
+			void						SetModulePatternDelay(int v)								{ m_pModule->m_PatternDelay = v; }
+			void						SetModuleGlobalVolume(int v);
+			int							GetModuleGlobalVolume()								const	{ return m_pModule->m_GlobalVolume; }
+			int							GetModuleCurrentRow()								const	{ return m_pModule->m_CurrentRow; }		
+			int							GetModuleSpeed()									const	{ return m_pModule->m_Speed; }		
+			int							GetModuleTick()										const	{ return m_pModule->m_Tick; }		
 
-			void						ResetTick();
-			void						ResetPatternRepeat();
+			bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }
+			bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
 
-		private:
-			void						ResetNote();			// When note number
-			void						ResetInstrument();		// When instrument number
-			void						TriggSample();			//
-			void						SetSample(CSample *);	// Assign sample parameters to channel
-			int16						PlayNote();
+			void						SetSample(CSample *);		// Assign sample parameters to channel
 
-			// Effects
-			// FIXME: should be independent classes for easy maintenance
-			void						InitArpeggio(int Notes);
-			void						InitPorta(int Speed);
-			void						InitPortaNote(int Period, int Speed);
-			void						InitVolumeSlide(int Speed, bool RememberLast);
-			void						InitPanSlide(int Speed);
-			void						InitGlobalVolumeSlide(int Speed);
-			void						InitVibrato(int Speed, int Depth);
-			void						InitFineVibrato(int Speed, int Depth);
-			void						InitTremolo(int Speed, int Depth);
-			void						InitMultiRetrigNote(int Rate, int Vol);
-			void						DoArpeggio();
-			void						DoPorta();
-			void						DoPortaNote();
-			void						DoFinePorta(int);
-			void						DoExtraFinePorta(int);
-			void						DoVolumeSlide();
-			void						DoPanSlide();
-			void						DoGlobalVolumeSlide();
-			void						DoFineVolumeSlide(int);
-			void						DoVibrato();
-			void						DoFineVibrato();
-			void						DoTremolo();
-			void						DoSampleOffset(int _SampleOffset);
-			void						DoRetrig();
-			void						DoMultiRetrig();
-			void						DoNoteCut();
-			void						DoNoteDelay();
-			int							DoPatternRepeat();
+			// Flags
+			bool						m_Muted;
 
-			int							ComputePeriod(int Note, int FineTune);
-			int							ComputeFrequency(int Period);
+			CModule*					m_pModule;					// Pointer to module
+			CMixerVoice*				m_pMixerVoice;				// Pointer to a internal channel
+			uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
 
-			//
-			CModule*					m_pModule;				// Pointer to module
-			CMixerVoice*				m_pMixerVoice;			// Pointer to a internal channel
-			uint8						m_Changes;				// Changes made in a tick (period, volume, pan)
+			CNote						m_Note;						// Current note
+			uint8						m_PrevEffect;
+			uint8						m_PrevEffectParam;
+			CInstrument*				m_pActiveInstrument;		// Active instrument
+			CSample*					m_pActiveSample;			// Active sample
+			int16						m_iInstrument;				// Last instrument number
+			int16						m_NoteNumber;				// Last played note number
+			int16						m_Period;					// Current channel period
+			int8						m_Volume;					// Current channel volume (0 - 64)
+			uint8						m_Pan;						// Current channel pan (0 - 255)
 
-			CNote						m_Note;					// Current note
-			int16						m_iInstrument;			// Last instrument number
-			int16						m_NoteNumber;			// Last played note number
-			CInstrument*				m_pActiveInstrument;	// Active instrument
-			CSample*					m_pActiveSample;		// Active sample
-			int16						m_Period;				// Current channel period
-			int8						m_Volume;				// Current channel volume (0 - 64)
-			uint8						m_Pan;					// Current channel pan (0 - 255)
+			uint16						m_FadeOutVolume;			// 0x0 - 0x8000
+			int8						m_VolumeAdd;				// Used by effects (tremolo)
+			int16						m_PeriodAdd;				// Used by effects (vibrato & arpeggio)
+			int16						m_PeriodInstAdd;			// Used by instrument auto-vibrato
 
-			uint16						m_FadeOutVolume;		// 0x0 - 0x8000
-			int8						m_VolumeAdd;			// Used by tremolo
-			int16						m_PeriodAdd;			// Used by vibrato
-
-			// Commands
-			CCommand*					m_pCommands[256];
-
-			// Remember Effect parameters
-			uint8						m_ArgeggioNotes;
-			int16						m_PortaSpeed;
-			int16						m_PortaNote;
-			int16						m_PortaNoteSpeed;
-			int8						m_FinePortaSpeed;
-			int8						m_ExtraFinePortaSpeed;
-			int16						m_VolumeSlideSpeed;
-			int8						m_FineVolumeSlideSpeed;
-			int16						m_PanSlideSpeed;
-			int16						m_GlobalVolumeSlideSpeed;
-			uint8						m_VibratoSpeed;
-			uint8						m_VibratoDepth;
-			uint8						m_VibratoPosition;
-			uint8						m_TremoloSpeed;
-			uint8						m_TremoloDepth;
-			uint8						m_TremoloPosition;
-			int32						m_SampleOffset;
-			uint8						m_Retrig;
-			uint8						m_MultiRetrigRate;
-			uint8						m_MultiRetrigVol;
 			int16						m_PatternRepeatStart;
 			int16						m_PatternRepeatCount;
-
-			// S3M
-			uint8						m_S3M_ZeroVolOpts;
-
-			// Instrument Envelope & Vibrato
-			bool						m_KeyOff;
-			uint8						m_EnvelopeVolume;
-			int8						m_EnvelopePanning;
-			uint16						m_InstVolEnvelopePosition;
-			uint16						m_InstPanEnvelopePosition;
-			uint16						m_InstVibPosition;
-			uint16						m_InstVibSweepPosition;
 		};
 
-		//
-		// Command
-		//
-		class CCommand
-		{
-		public:
-			virtual void				Init(CChannel &, const CNote &) pure;
-			virtual void				Update(CChannel &, const CNote &) pure;
-		};
-
+		friend class					CChannel;
 		friend class					CChannel;
 
 		CModule();
 		~CModule();
 
+		void							Clear();
 		bool							Load(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads any supported format
 		bool							LoadMOD(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
 		bool							LoadMTM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mtm module
 		bool							LoadS3M(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
-		bool							LoadXM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
+		bool							LoadXM (NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 
-		void							Start();											// Start playing
-		void							Stop();												// Stop playing
-		void							NextPattern();										// Jump to next pattern
-		void							Player();											// Player code
+		// Play control
+		void							StartPlayer();										// Start playing
+		void							StopPlayer();										// Stop playing
+		void							TooglePause();										// Pause
+		void							PlayTick();											// Player code
+		void							JumpToNextPattern();								// Jump to next pattern
 
+		// Access 
 		bool							IsReady()											const	{ return m_Ready; }
 		bool							IsPlaying()											const	{ return m_Playing; }
 		int								GetBPM()											const	{ return m_BPM; }
@@ -378,61 +280,72 @@ namespace NFramework
 		int								GetCurrentPattern()									const	{ return m_CurrentPattern; }
 		int								GetSongPositon()									const	{ return m_SongPosition; }
 		int								GetSongLength()										const	{ return m_PatternOrders.GetLength(); }
-
+		uint8							GetFlags()											const	{ return m_Flags; }
+		uint8							GetFormatFlags()									const	{ return m_FormatFlags; }
+		const TStaticVector<CChannel*>&	GetChannels()										const	{ return m_Channels; }
+		CInstrument&					GetInstrument(int i)										{ return m_Instruments[i]; }
 		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
-		template <typename T>
-		void AllocChannelCommand(int)
-		{
-			for (int i = 0; i < m_Channels.GetLength(); i++)
-				m_Channels[i].SetCommand(new T);
-		}
-
 	private:
-		void							Prepare();
+		void							PrepareForPlaying();
 		void							SetBPM(int);
-		void							AllocateChannels(int);
 		void							ProcessRow();
-		void							ProcessTick();
+		void							ProcessEffects();
 		void							ProcessInstrument();
 
-		//
-		bool							m_Ready;
-        bool							m_Playing;
-		TStaticVector<CInstrument>		m_Instruments;
-		TStaticVector<CPattern>			m_Patterns;
-		TStaticVector<CChannel>			m_Channels;
-		TVector<uint8>					m_PatternOrders;
+		bool							IsLastPattern()										const;
+		bool							IsValidNote(int iInst, int Note)					const;
+		bool							IsValidInstrument(int iInst)						const;
+		template <class T> void			AllocateChannels(int Num);
+		void							AllocateInternalChannels();
+		void							ReleaseInternalChannels();
 
-		uint8							m_MasterVolume;		// 0 - 64
+		//
+		bool							m_Ready;				// If loaded
+		bool							m_Playing;				// If playing
+		uint8							m_Flags;				// Flags
+		uint8							m_FormatFlags;			// Flags that can be used by formats
+		uint8							m_MasterVolume;			// 0 - 64
 
 		// Tracker specializations
-		int8							m_Mode;				// Tracker Emulate Mode
-		int8							m_PeriodScale;		// Linear, Amiga
-		uint8							m_Flags;
+		int8							m_Mode;					// Tracker Emulate Mode
 
         // Song
-		uint8							m_InitialSpeed;		// Initial Speed
-		uint8							m_InitialBPM;		// Initial BPM
-        uint8							m_Speed;			// Song Speed
-        uint16							m_BPM;				// Tempo
-        uint8							m_Tick;				// Current Tick
-		uint8							m_GlobalVolume;		// 0 - 64
-		int16							m_CurrentRow;		// Pattern Row
-		int16							m_CurrentPattern;	// Current Pattern
-		int16							m_SongPosition;		// Current Position in m_PatternOrders
+		uint8							m_InitialSpeed;			// Initial Speed
+		uint8							m_InitialBPM;			// Initial BPM
+        uint8							m_Speed;				// Song Speed
+        uint16							m_BPM;					// Tempo
+        uint8							m_Tick;					// Current Tick
+		uint8							m_GlobalVolume;			// 0 - 64
+		int16							m_CurrentRow;			// Pattern Row
+		int16							m_CurrentPattern;		// Current Pattern
+		int16							m_SongPosition;			// Current Position in m_PatternOrders
 
-        // Effects
-		int8							m_PostEffect;
-		uint16							m_PostEffectParam;
-		uint8							m_PatternDelay;		// Current Pattern Delay        
+		TStaticVector<CInstrument>		m_Instruments;
+		TStaticVector<CPattern>			m_Patterns;
+		TStaticVector<CChannel*>		m_Channels;
+		TVector<uint8>					m_PatternOrders;
+
+		// Pattern Effects
+		int8							m_PatternEffect;
+		uint16							m_PatternEffectParam;
+		uint8							m_PatternDelay;			// Current Pattern Delay        
 
 		// Internal
-		CMixerChunk*		m_pMixerVoices;
+		CMixerChunk*					m_pMixerVoices;
 	};
 
+	template <class T>
+	void CModule::AllocateChannels(int Num)
+	{
+		m_Channels.SetLength(Num);
+
+		for (int i = 0; i < Num; i++)
+			m_Channels[i] = new T;
+	}
+
 	//
-	// Module Format (.mod, .xm)
+	// Module Format
 	//
 	class CModuleFormat : public NFoo::NClassRegistry::CClass
 	{

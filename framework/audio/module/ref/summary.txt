@@ -1,8 +1,0 @@
-if Note:
-  Reset sample
-  Reset period
-  Reset vibrato etc
-
-if Instrument:
-  Reset volume
-  Reset envelope

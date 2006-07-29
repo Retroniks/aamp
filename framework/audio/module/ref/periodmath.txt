@@ -1,0 +1,15 @@
+*** Amiga (non-linear) Periods ***
+
+n = Note
+p = Period
+
+107 is the period for middle C. Actually it's 428 but we use a 4 times bigger
+period scale so it becomes 428/4 = 107.
+
+n = 96 - 12 * log2(p / 107)
+p = 107 * 2^((96 - n) / 12) = 107 * 2^(8 - n/12)
+
+To raise a period value by h halvenotes:
+107 * 2^((96 - (96 - 12 * log2(p / 107) + h)) / 12) = p^2(-h/12)
+
+/ Sunray

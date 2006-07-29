@@ -14,13 +14,14 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CModule::CModule() : m_pMixerVoices(0x0)
+CModule::CModule()
 {
 	m_Ready			= false;
 	m_Playing		= false;
-	m_Flags			= 0;
-	m_PeriodScale	= -1;
 	m_MasterVolume	= 64;
+	m_Flags			= 0;
+	m_FormatFlags	= 0;
+	m_pMixerVoices	= 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -29,136 +30,62 @@ CModule::CModule() : m_pMixerVoices(0x0)
 // ----------------------------------------------------------------
 CModule::~CModule()
 {
+	m_Channels.DeleteAndClear();
+	ReleaseInternalChannels();
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateChannels
+// Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void CModule::AllocateChannels(int Num)
+void CModule::Clear()
 {
-	m_Channels.SetLength(Num);
+	m_Ready			= false;
+	m_Playing		= false;
+	m_MasterVolume	= 64;
+	m_Flags			= 0;
+	m_FormatFlags	= 0;
 
-	m_pMixerVoices = CAudioKit::GetInstance().AllocateVoices(Num);
-
-	for (int i = 0; i < Num; i++)
-		m_Channels[i].Init(this, &m_pMixerVoices->GetVoice(i));
+	m_Patterns.Clear();
+	m_PatternOrders.Clear();
+	m_Instruments.Clear();
+	m_Channels.DeleteAndClear();
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		AllocateInternalChannels
 // Description: None
 // ----------------------------------------------------------------
-void CModule::Prepare()
+void CModule::AllocateInternalChannels()
 {
-	TStaticVector<int16> LastInst(m_Channels.GetLength());
-	TStaticVector<int16> LastValidInst(m_Channels.GetLength());
+	ReleaseInternalChannels();
+
+	m_pMixerVoices = CAudioKit::GetInstance().AllocateVoices(m_Channels.GetLength());
 
 	for (int i = 0; i < m_Channels.GetLength(); i++)
+		m_Channels[i]->Initialize(this, &m_pMixerVoices->GetVoice(i));
+}
+
+// ----------------------------------------------------------------
+// Name:		ReleaseInternalChannels
+// Description: None
+// ----------------------------------------------------------------
+void CModule::ReleaseInternalChannels()
+{
+	if (m_pMixerVoices)
 	{
-		LastInst[i] = -1;
-		LastValidInst[i] = -1;
+		CAudioKit::GetInstance().ReleaseVoices(m_pMixerVoices);
+		m_pMixerVoices = 0x0;
 	}
+}
 
-	// Kill invalid notes/instruments... featuring messy code
-	for (int i = 0; i < m_PatternOrders.GetLength(); i++)
-	{
-		int iPattern = m_PatternOrders[i];
-
-		if (!m_Patterns.IsValidIndex(iPattern))
-		{
-			// Invalid order
-			m_PatternOrders.EraseByIndex(i--);
-			continue;
-		}
-
-		CPattern &rPattern = m_Patterns[iPattern];
-
-		for (int j = 0; j < rPattern.m_Notes.GetLength(); j++)
-		{
-			int Note		= rPattern.m_Notes[j].m_Note;
-			int iInstrument = rPattern.m_Notes[j].m_iInstrument;
-			int iChannel	= j % m_Channels.GetLength();
-
-			// Instrument number but no note
-			if (iInstrument != -1 && Note == -1)
-			{
-				// If there is an invalid instrument number or invalid instrument
-				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid || m_Instruments[iInstrument].m_Samples.IsEmpty())
-				{
-					if (m_Mode == EMode_ProTracker)
-					{
-						rPattern.m_Notes[j].m_Note = ENote_Cut;
-						rPattern.m_Notes[j].m_iInstrument = -1;
-					}
-					else if (m_Mode == EMode_ScreamTracker)
-						rPattern.m_Notes[j].m_iInstrument = -1;
-					else if (m_Mode == EMode_FastTracker)
-						rPattern.m_Notes[j].m_iInstrument = LastValidInst[iChannel];
-				}
-			}
-			// Note but no instrument number
-			else if (iInstrument == -1 && Note != -1)
-			{
-				/*
-				if (Note != ENote_KeyOff)
-				{
-					if (!m_Instruments.IsValidIndex(LastInst[iChannel]) || !m_Instruments[LastInst[iChannel]].m_Valid)
-					{
-						rPattern.m_Notes[j].m_Note = ENote_Cut;
-					}
-					else
-					if (!m_Instruments[LastInst[iChannel]].m_Samples.IsValidIndex(m_Instruments[LastInst[iChannel]].m_SampleTable[Note]) ||
-						!m_Instruments[LastInst[iChannel]].m_Samples[m_Instruments[LastInst[iChannel]].m_SampleTable[Note]]->m_Valid)
-					{
-						rPattern.m_Notes[j].m_Note = ENote_Cut;
-					}
-				}
-				*/
-			}
-			// Note and instrument number
-			else if (iInstrument != -1 && Note != -1)
-			{
-				// If there is an invalid instrument number or invalid instrument
-				if (!m_Instruments.IsValidIndex(iInstrument) || !m_Instruments[iInstrument].m_Valid)
-				{
-					if (Note != ENote_KeyOff)
-					{
-						if (m_Mode != EMode_ScreamTracker)
-						{
-							rPattern.m_Notes[j].m_Note = ENote_Cut;
-							rPattern.m_Notes[j].m_iInstrument = -1;
-						}
-						else
-							rPattern.m_Notes[j].m_iInstrument = -1;
-					}
-				}
-				else if (Note != ENote_KeyOff)
-				{
-					// Valid instrument but invalid sample
-					if (!m_Instruments[iInstrument].m_Samples.IsValidIndex(m_Instruments[iInstrument].m_SampleTable[Note]) ||
-						!m_Instruments[iInstrument].m_Samples[m_Instruments[iInstrument].m_SampleTable[Note]]->m_Valid)
-					{
-						if (m_Mode != EMode_ScreamTracker)
-						{
-							rPattern.m_Notes[j].m_Note = ENote_Cut;
-							rPattern.m_Notes[j].m_iInstrument = -1;
-						}
-						else
-							rPattern.m_Notes[j].m_iInstrument = -1;
-					}
-				}
-			}
-
-			if (iInstrument != -1)
-				LastInst[iChannel] = iInstrument;
-
-			if (m_Instruments.IsValidIndex(iInstrument) && m_Instruments[iInstrument].m_Valid)
-				LastValidInst[iChannel] = iInstrument;
-		}
-	}
-
-	// Samples
+// ----------------------------------------------------------------
+// Name:		PrepareForPlaying
+// Description: None
+// ----------------------------------------------------------------
+void CModule::PrepareForPlaying()
+{
+	// Prepare samples
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		if (m_Instruments[i].m_Valid)
@@ -172,15 +99,37 @@ void CModule::Prepare()
 }
 
 // ----------------------------------------------------------------
-// Name:		Start
+// Name:		IsValidNote
 // Description: None
 // ----------------------------------------------------------------
-void CModule::Start()
+bool CModule::IsValidNote(int iInst, int Note) const
+{
+	return IsValidInstrument(iInst) && m_Instruments[iInst].m_Samples.IsValidIndex(m_Instruments[iInst].m_SampleTable[Note]) &&
+           m_Instruments[iInst].m_Samples[m_Instruments[iInst].m_SampleTable[Note]]->m_Valid;
+}
+
+// ----------------------------------------------------------------
+// Name:		IsValidInstrument
+// Description: None
+// ----------------------------------------------------------------
+bool CModule::IsValidInstrument(int iInst) const
+{
+	return m_Instruments.IsValidIndex(iInst) && m_Instruments[iInst].m_Valid && !m_Instruments[iInst].m_Samples.IsEmpty();
+}
+
+// ----------------------------------------------------------------
+// Name:		StartPlayer
+// Description: None
+// ----------------------------------------------------------------
+void CModule::StartPlayer()
 {
 	if (m_Ready && m_PatternOrders.GetLength())
 	{
-		Stop();
+		StopPlayer();
 		SetBPM(m_InitialBPM);
+		AllocateInternalChannels();
+
+		CAudioKit::GetInstance().AttachModule(this);
 
 		m_Speed = m_InitialSpeed;;
 		m_GlobalVolume = 64;
@@ -192,22 +141,39 @@ void CModule::Start()
 		m_PatternDelay = 0;
 
 		for (int i = 0; i < m_Channels.GetLength(); i++)
-			m_Channels[i].Prepare();
+			m_Channels[i]->Reset();
 
 		m_Playing = true;
 	}
 }
 
 // ----------------------------------------------------------------
-// Name:		Stop
+// Name:		StopPlayer
 // Description: None
 // ----------------------------------------------------------------
-void CModule::Stop()
+void CModule::StopPlayer()
 {
 	m_Playing = false;
 
-	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i].StopSample();
+	if (m_pMixerVoices)
+	{
+		CAudioKit::GetInstance().AttachModule(0x0);
+
+		for (int i = 0; i < m_Channels.GetLength(); i++)
+			m_Channels[i]->StopSample();
+
+		ReleaseInternalChannels();
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		TooglePause
+// Description: None
+// ----------------------------------------------------------------
+void CModule::TooglePause()
+{
+	if (m_Ready)
+		m_Playing = !m_Playing;
 }
 
 // ----------------------------------------------------------------
@@ -220,44 +186,55 @@ void CModule::SetBPM(int BPM)
 }
 
 // ----------------------------------------------------------------
-// Name:		NextPattern
+// Name:		IsLastPattern
 // Description: None
 // ----------------------------------------------------------------
-void CModule::NextPattern()
+bool CModule::IsLastPattern() const
+{
+	return m_SongPosition == m_PatternOrders.GetLength()-1;
+}
+
+// ----------------------------------------------------------------
+// Name:		JumpToNextPattern
+// Description: None
+// ----------------------------------------------------------------
+void CModule::JumpToNextPattern()
 {
 	// End of song?
 	if (++m_SongPosition < m_PatternOrders.GetLength())
 		m_CurrentPattern = m_PatternOrders[m_SongPosition];
 	else
-		Stop();
+		StopPlayer();
 
 	m_CurrentRow = 0;
 
 	if (!m_Patterns.IsValidIndex(m_CurrentPattern))
-		Stop();
+		StopPlayer();
 
 	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i].ResetPatternRepeat();
+		m_Channels[i]->ResetPatternRepeat();
 }
 
 // ----------------------------------------------------------------
-// Name:		Player
+// Name:		PlayTick
 // Description: None
 // ----------------------------------------------------------------
-void CModule::Player()
+void CModule::PlayTick()
 {
 	if (m_Playing)
 	{
 		if (m_Tick == 0)
-			ProcessRow();
-		else
-			ProcessTick();
-
-		if (++m_Tick >= m_Speed + m_PatternDelay)
 		{
-			m_Tick = 0;
-			m_PatternDelay = 0;
+			if (m_PatternDelay == 0)
+				ProcessRow();
+			else
+				m_PatternDelay--;
 		}
+		else
+			ProcessEffects();
+
+		if (++m_Tick >= m_Speed)
+			m_Tick = 0;
 	}
 }
 
@@ -267,67 +244,118 @@ void CModule::Player()
 // ----------------------------------------------------------------
 void CModule::ProcessRow()
 {
-	m_PostEffect = -1;
+	m_PatternEffect = -1;
 
-	int CurrentNote = m_CurrentRow * m_Channels.GetLength();
+	// End of pattern?
+	if (m_CurrentRow >= m_Patterns[m_CurrentPattern].m_Length)
+		JumpToNextPattern();
+
+	if (!m_Playing)
+		return;
 
 	// Process each channel/track
+	int CurrentNote = m_CurrentRow * m_Channels.GetLength();
+
 	for (int i = 0; i < m_Channels.GetLength(); i++)
 	{
-		const CNote &Note = m_Patterns[m_CurrentPattern].m_Notes[CurrentNote++];
-
-		m_Channels[i].ResetTick();
-		m_Channels[i].ProcessNote(Note);
+		const CNote &Note = m_Patterns[m_CurrentPattern].GetNote(CurrentNote++);
+		m_Channels[i]->HandleNote(Note);
 	}
 
-	// When all tracks are processed, apply changes
 	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i].ApplyChanges();
+		m_Channels[i]->ApplyMixerChanges();
 
-	// Advance
+	// Step
 	m_CurrentRow++;
 
-	// Post Effect
-	switch (m_PostEffect)
+	// Pattern Effects
+	switch (m_PatternEffect)
 	{
 		case -1:
 			break;
 
-		case EEffect_PatternJump:
-			if (m_PostEffectParam < m_PatternOrders.GetLength())
+		case PATTERNEFFECT_JUMP:
+			if (m_PatternEffectParam < m_PatternOrders.GetLength())
 			{
 				m_CurrentRow = 0;
-				m_SongPosition = m_PostEffectParam;
+				m_SongPosition = m_PatternEffectParam;
 				m_CurrentPattern = m_PatternOrders[m_SongPosition];
 			}
 			break;
 
-		case EEffect_PatternBreak:
-			NextPattern();
-			m_CurrentRow = m_PostEffectParam;
+		case PATTERNEFFECT_BREAK:
+			if (IsLastPattern())
+			{
+				m_SongPosition = 0;
+				m_CurrentPattern = m_PatternOrders[0];
+			}
+			else
+				JumpToNextPattern();
+
+			m_CurrentRow = m_PatternEffectParam;
 			break;
 
-		case EEffect_PatternRepeat:
-			m_CurrentRow = m_PostEffectParam;
+		case PATTERNEFFECT_LOOP:
+			m_CurrentRow = m_PatternEffectParam;
 			break;
 	}
-
-	// End of pattern?
-	if (m_Playing && m_CurrentRow >= m_Patterns[m_CurrentPattern].m_Length)
-		NextPattern();
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessTick
+// Name:		ProcessEffects
 // Description: None
 // ----------------------------------------------------------------
-void CModule::ProcessTick()
+void CModule::ProcessEffects()
 {
 	for (int i = 0; i < m_Channels.GetLength(); i++)
+		m_Channels[i]->UpdateEffects(m_Tick);
+
+	for (int i = 0; i < m_Channels.GetLength(); i++)
+		m_Channels[i]->ApplyMixerChanges();
+}
+
+// ----------------------------------------------------------------
+// Name:		AddNote
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CPattern::AddNote(const CNote &Note)
+{
+	// Don't add empty notes
+	if (Note.m_Note == -1 && Note.m_iInstrument == -1 && Note.m_Effect == 0 && Note.m_EffectParam == 0 && Note.m_VolumeColumn == 0)
+		return;
+
+	m_Notes.InsertLast(Note);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetNote
+// Description: None
+// ----------------------------------------------------------------
+const CModule::CNote& CModule::CPattern::GetNote(int Index)
+{
+	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when pattern jump happens)
+	static CNote EmptyNote;
+
+	// If the caches index is wrong, begin search from 0
+	if (!m_Notes.IsValidIndex(CachedIndex) || m_Notes[CachedIndex].m_Index > Index)
+		CachedIndex = 0;
+
+	// Search for this note
+	for (int i = CachedIndex; i < m_Notes.GetLength(); i++)
 	{
-		m_Channels[i].ResetTick();
-		m_Channels[i].ProcessInstrument();
-		m_Channels[i].ProcessEffects();
-		m_Channels[i].ApplyChanges();
+		if (m_Notes[i].m_Index == Index)
+		{
+			// Found note
+			CachedIndex = i;
+			return m_Notes[i];
+		}
+		else if (m_Notes[i].m_Index > Index)
+		{
+			// Empty note found
+			CachedIndex = i;
+			return EmptyNote;
+		}
 	}
+
+	return EmptyNote;
 }

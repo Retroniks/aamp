@@ -9,6 +9,7 @@
 
 #include <foo/base/base.h>
 
-int16 AmigaPeriodToNote(int16 Period);
+int GetNoteFromAmigaPeriod(int Period);
+int RaiseAmigaPeriod(int Period, int HalfNotes);
 
 #endif

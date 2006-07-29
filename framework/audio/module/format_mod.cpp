@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: loader_mod.cpp
+// File: format_mod.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,11 +9,19 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/audio/audiokit.h>
-#include "commands.h"
 #include "module.h"
 #include "tables.h"
+#include "period.h"
+#include "protracker.h"
+#include "fasttracker2.h"
 
 using namespace NFramework;
+
+enum
+{
+	MODE_PROTRACKER,
+	MODE_FASTTRACKER
+};
 
 //
 // MOD Format
@@ -55,182 +63,69 @@ bool CMODFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo
 }
 
 // ----------------------------------------------------------------
-// Name:		TranslateEffects
-// Description: None
-// ----------------------------------------------------------------
-static void TranslateEffects(CModule::CNote &rNote)
-{
-	if (rNote.m_Effect == 0 && rNote.m_EffectParam == 0)
-	{
-		rNote.m_Effect = -1;
-		return;
-	}
-
-	switch (rNote.m_Effect)
-	{
-		case 0x0:
-			rNote.m_Effect = CModule::EEffect_Arpeggio;
-			break;
-
-		case 0x1:
-			rNote.m_Effect = CModule::EEffect_PortaUp;
-			break;
-
-		case 0x2:
-			rNote.m_Effect = CModule::EEffect_PortaDown;
-			break;
-
-		case 0x3:
-			rNote.m_Effect = CModule::EEffect_PortaNote;
-			break;
-
-		case 0x4:
-//			rModule.SetChannelCommand<TVibrato<>>(0x4);
-			rNote.m_Effect = CModule::EEffect_Vibrato;
-			break;
-
-		case 0x5:
-			rNote.m_Effect = CModule::EEffect_VolumeSlide_PortaNote;
-			break;
-
-		case 0x6:
-			rNote.m_Effect = CModule::EEffect_VolumeSlide_Vibrato;
-			break;
-
-		case 0x7:
-			rNote.m_Effect = CModule::EEffect_Tremolo;
-			break;
-
-		case 0x8:
-			rNote.m_Effect = CModule::EEffect_SetPan;
-			break;
-
-		case 0x9:
-			rNote.m_Effect = CModule::EEffect_SampleOffset;
-			break;
-
-		case 0xA:
-			rNote.m_Effect = CModule::EEffect_VolumeSlide;
-			break;
-
-		case 0xB:
-			rNote.m_Effect = CModule::EEffect_PatternJump;
-			break;
-
-		case 0xC:
-			rNote.m_Effect = CModule::EEffect_SetVolume;
-			break;
-
-		case 0xD:
-			rNote.m_Effect = CModule::EEffect_PatternBreak;
-			break;
-
-		case 0xF:
-			if (rNote.m_EffectParam <= 0x1F)
-			{
-				if (rNote.m_EffectParam > 0)
-					rNote.m_Effect = CModule::EEffect_SetSpeed;
-				else
-					rNote.m_Effect = -1;
-			}
-			else
-				rNote.m_Effect = CModule::EEffect_SetTempo;
-			break;
-
-		case 0xE:
-			switch (rNote.GetEffectParam0())
-			{
-				case 0x0:
-					rNote.m_Effect = -1;
-					break;
-
-				case 0x1:
-					rNote.m_Effect = CModule::EEffect_FinePortaUp;
-					break;
-
-				case 0x2:
-					rNote.m_Effect = CModule::EEffect_FinePortaDown;
-					break;
-
-				case 0x5:
-					rNote.m_Effect = CModule::EEffect_SetFineTune;
-					break;
-
-				case 0x6:
-					rNote.m_Effect = CModule::EEffect_PatternRepeat;
-					break;
-
-				case 0x9:
-					rNote.m_Effect = CModule::EEffect_Retrig;
-					break;
-
-				case 0xA:
-					rNote.m_Effect = CModule::EEffect_FineVolumeSlideUp;
-					break;
-
-				case 0xB:
-					rNote.m_Effect = CModule::EEffect_FineVolumeSlideDown;
-					break;
-
-				case 0xC:
-					rNote.m_Effect = CModule::EEffect_NoteCut;
-					break;
-
-				case 0xD:
-					rNote.m_Effect = CModule::EEffect_NoteDelay;
-					break;
-
-				case 0xE:
-					rNote.m_Effect = CModule::EEffect_PatternDelay;
-					break;
-
-				default:
-					CLog::Write("DEBUG: unsupported effect '0x%x:0x%x' used\n", rNote.m_Effect, rNote.GetEffectParam0());
-					rNote.m_Effect = -1;
-			}
-
-			rNote.m_EffectParam &= 0xF;
-			break;
-
-		default:
-			CLog::Write("DEBUG: unsupported effect '0x%x' used\n", rNote.m_Effect);
-			rNote.m_Effect = -1;
-	}
-}
-
-// ----------------------------------------------------------------
 // Name:		CheckType
 // Description: None
 // ----------------------------------------------------------------
-static bool CheckType(int8 Signature[4], int &NumSamples, int &NumChannels)
+static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
 {
-	if (!NFoo::StringCompare(Signature, "2CHN", 4))
-	{
-		// 2 channels, 31 instruments
-		NumSamples = 31;
-		NumChannels = 2;
-	}
-	else if(!NFoo::StringCompare(Signature, "M.K.", 4) ||
+/*
+    "M.K."  Protracker 4 channel
+    "M!K!"  Protracker 4 channel
+    "FLT4"  Startracker 4 channel
+    "FLT8"  Startracker 8 channel
+    "4CHN"  Fasttracker 4 channel
+    "6CHN"  Fasttracker 6 channel
+    "8CHN"  Fasttracker 8 channel
+    "CD81"  Atari oktalyzer 8 channel
+    "OKTA"  Atari oktalyzer 8 channel
+    "16CN"  Taketracker 16 channel
+    "32CN"  Taketracker 32 channel
+    "    "  15-instrument 4 channel
+*/
+
+	rPlaybackMode = MODE_PROTRACKER;
+
+	if(!NFoo::StringCompare(Signature, "M.K.", 4) ||
 			!NFoo::StringCompare(Signature, "M!K!", 4) ||
-			!NFoo::StringCompare(Signature, "FLT4", 4) ||
-			!NFoo::StringCompare(Signature, "4CHN", 4))
+			!NFoo::StringCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
-		NumSamples = 31;
-		NumChannels = 4;
+		rNumSamples = 31;
+		rNumChannels = 4;
+	}
+	else if (!NFoo::StringCompare(Signature, "2CHN", 4))
+	{
+		// 2 channels, 31 instruments
+		rNumSamples = 31;
+		rNumChannels = 2;
+		rPlaybackMode = MODE_FASTTRACKER;
+	}
+	else if(!NFoo::StringCompare(Signature, "4CHN", 4))
+	{
+		// 4 channels, 31 instruments
+		rNumSamples = 31;
+		rNumChannels = 4;
+		rPlaybackMode = MODE_FASTTRACKER;
 	}
 	else if(!NFoo::StringCompare(Signature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
-		NumSamples = 31;
-		NumChannels = 6;
+		rNumSamples = 31;
+		rNumChannels = 6;
+		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!NFoo::StringCompare(Signature, "8CHN", 4) ||
-			!NFoo::StringCompare(Signature, "CD81", 4))
+	else if(!NFoo::StringCompare(Signature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
-		NumSamples = 31;
-		NumChannels = 8;
+		rNumSamples = 31;
+		rNumChannels = 8;
+		rPlaybackMode = MODE_FASTTRACKER;
+	}
+	else if(!NFoo::StringCompare(Signature, "CD81", 4))
+	{
+		// 8 channels, 31 instruments
+		rNumSamples = 31;
+		rNumChannels = 8;
 	}
 	else if(!NFoo::StringCompare(Signature + 2, "CH", 2))
 	{
@@ -241,14 +136,15 @@ static bool CheckType(int8 Signature[4], int &NumSamples, int &NumChannels)
 		if (Channels < 10 || Channels > 32)
 			return false;
 
-		NumSamples = 31;
-		NumChannels = Channels;
+		rNumSamples = 31;
+		rNumChannels = Channels;
+		rPlaybackMode = MODE_FASTTRACKER;
 	}
 	else
 	{
 		// Oldest of them all... 4 channels, 15 instruments
-		NumSamples = 15;
-		NumChannels = 4;
+		rNumSamples = 15;
+		rNumChannels = 4;
 	}
 
 	return true;
@@ -315,6 +211,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	int NumSamples;
 	int NumChannels;
+	int PlaybackMode;
 
 	// Signature
 	int8 Signature[4] = { 0 };
@@ -322,27 +219,20 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.Seek(1080);
 	rStream.Read(Signature, 4);
 
-	if (!CheckType(Signature, NumSamples, NumChannels))
+	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
 	// Allocate Channels
-	AllocateChannels(NumChannels);
+	if (PlaybackMode == MODE_PROTRACKER)
+		AllocateChannels<CProTrackerChannel>(NumChannels);
+	else
+		AllocateChannels<CFastTracker2Channel>(NumChannels);
 
 	// Song Name
-	if (pModuleInfo)
-	{
-		int8 Name[21] = { 0 };
+	int8 Name[21] = { 0 };
 
-		rStream.Seek(0);
-		rStream.Read(Name, 20);
-
-		pModuleInfo->m_pType = "Pro Tracker or similar";
-		pModuleInfo->m_Name = Name;
-		pModuleInfo->m_NumChannels = NumChannels;
-		pModuleInfo->m_NumInstruments = NumSamples;
-	}
-	else
-		rStream.Seek(20);
+	rStream.Seek(0);
+	rStream.Read(Name, 20);
 
 	// Read Samples
 	m_Instruments.SetLength(NumSamples);
@@ -386,48 +276,57 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < m_Patterns.GetLength(); i++)
 	{
 		m_Patterns[i].m_Length = 64;
-		m_Patterns[i].m_Notes.SetLength(NotesPerPattern);
 
 		for (int j = 0; j < NotesPerPattern; j++)
 		{
-			CNote &rNote = m_Patterns[i].m_Notes[j];
-
 			uint8 Bytes[4];
 			rStream.Read(Bytes, 4);
 
-			rNote.m_iInstrument = (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
-			rNote.m_Note = ((Bytes[0] & 0xF) << 8) + Bytes[1];
-			rNote.m_Effect = Bytes[2] & 0xF;
-			rNote.m_EffectParam = Bytes[3];
-			rNote.m_ExtEffect = -1; // Volume column note used in mod
+			int16 Period = ((Bytes[0] & 0xF) << 8) + Bytes[1];
 
-			// Trabslate effects
-			TranslateEffects(rNote);
+			CNote Note;
+			Note.m_iInstrument	= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
+			Note.m_Effect		= Bytes[2] & 0xF;
+			Note.m_EffectParam	= Bytes[3];
+			Note.m_VolumeColumn = 0; // Volume column note used in mod
+			Note.m_Index		= j;
 
 			// Convert amiga periods to notes
-			if (rNote.m_Note > 0)
+			if (PlaybackMode == MODE_PROTRACKER)			// ProTracker
 			{
-				int Note = -1;
-
-				// Reverse-search in the lookup table
-				for (int k = 0; k < 60; k++)
-					if (rNote.m_Note >= AmigaPeriodTable[0][k] - 1 && rNote.m_Note <= AmigaPeriodTable[0][k] + 1)
-					{
-						Note = k;
-						break;
-					}
-
-				if (Note == -1)
+				if (Period > 0)
 				{
-					// FIXME: no note found (FastTracker MOD)
-					CLog::Write("DEBUG: no matching note found for period '%d'\n", rNote.m_Note);
-					return false;
+					int NoteNumber = -1;
+
+					// Reverse-search in the lookup table
+					for (int k = 0; k < 60; k++)
+						if (Period >= AmigaPeriodTable[0][k] - 1 && Period <= AmigaPeriodTable[0][k] + 1)
+						{
+							NoteNumber = k;
+							break;
+						}
+
+					if (NoteNumber == -1)
+					{
+						// FIXME: no note found (FastTracker MOD)
+						CLog::Write("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+						return false;
+					}
+					else
+						Note.m_Note = NoteNumber;
 				}
 				else
-					rNote.m_Note = Note;
+					Note.m_Note = -1;
 			}
 			else
-				rNote.m_Note = -1;
+			{												// FastTracker
+				if (Period > 0)
+					Note.m_Note = GetNoteFromAmigaPeriod(Period) - 2*12;
+				else
+					Note.m_Note = -1;
+			}
+
+			m_Patterns[i].AddNote(Note);
 		}
 	}
 
@@ -438,6 +337,15 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 		if (pSample->m_DataLength == 0)
 			continue;
+
+		// Convert finetune if in FastTracker mode
+		if (PlaybackMode == MODE_FASTTRACKER)
+		{
+			if (pSample->m_FineTune > 7)
+				pSample->m_FineTune = (pSample->m_FineTune-16) * 256/16; // Negative
+			else
+				pSample->m_FineTune = pSample->m_FineTune * 256/16; // Positive
+		}
 
 		// Allocate
 		pSample->m_pData = new int16 [pSample->m_DataLength + 1];
@@ -453,30 +361,24 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	}
 
 	// Set channel panning
-	for (int i = 0; i < m_Channels.GetLength(); i += 4)
+	for (int i = 0; i < m_Channels.GetLength(); i++)
+		m_Channels[i]->SetPan(ProtrackerPanTable[i&3]);
+
+	// Initialize
+	PrepareForPlaying();
+
+	m_InitialSpeed	= 6;
+	m_InitialBPM	= 125;
+	m_FormatFlags	= CFastTracker2Channel::FLAG_PERIOD_SCALE_AMIGA;
+	m_Ready			= true;
+	m_Playing		= false;
+
+	// Module Info
+	if (pModuleInfo)
 	{
-		m_Channels[i].SetPan(0);
-
-		if (i+1 < m_Channels.GetLength())
-			m_Channels[i+1].SetPan(255);
-
-		if (i+2 < m_Channels.GetLength())
-			m_Channels[i+2].SetPan(255);
-
-		if (i+3 < m_Channels.GetLength())
-			m_Channels[i+3].SetPan(0);
+		pModuleInfo->m_Name = Name;
+		pModuleInfo->m_pType = "ProTracker";
 	}
-
-	// Prepare
-	m_InitialSpeed = 6;
-	m_InitialBPM = 125;
-	m_Mode = EMode_ProTracker;
-	m_PeriodScale = EPeriodScale_Amiga;
-
-	Prepare();
-
-	m_Ready = true;
-	m_Playing = false;
 
 	return true;
 }

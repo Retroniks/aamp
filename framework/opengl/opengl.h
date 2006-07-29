@@ -161,7 +161,7 @@ namespace NOpenGL
 	void	QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
 	void	QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
 	void	QuickDrawLine(int x0, int y0, int x1, int y1);
-	void	QuickDrawLine(int x0, int y0, int x1, int y1);
+	void	QuickDrawPoint(int x, int y);
 
 	//  3D
 	void	QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);

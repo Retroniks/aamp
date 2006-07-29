@@ -1,0 +1,1423 @@
+#include <framework/math/math.h>
+#include "tables.h"
+#include "period.h"
+
+using namespace NFramework;
+
+// Fasttracker 2 Channel
+class CFastTracker2Channel : public CModule::CChannel
+{
+public:
+	enum
+	{
+		FLAG_PERIOD_SCALE_AMIGA				= 0x1,
+		FLAG_PERIOD_SCALE_LINEAR			= 0x2,
+
+		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
+		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
+		VOLCOL_FINE_VOLUME_SLIDE_DOWN		= 0x8,
+		VOLCOL_FINE_VOLUME_SLIDE_UP			= 0x9,
+		VOLCOL_SET_VIBRATO_SPEED			= 0xA,
+		VOLCOL_VIBRATO						= 0xB,
+		VOLCOL_SET_PANNING_POSITION			= 0xC,
+		VOLCOL_PANNING_SLIDE_LEFT			= 0xD,
+		VOLCOL_PANNING_SLIDE_RIGHT			= 0xE,
+		VOLCOL_TONE_PORTA					= 0xF,
+
+		EFFECT_ARPEGGIO						= 0x0,
+		EFFECT_PORTA_UP						= 0x1,
+		EFFECT_PORTA_DOWN					= 0x2,
+		EFFECT_TONE_PORTA					= 0x3,
+		EFFECT_VIBRATO						= 0x4,
+		EFFECT_VOLSLIDE_TONE_PORTA			= 0x5,
+		EFFECT_VOLSLIDE_VIBRATO				= 0x6,
+		EFFECT_TREMOLO						= 0x7,
+		EFFECT_SET_PANNING_POSITION			= 0x8,
+		EFFECT_SAMPLE_OFFSET				= 0x9,
+		EFFECT_VOLUME_SLIDE					= 0xA,
+		EFFECT_PATTERN_JUMP					= 0xB,
+		EFFECT_SET_VOLUME					= 0xC,
+		EFFECT_PATTERN_BREAK				= 0xD,
+		EFFECT_E_COMMANDS					= 0xE,
+		EFFECT_SET_SPEED					= 0xF,
+		EFFECT_SET_GLOBAL_VOLUME			= 0x10,
+		EFFECT_GLOBAL_VOLUME_SLIDE			= 0x11,
+		EFFECT_KEY_OFF						= 0x14,
+		EFFECT_SET_ENVELOPE_POSITION		= 0x15,
+		EFFECT_PANNING_SLIDE				= 0x19,
+		EFFECT_MULTI_RETRIG					= 0x1B,
+		EFFECT_TREMOR						= 0x1D,
+		EFFECT_EXTRA_FINE_PORTA				= 0x21,
+		EFFECT_EXTRA_FINE_PORTA_UP			= 0x1,
+		EFFECT_EXTRA_FINE_PORTA_DOWN		= 0x2,
+
+		EFFECT_E_FINE_PORTA_UP				= 0x1,
+		EFFECT_E_FINE_PORTA_DOWN			= 0x2,
+		EFFECT_E_SET_GLISSANDO_CTRL			= 0x3,
+		EFFECT_E_SET_VIBRATO_CTRL			= 0x4,
+		EFFECT_E_SET_FINETUNE				= 0x5,
+		EFFECT_E_PATTERN_REPEAT				= 0x6,
+		EFFECT_E_SET_TREMOLO_CTRL			= 0x7,
+		EFFECT_E_RETRIG						= 0x9,
+		EFFECT_E_FINE_VOLSLIDE_UP			= 0xA,
+		EFFECT_E_FINE_VOLSLIDE_DOWN			= 0xB,
+		EFFECT_E_NOTE_CUT					= 0xC,
+		EFFECT_E_NOTE_DELAY					= 0xD,
+		EFFECT_E_PATTERN_DELAY				= 0xE
+	};
+
+	// ----------------------------------------------------------------
+	// Name:		OnReset
+	// Description: None
+	// ----------------------------------------------------------------
+	void OnReset()
+	{
+		m_PortaUpSpeed = 0;
+		m_PortaDownSpeed = 0;
+		m_FinePortaUpSpeed = 0;
+		m_FinePortaDownSpeed = 0;
+		m_ExtraFinePortaUpSpeed = 0;
+		m_ExtraFinePortaDownSpeed = 0;
+		m_TonePortaPeriod = 0;
+		m_TonePortaSpeed = 0;
+
+		m_VolumeSlideSpeed = 0;
+		m_GlobalVolumeSlideSpeed = 0;
+		m_PanSlideSpeed = 0;
+		m_FineVolumeSlideSpeed = 0;
+		m_VibratoPosition = 32;
+		m_VibratoSpeed = 0;
+		m_VibratoDepth = 0;
+		m_TremoloPosition = 32;
+		m_TremoloSpeed = 0;
+		m_TremoloDepth = 0;
+		m_WaveControl = 0;
+		m_SampleOffset = 0;
+		m_MultiRetrigTick = 0;
+		m_MultiRetrigRate = 1;
+		m_MultiRetrigVol = 0;
+		m_TremorTick = 0;
+		m_TremorOn = 1;
+		m_TremorOff = 1;
+		m_PatternRepeatStart = -1;
+		m_PatternRepeatCount = -1;
+
+		m_TriggPeriod = -1;
+
+		ResetInstrument();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		IsTonePortamento
+	// Description: None
+	// ----------------------------------------------------------------
+	bool IsTonePortamento() const
+	{
+		int c = m_Note.m_Effect;
+		int v = m_Note.m_VolumeColumn;
+
+		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA || (v>>4) == VOLCOL_TONE_PORTA;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		IsNoteDelay
+	// Description: None
+	// ----------------------------------------------------------------
+	bool IsNoteDelay() const
+	{
+		return m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_NOTE_DELAY && m_Note.GetEffectParam1() > 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		IsKeyOff
+	// Description: None
+	// ----------------------------------------------------------------
+	bool IsKeyOff() const
+	{
+		return m_Note.m_Note == CModule::NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetFineTune
+	// Description: None
+	// ----------------------------------------------------------------
+	int32 GetFineTune() const
+	{
+		// Set Finetune Command
+		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
+			return m_Note.GetEffectParam1() * 256/16 - 128;
+		else
+			return m_pActiveSample->m_FineTune;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ComputePeriod
+	// Description: None
+	// ----------------------------------------------------------------
+	int ComputePeriod(int Note, int FineTune)
+	{
+		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_AMIGA)
+		{
+			// Amiga Periods
+			int RelNote = Note % 12;
+			int Octave  = Note / 12;
+			int Frac	= FineTune & 0xF;
+
+			// Table Indices
+			int Index0	= RelNote*8 + FineTune/16 + 8;
+			int Index1	= Index0 + 1;
+
+			// Period Values
+			int Period0	= XMAmigaPeriodTable[Index0] << 4;
+			int Period1	= XMAmigaPeriodTable[Index1] << 4;
+
+			// Interpolate for finer tuning
+			int Period = Period0 + ((Period1 - Period0) * Frac >> 4);
+
+			return Period >> Octave;
+		}
+		else
+		{
+			// Linear Periods
+			return 7680 - (Note << 6) - (FineTune >> 1);
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ComputeFrequency
+	// Description: None 
+	// ----------------------------------------------------------------
+	int ComputeFrequency(int Period)
+	{
+		// Period = ((Period + 32)&~63);         Glissando test
+
+		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_AMIGA)
+			return 8363*1712 / Period;
+		else
+			return XMLinearFreqTable[Period % 768] >> (Period / 768);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ComputeChannelVolume
+	// Description: None 
+	// ----------------------------------------------------------------
+	int ComputeChannelVolume()
+	{
+		int32 ChannelVolume;
+
+		if (m_VolumeAdd)
+			ChannelVolume = Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
+		else
+			ChannelVolume = m_Volume;
+
+		return int32(m_FadeOutVolume) * int32(m_EnvelopeVolume) * ChannelVolume >> 21;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ComputeChannelPan
+	// Description: None 
+	// ----------------------------------------------------------------
+	int ComputeChannelPan()
+	{
+		return m_Pan + ((m_EnvelopePanning - 32) * (128 - NMath::Abs(m_Pan - 128)) >> 5);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ResetPeriodAdd
+	// Description: None
+	// ----------------------------------------------------------------
+	void ResetPeriodAdd()
+	{
+		// Reset if vibrato or arpeggio
+		if (m_PrevEffect == EFFECT_VIBRATO && m_Note.m_Effect != EFFECT_VIBRATO)
+			SetPeriodAdd(0);
+		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
+			SetPeriodAdd(0);
+		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
+				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
+				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
+			SetPeriodAdd(0);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ResetInstrument
+	// Description: None
+	// ----------------------------------------------------------------
+	void ResetInstrument()
+	{
+		// Volume and Pan
+		SetVolumeAdd(0);
+
+		if (m_pActiveSample)
+		{
+			SetVolume(m_pActiveSample->m_Volume);
+
+			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+				SetPan(m_pActiveSample->m_Pan);
+		}
+
+		// Wavecontrol
+		if ((m_WaveControl & 0xF) < 4)
+			m_VibratoPosition = 32;
+
+		if ((m_WaveControl >> 4) < 4)
+			m_TremoloPosition = 32;
+
+		// Effeects
+		m_TremorTick = 0;
+		m_MultiRetrigTick = 0;
+
+		// Instrument
+		m_InstVolEnvelopePosition = 0;
+		m_InstPanEnvelopePosition = 0;
+		m_InstVibPosition = 0;
+		m_InstVibSweepPosition = 0;
+		m_FadeOutVolume = 0x8000;
+		m_EnvelopeVolume = 64;
+		m_EnvelopePanning = 32;
+		m_KeyOff = false;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ResetInstrumentOnKeyOff
+	// Description: None
+	// ----------------------------------------------------------------
+	void ResetInstrumentOnKeyOff()
+	{
+		// Volume and Pan
+		SetVolumeAdd(0);
+
+		if (m_pActiveSample)
+		{
+			SetVolume(m_pActiveSample->m_Volume);
+
+			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+				SetPan(m_pActiveSample->m_Pan);
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		HandleNewNote
+	// Description: None
+	// ----------------------------------------------------------------
+	int16 HandleNewNote()
+	{
+		m_NoteNumber = m_Note.m_Note;
+
+		// Period & Sample
+		bool Porta = IsTonePortamento();
+		int16 Period = 0;
+
+		if (Porta == false)
+		{
+			// What sample is used to play this note on this instrument
+			if (!IsValidNote(m_iInstrument, m_NoteNumber))
+			{
+				StopSample();
+				return 0;
+			}
+
+			m_pActiveInstrument = &m_pModule->GetInstrument(m_iInstrument);
+			m_pActiveSample = m_pActiveInstrument->GetSampleForNote(m_NoteNumber);
+
+			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
+			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pActiveInstrument->m_PanEnvelopeTable.GetLength() - 1);
+		}
+
+		if (m_pActiveSample)
+		{
+			// Note to play
+			int SampleNote = Clamp(m_NoteNumber + m_pActiveSample->m_RelativeNote, 0, 118);
+
+			// Calculate period value from note number and finetune
+			Period = ComputePeriod(SampleNote, GetFineTune());
+
+			if (!IsValidNote(m_iInstrument, m_NoteNumber))
+				return Period;
+
+			if (Porta == false)
+			{
+				SetPeriod(Period);
+				SetPeriodAdd(0);
+				SetSample(m_pActiveSample);
+				TriggSample();
+
+				m_TriggPeriod = m_Period;
+			}
+		}
+
+		return Period;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		HandleNote
+	// Description: None
+	// ----------------------------------------------------------------
+	void HandleNote(const CModule::CNote &Note)
+	{
+		m_PrevEffect = m_Note.m_Effect;
+		m_PrevEffectParam = m_Note.m_EffectParam;
+		m_Note = Note;
+
+		// If note is delayed, nothing to do
+		// Note: Potential bug combined with m_PrevEffect
+		if (IsNoteDelay())
+			return;
+
+		int16 Period = 0;
+
+		// Instrument number
+		if (m_Note.m_iInstrument != -1)
+			m_iInstrument = m_Note.m_iInstrument;
+
+		// Note number
+		if (m_Note.m_Note != -1 && m_Note.m_Note != CModule::NOTE_KEYOFF && m_iInstrument != -1)
+			Period = HandleNewNote();
+
+		// Handle Key Off
+		if (IsKeyOff())
+		{
+			if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+				SetVolume(0);
+
+			if (m_Note.m_iInstrument != -1)
+				ResetInstrumentOnKeyOff();
+
+			// Wierd note delay behaviour by FT2
+			if (GetModuleTick() > 0)
+			{
+				if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+					m_KeyOff = true;
+			}
+			else
+				m_KeyOff = true;
+		}
+		else if (m_Note.m_iInstrument != -1)
+			ResetInstrument();
+
+		// Effects
+		InitEffects(Period);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitEffects
+	// Description: Only on tick 0
+	// ----------------------------------------------------------------
+	void InitEffects(int Period)
+	{
+		ResetPeriodAdd();
+
+		uint8 Effect		= m_Note.m_Effect;
+		uint8 EffectParam	= m_Note.m_EffectParam;
+		uint8 EffectParam0	= EffectParam >> 4;
+		uint8 EffectParam1	= EffectParam & 0xF;
+		uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+
+		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+			SetVolume(VolumeColumn - 0x10);
+		else if (VolumeColumn)
+		{
+			int VolumeColumnParam = VolumeColumn & 0xF;
+
+			switch (VolumeColumn >> 4)
+			{
+				case VOLCOL_VOLUME_SLIDE_DOWN:
+					InitVolumeSlide(-VolumeColumnParam, false);
+					break;
+
+				case VOLCOL_VOLUME_SLIDE_UP:
+					InitVolumeSlide(VolumeColumnParam, false);
+					break;
+
+				case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
+					DoFineVolumeSlide(-VolumeColumnParam);
+					break;
+
+				case VOLCOL_FINE_VOLUME_SLIDE_UP:
+					DoFineVolumeSlide(VolumeColumnParam);
+					break;
+
+				case VOLCOL_SET_VIBRATO_SPEED:
+					InitVibrato(VolumeColumnParam, 0);
+					break;
+
+				case VOLCOL_VIBRATO:
+					InitVibrato(0, VolumeColumnParam);
+					break;
+
+				case VOLCOL_SET_PANNING_POSITION:
+					SetPan(VolumeColumnParam * 255 / 0xF);
+					break;
+
+				case VOLCOL_PANNING_SLIDE_LEFT:
+					InitPanSlide(-VolumeColumnParam);
+					break;
+
+				case VOLCOL_PANNING_SLIDE_RIGHT:
+					InitPanSlide(VolumeColumnParam);
+					break;
+
+				case VOLCOL_TONE_PORTA:
+					InitTonePorta(Period, VolumeColumnParam << 4);
+					break;
+			}
+		}
+
+		if (Effect != 0 || EffectParam != 0)
+		{
+			switch (m_Note.m_Effect)
+			{
+				case EFFECT_PORTA_UP:
+					InitPortaUp(EffectParam);
+					break;
+
+				case EFFECT_PORTA_DOWN:
+					InitPortaDown(EffectParam);
+					break;
+
+				case EFFECT_TONE_PORTA:
+					InitTonePorta(Period, EffectParam);
+					break;
+
+				case EFFECT_VIBRATO:
+					InitVibrato(EffectParam0, EffectParam1);
+					break;
+
+				case EFFECT_VOLSLIDE_TONE_PORTA:
+				case EFFECT_VOLSLIDE_VIBRATO:
+				case EFFECT_VOLUME_SLIDE:
+				{
+					SetVolumeAdd(0);
+
+					int UpSpeed = EffectParam0;
+					int DownSpeed = EffectParam1;
+
+					if (UpSpeed)
+						InitVolumeSlide(UpSpeed, true);
+					else
+						InitVolumeSlide(-DownSpeed, true);
+
+					break;
+				}
+
+				case EFFECT_TREMOLO:
+					InitTremolo(EffectParam0, EffectParam1);
+					break;
+
+				case EFFECT_SET_PANNING_POSITION:
+					SetPan(EffectParam);
+					break;
+
+				case EFFECT_SAMPLE_OFFSET:
+					if (m_Note.m_Note != -1)
+						DoSampleOffset(int32(EffectParam) << 8);
+					break;
+
+				case EFFECT_PATTERN_JUMP:
+					SetModulePatternEffect(CModule::PATTERNEFFECT_JUMP);
+					SetModulePatternEffectParam(EffectParam);
+					break;
+
+				case EFFECT_SET_VOLUME:
+					SetVolume(EffectParam);
+					SetVolumeAdd(0);
+					break;
+
+				case EFFECT_PATTERN_BREAK:
+					SetModulePatternEffect(CModule::PATTERNEFFECT_BREAK);
+					SetModulePatternEffectParam(EffectParam0 * 10 + EffectParam1);
+					break;
+
+				case EFFECT_E_COMMANDS:
+					switch (EffectParam0)
+					{
+						case EFFECT_E_FINE_PORTA_UP:
+							DoFinePortaUp(EffectParam1);
+							break;
+
+						case EFFECT_E_FINE_PORTA_DOWN:
+							DoFinePortaDown(EffectParam1);
+							break;
+
+						case EFFECT_E_SET_VIBRATO_CTRL:
+							m_WaveControl &= 0xF0;
+							m_WaveControl |= EffectParam1;
+							break;
+
+						case EFFECT_E_PATTERN_REPEAT:
+						{
+							int Ret;
+							if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
+							{
+								SetModulePatternEffect(CModule::PATTERNEFFECT_LOOP);
+								SetModulePatternEffectParam(Ret);
+							}
+							break;
+						}
+
+						case EFFECT_E_SET_TREMOLO_CTRL:
+							m_WaveControl &= 0x0F;
+							m_WaveControl |= EffectParam1 << 4;
+							break;
+
+						case EFFECT_E_RETRIG:
+							if (EffectParam1 == 0)
+							{
+								SetPeriod(m_TriggPeriod);
+								TriggSample();
+							}
+							break;
+
+						case EFFECT_E_FINE_VOLSLIDE_UP:
+							SetVolumeAdd(0);
+							DoFineVolumeSlide(EffectParam1);
+							break;
+
+						case EFFECT_E_FINE_VOLSLIDE_DOWN:
+							SetVolumeAdd(0);
+							DoFineVolumeSlide(-EffectParam1);
+							break;
+
+						case EFFECT_E_NOTE_CUT:
+							if (EffectParam1 == 0)
+								SetVolume(0);
+							break;
+
+						case EFFECT_E_PATTERN_DELAY:
+							SetModulePatternDelay(EffectParam1);
+							break;
+					}
+					break;
+
+				case EFFECT_SET_SPEED:
+					if (EffectParam == 0)
+						m_pModule->StopPlayer();
+					else if (EffectParam <= 0x1F)
+						SetModuleSpeed( Max(EffectParam, 1) );
+					else
+						SetModuleBPM(EffectParam);
+					break;
+
+				case EFFECT_SET_GLOBAL_VOLUME:
+					SetModuleGlobalVolume(EffectParam);
+					break;
+
+				case EFFECT_GLOBAL_VOLUME_SLIDE:
+				{
+					int UpSpeed = EffectParam0;
+					int DownSpeed = EffectParam1;
+
+					if (UpSpeed)
+						InitGlobalVolumeSlide(UpSpeed);
+					else
+						InitGlobalVolumeSlide(-DownSpeed);
+
+					break;
+				}
+
+				case EFFECT_SET_ENVELOPE_POSITION:
+					if (m_pActiveInstrument)
+						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
+					break;
+
+				case EFFECT_PANNING_SLIDE:
+				{
+					int RightSpeed = EffectParam0;
+					int LeftSpeed = EffectParam1;
+
+					if (RightSpeed)
+						InitPanSlide(RightSpeed);
+					else
+						InitPanSlide(-LeftSpeed);
+
+					break;
+				}
+
+				case EFFECT_MULTI_RETRIG:
+					InitMultiRetrig(EffectParam0, EffectParam1);
+					break;
+
+				case EFFECT_TREMOR:
+					SetVolumeAdd(0);
+					InitTremor(EffectParam0, EffectParam1);
+					break;
+
+				case EFFECT_EXTRA_FINE_PORTA:
+					switch (EffectParam0)
+					{
+						case EFFECT_EXTRA_FINE_PORTA_UP:
+							DoExtraFinePortaUp(EffectParam1);
+							break;
+
+						case EFFECT_EXTRA_FINE_PORTA_DOWN:
+							DoExtraFinePortaDown(EffectParam1);
+							break;
+					}
+					break;		
+			}
+		}
+
+		// Instrument
+		ProcessInstrument();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		UpdateEffects
+	// Description: Only on tick > 0
+	// ----------------------------------------------------------------
+	void UpdateEffects(int Tick)
+	{
+		uint8 Effect		= m_Note.m_Effect;
+		uint8 EffectParam	= m_Note.m_EffectParam;
+		uint8 EffectParam0	= EffectParam >> 4;
+		uint8 EffectParam1	= EffectParam & 0xF;
+		uint8 VolumeColumn	= m_Note.m_VolumeColumn;
+
+		if (VolumeColumn)
+		{
+			int VolumeColumnParam = VolumeColumn & 0xF;
+
+			switch (VolumeColumn >> 4)
+			{
+				case VOLCOL_VOLUME_SLIDE_DOWN:
+				case VOLCOL_VOLUME_SLIDE_UP:
+					DoVolumeSlide();
+					break;
+
+				case VOLCOL_VIBRATO:
+					DoVibrato();
+					break;
+
+				case VOLCOL_PANNING_SLIDE_LEFT:
+				case VOLCOL_PANNING_SLIDE_RIGHT:
+					DoPanSlide();
+					break;
+
+				case VOLCOL_TONE_PORTA:
+					DoTonePorta();
+					break;
+			}
+		}
+
+		if (Effect != 0 || EffectParam != 0)
+		{
+			switch (m_Note.m_Effect)
+			{
+				case EFFECT_ARPEGGIO:
+					DoArpeggio(Tick);
+					break;
+
+				case EFFECT_PORTA_UP:
+					DoPortaUp();
+					break;
+
+				case EFFECT_PORTA_DOWN:
+					DoPortaDown();
+					break;
+
+				case EFFECT_TONE_PORTA:
+					DoTonePorta();
+					break;
+
+				case EFFECT_VIBRATO:
+					DoVibrato();
+					break;
+
+				case EFFECT_VOLSLIDE_TONE_PORTA:
+					DoVolumeSlide();
+					DoTonePorta();
+					break;
+
+				case EFFECT_VOLSLIDE_VIBRATO:
+					DoVolumeSlide();
+					DoVibrato();
+					break;
+
+				case EFFECT_TREMOLO:
+					DoTremolo();
+					break;
+
+				case EFFECT_VOLUME_SLIDE:
+					DoVolumeSlide();
+					break;
+
+				case EFFECT_E_COMMANDS:
+					switch (EffectParam0)
+					{
+						case EFFECT_E_RETRIG:
+							if (EffectParam1 && Tick % EffectParam1 == 0)
+							{
+								SetPeriod(m_TriggPeriod);
+								TriggSample();
+							}
+							break;
+
+						case EFFECT_E_NOTE_CUT:
+							DoNoteCut(EffectParam1, Tick);
+							break;
+
+						case EFFECT_E_NOTE_DELAY:
+							if (EffectParam1 > 0)
+								DoNoteDelay(EffectParam1, Tick);
+							break;
+					}
+					break;
+
+				case EFFECT_GLOBAL_VOLUME_SLIDE:
+					DoGlobalVolumeSlide();
+					break;
+
+				case EFFECT_PANNING_SLIDE:
+					DoPanSlide();
+					break;
+
+				case EFFECT_MULTI_RETRIG:
+					DoMultiRetrig(Tick);
+					break;
+
+				case EFFECT_TREMOR:
+					DoTremor();
+					break;
+			}
+		}
+
+		// Instrument
+		ProcessInstrument();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ProcessInstrument
+	// Description: Envelopes, Fade Out, Vibrato
+	// ----------------------------------------------------------------
+	void ProcessInstrument()
+	{
+		if (!m_pActiveInstrument || !IsPlaying())
+			return;
+
+		// Vibrato
+		if (m_pActiveInstrument->m_VibRate && m_pActiveInstrument->m_VibDepth)
+		{
+			m_PeriodInstAdd = m_pActiveInstrument->ProcessVibrato(m_InstVibPosition, m_InstVibSweepPosition);
+			m_Changes |= CHANGE_PERIOD;
+		}
+		else if (m_PeriodInstAdd)
+		{
+			m_PeriodInstAdd = 0;
+			m_Changes |= CHANGE_PERIOD;
+		}
+
+		// Volume Fade Out
+		if (m_KeyOff && m_FadeOutVolume && m_pActiveInstrument->m_FadeOut)
+		{
+			if (m_FadeOutVolume > m_pActiveInstrument->m_FadeOut)
+			{
+				m_FadeOutVolume -= m_pActiveInstrument->m_FadeOut;
+				m_Changes |= CHANGE_VOLUME;
+			}
+			else
+			{
+				m_FadeOutVolume = 0;
+				StopSample();
+			}
+		}
+
+		// Volume Envelope
+		if (m_pActiveInstrument->m_VolEnvelopeType)
+		{
+			m_EnvelopeVolume = m_pActiveInstrument->ProcessVolumeEnvelope(m_InstVolEnvelopePosition, m_KeyOff);
+			m_Changes |= CHANGE_VOLUME;
+		}
+
+		// Panning Envelope
+		if (m_pActiveInstrument->m_PanEnvelopeType)
+		{
+			m_EnvelopePanning = m_pActiveInstrument->ProcessPanningEnvelope(m_InstPanEnvelopePosition, m_KeyOff);
+			m_Changes |= CHANGE_PAN;
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitVolumeSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitVolumeSlide(int Speed, bool RememberLast)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (RememberLast)
+		{
+			if (Speed)
+				m_VolumeSlideSpeed = Speed;
+		}
+		else
+			m_VolumeSlideSpeed = Speed;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoVolumeSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoVolumeSlide()
+	{
+		SetVolume( m_Volume + m_VolumeSlideSpeed );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitGlobalVolumeSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitGlobalVolumeSlide(int Speed)
+	{
+		if (Speed)
+			m_GlobalVolumeSlideSpeed = Speed;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoGlobalVolumeSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoGlobalVolumeSlide()
+	{
+		SetModuleGlobalVolume( GetModuleGlobalVolume() + m_GlobalVolumeSlideSpeed );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitPanSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitPanSlide(int Speed)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (Speed)
+			m_PanSlideSpeed = Speed;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoPanSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoPanSlide()
+	{
+		SetPan(m_Pan + m_PanSlideSpeed);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitPortaUp
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitPortaUp(int Speed)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (Speed)
+			m_PortaUpSpeed = Speed * 4;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoPortaUp
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoPortaUp()
+	{
+		m_Period -= m_PortaUpSpeed;
+
+		if (m_Period < 1)
+			m_Period = 1;
+
+		m_Changes |= CHANGE_PERIOD;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitPortaDown
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitPortaDown(int Speed)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (Speed)
+			m_PortaDownSpeed = Speed << 2;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoPortaDown
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoPortaDown()
+	{
+		// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
+		m_Period += m_PortaDownSpeed;
+		m_Changes |= CHANGE_PERIOD;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitTonePorta
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitTonePorta(int Period, int Speed)
+	{
+		if (Period)
+			m_TonePortaPeriod = Period;
+
+		if (Speed)
+			m_TonePortaSpeed = Speed << 2;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoFinePortaUp
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoFinePortaUp(int Speed)
+	{
+		if (Speed)
+			m_FinePortaUpSpeed = Speed << 2;
+
+		SetPeriod( Max(1, m_Period - m_FinePortaUpSpeed) );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoFinePortaDown
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoFinePortaDown(int Speed)
+	{
+		if (Speed)
+			m_FinePortaDownSpeed = Speed << 2;
+
+		SetPeriod( Max(1, m_Period + m_FinePortaDownSpeed) );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoExtraFinePortaUp
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoExtraFinePortaUp(int Speed)
+	{
+		if (Speed)
+			m_ExtraFinePortaUpSpeed = Speed;
+
+		SetPeriod( Max(1, m_Period - m_ExtraFinePortaUpSpeed) );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoExtraFinePortaDown
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoExtraFinePortaDown(int Speed)
+	{
+		if (Speed)
+			m_ExtraFinePortaDownSpeed = Speed;
+
+		SetPeriod( Max(1, m_Period + m_ExtraFinePortaDownSpeed) );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoTonePorta
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoTonePorta()
+	{
+		if (m_Period < m_TonePortaPeriod)
+		{
+			m_Period += m_TonePortaSpeed;
+
+			if (m_Period > m_TonePortaPeriod)
+				m_Period = m_TonePortaPeriod;
+		}
+		else if (m_Period > m_TonePortaPeriod)
+		{
+			m_Period -= m_TonePortaSpeed;
+
+			if (m_Period < m_TonePortaPeriod)
+				m_Period = m_TonePortaPeriod;
+
+			if (m_Period < 1)
+				m_Period = 1;
+		}
+
+		m_Changes |= CHANGE_PERIOD;
+	}
+	
+	// ----------------------------------------------------------------
+	// Name:		DoNoteCut
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoNoteCut(int Delay, int CurrentTick)
+	{
+		if (CurrentTick == Delay)
+			SetVolume(0);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoNoteDelay
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoNoteDelay(int Delay, int CurrentTick)
+	{
+		if (CurrentTick == Delay)
+		{
+			m_Note.m_Effect = 0;
+			m_Note.m_EffectParam = 0;
+			HandleNote(m_Note);
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoFineVolumeSlide
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoFineVolumeSlide(int Speed)
+	{
+		if (Speed)
+			m_FineVolumeSlideSpeed = Speed;
+
+		SetVolume( m_Volume + m_FineVolumeSlideSpeed );
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoArpeggio
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoArpeggio(int Tick)
+	{
+		if (!m_pActiveSample)
+			return;
+
+		int Note0 = m_Note.GetEffectParam0();
+		int Note1 = m_Note.GetEffectParam1();
+
+		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_LINEAR)
+		{
+			switch (Tick % 3)
+			{
+				case 0:
+					SetPeriodAdd(0);
+					break;
+
+				case 1:
+					SetPeriodAdd(-(Note0 << 6));
+					break;
+
+				case 2:
+					SetPeriodAdd(-(Note1 << 6));
+					break;
+			}
+		}
+		else
+		{
+			switch (Tick % 3)
+			{
+				case 0:
+					SetPeriodAdd(0);
+					break;
+
+				case 1:
+					SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note0) - m_Period );
+					break;
+
+				case 2:
+					SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note1) - m_Period );
+					break;
+			}
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitVibrato
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitVibrato(int Speed, int Depth)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (Speed)
+			m_VibratoSpeed = Speed;
+
+		if (Depth)
+			m_VibratoDepth = Depth;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoVibrato
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoVibrato()
+	{
+		switch (m_WaveControl & 3)
+		{
+			case 0: // Sine
+				SetPeriodAdd(m_VibratoDepth * -SinVibratoTable[m_VibratoPosition] >> 5);
+				break;
+
+			case 1: // Ramp down
+				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition - 32) >> 2);
+				break;
+
+			case 2: // Square
+			case 3:
+				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? -8 : 8));
+				break;
+		}
+
+		m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitTremolo
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitTremolo(int Speed, int Depth)
+	{
+		if (GetModuleSpeed() == 1)
+			return;
+
+		if (Speed)
+			m_TremoloSpeed = Speed;
+
+		if (Depth)
+			m_TremoloDepth = Depth;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoTremolo
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoTremolo()
+	{
+		switch ((m_WaveControl >> 4) & 3)
+		{
+			case 0: // Sine
+				SetVolumeAdd(m_TremoloDepth * -SinVibratoTable[m_TremoloPosition] >> 6);
+				break;
+
+			case 1: // Ramp down
+				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition - 32) >> 3);
+				break;
+
+			case 2: // Square
+			case 3:
+				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition < 32 ? -4 : 4));
+				break;
+		}
+
+		m_TremoloPosition = (m_TremoloPosition + m_TremoloSpeed) & 63;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoSampleOffset
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoSampleOffset(int SampleOffset)
+	{
+		if (!m_pActiveSample)
+			return;
+
+		if (SampleOffset)
+			m_SampleOffset = SampleOffset;
+
+		// Stop if >= Loop End
+		if (m_pActiveSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
+		{
+			if (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
+				StopSample();
+		}
+
+		// Stop if >= Data Length
+		if (m_SampleOffset >= m_pActiveSample->m_DataLength)
+			StopSample();
+
+		m_pMixerVoice->SetPosition(m_SampleOffset);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitMultiRetrig
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitMultiRetrig(int Vol, int Rate)
+	{
+		if (Vol)
+			m_MultiRetrigVol = Vol;
+
+		if (Rate)
+			m_MultiRetrigRate = Rate;
+
+		m_MultiRetrigTick++;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoMultiRetrig
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoMultiRetrig(int CurrentTick)
+	{
+		if (++m_MultiRetrigTick >= m_MultiRetrigRate)
+		{
+			m_MultiRetrigTick = 0;
+
+			SetPeriod(m_TriggPeriod);
+			TriggSample();
+
+			if (m_MultiRetrigVol)
+			{
+				switch (m_MultiRetrigVol) 
+				{
+					case 1:
+						m_Volume--;
+						break;
+					case 2:
+						m_Volume -= 2;
+						break;
+					case 3:
+						m_Volume -= 4;
+						break;
+					case 4:
+						m_Volume -= 8;
+						break;
+					case 5:
+						m_Volume -= 16;
+						break;
+					case 6:
+						m_Volume = m_Volume * 2 / 3;
+						break;
+					case 7:
+						m_Volume >>= 1;
+						break;
+					case 9:
+						m_Volume++;
+						break;
+					case 0xA:
+						m_Volume += 2;
+						break;
+					case 0xB:
+						m_Volume += 4;
+						break;
+					case 0xC:
+						m_Volume += 8;
+						break;
+					case 0xD:
+						m_Volume += 16;
+						break;
+					case 0xE:
+						m_Volume = m_Volume * 3 / 2;
+						break;
+					case 0xF:
+						m_Volume <<= 1;
+						break;
+				};
+
+				SetVolume(m_Volume);
+			}
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InitTremor
+	// Description: None
+	// ----------------------------------------------------------------
+	void InitTremor(int OnTime, int OffTime)
+	{
+		if (OnTime || OffTime)
+		{
+			m_TremorOn = OnTime + 1;
+			m_TremorOff = OffTime + 1;
+		}
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoTremor
+	// Description: None
+	// ----------------------------------------------------------------
+	void DoTremor()
+	{
+		if (m_TremorTick == 0)
+		{
+			m_Muted = false;
+			ReportChange(CHANGE_VOLUME);
+		}
+		else if (m_TremorTick == m_TremorOn)
+		{
+			m_Muted = true;
+			ReportChange(CHANGE_VOLUME);
+		}
+
+		if (++m_TremorTick >= m_TremorOn + m_TremorOff)
+			m_TremorTick = 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoPatternRepeat
+	// Description: None
+	// ----------------------------------------------------------------
+	int DoPatternRepeat(int Count)
+	{
+		int Res = -1;
+
+		if (Count == 0)
+		{
+			// Set start position
+			m_PatternRepeatStart = GetModuleCurrentRow();
+		}
+		else if (m_PatternRepeatStart != -1)
+		{
+			// Set repeat count
+			if (m_PatternRepeatCount == -1)
+				m_PatternRepeatCount = Count;
+
+			// Jump back
+			if (m_PatternRepeatCount > 0)
+				Res = m_PatternRepeatStart;
+
+			// End of repeat
+			if (--m_PatternRepeatCount == -1)
+				m_PatternRepeatStart = -1;
+		}
+
+		return Res;
+	}
+
+private:
+	// Effects
+	int16	m_TriggPeriod; // Remember the unaltred period (no portamento, etc). Used in retrigg
+
+	int16	m_PortaUpSpeed;
+	int16	m_PortaDownSpeed;
+	uint8	m_FinePortaUpSpeed;
+	uint8	m_FinePortaDownSpeed;
+	uint8	m_ExtraFinePortaUpSpeed;
+	uint8	m_ExtraFinePortaDownSpeed;
+	int16	m_TonePortaPeriod;
+	int16	m_TonePortaSpeed;
+	int8	m_VolumeSlideSpeed;
+	int8	m_FineVolumeSlideSpeed;
+	int8	m_PanSlideSpeed;
+	int8	m_GlobalVolumeSlideSpeed;
+	uint8	m_VibratoSpeed;
+	uint8	m_VibratoDepth;
+	uint8	m_VibratoPosition;
+	uint8	m_TremoloSpeed;
+	uint8	m_TremoloDepth;
+	uint8	m_TremoloPosition;
+	uint8	m_WaveControl;
+	int32	m_SampleOffset;
+	uint8	m_MultiRetrigTick;
+	uint8	m_MultiRetrigRate;
+	uint8	m_MultiRetrigVol;
+	uint8	m_TremorTick;
+	uint8	m_TremorOn;
+	uint8	m_TremorOff;
+
+	// Instrument Envelope & Vibrato
+	bool	m_KeyOff;
+	uint8	m_EnvelopeVolume;			// 0 - 64
+	int8	m_EnvelopePanning;			// 0 - 64
+	uint16	m_InstVolEnvelopePosition;	// Table Position
+	uint16	m_InstPanEnvelopePosition;	// Table Position
+	uint16	m_InstVibPosition;
+	uint16	m_InstVibSweepPosition;
+};

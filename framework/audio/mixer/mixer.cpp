@@ -6,7 +6,9 @@
 
 // TODO: Better volume ramping code
 
+#include <foo/base/memory.h>
 #include <framework/math/math.h>
+#include <framework/audio/audiokit.h>
 #include "mixereffect.h"
 #include "mixer.h"
 
@@ -26,7 +28,7 @@ const int32		RampSteps			= 1 << RampBits;
 const int32		RampSampleThreshold	= 5000;
 const int32		RampVolumeThreshold	= 20;
 
-// Variables
+// Global Variables
 static uint64	g_SampleRateFactor;
 static bool		g_StereoOutput;
 
@@ -118,8 +120,13 @@ void CMixerVoice::EnableRetrigRamping()
 	// Stereo sample?
 	if (IsStereo())
 	{
+ #ifdef ENABLE_DSP_EFFECTS
 		if (NMath::Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 			NMath::Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+ #else
+		if (NMath::Abs(m_pData[0][m_Position >> FracBits] * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			NMath::Abs(m_pData[1][m_Position >> FracBits] * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+ #endif
 			EnableRamping();
 	}
 	else
@@ -128,13 +135,22 @@ void CMixerVoice::EnableRetrigRamping()
 		{
 			int16 Data = m_pData[0][m_Position >> FracBits];
 
+ #ifdef ENABLE_DSP_EFFECTS
 			if (NMath::Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 				NMath::Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+ #else
+			if (NMath::Abs(Data * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+				NMath::Abs(Data * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+ #endif
 				EnableRamping();
 		}
 		else
 		{
-			if (NMath::Abs(m_pData[0][m_Position >> FracBits] * m_Volume >> VolumeBits - m_LastLOutput) > RampSampleThreshold)
+ #ifdef ENABLE_DSP_EFFECTS
+			if ((NMath::Abs(m_pData[0][m_Position >> FracBits] * m_Volume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold)
+ #else
+			if (NMath::Abs(m_pData[0][m_Position >> FracBits] * m_Volume - m_LastLOutput) > (RampSampleThreshold << VolumeBits))
+ #endif
 				EnableRamping();
 		}
 	}
@@ -161,6 +177,7 @@ CMixerVoice::CMixerVoice()
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
+	m_OutputSample = 0;
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect	= 0x0;
@@ -191,6 +208,9 @@ CMixerVoice::~CMixerVoice()
 // ----------------------------------------------------------------
 void CMixerVoice::Enable()
 {
+	if (!m_pData[0])
+		return;
+
 	m_Enabled = true;
 	m_Reverse = false;
 
@@ -252,6 +272,19 @@ int32 CMixerVoice::GetPosition() const
 }
 
 // ----------------------------------------------------------------
+// Name:		GetOutputSample
+// Description: None
+// ----------------------------------------------------------------
+int32 CMixerVoice::GetOutputSample() const
+{
+#ifdef ENABLE_DSP_EFFECTS
+	return m_OutputSample;
+#else
+	return m_OutputSample >> VolumeBits;
+#endif
+}
+
+// ----------------------------------------------------------------
 // Name:		ResetPosition
 // Description: None
 // ----------------------------------------------------------------
@@ -276,14 +309,15 @@ void CMixerVoice::SetVolume(int Volume)
 #endif
 
 	m_Volume = Volume;
-	m_LVolume = m_Volume;
-	m_RVolume = m_Volume;
+	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
+	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
 
-	// Compute Left and Right volume
+	/*
 	if (m_Pan > 0)
 		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
 	else if (m_Pan < 0)
 		m_RVolume = m_RVolume * (64 + m_Pan) >> 6;
+	*/
 }
 
 // ----------------------------------------------------------------
@@ -298,13 +332,15 @@ void CMixerVoice::SetPan(int Pan)
 #endif
 
 	m_Pan = Pan;
-	m_LVolume = m_Volume;
-	m_RVolume = m_Volume;
+	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
+	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
 
+	/*
 	if (m_Pan > 0)
 		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
 	else if (m_Pan < 0)
 		m_RVolume = m_RVolume * (64 + m_Pan) >> 6;
+		*/
 }
 
 // ----------------------------------------------------------------
@@ -365,7 +401,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 	EnableRetrigRamping();
 #endif
 }
-
+#include <framework/base/log.h>
 // ----------------------------------------------------------------
 // Name:		SetSampleRate
 // Description: None
@@ -373,7 +409,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
 //	m_Speed = (int64(SampleRate) << FracBits) / CAudioKit::GetInstance().GetFormat().m_SampleRate;
-	m_Speed = SampleRate * g_SampleRateFactor >> RateHackBits; // Hack to avoid division
+	m_Speed = SampleRate * g_SampleRateFactor >> RateHackBits; // Speed hack
 }
 
 // ----------------------------------------------------------------
@@ -400,8 +436,10 @@ void CMixerVoice::GetMonoData(int32 &Output)
 			m_pEffect->Process(Output, Output);
 #else
 		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
-		Output = (LOutput + ROutput) * m_Volume >> VolumeBits; // Apply Volume
+		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
 #endif
+
+		m_OutputSample = Output;
 	}
 	else
 	{
@@ -419,13 +457,16 @@ void CMixerVoice::GetMonoData(int32 &Output)
 			m_pEffect->Process(Output, Output);
 #else
 		ReadMonoData(Output, m_pData[0], m_Position);
-		Output = Output * m_Volume >> VolumeBits; // Apply Volume
+		Output = Output * m_Volume; // Apply Volume
 #endif
+
+		m_OutputSample = Output;
 	}
 
 #ifdef ENABLE_RAMPING
 	if (m_Ramping)
 	{
+
 		// Interpolate
 		Output = m_LastLOutput + ((Output - m_LastLOutput) * m_RampStep >> RampBits);
 
@@ -467,9 +508,11 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #else
 		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
 
-		LOutput = LOutput * m_LVolume >> VolumeBits; // Apply Volume and Pan
-		ROutput = ROutput * m_RVolume >> VolumeBits; // Apply Volume and Pan
+		LOutput = LOutput * m_LVolume; // Apply Volume and Pan
+		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
 #endif
+
+		m_OutputSample = Max(LOutput, ROutput);
 	}
 	else
 	{
@@ -492,9 +535,11 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		int32 Data;
 		ReadMonoData(Data, m_pData[0], m_Position);
 
-		LOutput = Data * m_LVolume >> VolumeBits; // Apply Volume and Pan
-		ROutput = Data * m_RVolume >> VolumeBits; // Apply Volume and Pan
+		LOutput = Data * m_LVolume; // Apply Volume and Pan
+		ROutput = Data * m_RVolume; // Apply Volume and Pan
 #endif
+
+		m_OutputSample = Max(LOutput, ROutput);
 	}
 
 #ifdef ENABLE_RAMPING
@@ -712,4 +757,69 @@ void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 					break;
 			}
 		}
+}
+
+#define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
+
+// ----------------------------------------------------------------
+// Name:		MixerCallback
+// Description: None
+// ----------------------------------------------------------------
+void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
+{
+	static int32 TimeCounter;
+
+	// Module player
+	if (m_pModule && m_pModule->IsPlaying())
+	{
+		// Some Sample Rate -> BPM Conversion
+		TimeCounter += Samples * m_pModule->GetBPM() << 1;
+
+		if (TimeCounter >= m_Format.m_SampleRate * 5)
+		{
+			TimeCounter -= m_Format.m_SampleRate * 5;
+			m_pModule->PlayTick();
+		}
+	}
+
+	int32 *pMixBuffer = m_MixBuffer.GetPointer();
+
+	// Make silence
+	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_Format.m_BufferSize);
+
+	// Mix voices
+	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_Format.m_BufferSize, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+
+	// Fill output buffer
+#ifdef ENABLE_DSP_EFFECTS
+	if (m_pEffect)
+	{
+		if (m_Format.m_Channels == 1)
+		{
+			for (int i = 0; i < m_Format.m_BufferSize; i++)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
+			}
+		}
+		else
+		{
+			for (int i = 0; i < m_Format.m_BufferSize; i += 2)
+			{
+				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixVolume, -0x8000, 0x7FFF));
+			}
+		}
+	}
+	else
+		for (int i = 0; i < m_Format.m_BufferSize; i++)
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixVolume, -0x8000, 0x7FFF));
+#else
+	int MixVolume = m_MixVolume + VolumeBits;
+
+	for (int i = 0; i < m_Format.m_BufferSize; i++)
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> MixVolume, -0x8000, 0x7FFF));
+#endif
 }

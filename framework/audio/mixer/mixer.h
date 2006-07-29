@@ -11,8 +11,8 @@
 
 #define ENABLE_INTERPOLATION
 #define ENABLE_RAMPING
-//#define ENABLE_ZEROVOL_OPT
-//#define ENABLE_DSP_EFFECTS
+#define ENABLE_ZEROVOL_OPT
+#define ENABLE_DSP_EFFECTS
 
 namespace NFramework
 {
@@ -55,7 +55,10 @@ namespace NFramework
 		bool					IsStereo()													const	{ return m_pData[1] != 0x0; }
 		volatile const int16*	GetData(int i)												const	{ return m_pData[i]; }
 		int32					GetDataLength()												const	{ return m_DataLength; }
+		uint8					GetVolume()													const	{ return m_Volume; }
+		int8					GetPan()													const	{ return m_Pan; }
 		int32					GetPosition()												const;
+		int32					GetOutputSample()											const;
 
 		// Public User Data
 		uint16					m_UserData;
@@ -80,11 +83,14 @@ namespace NFramework
 		volatile const int16*	m_pData[2];
 
 		// Internal
-		uint8					m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
-		uint8					m_RVolume;			// Right volume
+		uint16					m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
+		uint16					m_RVolume;			// Right volume
 		int64					m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 		int64					m_ScaledLoopStart;
 		int64					m_ScaledLoopEnd;
+
+		// Handy info
+		int32					m_OutputSample;
 
 #ifdef ENABLE_RAMPING
 		void					EnableRamping();
@@ -93,8 +99,8 @@ namespace NFramework
 		// Ramping
 		bool					m_Ramping;
 		uint8					m_RampStep;
-		int16					m_LastLOutput;
-		int16					m_LastROutput;
+		int32					m_LastLOutput;
+		int32					m_LastROutput;
 #endif
 
 #ifdef ENABLE_DSP_EFFECTS

@@ -58,7 +58,7 @@ CModule::CSample::~CSample()
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
 {
-	if (!m_pData || m_DataLength == 0)
+	if (!m_Valid || !m_pData || m_DataLength == 0)
 	{
 		m_Valid = false;
 		return;
@@ -128,7 +128,7 @@ int CModule::CInstrument::ProcessVibrato(uint16 &rPosition, uint16 &rSweepPositi
 	{
 		// Sine
 		case 0:
-			//Depth = 64 * NFoo::sin(_rPosition * (2 * PI / 256.0f));
+			//Depth = 64 * NFoo::sin(rPosition * (2 * PI / 256.0f));
 			Depth = InstSinVibratoTable[rPosition];
 			break;
 
@@ -157,7 +157,7 @@ int CModule::CInstrument::ProcessVibrato(uint16 &rPosition, uint16 &rSweepPositi
 			rSweepPosition++;
 	}
 
-	rPosition = (int(rPosition) + int(m_VibRate)) & 0xFF;
+	rPosition = ((int)rPosition + m_VibRate) & 0xFF;
 
 	return -Depth >> 6;
 }
@@ -169,13 +169,13 @@ int CModule::CInstrument::ProcessVibrato(uint16 &rPosition, uint16 &rSweepPositi
 int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &rPosition, bool KeyOff)
 {
 	// Loop End
-	if (m_VolEnvelopeType & EEnvelope_Loop && rPosition == m_VolLoopEnd)
+	if (m_VolEnvelopeType & ENVELOPE_LOOP && rPosition == m_VolLoopEnd)
 		rPosition = m_VolLoopStart;
 
 	int EnvelopeVolume = m_VolEnvelopeTable[rPosition];
 
 	// Sustain
-	if ((m_VolEnvelopeType & EEnvelope_Sustain) && !KeyOff)
+	if ((m_VolEnvelopeType & ENVELOPE_SUSTAIN) && !KeyOff)
 	{
 		if (rPosition != m_VolSustainPoint)
 			rPosition++;
@@ -187,7 +187,7 @@ int CModule::CInstrument::ProcessVolumeEnvelope(uint16 &rPosition, bool KeyOff)
 		rPosition = m_VolEnvelopeTable.GetLength() - 1;
 
 	// Loop End
-	if (m_VolEnvelopeType & EEnvelope_Loop && rPosition == m_VolLoopEnd)
+	if (m_VolEnvelopeType & ENVELOPE_LOOP && rPosition == m_VolLoopEnd)
 		rPosition = m_VolLoopStart;
 
 	return EnvelopeVolume;
@@ -202,7 +202,7 @@ int CModule::CInstrument::ProcessPanningEnvelope(uint16 &rPosition, bool KeyOff)
 	int EnvelopePanning = m_PanEnvelopeTable[rPosition];
 
 	// Sustain
-	if ((m_PanEnvelopeType & EEnvelope_Sustain) && !KeyOff)
+	if ((m_PanEnvelopeType & ENVELOPE_SUSTAIN) && !KeyOff)
 	{
 		if (rPosition != m_PanSustainPoint)
 			rPosition++;
@@ -213,7 +213,8 @@ int CModule::CInstrument::ProcessPanningEnvelope(uint16 &rPosition, bool KeyOff)
 	if (rPosition >= m_PanEnvelopeTable.GetLength())
 		rPosition = m_PanEnvelopeTable.GetLength() - 1;
 
-	if (m_PanEnvelopeType & EEnvelope_Loop && rPosition >= m_PanLoopEnd)
+	// Loop End
+	if (m_PanEnvelopeType & ENVELOPE_LOOP && rPosition >= m_PanLoopEnd)
 		rPosition = m_PanLoopStart;
 
 	return EnvelopePanning;
