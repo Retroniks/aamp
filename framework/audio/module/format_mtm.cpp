@@ -29,6 +29,12 @@ private:
 	static NFoo::CMime ms_Mime;
 };
 
+// MIME
+NFoo::CMime CMTMFormat::ms_Mime("module/mtm");
+MACRO_ADD_MIME_FILEEXT(mtm, "mtm", "module/mtm");
+MACRO_REGISTER_CLASS(CMTMFormat, "moduleformat")
+
+// Structs
 struct MTMHeader
 {
 	uint8	aID[3];				// MTM file marker
@@ -60,11 +66,6 @@ struct MTMTrack
 {
 	uint8	aByte[64][3];
 };
-
-// MIME
-NFoo::CMime CMTMFormat::ms_Mime("module/mtm");
-MACRO_ADD_MIME_FILEEXT(mtm, "mtm", "module/mtm");
-MACRO_REGISTER_CLASS(CMTMFormat, "moduleformat")
 
 // ----------------------------------------------------------------
 // Name:		CanHandle
@@ -167,7 +168,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	AllocateChannels<CProTrackerChannel>(h.NumChannels);
 
-	// Read Samples
+	// Read samples
 	bool aSample16Bit[256] = { false };
 
 	m_Instruments.SetLength(h.NumSamples);
@@ -180,7 +181,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_Instruments[i].m_Valid = m_Instruments[i].m_Samples[0]->m_Valid;
 	}
 
-	// Read Pattern Orders
+	// Read pattern orders
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
@@ -240,7 +241,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	else
 		rStream.Seek(h.CommentSize, NFoo::CInputStream::ESeekCurrent);
 
-	// Read Sample Data
+	// Read sample data
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		CSample *pSample = m_Instruments[i].m_Samples[0];
@@ -283,16 +284,18 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Prepare
 	PrepareForPlaying();
 
-	m_InitialSpeed	= 6;
-	m_InitialBPM	= 125;
-	m_Ready			= true;
-	m_Playing		= false;
+	m_InitialSpeed		= 6;
+	m_InitialBPM		= 125;
+	m_RestartPosition	= 0;
+	m_Ready				= true;
+	m_Playing			= false;
 
-	// Module Information
+	// Module info
 	if (pModuleInfo)
 	{
+		pModuleInfo->m_pFormat = "MultiTracker Module (MTM)";
 		pModuleInfo->m_Name = h.aSongName;
-		pModuleInfo->m_pType = "MultiTracker";
+		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
 	}
 
 	return true;

@@ -147,7 +147,7 @@ public:
 		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
 			return m_Note.GetEffectParam1() * 256/16 - 128;
 		else
-			return m_pActiveSample->m_FineTune;
+			return m_pSample->m_FineTune;
 	}
 
 	// ----------------------------------------------------------------
@@ -164,7 +164,7 @@ public:
 			int Frac	= FineTune & 0xF;
 
 			// Table Indices
-			int Index0	= RelNote*8 + FineTune/16 + 8;
+			int Index0	= (RelNote<<3) + (FineTune>>4) + 8;
 			int Index1	= Index0 + 1;
 
 			// Period Values
@@ -210,7 +210,7 @@ public:
 		else
 			ChannelVolume = m_Volume;
 
-		return int32(m_FadeOutVolume) * int32(m_EnvelopeVolume) * ChannelVolume >> 21;
+		return m_FadeOutVolume * m_EnvelopeVolume * ChannelVolume >> 21;
 	}
 
 	// ----------------------------------------------------------------
@@ -248,12 +248,12 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
-			SetVolume(m_pActiveSample->m_Volume);
+			SetVolume(m_pSample->m_Volume);
 
 			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
-				SetPan(m_pActiveSample->m_Pan);
+				SetPan(m_pSample->m_Pan);
 		}
 
 		// Wavecontrol
@@ -287,12 +287,12 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
-			SetVolume(m_pActiveSample->m_Volume);
+			SetVolume(m_pSample->m_Volume);
 
 			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
-				SetPan(m_pActiveSample->m_Pan);
+				SetPan(m_pSample->m_Pan);
 		}
 	}
 
@@ -317,17 +317,17 @@ public:
 				return 0;
 			}
 
-			m_pActiveInstrument = &m_pModule->GetInstrument(m_iInstrument);
-			m_pActiveSample = m_pActiveInstrument->GetSampleForNote(m_NoteNumber);
+			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
+			m_pSample = m_pInstrument->GetSampleForNote(m_NoteNumber);
 
-			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
-			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pActiveInstrument->m_PanEnvelopeTable.GetLength() - 1);
+			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTable.GetLength() - 1);
+			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTable.GetLength() - 1);
 		}
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
 			// Note to play
-			int SampleNote = Clamp(m_NoteNumber + m_pActiveSample->m_RelativeNote, 0, 118);
+			int SampleNote = Clamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
 
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(SampleNote, GetFineTune());
@@ -339,7 +339,7 @@ public:
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
-				SetSample(m_pActiveSample);
+				SetSample(m_pSample);
 				TriggSample();
 
 				m_TriggPeriod = m_Period;
@@ -377,7 +377,7 @@ public:
 		// Handle Key Off
 		if (IsKeyOff())
 		{
-			if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+			if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
 				SetVolume(0);
 
 			if (m_Note.m_iInstrument != -1)
@@ -386,7 +386,7 @@ public:
 			// Wierd note delay behaviour by FT2
 			if (GetModuleTick() > 0)
 			{
-				if (m_pActiveInstrument && !m_pActiveInstrument->HasEnvelopes())
+				if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
 					m_KeyOff = true;
 			}
 			else
@@ -616,8 +616,8 @@ public:
 				}
 
 				case EFFECT_SET_ENVELOPE_POSITION:
-					if (m_pActiveInstrument)
-						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pActiveInstrument->m_VolEnvelopeTable.GetLength() - 1);
+					if (m_pInstrument)
+						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTable.GetLength() - 1);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -772,7 +772,7 @@ public:
 					break;
 
 				case EFFECT_MULTI_RETRIG:
-					DoMultiRetrig(Tick);
+					DoMultiRetrig();
 					break;
 
 				case EFFECT_TREMOR:
@@ -791,14 +791,13 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrument()
 	{
-		if (!m_pActiveInstrument || !IsPlaying())
+		if (!m_pInstrument || !IsPlaying())
 			return;
 
 		// Vibrato
-		if (m_pActiveInstrument->m_VibRate && m_pActiveInstrument->m_VibDepth)
+		if (m_pInstrument->m_VibRate && m_pInstrument->m_VibDepth)
 		{
-			m_PeriodInstAdd = m_pActiveInstrument->ProcessVibrato(m_InstVibPosition, m_InstVibSweepPosition);
-			m_Changes |= CHANGE_PERIOD;
+			ProcessInstrumentVibrato();
 		}
 		else if (m_PeriodInstAdd)
 		{
@@ -807,33 +806,150 @@ public:
 		}
 
 		// Volume Fade Out
-		if (m_KeyOff && m_FadeOutVolume && m_pActiveInstrument->m_FadeOut)
+		if (m_KeyOff && m_FadeOutVolume && m_pInstrument->m_FadeOut)
 		{
-			if (m_FadeOutVolume > m_pActiveInstrument->m_FadeOut)
-			{
-				m_FadeOutVolume -= m_pActiveInstrument->m_FadeOut;
-				m_Changes |= CHANGE_VOLUME;
-			}
+			if (m_FadeOutVolume > m_pInstrument->m_FadeOut)
+				m_FadeOutVolume -= m_pInstrument->m_FadeOut;
 			else
-			{
 				m_FadeOutVolume = 0;
-				StopSample();
-			}
-		}
+
+			m_Changes |= CHANGE_VOLUME;
+		}	
 
 		// Volume Envelope
-		if (m_pActiveInstrument->m_VolEnvelopeType)
-		{
-			m_EnvelopeVolume = m_pActiveInstrument->ProcessVolumeEnvelope(m_InstVolEnvelopePosition, m_KeyOff);
-			m_Changes |= CHANGE_VOLUME;
-		}
+		if (m_pInstrument->m_VolEnvelopeFlags & CModule::ENVELOPE_ON)
+			ProcessVolumeEnvelope();
 
 		// Panning Envelope
-		if (m_pActiveInstrument->m_PanEnvelopeType)
+		if (m_pInstrument->m_PanEnvelopeFlags & CModule::ENVELOPE_ON)
+			ProcessPanningEnvelope();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ProcessInstrumentVibrato
+	// Description: None
+	// ----------------------------------------------------------------
+	void ProcessInstrumentVibrato()
+	{
+		int VibDepth = m_pInstrument->m_VibDepth;
+		int VibSweep = m_pInstrument->m_VibSweep;
+		int VibRate  = m_pInstrument->m_VibRate;
+
+		int Depth;
+
+		switch (m_pInstrument->m_VibType)
 		{
-			m_EnvelopePanning = m_pActiveInstrument->ProcessPanningEnvelope(m_InstPanEnvelopePosition, m_KeyOff);
-			m_Changes |= CHANGE_PAN;
+			// Sine
+			case 0:
+				Depth = XMInstSinVibratoTable[m_InstVibPosition];
+				break;
+
+			// Square
+			case 1:
+				Depth = m_InstVibPosition < 128 ? 64 : -64;
+				break;
+
+			//
+			case 2:
+				Depth = (128 - ((m_InstVibPosition + 128) & 0xFF)) >> 1;
+				break;
+
+			//
+			case 3:
+				Depth = (128 - (((256 - m_InstVibPosition) + 128) & 0xFF)) >> 1;
+				break;
 		}
+
+		Depth *= VibDepth;
+
+		// Sweep
+		if (VibSweep)
+		{
+			Depth = Depth * m_InstVibSweepPosition / VibSweep;
+
+			if (m_InstVibSweepPosition < VibSweep)
+				m_InstVibSweepPosition++;
+		}
+
+		// Position
+		m_InstVibPosition = (m_InstVibPosition + VibRate) & 0xFF;
+
+		m_PeriodInstAdd = -Depth >> 6;
+		m_Changes |= CHANGE_PERIOD;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ProcessVolumeEnvelope
+	// Description: None
+	// ----------------------------------------------------------------
+	void ProcessVolumeEnvelope()
+	{
+		int Flags			= m_pInstrument->m_VolEnvelopeFlags;
+		int LoopStart		= m_pInstrument->m_VolLoopStart;
+		int LoopEnd			= m_pInstrument->m_VolLoopEnd;
+		int SustainPoint	= m_pInstrument->m_VolSustainPoint;
+
+		uint16 &rPosition	= m_InstVolEnvelopePosition;
+		const TStaticVector<uint8> &Table = m_pInstrument->m_VolEnvelopeTable;
+
+		// Loop End
+		if (Flags & CModule::ENVELOPE_LOOP && rPosition == LoopEnd)
+			rPosition = LoopStart;
+
+		// Value
+		m_EnvelopeVolume = Table[rPosition];
+		m_Changes |= CHANGE_VOLUME;
+
+		// Sustain
+		if ((Flags & CModule::ENVELOPE_SUSTAIN) && !m_KeyOff)
+		{
+			if (rPosition != SustainPoint)
+				rPosition++;
+		}
+		else
+			rPosition++;
+
+		if (rPosition >= Table.GetLength())
+			rPosition = Table.GetLength() - 1;
+
+		// Loop End
+		if (Flags & CModule::ENVELOPE_LOOP && rPosition == LoopEnd)
+			rPosition = LoopStart;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ProcessPanningEnvelope
+	// Description: None
+	// ----------------------------------------------------------------
+	void ProcessPanningEnvelope()
+	{
+		int Flags			= m_pInstrument->m_PanEnvelopeFlags;
+		int LoopStart		= m_pInstrument->m_PanLoopStart;
+		int LoopEnd			= m_pInstrument->m_PanLoopEnd;
+		int SustainPoint	= m_pInstrument->m_PanSustainPoint;
+
+		uint16 &rPosition	= m_InstPanEnvelopePosition;
+		const TStaticVector<uint8> &Table = m_pInstrument->m_PanEnvelopeTable;
+
+		// Value
+		m_EnvelopePanning = Table[rPosition];
+		m_Changes |= CHANGE_PAN;
+
+		// Sustain
+		if ((Flags & CModule::ENVELOPE_SUSTAIN) && !m_KeyOff)
+		{
+			if (rPosition != SustainPoint)
+				rPosition++;
+		}
+		else
+			rPosition++;
+
+		if (rPosition >= Table.GetLength())
+			rPosition = Table.GetLength() - 1;
+
+		// Loop End
+		if (Flags & CModule::ENVELOPE_LOOP && rPosition >= LoopEnd)
+			rPosition = LoopStart;
 	}
 
 	// ----------------------------------------------------------------
@@ -1085,7 +1201,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		int Note0 = m_Note.GetEffectParam0();
@@ -1215,21 +1331,21 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pActiveSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
+		if (m_pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
 		{
-			if (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
+			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 				StopSample();
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pActiveSample->m_DataLength)
+		if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
 		m_pMixerVoice->SetPosition(m_SampleOffset);
@@ -1247,14 +1363,14 @@ public:
 		if (Rate)
 			m_MultiRetrigRate = Rate;
 
-		m_MultiRetrigTick++;
+		DoMultiRetrig();
 	}
 
 	// ----------------------------------------------------------------
 	// Name:		DoMultiRetrig
 	// Description: None
 	// ----------------------------------------------------------------
-	void DoMultiRetrig(int CurrentTick)
+	void DoMultiRetrig()
 	{
 		if (++m_MultiRetrigTick >= m_MultiRetrigRate)
 		{

@@ -16,12 +16,10 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CModule::CModule()
 {
-	m_Ready			= false;
-	m_Playing		= false;
-	m_MasterVolume	= 64;
-	m_Flags			= 0;
-	m_FormatFlags	= 0;
+	m_Looped		= false;
 	m_pMixerVoices	= 0x0;
+
+	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -31,7 +29,6 @@ CModule::CModule()
 CModule::~CModule()
 {
 	m_Channels.DeleteAndClear();
-	ReleaseInternalChannels();
 }
 
 // ----------------------------------------------------------------
@@ -40,11 +37,14 @@ CModule::~CModule()
 // ----------------------------------------------------------------
 void CModule::Clear()
 {
-	m_Ready			= false;
-	m_Playing		= false;
-	m_MasterVolume	= 64;
-	m_Flags			= 0;
-	m_FormatFlags	= 0;
+	StopPlayer();
+
+	m_Ready				= false;
+	m_Playing			= false;
+	m_MasterVolume		= 64;
+	m_RestartPosition	= 0;
+	m_Flags				= 0;
+	m_FormatFlags		= 0;
 
 	m_Patterns.Clear();
 	m_PatternOrders.Clear();
@@ -201,11 +201,15 @@ bool CModule::IsLastPattern() const
 void CModule::JumpToNextPattern()
 {
 	// End of song?
-	if (++m_SongPosition < m_PatternOrders.GetLength())
-		m_CurrentPattern = m_PatternOrders[m_SongPosition];
-	else
-		StopPlayer();
+	if (++m_SongPosition >= m_PatternOrders.GetLength())
+	{
+		m_SongPosition = m_RestartPosition;
 
+		if (!m_Looped)
+			StopPlayer();
+	}
+
+	m_CurrentPattern = m_PatternOrders[m_SongPosition];
 	m_CurrentRow = 0;
 
 	if (!m_Patterns.IsValidIndex(m_CurrentPattern))

@@ -22,6 +22,7 @@ namespace NFramework
 
 	// Waveform Tables
 	extern int16		SinVibratoTable[64];
+	extern int8			XMInstSinVibratoTable[256];
 
 	// Others
 	extern uint8		ProtrackerPanTable[4];

@@ -29,7 +29,7 @@ CTexture::CTexture()
 // ----------------------------------------------------------------
 CTexture::~CTexture()
 {
-	Release();
+//	Release();
 }
 
 // ----------------------------------------------------------------
@@ -282,7 +282,13 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // ----------------------------------------------------------------
 void CTexture::Release()
 {
-	glDeleteTextures(1, &m_hTexture);
+	if (NOpenGL::CheckError())
+		NFoo::DebugBreak();
+
+	if (m_hTexture)
+		glDeleteTextures(1, &m_hTexture);
+
+	NOpenGL::CheckError();
 
 	m_Width = m_Height = 0;
 }

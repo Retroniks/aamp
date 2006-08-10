@@ -1,16 +1,15 @@
 // ----------------------------------------------------------------
-// File: configreader.cpp
+// File: config.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cctype>
 #include <foo/base/base.h>
 #include <foo/func/filestream.h>
 #include <framework/base/base.h>
 #include <framework/base/log.h>
 #include <framework/func/stringio.h>
-#include "configreader.h"
+#include "config.h"
 
 using namespace NFramework;
 
@@ -18,7 +17,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigSection::CConfigSection(const CString &Name) : m_Name(Name)
+CConfigNode::CConfigNode(const CString &Name) : m_Name(Name)
 {
 }
 
@@ -26,9 +25,9 @@ CConfigSection::CConfigSection(const CString &Name) : m_Name(Name)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigSection::~CConfigSection()
+CConfigNode::~CConfigNode()
 {
-	m_Sections.DeleteAndClear();
+	m_Nodes.DeleteAndClear();
 }
 
 
@@ -36,16 +35,7 @@ CConfigSection::~CConfigSection()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigReader::~CConfigReader()
-{
-	Clear();
-}
-
-// ----------------------------------------------------------------
-// Name:		Clear
-// Description: None
-// ----------------------------------------------------------------
-void CConfigReader::Clear()
+CConfig::~CConfig()
 {
 }
 
@@ -53,7 +43,7 @@ void CConfigReader::Clear()
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfigReader::Read(const CString &Filename)
+bool CConfig::Read(const CString &Filename)
 {
 	NFoo::CFileReader File(Filename.GetPointer());
 
@@ -64,7 +54,7 @@ bool CConfigReader::Read(const CString &Filename)
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfigReader::Read(NFoo::CInputStream &Stream)
+bool CConfig::Read(NFoo::CInputStream &Stream)
 {
 	// Open
 	if (!Stream.IsReady())
@@ -72,13 +62,13 @@ bool CConfigReader::Read(NFoo::CInputStream &Stream)
 
 	NFoo::CBlockReader Reader = NFoo::CBlockReader(Stream);
 
-	TVector<CConfigSection*> SectionStack;
+	TVector<CConfigNode*> NodeStack;
 	CString TokenString;
 
 	int ExpectedTokens = EToken_Identifier;
 	int PreviousToken = -1;
 
-    SectionStack.InsertLast(this);
+    NodeStack.InsertLast(this);
 
 	m_CurrentLine = 1;
 
@@ -95,20 +85,21 @@ bool CConfigReader::Read(NFoo::CInputStream &Stream)
 		switch (Token)
 		{
 			case EToken_Identifier:
-				ExpectedTokens = EToken_Value | EToken_Begin;
+			{
+				if (PreviousToken == EToken_String)
+					NodeStack.EraseLast();
 
-				if (PreviousToken == EToken_Value)
-				{
-					SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
-					SectionStack.EraseLast();
-				}
+				ExpectedTokens = EToken_String | EToken_Begin;
+				CConfigNode *pNode = new CConfigNode(TokenString);
 
-				SectionStack.InsertLast(new CConfigSection(TokenString));
+				NodeStack.GetLast()->m_Nodes.InsertLast(pNode);
+				NodeStack.InsertLast(pNode);
 				break;
+			}
 
-			case EToken_Value:
-				ExpectedTokens = EToken_Identifier | EToken_Value | EToken_Begin | EToken_End;
-				SectionStack.GetLast()->m_Values.InsertLast(TokenString);
+			case EToken_String:
+				ExpectedTokens = EToken_Identifier | EToken_String | EToken_Begin | EToken_End;
+				NodeStack.GetLast()->m_Values.InsertLast(TokenString);
 				break;
 
 			case EToken_Begin:
@@ -116,20 +107,20 @@ bool CConfigReader::Read(NFoo::CInputStream &Stream)
 				break;
 
 			case EToken_End:
+				if (PreviousToken == EToken_String)
+					NodeStack.EraseLast();
+
 				ExpectedTokens = EToken_Identifier | EToken_End;
-
-				if (PreviousToken == EToken_Value)
-				{
-					SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
-					SectionStack.EraseLast();
-				}
-
-				SectionStack[SectionStack.GetLength() - 2]->m_Sections.InsertLast(SectionStack.GetLast());
-				SectionStack.EraseLast();
+				NodeStack.EraseLast();
 				break;
 		}
 
 		PreviousToken = Token;
+	}
+
+	if (NodeStack.GetLength() > 1)
+	{
+		ReportError("unexpected end of file");
 	}
 
 	return true;
@@ -139,7 +130,7 @@ bool CConfigReader::Read(NFoo::CInputStream &Stream)
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CConfigReader::ReportError(const CString &Msg)
+void CConfig::ReportError(const CString &Msg)
 {
 	CLog::Write((CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
 }
@@ -148,7 +139,7 @@ void CConfigReader::ReportError(const CString &Msg)
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CConfigReader::GetToken(NFoo::CInputStream &Reader, CString &rString)
+int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
@@ -203,7 +194,7 @@ int CConfigReader::GetToken(NFoo::CInputStream &Reader, CString &rString)
 	{
 		rString.RemoveAll('"');
 
-		return EToken_Value;
+		return EToken_String;
 	}
 	else if (rString[0] == '{')
 		return EToken_Begin;
@@ -217,22 +208,22 @@ int CConfigReader::GetToken(NFoo::CInputStream &Reader, CString &rString)
 // Name:		FindValue
 // Description: None
 // ----------------------------------------------------------------
-const CString& CConfigSection::FindValue(const CString &Name) const
+const CString& CConfigNode::FindValue(const CString &Name) const
 {
-	return FindSection(Name.ToLower()).GetValue(0);
+	return FindSubNode(Name.ToLower()).GetValue(0);
 }
 
 // ----------------------------------------------------------------
-// Name:		FindSection
+// Name:		FindSubNode
 // Description: None
 // ----------------------------------------------------------------
-const CConfigSection& CConfigSection::FindSection(const CString &Name) const
+const CConfigNode& CConfigNode::FindSubNode(const CString &Name) const
 {
 	CString n = Name.ToLower();
 
-	for (int i = 0; i < GetNumSections(); i++)
-		if (GetSection(i).GetName() == n)
-			return GetSection(i);
+	for (int i = 0; i < GetNumSubNodes(); i++)
+		if (GetSubNode(i).GetName() == n)
+			return GetSubNode(i);
 
 	throw EException_InvalidArgument;
 }

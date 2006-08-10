@@ -26,11 +26,28 @@ namespace
 	int16 g_Width, g_Height;
 
 	// Inf Perspective Projection
-	fp32 g_InfProjectionMaxtrix[4][4] =	{
+	fp32 g_InfProjectionMaxtrix[4][4] =
+	{
 		(1.0f / NFoo::tan(PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
 		0, 1.0f / NFoo::tan(PI / 4.0f), 0, 0,
 		0, 0, -1, -1,
 		0, 0, -2, 0
+	};
+
+	const fp32 g_BiasMatrix[4][4] = 
+	{
+		0.5f,	0,		0,		0,
+		0,		0.5f,	0,		0,
+		0,		0,		0.5f,	0,
+		0.5f,	0.5f,	0.5f,	1.0f
+
+		/*
+
+		0.5f,	0,		0,		0.5f,
+		0,		0.5f,	0,		0.5f,
+		0,		0,		0.5f,	0.5f,
+		0,		0,		0,		1.0f
+		*/
 	};
 
 	// Useful OpenGL States
@@ -121,7 +138,11 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 
 	CheckError();
 
-	glewInit();
+	if (glewInit() != GLEW_OK)
+	{
+		SafeDelete(g_pFooDevice);
+		return false;
+	}
 
 	// Init OpenGL States
 	glActiveTextureARB(GL_TEXTURE0);
@@ -227,7 +248,7 @@ bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 
 	CLog::Write(" catched\n");
 
-	return false;
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -276,40 +297,37 @@ void NOpenGL::GetProjectionMatrix(fp32 *pMatrix)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPerspectiveProjection
+// Name:		MultPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
+void NOpenGL::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
-	LoadPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Width / (fp32)g_Height);
+	MultPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Width / (fp32)g_Height);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPerspectiveProjection
+// Name:		MultPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
+void NOpenGL::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
 {
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
 	gluPerspective(FOV, AspectRatio, NearClip, FarClip);
-	glMatrixMode(GL_MODELVIEW);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadInfPerspectiveProjection
+// Name:		MultInfPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
+void NOpenGL::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
-	LoadInfPerspectiveProjection(FOV, NearClip, (fp32)g_Height / (fp32)g_Width);
+	MultInfPerspectiveProjection(FOV, NearClip, (fp32)g_Height / (fp32)g_Width);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadInfPerspectiveProjection
+// Name:		MultInfPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
+void NOpenGL::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
 	fp32 f = 1.0f / NFoo::tan(FOV * PI / (180 * 2));
 
@@ -317,37 +335,92 @@ void NOpenGL::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspe
 	g_InfProjectionMaxtrix[0][0] = f * InvAspectRatio;
 	g_InfProjectionMaxtrix[1][1] = f;
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadMatrixf(&g_InfProjectionMaxtrix[0][0]);
-	glMatrixMode(GL_MODELVIEW);
+	glMultMatrixf(&g_InfProjectionMaxtrix[0][0]);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadOrthoProjection
+// Name:		MultOrthoProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadOrthoProjection()
+void NOpenGL::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
 {
-	LoadOrthoProjection(0, g_Width, g_Height, 0);
+	gluOrtho2D(left, right, bottom, top);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadOrthoProjection
+// Name:		MultBiasMatrix
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
+void NOpenGL::MultBiasMatrix()
+{
+	glMultMatrixf((const fp32*)g_BiasMatrix);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickLoadPerspectiveProjection
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluOrtho2D(left, right, bottom, top);
+	MultPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Width / (fp32)g_Height);
 	glMatrixMode(GL_MODELVIEW);
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPickMatrix
+// Name:		QuickLoadPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::LoadPickMatrix(int x, int y, int w, int h)
+void NOpenGL::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
+{
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	MultPerspectiveProjection(FOV, NearClip, FarClip, AspectRatio);
+	glMatrixMode(GL_MODELVIEW);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickLoadInfPerspectiveProjection
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
+{
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	MultInfPerspectiveProjection(FOV, NearClip);
+	glMatrixMode(GL_MODELVIEW);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickLoadOrthoProjection
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickLoadOrthoProjection()
+{
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	MultOrthoProjection(0, g_Width, g_Height, 0);
+	glMatrixMode(GL_MODELVIEW);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickLoadOrthoProjection
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
+{
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	MultOrthoProjection(left, right, bottom, top);
+	glMatrixMode(GL_MODELVIEW);
+}
+
+// ----------------------------------------------------------------
+// Name:		QuickLoadPickMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickLoadPickMatrix(int x, int y, int w, int h)
 {
 	fp32 ProjMatrix[16];
 	int Viewport[4];
@@ -500,6 +573,27 @@ void NOpenGL::QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const v
 }
 
 // ----------------------------------------------------------------
+// Name:		QuickDrawQuad
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2])
+{
+	glBegin(GL_QUADS);
+	glTexCoord2f(uv[0], uv[1]);
+	glVertex3f(v[0], v[1], v[2]);
+
+	glTexCoord2f(uv[2], uv[3]);
+	glVertex3f(v[3], v[4], v[5]);
+
+	glTexCoord2f(uv[4], uv[5]);
+	glVertex3f(v[6], v[7], v[8]);
+
+	glTexCoord2f(uv[6], uv[7]);
+	glVertex3f(v[9], v[10], v[11]);
+	glEnd();
+}
+
+// ----------------------------------------------------------------
 // Name:		DrawBillboard
 // Description: None
 // ----------------------------------------------------------------
@@ -533,9 +627,11 @@ void NOpenGL::DrawBillboard(const vec3 &Position, fp32 Size)
 
 void NOpenGL::ClearBuffers(int Buffers)							{ glClear(Buffers); }
 
+void NOpenGL::EditMatrixMode(int m)								{ glMatrixMode(m); }
+void NOpenGL::RestoreMatrixMode()								{ glMatrixMode(GL_MODELVIEW); }
 void NOpenGL::LoadMatrix(const fp32 *pMatrix)					{ glLoadMatrixf(pMatrix); }
 void NOpenGL::MultMatrix(const fp32 *pMatrix)					{ glMultMatrixf(pMatrix); }
-void NOpenGL::LoadIdentityTransform()							{ glLoadIdentity(); }
+void NOpenGL::LoadIdentityMatrix()								{ glLoadIdentity(); }
 void NOpenGL::Translate(const vec3 &v)							{ glTranslatef(v.x, v.y, v.z); }
 void NOpenGL::Translate(fp32 x, fp32 y, fp32 z)					{ glTranslatef(x, y, z); }
 void NOpenGL::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x, Axis.y, Axis.z); }
@@ -550,7 +646,7 @@ void NOpenGL::PopTransform()									{ glPopMatrix(); }
 void NOpenGL::PopProjection()									{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
 
 void NOpenGL::SetViewport(int x, int y, int w, int h)			{ glViewport(x, y, w, h); }
-void NOpenGL::ResetViewport()									{ glViewport(0, 0, g_Width, g_Height); }
+void NOpenGL::RestoreViewport()									{ glViewport(0, 0, g_Width, g_Height); }
 
 void NOpenGL::SetColor(const vec3 &v)							{ glColor3f(v.x, v.y, v.z); }
 void NOpenGL::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
@@ -566,6 +662,7 @@ void NOpenGL::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b
 void NOpenGL::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
 void NOpenGL::SetAlphaFunc(int Func, fp32 Ref)					{ glAlphaFunc(Func, Ref); }
 void NOpenGL::SetCullFace(bool b)								{ g_pfnSetState[b](GL_CULL_FACE); }
+void NOpenGL::SetCullBackFace(bool b)							{ if (b) glCullFace(GL_BACK); else glCullFace(GL_FRONT); }
 void NOpenGL::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NOpenGL::SetDepthMask(bool b)								{ glDepthMask(b); }
 void NOpenGL::SetDepthFunc(int Func)							{ glDepthFunc(Func); }

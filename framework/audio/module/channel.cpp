@@ -28,17 +28,17 @@ void CModule::CChannel::Initialize(CModule *pModule, CMixerVoice *pChannel)
 void CModule::CChannel::Reset()
 {
 	m_pMixerVoice->SetVolume(0);
-	m_NoteNumber		= -1;
-	m_iInstrument		= -1;
-	m_pActiveInstrument = 0x0;
-	m_pActiveSample		= 0x0;
-	m_Period 			= 0;
-	m_Volume 			= 0;
-	m_VolumeAdd 		= 0;
-	m_PeriodAdd 		= 0;
-	m_PeriodInstAdd		= 0;
-	m_Changes			= CHANGE_VOLUME | CHANGE_PAN;
-	m_Muted				= false;
+	m_NoteNumber	= -1;
+	m_iInstrument	= -1;
+	m_pInstrument	= 0x0;
+	m_pSample		= 0x0;
+	m_Period 		= 0;
+	m_Volume 		= 0;
+	m_VolumeAdd 	= 0;
+	m_PeriodAdd 	= 0;
+	m_PeriodInstAdd	= 0;
+	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
+	m_Muted			= false;
 
 	if (m_pModule->m_Flags & FLAG_RESET_PAN)
 		m_Pan = 128;

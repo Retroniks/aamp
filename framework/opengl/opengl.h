@@ -21,6 +21,9 @@ namespace NOpenGL
 		EDepthBuffer							= 0x0100,
 		EStencilBuffer							= 0x0400,
 
+		MATRIXMODE_TEXTURE						= 0x1702,
+		MATRIXMODE_PROJECTION					= 0x1701,
+
 		EPolygonMode_Point						= 0x1B00,
 		EPolygonMode_Line						= 0x1B01,
 		EPolygonMode_Fill						= 0x1B02,
@@ -73,6 +76,9 @@ namespace NOpenGL
 	void	DumpStates();
 
 	// Matrices
+	void	EditMatrixMode(int);
+	void	RestoreMatrixMode();
+
 	void	LoadMatrix(const fp32 *);
 	void	MultMatrix(const fp32 *);
 	void	Translate(const vec3 &);
@@ -83,19 +89,25 @@ namespace NOpenGL
 	void	Scale(fp32 x, fp32 y, fp32 z);
 	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
 
-	void	LoadIdentityTransform();
-	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-	void	LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-	void	LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
-	void	LoadOrthoProjection();
-	void	LoadOrthoProjection(fp32 x, fp32 y, fp32 w, fp32 h);
-	void	LoadPickMatrix(int x, int y, int w, int h);
-
 	void	PushTransform();
 	void	PushProjection();
 	void	PopTransform();
 	void	PopProjection();
+
+	void	LoadIdentityMatrix();
+	void	MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
+	void	MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
+	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
+	void	MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top);
+	void	MultBiasMatrix();
+
+	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
+	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
+	void	QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+	void	QuickLoadOrthoProjection();
+	void	QuickLoadOrthoProjection(fp32 x, fp32 y, fp32 w, fp32 h);
+	void	QuickLoadPickMatrix(int x, int y, int w, int h);
 
 	// States
 	void	SetClearColor(fp32, fp32, fp32, fp32);
@@ -112,6 +124,7 @@ namespace NOpenGL
 	void	SetAlphaTest(bool);
 	void	SetAlphaFunc(int Func, fp32 Ref);
 	void	SetCullFace(bool);
+	void	SetCullBackFace(bool); // Front or Back
 	void	SetDepthTest(bool);
 	void	SetDepthMask(bool);
 	void	SetDepthFunc(int);
@@ -141,7 +154,7 @@ namespace NOpenGL
 	void	SetLineWidth(fp32 Size);
 	void	SetPolygonMode(int Mode);
 	void	SetViewport(int x, int y, int w, int h);
-	void	ResetViewport();
+	void	RestoreViewport();
 
 	void	EnableScissorTest(int x0, int y0, int x1, int y1);
 	void	DisableScissorTest();
@@ -166,6 +179,7 @@ namespace NOpenGL
 	//  3D
 	void	QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);
 	void	QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
+	void	QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2]);
 	void	QuickDrawLine(const vec3 &a, const vec3 &b);
 	void	QuickDrawPoint(const vec3 &p);
 	void	DrawBillboard(const vec3 &Position, fp32 Size);

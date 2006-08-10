@@ -20,7 +20,7 @@ namespace NMath
 	public:
 		CRay() { }
 		CRay(const vec3 &Start, const vec3 &End);
-		CRay(const vec3 &Start, const vec3 &End, const vec3 &Dir);
+		CRay(const vec3 &Start, const vec3 &End, const vec3 &Dir); // Optimization hack! Only if dir is computed
 
 		bool	TouchesPoint(const vec3 &Point);
 		vec3	ClosestPoint(const vec3 &Point);

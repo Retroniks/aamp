@@ -17,12 +17,6 @@
 
 using namespace NFramework;
 
-enum
-{
-	MODE_PROTRACKER,
-	MODE_FASTTRACKER
-};
-
 //
 // MOD Format
 //
@@ -40,6 +34,13 @@ private:
 NFoo::CMime CMODFormat::ms_Mime("module/mod");
 MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
 MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
+
+// Constants
+enum
+{
+	MODE_PROTRACKER,
+	MODE_FASTTRACKER
+};
 
 // ----------------------------------------------------------------
 // Name:		CanHandle
@@ -156,16 +157,15 @@ static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, in
 // ----------------------------------------------------------------
 static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
-	// All mod-instruments has one sample
-	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *rInstrument.m_Samples[0];
-
-	//
 	uint16	Length;
 	uint8	Volume;
 	uint8	FineTune;
 	uint16	LoopStart;
 	uint16	LoopLength;
+
+	// All mod-instruments has one sample
+	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
+	CModule::CSample &rSample = *rInstrument.m_Samples[0];
 
 	// Read
 	rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
@@ -222,19 +222,19 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
-	// Allocate Channels
+	// Allocate channels
 	if (PlaybackMode == MODE_PROTRACKER)
 		AllocateChannels<CProTrackerChannel>(NumChannels);
 	else
 		AllocateChannels<CFastTracker2Channel>(NumChannels);
 
-	// Song Name
-	int8 Name[21] = { 0 };
+	// Song name
+	int8 SongName[21] = { 0 };
 
 	rStream.Seek(0);
-	rStream.Read(Name, 20);
+	rStream.Read(SongName, 20);
 
-	// Read Samples
+	// Read samples
 	m_Instruments.SetLength(NumSamples);
 
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
@@ -248,7 +248,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	int SongLength = Min((int)rStream.ReadBE<uint8>(), 128);
 	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
 
-	// Read Pattern Orders
+	// Read pattern orders
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
@@ -257,7 +257,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < SongLength; i++)
 		m_PatternOrders[i] = Orders[i];
 
-	// Compute Pattern Count
+	// Compute pattern count
 	int PatternCount = 0;
 
 	for (int i = 0; i < SongLength; i++)
@@ -270,7 +270,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (NumSamples != 15)
 		rStream.ReadBE<uint32>();
 
-	// Read Pattern Data
+	// Read pattern data
 	int NotesPerPattern = m_Channels.GetLength() * 64;
 
 	for (int i = 0; i < m_Patterns.GetLength(); i++)
@@ -330,7 +330,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		}
 	}
 
-	// Read Sample Data
+	// Read sample data
 	for (int i = 0; i < m_Instruments.GetLength(); i++)
 	{
 		CSample *pSample = m_Instruments[i].m_Samples[0];
@@ -367,17 +367,20 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Initialize
 	PrepareForPlaying();
 
-	m_InitialSpeed	= 6;
-	m_InitialBPM	= 125;
-	m_FormatFlags	= CFastTracker2Channel::FLAG_PERIOD_SCALE_AMIGA;
-	m_Ready			= true;
-	m_Playing		= false;
+	m_InitialSpeed		= 6;
+	m_InitialBPM		= 125;
+	m_RestartPosition	= 0;
+	m_FormatFlags		= CFastTracker2Channel::FLAG_PERIOD_SCALE_AMIGA;
+	m_Ready				= true;
+	m_Playing			= false;
 
-	// Module Info
+	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_Name = Name;
-		pModuleInfo->m_pType = "ProTracker";
+		pModuleInfo->m_pFormat = NumSamples == 15 ? "15 sample MOD" : "31 sample MOD";
+		pModuleInfo->m_Name = SongName;
+		pModuleInfo->m_TrackerName = "N/A";
+		pModuleInfo->m_Comment = "N/A";
 	}
 
 	return true;

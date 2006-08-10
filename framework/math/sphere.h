@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #ifndef FRAMEWORK_MATH_SPHERE
-#define FRAMEWOKR_MATH_SPHERE
+#define FRAMEWORK_MATH_SPHERE
 
 #include <framework/func/vector.h>
 #include "plane.h"

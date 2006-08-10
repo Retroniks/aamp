@@ -70,10 +70,10 @@ bool CXMFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo 
 }
 
 // ----------------------------------------------------------------
-// Name:		ConvertDeltaToPCM
+// Name:		ConvertDPCMToPCM
 // Description: None
 // ----------------------------------------------------------------
-static void ConvertDeltaToPCM(CModule::CSample *pSample)
+static void ConvertDPCMToPCM(CModule::CSample *pSample)
 {
 	int16 PCM = 0;
 
@@ -141,11 +141,12 @@ static TStaticVector<uint8> ComputeEnvelopeTable(int NumPoints, NMath::TVector2<
 static bool LoadPattern(NFoo::CInputStream &rStream, CModule *pModule, CModule::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
+	uint8  PatternPackingType;
 	uint16 PatternLength;
 	uint16 PatternDataSize;
 
 	rStream.ReadLE(PatternHeaderSize);
-	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	rStream.ReadLE(PatternPackingType);
 	rStream.ReadLE(PatternLength);
 	rStream.ReadLE(PatternDataSize);
 
@@ -224,10 +225,11 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule *pModule, CModule::
 static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
-	int8	InstrumentName[23] = { 0 };
+	int8	InstrumentName[22] = { 0 };
 	int16	NumSamples = 0;
 
 	uint32 StreamSampleOffset = rStream.GetPosition();
+
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);
 	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
@@ -254,8 +256,8 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		rInstrument.m_PanSustainPoint 	= rStream.ReadLE<uint8>();
 		rInstrument.m_PanLoopStart		= rStream.ReadLE<uint8>();
 		rInstrument.m_PanLoopEnd		= rStream.ReadLE<uint8>();
-		rInstrument.m_VolEnvelopeType	= rStream.ReadLE<uint8>();
-		rInstrument.m_PanEnvelopeType	= rStream.ReadLE<uint8>();
+		rInstrument.m_VolEnvelopeFlags	= rStream.ReadLE<uint8>();
+		rInstrument.m_PanEnvelopeFlags	= rStream.ReadLE<uint8>();
 		rInstrument.m_VibType			= rStream.ReadLE<uint8>();
 		rInstrument.m_VibSweep			= rStream.ReadLE<uint8>();
 		rInstrument.m_VibDepth			= rStream.ReadLE<uint8>();
@@ -279,8 +281,8 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rInstrument.m_VibType = 0;
 		}
 
-		// Volume Envelope
-		if ((rInstrument.m_VolEnvelopeType & CModule::ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
+		// Volume envelope
+		if ((rInstrument.m_VolEnvelopeFlags & CModule::ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
@@ -294,10 +296,10 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rInstrument.m_VolLoopEnd = VolEnvelopePoints[rInstrument.m_VolLoopEnd].x;
 		}
 		else
-			rInstrument.m_VolEnvelopeType = 0;
+			rInstrument.m_VolEnvelopeFlags = 0;
 
-		// Panning Envelope
-		if ((rInstrument.m_PanEnvelopeType & CModule::ENVELOPE_ON) && NumPanEnvelopePoints >= 2)
+		// Panning envelope
+		if ((rInstrument.m_PanEnvelopeFlags & CModule::ENVELOPE_ON) && NumPanEnvelopePoints >= 2)
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
@@ -311,9 +313,9 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rInstrument.m_PanLoopEnd = PanEnvelopePoints[rInstrument.m_PanLoopEnd].x;
 		}
 		else
-			rInstrument.m_PanEnvelopeType = 0;
+			rInstrument.m_PanEnvelopeFlags = 0;
 
-		// Load Samples
+		// Load samples
 		TStaticVector<XMSample> XMSamples(NumSamples);
 
 		// Seek to sample data
@@ -324,6 +326,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 		for (int j = 0; j < NumSamples; j++)
 		{
+			// Read sample
 			rStream.ReadLE(XMSamples[j].DataLength);
 			rStream.ReadLE(XMSamples[j].LoopStart);
 			rStream.ReadLE(XMSamples[j].LoopLength);
@@ -358,43 +361,40 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 				pSample->m_Valid = false;
 		}
 
-		// Sample Data
+		// Sample data
 		for (int j = 0; j < NumSamples; j++)
 		{
 			if (XMSamples[j].DataLength > 0)
 			{
 				int Bits = XMSamples[j].Flags & 16 ? 16 : 8;
-				int Bytes = XMSamples[j].DataLength;
 
 				CModule::CSample *pSample = rInstrument.m_Samples[j];
 
 				if (Bits == 8)
 				{
-					pSample->m_DataLength = Bytes;
+					// 8-bit sample data
+					pSample->m_DataLength = XMSamples[j].DataLength;
 					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
-					int8 *pBuff = new int8 [Bytes];
-					rStream.Read(pBuff, Bytes);
-
-					for (int k = 0; k < Bytes; k++)
-						pSample->m_pData[k] = int16(pBuff[k]) << 8;
-
-					SafeArrayDelete(pBuff);
+					for (int i = 0; i < pSample->m_DataLength; i++)
+						pSample->m_pData[i] = rStream.ReadLE<int8>() << 8;
 				}
 				else
 				{
-					pSample->m_DataLength = Bytes >> 1;
+					// 16-bit sample data
+					pSample->m_DataLength = XMSamples[j].DataLength >> 1;
 					pSample->m_pData = new int16 [pSample->m_DataLength + 1];
 
-					rStream.Read(pSample->m_pData, Bytes);
+					for (int i = 0; i < pSample->m_DataLength; i++)
+						pSample->m_pData[i] = rStream.ReadLE<int16>();
 
 					// Fix loop points in 16 bit
 					pSample->m_LoopStart >>= 1;
 					pSample->m_LoopEnd >>= 1;
 				}
 
-				// Convert delta values
-				ConvertDeltaToPCM(pSample);
+				// Convert to PCM data
+				ConvertDPCMToPCM(pSample);
 			}
 		}
 	}
@@ -403,7 +403,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		rInstrument.m_Valid = false;
 		rStream.Seek(StreamSampleOffset);
 	}
-	
+
 	return true;
 }
 
@@ -416,19 +416,31 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (rStream.IsReady() == false)
 		return false;
 
-	// ID Text
-	int8 ID[18] = { 0 };
+	int8	ID[18]			= { 0 };
+	int8	SongName[21]	= { 0 };
+	int8	TrackerName[21] = { 0 };
+	uint8	Dummy1A;
+	uint16	Version;
+
+	// ID text
 	rStream.Read(ID, 17);
 
 	if (NFoo::StringCompare(ID, "Extended Module: ", 17))
 		return false;
 
-	// Song Name
-	int8 Name[21] = { 0 };
-	rStream.Read(Name, 20);
+	rStream.Read(SongName, 20);
+	rStream.ReadLE(Dummy1A);
+	rStream.Read(TrackerName, 20);
+	rStream.ReadLE(Version);
 
-	if (rStream.ReadLE<uint8>() != 0x1A)
+	if (Dummy1A != 0x1A)
 		return false;
+
+	if (Version != 0x0104)
+	{
+		CLog::Write("DEBUG: old unsupported xm format (0x%X)\n", Version);
+		return false;
+	}
 
 	// Header
 	rStream.Seek(60);
@@ -448,10 +460,10 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(Speed);
 	rStream.ReadLE(BPM);
 
-	// Allocate Channels
+	// Allocate channels
 	AllocateChannels<CFastTracker2Channel>(NumChannels);
 
-	// Read Pattern Orders
+	// Read pattern orders
 	uint8 Orders[256];
 	rStream.Read(Orders, 256);
 
@@ -469,7 +481,7 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			NumRealPatterns = m_PatternOrders[i] + 1;
 	}
 
-	// Read Pattern Data
+	// Read pattern data
 	rStream.Seek(60 + MainHeaderSize);
 	m_Patterns.SetLength(Max(NumPatterns, NumRealPatterns));
 
@@ -485,7 +497,7 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_Patterns[i].m_Notes.SetLength(64 * NumChannels);
 	}
 
-	// Read Instruments
+	// Read instruments
 	m_Instruments.SetLength(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
@@ -495,22 +507,25 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Initialize
 	PrepareForPlaying();
 
-	m_InitialSpeed	= Speed;
-	m_InitialBPM	= BPM;
-	m_Flags			= FLAG_RESET_PAN;
-	m_Ready			= true;
-	m_Playing		= false;
+	m_InitialSpeed		= Speed;
+	m_InitialBPM		= BPM;
+	m_RestartPosition	= RestartPosition;
+	m_Flags				= FLAG_RESET_PAN;
+	m_Ready				= true;
+	m_Playing			= false;
 
 	if (Flags & 1)
 		m_FormatFlags = CFastTracker2Channel::FLAG_PERIOD_SCALE_LINEAR;
 	else
 		m_FormatFlags = CFastTracker2Channel::FLAG_PERIOD_SCALE_AMIGA;
 
-	// Module Info
+	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pType = "Fasttracker 2";
-		pModuleInfo->m_Name = Name;
+		pModuleInfo->m_pFormat = "Fasttracker 2";
+		pModuleInfo->m_Name = SongName;
+		pModuleInfo->m_Comment = "N/A";
+		pModuleInfo->m_TrackerName = TrackerName;
 	}
 
 	return true;

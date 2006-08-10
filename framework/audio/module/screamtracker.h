@@ -116,7 +116,7 @@ public:
 		if (m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_SET_FINETUNE)
 			return S3MFinetuneFreqTable[m_Note.GetEffectParam1()];
 		else
-			return m_pActiveSample->m_FineTune;
+			return m_pSample->m_FineTune;
 	}
 
 	// ----------------------------------------------------------------
@@ -125,14 +125,17 @@ public:
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
 	{
-		if (m_Note.m_Effect == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
+		int p = m_PrevEffect;
+		int e = m_Note.m_Effect;
+
+		// Portamento
+		if (IsTonePortamento() || e == EFFECT_PORTA_DOWN || m_Note.m_Effect == EFFECT_PORTA_UP)
 		{
 			SetPeriod(m_Period + m_PeriodAdd);
 			m_PeriodAdd = 0;
 		}
-		else if (	m_Note.m_Effect == EFFECT_VOLUME_SLIDE ||
-					m_Note.m_Effect == EFFECT_VOLSLIDE_VIBRATO ||
-					m_Note.m_Effect == EFFECT_VOLSLIDE_TONE_PORTA)
+		// Volume slide
+		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
 		{
 			if (m_Muted)
 				SetVolume(0);
@@ -141,7 +144,7 @@ public:
 
 			m_VolumeAdd = 0;
 		}
-		else if (m_PrevEffect != 0x0 && m_Note.m_Effect == 0x0)
+		else if (p != 0x0 && e == 0x0)
 			SetPeriodAdd(0);
 	}
 
@@ -190,12 +193,12 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
-			SetVolume(m_pActiveSample->m_Volume);
+			SetVolume(m_pSample->m_Volume);
 
 			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
-				SetPan(m_pActiveSample->m_Pan);
+				SetPan(m_pSample->m_Pan);
 		}
 
 		m_Muted = false;
@@ -219,8 +222,8 @@ public:
 		if (IsValidInstrument(m_Note.m_iInstrument))
 		{
 			m_iInstrument = m_Note.m_iInstrument;
-			m_pActiveInstrument = &m_pModule->GetInstrument(m_iInstrument);
-			m_pActiveSample = m_pActiveInstrument->m_Samples[0];
+			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
+			m_pSample = m_pInstrument->m_Samples[0];
 		}
 		else
 			m_Note.m_iInstrument = -1;
@@ -245,7 +248,7 @@ public:
 		bool Porta = IsTonePortamento();
 		int16 Period = 0;
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(m_NoteNumber, GetFineTune());
@@ -253,7 +256,7 @@ public:
 			if (Porta == false)
 			{
 				SetPeriod(Period);
-				SetSample(m_pActiveSample);
+				SetSample(m_pSample);
 				TriggSample();
 
 				m_TriggPeriod = Period;
@@ -557,7 +560,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		int Note0 = m_ArpeggioNotes >> 4;
@@ -915,21 +918,21 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pActiveSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
+		if (m_pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
 		{
-			while (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
-				m_SampleOffset -= m_pActiveSample->m_LoopEnd - m_pActiveSample->m_LoopStart;
+			while (m_SampleOffset >= m_pSample->m_LoopEnd)
+				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
 
-			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pActiveSample->m_DataLength);
+			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pSample->m_DataLength);
 		}
-		else if (m_SampleOffset >= m_pActiveSample->m_DataLength)
+		else if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
 		m_pMixerVoice->SetPosition(m_SampleOffset);
@@ -947,7 +950,7 @@ public:
 		if (Rate)
 			m_RetrigRate = Rate;
 
-		m_RetrigTick++;
+		DoRetrig();
 	}
 
 	// ----------------------------------------------------------------
@@ -956,10 +959,13 @@ public:
 	// ----------------------------------------------------------------
 	void DoRetrig()
 	{
+		if (!IsPlaying())
+			return;
+
 		if (++m_RetrigTick >= m_RetrigRate)
 		{
-			m_RetrigTick = 0;
-			
+			m_RetrigTick = 1;
+
 			TriggSample();
 
 			if (m_RetrigVol)

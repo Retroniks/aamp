@@ -14,8 +14,8 @@
         <group name="Func">
 	        <file name="func/camera.h"/>
 	        <file name="func/camera.cpp"/>
-	        <file name="func/configreader.h"/>
-	        <file name="func/configreader.cpp"/>
+	        <file name="func/config.h"/>
+	        <file name="func/config.cpp"/>
         	<file name="func/nocopy.h"/>
         	<file name="func/instance.h"/>
         	<file name="func/instance.cpp"/>
@@ -79,7 +79,7 @@
        	<file name="base/log.cpp"/>
 
 	    <file name="func/camera.cpp"/>
-        <file name="func/configreader.cpp"/>
+        <file name="func/config.cpp"/>
 		<file name="func/bitmapfont.cpp"/>
        	<file name="func/frustum.cpp"/>
        	<file name="func/huffman.cpp"/>

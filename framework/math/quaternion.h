@@ -25,59 +25,68 @@ namespace NMath
 		//
 		TQuaternion()
 		{
+			x = y = z = 0;
 			w = 1;
 		}
 
 		//
 		TQuaternion(fp32 x, fp32 y, fp32 z, fp32 w)
 		{
-			xyz = TVector3<T>(x, y, z);
+			this->x = x;
+			this->y = y;
+			this->z = z;
 			this->w = w;
 		}
 
 		//
 		TQuaternion(const TVector3<T> &v, fp32 w)
 		{
-			xyz = v;
+			x = v.x;
+			y = v.y;
+			z = v.z;
 			this->w = w;
 		}
 
 		//
-		TQuaternion operator + (const TQuaternion &q) const { return TQuaternion(xyz + q.xyz, w + q.w); }
-		TQuaternion operator - (const TQuaternion &q) const { return TQuaternion(xyz - q.xyz, w - q.w); }
+		TQuaternion operator + (const TQuaternion &q) const { return TQuaternion(x+q.x, y+q.y, z+q.z, w+q.w); }
+		TQuaternion operator - (const TQuaternion &q) const { return TQuaternion(x-q.x, y-q.y, z-q.z, w-q.w); }
 
 		//
 		TQuaternion operator * (const TQuaternion &q) const
 		{
-			return TQuaternion(	w*q.xyz.x + xyz.x*q.w		+ xyz.y*q.xyz.z - xyz.z*q.xyz.y,
-								w*q.xyz.y + xyz.y*q.w		+ xyz.z*q.xyz.x - xyz.x*q.xyz.z,
-								w*q.xyz.z + xyz.z*q.w		+ xyz.x*q.xyz.y - xyz.y*q.xyz.x,
-								w*q.w     - xyz.x*q.xyz.x	- xyz.y*q.xyz.y - xyz.z*q.xyz.z);
+			return TQuaternion(	w*q.x + x*q.w	+ y*q.z - z*q.y,
+								w*q.y + y*q.w	+ z*q.x - x*q.z,
+								w*q.z + z*q.w	+ x*q.y - y*q.x,
+								w*q.w - x*q.x	- y*q.y - z*q.z);
 		}
 
 		//
 		TVector3<T> operator * (const TVector3<T> &v) const
 		{
-			T VScale = 2 * xyz.Dot(v);
+			T VScale = 2 * (x*v.x + y*v.y + z*v.z);
 			T CScale = 2 * w;
 			T PScale = CScale * w - 1;
 
-			return TVector3<T>(	PScale*v.x + VScale*xyz.x + CScale*(xyz.y*v.z - xyz.z*v.y),
-								PScale*v.y + VScale*xyz.y + CScale*(xyz.z*v.x - xyz.x*v.z),
-								PScale*v.z + VScale*xyz.z + CScale*(xyz.x*v.y - xyz.y*v.x) );
+			return TVector3<T>(	PScale*v.x + VScale*x + CScale*(y*v.z - z*v.y),
+								PScale*v.y + VScale*y + CScale*(z*v.x - x*v.z),
+								PScale*v.z + VScale*z + CScale*(x*v.y - y*v.x) );
 		}
 
 		//
-		friend TQuaternion operator * (const TQuaternion &q, T v) { return TQuaternion(q.xyz * v, q.w * v); }
-		friend TQuaternion operator * (T v, const TQuaternion &q) { return TQuaternion(q.xyz * v, q.w * v); }
+		friend TQuaternion operator * (const TQuaternion &q, T v) { return TQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
+		friend TQuaternion operator * (T v, const TQuaternion &q) { return TQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
 
 		//
 		void Build(const vec3 &Axis, fp32 Angle)
 		{
 			fp32 a = Angle * 0.5f;
+			fp32 sina = NFoo::sin(a);
+			fp32 cosa = NFoo::cos(a);
 
-			xyz = Axis * NFoo::sin(a);
-			w = NFoo::cos(a);
+			x = Axis.x * sina;
+			y = Axis.y * sina;
+			z = Axis.z * sina;
+			w = cosa;
 		}
 
 		//
@@ -85,35 +94,37 @@ namespace NMath
 		{
 			fp32 a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
 
-			TQuaternion<T> x(vec3(NFoo::sin(a[0]), 0, 0), NFoo::cos(a[0]));
-			TQuaternion<T> y(vec3(0, NFoo::sin(a[1]), 0), NFoo::cos(a[1]));
-			TQuaternion<T> z(vec3(0, 0, NFoo::sin(a[2])), NFoo::cos(a[2]));
+			TQuaternion<T> Rx(NFoo::sin(a[0]), 0, 0, NFoo::cos(a[0]));
+			TQuaternion<T> Ry(0, NFoo::sin(a[1]), 0, NFoo::cos(a[1]));
+			TQuaternion<T> Rz(0, 0, NFoo::sin(a[2]), NFoo::cos(a[2]));
 
-			*this = x*y*z;
+			*this = Rx*Ry*Rz;
 		}
 
 		//
 		TQuaternion Conjugate() const
 		{
-			return TQuaternion(-xyz, w);
+			return TQuaternion(-x, -y, -z, w);
 		}
 		
 		//
 		T Dot(const TQuaternion &q) const
 		{
-			return xyz.x*q.xyz.x + xyz.y*q.xyz.y + xyz.z*q.xyz.z + w*q.w;
+			return x*q.x + y*q.y + z*q.z + w*q.w;
 		}
 
 		//
 		T Magnitude() const
 		{
-			return NFoo::sqrt(xyz.x*xyz.x + xyz.y*xyz.y + xyz.z*xyz.z + w*w);
+			return NFoo::sqrt(x*x + y*y + z*z + w*w);
 		}
 
 		//
 		void Negate()
 		{
-			xyz = -xyz;
+			x = -x;
+			y = -y;
+			z = -z;
 			w = -w;
 		}
 
@@ -121,12 +132,14 @@ namespace NMath
 		void Normalize()
 		{
 			fp32 InvMag = 1 / Magnitude();
-			xyz *= InvMag;
+			x *= InvMag;
+			y *= InvMag;
+			z *= InvMag;
 			w *= InvMag;
 		}
 
 		//
-		TQuaternion Normalized() const
+		TQuaternion GetNormalized() const
 		{
 			TQuaternion Q = *this;
 			Q.Normalize();
@@ -136,15 +149,15 @@ namespace NMath
 		//
 		TMatrix3<T> ToMatrix() const
 		{
-			T xx = xyz.x * xyz.x;
-			T xy = xyz.x * xyz.y;
-			T xz = xyz.x * xyz.z;
-			T xw = xyz.x * w;
-			T yy = xyz.y * xyz.y;
-			T yz = xyz.y * xyz.z;
-			T yw = xyz.y * w;
-			T zz = xyz.z * xyz.z;
-			T zw = xyz.z * w;
+			T xx = x * x;
+			T xy = x * y;
+			T xz = x * z;
+			T xw = x * w;
+			T yy = y * y;
+			T yz = y * z;
+			T yw = y * w;
+			T zz = z * z;
+			T zw = z * w;
 
 			TMatrix3<T> M;
 
@@ -161,8 +174,7 @@ namespace NMath
 			return M;
 		}
 
-		TVector3<T>	xyz;
-		T w;
+		T x,y,z,w;
 	};
 
 	// ----------------------------------------------------------------
@@ -195,6 +207,29 @@ namespace NMath
 		q2.Normalize();								// (v0, v2) is now an orthonormal basis
 
 		return q0 * NFoo::cos(Theta) + q2 * NFoo::sin(Theta);
+	}
+
+	template <typename T>
+	void Slerp( const TQuaternion<T> &q0, const TQuaternion<T> &q1, fp32 t, TQuaternion<T> &result ) { 
+		float cosom, absCosom, sinom, sinSqr, omega, scale0, scale1; 
+	 
+		cosom = q0.Dot(q1) 
+		absCosom = fabs( cosom ); 
+		if ( ( 1.0f - absCosom ) > 1e-6f ) { 
+			sinSqr = 1.0f - absCosom * absCosom; 
+			sinom = 1.0f / sqrt( sinSqr ); 
+			omega = atan2( sinSqr * sinom, absCosom ); 
+			scale0 = sin( ( 1.0f - t ) * omega ) * sinom; 
+			scale1 = sin( t * omega ) * sinom; 
+		} else { 
+			scale0 = 1.0f - t; 
+			scale1 = t; 
+		} 
+		scale1 = ( cosom >= 0.0f ) ? scale1 : -scale1; 
+		result.x = scale0 * from.x + scale1 * to.x; 
+		result.y = scale0 * from.y + scale1 * to.y; 
+		result.z = scale0 * from.z + scale1 * to.z; 
+		result.w = scale0 * from.w + scale1 * to.w; 
 	}
 
 }

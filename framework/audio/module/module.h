@@ -31,7 +31,8 @@ namespace NFramework
 	public:
 		CString								m_Name;
 		CString								m_Comment;
-		const char*							m_pType;
+		CString								m_TrackerName;
+		const char*							m_pFormat;
 	};
 
 	//
@@ -124,12 +125,9 @@ namespace NFramework
 			CInstrument();
 			~CInstrument();
 
-			int							ProcessVibrato(uint16 &, uint16 &);
-			int							ProcessVolumeEnvelope(uint16 &, bool);
-			int							ProcessPanningEnvelope(uint16 &, bool);
-			CSample*					GetSampleForNote(int Note) { return m_Samples[m_SampleTable[Note]]; }
-
-			bool						HasEnvelopes() const { return m_VolEnvelopeType > 0; }
+			CSample*					GetSampleForNote(int Note)									{ return m_Samples[m_SampleTable[Note]]; }
+			bool						HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & ENVELOPE_ON; }
+			bool						HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & ENVELOPE_ON; }
 
 			//
 			bool						m_Valid;
@@ -139,13 +137,13 @@ namespace NFramework
 			TStaticVector<CSample*>		m_Samples;
 
 			// Envelopes
-			uint8						m_VolEnvelopeType;
+			uint8						m_VolEnvelopeFlags;
 			TStaticVector<uint8>		m_VolEnvelopeTable;
 			uint16						m_VolSustainPoint;
 			uint16						m_VolLoopStart;
 			uint16						m_VolLoopEnd;
 
-			uint8						m_PanEnvelopeType;
+			uint8						m_PanEnvelopeFlags;
 			TStaticVector<uint8>		m_PanEnvelopeTable;
 			uint16						m_PanSustainPoint;
 			uint16						m_PanLoopStart;
@@ -172,7 +170,7 @@ namespace NFramework
 
 			virtual void				OnReset()													pure;
 			virtual void				HandleNote(const CNote &)									pure;
-			virtual void				UpdateEffects(int Tick)									pure;
+			virtual void				UpdateEffects(int Tick)										pure;
 
 			virtual int					ComputePeriod(int Note, int FineTune)						pure;
 			virtual int					ComputeFrequency(int Period)								pure;
@@ -235,8 +233,8 @@ namespace NFramework
 			CNote						m_Note;						// Current note
 			uint8						m_PrevEffect;
 			uint8						m_PrevEffectParam;
-			CInstrument*				m_pActiveInstrument;		// Active instrument
-			CSample*					m_pActiveSample;			// Active sample
+			CInstrument*				m_pInstrument;				// Active instrument
+			CSample*					m_pSample;					// Active sample
 			int16						m_iInstrument;				// Last instrument number
 			int16						m_NoteNumber;				// Last played note number
 			int16						m_Period;					// Current channel period
@@ -285,6 +283,7 @@ namespace NFramework
 		const TStaticVector<CChannel*>&	GetChannels()										const	{ return m_Channels; }
 		CInstrument&					GetInstrument(int i)										{ return m_Instruments[i]; }
 		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
+		void							SetLooped(bool b)											{ m_Looped = b; }
 
 	private:
 		void							PrepareForPlaying();
@@ -303,6 +302,7 @@ namespace NFramework
 		//
 		bool							m_Ready;				// If loaded
 		bool							m_Playing;				// If playing
+		bool							m_Looped;				// If looped
 		uint8							m_Flags;				// Flags
 		uint8							m_FormatFlags;			// Flags that can be used by formats
 		uint8							m_MasterVolume;			// 0 - 64
@@ -320,6 +320,7 @@ namespace NFramework
 		int16							m_CurrentRow;			// Pattern Row
 		int16							m_CurrentPattern;		// Current Pattern
 		int16							m_SongPosition;			// Current Position in m_PatternOrders
+		uint16							m_RestartPosition;
 
 		TStaticVector<CInstrument>		m_Instruments;
 		TStaticVector<CPattern>			m_Patterns;

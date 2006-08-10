@@ -7,6 +7,7 @@
 #include <foo/base/string.h>
 #include <framework/func/string.h>
 #include <framework/opengl/glew/glew.h>
+#include <framework/opengl/opengl.h>
 #include <framework/opengl/texture.h>
 #include "bitmapfont.h"
 
@@ -28,7 +29,7 @@ CBitmapFont::CBitmapFont()
 // ----------------------------------------------------------------
 CBitmapFont::~CBitmapFont()
 {
-	Clear();
+//	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -41,6 +42,8 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 		Clear();
 
 	m_FontSet.SetTarget(CTexture::ETarget_TextureRect);
+
+	NOpenGL::CheckError();
 
 	if (!m_FontSet.Create(pFilename))
 		return false;
@@ -86,6 +89,8 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 
 	glPopMatrix();
 
+	NOpenGL::CheckError();
+
 	m_Ready = true;
 
 	return true;
@@ -99,6 +104,8 @@ void CBitmapFont::Clear()
 {
 	if (m_Ready)
 		glDeleteLists(m_FontList, 256);
+
+	NOpenGL::CheckError();
 
 	m_Ready = false;
 }
@@ -143,7 +150,6 @@ void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 	NFoo::StringCFormatArgList(Buffer, &pFormat);
 
 	glPushMatrix();
-//	glLoadIdentity();
 	glTranslatef((fp32)x, (fp32)y, 0);
 	glPushAttrib(GL_LIST_BIT);
 	glListBase(m_FontList);

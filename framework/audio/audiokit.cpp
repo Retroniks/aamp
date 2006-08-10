@@ -62,6 +62,8 @@ void CAudioKit::AttachModule(CMusicModule *pModule)
 {
 	if (m_Started && pModule && pModule->IsReady())
 		m_pModule = pModule;
+	else
+		m_pModule = 0x0;
 }
 
 // ----------------------------------------------------------------

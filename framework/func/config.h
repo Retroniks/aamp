@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: configreader.h
+// File: config.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -39,53 +39,51 @@ or
 
 namespace NFramework
 {
-	class CConfigReader;	
+	class CConfig;	
 
 	//
-	// Section
+	// Node
 	//
-	class CConfigSection
+	class CConfigNode
 	{
-		friend class CConfigReader;
+		friend class CConfig;
 
 	public:
-		CConfigSection(const CString &);
-		~CConfigSection();
+		CConfigNode(const CString &);
+		~CConfigNode();
 
 		const CString&				FindValue(const CString &)							const;
-		const CConfigSection&		FindSection(const CString &)						const;
+		const CConfigNode&			FindSubNode(const CString &)						const;
 
 		int							GetNumValues()										const	{ return m_Values.GetLength(); }
-		int							GetNumSections()									const	{ return m_Sections.GetLength(); }
+		int							GetNumSubNodes()									const	{ return m_Nodes.GetLength(); }
 		const CString&				GetValue(int i)										const	{ return m_Values[i]; }
-		const CConfigSection&		GetSection(int i)									const	{ return *m_Sections[i]; }
+		const CConfigNode&			GetSubNode(int i)									const	{ return *m_Nodes[i]; }
 		const CString&				GetName()											const	{ return m_Name; }
 
 	private:
 		CString						m_Name;
 		TVector<CString>			m_Values;
-		TVector<CConfigSection*>	m_Sections;
+		TVector<CConfigNode*>		m_Nodes;
 	};
 
 	//
-	// Config Reader
+	// Config
 	//
-	class CConfigReader : public CConfigSection
+	class CConfig : public CConfigNode
 	{
 		enum
 		{
-			EToken_Identifier	= 1,
-			EToken_Value		= 2,
-			EToken_Begin		= 4,
-			EToken_End			= 8
+			EToken_Identifier		= 1,
+			EToken_String			= 2,
+			EToken_Begin			= 4,
+			EToken_End				= 8
 		};
 
 	public:
-		//
-		CConfigReader() : CConfigSection("root") { }
-		~CConfigReader();
+		CConfig() : CConfigNode("root") { }
+		~CConfig();
 
-		void						Clear();
 		bool						Read(NFoo::CInputStream &);
 		bool						Read(const CString &Filename);
 

@@ -106,6 +106,8 @@ bool CFramebuffer::Destroy()
 		glDeleteFramebuffersEXT(1, &m_hFrameBuffer);
 
 		m_Ready = false;
+
+		NOpenGL::CheckError();
 	}
 
 	return true;
@@ -138,5 +140,5 @@ void CFramebuffer::BindTexture()
 void CFramebuffer::Release()
 {
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-	NOpenGL::ResetViewport();
+	NOpenGL::RestoreViewport();
 }

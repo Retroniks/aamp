@@ -92,8 +92,8 @@ public:
 		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
 			return m_Note.GetEffectParam1();
-		else if (m_pActiveSample)
-			return m_pActiveSample->m_FineTune;
+		else if (m_pSample)
+			return m_pSample->m_FineTune;
 		
 		return 0; // ?
 	}
@@ -160,12 +160,12 @@ public:
 		// Volume and Pan
 		SetVolumeAdd(0);
 
-		if (m_pActiveSample)
+		if (m_pSample)
 		{
-			SetVolume(m_pActiveSample->m_Volume);
+			SetVolume(m_pSample->m_Volume);
 
 			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
-				SetPan(m_pActiveSample->m_Pan);
+				SetPan(m_pSample->m_Pan);
 		}
 
 		// FIXME: check this
@@ -173,7 +173,7 @@ public:
 		{
 			if (!IsTonePortamento() && m_Period > 0)
 			{
-				SetSample(m_pActiveSample);
+				SetSample(m_pSample);
 				TriggSample();
 			}
 		}
@@ -191,13 +191,13 @@ public:
 
 		if (IsValidInstrument(m_iInstrument))
 		{
-			m_pActiveInstrument = &m_pModule->GetInstrument(m_iInstrument);
-			m_pActiveSample = m_pActiveInstrument->m_Samples[0];
+			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
+			m_pSample = m_pInstrument->m_Samples[0];
 		}
 		else
 		{
-			m_pActiveInstrument = 0x0;
-			m_pActiveSample = 0x0;
+			m_pInstrument = 0x0;
+			m_pSample = 0x0;
 		}
 	}
 
@@ -228,7 +228,7 @@ public:
 
 			if (IsValidInstrument(m_iInstrument))
 			{
-				SetSample(m_pActiveSample);
+				SetSample(m_pSample);
 				TriggSample();
 			}
 		}
@@ -587,7 +587,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		int Note0 = m_Note.GetEffectParam0();
@@ -692,21 +692,21 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pActiveSample)
+		if (!m_pSample)
 			return;
 
 		if (SampleOffset)
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pActiveSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
+		if (m_pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
 		{
-			if (m_SampleOffset >= m_pActiveSample->m_LoopEnd)
+			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 				StopSample();
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pActiveSample->m_DataLength)
+		if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
 		m_pMixerVoice->SetPosition(m_SampleOffset);

@@ -98,7 +98,7 @@ CShader::CShader()
 // ----------------------------------------------------------------
 CShader::~CShader()
 {
-	Clear();
+//	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -111,8 +111,9 @@ void CShader::Clear()
 	glDeleteObjectARB(m_hVertexShader);
 	glDeleteObjectARB(m_hProgram);
 
-	m_Params.Clear();
+	NOpenGL::CheckError();
 
+	m_Params.Clear();
 	m_Ready = false;
 }
 
@@ -157,6 +158,8 @@ bool CShader::CompileShader(uintr hShader)
 		SafeArrayDelete(pLog);
 	}
 
+	NOpenGL::CheckError();
+
 	return Status;
 }
 
@@ -183,6 +186,8 @@ bool CShader::LinkProgram()
 		SafeArrayDelete(pLog);
 	}
 
+	NOpenGL::CheckError();
+
 	return Status != 0;
 }
 
@@ -203,6 +208,8 @@ bool CShader::LoadProgram(const char *pFilename)
 
 	// Create program object
 	m_hProgram = glCreateProgramObjectARB();
+
+	NOpenGL::CheckError();
 
 	int32 CurrentSection = ESection_Common;
 
@@ -332,6 +339,8 @@ void CShader::SetDefine(const char *pName, const char *pValue)
 CShaderParameter& CShader::RegisterParameter(const char *pName)
 {
 	int32 hParam = glGetUniformLocationARB(m_hProgram, pName);
+
+	NOpenGL::CheckError();
 
 	if (hParam == -1)
 		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n", pName);
