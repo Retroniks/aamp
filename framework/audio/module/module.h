@@ -251,7 +251,6 @@ namespace NFramework
 		};
 
 		friend class					CChannel;
-		friend class					CChannel;
 
 		CModule();
 		~CModule();
