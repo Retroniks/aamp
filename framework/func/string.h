@@ -58,6 +58,8 @@ namespace NFramework
 		bool			IsEmpty()															const;
 
 		bool			HasFileExt()														const;
+		CString			GetFileExt()														const;
+		CString			GetFilePath()														const;
 		void			RemoveFileExt();
 		void			RemoveFilePath();
 
@@ -68,7 +70,7 @@ namespace NFramework
 		void			RemoveAll(int8 Char);
 
 		void			Explode(TVector<CString> &SubStrings, int8 Seperator = ' ')			const;
-		CString			SubString(int Pos, int Len)											const;
+		CString			GetSubString(int Pos, int Len)										const;
 		CString 		GetFirstSubString(int8 Seperator)									const;
 		CString 		GetLastSubString(int8 Seperator)									const;
 		uint32	 		BitStringToNumber()													const;

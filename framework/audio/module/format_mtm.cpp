@@ -296,6 +296,9 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		pModuleInfo->m_pFormat = "MultiTracker Module (MTM)";
 		pModuleInfo->m_Name = h.aSongName;
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
+
+		pModuleInfo->m_Name.Trim();
+		pModuleInfo->m_Comment.Trim();
 	}
 
 	return true;

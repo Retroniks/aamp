@@ -310,6 +310,7 @@ void CTexture::Bind(int Unit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(m_Target, m_hTexture);
+	glActiveTextureARB(GL_TEXTURE0);
 }
 
 // ----------------------------------------------------------------

@@ -11,6 +11,8 @@
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
+namespace NFoo { class CImage; }
+
 namespace NOpenGL
 {
 	enum
@@ -66,9 +68,7 @@ namespace NOpenGL
 
 	int		GetScreenWidth();
 	int		GetScreenHeight();
-
-	void	GetModelviewMatrix(fp32 [16]);
-	void	GetProjectionMatrix(fp32 [16]);
+	void	GrabScreenContent(NFoo::CImage &);
 
 	//
 	void	ClearBuffers(int);
@@ -88,6 +88,9 @@ namespace NOpenGL
 	void	Scale(const vec3 &);
 	void	Scale(fp32 x, fp32 y, fp32 z);
 	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
+
+	void	GetModelviewMatrix(fp32 [16]);
+	void	GetProjectionMatrix(fp32 [16]);
 
 	void	PushTransform();
 	void	PushProjection();

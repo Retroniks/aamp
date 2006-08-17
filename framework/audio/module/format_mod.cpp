@@ -381,6 +381,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		pModuleInfo->m_Name = SongName;
 		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";
+
+		pModuleInfo->m_Name.Trim();
 	}
 
 	return true;

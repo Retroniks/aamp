@@ -279,6 +279,17 @@ int NOpenGL::GetScreenHeight()
 }
 
 // ----------------------------------------------------------------
+// Name:		GrabScreenContent
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::GrabScreenContent(NFoo::CImage &Image)
+{
+	Image.Create(NFoo::CImage::CFormat(NFoo::CImage::EQuick_RGBi8, g_Width, g_Height));
+
+	glReadPixels(0, 0, g_Width, g_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.Data());
+}
+
+// ----------------------------------------------------------------
 // Name:		GetModelviewMatrix
 // Description: None
 // ----------------------------------------------------------------

@@ -200,7 +200,29 @@ void CString::Trim()
 //
 bool CString::HasFileExt() const
 {
-	return FindFromEnd('.') != -1;
+	return FindFromEnd('.') > FindFromEnd('/');
+}
+
+//
+CString CString::GetFileExt() const
+{
+	int Pos = FindFromEnd('.');
+
+	if (Pos == -1)
+		return "";
+
+	return CString(GetPointer() + Pos);
+}
+
+//
+CString CString::GetFilePath() const
+{
+	int Pos = FindFromEnd('/');
+
+	if (Pos == -1)
+		return "";
+
+	return GetSubString(0, Pos+1);
 }
 
 //
@@ -219,11 +241,6 @@ void CString::RemoveFileExt()
 void CString::RemoveFilePath()
 {
 	int Pos = FindFromEnd('/');
-
-	if (Pos != -1)
-		*this = CString(GetPointer() + Pos + 1);
-
-	Pos = FindFromEnd('\\');
 
 	if (Pos != -1)
 		*this = CString(GetPointer() + Pos + 1);
@@ -353,7 +370,7 @@ CString CString::ToUpper() const
 }
 
 //
-CString CString::SubString(int Pos, int Len) const
+CString CString::GetSubString(int Pos, int Len) const
 {
 	CString SubString;
 

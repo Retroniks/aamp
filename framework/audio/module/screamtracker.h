@@ -94,7 +94,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
 	{
-		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_NOTE_DELAY && m_Note.GetEffectParam1() > 0;
+		return m_Note.m_Effect == EFFECT_S_COMMANDS && m_Note.GetEffectParam0() == EFFECT_S_NOTE_DELAY;
 	}
 
 	// ----------------------------------------------------------------

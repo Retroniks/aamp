@@ -57,9 +57,9 @@ namespace NFramework
 
 		int							GetNumValues()										const	{ return m_Values.GetLength(); }
 		int							GetNumSubNodes()									const	{ return m_Nodes.GetLength(); }
+		const CString&				GetName()											const	{ return m_Name; }
 		const CString&				GetValue(int i)										const	{ return m_Values[i]; }
 		const CConfigNode&			GetSubNode(int i)									const	{ return *m_Nodes[i]; }
-		const CString&				GetName()											const	{ return m_Name; }
 
 	private:
 		CString						m_Name;

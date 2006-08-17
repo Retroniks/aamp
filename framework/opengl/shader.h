@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef _FRAMEWORK_SHADER_
-#define _FRAMEWORK_SHADER_
+#ifndef FRAMEWORK_SHADER
+#define FRAMEWORK_SHADER
 
 #include <foo/base/base.h>
 #include <foo/func/pair.h>
@@ -15,6 +15,8 @@
 #include <framework/math/vector3.h>
 #include <framework/math/matrix3.h>
 #include <framework/math/matrix4.h>
+
+namespace NFoo { class CFileReader; }
 
 namespace NFramework
 {
@@ -67,7 +69,9 @@ namespace NFramework
 		bool				IsReady() { return m_Ready; }
 
 	private:
-		void				Clear();
+		void				Finalize();
+		void				ReadFile(NFoo::CFileReader &, const CString &, CString &, CString &);
+
 		bool				CompileShader(uintr);
 		bool				LinkProgram();
 

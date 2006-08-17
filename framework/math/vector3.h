@@ -86,6 +86,7 @@ namespace NMath
 
 // GLSL Compatibility
 typedef NMath::TVector3<fp32>	vec3;
+typedef NMath::TVector3<fp64>	dvec3;
 typedef NMath::TVector3<int32>	ivec3;
 typedef NMath::TVector3<int8>	bvec3;
 typedef NMath::TVector3<uint8>	ubvec3;

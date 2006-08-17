@@ -16,7 +16,7 @@ def sign(x):
 if len(sys.argv) < 5: 
 	print "lutgen - the easy way to generate C lookup tables" 
 	print "" 
-	print "Usage: lutgen [switches] <function> <start> <end> <values per row>" 
+	print "Usage: lutgen <function> <start> <end> <values per row> [switches]" 
 	print "" 
 	print "Switches:" 
 	print "  --hex              values are printed in hexadecimal" 
@@ -46,13 +46,10 @@ numcols     = int(sys.argv[4])
 values      = [] 
 
 # choose a default step size 
-if start < end: 
-    step = 1 
-else: 
-    step = -1 
+step = sign(end - start)
 
 # switches 
-for i in sys.argv: 
+for i in sys.argv[5:]:
     if i == "--hex": 
         flag_hex = True 
     if i == "--cols":    
@@ -80,7 +77,7 @@ for i in range(start, end + sign(step), step):
 
 # print table 
 i = 0 
-for entry in values: 
+for entry in values:
     if flag_cols: 
         for j in range(len(entry), colwidth): 
             if flag_hex: 

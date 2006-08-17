@@ -102,10 +102,10 @@ CShader::~CShader()
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-void CShader::Clear()
+void CShader::Finalize()
 {
 	glDeleteObjectARB(m_hFragmentShader);
 	glDeleteObjectARB(m_hVertexShader);
@@ -197,21 +197,22 @@ bool CShader::LinkProgram()
 // ----------------------------------------------------------------
 bool CShader::LoadProgram(const char *pFilename)
 {
-	CString VertexShader, FragmentShader, Line;
 	NFoo::CFileReader File(pFilename);
 
 	if (!File.IsReady())
 		return false;
 
+	CString VertexShader;
+	CString FragmentShader;
+	CString Path = CString(pFilename).GetFilePath();;
+
 	// Free any existing shader
-	Clear();
+	Finalize();
 
 	// Create program object
 	m_hProgram = glCreateProgramObjectARB();
 
 	NOpenGL::CheckError();
-
-	int32 CurrentSection = ESection_Common;
 
 	// Defines
 	for (int i = 0; i < m_Defines.GetLength(); i++)
@@ -221,65 +222,7 @@ bool CShader::LoadProgram(const char *pFilename)
 		FragmentShader += Define;
 	}
 
-	// Read file
-	while (!File.EndOfStream())
-	{
-		ReadLine(File,Line);
-
-		// #include
-		if (Line.BeginsWith("#include "))
-		{
-			CString Filename = Line;
-			Assert(Filename.Replace("#include ", ""));
-			Filename.RemoveAll('"');
-
-			// Read file
-			NFoo::CFileReader FileStream;
-
-			if (!FileStream.Open(Filename.GetPointer()))
-			{
-				NFoo::Beep(220,50);
-				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.GetPointer());
-				continue;
-			}
-
-			CString Text;
-			ReadTextFile(FileStream, Text);
-
-			if (CurrentSection == ESection_Common)
-			{
-				VertexShader += Text;
-				FragmentShader += Text;
-			}
-			else if (CurrentSection == ESection_VertexShader)
-				VertexShader += Text;
-			else if (CurrentSection == ESection_FragmentShader)
-				FragmentShader += Text;
-		}
-		// Common
-		else if (Line == "#Common")
-			CurrentSection = ESection_Common;
-		// Vertex Shader
-		else if (Line == "#VertexShader")
-			CurrentSection = ESection_VertexShader;
-		// Fragment Shader
-		else if (Line == "#FragmentShader")
-			CurrentSection = ESection_FragmentShader;
-		else
-		{
-			Line += '\n';
-
-			if (CurrentSection == ESection_Common)
-			{
-				VertexShader += Line;
-				FragmentShader += Line;
-			}
-			else if (CurrentSection == ESection_VertexShader)
-				VertexShader += Line;
-			else if (CurrentSection == ESection_FragmentShader)
-				FragmentShader += Line;
-		}
-	}
+	ReadFile(File, Path, VertexShader, FragmentShader);
 
 	CLog::Write(VerboseLevel, "Compiling '%s'\n", pFilename);
 
@@ -321,6 +264,67 @@ bool CShader::LoadProgram(const char *pFilename)
 	File.Close();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		ReadFile
+// Description: None
+// ----------------------------------------------------------------
+void CShader::ReadFile(NFoo::CFileReader &File, const CString &Path, CString &rVertexShader, CString &rFragmentShader)
+{
+	CString Line;
+
+	int32 CurrentSection = ESection_Common;
+
+	// Read file
+	while (!File.EndOfStream())
+	{
+		ReadLine(File, Line);
+
+		// #include
+		if (Line.BeginsWith("#include "))
+		{
+			CString Filename = Line;
+			Filename.Replace("#include ", "");
+			Filename.RemoveAll('"');
+			Filename = Path + Filename;
+
+			// Read file
+			NFoo::CFileReader FileStream;
+
+			if (!FileStream.Open(Filename.GetPointer()))
+			{
+				NFoo::Beep(220, 50);
+				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.GetPointer());
+				continue;
+			}
+
+			ReadFile(FileStream, Path, rVertexShader, rFragmentShader);
+		}
+		// Common
+		else if (Line == "#Common")
+			CurrentSection = ESection_Common;
+		// Vertex Shader
+		else if (Line == "#VertexShader")
+			CurrentSection = ESection_VertexShader;
+		// Fragment Shader
+		else if (Line == "#FragmentShader")
+			CurrentSection = ESection_FragmentShader;
+		else
+		{
+			Line += '\n';
+
+			if (CurrentSection == ESection_Common)
+			{
+				rVertexShader += Line;
+				rFragmentShader += Line;
+			}
+			else if (CurrentSection == ESection_VertexShader)
+				rVertexShader += Line;
+			else if (CurrentSection == ESection_FragmentShader)
+				rFragmentShader += Line;
+		}
+	}
 }
 
 // ----------------------------------------------------------------

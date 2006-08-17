@@ -32,7 +32,23 @@ void CFoldBackDistortion::Process(int32 Input, int32 &rOutput)
 	else
 		rOutput = Input;
 }
+/*
+int32 DoCubicAmp(int32 Input)
+{
+	fp32 fInput = fp32(Input) / 0x8000;
 
+	if (Input < 0)
+	{
+		fp32 Temp = fInput + 1;
+		return 0x8000 * (Temp * Temp * Temp - 1);
+	}
+	else
+	{
+		fp32 Temp = fInput - 1;
+		return 0x8000 * (Temp * Temp * Temp + 1);
+	}
+}
+*/
 // ----------------------------------------------------------------
 // Name:		Process
 // Description: None

@@ -524,8 +524,11 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	{
 		pModuleInfo->m_pFormat = "FastTracker 2";
 		pModuleInfo->m_Name = SongName;
-		pModuleInfo->m_Comment = "N/A";
 		pModuleInfo->m_TrackerName = TrackerName;
+		pModuleInfo->m_Comment = "N/A";
+
+		pModuleInfo->m_Name.Trim();
+		pModuleInfo->m_TrackerName.Trim();
 	}
 
 	return true;

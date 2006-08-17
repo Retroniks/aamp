@@ -311,7 +311,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix4 Transposed() const
+		TMatrix4 GetTranspose() const
 		{
 			TMatrix4 Result;
 

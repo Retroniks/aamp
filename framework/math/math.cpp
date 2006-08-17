@@ -39,7 +39,7 @@ vec3 NMath::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 // Name:		ComputeBarycentricCoordinates
 // Description: None
 // ----------------------------------------------------------------
-bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2)
+bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2, fp32 eps)
 {
 	vec2 b = p1 - p0;
 	vec2 c = p2 - p0;
@@ -55,7 +55,7 @@ bool NMath::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const 
 	w2 = (h.y * b.x - h.x * b.y) / j;
 	w0 = 1.0f - w1 - w2;
 
-	if (w0 < -0.0001f || w1 < -0.0001f || w2 < -0.0001f)
+	if (w0 < eps || w1 < eps || w2 < eps)
 		return false;
 
 	return true;
