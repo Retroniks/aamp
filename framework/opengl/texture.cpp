@@ -20,7 +20,7 @@ CTexture::CTexture()
 	m_Width = m_Height = 0;
 	m_hTexture = 0;
 
-	SetTarget(ETarget_Texture2D);
+	SetTarget(TARGET_TEXTURE_2D);
 }
 
 // ----------------------------------------------------------------
@@ -50,6 +50,7 @@ uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
 	switch (Image.Format().BPP())
 	{
 		case 8: return GL_LUMINANCE8;
+		case 16: return GL_RGB8;
 		case 24: return GL_RGB8;
 		case 32: return GL_RGBA8;
 	}
@@ -66,22 +67,19 @@ uintr CTexture::ChooseFormat(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case EFormat_Luminance8:
-		case EFormat_Luminance16f:
-		case EFormat_Luminance32f:
+		case FORMAT_LUMINANCE8:
+		case FORMAT_LUMINANCE16F:
+		case FORMAT_LUMINANCE32F:
 			return GL_LUMINANCE;
 
-		case EFormat_RGB8:
-		case EFormat_RGB16f:
-		case EFormat_RGB32f:
-//		case EFormat_Compress_RGB_DXT1:
+		case FORMAT_RGB8:
+		case FORMAT_RGB16F:
+		case FORMAT_RGB32F:
 			return GL_RGB;
 
-		case EFormat_RGBA8:
-		case EFormat_RGBA16f:
-		case EFormat_RGBA32f:
-//		case EFormat_Compress_RGBA_DXT3:
-//		case EFormat_Compress_RGBA_DXT5:
+		case FORMAT_RGBA8:
+		case FORMAT_RGBA16F:
+		case FORMAT_RGBA32F:
 			return GL_RGBA;
 	}
 
@@ -97,8 +95,8 @@ uintr CTexture::ChooseType(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case EFormat_Luminance16f:
-		case EFormat_Luminance32f:
+		case FORMAT_LUMINANCE16F:
+		case FORMAT_LUMINANCE32F:
 			return GL_FLOAT;
 
 		default:
@@ -117,20 +115,17 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 {
 	switch (Format)
 	{
-		case EFormat_Luminance8:
+		case FORMAT_LUMINANCE8:
 			return 1;
 
-		case EFormat_Luminance16f:
-		case EFormat_Luminance32f:
+		case FORMAT_LUMINANCE16F:
+		case FORMAT_LUMINANCE32F:
 			return 4;
 
-		case EFormat_RGB8:
-//		case EFormat_Compress_RGB_DXT1:
+		case FORMAT_RGB8:
 			return 3;
 
-		case EFormat_RGBA8:
-//		case EFormat_Compress_RGBA_DXT3:
-//		case EFormat_Compress_RGBA_DXT5:
+		case FORMAT_RGBA8:
 			return 4;
 	}
 
@@ -303,10 +298,10 @@ void CTexture::Bind() const
 }
 
 // ----------------------------------------------------------------
-// Name:		Bind
+// Name:		BindToUnit
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::Bind(int Unit) const
+void CTexture::BindToUnit(int Unit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(m_Target, m_hTexture);
@@ -323,15 +318,19 @@ void CTexture::SetFilter(int Min, int Mag)
 
 	switch (Min)
 	{
-		case EFilter_Nearest:
+		case FILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 			break;
 
-		case EFilter_Linear:
+		case FILTER_NEAREST_MIPMAP:
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+			break;
+
+		case FILTER_LINEAR:
 			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			break;
 
-		case EFilter_LinearMipMap:
+		case FILTER_LINEAR_MIPMAP:
 			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 			break;
 
@@ -341,11 +340,11 @@ void CTexture::SetFilter(int Min, int Mag)
 
 	switch (Mag)
 	{
-		case EFilter_Nearest:
+		case FILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
 
-		case EFilter_Linear:
+		case FILTER_LINEAR:
 			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 
@@ -366,19 +365,19 @@ void CTexture::SetWrap(int Wrap)
 
 	switch (Wrap)
 	{
-		case EWrap_Repeat:
+		case WRAP_REPEAT:
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_REPEAT);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_REPEAT);
 			break;
 
-		case EWrap_Clamp:
+		case WRAP_CLAMP:
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP);
 			break;
 
-		case EWrap_ClampToEdge:
+		case WRAP_CLAMP_TO_EDGE:
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);

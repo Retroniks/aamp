@@ -87,8 +87,6 @@ void CShaderParameter::operator =(const mat4 &m)
 CShader::CShader()
 {
 	m_Ready = false;
-	m_hFragmentShader = 0;
-	m_hVertexShader = 0;
 	m_hProgram = 0;
 }
 
@@ -98,7 +96,6 @@ CShader::CShader()
 // ----------------------------------------------------------------
 CShader::~CShader()
 {
-//	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -107,8 +104,6 @@ CShader::~CShader()
 // ----------------------------------------------------------------
 void CShader::Finalize()
 {
-	glDeleteObjectARB(m_hFragmentShader);
-	glDeleteObjectARB(m_hVertexShader);
 	glDeleteObjectARB(m_hProgram);
 
 	NOpenGL::CheckError();
@@ -124,6 +119,7 @@ void CShader::Finalize()
 void CShader::Bind()
 {
 	glUseProgramObjectARB(m_hProgram);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -133,6 +129,7 @@ void CShader::Bind()
 void CShader::Release()
 {
 	glUseProgramObjectARB(0);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -146,6 +143,8 @@ bool CShader::CompileShader(uintr hShader)
 	glCompileShaderARB(hShader);
 	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
+
+	NOpenGL::CheckError();
 
 	if (!Status && LogLength)
 	{
@@ -175,6 +174,8 @@ bool CShader::LinkProgram()
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
+	NOpenGL::CheckError();
+
 	if (!Status && LogLength)
 	{
 		NFoo::Beep(440, 100);
@@ -195,7 +196,7 @@ bool CShader::LinkProgram()
 // Name:		LoadProgram
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::LoadProgram(const char *pFilename)
+bool CShader::Compile(const char *pFilename)
 {
 	NFoo::CFileReader File(pFilename);
 
@@ -209,15 +210,16 @@ bool CShader::LoadProgram(const char *pFilename)
 	// Free any existing shader
 	Finalize();
 
-	// Create program object
-	m_hProgram = glCreateProgramObjectARB();
+	// Create program object if not created
+	if (m_hProgram == 0)
+		m_hProgram = glCreateProgramObjectARB();
 
 	NOpenGL::CheckError();
 
 	// Defines
 	for (int i = 0; i < m_Defines.GetLength(); i++)
 	{
-		CString Define = "#define " + m_Defines[i].m_First + " " + m_Defines[i].m_Second + "\n";
+		CString Define = "#define " + m_Defines[i] + "\n";
 		VertexShader += Define;
 		FragmentShader += Define;
 	}
@@ -229,41 +231,62 @@ bool CShader::LoadProgram(const char *pFilename)
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
 	{
-		m_hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+		uintr hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 
 		const char *pSource = VertexShader.GetPointer();
 		int Length = VertexShader.GetLength();
 
-		glAttachObjectARB(m_hProgram, m_hVertexShader);
-		glShaderSourceARB(m_hVertexShader, 1, &pSource, &Length);
+		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
 
-		if (!CompileShader(m_hVertexShader))
+		NOpenGL::CheckError();
+
+		if (!CompileShader(hVertexShader))
+		{
+			glDeleteObjectARB(hVertexShader);
 			return false;
+		}
+
+		glAttachObjectARB(m_hProgram, hVertexShader);
+		glDeleteObjectARB(hVertexShader);
 	}
 
 	// Compile Fragment Shader
 	if (FragmentShader.GetLength() > 0)
 	{
-		m_hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+		uintr hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 
 		const char *pSource = FragmentShader.GetPointer();
 		int Length = FragmentShader.GetLength();
 
-		glAttachObjectARB(m_hProgram, m_hFragmentShader);
-		glShaderSourceARB(m_hFragmentShader, 1, &pSource, &Length);
+		NOpenGL::CheckError();
+		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
 
-		if (!CompileShader(m_hFragmentShader))
+		NOpenGL::CheckError();
+
+		if (!CompileShader(hFragmentShader))
+		{
+			glDeleteObjectARB(hFragmentShader);
 			return false;
+		}
+
+		glAttachObjectARB(m_hProgram, hFragmentShader); NOpenGL::CheckError();
+		glDeleteObjectARB(hFragmentShader); NOpenGL::CheckError();
 	}
 
-	// Link
-	if (!LinkProgram())
-		return false;
+	NOpenGL::CheckError();
 
-	m_Defines.Clear();
 	File.Close();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Link
+// Description: None
+// ----------------------------------------------------------------
+bool CShader::Link()
+{
+	return LinkProgram();
 }
 
 // ----------------------------------------------------------------
@@ -280,6 +303,8 @@ void CShader::ReadFile(NFoo::CFileReader &File, const CString &Path, CString &rV
 	while (!File.EndOfStream())
 	{
 		ReadLine(File, Line);
+
+		CString LoweredLine = Line.GetLowerCase();
 
 		// #include
 		if (Line.BeginsWith("#include "))
@@ -302,13 +327,13 @@ void CShader::ReadFile(NFoo::CFileReader &File, const CString &Path, CString &rV
 			ReadFile(FileStream, Path, rVertexShader, rFragmentShader);
 		}
 		// Common
-		else if (Line == "#Common")
+		else if (LoweredLine == "#common")
 			CurrentSection = ESection_Common;
 		// Vertex Shader
-		else if (Line == "#VertexShader")
+		else if (LoweredLine == "#vertexshader")
 			CurrentSection = ESection_VertexShader;
 		// Fragment Shader
-		else if (Line == "#FragmentShader")
+		else if (LoweredLine == "#fragmentshader")
 			CurrentSection = ESection_FragmentShader;
 		else
 		{
@@ -333,7 +358,7 @@ void CShader::ReadFile(NFoo::CFileReader &File, const CString &Path, CString &rV
 // ----------------------------------------------------------------
 void CShader::SetDefine(const char *pName, const char *pValue)
 {
-	m_Defines.InsertLast(NFoo::TPair<CString, CString>(pName, pValue));
+	m_Defines.InsertLast(CString(pName) + " " + CString(pValue));
 }
 
 // ----------------------------------------------------------------

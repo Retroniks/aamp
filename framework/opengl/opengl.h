@@ -17,47 +17,47 @@ namespace NOpenGL
 {
 	enum
 	{
-		EFlag_Fullscreen						= 1,
+		FLAG_FULLSCREEN							= 1,
 
-		EColorBuffer							= 0x4000,
-		EDepthBuffer							= 0x0100,
-		EStencilBuffer							= 0x0400,
+		BUFFER_COLOR							= 0x4000,
+		BUFFER_DEPTH							= 0x0100,
+		BUFFER_STENCIL							= 0x0400,
 
 		MATRIXMODE_TEXTURE						= 0x1702,
 		MATRIXMODE_PROJECTION					= 0x1701,
 
-		EPolygonMode_Point						= 0x1B00,
-		EPolygonMode_Line						= 0x1B01,
-		EPolygonMode_Fill						= 0x1B02,
+		POLYGONMODE_POINT						= 0x1B00,
+		POLYGONMODE_LINE						= 0x1B01,
+		POLYGONMODE_FILL						= 0x1B02,
 
-		EFunc_Never								= 0x0200,
-		EFunc_Less								= 0x0201,
-		EFunc_Equal								= 0x0202,
-		EFunc_LEqual							= 0x0203,
-		EFunc_Greater							= 0x0204,
-		EFunc_NotEqual							= 0x0205,
-		EFunc_GEqual							= 0x0206,
-		EFunc_Always							= 0x0207,
+		FUNC_NEVER								= 0x0200,
+		FUNC_LESS								= 0x0201,
+		FUNC_EQUAL								= 0x0202,
+		FUNC_LEQUAL								= 0x0203,
+		FUNC_GREATER							= 0x0204,
+		FUNC_NOTEQUAL							= 0x0205,
+		FUNC_GEQUAL								= 0x0206,
+		FUNC_ALWAYS								= 0x0207,
 
-		EOp_Keep								= 0x1E00,
-		EOp_Replace								= 0x1E01,
-		EOp_Increase							= 0x1E02,
-		EOp_Decrease							= 0x1E03,
-		EOp_IncreaseWrap						= 0x8507,
-		EOp_DecreaseWrap						= 0x8508,
-		EOp_Invert								= 0x150A,
+		OP_KEEP									= 0x1E00,
+		OP_REPLACE								= 0x1E01,
+		OP_INCREASE								= 0x1E02,
+		OP_DECREASE								= 0x1E03,
+		OP_INCREASE_WRAP						= 0x8507,
+		OP_DECREASE_WRAP						= 0x8508,
+		OP_INVERT								= 0x150A,
 
-		EZero									= 0x0,
-		EOne									= 0x1,
-		ESrcColor								= 0x0300,
-		EOneMinusSrcColor						= 0x0301,
-		ESrcAlpha								= 0x0302,
-		EOneMinusSrcAlpha						= 0x0303,
-		EDstAlpha								= 0x0304,
-		EOneMinusDstAlpha						= 0x0305,
-		EDstColor								= 0x0306,
-		EOneMinusDstColor						= 0x0307,
-		ESrcAlphaSaturate						= 0x0308,
+		ZERO									= 0x0,
+		ONE										= 0x1,
+		SRC_COLOR								= 0x0300,
+		ONE_MINUS_SRC_COLOR						= 0x0301,
+		SRC_ALPHA								= 0x0302,
+		ONE_MINUS_SRC_ALPHA						= 0x0303,
+		DST_ALPHA								= 0x0304,
+		ONE_MINUS_DST_ALPHA						= 0x0305,
+		DST_COLOR								= 0x0306,
+		ONE_MINUS_DST_COLOR						= 0x0307,
+		SRC_ALPHA_SATURATE						= 0x0308,
 	};
 
 	// Init
@@ -74,6 +74,8 @@ namespace NOpenGL
 	void	ClearBuffers(int);
 	void	SwapBuffers();
 	void	DumpStates();
+	void	Finish();
+	void	Flush();
 
 	// Matrices
 	void	EditMatrixMode(int);

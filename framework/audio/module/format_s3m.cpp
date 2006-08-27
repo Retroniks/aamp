@@ -438,7 +438,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Module info
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_pFormat = "Scream Tracker";
+		pModuleInfo->m_pFormat = "Scream Tracker 3";
 		pModuleInfo->m_Name = SongName;
 		pModuleInfo->m_TrackerName = "N/A";
 		pModuleInfo->m_Comment = "N/A";

@@ -59,13 +59,13 @@ void CAnimatedTexture::Bind() const
 	m_Frames[m_CurrentFrame]->Bind();
 }
 // ----------------------------------------------------------------
-// Name:		Bind
+// Name:		BindToUnit
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::Bind(int Unit) const
+void CAnimatedTexture::BindToUnit(int Unit) const
 {
 	if (m_Frames.IsEmpty())
 		return;
 
-	m_Frames[m_CurrentFrame]->Bind(Unit);
+	m_Frames[m_CurrentFrame]->BindToUnit(Unit);
 }

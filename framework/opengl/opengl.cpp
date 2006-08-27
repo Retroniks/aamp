@@ -128,7 +128,7 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 	DisplayMode.Set(NFoo::N3D::CMode::EColorBits,	NFoo::N3D::CMode::EType_Specified, ColorBits);
 	DisplayMode.Set(NFoo::N3D::CMode::EDepthBits,	NFoo::N3D::CMode::EType_Specified, DepthBits);
 	DisplayMode.Set(NFoo::N3D::CMode::EStencilBits, NFoo::N3D::CMode::EType_Specified, StencilBits);
-	DisplayMode.Set(NFoo::N3D::CMode::EFullscreen,	NFoo::N3D::CMode::EType_Specified, Flags & EFlag_Fullscreen);
+	DisplayMode.Set(NFoo::N3D::CMode::EFullscreen,	NFoo::N3D::CMode::EType_Specified, Flags & FLAG_FULLSCREEN);
 
 	if (!g_pFooDevice->Init(DisplayMode))
 	{
@@ -190,7 +190,11 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 // ----------------------------------------------------------------
 bool NOpenGL::Finalize()
 {
-//	SafeDelete(g_pFooDevice);
+	if (g_pFooDevice)
+	{
+		g_pFooDevice->Shutdown();
+		g_pFooDevice = 0x0;
+	}
 
 	return true;
 }
@@ -224,6 +228,24 @@ void NOpenGL::SwapBuffers()
 }
 
 // ----------------------------------------------------------------
+// Name:		Finish
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::Finish()
+{
+	glFinish();
+}
+
+// ----------------------------------------------------------------
+// Name:		Flush
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::Flush()
+{
+	glFlush();
+}
+
+// ----------------------------------------------------------------
 // Name:		CheckErrorInternal
 // Description: None
 // ----------------------------------------------------------------
@@ -244,6 +266,7 @@ bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 		case GL_STACK_OVERFLOW:		CLog::Write("'GL_STACK_OVERFLOW'");		break;
 		case GL_STACK_UNDERFLOW:	CLog::Write("'GL_STACK_UNDERFLOW'");	break;
 		case GL_OUT_OF_MEMORY:		CLog::Write("'GL_OUT_OF_MEMORY'");		break;
+		default:					CLog::Write("UNKOWN ERROR (FIXME)");	break;
 	};
 
 	CLog::Write(" catched\n");

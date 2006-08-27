@@ -14,15 +14,60 @@ namespace NFramework
 	class CFramebuffer
 	{
 	public:
+		enum
+		{
+			// Filter
+			FILTER_NEAREST						= 0x2600,
+			FILTER_NEAREST_MIPMAP				= 0x2700,
+			FILTER_LINEAR						= 0x2601,
+			FILTER_LINEAR_MIPMAP				= 0x2703,
+
+			// Wrap
+			WRAP_REPEAT							= 0x2901,						// GL_REPEAT
+			WRAP_CLAMP							= 0x2900,						// GL_CLAMP
+			WRAP_CLAMP_TO_EDGE					= 0x812F,						// GL_CLAMP_TO_EDGE
+
+			// Texture Targets
+			TARGET_TEXTURE_2D					= 0x0DE1,						// GL_TEXTURE_2D
+			TARGET_TEXTURE_RECT					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
+			TARGET_TEXTURE_CUBE_MAP				= 0x8513,						// GL_TEXTURE_CUBE_MAP
+
+			FACE_CUBE_MAP_POS_X					= 0x8515,						// GL_TEXTURE_CUBE_MAP_POSITIVE_X
+			FACE_CUBE_MAP_NEG_X					= 0x8516,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_X
+			FACE_CUBE_MAP_POS_Y					= 0x8517,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Y
+			FACE_CUBE_MAP_NEG_Y					= 0x8518,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
+			FACE_CUBE_MAP_POS_Z					= 0x8519,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
+			FACE_CUBE_MAP_NEG_Z					= 0x851A,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+
+			// Color Integer Formats
+			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
+			FORMAT_RGB8							= 0x8051,						// GL_RGB8
+			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
+
+			// Color Float Formats
+			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB
+			FORMAT_LUMINANCE32F					= 0x8818,						// GL_LUMINANCE32F_ARB
+			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
+			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
+			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
+			FORMAT_RGBA32F						= 0x8814,						// GL_RGBA32F_ARB
+		};
+
 		CFramebuffer();
 		~CFramebuffer();
 
-		bool		Create(int Width, int Height);
+		bool		Create(int Target, int Width, int Height);
+		bool		AddColorBuffer(int Format, int MinFilter, int MagFilter, int Wrap);
+		bool		AddDepthBuffer(int Bits);
 		bool		Destroy();
 
 		void		Bind();
-		void		BindTexture();
+		void		BindTexture(int i = 0);
+		void		BindTextureToUnit(int Unit, int i = 0);
 		void		Release();
+
+		void		SetDrawBuffer(int i);
+		void		SetReadBuffer(int i);
 
 		bool		IsReady()			const	{ return m_Ready; }
 		int16		GetWidth()			const	{ return m_Width; }
@@ -37,7 +82,7 @@ namespace NFramework
 		int16		m_Height;
 
 		uintr		m_hFrameBuffer;
-		uintr		m_hColorBuffer;
+		uintr		m_hColorBuffer[16];
 		uintr		m_hDepthBuffer;
 		uintr		m_hStencilBuffer;
 	};
