@@ -12,8 +12,8 @@
 		</group>
 
         <group name="Func">
-	        <file name="func/configreader.h"/>
-	        <file name="func/configreader.cpp"/>
+	        <file name="func/config.h"/>
+	        <file name="func/config.cpp"/>
         	<file name="func/nocopy.h"/>
         	<file name="func/instance.h"/>
         	<file name="func/instance.cpp"/>
