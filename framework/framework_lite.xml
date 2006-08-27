@@ -65,7 +65,7 @@
 	<set name="sourcefiles">
        	<file name="base/log.cpp"/>
 
-        <file name="func/configreader.cpp"/>
+        <file name="func/config.cpp"/>
        	<file name="func/huffman.cpp"/>
        	<file name="func/string.cpp"/>
 		<file name="func/stringio.cpp"/>
