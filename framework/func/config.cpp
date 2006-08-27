@@ -67,15 +67,14 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 
 	int ExpectedTokens = EToken_Identifier;
 	int PreviousToken = -1;
+	int Token;
 
     NodeStack.InsertLast(this);
 
 	m_CurrentLine = 1;
 
-	while (!Reader.EndOfStream())
+	while ((Token = GetToken(Reader, TokenString)) != -1)
 	{
-		int Token = GetToken(Reader, TokenString);
-
 		if (!(ExpectedTokens & Token))
 		{
 			ReportError(CString().Format("error: unexpected token '%s': expected %d, got %d, previous %d", TokenString.GetPointer(), ExpectedTokens, Token, PreviousToken));
@@ -117,6 +116,9 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 
 		PreviousToken = Token;
 	}
+
+	if (PreviousToken == EToken_String)
+		NodeStack.EraseLast();
 
 	if (NodeStack.GetLength() > 1)
 	{
@@ -165,8 +167,8 @@ int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 				return -1;
 
 			ReadLine(Reader, Line);
-			Index = 0;
 			m_CurrentLine++;
+			Index = 0;
 
 			// Remove Line Comments
 			int CommentPos = Line.Find("//");
@@ -179,7 +181,7 @@ int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 		}
 
 		rString = "";
-		Line = Line.ToLower();
+		Line = Line.GetLowerCase();
 
 		while (Index < Line.GetLength() && Line[Index] != ' ' && Line[Index] != '\t')
 			rString += Line[Index++];
@@ -210,7 +212,7 @@ int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 // ----------------------------------------------------------------
 const CString& CConfigNode::FindValue(const CString &Name) const
 {
-	return FindSubNode(Name.ToLower()).GetValue(0);
+	return FindSubNode(Name.GetLowerCase()).GetValue(0);
 }
 
 // ----------------------------------------------------------------
@@ -219,7 +221,7 @@ const CString& CConfigNode::FindValue(const CString &Name) const
 // ----------------------------------------------------------------
 const CConfigNode& CConfigNode::FindSubNode(const CString &Name) const
 {
-	CString n = Name.ToLower();
+	CString n = Name.GetLowerCase();
 
 	for (int i = 0; i < GetNumSubNodes(); i++)
 		if (GetSubNode(i).GetName() == n)

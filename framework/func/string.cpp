@@ -317,7 +317,7 @@ void CString::RemoveAll(int8 Char)
 }
 
 //
-int CString::ToInt() const
+int CString::GetInt() const
 {
 	if (m_Vector.IsEmpty())
 		return 0; // Hmm
@@ -326,7 +326,7 @@ int CString::ToInt() const
 }
 
 //
-fp32 CString::ToFloat() const
+fp32 CString::GetFloat() const
 {
 	if (m_Vector.IsEmpty())
 		return 0.0f; // Hmm
@@ -335,18 +335,18 @@ fp32 CString::ToFloat() const
 }
 
 //
-bool CString::ToBool() const
+bool CString::GetBool() const
 {
 	if (*this == "true")
 		return true;
 	else if (*this == "false")
 		return false;
 	else
-        return ToInt() != 0;
+        return GetInt() != 0;
 }
 
 //
-CString CString::ToLower() const
+CString CString::GetLowerCase() const
 {
 	CString String = *this;
 
@@ -358,7 +358,7 @@ CString CString::ToLower() const
 }
 
 //
-CString CString::ToUpper() const
+CString CString::GetUpperCase() const
 {
 	CString String = *this;
 

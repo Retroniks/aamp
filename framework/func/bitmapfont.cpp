@@ -41,7 +41,7 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 	if (m_Ready)
 		Clear();
 
-	m_FontSet.SetTarget(CTexture::ETarget_TextureRect);
+	m_FontSet.SetTarget(CTexture::TARGET_TEXTURE_RECT);
 
 	NOpenGL::CheckError();
 

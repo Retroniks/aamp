@@ -147,11 +147,11 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CI
 	STexture Texture;
 	Texture.m_Name = Name;
 	Texture.m_pTexture = new CTexture;
-	Texture.m_pTexture->SetTarget(CTexture::ETarget_TextureCubeMap);
+	Texture.m_pTexture->SetTarget(CTexture::TARGET_TEXTURE_CUBE_MAP);
 	Texture.m_pTexture->Create();
 
 	for (int i = 0; i < 6; i++)
-		Texture.m_pTexture->SendImage2D(CTexture::EFace_CubeMapPosX + i, pImages[i], GenMipmaps);
+		Texture.m_pTexture->SendImage2D(CTexture::FACE_CUBE_MAP_POS_X + i, pImages[i], GenMipmaps);
 
 	m_Textures.InsertLast(Texture);
 
@@ -182,7 +182,7 @@ CAnimatedTexture* CResourceServer::CreateAnimTexture(const CString &Name, const 
 			return 0x0;
 		}
 
-		pTex->SetFilter(CTexture::EFilter_LinearMipMap, CTexture::EFilter_Linear);
+		pTex->SetFilter(CTexture::FILTER_LINEAR_MIPMAP, CTexture::FILTER_LINEAR);
 
 		Texture.m_pTexture->AddFrame(pTex);
 	}

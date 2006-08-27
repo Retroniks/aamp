@@ -23,10 +23,10 @@ void CNormalCubeMap::Create(uint32 Size)
 	fp64 HalfSize = Size / 2.0;
 
 	// Create texture
-	CTexture::SetTarget(CTexture::ETarget_TextureCubeMap);
+	CTexture::SetTarget(CTexture::TARGET_TEXTURE_CUBE_MAP);
 	CTexture::Create();
 	CTexture::Bind();
-	CTexture::SetWrap(CTexture::EWrap_ClampToEdge);
+	CTexture::SetWrap(CTexture::WRAP_CLAMP_TO_EDGE);
 
 	// Positive X
 	pCurrentByte = pData;
@@ -51,7 +51,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapPosX, pData, Size, Size, CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_POS_X, pData, Size, Size, CTexture::FORMAT_RGB8);
 
 	// Negative X
 	pCurrentByte = pData;
@@ -76,7 +76,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapNegX,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_NEG_X,pData,Size,Size,CTexture::FORMAT_RGB8);
 
 	// Positive Y
 	pCurrentByte = pData;
@@ -101,7 +101,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapPosY,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_POS_Y,pData,Size,Size,CTexture::FORMAT_RGB8);
 
 	// Negative Y
 	pCurrentByte = pData;
@@ -126,7 +126,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapNegY,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_NEG_Y,pData,Size,Size,CTexture::FORMAT_RGB8);
 
 	// Positive Z
 	pCurrentByte = pData;
@@ -151,7 +151,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapPosZ,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_POS_Z,pData,Size,Size,CTexture::FORMAT_RGB8);
 
 	// Negative Z
 	pCurrentByte = pData;
@@ -176,7 +176,7 @@ void CNormalCubeMap::Create(uint32 Size)
 			pCurrentByte += 3;
 		}
 
-	CTexture::SendImage2D(CTexture::EFace_CubeMapNegZ,pData,Size,Size,CTexture::EFormat_RGB8);
+	CTexture::SendImage2D(CTexture::FACE_CUBE_MAP_NEG_Z,pData,Size,Size,CTexture::FORMAT_RGB8);
 
 	SafeArrayDelete(pData);
 }

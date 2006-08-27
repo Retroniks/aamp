@@ -43,17 +43,17 @@ namespace NFramework
 		int8*			GetPointer()																{ return m_Vector.GetPointer(); }
 
 		const CString&	Format(const int8 *pFormat, ...);
-		int				ToInt()																const;
-		fp32			ToFloat()															const;
-		bool			ToBool()															const;
-		CString			ToLower()															const;
-		CString			ToUpper()															const;
+		int				GetInt()															const;
+		fp32			GetFloat()															const;
+		bool			GetBool()															const;
+		CString			GetLowerCase()														const;
+		CString			GetUpperCase()														const;
 
+		void			Trim();
 		void 			Clear();
 		void 			SetLength(int Size);
 		void 			EraseByIndex(int Index);
 		void 			EraseLast();
-		void			Trim();
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
 
