@@ -19,7 +19,7 @@ using namespace NMath;
 // ----------------------------------------------------------------
 CPlane::CPlane(const vec3 &Origin, const vec3 &Normal) : m_Origin(Origin), m_Normal(Normal)
 {
-	m_Distance = -m_Normal.Dot(m_Origin);
+	m_Distance = -m_Normal.Dot(Origin);
 }
 
 // ----------------------------------------------------------------
@@ -30,7 +30,7 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 {
 	m_Origin = v0;
 	m_Normal = ComputeFaceNormal(v0, v1, v2);
-	m_Distance = -m_Normal.Dot(m_Origin);
+	m_Distance = -m_Normal.Dot(v0);
 }
 
 // ----------------------------------------------------------------

@@ -25,14 +25,13 @@ public:
 	CAudioKit_PortAudio();
 	~CAudioKit_PortAudio();
 
-	bool				Initialize(int, int, int);
-	bool				Finalize();
+	bool		Initialize(int, int, int);
+	void		InitializeMixer(int Frames);
+	bool		Finalize();
 
-	int					GetNumVoices() const;
+	int			GetNumVoices() const;
 
-	void				InitMixer();
-
-	PortAudioStream*	m_pStream;
+	PaStream*	m_pStream;
 };
 MACRO_REGISTER_CLASS(CAudioKit_PortAudio, "framework/audiokit");
 
@@ -42,9 +41,9 @@ int16 *pOutput;
 // Name:		Callback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(void *pInputBuffer, void *pOutputBuffer, uint32 Samples, PaTimestamp OutTime, void *pUserData)
+static int Callback(const void *pInputBuffer, void *pOutputBuffer, uint32 Frames, const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags, void *)
 {
-	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Frames);
 
 	pOutput = (int16 *)pOutputBuffer;
 
@@ -75,14 +74,14 @@ CAudioKit_PortAudio::~CAudioKit_PortAudio()
 }
 
 // ----------------------------------------------------------------
-// Name:		InitMixer
+// Name:		InitializeMixer
 // Description: None
 // ----------------------------------------------------------------
-void CAudioKit_PortAudio::InitMixer()
+void CAudioKit_PortAudio::InitializeMixer(int Frames)
 {
-	m_MixBuffer.SetLength(m_Format.m_BufferSize, 0);
+	m_MixBuffer.SetLength(Frames, 0);
 
-	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_Channels);
+	m_Mixer.Initialize(m_Format.m_SampleRate, m_Format.m_NumChannels);
 	m_MixVolume = 2;
 }
 
@@ -90,9 +89,9 @@ void CAudioKit_PortAudio::InitMixer()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_PortAudio::Initialize(int SampleRate, int Channels, int BufferLengthMSec)
+bool CAudioKit_PortAudio::Initialize(int SampleRate, int NumChannels, int BufferLengthMSec)
 {
-	const int BufferSize = 128;
+	const int FramesPerBuffer = 128;
 
 	if (m_Started)
 	{
@@ -101,25 +100,13 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int Channels, int BufferLen
 	}
 
 	CLog::Write("Starting Audio Kit\n");
-	CLog::Write("  Initializing [PortAudio]...\n");
+	CLog::Write("  Initializing...\n");
 
-	//
-	int NumBuffers = Max( (BufferLengthMSec * SampleRate + (BufferSize-1)*1000) / (1000 * BufferSize), 2);
-	int MinNumBuffers = Pa_GetMinNumBuffers(SampleRate, BufferSize);
-
-	if (NumBuffers < MinNumBuffers)
-	{
-		CLog::Write("  WARNING: Requested latency to low - Fixed");
-		NumBuffers = MinNumBuffers;
-	}
-
-	if (Channels == 1 || Channels == 2)
-		m_Format.m_Channels = Channels;
-	else
+	if (NumChannels != 1 && NumChannels != 2)
 		return false;
 
+	m_Format.m_NumChannels = NumChannels;
 	m_Format.m_SampleRate = SampleRate;
-	m_Format.m_BufferSize = BufferSize * m_Format.m_Channels;
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -131,16 +118,9 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int Channels, int BufferLen
 	}
 
 	// Open Stream
-	Status = Pa_OpenDefaultStream(
-				&m_pStream,
-				0,
-				m_Format.m_Channels,
-				paInt16,
-				m_Format.m_SampleRate,
-				BufferSize,
-				NumBuffers,
-				Callback,
-				0x0);
+	PaStreamParameters StreamInfo;
+
+	Status = Pa_OpenDefaultStream(&m_pStream, 0, m_Format.m_NumChannels, paInt16, SampleRate, FramesPerBuffer, Callback, 0x0);
 
 	if (Status != paNoError)
 	{
@@ -148,10 +128,15 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int Channels, int BufferLen
 		return false;
 	}
 
-	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Latency: %i msec\n", SampleRate, Channels == 1 ? "Mono" : "Stereo", 1000 * NumBuffers * BufferSize / SampleRate);
+	const PaHostApiInfo *pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
+	const PaStreamInfo* pInfo = Pa_GetStreamInfo(m_pStream);
 
-	// Initialize Mixer
-	InitMixer();
+	CLog::Write("  Host API: %s\n", pHostAPI->name);
+	CLog::Write("  Sample Rate: %i\n", SampleRate);
+	CLog::Write("  Sample Format: 16-bit %s\n", NumChannels == 1 ? "Mono" : "Stereo");
+	CLog::Write("  Latency: %i msec\n", int(1000*pInfo->outputLatency));
+
+	InitializeMixer(FramesPerBuffer * NumChannels);
 
 	Pa_StartStream(m_pStream);
 	m_Started = true;

@@ -6,6 +6,7 @@
 
 #include <foo/base/base.h>
 #include <foo/func/filestream.h>
+#include <foo/func/memorystream.h>
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/func/stringio.h>
@@ -86,7 +87,6 @@ void CShaderParameter::operator =(const mat4 &m)
 // ----------------------------------------------------------------
 CShader::CShader()
 {
-	m_Ready = false;
 	m_hProgram = 0;
 }
 
@@ -109,7 +109,6 @@ void CShader::Finalize()
 	NOpenGL::CheckError();
 
 	m_Params.Clear();
-	m_Ready = false;
 }
 
 // ----------------------------------------------------------------
@@ -193,22 +192,13 @@ bool CShader::LinkProgram()
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadProgram
+// Name:		CompileCode
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::Compile(const char *pFilename)
+bool CShader::CompileCode(const char *pCode)
 {
-	NFoo::CFileReader File(pFilename);
-
-	if (!File.IsReady())
-		return false;
-
 	CString VertexShader;
 	CString FragmentShader;
-	CString Path = CString(pFilename).GetFilePath();;
-
-	// Free any existing shader
-	Finalize();
 
 	// Create program object if not created
 	if (m_hProgram == 0)
@@ -224,7 +214,92 @@ bool CShader::Compile(const char *pFilename)
 		FragmentShader += Define;
 	}
 
+	ReadFile(NFoo::CMemoryReader(pCode, NFoo::StringLength(pCode)), "", VertexShader, FragmentShader);
+
+	// Compile Vertex Shader
+	if (VertexShader.GetLength() > 0)
+	{
+		uintr hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+
+		const char *pSource = VertexShader.GetPointer();
+		int Length = VertexShader.GetLength();
+
+		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
+
+		NOpenGL::CheckError();
+
+		if (!CompileShader(hVertexShader))
+		{
+			glDeleteObjectARB(hVertexShader);
+			return false;
+		}
+
+		glAttachObjectARB(m_hProgram, hVertexShader);
+		glDeleteObjectARB(hVertexShader);
+	}
+
+	// Compile Fragment Shader
+	if (FragmentShader.GetLength() > 0)
+	{
+		uintr hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+
+		const char *pSource = FragmentShader.GetPointer();
+		int Length = FragmentShader.GetLength();
+
+		NOpenGL::CheckError();
+		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
+
+		NOpenGL::CheckError();
+
+		if (!CompileShader(hFragmentShader))
+		{
+			glDeleteObjectARB(hFragmentShader);
+			return false;
+		}
+
+		glAttachObjectARB(m_hProgram, hFragmentShader); NOpenGL::CheckError();
+		glDeleteObjectARB(hFragmentShader); NOpenGL::CheckError();
+	}
+
+	NOpenGL::CheckError();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		CompileFile
+// Description: None
+// ----------------------------------------------------------------
+bool CShader::CompileFile(const char *pFilename)
+{
+	NFoo::CFileReader File(pFilename);
+
+	if (!File.IsReady())
+		return false;
+
+	CString VertexShader;
+	CString FragmentShader;
+	CString Path = CString(pFilename).GetFilePath();;
+
+	// Create program object if not created
+	if (m_hProgram == 0)
+		m_hProgram = glCreateProgramObjectARB();
+
+	NOpenGL::CheckError();
+
 	ReadFile(File, Path, VertexShader, FragmentShader);
+
+	// Defines
+	for (int i = 0; i < m_Defines.GetLength(); i++)
+	{
+		CString Define = "#define " + m_Defines[i] + "\n";
+
+		if (VertexShader.GetLength())
+			VertexShader = Define + VertexShader;
+
+		if (FragmentShader.GetLength())
+			FragmentShader = Define + FragmentShader;
+	}
 
 	CLog::Write(VerboseLevel, "Compiling '%s'\n", pFilename);
 
@@ -286,23 +361,23 @@ bool CShader::Compile(const char *pFilename)
 // ----------------------------------------------------------------
 bool CShader::Link()
 {
-	return LinkProgram();
+	return m_Ready = LinkProgram();
 }
 
 // ----------------------------------------------------------------
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void CShader::ReadFile(NFoo::CFileReader &File, const CString &Path, CString &rVertexShader, CString &rFragmentShader)
+void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader)
 {
 	CString Line;
 
 	int32 CurrentSection = ESection_Common;
 
 	// Read file
-	while (!File.EndOfStream())
+	while (!Stream.EndOfStream())
 	{
-		ReadLine(File, Line);
+		ReadLine(Stream, Line);
 
 		CString LoweredLine = Line.GetLowerCase();
 

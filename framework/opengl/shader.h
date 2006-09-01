@@ -16,7 +16,7 @@
 #include <framework/math/matrix3.h>
 #include <framework/math/matrix4.h>
 
-namespace NFoo { class CFileReader; }
+namespace NFoo { class CInputStream; }
 
 namespace NFramework
 {
@@ -58,10 +58,13 @@ namespace NFramework
 		CShader();
 		~CShader();
 
+		void				Finalize();
+
 		void				Bind();
 		static void			Release();
 
-		bool				Compile(const char *pFilename);
+		bool				CompileCode(const char *pCode);
+		bool				CompileFile(const char *pFilename);
 		bool				Link();
 
 		void				SetDefine(const char *pName, const char *pValue = "");
@@ -71,8 +74,7 @@ namespace NFramework
 		bool				IsReady() { return m_Ready; }
 
 	private:
-		void				Finalize();
-		void				ReadFile(NFoo::CFileReader &, const CString &, CString &, CString &);
+		void				ReadFile(NFoo::CInputStream &, const CString &, CString &, CString &);
 
 		bool				CompileShader(uintr);
 		bool				LinkProgram();

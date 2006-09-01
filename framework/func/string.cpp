@@ -240,7 +240,14 @@ void CString::RemoveFileExt()
 //
 void CString::RemoveFilePath()
 {
+	// /
 	int Pos = FindFromEnd('/');
+
+	if (Pos != -1)
+		*this = CString(GetPointer() + Pos + 1);
+
+	// \ 
+	Pos = FindFromEnd('\\');
 
 	if (Pos != -1)
 		*this = CString(GetPointer() + Pos + 1);

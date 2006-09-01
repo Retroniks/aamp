@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_INSTANCE
 #define FRAMEWORK_INSTANCE
 
-#define MACRO_INIT_INSTANCE template <typename T> T NFramework::TInstancePtr<T>::ms_Instance
 #define MACRO_INIT_INSTANCE_PTR template <typename T> T* NFramework::TInstancePtr<T>::ms_pInstance = 0
 
 namespace NFramework
@@ -20,10 +19,7 @@ namespace NFramework
 	class TInstance
 	{
 	public:
-		static T& GetInstance() { return ms_Instance; }
-
-	private:
-		static T ms_Instance;
+		static T& GetInstance() { static T Instance; return Instance; }
 	};
 
 	//

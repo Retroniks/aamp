@@ -65,7 +65,7 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 	TVector<CConfigNode*> NodeStack;
 	CString TokenString;
 
-	int ExpectedTokens = EToken_Identifier;
+	int ExpectedTokens = TOKEN_IDENTIFIER;
 	int PreviousToken = -1;
 	int Token;
 
@@ -83,12 +83,12 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 
 		switch (Token)
 		{
-			case EToken_Identifier:
+			case TOKEN_IDENTIFIER:
 			{
-				if (PreviousToken == EToken_String)
+				if (PreviousToken == TOKEN_STRING)
 					NodeStack.EraseLast();
 
-				ExpectedTokens = EToken_String | EToken_Begin;
+				ExpectedTokens = TOKEN_STRING | TOKEN_BEGIN;
 				CConfigNode *pNode = new CConfigNode(TokenString);
 
 				NodeStack.GetLast()->m_Nodes.InsertLast(pNode);
@@ -96,20 +96,20 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 				break;
 			}
 
-			case EToken_String:
-				ExpectedTokens = EToken_Identifier | EToken_String | EToken_Begin | EToken_End;
+			case TOKEN_STRING:
+				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_STRING | TOKEN_BEGIN | TOKEN_END;
 				NodeStack.GetLast()->m_Values.InsertLast(TokenString);
 				break;
 
-			case EToken_Begin:
-				ExpectedTokens = EToken_Identifier | EToken_End;
+			case TOKEN_BEGIN:
+				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_END;
 				break;
 
-			case EToken_End:
-				if (PreviousToken == EToken_String)
+			case TOKEN_END:
+				if (PreviousToken == TOKEN_STRING)
 					NodeStack.EraseLast();
 
-				ExpectedTokens = EToken_Identifier | EToken_End;
+				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_END;
 				NodeStack.EraseLast();
 				break;
 		}
@@ -117,7 +117,7 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 		PreviousToken = Token;
 	}
 
-	if (PreviousToken == EToken_String)
+	if (PreviousToken == TOKEN_STRING)
 		NodeStack.EraseLast();
 
 	if (NodeStack.GetLength() > 1)
@@ -196,14 +196,14 @@ int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 	{
 		rString.RemoveAll('"');
 
-		return EToken_String;
+		return TOKEN_STRING;
 	}
 	else if (rString[0] == '{')
-		return EToken_Begin;
+		return TOKEN_BEGIN;
 	else if (rString[0] == '}')
-		return EToken_End;
+		return TOKEN_END;
 	else
-		return EToken_Identifier;
+		return TOKEN_IDENTIFIER;
 }
 
 // ----------------------------------------------------------------

@@ -135,7 +135,7 @@ namespace NFramework
 		typedef void			(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
 
 	public:
-		bool					Init(int32 SampleRate, int FormatChannels);
+		bool					Initialize(int32 SampleRate, int FormatChannels);
 		MixFunc					Mix;
 
 	private:

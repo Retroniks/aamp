@@ -132,7 +132,7 @@ static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, in
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;
-		int Channels = CString(Signature).ToInt();
+		int Channels = CString(Signature).GetInt();
 
 		if (Channels < 10 || Channels > 32)
 			return false;

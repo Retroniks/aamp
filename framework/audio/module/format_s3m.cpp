@@ -444,8 +444,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		pModuleInfo->m_Comment = "N/A";
 
 		pModuleInfo->m_Name.Trim();
-
-}
+	}
 
 	return true;
 }

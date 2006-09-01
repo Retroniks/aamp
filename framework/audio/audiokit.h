@@ -20,6 +20,7 @@ namespace NFramework
 	class CMusicModule
 	{
 	public:
+		virtual ~CMusicModule() { }
 		virtual void			PlayTick()															pure;
 		virtual int				GetBPM()													const	pure;
 		virtual bool			IsReady()													const	pure;
@@ -31,16 +32,15 @@ namespace NFramework
 	//
 	class CAudioKit : public NFoo::NClassRegistry::CClass
 	{
-	public:
+	public:	
 		//
 		// Format
 		//
 		class CFormat
 		{
 		public:
-			uint8				m_Channels;
+			uint8				m_NumChannels;
 			uint32				m_SampleRate;
-			uint16				m_BufferSize;
 		};
 
 		CAudioKit() : m_Started(false)																{ ms_pInstance = this; }

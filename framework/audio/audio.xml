@@ -46,6 +46,7 @@
 	<set name="subprojects">
 		<subproject file="../utils/ogg/ogg.xml"/>
 		<subproject file="../utils/vorbis/vorbis.xml"/>
+		<subproject file="portaudio/portaudio.xml"/>
 	</set>
 
 	<set name="sourcefiles">
@@ -71,9 +72,6 @@
 		<file name="sample/sample.cpp"/>
 		<file name="sample/memorysample.cpp"/>
 		<file name="sample/streamsample.cpp"/>
-
-		<file name="rtaudio/build_rtaudio.cpp"/>
-		<file name="portaudio/build_portaudio.c"/>
 	</set>
 
 	<file name="touch.cpp"/>
@@ -97,12 +95,5 @@
 		<input>subprojects</input>
 		<input>touchobj</input>
 		<input>lib.audio</input>
-
-		<rawoutput condition="system.platform=win32">winmm.lib</rawoutput>
-		<rawoutput condition="system.platform=win32">dsound.lib</rawoutput>
-		<rawoutput condition="system.platform=win32">ole32.lib</rawoutput>
-		<rawoutput condition="system.platform=freebsd">-lpthread</rawoutput>
-		<rawoutput condition="system.platform=linux">-lpthread</rawoutput>
-		<rawoutput condition="system.platform=linux">-lasound</rawoutput>
 	</chain>
 </project>

@@ -42,7 +42,7 @@ namespace NMath
 		bool			RayIntersection(const class CRay &Ray, fp32 &rWeight) const;
 		bool			RayIntersection(const class CRay &Ray, vec3 &rIntersectionPoint) const;
 		bool			RayIntersection(const class CRay &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const;
-		
+
 		const vec3&		GetOrigin()		const { return m_Origin; }
 		const vec3&		GetNormal()		const { return m_Normal; }
 		fp32			GetDistance()	const { return m_Distance; }

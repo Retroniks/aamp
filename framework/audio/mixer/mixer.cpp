@@ -651,10 +651,10 @@ int CMixerChunk::GetFreeVoice()
 
 
 // ----------------------------------------------------------------
-// Name:		Init
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CMixer::Init(int32 SampleRate, int FormatChannels)
+bool CMixer::Initialize(int32 SampleRate, int FormatChannels)
 {
 	g_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
 	g_StereoOutput = FormatChannels == 2;
@@ -765,7 +765,7 @@ void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
+void CAudioKit::MixerCallback(int16 *pOutput, uint32 Frames)
 {
 	static int32 TimeCounter;
 
@@ -773,7 +773,7 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
 	if (m_pModule && m_pModule->IsPlaying())
 	{
 		// Some Sample Rate -> BPM Conversion
-		TimeCounter += Samples * m_pModule->GetBPM() << 1;
+		TimeCounter += Frames * m_pModule->GetBPM() << 1;
 
 		if (TimeCounter >= m_Format.m_SampleRate * 5)
 		{
@@ -783,13 +783,14 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
 	}
 
 	int32 *pMixBuffer = m_MixBuffer.GetPointer();
+	int Samples = Frames * m_Format.m_NumChannels;
 
 	// Make silence
-	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * m_Format.m_BufferSize);
+	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
 
 	// Mix voices
 	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, m_Format.m_BufferSize, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, Samples, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS
@@ -819,7 +820,7 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Samples)
 #else
 	int MixVolume = m_MixVolume + VolumeBits;
 
-	for (int i = 0; i < m_Format.m_BufferSize; i++)
+	for (int i = 0; i < Samples; i++)
 		*pOutput++ = int16(Clamp(*pMixBuffer++ >> MixVolume, -0x8000, 0x7FFF));
 #endif
 }

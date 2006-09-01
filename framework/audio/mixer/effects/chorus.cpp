@@ -35,7 +35,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)BufferLength );
 	m_BufferDepth = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Depth );
 
-	if (CAudioKit::GetInstance().GetFormat().m_Channels == 1)
+	if (CAudioKit::GetInstance().GetFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

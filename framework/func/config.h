@@ -52,19 +52,19 @@ namespace NFramework
 		CConfigNode(const CString &);
 		~CConfigNode();
 
-		const CString&				FindValue(const CString &)							const;
-		const CConfigNode&			FindSubNode(const CString &)						const;
+		const CString&			FindValue(const CString &)							const;
+		const CConfigNode&		FindSubNode(const CString &)						const;
 
-		int							GetNumValues()										const	{ return m_Values.GetLength(); }
-		int							GetNumSubNodes()									const	{ return m_Nodes.GetLength(); }
-		const CString&				GetName()											const	{ return m_Name; }
-		const CString&				GetValue(int i)										const	{ return m_Values[i]; }
-		const CConfigNode&			GetSubNode(int i)									const	{ return *m_Nodes[i]; }
+		int						GetNumValues()										const	{ return m_Values.GetLength(); }
+		int						GetNumSubNodes()									const	{ return m_Nodes.GetLength(); }
+		const CString&			GetName()											const	{ return m_Name; }
+		const CString&			GetValue(int i)										const	{ return m_Values[i]; }
+		const CConfigNode&		GetSubNode(int i)									const	{ return *m_Nodes[i]; }
 
 	private:
-		CString						m_Name;
-		TVector<CString>			m_Values;
-		TVector<CConfigNode*>		m_Nodes;
+		CString					m_Name;
+		TVector<CString>		m_Values;
+		TVector<CConfigNode*>	m_Nodes;
 	};
 
 	//
@@ -74,24 +74,24 @@ namespace NFramework
 	{
 		enum
 		{
-			EToken_Identifier		= 1,
-			EToken_String			= 2,
-			EToken_Begin			= 4,
-			EToken_End				= 8
+			TOKEN_IDENTIFIER	= 1,
+			TOKEN_STRING		= 2,
+			TOKEN_BEGIN			= 4,
+			TOKEN_END			= 8
 		};
 
 	public:
 		CConfig() : CConfigNode("root") { }
 		~CConfig();
 
-		bool						Read(NFoo::CInputStream &);
-		bool						Read(const CString &Filename);
+		bool					Read(NFoo::CInputStream &);
+		bool					Read(const CString &Filename);
 
 	private:
-		void						ReportError(const CString &);
-		int							GetToken(NFoo::CInputStream &, CString &);
+		void					ReportError(const CString &);
+		int						GetToken(NFoo::CInputStream &, CString &);
 
-		uint32						m_CurrentLine;
+		uint32					m_CurrentLine;
 	};
 
 }
