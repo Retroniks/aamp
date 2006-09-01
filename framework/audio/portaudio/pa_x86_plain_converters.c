@@ -32,6 +32,8 @@
  * requested that these non-binding requests be included along with the 
  * license above.
  */
+ 
+#ifdef FOO_PLATFORM_WIN32
 
 /** @file
  @ingroup win_src
@@ -1202,3 +1204,5 @@ void PaUtil_InitializeX86PlainConverters( void )
 }
 
 /* -------------------------------------------------------------------------- */
+
+#endif
