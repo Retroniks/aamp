@@ -54,6 +54,9 @@ namespace NMath
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
 		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
+		template <typename TO>
+		TVector3<TO> CastTo() const { return TVector3<TO>(x, y, z); }
+
 		const TVector3& Normalize()
 		{
 			T Length = (T)NFoo::sqrt(x * x + y * y + z * z);

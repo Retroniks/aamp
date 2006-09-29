@@ -48,9 +48,12 @@ namespace NMath
 		T				Dot(const TVector2 &a)												const	{ return x * a.x + y * a.y; }
 		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y); }
 		T				GetSquaredLength()													const	{ return x * x + y * y; }
-		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * DotProduct(Vector); }
-		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (DotProduct(Vector) / Vector.GetSquaredLength()); }
-		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * DotProduct(Normal); }
+		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * Dot(Vector); }
+		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
+		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
+
+		template <typename TO>
+		TVector2<TO> CastTo() const { return TVector2<TO>(x, y); }
 
 		const TVector2& Normalize()
 		{

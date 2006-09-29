@@ -149,7 +149,7 @@ bool CPlane::RayIntersection(const class CRay &Ray, fp32 &rWeight) const
 
 	vec3 Direction = Ray.m_End - Ray.m_Start;
 	fp32 Numerator = -m_Normal.Dot(Ray.m_Start) - m_Distance;
-	fp32 Denominator =  m_Normal.Dot(Direction);
+	fp32 Denominator = m_Normal.Dot(Direction);
 
 	if (Denominator == 0.0f)
 		rWeight = 0;

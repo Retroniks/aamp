@@ -3,7 +3,7 @@
 
 	<setting name="cxx.define.PA_NO_ASIO"/>
 	<setting name="cxx.define.PA_NO_WDMKS"/>
-	<setting name="cxx.define.PA_NO_DS"/>
+	<setting name="cxx.define.PA_NO_WMME"/>
 	<setting name="cxx.define.PA_NO_OSS"/>
 
 	<set name="sourcefiles">

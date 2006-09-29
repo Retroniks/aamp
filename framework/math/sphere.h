@@ -16,7 +16,6 @@ namespace NMath
 	//
 	// Sphere
 	//
-	//
 	class CSphere
 	{
 	public:
