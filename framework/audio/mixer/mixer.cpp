@@ -34,7 +34,7 @@ static bool		g_StereoOutput;
 
 // ----------------------------------------------------------------
 // Name:		ReadMonoData
-// Description: Reads a sample from a mono signal and interpolates
+// Description: Reads a sample from a mono signal with interpolation
 // ----------------------------------------------------------------
 inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 {
@@ -56,7 +56,7 @@ inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const vola
 
 // ----------------------------------------------------------------
 // Name:		ReadStereoData
-// Description: Reads a sample from a stereo signal and interpolates
+// Description: Reads a sample from a stereo signal with interpolation
 // ----------------------------------------------------------------
 inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
 {
@@ -64,7 +64,7 @@ inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int1
 	int32 iSample = Position >> FracBits;
 	int32 Weight = Position & FracMask;
 
-	if (Weight != 0)
+	if (Weight)
 	{
 		int32 Data0, Data1;
 
@@ -311,13 +311,6 @@ void CMixerVoice::SetVolume(int Volume)
 	m_Volume = Volume;
 	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
 	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
-
-	/*
-	if (m_Pan > 0)
-		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
-	else if (m_Pan < 0)
-		m_RVolume = m_RVolume * (64 + m_Pan) >> 6;
-	*/
 }
 
 // ----------------------------------------------------------------
@@ -334,13 +327,6 @@ void CMixerVoice::SetPan(int Pan)
 	m_Pan = Pan;
 	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
 	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
-
-	/*
-	if (m_Pan > 0)
-		m_LVolume = m_LVolume * (64 - m_Pan) >> 6;
-	else if (m_Pan < 0)
-		m_RVolume = m_RVolume * (64 + m_Pan) >> 6;
-		*/
 }
 
 // ----------------------------------------------------------------
@@ -401,7 +387,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 	EnableRetrigRamping();
 #endif
 }
-#include <framework/base/log.h>
+
 // ----------------------------------------------------------------
 // Name:		SetSampleRate
 // Description: None

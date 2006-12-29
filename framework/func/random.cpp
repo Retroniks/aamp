@@ -1,0 +1,198 @@
+// ----------------------------------------------------------------
+// File: random.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include <math.h>
+#include "random.h"
+
+using namespace NFramework;
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CRandom::CRandom(uint32 OneSeed)
+{
+	Seed(OneSeed);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CRandom::CRandom()
+{
+	Seed();
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32()
+{
+	return fp32(RandomINT32()) * (1.0/4294967295.0);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32(fp32 n)
+{
+	return RandomFP32() * n;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32Exc()
+{
+	return fp64(RandomINT32()) * (1.0/4294967296.0);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32Exc(fp32 n)
+{
+	return RandomFP32Exc() * n;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32DblExc()
+{
+	return ( fp64(RandomINT32()) + 0.5 ) * (1.0/4294967296.0);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp32 CRandom::RandomFP32DblExc(fp32 n)
+{
+	return RandomFP32DblExc() * n;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+fp64 CRandom::RandomFP53()
+{
+	uint32 a = RandomINT32() >> 5, b = RandomINT32() >> 6;
+	return ( a * 67108864.0 + b ) * (1.0/9007199254740992.0);  // by Isaku Wada
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+uint32 CRandom::RandomINT32()
+{
+	// Pull a 32-bit integer from the generator m_aState
+	// Every other access function simply transforms the numbers extracted here
+	
+	if (m_Left == 0)
+		Reload();
+
+	m_Left--;
+		
+	register uint32 s1;
+	s1 = *m_pNext++;
+	s1 ^= (s1 >> 11);
+	s1 ^= (s1 <<  7) & 0x9d2c5680UL;
+	s1 ^= (s1 << 15) & 0xefc60000UL;
+	return ( s1 ^ (s1 >> 18) );
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+uint32 CRandom::RandomINT32(uint32 n)
+{
+	// Find which bits are used in n
+	// Optimized by Magnus Jonsson (magnus@smartelectronix.com)
+	uint32 used = n;
+	used |= used >> 1;
+	used |= used >> 2;
+	used |= used >> 4;
+	used |= used >> 8;
+	used |= used >> 16;
+	
+	// Draw numbers until one is found in [0,n]
+	uint32 i;
+	do
+		i = RandomINT32() & used;  // toss unused bits to shorten search
+	while( i > n );
+	return i;
+}
+
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+void CRandom::Seed(uint32 OneSeed)
+{
+	// Seed the generator with a simple uint32
+	Initialize(OneSeed);
+	Reload();
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+void CRandom::Seed()
+{
+	Seed(NFoo::GetTickCount());
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+void CRandom::Initialize(uint32 seed)
+{
+	// Initialize generator m_aState with seed
+	// See Knuth TAOCP Vol 2, 3rd Ed, p.106 for multiplier.
+	// In previous versions, most significant bits (MSBs) of the seed affect
+	// only MSBs of the m_aState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
+	register uint32 *s = m_aState;
+	register uint32 *r = m_aState;
+	register int i = 1;
+	*s++ = seed & 0xffffffffUL;
+	for( ; i < N; ++i )
+	{
+		*s++ = ( 1812433253UL * ( *r ^ (*r >> 30) ) + i ) & 0xffffffffUL;
+		r++;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+void CRandom::Reload()
+{
+	// Generate N new values in m_aState
+	// Made clearer and faster by Matthew Bellew (matthew.bellew@home.com)
+	register uint32 *p = m_aState;
+	register int i;
+	for( i = N - M; i--; ++p )
+		*p = twist( p[M], p[0], p[1] );
+	for( i = M; --i; ++p )
+		*p = twist( p[M-N], p[0], p[1] );
+	*p = twist( p[M-N], p[0], m_aState[0] );
+
+	m_Left = N, m_pNext = m_aState;
+}

@@ -103,7 +103,8 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 		return false;
 
 	SWavHeader Header;
-	ReadWavHeader(rStream, Header);
+	if (!ReadWavHeader(rStream, Header))
+		return false;
 
 	m_DataLength = Header.DataLength * 8 / (Header.FmtSpecific * Header.Channels);
 
@@ -133,14 +134,14 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 		{
 			for (int i = 0; i < m_DataLength; i++)
 			{
-				m_pData[0][i] = (pData[2*i] - 128) << 8;
-				m_pData[1][i] = (pData[2*i + 1] - 128) << 8;
+				m_pData[0][i] = (pData[2*i] - 0x80) << 8;
+				m_pData[1][i] = (pData[2*i + 1] - 0x80) << 8;
 			}
 		}
 		else
 		{
 			for (int i = 0; i < Header.DataLength; i++)
-				m_pData[0][i] = (pData[i] - 128) << 8;
+				m_pData[0][i] = (pData[i] - 0x80) << 8;
 		}
 
 		SafeArrayDelete(pData);
