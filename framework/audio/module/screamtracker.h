@@ -72,7 +72,7 @@ public:
 		m_PatternRepeatStart = -1;
 		m_PatternRepeatCount = -1;
 
-		m_TriggPeriod = -1;
+		m_TrigPeriod = -1;
 
 		ResetInstrument();
 	}
@@ -257,9 +257,9 @@ public:
 			{
 				SetPeriod(Period);
 				SetSample(m_pSample);
-				TriggSample();
+				TrigSample();
 
-				m_TriggPeriod = Period;
+				m_TrigPeriod = Period;
 			}
 		}
 		
@@ -551,7 +551,7 @@ public:
 		if (Notes)
 			m_ArpeggioNotes = Notes;
 
-		SetPeriodAdd(m_TriggPeriod - m_Period);
+		SetPeriodAdd(m_TrigPeriod - m_Period);
 	}
 
 	// ----------------------------------------------------------------
@@ -569,15 +569,15 @@ public:
 		switch (Tick % 3)
 		{
 			case 0:
-				SetPeriodAdd(m_TriggPeriod - m_Period);
+				SetPeriodAdd(m_TrigPeriod - m_Period);
 				break;
 
 			case 1:
-				SetPeriodAdd( RaiseAmigaPeriod(m_TriggPeriod, Note0) - m_Period );
+				SetPeriodAdd( RaiseAmigaPeriod(m_TrigPeriod, Note0) - m_Period );
 				break;
 
 			case 2:
-				SetPeriodAdd( RaiseAmigaPeriod(m_TriggPeriod, Note1) - m_Period );
+				SetPeriodAdd( RaiseAmigaPeriod(m_TrigPeriod, Note1) - m_Period );
 				break;
 		}
 	}
@@ -935,7 +935,7 @@ public:
 		else if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
-		m_pMixerVoice->SetPosition(m_SampleOffset);
+		SetSamplePosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------
@@ -966,7 +966,7 @@ public:
 		{
 			m_RetrigTick = 1;
 
-			TriggSample();
+			TrigSample();
 
 			if (m_RetrigVol)
 			{
@@ -1077,7 +1077,7 @@ public:
 	}
 
 private:
-	int16	m_TriggPeriod; // Remember the unaltred period (no portamento, etc). Used in arppegio
+	int16	m_TrigPeriod; // Remember the unaltred period (no portamento, etc). Used in arppegio
 
 	uint8	m_ArpeggioNotes;
 	uint8	m_PortaSpeed;

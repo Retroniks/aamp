@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/log.h>
-#include <framework/func/configreader.h>
+#include <framework/func/config.h>
 #include <framework/opengl/opengl.h>
 #include "skin.h"
 
@@ -35,50 +35,51 @@ CSkin::~CSkin()
 // ----------------------------------------------------------------
 bool CSkin::Load(NFoo::CInputStream &Stream)
 {
-	CConfigReader Reader;
+	CConfig Skin;
 
-	Reader.Read(Stream);
+	if (!Skin.Read(Stream))
+		return false;
 
 	int RequiredSectionRead = 0;
 
-	for (int i = 0; i < Reader.GetNumSections(); i++)
+	for (int i = 0; i < Skin.GetNumSubNodes(); i++)
 	{
-		const CConfigSection &s = Reader.GetSection(i);
+		const CConfigNode &n = Skin.GetSubNode(i);
 
-		if (s.GetName() == "skinimage")
+		if (n.GetName() == "skinimage")
 		{
-			if (s.GetNumValues() != 1)
+			if (n.GetNumValues() != 1)
 			{
 				CLog::Write("  'SkinImage' should have one parameter\n");
 				return false;
 			}
 
-			m_Skin.SetTarget(CTexture::ETarget_TextureRect);
+			m_Skin.SetTarget(CTexture::TARGET_TEXTURE_RECT);
 
-			if (!m_Skin.Create(s.GetValue(0)))
+			if (!m_Skin.Create(n.GetValue(0)))
 				return false;
 
-			m_Skin.SetFilter(CTexture::EFilter_Nearest, CTexture::EFilter_Nearest);
+			m_Skin.SetFilter(CTexture::FILTER_NEAREST, CTexture::FILTER_NEAREST);
 
 			RequiredSectionRead |= 1;
 		}
-		else if (s.GetName() == "fontimage")
+		else if (n.GetName() == "fontimage")
 		{
-			if (s.GetNumValues() != 1)
+			if (n.GetNumValues() != 1)
 			{
 				CLog::Write("  'FontImage' should have one parameter\n");
 				return false;
 			}
 
-			if (!m_Font.Load(s.GetValue(0).GetPointer(), 8, 11, 6, 2))
+			if (!m_Font.Load(n.GetValue(0).GetPointer(), 8, 11, 6, 2))
 				return false;
 
 			RequiredSectionRead |= 2;
 		}
-		else if (s.GetName() == "components")
+		else if (n.GetName() == "components")
 		{
 			RequiredSectionRead |= 4;
-			ReadComponenets(s);
+			ReadComponents(n);
 		}
 	}
 
@@ -96,21 +97,21 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 // Name:		ReadComponents
 // Description: None
 // ----------------------------------------------------------------
-bool CSkin::ReadComponenets(const CConfigSection &Componenets)
+bool CSkin::ReadComponents(const CConfigNode &Components)
 {
-	// For each componenet section
-	for (int i = 0; i < Componenets.GetNumSections(); i++)
+	// For each Component section
+	for (int i = 0; i < Components.GetNumSubNodes(); i++)
 	{
-		const CConfigSection &Componenet = Componenets.GetSection(i);
+		const CConfigNode &Component = Components.GetSubNode(i);
 
-		CSkinComponent *pComponenet = new CSkinComponent;
+		CSkinComponent *pComponent = new CSkinComponent;
 
-		pComponenet->m_Name = Componenet.GetName();
+		pComponent->m_Name = Component.GetName();
 
 		// For each attribute in a component
-		for (int j = 0; j < Componenet.GetNumSections(); j++)
+		for (int j = 0; j < Component.GetNumSubNodes(); j++)
 		{
-			const CConfigSection &Attribute = Componenet.GetSection(j);
+			const CConfigNode &Attribute = Component.GetSubNode(j);
 
 			if (Attribute.GetName() == "coords")
 			{
@@ -121,24 +122,24 @@ bool CSkin::ReadComponenets(const CConfigSection &Componenets)
 					return false;
 				}
 
-				pComponenet->m_SubComponents.SetLength(Attribute.GetNumValues() >> 2);
+				pComponent->m_SubComponents.SetLength(Attribute.GetNumValues() >> 2);
 
 				for (int k = 0; k < Attribute.GetNumValues(); k += 4)
 				{
 					int l = k>>2;
 
-					pComponenet->m_SubComponents[l].u0 = Attribute.GetValue(k  ).ToInt();
-					pComponenet->m_SubComponents[l].v0 = Attribute.GetValue(k+1).ToInt();
-					pComponenet->m_SubComponents[l].u1 = Attribute.GetValue(k+2).ToInt();
-					pComponenet->m_SubComponents[l].v1 = Attribute.GetValue(k+3).ToInt();
+					pComponent->m_SubComponents[l].u0 = Attribute.GetValue(k  ).GetInt();
+					pComponent->m_SubComponents[l].v0 = Attribute.GetValue(k+1).GetInt();
+					pComponent->m_SubComponents[l].u1 = Attribute.GetValue(k+2).GetInt();
+					pComponent->m_SubComponents[l].v1 = Attribute.GetValue(k+3).GetInt();
 				}
 			}
 			else if (Attribute.GetName() == "params")
 			{
-				pComponenet->m_Params.SetLength(Attribute.GetNumValues());
+				pComponent->m_Params.SetLength(Attribute.GetNumValues());
 
 				for (int k = 0; k < Attribute.GetNumValues(); k++)
-					pComponenet->m_Params[k] = Attribute.GetValue(k).ToInt();;
+					pComponent->m_Params[k] = Attribute.GetValue(k).GetInt();;
 			}
 			else if (Attribute.GetName() == "tileparamsh")
 			{
@@ -148,7 +149,7 @@ bool CSkin::ReadComponenets(const CConfigSection &Componenets)
 					return false;
 				}
 
-				pComponenet->m_TileHOffset = Attribute.GetValue(0).ToInt();
+				pComponent->m_TileHOffset = Attribute.GetValue(0).GetInt();
 			}
 			else if (Attribute.GetName() == "tileparamsv")
 			{
@@ -158,11 +159,11 @@ bool CSkin::ReadComponenets(const CConfigSection &Componenets)
 					return false;
 				}
 
-				pComponenet->m_TileVOffset = Attribute.GetValue(0).ToInt();
+				pComponent->m_TileVOffset = Attribute.GetValue(0).GetInt();
 			}
 		}
 
-		m_Components.InsertLast(pComponenet);
+		m_Components.InsertLast(pComponent);
 	}
 
 	return true;
@@ -185,21 +186,21 @@ CSkinComponent* CSkin::GetComponent(const int8 *pName)
 // Name:		DrawComponent
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponenet, int x, int y) const
+void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponent, int x, int y) const
 {
-	DrawComponent(pComponent, iSubComponenet, ivec2(x, y));
+	DrawComponent(pComponent, iSubComponent, ivec2(x, y));
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawComponent
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponenet, const ivec2 &Position) const
+void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponent, const ivec2 &Position) const
 {
 	if (!pComponent)
 		return;
 
-	const CSkinComponent::CComponent &c = pComponent->GetSubComponenet( iSubComponenet );
+	const CSkinComponent::CComponent &c = pComponent->GetSubComponent( iSubComponent );
 
 	int w = c.GetWidth();
 	int h = c.GetHeight();
@@ -211,43 +212,43 @@ void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponenet, 
 // Name:		DrawTiledComponentH
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubComponenet, int x, int y, int w) const
+void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubComponent, int x, int y, int w) const
 {
-	DrawTiledComponentH(pComponent, iSubComponenet, ivec2(x, y), w);
+	DrawTiledComponentH(pComponent, iSubComponent, ivec2(x, y), w);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTiledComponentH
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubComponenet, const ivec2 &Position, int w) const
+void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubComponent, const ivec2 &Position, int w) const
 {
 	if (!pComponent)
 		return;
 
-	const CSkinComponent::CComponent &c = pComponent->GetSubComponenet( iSubComponenet );
+	const CSkinComponent::CComponent &c = pComponent->GetSubComponent( iSubComponent );
 
 	int x = Position.x;
 	int y = Position.y;
 	int h = c.GetHeight();
-	int sw = pComponent->m_TileHOffset;
+	int cw = pComponent->m_TileHOffset;
 
 	// Start and end parts
-	if (sw)
+	if (cw)
 	{
-		NOpenGL::QuickDrawRect(x, y, x + sw, y + h, c.u0, c.v0, c.u0 + sw, c.v1);
-		NOpenGL::QuickDrawRect(x + w - sw, y, x + w, y + h, c.u1 - sw, c.v0, c.u1, c.v1);
+		NOpenGL::QuickDrawRect(x, y, x + cw, y + h, c.u0, c.v0, c.u0 + cw, c.v1);
+		NOpenGL::QuickDrawRect(x + w - cw, y, x + w, y + h, c.u1 - cw, c.v0, c.u1, c.v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
-	int Start = x + sw;
-	int Left = w - 2*sw;
+	int Start = x + cw;
+	int Left = w - 2*cw;
 
 	while (Left > 0)
 	{
 		int BlockSize = Min(16, Left);
 
-		NOpenGL::QuickDrawRect(Start, y, Start + BlockSize, y + h, c.u0 + sw, c.v0, c.u0 + sw + BlockSize, c.v1);
+		NOpenGL::QuickDrawRect(Start, y, Start + BlockSize, y + h, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v1);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -258,45 +259,110 @@ void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubCompon
 // Name:		DrawTiledComponentV
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubComponenet, int x, int y, int h) const
+void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubComponent, int x, int y, int h) const
 {
-	DrawTiledComponentV(pComponent, iSubComponenet, ivec2(x, y), h);
+	DrawTiledComponentV(pComponent, iSubComponent, ivec2(x, y), h);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTiledComponentV
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubComponenet, const ivec2 &Position, int h) const
+void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubComponent, const ivec2 &Position, int h) const
 {
 	if (!pComponent)
 		return;
 
-	const CSkinComponent::CComponent &c = pComponent->GetSubComponenet( iSubComponenet );
+	const CSkinComponent::CComponent &c = pComponent->GetSubComponent( iSubComponent );
 
 	int x = Position.x;
 	int y = Position.y;
 	int w = c.GetWidth();
-	int sh = pComponent->m_TileVOffset;
+	int ch = pComponent->m_TileVOffset;
 
 	// Start and end parts
-	if (sh)
+	if (ch)
 	{
-		NOpenGL::QuickDrawRect(x, y, x + w, y + sh, c.u0, c.v0, c.u1, c.v0 + sh);
-		NOpenGL::QuickDrawRect(x, y + h - sh, x + w, y + h, c.u0, c.v1 - sh, c.u1, c.v1);
+		NOpenGL::QuickDrawRect(x, y, x + w, y + ch, c.u0, c.v0, c.u1, c.v0 + ch);
+		NOpenGL::QuickDrawRect(x, y + h - ch, x + w, y + h, c.u0, c.v1 - ch, c.u1, c.v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
-	int Start = y + sh;
-	int Left = h - 2*sh;
+	int Start = y + ch;
+	int Left = h - 2*ch;
 
 	while (Left > 0)
 	{
 		int BlockSize = Min(16, Left);
 
-		NOpenGL::QuickDrawRect(x, Start, x + w, Start + BlockSize, c.u0, c.v0 + sh, c.u1, c.v0 + sh + BlockSize);
+		NOpenGL::QuickDrawRect(x, Start, x + w, Start + BlockSize, c.u0, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
 
 		Left -= BlockSize;
 		Start += BlockSize;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawTiledComponent
+// Description: None
+// ----------------------------------------------------------------
+void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubComponent, const ivec2 &Position, const ivec2 &Size) const
+{
+	if (!pComponent)
+		return;
+
+	const CSkinComponent::CComponent &c = pComponent->GetSubComponent( iSubComponent );
+
+	int x = Position.x;
+	int y = Position.y;
+	int w = Size.x;
+	int h = Size.y;
+	int cw = pComponent->m_TileHOffset;
+	int ch = pComponent->m_TileVOffset;
+
+	// Start and end parts
+	if (cw && ch)
+	{
+		NOpenGL::QuickDrawRect(x, y, x + cw, y + ch, c.u0, c.v0, c.u0 + cw, c.v0 + ch);
+		NOpenGL::QuickDrawRect(x + w - cw, y, x + w, y + ch, c.u1 - cw, c.v0, c.u1, c.v0 + ch);
+
+		NOpenGL::QuickDrawRect(x, y + h - ch, x + cw, y + h, c.u0, c.v1 - ch, c.u0 + cw, c.v1);
+		NOpenGL::QuickDrawRect(x + w - cw, y + h - ch, x + w, y + h, c.u1 - cw, c.v1 - ch, c.u1, c.v1);
+	}
+
+	// Horizontal tile
+	{
+		int Start = x + cw;
+		int Left = w - 2*cw;
+		int MaxBlockSize = c.u1 - c.u0 - 2*cw;
+
+		while (Left > 0)
+		{
+			int BlockSize = Min(MaxBlockSize, Left);
+
+			NOpenGL::QuickDrawRect(Start, y, Start + BlockSize, y + ch, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v0 + ch);
+			NOpenGL::QuickDrawRect(Start, y + h - ch, Start + BlockSize, y + h, c.u0 + cw, c.v1 - ch, c.u0 + cw + BlockSize, c.v1);
+
+			Left -= BlockSize;
+			Start += BlockSize;
+		}
+	}
+
+	// Vertical tile
+	{
+		int Start = y + ch;
+		int Left = h - 2*ch;
+		int MaxBlockSize = c.v1 - c.v0 - 2*ch;
+
+		while (Left > 0)
+		{
+			int BlockSize = Min(MaxBlockSize, Left);
+
+			NOpenGL::QuickDrawRect(x, Start, x + cw, Start + BlockSize, c.u0, c.v0 + ch, c.u0 + cw, c.v0 + ch + BlockSize);
+			NOpenGL::QuickDrawRect(x + w - cw, Start, x + w, Start + BlockSize, c.u1 - cw, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
+
+			Left -= BlockSize;
+			Start += BlockSize;
+		}
 	}
 }

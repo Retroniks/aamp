@@ -22,6 +22,13 @@ namespace NMath
 		CAABB(const vec3 &Min, const vec3 &Max);
 		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
+		const vec3&		GetCenter() const { return m_Center; }
+		const vec3&		GetExtent() const { return m_Extent; }
+		const vec3&		GetMin()	const { return m_Min; }
+		const vec3&		GetMax()	const { return m_Max; }
+
+		void			Displace(const vec3 &);
+
 		// Overlapping tests
 		bool			OverlapsPoint(const vec3 &Point) const;
 		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
@@ -34,10 +41,9 @@ namespace NMath
 		bool			EnclosesConvexPolygon(const class CConvexPolygon &Polygon) const;
 		bool			EnclosesAABB(const CAABB &AABB) const;
 
-	//private:
+	private:
 		vec3			m_Min;
 		vec3			m_Max;
-
 		vec3			m_Center;
 		vec3			m_Extent;
 	};

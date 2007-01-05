@@ -193,28 +193,8 @@ namespace NFramework
 		}
 
 	private:
-		//
 		void Resize(int NewLength)
 		{
-			/*
-			if (_NewLength <= 0)
-			{
-				Clear();
-			}
-			else if (_NewLength != m_Length)
-			{
-				T *pTempBuffer = new T [_NewLength];
-
-				int ToCopy = (_NewLength < m_Length ? _NewLength : m_Length);
-
-				for (int i = 0; i < ToCopy; i++)
-					pTempBuffer[i] = m_pData[i];
-
-				SafeArrayDelete(m_pData);
-				m_pData = pTempBuffer;
-				m_Length = _NewLength;
-			}
-			*/
 			Clear();
 
 			if (NewLength > 0)

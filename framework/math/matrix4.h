@@ -150,13 +150,15 @@ namespace NMath
 		}
 
 		//
-		void LoadIdentity()
+		TMatrix4<T> LoadIdentity()
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
 			k[2][0] = k[2][1] = k[2][3] = 0;
 			k[3][0] = k[3][1] = k[3][2] = 0;
 			k[0][0] = k[1][1] = k[2][2] = k[3][3] = 1;
+
+			return *this;
 		}
 
 		//
@@ -327,12 +329,8 @@ namespace NMath
 		TVector3<T> GetRow(int i)				const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
 		TVector3<T> GetColumn(int i)			const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
 
-		static TMatrix4 Identity;
-
 		T k[4][4];
 	};
-
-	template <typename T> TMatrix4<T> TMatrix4<T>::Identity(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1);
 }
 
 // GLSL Compatibility

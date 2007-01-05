@@ -8,6 +8,7 @@
 #include <framework/opengl/opengl.h>
 #include "skin.h"
 #include "gui.h"
+#include "components.h"
 
 using namespace NFramework;
 
@@ -15,16 +16,47 @@ using namespace NFramework;
 // Name:		PostEvent
 // Description: None
 // ----------------------------------------------------------------
-void CComponent::PostEvent(int Event, int32 Param)
+void CGUI::CComponent::PostEvent(int Event, int32 Param)
 {
-	m_pGUI->m_pEventCallback->OnGotEvent(m_ID, Event, Param);
+	if (m_pGUI && m_pGUI->m_pEventCallback)
+		m_pGUI->m_pEventCallback->OnGotEvent(m_ID, Event, Param);
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawHierarchy
+// Description: None
+// ----------------------------------------------------------------
+void CGUI::CComponent::DrawHierarchy(const CSkin &Skin)
+{
+	if (!m_Visible)
+		return;
+
+	Draw(Skin);
+
+	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
+		m_SubComponenets[i]->Draw(Skin);
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawTextHierarchy
+// Description: None
+// ----------------------------------------------------------------
+void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin)
+{
+	if (!m_Visible)
+		return;
+
+	DrawText(Skin);
+
+	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
+		m_SubComponenets[i]->DrawText(Skin);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawSubComponents
 // Description: None
 // ----------------------------------------------------------------
-void CComponent::DrawSubComponents(const CSkin &Skin)
+void CGUI::CComponent::DrawSubComponents(const CSkin &Skin)
 {
 	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
 		m_SubComponenets[i]->Draw(Skin);
@@ -70,7 +102,7 @@ bool CGUI::Initialize(CSkin &rSkin)
 // Name:		AddComponenet
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::AddComponenet(CComponent *pComponent)
+void CGUI::AddComponenet(CGUI::CComponent *pComponent)
 {
 	m_Components.InsertLast(pComponent);
 
@@ -82,12 +114,28 @@ void CGUI::AddComponenet(CComponent *pComponent)
 // Name:		LockComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::LockComponent(CComponent *pComponent)
+void CGUI::LockComponent(CGUI::CComponent *pComponent)
 {
 	if (!pComponent)
 		m_pLockedComponent = 0x0;
 	else if (pComponent->IsHot())
 		m_pLockedComponent = pComponent;
+}
+
+// ----------------------------------------------------------------
+// Name:		AddWindow
+// Description: None
+// ----------------------------------------------------------------
+CWindow* CGUI::AddWindow(const int8 *pText, int x, int y, int w, int h)
+{
+	CWindow *pWindow = new CWindow(pText, x, y, w, h);
+
+	m_Components.InsertLast(pWindow);
+
+	pWindow->SetGUI(this);
+	pWindow->Prepare();
+
+	return pWindow;
 }
 
 // ----------------------------------------------------------------
@@ -193,10 +241,10 @@ CHScrollBar* CGUI::AddHScrollBar(int x, int y, int w)
 void CGUI::Update()
 {
 	// Mouse
-	if (!(m_Flags & EFlag_LockMouseX))
+	if (!(m_Flags & FLAG_LOCK_MOUSE_X))
 		m_MousePosition.x += CInputKit::GetInstance().GetMouse().GetMovementX();
 
-	if (!(m_Flags & EFlag_LockMouseY))
+	if (!(m_Flags & FLAG_LOCK_MOUSE_Y))
 		m_MousePosition.y += CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	m_MousePosition.x = Clamp(m_MousePosition.x, 0, NOpenGL::GetScreenWidth());
@@ -218,7 +266,7 @@ void CGUI::Update()
 // Name:		UpdateComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::UpdateComponent(CComponent *pComponent)
+void CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 {
 	if (!pComponent->IsVisible())
 		return;
@@ -229,6 +277,7 @@ void CGUI::UpdateComponent(CComponent *pComponent)
 		{
 			pComponent->m_Hot = true;
 			pComponent->OnMouseEnter();
+			pComponent->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
 		// Mouse Down
@@ -249,6 +298,7 @@ void CGUI::UpdateComponent(CComponent *pComponent)
 		{
 			pComponent->m_Hot = false;
 			pComponent->OnMouseLeave();
+			pComponent->PostEvent(EVENT_MOUSE_LEAVE);
 		}
 	}
 
@@ -284,27 +334,30 @@ void CGUI::Draw()
 
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->m_Visible)
-			m_Components[i]->Draw(*m_pSkin);
+			m_Components[i]->DrawHierarchy(*m_pSkin);
 
 	m_pSkin->PerpareToPrint();
 	NOpenGL::SetColor(0, 0, 0);
 
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->m_Visible)
-			m_Components[i]->DrawText(*m_pSkin);
+			m_Components[i]->DrawTextHierarchy(*m_pSkin);
 
 	NOpenGL::SetColor(255, 255, 255);
-	m_pSkin->PerpareToDraw();
 
 	// Mouse Cursor
-	m_pSkin->DrawComponent(m_pMouseCursor, 0, m_MousePosition);
+	if (m_Flags & FLAG_SHOW_CURSOR)
+	{
+		m_pSkin->PerpareToDraw();
+		m_pSkin->DrawComponent(m_pMouseCursor, 0, m_MousePosition);
+	}
 }
 
 // ----------------------------------------------------------------
 // Name:		IsPointInside
 // Description: None
 // ----------------------------------------------------------------
-bool CComponent::IsPointInside(const ivec2 &p) const
+bool CGUI::CComponent::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;

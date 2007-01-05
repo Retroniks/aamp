@@ -33,6 +33,17 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 }
 
 // ----------------------------------------------------------------
+// Name:		Displace
+// Description: None
+// ----------------------------------------------------------------
+void CAABB::Displace(const vec3 &d)
+{
+	m_Min += d;
+	m_Max += d;
+	m_Center += d;
+}
+
+// ----------------------------------------------------------------
 // Name:		OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------

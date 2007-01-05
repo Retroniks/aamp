@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "gui.h"
+#include "components.h"
 
 using namespace NFramework;
 
@@ -119,7 +119,7 @@ void CHScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_CurValue = GetValueFromPoint(MousePosition.x - m_Position.x);
 
 		m_pGUI->LockComponent(this);
-		m_pGUI->RaiseFlag(CGUI::EFlag_LockMouseY);
+		m_pGUI->RaiseFlag(CGUI::FLAG_LOCK_MOUSE_Y);
 	}
 	else if (x < m_Size.x - 16)
 	{
@@ -136,7 +136,7 @@ void CHScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 			m_CurValue++;
 	}
 
-	PostEvent(CGUI::EEvent_Change, m_CurValue);
+	PostEvent(CGUI::EVENT_CHANGE, m_CurValue);
 }
 
 // ----------------------------------------------------------------
@@ -151,7 +151,7 @@ void CHScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 	m_ButtonStatus = 0;
 	
 	m_pGUI->LockComponent(0x0);
-	m_pGUI->ClearFlag(CGUI::EFlag_LockMouseY);
+	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_Y);
 }
 
 // ----------------------------------------------------------------
@@ -164,7 +164,7 @@ void CHScrollBar::OnMouseMove(const ivec2 &MousePosition)
 		return;
 
 	m_CurValue = GetValueFromPoint(MousePosition.x - m_Position.x);
-	PostEvent(CGUI::EEvent_Change, m_CurValue);
+	PostEvent(CGUI::EVENT_CHANGE, m_CurValue);
 }
 
 // ----------------------------------------------------------------
@@ -182,7 +182,7 @@ void CHScrollBar::OnMouseEnter()
 void CHScrollBar::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
-	m_pGUI->ClearFlag(CGUI::EFlag_LockMouseY);
+	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_Y);
 }
 
 
@@ -285,9 +285,9 @@ void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	{
 		m_ButtonStatus = 5;
 		m_CurValue = GetValueFromPoint(MousePosition.y - m_Position.y);
-		
+
 		m_pGUI->LockComponent(this);
-		m_pGUI->RaiseFlag(CGUI::EFlag_LockMouseX);
+		m_pGUI->RaiseFlag(CGUI::FLAG_LOCK_MOUSE_X);
 	}
 	else if (y < m_Size.y - 16)
 	{
@@ -304,7 +304,7 @@ void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 			m_CurValue++;
 	}
 
-	PostEvent(CGUI::EEvent_Change, m_CurValue);
+	PostEvent(CGUI::EVENT_CHANGE, m_CurValue);
 }
 
 // ----------------------------------------------------------------
@@ -317,7 +317,7 @@ void CVScrollBar::OnMouseMove(const ivec2 &MousePosition)
 		return;
 
 	m_CurValue = GetValueFromPoint(MousePosition.y - m_Position.y);
-	PostEvent(CGUI::EEvent_Change, m_CurValue);
+	PostEvent(CGUI::EVENT_CHANGE, m_CurValue);
 }
 
 // ----------------------------------------------------------------
@@ -332,7 +332,7 @@ void CVScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 	m_ButtonStatus = 0;
 
 	m_pGUI->LockComponent(0x0);
-	m_pGUI->ClearFlag(CGUI::EFlag_LockMouseX);
+	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_X);
 }
 
 // ----------------------------------------------------------------
@@ -350,6 +350,6 @@ void CVScrollBar::OnMouseEnter()
 void CVScrollBar::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
-	m_pGUI->ClearFlag(CGUI::EFlag_LockMouseX);
+	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_X);
 }
 

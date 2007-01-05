@@ -6,8 +6,8 @@
 
 #include <framework/func/string.h>
 #include <framework/opengl/opengl.h>
+#include "components.h"
 #include "skin.h"
-#include "gui.h"
 
 using namespace NFramework;
 
@@ -53,10 +53,7 @@ void CListView::Draw(const CSkin &Skin)
 {
 	int EdgeSize = m_pComponent->GetHeight(0);
 
-	Skin.DrawTiledComponentH(m_pComponent, 0, m_Position, m_Size.x);
-	Skin.DrawTiledComponentH(m_pComponent, 1, m_Position.x, m_Position.y + m_Size.y - EdgeSize, m_Size.x);
-	Skin.DrawTiledComponentV(m_pComponent, 2, m_Position, m_Size.y);
-	Skin.DrawTiledComponentV(m_pComponent, 3, m_Position.x  + m_Size.x - EdgeSize, m_Position.y, m_Size.y);
+	Skin.DrawTiledComponent(m_pComponent, 0, m_Position, m_Size);
 
 	int w = m_Size.x - 2*EdgeSize;
 	int h = m_Size.y - 2*EdgeSize;
@@ -130,7 +127,7 @@ void CListView::SetSelectedItem(int SelectedItem)
 	else
 		m_SelectedItem = -1;
 
-	PostEvent(CGUI::EEvent_Change, m_SelectedItem);
+	PostEvent(CGUI::EVENT_CHANGE, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -181,7 +178,7 @@ void CListView::RemoveItem(int Index)
 			if (m_SelectedItem >= m_Items.GetLength())
 			{
 				m_SelectedItem = 0;
-				PostEvent(CGUI::EEvent_Change, m_SelectedItem);
+				PostEvent(CGUI::EVENT_CHANGE, m_SelectedItem);
 			}
 		}
 	}
@@ -208,7 +205,7 @@ void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 		if (Item < m_Items.GetLength())
 		{
 			m_SelectedItem = Min(Item + m_pScroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGUI::EEvent_MouseClick, m_SelectedItem);
+			PostEvent(CGUI::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }
@@ -250,7 +247,7 @@ void CListView::OnMouseMove(const ivec2 &MousePosition)
 		if (Item < m_Items.GetLength())
 		{
 			m_SelectedItem = Min(Item + m_pScroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGUI::EEvent_MouseClick, m_SelectedItem);
+			PostEvent(CGUI::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }

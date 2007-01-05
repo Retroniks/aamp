@@ -20,6 +20,7 @@ namespace NMath
 	class TMatrix3
 	{
 	public:
+		//
 		TMatrix3()
 		{
 		}
@@ -92,12 +93,14 @@ namespace NMath
 		}
 
 		//
-		void LoadIdentity()
+		TMatrix3<T> LoadIdentity()
 		{
 			k[0][1] = k[0][2] = 0;
 			k[1][0] = k[1][2] = 0;
 			k[2][0] = k[2][1] = 0;
 			k[0][0] = k[1][1] = k[2][2] = 1;
+
+			return *this;
 		}
 
 		//
@@ -191,12 +194,8 @@ namespace NMath
 		TVector3<T> GetRow(int i)																const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
 		TVector3<T> GetColumn(int i)															const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
 
-		static TMatrix3 Identity;
-
 		T k[3][3];
 	};
-
-	template <typename T> TMatrix3<T> TMatrix3<T>::Identity(1,0,0, 0,1,0, 0,0,1);
 }
 
 // GLSL Compatibility

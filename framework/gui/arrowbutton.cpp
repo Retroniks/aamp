@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "gui.h"
+#include "components.h"
 
 using namespace NFramework;
 
@@ -63,12 +63,12 @@ void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 
 	if (x < 11)
 	{
-		PostEvent(CGUI::EEvent_MouseClick, Button ? 10 : 1);
+		PostEvent(CGUI::EVENT_MOUSE_CLICK, Button ? 10 : 1);
 		m_ButtonStatus = 1;
 	}
 	else
 	{
-		PostEvent(CGUI::EEvent_MouseClick, Button ? -10 : -1);
+		PostEvent(CGUI::EVENT_MOUSE_CLICK, Button ? -10 : -1);
 		m_ButtonStatus = 2;
 	}
 }

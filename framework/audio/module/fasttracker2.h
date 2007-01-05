@@ -102,7 +102,7 @@ public:
 		m_PatternRepeatStart = -1;
 		m_PatternRepeatCount = -1;
 
-		m_TriggPeriod = -1;
+		m_TrigPeriod = -1;
 
 		ResetInstrument();
 	}
@@ -340,9 +340,9 @@ public:
 				SetPeriod(Period);
 				SetPeriodAdd(0);
 				SetSample(m_pSample);
-				TriggSample();
+				TrigSample();
 
-				m_TriggPeriod = m_Period;
+				m_TrigPeriod = m_Period;
 			}
 		}
 
@@ -563,8 +563,8 @@ public:
 						case EFFECT_E_RETRIG:
 							if (EffectParam1 == 0)
 							{
-								SetPeriod(m_TriggPeriod);
-								TriggSample();
+								SetPeriod(m_TrigPeriod);
+								TrigSample();
 							}
 							break;
 
@@ -747,8 +747,8 @@ public:
 						case EFFECT_E_RETRIG:
 							if (EffectParam1 && Tick % EffectParam1 == 0)
 							{
-								SetPeriod(m_TriggPeriod);
-								TriggSample();
+								SetPeriod(m_TrigPeriod);
+								TrigSample();
 							}
 							break;
 
@@ -1348,7 +1348,7 @@ public:
 		if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
-		m_pMixerVoice->SetPosition(m_SampleOffset);
+		SetSamplePosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------
@@ -1376,8 +1376,8 @@ public:
 		{
 			m_MultiRetrigTick = 0;
 
-			SetPeriod(m_TriggPeriod);
-			TriggSample();
+			SetPeriod(m_TrigPeriod);
+			TrigSample();
 
 			if (m_MultiRetrigVol)
 			{
@@ -1499,7 +1499,7 @@ public:
 
 private:
 	// Effects
-	int16	m_TriggPeriod; // Remember the unaltred period (no portamento, etc). Used in retrigg
+	int16	m_TrigPeriod; // Remember the unaltred period (no portamento, etc). Used in reTrig
 
 	int16	m_PortaUpSpeed;
 	int16	m_PortaDownSpeed;

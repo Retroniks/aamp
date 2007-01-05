@@ -14,7 +14,7 @@
 namespace NFramework
 {
 	//
-	// Skin Componenet
+	// Skin Component
 	//
 	class CSkinComponent
 	{
@@ -38,7 +38,7 @@ namespace NFramework
 		int					GetNumParams()													const	{ return m_Params.GetLength(); }
 		int16				GetParam(int i)													const	{ return m_Params[i]; }
 		const CString&		GetName()														const	{ return m_Name; }
-		const CComponent&	GetSubComponenet(int i)											const	{ return m_SubComponents[i]; }
+		const CComponent&	GetSubComponent(int i)											const	{ return m_SubComponents[i]; }
 
 	private:
 		CString				m_Name;
@@ -61,12 +61,13 @@ namespace NFramework
 
 		bool				Load(NFoo::CInputStream &);
 
-		void				DrawComponent(const CSkinComponent *, int iSubComponenet, int x, int y) const;
-		void				DrawComponent(const CSkinComponent *, int iSubComponenet, const ivec2 &Position) const;
-		void				DrawTiledComponentH(const CSkinComponent *, int iSubComponenet, int x, int y, int Width) const;
-		void				DrawTiledComponentV(const CSkinComponent *, int iSubComponenet, int x, int u, int Height) const;
-		void				DrawTiledComponentH(const CSkinComponent *, int iSubComponenet, const ivec2 &Position, int Width) const;
-		void				DrawTiledComponentV(const CSkinComponent *, int iSubComponenet, const ivec2 &Position, int Height) const;
+		void				DrawComponent(const CSkinComponent *, int iSubComponent, int x, int y) const;
+		void				DrawComponent(const CSkinComponent *, int iSubComponent, const ivec2 &Position) const;
+		void				DrawTiledComponent(const CSkinComponent *, int iSubComponent, const ivec2 &Position, const ivec2 &Size) const;
+		void				DrawTiledComponentH(const CSkinComponent *, int iSubComponent, int x, int y, int Width) const;
+		void				DrawTiledComponentV(const CSkinComponent *, int iSubComponent, int x, int u, int Height) const;
+		void				DrawTiledComponentH(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Width) const;
+		void				DrawTiledComponentV(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Height) const;
 
 		CSkinComponent*		GetComponent(const int8 *pName);
 		const CBitmapFont&	GetFont()														const	{ return m_Font; }
@@ -75,7 +76,7 @@ namespace NFramework
 		void				PerpareToPrint()												const	{ m_Font.Bind(); }
 
 	protected:
-		bool				ReadComponenets(const class CConfigSection &);
+		bool				ReadComponents(const class CConfigNode &);
 
 		bool				m_Loaded;
 		CTexture			m_Skin;

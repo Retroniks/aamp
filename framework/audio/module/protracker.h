@@ -174,7 +174,7 @@ public:
 			if (!IsTonePortamento() && m_Period > 0)
 			{
 				SetSample(m_pSample);
-				TriggSample();
+				TrigSample();
 			}
 		}
 		else
@@ -229,7 +229,7 @@ public:
 			if (IsValidInstrument(m_iInstrument))
 			{
 				SetSample(m_pSample);
-				TriggSample();
+				TrigSample();
 			}
 		}
 
@@ -363,7 +363,7 @@ public:
 
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 == 0)
-							TriggSample();
+							TrigSample();
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -456,7 +456,7 @@ public:
 				{
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 && Tick % EffectParam1 == 0)
-							TriggSample();
+							TrigSample();
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -709,7 +709,7 @@ public:
 		if (m_SampleOffset >= m_pSample->m_DataLength)
 			StopSample();
 
-		m_pMixerVoice->SetPosition(m_SampleOffset);
+		SetSamplePosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------

@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <foo/base/base.h>
+#include <foo/base/string.h>
 #include <foo/func/filestream.h>
 #include <foo/func/memorystream.h>
 #include <framework/base/log.h>
@@ -449,8 +450,7 @@ CShaderParameter& CShader::RegisterParameter(const char *pName)
 	if (hParam == -1)
 		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n", pName);
 
-	m_Params.Insert(pName, CShaderParameter(hParam));
-
+	m_Params[pName] = CShaderParameter(hParam);
 	return m_Params[pName];
 }
 

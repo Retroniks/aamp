@@ -10,7 +10,7 @@
 #include <foo/base/base.h>
 #include <foo/func/pair.h>
 #include <framework/func/string.h>
-#include <framework/func/hash.h>
+#include <framework/func/hashmap.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 #include <framework/math/matrix3.h>
@@ -30,16 +30,16 @@ namespace NFramework
 		CShaderParameter() { }
 		CShaderParameter(intr Location) : m_Location(Location) { }
 
-		void				operator =(intr);
-		void				operator =(fp32);
-		void				operator =(const vec2 &);
-		void				operator =(const vec3 &);
-		void				operator =(const mat3 &);
-		void				operator =(const mat4 &);
+		void operator =(intr);
+		void operator =(fp32);
+		void operator =(const vec2 &);
+		void operator =(const vec3 &);
+		void operator =(const mat3 &);
+		void operator =(const mat4 &);
 		// ...
 
 	private:
-		intr				m_Location;
+		intr m_Location;
 	};
 
 	//
@@ -71,7 +71,7 @@ namespace NFramework
 		CShaderParameter&	RegisterParameter(const char *pName);
 		CShaderParameter&	operator[](const char *pParam);
 
-		bool				IsReady() { return m_Ready; }
+		bool				IsReady() const { return m_Ready; }
 
 	private:
 		void				ReadFile(NFoo::CInputStream &, const CString &, CString &, CString &);
@@ -83,7 +83,7 @@ namespace NFramework
 		uintr				m_hProgram;
 
 		TVector<CString>	m_Defines;
-		THash<const int8 *, CShaderParameter,128> m_Params;
+		THashMap<const char*, CShaderParameter> m_Params;
 	};
 }
 

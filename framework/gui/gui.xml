@@ -7,6 +7,7 @@
 			<file name="gui.cpp"/>
 			<file name="skin.h"/>
 			<file name="skin.cpp"/>
+			<file name="components.h"/>			
 			<file name="button.cpp"/>
 			<file name="arrowbutton.cpp"/>
 			<file name="listview.cpp"/>
@@ -18,6 +19,7 @@
 	<set name="sourcefiles">
 		<file name="gui.cpp"/>
 		<file name="skin.cpp"/>
+		<file name="window.cpp"/>
 		<file name="button.cpp"/>
 		<file name="arrowbutton.cpp"/>
 		<file name="listview.cpp"/>

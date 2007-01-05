@@ -27,7 +27,6 @@ void CModule::CChannel::Initialize(CModule *pModule, CMixerVoice *pChannel)
 // ----------------------------------------------------------------
 void CModule::CChannel::Reset()
 {
-	m_pMixerVoice->SetVolume(0);
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
 	m_pInstrument	= 0x0;
@@ -42,6 +41,8 @@ void CModule::CChannel::Reset()
 
 	if (m_pModule->m_Flags & FLAG_RESET_PAN)
 		m_Pan = 128;
+
+	m_pMixerVoice->SetVolume(0);
 
 	OnReset();
 }
@@ -69,6 +70,37 @@ void CModule::CChannel::SetSample(CSample *pSample)
 	m_pMixerVoice->SetPlayMode(pSample->m_PlayMode);
 	m_pMixerVoice->SetLoopStart(pSample->m_LoopStart);
 	m_pMixerVoice->SetLoopEnd(pSample->m_LoopEnd);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetSamplePosition
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::SetSamplePosition(int Position)
+{
+	m_pMixerVoice->SetPosition(Position);
+}
+
+// ----------------------------------------------------------------
+// Name:		TrigSample
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::TrigSample()
+{
+	if (m_pMixerVoice->GetData(0))
+	{
+		m_pMixerVoice->ResetPosition();
+		m_pMixerVoice->Enable();
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		StopSample
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CChannel::StopSample()
+{
+	m_pMixerVoice->Disable();
 }
 
 // ----------------------------------------------------------------
@@ -123,28 +155,6 @@ void CModule::CChannel::SetPan(int Pan)
 }
 
 // ----------------------------------------------------------------
-// Name:		TriggSample
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::TriggSample()
-{
-	if (m_pMixerVoice->GetData(0))
-	{
-		m_pMixerVoice->ResetPosition();
-		m_pMixerVoice->Enable();
-	}
-}
-
-// ----------------------------------------------------------------
-// Name:		StopSample
-// Description: None
-// ----------------------------------------------------------------
-void CModule::CChannel::StopSample()
-{
-	m_pMixerVoice->Disable();
-}
-
-// ----------------------------------------------------------------
 // Name:		ApplyMixerChanges
 // Description: None
 // ----------------------------------------------------------------
@@ -185,37 +195,6 @@ void CModule::CChannel::ApplyMixerChanges()
 
 	m_Changes = 0;
 }			
-
-// ----------------------------------------------------------------
-// Name:		ProcessNote
-// Description: None
-// ----------------------------------------------------------------
-/*
-void CModule::CChannel::ProcessNote(const CNote &Note)
-{
-	int16 Period = 0;
-
-	// Instrument number
-	if (m_Note.m_iInstrument != -1)
-		OnInstrumentNumber();
-
-	// Note number
-	if (m_Note.m_Note != -1 && m_Note.m_Note != NOTE_KEYOFF && m_iInstrument != -1)
-	{
-		m_NoteNumber = Note.m_Note;
-		Period = OnNote();
-	}
-
-	// Handle Key Off
-	if (IsKeyOff())
-		HandleKeyOff();
-	else if (m_Note.m_iInstrument != -1)
-		ResetInstrument();
-
-	// Effects
-	OnNewRow(Note, Period);
-}
-*/
 
 // ----------------------------------------------------------------
 // Name:		ResetPatternRepeat

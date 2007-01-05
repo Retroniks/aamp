@@ -31,6 +31,8 @@
 			<file name="func/list.h"/>
 			<file name="func/map.h"/>
 			<file name="func/hash.h"/>
+			<file name="func/hash.cpp"/>
+			<file name="func/hashmap.h"/>
 			<file name="func/string.h"/>
 			<file name="func/string.cpp"/>
 			<file name="func/stringio.h"/>
@@ -78,6 +80,7 @@
 	<set name="sourcefiles">
        	<file name="base/log.cpp"/>
 
+		<file name="func/hash.cpp"/>
 	    <file name="func/camera.cpp"/>
         <file name="func/config.cpp"/>
 		<file name="func/bitmapfont.cpp"/>

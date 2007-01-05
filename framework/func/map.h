@@ -4,20 +4,19 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef __MAP_H__
-#define __MAP_H__
+#ifndef FRAMEWORK_MAP
+#define FRAMEWORK_MAP
 
 #include <framework/base/base.h>
 #include <framework/func/vector.h>
 
-//
-// NFramework
-//
+#error buggy
+
 namespace NFramework
 {
 
 	//
-	// TMap
+	// Map container
 	//
 	template <typename TKEY,typename TVALUE>
 	class TMap

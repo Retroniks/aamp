@@ -181,14 +181,9 @@ namespace NFramework
 			void						Initialize(CModule *pModule, CMixerVoice *pVoice);
 			void						Reset();
 			void						ResetPatternRepeat();
-
-			// State changes
-			void						ReportChange(int b)											{ m_Changes |= b; }
 			void						ApplyMixerChanges();
-
-			void						TriggSample();
 			void						StopSample();
-			void						SetPan(int);
+			void						SetPan(int); // Need to be public as some modules has to set a default pan
 
 			bool						IsPlaying()											const	{ return m_pMixerVoice->IsEnabled(); }
 			CMixerVoice*				GetMixerVoice()										const	{ return m_pMixerVoice; }
@@ -200,6 +195,10 @@ namespace NFramework
 				CHANGE_VOLUME			= 0x2,
 				CHANGE_PAN				= 0x4
 			};
+
+			void						SetSample(CSample *);		// Assign sample parameters to channel
+			void						SetSamplePosition(int);
+			void						TrigSample();
 
 			void						SetPeriod(int);
 			void						SetPeriodAdd(int);
@@ -218,16 +217,14 @@ namespace NFramework
 			int							GetModuleSpeed()									const	{ return m_pModule->m_Speed; }		
 			int							GetModuleTick()										const	{ return m_pModule->m_Tick; }		
 
+			void						ReportChange(int b)											{ m_Changes |= b; }
 			bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }
 			bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
-
-			void						SetSample(CSample *);		// Assign sample parameters to channel
 
 			// Flags
 			bool						m_Muted;
 
 			CModule*					m_pModule;					// Pointer to module
-			CMixerVoice*				m_pMixerVoice;				// Pointer to a internal channel
 			uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
 
 			CNote						m_Note;						// Current note
@@ -248,6 +245,9 @@ namespace NFramework
 
 			int16						m_PatternRepeatStart;
 			int16						m_PatternRepeatCount;
+
+		private:
+			CMixerVoice*				m_pMixerVoice;				// Pointer to a internal channel
 		};
 
 		friend class					CChannel;

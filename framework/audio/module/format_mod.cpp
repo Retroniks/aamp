@@ -271,7 +271,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		rStream.ReadBE<uint32>();
 
 	// Read pattern data
-	int NotesPerPattern = m_Channels.GetLength() * 64;
+	int NotesPerPattern = NumChannels * 64;
 
 	for (int i = 0; i < m_Patterns.GetLength(); i++)
 	{

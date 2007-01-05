@@ -463,7 +463,6 @@ void NOpenGL::QuickLoadPickMatrix(int x, int y, int w, int h)
 	glGetIntegerv(GL_VIEWPORT, Viewport);
 
 	glMatrixMode(GL_PROJECTION);	
-	glPushMatrix();
 	glLoadIdentity();
 	gluPickMatrix(x, Viewport[3] - y, w, h, Viewport);
 	glMultMatrixf(ProjMatrix);

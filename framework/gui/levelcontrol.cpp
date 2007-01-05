@@ -6,7 +6,7 @@
 
 #include <framework/input/inputkit.h>
 #include <framework/opengl/opengl.h>
-#include "gui.h"
+#include "components.h"
 
 using namespace NFramework;
 
@@ -98,7 +98,7 @@ void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	m_pGUI->RaiseFlag(CGUI::EFlag_LockMouseX | CGUI::EFlag_LockMouseY);
+	m_pGUI->RaiseFlag(CGUI::FLAG_LOCK_MOUSE_X | CGUI::FLAG_LOCK_MOUSE_Y);
 	m_ButtonStatus = 1;
 }
 
@@ -108,7 +108,7 @@ void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_pGUI->ClearFlag(CGUI::EFlag_LockMouseX | CGUI::EFlag_LockMouseY);
+	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_X | CGUI::FLAG_LOCK_MOUSE_Y);
 
 	if (Button != 0)
 		return;

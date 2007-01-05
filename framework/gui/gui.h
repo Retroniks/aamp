@@ -1,87 +1,42 @@
 // ----------------------------------------------------------------
-// File: gui.h
+// File: components.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI
-#define FRAMEWORK_GUI
+#ifndef FRAMEWORK_GUI_COMPONENTS
+#define FRAMEWORK_GUI_COMPONENTS
 
-#include <framework/func/string.h>
-#include <framework/math/vector2.h>
-#include <framework/math/vector3.h>
-#include "skin.h"
+#include "gui.h"
 
 namespace NFramework
 {
 	//
-	// Event Callback Target
+	// Window
 	//
-	class CEventCallback
+	class CWindow : public CGUI::CComponent
 	{
 	public:
-		virtual void OnGotEvent(int From, int Event, int32 Param) pure;
-	};
+		CWindow();
+		CWindow(const int8 *pTitle, int x, int y, int w, int h);
+		virtual ~CWindow() { }
 
-	//
-	// Widget
-	//
-	class CComponent
-	{
-		friend class		CGUI;
-
-	public:
-		CComponent() : m_Visible(true), m_Hot(false), m_ID(-1), m_pComponent(0x0) { }
-		virtual ~CComponent()	{ }
-
-		virtual void			Prepare()															{ }
-		virtual void 			Draw(const CSkin &) pure;
-		virtual void 			DrawText(const CSkin &)												{ }
-
-		// Events
-		virtual void 			OnMouseDown(const ivec2 &, int)										{ }
-		virtual void 			OnMouseUp(const ivec2 &, int)										{ }
-		virtual void 			OnMouseMove(const ivec2 &)											{ }
-		virtual void 			OnMouseEnter()														{ }
-		virtual void 			OnMouseLeave()														{ }
-
-		//
-		void					AddComponent(CComponent *pComponent)								{ m_SubComponenets.InsertLast(pComponent); }
-
-		void					SetID(int ID)														{ m_ID = ID; }
-		void					SetGUI(CGUI *pGUI)													{ m_pGUI = pGUI; }
-		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
-		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
-		void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }
-
-		CSkinComponent*			GetSkinComponent()													{ return m_pComponent; }
-
-		bool					IsHot()														const	{ return m_Hot; }
-		bool					IsVisible()													const	{ return m_Visible; }
-		bool					IsPointInside(const ivec2 &p)								const;
+		void					Prepare();
+		void					Draw(const CSkin &);
+		void					DrawText(const CSkin &);
 
 	protected:
-		void					DrawSubComponents(const CSkin &);
-		void					PostEvent(int Event, int32 Param);
-
-		CGUI*					m_pGUI;
-		CSkinComponent*			m_pComponent;
-
-		int16					m_ID;
-		ivec2					m_Position;
-		ivec2					m_Size;
-		ubvec3					m_TextColor;
-
-		TVector<CComponent*>	m_SubComponenets;
-
-		bool					m_Hot;
-		bool					m_Visible;
+		void					OnMouseDown(const ivec2 &, int);
+		void					OnMouseUp(const ivec2 &, int);
+		void					OnMouseMove(const ivec2 &);
+		
+		const int8*				m_pTitle;
 	};
 
 	//
 	// Button
 	//
-	class CButton : public CComponent
+	class CButton : public CGUI::CComponent
 	{
 	public:
 		CButton();
@@ -123,7 +78,7 @@ namespace NFramework
 	//
 	// Arrow Button
 	//
-	class CArrowButton : public CComponent
+	class CArrowButton : public CGUI::CComponent
 	{
 	public:
 		CArrowButton();
@@ -144,7 +99,7 @@ namespace NFramework
 	//
 	// Level Control
 	//
-	class CLevelControl : public CComponent
+	class CLevelControl : public CGUI::CComponent
 	{
 	public:
 		CLevelControl();
@@ -175,7 +130,7 @@ namespace NFramework
 	//
 	// Scroll Bar
 	//
-	class CScrollBar : public CComponent
+	class CScrollBar : public CGUI::CComponent
 	{
 	public:
 		CScrollBar();
@@ -238,7 +193,7 @@ namespace NFramework
 	//
 	// List View
 	//
-	class CListView : public CComponent
+	class CListView : public CGUI::CComponent
 	{
 	public:
 		class IItemList
@@ -274,61 +229,6 @@ namespace NFramework
 
 		TVector<CString>		m_Items;
 		CVScrollBar*			m_pScroll;
-	};
-
-	//
-	// GUI
-	//
-	class CGUI
-	{
-	public:
-		enum
-		{
-			EFlag_LockMouseX	= 1,
-			EFlag_LockMouseY	= 2,
-
-			EEvent_MouseClick	= 0,
-			EEvent_Change
-		};
-
-		CGUI();
-		~CGUI();
-
-		bool					Initialize(CSkin &);
-
-		void					Draw();
-		void					Update();
-
-		void					AddComponenet(CComponent *);
-		void					LockComponent(CComponent *);
-
-		CButton*				AddButton(const int8 *pText, int x, int y, int w);
-		CSwitchButton*			AddSwitchButton(const int8 *pText, int x, int y, int w);
-		CArrowButton*			AddArrowButton(int x, int y);
-		CListView*				AddListView(int x, int y, int w, int h);
-		CVScrollBar*			AddVScrollBar(int x, int y, int h);
-		CHScrollBar*			AddHScrollBar(int x, int y, int w);
-
-		void					RaiseFlag(int Flag)													{ m_Flags |= Flag; }
-		void					ClearFlag(int Flag)													{ m_Flags &= ~Flag; }
-		void					SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
-		CSkin*					GetSkin()															{ return m_pSkin; }
-
-		CEventCallback*			m_pEventCallback;
-
-	private:
-		void					UpdateComponent(CComponent *);
-		void					UpdateLockedComponent();
-
-		uint8					m_Flags;
-
-		CSkin*					m_pSkin;
-		CSkinComponent*			m_pMouseCursor;
-		CComponent*				m_pLockedComponent;
-
-		ivec2					m_MousePosition;
-		ivec2					m_OldMousePosition;
-		TVector<CComponent*>	m_Components;
 	};
 }
 

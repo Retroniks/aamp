@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/opengl/opengl.h>
-#include "gui.h"
+#include "components.h"
 
 using namespace NFramework;
 
