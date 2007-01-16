@@ -18,7 +18,7 @@ namespace NMath
 	class CAABB
 	{
 	public:
-		CAABB() { }
+		CAABB();
 		CAABB(const vec3 &Min, const vec3 &Max);
 		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
@@ -27,7 +27,9 @@ namespace NMath
 		const vec3&		GetMin()	const { return m_Min; }
 		const vec3&		GetMax()	const { return m_Max; }
 
+		void			Union(const CAABB &);
 		void			Displace(const vec3 &);
+		void			Render() const;
 
 		// Overlapping tests
 		bool			OverlapsPoint(const vec3 &Point) const;

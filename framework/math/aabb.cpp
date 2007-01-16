@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/opengl/vertexbuffer.h>
 #include "convexpolygon.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -11,6 +12,14 @@
 #include "ray.h"
 
 using namespace NMath;
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CAABB::CAABB()
+{
+}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -30,6 +39,30 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 {
 	m_Min = m_Center - m_Extent;
 	m_Max = m_Center + m_Extent;
+}
+
+// ----------------------------------------------------------------
+// Name:		Union
+// Description: None
+// ----------------------------------------------------------------
+void NMath::CAABB::Union(const CAABB &a)
+{
+	if (m_Min.x > a.m_Min.x)
+		m_Min.x = a.m_Min.x;
+	if (m_Min.y > a.m_Min.y)
+		m_Min.y = a.m_Min.y;
+	if (m_Min.z > a.m_Min.z)
+		m_Min.z = a.m_Min.z;
+
+	if (m_Max.x < a.m_Max.x)
+		m_Max.x = a.m_Max.x;
+	if (m_Max.y < a.m_Max.y)
+		m_Max.y = a.m_Max.y;
+	if (m_Max.z < a.m_Max.z)
+		m_Max.z = a.m_Max.z;
+
+	m_Center = (m_Min + m_Max) * 0.5f;
+	m_Extent = m_Max - m_Center;
 }
 
 // ----------------------------------------------------------------
@@ -315,4 +348,36 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 	fp32 r = Sphere.GetRadius();
 
 	return d <= r*r;
+}
+
+// ----------------------------------------------------------------
+// Name:		Render
+// Description: None
+// ----------------------------------------------------------------
+void NMath::CAABB::Render() const
+{
+	vec3 aVertices[] = {
+		vec3(m_Min.x, m_Min.y, m_Min.z),
+		vec3(m_Max.x, m_Min.y, m_Min.z),
+		vec3(m_Max.x, m_Min.y, m_Max.z),
+		vec3(m_Min.x, m_Min.y, m_Max.z),
+		vec3(m_Min.x, m_Max.y, m_Min.z),
+		vec3(m_Max.x, m_Max.y, m_Min.z),
+		vec3(m_Max.x, m_Max.y, m_Max.z),
+		vec3(m_Min.x, m_Max.y, m_Max.z)
+	};
+
+	const uint16 aIndices[] = {
+		0,1, 1,2, 2,3, 3,0,
+		4,5, 5,6, 6,7, 7,4,
+		0,4, 1,5, 2,6, 3,7
+	};
+
+	CVertexArray vb;
+
+	vb.SetMode(CVertexArray::EMode_Indexed);
+	vb.SetPrimitive(CVertexArray::EPrimitive_Lines);
+	vb.SetVertexArray((const fp32 *)aVertices, 3);
+	vb.SetIndexArray(aIndices, sizeof aIndices / sizeof *aIndices);
+	vb.RenderNoAttributes();
 }

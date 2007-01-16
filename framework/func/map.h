@@ -10,8 +10,6 @@
 #include <framework/base/base.h>
 #include <framework/func/vector.h>
 
-#error buggy
-
 namespace NFramework
 {
 
@@ -33,25 +31,67 @@ namespace NFramework
 		};
 
 	public:
-		void Insert(const TKEY &_Key,const TVALUE &_Value)
+		TVALUE& operator [] (const TKEY &Key)
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Value > _Value)
+				if (m_Elements[i].m_Key == Key)
+					return m_Elements[i].m_Value;
+
+			m_Elements.InsertLast(TPair<TKEY, TVALUE>(Key, TVALUE()));
+			return m_Elements.GetLast().m_Value;
+
+			/*
+			int iStart = 0;
+			int iEnd = m_Elements.GetLength() - 1;
+			int iMiddle = m_Elements.GetLength() >> 1;
+
+			while (iEnd != iStart)
+			{
+				if (_Key == m_Elements[iStart].m_Key)
+					return m_Elements[iStart].m_Value;
+				else if (_Key == m_Elements[iEnd].m_Key)
+					return m_Elements[iEnd].m_Value;
+				else if (_Key == m_Elements[iMiddle].m_Key)
+					return m_Elements[iMiddle].m_Value;
+				// Left side
+				else if (_Key < m_Elements[iMiddle].m_Key)
 				{
-					// Insert here
-					return;
+					iEnd = iMiddle;
+					iMiddle = (iStart + iEnd) >> 1;
+				}
+				// Right side
+				else if (_Key > m_Elements[iMiddle].m_Key)
+				{
+					iStart = iMiddle;
+					iMiddle = (iStart + iEnd) >> 1;
+				}
+			}
+
+			throw EException_InvalidArgument;
+			*/
+		}
+
+		bool GetValue(const TKEY &Key, TVALUE &rValue)
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+				{
+					rValue = m_Elements[i].m_Value;
+					return true;
 				}
 
-			m_Elements.InsertLast(TPair<TKEY,TVALUE>(_Key,_Value));
-		}
-		
-		void Clear()
-		{
-			m_Elements.Clear();
+			return false;
 		}
 
-		bool Exists(const TKEY &_Key)
+		bool IsKeyUsed(const TKEY &Key)
 		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+					return true;
+
+			return false;
+
+			/*
 			if (m_Elements.IsEmpty())
 				return false;
 
@@ -82,41 +122,29 @@ namespace NFramework
 			}
 
 			return false;
+			*/
 		}
 
-		TVALUE& operator [](const TKEY &_Key)
+		void Clear()
 		{
-			int iStart = 0;
-			int iEnd = m_Elements.GetLength() - 1;
-			int iMiddle = m_Elements.GetLength() >> 1;
+			m_Elements.Clear();
+		}
 
-			while (iEnd != iStart)
-			{
-				if (_Key == m_Elements[iStart].m_Key)
-					return m_Elements[iStart].m_Value;
-				else if (_Key == m_Elements[iEnd].m_Key)
-					return m_Elements[iEnd].m_Value;
-				else if (_Key == m_Elements[iMiddle].m_Key)
-					return m_Elements[iMiddle].m_Value;
-				// Left side
-				else if (_Key < m_Elements[iMiddle].m_Key)
-				{
-					iEnd = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
-				// Right side
-				else if (_Key > m_Elements[iMiddle].m_Key)
-				{
-					iStart = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
-			}
+		void DeleteAndClear()
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				SafeDelete(m_Elements[i].m_Value);
 
-			throw EException_InvalidArgument;
+			m_Elements.Clear();
+		}
+
+		int GetLength() const
+		{
+			return m_Elements.GetLength();
 		}
 
 	private:
-		TVector< TPair<TKEY,TVALUE> > m_Elements;
+		TVector< TPair<TKEY, TVALUE> > m_Elements;
 	};
 
 }

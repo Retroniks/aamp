@@ -57,13 +57,15 @@ namespace NFramework
 		~CFramebuffer();
 
 		bool		Create(int Target, int Width, int Height);
-		bool		AddColorBuffer(int Format, int MinFilter, int MagFilter, int Wrap);
+		bool		AddColorTexture(int Format, int MinFilter, int MagFilter, int Wrap);
+		bool		AddDepthTexture(int Bits);
 		bool		AddDepthBuffer(int Bits);
 		bool		Destroy();
 
 		void		Bind();
-		void		BindTexture(int i = 0);
-		void		BindTextureToUnit(int Unit, int i = 0);
+		void		BindColorTexture(int i = 0);
+		void		BindColorTextureToUnit(int Unit, int i = 0);
+		void		BindDepthTexture();
 		void		Release();
 
 		void		SetDrawBuffer(int i);
@@ -82,7 +84,8 @@ namespace NFramework
 		int16		m_Height;
 
 		uintr		m_hFrameBuffer;
-		uintr		m_hColorBuffer[16];
+		uintr		m_hColorTextures[16];
+		uintr		m_hDepthTexture;
 		uintr		m_hDepthBuffer;
 		uintr		m_hStencilBuffer;
 	};
