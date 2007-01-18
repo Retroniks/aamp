@@ -191,7 +191,12 @@ namespace NOpenGL
 
 	// Error
 	#define CheckError() CheckErrorInternal(__FILE__, __LINE__)
-	bool	CheckErrorInternal(const int8 *pFile, int Line);
+
+#ifdef FOO_MODE_DEBUG
+	bool CheckErrorInternal(const int8 *pFile, int Line);
+#else
+	inline bool	CheckErrorInternal(const int8 *pFile, int Line) { return true; }
+#endif
 }
 
 #endif

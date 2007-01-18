@@ -46,6 +46,7 @@ namespace NMath
 
 		// Operations
 		T				Dot(const TVector3 &a)												const	{ return x * a.x + y * a.y + z * a.z; }
+		TVector3		Cross(const TVector3 &v)											const	{ return TVector3(y*v.z - z*v.y, z*v.x - x*v.z, x*v.y - y*v.x); }
 		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T				Sum()																const	{ return x + y + z; }
@@ -53,9 +54,6 @@ namespace NMath
 		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
 		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
-
-		template <typename TO>
-		TVector3<TO> CastTo() const { return TVector3<TO>(x, y, z); }
 
 		const TVector3& Normalize()
 		{

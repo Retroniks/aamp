@@ -8,7 +8,7 @@
 #include <foo/func/random.h>
 
 #include <framework/base/log.h>
-#include "matrix4.h"
+#include "mat4.h"
 #include "matrix3.h"
 #include "math.h"
 

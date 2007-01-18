@@ -14,7 +14,7 @@
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 #include <framework/math/matrix3.h>
-#include <framework/math/matrix4.h>
+#include <framework/math/mat4.h>
 
 namespace NFoo { class CInputStream; }
 

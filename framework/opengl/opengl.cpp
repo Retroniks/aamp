@@ -245,34 +245,38 @@ void NOpenGL::Flush()
 	glFlush();
 }
 
+#ifdef FOO_MODE_DEBUG
 // ----------------------------------------------------------------
 // Name:		CheckErrorInternal
 // Description: None
 // ----------------------------------------------------------------
 bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 {
-	int Error = glGetError();
+	int Error;
 
-	if (Error == GL_NO_ERROR)
-		return false;
-
-	CLog::Write("%s(%i) : OpenGL error ", pFile, Line);
-
-	switch (Error)
+	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		case GL_INVALID_ENUM:		CLog::Write("'GL_INVALID_ENUM'");		break;
-		case GL_INVALID_VALUE:		CLog::Write("'GL_INVALID_VALUE'");		break;
-		case GL_INVALID_OPERATION:	CLog::Write("'GL_INVALID_OPERATION'");	break;
-		case GL_STACK_OVERFLOW:		CLog::Write("'GL_STACK_OVERFLOW'");		break;
-		case GL_STACK_UNDERFLOW:	CLog::Write("'GL_STACK_UNDERFLOW'");	break;
-		case GL_OUT_OF_MEMORY:		CLog::Write("'GL_OUT_OF_MEMORY'");		break;
-		default:					CLog::Write("UNKOWN ERROR (FIXME)");	break;
-	};
+		CLog::Write("%s\n", pFile);
+		CLog::Write("\t(%i) : OpenGL error ", Line);
 
-	CLog::Write(" catched\n");
+		switch (Error)
+		{
+			case GL_INVALID_ENUM:							CLog::Write("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							CLog::Write("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						CLog::Write("'GL_INVALID_OPERATION'"); break;
+			case GL_STACK_OVERFLOW:							CLog::Write("'GL_STACK_OVERFLOW'"); break;
+			case GL_STACK_UNDERFLOW:						CLog::Write("'GL_STACK_UNDERFLOW'"); break;
+			case GL_OUT_OF_MEMORY:							CLog::Write("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		CLog::Write("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
+			default:										CLog::Write("UNKNOWN ERROR (FIXME)"); break;
+		};
+
+		CLog::Write(" catched\n");
+	}
 
 	return true;
 }
+#endif
 
 // ----------------------------------------------------------------
 // Name:		CheckExtension

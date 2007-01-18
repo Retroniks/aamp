@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: matrix4.h
+// File: mat4.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_MATRIX4
-#define FRAMEWORK_MATH_MATRIX4
+#ifndef FRAMEWORK_MATH_MAT4
+#define FRAMEWORK_MATH_MAT4
 
 #include <foo/base/base.h>
 #include <foo/base/math.h>
@@ -13,22 +13,21 @@
 #include "vector4.h"
 #include "matrix3.h"
 
-namespace NMath
-{
+//namespace NMath
+//{
 	//
-	// 4x4 Matrix
+	// 4x4 fp32 matrix
 	//
-	template <typename T>
-	class TMatrix4
+	class mat4
 	{
 	public:
 		//
-		TMatrix4()
+		mat4()
 		{
 		}
 
 		//
-		TMatrix4(T k00, T k01, T k02, T k03, T k10, T k11, T k12, T k13, T k20, T k21, T k22, T k23, T k30, T k31, T k32, T k33)
+		mat4(fp32 k00, fp32 k01, fp32 k02, fp32 k03, fp32 k10, fp32 k11, fp32 k12, fp32 k13, fp32 k20, fp32 k21, fp32 k22, fp32 k23, fp32 k30, fp32 k31, fp32 k32, fp32 k33)
 		{
 			k[0][0] = k00; k[1][0] = k01; k[2][0] = k02; k[3][0] = k03;
 			k[0][1] = k10; k[1][1] = k11; k[2][1] = k12; k[3][1] = k13;
@@ -37,7 +36,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix4(const T *pMatrix)
+		mat4(const fp32 *pMatrix)
 		{
 			int i = 0;
 
@@ -47,13 +46,13 @@ namespace NMath
 		}
 
 		//
-		TMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+		mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 		{
 			LoadEuler(AngleX, AngleY, AngleZ);
 		}
 
 		//
-		explicit TMatrix4(const TMatrix3<T> &M)
+		explicit mat4(const mat3 &M)
 		{
 			for (int y = 0; y < 3; y++)
 				for (int x = 0; x < 3; x++)
@@ -65,7 +64,7 @@ namespace NMath
 
 		//
 		/*
-		TMatrix4(const TVector3<T> &Row0, const TVector3<T> &Row1, const TVector3<T> &Row2)
+		mat4(const vec3 &Row0, const vec3 &Row1, const vec3 &Row2)
 		{
 			k[0][0] = Row0.x; k[0][1] = Row0.y; k[0][2] = Row0.z; k[0][3] = 0;
 			k[1][0] = Row1.x; k[1][1] = Row1.y; k[1][2] = Row1.z; k[1][3] = 0;
@@ -75,43 +74,43 @@ namespace NMath
 		*/
 
 		//
-		TVector3<T> operator *(const TVector3<T> &v) const
+		vec3 operator *(const vec3 &v) const
 		{
-			return TVector3<T>(	v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
-								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
-								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+			return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
+						v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
+						v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
 		}
 
 		//
-		TVector4<T> operator *(const TVector4<T> &v) const
+		vec4 operator *(const vec4 &v) const
 		{
-			return TVector4<T>( v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
-								v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
-								v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
-								v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
+			return vec4(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
+						v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
+						v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
+						v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
 		}
 
 		//
-		friend TVector3<T> operator *(const TVector3<T> &v, const TMatrix4<T> &m)
+		friend vec3 operator *(const vec3 &v, const mat4 &m)
 		{
-			return TVector3<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
-								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
-								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
+			return vec3(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
+						v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
+						v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
 		}
 
 		//
-		friend TVector4<T> operator *(const TVector4<T> &v, const TMatrix4<T> &m)
+		friend vec4 operator *(const vec4 &v, const mat4 &m)
 		{
-			return TVector4<T>(	v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
-								v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
-								v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + v.w*m.k[2][3],
-								v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
+			return vec4(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
+						v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
+						v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + v.w*m.k[2][3],
+						v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
 		}
 
 		//
-		TMatrix4 operator *(const TMatrix4 &Matrix) const
+		mat4 operator *(const mat4 &Matrix) const
 		{
-			TMatrix4 Result;
+			mat4 Result;
 
 			for (int32 i = 0; i < 4; i++)
 				for (int32 j = 0; j < 4; j++)
@@ -126,21 +125,21 @@ namespace NMath
 		}
 
 		//
-		T* operator [](int i)
+		fp32* operator [](int i)
 		{
 			return k[i];
 		}
 
 		//
-		const T* operator [](int i) const
+		const fp32* operator [](int i) const
 		{
 			return k[i];
 		}
 
 		//
-		TMatrix3<T> To3x3() const
+		mat3 GetMat3() const
 		{
-			TMatrix3<T> M;
+			mat3 M;
 
 			for (int y = 0; y < 3; y++)
 				for (int x = 0; x < 3; x++)
@@ -150,7 +149,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix4<T> LoadIdentity()
+		mat4 LoadIdentity()
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -170,7 +169,7 @@ namespace NMath
 		}
 
 		//
-		void LoadTranslate(T x, T y, T z)
+		void LoadTranslate(fp32 x, fp32 y, fp32 z)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -183,7 +182,7 @@ namespace NMath
 		}
 
 		//
-		void LoadTranslate(const TVector3<T> &v)
+		void LoadTranslate(const vec3 &v)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -196,7 +195,7 @@ namespace NMath
 		}
 
 		//
-		void LoadScale(T x, T y, T z)
+		void LoadScale(fp32 x, fp32 y, fp32 z)
 		{
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -210,10 +209,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateX(T Angle)
+		void LoadRotateX(fp32 Angle)
 		{
-			T sina = (T)NFoo::sin(Angle);
-			T cosa = (T)NFoo::cos(Angle);
+			fp32 sina = (fp32)NFoo::sin(Angle);
+			fp32 cosa = (fp32)NFoo::cos(Angle);
 
 			k[0][1] = k[0][2] = k[0][3] = 0;
 			k[1][0] = k[1][3] = 0;
@@ -226,10 +225,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateY(T Angle)
+		void LoadRotateY(fp32 Angle)
 		{
-			T sina = (T)NFoo::sin(Angle);
-			T cosa = (T)NFoo::cos(Angle);
+			fp32 sina = (fp32)NFoo::sin(Angle);
+			fp32 cosa = (fp32)NFoo::cos(Angle);
 
 			k[0][1] = k[0][3] = 0;
 			k[1][0] = k[1][2] = k[1][3] = 0;
@@ -242,10 +241,10 @@ namespace NMath
 		}
 
 		//
-		void LoadRotateZ(T Angle)
+		void LoadRotateZ(fp32 Angle)
 		{
-			T sina = (T)NFoo::sin(Angle);
-			T cosa = (T)NFoo::cos(Angle);
+			fp32 sina = (fp32)NFoo::sin(Angle);
+			fp32 cosa = (fp32)NFoo::cos(Angle);
 
 			k[0][2] = k[0][3] = 0;
 			k[1][2] = k[1][3] = 0;
@@ -258,64 +257,64 @@ namespace NMath
 		}
 
 		//
-		void Translate(T x, T y, T z)
+		void Translate(fp32 x, fp32 y, fp32 z)
 		{
 			// FIXME
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadTranslate(x, y, z);
 
 			*this = M * *this;
 		}
 
 		//
-		void Translate(const TVector3<T> &v)
+		void Translate(const vec3 &v)
 		{
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadTranslate(v);
 
 			*this = M * *this;
 		}
 
 		//
-		void Scale(T x, T y, T z)
+		void Scale(fp32 x, fp32 y, fp32 z)
 		{
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadScale(x ,y, z);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateX(T Angle)
+		void RotateX(fp32 Angle)
 		{
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadRotateX(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateY(T Angle)
+		void RotateY(fp32 Angle)
 		{
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadRotateY(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		void RotateZ(T Angle)
+		void RotateZ(fp32 Angle)
 		{
-			TMatrix4<T> M;
+			mat4 M;
 			M.LoadRotateZ(Angle);
 
 			*this = M * *this;
 		}
 
 		//
-		TMatrix4 GetTranspose() const
+		mat4 GetTranspose() const
 		{
-			TMatrix4 Result;
+			mat4 Result;
 
 			for (int i = 0; i < 4; i++)
 				for (int j = 0; j < 4; j++)
@@ -324,16 +323,22 @@ namespace NMath
 			return Result;
 		}
 
-		T*			GetPointer()						{ return &k[0][0]; }
-		const T*	GetPointer()				const	{ return &k[0][0]; }
-		TVector3<T> GetRow(int i)				const	{ return TVector3<T>(k[i][0], k[i][1], k[i][2]);	}
-		TVector3<T> GetColumn(int i)			const	{ return TVector3<T>(k[0][i], k[1][i], k[2][i]);	}
+		//
+		void		LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up);
 
-		T k[4][4];
+		void		SetRight(const vec3 &v)							{ k[0][0] = v.x; k[1][0] = v.y; k[2][0] = v.z; }
+		void		SetUp(const vec3 &v)							{ k[0][1] = v.x; k[1][1] = v.y; k[2][1] = v.z; }
+		void		SetView(const vec3 &v)							{ k[0][2] = v.x; k[1][2] = v.y; k[2][2] = v.z; }
+		void		SetTranslation(const vec3 &v)					{ k[3][0] = v.x; k[3][1] = v.y; k[3][2] = v.z; }
+
+		fp32*		GetPointer()									{ return &k[0][0]; }
+		const fp32*	GetPointer()							const	{ return &k[0][0]; }
+
+		fp32 k[4][4];
 	};
-}
+//}
 
 // GLSL Compatibility
-typedef NMath::TMatrix4<fp32>	mat4;
+//typedef NMath::mat4<fp32>	mat4;
 
 #endif

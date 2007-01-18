@@ -41,6 +41,8 @@ bool CFramebuffer::CheckStatus()
 
 	int Status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
 
+	Assert(Status == GL_FRAMEBUFFER_COMPLETE_EXT);
+
 	if (Status == GL_FRAMEBUFFER_COMPLETE_EXT)
 		return true;
 	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
@@ -93,12 +95,12 @@ bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinFilter);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagFilter);
 	glBindTexture(GL_TEXTURE_2D, 0);
-
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT+i, GL_TEXTURE_2D, m_hColorTextures[i], 0);
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
 	if (!CheckStatus())
 		return false;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
 	return true;
 }
@@ -121,23 +123,35 @@ bool CFramebuffer::AddDepthTexture(int Bits)
 
 	glGenTextures(1, &m_hDepthTexture);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT16, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+	glTexImage2D(GL_TEXTURE_2D, 0, DepthFormat, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE_ARB, GL_LUMINANCE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_NONE);
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC_ARB, GL_NONE);
-
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, m_hDepthTexture, 0);
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	if (!HasColorTexture())
+	{
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+	}
 
 	if (!CheckStatus())
 		return false;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	if (!HasColorTexture())
+	{
+		glDrawBuffer(GL_BACK);
+		glReadBuffer(GL_BACK);
+	}
+
+	CheckError();
 
 	return true;
 }
@@ -163,10 +177,10 @@ bool CFramebuffer::AddDepthBuffer(int Bits)
 	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, DepthFormat, m_Width, m_Height);
 	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-
 	if (!CheckStatus())
 		return false;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
 	return true;
 }
@@ -204,6 +218,14 @@ void CFramebuffer::Bind()
 	glViewport(0, 0, m_Width, m_Height);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
+
+	if (!HasColorTexture())
+	{
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+	}
+
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -212,8 +234,17 @@ void CFramebuffer::Bind()
 // ----------------------------------------------------------------
 void CFramebuffer::Release()
 {
+	NOpenGL::CheckError();
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 	NOpenGL::RestoreViewport();
+
+	if (!HasColorTexture())
+	{
+		glDrawBuffer(GL_BACK);
+		glReadBuffer(GL_BACK);
+	}
+
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -223,6 +254,7 @@ void CFramebuffer::Release()
 void CFramebuffer::BindColorTexture(int i)
 {
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -234,6 +266,7 @@ void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
 	glActiveTextureARB(GL_TEXTURE0);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -243,6 +276,7 @@ void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
 void CFramebuffer::BindDepthTexture()
 {
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
+	NOpenGL::CheckError();
 }
 
 // ----------------------------------------------------------------

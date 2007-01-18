@@ -52,7 +52,8 @@
 	        <file name="math/vector3.h"/>
 	        <file name="math/vector4.h"/>
 	        <file name="math/matrix3.h"/>
-	        <file name="math/matrix4.h"/>
+	        <file name="math/mat4.h"/>
+	        <file name="math/mat4.cpp"/>
 	        <file name="math/quaternion.h"/>
 	        <file name="math/spline.h"/>
 	        <file name="math/aabb.h"/>
@@ -92,6 +93,7 @@
 		<file name="func/normalcubemap.cpp"/>
 		<file name="func/resourceserver.cpp"/>
 
+		<file name="math/mat4.cpp"/>
 		<file name="math/math.cpp"/>
 		<file name="math/aabb.cpp"/>
         <file name="math/plane.cpp"/>

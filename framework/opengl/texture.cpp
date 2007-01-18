@@ -277,8 +277,7 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // ----------------------------------------------------------------
 void CTexture::Release()
 {
-	if (NOpenGL::CheckError())
-		NFoo::DebugBreak();
+	NOpenGL::CheckError();
 
 	if (m_hTexture)
 		glDeleteTextures(1, &m_hTexture);

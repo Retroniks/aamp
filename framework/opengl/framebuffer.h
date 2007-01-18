@@ -72,6 +72,9 @@ namespace NFramework
 		void		SetReadBuffer(int i);
 
 		bool		IsReady()			const	{ return m_Ready; }
+		bool		HasColorTexture()	const	{ return m_hColorTextures[0] != 0; }
+		bool		HasDepthTexture()	const	{ return m_hDepthTexture != 0; }
+		bool		HasDepthBuffer()	const	{ return m_hDepthBuffer != 0; }
 		int16		GetWidth()			const	{ return m_Width; }
 		int16		GetHeight()			const	{ return m_Height; }
 
