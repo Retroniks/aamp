@@ -102,19 +102,19 @@ namespace NMath
 		}
 
 		//
-		TQuaternion Conjugate() const
-		{
-			return TQuaternion(-x, -y, -z, w);
-		}
-		
-		//
 		T Dot(const TQuaternion &q) const
 		{
 			return x*q.x + y*q.y + z*q.z + w*q.w;
 		}
 
 		//
-		T Magnitude() const
+		TQuaternion GetConjugate() const
+		{
+			return TQuaternion(-x, -y, -z, w);
+		}
+
+		//
+		T GetMagnitude() const
 		{
 			return NFoo::sqrt(x*x + y*y + z*z + w*w);
 		}
@@ -147,7 +147,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix3<T> ToMatrix() const
+		TMatrix3<T> GetMatrix() const
 		{
 			T xx = x * x;
 			T xy = x * y;
