@@ -26,12 +26,12 @@
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
-		<outputdir>{path.output.objs}/</outputdir>
+		<outputdir>{path.output.objs}/framework/opengl/</outputdir>
 	</cxx>
 
 	<link name="lib.opengl">
 		<input>objfiles</input>
-		<output>{path.output.libs}/opengl.lib</output>
+		<output>{path.output.libs}/framework/opengl.lib</output>
 		<type>library</type>
 	</link>
 

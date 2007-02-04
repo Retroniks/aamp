@@ -104,14 +104,13 @@ namespace NOpenGL
 	void	MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
 	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
 	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
-	void	MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top);
-	void	MultBiasMatrix();
+	void	MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 
 	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
 	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
 	void	QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
 	void	QuickLoadOrthoProjection();
-	void	QuickLoadOrthoProjection(fp32 x, fp32 y, fp32 w, fp32 h);
+	void	QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 	void	QuickLoadPickMatrix(int x, int y, int w, int h);
 
 	// States
@@ -160,6 +159,9 @@ namespace NOpenGL
 	void	SetPolygonMode(int Mode);
 	void	SetViewport(int x, int y, int w, int h);
 	void	RestoreViewport();
+
+	void	EnablePolygonOffset(float Factor, float Unit);
+	void	DisablePolygonOffset();
 
 	void	EnableScissorTest(int x0, int y0, int x1, int y1);
 	void	DisableScissorTest();

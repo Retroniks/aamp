@@ -29,12 +29,12 @@
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
-		<outputdir>{path.output.objs}/gui/</outputdir>
+		<outputdir>{path.output.objs}/framework/gui/</outputdir>
 	</cxx>
 
 	<link name="lib.gui">
 		<input>objfiles</input>
-		<output>{path.output.libs}/gui.lib</output>
+		<output>{path.output.libs}/framework/gui.lib</output>
 		<type>library</type>
 	</link>
 

@@ -10,11 +10,10 @@
 #include <foo/base/base.h>
 #include <foo/base/math.h>
 #include "vector3.h"
-#include "matrix3.h"
+#include "mat3.h"
 
 namespace NMath
 {
-
 	//
 	// Quaternion
 	//
@@ -131,7 +130,7 @@ namespace NMath
 		//
 		void Normalize()
 		{
-			fp32 InvMag = 1 / Magnitude();
+			fp32 InvMag = 1 / GetMagnitude();
 			x *= InvMag;
 			y *= InvMag;
 			z *= InvMag;
@@ -147,7 +146,7 @@ namespace NMath
 		}
 
 		//
-		TMatrix3<T> GetMatrix() const
+		mat3 GetMatrix() const
 		{
 			T xx = x * x;
 			T xy = x * y;
@@ -159,7 +158,7 @@ namespace NMath
 			T zz = z * z;
 			T zw = z * w;
 
-			TMatrix3<T> M;
+			mat3 M;
 
 			M.k[0][0] = 1 - 2 * ( yy + zz );
 			M.k[1][0] =     2 * ( xy - zw );
@@ -231,7 +230,6 @@ namespace NMath
 		result.z = scale0 * from.z + scale1 * to.z; 
 		result.w = scale0 * from.w + scale1 * to.w; 
 	}
-
 }
 
 typedef NMath::TQuaternion<fp32> quat;

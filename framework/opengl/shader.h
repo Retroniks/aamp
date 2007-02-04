@@ -13,8 +13,9 @@
 #include <framework/func/hashmap.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
-#include <framework/math/matrix3.h>
-#include <framework/math/mat4.h>
+
+class mat3;
+class mat4;
 
 namespace NFoo { class CInputStream; }
 

@@ -19,8 +19,14 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CCamera::CCamera()
 {
-	m_Up = vec3(0,1,0);
-	SetViewVector(vec3(1,0,0));
+	SetUp(vec3(0,1,0));
+	SetViewVector(vec3(0,0,-1));
+
+	SetFOV(90);
+	SetNearClip(1);
+	SetFarClip(1000);
+
+	m_UseInfProjection = false;
 }
 
 // ----------------------------------------------------------------
@@ -32,12 +38,24 @@ CCamera::~CCamera()
 }
 
 // ----------------------------------------------------------------
-// Name:		Apply
+// Name:		ApplyTransform
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::Apply() const
+void CCamera::ApplyTransform() const
 {
 	NOpenGL::LookAt(m_Position, m_Position + m_View, m_Up);
+}
+
+// ----------------------------------------------------------------
+// Name:		ApplyProjection
+// Description: None
+// ----------------------------------------------------------------
+void CCamera::ApplyProjection() const
+{
+	if (m_UseInfProjection)
+		NOpenGL::QuickLoadInfPerspectiveProjection(m_FOV, m_NearClip);
+	else
+		NOpenGL::QuickLoadPerspectiveProjection(m_FOV, m_NearClip, m_FarClip);
 }
 
 // ----------------------------------------------------------------
@@ -141,4 +159,47 @@ void CCamera::SetViewByMouse(float MouseSens)
 	m_View.x = CosYaw * CosPitch;
 	m_View.y = SinPitch;
 	m_View.z = SinYaw * CosPitch;
+}
+
+// ----------------------------------------------------------------
+// Name:		ComputeFrustumCorners
+// Description: None
+// ----------------------------------------------------------------
+void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect, fp32 Scale) const
+{
+	vec3 z = m_View;
+	vec3 x = z.Cross(m_Up); x.Normalize();
+	vec3 y = x.Cross(z);
+
+	fp32 tanfov = NFoo::tan(NMath::DegToRad(m_FOV) * 0.5f);
+
+	fp32 NearPlaneHeight = tanfov * Near;
+	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
+
+	fp32 FarPlaneHeight = tanfov * Far;
+	fp32 FarPlaneWidth = FarPlaneHeight * Aspect;
+
+	vec3 vNearPlaneCenter = m_Position + z * Near;
+	vec3 vFarPlaneCenter = m_Position + z * Far;
+
+	pPoints[0] = vec3(vNearPlaneCenter - x*NearPlaneWidth - y*NearPlaneHeight);
+	pPoints[1] = vec3(vNearPlaneCenter - x*NearPlaneWidth + y*NearPlaneHeight);
+	pPoints[2] = vec3(vNearPlaneCenter + x*NearPlaneWidth + y*NearPlaneHeight);
+	pPoints[3] = vec3(vNearPlaneCenter + x*NearPlaneWidth - y*NearPlaneHeight);
+
+	pPoints[4] = vec3(vFarPlaneCenter - x*FarPlaneWidth - y*FarPlaneHeight);
+	pPoints[5] = vec3(vFarPlaneCenter - x*FarPlaneWidth + y*FarPlaneHeight);
+	pPoints[6] = vec3(vFarPlaneCenter + x*FarPlaneWidth + y*FarPlaneHeight);
+	pPoints[7] = vec3(vFarPlaneCenter + x*FarPlaneWidth - y*FarPlaneHeight);
+
+	/*
+	vec3 Center(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < 8; i++) 
+		Center += pPoints[i];
+
+	Center /= 8.0f;
+
+	for (int i = 0; i < 8; i++) 
+		pPoints[i] += (pPoints[i] - Center) * (Scale - 1.0f);
+	*/
 }

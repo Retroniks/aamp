@@ -15,17 +15,17 @@
 	<file name="touch.cpp"/>
 	<cxx name="touchobj">
 		<input>touch.cpp</input>
-		<outputdir>{path.output.objs}/input/</outputdir>
+		<outputdir>{path.output.objs}/framework/input/</outputdir>
 	</cxx>
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
-		<outputdir>{path.output.objs}/input/</outputdir>
+		<outputdir>{path.output.objs}/framework/input/</outputdir>
 	</cxx>
 
 	<link name="lib.input">
 		<input>objfiles</input>
-		<output>{path.output.libs}/input.lib</output>
+		<output>{path.output.libs}/framework/input.lib</output>
 		<type>library</type>
 	</link>
 

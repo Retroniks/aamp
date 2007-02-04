@@ -77,17 +77,17 @@
 	<file name="touch.cpp"/>
 	<cxx name="touchobj">
 		<input>touch.cpp</input>
-		<outputdir>{path.output.objs}/audio/</outputdir>
+		<outputdir>{path.output.objs}/framework/audio/</outputdir>
 	</cxx>
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
-		<outputdir>{path.output.objs}/audio/</outputdir>
+		<outputdir>{path.output.objs}/framework/audio/</outputdir>
 	</cxx>
 
 	<link name="lib.audio">
 		<input>objfiles</input>
-		<output>{path.output.libs}/audio.lib</output>
+		<output>{path.output.libs}/framework/audio.lib</output>
 		<type>library</type>
 	</link>
 

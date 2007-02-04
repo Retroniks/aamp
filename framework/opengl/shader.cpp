@@ -11,6 +11,8 @@
 #include <framework/base/log.h>
 #include <framework/func/string.h>
 #include <framework/func/stringio.h>
+#include <framework/math/mat3.h>
+#include <framework/math/mat4.h>
 #include "shader.h"
 
 using namespace NFramework;

@@ -34,22 +34,6 @@ namespace
 		0, 0, -2, 0
 	};
 
-	const fp32 g_BiasMatrix[4][4] = 
-	{
-		0.5f,	0,		0,		0,
-		0,		0.5f,	0,		0,
-		0,		0,		0.5f,	0,
-		0.5f,	0.5f,	0.5f,	1.0f
-
-		/*
-
-		0.5f,	0,		0,		0.5f,
-		0,		0.5f,	0,		0.5f,
-		0,		0,		0.5f,	0.5f,
-		0,		0,		0,		1.0f
-		*/
-	};
-
 	// Useful OpenGL States
 	const struct SOpenGLState
 	{
@@ -380,18 +364,10 @@ void NOpenGL::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspe
 // Name:		MultOrthoProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
+void NOpenGL::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
 {
-	gluOrtho2D(left, right, bottom, top);
-}
-
-// ----------------------------------------------------------------
-// Name:		MultBiasMatrix
-// Description: None
-// ----------------------------------------------------------------
-void NOpenGL::MultBiasMatrix()
-{
-	glMultMatrixf((const fp32*)g_BiasMatrix);
+	glOrtho(left, right, bottom, top, near, far);
+	CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -446,11 +422,11 @@ void NOpenGL::QuickLoadOrthoProjection()
 // Name:		QuickLoadOrthoProjection
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top)
+void NOpenGL::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultOrthoProjection(left, right, bottom, top);
+	MultOrthoProjection(left, right, bottom, top, near, far);
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -727,6 +703,9 @@ void NOpenGL::DisableBlend()									{ glDisable(GL_BLEND); }
 void NOpenGL::SetPointSize(fp32 Size)							{ glPointSize(Size); }
 void NOpenGL::SetLineWidth(fp32 Size)							{ glLineWidth(Size); }
 void NOpenGL::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
+
+void NOpenGL::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
+void NOpenGL::DisablePolygonOffset()							{ glDisable(GL_POLYGON_OFFSET_FILL); }
 
 void NOpenGL::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, g_Height-y1, x1-x0, y1-y0); }
 void NOpenGL::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }

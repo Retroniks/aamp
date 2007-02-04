@@ -9,7 +9,7 @@
 
 #include <framework/base/log.h>
 #include "mat4.h"
-#include "matrix3.h"
+#include "mat3.h"
 #include "math.h"
 
 using namespace NMath;

@@ -38,17 +38,17 @@
 	<file name="touch.cpp"/>
 	<cxx name="touchobj">
 		<input>touch.cpp</input>
-		<outputdir>{path.output.objs}/module/</outputdir>
+		<outputdir>{path.output.objs}/framework/audio/module/</outputdir>
 	</cxx>
 
 	<cxx name="objfiles">
 		<input>sourcefiles</input>
-		<outputdir>{path.output.objs}/module/</outputdir>
+		<outputdir>{path.output.objs}/framework/audio/module/</outputdir>
 	</cxx>
 
 	<link name="lib.module">
 		<input>objfiles</input>
-		<output>{path.output.libs}/module.lib</output>
+		<output>{path.output.libs}/framework/audio/module/module.lib</output>
 		<type>library</type>
 	</link>
 

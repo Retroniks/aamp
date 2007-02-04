@@ -1,9 +1,10 @@
 // ----------------------------------------------------------------
-// File: mat4.h
+// File: mat4.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <foo/base/memory.h>
 #include "mat4.h"
 
 mat4::mat4()
@@ -24,11 +25,20 @@ mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 	LoadEuler(AngleX, AngleY, AngleZ);
 }
 
-mat4::mat4(const mat3 &M)
+
+mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
+{
+	LoadIdentity();
+	SetXAxis(X);
+	SetYAxis(Y);
+	SetZAxis(Z);
+}
+
+mat4::mat4(const mat3 &m)
 {
 	for (int y = 0; y < 3; y++)
 		for (int x = 0; x < 3; x++)
-			k[y][x] = M.k[y][x];
+			k[y][x] = m.k[y][x];
 
 	k[3][0] = k[3][1] = k[3][2] = k[2][3] = k[1][3] = k[0][3] = 0;
 	k[3][3] = 1;
@@ -36,9 +46,9 @@ mat4::mat4(const mat3 &M)
 
 vec3 mat4::operator *(const vec3 &v) const
 {
-	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
-				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
-				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
+				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
+				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
 }
 
 vec4 mat4::operator *(const vec4 &v) const
@@ -64,20 +74,25 @@ vec4 operator *(const vec4 &v, const mat4 &m)
 				v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
 }
 
-mat4 mat4::operator *(const mat4 &Matrix) const
+mat4 mat4::operator *(const mat4 &m) const
 {
 	mat4 Result;
 
-	for (int32 i = 0; i < 4; i++)
-		for (int32 j = 0; j < 4; j++)
+	for (int i = 0; i < 4; i++)
+		for (int j = 0; j < 4; j++)
 		{
 			Result.k[i][j] = 0;
 
-			for (int32 a = 0; a < 4; a++)
-				Result.k[i][j] += k[a][j] * Matrix.k[i][a];
+			for (int a = 0; a < 4; a++)
+				Result.k[i][j] += k[a][j] * m.k[i][a];
 		}
 
 	return Result;
+}
+
+void mat4::operator *=(const mat4 &m)
+{
+	*this = *this * m;
 }
 
 fp32* mat4::operator [](int i)
@@ -92,13 +107,19 @@ const fp32* mat4::operator [](int i) const
 
 mat3 mat4::GetMat3() const
 {
-	mat3 M;
+	mat3 m;
 
 	for (int y = 0; y < 3; y++)
 		for (int x = 0; x < 3; x++)
-			M.k[x][y] = k[x][y];
+			m.k[x][y] = k[x][y];
 
-	return M;
+	return m;
+}
+
+const mat4& mat4::LoadZero()
+{
+	NFoo::MemorySet(k, 0, sizeof(k));
+	return *this;
 }
 
 const mat4& mat4::LoadIdentity()
@@ -175,50 +196,50 @@ void mat4::LoadRotateZ(fp32 Angle)
 
 void mat4::Translate(fp32 x, fp32 y, fp32 z)
 {
-	mat4 M;
-	M.LoadTranslate(x, y, z);
+	mat4 m;
+	m.LoadTranslate(x, y, z);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 void mat4::Translate(const vec3 &v)
 {
-	mat4 M;
-	M.LoadTranslate(v);
+	mat4 m;
+	m.LoadTranslate(v);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 void mat4::Scale(fp32 x, fp32 y, fp32 z)
 {
-	mat4 M;
-	M.LoadScale(x ,y, z);
+	mat4 m;
+	m.LoadScale(x ,y, z);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 void mat4::RotateX(fp32 Angle)
 {
-	mat4 M;
-	M.LoadRotateX(Angle);
+	mat4 m;
+	m.LoadRotateX(Angle);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 void mat4::RotateY(fp32 Angle)
 {
-	mat4 M;
-	M.LoadRotateY(Angle);
+	mat4 m;
+	m.LoadRotateY(Angle);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 void mat4::RotateZ(fp32 Angle)
 {
-	mat4 M;
-	M.LoadRotateZ(Angle);
+	mat4 m;
+	m.LoadRotateZ(Angle);
 
-	*this = *this * M;
+	*this = *this * m;
 }
 
 mat4 mat4::GetTranspose() const
@@ -232,7 +253,7 @@ mat4 mat4::GetTranspose() const
 	return Result;
 }
 
-void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
+void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
 	vec3 z = View;
 	vec3 x = z.Cross(Up); x.Normalize();
@@ -242,5 +263,27 @@ void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 	SetXAxis(x);
 	SetYAxis(y);
 	SetZAxis(-z);
+}
+
+void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
+{
+	LookAt(View, Up);
 	Translate(-Position);
+}
+
+void mat4::LoadOrthoProjection( fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax )
+{
+	NFoo::MemorySet(k, 0, sizeof(k));
+
+	fp32 invxdelta = 1.0f / (xmax - xmin);
+	fp32 invydelta = 1.0f / (ymax - ymin);
+	fp32 invzdelta = 1.0f / (zmax - zmin);
+
+	k[0][0] = 2*invxdelta;
+	k[1][1] = 2*invydelta;
+	k[2][2] = -2*invzdelta;
+	k[3][3] = 1.0f;
+	k[3][0] = -(xmax + xmin) * invxdelta;
+	k[3][1] = -(ymax + ymin) * invydelta;
+	k[3][2] = -(zmax + zmin) * invzdelta;
 }

@@ -21,27 +21,43 @@ namespace NFramework
 		CCamera();
 		~CCamera();
 
-		void					Apply() const;
+		void			ApplyTransform() const;
+		void			ApplyProjection() const;
 
-		void					Displace(const vec3 &);
-		void					SetPosition(const vec3 &);
-		void					SetViewPoint(const vec3 &);
-		void					SetViewVector(const vec3 &);
-		void					SetViewByMouse(float);
+		void			Displace(const vec3 &);
+		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect, fp32 Scale = 1.0f) const;
 
-		void					SetUp(const vec3 &_Up)									{ m_Up = _Up; }
-		const vec3&				GetPosition()									const	{ return m_Position; }
-		const vec3&				GetViewVector()									const	{ return m_View; }
-		const vec3&				GetUpVector()									const	{ return m_Up; }
-		fp32					GetHAngle()										const	{ return m_HAngle; }
-		fp32					GetVAngle()										const	{ return m_VAngle; }
+		void			SetPosition(const vec3 &);
+		void			SetViewPoint(const vec3 &);
+		void			SetViewVector(const vec3 &);
+		void			SetViewByMouse(float);
+
+		void			SetUp(const vec3 &v)									{ m_Up = v; }
+		void			SetFOV(fp32 v)											{ m_FOV = v; }
+		void			SetFarClip(fp32 v)										{ m_FarClip = v; }
+		void			SetNearClip(fp32 v)										{ m_NearClip = v; }
+		void			SetUseInfProjection(bool b)								{ m_UseInfProjection = b; }
+
+		const vec3&		GetPosition()									const	{ return m_Position; }
+		const vec3&		GetViewVector()									const	{ return m_View; }
+		const vec3&		GetUpVector()									const	{ return m_Up; }
+		fp32			GetFOV()										const	{ return m_FOV; }
+		fp32			GetNearClip()									const	{ return m_NearClip; }
+		fp32			GetFarClip()									const	{ return m_FarClip; }
 
 	protected:
-		vec3					m_Position;
-		vec3					m_View;
-		vec3					m_Up;
-		fp32					m_HAngle;
-		fp32					m_VAngle;
+		// Projection
+		bool			m_UseInfProjection;
+		fp32			m_FOV;
+		fp32			m_FarClip;
+		fp32			m_NearClip;
+
+		// View
+		vec3			m_Position;
+		vec3			m_View;
+		vec3			m_Up;
+		fp32			m_HAngle;
+		fp32			m_VAngle;
 	};
 
 }
