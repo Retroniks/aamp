@@ -399,7 +399,7 @@ bool CTexture::SendImage2D(uintr Target, const NFoo::CImage &Image, bool GenMipm
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
+bool CTexture::SendImage2D(uintr Target, const void *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
 {
 	Bind();
 
@@ -420,7 +420,7 @@ bool CTexture::SendImage2D(uintr Target, const uint8 *pData, int Width, int Heig
 // Name:		SendImage3D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage3D(uintr Target, const uint8 *pData, int Width, int Height, int Depth, int InternalFormat)
+bool CTexture::SendImage3D(uintr Target, const void *pData, int Width, int Height, int Depth, int InternalFormat)
 {
 	Bind();
 

@@ -279,6 +279,7 @@ namespace NFramework
 		int								GetSongLength()										const	{ return m_PatternOrders.GetLength(); }
 		uint8							GetFlags()											const	{ return m_Flags; }
 		uint8							GetFormatFlags()									const	{ return m_FormatFlags; }
+		int								GetNumChannels()									const	{ return m_Channels.GetLength(); }
 		const TStaticVector<CChannel*>&	GetChannels()										const	{ return m_Channels; }
 		CInstrument&					GetInstrument(int i)										{ return m_Instruments[i]; }
 		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
