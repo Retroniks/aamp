@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "vertexbuffer.h"
+#include "vertexarray.h"
 
 using namespace NFramework;
 
@@ -56,16 +56,16 @@ void CVertexArray::Render() const
 
 		switch (m_Attributes[i]->GetChannel())
 		{
-			case EAttributeChannel_Normal:
+			case ATTRIBUTECHANNEL_NORMAL:
 				glNormalPointer(GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 
-			case EAttributeChannel_TexCoord:
+			case ATTRIBUTECHANNEL_TEXCOORD:
 				glClientActiveTextureARB(m_Attributes[i]->GetIndex());
 				glTexCoordPointer(m_Attributes[i]->GetSize(), GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 
-			case EAttributeChannel_Color:
+			case ATTRIBUTECHANNEL_COLOR:
 				glColorPointer(m_Attributes[i]->GetSize(), GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 		}
@@ -74,7 +74,7 @@ void CVertexArray::Render() const
 	}
 
 	// Draw
-	if (m_Mode == EMode_Indexed)
+	if (m_Mode == MODE_INDEXED)
 		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexArray);
 	else
 		glDrawArrays(m_Primitive, 0, m_VertexCount);
@@ -85,7 +85,7 @@ void CVertexArray::Render() const
 		if (!m_Attributes[i]->IsEnabled())
 			continue;
 
-		if (m_Attributes[i]->GetChannel() == EAttributeChannel_TexCoord)
+		if (m_Attributes[i]->GetChannel() == ATTRIBUTECHANNEL_TEXCOORD)
 			glClientActiveTextureARB(m_Attributes[i]->GetIndex());
 
 		glDisableClientState(m_Attributes[i]->GetChannel());
@@ -103,7 +103,7 @@ void CVertexArray::RenderNoAttributes() const
 	glVertexPointer(m_VertexComponents, GL_FLOAT, 0, m_pVertexArray);
 
 	// Draw
-	if (m_Mode == EMode_Indexed)
+	if (m_Mode == MODE_INDEXED)
 		glDrawElements(m_Primitive, m_IndexCount, GL_UNSIGNED_SHORT, m_pIndexArray);
 	else
 		glDrawArrays(m_Primitive, 0, m_VertexCount);

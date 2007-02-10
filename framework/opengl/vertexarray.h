@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_VERTEX_ARRAY
-#define FRAMEWORK_VERTEX_ARRAY
+#ifndef FRAMEWORK_VERTEXARRAY
+#define FRAMEWORK_VERTEXARRAY
 
 #include <framework/func/vector.h>
 
@@ -30,23 +30,23 @@ namespace NFramework
 	public:
 		enum
 		{
-			EMode_Indexed,
-			EMode_Dumb,
+			MODE_INDEXED,
+			MODE_DUMB,
 
-			EPrimitive_Points					= 0x0000,	// From gl.h
-			EPrimitive_Lines					= 0x0001,	// From gl.h
-			EPrimitive_LineLoop					= 0x0002,	// From gl.h
-			EPrimitive_LineStrip				= 0x0003,	// From gl.h
-			EPrimitive_Triangles				= 0x0004,	// From gl.h
-			EPrimitive_TriangleStrip			= 0x0005,	// From gl.h
-			EPrimitive_TriangleFan				= 0x0006,	// From gl.h
-			EPrimitive_Quads					= 0x0007,	// From gl.h
-			EPrimitive_QuadStrip				= 0x0008,	// From gl.h
-			EPrimitive_ConvexPolygon			= 0x0009,	// From gl.h
+			PRIMITIVE_POINTS				= 0x0000,	// From gl.h
+			PRIMITIVE_LINES					= 0x0001,	// From gl.h
+			PRIMITIVE_LINELOOP				= 0x0002,	// From gl.h
+			PRIMITIVE_LINESTRIP				= 0x0003,	// From gl.h
+			PRIMITIVE_TRIANGLES				= 0x0004,	// From gl.h
+			PRIMITIVE_TRIANGLESTRIP			= 0x0005,	// From gl.h
+			PRIMITIVE_TRIANGLEFAN			= 0x0006,	// From gl.h
+			PRIMITIVE_QUADS					= 0x0007,	// From gl.h
+			PRIMITIVE_QUADSTRIP				= 0x0008,	// From gl.h
+			PRIMITIVE_CONVEXPOLYGON			= 0x0009,	// From gl.h
 
-			EAttributeChannel_Normal			= 0x8075,	// From gl.h
-			EAttributeChannel_TexCoord			= 0x8078,	// From gl.h
-			EAttributeChannel_Color				= 0x8076	// From gl.h
+			ATTRIBUTECHANNEL_NORMAL			= 0x8075,	// From gl.h
+			ATTRIBUTECHANNEL_TEXCOORD		= 0x8078,	// From gl.h
+			ATTRIBUTECHANNEL_COLOR			= 0x8076	// From gl.h
 		};
 
 		//

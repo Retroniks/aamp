@@ -52,11 +52,11 @@ int CPlane::ClassifyPoint(const vec3 &Point) const
 	fp32 Distance = m_Normal.Dot(Point) + m_Distance;
 
 	if (std::fabs(Distance) < 0.001f)
-		return EClassify_Coplanar;
+		return CLASSIFY_COPLANAR;
 	else if (Distance < 0.0f)
-		return EClassify_Behind;
+		return CLASSIFY_BEHIND;
 	else
-		return EClassify_InFront;
+		return CLASSIFY_INFRONT;
 }
 
 // ----------------------------------------------------------------
@@ -71,20 +71,20 @@ int CPlane::ClassifyTriangle(const CTriangle &Triangle) const
 	{
 		int Class = ClassifyPoint(Triangle.GetVertex(i));
 		
-		if (Class == EClassify_InFront)
+		if (Class == CLASSIFY_INFRONT)
 			NumPositive++;
-		else if (Class == EClassify_Behind)
+		else if (Class == CLASSIFY_BEHIND)
 			NumNegative++;
 	}
 
 	if (NumPositive > 0 && NumNegative == 0)
-		return EClassify_InFront;
+		return CLASSIFY_INFRONT;
 	else if (NumPositive == 0 && NumNegative > 0)
-		return EClassify_Behind;
+		return CLASSIFY_BEHIND;
 	else if (NumPositive == 0 && NumNegative == 0)
-		return EClassify_Coplanar;
+		return CLASSIFY_COPLANAR;
 	else
-		return EClassify_Cuts;
+		return CLASSIFY_CUTS;
 }
 
 // ----------------------------------------------------------------
@@ -99,20 +99,20 @@ int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 	{
 		int Class = ClassifyPoint(Polygon.m_Vertices[i]);
 		
-		if (Class == EClassify_InFront)
+		if (Class == CLASSIFY_INFRONT)
 			NumPositive++;
-		else if (Class == EClassify_Behind)
+		else if (Class == CLASSIFY_BEHIND)
 			NumNegative++;
 	}
 
 	if (NumPositive > 0 && NumNegative == 0)
-		return EClassify_InFront;
+		return CLASSIFY_INFRONT;
 	else if (NumPositive == 0 && NumNegative > 0)
-		return EClassify_Behind;
+		return CLASSIFY_BEHIND;
 	else if (NumPositive == 0 && NumNegative == 0)
-		return EClassify_Coplanar;
+		return CLASSIFY_COPLANAR;
 	else
-		return EClassify_Cuts;
+		return CLASSIFY_CUTS;
 }
 
 // ----------------------------------------------------------------

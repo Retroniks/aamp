@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/vertexbuffer.h>
+#include <framework/opengl/vertexarray.h>
 #include "convexpolygon.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -375,8 +375,8 @@ void NMath::CAABB::Render() const
 
 	CVertexArray vb;
 
-	vb.SetMode(CVertexArray::EMode_Indexed);
-	vb.SetPrimitive(CVertexArray::EPrimitive_Lines);
+	vb.SetMode(CVertexArray::MODE_INDEXED);
+	vb.SetPrimitive(CVertexArray::PRIMITIVE_LINES);
 	vb.SetVertexArray((const fp32 *)aVertices, 3);
 	vb.SetIndexArray(aIndices, sizeof aIndices / sizeof *aIndices);
 	vb.RenderNoAttributes();

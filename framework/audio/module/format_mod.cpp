@@ -308,7 +308,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 					if (NoteNumber == -1)
 					{
-						// FIXME: no note found (FastTracker MOD)
+						// FIXME: no note found
 						CLog::Write("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
 						return false;
 					}

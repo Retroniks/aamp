@@ -45,12 +45,12 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 
 	int Classification = Plane.ClassifyConvexPolygon(*this);
 
-	if (Classification == EClassify_Behind)
+	if (Classification == CPlane::CLASSIFY_BEHIND)
 	{
 		m_Vertices.Clear();
 		return true;
 	}
-	else if (Classification != EClassify_Cuts)
+	else if (Classification != CPlane::CLASSIFY_CUTS)
 		return false;
 
 	TStaticVector<int> VertexClassification(m_Vertices.GetLength());
@@ -67,17 +67,17 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 		int i1 = (i + 1) % m_Vertices.GetLength();
 
 		// Edge In Front
-		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)
+		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
 		{
 			NewVertices.InsertUniqueLast(m_Vertices[i0]);
 			NewVertices.InsertUniqueLast(m_Vertices[i1]);
 		}
 		// Edge Behind
-		else if (VertexClassification[i0] == EClassify_Behind && VertexClassification[i1] == EClassify_Behind)
+		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
 		{
 		}
 		// Edge Coplanar
-		else if (VertexClassification[i0] == EClassify_Coplanar && VertexClassification[i1] == EClassify_Coplanar)
+		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 		{
 			NewVertices.InsertUniqueLast(m_Vertices[i0]);
 			NewVertices.InsertUniqueLast(m_Vertices[i1]);
@@ -86,11 +86,11 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 		else
 		{
 			// In
-			if (VertexClassification[i0] == EClassify_InFront)
+			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
 			{
 				NewVertices.InsertUniqueLast(m_Vertices[i0]);
 
-				if (VertexClassification[i1] == EClassify_Coplanar)
+				if (VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 				{
 					NewVertices.InsertUniqueLast(m_Vertices[i1]);
 				}
@@ -105,7 +105,7 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 			// Out
 			else 
 			{
-				if (VertexClassification[i0] == EClassify_Coplanar)
+				if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR)
 				{
 					NewVertices.InsertUniqueLast(m_Vertices[i0]);
 				}
@@ -136,7 +136,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	if (m_Vertices.IsEmpty())
 		return false;
 
-	if (Plane.ClassifyConvexPolygon(*this) != EClassify_Cuts)
+	if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
 		return false;
 
 	TStaticVector<int8> VertexClassification(m_Vertices.GetLength());
@@ -153,28 +153,28 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 		int i1 = (i + 1) % m_Vertices.GetLength();
 
 		// Edge In Front
-		if (VertexClassification[i0] == EClassify_InFront && VertexClassification[i1] == EClassify_InFront)
+		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
 		{
 			rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
 			rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
 		}
 		// Edge Behind
-		else if (VertexClassification[i0] == EClassify_Behind && VertexClassification[i1] == EClassify_Behind)
+		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
 		{
 			rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
 			rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
 		}
 		// Edge Coplanar
-		else if (VertexClassification[i0] == EClassify_Coplanar && VertexClassification[i1] == EClassify_Coplanar)
+		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 		{
 			NFoo::DebugBreak();
 		}
 		// Edge Cuts
 		else
 		{
-			if (VertexClassification[i1] == EClassify_Coplanar)
+			if (VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 			{
-				if (VertexClassification[i0] == EClassify_InFront)
+				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
 				{
 					rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
 					rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
@@ -185,9 +185,9 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 					rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
 				}
 			}
-			else if (VertexClassification[i0] == EClassify_Coplanar)
+			else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR)
 			{
-				if (VertexClassification[i1] == EClassify_InFront)
+				if (VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
 				{
 					rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
 					rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i1]);
@@ -202,7 +202,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 			{
 				Assert(VertexClassification[i0] != VertexClassification[i1]);
 
-				if (VertexClassification[i0] == EClassify_InFront)
+				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
 					rPosPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);
 				else
 					rNegPolygon.m_Vertices.InsertUniqueLast(m_Vertices[i0]);

@@ -721,5 +721,5 @@ void NOpenGL::LoadName(int n)									{ glLoadName(n); }
 #include "animatedtexture.cpp"
 #include "framebuffer.cpp"
 #include "occlusionquery.cpp"
-#include "vertexbuffer.cpp"
+#include "vertexarray.cpp"
 #include "shader.cpp"
