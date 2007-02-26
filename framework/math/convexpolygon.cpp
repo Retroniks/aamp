@@ -8,7 +8,7 @@
 #include "convexpolygon.h"
 #include "ray.h"
 
-using namespace NMath;
+using namespace NFramework;
 using namespace NFramework;
 
 // ----------------------------------------------------------------

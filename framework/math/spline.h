@@ -9,7 +9,7 @@
 
 #include <framework/func/vector.h>
 
-namespace NMath
+namespace NFramework
 {
 	using namespace NFramework;
 

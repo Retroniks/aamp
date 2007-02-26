@@ -6,7 +6,7 @@
 
 #include "ray.h"
 
-using namespace NMath;
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		None

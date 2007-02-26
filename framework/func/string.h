@@ -41,8 +41,6 @@ namespace NFramework
 		const int8&		GetLast()															const	{ return m_Vector[GetLength()-1]; }
 		const int8*		GetPointer()														const	{ return m_Vector.GetPointer(); }
 		int8*			GetPointer()																{ return m_Vector.GetPointer(); }
-
-		const CString&	Format(const int8 *pFormat, ...);
 		int				GetInt()															const;
 		fp32			GetFloat()															const;
 		bool			GetBool()															const;
@@ -54,6 +52,7 @@ namespace NFramework
 		void 			SetLength(int Size);
 		void 			EraseByIndex(int Index);
 		void 			EraseLast();
+		const CString&	Format(const int8 *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
 

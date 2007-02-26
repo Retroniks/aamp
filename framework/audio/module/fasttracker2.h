@@ -219,7 +219,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeChannelPan()
 	{
-		return m_Pan + ((m_EnvelopePanning - 32) * (128 - NMath::Abs(m_Pan - 128)) >> 5);
+		return m_Pan + ((m_EnvelopePanning - 32) * (128 - Abs(m_Pan - 128)) >> 5);
 	}
 
 	// ----------------------------------------------------------------

@@ -18,7 +18,7 @@ void CNormalCubeMap::Create(uint32 Size)
 	uint8 *pData = new uint8 [Size * Size * 3];
 	uint8 *pCurrentByte;
 
-	NMath::TVector3<fp64> Vector;
+	TVector3<fp64> Vector;
 
 	fp64 HalfSize = Size / 2.0;
 

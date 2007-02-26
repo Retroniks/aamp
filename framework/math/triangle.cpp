@@ -9,7 +9,7 @@
 #include "sphere.h"
 #include "ray.h"
 
-using namespace NMath;
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -112,7 +112,7 @@ bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
 {
 	fp32 Distance = m_Plane.GetNormal().Dot(Sphere.GetPosition()) + m_Plane.GetDistance();
 
-	if (NMath::Abs(Distance) < Sphere.GetRadius())
+	if (Abs(Distance) < Sphere.GetRadius())
 	{
 		// Collides with the plane
 		if (OverlapsPoint(Sphere.GetPosition()))
@@ -290,7 +290,7 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 }
 
 /*
-	if (_Plane.ClassifyTriangle(*this) != EClassify_Cuts)
+	if (_Plane.ClassifyTriangle(*this) != CLASSIFY_CUTS)
 		return false;
 
 	int VertexClassification[3];

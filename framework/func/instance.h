@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_INSTANCE
 #define FRAMEWORK_INSTANCE
 
-#define MACRO_INIT_INSTANCE_PTR template <typename T> T* NFramework::TInstancePtr<T>::ms_pInstance = 0
+#define MACRO_INIT_INSTANCE_PTR template <typename T> T* TInstancePtr<T>::ms_pInstance = 0
 
 namespace NFramework
 {

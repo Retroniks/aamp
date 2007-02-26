@@ -30,19 +30,19 @@ namespace NFramework
 	{
 		struct STexture
 		{
-			CString				m_Name;
+			uint32				m_Hash;
 			CTexture*			m_pTexture;
 		};
 
 		struct SAnimTexture
 		{
-			CString				m_Name;
+			uint32				m_Hash;
 			CAnimatedTexture*	m_pTexture;
 		};
 
 		struct SSound
 		{
-			CString				m_Name;
+			uint32				m_Hash;
 			CMemorySample*		m_pSound;
 		};
 

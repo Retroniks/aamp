@@ -88,7 +88,7 @@ static void ConvertDPCMToPCM(CModule::CSample *pSample)
 // Name:		ComputeEnvelopeTable
 // Description: None
 // ----------------------------------------------------------------
-static TStaticVector<uint8> ComputeEnvelopeTable(int NumPoints, NMath::TVector2<uint16> aPoints[12])
+static TStaticVector<uint8> ComputeEnvelopeTable(int NumPoints, TVector2<uint16> aPoints[12])
 {
 	TStaticVector<uint8> Table;
 
@@ -241,7 +241,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 	{
 		uint32 SampleHeaderSize;
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
-		NMath::TVector2<uint16> VolEnvelopePoints[12], PanEnvelopePoints[12];
+		TVector2<uint16> VolEnvelopePoints[12], PanEnvelopePoints[12];
 
 		rStream.ReadLE(SampleHeaderSize);
 		rStream.Read(rInstrument.m_SampleTable, 96);

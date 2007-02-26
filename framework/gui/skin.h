@@ -76,7 +76,7 @@ namespace NFramework
 		void				PerpareToPrint()												const	{ m_Font.Bind(); }
 
 	protected:
-		bool				ReadComponents(const class CConfigNode &);
+		bool				ReadComponents(const class CSMLProperty &);
 
 		bool				m_Loaded;
 		CTexture			m_Skin;

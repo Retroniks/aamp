@@ -80,15 +80,15 @@ void CCamera::SetViewPoint(const vec3 &Point)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -NMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = NMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_View.y < 0)
-		m_VAngle = -NMath::GetAngle(Vector, m_View);
+		m_VAngle = -GetAngle(Vector, m_View);
 	else
-		m_VAngle = NMath::GetAngle(Vector, m_View);
+		m_VAngle = GetAngle(Vector, m_View);
 }
 
 // ----------------------------------------------------------------
@@ -104,15 +104,15 @@ void CCamera::SetViewVector(const vec3 &View)
 
 	// Horizontal angle
 	if (Vector.z < 0)
-		m_HAngle = -NMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = -GetAngle(Vector, vec3(1,0,0));
 	else
-		m_HAngle = NMath::GetAngle(Vector, vec3(1,0,0));
+		m_HAngle = GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
 	if (m_View.y < 0)
-		m_VAngle = -NMath::GetAngle(Vector, m_View);
+		m_VAngle = -GetAngle(Vector, m_View);
 	else
-		m_VAngle = NMath::GetAngle(Vector, m_View);
+		m_VAngle = GetAngle(Vector, m_View);
 }
 
 // ----------------------------------------------------------------
@@ -171,7 +171,7 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	vec3 x = z.Cross(m_Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
-	fp32 tanfov = NFoo::tan(NMath::DegToRad(m_FOV) * 0.5f);
+	fp32 tanfov = NFoo::tan(DegToRad(m_FOV) * 0.5f);
 
 	fp32 NearPlaneHeight = tanfov * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;

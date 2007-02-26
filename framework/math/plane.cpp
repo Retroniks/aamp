@@ -9,16 +9,33 @@
 #include "convexpolygon.h"
 #include "triangle.h"
 #include "plane.h"
+#include "aabb.h"
 #include "ray.h"
 
-using namespace NMath;
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CPlane::CPlane(const vec3 &Origin, const vec3 &Normal) : m_Origin(Origin), m_Normal(Normal)
+CPlane::CPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 {
+	vec3 n(a, b, c);
+
+	float invlen = 1.0f / n.GetLength();
+	m_Normal = n * invlen;
+	m_Distance = d * invlen;
+	m_Origin = m_Distance * m_Normal;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CPlane::CPlane(const vec3 &Origin, const vec3 &Normal)
+{
+	m_Origin = Origin;
+	m_Normal = Normal;
 	m_Distance = -m_Normal.Dot(Origin);
 }
 
@@ -49,7 +66,7 @@ void CPlane::Flip()
 // ----------------------------------------------------------------
 int CPlane::ClassifyPoint(const vec3 &Point) const
 {
-	fp32 Distance = m_Normal.Dot(Point) + m_Distance;
+	fp32 Distance = GetDistance(Point);
 
 	if (std::fabs(Distance) < 0.001f)
 		return CLASSIFY_COPLANAR;
@@ -98,7 +115,7 @@ int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 	for (int i = 0; i < Polygon.m_Vertices.GetLength(); i++)
 	{
 		int Class = ClassifyPoint(Polygon.m_Vertices[i]);
-		
+
 		if (Class == CLASSIFY_INFRONT)
 			NumPositive++;
 		else if (Class == CLASSIFY_BEHIND)
@@ -116,10 +133,48 @@ int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 }
 
 // ----------------------------------------------------------------
-// Name:		ClosestPoint
+// Name:		ClassifyAABB
 // Description: None
 // ----------------------------------------------------------------
-vec3 CPlane::ClosestPoint(const vec3 &Point) const
+int CPlane::ClassifyAABB(const CAABB &AABB) const
+{
+	vec3 v[8];
+	AABB.GetCornerPoints(v);
+
+	int NumPositive = 0, NumNegative = 0;
+
+	for (int i = 0; i < 8; i++)
+	{
+		int Class = ClassifyPoint(v[i]);
+
+		if (Class == CLASSIFY_INFRONT)
+			NumPositive++;
+		else if (Class == CLASSIFY_BEHIND)
+			NumNegative++;
+	}
+
+	if (NumPositive > 0 && NumNegative == 0)
+		return CLASSIFY_INFRONT;
+	else if (NumPositive == 0 && NumNegative > 0)
+		return CLASSIFY_BEHIND;
+	else
+		return CLASSIFY_CUTS;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetDistance
+// Description: None
+// ----------------------------------------------------------------
+float CPlane::GetDistance(const vec3 &Point) const
+{
+	return m_Normal.Dot(Point) + m_Distance;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetClosestPoint
+// Description: None
+// ----------------------------------------------------------------
+vec3 CPlane::GetClosestPoint(const vec3 &Point) const
 {
 	vec3 u = Point - m_Origin;
 

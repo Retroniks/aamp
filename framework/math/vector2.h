@@ -10,7 +10,7 @@
 #include <foo/base/base.h>
 #include <foo/base/math.h>
 
-namespace NMath
+namespace NFramework
 {
 
 	//
@@ -74,9 +74,9 @@ namespace NMath
 }
 
 // GLSL Compatibility
-typedef NMath::TVector2<fp32>	vec2;
-typedef NMath::TVector2<int32>	ivec2;
-typedef NMath::TVector2<int8>	bvec2;
-typedef NMath::TVector2<uint8>	ubvec2;
+typedef NFramework::TVector2<fp32>	vec2;
+typedef NFramework::TVector2<int32>	ivec2;
+typedef NFramework::TVector2<int8>	bvec2;
+typedef NFramework::TVector2<uint8>	ubvec2;
 
 #endif

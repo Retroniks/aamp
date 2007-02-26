@@ -10,7 +10,7 @@
 #include <framework/func/vector.h>
 #include "plane.h"
 
-namespace NMath
+namespace NFramework
 {
 	using namespace NFramework;
 

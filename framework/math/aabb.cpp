@@ -11,7 +11,7 @@
 #include "aabb.h"
 #include "ray.h"
 
-using namespace NMath;
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -45,7 +45,7 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 // Name:		Union
 // Description: None
 // ----------------------------------------------------------------
-void NMath::CAABB::Union(const CAABB &a)
+void CAABB::Union(const CAABB &a)
 {
 	if (m_Min.x > a.m_Min.x)
 		m_Min.x = a.m_Min.x;
@@ -354,24 +354,16 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 // Name:		Render
 // Description: None
 // ----------------------------------------------------------------
-void NMath::CAABB::Render() const
+void CAABB::Render() const
 {
-	vec3 aVertices[] = {
-		vec3(m_Min.x, m_Min.y, m_Min.z),
-		vec3(m_Max.x, m_Min.y, m_Min.z),
-		vec3(m_Max.x, m_Min.y, m_Max.z),
-		vec3(m_Min.x, m_Min.y, m_Max.z),
-		vec3(m_Min.x, m_Max.y, m_Min.z),
-		vec3(m_Max.x, m_Max.y, m_Min.z),
-		vec3(m_Max.x, m_Max.y, m_Max.z),
-		vec3(m_Min.x, m_Max.y, m_Max.z)
-	};
-
+	vec3 aVertices[8];
 	const uint16 aIndices[] = {
 		0,1, 1,2, 2,3, 3,0,
 		4,5, 5,6, 6,7, 7,4,
 		0,4, 1,5, 2,6, 3,7
 	};
+
+	GetCornerPoints(aVertices);
 
 	CVertexArray vb;
 
@@ -380,4 +372,20 @@ void NMath::CAABB::Render() const
 	vb.SetVertexArray((const fp32 *)aVertices, 3);
 	vb.SetIndexArray(aIndices, sizeof aIndices / sizeof *aIndices);
 	vb.RenderNoAttributes();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetCornerPoints
+// Description: None
+// ----------------------------------------------------------------
+void CAABB::GetCornerPoints(vec3 aPoints[8]) const
+{
+	aPoints[0] = vec3(m_Min.x, m_Min.y, m_Min.z);
+	aPoints[1] = vec3(m_Max.x, m_Min.y, m_Min.z);
+	aPoints[2] = vec3(m_Max.x, m_Min.y, m_Max.z);
+	aPoints[3] = vec3(m_Min.x, m_Min.y, m_Max.z);
+	aPoints[4] = vec3(m_Min.x, m_Max.y, m_Min.z);
+	aPoints[5] = vec3(m_Max.x, m_Max.y, m_Min.z);
+	aPoints[6] = vec3(m_Max.x, m_Max.y, m_Max.z);
+	aPoints[7] = vec3(m_Min.x, m_Max.y, m_Max.z);
 }

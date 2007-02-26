@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/log.h>
-#include <framework/func/config.h>
+#include <framework/func/smlfile.h>
 #include <framework/opengl/opengl.h>
 #include "skin.h"
 
@@ -35,7 +35,7 @@ CSkin::~CSkin()
 // ----------------------------------------------------------------
 bool CSkin::Load(NFoo::CInputStream &Stream)
 {
-	CConfig Skin;
+	CSMLFile Skin;
 
 	if (!Skin.Read(Stream))
 		return false;
@@ -44,7 +44,7 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 
 	for (int i = 0; i < Skin.GetNumSubNodes(); i++)
 	{
-		const CConfigNode &n = Skin.GetSubNode(i);
+		const CSMLProperty &n = Skin.GetSubNode(i);
 
 		if (n.GetName() == "skinimage")
 		{
@@ -97,12 +97,12 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 // Name:		ReadComponents
 // Description: None
 // ----------------------------------------------------------------
-bool CSkin::ReadComponents(const CConfigNode &Components)
+bool CSkin::ReadComponents(const CSMLProperty &Components)
 {
 	// For each Component section
 	for (int i = 0; i < Components.GetNumSubNodes(); i++)
 	{
-		const CConfigNode &Component = Components.GetSubNode(i);
+		const CSMLProperty &Component = Components.GetSubNode(i);
 
 		CSkinComponent *pComponent = new CSkinComponent;
 
@@ -111,7 +111,7 @@ bool CSkin::ReadComponents(const CConfigNode &Components)
 		// For each attribute in a component
 		for (int j = 0; j < Component.GetNumSubNodes(); j++)
 		{
-			const CConfigNode &Attribute = Component.GetSubNode(j);
+			const CSMLProperty &Attribute = Component.GetSubNode(j);
 
 			if (Attribute.GetName() == "coords")
 			{

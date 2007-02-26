@@ -9,7 +9,7 @@
 
 #include "vector3.h"
 
-namespace NMath
+namespace NFramework
 {
 
 	//
@@ -22,16 +22,10 @@ namespace NMath
 		CAABB(const vec3 &Min, const vec3 &Max);
 		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
-		const vec3&		GetCenter() const { return m_Center; }
-		const vec3&		GetExtent() const { return m_Extent; }
-		const vec3&		GetMin()	const { return m_Min; }
-		const vec3&		GetMax()	const { return m_Max; }
-
 		void			Union(const CAABB &);
 		void			Displace(const vec3 &);
 		void			Render() const;
 
-		// Overlapping tests
 		bool			OverlapsPoint(const vec3 &Point) const;
 		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
 		bool			OverlapsConvexPolygon(const class CConvexPolygon &Polygon) const;
@@ -42,6 +36,13 @@ namespace NMath
 		bool			EnclosesTriangle(const class CTriangle &Triangle) const;
 		bool			EnclosesConvexPolygon(const class CConvexPolygon &Polygon) const;
 		bool			EnclosesAABB(const CAABB &AABB) const;
+
+		void			GetCornerPoints(vec3 aPoints[8]) const;
+
+		const vec3&		GetCenter() const { return m_Center; }
+		const vec3&		GetExtent() const { return m_Extent; }
+		const vec3&		GetMin()	const { return m_Min; }
+		const vec3&		GetMax()	const { return m_Max; }
 
 	private:
 		vec3			m_Min;

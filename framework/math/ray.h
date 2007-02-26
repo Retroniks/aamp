@@ -9,7 +9,7 @@
 
 #include "vector3.h"
 
-namespace NMath
+namespace NFramework
 {
 
 	//

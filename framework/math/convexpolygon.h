@@ -10,8 +10,9 @@
 #include <framework/func/vector.h>
 #include "plane.h"
 
-namespace NMath
+namespace NFramework
 {
+	using namespace NFramework;
 
 	//
 	// Convex Polygon
@@ -28,7 +29,7 @@ namespace NMath
 		bool	Clip(const CPlane &Plane);
 		bool	Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon);
 
-		NFramework::TVector<vec3> m_Vertices;
+		TVector<vec3> m_Vertices;
 	};
 
 }

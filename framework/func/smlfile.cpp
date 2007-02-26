@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: config.cpp
+// File: smlfile.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,7 +9,7 @@
 #include <framework/base/base.h>
 #include <framework/base/log.h>
 #include <framework/func/stringio.h>
-#include "config.h"
+#include "smlfile.h"
 
 using namespace NFramework;
 
@@ -17,7 +17,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigNode::CConfigNode(const CString &Name) : m_Name(Name)
+CSMLProperty::CSMLProperty(const CString &Name) : m_Name(Name)
 {
 }
 
@@ -25,7 +25,7 @@ CConfigNode::CConfigNode(const CString &Name) : m_Name(Name)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfigNode::~CConfigNode()
+CSMLProperty::~CSMLProperty()
 {
 	m_Nodes.DeleteAndClear();
 }
@@ -35,7 +35,7 @@ CConfigNode::~CConfigNode()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CConfig::~CConfig()
+CSMLFile::~CSMLFile()
 {
 }
 
@@ -43,7 +43,7 @@ CConfig::~CConfig()
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfig::Read(const CString &Filename)
+bool CSMLFile::Read(const CString &Filename)
 {
 	NFoo::CFileReader File(Filename.GetPointer());
 
@@ -54,7 +54,7 @@ bool CConfig::Read(const CString &Filename)
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CConfig::Read(NFoo::CInputStream &Stream)
+bool CSMLFile::Read(NFoo::CInputStream &Stream)
 {
 	// Open
 	if (!Stream.IsReady())
@@ -62,7 +62,7 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 
 	NFoo::CBlockReader Reader = NFoo::CBlockReader(Stream);
 
-	TVector<CConfigNode*> NodeStack;
+	TVector<CSMLProperty*> NodeStack;
 	CString TokenString;
 
 	int ExpectedTokens = TOKEN_IDENTIFIER;
@@ -89,7 +89,7 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 					NodeStack.EraseLast();
 
 				ExpectedTokens = TOKEN_STRING | TOKEN_BEGIN;
-				CConfigNode *pNode = new CConfigNode(TokenString);
+				CSMLProperty *pNode = new CSMLProperty(TokenString);
 
 				NodeStack.GetLast()->m_Nodes.InsertLast(pNode);
 				NodeStack.InsertLast(pNode);
@@ -132,7 +132,7 @@ bool CConfig::Read(NFoo::CInputStream &Stream)
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CConfig::ReportError(const CString &Msg)
+void CSMLFile::ReportError(const CString &Msg)
 {
 	CLog::Write((CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
 }
@@ -141,7 +141,7 @@ void CConfig::ReportError(const CString &Msg)
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
+int CSMLFile::GetToken(NFoo::CInputStream &Reader, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
@@ -210,7 +210,7 @@ int CConfig::GetToken(NFoo::CInputStream &Reader, CString &rString)
 // Name:		FindValue
 // Description: None
 // ----------------------------------------------------------------
-const CString& CConfigNode::FindValue(const CString &Name) const
+const CString& CSMLProperty::FindValue(const CString &Name) const
 {
 	return FindSubNode(Name.GetLowerCase()).GetValue(0);
 }
@@ -219,7 +219,7 @@ const CString& CConfigNode::FindValue(const CString &Name) const
 // Name:		FindSubNode
 // Description: None
 // ----------------------------------------------------------------
-const CConfigNode& CConfigNode::FindSubNode(const CString &Name) const
+const CSMLProperty& CSMLProperty::FindSubNode(const CString &Name) const
 {
 	CString n = Name.GetLowerCase();
 

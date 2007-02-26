@@ -121,11 +121,11 @@ void CMixerVoice::EnableRetrigRamping()
 	if (IsStereo())
 	{
  #ifdef ENABLE_DSP_EFFECTS
-		if (NMath::Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			NMath::Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+		if (Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+			Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-		if (NMath::Abs(m_pData[0][m_Position >> FracBits] * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			NMath::Abs(m_pData[1][m_Position >> FracBits] * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+		if (Abs(m_pData[0][m_Position >> FracBits] * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			Abs(m_pData[1][m_Position >> FracBits] * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 			EnableRamping();
 	}
@@ -136,20 +136,20 @@ void CMixerVoice::EnableRetrigRamping()
 			int16 Data = m_pData[0][m_Position >> FracBits];
 
  #ifdef ENABLE_DSP_EFFECTS
-			if (NMath::Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-				NMath::Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+			if (Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+				Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-			if (NMath::Abs(Data * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-				NMath::Abs(Data * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+			if (Abs(Data * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+				Abs(Data * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 				EnableRamping();
 		}
 		else
 		{
  #ifdef ENABLE_DSP_EFFECTS
-			if ((NMath::Abs(m_pData[0][m_Position >> FracBits] * m_Volume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold)
+			if ((Abs(m_pData[0][m_Position >> FracBits] * m_Volume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold)
  #else
-			if (NMath::Abs(m_pData[0][m_Position >> FracBits] * m_Volume - m_LastLOutput) > (RampSampleThreshold << VolumeBits))
+			if (Abs(m_pData[0][m_Position >> FracBits] * m_Volume - m_LastLOutput) > (RampSampleThreshold << VolumeBits))
  #endif
 				EnableRamping();
 		}
@@ -304,7 +304,7 @@ void CMixerVoice::ResetPosition()
 void CMixerVoice::SetVolume(int Volume)
 {
 #ifdef ENABLE_RAMPING
-	if (NMath::Abs(m_Volume - Volume) > RampVolumeThreshold)
+	if (Abs(m_Volume - Volume) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 
@@ -320,7 +320,7 @@ void CMixerVoice::SetVolume(int Volume)
 void CMixerVoice::SetPan(int Pan)
 {
 #ifdef ENABLE_RAMPING
-	if (NMath::Abs(m_Pan - Pan) > RampVolumeThreshold)
+	if (Abs(m_Pan - Pan) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 

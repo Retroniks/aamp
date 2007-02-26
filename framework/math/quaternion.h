@@ -12,7 +12,7 @@
 #include "vector3.h"
 #include "mat3.h"
 
-namespace NMath
+namespace NFramework
 {
 	//
 	// Quaternion
@@ -232,6 +232,6 @@ namespace NMath
 	}
 }
 
-typedef NMath::TQuaternion<fp32> quat;
+typedef NFramework::TQuaternion<fp32> quat;
 
 #endif

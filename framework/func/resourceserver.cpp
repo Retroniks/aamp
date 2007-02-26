@@ -7,6 +7,7 @@
 #include <foo/func/image.h>
 #include <foo/func/filestream.h>
 #include <framework/base/log.h>
+#include <framework/func/hash.h>
 #include <framework/opengl/texture.h>
 #include <framework/audio/sample/sample.h>
 #include "resourceserver.h"
@@ -72,18 +73,16 @@ NFoo::CImage CResourceServer::DoPostProcessing(const NFoo::CImage &Image)
 // ----------------------------------------------------------------
 CTexture* CResourceServer::Create2DTexture(const CString &Name, const NFoo::CImage &Image, bool GenMipmaps)
 {
+	uint32 Hash = GetHash(Name);
+
 	for (int i = 0; i < m_Textures.GetLength(); i++)
-		if (Name == m_Textures[i].m_Name)
+		if (Hash == m_Textures[i].m_Hash)
 			return m_Textures[i].m_pTexture;
 
 	STexture Texture;
-	Texture.m_Name = Name;
+	Texture.m_Hash = Hash;
 	Texture.m_pTexture = new CTexture();
-
-	if (NeedPostProcessing(Image))
-		Texture.m_pTexture->Create(DoPostProcessing(Image), GenMipmaps);
-	else
-		Texture.m_pTexture->Create(Image, GenMipmaps);
+	Texture.m_pTexture->Create(Image, GenMipmaps);
 
 	m_Textures.InsertLast(Texture);
 
@@ -140,12 +139,14 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const CString 
 // ----------------------------------------------------------------
 CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CImage *pImages, bool GenMipmaps)
 {
+	uint32 Hash = GetHash(Name);
+
 	for (int i = 0; i < m_Textures.GetLength(); i++)
-		if (Name == m_Textures[i].m_Name)
+		if (Hash == m_Textures[i].m_Hash)
 			return m_Textures[i].m_pTexture;
 
 	STexture Texture;
-	Texture.m_Name = Name;
+	Texture.m_Hash = Hash;
 	Texture.m_pTexture = new CTexture;
 	Texture.m_pTexture->SetTarget(CTexture::TARGET_TEXTURE_CUBE_MAP);
 	Texture.m_pTexture->Create();
@@ -164,12 +165,14 @@ CTexture* CResourceServer::CreateCubeTexture(const CString &Name, const NFoo::CI
 // ----------------------------------------------------------------
 CAnimatedTexture* CResourceServer::CreateAnimTexture(const CString &Name, const TVector<CString> Filenames, bool GenMipmaps)
 {
+	uint32 Hash = GetHash(Name);
+
 	for (int i = 0; i < m_AnimatedTextures.GetLength(); i++)
-		if (Name == m_AnimatedTextures[i].m_Name)
+		if (Hash == m_AnimatedTextures[i].m_Hash)
 			return m_AnimatedTextures[i].m_pTexture;
 
 	SAnimTexture Texture;
-	Texture.m_Name = Name;
+	Texture.m_Hash = Hash;
 	Texture.m_pTexture = new CAnimatedTexture;
 
 	for (int i = 0; i < Filenames.GetLength(); i++)
@@ -200,7 +203,7 @@ bool CResourceServer::RegisterTexture(const CString &Name, CTexture *pTexture)
 {
 	STexture T;
 
-	T.m_Name = Name;
+	T.m_Hash = GetHash(Name);
 	T.m_pTexture = pTexture;
 
 	m_Textures.InsertLast(T);
@@ -216,7 +219,7 @@ bool CResourceServer::RegisterTexture(const CString &Name, CAnimatedTexture *pTe
 {
 	SAnimTexture T;
 
-	T.m_Name = Name;
+	T.m_Hash = GetHash(Name);
 	T.m_pTexture = pTexture;
 
 	m_AnimatedTextures.InsertLast(T);
@@ -230,8 +233,10 @@ bool CResourceServer::RegisterTexture(const CString &Name, CAnimatedTexture *pTe
 // ----------------------------------------------------------------
 bool CResourceServer::ReleaseTexture(const CString &Name)
 {
+	uint32 Hash = GetHash(Name);
+
 	for (int i = 0; i < m_Textures.GetLength(); i++)
-		if (Name == m_Textures[i].m_Name)
+		if (Hash == m_Textures[i].m_Hash)
 		{
 			SafeDelete(m_Textures[i].m_pTexture);
 			m_Textures.EraseByIndex(i);
@@ -263,12 +268,6 @@ void CResourceServer::ReleaseAllTextures()
 // ----------------------------------------------------------------
 void CResourceServer::DumpTextures()
 {
-	CLog::Write("Texture Dump:\n");
-
-	for (int i = 0; i < m_Textures.GetLength(); i++)
-	{
-		CLog::Write("  Index: %i\tName: %s\n", i, m_Textures[i].m_Name.GetPointer());
-	}
 }
 
 // ----------------------------------------------------------------
@@ -290,12 +289,14 @@ CMemorySample* CResourceServer::LoadSample(const CString &Name, NFoo::CInputStre
 	if (!rStream.IsReady())
 		return 0x0;
 
+	uint32 Hash = GetHash(Name);
+
 	for (int i = 0; i < m_Sounds.GetLength(); i++)
-		if (Name == m_Sounds[i].m_Name)
+		if (Hash == m_Sounds[i].m_Hash)
 			return m_Sounds[i].m_pSound;
 
 	SSound Sound;
-	Sound.m_Name = Name;
+	Sound.m_Hash = Hash;
 	Sound.m_pSound = new CMemorySample;
 	Sound.m_pSound->LoadWAV(rStream);
 

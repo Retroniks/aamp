@@ -7,10 +7,10 @@
 #ifndef FRAMEWORK_SHADER
 #define FRAMEWORK_SHADER
 
-#include <foo/base/base.h>
-#include <foo/func/pair.h>
 #include <framework/func/string.h>
 #include <framework/func/hashmap.h>
+#include <framework/func/hashmap.h>
+#include <framework/func/staticstring.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
@@ -64,8 +64,8 @@ namespace NFramework
 		void				Bind();
 		static void			Release();
 
-		bool				CompileCode(const char *pCode);
-		bool				CompileFile(const char *pFilename);
+		bool				CompileCode(const CStaticString &Code);
+		bool				CompileFile(const CStaticString &Filename);
 		bool				Link();
 
 		void				SetDefine(const char *pName, const char *pValue = "");

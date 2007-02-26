@@ -12,17 +12,16 @@
 		</group>
 
         <group name="Func">
+			<file name="func/shared_ptr.h"/>
 	        <file name="func/camera.h"/>
 	        <file name="func/camera.cpp"/>
-	        <file name="func/config.h"/>
-	        <file name="func/config.cpp"/>
+	        <file name="func/smlfile.h"/>
+	        <file name="func/smlfile.cpp"/>
         	<file name="func/nocopy.h"/>
         	<file name="func/instance.h"/>
         	<file name="func/instance.cpp"/>
         	<file name="func/bitmapfont.h"/>
         	<file name="func/bitmapfont.cpp"/>
-        	<file name="func/frustum.h"/>
-        	<file name="func/frustum.cpp"/>
 			<file name="func/func.h"/>
 			<file name="func/huffman.h"/>
 			<file name="func/huffman.cpp"/>
@@ -37,6 +36,8 @@
 			<file name="func/string.cpp"/>
 			<file name="func/stringio.h"/>
 			<file name="func/stringio.cpp"/>
+			<file name="func/staticstring.h"/>
+			<file name="func/staticstring.cpp"/>
 			<file name="func/timer.h"/>
 			<file name="func/timer.cpp"/>
 			<file name="func/normalcubemap.h"/>
@@ -68,6 +69,8 @@
 	        <file name="math/ray.h"/>
 	        <file name="math/ray.cpp"/>
 	        <file name="math/sphere.h"/>
+        	<file name="math/frustum.h"/>
+        	<file name="math/frustum.cpp"/>
 		</group>
 	</workspace>
 
@@ -84,12 +87,12 @@
 
 		<file name="func/hash.cpp"/>
 	    <file name="func/camera.cpp"/>
-        <file name="func/config.cpp"/>
+        <file name="func/smlfile.cpp"/>
 		<file name="func/bitmapfont.cpp"/>
-       	<file name="func/frustum.cpp"/>
        	<file name="func/huffman.cpp"/>
        	<file name="func/string.cpp"/>
 		<file name="func/stringio.cpp"/>
+		<file name="func/staticstring.cpp"/>
 		<file name="func/timer.cpp"/>
 		<file name="func/normalcubemap.cpp"/>
 		<file name="func/resourceserver.cpp"/>
@@ -102,6 +105,7 @@
         <file name="math/triangle.cpp"/>
         <file name="math/convexpolygon.cpp"/>
         <file name="math/ray.cpp"/>
+		<file name="math/frustum.cpp"/>
 	</set>
 
 	<cxx name="objfiles">

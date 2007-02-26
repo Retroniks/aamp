@@ -11,7 +11,7 @@
 #include <foo/base/math.h>
 #include "vector3.h"
 
-namespace NMath
+namespace NFramework
 {
 
 	//
@@ -104,7 +104,7 @@ namespace NMath
 }
 
 // GLSL Compatibility
-typedef NMath::TVector4<fp32>	vec4;
-typedef NMath::TVector4<int32>	ivec4;
+typedef NFramework::TVector4<fp32>	vec4;
+typedef NFramework::TVector4<int32>	ivec4;
 
 #endif

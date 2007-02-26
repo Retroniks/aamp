@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/base.h>
-#include <foo/base/string.h>
 #include <foo/func/filestream.h>
 #include <foo/func/memorystream.h>
 #include <framework/base/log.h>
@@ -198,7 +196,7 @@ bool CShader::LinkProgram()
 // Name:		CompileCode
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::CompileCode(const char *pCode)
+bool CShader::CompileCode(const CStaticString &Code)
 {
 	CString VertexShader;
 	CString FragmentShader;
@@ -217,7 +215,7 @@ bool CShader::CompileCode(const char *pCode)
 		FragmentShader += Define;
 	}
 
-	ReadFile(NFoo::CMemoryReader(pCode, NFoo::StringLength(pCode)), "", VertexShader, FragmentShader);
+	ReadFile(NFoo::CMemoryReader(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
@@ -273,16 +271,16 @@ bool CShader::CompileCode(const char *pCode)
 // Name:		CompileFile
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::CompileFile(const char *pFilename)
+bool CShader::CompileFile(const CStaticString &Filename)
 {
-	NFoo::CFileReader File(pFilename);
+	NFoo::CFileReader File(Filename.GetPointer());
 
 	if (!File.IsReady())
 		return false;
 
 	CString VertexShader;
 	CString FragmentShader;
-	CString Path = CString(pFilename).GetFilePath();;
+	CString Path = CString(Filename.GetPointer()).GetFilePath();;
 
 	// Create program object if not created
 	if (m_hProgram == 0)
@@ -304,7 +302,7 @@ bool CShader::CompileFile(const char *pFilename)
 			FragmentShader = Define + FragmentShader;
 	}
 
-	CLog::Write(VerboseLevel, "Compiling '%s'\n", pFilename);
+	CLog::Write(VerboseLevel, "Compiling '%s'\n", Filename.GetPointer());
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
@@ -448,9 +446,6 @@ CShaderParameter& CShader::RegisterParameter(const char *pName)
 	int32 hParam = glGetUniformLocationARB(m_hProgram, pName);
 
 	NOpenGL::CheckError();
-
-	if (hParam == -1)
-		CLog::Write(VerboseLevel, "Get Uniform Location ('%s') failed\n", pName);
 
 	m_Params[pName] = CShaderParameter(hParam);
 	return m_Params[pName];

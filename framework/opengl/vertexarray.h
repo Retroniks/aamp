@@ -9,16 +9,16 @@
 
 #include <framework/func/vector.h>
 
-namespace NMath
+namespace NFramework
 {
 	template <typename> class TVector2;
 	template <typename> class TVector3;
 	template <typename> class TVector4;
 }
 
-typedef NMath::TVector2<fp32> vec2;
-typedef NMath::TVector3<fp32> vec3;
-typedef NMath::TVector4<fp32> vec4;
+typedef NFramework::TVector2<fp32> vec2;
+typedef NFramework::TVector3<fp32> vec3;
+typedef NFramework::TVector4<fp32> vec4;
 
 namespace NFramework
 {
@@ -55,7 +55,7 @@ namespace NFramework
 		class CAttribute
 		{
 		public:
-			CAttribute() : m_Enabled(true)															{ }
+			CAttribute() : m_Enabled(true), m_pData(0x0)											{ }
 			virtual ~CAttribute() { }
 
 			void				SetEnabled(bool b)													{ m_Enabled = b; }
