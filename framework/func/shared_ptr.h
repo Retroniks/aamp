@@ -7,22 +7,22 @@
 #ifndef FRAMEWORK_SHARED_PTR
 #define FRAMEWORK_SHARED_PTR
 
-template <class T> class CWeakPtr;
+template <class T> class TWeakPtr;
 
 template <class T>
-class CSharedPtr
+class TSharedPtr
 {
-	friend class CWeakPtr<T>;
+	friend class TWeakPtr<T>;
 
 public:
-	CSharedPtr() : m_pPtr(0), m_RefCount(Null()) { IncRef(); }
-	~CSharedPtr() { DecRef(); }
+	TSharedPtr() : m_pPtr(0), m_RefCount(Null()) { IncRef(); }
+	~TSharedPtr() { DecRef(); }
 
-	CSharedPtr(const CSharedPtr<T>& o) : m_pPtr(o.m_pPtr), m_RefCount(o.m_RefCount) { IncRef(); }
-	CSharedPtr(T* p) : m_pPtr(p), m_RefCount(new uintr(1)) { }
-	explicit CSharedPtr(const CWeakPtr<T>& w) : m_pPtr(w.m_pPtr), m_RefCount(w.m_RefCount) { IncRef(); }
+	TSharedPtr(const TSharedPtr<T>& o) : m_pPtr(o.m_pPtr), m_RefCount(o.m_RefCount) { IncRef(); }
+	TSharedPtr(T* p) : m_pPtr(p), m_RefCount(new uintr(1)) { }
+	explicit TSharedPtr(const TWeakPtr<T>& w) : m_pPtr(w.m_pPtr), m_RefCount(w.m_RefCount) { IncRef(); }
 
-	CSharedPtr<T>& operator=(const CSharedPtr<T>& o)
+	TSharedPtr<T>& operator=(const TSharedPtr<T>& o)
 	{
 		if (m_pPtr == o.m_pPtr)
 			return *this;
@@ -41,11 +41,11 @@ public:
 	const T* operator -> () const { return m_pPtr; }
 	const T& operator * () const { return *m_pPtr; }
 
-	bool operator == (const CSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
-	bool operator != (const CSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
-	bool operator < (const CSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
+	bool operator == (const TSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
+	bool operator != (const TSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
+	bool operator < (const TSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
 
-	uintr GetRefm_RefCount() const { return *m_RefCount; }
+	uintr GetRefCount() const { return *m_RefCount; }
 
 private:
 	T* m_pPtr;
@@ -59,16 +59,16 @@ private:
 };
 
 template <class T>
-class CWeakPtr
+class TWeakPtr
 {
-	friend class CSharedPtr<T>;
+	friend class TSharedPtr<T>;
 
 public:
-	CWeakPtr() : m_pPtr(0), m_RefCount(CSharedPtr<T>::Null()) {}
-	explicit CWeakPtr(const CSharedPtr<T>& s) : m_pPtr(s.m_pPtr), m_RefCount(s.m_RefCount) {}
+	TWeakPtr() : m_pPtr(0), m_RefCount(TSharedPtr<T>::Null()) {}
+	explicit TWeakPtr(const TSharedPtr<T>& s) : m_pPtr(s.m_pPtr), m_RefCount(s.m_RefCount) {}
 
 	bool Expired() const { return m_RefCount <= 0; }
-	CSharedPtr<T> Lock() const { return CSharedPtr<T>(*this); }
+	TSharedPtr<T> Lock() const { return TSharedPtr<T>(*this); }
 
 	T* Get() { return m_pPtr; }
 	T* operator -> () { return m_pPtr; }
@@ -78,11 +78,11 @@ public:
 	const T* operator -> () const { return m_pPtr; }
 	const T& operator * () const { return *m_pPtr; }
 
-	bool operator == (const CSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
-	bool operator != (const CSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
-	bool operator < (const CSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
+	bool operator == (const TSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
+	bool operator != (const TSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
+	bool operator < (const TSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
 
-	uintr GetRefm_RefCount() const { return *m_RefCount; }
+	uintr GetRefCount() const { return *m_RefCount; }
 
 private:
 	T* m_pPtr;
