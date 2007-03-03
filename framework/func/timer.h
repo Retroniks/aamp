@@ -21,13 +21,13 @@ namespace NFramework
  		CTimer();
 		~CTimer();
 
-		void			Reset();
-		fp32			GetElapsedSeconds_fp32();
-		fp64			GetElapsedSeconds_fp64();
+		void	Reset();
+		fp32	GetElapsedSeconds_fp32();
+		fp64	GetElapsedSeconds_fp64();
 
 	private:
-		uint64			m_StartTime;
-		uint64			m_EndTime;
+		uint64	m_StartTime;
+		uint64	m_EndTime;
 	};
 
 }

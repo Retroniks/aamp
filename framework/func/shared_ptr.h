@@ -7,86 +7,167 @@
 #ifndef FRAMEWORK_SHARED_PTR
 #define FRAMEWORK_SHARED_PTR
 
-template <class T> class TWeakPtr;
+#include <foo/base/base.h>
 
-template <class T>
-class TSharedPtr
+namespace NFramework
 {
-	friend class TWeakPtr<T>;
+	template <class T> class TWeakPtr;
 
-public:
-	TSharedPtr() : m_pPtr(0), m_RefCount(Null()) { IncRef(); }
-	~TSharedPtr() { DecRef(); }
-
-	TSharedPtr(const TSharedPtr<T>& o) : m_pPtr(o.m_pPtr), m_RefCount(o.m_RefCount) { IncRef(); }
-	TSharedPtr(T* p) : m_pPtr(p), m_RefCount(new uintr(1)) { }
-	explicit TSharedPtr(const TWeakPtr<T>& w) : m_pPtr(w.m_pPtr), m_RefCount(w.m_RefCount) { IncRef(); }
-
-	TSharedPtr<T>& operator=(const TSharedPtr<T>& o)
+	//
+	// Common shared/weak pointer counter
+	//
+	class CSharedCount
 	{
-		if (m_pPtr == o.m_pPtr)
+	public:
+		CSharedCount() : m_UseCount(1), m_WeakCount(0) { }
+
+		int m_UseCount;
+		int m_WeakCount;	
+	};
+
+	//
+	// Shared pointer
+	//
+	template <class T>
+	class TSharedPtr
+	{
+		friend class TWeakPtr<T>;
+
+	public:
+		TSharedPtr() : m_pPtr(0x0), m_pCount(0x0)
+		{
+		}
+
+		TSharedPtr(T *p) : m_pPtr(p), m_pCount(new CSharedCount)
+		{
+		}
+		
+		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
+		{
+			m_pCount->m_UseCount++;
+		}
+
+		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pCount(w.m_pCount)
+		{
+			m_pCount->m_UseCount++;
+		}
+
+		~TSharedPtr()
+		{
+			Reset();
+		}
+
+		void Reset()
+		{
+			if (m_pCount && --m_pCount->m_UseCount == 0)
+			{
+				SafeDelete(m_pPtr);
+
+				if (m_pCount->m_WeakCount == 0)
+					SafeDelete(m_pCount);
+			}
+
+			m_pPtr = 0x0;
+			m_pCount = 0x0;
+		}
+
+		TSharedPtr<T>& operator = (const TSharedPtr<T> &p)
+		{
+			Reset();
+
+			m_pPtr = p.m_pPtr;
+			m_pCount = p.m_pCount;
+
+			if (m_pCount)
+				m_pCount->m_UseCount++;
+
 			return *this;
-		DecRef();
-		m_pPtr = o.m_pPtr;
-		m_RefCount = o.m_RefCount;
-		IncRef();
-		return *this;
-	}
+		}
 
-	T* Get() { return m_pPtr; }
-	T* operator -> () { return m_pPtr; }
-	T& operator * ()  { return *m_pPtr; }
+		int GetUseCount() const
+		{
+			Assert(m_pCount);
+			return m_pCount->m_UseCount;
+		}
 
-	const T* get() const { return m_pPtr; }
-	const T* operator -> () const { return m_pPtr; }
-	const T& operator * () const { return *m_pPtr; }
+		T*			Get()											{ return m_pPtr; }
+		const T* 	Get()									const 	{ return m_pPtr; }
+		T*			operator -> ()									{ return m_pPtr; }
+		const T* 	operator -> ()							const 	{ return m_pPtr; }
+		T&			operator * ()									{ return *m_pPtr; }
+		const T& 	operator * ()							const 	{ return *m_pPtr; }
+		bool 		operator < (const TSharedPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
+		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
+		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
 
-	bool operator == (const TSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
-	bool operator != (const TSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
-	bool operator < (const TSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
+	private:
+		T* m_pPtr;
+		CSharedCount* m_pCount;
+	};
 
-	uintr GetRefCount() const { return *m_RefCount; }
+	//
+	// Weak pointer
+	//
+	template <class T>
+	class TWeakPtr
+	{
+		friend class TSharedPtr<T>;
 
-private:
-	T* m_pPtr;
-	uintr* m_RefCount;
+	public:
+		TWeakPtr() : m_pPtr(0x0), m_pCount(0x0)
+		{
+		}
 
-	// special case, null pointer
-	static uintr* Null() { static uintr nil_m_RefCounter(1); return &nil_m_RefCounter; }
+		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
+		{
+			m_pCount->m_WeakCount++;
+		}
 
-	void DecRef() { if (--(*m_RefCount) == 0) { delete m_pPtr; delete m_RefCount; }} 
-	void IncRef() { ++(*m_RefCount); }
-};
+		~TWeakPtr()
+		{
+			Reset();
+		}
 
-template <class T>
-class TWeakPtr
-{
-	friend class TSharedPtr<T>;
+		TSharedPtr<T> Lock() const
+		{
+			Assert(!Expired());
+			return TSharedPtr<T>(*this);
+		}
 
-public:
-	TWeakPtr() : m_pPtr(0), m_RefCount(TSharedPtr<T>::Null()) {}
-	explicit TWeakPtr(const TSharedPtr<T>& s) : m_pPtr(s.m_pPtr), m_RefCount(s.m_RefCount) {}
+		bool Expired() const
+		{
+			if (m_pCount == 0x0)
+				return true;
 
-	bool Expired() const { return m_RefCount <= 0; }
-	TSharedPtr<T> Lock() const { return TSharedPtr<T>(*this); }
+			return m_pCount->m_UseCount == 0;
+		}
 
-	T* Get() { return m_pPtr; }
-	T* operator -> () { return m_pPtr; }
-	T& operator * ()  { return *m_pPtr; }
+		void Reset()
+		{
+			if (m_pCount && --m_pCount->m_WeakCount == 0 && m_pCount->m_UseCount == 0)
+				SafeDelete(m_pCount);
 
-	const T* Get() const { return m_pPtr; }
-	const T* operator -> () const { return m_pPtr; }
-	const T& operator * () const { return *m_pPtr; }
+			m_pPtr = 0x0;
+			m_pCount = 0x0;
+		}
 
-	bool operator == (const TSharedPtr<T>& o) const { return m_pPtr == o.m_pPtr; }
-	bool operator != (const TSharedPtr<T>& o) const { return m_pPtr != o.m_pPtr; }
-	bool operator < (const TSharedPtr<T>& o) const { return m_pPtr < o.m_pPtr; }    
+		TWeakPtr<T>& operator = (const TWeakPtr<T> &w)
+		{
+			Reset();
 
-	uintr GetRefCount() const { return *m_RefCount; }
+			m_pPtr = w.m_pPtr;
+			m_pCount = w.m_pCount;
 
-private:
-	T* m_pPtr;
-	uintr* m_RefCount;
-};
+			if (m_pCount)
+				m_pCount->m_WeakCount++;
+
+			return *this;
+		}
+
+	private:
+		T* m_pPtr;
+		CSharedCount* m_pCount;
+	};
+}
 
 #endif
