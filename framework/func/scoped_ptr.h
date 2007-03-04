@@ -18,10 +18,16 @@ namespace NFramework
 
 		bool IsNull()			const 	{ return m_pPtr == 0x0; }
 		bool IsValid()			const 	{ return m_pPtr != 0x0; }
-		T*	GetPointer() 		const 	{ return m_pPtr; }
-		T* operator -> ()		const 	{ return m_pPtr; }
+
+		T* Get()		 				{ return m_pPtr; }
+		T& operator * ()				{ return *m_pPtr; }
+		T* operator -> ()				{ return m_pPtr; }
+		const T* Get()		 	const 	{ return m_pPtr; }
+		const T& operator * ()	const 	{ return *m_pPtr; }
+		const T* operator -> ()	const 	{ return m_pPtr; }
 
 	private:
+		TScopedPtr(const TScopedPtr<T> &) { }
 		TScopedPtr<T>& operator = (const TScopedPtr<T> &w) { return *this; }
 
 		T* m_pPtr;

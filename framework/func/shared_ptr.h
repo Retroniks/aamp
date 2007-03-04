@@ -57,6 +57,19 @@ namespace NFramework
 			Reset();
 		}
 
+		TSharedPtr<T>& operator = (const TSharedPtr<T> &p)
+		{
+			Reset();
+
+			m_pPtr = p.m_pPtr;
+			m_pCount = p.m_pCount;
+
+			if (m_pCount)
+				m_pCount->m_UseCount++;
+
+			return *this;
+		}
+
 		void Reset()
 		{
 			if (m_pCount && --m_pCount->m_UseCount == 0)
@@ -71,19 +84,6 @@ namespace NFramework
 			m_pCount = 0x0;
 		}
 
-		TSharedPtr<T>& operator = (const TSharedPtr<T> &p)
-		{
-			Reset();
-
-			m_pPtr = p.m_pPtr;
-			m_pCount = p.m_pCount;
-
-			if (m_pCount)
-				m_pCount->m_UseCount++;
-
-			return *this;
-		}
-
 		int GetUseCount() const
 		{
 			Assert(m_pCount);
@@ -91,10 +91,10 @@ namespace NFramework
 		}
 
 		T*			Get()											{ return m_pPtr; }
-		const T* 	Get()									const 	{ return m_pPtr; }
 		T*			operator -> ()									{ return m_pPtr; }
-		const T* 	operator -> ()							const 	{ return m_pPtr; }
 		T&			operator * ()									{ return *m_pPtr; }
+		const T* 	Get()									const 	{ return m_pPtr; }
+		const T* 	operator -> ()							const 	{ return m_pPtr; }
 		const T& 	operator * ()							const 	{ return *m_pPtr; }
 		bool 		operator < (const TSharedPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
@@ -134,6 +134,19 @@ namespace NFramework
 			return TSharedPtr<T>(*this);
 		}
 
+		TWeakPtr<T>& operator = (const TWeakPtr<T> &w)
+		{
+			Reset();
+
+			m_pPtr = w.m_pPtr;
+			m_pCount = w.m_pCount;
+
+			if (m_pCount)
+				m_pCount->m_WeakCount++;
+
+			return *this;
+		}
+
 		bool Expired() const
 		{
 			if (m_pCount == 0x0)
@@ -149,19 +162,6 @@ namespace NFramework
 
 			m_pPtr = 0x0;
 			m_pCount = 0x0;
-		}
-
-		TWeakPtr<T>& operator = (const TWeakPtr<T> &w)
-		{
-			Reset();
-
-			m_pPtr = w.m_pPtr;
-			m_pCount = w.m_pCount;
-
-			if (m_pCount)
-				m_pCount->m_WeakCount++;
-
-			return *this;
 		}
 
 	private:
