@@ -32,7 +32,7 @@ namespace NFramework
 		void			SetViewVector(const vec3 &);
 		void			SetViewByMouse(float);
 
-		void			SetUp(const vec3 &v)									{ m_Up = v; }
+		void			SetUpVector(const vec3 &v)								{ m_Up = v; }
 		void			SetFOV(fp32 v)											{ m_FOV = v; }
 		void			SetFarClip(fp32 v)										{ m_FarClip = v; }
 		void			SetNearClip(fp32 v)										{ m_NearClip = v; }

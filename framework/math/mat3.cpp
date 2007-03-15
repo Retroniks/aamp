@@ -14,8 +14,8 @@ mat3::mat3(const fp32 *pMatrix)
 {
 	int i = 0;
 
-	for (int y = 0; y < 4; y++)
-		for (int x = 0; x < 4; x++)
+	for (int y = 0; y < 3; y++)
+		for (int x = 0; x < 3; x++)
 			k[y][x] = pMatrix[i++];
 }
 
@@ -50,12 +50,12 @@ mat3 mat3::operator *(const mat3 &m) const
 {
 	mat3 Result;
 
-	for (int i = 0; i < 4; i++)
-		for (int j = 0; j < 4; j++)
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
 		{
 			Result.k[i][j] = 0;
 
-			for (int a = 0; a < 4; a++)
+			for (int a = 0; a < 3; a++)
 				Result.k[i][j] += k[a][j] * m.k[i][a];
 		}
 
@@ -155,8 +155,8 @@ mat3 mat3::GetTranspose() const
 {
 	mat3 Result;
 
-	for (int i = 0; i < 4; i++)
-		for (int j = 0; j < 4; j++)
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
 			Result.k[i][j] = k[j][i];
 
 	return Result;

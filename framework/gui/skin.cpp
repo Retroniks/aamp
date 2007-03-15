@@ -42,9 +42,9 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 
 	int RequiredSectionRead = 0;
 
-	for (int i = 0; i < Skin.GetNumSubNodes(); i++)
+	for (int i = 0; i < Skin.GetNumProperties(); i++)
 	{
-		const CSMLProperty &n = Skin.GetSubNode(i);
+		const CSMLProperty &n = Skin.GetProperty(i);
 
 		if (n.GetName() == "skinimage")
 		{
@@ -100,18 +100,18 @@ bool CSkin::Load(NFoo::CInputStream &Stream)
 bool CSkin::ReadComponents(const CSMLProperty &Components)
 {
 	// For each Component section
-	for (int i = 0; i < Components.GetNumSubNodes(); i++)
+	for (int i = 0; i < Components.GetNumProperties(); i++)
 	{
-		const CSMLProperty &Component = Components.GetSubNode(i);
+		const CSMLProperty &Component = Components.GetProperty(i);
 
 		CSkinComponent *pComponent = new CSkinComponent;
 
 		pComponent->m_Name = Component.GetName();
 
 		// For each attribute in a component
-		for (int j = 0; j < Component.GetNumSubNodes(); j++)
+		for (int j = 0; j < Component.GetNumProperties(); j++)
 		{
-			const CSMLProperty &Attribute = Component.GetSubNode(j);
+			const CSMLProperty &Attribute = Component.GetProperty(j);
 
 			if (Attribute.GetName() == "coords")
 			{

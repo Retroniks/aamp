@@ -105,7 +105,14 @@ const fp32* mat4::operator [](int i) const
 	return k[i];
 }
 
-mat3 mat4::GetMat3() const
+void mat4::SetUpper3x3(const mat3 &mat3x3)
+{
+	for (int y = 0; y < 3; y++)
+		for (int x = 0; x < 3; x++)
+			k[x][y] = mat3x3.k[x][y];
+}
+
+mat3 mat4::GetUpper3x3() const
 {
 	mat3 m;
 
@@ -255,14 +262,16 @@ mat4 mat4::GetTranspose() const
 
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
+	mat3 M;
 	vec3 z = View;
 	vec3 x = z.Cross(Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
 	LoadIdentity();
-	SetXAxis(x);
-	SetYAxis(y);
-	SetZAxis(-z);
+	M.SetXAxis(x);
+	M.SetYAxis(y);
+	M.SetZAxis(-z);
+	SetUpper3x3(M.GetTranspose());
 }
 
 void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)

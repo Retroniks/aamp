@@ -369,11 +369,10 @@ bool CShader::Link()
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader)
+void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
 {
 	CString Line;
-
-	int32 CurrentSection = ESection_Common;
+	int32 CurrentSection = InitialSection;
 
 	// Read file
 	while (!Stream.EndOfStream())
@@ -400,29 +399,29 @@ void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString 
 				continue;
 			}
 
-			ReadFile(FileStream, Path, rVertexShader, rFragmentShader);
+			ReadFile(FileStream, Path, rVertexShader, rFragmentShader, CurrentSection);
 		}
 		// Common
 		else if (LoweredLine == "#common")
-			CurrentSection = ESection_Common;
+			CurrentSection = SECTION_COMMON;
 		// Vertex Shader
 		else if (LoweredLine == "#vertexshader")
-			CurrentSection = ESection_VertexShader;
+			CurrentSection = SECTION_VERTEXSHADER;
 		// Fragment Shader
 		else if (LoweredLine == "#fragmentshader")
-			CurrentSection = ESection_FragmentShader;
+			CurrentSection = SECTION_FRAGMENTSHADER;
 		else
 		{
 			Line += '\n';
 
-			if (CurrentSection == ESection_Common)
+			if (CurrentSection == SECTION_COMMON)
 			{
 				rVertexShader += Line;
 				rFragmentShader += Line;
 			}
-			else if (CurrentSection == ESection_VertexShader)
+			else if (CurrentSection == SECTION_VERTEXSHADER)
 				rVertexShader += Line;
-			else if (CurrentSection == ESection_FragmentShader)
+			else if (CurrentSection == SECTION_FRAGMENTSHADER)
 				rFragmentShader += Line;
 		}
 	}

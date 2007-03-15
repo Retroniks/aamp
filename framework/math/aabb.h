@@ -22,6 +22,7 @@ namespace NFramework
 		CAABB(const vec3 &Min, const vec3 &Max);
 		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
+		void			Union(const vec3 &Point);
 		void			Union(const CAABB &);
 		void			Displace(const vec3 &);
 		void			Render() const;

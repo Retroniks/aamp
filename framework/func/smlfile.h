@@ -10,6 +10,7 @@
 #include <foo/func/filestream.h>
 #include <framework/func/vector.h>
 #include <framework/func/string.h>
+#include <framework/math/vector3.h>
 
 /*
 File:
@@ -52,19 +53,28 @@ namespace NFramework
 		CSMLProperty(const CString &);
 		~CSMLProperty();
 
+		bool				Equals(const char *pName, int Args) const;
+
 		const CString&		FindValue(const CString &)			const;
-		const CSMLProperty&	FindSubNode(const CString &)		const;
+		const CSMLProperty&	FindProperty(const CString &)		const;
 
 		int					GetNumValues()						const	{ return m_Values.GetLength(); }
-		int					GetNumSubNodes()					const	{ return m_Nodes.GetLength(); }
+		int					GetNumProperties()					const	{ return m_Properties.GetLength(); }
+
+		const CString&		GetStringValue()					const	{ return m_Values[0]; }
+		bool				GetBoolValue()						const	{ return m_Values[0].GetBool(); }
+		int					GetIntValue()						const	{ return m_Values[0].GetInt(); }
+		fp32				GetFloatValue()						const	{ return m_Values[0].GetFloat(); }
+		vec3				GetVec3Value()						const	{ return vec3(m_Values[0].GetFloat(), m_Values[1].GetFloat(), m_Values[2].GetFloat()); }
+
 		const CString&		GetName()							const	{ return m_Name; }
 		const CString&		GetValue(int i)						const	{ return m_Values[i]; }
-		const CSMLProperty&	GetSubNode(int i)					const	{ return *m_Nodes[i]; }
+		const CSMLProperty&	GetProperty(int i)					const	{ return *m_Properties[i]; }
 
 	private:
 		CString m_Name;
 		TVector<CString> m_Values;
-		TVector<CSMLProperty*> m_Nodes;
+		TVector<CSMLProperty*> m_Properties;
 	};
 
 	//

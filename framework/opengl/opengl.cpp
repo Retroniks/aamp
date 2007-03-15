@@ -163,6 +163,8 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 	glLoadIdentity();
 	glEnableClientState(GL_VERTEX_ARRAY);
 
+	glViewport(0, 0, Width, Height);
+
 	CheckError();
 
 	return true;

@@ -109,25 +109,20 @@ bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int
 // Name:		AddDepthTexture
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthTexture(int Bits)
+bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int Wrap)
 {
 	if (m_hFrameBuffer == 0)
 		return false;
-
-	if (Bits != 16 && Bits != 24)
-		return false;
-
-	int DepthFormat = (Bits == 16) ? GL_DEPTH_COMPONENT16 : GL_DEPTH_COMPONENT24;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 
 	glGenTextures(1, &m_hDepthTexture);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-	glTexImage2D(GL_TEXTURE_2D, 0, DepthFormat, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, Wrap);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, Wrap);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinFilter);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagFilter);
 	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE_ARB, GL_LUMINANCE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_COMPARE_R_TO_TEXTURE_ARB);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
@@ -235,9 +230,7 @@ void CFramebuffer::Bind()
 // ----------------------------------------------------------------
 void CFramebuffer::Release()
 {
-	NOpenGL::CheckError();
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-	NOpenGL::RestoreViewport();
 
 	if (!HasColorTexture())
 	{
@@ -245,6 +238,7 @@ void CFramebuffer::Release()
 		glReadBuffer(GL_BACK);
 	}
 
+	NOpenGL::RestoreViewport();
 	NOpenGL::CheckError();
 }
 

@@ -61,7 +61,7 @@ void CVertexArray::Render() const
 				break;
 
 			case ATTRIBUTECHANNEL_TEXCOORD:
-				glClientActiveTextureARB(m_Attributes[i]->GetIndex());
+				glClientActiveTextureARB(GL_TEXTURE0 + m_Attributes[i]->GetIndex());
 				glTexCoordPointer(m_Attributes[i]->GetSize(), GL_FLOAT, 0, m_Attributes[i]->m_pData);
 				break;
 
@@ -86,12 +86,12 @@ void CVertexArray::Render() const
 			continue;
 
 		if (m_Attributes[i]->GetChannel() == ATTRIBUTECHANNEL_TEXCOORD)
-			glClientActiveTextureARB(m_Attributes[i]->GetIndex());
+			glClientActiveTextureARB(GL_TEXTURE0 + m_Attributes[i]->GetIndex());
 
 		glDisableClientState(m_Attributes[i]->GetChannel());
 	}
 
-	glClientActiveTextureARB(0);
+	glClientActiveTextureARB(GL_TEXTURE0);
 }
 
 // ----------------------------------------------------------------

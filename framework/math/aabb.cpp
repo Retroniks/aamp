@@ -45,6 +45,30 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 // Name:		Union
 // Description: None
 // ----------------------------------------------------------------
+void CAABB::Union(const vec3 &Point)
+{
+	if (m_Min.x > Point.x)
+		m_Min.x = Point.x;
+	if (m_Min.y > Point.y)
+		m_Min.y = Point.y;
+	if (m_Min.z > Point.z)
+		m_Min.z = Point.z;
+
+	if (m_Max.x < Point.x)
+		m_Max.x = Point.x;
+	if (m_Max.y < Point.y)
+		m_Max.y = Point.y;
+	if (m_Max.z < Point.z)
+		m_Max.z = Point.z;
+
+	m_Center = (m_Min + m_Max) * 0.5f;
+	m_Extent = m_Max - m_Center;
+}
+
+// ----------------------------------------------------------------
+// Name:		Union
+// Description: None
+// ----------------------------------------------------------------
 void CAABB::Union(const CAABB &a)
 {
 	if (m_Min.x > a.m_Min.x)

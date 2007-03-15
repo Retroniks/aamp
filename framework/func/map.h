@@ -16,15 +16,15 @@ namespace NFramework
 	//
 	// Map container
 	//
-	template <typename TKEY,typename TVALUE>
+	template <typename TKEY, typename TVALUE>
 	class TMap
 	{
-		template <typename T1,typename T2>
+		template <typename T1, typename T2>
 		class TPair
 		{
 		public:
 			TPair() { }
-			TPair(const T1 &_Key,const T2 &_Value) : m_Key(_Key), m_Value(_Value) { }
+			TPair(const T1 &Key, const T2 &Value) : m_Key(Key), m_Value(Value) { }
 
 			T1 m_Key;
 			T2 m_Value;

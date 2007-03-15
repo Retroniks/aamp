@@ -51,6 +51,9 @@ namespace NFramework
 			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
 			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
 			FORMAT_RGBA32F						= 0x8814,						// GL_RGBA32F_ARB
+			FORMAT_DEPTH_COMPONENT16			= 0x81A5,						// GL_DEPTH_COMPONENT16
+			FORMAT_DEPTH_COMPONENT24			= 0x81A6,						// GL_DEPTH_COMPONENT24
+			FORMAT_DEPTH_COMPONENT32			= 0x81A7						// GL_DEPTH_COMPONENT32
 		};
 
 		CFramebuffer();
@@ -58,7 +61,7 @@ namespace NFramework
 
 		bool		Create(int Target, int Width, int Height);
 		bool		AddColorTexture(int Format, int MinFilter, int MagFilter, int Wrap);
-		bool		AddDepthTexture(int Bits);
+		bool		AddDepthTexture(int Format, int MinFilter, int MagFilter, int Wrap);
 		bool		AddDepthBuffer(int Bits);
 		bool		Destroy();
 

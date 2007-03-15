@@ -19,7 +19,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CCamera::CCamera()
 {
-	SetUp(vec3(0,1,0));
+	SetUpVector(vec3(0,1,0));
 	SetViewVector(vec3(0,0,-1));
 
 	SetFOV(90);

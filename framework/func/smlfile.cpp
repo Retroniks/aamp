@@ -27,7 +27,7 @@ CSMLProperty::CSMLProperty(const CString &Name) : m_Name(Name)
 // ----------------------------------------------------------------
 CSMLProperty::~CSMLProperty()
 {
-	m_Nodes.DeleteAndClear();
+	m_Properties.DeleteAndClear();
 }
 
 
@@ -37,6 +37,15 @@ CSMLProperty::~CSMLProperty()
 // ----------------------------------------------------------------
 CSMLFile::~CSMLFile()
 {
+}
+
+// ----------------------------------------------------------------
+// Name:		Equals
+// Description: None
+// ----------------------------------------------------------------
+bool CSMLProperty::Equals(const char *pName, int Args) const
+{
+	return GetName() == pName && GetNumValues() == Args;
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +100,7 @@ bool CSMLFile::Read(NFoo::CInputStream &Stream)
 				ExpectedTokens = TOKEN_STRING | TOKEN_BEGIN;
 				CSMLProperty *pNode = new CSMLProperty(TokenString);
 
-				NodeStack.GetLast()->m_Nodes.InsertLast(pNode);
+				NodeStack.GetLast()->m_Properties.InsertLast(pNode);
 				NodeStack.InsertLast(pNode);
 				break;
 			}
@@ -212,20 +221,20 @@ int CSMLFile::GetToken(NFoo::CInputStream &Reader, CString &rString)
 // ----------------------------------------------------------------
 const CString& CSMLProperty::FindValue(const CString &Name) const
 {
-	return FindSubNode(Name.GetLowerCase()).GetValue(0);
+	return FindProperty(Name.GetLowerCase()).GetValue(0);
 }
 
 // ----------------------------------------------------------------
 // Name:		FindSubNode
 // Description: None
 // ----------------------------------------------------------------
-const CSMLProperty& CSMLProperty::FindSubNode(const CString &Name) const
+const CSMLProperty& CSMLProperty::FindProperty(const CString &Name) const
 {
 	CString n = Name.GetLowerCase();
 
-	for (int i = 0; i < GetNumSubNodes(); i++)
-		if (GetSubNode(i).GetName() == n)
-			return GetSubNode(i);
+	for (int i = 0; i < GetNumProperties(); i++)
+		if (GetProperty(i).GetName() == n)
+			return GetProperty(i);
 
 	throw EException_InvalidArgument;
 }

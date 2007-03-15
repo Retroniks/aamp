@@ -41,15 +41,17 @@ namespace NFramework
 		TSharedPtr(T *p) : m_pPtr(p), m_pCount(new CSharedCount)
 		{
 		}
-		
+
 		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
 		{
-			m_pCount->m_UseCount++;
+			if (m_pCount)
+				m_pCount->m_UseCount++;
 		}
 
 		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pCount(w.m_pCount)
 		{
-			m_pCount->m_UseCount++;
+			if (m_pCount)
+				m_pCount->m_UseCount++;
 		}
 
 		~TSharedPtr()
@@ -96,9 +98,11 @@ namespace NFramework
 		const T* 	Get()									const 	{ return m_pPtr; }
 		const T* 	operator -> ()							const 	{ return m_pPtr; }
 		const T& 	operator * ()							const 	{ return *m_pPtr; }
+		bool 		operator ! ()							const 	{ return m_pPtr != 0x0; }
 		bool 		operator < (const TSharedPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
+		operator	bool ()									const	{ return m_pPtr; }
 
 	private:
 		T* m_pPtr;

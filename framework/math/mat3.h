@@ -45,12 +45,12 @@
 		mat3 		GetTranspose()							const;
 
 		// Inline
-		void		SetXAxis(const vec3 &v)							{ k[0][0] = v.x; k[1][0] = v.y; k[2][0] = v.z; }
-		void		SetYAxis(const vec3 &v)							{ k[0][1] = v.x; k[1][1] = v.y; k[2][1] = v.z; }
-		void		SetZAxis(const vec3 &v)							{ k[0][2] = v.x; k[1][2] = v.y; k[2][2] = v.z; }
-		vec3		GetXAxis()								const	{ return vec3(k[0][0], k[1][0], k[2][0]); }
-		vec3		GetYAxis()								const	{ return vec3(k[0][1], k[1][1], k[2][1]); }
-		vec3		GetZAxis()								const	{ return vec3(k[0][2], k[1][2], k[2][2]); }
+		void		SetXAxis(const vec3 &v)							{ k[0][0] = v.x; k[0][1] = v.y; k[0][2] = v.z; }
+		void		SetYAxis(const vec3 &v)							{ k[1][0] = v.x; k[1][1] = v.y; k[1][2] = v.z; }
+		void		SetZAxis(const vec3 &v)							{ k[2][0] = v.x; k[2][1] = v.y; k[2][2] = v.z; }
+		vec3		GetXAxis()								const	{ return vec3(k[0][0], k[0][1], k[0][2]); }
+		vec3		GetYAxis()								const	{ return vec3(k[1][0], k[1][1], k[1][2]); }
+		vec3		GetZAxis()								const	{ return vec3(k[2][0], k[2][1], k[2][2]); }
 
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 		fp32*		GetPointer()									{ return &k[0][0]; }

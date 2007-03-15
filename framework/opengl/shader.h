@@ -50,9 +50,9 @@ namespace NFramework
 	{
 		enum
 		{
-			ESection_Common,
-			ESection_VertexShader,
-			ESection_FragmentShader
+			SECTION_COMMON,
+			SECTION_VERTEXSHADER,
+			SECTION_FRAGMENTSHADER
 		};
 
 	public:
@@ -75,7 +75,7 @@ namespace NFramework
 		bool				IsReady() const { return m_Ready; }
 
 	private:
-		void				ReadFile(NFoo::CInputStream &, const CString &, CString &, CString &);
+		void				ReadFile(NFoo::CInputStream &, const CString &, CString &, CString &, int InitialSection = SECTION_COMMON);
 
 		bool				CompileShader(uintr);
 		bool				LinkProgram();
