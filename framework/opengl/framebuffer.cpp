@@ -118,7 +118,12 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 
 	glGenTextures(1, &m_hDepthTexture);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-	glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
+
+	if (Format == FORMAT_DEPTH24_STENCIL8)
+		glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_STENCIL_EXT, GL_UNSIGNED_BYTE, 0x0);
+	else
+		glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
+
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, Wrap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, Wrap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinFilter);
