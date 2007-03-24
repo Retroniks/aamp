@@ -60,20 +60,23 @@ namespace NOpenGL
 		SRC_ALPHA_SATURATE						= 0x0308,
 	};
 
-	// Init
-	bool	Initialize(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-	bool	Finalize();
+	class CContext
+	{
+	public:
+		CContext*	Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
+		void		Destroy();
+		void		DumpStates();
+		void		SwapBuffers();
+		void		Capture(NFoo::CImage &);
+
+		// ... copy from uncreation ...
+		int16		m_Width;
+		int16		m_Height;
+	};
 
 	bool	CheckExtension(const int8 *pName);
 
-	int		GetScreenWidth();
-	int		GetScreenHeight();
-	void	GrabScreenContent(NFoo::CImage &);
-
-	//
 	void	ClearBuffers(int);
-	void	SwapBuffers();
-	void	DumpStates();
 	void	Finish();
 	void	Flush();
 

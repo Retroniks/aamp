@@ -23,8 +23,6 @@ namespace
 
 	NFoo::N3D::CDevice *g_pFooDevice = 0x0;
 
-	int16 g_Width, g_Height;
-
 	// Inf Perspective Projection
 	fp32 g_InfProjectionMaxtrix[4][4] =
 	{
@@ -96,13 +94,13 @@ namespace
 	};}
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
+bool NOpenGL::CContext::Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
-	g_Width = Width;
-	g_Height = Height;
+	m_Width = Width;
+	m_Height = Height;
 
 	g_pFooDevice = NFoo::N3D::Create3DDevice();
 
@@ -171,10 +169,10 @@ bool NOpenGL::Initialize(int Width, int Height, int ColorBits, int DepthBits, in
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Name:		Destroy
 // Description: None
 // ----------------------------------------------------------------
-bool NOpenGL::Finalize()
+bool NOpenGL::CContext::Destroy()
 {
 	if (g_pFooDevice)
 	{
@@ -189,12 +187,12 @@ bool NOpenGL::Finalize()
 // Name:		DumpStates
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::DumpStates()
+void NOpenGL::CContext::DumpStates()
 {
 	fp32 Param[8];
 	SOpenGLState *pState = (SOpenGLState *)aOpenGLStates;
 
-	CLog::Write("Dumping OpenGL States:\n");
+	CLog::Write("OpenGL States:\n");
 
 	while (pState->m_pName)
 	{
@@ -208,10 +206,24 @@ void NOpenGL::DumpStates()
 // Name:		SwapBuffers
 // Description: None
 // ----------------------------------------------------------------
-void NOpenGL::SwapBuffers()
+void NOpenGL::CContext::SwapBuffers()
 {
 	g_pFooDevice->SwapBuffers();
 }
+
+// ----------------------------------------------------------------
+// Name:		Capture
+// Description: None
+// ----------------------------------------------------------------
+void NOpenGL::CContext::Capture(NFoo::CImage &Image)
+{
+	Image.Create(NFoo::CImage::CFormat(NFoo::CImage::EQuick_RGBi8, m_Width, m_Height));
+
+	glReadPixels(0, 0, m_Width, m_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.Data());
+}
+
+
+
 
 // ----------------------------------------------------------------
 // Name:		Finish
@@ -271,35 +283,6 @@ bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 bool NOpenGL::CheckExtension(const int8 *pName)
 {
 	return glewIsExtensionSupported(pName);
-}
-
-// ----------------------------------------------------------------
-// Name:		GetScreenWidth
-// Description: None
-// ----------------------------------------------------------------
-int NOpenGL::GetScreenWidth()
-{
-	return g_Width;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetScreenHeight
-// Description: None
-// ----------------------------------------------------------------
-int NOpenGL::GetScreenHeight()
-{
-	return g_Height;
-}
-
-// ----------------------------------------------------------------
-// Name:		GrabScreenContent
-// Description: None
-// ----------------------------------------------------------------
-void NOpenGL::GrabScreenContent(NFoo::CImage &Image)
-{
-	Image.Create(NFoo::CImage::CFormat(NFoo::CImage::EQuick_RGBi8, g_Width, g_Height));
-
-	glReadPixels(0, 0, g_Width, g_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.Data());
 }
 
 // ----------------------------------------------------------------
