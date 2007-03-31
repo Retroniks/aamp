@@ -22,15 +22,17 @@ CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
 	m_Position.y	= y;
 	m_Size.x		= w;
 	m_Size.y		= h;
+
+	m_CanMove		= false;
 }
 
 // ----------------------------------------------------------------
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::Prepare()
+void CWindow::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("window");
+	m_pComponent = Skin.GetComponent("window");
 }
 
 // ----------------------------------------------------------------
@@ -39,7 +41,6 @@ void CWindow::Prepare()
 // ----------------------------------------------------------------
 void CWindow::Draw(const CSkin &Skin)
 {
-	//Skin.DrawTiledComponentH(m_pComponent, 0, m_Position, m_Size.x);
 	Skin.DrawTiledComponent(m_pComponent, 1, m_Position, m_Size);
 }
 
@@ -49,6 +50,7 @@ void CWindow::Draw(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::DrawText(const CSkin &Skin)
 {
+	Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
 }
 
 // ----------------------------------------------------------------
@@ -57,6 +59,8 @@ void CWindow::DrawText(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
+	if (Button == 0)
+		m_CanMove = true;
 }
 
 // ----------------------------------------------------------------
@@ -65,12 +69,15 @@ void CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
+	m_CanMove = false;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::OnMouseMove(const ivec2 &MousePosition)
+void CWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
+	if (m_CanMove)
+		m_Position += MouseDelta;
 }

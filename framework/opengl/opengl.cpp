@@ -91,7 +91,19 @@ namespace
 		"Texture Rect",				GL_TEXTURE_RECTANGLE_ARB,
 		"Texture Stack Depth",		GL_TEXTURE_STACK_DEPTH,
 		0x0,						0
-	};}
+	};
+
+	CContext g_Context;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetContext
+// Description: None
+// ----------------------------------------------------------------
+CContext& NOpenGL::GetContext()
+{
+	return g_Context;
+}
 
 // ----------------------------------------------------------------
 // Name:		Create
@@ -101,6 +113,10 @@ bool NOpenGL::CContext::Create(int Width, int Height, int ColorBits, int DepthBi
 {
 	m_Width = Width;
 	m_Height = Height;
+	m_ColorBufferBits = ColorBits;
+	m_DepthBufferBits = DepthBits;
+	m_StencilBufferBits = StencilBits;
+	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
 
 	g_pFooDevice = NFoo::N3D::Create3DDevice();
 
@@ -309,7 +325,7 @@ void NOpenGL::GetProjectionMatrix(fp32 *pMatrix)
 // ----------------------------------------------------------------
 void NOpenGL::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
-	MultPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Width / (fp32)g_Height);
+	MultPerspectiveProjection(FOV, NearClip, FarClip, g_Context.GetAspect());
 }
 
 // ----------------------------------------------------------------
@@ -327,7 +343,7 @@ void NOpenGL::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, f
 // ----------------------------------------------------------------
 void NOpenGL::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
-	MultInfPerspectiveProjection(FOV, NearClip, (fp32)g_Height / (fp32)g_Width);
+	MultInfPerspectiveProjection(FOV, NearClip, g_Context.GetInvAspect());
 }
 
 // ----------------------------------------------------------------
@@ -363,7 +379,7 @@ void NOpenGL::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarCl
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultPerspectiveProjection(FOV, NearClip, FarClip, (fp32)g_Width / (fp32)g_Height);
+	MultPerspectiveProjection(FOV, NearClip, FarClip, g_Context.GetAspect());
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -399,7 +415,7 @@ void NOpenGL::QuickLoadOrthoProjection()
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultOrthoProjection(0, g_Width, g_Height, 0);
+	MultOrthoProjection(0, g_Context.GetWidth(), g_Context.GetHeight(), 0);
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -630,6 +646,7 @@ void NOpenGL::RestoreMatrixMode()								{ glMatrixMode(GL_MODELVIEW); }
 void NOpenGL::LoadMatrix(const fp32 *pMatrix)					{ glLoadMatrixf(pMatrix); }
 void NOpenGL::MultMatrix(const fp32 *pMatrix)					{ glMultMatrixf(pMatrix); }
 void NOpenGL::LoadIdentityMatrix()								{ glLoadIdentity(); }
+void NOpenGL::Translate(const ivec2 &v)							{ glTranslatef((fp32)v.x, (fp32)v.y, 0.0f); }
 void NOpenGL::Translate(const vec3 &v)							{ glTranslatef(v.x, v.y, v.z); }
 void NOpenGL::Translate(fp32 x, fp32 y, fp32 z)					{ glTranslatef(x, y, z); }
 void NOpenGL::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x, Axis.y, Axis.z); }
@@ -644,7 +661,7 @@ void NOpenGL::PopTransform()									{ glPopMatrix(); }
 void NOpenGL::PopProjection()									{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
 
 void NOpenGL::SetViewport(int x, int y, int w, int h)			{ glViewport(x, y, w, h); }
-void NOpenGL::RestoreViewport()									{ glViewport(0, 0, g_Width, g_Height); }
+void NOpenGL::RestoreViewport()									{ glViewport(0, 0, g_Context.GetWidth(), g_Context.GetHeight()); }
 
 void NOpenGL::SetColor(const vec3 &v)							{ glColor3f(v.x, v.y, v.z); }
 void NOpenGL::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
@@ -692,7 +709,7 @@ void NOpenGL::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK, 
 void NOpenGL::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
 void NOpenGL::DisablePolygonOffset()							{ glDisable(GL_POLYGON_OFFSET_FILL); }
 
-void NOpenGL::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, g_Height-y1, x1-x0, y1-y0); }
+void NOpenGL::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, g_Context.GetHeight()-y1, x1-x0, y1-y0); }
 void NOpenGL::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
 
 void NOpenGL::EnableLineStipple(int Factor, uint16 Pattern)		{ glEnable(GL_LINE_STIPPLE); glLineStipple(Factor, Pattern); }

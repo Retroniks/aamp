@@ -1,234 +1,141 @@
 // ----------------------------------------------------------------
-// File: components.h
+// File: gui.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI_COMPONENTS
-#define FRAMEWORK_GUI_COMPONENTS
+#ifndef FRAMEWORK_GUI
+#define FRAMEWORK_GUI
 
-#include "gui.h"
+#include <framework/func/string.h>
+#include <framework/math/vector2.h>
+#include <framework/math/vector3.h>
+#include "skin.h"
 
 namespace NFramework
 {
+
 	//
-	// Window
+	// OpenGL Graphical User Interface
 	//
-	class CWindow : public CGUI::CComponent
+	class CGUI
 	{
 	public:
-		CWindow();
-		CWindow(const int8 *pTitle, int x, int y, int w, int h);
-		virtual ~CWindow() { }
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
-
-	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &);
-		
-		const int8*				m_pTitle;
-	};
-
-	//
-	// Button
-	//
-	class CButton : public CGUI::CComponent
-	{
-	public:
-		CButton();
-		CButton(const int8 *pText, int x, int y, int w);
-		virtual ~CButton() { }
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
-
-	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
-
-		uint8					m_ButtonStatus;
-		const int8*				m_pText;
-	};
-
-	//
-	// Switch Button
-	//
-	class CSwitchButton : public CButton
-	{
-	public:
-		CSwitchButton();
-		CSwitchButton(const int8 *pText, int x, int y, int w);
-
-		void					SetButtonState(int State) { m_ButtonStatus = State; }
-
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
-	};
-
-	//
-	// Arrow Button
-	//
-	class CArrowButton : public CGUI::CComponent
-	{
-	public:
-		CArrowButton();
-		CArrowButton(int x, int y);
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
-
-		uint8					m_ButtonStatus;
-	};
-
-	//
-	// Level Control
-	//
-	class CLevelControl : public CGUI::CComponent
-	{
-	public:
-		CLevelControl();
-		CLevelControl(const int8 *pText, int x, int y);
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
-
-		void					SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
-		void					SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
-
-		int16					GetMaxValue()												const	{ return m_MaxValue; }
-		int16					GetCurValue()												const	{ return m_CurValue; }
-
-	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &);
-
-		int16					m_MaxValue;
-		int16					m_CurValue;
-
-		uint8					m_ButtonStatus;
-		const int8*				m_pText;
-	};
-
-	//
-	// Scroll Bar
-	//
-	class CScrollBar : public CGUI::CComponent
-	{
-	public:
-		CScrollBar();
-		virtual ~CScrollBar() { }
-
-		void					SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
-		void					SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
-
-		int16					GetMaxValue()												const	{ return m_MaxValue; }
-		int16					GetCurValue()												const	{ return m_CurValue; }
-
-	protected:
-		int16					m_MaxValue;
-		int16					m_CurValue;
-		uint8					m_ButtonStatus;
-	};
-
-	//
-	// Horizontal Scroll Bar
-	//
-	class CHScrollBar : public CScrollBar
-	{
-	public:
-		CHScrollBar(int x, int y, int w);
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
-
-		int						GetValueFromPoint(int p);
-	};
-
-	//
-	// Vertical Scroll Bar
-	//
-	class CVScrollBar : public CScrollBar
-	{
-	public:
-		CVScrollBar(int x, int y, int h);
-
-		void					Prepare();
-		void					Draw(const CSkin &);
-
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
-
-		int						GetValueFromPoint(int p);
-	};
-
-	//
-	// List View
-	//
-	class CListView : public CGUI::CComponent
-	{
-	public:
-		class IItemList
+		enum
 		{
-		public:
-			virtual int32 Length() pure;
-			virtual TVector<CString> CollectItemStrings() pure;
+			FLAG_LOCK_MOUSE_X	= 0x1,
+			FLAG_LOCK_MOUSE_Y	= 0x2,
+			FLAG_SHOW_CURSOR	= 0x4,
+
+			EVENT_MOUSE_CLICK	= 0,
+			EVENT_MOUSE_ENTER,
+			EVENT_MOUSE_LEAVE,
+			EVENT_CHANGE,
+			EVENT_CREATE,
+			EVENT_DESTROY
 		};
 
-		CListView(int x, int y, int w, int h);
+		//
+		// Event Callback Target
+		//
+		class CEventCallback
+		{
+		public:
+			virtual void OnEvent(int From, int Event, int32 Param) pure;
+		};
 
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
-		void					Prepare();
+		//
+		// Component
+		//
+		class CComponent
+		{
+			friend class		CGUI;
 
-		void					Clear();
-		void					AddItem(const CString &Item);
-		void					RemoveItem(int Index);
-		int16					GetNumItems()												const	{ return m_Items.GetLength(); }
-		const int16&			GetSelectedItem()											const	{ return m_SelectedItem; }
-		void					SetSelectedItem(int);
+		public:
+			CComponent();
+			virtual ~CComponent();
+
+			virtual void			Prepare(const CSkin &)												{ }
+			virtual void 			Draw(const CSkin &)													{ }
+			virtual void 			DrawText(const CSkin &)												{ }
+
+			// Events
+			virtual void 			OnMouseDown(const ivec2 &MousePosition, int)						{ }
+			virtual void 			OnMouseUp(const ivec2 &MousePosition, int)							{ }
+			virtual void 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ }
+			virtual void 			OnMouseEnter()														{ }
+			virtual void 			OnMouseLeave()														{ }
+
+			//
+			void					AddComponent(CComponent *pComponent);
+			void					PostEvent(int Event, int32 Param = 0);
+			CComponent*				GetFocusedComponent(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
+
+			void					DrawHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
+			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
+
+
+			void					SetID(int ID)														{ m_ID = ID; }
+			void					SetGUI(CGUI *pGUI)													{ m_pGUI = pGUI; }
+			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
+			void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
+			void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }
+
+			bool					IsHot()														const	{ return m_Hot; }
+			bool					IsVisible()													const	{ return m_Visible; }
+			bool					IsPointInside(const ivec2 &p)								const;
+
+			CSkinComponent*			GetSkinComponent()													{ return m_pComponent; }
+
+		protected:
+			CGUI*					m_pGUI;
+			CSkinComponent*			m_pComponent;
+
+			bool					m_Hot;
+			bool					m_Visible;
+
+			int16					m_ID;
+			ivec2					m_Position;
+			ivec2					m_Size;
+			ubvec3					m_TextColor;
+
+			CComponent*				m_pParent;
+			TVector<CComponent*>	m_ChildComponenets;
+		};
+
+		CGUI();
+		~CGUI();
+
+		bool					Initialize(CSkin &);
+		void					Update();
+		void					Draw();
+
+		void					AddComponenet(CComponent *);
+		void					LockComponent(CComponent *);
+
+		void					SpawnMessageBox(const char *pText, const char *pCaption);
+
+		void					SetEventCallback(CEventCallback *pCallback)								{ m_pEventCallback = pCallback; }
+		void					RaiseFlag(int Flag)														{ m_Flags |= Flag; }
+		void					ClearFlag(int Flag)														{ m_Flags &= ~Flag; }
+		const ivec2&			GetMousePosition()														{ return m_MousePosition; }
+		CSkin*					GetSkin()																{ return m_pSkin; }
 
 	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &);
-		void					OnMouseLeave();
+		void					UpdateComponent(CComponent *);
+		void					UpdateLockedComponent();
 
-		int8					m_ButtonStatus;
+		uint8					m_Flags;
 
-		int16					m_SelectedItem;
-		int16					m_MaxVisibleItems;
+		CSkin*					m_pSkin;
+		CSkinComponent*			m_pMouseCursor;
+		CComponent*				m_pLockedComponent;
+		CComponent*				m_pFocsuedComponent;
+		CEventCallback*			m_pEventCallback;
 
-		TVector<CString>		m_Items;
-		CVScrollBar*			m_pScroll;
+		ivec2					m_MouseDelta;
+		ivec2					m_MousePosition;
+		TVector<CComponent*>	m_Components;
 	};
 }
 

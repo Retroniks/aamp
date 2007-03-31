@@ -55,7 +55,7 @@
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 		fp32*		GetPointer()									{ return &k[0][0]; }
 
-		fp32 k[3][3];
+		fp32		k[3][3];
 	};
 //}
 

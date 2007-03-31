@@ -30,9 +30,9 @@ CArrowButton::CArrowButton(int x, int y)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::Prepare()
+void CArrowButton::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("arrowbutton");
+	m_pComponent = Skin.GetComponent("arrowbutton");
 
 	m_ButtonStatus = 0;
 

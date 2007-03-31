@@ -9,12 +9,9 @@
 
 #include <framework/func/vector.h>
 
-namespace NFramework
-{
-	template <typename> class TVector2;
-	template <typename> class TVector3;
-	template <typename> class TVector4;
-}
+template <typename> class TVector2;
+template <typename> class TVector3;
+template <typename> class TVector4;
 
 typedef TVector2<fp32> vec2;
 typedef TVector3<fp32> vec3;

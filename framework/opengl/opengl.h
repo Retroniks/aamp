@@ -63,19 +63,33 @@ namespace NOpenGL
 	class CContext
 	{
 	public:
-		CContext*	Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		void		Destroy();
+		bool		Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
+		bool		Destroy();
 		void		DumpStates();
 		void		SwapBuffers();
 		void		Capture(NFoo::CImage &);
 
-		// ... copy from uncreation ...
-		int16		m_Width;
-		int16		m_Height;
+		bool		GetFullscreen()			const	{ return m_Fullscreen; }
+		uint16		GetWidth()				const	{ return m_Width; } 
+		uint16		GetHeight()				const	{ return m_Height; }
+		uint8		GetColorBufferBits()	const	{ return m_ColorBufferBits; } 
+		uint8		GetDepthBufferBits()	const	{ return m_DepthBufferBits; } 
+		uint8		GetStencilBufferBits()	const	{ return m_StencilBufferBits; } 
+		fp32		GetAspect()				const	{ return fp32(m_Width) / fp32(m_Height); }
+		fp32		GetInvAspect()			const	{ return fp32(m_Height) / fp32(m_Width); }
+
+	private:
+		bool		m_Fullscreen;
+		uint16		m_Width;
+		uint16		m_Height;
+		uint8		m_ColorBufferBits;
+		uint8		m_DepthBufferBits;
+		uint8		m_StencilBufferBits;
 	};
 
-	bool	CheckExtension(const int8 *pName);
+	CContext& GetContext();
 
+	bool	CheckExtension(const int8 *pName);
 	void	ClearBuffers(int);
 	void	Finish();
 	void	Flush();
@@ -86,6 +100,7 @@ namespace NOpenGL
 
 	void	LoadMatrix(const fp32 *);
 	void	MultMatrix(const fp32 *);
+	void	Translate(const ivec2 &);
 	void	Translate(const vec3 &);
 	void	Translate(fp32 x, fp32 y, fp32 z);
 	void	Rotate(fp32 Angle, const vec3 &Axis);

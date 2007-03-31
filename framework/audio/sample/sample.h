@@ -47,9 +47,9 @@ namespace NFramework
 		void					Play(CMixerChunk *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					EnableLooping(int32 Start = -1, int32 End = -1);
 
-		const int16*			GetData(int i)								const	{ return m_pData[i]; }
-		uint32					GetDataLength()								const	{ return m_DataLength; }
-		uint32					GetSampleRate()								const	{ return m_SampleRate; }
+		const int16*			GetData(int i)		const	{ return m_pData[i]; }
+		uint32					GetDataLength()		const	{ return m_DataLength; }
+		uint32					GetSampleRate()		const	{ return m_SampleRate; }
 
 	private:
 		void					DoPadding();

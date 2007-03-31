@@ -36,9 +36,9 @@ CHScrollBar::CHScrollBar(int x, int y, int w)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::Prepare()
+void CHScrollBar::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("horizontalscrollbar");
+	m_pComponent = Skin.GetComponent("horizontalscrollbar");
 }
 
 // ----------------------------------------------------------------
@@ -158,7 +158,7 @@ void CHScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseMove(const ivec2 &MousePosition)
+void CHScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus != 5)
 		return;
@@ -204,9 +204,9 @@ CVScrollBar::CVScrollBar(int x, int y, int h)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::Prepare()
+void CVScrollBar::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("verticalscrollbar");
+	m_pComponent = Skin.GetComponent("verticalscrollbar");
 }
 
 // ----------------------------------------------------------------
@@ -311,7 +311,7 @@ void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseMove(const ivec2 &MousePosition)
+void CVScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus != 5)
 		return;

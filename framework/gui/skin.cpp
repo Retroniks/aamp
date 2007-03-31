@@ -173,7 +173,7 @@ bool CSkin::ReadComponents(const CSMLProperty &Components)
 // Name:		GetComponent
 // Description: None
 // ----------------------------------------------------------------
-CSkinComponent* CSkin::GetComponent(const int8 *pName)
+CSkinComponent* CSkin::GetComponent(const int8 *pName) const
 {
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->GetName() == pName)
@@ -364,5 +364,11 @@ void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubCompone
 			Left -= BlockSize;
 			Start += BlockSize;
 		}
+	}
+
+	// Central part
+	{
+		NOpenGL::QuickDrawRect(	x + cw, y + ch, x + w - cw, y + h - ch,
+								c.u0 + cw, c.v0 + ch, c.u1 - cw, c.v1 - ch);
 	}
 }

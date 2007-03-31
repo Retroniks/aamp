@@ -1048,7 +1048,7 @@ void CDevice::SetFOV(int _FOV)
 	m_FOV = _FOV;
 
 	fp32 InvAspect = (fp32)m_DisplayHeight / (fp32)m_DisplayWidth;
-	fp32 f = 1.0f / NFoo::tan(NMath::DegToRad(m_FOV) * 0.5f);
+	fp32 f = 1.0f / NFoo::tan(DegToRad(m_FOV) * 0.5f);
 
 	aInfPerProj[0][0] = f * InvAspect;
 	aInfPerProj[1][1] = f;

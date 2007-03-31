@@ -61,6 +61,7 @@
 		void 		SetUpper3x3(const mat3 &mat3x3);
 		mat3 		GetUpper3x3()							const;
 		mat4 		GetTranspose()							const;
+		mat4		GetOrthogonalInverse()					const; 
 
 		// Inline
 		void		SetXAxis(const vec3 &v)							{ k[0][0] = v.x; k[0][1] = v.y; k[0][2] = v.z; }
@@ -75,7 +76,7 @@
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 		fp32*		GetPointer()									{ return &k[0][0]; }
 
-		fp32 k[4][4];
+		fp32		k[4][4];
 	};
 //}
 

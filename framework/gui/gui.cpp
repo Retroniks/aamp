@@ -13,54 +13,112 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CGUI::CComponent::CComponent()
+{
+	m_pParent = 0x0;
+	m_pComponent = 0x0;
+	m_Visible = true;
+	m_Hot = false;
+	m_ID = -1;
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CGUI::CComponent::~CComponent()
+{
+	m_ChildComponenets.DeleteAndClear();
+}
+
+// ----------------------------------------------------------------
+// Name:		AddComponent
+// Description: None
+// ----------------------------------------------------------------
+void CGUI::CComponent::AddComponent(CComponent *pComponent)
+{
+	pComponent->m_pGUI = m_pGUI;
+	pComponent->m_pParent = this;
+	pComponent->Prepare(*m_pGUI->GetSkin());
+	m_ChildComponenets.InsertLast(pComponent);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFocusedComponent
+// Description: None
+// ----------------------------------------------------------------
+CGUI::CComponent* CGUI::CComponent::GetFocusedComponent(const ivec2 &MousePosition, ivec2 ScreenPosition)
+{
+	if (!IsPointInside(MousePosition - ScreenPosition))
+		return 0x0;
+
+	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
+	{
+		CComponent *pComponent = m_ChildComponenets[i]->GetFocusedComponent(MousePosition, ScreenPosition + m_Position);
+
+		if (pComponent)
+			return pComponent;
+	}
+
+    return this;	
+}
+
+// ----------------------------------------------------------------
 // Name:		PostEvent
 // Description: None
 // ----------------------------------------------------------------
 void CGUI::CComponent::PostEvent(int Event, int32 Param)
 {
 	if (m_pGUI && m_pGUI->m_pEventCallback)
-		m_pGUI->m_pEventCallback->OnGotEvent(m_ID, Event, Param);
+		m_pGUI->m_pEventCallback->OnEvent(m_ID, Event, Param);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::DrawHierarchy(const CSkin &Skin)
+void CGUI::CComponent::DrawHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
 
+	NOpenGL::PushTransform();
+	NOpenGL::Translate(ScreenPosition);
+
 	Draw(Skin);
 
-	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
-		m_SubComponenets[i]->Draw(Skin);
+	NOpenGL::PopTransform();
+
+	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
+		m_ChildComponenets[i]->DrawHierarchy(Skin, ScreenPosition + m_Position);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTextHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin)
+void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
 
+	NOpenGL::PushTransform();
+	NOpenGL::Translate(ScreenPosition);
+
 	DrawText(Skin);
 
-	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
-		m_SubComponenets[i]->DrawText(Skin);
+	NOpenGL::PopTransform();
+
+	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
+		m_ChildComponenets[i]->DrawTextHierarchy(Skin, ScreenPosition + m_Position);
 }
 
-// ----------------------------------------------------------------
-// Name:		DrawSubComponents
-// Description: None
-// ----------------------------------------------------------------
-void CGUI::CComponent::DrawSubComponents(const CSkin &Skin)
-{
-	for (int i = 0; i < m_SubComponenets.GetLength(); i++)
-		m_SubComponenets[i]->Draw(Skin);
-}
+
+
+
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -69,9 +127,10 @@ void CGUI::CComponent::DrawSubComponents(const CSkin &Skin)
 CGUI::CGUI()
 {
 	m_Flags = 0;
-	m_MousePosition = ivec2(NOpenGL::GetScreenWidth() / 2, NOpenGL::GetScreenHeight() / 2);
+	m_MousePosition = ivec2(NOpenGL::GetContext().GetWidth() / 2, NOpenGL::GetContext().GetHeight() / 2);
 	m_pEventCallback = 0x0;
 	m_pLockedComponent = 0x0;
+	m_pFocsuedComponent = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -104,10 +163,9 @@ bool CGUI::Initialize(CSkin &rSkin)
 // ----------------------------------------------------------------
 void CGUI::AddComponenet(CGUI::CComponent *pComponent)
 {
-	m_Components.InsertLast(pComponent);
-
 	pComponent->SetGUI(this);
-	pComponent->Prepare();
+	pComponent->Prepare(*m_pSkin);
+	m_Components.InsertLast(pComponent);
 }
 
 // ----------------------------------------------------------------
@@ -123,133 +181,13 @@ void CGUI::LockComponent(CGUI::CComponent *pComponent)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddWindow
-// Description: None
-// ----------------------------------------------------------------
-CWindow* CGUI::AddWindow(const int8 *pText, int x, int y, int w, int h)
-{
-	CWindow *pWindow = new CWindow(pText, x, y, w, h);
-
-	m_Components.InsertLast(pWindow);
-
-	pWindow->SetGUI(this);
-	pWindow->Prepare();
-
-	return pWindow;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddButton
-// Description: None
-// ----------------------------------------------------------------
-CButton* CGUI::AddButton(const int8 *pText, int x, int y, int w)
-{
-	CButton *pButton = new CButton(pText, x, y, w);
-
-	m_Components.InsertLast(pButton);
-
-	pButton->SetGUI(this);
-	pButton->Prepare();
-
-	return pButton;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddSwitchButton
-// Description: None
-// ----------------------------------------------------------------
-CSwitchButton* CGUI::AddSwitchButton(const int8 *pText, int x, int y, int w)
-{
-	CSwitchButton *pButton = new CSwitchButton(pText, x, y, w);
-
-	m_Components.InsertLast(pButton);
-
-	pButton->SetGUI(this);
-	pButton->Prepare();
-
-	return pButton;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddArrowButton
-// Description: None
-// ----------------------------------------------------------------
-CArrowButton* CGUI::AddArrowButton(int x, int y)
-{
-	CArrowButton *pButton = new CArrowButton(x, y);
-
-	m_Components.InsertLast(pButton);
-
-	pButton->SetGUI(this);
-	pButton->Prepare();
-
-	return pButton;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddListView
-// Description: None
-// ----------------------------------------------------------------
-CListView* CGUI::AddListView(int x, int y, int w, int h)
-{
-	CListView *pListView = new CListView(x, y, w, h);
-
-	m_Components.InsertLast(pListView);
-
-	pListView->SetGUI(this);
-	pListView->Prepare();
-
-	return pListView;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddVScrollBar
-// Description: None
-// ----------------------------------------------------------------
-CVScrollBar* CGUI::AddVScrollBar(int x, int y, int h)
-{
-	CVScrollBar *pScroll = new CVScrollBar(x, y, h);
-
-	m_Components.InsertLast(pScroll);
-
-	pScroll->SetGUI(this);
-	pScroll->Prepare();
-
-	return pScroll;
-}
-
-// ----------------------------------------------------------------
-// Name:		AddHScrollBar
-// Description: None
-// ----------------------------------------------------------------
-CHScrollBar* CGUI::AddHScrollBar(int x, int y, int w)
-{
-	CHScrollBar *pScroll = new CHScrollBar(x, y, w);
-
-	m_Components.InsertLast(pScroll);
-
-	pScroll->SetGUI(this);
-	pScroll->Prepare();
-
-	return pScroll;
-}
-
-// ----------------------------------------------------------------
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
 void CGUI::Update()
 {
-	// Mouse
-	if (!(m_Flags & FLAG_LOCK_MOUSE_X))
-		m_MousePosition.x += CInputKit::GetInstance().GetMouse().GetMovementX();
-
-	if (!(m_Flags & FLAG_LOCK_MOUSE_Y))
-		m_MousePosition.y += CInputKit::GetInstance().GetMouse().GetMovementY();
-
-	m_MousePosition.x = Clamp(m_MousePosition.x, 0, NOpenGL::GetScreenWidth());
-	m_MousePosition.y = Clamp(m_MousePosition.y, 0, NOpenGL::GetScreenHeight());
-
+	m_MouseDelta.x = CInputKit::GetInstance().GetMouse().GetMovementX();
+	m_MouseDelta.y = CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	if (!m_pLockedComponent)
 	{
@@ -259,7 +197,10 @@ void CGUI::Update()
 	else
 		UpdateLockedComponent();
 
-	m_OldMousePosition = m_MousePosition;
+	if (!(m_Flags & FLAG_LOCK_MOUSE_X))
+		m_MousePosition.x += m_MouseDelta.x;
+	if (!(m_Flags & FLAG_LOCK_MOUSE_Y))
+		m_MousePosition.y += m_MouseDelta.y;
 }
 
 // ----------------------------------------------------------------
@@ -271,39 +212,44 @@ void CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 	if (!pComponent->IsVisible())
 		return;
 
-	if (pComponent->IsPointInside(m_MousePosition))
+	CGUI::CComponent *pFocusedComponent = pComponent->GetFocusedComponent(m_MousePosition);
+
+	if (m_pFocsuedComponent && pFocusedComponent != m_pFocsuedComponent && m_pFocsuedComponent->IsHot())
 	{
-		if (!pComponent->IsHot())
+		m_pFocsuedComponent->m_Hot = false;
+		m_pFocsuedComponent->OnMouseLeave();
+		m_pFocsuedComponent->PostEvent(EVENT_MOUSE_LEAVE);
+	}
+
+	if (pFocusedComponent)
+	{
+		if (!pFocusedComponent->IsHot())
 		{
-			pComponent->m_Hot = true;
-			pComponent->OnMouseEnter();
-			pComponent->PostEvent(EVENT_MOUSE_ENTER);
+			pFocusedComponent->m_Hot = true;
+			pFocusedComponent->OnMouseEnter();
+			pFocusedComponent->PostEvent(EVENT_MOUSE_ENTER);
 		}
+
+		const CInputKit::CMouse &Mouse = CInputKit::GetInstance().GetMouse();
 
 		// Mouse Down
-		if (CInputKit::GetInstance().GetMouse().IsButtonPressed(EMouseButton_Left))
-			pComponent->OnMouseDown(m_MousePosition, 0);
-		else if (CInputKit::GetInstance().GetMouse().IsButtonPressed(EMouseButton_Right))
-			pComponent->OnMouseDown(m_MousePosition, 1);
+		if (Mouse.IsButtonPressed(MB_LEFT))
+			pFocusedComponent->OnMouseDown(m_MousePosition, 0);
+		else if (Mouse.IsButtonPressed(MB_RIGHT))
+			pFocusedComponent->OnMouseDown(m_MousePosition, 1);
 
 		// Mouse Up
-		if (CInputKit::GetInstance().GetMouse().IsButtonReleased(EMouseButton_Left))
-			pComponent->OnMouseUp(m_MousePosition, 0);
-		else if (CInputKit::GetInstance().GetMouse().IsButtonReleased(EMouseButton_Right))
-			pComponent->OnMouseUp(m_MousePosition, 1);
-	}
-	else
-	{
-		if (pComponent->IsHot())
-		{
-			pComponent->m_Hot = false;
-			pComponent->OnMouseLeave();
-			pComponent->PostEvent(EVENT_MOUSE_LEAVE);
-		}
+		if (Mouse.IsButtonReleased(MB_LEFT))
+			pFocusedComponent->OnMouseUp(m_MousePosition, 0);
+		else if (Mouse.IsButtonReleased(MB_RIGHT))
+			pFocusedComponent->OnMouseUp(m_MousePosition, 1);
+
+		// Mouse Move
+		if (pFocusedComponent->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
+			pFocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
-	if (pComponent->m_Hot && CInputKit::GetInstance().GetMouse().HasMoved())
-		pComponent->OnMouseMove(m_MousePosition);
+	m_pFocsuedComponent = pFocusedComponent;
 }
 
 // ----------------------------------------------------------------
@@ -313,12 +259,12 @@ void CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 void CGUI::UpdateLockedComponent()
 {
 	if (CInputKit::GetInstance().GetMouse().HasMoved())
-		m_pLockedComponent->OnMouseMove(m_MousePosition);
+		m_pLockedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 
 	// Mouse Up
-	if (CInputKit::GetInstance().GetMouse().IsButtonReleased(EMouseButton_Left))
+	if (CInputKit::GetInstance().GetMouse().IsButtonReleased(MB_LEFT))
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 0);
-	else if (CInputKit::GetInstance().GetMouse().IsButtonReleased(EMouseButton_Right))
+	else if (CInputKit::GetInstance().GetMouse().IsButtonReleased(MB_RIGHT))
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 1);
 }
 
@@ -361,4 +307,26 @@ bool CGUI::CComponent::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;
+}
+
+// ----------------------------------------------------------------
+// Name:		SpawnMessageBox
+// Description: None
+// ----------------------------------------------------------------
+void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
+{
+	int w = 300;
+	int h = 100;
+	int x = (NOpenGL::GetContext().GetWidth() - w) / 2;
+	int y = (NOpenGL::GetContext().GetHeight() - h) / 2;
+
+	CWindow *pWindow = new CWindow(pCaption, x, y, w, h);
+	CButton *pOK = new CButton("Cancel", w - 65, h - 30, 50);
+	CButton *pCancel = new CButton("OK", w - 120, h - 30, 50);
+	CLabel *pLabel = new CLabel(pText, 20, 25);
+
+	AddComponenet(pWindow);
+	pWindow->AddComponent(pOK);
+	pWindow->AddComponent(pCancel);
+	pWindow->AddComponent(pLabel);
 }

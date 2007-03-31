@@ -34,9 +34,9 @@ CButton::CButton(const int8 *pText, int x, int y, int w)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Prepare()
+void CButton::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("button");
+	m_pComponent = Skin.GetComponent("button");
 
 	m_ButtonStatus = 0;
 

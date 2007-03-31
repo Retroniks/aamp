@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/input/inputkit.h>
 #include <framework/opengl/opengl.h>
 #include "components.h"
 
@@ -33,9 +32,9 @@ CLevelControl::CLevelControl(const int8 *pText, int x, int y)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::Prepare()
+void CLevelControl::Prepare(const CSkin &Skin)
 {
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("levelcontrol");
+	m_pComponent = Skin.GetComponent("levelcontrol");
 
 	m_CurValue = 128;
 	m_MaxValue = 255;
@@ -123,8 +122,8 @@ void CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::OnMouseMove(const ivec2 &)
+void CLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus)
-		m_CurValue = Clamp(m_CurValue - CInputKit::GetInstance().GetMouse().GetMovementY(), 0, m_MaxValue);
+		m_CurValue = Clamp(m_CurValue - MouseDelta.y, 0, m_MaxValue);
 }

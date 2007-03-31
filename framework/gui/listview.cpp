@@ -33,16 +33,15 @@ CListView::CListView(int x, int y, int w, int h)
 // Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Prepare()
+void CListView::Prepare(const CSkin &Skin)
 {
-	int x = m_Position.x;
-	int y = m_Position.y;
+	m_pScroll = new CVScrollBar(0, 0, m_Size.y - 4);
+	m_pComponent = Skin.GetComponent("textbox");
 
-	m_pScroll = m_pGUI->AddVScrollBar(0, 0, m_Size.y - 4);
-	m_pComponent = m_pGUI->GetSkin()->GetComponent("textbox");
+	AddComponent(m_pScroll);
 
 	if (m_pScroll->GetSkinComponent())
-		m_pScroll->SetPosition(ivec2(x + m_Size.x - m_pScroll->GetSkinComponent()->GetWidth(6) - 2, y + 2));
+		m_pScroll->SetPosition(ivec2(m_Size.x - m_pScroll->GetSkinComponent()->GetWidth(6) - 2, 2));
 }
 
 // ----------------------------------------------------------------
@@ -232,7 +231,7 @@ void CListView::OnMouseLeave()
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CListView::OnMouseMove(const ivec2 &MousePosition)
+void CListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus == 0)
 		return;

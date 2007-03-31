@@ -260,6 +260,21 @@ mat4 mat4::GetTranspose() const
 	return Result;
 }
 
+mat4 mat4::GetOrthogonalInverse() const
+{
+	mat4 Inverse;
+
+	Inverse.LoadIdentity();
+
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
+			Inverse.k[i][j] = k[j][i];
+
+	Inverse.Translate(-GetTranslation());
+
+    return Inverse;
+}
+
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
 	mat3 M;

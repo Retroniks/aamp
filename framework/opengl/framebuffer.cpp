@@ -135,6 +135,9 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, m_hDepthTexture, 0);
 
+	if (Format == FORMAT_DEPTH24_STENCIL8)
+		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
+
 	if (!HasColorTexture())
 	{
 		glDrawBuffer(GL_NONE);
@@ -161,22 +164,20 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 // Name:		AddDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthBuffer(int Bits)
+bool CFramebuffer::AddDepthBuffer(int Format)
 {
 	if (m_hFrameBuffer == 0)
 		return false;
-
-	if (Bits != 16 && Bits != 24)
-		return false;
-
-	int DepthFormat = (Bits == 16) ? GL_DEPTH_COMPONENT16 : GL_DEPTH_COMPONENT24;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 
 	glGenRenderbuffersEXT(1, &m_hDepthBuffer);
 	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_hDepthBuffer);
-	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, DepthFormat, m_Width, m_Height);
+	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, Format, m_Width, m_Height);
 	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
+
+	if (Format == FORMAT_DEPTH24_STENCIL8)
+		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 
 	if (!CheckStatus())
 		return false;
