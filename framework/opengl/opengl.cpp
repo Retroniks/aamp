@@ -270,8 +270,8 @@ bool NOpenGL::CheckErrorInternal(const int8 *pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		CLog::Write("%s\n", pFile);
-		CLog::Write("\t(%i) : OpenGL error ", Line);
+		CLog::Write("%s", pFile);
+		CLog::Write(" (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{

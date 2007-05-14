@@ -14,6 +14,7 @@
 			<file name="listview.cpp"/>
 			<file name="scrollbar.cpp"/>
 			<file name="levelcontrol.cpp"/>
+			<file name="window.cpp"/>
 		</group>
 	</workspace>
 

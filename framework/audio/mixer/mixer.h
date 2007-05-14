@@ -12,7 +12,7 @@
 #define ENABLE_INTERPOLATION
 #define ENABLE_RAMPING
 #define ENABLE_ZEROVOL_OPT
-//#define ENABLE_DSP_EFFECTS
+#define ENABLE_DSP_EFFECTS
 
 namespace NFramework
 {
@@ -28,9 +28,9 @@ namespace NFramework
 	public:
 		enum 
 		{
-			EPlayMode_Normal	= 0,
-			EPlayMode_Loop,
-			EPlayMode_PingPong
+			PLAYMODE_NORMAL	= 0,
+			PLAYMODE_LOOP,
+			PLAYMODE_PINGPONG
 		};
 
 		CMixerVoice();

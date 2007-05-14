@@ -24,6 +24,8 @@ CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
 	m_Size.y		= h;
 
 	m_CanMove		= false;
+	m_Movable		= true;
+	m_Resizable		= false;
 }
 
 // ----------------------------------------------------------------
@@ -59,7 +61,7 @@ void CWindow::DrawText(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button == 0)
+	if (m_Movable && Button == 0)
 		m_CanMove = true;
 }
 

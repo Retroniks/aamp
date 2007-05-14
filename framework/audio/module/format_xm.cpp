@@ -351,11 +351,11 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 				// Looping
 				if (XMSamples[j].Flags & 1)
-					pSample->m_PlayMode = CMixerVoice::EPlayMode_Loop;
+					pSample->m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
 				else if (XMSamples[j].Flags & 2)
-					pSample->m_PlayMode = CMixerVoice::EPlayMode_PingPong;
+					pSample->m_PlayMode = CMixerVoice::PLAYMODE_PINGPONG;
 				else
-					pSample->m_PlayMode = CMixerVoice::EPlayMode_Normal;
+					pSample->m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
 			}
 			else
 				pSample->m_Valid = false;

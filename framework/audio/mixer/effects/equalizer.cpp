@@ -29,7 +29,7 @@ CEqualizer::CEqualizer()
 // Name:		SetBandLevel
 // Description: None
 // ----------------------------------------------------------------
-void CEqualizer::SetBandLevel(int Index, int Level)
+void CEqualizer::SetBandGain(int Index, int Level)
 {
 	Assert(Index >= 0 && Index < 10);
 

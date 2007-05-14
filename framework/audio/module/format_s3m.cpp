@@ -145,9 +145,9 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 		// Looping
 		if (Sample.Flags & SAMPLEFLAG_LOOP)
-			rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
+			rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
 		else
-			rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
+			rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
 
 		// Read sample data
 		rStream.Seek((uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);

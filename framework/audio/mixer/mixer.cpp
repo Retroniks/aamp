@@ -33,10 +33,10 @@ static uint64	g_SampleRateFactor;
 static bool		g_StereoOutput;
 
 // ----------------------------------------------------------------
-// Name:		ReadMonoData
-// Description: Reads a sample from a mono signal with interpolation
+// Name:		SampleMonoData
+// Description: Sample from a mono signal. Supports interpolation
 // ----------------------------------------------------------------
-inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
+inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 {
 #ifdef ENABLE_INTERPOLATION
 	int32 iSample	= Position >> FracBits;
@@ -55,10 +55,10 @@ inline void ReadMonoData(int32 &rOutput, const volatile int16 *pData, const vola
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadStereoData
-// Description: Reads a sample from a stereo signal with interpolation
+// Name:		SampleStereoData
+// Description: Sample from a stereo signal. Supports interpolation
 // ----------------------------------------------------------------
-inline void ReadStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
+inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
 {
 #ifdef ENABLE_INTERPOLATION
 	int32 iSample = Position >> FracBits;
@@ -173,7 +173,7 @@ CMixerVoice::CMixerVoice()
 	m_Position	= 0;
 	m_LoopStart = 0;
 	m_LoopEnd	= 0;
-	m_PlayMode	= EPlayMode_Normal;
+	m_PlayMode	= PLAYMODE_NORMAL;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
@@ -412,7 +412,7 @@ void CMixerVoice::GetMonoData(int32 &Output)
 #ifdef ENABLE_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
-			ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 			Output = (LOutput + ROutput) * m_Volume >> VolumeBits; // Apply Volume
 		}
 		else
@@ -421,7 +421,7 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		if (m_pEffect)
 			m_pEffect->Process(Output, Output);
 #else
-		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
 #endif
 
@@ -433,7 +433,7 @@ void CMixerVoice::GetMonoData(int32 &Output)
 #ifdef ENABLE_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
-			ReadMonoData(Output, m_pData[0], m_Position);
+			SampleMonoData(Output, m_pData[0], m_Position);
 			Output = Output * m_Volume >> VolumeBits; // Apply Volume
 		}
 		else
@@ -442,7 +442,7 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		if (m_pEffect)
 			m_pEffect->Process(Output, Output);
 #else
-		ReadMonoData(Output, m_pData[0], m_Position);
+		SampleMonoData(Output, m_pData[0], m_Position);
 		Output = Output * m_Volume; // Apply Volume
 #endif
 
@@ -481,7 +481,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #ifdef ENABLE_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
-			ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
 			LOutput = LOutput * m_LVolume >> VolumeBits; // Apply Volume and Pan
 			ROutput = ROutput * m_RVolume >> VolumeBits; // Apply Volume and Pan
@@ -492,7 +492,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		if (m_pEffect)
 			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
-		ReadStereoData(LOutput, ROutput, m_pData, m_Position);
+		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
 		LOutput = LOutput * m_LVolume; // Apply Volume and Pan
 		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
@@ -507,7 +507,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		if (m_Position < m_ScaledDataLength)
 		{
 			int32 Data;
-			ReadMonoData(Data, m_pData[0], m_Position);
+			SampleMonoData(Data, m_pData[0], m_Position);
 
 			LOutput = Data * m_LVolume >> VolumeBits; // Apply Volume and Pan
 			ROutput = Data * m_RVolume >> VolumeBits; // Apply Volume and Pan
@@ -519,7 +519,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		int32 Data;
-		ReadMonoData(Data, m_pData[0], m_Position);
+		SampleMonoData(Data, m_pData[0], m_Position);
 
 		LOutput = Data * m_LVolume; // Apply Volume and Pan
 		ROutput = Data * m_RVolume; // Apply Volume and Pan
@@ -558,7 +558,7 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 // ----------------------------------------------------------------
 void CMixerVoice::Advance()
 {
-	if (m_PlayMode == EPlayMode_Normal)
+	if (m_PlayMode == PLAYMODE_NORMAL)
 	{
 		// Normal Playback
 		m_Position += m_Speed;
@@ -566,7 +566,7 @@ void CMixerVoice::Advance()
 		if (m_Position >= m_ScaledDataLength)
 			Disable();
 	}
-	else if (m_PlayMode == EPlayMode_Loop)
+	else if (m_PlayMode == PLAYMODE_LOOP)
 	{
 		// Looped Playback
 		m_Position += m_Speed;
@@ -677,17 +677,14 @@ void CMixer::Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 #ifdef ENABLE_ZEROVOL_OPT
   #ifdef ENABLE_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
-			{
-				pVoices[i].Advance();
-				continue;
-			}
   #else
 			if (!pVoices[i].m_Volume)
+  #endif
 			{
-				pVoices[i].Advance();
+				for (int j = 0; j < Length; j++)
+					pVoices[i].Advance();
 				continue;
 			}
-  #endif
 #endif
 
 			pOut = pOutput;
@@ -719,17 +716,14 @@ void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 #ifdef ENABLE_ZEROVOL_OPT
   #ifdef ENABLE_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
-			{
-				pVoices[i].Advance();
-				continue;
-			}
   #else
 			if (!pVoices[i].m_Volume)
+  #endif
 			{
-				pVoices[i].Advance();
+				for (int j = 0; j < Length; j += 2)
+					pVoices[i].Advance();
 				continue;
 			}
-  #endif
 #endif
 			pOut = pOutput;
 
@@ -782,9 +776,9 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Frames)
 #ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 	{
-		if (m_Format.m_Channels == 1)
+		if (m_Format.m_NumChannels == 1)
 		{
-			for (int i = 0; i < m_Format.m_BufferSize; i++)
+			for (int i = 0; i < Samples; i++)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
 				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
@@ -792,7 +786,7 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Frames)
 		}
 		else
 		{
-			for (int i = 0; i < m_Format.m_BufferSize; i += 2)
+			for (int i = 0; i < Samples; i += 2)
 			{
 				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
 				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
@@ -801,7 +795,7 @@ void CAudioKit::MixerCallback(int16 *pOutput, uint32 Frames)
 		}
 	}
 	else
-		for (int i = 0; i < m_Format.m_BufferSize; i++)
+		for (int i = 0; i < Samples; i++)
 			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixVolume, -0x8000, 0x7FFF));
 #else
 	int MixVolume = m_MixVolume + VolumeBits;

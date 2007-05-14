@@ -103,11 +103,8 @@ void CChorus::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutpu
 	if (j >= m_BufferSize)
 		j -= m_BufferSize;
 
-	int32 BufferOutputL = m_pBuffers[0][i];
-	int32 BufferOutputR = m_pBuffers[1][j];
-
-	rOutputL = InputL + BufferOutputL;
-	rOutputR = InputR + BufferOutputR;
+	rOutputL = InputL + m_pBuffers[0][i];
+	rOutputR = InputR + m_pBuffers[1][j];
 
 	m_pBuffers[0][m_BufferIndex] = InputL;
 	m_pBuffers[1][m_BufferIndex] = InputR;

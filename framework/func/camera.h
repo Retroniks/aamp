@@ -19,7 +19,9 @@ namespace NFramework
 	{
 	public:
 		CCamera();
-		~CCamera();
+		virtual ~CCamera();
+
+		virtual void	Update();
 
 		void			ApplyTransform() const;
 		void			ApplyProjection() const;
@@ -30,7 +32,6 @@ namespace NFramework
 		void			SetPosition(const vec3 &);
 		void			SetViewPoint(const vec3 &);
 		void			SetViewVector(const vec3 &);
-		void			SetViewByMouse(float);
 
 		void			SetUpVector(const vec3 &v)								{ m_Up = v; }
 		void			SetFOV(fp32 v)											{ m_FOV = v; }

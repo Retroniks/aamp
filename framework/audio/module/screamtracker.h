@@ -925,7 +925,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != CMixerVoice::EPlayMode_Normal)
+		if (m_pSample->m_PlayMode != CMixerVoice::PLAYMODE_NORMAL)
 		{
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;

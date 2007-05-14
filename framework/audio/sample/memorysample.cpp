@@ -88,7 +88,7 @@ void CMemorySample::Play(CMixerChunk *pMixerChunk, int Channel, uint8 Volume, in
 	rVoice.SetSampleRate(m_SampleRate);
 	rVoice.SetVolume(Volume);
 	rVoice.SetPan(Pan);
-	rVoice.SetPlayMode(CMixerVoice::EPlayMode_Normal);
+	rVoice.SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 	rVoice.ResetPosition();
 	rVoice.Enable();
 }

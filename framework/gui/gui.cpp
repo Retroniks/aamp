@@ -23,6 +23,7 @@ CGUI::CComponent::CComponent()
 	m_Visible = true;
 	m_Hot = false;
 	m_ID = -1;
+	m_pGUI = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -40,6 +41,8 @@ CGUI::CComponent::~CComponent()
 // ----------------------------------------------------------------
 void CGUI::CComponent::AddComponent(CComponent *pComponent)
 {
+	Assert(m_pGUI != 0x0);
+
 	pComponent->m_pGUI = m_pGUI;
 	pComponent->m_pParent = this;
 	pComponent->Prepare(*m_pGUI->GetSkin());
@@ -127,10 +130,9 @@ void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition
 CGUI::CGUI()
 {
 	m_Flags = 0;
-	m_MousePosition = ivec2(NOpenGL::GetContext().GetWidth() / 2, NOpenGL::GetContext().GetHeight() / 2);
 	m_pEventCallback = 0x0;
 	m_pLockedComponent = 0x0;
-	m_pFocsuedComponent = 0x0;
+	m_pFocusedComponent = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -153,6 +155,7 @@ bool CGUI::Initialize(CSkin &rSkin)
 
 	m_pSkin = &rSkin;
 	m_pMouseCursor = m_pSkin->GetComponent("mousecursor");
+	m_MousePosition = ivec2(NOpenGL::GetContext().GetWidth() / 2, NOpenGL::GetContext().GetHeight() / 2);
 
 	return true;
 }
@@ -191,8 +194,9 @@ void CGUI::Update()
 
 	if (!m_pLockedComponent)
 	{
-		for (int i = 0; i < m_Components.GetLength(); i++)
-			UpdateComponent(m_Components[i]);
+		for (int i = m_Components.GetLength() - 1; i >= 0; i--)
+			if (UpdateComponent(m_Components[i]))
+				break;
 	}
 	else
 		UpdateLockedComponent();
@@ -207,18 +211,24 @@ void CGUI::Update()
 // Name:		UpdateComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::UpdateComponent(CGUI::CComponent *pComponent)
+bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 {
 	if (!pComponent->IsVisible())
-		return;
+		return false;
 
 	CGUI::CComponent *pFocusedComponent = pComponent->GetFocusedComponent(m_MousePosition);
 
-	if (m_pFocsuedComponent && pFocusedComponent != m_pFocsuedComponent && m_pFocsuedComponent->IsHot())
+	if (pFocusedComponent == 0x0)
 	{
-		m_pFocsuedComponent->m_Hot = false;
-		m_pFocsuedComponent->OnMouseLeave();
-		m_pFocsuedComponent->PostEvent(EVENT_MOUSE_LEAVE);
+		m_pFocusedComponent = 0x0;
+		return false;
+	}
+
+	if (m_pFocusedComponent && pFocusedComponent != m_pFocusedComponent && m_pFocusedComponent->IsHot())
+	{
+		m_pFocusedComponent->m_Hot = false;
+		m_pFocusedComponent->OnMouseLeave();
+		m_pFocusedComponent->PostEvent(EVENT_MOUSE_LEAVE);
 	}
 
 	if (pFocusedComponent)
@@ -249,7 +259,9 @@ void CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 			pFocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
-	m_pFocsuedComponent = pFocusedComponent;
+	m_pFocusedComponent = pFocusedComponent;
+
+	return true;
 }
 
 // ----------------------------------------------------------------

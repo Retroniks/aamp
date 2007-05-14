@@ -94,7 +94,7 @@ void CStreamSample::Play(CMixerChunk *pMixerChunk, int Channel, uint8 Volume, in
 	rVoice.SetSampleRate(m_SampleRate);
 	rVoice.SetVolume(Volume);
 	rVoice.SetPan(Pan);
-	rVoice.SetPlayMode(CMixerVoice::EPlayMode_Loop);
+	rVoice.SetPlayMode(CMixerVoice::PLAYMODE_LOOP);
 	rVoice.SetLoopStart(0);
 	rVoice.SetLoopEnd(EBufferSize);
 	rVoice.ResetPosition();
@@ -120,7 +120,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CMixerVoice::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -139,7 +139,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, 2 * m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CMixerVoice::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 	}
 }
@@ -158,7 +158,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CMixerVoice::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -179,7 +179,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			NFoo::MemorySet(pBuffer + BytesRead, 0, m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CMixerVoice::EPlayMode_Normal);
+			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 	}
 }

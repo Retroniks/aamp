@@ -193,9 +193,9 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 		rSample.m_LoopEnd = rSample.m_DataLength;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = CMixerVoice::EPlayMode_Loop;
+		rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
 	else
-		rSample.m_PlayMode = CMixerVoice::EPlayMode_Normal;
+		rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
 
 	return true;
 }

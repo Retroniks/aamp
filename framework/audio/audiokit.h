@@ -56,6 +56,8 @@ namespace NFramework
 		void					AttachModule(CMusicModule *);
 		
 		void					SetPostEffect(CMixerEffect *);
+		bool					HasPostEffect()												const	{ return m_pEffect != 0x0; }
+
 		void					SetMixVolume(uint8 Bits)											{ m_MixVolume = Bits; }
 		fp32					GetMixVolume()												const	{ return m_MixVolume; }
 		const CFormat&			GetFormat()													const	{ return m_Format; }

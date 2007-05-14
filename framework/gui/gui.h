@@ -74,7 +74,6 @@ namespace NFramework
 			void					DrawHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 
-
 			void					SetID(int ID)														{ m_ID = ID; }
 			void					SetGUI(CGUI *pGUI)													{ m_pGUI = pGUI; }
 			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
@@ -103,6 +102,12 @@ namespace NFramework
 			TVector<CComponent*>	m_ChildComponenets;
 		};
 
+		class CRoot : public CComponent
+		{
+		public:
+			
+		};
+
 		CGUI();
 		~CGUI();
 
@@ -115,14 +120,16 @@ namespace NFramework
 
 		void					SpawnMessageBox(const char *pText, const char *pCaption);
 
-		void					SetEventCallback(CEventCallback *pCallback)								{ m_pEventCallback = pCallback; }
-		void					RaiseFlag(int Flag)														{ m_Flags |= Flag; }
-		void					ClearFlag(int Flag)														{ m_Flags &= ~Flag; }
-		const ivec2&			GetMousePosition()														{ return m_MousePosition; }
-		CSkin*					GetSkin()																{ return m_pSkin; }
+		void					SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
+		void					RaiseFlag(int Flag)													{ m_Flags |= Flag; }
+		void					ClearFlag(int Flag)													{ m_Flags &= ~Flag; }
+		const ivec2&			GetMousePosition()													{ return m_MousePosition; }
+		CSkin*					GetSkin()															{ return m_pSkin; }
+
+		const CComponent*		GetFocusedComponent()										const	{ return m_pFocusedComponent; }
 
 	private:
-		void					UpdateComponent(CComponent *);
+		bool					UpdateComponent(CComponent *);
 		void					UpdateLockedComponent();
 
 		uint8					m_Flags;
@@ -130,7 +137,7 @@ namespace NFramework
 		CSkin*					m_pSkin;
 		CSkinComponent*			m_pMouseCursor;
 		CComponent*				m_pLockedComponent;
-		CComponent*				m_pFocsuedComponent;
+		CComponent*				m_pFocusedComponent;
 		CEventCallback*			m_pEventCallback;
 
 		ivec2					m_MouseDelta;

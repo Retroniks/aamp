@@ -21,18 +21,29 @@ namespace NFramework
 		CWindow(const int8 *pTitle, int x, int y, int w, int h);
 		virtual ~CWindow() { }
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
+		void		Prepare(const CSkin &);
+		void		Draw(const CSkin &);
+		void		DrawText(const CSkin &);
+
+		void		SetMovable(bool b) { m_Movable = b; }
+		void		SetResizable(bool b) { m_Movable = b; }
 
 	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		enum
+		{
+			FLAG_MOVABLE	= 0x1,
+			FLAG_RESIZABLE	= 0x2
+		};
 
-		bool					m_CanMove;
+		void		OnMouseDown(const ivec2 &, int);
+		void		OnMouseUp(const ivec2 &, int);
+		void		OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+
+		bool		m_CanMove : 1;
+		bool		m_Movable : 1;
+		bool		m_Resizable : 1;
 		
-		const int8*				m_pTitle;
+		const int8*	m_pTitle;
 	};
 
 	//
@@ -43,10 +54,10 @@ namespace NFramework
 	public:
 		CLabel(const int8 *pText, int x, int y);
 
-		void					DrawText(const CSkin &);
+		void		DrawText(const CSkin &);
 
 	protected:
-		const int8*				m_pText;
+		const int8*	m_pText;
 	};
 
 	//
@@ -59,18 +70,18 @@ namespace NFramework
 		CButton(const int8 *pText, int x, int y, int w);
 		virtual ~CButton() { }
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
+		void		Prepare(const CSkin &);
+		void		Draw(const CSkin &);
+		void		DrawText(const CSkin &);
 
 	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
+		void		OnMouseDown(const ivec2 &, int);
+		void		OnMouseUp(const ivec2 &, int);
+		void		OnMouseEnter();
+		void		OnMouseLeave();
 
-		uint8					m_ButtonStatus;
-		const int8*				m_pText;
+		uint8		m_ButtonStatus;
+		const int8*	m_pText;
 	};
 
 	//
@@ -82,13 +93,13 @@ namespace NFramework
 		CSwitchButton();
 		CSwitchButton(const int8 *pText, int x, int y, int w);
 
-		void					SetButtonState(int State) { m_ButtonStatus = State; }
+		void	SetButtonState(int State) { m_ButtonStatus = State; }
 
 	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
+		void	OnMouseDown(const ivec2 &, int);
+		void	OnMouseUp(const ivec2 &, int);
+		void	OnMouseEnter();
+		void	OnMouseLeave();
 	};
 
 	//
@@ -100,16 +111,16 @@ namespace NFramework
 		CArrowButton();
 		CArrowButton(int x, int y);
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
+		void	Prepare(const CSkin &);
+		void	Draw(const CSkin &);
 
 	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
+		void	OnMouseDown(const ivec2 &, int);
+		void	OnMouseUp(const ivec2 &, int);
+		void	OnMouseEnter();
+		void	OnMouseLeave();
 
-		uint8					m_ButtonStatus;
+		uint8	m_ButtonStatus;
 	};
 
 	//
@@ -121,26 +132,26 @@ namespace NFramework
 		CLevelControl();
 		CLevelControl(const int8 *pText, int x, int y);
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
+		void		Prepare(const CSkin &);
+		void		Draw(const CSkin &);
+		void		DrawText(const CSkin &);
 
-		void					SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
-		void					SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
+		void		SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
+		void		SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
 
-		int16					GetMaxValue()												const	{ return m_MaxValue; }
-		int16					GetCurValue()												const	{ return m_CurValue; }
+		int16		GetMaxValue()												const	{ return m_MaxValue; }
+		int16		GetCurValue()												const	{ return m_CurValue; }
 
 	protected:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void		OnMouseDown(const ivec2 &, int);
+		void		OnMouseUp(const ivec2 &, int);
+		void		OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 
-		int16					m_MaxValue;
-		int16					m_CurValue;
+		int16		m_MaxValue;
+		int16		m_CurValue;
 
-		uint8					m_ButtonStatus;
-		const int8*				m_pText;
+		uint8		m_ButtonStatus;
+		const int8*	m_pText;
 	};
 
 	//
@@ -152,16 +163,16 @@ namespace NFramework
 		CScrollBar();
 		virtual ~CScrollBar() { }
 
-		void					SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
-		void					SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
+		void	SetMaxValue(int16 MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
+		void	SetCurValue(int16 CurValue)												{ m_CurValue = CurValue; }
 
-		int16					GetMaxValue()												const	{ return m_MaxValue; }
-		int16					GetCurValue()												const	{ return m_CurValue; }
+		int16	GetMaxValue()													const	{ return m_MaxValue; }
+		int16	GetCurValue()													const	{ return m_CurValue; }
 
 	protected:
-		int16					m_MaxValue;
-		int16					m_CurValue;
-		uint8					m_ButtonStatus;
+		int16	m_MaxValue;
+		int16	m_CurValue;
+		uint8	m_ButtonStatus;
 	};
 
 	//
@@ -172,17 +183,17 @@ namespace NFramework
 	public:
 		CHScrollBar(int x, int y, int w);
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
+		void	Prepare(const CSkin &);
+		void	Draw(const CSkin &);
 
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
+	private:	
+		void	OnMouseDown(const ivec2 &, int);
+		void	OnMouseUp(const ivec2 &, int);
+		void	OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void	OnMouseEnter();
+		void	OnMouseLeave();
 
-		int						GetValueFromPoint(int p);
+		int		GetValueFromPoint(int p);
 	};
 
 	//
@@ -193,17 +204,17 @@ namespace NFramework
 	public:
 		CVScrollBar(int x, int y, int h);
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
+		void	Prepare(const CSkin &);
+		void	Draw(const CSkin &);
 
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void					OnMouseEnter();
-		void					OnMouseLeave();
+	private:	
+		void	OnMouseDown(const ivec2 &, int);
+		void	OnMouseUp(const ivec2 &, int);
+		void	OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void	OnMouseEnter();
+		void	OnMouseLeave();
 
-		int						GetValueFromPoint(int p);
+		int		GetValueFromPoint(int p);
 	};
 
 	//
@@ -221,30 +232,30 @@ namespace NFramework
 
 		CListView(int x, int y, int w, int h);
 
-		void					Prepare(const CSkin &);
-		void					Draw(const CSkin &);
-		void					DrawText(const CSkin &);
+		void				Prepare(const CSkin &);
+		void				Draw(const CSkin &);
+		void				DrawText(const CSkin &);
 
-		void					Clear();
-		void					AddItem(const CString &Item);
-		void					RemoveItem(int Index);
-		int16					GetNumItems()												const	{ return m_Items.GetLength(); }
-		const int16&			GetSelectedItem()											const	{ return m_SelectedItem; }
-		void					SetSelectedItem(int);
+		void				Clear();
+		void				AddItem(const CString &Item);
+		void				RemoveItem(int Index);
+		int16				GetNumItems()												const	{ return m_Items.GetLength(); }
+		const int16&		GetSelectedItem()											const	{ return m_SelectedItem; }
+		void				SetSelectedItem(int);
 
 	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void					OnMouseLeave();
+		void				OnMouseDown(const ivec2 &, int);
+		void				OnMouseUp(const ivec2 &, int);
+		void				OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void				OnMouseLeave();
 
-		int8					m_ButtonStatus;
+		int8				m_ButtonStatus;
 
-		int16					m_SelectedItem;
-		int16					m_MaxVisibleItems;
+		int16				m_SelectedItem;
+		int16				m_MaxVisibleItems;
 
-		TVector<CString>		m_Items;
-		CVScrollBar*			m_pScroll;
+		TVector<CString>	m_Items;
+		CVScrollBar*		m_pScroll;
 	};
 }
 

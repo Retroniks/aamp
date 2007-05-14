@@ -125,26 +125,20 @@ void CCamera::Displace(const vec3 &Velocity)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetViewByMouse
+// Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::SetViewByMouse(float MouseSens)
+void CCamera::Update()
 {
-	static int16 DeltaX, DeltaY;
-
-	DeltaX = CInputKit::GetInstance().GetMouse().GetMovementX();
-	DeltaY = CInputKit::GetInstance().GetMouse().GetMovementY();
+	int DeltaX = CInputKit::GetInstance().GetMouse().GetMovementX();
+	int DeltaY = CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	if (DeltaX == 0 && DeltaY == 0)
 		return;
 
-	m_HAngle += DeltaX * MouseSens;
-	m_VAngle -= DeltaY * MouseSens;
-
-	if (m_VAngle > PI / 2.0f - 0.01f)
-		m_VAngle = PI / 2.0f - 0.01f;
-	else if (m_VAngle < -PI / 2.0f + 0.01f)
-		m_VAngle = -PI / 2.0f + 0.01f;
+	m_HAngle += 0.001f * DeltaX;
+	m_VAngle -= 0.001f * DeltaY;
+	m_VAngle = Clamp(m_VAngle, -PI / 2.0f + 0.01f, PI / 2.0f - 0.01f);
 
 	if (m_HAngle > 2.0f * PI)
 		m_HAngle -= 2.0f * PI;
