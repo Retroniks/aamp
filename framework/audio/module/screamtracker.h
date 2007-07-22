@@ -1,3 +1,9 @@
+// ----------------------------------------------------------------
+// File: screamtracker.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
 #include <foo/func/random.h>
 #include "tables.h"
 #include "period.h"

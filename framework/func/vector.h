@@ -391,7 +391,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Find
+		// Name:		GetPointer
 		// Description: None
 		// ----------------------------------------------------------------
 		const T* GetPointer() const
@@ -438,9 +438,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		T& operator [](int i)
 		{
-#ifdef FOO_MODE_DEBUG
 			Assert(IsValidIndex(i));
-#endif
 
 			return m_pData[i];
 		}
@@ -451,9 +449,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		const T& operator [](int i) const
 		{
-#ifdef FOO_MODE_DEBUG
 			Assert(IsValidIndex(i));
-#endif
 
 			return m_pData[i];
 		}

@@ -1,3 +1,9 @@
+// ----------------------------------------------------------------
+// File: fasttracker2.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
 #include <framework/math/math.h>
 #include "tables.h"
 #include "period.h"
