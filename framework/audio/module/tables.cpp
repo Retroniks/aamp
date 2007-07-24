@@ -11,7 +11,7 @@ namespace NFramework
 
 uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
-// Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD.
+// Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD/MTM.
 int16 AmigaPeriodTable[16][60] = {
 	{1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960 , 906,		// Finetune 0
      856 , 808 , 762 , 720 , 678 , 640 , 604 , 570 , 538 , 508 , 480 , 453,
@@ -127,7 +127,7 @@ int16 XMAmigaPeriodTable[12*8+9] = {
 	*/
 };
 
-// Linear frequency table
+// Linear frequency table used by XM files with linear periods.
 // Generated with: lutgen.py "int(8363*2**((4608.0-i)/768.0)+0.5)" 0 767 8
 int32 XMLinearFreqTable[768] = {
 	535232,534749,534267,533785,533303,532822,532341,531861,
@@ -231,7 +231,9 @@ int32 XMLinearFreqTable[768] = {
 // This table is used by the arpeggio effect. Multiply an non-linear (amiga)
 // period value by table[h]>>16 to step h halfnotes up in pitch.
 //
-// Formula: 0x10000 * 2^(-i/12)   (fixed point)
+// Values are in 16.16 fixed point.
+//
+// Formula: 0x10000 * 2^(-i/12)
 int32 AmigaPeriodRaiseTable[16] = {
 	65536,61858,58386,55109,52016,49097,46341,43740,41285,38968,36781,34716,
 	32768,30929,29193,27554
@@ -245,7 +247,7 @@ int16 S3MFinetuneFreqTable[16] = {
 	8581, 8651, 8723, 8757
 };
 
-// Sine vibrato table (from Protracker).
+// Sine vibrato table. From Protracker.
 int16 SinVibratoTable[64] = {
 	   0,   24,   49,   74,   97,  120,  141,  161,
 	 180,  197,  212,  224,  235,  244,  250,  253,
@@ -259,7 +261,7 @@ int16 SinVibratoTable[64] = {
 
 
 // XM Instrument Sine Vibrato Table
-// 64 * sin(i * 2 * PI / 256.0f);
+// Formula: 64 * sin(i * 2 * PI / 256.0f);
 int8 XMInstSinVibratoTable[256] = {
 	0,  2,  3,  5,  6,  8,  9,  11, 12, 14, 16, 17, 19, 20, 22, 23,
 	24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
