@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef MODULE_MTM
+
 #include <foo/base/string.h>
 #include <foo/base/memory.h>
 #include <foo/func/stream.h>
@@ -16,9 +18,7 @@
 
 using namespace NFramework;
 
-//
 // MTM Format
-//
 class CMTMFormat : public CModuleFormat
 {
 public:
@@ -29,7 +29,6 @@ private:
 	static NFoo::CMime ms_Mime;
 };
 
-// MIME
 NFoo::CMime CMTMFormat::ms_Mime("module/mtm");
 MACRO_ADD_MIME_FILEEXT(mtm, "mtm", "module/mtm");
 MACRO_REGISTER_CLASS(CMTMFormat, "moduleformat")
@@ -98,8 +97,9 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 	NFoo::MemorySet(&s, 0, sizeof s);
 
 	// All mtm-instruments has one sample
-	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *rInstrument.m_Samples[0];
+	rInstrument.AllocateSamples(1);
+
+	CModule::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read sample
 	rStream.Read(s.aSampleName, 22);
@@ -141,11 +141,59 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 }
 
 // ----------------------------------------------------------------
+// Name:		LoadPattern
+// Description: None
+// ----------------------------------------------------------------
+static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
+{
+	rPattern.m_Length = 64;
+
+	uint16 aTracks[32];
+	for (int j = 0; j < 32; j++)
+		rStream.ReadLE(aTracks[j]);
+
+	CModule::CNote Note;
+	TVector<CModule::CNote> Notes;
+
+	for (int j = 0; j < 64; j++)
+	{
+		for (int k = 0; k < NumChannels; k++)
+		{
+			const uint8 *b = Tracks[aTracks[k]].aByte[j];
+
+			Note.m_Note			= (b[0] >> 2) - 1;
+			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
+			Note.m_Effect		= b[1] & 0xF;
+			Note.m_EffectParam	= b[2];
+			Note.m_VolumeColumn	= 0;
+			Note.m_Index		= j*NumChannels+k;
+
+			if (Note.m_Note != -1)
+				Note.m_Note++; // Why is this needed anyway...
+
+			// Only add non-empty nodes
+			if (!Note.IsEmpty())
+				Notes.InsertLast(Note);
+		}
+	}
+
+	// Copy notes to pattern
+	rPattern.Allocate(Notes.GetLength());
+
+	for (int i = 0; i < Notes.GetLength(); i++)
+		rPattern.m_pNotes[i] = Notes[i];
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadMTM
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
+	CleanUp();
+
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -166,28 +214,30 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(h.NumChannels);
 	rStream.Read(h.aPanPositions, 32);
 
-	AllocateChannels<CProTrackerChannel>(h.NumChannels);
+	m_NumOrders = h.LastOrder + 1;
+	int NumPatterns = h.LastPattern + 1;
+
+	if (h.NumChannels > MAX_TRACKS || h.NumSamples > MAX_INSTRUMENTS || m_NumOrders > MAX_ORDERS || NumPatterns > MAX_PATTERNS)
+		return false;
 
 	// Read samples
 	bool aSample16Bit[256] = { false };
 
-	m_Instruments.SetLength(h.NumSamples);
+	AllocateInstruments(h.NumSamples);
 
-	for (int i = 0; i < m_Instruments.GetLength(); i++)
+	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		if (!LoadSample(rStream, m_Instruments[i], aSample16Bit[i]))
+		if (!LoadSample(rStream, m_pInstruments[i], aSample16Bit[i]))
 			return false;
 
-		m_Instruments[i].m_Valid = m_Instruments[i].m_Samples[0]->m_Valid;
+		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
 	}
 
 	// Read pattern orders
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
-	m_PatternOrders.SetLength(h.LastOrder + 1);
-
-	for (int i = 0; i < m_PatternOrders.GetLength(); i++)
+	for (int i = 0; i < m_NumOrders; i++)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
@@ -198,41 +248,16 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		for (int j = 0; j < 64; j++)
 			rStream.Read(Tracks[i].aByte[j], 3);
 
-	// Patterns
-	m_Patterns.SetLength(h.LastPattern + 1);
+	// Load patterns
+	AllocatePatterns(NumPatterns);
 
-	for (int i = 0; i < m_Patterns.GetLength(); i++)
+	for (int i = 0; i < NumPatterns; i++)
 	{
-		uint16 aTracks[32];
-		
-		for (int j = 0; j < 32; j++)
-			rStream.ReadLE(aTracks[j]);
-
-		m_Patterns[i].m_Length = 64;
-
-		for (int j = 0; j < 64; j++)
-		{
-			for (int k = 0; k < h.NumChannels; k++)
-			{
-				uint8 *b = Tracks[aTracks[k]].aByte[j];
-
-				CNote Note;
-				Note.m_Note			= (b[0] >> 2) - 1;
-				Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
-				Note.m_Effect		= b[1] & 0xF;
-				Note.m_EffectParam	= b[2];
-				Note.m_VolumeColumn	= 0;
-				Note.m_Index		= j*h.NumChannels+k;
-
-				if (Note.m_Note != -1)
-					Note.m_Note++; // Why is this needed anyway...
-
-				m_Patterns[i].AddNote(Note);
-			}
-		}
+		if (!LoadPattern(rStream, m_pPatterns[i], Tracks, h.NumChannels))
+			return false;
 	}
 
-	// Comment
+	// Read comment
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Comment.SetLength(h.CommentSize);
@@ -241,16 +266,15 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	else
 		rStream.Seek(h.CommentSize, NFoo::CInputStream::ESeekCurrent);
 
-	// Read sample data
-	for (int i = 0; i < m_Instruments.GetLength(); i++)
+	// Load samples
+	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		CSample *pSample = m_Instruments[i].m_Samples[0];
+		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (pSample->m_DataLength == 0)
+		if (rSample.m_DataLength == 0)
 			continue;
 
-		// Allocate
-		pSample->m_pData = new int16 [pSample->m_DataLength + 1];
+		rSample.AllocateData();
 
         // Read
 		if (aSample16Bit[i])
@@ -258,10 +282,10 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 16-bit
 			uint16 Data;
 
-			for (int i = 0; i < pSample->m_DataLength; i++)
+			for (int i = 0; i < rSample.m_DataLength; i++)
 			{
 				rStream.ReadLE(Data);
-				pSample->m_pData[i] = Data - 0x8000;
+				rSample.m_pData[i] = Data - 0x8000;
 			}
 		}
 		else
@@ -269,26 +293,28 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 8-bit
 			uint8 Data;
 
-			for (int j = 0; j < pSample->m_DataLength; j++)
+			for (int j = 0; j < rSample.m_DataLength; j++)
 			{
 				rStream.Read(&Data, 1);
-				pSample->m_pData[j] = (Data - 0x80) << 8;
+				rSample.m_pData[j] = (Data - 0x80) << 8;
 			}
 		}
 	}
 
 	// Set channel panning
-	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i]->SetPan(255 * h.aPanPositions[i] / 0xF);
+	for (int i = 0; i < h.NumChannels; i++)
+		m_InitialPan[i] = 255 * h.aPanPositions[i] / 0xF;
 
 	// Prepare
-	PrepareForPlaying();
+	Prepare();
 
-	m_InitialSpeed		= 6;
-	m_InitialBPM		= 125;
-	m_RestartPosition	= 0;
-	m_Ready				= true;
-	m_Playing			= false;
+	m_NumTracks = h.NumChannels;
+	m_InitialBPM = 125;
+	m_InitialSpeed = 6;
+	m_InitialGlobalVolume = 64;
+	m_PlayerEmulation = EMULATION_PT;
+	m_RestartPosition = 0;
+	m_Ready = true;
 
 	// Module info
 	if (pModuleInfo)
@@ -303,3 +329,5 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	return true;
 }
+
+#endif

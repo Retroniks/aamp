@@ -1,13 +1,14 @@
 // ----------------------------------------------------------------
-// File: module_channel.cpp
+// File: track.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/audiokit.h>
 #include <framework/audio/mixer/mixer.h>
-#include "module.h"
 #include "tables.h"
+#include "player.h"
+#include "track.h"
 
 using namespace NFramework;
 
@@ -15,9 +16,10 @@ using namespace NFramework;
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Initialize(CModule *pModule, CMixerVoice *pChannel)
+void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pChannel)
 {
 	m_pModule = pModule;
+	m_pPlayer = pPlayer;
 	m_pMixerVoice = pChannel;
 }
 
@@ -25,13 +27,14 @@ void CModule::CChannel::Initialize(CModule *pModule, CMixerVoice *pChannel)
 // Name:		Reset
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::Reset()
+void CTrack::Reset()
 {
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
 	m_pInstrument	= 0x0;
 	m_pSample		= 0x0;
 	m_Period 		= 0;
+	m_Pan			= 128;
 	m_Volume 		= 0;
 	m_VolumeAdd 	= 0;
 	m_PeriodAdd 	= 0;
@@ -39,33 +42,29 @@ void CModule::CChannel::Reset()
 	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
 	m_Muted			= false;
 
-	if (m_pModule->m_Flags & FLAG_RESET_PAN)
-		m_Pan = 128;
-
 	m_pMixerVoice->SetVolume(0);
 
 	OnReset();
 }
 
 // ----------------------------------------------------------------
-// Name:		SetModuleGlobalVolume
+// Name:		SetPlayerGlobalVolume
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetModuleGlobalVolume(int v)
+void CTrack::SetPlayerGlobalVolume(int v)
 {
-	for (int k = 0; k < m_pModule->m_Channels.GetLength(); k++)
-		m_pModule->m_Channels[k]->ReportChange(CHANGE_VOLUME);
+	for (int i = 0; i < m_pPlayer->m_NumTracks; i++)
+		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
 
-	m_pModule->m_GlobalVolume = Clamp(v, 0, 64);
+	m_pPlayer->m_GlobalVolume = Clamp(v, 0, 64);
 }
 
 // ----------------------------------------------------------------
 // Name:		SetSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetSample(CSample *pSample)
+void CTrack::SetSample(CModule::CSample *pSample)
 {
-	// Assign data
 	m_pMixerVoice->SetData(pSample->m_pData, 0x0, pSample->m_DataLength);
 	m_pMixerVoice->SetPlayMode(pSample->m_PlayMode);
 	m_pMixerVoice->SetLoopStart(pSample->m_LoopStart);
@@ -76,7 +75,7 @@ void CModule::CChannel::SetSample(CSample *pSample)
 // Name:		SetSamplePosition
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetSamplePosition(int Position)
+void CTrack::SetSamplePosition(int Position)
 {
 	m_pMixerVoice->SetPosition(Position);
 }
@@ -85,7 +84,7 @@ void CModule::CChannel::SetSamplePosition(int Position)
 // Name:		TrigSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::TrigSample()
+void CTrack::TrigSample()
 {
 	if (m_pMixerVoice->GetData(0))
 	{
@@ -98,16 +97,17 @@ void CModule::CChannel::TrigSample()
 // Name:		StopSample
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::StopSample()
+void CTrack::StopSample()
 {
-	m_pMixerVoice->Disable();
+	if (m_pMixerVoice)
+		m_pMixerVoice->Disable();
 }
 
 // ----------------------------------------------------------------
 // Name:		SetPeriod
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetPeriod(int Period)
+void CTrack::SetPeriod(int Period)
 {
 	m_Period = Period;
 	m_Changes |= CHANGE_PERIOD;
@@ -117,7 +117,7 @@ void CModule::CChannel::SetPeriod(int Period)
 // Name:		SetPeriodAdd
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetPeriodAdd(int Add)
+void CTrack::SetPeriodAdd(int Add)
 {
 	m_PeriodAdd = Add;
 	m_Changes |= CHANGE_PERIOD;
@@ -127,7 +127,7 @@ void CModule::CChannel::SetPeriodAdd(int Add)
 // Name:		SetVolume
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetVolume(int Volume)
+void CTrack::SetVolume(int Volume)
 {
 	m_Muted = false;
 	m_Volume = Clamp(Volume, 0, 64);
@@ -138,7 +138,7 @@ void CModule::CChannel::SetVolume(int Volume)
 // Name:		SetVolumeAdd
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetVolumeAdd(int Add)
+void CTrack::SetVolumeAdd(int Add)
 {
 	m_VolumeAdd = Add;
 	m_Changes |= CHANGE_VOLUME;
@@ -148,7 +148,7 @@ void CModule::CChannel::SetVolumeAdd(int Add)
 // Name:		SetPan
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::SetPan(int Pan)
+void CTrack::SetPan(int Pan)
 {
 	m_Pan = Clamp(Pan, 0, 255);
 	m_Changes |= CHANGE_PAN;
@@ -158,7 +158,7 @@ void CModule::CChannel::SetPan(int Pan)
 // Name:		ApplyMixerChanges
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ApplyMixerChanges()
+void CTrack::ApplyMixerChanges()
 {
 	// Period
 	if (m_Changes & CHANGE_PERIOD && m_Period > 0)
@@ -174,8 +174,8 @@ void CModule::CChannel::ApplyMixerChanges()
 		if (m_Muted == false)
 		{
 			int32 ChannelVolume	= ComputeChannelVolume();								// 0 - 64
-			int32 MasterVolume	= m_pModule->m_MasterVolume;							// 0 - 64
-			int32 GlobalVolume	= m_pModule->m_GlobalVolume;							// 0 - 64
+			int32 MasterVolume	= m_pPlayer->m_MasterVolume;							// 0 - 64
+			int32 GlobalVolume	= m_pPlayer->m_GlobalVolume;							// 0 - 64
 			int32 MixerVolume	= MasterVolume * GlobalVolume * ChannelVolume >> 11;	// 0 - 128
 
 			m_pMixerVoice->SetVolume(MixerVolume);
@@ -200,7 +200,7 @@ void CModule::CChannel::ApplyMixerChanges()
 // Name:		ResetPatternRepeat
 // Description: None
 // ----------------------------------------------------------------
-void CModule::CChannel::ResetPatternRepeat()
+void CTrack::ResetPatternRepeat()
 {
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;

@@ -17,10 +17,10 @@ namespace NFramework
 	//
 	// Music Module
 	//
-	class CMusicModule
+	class CMusicPlayer
 	{
 	public:
-		virtual ~CMusicModule() { }
+		virtual ~CMusicPlayer() { }
 		virtual void			PlayTick()															pure;
 		virtual int				GetBPM()													const	pure;
 		virtual bool			IsReady()													const	pure;
@@ -53,10 +53,10 @@ namespace NFramework
 		// 
 		CMixerChunk*			AllocateVoices(int);
 		bool					ReleaseVoices(CMixerChunk *);
-		void					AttachModule(CMusicModule *);
-		
+		void					AttachModule(CMusicPlayer *);
+
 		void					SetPostEffect(CMixerEffect *);
-		bool					HasPostEffect()												const	{ return m_pEffect != 0x0; }
+		bool					HasPostEffect()												const;
 
 		void					SetMixVolume(uint8 Bits)											{ m_MixVolume = Bits; }
 		fp32					GetMixVolume()												const	{ return m_MixVolume; }
@@ -66,6 +66,7 @@ namespace NFramework
 
 		static CAudioKit*		Create()															{ return (CAudioKit*)NFoo::NClassRegistry::CreateByTag("framework/audiokit"); }
 		static CAudioKit&		GetInstance()														{ return *ms_pInstance; }
+		static bool				IsCreated()															{ return ms_pInstance != 0x0; }
 
 		void					MixerCallback(int16 *pOutput, uint32 Samples);
 
@@ -75,7 +76,7 @@ namespace NFramework
 
 		CMixer					m_Mixer;
 		CFormat					m_Format;
-		CMusicModule*			m_pModule;
+		CMusicPlayer*			m_pModule;
 
 		TStaticVector<int32>	m_MixBuffer;
 		TVector<CMixerChunk*>	m_MixerChunks;

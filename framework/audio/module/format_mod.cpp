@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef MODULE_MOD
+
 #include <foo/base/string.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
@@ -17,9 +19,7 @@
 
 using namespace NFramework;
 
-//
 // MOD Format
-//
 class CMODFormat : public CModuleFormat
 {
 public:
@@ -30,7 +30,6 @@ private:
 	static NFoo::CMime ms_Mime;
 };
 
-// MIME
 NFoo::CMime CMODFormat::ms_Mime("module/mod");
 MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
 MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
@@ -41,6 +40,8 @@ enum
 	MODE_PROTRACKER,
 	MODE_FASTTRACKER
 };
+
+const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
 // ----------------------------------------------------------------
 // Name:		CanHandle
@@ -164,8 +165,9 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 	uint16	LoopLength;
 
 	// All mod-instruments has one sample
-	rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-	CModule::CSample &rSample = *rInstrument.m_Samples[0];
+	rInstrument.AllocateSamples(1);
+
+	CModule::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read
 	rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
@@ -201,11 +203,91 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 }
 
 // ----------------------------------------------------------------
+// Name:		LoadPattern
+// Description: None
+// ----------------------------------------------------------------
+static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
+{
+	rPattern.m_Length = 64;
+
+	int NumNotes = rPattern.m_Length * NumChannels;
+
+	CModule::CNote Note;
+	TVector<CModule::CNote> Notes;
+
+	for (int i = 0; i < NumNotes; i++)
+	{
+		uint8 Bytes[4];
+		rStream.Read(Bytes, 4);
+
+		int16 Period = ((Bytes[0] & 0xF) << 8) + Bytes[1];
+
+		Note.m_iInstrument		= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
+		Note.m_Effect			= Bytes[2] & 0xF;
+		Note.m_EffectParam		= Bytes[3];
+		Note.m_VolumeColumn	= 0; // Volume column note used in mod
+		Note.m_Index			= i;
+
+		// Convert Amiga periods to notes
+		if (PlaybackMode == MODE_PROTRACKER)
+		{
+			// ProTracker
+			if (Period > 0)
+			{
+				int NoteNumber = -1;
+
+				// Reverse-search in the lookup table
+				for (int k = 0; k < 60; k++)
+					if (Period >= AmigaPeriodTable[0][k] - 1 && Period <= AmigaPeriodTable[0][k] + 1)
+					{
+						NoteNumber = k;
+						break;
+					}
+
+					if (NoteNumber == -1)
+					{
+						// FIXME: no note found
+						CLog::Write("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+						return false;
+					}
+					else
+						Note.m_Note = NoteNumber;
+			}
+			else
+				Note.m_Note = -1;
+		}
+		else
+		{
+			// FastTracker
+			if (Period > 0)
+				Note.m_Note = GetNoteFromAmigaPeriod(Period) - 2*12;
+			else
+				Note.m_Note = -1;
+		}
+
+
+		// Only add non-empty nodes
+		if (!Note.IsEmpty())
+			Notes.InsertLast(Note);
+	}
+
+	// Copy notes to pattern
+	rPattern.Allocate(Notes.GetLength());
+
+	for (int i = 0; i < Notes.GetLength(); i++)
+		rPattern.m_pNotes[i] = Notes[i];
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Name:		LoadMOD
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
+	CleanUp();
+
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -222,11 +304,8 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
-	// Allocate channels
-	if (PlaybackMode == MODE_PROTRACKER)
-		AllocateChannels<CProTrackerChannel>(NumChannels);
-	else
-		AllocateChannels<CFastTracker2Channel>(NumChannels);
+	if (NumChannels > MAX_TRACKS || NumSamples > MAX_INSTRUMENTS)
+		return false;
 
 	// Song name
 	int8 SongName[21] = { 0 };
@@ -235,144 +314,98 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.Read(SongName, 20);
 
 	// Read samples
-	m_Instruments.SetLength(NumSamples);
+	AllocateInstruments(NumSamples);
 
-	for (int i = 0; i < m_Instruments.GetLength(); i++)
+	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		if (!LoadSample(rStream, m_Instruments[i]))
+		if (!LoadSample(rStream, m_pInstruments[i]))
 			return false;
 
-		m_Instruments[i].m_Valid = m_Instruments[i].m_Samples[0]->m_Valid;
+		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
 	}
 
-	int SongLength = Min((int)rStream.ReadBE<uint8>(), 128);
-	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	m_NumOrders = rStream.ReadBE<uint8>();
+	/*m_RestartPosition =*/ rStream.ReadBE<uint8>();
+	m_RestartPosition = 0;
+
+	if (m_NumOrders > MAX_ORDERS)
+		return false;
 
 	// Read pattern orders
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
-	m_PatternOrders.SetLength(SongLength);
-
-	for (int i = 0; i < SongLength; i++)
+	for (int i = 0; i < m_NumOrders; i++)
 		m_PatternOrders[i] = Orders[i];
 
-	// Compute pattern count
-	int PatternCount = 0;
+	// Count patterns
+	int NumPatterns = 0;
 
-	for (int i = 0; i < SongLength; i++)
-		if (m_PatternOrders[i] > PatternCount)
-			PatternCount = m_PatternOrders[i];
+	for (int i = 0; i < m_NumOrders; i++)
+		if (m_PatternOrders[i] > NumPatterns)
+			NumPatterns = m_PatternOrders[i];
 
-	m_Patterns.SetLength(PatternCount + 1);
+	++NumPatterns;
+
+	if (NumPatterns > MAX_PATTERNS)
+		return false;
+
+	AllocatePatterns(NumPatterns);
 
 	// Old mod format doesn't have signature bytes
 	if (NumSamples != 15)
 		rStream.ReadBE<uint32>();
 
 	// Read pattern data
-	int NotesPerPattern = NumChannels * 64;
-
-	for (int i = 0; i < m_Patterns.GetLength(); i++)
+	for (int i = 0; i < NumPatterns; i++)
 	{
-		m_Patterns[i].m_Length = 64;
-
-		for (int j = 0; j < NotesPerPattern; j++)
-		{
-			uint8 Bytes[4];
-			rStream.Read(Bytes, 4);
-
-			int16 Period = ((Bytes[0] & 0xF) << 8) + Bytes[1];
-
-			CNote Note;
-			Note.m_iInstrument	= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
-			Note.m_Effect		= Bytes[2] & 0xF;
-			Note.m_EffectParam	= Bytes[3];
-			Note.m_VolumeColumn = 0; // Volume column note used in mod
-			Note.m_Index		= j;
-
-			// Convert amiga periods to notes
-			if (PlaybackMode == MODE_PROTRACKER)			// ProTracker
-			{
-				if (Period > 0)
-				{
-					int NoteNumber = -1;
-
-					// Reverse-search in the lookup table
-					for (int k = 0; k < 60; k++)
-						if (Period >= AmigaPeriodTable[0][k] - 1 && Period <= AmigaPeriodTable[0][k] + 1)
-						{
-							NoteNumber = k;
-							break;
-						}
-
-					if (NoteNumber == -1)
-					{
-						// FIXME: no note found
-						CLog::Write("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
-						return false;
-					}
-					else
-						Note.m_Note = NoteNumber;
-				}
-				else
-					Note.m_Note = -1;
-			}
-			else
-			{												// FastTracker
-				if (Period > 0)
-					Note.m_Note = GetNoteFromAmigaPeriod(Period) - 2*12;
-				else
-					Note.m_Note = -1;
-			}
-
-			m_Patterns[i].AddNote(Note);
-		}
+		if (!LoadPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
+			return false;
 	}
 
 	// Read sample data
-	for (int i = 0; i < m_Instruments.GetLength(); i++)
+	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		CSample *pSample = m_Instruments[i].m_Samples[0];
+		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (pSample->m_DataLength == 0)
+		if (rSample.m_DataLength == 0)
 			continue;
 
-		// Convert finetune if in FastTracker mode
+		// Convert fine tune if in FastTracker mode
 		if (PlaybackMode == MODE_FASTTRACKER)
 		{
-			if (pSample->m_FineTune > 7)
-				pSample->m_FineTune = (pSample->m_FineTune-16) * 256/16; // Negative
+			if (rSample.m_FineTune > 7)
+				rSample.m_FineTune = (rSample.m_FineTune-16) * 256/16; // Negative
 			else
-				pSample->m_FineTune = pSample->m_FineTune * 256/16; // Positive
+				rSample.m_FineTune = rSample.m_FineTune * 256/16; // Positive
 		}
 
-		// Allocate
-		pSample->m_pData = new int16 [pSample->m_DataLength + 1];
+		rSample.AllocateData();
 
 		// Read
 		int8 Data;
 
-		for (int j = 0; j < m_Instruments[i].m_Samples[0]->m_DataLength; j++)
+		for (int j = 0; j < rSample.m_DataLength; j++)
 		{
 			rStream.Read(&Data, 1);
-			m_Instruments[i].m_Samples[0]->m_pData[j] = Data << 8;
+			rSample.m_pData[j] = Data << 8;
 		}
 	}
 
 	// Set channel panning
-	for (int i = 0; i < m_Channels.GetLength(); i++)
-		m_Channels[i]->SetPan(ProtrackerPanTable[i&3]);
+	for (int i = 0; i < NumChannels; i++)
+		m_InitialPan[i] = ProtrackerPanTable[i&3];
 
 	// Initialize
-	PrepareForPlaying();
+	Prepare();
 
-	m_InitialSpeed		= 6;
-	m_InitialBPM		= 125;
-	m_RestartPosition	= 0;
-	m_FormatFlags		= CFastTracker2Channel::FLAG_PERIOD_SCALE_AMIGA;
-	m_Ready				= true;
-	m_Playing			= false;
+	m_NumTracks = NumChannels;
+	m_InitialBPM = 125;
+	m_InitialSpeed = 6;
+	m_InitialGlobalVolume = 64;
+	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? EMULATION_PT : EMULATION_FT2;
+	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA;
+	m_Ready = true;
 
 	// Module info
 	if (pModuleInfo)
@@ -387,3 +420,5 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	return true;
 }
+
+#endif

@@ -1,17 +1,20 @@
 // ----------------------------------------------------------------
-// File: screamtracker.h
+// File: screamtracker3.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef MODULE_S3M
+
 #include <foo/func/random.h>
 #include "tables.h"
 #include "period.h"
+#include "track.h"
 
 using namespace NFramework;
 
-// Scream Tracker Channel
-class CScreamTrackerChannel : public CModule::CChannel
+// Scream Tracker
+class CScreamTracker3Track : public CTrack
 {
 public:
 	enum
@@ -109,7 +112,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_Note == CModule::NOTE_KEYOFF;
+		return m_Note.m_Note == NOTE_KEYOFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -203,7 +206,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
 				SetPan(m_pSample->m_Pan);
 		}
 
@@ -228,8 +231,8 @@ public:
 		if (IsValidInstrument(m_Note.m_iInstrument))
 		{
 			m_iInstrument = m_Note.m_iInstrument;
-			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
-			m_pSample = m_pInstrument->m_Samples[0];
+			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
+			m_pSample = m_pInstrument->GetSamplePtr(0);
 		}
 		else
 			m_Note.m_iInstrument = -1;
@@ -294,7 +297,7 @@ public:
 			HandleNewInstrument();
 
 		// Note number
-		if (m_Note.m_Note != -1 && m_Note.m_Note != CModule::NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_Note != -1 && m_Note.m_Note != NOTE_KEYOFF && m_iInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -331,19 +334,19 @@ public:
 
 			case EFFECT_SET_SPEED:
 				if (EffectParam == 0)
-					m_pModule->StopPlayer();
+					m_pPlayer->Stop();
 				else
-					SetModuleSpeed(EffectParam);
+					SetPlayerSpeed(EffectParam);
 				break;
 
 			case EFFECT_JUMP_TO_ORDER:
-				SetModulePatternEffect(CModule::PATTERNEFFECT_JUMP);
-				SetModulePatternEffectParam(EffectParam);
+				SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+				SetPlayerPatternEffectParam(EffectParam);
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				SetModulePatternEffect(CModule::PATTERNEFFECT_BREAK);
-				SetModulePatternEffectParam(EffectParam0 * 10 + EffectParam1);
+				SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+				SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 				break;
 
 			case EFFECT_VOLSLIDE_VIBRATO:
@@ -415,14 +418,14 @@ public:
 						int Ret;
 						if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 						{
-							SetModulePatternEffect(CModule::PATTERNEFFECT_LOOP);
-							SetModulePatternEffectParam(Ret);
+							SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+							SetPlayerPatternEffectParam(Ret);
 						}
 						break;
 					}
 
 					case EFFECT_S_PATTERN_DELAY:
-						SetModulePatternDelay(EffectParam1);
+						SetPlayerPatternDelay(EffectParam1);
 						break;
 				}
 
@@ -431,9 +434,9 @@ public:
 
 			case EFFECT_SET_TEMPO:
 				if (EffectParam > 0x20)
-					SetModuleBPM(EffectParam);
+					SetPlayerBPM(EffectParam);
 				else
-					SetModuleBPM(0x7D);
+					SetPlayerBPM(0x7D);
 				break;
 
 			case EFFECT_FINE_VIBRATO:
@@ -441,7 +444,7 @@ public:
 				break;
 
 			case EFFECT_SET_GLOBAL_VOLUME:
-				SetModuleGlobalVolume(EffectParam);
+				SetPlayerGlobalVolume(EffectParam);
 				break;
 		}
 
@@ -1062,7 +1065,7 @@ public:
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = GetModuleCurrentRow();
+			m_PatternRepeatStart = GetPlayerCurrentRow();
 		}
 		else if (m_PatternRepeatStart != -1)
 		{
@@ -1107,3 +1110,5 @@ private:
 
 	uint8	m_0VolOptimization; // Counter
 };
+
+#endif

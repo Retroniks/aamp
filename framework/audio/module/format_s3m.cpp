@@ -4,18 +4,18 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef MODULE_S3M
+
 #include <foo/base/memory.h>
 #include <foo/func/stream.h>
 #include <framework/base/log.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
-#include "screamtracker.h"
+#include "screamtracker3.h"
 
 using namespace NFramework;
 
-//
 // S3M Format
-//
 class CS3MFormat : public CModuleFormat
 {
 public:
@@ -126,8 +126,9 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		}
 
 		rInstrument.m_Valid = true;
-		rInstrument.m_Samples.SetLength(1, new CModule::CSample);
-		CModule::CSample &rSample = *rInstrument.m_Samples[0];
+		rInstrument.AllocateSamples(1);
+
+		CModule::CSample &rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_Valid			= true;
@@ -137,8 +138,9 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		rSample.m_LoopStart		= Sample.LoopStart;
 		rSample.m_LoopEnd		= Sample.LoopEnd;
 		rSample.m_DataLength	= Sample.Length;
-		rSample.m_pData			= new int16 [rSample.m_DataLength + 1];
 		rSample.m_RelativeNote	= 0;
+
+		rSample.AllocateData();
 
 		if (rSample.m_DataLength > 64000)
 			CLog::Write("DEBUG: sample length > 64000, non-standard S3M\n");
@@ -179,8 +181,12 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 // ----------------------------------------------------------------
 static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
+	rPattern.m_Length = 64;
+
 	uint8 Row = 0;
 	uint8 Data;
+
+	TVector<CModule::CNote> Notes;
 
 	while (Row < 64)
 	{
@@ -198,6 +204,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 					rNumUsedChannels = Channel+1;
 
 				CModule::CNote Note;
+				Note.m_Index = Row * NumChannels + Channel;
 
 				// Has note
 				if (Data & 32)
@@ -207,7 +214,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 					if (Byte == 255)
 						Note.m_Note = -1;
 					else if (Byte == 254)
-						Note.m_Note = CModule::NOTE_KEYOFF;
+						Note.m_Note = NOTE_KEYOFF;
 					else
 					{
 						// 4 bits for note number and 4 bits for octave
@@ -237,8 +244,9 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 					Note.m_EffectParam = rStream.ReadLE<uint8>();
 				}
 
-				Note.m_Index = Row * NumChannels + Channel;
-				rPattern.AddNote(Note);
+				// Only add non-empty nodes
+				if (!Note.IsEmpty())
+					Notes.InsertLast(Note);
 			}
 			else
 			{
@@ -263,6 +271,12 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 			Row++;
 	}
 
+	// Copy notes to pattern
+	rPattern.Allocate(Notes.GetLength());
+
+	for (int i = 0; i < Notes.GetLength(); i++)
+		rPattern.m_pNotes[i] = Notes[i];
+
 	return true;
 }
 
@@ -272,6 +286,8 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // ----------------------------------------------------------------
 bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
+	CleanUp();
+
 	if (rStream.IsReady() == false)
 		return false;
 
@@ -296,6 +312,9 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (rStream.ReadLE<uint32>() != ID_SCRM)
 		return false;
 
+	if (NumOrders > MAX_ORDERS || NumPatterns > MAX_PATTERNS || NumInstruments > MAX_INSTRUMENTS)
+		return false;
+
 	uint16 Tracker = CreatedWith >> 12;
 	uint16 Version = CreatedWith & 0xFFF;
 
@@ -303,7 +322,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_FormatFlags = Flags;
 
 	if (CreatedWith == 0x1300)
-		m_FormatFlags |= CScreamTrackerChannel::FLAG_ST300_VOLUMESLIDES;
+		m_FormatFlags |= CScreamTracker3Track::FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & 1)
 		CLog::Write("DEBUG: \"st2vibrato\" not implemented\n");
@@ -344,7 +363,8 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			aChannelMap[i] = -1;
 	}
 
-	AllocateChannels<CScreamTrackerChannel>(NumChannels);
+	if (NumChannels > MAX_TRACKS)
+		return false;
 
 	// Read pattern orders
 	uint8 *pOrders = new uint8 [NumOrders];
@@ -356,7 +376,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
 			NumRealOrders++;
 
-	m_PatternOrders.SetLength(NumRealOrders);
+	m_NumOrders = NumRealOrders;
 
 	for (int i = 0, j = 0; i < NumOrders; i++)
 		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
@@ -382,58 +402,58 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.Read(aChannelPanSettings, 32);
 
 	// Read instruments
-	m_Instruments.SetLength(NumInstruments);
+	AllocateInstruments(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
 	{
 		rStream.Seek(InstrumentPointers[i] * 16);
-		LoadInstrument(rStream, m_Instruments[i]);
+		LoadInstrument(rStream, m_pInstruments[i]);
 	}
 
 	// Read patterns
-	m_Patterns.SetLength(NumPatterns);
+	AllocatePatterns(NumPatterns);
 
 	int NumUsedChannels = 0;
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		m_Patterns[i].m_Length = 64;
 		rStream.Seek(PatternPointers[i] * 16 + 2);
-		LoadPattern(rStream, m_Patterns[i], aChannelMap, NumChannels, NumUsedChannels);
+		LoadPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels);
 	}
 
-	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
+//	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
 
-	// Set channel panning
-	for (int i = 0; i < m_Channels.GetLength(); i++)
+	// Pan positions
+	for (int i = 0; i < NumChannels; i++)
 	{
 		if (aChannelPanSettings[i] & 0x20)
 		{
-			m_Channels[i]->SetPan((aChannelPanSettings[i] & 0xF) * 0xFF / 0xF);
+			m_InitialPan[i] = (aChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
 		}
 		else
 		{
 			if (MasterVolume & 0x80) // Is Stereo?
 			{
 				if (aChannelSettings[i] < 8)
-					m_Channels[i]->SetPan(0x3 * 0xFF / 0xF);
+					m_InitialPan[i] = 0x3 * 0xFF / 0xF;
 				else
-					m_Channels[i]->SetPan(0xC * 0xFF / 0xF);
+					m_InitialPan[i] = 0xC * 0xFF / 0xF;
 			}
 			else
-				m_Channels[i]->SetPan(0x7 * 0xFF / 0xF);
+				m_InitialPan[i] = 0x7 * 0xFF / 0xF;
 		}
 	}
 
 	// Initialize
-	PrepareForPlaying();
+	Prepare();
 
-	m_InitialSpeed		= InitialSpeed;
-	m_InitialBPM		= InitialBPM;
-	m_GlobalVolume		= GlobalVolume;
-	m_RestartPosition	= 0;
-	m_Ready				= true;
-	m_Playing			= false;
+	m_NumTracks = NumChannels;
+	m_InitialBPM = InitialBPM;
+	m_InitialSpeed = InitialSpeed;
+	m_InitialGlobalVolume = GlobalVolume;
+	m_PlayerEmulation = EMULATION_ST3;
+	m_RestartPosition = 0;
+	m_Ready = true;
 
 	// Module info
 	if (pModuleInfo)
@@ -448,3 +468,5 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	return true;
 }
+
+#endif

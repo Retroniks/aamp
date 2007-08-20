@@ -4,13 +4,16 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#if defined(MODULE_MOD) || defined(MODULE_MTM)
+
 #include "tables.h"
 #include "period.h"
+#include "track.h"
 
 using namespace NFramework;
 
-// ProTracker Channel
-class CProTrackerChannel : public CModule::CChannel
+// ProTracker
+class CProTrackerTrack : public CTrack
 {
 public:
 	enum
@@ -170,7 +173,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
 				SetPan(m_pSample->m_Pan);
 		}
 
@@ -197,8 +200,8 @@ public:
 
 		if (IsValidInstrument(m_iInstrument))
 		{
-			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
-			m_pSample = m_pInstrument->m_Samples[0];
+			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
+			m_pSample = m_pInstrument->GetSamplePtr(0);
 		}
 		else
 		{
@@ -321,8 +324,8 @@ public:
 				break;
 
 			case EFFECT_PATTERN_JUMP:
-				SetModulePatternEffect(CModule::PATTERNEFFECT_JUMP);
-				SetModulePatternEffectParam(EffectParam);
+				SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+				SetPlayerPatternEffectParam(EffectParam);
 				break;
 
 			case EFFECT_SET_VOLUME:
@@ -331,8 +334,8 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				SetModulePatternEffect(CModule::PATTERNEFFECT_BREAK);
-				SetModulePatternEffectParam(EffectParam0 * 10 + EffectParam1);
+				SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+				SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 				break;
 
 			case EFFECT_E_COMMANDS:
@@ -356,8 +359,8 @@ public:
 						int Ret;
 						if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 						{
-							SetModulePatternEffect(CModule::PATTERNEFFECT_LOOP);
-							SetModulePatternEffectParam(Ret);
+							SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+							SetPlayerPatternEffectParam(Ret);
 						}
 						break;
 					}
@@ -388,18 +391,18 @@ public:
 						break;
 
 					case EFFECT_E_PATTERN_DELAY:
-						SetModulePatternDelay(EffectParam1);
+						SetPlayerPatternDelay(EffectParam1);
 						break;
 				}
 				break;
 
 			case EFFECT_SET_SPEED:
 				if (EffectParam == 0)
-					m_pModule->StopPlayer();
+					m_pPlayer->Stop();
 				else if (EffectParam <= 0x1F)
-					SetModuleSpeed( Max(EffectParam, 1) );
+					SetPlayerSpeed( Max(EffectParam, 1) );
 				else
-					SetModuleBPM(EffectParam);
+					SetPlayerBPM(EffectParam);
 				break;
 		}
 	}
@@ -729,7 +732,7 @@ public:
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = GetModuleCurrentRow();
+			m_PatternRepeatStart = GetPlayerCurrentRow();
 		}
 		else if (m_PatternRepeatStart != -1)
 		{
@@ -761,3 +764,5 @@ private:
 	uint8	m_WaveControl;
 	int32	m_SampleOffset;
 };
+
+#endif

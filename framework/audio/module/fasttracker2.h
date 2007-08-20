@@ -4,14 +4,17 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#if defined(MODULE_XM) || defined(MODULE_MOD)
+
 #include <framework/math/math.h>
 #include "tables.h"
 #include "period.h"
+#include "track.h"
 
 using namespace NFramework;
 
-// Fasttracker 2 Channel
-class CFastTracker2Channel : public CModule::CChannel
+// FastTracker 2
+class CFastTracker2Track : public CTrack
 {
 public:
 	enum
@@ -140,7 +143,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_Note == CModule::NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+		return m_Note.m_Note == NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -258,18 +261,18 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
 				SetPan(m_pSample->m_Pan);
 		}
 
-		// Wavecontrol
+		// Wave control
 		if ((m_WaveControl & 0xF) < 4)
 			m_VibratoPosition = 32;
 
 		if ((m_WaveControl >> 4) < 4)
 			m_TremoloPosition = 32;
 
-		// Effeects
+		// Effects
 		m_TremorTick = 0;
 		m_MultiRetrigTick = 0;
 
@@ -297,7 +300,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->GetFlags() & CModule::FLAG_RESET_PAN)
+			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
 				SetPan(m_pSample->m_Pan);
 		}
 	}
@@ -323,11 +326,11 @@ public:
 				return 0;
 			}
 
-			m_pInstrument = &m_pModule->GetInstrument(m_iInstrument);
+			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
 			m_pSample = m_pInstrument->GetSampleForNote(m_NoteNumber);
 
-			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTable.GetLength() - 1);
-			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTable.GetLength() - 1);
+			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTableSize - 1);
+			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTableSize - 1);
 		}
 
 		if (m_pSample)
@@ -377,7 +380,7 @@ public:
 			m_iInstrument = m_Note.m_iInstrument;
 
 		// Note number
-		if (m_Note.m_Note != -1 && m_Note.m_Note != CModule::NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_Note != -1 && m_Note.m_Note != NOTE_KEYOFF && m_iInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -389,8 +392,8 @@ public:
 			if (m_Note.m_iInstrument != -1)
 				ResetInstrumentOnKeyOff();
 
-			// Wierd note delay behaviour by FT2
-			if (GetModuleTick() > 0)
+			// Weird note delay behavior by FT2
+			if (GetPlayerTick() > 0)
 			{
 				if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
 					m_KeyOff = true;
@@ -520,8 +523,8 @@ public:
 					break;
 
 				case EFFECT_PATTERN_JUMP:
-					SetModulePatternEffect(CModule::PATTERNEFFECT_JUMP);
-					SetModulePatternEffectParam(EffectParam);
+					SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+					SetPlayerPatternEffectParam(EffectParam);
 					break;
 
 				case EFFECT_SET_VOLUME:
@@ -530,8 +533,8 @@ public:
 					break;
 
 				case EFFECT_PATTERN_BREAK:
-					SetModulePatternEffect(CModule::PATTERNEFFECT_BREAK);
-					SetModulePatternEffectParam(EffectParam0 * 10 + EffectParam1);
+					SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+					SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 					break;
 
 				case EFFECT_E_COMMANDS:
@@ -555,8 +558,8 @@ public:
 							int Ret;
 							if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 							{
-								SetModulePatternEffect(CModule::PATTERNEFFECT_LOOP);
-								SetModulePatternEffectParam(Ret);
+								SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+								SetPlayerPatternEffectParam(Ret);
 							}
 							break;
 						}
@@ -590,22 +593,22 @@ public:
 							break;
 
 						case EFFECT_E_PATTERN_DELAY:
-							SetModulePatternDelay(EffectParam1);
+							SetPlayerPatternDelay(EffectParam1);
 							break;
 					}
 					break;
 
 				case EFFECT_SET_SPEED:
 					if (EffectParam == 0)
-						m_pModule->StopPlayer();
+						m_pPlayer->Stop();
 					else if (EffectParam <= 0x1F)
-						SetModuleSpeed( Max(EffectParam, 1) );
+						SetPlayerSpeed( Max(EffectParam, 1) );
 					else
-						SetModuleBPM(EffectParam);
+						SetPlayerBPM(EffectParam);
 					break;
 
 				case EFFECT_SET_GLOBAL_VOLUME:
-					SetModuleGlobalVolume(EffectParam);
+					SetPlayerGlobalVolume(EffectParam);
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
@@ -623,7 +626,7 @@ public:
 
 				case EFFECT_SET_ENVELOPE_POSITION:
 					if (m_pInstrument)
-						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTable.GetLength() - 1);
+						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTableSize - 1);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -823,11 +826,11 @@ public:
 		}	
 
 		// Volume Envelope
-		if (m_pInstrument->m_VolEnvelopeFlags & CModule::ENVELOPE_ON)
+		if (m_pInstrument->m_VolEnvelopeFlags & ENVELOPE_ON)
 			ProcessVolumeEnvelope();
 
 		// Panning Envelope
-		if (m_pInstrument->m_PanEnvelopeFlags & CModule::ENVELOPE_ON)
+		if (m_pInstrument->m_PanEnvelopeFlags & ENVELOPE_ON)
 			ProcessPanningEnvelope();
 	}
 
@@ -894,20 +897,21 @@ public:
 		int LoopStart		= m_pInstrument->m_VolLoopStart;
 		int LoopEnd			= m_pInstrument->m_VolLoopEnd;
 		int SustainPoint	= m_pInstrument->m_VolSustainPoint;
+		int TableSize		= m_pInstrument->m_VolEnvelopeTableSize;
 
 		uint16 &rPosition	= m_InstVolEnvelopePosition;
-		const TStaticVector<uint8> &Table = m_pInstrument->m_VolEnvelopeTable;
+		const uint8 *pTable = m_pInstrument->m_pVolEnvelopeTable;
 
 		// Loop End
-		if (Flags & CModule::ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags & ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Value
-		m_EnvelopeVolume = Table[rPosition];
+		m_EnvelopeVolume = pTable[rPosition];
 		m_Changes |= CHANGE_VOLUME;
 
 		// Sustain
-		if ((Flags & CModule::ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & ENVELOPE_SUSTAIN) && !m_KeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -915,11 +919,11 @@ public:
 		else
 			rPosition++;
 
-		if (rPosition >= Table.GetLength())
-			rPosition = Table.GetLength() - 1;
+		if (rPosition >= TableSize)
+			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & CModule::ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags & ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -933,16 +937,17 @@ public:
 		int LoopStart		= m_pInstrument->m_PanLoopStart;
 		int LoopEnd			= m_pInstrument->m_PanLoopEnd;
 		int SustainPoint	= m_pInstrument->m_PanSustainPoint;
+		int TableSize		= m_pInstrument->m_PanEnvelopeTableSize;
 
 		uint16 &rPosition	= m_InstPanEnvelopePosition;
-		const TStaticVector<uint8> &Table = m_pInstrument->m_PanEnvelopeTable;
+		const uint8 *pTable = m_pInstrument->m_pPanEnvelopeTable;
 
 		// Value
-		m_EnvelopePanning = Table[rPosition];
+		m_EnvelopePanning = pTable[rPosition];
 		m_Changes |= CHANGE_PAN;
 
 		// Sustain
-		if ((Flags & CModule::ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & ENVELOPE_SUSTAIN) && !m_KeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -950,11 +955,11 @@ public:
 		else
 			rPosition++;
 
-		if (rPosition >= Table.GetLength())
-			rPosition = Table.GetLength() - 1;
+		if (rPosition >= TableSize)
+			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & CModule::ENVELOPE_LOOP && rPosition >= LoopEnd)
+		if (Flags & ENVELOPE_LOOP && rPosition >= LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -964,7 +969,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitVolumeSlide(int Speed, bool RememberLast)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (RememberLast)
@@ -1001,7 +1006,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoGlobalVolumeSlide()
 	{
-		SetModuleGlobalVolume( GetModuleGlobalVolume() + m_GlobalVolumeSlideSpeed );
+		SetPlayerGlobalVolume( GetPlayerGlobalVolume() + m_GlobalVolumeSlideSpeed );
 	}
 
 	// ----------------------------------------------------------------
@@ -1010,7 +1015,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitPanSlide(int Speed)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1032,7 +1037,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitPortaUp(int Speed)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1059,7 +1064,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitPortaDown(int Speed)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1255,7 +1260,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitVibrato(int Speed, int Depth)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1296,7 +1301,7 @@ public:
 	// ----------------------------------------------------------------
 	void InitTremolo(int Speed, int Depth)
 	{
-		if (GetModuleSpeed() == 1)
+		if (GetPlayerSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1483,7 +1488,7 @@ public:
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = GetModuleCurrentRow();
+			m_PatternRepeatStart = GetPlayerCurrentRow();
 		}
 		else if (m_PatternRepeatStart != -1)
 		{
@@ -1505,7 +1510,7 @@ public:
 
 private:
 	// Effects
-	int16	m_TrigPeriod; // Remember the unaltred period (no portamento, etc). Used in reTrig
+	int16	m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used in reTrig
 
 	int16	m_PortaUpSpeed;
 	int16	m_PortaDownSpeed;
@@ -1543,3 +1548,5 @@ private:
 	uint16	m_InstVibPosition;
 	uint16	m_InstVibSweepPosition;
 };
+
+#endif

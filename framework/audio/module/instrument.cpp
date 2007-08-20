@@ -33,7 +33,7 @@ CModule::CSample::~CSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		Prepare
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
@@ -70,6 +70,27 @@ void CModule::CSample::Prepare()
 }
 
 // ----------------------------------------------------------------
+// Name:		AllocateData
+// Description: None
+// ----------------------------------------------------------------
+bool CModule::CSample::AllocateData()
+{
+	Assert(m_pData == 0x0);
+
+	if (m_DataLength == 0)
+		return true;
+
+	const int Padding = 1;
+
+	m_pData = new int16 [m_DataLength + Padding];
+
+	return m_pData != 0x0;
+}
+
+
+
+
+// ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
@@ -83,6 +104,13 @@ CModule::CInstrument::CInstrument()
 	m_VibDepth			= 0;
 	m_VibSweep			= 0;
 	m_FadeOut			= 0;
+	m_NumSamples		= 0;
+
+	m_pSamples = 0x0;
+	m_pVolEnvelopeTable = 0x0;
+	m_pPanEnvelopeTable = 0x0;
+	m_VolEnvelopeTableSize = 0;
+	m_PanEnvelopeTableSize = 0;
 
 	NFoo::MemorySet(m_SampleTable, 0, 96);
 }
@@ -93,5 +121,45 @@ CModule::CInstrument::CInstrument()
 // ----------------------------------------------------------------
 CModule::CInstrument::~CInstrument()
 {
-	m_Samples.DeleteAndClear();
+	SafeArrayDelete(m_pSamples);
+	SafeArrayDelete(m_pVolEnvelopeTable);
+	SafeArrayDelete(m_pPanEnvelopeTable);
+}
+
+// ----------------------------------------------------------------
+// Name:		Prepare
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CInstrument::Prepare()
+{
+	if (m_Valid)
+	{
+		for (int i = 0; i < m_NumSamples; i++)
+			m_pSamples[i].Prepare();
+	}
+	else
+		DestroySamples();
+}
+
+// ----------------------------------------------------------------
+// Name:		AllocateSamples
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CInstrument::AllocateSamples(int n)
+{
+	Assert(m_pSamples == 0x0);
+	Assert(n > 0 && n <= MAX_SAMPLES);
+
+	m_NumSamples = n;
+	m_pSamples = new CSample [n];
+}
+
+// ----------------------------------------------------------------
+// Name:		DestroySamples
+// Description: None
+// ----------------------------------------------------------------
+void CModule::CInstrument::DestroySamples()
+{
+	m_NumSamples = 0;
+	SafeArrayDelete(m_pSamples);
 }

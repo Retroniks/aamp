@@ -23,6 +23,19 @@ void CAudioKit::SetPostEffect(CMixerEffect *pEffect)
 }
 
 // ----------------------------------------------------------------
+// Name:		HasPostEffect
+// Description: None
+// ----------------------------------------------------------------
+bool CAudioKit::HasPostEffect() const
+{
+#ifdef ENABLE_DSP_EFFECTS
+	return m_pEffect != 0x0;
+#endif
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Name:		AllocateVoices
 // Description: None
 // ----------------------------------------------------------------
@@ -58,7 +71,7 @@ bool CAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
 // Name:		AttachModule
 // Description: None
 // ----------------------------------------------------------------
-void CAudioKit::AttachModule(CMusicModule *pModule)
+void CAudioKit::AttachModule(CMusicPlayer *pModule)
 {
 	if (m_Started && pModule && pModule->IsReady())
 		m_pModule = pModule;

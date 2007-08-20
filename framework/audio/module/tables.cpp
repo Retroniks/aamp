@@ -9,7 +9,7 @@
 namespace NFramework
 {
 
-uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
+#if defined(MODULE_MOD) || defined(MODULE_MTM) || defined(MODULE_S3M)
 
 // Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD/MTM.
 int16 AmigaPeriodTable[16][60] = {
@@ -94,6 +94,10 @@ int16 AmigaPeriodTable[16][60] = {
      216 , 203 , 192 , 181 , 171 , 161 , 152 , 144 , 136 , 128 , 121 , 114,
 	 108 , 101 , 96  , 90  , 85  , 80  , 76  , 72  , 68  , 64  , 60  , 57 }
 };
+
+#endif
+
+#ifdef MODULE_XM
 
 // This is basically the same table as above, but using this one (for XM files)
 // avoids some extra calculations. It's taken from the official XM documentation
@@ -228,6 +232,8 @@ int32 XMLinearFreqTable[768] = {
 	269555,269312,269069,268826,268584,268342,268100,267858
 };
 
+#endif
+
 // This table is used by the arpeggio effect. Multiply an non-linear (amiga)
 // period value by table[h]>>16 to step h halfnotes up in pitch.
 //
@@ -239,6 +245,8 @@ int32 AmigaPeriodRaiseTable[16] = {
 	32768,30929,29193,27554
 };
 
+#ifdef MODULE_S3M
+
 // 16 finetune values used by Scream Tracker 3. From ST3 documentation.
 int16 S3MFinetuneFreqTable[16] = {
 	7895, 7941, 7985, 8046,
@@ -246,6 +254,8 @@ int16 S3MFinetuneFreqTable[16] = {
 	8363, 8413, 8463, 8529,
 	8581, 8651, 8723, 8757
 };
+
+#endif
 
 // Sine vibrato table. From Protracker.
 int16 SinVibratoTable[64] = {
@@ -259,6 +269,7 @@ int16 SinVibratoTable[64] = {
 	-180, -161, -141, -120,  -97,  -74,  -49,  -24
 };
 
+#ifdef MODULE_XM
 
 // XM Instrument Sine Vibrato Table
 // Formula: 64 * sin(i * 2 * PI / 256.0f);
@@ -281,5 +292,6 @@ int8 XMInstSinVibratoTable[256] = {
 	-24,-23,-22,-20,-19,-17,-16,-14,-12,-11,-9, -8, -6, -5, -3, -2
 };
 
+#endif
 
 }

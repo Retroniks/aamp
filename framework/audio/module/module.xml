@@ -1,18 +1,26 @@
 <project name="framework/module">
 	<default action="build"/>
 
+	<setting name="cxx.define.MODULE_MOD"/>
+	<setting name="cxx.define.MODULE_MTM"/>
+	<setting name="cxx.define.MODULE_S3M"/>
+	<setting name="cxx.define.MODULE_XM"/>
+
 	<workspace base="Framework">
         <group name="Audio/Module">
    			<file name="module.h"/>
 			<file name="module.cpp"/>
-			<file name="channel.cpp"/>
+   			<file name="player.h"/>
+			<file name="player.cpp"/>
+   			<file name="track.h"/>
+			<file name="track.cpp"/>
 			<file name="instrument.cpp"/>
 			<file name="period.h"/>
 			<file name="period.cpp"/>
 			<file name="tables.h"/>
 			<file name="tables.cpp"/>
 			<file name="protracker.h"/>
-			<file name="screamtracker.h"/>
+			<file name="screamtracker3.h"/>
 			<file name="fasttracker2.h"/>
 			<file name="format.cpp"/>
 			<file name="format_mod.cpp"/>
@@ -24,7 +32,8 @@
 
 	<set name="sourcefiles">
 		<file name="module.cpp"/>
-		<file name="channel.cpp"/>
+		<file name="player.cpp"/>
+		<file name="track.cpp"/>
 		<file name="instrument.cpp"/>
 		<file name="period.cpp"/>
 		<file name="tables.cpp"/>
