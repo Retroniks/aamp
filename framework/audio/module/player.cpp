@@ -67,8 +67,6 @@ void CModulePlayer::AllocateTracks()
 #endif
 
 		Assert(m_Tracks[i]);
-
-		m_Tracks[i]->Initialize(m_pModule, this, &m_pMixerVoices->GetVoice(i));
 	}
 }
 
@@ -136,11 +134,8 @@ void CModulePlayer::Start(CModule &rModule, bool Looped)
 
 		for (int i = 0; i < m_NumTracks; i++)
 		{
-			// Reset tracks
+			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixerVoices->GetVoice(i), m_pModule->m_InitialPan[i]);
 			m_Tracks[i]->Reset();
-
-			// Load default pan positions
-			m_Tracks[i]->SetPan(m_pModule->m_InitialPan[i]);
 		}
 
 		m_Playing = true;

@@ -32,7 +32,7 @@ namespace NFramework
 		virtual int					ComputeChannelPan()											pure;
 
 		// Non-abstract functions
-		void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pVoice);
+		void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pVoice, int DefaultPan);
 		void						Reset();
 		void						ResetPatternRepeat();
 		void						ApplyMixerChanges();

@@ -16,11 +16,13 @@ using namespace NFramework;
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pChannel)
+void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;
 	m_pMixerVoice = pChannel;
+
+	SetPan(DefaultPan);
 }
 
 // ----------------------------------------------------------------

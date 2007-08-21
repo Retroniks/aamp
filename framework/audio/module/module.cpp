@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiokit.h>
-#include <framework/audio/mixer/mixer.h>
 #include "module.h"
 
 using namespace NFramework;
