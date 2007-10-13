@@ -13,6 +13,11 @@ namespace NFramework
 {
 	class CFramebuffer
 	{
+		enum
+		{
+			MAX_COLOR_TEXTURES					= 16
+		};
+
 	public:
 		enum
 		{
@@ -91,7 +96,7 @@ namespace NFramework
 		int16		m_Height;
 
 		uintr		m_hFrameBuffer;
-		uintr		m_hColorTextures[16];
+		uintr		m_hColorTextures[MAX_COLOR_TEXTURES];
 		uintr		m_hDepthTexture;
 		uintr		m_hDepthBuffer;
 		uintr		m_hStencilBuffer;

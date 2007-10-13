@@ -75,7 +75,7 @@ bool CFramebuffer::Create(int Target, int Width, int Height)
 bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int Wrap)
 {
 	int i = -1;
-	for (int j = 0; j < 16; j++)
+	for (int j = 0; j < MAX_COLOR_TEXTURES; j++)
 		if (m_hColorTextures[j] == 0)
 		{
 			i = j;
@@ -197,7 +197,7 @@ bool CFramebuffer::Destroy()
 	{
 		Release();
 
-		for (int i = 0; i < 16; i++)
+		for (int i = 0; i < MAX_COLOR_TEXTURES; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
 
 		glDeleteTextures(1, &m_hDepthTexture);
