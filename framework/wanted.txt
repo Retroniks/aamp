@@ -1,0 +1,15 @@
+Framework:
+	base
+	math
+	input
+	audio
+	graphics
+	gui
+
+
+Engine:
+	system
+	physics
+	graphics
+
+Game:
