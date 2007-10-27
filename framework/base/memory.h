@@ -11,25 +11,14 @@
 
 namespace NFramework
 {
-
 	// ----------------------------------------------------------------
-	// Name:		Bit
+	// Name:		IsBitSet
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline int8 Bit(T _Value,uint8 _BitNumber)
+	inline bool BitSet(T Value, int BitNumber)
 	{
-		return (_Value & (1l << _BitNumber)) ? 1 : 0;
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		BitSet
-	// Description: None
-	// ----------------------------------------------------------------
-	template <typename T>
-	inline bool BitSet(T _Value,uint8 _BitNumber)
-	{
-		return (_Value & (1l << _BitNumber)) != 0;
+		return (Value & (1l << BitNumber)) != 0;
 	}
 
 	// ----------------------------------------------------------------
@@ -37,9 +26,9 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline void SetBit(T &_Value,uint8 _BitNumber)
+	inline void SetBit(T &Value, int BitNumber)
 	{
-		_Value |= (1l << _BitNumber);
+		Value |= (1l << BitNumber);
 	}
 
 	// ----------------------------------------------------------------
@@ -47,11 +36,10 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline void ClearBit(T &_Value,uint8 _BitNumber)
+	inline void ClearBit(T &Value, int BitNumber)
 	{
-		_Value &= ~(1l << _BitNumber);
+		Value &= ~(1l << BitNumber);
 	}
-
 }
 
 #endif

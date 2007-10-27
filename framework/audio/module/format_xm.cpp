@@ -7,8 +7,8 @@
 #ifdef MODULE_XM
 
 #include <foo/base/string.h>
-#include <foo/func/stream.h>
 #include <framework/base/log.h>
+#include <framework/base/stream.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
@@ -22,15 +22,15 @@ class CXMFormat : public CModuleFormat
 {
 public:
 	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *pModuleInfo);
+	bool	Load(CInputStream &, CModule &, CModuleInfo *pModuleInfo);
 
 private:
 	static NFoo::CMime ms_Mime;
 };
 
-NFoo::CMime CXMFormat::ms_Mime("module/xm");
-MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
-MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
+//NFoo::CMime CXMFormat::ms_Mime("module/xm");
+//MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
+//MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
 
 // Structs
 struct XMSample
@@ -49,7 +49,7 @@ struct EnvelopePoint
 {
 	uint16	x, y;
 };
-
+/*
 // ----------------------------------------------------------------
 // Name:		CanHandle
 // Description: None
@@ -66,11 +66,11 @@ bool CXMFormat::CanHandle(const NFoo::CMime &Mime)
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CXMFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
+bool CXMFormat::Load(CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
 {
 	return rModule.LoadXM(rStream, pModuleInfo);
 }
-
+*/
 // ----------------------------------------------------------------
 // Name:		ConvertDPCMToPCM
 // Description: None
@@ -79,7 +79,7 @@ static void ConvertDPCMToPCM(CModule::CSample &rSample)
 {
 	int16 PCM = 0;
 
-	for (int i = 0; i < rSample.m_DataLength; i++)
+	for (uint32 i = 0; i < rSample.m_NumSamples; i++)
 	{
 		PCM += rSample.m_pData[i];
 		rSample.m_pData[i] = PCM;
@@ -107,9 +107,16 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 	rTableSize = Size;
 
 	// Linear interpolate y
-	int Point0 = -1, Point1, DeltaX;
+	int Point0 = -1;
+	int Point1 = 0;
+	int DeltaX = 1;
+	int StartX = aPoints[0].x;
 
-	for (int i = 0; i < Size; i++)
+	// This shouldn't be needed but just to be safe
+	for (int i = 0; i < StartX; i++)
+		pTable[i] = 0;
+
+	for (int i = StartX; i < Size; i++)
 	{
 		Point1 = Min(Point0 + 1, NumPoints - 1);
 
@@ -139,7 +146,7 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
+static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -233,7 +240,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -243,7 +250,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);
-	rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+	rStream.Seek(CInputStream::S_CURRENT, 1);
 	rStream.ReadLE(NumSamples);
 
 	if (NumSamples > MAX_SAMPLES)
@@ -332,10 +339,10 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rInstrument.m_PanEnvelopeFlags = 0;
 
 		// Load samples
-		TStaticVector<XMSample> XMSamples(NumSamples);
+		XMSample *pXMSamples = new XMSample [NumSamples];
 
 		// Seek to sample data
-		rStream.Seek(StreamSampleOffset);
+		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);
 
 		// Allocate samples
 		rInstrument.AllocateSamples(NumSamples);
@@ -343,32 +350,32 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		for (int j = 0; j < NumSamples; j++)
 		{
 			// Read sample
-			rStream.ReadLE(XMSamples[j].DataLength);
-			rStream.ReadLE(XMSamples[j].LoopStart);
-			rStream.ReadLE(XMSamples[j].LoopLength);
-			rStream.ReadLE(XMSamples[j].Volume);
-			rStream.ReadLE(XMSamples[j].FineTune);
-			rStream.ReadLE(XMSamples[j].Flags);
-			rStream.ReadLE(XMSamples[j].Pan);
-			rStream.ReadLE(XMSamples[j].RelativeNote);
-			rStream.Seek(23, NFoo::CInputStream::ESeekCurrent);
+			rStream.ReadLE(pXMSamples[j].DataLength);
+			rStream.ReadLE(pXMSamples[j].LoopStart);
+			rStream.ReadLE(pXMSamples[j].LoopLength);
+			rStream.ReadLE(pXMSamples[j].Volume);
+			rStream.ReadLE(pXMSamples[j].FineTune);
+			rStream.ReadLE(pXMSamples[j].Flags);
+			rStream.ReadLE(pXMSamples[j].Pan);
+			rStream.ReadLE(pXMSamples[j].RelativeNote);
+			rStream.Seek(CInputStream::S_CURRENT, 23);
 
 			CModule::CSample &rSample = rInstrument.GetSampleRef(j);
 
-			if (XMSamples[j].DataLength > 0)
+			if (pXMSamples[j].DataLength > 0)
 			{
-				rSample.m_Valid		= true;
-				rSample.m_LoopStart	= XMSamples[j].LoopStart;
-				rSample.m_LoopEnd		= XMSamples[j].LoopStart + XMSamples[j].LoopLength;
-				rSample.m_FineTune		= XMSamples[j].FineTune;
-				rSample.m_Volume		= XMSamples[j].Volume;
-				rSample.m_Pan			= XMSamples[j].Pan;
-				rSample.m_RelativeNote = XMSamples[j].RelativeNote;
+				rSample.m_Valid			= true;
+				rSample.m_LoopStart		= pXMSamples[j].LoopStart;
+				rSample.m_LoopEnd		= pXMSamples[j].LoopStart + pXMSamples[j].LoopLength;
+				rSample.m_FineTune		= pXMSamples[j].FineTune;
+				rSample.m_Volume		= pXMSamples[j].Volume;
+				rSample.m_Pan			= pXMSamples[j].Pan;
+				rSample.m_RelativeNote	= pXMSamples[j].RelativeNote;
 
 				// Looping
-				if (XMSamples[j].Flags & 1)
+				if (pXMSamples[j].Flags & 1)
 					rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
-				else if (XMSamples[j].Flags & 2)
+				else if (pXMSamples[j].Flags & 2)
 					rSample.m_PlayMode = CMixerVoice::PLAYMODE_PINGPONG;
 				else
 					rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
@@ -380,28 +387,28 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		// Sample data
 		for (int j = 0; j < NumSamples; j++)
 		{
-			if (XMSamples[j].DataLength > 0)
+			if (pXMSamples[j].DataLength > 0)
 			{
-				int Bits = XMSamples[j].Flags & 16 ? 16 : 8;
+				int Bits = pXMSamples[j].Flags & 16 ? 16 : 8;
 
 				CModule::CSample &rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
 					// 8-bit sample data
-					rSample.m_DataLength = XMSamples[j].DataLength;
+					rSample.m_NumSamples = pXMSamples[j].DataLength;
 					rSample.AllocateData();
 
-					for (int i = 0; i < rSample.m_DataLength; i++)
+					for (uint32 i = 0; i < rSample.m_NumSamples; i++)
 						rSample.m_pData[i] = rStream.ReadLE<int8>() << 8;
 				}
 				else
 				{
 					// 16-bit sample data
-					rSample.m_DataLength = XMSamples[j].DataLength >> 1;
+					rSample.m_NumSamples = pXMSamples[j].DataLength >> 1;
 					rSample.AllocateData();
 
-					for (int i = 0; i < rSample.m_DataLength; i++)
+					for (uint32 i = 0; i < rSample.m_NumSamples; i++)
 						rSample.m_pData[i] = rStream.ReadLE<int16>();
 
 					// Fix loop points in 16 bit
@@ -413,11 +420,13 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 				ConvertDPCMToPCM(rSample);
 			}
 		}
+
+		SafeArrayDelete(pXMSamples);
 	}
 	else
 	{
 		rInstrument.m_Valid = false;
-		rStream.Seek(StreamSampleOffset);
+		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);
 	}
 
 	return true;
@@ -427,16 +436,16 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 // Name:		LoadXM
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();
 
 	if (rStream.IsReady() == false)
 		return false;
 
-	int8	ID[18]			= { 0 };
-	int8	SongName[21]	= { 0 };
-	int8	TrackerName[21] = { 0 };
+	char	ID[18]			= { 0 };
+	char	SongName[21]	= { 0 };
+	char	TrackerName[21] = { 0 };
 	uint8	Dummy1A;
 	uint16	Version;
 
@@ -461,7 +470,7 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	}
 
 	// Header
-	rStream.Seek(60);
+	rStream.Seek(CInputStream::S_SET, 60);
 
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
@@ -504,7 +513,7 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		return false;
 
 	// Read pattern data
-	rStream.Seek(60 + MainHeaderSize);
+	rStream.Seek(CInputStream::S_SET, 60 + MainHeaderSize);
 
 	AllocatePatterns( Max(NumPatterns, NumRealPatterns) );
 
@@ -523,6 +532,10 @@ bool CModule::LoadXM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumInstruments; i++)
 		if (!LoadInstrument(rStream, m_pInstruments[i]))
 			return false;
+
+	// Pan positions (not really used)
+	for (int i = 0; i < MAX_TRACKS; i++)
+        m_InitialPan[i] = 128;
 
 	// Initialize
 	Prepare();

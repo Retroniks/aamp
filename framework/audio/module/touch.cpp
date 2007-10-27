@@ -12,6 +12,6 @@ MACRO_TOUCH_CLASS(CMTMFormat)
 MACRO_TOUCH_CLASS(CS3MFormat)
 #endif
 
-#ifdef MODULE_XM
-MACRO_TOUCH_CLASS(CXMFormat)
-#endif
+//#ifdef MODULE_XM
+//MACRO_TOUCH_CLASS(CXMFormat)
+//#endif

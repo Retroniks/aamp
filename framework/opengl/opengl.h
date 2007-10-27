@@ -13,7 +13,7 @@
 
 namespace NFoo { class CImage; }
 
-namespace NOpenGL
+namespace NFramework { namespace NGraphics
 {
 	enum
 	{
@@ -87,127 +87,128 @@ namespace NOpenGL
 		uint8		m_StencilBufferBits;
 	};
 
-	CContext& GetContext();
+	bool		CreateContext(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
+	CContext*	GetContext();
 
-	bool	CheckExtension(const int8 *pName);
-	void	ClearBuffers(int);
-	void	Finish();
-	void	Flush();
+	bool		CheckExtension(const int8 *pName);
+	void		ClearBuffers(int);
+	void		Finish();
+	void		Flush();
 
 	// Matrices
-	void	EditMatrixMode(int);
-	void	RestoreMatrixMode();
+	void		EditMatrixMode(int);
+	void		RestoreMatrixMode();
 
-	void	LoadMatrix(const fp32 *);
-	void	MultMatrix(const fp32 *);
-	void	Translate(const ivec2 &);
-	void	Translate(const vec3 &);
-	void	Translate(fp32 x, fp32 y, fp32 z);
-	void	Rotate(fp32 Angle, const vec3 &Axis);
-	void	Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z);
-	void	Scale(const vec3 &);
-	void	Scale(fp32 x, fp32 y, fp32 z);
-	void	LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
+	void		LoadMatrix(const fp32 *);
+	void		MultMatrix(const fp32 *);
+	void		Translate(const ivec2 &);
+	void		Translate(const vec3 &);
+	void		Translate(fp32 x, fp32 y, fp32 z);
+	void		Rotate(fp32 Angle, const vec3 &Axis);
+	void		Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z);
+	void		Scale(const vec3 &);
+	void		Scale(fp32 x, fp32 y, fp32 z);
+	void		LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
 
-	void	GetModelviewMatrix(fp32 [16]);
-	void	GetProjectionMatrix(fp32 [16]);
+	void		GetModelviewMatrix(fp32 [16]);
+	void		GetProjectionMatrix(fp32 [16]);
 
-	void	PushTransform();
-	void	PushProjection();
-	void	PopTransform();
-	void	PopProjection();
+	void		PushTransform();
+	void		PushProjection();
+	void		PopTransform();
+	void		PopProjection();
 
-	void	LoadIdentityMatrix();
-	void	MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-	void	MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-	void	MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
-	void	MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
+	void		LoadIdentityMatrix();
+	void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
+	void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
+	void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+	void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
+	void		MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 
-	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-	void	QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-	void	QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-	void	QuickLoadOrthoProjection();
-	void	QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
-	void	QuickLoadPickMatrix(int x, int y, int w, int h);
+	void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
+	void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
+	void		QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+	void		QuickLoadOrthoProjection();
+	void		QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
+	void		QuickLoadPickMatrix(int x, int y, int w, int h);
 
 	// States
-	void	SetClearColor(fp32, fp32, fp32, fp32);
-	void	SetColorMask(bool, bool, bool, bool);
+	void		SetClearColor(fp32, fp32, fp32, fp32);
+	void		SetColorMask(bool, bool, bool, bool);
 
-	void	SetColor(const vec3 &);
-	void	SetColor(const ivec3 &);
-	void	SetColor(const ubvec3 &);
-	void	SetColor(fp32, fp32, fp32);
-	void	SetColor(fp32, fp32, fp32, fp32);
-	void	SetColor(int, int, int);
-	void	SetColor(int, int, int, int);
+	void		SetColor(const vec3 &);
+	void		SetColor(const ivec3 &);
+	void		SetColor(const ubvec3 &);
+	void		SetColor(fp32, fp32, fp32);
+	void		SetColor(fp32, fp32, fp32, fp32);
+	void		SetColor(int, int, int);
+	void		SetColor(int, int, int, int);
 
-	void	SetAlphaTest(bool);
-	void	SetAlphaFunc(int Func, fp32 Ref);
-	void	SetCullFace(bool);
-	void	SetCullBackFace(bool); // Front or Back
-	void	SetDepthTest(bool);
-	void	SetDepthMask(bool);
-	void	SetDepthFunc(int);
+	void		SetAlphaTest(bool);
+	void		SetAlphaFunc(int Func, fp32 Ref);
+	void		SetCullFace(bool);
+	void		SetCullBackFace(bool); // Front or Back
+	void		SetDepthTest(bool);
+	void		SetDepthMask(bool);
+	void		SetDepthFunc(int);
 
-	void	SetStencilTest(bool);
-	void	SetStencilOp(int Fail, int ZFail, int ZPass);
-	void	SetStencilOpBack(int Fail, int ZFail, int ZPass);
-	void	SetStencilOpFront(int Fail, int ZFail, int ZPass);
-	void	SetStencilFunc(int Func, int Ref, int Mask);
-	void	SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask);
+	void		SetStencilTest(bool);
+	void		SetStencilOp(int Fail, int ZFail, int ZPass);
+	void		SetStencilOpBack(int Fail, int ZFail, int ZPass);
+	void		SetStencilOpFront(int Fail, int ZFail, int ZPass);
+	void		SetStencilFunc(int Func, int Ref, int Mask);
+	void		SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask);
 
-	void	EnableBlend(int Src, int Dst);
-	void	DisableBlend();
+	void		EnableBlend(int Src, int Dst);
+	void		DisableBlend();
 
-	void	SetTextureUnit(int);
-	void	SetTexture1D(bool);
-	void	SetTexture2D(bool);
-	void	SetTexture3D(bool);
-	void	SetTextureCube(bool);
-	void	SetTextureRect(bool);
+	void		SetTextureUnit(int);
+	void		SetTexture1D(bool);
+	void		SetTexture2D(bool);
+	void		SetTexture3D(bool);
+	void		SetTextureCube(bool);
+	void		SetTextureRect(bool);
 
-	void	PushStates();
-	void	PopStates();
+	void		PushStates();
+	void		PopStates();
 
 	// Misc
-	void	SetPointSize(fp32 Size);
-	void	SetLineWidth(fp32 Size);
-	void	SetPolygonMode(int Mode);
-	void	SetViewport(int x, int y, int w, int h);
-	void	RestoreViewport();
+	void		SetPointSize(fp32 Size);
+	void		SetLineWidth(fp32 Size);
+	void		SetPolygonMode(int Mode);
+	void		SetViewport(int x, int y, int w, int h);
+	void		RestoreViewport();
 
-	void	EnablePolygonOffset(float Factor, float Unit);
-	void	DisablePolygonOffset();
+	void		EnablePolygonOffset(float Factor, float Unit);
+	void		DisablePolygonOffset();
 
-	void	EnableScissorTest(int x0, int y0, int x1, int y1);
-	void	DisableScissorTest();
+	void		EnableScissorTest(int x0, int y0, int x1, int y1);
+	void		DisableScissorTest();
 		
-	void	EnableLineStipple(int Factor, uint16 Pattern);
-	void	DisableLineStipple();
+	void		EnableLineStipple(int Factor, uint16 Pattern);
+	void		DisableLineStipple();
 
 	// Selection
-	void	BeginSelection(uintr BufferSize, uintr *pBuffer);
-	int		EndSelection();
-	void	LoadName(int);
+	void		BeginSelection(uintr BufferSize, uintr *pBuffer);
+	int			EndSelection();
+	void		LoadName(int);
 
 	// Handy Functions
 	//  2D
-	void	QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
-	void	QuickDrawRect(int x0, int y0, int x1, int y1);
-	void	QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
-	void	QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
-	void	QuickDrawLine(int x0, int y0, int x1, int y1);
-	void	QuickDrawPoint(int x, int y);
+	void		QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
+	void		QuickDrawRect(int x0, int y0, int x1, int y1);
+	void		QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
+	void		QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
+	void		QuickDrawLine(int x0, int y0, int x1, int y1);
+	void		QuickDrawPoint(int x, int y);
 
 	//  3D
-	void	QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);
-	void	QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
-	void	QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2]);
-	void	QuickDrawLine(const vec3 &a, const vec3 &b);
-	void	QuickDrawPoint(const vec3 &p);
-	void	DrawBillboard(const vec3 &Position, fp32 Size);
+	void		QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);
+	void		QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
+	void		QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2]);
+	void		QuickDrawLine(const vec3 &a, const vec3 &b);
+	void		QuickDrawPoint(const vec3 &p);
+	void		DrawBillboard(const vec3 &Position, fp32 Size);
 
 	// Error
 	#define CheckError() CheckErrorInternal(__FILE__, __LINE__)
@@ -217,6 +218,6 @@ namespace NOpenGL
 #else
 	inline bool	CheckErrorInternal(const int8 *pFile, int Line) { return true; }
 #endif
-}
+} }
 
 #endif

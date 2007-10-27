@@ -184,15 +184,15 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 	rSample.m_Pan			= 128;
 	rSample.m_LoopStart		= LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_DataLength	= Length * 2;
+	rSample.m_NumSamples	= Length * 2;
 	rSample.m_pData			= 0x0;
 	rSample.m_RelativeNote	= 0;
 
-	if (rSample.m_DataLength == 0)
+	if (rSample.m_NumSamples == 0)
 		rSample.m_Valid = false;
 
-	if (rSample.m_LoopEnd > rSample.m_DataLength)
-		rSample.m_LoopEnd = rSample.m_DataLength;
+	if (rSample.m_LoopEnd > rSample.m_NumSamples)
+		rSample.m_LoopEnd = rSample.m_NumSamples;
 
 	if (LoopLength > 2)
 		rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
@@ -368,7 +368,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	{
 		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (rSample.m_DataLength == 0)
+		if (rSample.m_NumSamples == 0)
 			continue;
 
 		// Convert fine tune if in FastTracker mode
@@ -385,7 +385,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		// Read
 		int8 Data;
 
-		for (int j = 0; j < rSample.m_DataLength; j++)
+		for (int j = 0; j < rSample.m_NumSamples; j++)
 		{
 			rStream.Read(&Data, 1);
 			rSample.m_pData[j] = Data << 8;

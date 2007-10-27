@@ -1,50 +1,79 @@
 // ----------------------------------------------------------------
 // File: stream.h
 //
-// Copyright (C) Markus Buretorp, Per Jonsson
+// Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
 
-#include "base9.h"
-#include "scoped_ptr.h"
+#include <framework/func/nocopy.h>
+#include "endian.h"
 
-// Read
-class CInputStream
+namespace NFramework
 {
-public:
-	enum ESeekOrigin
+	// Input Stream
+	class CInputStream : CNonCopyable
 	{
-		S_SET,
-		S_CURRENT
+	public:
+		enum ESeekOrigin
+		{
+			S_SET,
+			S_CURRENT
+		};
+
+		virtual ~CInputStream() { }
+
+		virtual int		Read(void *pDest, int NumBytes)	pure;
+		virtual void	Seek(ESeekOrigin, int Offset)	pure;
+
+		virtual bool	IsReady()		const	pure;
+		virtual bool	IsEOF()			const	pure;
+		virtual int		GetSize()		const	pure;
+		virtual int		GetPosition()	const	pure;
+
+		// Endian
+		template <typename T> void Read(T &v) { Read(&v, sizeof(T)); }
+		template <typename T> void ReadLE(T &v) { Read(v); ByteSwapLEtoCPU(v); }
+		template <typename T> void ReadBE(T &v) { Read(v); ByteSwapBEtoCPU(v); }
+
+		template <typename T> T Read() { T v; Read(v); return v; }
+		template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
+		template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
 	};
 
-	virtual ~CInputStream() { }
+	// Buffered Input Stream
+	class CBufferedInputStream : public CInputStream
+	{
+	public:
+		explicit CBufferedInputStream(CInputStream &rStream, int BufferSize = 4*1024);
+		virtual ~CBufferedInputStream();
 
-	virtual int		Read(void *pDest, int NumBytes) pure;
-	virtual void	Seek(ESeekOrigin, int Offset) pure;
-	virtual int		GetSize() pure;
-	virtual int		GetPosition() pure;
-	virtual bool	IsEOF() pure;
+		int		Read(void *pDest, int NumBytes);
+		void	Seek(ESeekOrigin, int Offset);
 
-	template <typename T> T ReadNE() { T v; Read(&v, sizeof(T)); return v; } 
-	template <typename T> T ReadLE() { return ByteSwapLEtoCPU(ReadNE<T>()); }
-	template <typename T> T ReadBE() { return ByteSwapBEtoCPU(ReadNE<T>()); }
+		bool	IsReady()		const;
+		bool	IsEOF()			const;
+		int		GetSize()		const;
+		int		GetPosition()	const;
 
-	template <typename T> T &ReadNE(T &v) { Read(&v, sizeof(T)); return v; }
-	template <typename T> T &ReadLE(T &v) { ReadNE(v); v = ByteSwapLEtoCPU(v); return v; }
-	template <typename T> T &ReadBE(T &v) { ReadNE(v); v = ByteSwapBEtoCPU(v); return v; }
-};
+	private:
+		CInputStream&	m_rStream;
+		const int		m_BufferSize;
+		int				m_BufferLeft;
+		int8*			m_pBuffer;
+		int8*			m_pBufferEnd;
+	};
 
-// Write
-class COutputStream
-{
-public:
-	virtual ~COutputStream() { }
-	virtual int Write(const void *pSrc, int NumBytes) pure;
+	// Output Stream
+	class COutputStream : CNonCopyable
+	{
+	public:
+		virtual ~COutputStream() { }
+		virtual int Write(const void *pSrc, int NumBytes) pure;
 
-	template <typename T> void Write(const T &v) { Write(&v, sizeof(T)); }
-};
+		template <typename T> void Write(const T &v) { Write(&v, sizeof(T)); }
+	};
+}
 
 #endif

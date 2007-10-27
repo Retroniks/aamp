@@ -43,7 +43,7 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 
 	m_FontSet.SetTarget(CTexture::TARGET_TEXTURE_RECT);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	if (!m_FontSet.Create(pFilename))
 		return false;
@@ -89,7 +89,7 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 
 	glPopMatrix();
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	m_Ready = true;
 
@@ -105,7 +105,7 @@ void CBitmapFont::Clear()
 	if (m_Ready)
 		glDeleteLists(m_FontList, 256);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	m_Ready = false;
 }

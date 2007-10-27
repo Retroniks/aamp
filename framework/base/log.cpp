@@ -9,7 +9,7 @@
 #include <framework/base/log.h>
 #include <framework/func/vector.h>
 
-using namespace NFramework;;
+using namespace NFramework;
 
 namespace
 {

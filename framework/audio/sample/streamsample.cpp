@@ -95,8 +95,7 @@ void CStreamSample::Play(CMixerChunk *pMixerChunk, int Channel, uint8 Volume, in
 	rVoice.SetVolume(Volume);
 	rVoice.SetPan(Pan);
 	rVoice.SetPlayMode(CMixerVoice::PLAYMODE_LOOP);
-	rVoice.SetLoopStart(0);
-	rVoice.SetLoopEnd(EBufferSize);
+	rVoice.SetLoopParams(0, EBufferSize);
 	rVoice.ResetPosition();
 
 	m_BufferToFill = 1; // Second half

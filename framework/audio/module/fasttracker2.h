@@ -348,8 +348,7 @@ public:
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
-				SetSample(m_pSample);
-				TrigSample();
+				ReportChange(CHANGE_RETRIG);
 
 				m_TrigPeriod = m_Period;
 			}
@@ -518,8 +517,7 @@ public:
 					break;
 
 				case EFFECT_SAMPLE_OFFSET:
-					if (m_Note.m_Note != -1)
-						DoSampleOffset(int32(EffectParam) << 8);
+					DoSampleOffset(int32(EffectParam) << 8);
 					break;
 
 				case EFFECT_PATTERN_JUMP:
@@ -573,7 +571,7 @@ public:
 							if (EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								TrigSample();
+								ReportChange(CHANGE_RETRIG);
 							}
 							break;
 
@@ -684,8 +682,6 @@ public:
 
 		if (VolumeColumn)
 		{
-			int VolumeColumnParam = VolumeColumn & 0xF;
-
 			switch (VolumeColumn >> 4)
 			{
 				case VOLCOL_VOLUME_SLIDE_DOWN:
@@ -757,7 +753,7 @@ public:
 							if (EffectParam1 && Tick % EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								TrigSample();
+								ReportChange(CHANGE_RETRIG);
 							}
 							break;
 
@@ -800,7 +796,7 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrument()
 	{
-		if (!m_pInstrument || !IsPlaying())
+		if (!m_pInstrument)
 			return;
 
 		// Vibrato
@@ -844,7 +840,7 @@ public:
 		int VibSweep = m_pInstrument->m_VibSweep;
 		int VibRate  = m_pInstrument->m_VibRate;
 
-		int Depth;
+		int Depth = 0;
 
 		switch (m_pInstrument->m_VibType)
 		{
@@ -1342,7 +1338,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample)
+		if (!m_pSample || m_Note.m_Note == -1)
 			return;
 
 		if (SampleOffset)
@@ -1352,14 +1348,20 @@ public:
 		if (m_pSample->m_PlayMode != CMixerVoice::PLAYMODE_NORMAL)
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
+			{
 				StopSample();
+				return;
+			}
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pSample->m_DataLength)
+		if (m_SampleOffset >= m_pSample->m_NumSamples)
+		{
 			StopSample();
+			return;
+		}
 
-		SetSamplePosition(m_SampleOffset);
+		SetTrigPosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------
@@ -1388,7 +1390,7 @@ public:
 			m_MultiRetrigTick = 0;
 
 			SetPeriod(m_TrigPeriod);
-			TrigSample();
+			ReportChange(CHANGE_RETRIG);
 
 			if (m_MultiRetrigVol)
 			{
@@ -1531,7 +1533,7 @@ private:
 	uint8	m_TremoloDepth;
 	uint8	m_TremoloPosition;
 	uint8	m_WaveControl;
-	int32	m_SampleOffset;
+	uint32	m_SampleOffset;
 	uint8	m_MultiRetrigTick;
 	uint8	m_MultiRetrigRate;
 	uint8	m_MultiRetrigVol;

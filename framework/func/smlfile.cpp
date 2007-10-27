@@ -236,5 +236,6 @@ const CSMLProperty& CSMLProperty::FindProperty(const CString &Name) const
 		if (GetProperty(i).GetName() == n)
 			return GetProperty(i);
 
-	throw EException_InvalidArgument;
+	NFoo::DebugBreak();
+	return GetProperty(0);
 }

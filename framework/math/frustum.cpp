@@ -51,8 +51,8 @@ void CFrustum::ExtractFromOpenGL()
 	static fp32 ModelviewMatrix[16];
 	static fp32 ProjectionMatrix[16];
 
-	NOpenGL::GetModelviewMatrix(ModelviewMatrix);
-	NOpenGL::GetProjectionMatrix(ProjectionMatrix);
+	NGraphics::GetModelviewMatrix(ModelviewMatrix);
+	NGraphics::GetProjectionMatrix(ProjectionMatrix);
 
 	Extract( mat4(ProjectionMatrix) * mat4(ModelviewMatrix) );
 }

@@ -107,7 +107,7 @@ void CShader::Finalize()
 {
 	glDeleteObjectARB(m_hProgram);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	m_Params.Clear();
 }
@@ -119,7 +119,7 @@ void CShader::Finalize()
 void CShader::Bind()
 {
 	glUseProgramObjectARB(m_hProgram);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -129,7 +129,7 @@ void CShader::Bind()
 void CShader::Release()
 {
 	glUseProgramObjectARB(0);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -144,7 +144,7 @@ bool CShader::CompileShader(uintr hShader)
 	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	if (!Status && LogLength)
 	{
@@ -157,7 +157,7 @@ bool CShader::CompileShader(uintr hShader)
 		SafeArrayDelete(pLog);
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	return Status;
 }
@@ -174,7 +174,7 @@ bool CShader::LinkProgram()
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	if (!Status && LogLength)
 	{
@@ -187,7 +187,7 @@ bool CShader::LinkProgram()
 		SafeArrayDelete(pLog);
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	return Status != 0;
 }
@@ -205,7 +205,7 @@ bool CShader::CompileCode(const CStaticString &Code)
 	if (m_hProgram == 0)
 		m_hProgram = glCreateProgramObjectARB();
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	// Defines
 	for (int i = 0; i < m_Defines.GetLength(); i++)
@@ -227,7 +227,7 @@ bool CShader::CompileCode(const CStaticString &Code)
 
 		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 
 		if (!CompileShader(hVertexShader))
 		{
@@ -247,10 +247,10 @@ bool CShader::CompileCode(const CStaticString &Code)
 		const char *pSource = FragmentShader.GetPointer();
 		int Length = FragmentShader.GetLength();
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 
 		if (!CompileShader(hFragmentShader))
 		{
@@ -258,11 +258,11 @@ bool CShader::CompileCode(const CStaticString &Code)
 			return false;
 		}
 
-		glAttachObjectARB(m_hProgram, hFragmentShader); NOpenGL::CheckError();
-		glDeleteObjectARB(hFragmentShader); NOpenGL::CheckError();
+		glAttachObjectARB(m_hProgram, hFragmentShader); NGraphics::CheckError();
+		glDeleteObjectARB(hFragmentShader); NGraphics::CheckError();
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	return true;
 }
@@ -286,7 +286,7 @@ bool CShader::CompileFile(const CStaticString &Filename)
 	if (m_hProgram == 0)
 		m_hProgram = glCreateProgramObjectARB();
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	ReadFile(File, Path, VertexShader, FragmentShader);
 
@@ -314,7 +314,7 @@ bool CShader::CompileFile(const CStaticString &Filename)
 
 		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 
 		if (!CompileShader(hVertexShader))
 		{
@@ -334,10 +334,10 @@ bool CShader::CompileFile(const CStaticString &Filename)
 		const char *pSource = FragmentShader.GetPointer();
 		int Length = FragmentShader.GetLength();
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
 
-		NOpenGL::CheckError();
+		NGraphics::CheckError();
 
 		if (!CompileShader(hFragmentShader))
 		{
@@ -345,11 +345,11 @@ bool CShader::CompileFile(const CStaticString &Filename)
 			return false;
 		}
 
-		glAttachObjectARB(m_hProgram, hFragmentShader); NOpenGL::CheckError();
-		glDeleteObjectARB(hFragmentShader); NOpenGL::CheckError();
+		glAttachObjectARB(m_hProgram, hFragmentShader); NGraphics::CheckError();
+		glDeleteObjectARB(hFragmentShader); NGraphics::CheckError();
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	File.Close();
 
@@ -444,7 +444,7 @@ CShaderParameter& CShader::RegisterParameter(const char *pName)
 {
 	int32 hParam = glGetUniformLocationARB(m_hProgram, pName);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	m_Params[pName] = CShaderParameter(hParam);
 	return m_Params[pName];

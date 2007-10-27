@@ -37,7 +37,7 @@ CFramebuffer::~CFramebuffer()
 // ----------------------------------------------------------------
 bool CFramebuffer::CheckStatus()
 {
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	int Status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
 
@@ -202,8 +202,8 @@ bool CFramebuffer::Destroy()
 
 		glDeleteTextures(1, &m_hDepthTexture);
 
-		glDeleteRenderbuffersEXT(1, &m_hDepthBuffer); NOpenGL::CheckError();
-		glDeleteFramebuffersEXT(1, &m_hFrameBuffer); NOpenGL::CheckError();
+		glDeleteRenderbuffersEXT(1, &m_hDepthBuffer); NGraphics::CheckError();
+		glDeleteFramebuffersEXT(1, &m_hFrameBuffer); NGraphics::CheckError();
 
 		m_Ready = false;
 	}
@@ -227,7 +227,7 @@ void CFramebuffer::Bind()
 		glReadBuffer(GL_NONE);
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -244,8 +244,8 @@ void CFramebuffer::Release()
 		glReadBuffer(GL_BACK);
 	}
 
-	NOpenGL::RestoreViewport();
-	NOpenGL::CheckError();
+	NGraphics::RestoreViewport();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -255,7 +255,7 @@ void CFramebuffer::Release()
 void CFramebuffer::BindColorTexture(int i)
 {
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -267,7 +267,7 @@ void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
 	glActiveTextureARB(GL_TEXTURE0);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -277,7 +277,7 @@ void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
 void CFramebuffer::BindDepthTexture()
 {
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -287,7 +287,7 @@ void CFramebuffer::BindDepthTexture()
 void CFramebuffer::SetDrawBuffer(int i)
 {
 	glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT+i);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -297,5 +297,5 @@ void CFramebuffer::SetDrawBuffer(int i)
 void CFramebuffer::SetReadBuffer(int i)
 {
 	glReadBuffer(GL_COLOR_ATTACHMENT0_EXT+i);
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }

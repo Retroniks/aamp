@@ -43,7 +43,7 @@ CCamera::~CCamera()
 // ----------------------------------------------------------------
 void CCamera::ApplyTransform() const
 {
-	NOpenGL::LookAt(m_Position, m_Position + m_View, m_Up);
+	NGraphics::LookAt(m_Position, m_Position + m_View, m_Up);
 }
 
 // ----------------------------------------------------------------
@@ -53,9 +53,9 @@ void CCamera::ApplyTransform() const
 void CCamera::ApplyProjection() const
 {
 	if (m_UseInfProjection)
-		NOpenGL::QuickLoadInfPerspectiveProjection(m_FOV, m_NearClip);
+		NGraphics::QuickLoadInfPerspectiveProjection(m_FOV, m_NearClip);
 	else
-		NOpenGL::QuickLoadPerspectiveProjection(m_FOV, m_NearClip, m_FarClip);
+		NGraphics::QuickLoadPerspectiveProjection(m_FOV, m_NearClip, m_FarClip);
 }
 
 // ----------------------------------------------------------------

@@ -10,8 +10,8 @@
 #include <foo/base/base.h>
 
 #define ENABLE_INTERPOLATION
-//#define ENABLE_RAMPING
-//#define ENABLE_ZEROVOL_OPT
+#define ENABLE_RAMPING
+#define ENABLE_ZEROVOL_OPT
 //#define ENABLE_DSP_EFFECTS
 
 namespace NFramework
@@ -42,8 +42,7 @@ namespace NFramework
 
 		void					ResetPosition();
 		void					SetPlayMode(int p)													{ m_PlayMode = p; }
-		void					SetLoopStart(int l);
-		void					SetLoopEnd(int l);
+		void					SetLoopParams(int Start, int End);
 		void					SetVolume(int);
 		void					SetPan(int);
 		void					SetSampleRate(uint32);

@@ -13,21 +13,15 @@ namespace NFramework
 {
 	class CString;
 
-	//
 	// Log
-	//
 	class CLog
 	{
 	public:
-		//
-		// Logger
-		//
 		class CLogger
 		{
 		public:
 			virtual void Write(const int8 *) pure;
 		};
-
 
 		static void Attach(CLogger *);
 		static void Detach(CLogger *);

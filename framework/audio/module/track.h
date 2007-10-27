@@ -20,7 +20,7 @@ namespace NFramework
 	{
 	public:
 		// Abstract functions that should be implemented by a tracker emulation layer
-		virtual ~CTrack()		{ }
+		virtual ~CTrack() { }
 
 		virtual void				OnReset()													pure;
 		virtual void				HandleNote(const CModule::CNote &)							pure;
@@ -46,18 +46,16 @@ namespace NFramework
 		{
 			CHANGE_PERIOD			= 0x1,
 			CHANGE_VOLUME			= 0x2,
-			CHANGE_PAN				= 0x4
+			CHANGE_PAN				= 0x4,
+			CHANGE_RETRIG			= 0x8,
 		};
-
-		void						SetSample(CModule::CSample *);	// Assign sample parameters to channel
-		void						SetSamplePosition(int);
-		void						TrigSample();
 
 		void						SetPeriod(int);
 		void						SetPeriodAdd(int);
 		void						SetVolume(int);
 		void						SetVolumeAdd(int);
 		void						SetPan(int);
+		void						SetTrigPosition(int Position)								{ m_TrigPosition = Position; }
 
 		// Player Access
 		void						SetPlayerBPM(int BPM)										{ m_pPlayer->m_BPM = BPM; }
@@ -102,6 +100,8 @@ namespace NFramework
 		int16						m_PatternRepeatCount;
 
 	private:
+		int32						m_TrigPosition;
+
 		CMixerVoice*				m_pMixerVoice;				// Pointer to a internal channel
 	};
 }

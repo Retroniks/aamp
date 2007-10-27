@@ -45,6 +45,9 @@ namespace NFramework
 	// Flags
 	const int	FLAG_RESET_PAN			= 0x1;
 
+	// Forward declarations
+	class CInputStream;
+
 	// Optional Module Information
 	class CModuleInfo
 	{
@@ -112,9 +115,9 @@ namespace NFramework
 			uint8					m_Pan;				// 0 - 255
 			uint8					m_Volume;			// 0 - 64
 			uint8					m_PlayMode;			// Normal, Loop, Ping-Pong Loop
-			int32					m_LoopStart;
-			int32					m_LoopEnd;
-			uint32					m_DataLength;
+			uint32					m_LoopStart;
+			uint32					m_LoopEnd;
+			uint32					m_NumSamples;
 			int16*					m_pData;
 		};
 
@@ -181,7 +184,7 @@ namespace NFramework
 		bool						LoadMOD(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
 		bool						LoadMTM(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .mtm module
 		bool						LoadS3M(NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
-		bool						LoadXM (NFoo::CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
+		bool						LoadXM (CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 
 		// Access 
 		bool						IsReady()											const	{ return m_Ready; }
@@ -200,7 +203,7 @@ namespace NFramework
 		void						AllocateInstruments(int n);
 
 	private:
-		bool						m_Ready : 1;					// If loaded
+		bool						m_Ready;						// If loaded
 		uint8						m_Flags;						// Flags
 		uint8						m_FormatFlags;					// Flags that can be used by formats
 		uint8						m_PlayerEmulation;				// Player emulation

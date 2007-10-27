@@ -2,6 +2,7 @@
 	<default action="build"/>
 
 	<setting name="cxx.include.framework" value="{path.proj}/../" process="path"/>
+	<setting condition="system.platform=win32" name="cxx.define.CPU_LITTLE_ENDIAN"/>
 
 	<workspace base="Framework">
         <group name="Base">
@@ -84,6 +85,9 @@
 
 	<set name="sourcefiles">
        	<file name="base/log.cpp"/>
+		
+		<file name="base/file.cpp"/>
+		<file name="base/stream.cpp"/>
 
 		<file name="func/hash.cpp"/>
 	    <file name="func/camera.cpp"/>

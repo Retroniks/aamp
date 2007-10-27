@@ -9,16 +9,5 @@
 
 #include <foo/base/base.h>
 
-namespace NFramework
-{
-
-	enum EExceptions
-	{
-		EException_InvalidArgument,
-		EException_RunTimeError,
-		EException_FileNotFound
-	};
-
-}
 
 #endif

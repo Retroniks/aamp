@@ -41,6 +41,7 @@ void CTrack::Reset()
 	m_VolumeAdd 	= 0;
 	m_PeriodAdd 	= 0;
 	m_PeriodInstAdd	= 0;
+	m_TrigPosition	= 0;
 	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
 	m_Muted			= false;
 
@@ -62,40 +63,6 @@ void CTrack::SetPlayerGlobalVolume(int v)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSample
-// Description: None
-// ----------------------------------------------------------------
-void CTrack::SetSample(CModule::CSample *pSample)
-{
-	m_pMixerVoice->SetData(pSample->m_pData, 0x0, pSample->m_DataLength);
-	m_pMixerVoice->SetPlayMode(pSample->m_PlayMode);
-	m_pMixerVoice->SetLoopStart(pSample->m_LoopStart);
-	m_pMixerVoice->SetLoopEnd(pSample->m_LoopEnd);
-}
-
-// ----------------------------------------------------------------
-// Name:		SetSamplePosition
-// Description: None
-// ----------------------------------------------------------------
-void CTrack::SetSamplePosition(int Position)
-{
-	m_pMixerVoice->SetPosition(Position);
-}
-
-// ----------------------------------------------------------------
-// Name:		TrigSample
-// Description: None
-// ----------------------------------------------------------------
-void CTrack::TrigSample()
-{
-	if (m_pMixerVoice->GetData(0))
-	{
-		m_pMixerVoice->ResetPosition();
-		m_pMixerVoice->Enable();
-	}
-}
-
-// ----------------------------------------------------------------
 // Name:		StopSample
 // Description: None
 // ----------------------------------------------------------------
@@ -103,6 +70,8 @@ void CTrack::StopSample()
 {
 	if (m_pMixerVoice)
 		m_pMixerVoice->Disable();
+
+	m_Changes &= ~CHANGE_RETRIG;
 }
 
 // ----------------------------------------------------------------
@@ -193,6 +162,18 @@ void CTrack::ApplyMixerChanges()
 		int MixerPan	= ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
 
 		m_pMixerVoice->SetPan(MixerPan);
+	}
+
+	// Retrig
+	if (m_Changes & CHANGE_RETRIG && m_pSample)
+	{
+		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_NumSamples);
+		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
+		m_pMixerVoice->SetPlayMode(m_pSample->m_PlayMode);
+		m_pMixerVoice->SetPosition(m_TrigPosition);
+		m_pMixerVoice->Enable();
+
+		m_TrigPosition = 0;
 	}
 
 	m_Changes = 0;

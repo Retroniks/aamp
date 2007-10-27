@@ -123,7 +123,7 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 
 	// Assign
 	rSample.m_Valid			= true;
-	rSample.m_DataLength	= s.Length;
+	rSample.m_NumSamples	= s.Length;
 	rSample.m_LoopStart		= s.LoopStart;
 	rSample.m_LoopEnd		= s.LoopEnd;
 	rSample.m_FineTune		= s.FineTune & 0xF;
@@ -271,7 +271,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	{
 		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (rSample.m_DataLength == 0)
+		if (rSample.m_NumSamples == 0)
 			continue;
 
 		rSample.AllocateData();
@@ -282,7 +282,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 16-bit
 			uint16 Data;
 
-			for (int i = 0; i < rSample.m_DataLength; i++)
+			for (int i = 0; i < rSample.m_NumSamples; i++)
 			{
 				rStream.ReadLE(Data);
 				rSample.m_pData[i] = Data - 0x8000;
@@ -293,7 +293,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 8-bit
 			uint8 Data;
 
-			for (int j = 0; j < rSample.m_DataLength; j++)
+			for (int j = 0; j < rSample.m_NumSamples; j++)
 			{
 				rStream.Read(&Data, 1);
 				rSample.m_pData[j] = (Data - 0x80) << 8;

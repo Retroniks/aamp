@@ -353,22 +353,14 @@ void CMixerVoice::SetData(const int16 *pData0, const int16 *pData1, int Length)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetLoopStart
+// Name:		SetLoopParams
 // Description: None
 // ----------------------------------------------------------------
-void CMixerVoice::SetLoopStart(int l)
+void CMixerVoice::SetLoopParams(int Start, int End)
 {
-	m_LoopStart = l;
+	m_LoopStart = Start;
+	m_LoopEnd = End;
 	m_ScaledLoopStart = int64(m_LoopStart) << FracBits;
-}
-
-// ----------------------------------------------------------------
-// Name:		SetLoopEnd
-// Description: None
-// ----------------------------------------------------------------
-void CMixerVoice::SetLoopEnd(int l)
-{
-	m_LoopEnd = l;
 	m_ScaledLoopEnd = int64(m_LoopEnd) << FracBits;
 }
 

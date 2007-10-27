@@ -143,7 +143,7 @@ void CTexture::Create()
 	glGenTextures(1, &m_hTexture);
 	Bind();
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -277,12 +277,12 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // ----------------------------------------------------------------
 void CTexture::Release()
 {
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	if (m_hTexture)
 		glDeleteTextures(1, &m_hTexture);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	m_Width = m_Height = 0;
 }
@@ -351,7 +351,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			NFoo::DebugBreak();
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -383,7 +383,7 @@ void CTexture::SetWrap(int Wrap)
 			break;
 	}
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -411,7 +411,7 @@ bool CTexture::SendImage2D(uintr Target, const void *pData, int Width, int Heigh
 	else
 		glTexImage2D(Target, 0, InternalFormat, Width, Height, 0, Format, Type, pData);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	return true;
 }
@@ -429,7 +429,7 @@ bool CTexture::SendImage3D(uintr Target, const void *pData, int Width, int Heigh
 
 	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
 
-	NOpenGL::CheckError();
+	NGraphics::CheckError();
 
 	return true;
 }

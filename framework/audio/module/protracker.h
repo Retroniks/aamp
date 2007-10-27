@@ -182,8 +182,7 @@ public:
 		{
 			if (!IsTonePortamento() && m_Period > 0)
 			{
-				SetSample(m_pSample);
-				TrigSample();
+				ReportChange(CHANGE_RETRIG);
 			}
 		}
 		else
@@ -237,8 +236,7 @@ public:
 
 			if (IsValidInstrument(m_iInstrument))
 			{
-				SetSample(m_pSample);
-				TrigSample();
+				ReportChange(CHANGE_RETRIG);
 			}
 		}
 
@@ -319,8 +317,7 @@ public:
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
-				if (m_Note.m_Note != -1)
-					DoSampleOffset(int32(EffectParam) << 8);
+				DoSampleOffset(int32(EffectParam) << 8);
 				break;
 
 			case EFFECT_PATTERN_JUMP:
@@ -372,7 +369,7 @@ public:
 
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 == 0)
-							TrigSample();
+							ReportChange(CHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -465,7 +462,7 @@ public:
 				{
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 && Tick % EffectParam1 == 0)
-							TrigSample();
+							ReportChange(CHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -701,7 +698,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample)
+		if (!m_pSample ||m_Note.m_Note == -1)
 			return;
 
 		if (SampleOffset)
@@ -711,14 +708,20 @@ public:
 		if (m_pSample->m_PlayMode != CMixerVoice::PLAYMODE_NORMAL)
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
+			{
 				StopSample();
+				return;
+			}
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pSample->m_DataLength)
+		if (m_SampleOffset >= m_pSample->m_NumSamples)
+		{
 			StopSample();
+			return;
+		}
 
-		SetSamplePosition(m_SampleOffset);
+		SetTrigPosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------

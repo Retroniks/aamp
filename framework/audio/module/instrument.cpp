@@ -20,7 +20,7 @@ CModule::CSample::CSample()
 {
 	m_Valid = false;
 	m_pData = 0x0;
-	m_DataLength = 0;
+	m_NumSamples = 0;
 }
 
 // ----------------------------------------------------------------
@@ -38,7 +38,7 @@ CModule::CSample::~CSample()
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
 {
-	if (!m_Valid || !m_pData || m_DataLength == 0)
+	if (!m_Valid || !m_pData || m_NumSamples == 0)
 	{
 		m_Valid = false;
 		return;
@@ -53,15 +53,15 @@ void CModule::CSample::Prepare()
 			m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
 		}
 
-		if (m_LoopEnd > m_DataLength)
+		if (m_LoopEnd > m_NumSamples)
 		{
 			CLog::Write("DEBUG: 'loop end' out of range\n");
-			m_LoopEnd = m_DataLength;
+			m_LoopEnd = m_NumSamples;
 		}
 	}
 
 	// This padding is needed by mixer interpolation
-	m_pData[m_DataLength] = m_pData[m_DataLength - 1];
+	m_pData[m_NumSamples] = m_pData[m_NumSamples - 1];
 
 	if (m_PlayMode == CMixerVoice::PLAYMODE_LOOP)
 		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
@@ -77,12 +77,12 @@ bool CModule::CSample::AllocateData()
 {
 	Assert(m_pData == 0x0);
 
-	if (m_DataLength == 0)
+	if (m_NumSamples == 0)
 		return true;
 
 	const int Padding = 1;
 
-	m_pData = new int16 [m_DataLength + Padding];
+	m_pData = new int16 [m_NumSamples + Padding];
 
 	return m_pData != 0x0;
 }

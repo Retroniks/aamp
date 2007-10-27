@@ -137,12 +137,12 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		rSample.m_Pan			= 128;
 		rSample.m_LoopStart		= Sample.LoopStart;
 		rSample.m_LoopEnd		= Sample.LoopEnd;
-		rSample.m_DataLength	= Sample.Length;
+		rSample.m_NumSamples	= Sample.Length;
 		rSample.m_RelativeNote	= 0;
 
 		rSample.AllocateData();
 
-		if (rSample.m_DataLength > 64000)
+		if (rSample.m_NumSamples > 64000)
 			CLog::Write("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
@@ -159,13 +159,13 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		if (Sample.Flags & SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
-			for (int i = 0; i < rSample.m_DataLength; i++)
+			for (int i = 0; i < rSample.m_NumSamples; i++)
 				rSample.m_pData[i] = rStream.ReadLE<uint16>() - 0x8000;
 		}
 		else
 		{
 			// 8-bit sample data
-			for (int i = 0; i < rSample.m_DataLength; i++)
+			for (int i = 0; i < rSample.m_NumSamples; i++)
 				rSample.m_pData[i] = (rStream.ReadNE<uint8>() - 0x80) << 8;
 		}
 	}

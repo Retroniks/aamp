@@ -11,6 +11,8 @@
 
 namespace NFramework
 {
+	class CTrack;
+
 	// Module Player
 	class CModulePlayer : public CMusicPlayer
 	{
@@ -68,7 +70,7 @@ namespace NFramework
 		uint8							m_PatternDelay;			// Current Pattern Delay        
 
 		CModule*						m_pModule;				// Current module
-		CTrack*							m_Tracks[MAX_TRACKS];				// All tracks
+		CTrack*							m_Tracks[MAX_TRACKS];	// All tracks
 		uint8							m_NumTracks;			// Number of tracks allocated
 
 		// Internal

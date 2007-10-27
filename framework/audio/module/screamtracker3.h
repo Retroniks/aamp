@@ -265,8 +265,7 @@ public:
 			if (Porta == false)
 			{
 				SetPeriod(Period);
-				SetSample(m_pSample);
-				TrigSample();
+				ReportChange(CHANGE_RETRIG);
 
 				m_TrigPeriod = Period;
 			}
@@ -380,8 +379,7 @@ public:
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
-				if (m_Note.m_Note != -1)
-					DoSampleOffset(int32(EffectParam) << 8);
+				DoSampleOffset(int32(EffectParam) << 8);
 				break;
 
 			case EFFECT_RETRIG:
@@ -927,7 +925,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		if (!m_pSample)
+		if (!m_pSample || m_Note.m_Note == -1)
 			return;
 
 		if (SampleOffset)
@@ -939,12 +937,15 @@ public:
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
 
-			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pSample->m_DataLength);
+			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pSample->m_NumSamples);
 		}
-		else if (m_SampleOffset >= m_pSample->m_DataLength)
+		else if (m_SampleOffset >= m_pSample->m_NumSamples)
+		{
 			StopSample();
+			return;
+		}
 
-		SetSamplePosition(m_SampleOffset);
+		SetTrigPosition(m_SampleOffset);
 	}
 
 	// ----------------------------------------------------------------
@@ -975,7 +976,7 @@ public:
 		{
 			m_RetrigTick = 1;
 
-			TrigSample();
+			ReportChange(CHANGE_RETRIG);
 
 			if (m_RetrigVol)
 			{
