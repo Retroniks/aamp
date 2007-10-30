@@ -17,6 +17,8 @@ namespace NFramework
 	class CImage
 	{
 	public:
+		typedef uint32 color_t;
+
 		// 3x3 Kernel Filter
 		class CFilter
 		{
@@ -44,29 +46,38 @@ namespace NFramework
 
 		enum
 		{
-			FORMAT_I8,		// 8-bit
-			FORMAT_R5G6B5,	// 16-bit
-			FORMAT_RGB8,	// 24-bit
-			FORMAT_RGBA8	// 32-bit
+			FORMAT_I8		= 0x01,		// 8-bit
+			FORMAT_R5G6B5	= 0x02,		// 16-bit
+			FORMAT_R5G5B5A1	= 0x04,		// 16-bit
+			FORMAT_RGB8		= 0x08,		// 24-bit
+			FORMAT_RGBA8	= 0x10		// 32-bit
 		};
 
 	public:
 		CImage();
 		~CImage();
 
-		void	Fill(int Color);
-		bool	Load(CInputStream &);
+		bool		Load(CInputStream &);
 
-		void	ApplyFilter(const CFilter &Filter);
-		void	ApplyFilter(const CFilter &Filter, CImage &rOutput);
+		void		Fill(color_t Color);
+		void		SetPixel(int x, int y, color_t Color);
+		color_t		GetPixel(int x, int y);
+		
+		color_t		MakeColor(int i);
+		color_t		MakeColor(int r, int g, int b, int a = 255);
 
-		void	GenerateNormalMap(fp32 Slope = 255.0f);
-		void	GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
+		void		ApplyFilter(const CFilter &Filter);
+		void		ApplyFilter(const CFilter &Filter, CImage &rOutput);
+
+		void		GenerateNormalMap(fp32 Slope = 255.0f);
+		void		GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
 
 	private:
-		int16	m_Width;
-		int16	m_Height;
-		uint8*	m_pData;
+		int8		m_Format;
+		int8		m_BytesPerPixel;
+		int16		m_Width;
+		int16		m_Height;
+		uint8*		m_pData;
 	};
 }
 
