@@ -22,7 +22,7 @@ CPlane::CPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 {
 	vec3 n(a, b, c);
 
-	float invlen = 1.0f / n.GetLength();
+	fp32 invlen = 1.0f / n.GetLength();
 	m_Normal = n * invlen;
 	m_Distance = d * invlen;
 	m_Origin = m_Distance * m_Normal;
@@ -165,7 +165,7 @@ int CPlane::ClassifyAABB(const CAABB &AABB) const
 // Name:		GetDistance
 // Description: None
 // ----------------------------------------------------------------
-float CPlane::GetDistance(const vec3 &Point) const
+fp32 CPlane::GetDistance(const vec3 &Point) const
 {
 	return m_Normal.Dot(Point) + m_Distance;
 }

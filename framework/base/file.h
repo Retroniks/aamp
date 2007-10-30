@@ -19,19 +19,24 @@ namespace NFramework
 		CFileReader(const char *pFilename);
 		~CFileReader();
 
-		bool	Open(const char *pFilename);
-		int		Read(void *pDest, int NumBytes);
-		void	Seek(ESeekOrigin, int Offset);
-		void	Close();
+		bool			Open(const char *pFilename);
+		int				Read(void *pDest, int NumBytes);
+		void			Seek(ESeekOrigin, int Offset);
+		void			Close();
 
-		bool	IsReady()		const;
-		bool	IsEOF()			const;
-		int		GetSize()		const;
-		int		GetPosition()	const;
+		bool			IsReady()		const;
+		bool			IsEOF()			const;
+		int				GetSize()		const;
+		int				GetPosition()	const;
+		CStaticString	GetDataFormat()	const;
 
 	private:
-		void*	m_pHandle;
-		int		m_Size;
+		void			GetFormatFromFilename(const char *pFilename);
+
+	private:
+		void*			m_pHandle;
+		int				m_Size;
+		char			m_Format[8];
 	};
 
 	// Buffered File Input Stream
@@ -40,11 +45,12 @@ namespace NFramework
 	public:
 		CBufferedFileReader(const char *pFilename);
 
-		bool	Open(const char *pFilename);
-		void	Close();
+		bool			Open(const char *pFilename);
+		void			Close();
+		CStaticString	GetDataFormat()	const { return m_File.GetDataFormat(); }
 
 	private:
-		CFileReader m_File;
+		CFileReader 	m_File;
 	};
 
 	// File Output Stream

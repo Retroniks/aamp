@@ -88,6 +88,8 @@
 		
 		<file name="base/file.cpp"/>
 		<file name="base/stream.cpp"/>
+		
+		<file name="graphics/image.cpp"/>
 
 		<file name="func/hash.cpp"/>
 	    <file name="func/camera.cpp"/>

@@ -47,10 +47,10 @@ void CFreeverb::Process(int32 Input, int32 &rOutput)
 // ----------------------------------------------------------------
 void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
-	float inputL = float(InputL) / 0x10000;
-	float inputR = float(InputR) / 0x10000;
-	float outputL;
-	float outputR;
+	fp32 inputL = fp32(InputL) / 0x10000;
+	fp32 inputR = fp32(InputR) / 0x10000;
+	fp32 outputL;
+	fp32 outputR;
 
 	freeverb.processreplace(&inputL, &inputR, &outputL, &outputR, 1, 1);
 

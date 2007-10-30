@@ -8,6 +8,7 @@
 #define FRAMEWORK_STREAM
 
 #include <framework/func/nocopy.h>
+#include <framework/func/staticstring.h>
 #include "endian.h"
 
 namespace NFramework
@@ -24,13 +25,14 @@ namespace NFramework
 
 		virtual ~CInputStream() { }
 
-		virtual int		Read(void *pDest, int NumBytes)	pure;
-		virtual void	Seek(ESeekOrigin, int Offset)	pure;
+		virtual int				Read(void *pDest, int NumBytes)	pure;
+		virtual void			Seek(ESeekOrigin, int Offset)	pure;
 
-		virtual bool	IsReady()		const	pure;
-		virtual bool	IsEOF()			const	pure;
-		virtual int		GetSize()		const	pure;
-		virtual int		GetPosition()	const	pure;
+		virtual bool			IsReady()		const	pure;
+		virtual bool			IsEOF()			const	pure;
+		virtual int				GetSize()		const	pure;
+		virtual int				GetPosition()	const	pure;
+		virtual CStaticString	GetDataFormat()	const	{ return ""; }
 
 		// Endian
 		template <typename T> void Read(T &v) { Read(&v, sizeof(T)); }

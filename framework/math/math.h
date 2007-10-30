@@ -41,7 +41,7 @@ namespace NFramework
 	// Description: Return the angle between two 2-Dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline float GetAngle(const TVector2<T> &u, const TVector2<T> &v)
+	inline fp32 GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 	{
 		return NFoo::acos(u.Dot(v) / (u.GetLength() * v.GetLength()));
 	}
@@ -51,7 +51,7 @@ namespace NFramework
 	// Description: Return the angle between two 3-Dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline float GetAngle(const TVector3<T> &u, const TVector3<T> &v)
+	inline fp32 GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 	{
 		return NFoo::acos(u.Dot(v) / (u.GetLength() * v.GetLength()));
 	}

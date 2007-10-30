@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_STATICSTRING
 #define FRAMEWORK_STATICSTRING
 
+#include <framework/base/base.h>
+
 namespace NFramework
 {
 	//

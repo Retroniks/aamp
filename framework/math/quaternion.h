@@ -210,7 +210,7 @@ namespace NFramework
 
 	template <typename T>
 	void Slerp( const TQuaternion<T> &q0, const TQuaternion<T> &q1, fp32 t, TQuaternion<T> &result ) { 
-		float cosom, absCosom, sinom, sinSqr, omega, scale0, scale1; 
+		fp32 cosom, absCosom, sinom, sinSqr, omega, scale0, scale1; 
 	 
 		cosom = q0.Dot(q1) 
 		absCosom = fabs( cosom ); 

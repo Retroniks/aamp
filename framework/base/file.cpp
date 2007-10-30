@@ -4,7 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <cctype>
 #include <cstdio>
+#include <cstring>
 #include "file.h"
 
 // ----------------------------------------------------------------
@@ -13,6 +15,7 @@
 // ----------------------------------------------------------------
 NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
 {
+	m_Format[0] = 0;
 }
 
 // ----------------------------------------------------------------
@@ -21,6 +24,8 @@ NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
 // ----------------------------------------------------------------
 NFramework::CFileReader::CFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0)
 {
+	m_Format[0] = 0;
+
 	Open(pFilename);
 }
 
@@ -49,6 +54,8 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	fseek((FILE*)m_pHandle, 0, SEEK_END);
 	m_Size = ftell((FILE*)m_pHandle);
 	fseek((FILE*)m_pHandle, 0, SEEK_SET);
+
+	GetFormatFromFilename(pFilename);
 
 	return true;
 }
@@ -88,6 +95,24 @@ void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
 }
 
 // ----------------------------------------------------------------
+// Name:		IsReady
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileReader::IsReady() const
+{
+	return m_pHandle != 0x0;
+}
+
+// ----------------------------------------------------------------
+// Name:		IsEOF
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileReader::IsEOF() const
+{
+	return feof((FILE*)m_pHandle);
+}
+
+// ----------------------------------------------------------------
 // Name:		GetSize
 // Description: None
 // ----------------------------------------------------------------
@@ -106,21 +131,38 @@ int NFramework::CFileReader::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsReady
+// Name:		GetExtension
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CFileReader::IsReady() const
+NFramework::CStaticString NFramework::CFileReader::GetDataFormat() const
 {
-	return m_pHandle != 0x0;
+	return m_Format;
 }
 
 // ----------------------------------------------------------------
-// Name:		IsEOF
+// Name:		GetExtFromFilename
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CFileReader::IsEOF() const
+void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
 {
-	return feof((FILE*)m_pHandle);
+	const int8 *pFileExt = NULL;
+
+	while (*pFilename != 0)
+	{
+		if (*pFilename == '.')
+			pFileExt = pFilename+1;
+
+		pFilename++;
+	}
+
+	const MaxLength = sizeof(m_Format);
+
+	strncpy(m_Format, pFileExt, MaxLength-1);
+
+	m_Format[MaxLength-1] = 0;
+
+	for (int i = 0; i < MaxLength; i++)
+		m_Format[i] = tolower(m_Format[i]);
 }
 
 

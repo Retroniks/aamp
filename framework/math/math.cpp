@@ -78,10 +78,10 @@ vec3 NFramework::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 // ----------------------------------------------------------------
 vec3 NFramework::RandomSphereCoords(fp32 Radius)
 {
-	fp32 Phi	= PI * NFoo::RandomFloat32();
-	fp32 Theta	= 2.0f * PI * NFoo::RandomFloat32();
+	fp32 Phi	= PI * NFoo::Randomfp3232();
+	fp32 Theta	= 2.0f * PI * NFoo::Randomfp3232();
 	fp32 SinPhi = NFoo::sin(Phi);
-	Radius		= (Radius - 0.01f) * NFoo::RandomFloat32() + 0.01f;
+	Radius		= (Radius - 0.01f) * NFoo::Randomfp3232() + 0.01f;
 
 	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::sin(Theta) * SinPhi, Radius * NFoo::cos(Phi));
 }
@@ -296,7 +296,7 @@ bool NFramework::PointInsidePolygon(const vec3 &_Point, int32 _NumVertices, cons
 // Name:		PointBoxIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::PointBoxIntersectionTest(const vec3 &_Point, const vec3 &_BoxCenter, float _BoxWidth, float _BoxHeight, float _BoxDepth)
+bool NFramework::PointBoxIntersectionTest(const vec3 &_Point, const vec3 &_BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
 	if (_Point.x > _BoxCenter.x - _BoxWidth  && _Point.x < _BoxCenter.x + _BoxWidth &&
 		_Point.y > _BoxCenter.y - _BoxHeight && _Point.y < _BoxCenter.y + _BoxHeight &&
@@ -496,9 +496,9 @@ bool NFramework::LineCubeInsersectionTest(const vec3 &_LineStartPoint, const vec
 }
 
 /*
-public bool Intersects(Ray ray,  float maxT)
+public bool Intersects(Ray ray,  fp32 maxT)
 {
-    float t;
+    fp32 t;
 
     if (((t = (Maxs.X - ray.O.X)/ray.D.X)>0 && t<=maxT) ||
         ((t = (Mins.X - ray.O.X)/ray.D.X)>0 && t<=maxT))
@@ -639,7 +639,7 @@ bool NFramework::SphereTriIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 // Name:		SphereBoxIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::SphereBoxIntersectionTest(const vec3 &_SphereCenter, float _SphereRadius, const vec3 &_BoxCenter, float _BoxWidth, float _BoxHeight, float _BoxDepth)
+bool NFramework::SphereBoxIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRadius, const vec3 &_BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
 	fp32 Distance = 0.0f;
 	fp32 d;
