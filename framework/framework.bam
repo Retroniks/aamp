@@ -1,0 +1,46 @@
+function Build(conf)
+	src = Collect("base/*.cpp")
+	obj = Compile(conf, src)
+	lib = StaticLibrary(conf, "framework", obj)
+
+	Target(lib)
+	return lib
+end
+
+---- identify system ------------------
+if arch == "ppc" then
+	endian = "CPU_BIG_ENDIAN"
+else
+	endian = "CPU_LITTLE_ENDIAN"
+end
+
+if compile_c == compile_c_cl then
+	compiler = "COMPILER_CL"
+else
+	compiler = "COMPILER_GCC"
+end
+
+---- create configurations ------------
+conf_base = NewSettings()
+conf_base.cc.defines:add(endian)
+conf_base.cc.defines:add(compiler)
+conf_base.cc.includes:add("../")
+conf_base.linker.extension = ".lib"
+
+debug_conf = conf_base:copy()
+debug_conf.config_name = "debug"
+debug_conf.config_ext = "_d"
+debug_conf.debug = 1
+debug_conf.cc.optimize = 0
+debug_conf.cc.defines:add("CONF_DEBUG")
+
+release_conf = conf_base:copy()
+release_conf.config_name = "release"
+release_conf.config_ext = ""
+release_conf.debug = 0
+release_conf.cc.optimize = 1
+release_conf.cc.defines:add("CONF_RELEASE")
+
+---- build code -----------------------
+DefaultTarget( Build(release_conf) )
+Build(debug_conf)

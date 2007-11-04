@@ -104,8 +104,8 @@ namespace NFramework
 
 		void			Bind()			const;
 		void			BindToUnit(int)	const;
-		intr			GetWidth()		const	{ return m_Width;			}
-		intr			GetHeight()		const	{ return m_Height;			}
+		int			GetWidth()		const	{ return m_Width;			}
+		int			GetHeight()		const	{ return m_Height;			}
 
 	private:
 		uintr			ChooseInternalFormat(const NFoo::CImage &);

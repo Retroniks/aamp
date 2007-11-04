@@ -171,7 +171,7 @@ namespace NFramework
 		}
 
 		//
-		T& operator [](intr i)
+		T& operator [](int i)
 		{
 #ifdef FOO_MODE_DEBUG
 			if (!IsValidIndex(i))
@@ -182,7 +182,7 @@ namespace NFramework
 		}
 
 		//
-		const T& operator [](intr i) const
+		const T& operator [](int i) const
 		{
 #ifdef FOO_MODE_DEBUG
 			if (!IsValidIndex(i))

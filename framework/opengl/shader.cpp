@@ -21,7 +21,7 @@ const int VerboseLevel = 1;
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(intr v)
+void CShaderParameter::operator =(int v)
 {
 	glUniform1iARB(m_Location, v);
 }

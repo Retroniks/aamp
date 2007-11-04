@@ -7,8 +7,6 @@
 #ifndef FRAMEWORK_VECTOR
 #define FRAMEWORK_VECTOR
 
-#include <foo/base/math.h>
-
 namespace NFramework
 {
 
@@ -458,7 +456,7 @@ namespace NFramework
 		// Name:		Resize
 		// Description: None
 		// ----------------------------------------------------------------
-		void Resize(intr DeltaSize)
+		void Resize(int DeltaSize)
 		{
 			int NewElementCount = m_NumElements + DeltaSize;
 

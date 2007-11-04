@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_LOG
 #define FRAMEWORK_LOG
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {
@@ -20,14 +20,14 @@ namespace NFramework
 		class CLogger
 		{
 		public:
-			virtual void Write(const int8 *) pure;
+			virtual void Write(const char *) pure;
 		};
 
 		static void Attach(CLogger *);
 		static void Detach(CLogger *);
-		static void SetVerboseThreshold(uint8 _Threshold);
+		static void SetVerboseThreshold(uint8 Threshold);
 		static void Write(const char *, ...);
-		static void Write(int _VerboseLevel, const char *, ...);
+		static void Write(int VerboseLevel, const char *, ...);
 		
 	private:
 		static uint8 ms_VerboseThreshold;

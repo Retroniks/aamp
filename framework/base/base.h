@@ -7,7 +7,46 @@
 #ifndef FRAMEWORK_BASE
 #define FRAMEWORK_BASE
 
-#include <foo/base/base.h>
+#define pure					= 0
 
+// Types
+typedef signed char             int8;
+typedef signed short int        int16;
+typedef signed int              int32;
+typedef signed long long int    int64;
+
+typedef unsigned int            uint;
+typedef unsigned char           uint8;
+typedef unsigned short int      uint16;
+typedef unsigned int            uint32;
+typedef unsigned long long int  uint64;
+
+typedef float					fp32;
+typedef double					fp64;
+
+// Debug
+void Assert_(const int8 *pFile, int32 Line, bool _bVal);
+#define Assert(x) Assert_(__FILE__,__LINE__,x)
+
+#ifdef DEBUG
+inline void Assert(bool Statement) { if (!Statement} Breakpoint(); }
+#else
+
+#define Assert(b)
+
+#endif
+
+// Common functions
+#define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
+#define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
+
+template<class T1, class T2> inline T1 Min(const T1& rValue1,const T2& rValue2)
+{ return (rValue1 < rValue2 ? rValue1 : rValue2); }
+
+template<class T1, class T2> inline T1 Max(const T1& rValue1,const T2& rValue2)
+{ return (rValue1 > rValue2 ? rValue1 : rValue2); }
+
+template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
+{ return Value < Min ? Min : (Value > Max ? Max : Value); }
 
 #endif

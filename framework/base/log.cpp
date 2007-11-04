@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/log.h>
-#include <foo/base/string.h>
 #include <framework/base/log.h>
 #include <framework/func/vector.h>
 
@@ -53,10 +51,10 @@ void CLog::SetVerboseThreshold(uint8 Threshold)
 // ----------------------------------------------------------------
 void CLog::Write(const char *pFormat, ...)
 {
-	int8 Buffer[BufferSize];
-	NFoo::StringCFormatArgList(Buffer, &pFormat);
+	char Buffer[BufferSize];
 
-	NFoo::NLog::Write(Buffer);
+//	NFoo::StringCFormatArgList(Buffer, &pFormat);
+//	NFoo::NLog::Write(Buffer);
 
 	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);
@@ -70,10 +68,10 @@ void CLog::Write(int VerboseLevel, const char *pFormat, ...)
 {
 	if (VerboseLevel <= ms_VerboseThreshold)
 	{
-		int8 Buffer[BufferSize];
-		NFoo::StringCFormatArgList(Buffer, &pFormat);
+		char Buffer[BufferSize];
 
-		NFoo::NLog::Write(Buffer);
+//		NFoo::StringCFormatArgList(Buffer, &pFormat);
+//		NFoo::NLog::Write(Buffer);
 
 		for (int i = 0; i < g_Loggers.GetLength(); i++)
 			g_Loggers[i]->Write(Buffer);

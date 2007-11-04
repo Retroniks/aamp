@@ -68,7 +68,7 @@ void COcclusionQuery::End()
 // ----------------------------------------------------------------
 bool COcclusionQuery::IsResultAvailable()
 {
-	intr Available;
+	int Available;
 
 	glGetQueryObjectivARB(m_hQuery, GL_QUERY_RESULT_AVAILABLE_ARB, &Available);
 
@@ -81,7 +81,7 @@ bool COcclusionQuery::IsResultAvailable()
 // ----------------------------------------------------------------
 int32 COcclusionQuery::GetResult()
 {
-	intr Samples;
+	int Samples;
 
 	glGetQueryObjectivARB(m_hQuery, GL_QUERY_RESULT_ARB, &Samples);
 

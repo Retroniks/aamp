@@ -109,7 +109,7 @@ bool NFramework::CFileReader::IsReady() const
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::IsEOF() const
 {
-	return feof((FILE*)m_pHandle);
+	return feof((FILE*)m_pHandle) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -145,7 +145,7 @@ NFramework::CStaticString NFramework::CFileReader::GetDataFormat() const
 // ----------------------------------------------------------------
 void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
 {
-	const int8 *pFileExt = NULL;
+	const char *pFileExt = NULL;
 
 	while (*pFilename != 0)
 	{
@@ -155,7 +155,7 @@ void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
 		pFilename++;
 	}
 
-	const MaxLength = sizeof(m_Format);
+	const int MaxLength = sizeof(m_Format);
 
 	strncpy(m_Format, pFileExt, MaxLength-1);
 
