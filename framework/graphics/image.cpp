@@ -4,8 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/external/pnglite/pnglite.h>
+#include <cstring>
 
+#include <framework/external/pnglite/pnglite.h>
 #include <framework/base/stream.h>
 #include "image.h"
 
@@ -20,7 +21,10 @@ static uintr PNGReadCallback(void* output, size_t size, size_t numel, void* pStr
 // ----------------------------------------------------------------
 NFramework::CImage::CImage()
 {
-
+	m_Width = m_Height = 0;
+	m_BytesPerPixel = 0;
+	m_Format = -1;
+	m_pData = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -29,7 +33,7 @@ NFramework::CImage::CImage()
 // ----------------------------------------------------------------
 NFramework::CImage::~CImage()
 {
-
+	Destroy();
 }
 
 // ----------------------------------------------------------------
@@ -41,24 +45,65 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 	if (Stream.GetDataFormat() == "png")
 	{
 		png_t png;
-
 		png_init(0, 0);
-		png_open(&png, PNGReadCallback, &Stream);
+
+		if (png_open(&png, PNGReadCallback, &Stream) == PNG_NO_ERROR)
+		{
+			m_Width = png.width;
+			m_Height = png.height;
+			m_BytesPerPixel = png.bpp;
+			m_pData = new uint8 [m_Width * m_Height * m_BytesPerPixel];
+
+			if (m_BytesPerPixel == 3)
+				m_Format = FORMAT_RGB8;
+			else
+				m_Format = FORMAT_RGBA8;
+
+			png_get_data(&png, m_pData);
+
+			if (png.color_type != PNG_TRUECOLOR)
+			{
+				Destroy();
+				return false;
+			}
+
+			return true;
+		}
 	}
 
 	return false;
 }
 
 // ----------------------------------------------------------------
-// Name:		Fill
+// Name:		Destroy
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CImage::Fill(color_t Color)
+void NFramework::CImage::Destroy()
 {
-	for (int i = m_Width*m_Height-1; i >= 0; i--)
-	{
+	m_Width = m_Height = 0;
+	m_BytesPerPixel = 0;
+	m_Format = -1;
+	SafeArrayDelete(m_pData);
+}
 
-	}
+// ----------------------------------------------------------------
+// Name:		ClearToBlack
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CImage::ClearToBlack()
+{
+	memset(m_pData, 0, m_Width*m_Height*m_BytesPerPixel);
+}
+
+// ----------------------------------------------------------------
+// Name:		ClearToColor
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CImage::ClearToColor(color_t Color)
+{
+	for (int y = 0; y < m_Height; y++)
+		for (int x = 0; x < m_Width; x++)
+			SetPixel(x, y, Color);
 }
 
 // ----------------------------------------------------------------
@@ -76,25 +121,6 @@ void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 		m_pData[Index++] = Color & 0xFF;
 		Color >>= 8;
 	}
-}
-
-// ----------------------------------------------------------------
-// Name:		MakeColor
-// Description: Construct a gray scale color
-//				Input is always 8-bit (0 - 255)
-// ----------------------------------------------------------------
-NFramework::CImage::color_t NFramework::CImage::MakeColor(int i)
-{
-	if (m_Format & (FORMAT_RGB8 | FORMAT_RGBA8))
-		return (255<<24) | (i<<16) | (i<<8) | i;
-
-	if (m_Format & FORMAT_R5G6B5)
-		Breakpoint(); // Implement me
-
-	if (m_Format & FORMAT_R5G5B5A1)
-		Breakpoint(); // Implement me
-
-	return i;
 }
 
 // ----------------------------------------------------------------

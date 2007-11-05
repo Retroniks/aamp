@@ -58,12 +58,14 @@ namespace NFramework
 		~CImage();
 
 		bool		Load(CInputStream &);
+		void		Destroy();
 
-		void		Fill(color_t Color);
+		void		ClearToBlack();
+		void		ClearToColor(color_t Color);
+
 		void		SetPixel(int x, int y, color_t Color);
 		color_t		GetPixel(int x, int y);
 		
-		color_t		MakeColor(int i);
 		color_t		MakeColor(int r, int g, int b, int a = 255);
 
 		void		ApplyFilter(const CFilter &Filter);

@@ -91,6 +91,21 @@
 		
 		<file name="graphics/image.cpp"/>
 
+		<file name="external/pnglite/pnglite.c"/>
+		<file name="external/zlib/adler32.c"/>
+		<file name="external/zlib/compress.c"/>
+		<file name="external/zlib/crc32.c"/>
+		<file name="external/zlib/deflate.c"/>
+		<file name="external/zlib/gzio.c"/>
+		<file name="external/zlib/infback.c"/>
+		<file name="external/zlib/inffast.c"/>
+		<file name="external/zlib/inflate.c"/>
+		<file name="external/zlib/inftrees.c"/>
+		<file name="external/zlib/trees.c"/>
+		<file name="external/zlib/uncompr.c"/>
+		<file name="external/zlib/zutil.c"/>
+		
+
 		<file name="func/hash.cpp"/>
 	    <file name="func/camera.cpp"/>
         <file name="func/smlfile.cpp"/>

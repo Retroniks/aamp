@@ -1,5 +1,5 @@
 function Build(conf)
-	src = Collect("base/*.cpp")
+	src = Collect("base/*.cpp", "external/zlib/*.c", "external/pnglite/*.c")
 	obj = Compile(conf, src)
 	lib = StaticLibrary(conf, "framework", obj)
 

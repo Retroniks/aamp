@@ -25,11 +25,12 @@ typedef float					fp32;
 typedef double					fp64;
 
 // Debug
-void Assert_(const int8 *pFile, int32 Line, bool _bVal);
-#define Assert(x) Assert_(__FILE__,__LINE__,x)
-
 #ifdef DEBUG
-inline void Assert(bool Statement) { if (!Statement} Breakpoint(); }
+
+void AssertImpl(const char *pStatementString, bool StatementValue);
+
+#define Assert(b) AssertImpl(#b, b)
+
 #else
 
 #define Assert(b)
