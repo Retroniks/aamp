@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_SCOPED_PTR
 #define FRAMEWORK_SCOPED_PTR
 
+#include "base.h"
+
 namespace NFramework
 {
 	template <typename T>

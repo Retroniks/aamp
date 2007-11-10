@@ -7,14 +7,11 @@
 #ifndef FRAMEWORK_TIMER
 #define FRAMEWORK_TIMER
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {
 
-	//
-	// Timer
-	//
 	class CTimer
 	{
 	public:
@@ -22,12 +19,21 @@ namespace NFramework
 		~CTimer();
 
 		void	Reset();
-		fp32	GetElapsedSeconds_fp32();
-		fp64	GetElapsedSeconds_fp64();
+		fp32	GetElapsedSeconds();
 
 	private:
 		uint64	m_StartTime;
 		uint64	m_EndTime;
+	};
+
+	class CScopeTimer : public CTimer
+	{
+	public:
+		CScopeTimer(const char *pName);
+		~CScopeTimer();
+
+	private:
+		const char *m_pName;
 	};
 
 }

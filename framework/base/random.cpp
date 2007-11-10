@@ -5,9 +5,19 @@
 // ----------------------------------------------------------------
 
 #include <math.h>
+#include "sys.h"
 #include "random.h"
 
 using namespace NFramework;
+
+namespace
+{
+	uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
+	uint32 	loBit(uint32 u)							{ return u & 0x00000001UL; }
+	uint32 	loBits(uint32 u)						{ return u & 0x7fffffffUL; }
+	uint32 	mixBits(uint32 u, uint32 v)				{ return hiBit(u) | loBits(v); }
+	uint32 	twist(uint32 m, uint32 s0, uint32 s1)	{ return m ^ (mixBits(s0,s1)>>1) ^ (uint32(-int32(loBit(s1))) & 0x9908b0dfUL); }
+}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -33,7 +43,7 @@ CRandom::CRandom()
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32()
 {
-	return fp32(RandomINT32()) * (1.0/4294967295.0);
+	return fp32(RandomINT32()) * (1.0f/4294967295.0f);
 }
 
 // ----------------------------------------------------------------
@@ -51,7 +61,7 @@ fp32 CRandom::RandomFP32(fp32 n)
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32Exc()
 {
-	return fp64(RandomINT32()) * (1.0/4294967296.0);
+	return fp32(RandomINT32()) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -69,7 +79,7 @@ fp32 CRandom::RandomFP32Exc(fp32 n)
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32DblExc()
 {
-	return ( fp64(RandomINT32()) + 0.5 ) * (1.0/4294967296.0);
+	return (fp32(RandomINT32()) + 0.5f) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -154,7 +164,7 @@ void CRandom::Seed(uint32 OneSeed)
 // ----------------------------------------------------------------
 void CRandom::Seed()
 {
-	Seed(NFoo::GetTickCount());
+	Seed( int(NFramework::GetTickCount()) );
 }
 
 // ----------------------------------------------------------------

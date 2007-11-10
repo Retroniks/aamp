@@ -4,8 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/string.h>
-#include <framework/func/string.h>
 #include <framework/opengl/glew/glew.h>
 #include <framework/opengl/opengl.h>
 #include <framework/opengl/texture.h>
@@ -146,14 +144,14 @@ void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 	if (!pFormat || !*pFormat)
 		return;
 
-	int8 Buffer[1024];
-	NFoo::StringCFormatArgList(Buffer, &pFormat);
+	char Buffer[1024];
+	StringFormatArgList(Buffer, &pFormat);
 
 	glPushMatrix();
 	glTranslatef((fp32)x, (fp32)y, 0);
 	glPushAttrib(GL_LIST_BIT);
 	glListBase(m_FontList);
-	glCallLists(NFoo::StringLength(Buffer), GL_UNSIGNED_BYTE, Buffer);
+	glCallLists(StringLength(Buffer), GL_UNSIGNED_BYTE, Buffer);
 	glPopAttrib();
 	glPopMatrix();
 }

@@ -7,13 +7,11 @@
 #ifndef FRAMEWORK_RANDOM
 #define FRAMEWORK_RANDOM
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {
-	//
-	// Mersenne Twister Random Algorithm
-	//
+	// Mersenne-Twister Randomizer
 	class CRandom
 	{
 		enum
@@ -47,12 +45,6 @@ namespace NFramework
 	private:
 		void 	Initialize(uint32 oneSeed);
 		void 	Reload();
-
-		uint32 	hiBit(uint32 u)																const	{ return u & 0x80000000UL; }
-		uint32 	loBit(uint32 u)																const	{ return u & 0x00000001UL; }
-		uint32 	loBits(uint32 u)															const	{ return u & 0x7fffffffUL; }
-		uint32 	mixBits(uint32 u, uint32 v)													const	{ return hiBit(u) | loBits(v); }
-		uint32 	twist(uint32 m, uint32 s0, uint32 s1)										const	{ return m ^ (mixBits(s0,s1)>>1) ^ (-loBit(s1) & 0x9908b0dfUL); }
 
 		uint32 	m_aState[N];					// internal state
 		uint32*	m_pNext;						// next value to get from state

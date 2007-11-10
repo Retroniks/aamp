@@ -10,7 +10,7 @@
 namespace NFramework
 {
 	//
-	// Raxix Sorter
+	// Radix Sorter
 	//
 	class RadixSort
 	{
@@ -24,9 +24,9 @@ namespace NFramework
 		unsigned int m_Counter[256];
 		unsigned int m_Offset[256];
 
-		float * m_pValueSwap;
-		int * m_pOrderSwap;
-		int m_MaxNumValues;
+		float*	m_pValueSwap;
+		int*	m_pOrderSwap;
+		int		m_MaxNumValues;
 	};
 }
 

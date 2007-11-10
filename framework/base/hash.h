@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_HASH
 #define FRAMEWORK_HASH
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {

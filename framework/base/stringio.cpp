@@ -4,7 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/func/stream.h>
+#include "string.h"
+#include "stream.h"
 #include "stringio.h"
 
 using namespace NFramework;
@@ -13,34 +14,28 @@ using namespace NFramework;
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::ReadFile(NFoo::CInputStream &rFile, CString &rString)
+void NFramework::ReadFile(CInputStream &rStream, CString &rString)
 {
-	rFile.Seek(0, NFoo::CInputStream::ESeekEnd);
+	int Size = rStream.GetSize() - rStream.GetPosition();
 
-	uint32 Length = rFile.GetPosition();
-
-	rString.SetLength(Length);
-
-	rFile.Seek(0, NFoo::CInputStream::ESeekSet);
-	rFile.Read(rString.GetPointer(), Length);
+	rString.SetLength(Size);
+	rStream.Read(rString.GetPointer(), Size);
 }
 
 // ----------------------------------------------------------------
 // Name:		ReadTextFile
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::ReadTextFile(NFoo::CInputStream &rFile, CString &rString)
+void NFramework::ReadTextFile(CInputStream &rStream, CString &rString)
 {
-	NFoo::CBlockReader Reader(rFile);
-
 	CString Line;
-
 	rString.Clear();
 
-	while (!Reader.EndOfStream())
+	while (!rStream.IsEOF())
 	{
-		ReadLine(Reader, Line);
-		rString += Line + '\n';
+		ReadLine(rStream, Line);
+		rString += Line;
+		rString += '\n';
 	}
 }
 
@@ -48,25 +43,25 @@ void NFramework::ReadTextFile(NFoo::CInputStream &rFile, CString &rString)
 // Name:		ReadLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::ReadLine(NFoo::CInputStream &rFile, CString &rString)
+void NFramework::ReadLine(CInputStream &rStream, CString &rString)
 {
-	int8 Char;
-	rString.Clear();
+	char Char;
 
 	do
 	{
-		if (rFile.EndOfStream())
+		if (rStream.IsEOF())
 			return;
 
-		rFile.ReadNE(Char);
+		rStream.Read(Char);
 	}
 	while (Char == 0 || Char == 10 || Char == 13);
 
+	rString.Clear();
 	rString += Char;
 
-	while (!rFile.EndOfStream())
+	while (!rStream.IsEOF())
 	{
-		rFile.ReadNE(Char);
+		rStream.Read(Char);
 
 		if (Char == 10 || Char == 13)
 			return;
@@ -79,7 +74,7 @@ void NFramework::ReadLine(NFoo::CInputStream &rFile, CString &rString)
 // Name:		WriteLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::WriteLine(NFoo::COutputStream &rFile, const CString &String)
+void NFramework::WriteLine(COutputStream &rStream, const CString &String)
 {
-	rFile.Write(String.GetPointer(), String.GetLength());
+	rStream.Write(String.GetPointer(), String.GetLength());
 }

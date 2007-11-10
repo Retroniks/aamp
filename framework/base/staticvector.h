@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_STATICVECTOR
 #define FRAMEWORK_STATICVECTOR
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {

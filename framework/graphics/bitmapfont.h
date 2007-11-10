@@ -7,9 +7,8 @@
 #ifndef FRAMEWORK_BITMAPFONT
 #define FRAMEWORK_BITMAPFONT
 
-#include <foo/base/base.h>
-#include <foo/base/string.h>
-#include <framework/func/string.h>
+#include <framework/base/base.h>
+#include <framework/base/string.h>
 #include <framework/opengl/texture.h>
 
 namespace NFramework

@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_MATH
 #define FRAMEWORK_MATH
 
-#include <foo/base/base.h>
-#include <foo/base/math.h>
+#include <framework/base/base.h>
+#include <framework/base/libc.h>
 #include "vector2.h"
 #include "vector3.h"
 
@@ -21,8 +21,8 @@ namespace NFramework
 	vec2	ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint);
 	vec3	ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, const vec3 &LineEndPoint);
 	vec3	ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal);
-	bool	PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon);
-	bool	PointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon);
+	bool	IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon);
+	bool	IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon);
 
 	bool	LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1);
 
@@ -43,7 +43,7 @@ namespace NFramework
 	template <typename T>
 	inline fp32 GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 	{
-		return NFoo::acos(u.Dot(v) / (u.GetLength() * v.GetLength()));
+		return ArcCos(u.Dot(v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ----------------------------------------------------------------
@@ -53,17 +53,7 @@ namespace NFramework
 	template <typename T>
 	inline fp32 GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 	{
-		return NFoo::acos(u.Dot(v) / (u.GetLength() * v.GetLength()));
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		Abs
-	// Description: Return the absolute of a scalar
-	// ----------------------------------------------------------------
-	template <typename T>
-	inline T Abs(const T &Scalar)
-	{
-		return Scalar < 0 ? -Scalar : Scalar;
+		return ArcCos(u.Dot(v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ----------------------------------------------------------------
@@ -103,48 +93,6 @@ namespace NFramework
 	{
 		return T(a + t * (b - a));
 	}
-
-	/*
-	// ----------------------------------------------------------------
-	// Name:		Slerp
-	// Description: Spherical Interpolation
-	// ----------------------------------------------------------------
-	template <typename T>
-	inline T Slerp(const T &_a, const T &_b, fp32 _t)
-	{
-		fp32 Alpha = GetAngle(_a,_b) * 0.5f;
-		return  (_a * NFoo::sin((1.0f - _t) * Alpha) + _b * NFoo::sin(_t * Alpha)) / NFoo::sin(Alpha);
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		UnitSlerp
-	// Description: Spherical Interpolation
-	// ----------------------------------------------------------------
-	template <typename T>
-	inline T UnitSlerp(const T &_a, const T &_b, fp32 _t)
-	{
-		fp32 Alpha = GetUnitLengthAngle(_a,_b) * 0.5f;
-		return  (_a * NFoo::sin((1.0f - _t) * Alpha) + _b * NFoo::sin(_t * Alpha)) / NFoo::sin(Alpha);
-	}
-	*/
-
-	//
-	// TBinrayNumber
-	//
-	template <int N, int I = 0>
-	class TBinaryNumber
-	{
-	public:
-		enum { EValue = N % 2 * (1 << I) + TBinaryNumber<N / 10, I + 1>::EValue };
-	};
-
-	template <int N>
-	class TBinaryNumber<0, N>
-	{
-	public:
-		enum { EValue = 0 };
-	};
-
 }
 
 #endif

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/string.h>
 #include "staticstring.h"
+#include "libc.h"
 
 using namespace NFramework;
 
@@ -14,7 +14,7 @@ CStaticString::CStaticString()
 	m_pString = 0x0;
 }
 
-CStaticString::CStaticString(const int8 *pString)
+CStaticString::CStaticString(const char *pString)
 {
 	m_pString = pString;
 	Assert(m_pString != 0x0);
@@ -26,7 +26,7 @@ CStaticString::CStaticString(const CStaticString &String)
 	Assert(m_pString != 0x0);
 }
 
-void CStaticString::operator = (const int8 *pString)
+void CStaticString::operator = (const char *pString)
 {
 	m_pString = pString;
 	Assert(m_pString != 0x0);
@@ -41,16 +41,16 @@ void CStaticString::operator = (const CStaticString &String)
 bool CStaticString::operator == (const CStaticString &String) const
 {
 	Assert(m_pString != 0x0);
-	return NFoo::StringCompare(m_pString, String.m_pString) == 0;
+	return StringCompare(m_pString, String.m_pString) == 0;
 }
 
 bool CStaticString::operator != (const CStaticString &String) const
 {
 	Assert(m_pString != 0x0);
-	return NFoo::StringCompare(m_pString, String.m_pString) != 0;
+	return StringCompare(m_pString, String.m_pString) != 0;
 }
 
-int8 CStaticString::operator [] (int i) const
+char CStaticString::operator [] (int i) const
 {
 #ifdef FOO_MODE_DEBUG
 	Assert(m_pString != 0x0);
@@ -63,14 +63,14 @@ int8 CStaticString::operator [] (int i) const
 int CStaticString::GetInt() const
 {
 	Assert(m_pString != 0x0);
-	return NFoo::StringGetInt(m_pString);
+	return StringGetInt(m_pString);
 }
 
 //
 fp32 CStaticString::GetFloat() const
 {
 	Assert(m_pString != 0x0);
-	return NFoo::StringGetFloat(m_pString);
+	return StringGetFloat(m_pString);
 }
 
 bool CStaticString::GetBool() const
@@ -87,5 +87,5 @@ bool CStaticString::GetBool() const
 int CStaticString::GetLength() const
 {
 	Assert(m_pString != 0x0);
-	return NFoo::StringLength(m_pString);
+	return StringLength(m_pString);
 }

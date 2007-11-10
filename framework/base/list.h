@@ -78,7 +78,7 @@ namespace NFramework
 			// Name:		None
 			// Description: None
 			// ----------------------------------------------------------------
-			CIterator() : m_pCurrentNode(NULL)
+			CIterator() : m_pCurrentNode(0x0)
 			{
 			}
 
@@ -180,7 +180,7 @@ namespace NFramework
 					pNode = pNode->m_pNextNode;
 
 					if (!pNode)
-						return Iterator(NULL);
+						return Iterator(0x0);
 				}
 
 				return Iterator(pNode);
@@ -202,7 +202,7 @@ namespace NFramework
 					pNode = pNode->m_pPrevNode;
 
 					if (!pNode)
-						return Iterator(NULL);
+						return Iterator(0x0);
 				}
 
 				return Iterator(pNode);

@@ -7,12 +7,12 @@
 #ifndef FRAMEWORK_VECTOR
 #define FRAMEWORK_VECTOR
 
+#include "base.h"
+
 namespace NFramework
 {
 
-	//
 	// Dynamic Array/Vector
-	//
 	template <typename T, int TMINSIZE = 16>
 	class TVector
 	{

@@ -4,7 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/sys.h>
+#include "sys.h"
+#include "log.h"
 #include "timer.h"
 
 using namespace NFramework;
@@ -15,7 +16,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CTimer::CTimer()
 {
-	m_EndTime = m_StartTime = NFoo::GetTickCount();
+	Reset();
 }
 
 // ----------------------------------------------------------------
@@ -32,27 +33,34 @@ CTimer::~CTimer()
 // ----------------------------------------------------------------
 void CTimer::Reset()
 {
-	m_StartTime = m_EndTime;
+	m_StartTime = GetTickCount();
 }
 
 // ----------------------------------------------------------------
-// Name:		GetElapsedSeconds_fp32
+// Name:		GetElapsedSeconds
 // Description: None
 // ----------------------------------------------------------------
-fp32 CTimer::GetElapsedSeconds_fp32()
+fp32 CTimer::GetElapsedSeconds()
 {
-	m_EndTime = NFoo::GetTickCount();
+	m_EndTime = GetTickCount();
+	return fp32(m_EndTime - m_StartTime) / fp32(GetTickFreq());
+}
 
-	return fp32(m_EndTime - m_StartTime) / fp32(NFoo::GetTickFrequency());
+
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
+{
 }
 
 // ----------------------------------------------------------------
-// Name:		GetElapsedSeconds_fp64
+// Name:		None
 // Description: None
 // ----------------------------------------------------------------
-fp64 CTimer::GetElapsedSeconds_fp64()
+CScopeTimer::~CScopeTimer()
 {
-	m_EndTime = NFoo::GetTickCount();
-
-	return fp64(m_EndTime - m_StartTime) / fp64(NFoo::GetTickFrequency());
+	CLog::Write("%s: %.02f ms\n", m_pName, GetElapsedSeconds() * 1000.0f);
 }

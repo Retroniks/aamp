@@ -4,25 +4,24 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
-#include <framework/func/vector.h>
-
-using namespace NFramework;
+#include "log.h"
+#include "libc.h"
+#include "vector.h"
 
 namespace
 {
 	const int BufferSize = 1024;
 
-	TVector<CLog::CLogger*> g_Loggers;
+	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
 }
 
-uint8 CLog::ms_VerboseThreshold = 0xFF;
+uint8 NFramework::CLog::ms_VerboseThreshold = 0xFF;
 
 // ----------------------------------------------------------------
 // Name:		Attach
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Attach(CLog::CLogger *pLogger)
+void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 {
 	g_Loggers.InsertLast(pLogger);
 }
@@ -31,7 +30,7 @@ void CLog::Attach(CLog::CLogger *pLogger)
 // Name:		Detach
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Detach(CLog::CLogger *pLogger)
+void NFramework::CLog::Detach(CLog::CLogger *pLogger)
 {
 	g_Loggers.EraseElement(pLogger);
 }
@@ -40,7 +39,7 @@ void CLog::Detach(CLog::CLogger *pLogger)
 // Name:		SetVerboseThreshold
 // Description: None
 // ----------------------------------------------------------------
-void CLog::SetVerboseThreshold(uint8 Threshold)
+void NFramework::CLog::SetVerboseThreshold(uint8 Threshold)
 {
 	ms_VerboseThreshold = Threshold;
 }
@@ -49,12 +48,11 @@ void CLog::SetVerboseThreshold(uint8 Threshold)
 // Name:		Write
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Write(const char *pFormat, ...)
+void NFramework::CLog::Write(const char *pFormat, ...)
 {
 	char Buffer[BufferSize];
 
-//	NFoo::StringCFormatArgList(Buffer, &pFormat);
-//	NFoo::NLog::Write(Buffer);
+	NFramework::StringFormatArgList(Buffer, &pFormat);
 
 	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);
@@ -64,14 +62,13 @@ void CLog::Write(const char *pFormat, ...)
 // Name:		Write
 // Description: None
 // ----------------------------------------------------------------
-void CLog::Write(int VerboseLevel, const char *pFormat, ...)
+void NFramework::CLog::Write(int VerboseLevel, const char *pFormat, ...)
 {
 	if (VerboseLevel <= ms_VerboseThreshold)
 	{
 		char Buffer[BufferSize];
 
-//		NFoo::StringCFormatArgList(Buffer, &pFormat);
-//		NFoo::NLog::Write(Buffer);
+		NFramework::StringFormatArgList(Buffer, &pFormat);
 
 		for (int i = 0; i < g_Loggers.GetLength(); i++)
 			g_Loggers[i]->Write(Buffer);

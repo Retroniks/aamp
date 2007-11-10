@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_OPENGL
 #define FRAMEWORK_OPENGL
 
-#include <foo/base/base.h>
+#include <framework/base/base.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
@@ -189,7 +189,7 @@ namespace NFramework { namespace NGraphics
 	void		DisableLineStipple();
 
 	// Selection
-	void		BeginSelection(uintr BufferSize, uintr *pBuffer);
+	void		BeginSelection(uint BufferSize, uint *pBuffer);
 	int			EndSelection();
 	void		LoadName(int);
 
@@ -214,9 +214,9 @@ namespace NFramework { namespace NGraphics
 	#define CheckError() CheckErrorInternal(__FILE__, __LINE__)
 
 #ifdef FOO_MODE_DEBUG
-	bool CheckErrorInternal(const int8 *pFile, int Line);
+	bool CheckErrorInternal(const char *pFile, int Line);
 #else
-	inline bool	CheckErrorInternal(const int8 *pFile, int Line) { return true; }
+	inline bool	CheckErrorInternal(const char *pFile, int Line) { return true; }
 #endif
 } }
 

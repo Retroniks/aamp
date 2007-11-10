@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: instance.cpp
+// File: singleton.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "instance.h"
+#include "singleton.h"
 
-using namespace NFW;
+using namespace NFramework;
 
-template <typename T> T* TInstancePtr<T>::ms_pInstance = 0;
+template <typename T> T* TSingletonPtr<T>::ms_pInstance = 0;

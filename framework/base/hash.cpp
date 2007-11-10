@@ -34,24 +34,16 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 -------------------------------------------------------------------------------
 */
 
-#include <foo/base/base.h>
-#include <foo/base/string.h>
-#include <framework/func/string.h>
+#include "libc.h"
+#include "string.h"
 #include "hash.h"
 
-/*
-* My best guess at if you are big-endian or little-endian.  This may
-* need adjustment.
-*/
-#if defined FOO_CPU_BYTEORDER_LITTLEENDIAN
+#if defined CPU_LITTLE_ENDIAN
 	#define HASH_LITTLE_ENDIAN 1
 	#define HASH_BIG_ENDIAN 0
-#elif defined FOO_CPU_BYTEORDER_BIGENDIAN
+#else
 	#define HASH_LITTLE_ENDIAN 0
 	#define HASH_BIG_ENDIAN 1
-#else
-	#define HASH_LITTLE_ENDIAN 1
-	#define HASH_BIG_ENDIAN 0
 #endif
 
 #define hashsize(n) ((uint32)1<<(n))
@@ -235,7 +227,6 @@ uint32 hashlittle( const void *key, size_t length, uint32 initval)
 	u.ptr = key;
 	if (HASH_LITTLE_ENDIAN && ((u.i & 0x3) == 0)) {
 		const uint32 *k = (const uint32 *)key;         /* read 32-bit chunks */
-		const uint8  *k8;
 
 		/*------ all but last block: aligned reads and affect 32 bits of (a,b,c) */
 		while (length > 12)
@@ -420,7 +411,6 @@ void hashlittle2(
 	u.ptr = key;
 	if (HASH_LITTLE_ENDIAN && ((u.i & 0x3) == 0)) {
 		const uint32 *k = (const uint32 *)key;         /* read 32-bit chunks */
-		const uint8  *k8;
 
 		/*------ all but last block: aligned reads and affect 32 bits of (a,b,c) */
 		while (length > 12)
@@ -597,7 +587,6 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 	u.ptr = key;
 	if (HASH_BIG_ENDIAN && ((u.i & 0x3) == 0)) {
 		const uint32 *k = (const uint32 *)key;         /* read 32-bit chunks */
-		const uint8  *k8;
 
 		/*------ all but last block: aligned reads and affect 32 bits of (a,b,c) */
 		while (length > 12)
@@ -710,7 +699,7 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 
 uint32 NFramework::GetHash(const char *pString)
 {
-	return hashlittle(pString, NFoo::StringLength(pString), 0);
+	return hashlittle(pString, NFramework::StringLength(pString), 0);
 }
 
 uint32 NFramework::GetHash(const NFramework::CString &String)

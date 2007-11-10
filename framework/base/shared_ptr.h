@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_SHARED_PTR
 #define FRAMEWORK_SHARED_PTR
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {
@@ -74,12 +74,17 @@ namespace NFramework
 
 		void Reset()
 		{
-			if (m_pCount && --m_pCount->m_UseCount == 0)
+			if (m_pCount)
 			{
-				SafeDelete(m_pPtr);
+				Assert(m_pCount->m_UseCount >= 0 && m_pCount->m_WeakCount >= 0);
 
-				if (m_pCount->m_WeakCount == 0)
-					SafeDelete(m_pCount);
+				if (--m_pCount->m_UseCount == 0)
+				{
+					SafeDelete(m_pPtr);
+
+					if (m_pCount->m_WeakCount == 0)
+						SafeDelete(m_pCount);
+				}
 			}
 
 			m_pPtr = 0x0;
@@ -88,7 +93,7 @@ namespace NFramework
 
 		int GetUseCount() const
 		{
-			Assert(m_pCount);
+			Assert(m_pCount && m_pCount->m_UseCount >= 0 && m_pCount->m_WeakCount >= 0);
 			return m_pCount->m_UseCount;
 		}
 
@@ -161,8 +166,13 @@ namespace NFramework
 
 		void Reset()
 		{
-			if (m_pCount && --m_pCount->m_WeakCount == 0 && m_pCount->m_UseCount == 0)
-				SafeDelete(m_pCount);
+			if (m_pCount)
+			{
+				Assert(m_pCount->m_UseCount >= 0 && m_pCount->m_WeakCount >= 0);
+
+				if (--m_pCount->m_WeakCount == 0 && m_pCount->m_UseCount == 0)
+					SafeDelete(m_pCount);
+			}
 
 			m_pPtr = 0x0;
 			m_pCount = 0x0;

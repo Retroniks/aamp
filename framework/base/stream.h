@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
 
-#include <framework/func/nocopy.h>
-#include <framework/func/staticstring.h>
+#include "staticstring.h"
+#include "nocopy.h"
 #include "endian.h"
 
 namespace NFramework
@@ -25,23 +25,23 @@ namespace NFramework
 
 		virtual ~CInputStream() { }
 
-		virtual int				Read(void *pDest, int NumBytes)	pure;
-		virtual void			Seek(ESeekOrigin, int Offset)	pure;
+		virtual int					Read(void *pDest, int NumBytes)	pure;
+		virtual void				Seek(ESeekOrigin, int Offset)	pure;
 
-		virtual bool			IsReady()		const	pure;
-		virtual bool			IsEOF()			const	pure;
-		virtual int				GetSize()		const	pure;
-		virtual int				GetPosition()	const	pure;
-		virtual CStaticString	GetDataFormat()	const	{ return ""; }
+		virtual bool				IsReady()		const	pure;
+		virtual bool				IsEOF()			const	pure;
+		virtual int					GetSize()		const	pure;
+		virtual int					GetPosition()	const	pure;
+		virtual CStaticString		GetDataFormat()	const	{ return ""; }
 
 		// Endian
-		template <typename T> void Read(T &v) { Read(&v, sizeof(T)); }
-		template <typename T> void ReadLE(T &v) { Read(v); ByteSwapLEtoCPU(v); }
-		template <typename T> void ReadBE(T &v) { Read(v); ByteSwapBEtoCPU(v); }
+		template <typename T> T 	Read() { T v; Read(v); return v; }
+		template <typename T> T 	ReadLE() { T v; ReadLE(v); return v; }
+		template <typename T> T 	ReadBE() { T v; ReadBE(v); return v; }
 
-		template <typename T> T Read() { T v; Read(v); return v; }
-		template <typename T> T ReadLE() { T v; ReadLE(v); return v; }
-		template <typename T> T ReadBE() { T v; ReadBE(v); return v; }
+		template <typename T> void 	Read(T &v) { Read(&v, sizeof(T)); }
+		template <typename T> void 	ReadLE(T &v) { Read(v); ByteSwapLEtoCPU(v); }
+		template <typename T> void 	ReadBE(T &v) { Read(v); ByteSwapBEtoCPU(v); }
 	};
 
 	// Buffered Input Stream
@@ -51,13 +51,13 @@ namespace NFramework
 		explicit CBufferedInputStream(CInputStream &rStream, int BufferSize = 4*1024);
 		virtual ~CBufferedInputStream();
 
-		int		Read(void *pDest, int NumBytes);
-		void	Seek(ESeekOrigin, int Offset);
+		int				Read(void *pDest, int NumBytes);
+		void			Seek(ESeekOrigin, int Offset);
 
-		bool	IsReady()		const;
-		bool	IsEOF()			const;
-		int		GetSize()		const;
-		int		GetPosition()	const;
+		bool			IsReady()		const;
+		bool			IsEOF()			const;
+		int				GetSize()		const;
+		int				GetPosition()	const;
 
 	private:
 		CInputStream&	m_rStream;
@@ -72,9 +72,9 @@ namespace NFramework
 	{
 	public:
 		virtual ~COutputStream() { }
-		virtual int Write(const void *pSrc, int NumBytes) pure;
+		virtual int					Write(const void *pSrc, int NumBytes) pure;
 
-		template <typename T> void Write(const T &v) { Write(&v, sizeof(T)); }
+		template <typename T> void	Write(const T &v) { Write(&v, sizeof(T)); }
 	};
 }
 

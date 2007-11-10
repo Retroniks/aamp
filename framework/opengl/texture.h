@@ -7,16 +7,16 @@
 #ifndef FRAMEWORK_TEXTURE
 #define FRAMEWORK_TEXTURE
 
-#include <foo/base/base.h>
-#include <framework/func/nocopy.h>
-#include <framework/func/vector.h>
-
-namespace NFoo { class CImage; class CInputStream; }
+#include <framework/base/nocopy.h>
+#include <framework/base/vector.h>
 
 namespace NFramework
 {
+	class CImage;
+	class CInputStream;
+
 	//
-	// Abstract Texture
+	// Texture Interface
 	//
 	class ITexture : CNonCopyable
 	{
@@ -27,7 +27,7 @@ namespace NFramework
 	};
 
 	//
-	// ???
+	// Animated Texture Interface
 	//
 	class IAnimatedTexture : public ITexture
 	{
@@ -85,39 +85,39 @@ namespace NFramework
 		CTexture();
 		~CTexture();
 
-		void			SetTarget(uintr);
+		void			SetTarget(uint);
 		void			Create();
 		bool			Create(int Width, int Height, int Format);
-		bool			Create(NFoo::CInputStream &,			bool GenMipmaps = false);
-		bool			Create(const NFoo::CImage &Image,		bool GenMipmaps = false);
-		bool			Create(const class CString &Filename,	bool GenMipmaps = false);
+		bool			Create(CInputStream &, bool GenMipmaps = false);
+		bool			Create(const CImage &Image, bool GenMipmaps = false);
+		bool			Create(const class CString &Filename, bool GenMipmaps = false);
 		void			Release();
 
 		void			SetWrap(int);
 		void			SetFilter(int Min, int Mag);
 
-		bool			SendImage2D(uintr Target, const NFoo::CImage  &Image, bool GenMipmaps = false);
-		bool			SendImage2D(uintr Target, const void *pData, int Width, int Height, int Format, bool GenMipmaps = false);
-		bool			SendImage3D(uintr Target, const void *pData, int Width, int Height, int Depth, int Format);
+		bool			SendImage2D(uint Target, const CImage &Image, bool GenMipmaps = false);
+		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, int Format, bool GenMipmaps = false);
+		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, int Format);
 
 		void			CopyTo(int,int,int,int);
 
 		void			Bind()			const;
 		void			BindToUnit(int)	const;
-		int			GetWidth()		const	{ return m_Width;			}
-		int			GetHeight()		const	{ return m_Height;			}
+		int				GetWidth()		const	{ return m_Width; }
+		int				GetHeight()		const	{ return m_Height; }
 
 	private:
-		uintr			ChooseInternalFormat(const NFoo::CImage &);
-		uintr			ChooseFormat(int InternalFormat);	
-		uintr			ChooseType(int InternalFormat);	
+		uint			ChooseInternalFormat(const CImage &);
+		uint			ChooseFormat(int InternalFormat);	
+		uint			ChooseType(int InternalFormat);	
 		int				GetBytesPerPixelFromFormat(int InternalFormat);
 
 		uint16			m_Width;
 		uint16			m_Height;
 
-		uintr			m_Target;
-		uintr			m_hTexture;
+		uint			m_Target;
+		uint			m_hTexture;
 	};
 
 	//

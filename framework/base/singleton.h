@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: instance.h
+// File: singleton.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -13,23 +13,23 @@ namespace NFramework
 {
 
 	//
-	// TInstance
+	// TSingleton
 	//
 	template <typename T>
-	class TInstance
+	class TSingleton
 	{
 	public:
 		static T& GetInstance() { static T Instance; return Instance; }
 	};
 
 	//
-	// TInstancePtr
+	// TSingletonPtr
 	//
 	template <typename T>
-	class TInstancePtr
+	class TSingletonPtr
 	{
 	public:
-		TInstancePtr() { ms_pInstance = (T*)this; }
+		TSingletonPtr() { ms_pInstance = (T*)this; }
 
 		static T& GetInstance() { return *ms_pInstance; }
 

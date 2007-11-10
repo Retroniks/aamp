@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_MATH_VECTOR4
 #define FRAMEWORK_MATH_VECTOR4
 
-#include <foo/base/base.h>
-#include <foo/base/math.h>
+#include <framework/base/base.h>
+#include <framework/base/libc.h>
 #include "vector3.h"
 
 namespace NFramework

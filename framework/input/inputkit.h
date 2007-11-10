@@ -7,8 +7,6 @@
 #ifndef FRAMEWORK_INPUTKIT
 #define FRAMEWORK_INPUTKIT
 
-#include <foo/func/classregistry.h>
-
 namespace NFramework
 {
 	enum
@@ -66,7 +64,7 @@ namespace NFramework
 	//
 	// Abstract Input Kit
 	//
-	class CInputKit : public NFoo::NClassRegistry::CClass
+	class CInputKit
 	{
 	public:
 		//
@@ -106,7 +104,7 @@ namespace NFramework
 		virtual const CMouse&		GetMouse()												const	{ return *m_pMouse; }
 		virtual const CKeyboard&	GetKeyboard()											const	{ return *m_pKeyboard; }
 		static CInputKit&			GetInstance()													{ return *ms_pInstance; }
-		static CInputKit*			Create()														{ return (CInputKit*)NFoo::NClassRegistry::CreateByTag("framework/inputserver"); }
+		static CInputKit*			Create();
 
 	protected:
 		bool						m_Started;

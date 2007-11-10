@@ -22,17 +22,17 @@ namespace NFramework
 		void		operator = (const CStaticString &String);
 		bool		operator == (const CStaticString &) const;
 		bool		operator != (const CStaticString &) const;
-		int8		operator [] (int) const;
+		char		operator [] (int) const;
 					operator bool ()		{ return m_pString != 0x0; }
 
-		const int8*	GetPointer()	const	{ return m_pString; }
+		const char*	GetPointer()	const	{ return m_pString; }
 		int			GetLength()		const;
 		int			GetInt()		const;
 		bool		GetBool()		const;
 		fp32		GetFloat()		const;
 
 	private:
-		const int8*	m_pString;
+		const char*	m_pString;
 	};
 }
 

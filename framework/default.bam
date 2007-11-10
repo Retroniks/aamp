@@ -1,10 +1,14 @@
 function Build(conf)
-	src = Collect("base/*.cpp", "external/zlib/*.c", "external/pnglite/*.c")
-	obj = Compile(conf, src)
-	lib = StaticLibrary(conf, "framework", obj)
+	srcfiles = Collect(	"base/*.cpp",
+						"graphics/*.cpp",
+						"external/zlib/*.c",
+						"external/pnglite/*.c")
+	objfiles = Compile(conf, srcfiles)
+	libfile = StaticLibrary(conf, "framework", objfiles)
 
-	Target(lib)
-	return lib
+	PseudoTarget(conf.config_name, libfile)
+	Target(libfile)
+	return libfile
 end
 
 ---- identify system ------------------
@@ -26,6 +30,11 @@ conf_base.cc.defines:add(endian)
 conf_base.cc.defines:add(compiler)
 conf_base.cc.includes:add("../")
 conf_base.linker.extension = ".lib"
+conf_base.linker.libs:add("opengl32.lib")
+conf_base.linker.libs:add("gdi32.lib")
+conf_base.linker.libs:add("user32.lib")
+conf_base.linker.libs:add("opengl32.lib")
+conf_base.linker.libs:add("glu32.lib")
 
 debug_conf = conf_base:copy()
 debug_conf.config_name = "debug"

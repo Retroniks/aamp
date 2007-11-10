@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_MATH_VECTOR2
 #define FRAMEWORK_MATH_VECTOR2
 
-#include <foo/base/base.h>
-#include <foo/base/math.h>
+#include <framework/base/base.h>
+#include <framework/base/libc.h>
 
 namespace NFramework
 {

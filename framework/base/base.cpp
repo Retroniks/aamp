@@ -1,0 +1,26 @@
+// ----------------------------------------------------------------
+// File: base.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "base.h"
+#include "sys.h"
+#include "log.h"
+
+#ifdef CONF_DEBUG
+
+// ----------------------------------------------------------------
+// Name:		AssertImpl
+// Description: None
+// ----------------------------------------------------------------
+void AssertImpl(const char *pStatementString, bool StatementValue)
+{
+	if (StatementValue == false)
+	{
+		NFramework::CLog::Write("Assert '%s'\n", pStatementString);
+		NFramework::Breakpoint();
+	}
+}
+
+#endif

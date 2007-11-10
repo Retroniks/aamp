@@ -27,7 +27,7 @@ namespace NFramework
 		void			ApplyProjection() const;
 
 		void			Displace(const vec3 &);
-		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect, fp32 Scale = 1.0f) const;
+		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
 		void			SetViewPoint(const vec3 &);

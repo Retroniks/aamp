@@ -7,9 +7,16 @@
 #ifndef FRAMEWORK_SYS
 #define FRAMEWORK_SYS
 
+#include "base.h"
+
 namespace NFramework
 {
-	void Breakpoint();
+	// Debug utilities
+	void	Breakpoint();
+
+	// Timer functionality
+	int64	GetTickFreq();
+	int64	GetTickCount();
 }
 
 #endif

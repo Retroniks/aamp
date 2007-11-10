@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_MATH_VECTOR3
 #define FRAMEWORK_MATH_VECTOR3
 
-#include <foo/base/base.h>
-#include <foo/base/math.h>
+#include <framework/base/base.h>
+#include <framework/base/libc.h>
 
 namespace NFramework
 {
@@ -47,7 +47,7 @@ namespace NFramework
 		// Operations
 		T				Dot(const TVector3 &a)												const	{ return x * a.x + y * a.y + z * a.z; }
 		TVector3		Cross(const TVector3 &v)											const	{ return TVector3(y*v.z - z*v.y, z*v.x - x*v.z, x*v.y - y*v.x); }
-		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z); }
+		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T				Sum()																const	{ return x + y + z; }
 		TVector3		UnitProject(const TVector3 &Vector)									const	{ return Vector * Dot(Vector); }
@@ -57,7 +57,7 @@ namespace NFramework
 
 		const TVector3& Normalize()
 		{
-			T Length = (T)NFoo::sqrt(x * x + y * y + z * z);
+			T Length = (T)Sqrt(x * x + y * y + z * z);
 
 #ifdef FOO_MODE_DEBUG
 			Assert(Length > 0.0f);

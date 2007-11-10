@@ -177,7 +177,7 @@ bool NFramework::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, co
 // Name:		PointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
-bool NFramework::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon)
+bool NFramework::IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon)
 {
 	vec2 n, v;
 
@@ -209,7 +209,7 @@ bool NFramework::PointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &
 // Name:		PointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
-bool NFramework::PointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon)
+bool NFramework::IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon)
 {
 	vec3 v, EdgeNormal;
 
@@ -235,8 +235,8 @@ bool NFramework::PointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &
 }
 
 // ----------------------------------------------------------------
-// Name:		PointInsideTriangle
-// Description: Check if a point lies inside a triangle
+// Name:		LineSegmentIntersectionTest
+// Description: None
 // ----------------------------------------------------------------
 bool NFramework::LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1)
 {
@@ -376,7 +376,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + LineDirection * (Numerator / Denominator);
 
-	if (PointInsideTriangle(Point, _Vertex0, _Vertex1, _Vertex2, _Normal))
+	if (IsPointInsideTriangle(Point, _Vertex0, _Vertex1, _Vertex2, _Normal))
 		return true;
 
 	return false;
@@ -399,7 +399,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + _LightDirection * (Numerator / Denominator);
 
-	if (PointInsideTriangle(Point, _Vertex0, _Vertex1, _Vertex2, _Normal))
+	if (IsPointInsideTriangle(Point, _Vertex0, _Vertex1, _Vertex2, _Normal))
 		return true;
 
 	return false;
@@ -423,7 +423,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 
 	Denominator == 0.0f ? _rIntersectionPoint = _LineStartPoint : _rIntersectionPoint = _LineStartPoint + LineDirection * (Numerator / Denominator);
 
-	if (PointInsideTriangle(_rIntersectionPoint, _Vertex0, _Vertex1, _Vertex2, _Normal))
+	if (IsPointInsideTriangle(_rIntersectionPoint, _Vertex0, _Vertex1, _Vertex2, _Normal))
 		return true;
 
 	return false;
@@ -616,7 +616,7 @@ bool NFramework::SphereTriIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 	else
 	{
 		//if (PointInsideTriangle(_SphereCenter - _FaceNormal * Distance, _aFaceVertices))//, _FaceNormal))
-		if (PointInsideTriangle(_SphereCenter, _Vertex0, _Vertex1, _Vertex2, _Normal))
+		if (IsPointInsideTriangle(_SphereCenter, _Vertex0, _Vertex1, _Vertex2, _Normal))
 		{
 			// Collides with the plane
 			_IntersectionNormal = _Normal;

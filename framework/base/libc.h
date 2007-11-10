@@ -1,0 +1,40 @@
+// ----------------------------------------------------------------
+// File: libc.h
+// Desc: Contains basic libc abstraction to improve compile times
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef FRAMEWORK_LIBC
+#define FRAMEWORK_LIBC
+
+#include "base.h"
+
+namespace NFramework
+{
+	int		Abs(int);
+	fp32	Abs(fp32);
+	fp32	Sin(fp32);
+	fp32	Cos(fp32);
+	fp32	Tan(fp32);
+	fp32	ArcSin(fp32);
+	fp32	ArcCos(fp32);
+	fp32	ArcTan(fp32);
+	fp32	Sqrt(fp32);
+
+	void	StringCopy(char *pDest, const char *pSrc);
+	void	StringCopy(char *pDest, const char *pSrc, int Max);
+	bool	StringFind(const char *pStr, const char *pToFind);
+	int		StringLength(const char *pSrc);
+	int		StringCompare(const char *pStr0, const char *pStr1);
+	int		StringCompare(const char *pStr0, const char *pStr1, int Max);
+	int		StringGetInt(const char *pStr);
+	fp32	StringGetFloat(const char *pStr);
+	char*	StringFormat(char *pDest, const char *pFormat, ...);
+	char*	StringFormatArgList(char *pDst, const char **pFormat);
+
+	void	MemFill(void *pDest, int8 Pattern, int Size);
+	void	MemCopy(void *pDest, const void *pSrc, int Size);
+}
+
+#endif

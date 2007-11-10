@@ -7,15 +7,13 @@
 #ifndef FRAMEWORK_MAP
 #define FRAMEWORK_MAP
 
-#include <framework/base/base.h>
-#include <framework/func/vector.h>
+#include "base.h"
+#include "vector.h"
 
 namespace NFramework
 {
 
-	//
 	// Map container
-	//
 	template <typename TKEY, typename TVALUE>
 	class TMap
 	{

@@ -4,10 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
-#include <framework/base/memory.h>
-#include <framework/func/vector.h>
-#include <framework/func/list.h>
+#include "list.h"
+#include "vector.h"
+#include "memory.h"
 #include "huffman.h"
 
 using namespace NFramework;
@@ -69,7 +68,7 @@ namespace
 			CBinaryTree() : m_pLeft(0x0), m_pRight(0x0), m_Leaf(false), m_Char(0) { }
 			~CBinaryTree() { delete m_pLeft; delete m_pRight; }
 
-			void Insert(const int8 *pStr, int8 Char)
+			void Insert(const char *pStr, int8 Char)
 			{
 				int8 First = *pStr;
 
@@ -317,7 +316,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 		CString	ByteString;
 		ByteString.SetLength(BytesToScan);
 
-		for (int j = 0; j < BytesToScan; j++)
+		for (uint32 j = 0; j < BytesToScan; j++)
 			ByteString[j] = Stream[CurrentByte++];
 
 		CString BitString = ByteString.ByteStringToBitString(BitStringLength);

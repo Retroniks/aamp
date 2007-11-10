@@ -8,6 +8,7 @@
 #define FRAMEWORK_BASE
 
 #define pure					= 0
+#define PI						3.14159265f
 
 // Types
 typedef signed char             int8;
@@ -25,16 +26,11 @@ typedef float					fp32;
 typedef double					fp64;
 
 // Debug
-#ifdef DEBUG
-
-void AssertImpl(const char *pStatementString, bool StatementValue);
-
-#define Assert(b) AssertImpl(#b, b)
-
+#ifdef CONF_DEBUG
+	void AssertImpl(const char *pStatementString, bool StatementValue);
+	#define Assert(b) AssertImpl(#b, b)
 #else
-
-#define Assert(b)
-
+	#define Assert(b)
 #endif
 
 // Common functions

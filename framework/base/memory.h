@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MEMORY
 #define FRAMEWORK_MEMORY
 
-#include <foo/base/base.h>
+#include "base.h"
 
 namespace NFramework
 {
@@ -16,7 +16,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline bool BitSet(T Value, int BitNumber)
+	inline bool IsBitSet(T Value, int BitNumber)
 	{
 		return (Value & (1l << BitNumber)) != 0;
 	}

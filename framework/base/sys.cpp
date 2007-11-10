@@ -1,20 +1,26 @@
 // ----------------------------------------------------------------
-// File: sys.cpp
+// File: base.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include "base.h"
 #include "sys.h"
+#include "log.h"
+
+#ifdef CONF_DEBUG
 
 // ----------------------------------------------------------------
-// Name:		Breakpoint
-// Description: Breaks in to the debugger
+// Name:		AssertImpl
+// Description: None
 // ----------------------------------------------------------------
-void NFramework::Breakpoint()
+void AssertImpl(const char *pStatementString, bool StatementValue)
 {
-#if defined(COMPILER_CL)
-	__asm int 0x3
-#elif defined(COMPILER_GCC)
+	if (StatementValue == false)
+	{
+		NFramework::CLog::Write("Assert '%s'\n", pStatementString);
+		NFramework::Breakpoint();
+	}
+}
 
 #endif
-}

@@ -4,13 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cstring>
-
 #include <framework/external/pnglite/pnglite.h>
+#include <framework/base/sys.h>
+#include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include "image.h"
 
-static uintr PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)
+static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)
 {
 	return ((NFramework::CInputStream*)pStream)->Read(output, size * numel);
 }
@@ -92,7 +92,7 @@ void NFramework::CImage::Destroy()
 // ----------------------------------------------------------------
 void NFramework::CImage::ClearToBlack()
 {
-	memset(m_pData, 0, m_Width*m_Height*m_BytesPerPixel);
+	MemFill(m_pData, 0, m_Width*m_Height*m_BytesPerPixel);
 }
 
 // ----------------------------------------------------------------

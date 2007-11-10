@@ -15,6 +15,7 @@ using namespace NFramework;
 CAnimatedTexture::CAnimatedTexture()
 {
 	m_Framerate = 1;
+	m_CurrentFrame = 0;
 }
 
 // ----------------------------------------------------------------
