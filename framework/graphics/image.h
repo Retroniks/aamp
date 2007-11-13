@@ -44,42 +44,50 @@ namespace NFramework
 			fp32 	m_Offset;
 		};
 
-		enum
+		enum EFormat
 		{
-			FORMAT_I8		= 0x01,		// 8-bit
-			FORMAT_R5G6B5	= 0x02,		// 16-bit
-			FORMAT_R5G5B5A1	= 0x04,		// 16-bit
-			FORMAT_RGB8		= 0x08,		// 24-bit
-			FORMAT_RGBA8	= 0x10		// 32-bit
+			FORMAT_I8,			// 8-bit
+			FORMAT_R5G6B5,		// 16-bit
+			FORMAT_R5G5B5A1,	// 16-bit
+			FORMAT_RGB8,		// 24-bit
+			FORMAT_RGBA8,		// 32-bit
+			MAX_FORMATS
 		};
 
 	public:
 		CImage();
 		~CImage();
 
-		bool		Load(CInputStream &);
-		void		Destroy();
+		bool			Create(EFormat Format, int Width, int Height);
+		bool			Load(CInputStream &);
+		void			Destroy();
 
-		void		ClearToBlack();
-		void		ClearToColor(color_t Color);
+		void			ClearToBlack();
+		void			ClearToColor(color_t Color);
 
-		void		SetPixel(int x, int y, color_t Color);
-		color_t		GetPixel(int x, int y);
-		
-		color_t		MakeColor(int r, int g, int b, int a = 255);
+		void			SetPixel(int x, int y, color_t Color);
+		color_t			GetPixel(int x, int y);
 
-		void		ApplyFilter(const CFilter &Filter);
-		void		ApplyFilter(const CFilter &Filter, CImage &rOutput);
+		color_t			MakeColor(int r, int g, int b, int a = 255);
 
-		void		GenerateNormalMap(fp32 Slope = 255.0f);
-		void		GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
+		void			ApplyFilter(const CFilter &Filter);
+		void			ApplyFilter(const CFilter &Filter, CImage &rOutput);
+
+		void			GenerateNormalMap(fp32 Slope = 255.0f);
+		void			GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
+
+		bool			IsValid()		const;
+		int				GetWidth()		const	{ return m_Width; }
+		int				GetHeight()		const	{ return m_Height; }
+		const uint8*	GetPointer()	const	{ return m_pData; }
+		uint8*			GetPointer()			{ return m_pData; }
 
 	private:
-		int8		m_Format;
-		int8		m_BytesPerPixel;
-		int16		m_Width;
-		int16		m_Height;
-		uint8*		m_pData;
+		int8			m_Format;
+		int8			m_BytesPerPixel;
+		int16			m_Width;
+		int16			m_Height;
+		uint8*			m_pData;
 	};
 }
 

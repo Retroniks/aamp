@@ -1,0 +1,21 @@
+---- initialize -----------------------
+framework 		= Import("../../framework.bam")
+debug_conf 		= framework.CreateDebugConf()
+release_conf 	= framework.CreateReleaseConf()
+
+---- functions ------------------------
+function Build(conf)
+	framework.Build(conf)
+
+	objfiles = Compile(conf, Path("main.cpp"))
+	exefile  = Link(conf, "test", objfiles)
+
+	Target(exefile)
+	PseudoTarget(conf.config_name, exefile)
+
+	return exefile
+end
+
+---- build ----------------------------
+Build(debug_conf)
+DefaultTarget(Build(release_conf))

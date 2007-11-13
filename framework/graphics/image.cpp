@@ -15,6 +15,8 @@ static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStre
 	return ((NFramework::CInputStream*)pStream)->Read(output, size * numel);
 }
 
+static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 1, 2, 2, 3, 4 };
+
 // ----------------------------------------------------------------
 // Name:		CImage
 // Description: None
@@ -37,6 +39,26 @@ NFramework::CImage::~CImage()
 }
 
 // ----------------------------------------------------------------
+// Name:		Create
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
+{
+	Destroy();
+
+	Assert(Format >= 0 && Format < MAX_FORMATS);
+
+	m_Width = Width;
+	m_Height = Height;
+	m_Format = Format;
+	m_BytesPerPixel = FormatToBppTable[Format];
+
+	m_pData = new uint8 [m_Width * m_Height * m_BytesPerPixel];
+
+	return m_pData != 0x0;
+}
+
+// ----------------------------------------------------------------
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
@@ -49,15 +71,10 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 
 		if (png_open(&png, PNGReadCallback, &Stream) == PNG_NO_ERROR)
 		{
-			m_Width = png.width;
-			m_Height = png.height;
-			m_BytesPerPixel = png.bpp;
-			m_pData = new uint8 [m_Width * m_Height * m_BytesPerPixel];
-
-			if (m_BytesPerPixel == 3)
-				m_Format = FORMAT_RGB8;
+			if (png.bpp == 3)
+				Create(FORMAT_RGB8, png.width, png.height);
 			else
-				m_Format = FORMAT_RGBA8;
+				Create(FORMAT_RGBA8, png.width, png.height);
 
 			png_get_data(&png, m_pData);
 
@@ -130,10 +147,10 @@ void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 // ----------------------------------------------------------------
 NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, int a)
 {
-	if (m_Format & (FORMAT_RGB8 | FORMAT_RGBA8))
+	if (m_Format == FORMAT_RGB8 || m_Format == FORMAT_RGBA8)
 		return (a<<24) | (b<<16) | (g<<8) | r;
 
-	if (m_Format & FORMAT_R5G6B5)
+	if (m_Format == FORMAT_R5G6B5)
 	{
 		Breakpoint(); // Implement me
 		r >>= 3;
@@ -142,8 +159,17 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 		return (b<<11) | (g<<5) | r;
 	}
 
-	if (m_Format & FORMAT_R5G5B5A1)
+	if (m_Format == FORMAT_R5G5B5A1)
 		Breakpoint(); // Implement me
 
 	return r;
+}
+
+// ----------------------------------------------------------------
+// Name:		IsValid
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CImage::IsValid() const
+{
+	return m_Width > 0 && m_Height > 0;
 }
