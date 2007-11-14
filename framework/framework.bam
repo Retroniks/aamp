@@ -32,7 +32,7 @@ function CreateBasicConf()
 
 	if family == "windows" then
 		platform_define = "PLATFORM_WINDOWS"
-	elseif platform == "unix" then
+	elseif family == "unix" then
 		platform_define = "PLATFORM_UNIX"
 	end
 
@@ -45,7 +45,7 @@ function CreateBasicConf()
 	conf.linker.libs:add("user32.lib")
 	conf.linker.libs:add("opengl32.lib")
 
-	return conf;
+	return conf
 end
 
 function CreateDebugConf()
@@ -55,6 +55,7 @@ function CreateDebugConf()
 	debug_conf.debug = 1
 	debug_conf.cc.optimize = 0
 	debug_conf.cc.defines:add("CONF_DEBUG")
+
 	return debug_conf
 end
 
@@ -65,6 +66,7 @@ function CreateReleaseConf()
 	release_conf.debug = 0
 	release_conf.cc.optimize = 1
 	release_conf.cc.defines:add("CONF_RELEASE")
+
 	return release_conf
 end
 
@@ -75,5 +77,6 @@ function CreateFinalConf()
 	final_conf.debug = 0
 	final_conf.cc.optimize = 1
 	final_conf.cc.defines:add("CONF_FINAL")
+
 	return final_conf
 end

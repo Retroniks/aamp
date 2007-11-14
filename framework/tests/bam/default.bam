@@ -2,12 +2,14 @@
 framework 		= Import("../../framework.bam")
 debug_conf 		= framework.CreateDebugConf()
 release_conf 	= framework.CreateReleaseConf()
+final_conf		= framework.CreateFinalConf()
 
 ---- functions ------------------------
 function Build(conf)
 	framework.Build(conf)
 
-	objfiles = Compile(conf, Path("main.cpp"))
+	srcfiles = Collect("*.cpp")
+	objfiles = Compile(conf, srcfiles)
 	exefile  = Link(conf, "test", objfiles)
 
 	Target(exefile)
@@ -18,4 +20,5 @@ end
 
 ---- build ----------------------------
 Build(debug_conf)
-DefaultTarget(Build(release_conf))
+Build(release_conf)
+DefaultTarget(Build(final_conf))
