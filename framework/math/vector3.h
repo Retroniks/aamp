@@ -58,11 +58,7 @@ namespace NFramework
 		const TVector3& Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
-
-#ifdef FOO_MODE_DEBUG
 			Assert(Length > 0.0f);
-#endif
-
 			T InvLength = 1 / Length;
 
 			x *= InvLength;

@@ -51,13 +51,15 @@ namespace NFramework
 		// Operations
 		T				Dot(const TVector3<T> &a)											const	{ return x * a.x + y * a.y + z * a.z; }
 		T				Dot(const TVector4<T> &a)											const	{ return x * a.x + y * a.y + z * a.z + w * a.w; }
-		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y + z * z + w * w); }
+		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }
 		TVector3<T>		GetVec3()															const	{ return TVector3<T>(x, y, z); }
 
 		const TVector4& Normalize()
 		{
-			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z + w * w);
+			T Length = (T)Sqrt(x * x + y * y + z * z + w * w);
+			Assert(Length > 0.0f);
+			T InvLength = 1 / Length;
 
 			x *= InvLength;
 			y *= InvLength;
@@ -69,7 +71,9 @@ namespace NFramework
 
 		const TVector4& NormalizeVec3()
 		{
-			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y + z * z);
+			T Length = (T)Sqrt(x * x + y * y + z * z);
+			Assert(Length > 0.0f);
+			T InvLength = 1 / Length;
 
 			x *= InvLength;
 			y *= InvLength;

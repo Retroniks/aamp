@@ -46,7 +46,7 @@ namespace NFramework
 
 		// Operations
 		T				Dot(const TVector2 &a)												const	{ return x * a.x + y * a.y; }
-		T				GetLength()															const	{ return (T)NFoo::sqrt(x * x + y * y); }
+		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y); }
 		T				GetSquaredLength()													const	{ return x * x + y * y; }
 		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * Dot(Vector); }
 		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
@@ -57,7 +57,9 @@ namespace NFramework
 
 		const TVector2& Normalize()
 		{
-			T InvLength = 1 / (T)NFoo::sqrt(x * x + y * y);
+			T Length = (T)Sqrt(x * x + y * y);
+			Assert(Length > 0.0f);
+			T InvLength = 1 / Length;
 
 			x *= InvLength;
 			y *= InvLength;
