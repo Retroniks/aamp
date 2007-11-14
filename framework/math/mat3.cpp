@@ -4,7 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/libc.h>
 #include "mat3.h"
+
+using namespace NFramework;
 
 mat3::mat3()
 {
@@ -96,8 +99,8 @@ void mat3::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 
 void mat3::LoadRotateX(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 
@@ -107,8 +110,8 @@ void mat3::LoadRotateX(fp32 Angle)
 
 void mat3::LoadRotateY(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 
@@ -118,8 +121,8 @@ void mat3::LoadRotateY(fp32 Angle)
 
 void mat3::LoadRotateZ(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 

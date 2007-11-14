@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/sys.h>
 #include "math.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -235,7 +236,7 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 		// Edge Coplanar
 		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 		{
-			NFoo::DebugBreak();
+			Breakpoint();
 		}
 		// Edge Cuts
 		else
@@ -281,7 +282,7 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 					rNegConvexPoly.InsertLast(IntersectionPoint);
 				}
 				else
-					NFoo::DebugBreak();
+					Breakpoint();
 			}
 		}
 	}

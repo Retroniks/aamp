@@ -4,9 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/func/math.h>
-#include <foo/func/random.h>
-
 #include <framework/base/log.h>
 #include "mat4.h"
 #include "mat3.h"
@@ -66,9 +63,9 @@ bool NFramework::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, c
 // ----------------------------------------------------------------
 vec3 NFramework::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
-	fp32 SinPhi = NFoo::sin(Phi);
+	fp32 SinPhi = Sin(Phi);
 
-	return vec3(Radius * NFoo::cos(Theta) * SinPhi, Radius * NFoo::cos(Phi), Radius * NFoo::sin(Theta) * SinPhi);
+	return vec3(Radius * Cos(Theta) * SinPhi, Radius * Cos(Phi), Radius * Sin(Theta) * SinPhi);
 }
 
 /*

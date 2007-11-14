@@ -1,6 +1,7 @@
 ---- initialize -----------------------
 includepath = Path("..")
 srcfiles = Collect(	"base/*.cpp",
+					"math/*.cpp",
 					"graphics/*.cpp",
 					"external/zlib/*.c",
 					"external/pnglite/*.c")

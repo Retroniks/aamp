@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cmath>
 #include "math.h"
 #include "convexpolygon.h"
 #include "triangle.h"
@@ -68,7 +67,7 @@ int CPlane::ClassifyPoint(const vec3 &Point) const
 {
 	fp32 Distance = GetDistance(Point);
 
-	if (std::fabs(Distance) < 0.001f)
+	if (Abs(Distance) < 0.001f)
 		return CLASSIFY_COPLANAR;
 	else if (Distance < 0.0f)
 		return CLASSIFY_BEHIND;

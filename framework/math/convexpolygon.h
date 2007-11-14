@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_CONVEXPOLYGON
 #define FRAMEWORK_MATH_CONVEXPOLYGON
 
-#include <framework/func/vector.h>
+#include <framework/base/vector.h>
 #include "plane.h"
 
 namespace NFramework

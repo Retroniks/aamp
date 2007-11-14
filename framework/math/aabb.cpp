@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: aabb.h
+// File: aabb.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -180,23 +180,23 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 
 	/* Bullet 3:  */
 	/*  test the 9 tests first (this was faster) */
-	fex = NFoo::abs(e0.x);
-	fey = NFoo::abs(e0.y);
-	fez = NFoo::abs(e0.z);
+	fex = Abs(e0.x);
+	fey = Abs(e0.y);
+	fez = Abs(e0.z);
 	AXISTEST_X01(e0.z,  e0.y,  fez,  fey);
 	AXISTEST_Y02(e0.z,  e0.x,  fez,  fex);
 	AXISTEST_Z12(e0.y,  e0.x,  fey,  fex);
 
-	fex = NFoo::abs(e1.x);
-	fey = NFoo::abs(e1.y);
-	fez = NFoo::abs(e1.z);
+	fex = Abs(e1.x);
+	fey = Abs(e1.y);
+	fez = Abs(e1.z);
 	AXISTEST_X01(e1.z,  e1.y,  fez,  fey);
 	AXISTEST_Y02(e1.z,  e1.x,  fez,  fex);
 	AXISTEST_Z0(e1.y,  e1.x,  fey,  fex);
 
-	fex = NFoo::abs(e2.x);
-	fey = NFoo::abs(e2.y);
-	fez = NFoo::abs(e2.z);
+	fex = Abs(e2.x);
+	fey = Abs(e2.y);
+	fez = Abs(e2.z);
 	AXISTEST_X2(e2.z,  e2.y,  fez,  fey);
 	AXISTEST_Y1(e2.z,  e2.x,  fez,  fex);
 	AXISTEST_Z12(e2.y,  e2.x,  fey,  fex);
@@ -307,9 +307,9 @@ bool CAABB::OverlapsAABB(const CAABB &AABB) const
 {
 	const vec3 v = m_Center - AABB.m_Center;
 
-	return	NFoo::abs(v.x) <= m_Extent.x + AABB.m_Extent.x &&
-			NFoo::abs(v.y) <= m_Extent.y + AABB.m_Extent.y &&
-			NFoo::abs(v.z) <= m_Extent.z + AABB.m_Extent.z;
+	return	Abs(v.x) <= m_Extent.x + AABB.m_Extent.x &&
+			Abs(v.y) <= m_Extent.y + AABB.m_Extent.y &&
+			Abs(v.z) <= m_Extent.z + AABB.m_Extent.z;
 }
 
 // ----------------------------------------------------------------

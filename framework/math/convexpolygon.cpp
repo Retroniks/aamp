@@ -4,7 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/func/staticvector.h>
+#include <framework/base/sys.h>
+#include <framework/base/staticvector.h>
 #include "convexpolygon.h"
 #include "ray.h"
 
@@ -99,7 +100,7 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 						NewVertices.InsertLast(IntersectionPoint);
 					else
-						NFoo::DebugBreak();
+						Breakpoint();
 				}
 			}
 			// Out
@@ -114,7 +115,7 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 						NewVertices.InsertLast(IntersectionPoint);
 					else
-						NFoo::DebugBreak();
+						Breakpoint();
 				}
 
 				NewVertices.InsertUniqueLast(m_Vertices[i1]);
@@ -167,7 +168,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 		// Edge Coplanar
 		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 		{
-			NFoo::DebugBreak();
+			Breakpoint();
 		}
 		// Edge Cuts
 		else
@@ -213,7 +214,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 					rNegPolygon.m_Vertices.InsertLast(IntersectionPoint);
 				}
 				else
-					NFoo::DebugBreak();
+					Breakpoint();
 			}
 		}
 	}

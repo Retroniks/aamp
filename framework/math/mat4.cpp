@@ -4,8 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
+#include <framework/base/libc.h>
 #include "mat4.h"
+
+using namespace NFramework;
 
 mat4::mat4()
 {
@@ -125,7 +127,7 @@ mat3 mat4::GetUpper3x3() const
 
 const mat4& mat4::LoadZero()
 {
-	NFoo::MemorySet(k, 0, sizeof(k));
+	MemFill(k, 0, sizeof(k));
 	return *this;
 }
 
@@ -170,8 +172,8 @@ void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
 
 void mat4::LoadRotateX(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 
@@ -181,8 +183,8 @@ void mat4::LoadRotateX(fp32 Angle)
 
 void mat4::LoadRotateY(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 
@@ -192,8 +194,8 @@ void mat4::LoadRotateY(fp32 Angle)
 
 void mat4::LoadRotateZ(fp32 Angle)
 {
-	fp32 sina = (fp32)NFoo::sin(Angle);
-	fp32 cosa = (fp32)NFoo::cos(Angle);
+	fp32 sina = (fp32)Sin(Angle);
+	fp32 cosa = (fp32)Cos(Angle);
 
 	LoadIdentity();
 
@@ -297,7 +299,7 @@ void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 
 void mat4::LoadOrthoProjection( fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax )
 {
-	NFoo::MemorySet(k, 0, sizeof(k));
+	MemFill(k, 0, sizeof(k));
 
 	fp32 invxdelta = 1.0f / (xmax - xmin);
 	fp32 invydelta = 1.0f / (ymax - ymin);

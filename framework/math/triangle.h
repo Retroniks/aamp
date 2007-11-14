@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_TRIANGLE
 #define FRAMEWORK_MATH_TRIANGLE
 
-#include <framework/func/vector.h>
+#include <framework/base/vector.h>
 #include "plane.h"
 
 namespace NFramework

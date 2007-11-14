@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_VERTEXARRAY
 #define FRAMEWORK_VERTEXARRAY
 
-#include <framework/func/vector.h>
+#include <framework/base/vector.h>
 
 namespace NFramework
 {
