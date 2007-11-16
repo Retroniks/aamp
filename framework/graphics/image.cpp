@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/external/pnglite/pnglite.h>
+#include <pnglite/pnglite.h>
 #include <framework/base/sys.h>
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>

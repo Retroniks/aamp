@@ -7,18 +7,21 @@
 #ifndef ENGINE_RESOURCECONTAINER
 #define ENGINE_RESOURCECONTAINER
 
-#include <framework/base/base.h>
+#include <framework/base/vector.h>
 #include <framework/base/shared_ptr.h>
 
-namespace NEngine
+namespace NFramework
 {
-	class CResource
+	class CInputStream;
+
+	class IResource
 	{
 	public:
 		virtual bool Load(CInputStream &) pure;
 	};
 
 	// Container for reference counted resources
+	template <typename T>
 	class TResourceContainer
 	{
 		struct SResource
@@ -30,36 +33,35 @@ namespace NEngine
 	public:
 		TSharedPtr<T> Load(CInputStream &rStream)
 		{
-			int Hash = rStream.GetHash();
+			int Hash = 0;//rStream.GetHash();
 
 			// Search for loaded resource
-			for (int i = 0; i < m_Resources.size(); i++)
+			for (int i = 0; i < m_Resources.GetLength(); i++)
 			{
 				if (m_Resources[i].m_Hash == Hash)
-					return m_Resources[i].m_Resource;
+					return m_Resources[i].m_Resource.Lock();
 			}
 
 			// Load from stream
-			T* pResource = new T;
+			TSharedPtr<T> Resource(new T);
 
-			if (pResource->Load(rStream))
+			if (Resource->Load(rStream))
 			{
 				SResource r;
 				r.m_Hash = Hash;
-				r.m_Resource = TSharedPtr(pResource);
+				r.m_Resource = Resource;
 
-				m_Resources.Insert(r);
+				m_Resources.InsertLast(r);
 
-				return r.m_Resource;
+				return Resource;
 			}
 
-			SafeDelete(pResource);
 			return TSharedPtr<T>();
 		}
 
 		void WipeExpired()
 		{
-			for (int i = 0; i < m_Resources.size(); i++)
+			for (int i = 0; i < m_Resources.GetLength(); i++)
 			{
 				if (m_Resources[i].m_Resource.IsExpired())
 					m_Resources.EraseByIndex(i--);

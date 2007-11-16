@@ -62,57 +62,66 @@ namespace NFramework
 	};
 
 	//
-	// Abstract Input Kit
+	// Input Kit
 	//
 	class CInputKit
 	{
 	public:
-		//
+		class CController
+		{
+			// Events maybe?
+		};
+
 		// Mouse
-		//
-		class CMouse
+		class CMouse : public CController
 		{
 		public:
-			virtual int				GetMovementX()											const	pure;
-			virtual int				GetMovementY()											const	pure;
-			virtual bool			IsButtonDown(uint8 Button)								const	pure;
-			virtual bool			IsButtonPressed(uint8 Button)							const	pure;
-			virtual bool			IsButtonReleased(uint8 Button)							const	pure;
-			virtual bool			HasMoved()												const	pure;
+			int				GetMovementX()					const;
+			int				GetMovementY()					const;
+			bool			IsButtonDown(uint8 Button)		const;
+			bool			IsButtonPressed(uint8 Button)	const;
+			bool			IsButtonReleased(uint8 Button)	const;
+			bool			HasMoved()						const;
+
+		private:
+			uint8			m_aButtonFlags[3];
+			int16			m_MovementX;
+			int16			m_MovementY;
 		};
 
-		//
 		// Keyboard
-		//
-		class CKeyboard
+		class CKeyboard : public CController
 		{
 		public:
-			virtual bool			IsKeyDown(uint8 Key)									const	pure;
-			virtual bool			IsKeyPressed(uint8 Key)									const	pure;
-			virtual bool			IsKeyReleased(uint8 Key)								const	pure;
-			virtual bool			IsAsciiKeyPressed(uint8 Key)							const	pure;
-			virtual bool			IsAsciiKeyReleased(uint8 Key)							const	pure;
+			bool			IsKeyDown(uint8 Key)			const;
+			bool			IsKeyPressed(uint8 Key)			const;
+			bool			IsKeyReleased(uint8 Key)		const;
+			bool			IsAsciiKeyPressed(uint8 Key)	const;
+			bool			IsAsciiKeyReleased(uint8 Key)	const;
+		
+		private:
+			uint8			m_aKeyFlags[256];
 		};
 
-		CInputKit() : m_Started(false)																{ ms_pInstance = this; }
-		virtual ~CInputKit()																		{ ms_pInstance = 0x0; }
+		CInputKit() : m_Started(false)								{ ms_pInstance = this; }
+		virtual ~CInputKit()										{ ms_pInstance = 0x0; }
 
-		virtual bool				Initialize()													pure;
-		virtual bool				Finalize()														pure;
-		virtual void				Update()														pure;
+		bool				Initialize();
+		bool				Finalize();
+		void				Update();
 
-		virtual const CMouse&		GetMouse()												const	{ return *m_pMouse; }
-		virtual const CKeyboard&	GetKeyboard()											const	{ return *m_pKeyboard; }
-		static CInputKit&			GetInstance()													{ return *ms_pInstance; }
-		static CInputKit*			Create();
+		const CMouse&		GetMouse()						const	{ return m_pMouse; }
+		const CKeyboard&	GetKeyboard()					const	{ return m_pKeyboard; }
+		static CInputKit&	GetInstance()							{ return *ms_pInstance; }
+		static CInputKit*	Create();
 
 	protected:
-		bool						m_Started;
-		CMouse*						m_pMouse;
-		CKeyboard*					m_pKeyboard;
+		bool				m_Started;
+		CMouse				m_pMouse;
+		CKeyboard			m_pKeyboard;
 
 	private:
-		static CInputKit*			ms_pInstance;
+		static CInputKit*	ms_pInstance;
 	};
 }
 

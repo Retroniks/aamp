@@ -1,19 +1,46 @@
 ---- initialize -----------------------
-includepath = Path("..")
+libpaths = { Path("external/glfw") }
+includepaths = { Path(".."), Path("external/")  }
 srcfiles = Collect(	"base/*.cpp",
 					"math/*.cpp",
+					"input/*.cpp",
 					"graphics/*.cpp",
 					"external/zlib/*.c",
 					"external/pnglite/*.c")
+					
+if link == link_cl then
+	libext = ".lib"
+else
+	libext = ".a"
+end
 
 ---- functions ------------------------
 function Build(conf)
 	objfiles = Compile(conf, srcfiles)
 	libfile  = StaticLibrary(conf, "framework", objfiles)
 
-	conf.cc.includes:add(includepath)
+	-- add include paths
+	for k,v in includepaths do
+		conf.cc.includes:add(v)
+	end
+
+	-- add lib paths
+	for k,v in libpaths do
+		conf.linker.libpath:add(v)
+	end
+
+	-- add library dependencies
 	conf.linker.libs:add(libfile)
+	conf.linker.libs:add("glfw" .. libext)
 	conf.linker.extrafiles:add(libfile)
+end
+
+function GetLibraryFile(lib)
+	if link == link_cl then
+		return lib .. ".lib"
+	else
+		return lib .. ".a"
+	end
 end
 
 function CreateBasicConf()
