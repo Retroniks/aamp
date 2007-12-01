@@ -1,9 +1,20 @@
 #include <cstdio>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
+
+#include <framework/input/inputkit.h>
+
+#include <framework/audio/audiokit.h>
+#include <framework/audio/module/module.h>
+#include <framework/audio/module/player.h>
+
 #include <framework/graphics/image.h>
 #include <framework/graphics/graphics.h>
+#include <framework/graphics/texture.h>
+
 #include <framework/system/resourcecontainer.h>
+
+#include <windows.h>
 
 using namespace NFramework;
 
@@ -12,15 +23,7 @@ class CStdOutLogger : public CLog::CLogger
 	void Write(const char *pStr)
 	{
 		printf(pStr);
-	}
-};
-
-class CMyResourceType : public IResource
-{
-public:
-	bool Load(CInputStream &)
-	{
-		return true;
+		OutputDebugString(pStr);
 	}
 };
 
@@ -28,28 +31,52 @@ int main()
 {
 	CLog::Attach(new CStdOutLogger);
 
-	CFileReader File("d:/foo.png");
+	CImage Img;
+	if (!Img.Load(CFileReader("d:/foo.png")))
+		return 1;
 
-	TResourceContainer<CMyResourceType> r;
+	NGraphics::CreateContext(800, 600, 32, 24, 8);
+	NGraphics::QuickLoadOrthoProjection();
+	NGraphics::SetCullFace(false);
+	NGraphics::SetDepthTest(false);
+	NGraphics::SetTexture2D(true);
 
-	r.Load(File);
+	NInputKit::CKeyboardController Keyboard;
+	NInputKit::Initialize();
+	NInputKit::AddController(&Keyboard);
 
-//	NGraphics::CreateContext(800, 600, 32, 24, 8);
+	NAudioKit::Initialize(48000, 2);
+	NAudioKit::CModule Module;
+	NAudioKit::CModulePlayer Player;
 
-	if (File.IsReady())
+	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("d:/temp/cv.s3m")) ? "OK" : "Failed");
+
+	Player.Start(Module, false);
+
+	CTexture t;	
+	t.Create(Img);
+	t.SetWrap(CTexture::WRAP_CLAMP_TO_EDGE);
+	t.SetFilter(CTexture::FILTER_LINEAR, CTexture::FILTER_LINEAR);
+
+	int Frame = 0;
+
+	do
 	{
-		CImage Image;
+		int w = t.GetWidth() * Abs(Cos(Frame / 100.0f)) + 100;
+		int h = t.GetHeight() * Abs(Sin(Frame / 133.0f)) + 100;
 
-		if (Image.Load(File))
-			CLog::Write("Image loaded OK!\n");
-		else
-			CLog::Write("Image failed to load!\n");
+		t.Bind();
 
-		if (Image.IsValid())
-		{
-			CLog::Write("Image size: %ix%i\n", Image.GetWidth(), Image.GetHeight());
-		}
-	}
+		NGraphics::CheckError();
+		NGraphics::ClearBuffers(NGraphics::BUFFER_COLOR | NGraphics::BUFFER_DEPTH);
+		NGraphics::QuickDrawRect(0, 0, w, h, 0, 0, 1, 1);
+		NGraphics::GetContext()->SwapBuffers();
+		NInputKit::Update();
 
-//	NGraphics::GetContext()->Destroy();
+		Frame++;
+	} while (!Keyboard.IsKeyPressed('A'));
+
+	NGraphics::GetContext()->Destroy();
+	NInputKit::Finalize();
+	NAudioKit::Finalize();
 }

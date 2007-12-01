@@ -7,75 +7,79 @@
 #ifndef FRAMEWORK_AUDIO_PLAYER
 #define FRAMEWORK_AUDIO_PLAYER
 
+#include <framework/audio/audiokit.h>
 #include "module.h"
 
 namespace NFramework
 {
-	class CTrack;
-
-	// Module Player
-	class CModulePlayer : public CMusicPlayer
+	namespace NAudioKit
 	{
-	public:
-		friend class CTrack;
+		class CTrack;
 
-	public:
-		CModulePlayer();
-		~CModulePlayer();
+		// Module Player
+		class CModulePlayer : public CMusicPlayer
+		{
+		public:
+			friend class CTrack;
 
-		// Play control
-		void							Start(CModule &, bool Looped);						// Start playing
-		void							Stop();												// Stop playing
-		void							TooglePause();										// Toggle pause on/off
-		void							JumpToNextPattern();								// Jump to next pattern
+		public:
+			CModulePlayer();
+			~CModulePlayer();
 
-		// Player core
-		void							PlayTick();											// Player code
+			// Play control
+			void							Start(CModule &, bool Looped);						// Start playing
+			void							Stop();												// Stop playing
+			void							TooglePause();										// Toggle pause on/off
+			void							JumpToNextPattern();								// Jump to next pattern
 
-		// Access
-		void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
-		bool							IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
-		bool							IsPlaying()											const	{ return m_Playing; }
-		int								GetBPM()											const	{ return m_BPM; }
+			// Player core
+			void							PlayTick();											// Player code
 
-	private:
-		void							AllocateTracks();
-		void							ReleaseTracks();
-		void							AllocateInternalChannels();
-		void							ReleaseInternalChannels();
+			// Access
+			void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
+			bool							IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
+			bool							IsPlaying()											const	{ return m_Playing; }
+			int								GetBPM()											const	{ return m_BPM; }
 
-		void							ProcessRow();
-		void							ProcessEffects();
-		void							ProcessInstrument();
+		private:
+			void							AllocateTracks();
+			void							ReleaseTracks();
+			void							AllocateInternalChannels();
+			void							ReleaseInternalChannels();
 
-		bool							IsLastPattern()										const;
+			void							ProcessRow();
+			void							ProcessEffects();
+			void							ProcessInstrument();
 
-	private:
-		bool							m_Playing : 1;
-		bool							m_Looped : 1;
+			bool							IsLastPattern()										const;
 
-		// Player variables
-		uint8							m_Speed;				// Song Speed
-		uint16							m_BPM;					// Tempo
-		uint8							m_Tick;					// Current Tick
-		uint8							m_MasterVolume;			// 0 - 64
-		uint8							m_GlobalVolume;			// 0 - 64
-		int16							m_CurrentRow;			// Pattern Row
-		int16							m_CurrentPattern;		// Current Pattern
-		int16							m_SongPosition;			// Current Position in m_PatternOrders
+		private:
+			bool							m_Playing : 1;
+			bool							m_Looped : 1;
 
-		// Pattern Effects
-		int8							m_PatternEffect;
-		uint16							m_PatternEffectParam;
-		uint8							m_PatternDelay;			// Current Pattern Delay        
+			// Player variables
+			uint8							m_Speed;				// Song Speed
+			uint16							m_BPM;					// Tempo
+			uint8							m_Tick;					// Current Tick
+			uint8							m_MasterVolume;			// 0 - 64
+			uint8							m_GlobalVolume;			// 0 - 64
+			int16							m_CurrentRow;			// Pattern Row
+			int16							m_CurrentPattern;		// Current Pattern
+			int16							m_SongPosition;			// Current Position in m_PatternOrders
 
-		CModule*						m_pModule;				// Current module
-		CTrack*							m_Tracks[MAX_TRACKS];	// All tracks
-		uint8							m_NumTracks;			// Number of tracks allocated
+			// Pattern Effects
+			int8							m_PatternEffect;
+			uint16							m_PatternEffectParam;
+			uint8							m_PatternDelay;			// Current Pattern Delay        
 
-		// Internal
-		CMixerChunk*					m_pMixerVoices;
-	};
+			CModule*						m_pModule;				// Current module
+			CTrack*							m_Tracks[MAX_TRACKS];	// All tracks
+			uint8							m_NumTracks;			// Number of tracks allocated
+
+			// Internal
+			CMixerChunk*					m_pMixerVoices;
+		};
+	}
 }
 
 #endif

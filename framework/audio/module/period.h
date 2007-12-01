@@ -7,7 +7,13 @@
 #ifndef FRAMEWORK_MODULE_PERIOD
 #define FRAMEWORK_MODULE_PERIOD
 
-int GetNoteFromAmigaPeriod(int Period);
-int RaiseAmigaPeriod(int Period, int HalfNotes);
+namespace NFramework
+{
+	namespace NAudioKit
+	{
+		int GetNoteFromAmigaPeriod(int Period);
+		int RaiseAmigaPeriod(int Period, int HalfNotes);
+	}
+}
 
 #endif

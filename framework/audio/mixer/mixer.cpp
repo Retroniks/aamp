@@ -6,13 +6,15 @@
 
 // TODO: Better volume ramping code
 
-#include <foo/base/memory.h>
+#include <framework/base/libc.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiokit.h>
+#include <framework/audio/internal.h>
 #include "mixereffect.h"
 #include "mixer.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // Precision
 const int32		FracBits			= 24;
@@ -39,16 +41,12 @@ static bool		g_StereoOutput;
 inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 {
 #ifdef ENABLE_INTERPOLATION
-	int32 iSample	= Position >> FracBits;
-	int32 Weight	= Position & FracMask;
+	int32 iSample	= int32(Position >> FracBits);
+	int32 Weight	= int32(Position & FracMask);
 	int32 Data0		= pData[iSample];
 	int32 Data1		= pData[iSample + 1];
 
-  #if FracBits == 16
-	rOutput = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
-  #else
-	rOutput = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
-  #endif
+	rOutput = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 #else
 	rOutput = pData[Position >> FracBits];
 #endif
@@ -61,8 +59,8 @@ inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const vo
 inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
 {
 #ifdef ENABLE_INTERPOLATION
-	int32 iSample = Position >> FracBits;
-	int32 Weight = Position & FracMask;
+	int32 iSample = int32(Position >> FracBits);
+	int32 Weight = int32(Position & FracMask);
 
 	if (Weight)
 	{
@@ -70,19 +68,11 @@ inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile in
 
 		Data0 = pData[0][iSample];
 		Data1 = pData[0][iSample + 1];
-  #if FracBits == 16
-		rOutputL = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
-  #else
-		rOutputL = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
-  #endif
+		rOutputL = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 
 		Data0 = pData[1][iSample];
 		Data1 = pData[1][iSample + 1];
-  #if FracBits == 16
-		rOutputR = int16(Data0 + ((Data1-Data0) * Weight >> FracBits));
-  #else
-		rOutputR = Data0 + (int64(Data1-Data0) * Weight >> FracBits);
-  #endif
+		rOutputR = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 	}
 	else
 	{
@@ -268,7 +258,7 @@ void CMixerVoice::ForceDisable()
 // ----------------------------------------------------------------
 int32 CMixerVoice::GetPosition() const
 {
-	return m_Position >> FracBits;
+	return int32(m_Position >> FracBits);
 }
 
 // ----------------------------------------------------------------
@@ -387,7 +377,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
 //	m_Speed = (int64(SampleRate) << FracBits) / CAudioKit::GetInstance().GetFormat().m_SampleRate;
-	m_Speed = SampleRate * g_SampleRateFactor >> RateHackBits; // Speed hack
+	m_Speed = int32(SampleRate * g_SampleRateFactor >> RateHackBits); // Speed hack
 }
 
 // ----------------------------------------------------------------
@@ -731,44 +721,50 @@ void CMixer::Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoi
 		}
 }
 
-#define MACRO_CALL_MEMBER(Object, Func)  ((Object).*(Object.Func))
-
 // ----------------------------------------------------------------
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void CAudioKit::MixerCallback(int16 *pOutput, uint32 Frames)
+void NFramework::NAudioKit::MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames)
 {
-	static int32 TimeCounter;
+	#define MACRO_CALL_MEMBER(pObject, Func)  (pObject->*(pObject->Func))
 
-	// Module player
-	if (m_pModule && m_pModule->IsPlaying())
+	// Music player
+	if (pPlayer && pPlayer->IsPlaying())
 	{
-		// Some Sample Rate -> BPM Conversion
-		TimeCounter += Frames * m_pModule->GetBPM() << 1;
+		static int Counter;
 
-		if (TimeCounter >= m_Format.m_SampleRate * 5)
+		// Some Sample Rate -> BPM Conversion
+		Counter += Frames * pPlayer->GetBPM() << 1;
+
+		if (Counter >= m_StreamFormat.m_SampleRate * 5)
 		{
-			TimeCounter -= m_Format.m_SampleRate * 5;
-			m_pModule->PlayTick();
+			Counter -= m_StreamFormat.m_SampleRate * 5;
+			pPlayer->PlayTick();
 		}
 	}
 
+	int Samples = Frames * m_StreamFormat.m_NumChannels;
+
+	if (m_MixBuffer.GetLength() < Samples)
+		m_MixBuffer.SetLength(Samples);
+
 	int32 *pMixBuffer = m_MixBuffer.GetPointer();
-	int Samples = Frames * m_Format.m_NumChannels;
 
 	// Make silence
-	NFoo::MemorySet(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
+	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
 
 	// Mix voices
 	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
-		MACRO_CALL_MEMBER(m_Mixer, Mix)(pMixBuffer, Samples, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+	{
+		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+	}
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS
 	if (m_pEffect)
 	{
-		if (m_Format.m_NumChannels == 1)
+		if (m_StreamFormat.m_NumChannels == 1)
 		{
 			for (int i = 0; i < Samples; i++)
 			{

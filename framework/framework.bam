@@ -1,22 +1,32 @@
 ---- initialize -----------------------
-libpaths = { Path("external/glfw") }
-includepaths = { Path(".."), Path("external/")  }
-srcfiles = Collect(	"base/*.cpp",
-					"math/*.cpp",
-					"input/*.cpp",
-					"graphics/*.cpp",
-					"external/zlib/*.c",
-					"external/pnglite/*.c")
-					
-if link == link_cl then
-	libext = ".lib"
-else
-	libext = ".a"
-end
+glfw_platform = "win32"
+
+libpaths = { }
+includepaths = {Path(".."), 
+				Path("external/"),
+				Path("external/glfw/lib"),
+				Path("external/glfw/lib/" .. glfw_platform),
+				Path("external/portaudio"),
+				Path("external/portaudio/common") }
+
+framework_src = Collect("base/*.cpp",
+						"math/*.cpp",
+						"input/*.cpp",
+						"audio/*.cpp",
+						"audio/mixer/*.cpp",
+						"audio/module/*.cpp",
+						"graphics/graphics.cpp",
+						"graphics/image.cpp")
+
+pnglite_src		= Collect("external/pnglite/*.c")
+zlib_src		= Collect("external/zlib/*.c")
+glew_src 		= Collect("external/glew/*.c")
+glfw_src 		= Collect("external/glfw/lib/*.c", "external/glfw/lib/" .. glfw_platform  .. "/*.c" )
+portaudio_src 	= Collect("external/portaudio/common/*.c", "external/portaudio/os/win/*.c", "external/portaudio/hostapi/dsound/*.c")
 
 ---- functions ------------------------
 function Build(conf)
-	objfiles = Compile(conf, srcfiles)
+	objfiles = Compile(conf, framework_src, pnglite_src, zlib_src, glew_src, glfw_src, portaudio_src)
 	libfile  = StaticLibrary(conf, "framework", objfiles)
 
 	-- add include paths
@@ -31,21 +41,13 @@ function Build(conf)
 
 	-- add library dependencies
 	conf.linker.libs:add(libfile)
-	conf.linker.libs:add("glfw" .. libext)
 	conf.linker.extrafiles:add(libfile)
-end
-
-function GetLibraryFile(lib)
-	if link == link_cl then
-		return lib .. ".lib"
-	else
-		return lib .. ".a"
-	end
 end
 
 function CreateBasicConf()
 	conf = NewSettings()
 
+	-- defines
 	if arch == "ppc" then
 		endian_define = "CPU_BIG_ENDIAN"
 	else
@@ -64,14 +66,27 @@ function CreateBasicConf()
 		platform_define = "PLATFORM_UNIX"
 	end
 
+	-- compiler specific flags
+	if compiler_c == compiler_c_cl then
+		conf.cc.flags = "/wd4530"
+	end
+
 	conf.cc.defines:add(endian_define)
 	conf.cc.defines:add(compiler_define)
 	conf.cc.defines:add(platform_define)
-	conf.linker.libs:add("opengl32.lib")
-	conf.linker.libs:add("glu32.lib")
+	conf.cc.defines:add("AUDIO_USE_PORTAUDIO")
+	conf.cc.defines:add("MODULE_MOD")
+	conf.cc.defines:add("MODULE_MTM")
+	conf.cc.defines:add("MODULE_S3M")
+	conf.cc.defines:add("MODULE_XM")
+	conf.cc.defines:add("PA_NO_ASIO")
+	conf.cc.defines:add("PA_NO_WMME")
+	conf.linker.libs:add("ole32.lib")
 	conf.linker.libs:add("gdi32.lib")
 	conf.linker.libs:add("user32.lib")
 	conf.linker.libs:add("opengl32.lib")
+	conf.linker.libs:add("glu32.lib")
+	conf.linker.libs:add("dsound.lib")
 
 	return conf
 end
@@ -91,7 +106,7 @@ function CreateReleaseConf()
 	release_conf = CreateBasicConf()
 	release_conf.config_name = "release"
 	release_conf.config_ext = "_r"
-	release_conf.debug = 0
+	release_conf.debug = 1
 	release_conf.cc.optimize = 1
 	release_conf.cc.defines:add("CONF_RELEASE")
 

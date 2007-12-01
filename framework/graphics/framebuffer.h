@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_FRAMEBUFFER
 #define FRAMEWORK_FRAMEBUFFER
 
-#include <foo/base/base.h>
+#include <framework/base/base.h>
 
 namespace NFramework
 {
@@ -95,11 +95,11 @@ namespace NFramework
 		int16		m_Width;
 		int16		m_Height;
 
-		uintr		m_hFrameBuffer;
-		uintr		m_hColorTextures[MAX_COLOR_TEXTURES];
-		uintr		m_hDepthTexture;
-		uintr		m_hDepthBuffer;
-		uintr		m_hStencilBuffer;
+		uint		m_hFrameBuffer;
+		uint		m_hColorTextures[MAX_COLOR_TEXTURES];
+		uint		m_hDepthTexture;
+		uint		m_hDepthBuffer;
+		uint		m_hStencilBuffer;
 	};
 }
 

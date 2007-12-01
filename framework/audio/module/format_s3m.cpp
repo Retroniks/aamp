@@ -6,29 +6,14 @@
 
 #ifdef MODULE_S3M
 
-#include <foo/base/memory.h>
-#include <foo/func/stream.h>
 #include <framework/base/log.h>
+#include <framework/base/stream.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 #include "screamtracker3.h"
 
 using namespace NFramework;
-
-// S3M Format
-class CS3MFormat : public CModuleFormat
-{
-public:
-	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *);
-
-private:
-	static NFoo::CMime ms_Mime;
-};
-
-NFoo::CMime CS3MFormat::ms_Mime("module/s3m");
-MACRO_ADD_MIME_FILEEXT(s3m, "s3m", "module/s3m");
-MACRO_REGISTER_CLASS(CS3MFormat, "moduleformat")
+using namespace NAudioKit;
 
 // Constants
 enum
@@ -66,31 +51,10 @@ struct S3MSample
 };
 
 // ----------------------------------------------------------------
-// Name:		CanHandle
-// Description: None
-// ----------------------------------------------------------------
-bool CS3MFormat::CanHandle(const NFoo::CMime &Mime)
-{
-	if (Mime == ms_Mime)
-		return true;
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		Load
-// Description: None
-// ----------------------------------------------------------------
-bool CS3MFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
-{
-	return rModule.LoadS3M(rStream, pModuleInfo);
-}
-
-// ----------------------------------------------------------------
 // Name:		LoadInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -108,11 +72,11 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 		rStream.ReadLE(Sample.LoopStart);
 		rStream.ReadLE(Sample.LoopEnd);
 		rStream.ReadLE(Sample.Volume);
-		rStream.Seek(1, NFoo::CInputStream::ESeekCurrent);
+		rStream.Seek(CInputStream::S_CURRENT, 1);
 		rStream.ReadLE(Sample.Pack);
 		rStream.ReadLE(Sample.Flags);
 		rStream.ReadLE(Sample.C4Freq);
-		rStream.Seek(12, NFoo::CInputStream::ESeekCurrent);
+		rStream.Seek(CInputStream::S_CURRENT, 12);
 		rStream.Read(Sample.aSampleName, 28);
 		rStream.ReadLE(Sample.ID);
 
@@ -152,21 +116,21 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 			rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
 
 		// Read sample data
-		rStream.Seek((uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);
+		rStream.Seek(CInputStream::S_SET, (uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);
 
 		Assert(!(Sample.Flags & SAMPLEFLAG_STEREO));
 
 		if (Sample.Flags & SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
-			for (int i = 0; i < rSample.m_NumSamples; i++)
+			for (uint i = 0; i < rSample.m_NumSamples; i++)
 				rSample.m_pData[i] = rStream.ReadLE<uint16>() - 0x8000;
 		}
 		else
 		{
 			// 8-bit sample data
-			for (int i = 0; i < rSample.m_NumSamples; i++)
-				rSample.m_pData[i] = (rStream.ReadNE<uint8>() - 0x80) << 8;
+			for (uint i = 0; i < rSample.m_NumSamples; i++)
+				rSample.m_pData[i] = (rStream.Read<uint8>() - 0x80) << 8;
 		}
 	}
 	else
@@ -179,7 +143,7 @@ static bool LoadInstrument(NFoo::CInputStream &rStream, CModule::CInstrument &rI
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -284,20 +248,20 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // Name:		LoadS3M
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();
 
 	if (rStream.IsReady() == false)
 		return false;
 
-	int8 SongName[29] = {0};
+	char SongName[29] = {0};
 	rStream.Read(SongName, 28);
 
 	if (rStream.ReadLE<uint16>() != 0x101A)
 		return false;
 
-	rStream.Seek(0x20);
+	rStream.Seek(CInputStream::S_SET, 0x20);
 
 	uint16 NumOrders, NumInstruments, NumPatterns;
 	uint16 Flags, CreatedWith, FileFormatInfo;
@@ -344,7 +308,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(InitialSpeed);
 	rStream.ReadLE(InitialBPM);
 	rStream.ReadLE(MasterVolume);
-	rStream.Seek(0x40);
+	rStream.Seek(CInputStream::S_SET, 0x40);
 	rStream.Read(aChannelSettings, 32);
 
 	int NumChannels = 0;
@@ -406,7 +370,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumInstruments; i++)
 	{
-		rStream.Seek(InstrumentPointers[i] * 16);
+		rStream.Seek(CInputStream::S_SET, InstrumentPointers[i] * 16);
 		LoadInstrument(rStream, m_pInstruments[i]);
 	}
 
@@ -417,7 +381,7 @@ bool CModule::LoadS3M(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		rStream.Seek(PatternPointers[i] * 16 + 2);
+		rStream.Seek(CInputStream::S_SET, PatternPointers[i] * 16 + 2);
 		LoadPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels);
 	}
 

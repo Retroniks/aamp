@@ -6,7 +6,6 @@
 
 #ifdef MODULE_XM
 
-#include <foo/base/string.h>
 #include <framework/base/log.h>
 #include <framework/base/stream.h>
 #include <framework/math/math.h>
@@ -16,21 +15,7 @@
 #include "fasttracker2.h"
 
 using namespace NFramework;
-
-// XM Format
-class CXMFormat : public CModuleFormat
-{
-public:
-	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(CInputStream &, CModule &, CModuleInfo *pModuleInfo);
-
-private:
-	static NFoo::CMime ms_Mime;
-};
-
-//NFoo::CMime CXMFormat::ms_Mime("module/xm");
-//MACRO_ADD_MIME_FILEEXT(xm, "xm", "module/xm");
-//MACRO_REGISTER_CLASS(CXMFormat, "moduleformat")
+using namespace NAudioKit;
 
 // Structs
 struct XMSample
@@ -47,30 +32,10 @@ struct XMSample
 
 struct EnvelopePoint
 {
-	uint16	x, y;
+	uint16	x;
+	uint16	y;
 };
-/*
-// ----------------------------------------------------------------
-// Name:		CanHandle
-// Description: None
-// ----------------------------------------------------------------
-bool CXMFormat::CanHandle(const NFoo::CMime &Mime)
-{
-	if (Mime == ms_Mime)
-		return true;
 
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		Load
-// Description: None
-// ----------------------------------------------------------------
-bool CXMFormat::Load(CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
-{
-	return rModule.LoadXM(rStream, pModuleInfo);
-}
-*/
 // ----------------------------------------------------------------
 // Name:		ConvertDPCMToPCM
 // Description: None
@@ -124,7 +89,7 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 		{
 			if (++Point0 == NumPoints - 1)
 			{
-				pTable[i] = aPoints[Point0].y;
+				pTable[i] = (uint8)aPoints[Point0].y;
 				break;
 			}
 
@@ -452,7 +417,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// ID text
 	rStream.Read(ID, 17);
 
-	if (NFoo::StringCompare(ID, "Extended Module: ", 17))
+	if (StringCompare(ID, "Extended Module: ", 17))
 		return false;
 
 	rStream.Read(SongName, 20);

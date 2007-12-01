@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/func/image.h>
-#include <foo/func/filestream.h>
-#include <framework/func/string.h>
+#include <framework/base/sys.h>
+#include <framework/base/file.h>
+#include <framework/base/string.h>
 #include "texture.h"
 
 using namespace NFramework;
@@ -36,7 +36,7 @@ CTexture::~CTexture()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::SetTarget(uintr Target)
+void CTexture::SetTarget(uint Target)
 {
 	m_Target = Target;
 }
@@ -45,9 +45,9 @@ void CTexture::SetTarget(uintr Target)
 // Name:		ChooseInternalFormat
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
+uint CTexture::ChooseInternalFormat(const CImage &Image)
 {
-	switch (Image.Format().BPP())
+	switch (Image.GetBitsPerPixel())
 	{
 		case 8: return GL_LUMINANCE8;
 		case 16: return GL_RGB8;
@@ -55,7 +55,7 @@ uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
 		case 32: return GL_RGBA8;
 	}
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return 0;
 }
 
@@ -63,7 +63,7 @@ uintr CTexture::ChooseInternalFormat(const NFoo::CImage &Image)
 // Name:		ChooseFormat
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseFormat(int InternalFormat)
+uint CTexture::ChooseFormat(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
@@ -83,7 +83,7 @@ uintr CTexture::ChooseFormat(int InternalFormat)
 			return GL_RGBA;
 	}
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return 0;
 }
 
@@ -91,7 +91,7 @@ uintr CTexture::ChooseFormat(int InternalFormat)
 // Name:		ChooseType
 // Description: None
 // ----------------------------------------------------------------
-uintr CTexture::ChooseType(int InternalFormat)
+uint CTexture::ChooseType(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
@@ -103,7 +103,7 @@ uintr CTexture::ChooseType(int InternalFormat)
 			return GL_UNSIGNED_BYTE;
 	}
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return 0;
 }
 
@@ -129,7 +129,7 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 			return 4;
 	}
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return 0;
 }
 
@@ -167,43 +167,16 @@ bool CTexture::Create(int Width, int Height, int Format)
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::Create(NFoo::CInputStream &rStream, bool GenMipmaps)
+bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 {
-	NFoo::CImage Image;
+	CImage Image;
 
 	if (rStream.IsReady() && Image.Load(rStream))
 	{
-		// BGR -> RGB
-		uint32 Channels = Image.Format().Channels();
-
-		if (((Channels >> 24) & 0xFF) == NFoo::CImage::EChannel_B && 
-			((Channels >> 16) & 0xFF) == NFoo::CImage::EChannel_G &&
-			((Channels >> 8) & 0xFF)  == NFoo::CImage::EChannel_R)
-		{
-			if (Image.Format().NumChannels() == 3)
-			{
-				NFoo::CImage::CFormat Format;
-				Format.SetType(NFoo::CImage::EType_Channels);
-				Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B);
-				Format.SetChannelDepths(8,8,8);
-	
-				Image.Convert(Format);
-			}
-			else if (Image.Format().NumChannels() == 4)
-			{
-				NFoo::CImage::CFormat Format;
-				Format.SetType(NFoo::CImage::EType_Channels);
-				Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B, NFoo::CImage::EChannel_A);
-				Format.SetChannelDepths(8,8,8,8);
-	
-				Image.Convert(Format);
-			}
-		}
-
 		Create();
 
-		m_Width = Image.Format().Width();
-		m_Height = Image.Format().Height();
+		m_Width = Image.GetWidth();
+		m_Height = Image.GetHeight();
 
 		if (!SendImage2D(m_Target, Image, GenMipmaps))
 			return false;
@@ -218,43 +191,14 @@ bool CTexture::Create(NFoo::CInputStream &rStream, bool GenMipmaps)
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::Create(const NFoo::CImage &Image, bool GenMipmaps)
+bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 {
-	NFoo::CImage ImageCopy = Image;
-
-	// BGR -> RGB
-	uint32 Channels = Image.Format().Channels();
-
-	if (((Channels >> 24) & 0xFF) == NFoo::CImage::EChannel_B && 
-		((Channels >> 16) & 0xFF) == NFoo::CImage::EChannel_G &&
-		((Channels >> 8) & 0xFF)  == NFoo::CImage::EChannel_R)
-	{
-		if (Image.Format().NumChannels() == 3)
-		{
-			NFoo::CImage::CFormat Format;
-			Format.SetType(NFoo::CImage::EType_Channels);
-			Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B);
-			Format.SetChannelDepths(8,8,8);
-
-			ImageCopy.Convert(Format);
-		}
-		else if (Image.Format().NumChannels() == 4)
-		{
-			NFoo::CImage::CFormat Format;
-			Format.SetType(NFoo::CImage::EType_Channels);
-			Format.SetChannels(NFoo::CImage::EColorSpace_RGB, NFoo::CImage::EChannel_R, NFoo::CImage::EChannel_G, NFoo::CImage::EChannel_B, NFoo::CImage::EChannel_A);
-			Format.SetChannelDepths(8,8,8,8);
-
-			ImageCopy.Convert(Format);
-		}
-	}
-
 	Create();
 
-	m_Width  = Image.Format().Width();
-	m_Height = Image.Format().Height();
+	m_Width = Image.GetWidth();
+	m_Height = Image.GetHeight();
 
-	if (!SendImage2D(m_Target, ImageCopy.Data(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
+	if (!SendImage2D(m_Target, Image.GetPointer(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
 		false;
 
 	return true;
@@ -266,7 +210,7 @@ bool CTexture::Create(const NFoo::CImage &Image, bool GenMipmaps)
 // ----------------------------------------------------------------
 bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 {
-	NFoo::CFileReader File(Filename.GetPointer());
+	CFileReader File(Filename.GetPointer());
 
 	return Create(File, GenMipmaps);
 }
@@ -334,7 +278,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			break;
 
 		default:
-			NFoo::DebugBreak();
+			Breakpoint();
 	}
 
 	switch (Mag)
@@ -348,7 +292,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			break;
 
 		default:
-			NFoo::DebugBreak();
+			Breakpoint();
 	}
 
 	NGraphics::CheckError();
@@ -381,6 +325,9 @@ void CTexture::SetWrap(int Wrap)
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
+
+		default:
+			Breakpoint();
 	}
 
 	NGraphics::CheckError();
@@ -390,21 +337,21 @@ void CTexture::SetWrap(int Wrap)
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr Target, const NFoo::CImage &Image, bool GenMipmaps)
+bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
 {
-	return SendImage2D(Target, Image.Data(), Image.Format().Width(), Image.Format().Height(), ChooseInternalFormat(Image), GenMipmaps);
+	return SendImage2D(Target, Image.GetPointer(), Image.GetWidth(), Image.GetHeight(), ChooseInternalFormat(Image), GenMipmaps);
 }
 
 // ----------------------------------------------------------------
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uintr Target, const void *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
+bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
 {
 	Bind();
 
-	uintr Format = ChooseFormat(InternalFormat);
-	uintr Type = ChooseType(InternalFormat);
+	uint Format = ChooseFormat(InternalFormat);
+	uint Type = ChooseType(InternalFormat);
 
 	if (GenMipmaps)
 		gluBuild2DMipmaps(Target, InternalFormat, Width, Height, Format, Type, pData);
@@ -420,12 +367,12 @@ bool CTexture::SendImage2D(uintr Target, const void *pData, int Width, int Heigh
 // Name:		SendImage3D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage3D(uintr Target, const void *pData, int Width, int Height, int Depth, int InternalFormat)
+bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, int InternalFormat)
 {
 	Bind();
 
-	uintr Format = ChooseFormat(InternalFormat);
-	uintr Type = ChooseType(InternalFormat);
+	uint Format = ChooseFormat(InternalFormat);
+	uint Type = ChooseType(InternalFormat);
 
 	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
 

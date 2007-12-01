@@ -37,10 +37,10 @@ typedef double					fp64;
 #define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
 #define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
 
-template<class T1, class T2> inline T1 Min(const T1& rValue1,const T2& rValue2)
+template<class T1, class T2> inline T1 Min(const T1& rValue1, const T2& rValue2)
 { return (rValue1 < rValue2 ? rValue1 : rValue2); }
 
-template<class T1, class T2> inline T1 Max(const T1& rValue1,const T2& rValue2)
+template<class T1, class T2> inline T1 Max(const T1& rValue1, const T2& rValue2)
 { return (rValue1 > rValue2 ? rValue1 : rValue2); }
 
 template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)

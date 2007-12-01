@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/glew/glew.h>
+#include <glew/glew.h>
 #include <framework/opengl/opengl.h>
 #include <framework/opengl/texture.h>
 #include "bitmapfont.h"

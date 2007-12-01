@@ -213,12 +213,12 @@ namespace NFramework
 		void		DrawBillboard(const vec3 &Position, fp32 Size);
 
 		// Error
-		#define CheckError() CheckErrorInternal(__FILE__, __LINE__)
+		#define CheckError() CheckErrorImpl(__FILE__, __LINE__)
 
 	#ifdef CONF_DEBUG
-		bool CheckErrorInternal(const char *pFile, int Line);
+		bool CheckErrorImpl(const char *pFile, int Line);
 	#else
-		inline bool	CheckErrorInternal(const char *pFile, int Line) { return true; }
+		inline bool	CheckErrorImpl(const char *pFile, int Line) { return true; }
 	#endif
 	}
 }

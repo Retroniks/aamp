@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_OCCLUSION_QUERY
 #define FRAMEWORK_OCCLUSION_QUERY
 
-#include <foo/base/base.h>
+#include <framework/base/base.h>
 
 namespace NFramework
 {
@@ -29,7 +29,7 @@ namespace NFramework
 		int32	GetResult();
 
 	private:
-		uintr	m_hQuery;
+		uint	m_hQuery;
 	};
 }
 

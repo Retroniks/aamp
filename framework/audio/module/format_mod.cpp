@@ -6,10 +6,10 @@
 
 #ifdef MODULE_MOD
 
-#include <foo/base/string.h>
-#include <foo/func/stream.h>
 #include <framework/base/log.h>
-#include <framework/func/string.h>
+#include <framework/base/libc.h>
+#include <framework/base/stream.h>
+#include <framework/base/string.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 #include "tables.h"
@@ -18,21 +18,7 @@
 #include "fasttracker2.h"
 
 using namespace NFramework;
-
-// MOD Format
-class CMODFormat : public CModuleFormat
-{
-public:
-	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *);
-
-private:
-	static NFoo::CMime ms_Mime;
-};
-
-NFoo::CMime CMODFormat::ms_Mime("module/mod");
-MACRO_ADD_MIME_FILEEXT(mod, "mod", "module/mod");
-MACRO_REGISTER_CLASS(CMODFormat, "moduleformat")
+using namespace NAudioKit;
 
 // Constants
 enum
@@ -44,33 +30,12 @@ enum
 const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
 // ----------------------------------------------------------------
-// Name:		CanHandle
-// Description: None
-// ----------------------------------------------------------------
-bool CMODFormat::CanHandle(const NFoo::CMime &Mime)
-{
-	if (Mime == ms_Mime)
-		return true;
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		Load
-// Description: None
-// ----------------------------------------------------------------
-bool CMODFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
-{
-	return rModule.LoadMOD(rStream, pModuleInfo);
-}
-
-// ----------------------------------------------------------------
 // Name:		CheckType
 // Description: None
 // ----------------------------------------------------------------
-static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
+static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
 {
-/*
+	/*
     "M.K."  Protracker 4 channel
     "M!K!"  Protracker 4 channel
     "FLT4"  Startracker 4 channel
@@ -83,53 +48,53 @@ static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, in
     "16CN"  Taketracker 16 channel
     "32CN"  Taketracker 32 channel
     "    "  15-instrument 4 channel
-*/
+	*/
 
 	rPlaybackMode = MODE_PROTRACKER;
 
-	if(!NFoo::StringCompare(Signature, "M.K.", 4) ||
-			!NFoo::StringCompare(Signature, "M!K!", 4) ||
-			!NFoo::StringCompare(Signature, "FLT4", 4))
+	if(!StringCompare(Signature, "M.K.", 4) ||
+			!StringCompare(Signature, "M!K!", 4) ||
+			!StringCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 	}
-	else if (!NFoo::StringCompare(Signature, "2CHN", 4))
+	else if (!StringCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 2;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!NFoo::StringCompare(Signature, "4CHN", 4))
+	else if(!StringCompare(Signature, "4CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!NFoo::StringCompare(Signature, "6CHN", 4))
+	else if(!StringCompare(Signature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 6;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!NFoo::StringCompare(Signature, "8CHN", 4))
+	else if(!StringCompare(Signature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!NFoo::StringCompare(Signature, "CD81", 4))
+	else if(!StringCompare(Signature, "CD81", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 	}
-	else if(!NFoo::StringCompare(Signature + 2, "CH", 2))
+	else if(!StringCompare(Signature + 2, "CH", 2))
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;
@@ -156,7 +121,7 @@ static bool CheckType(int8 Signature[4], int &rNumSamples, int &rNumChannels, in
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -170,7 +135,7 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 	CModule::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read
-	rStream.Seek(22, NFoo::CInputStream::ESeekCurrent); // Name
+	rStream.Seek(CInputStream::S_CURRENT, 22); // Name
 	rStream.ReadBE(Length);
 	rStream.ReadBE(FineTune);
 	rStream.ReadBE(Volume);
@@ -206,7 +171,7 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
@@ -284,7 +249,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // Name:		LoadMOD
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -296,9 +261,9 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 	int PlaybackMode;
 
 	// Signature
-	int8 Signature[4] = { 0 };
+	char Signature[4] = { 0 };
 
-	rStream.Seek(1080);
+	rStream.Seek(CInputStream::S_SET, 1080);
 	rStream.Read(Signature, 4);
 
 	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
@@ -308,9 +273,9 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		return false;
 
 	// Song name
-	int8 SongName[21] = { 0 };
+	char SongName[21] = { 0 };
 
-	rStream.Seek(0);
+	rStream.Seek(CInputStream::S_SET, 0);
 	rStream.Read(SongName, 20);
 
 	// Read samples
@@ -385,7 +350,7 @@ bool CModule::LoadMOD(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		// Read
 		int8 Data;
 
-		for (int j = 0; j < rSample.m_NumSamples; j++)
+		for (uint j = 0; j < rSample.m_NumSamples; j++)
 		{
 			rStream.Read(&Data, 1);
 			rSample.m_pData[j] = Data << 8;

@@ -10,6 +10,11 @@
 
 using namespace NFramework;
 
+namespace NFramework
+{
+	CRandom Randomizer;
+}
+
 namespace
 {
 	uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
@@ -43,7 +48,7 @@ CRandom::CRandom()
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32()
 {
-	return fp32(RandomINT32()) * (1.0f/4294967295.0f);
+	return fp32(RandomInt32()) * (1.0f/4294967295.0f);
 }
 
 // ----------------------------------------------------------------
@@ -61,7 +66,7 @@ fp32 CRandom::RandomFP32(fp32 n)
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32Exc()
 {
-	return fp32(RandomINT32()) * (1.0f/4294967296.0f);
+	return fp32(RandomInt32()) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -79,7 +84,7 @@ fp32 CRandom::RandomFP32Exc(fp32 n)
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32DblExc()
 {
-	return (fp32(RandomINT32()) + 0.5f) * (1.0f/4294967296.0f);
+	return (fp32(RandomInt32()) + 0.5f) * (1.0f/4294967296.0f);
 }
 
 // ----------------------------------------------------------------
@@ -97,7 +102,7 @@ fp32 CRandom::RandomFP32DblExc(fp32 n)
 // ----------------------------------------------------------------
 fp64 CRandom::RandomFP53()
 {
-	uint32 a = RandomINT32() >> 5, b = RandomINT32() >> 6;
+	uint32 a = RandomInt32() >> 5, b = RandomInt32() >> 6;
 	return ( a * 67108864.0 + b ) * (1.0/9007199254740992.0);  // by Isaku Wada
 }
 
@@ -105,7 +110,7 @@ fp64 CRandom::RandomFP53()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-uint32 CRandom::RandomINT32()
+uint32 CRandom::RandomInt32()
 {
 	// Pull a 32-bit integer from the generator m_aState
 	// Every other access function simply transforms the numbers extracted here
@@ -127,7 +132,7 @@ uint32 CRandom::RandomINT32()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-uint32 CRandom::RandomINT32(uint32 n)
+uint32 CRandom::RandomInt32(uint32 n)
 {
 	// Find which bits are used in n
 	// Optimized by Magnus Jonsson (magnus@smartelectronix.com)
@@ -141,7 +146,7 @@ uint32 CRandom::RandomINT32(uint32 n)
 	// Draw numbers until one is found in [0,n]
 	uint32 i;
 	do
-		i = RandomINT32() & used;  // toss unused bits to shorten search
+		i = RandomInt32() & used;  // toss unused bits to shorten search
 	while( i > n );
 	return i;
 }

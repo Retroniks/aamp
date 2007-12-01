@@ -11,6 +11,7 @@
 #include "track.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		Initialize

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/libc.h>
 #include "framebuffer.h"
 
 using namespace NFramework;
@@ -20,7 +21,7 @@ CFramebuffer::CFramebuffer()
 	m_hDepthBuffer = 0;
 	m_hDepthTexture = 0;
 
-	NFoo::MemorySet(m_hColorTextures, 0, sizeof m_hColorTextures);
+	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
 }
 
 // ----------------------------------------------------------------
@@ -48,7 +49,7 @@ bool CFramebuffer::CheckStatus()
 	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
 		return false;
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return false;
 }
 

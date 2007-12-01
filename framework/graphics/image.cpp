@@ -12,7 +12,13 @@
 
 static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)
 {
-	return ((NFramework::CInputStream*)pStream)->Read(output, size * numel);
+	if (output == 0x0)
+	{
+		((NFramework::CInputStream*)pStream)->Seek(NFramework::CInputStream::S_CURRENT, size * numel);
+		return 0;
+	}
+	else
+		return ((NFramework::CInputStream*)pStream)->Read(output, size * numel);
 }
 
 static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 1, 2, 2, 3, 4 };
@@ -64,6 +70,9 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 // ----------------------------------------------------------------
 bool NFramework::CImage::Load(CInputStream &Stream)
 {
+	if (!Stream.IsReady())
+		return false;
+
 	if (Stream.GetDataFormat() == "png")
 	{
 		png_t png;
@@ -76,9 +85,7 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 			else
 				Create(FORMAT_RGBA8, png.width, png.height);
 
-			png_get_data(&png, m_pData);
-
-			if (png.color_type != PNG_TRUECOLOR)
+			if (png_get_data(&png, m_pData) != PNG_NO_ERROR || png.color_type != PNG_TRUECOLOR)
 			{
 				Destroy();
 				return false;

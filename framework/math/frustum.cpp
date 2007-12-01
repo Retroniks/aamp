@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/opengl.h>
+#include <framework/graphics/graphics.h>
 #include "mat4.h"
 #include "aabb.h"
 #include "frustum.h"

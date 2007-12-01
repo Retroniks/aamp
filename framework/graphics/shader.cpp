@@ -1,14 +1,14 @@
+#ifdef APA
 // ----------------------------------------------------------------
 // File: shader.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/func/filestream.h>
-#include <foo/func/memorystream.h>
 #include <framework/base/log.h>
-#include <framework/func/string.h>
-#include <framework/func/stringio.h>
+#include <framework/base/file.h>
+#include <framework/base/string.h>
+#include <framework/base/stringio.h>
 #include <framework/math/mat3.h>
 #include <framework/math/mat4.h>
 #include "shader.h"
@@ -148,12 +148,11 @@ bool CShader::CompileShader(uintr hShader)
 
 	if (!Status && LogLength)
 	{
-		NFoo::Beep(440, 100);
 		int8 *pLog = new int8 [LogLength + 1];
 
 		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
-		NFoo::MessageBox(pLog, "Shader Compile Error");
+//		NFoo::MessageBox(pLog, "Shader Compile Error");
 		SafeArrayDelete(pLog);
 	}
 
@@ -178,12 +177,11 @@ bool CShader::LinkProgram()
 
 	if (!Status && LogLength)
 	{
-		NFoo::Beep(440, 100);
 		int8 *pLog = new int8 [LogLength + 1];
 
 		glGetInfoLogARB(m_hProgram, LogLength, 0x0, pLog);
 
-		NFoo::MessageBox(pLog, "Shader Link Error");
+//		NFoo::MessageBox(pLog, "Shader Link Error");
 		SafeArrayDelete(pLog);
 	}
 
@@ -215,7 +213,7 @@ bool CShader::CompileCode(const CStaticString &Code)
 		FragmentShader += Define;
 	}
 
-	ReadFile(NFoo::CMemoryReader(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
+	ReadFile(CMemoryReader(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
@@ -273,7 +271,7 @@ bool CShader::CompileCode(const CStaticString &Code)
 // ----------------------------------------------------------------
 bool CShader::CompileFile(const CStaticString &Filename)
 {
-	NFoo::CFileReader File(Filename.GetPointer());
+	CFileReader File(Filename.GetPointer());
 
 	if (!File.IsReady())
 		return false;
@@ -369,7 +367,7 @@ bool CShader::Link()
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
+void CShader::ReadFile(CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
 {
 	CString Line;
 	int32 CurrentSection = InitialSection;
@@ -390,11 +388,10 @@ void CShader::ReadFile(NFoo::CInputStream &Stream, const CString &Path, CString 
 			Filename = Path + Filename;
 
 			// Read file
-			NFoo::CFileReader FileStream;
+			CFileReader FileStream;
 
 			if (!FileStream.Open(Filename.GetPointer()))
 			{
-				NFoo::Beep(220, 50);
 				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.GetPointer());
 				continue;
 			}
@@ -458,3 +455,4 @@ CShaderParameter& CShader::operator[](const char *pParam)
 {
 	return m_Params[pParam];
 }
+#endif

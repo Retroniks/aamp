@@ -6,39 +6,24 @@
 
 #ifdef MODULE_MTM
 
-#include <foo/base/string.h>
-#include <foo/base/memory.h>
-#include <foo/func/stream.h>
 #include <framework/base/log.h>
-#include <framework/func/string.h>
+#include <framework/base/libc.h>
+#include <framework/base/stream.h>
+#include <framework/base/string.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 #include "tables.h"
 #include "protracker.h"
 
 using namespace NFramework;
-
-// MTM Format
-class CMTMFormat : public CModuleFormat
-{
-public:
-	bool	CanHandle(const NFoo::CMime &);
-	bool	Load(NFoo::CInputStream &, CModule &, CModuleInfo *);
-
-private:
-	static NFoo::CMime ms_Mime;
-};
-
-NFoo::CMime CMTMFormat::ms_Mime("module/mtm");
-MACRO_ADD_MIME_FILEEXT(mtm, "mtm", "module/mtm");
-MACRO_REGISTER_CLASS(CMTMFormat, "moduleformat")
+using namespace NAudioKit;
 
 // Structs
 struct MTMHeader
 {
 	uint8	aID[3];				// MTM file marker
 	uint8	Version;			// upper major, lower nibble minor version number
-	int8	aSongName[21];		// ASCIIZ songname (20 bytes, 1 extra byte for termination)
+	char	aSongName[21];		// ASCIIZ songname (20 bytes, 1 extra byte for termination)
 	uint16	NumTracks;			// number of tracks saved
 	uint8	LastPattern;		// last pattern number saved
 	uint8	LastOrder;			// last order number to play (songlength-1)
@@ -52,7 +37,7 @@ struct MTMHeader
 
 struct MTMSample
 {
-	int8	aSampleName[23];
+	char	aSampleName[23];
 	uint32	Length;
 	uint32	LoopStart;
 	uint32	LoopEnd;
@@ -67,34 +52,13 @@ struct MTMTrack
 };
 
 // ----------------------------------------------------------------
-// Name:		CanHandle
-// Description: None
-// ----------------------------------------------------------------
-bool CMTMFormat::CanHandle(const NFoo::CMime &Mime)
-{
-	if (Mime == ms_Mime)
-		return true;
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		Load
-// Description: None
-// ----------------------------------------------------------------
-bool CMTMFormat::Load(NFoo::CInputStream &rStream, CModule &rModule, CModuleInfo *pModuleInfo)
-{
-	return rModule.LoadMTM(rStream, pModuleInfo);
-}
-
-// ----------------------------------------------------------------
 // Name:		LoadSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
+static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	MTMSample s;
-	NFoo::MemorySet(&s, 0, sizeof s);
+	MemFill(&s, 0, sizeof s);
 
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
@@ -144,7 +108,7 @@ static bool LoadSample(NFoo::CInputStream &rStream, CModule::CInstrument &rInstr
 // Name:		LoadPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
+static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -190,7 +154,7 @@ static bool LoadPattern(NFoo::CInputStream &rStream, CModule::CPattern &rPattern
 // Name:		LoadMTM
 // Description: None
 // ----------------------------------------------------------------
-bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -198,7 +162,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		return false;
 
 	MTMHeader h;
-	NFoo::MemorySet(&h, 0, sizeof h);
+	MemFill(&h, 0, sizeof h);
 
 	// Read header
 	rStream.Read(h.aID, 3);
@@ -242,7 +206,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	// Tracks
 	TStaticVector<MTMTrack> Tracks(h.NumTracks + 1);
-	NFoo::MemorySet(&Tracks[0], 0, sizeof (MTMTrack)); // Track 0 is the empty track
+	MemFill(&Tracks[0], 0, sizeof (MTMTrack)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetLength(); i++)
 		for (int j = 0; j < 64; j++)
@@ -264,7 +228,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 		rStream.Read(pModuleInfo->m_Comment.GetPointer(), h.CommentSize);
 	}
 	else
-		rStream.Seek(h.CommentSize, NFoo::CInputStream::ESeekCurrent);
+		rStream.Seek(CInputStream::S_CURRENT, h.CommentSize);
 
 	// Load samples
 	for (int i = 0; i < m_NumInstruments; i++)
@@ -282,7 +246,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 16-bit
 			uint16 Data;
 
-			for (int i = 0; i < rSample.m_NumSamples; i++)
+			for (uint i = 0; i < rSample.m_NumSamples; i++)
 			{
 				rStream.ReadLE(Data);
 				rSample.m_pData[i] = Data - 0x8000;
@@ -293,7 +257,7 @@ bool CModule::LoadMTM(NFoo::CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 8-bit
 			uint8 Data;
 
-			for (int j = 0; j < rSample.m_NumSamples; j++)
+			for (uint j = 0; j < rSample.m_NumSamples; j++)
 			{
 				rStream.Read(&Data, 1);
 				rSample.m_pData[j] = (Data - 0x80) << 8;

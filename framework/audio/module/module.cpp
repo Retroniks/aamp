@@ -4,9 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/stream.h>
 #include "module.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -172,4 +174,30 @@ void CModule::AllocateInstruments(int n)
 
 	m_NumInstruments = n;
 	m_pInstruments = new CInstrument [n];
+}
+
+// ----------------------------------------------------------------
+// Name:		Load
+// Description: None
+// ----------------------------------------------------------------
+bool CModule::Load(CInputStream &rStream, CModuleInfo *pModuleInfo)
+{
+#ifdef MODULE_MOD
+	if (rStream.GetDataFormat() == "mod")
+		return LoadMOD(rStream, pModuleInfo);
+#endif
+#ifdef MODULE_MTM
+	if (rStream.GetDataFormat() == "mtm")
+		return LoadMTM(rStream, pModuleInfo);
+#endif
+#ifdef MODULE_S3M
+	if (rStream.GetDataFormat() == "s3m")
+		return LoadS3M(rStream, pModuleInfo);
+#endif
+#ifdef MODULE_XM
+	if (rStream.GetDataFormat() == "xm")
+		return LoadXM(rStream, pModuleInfo);
+#endif
+
+	return false;
 }

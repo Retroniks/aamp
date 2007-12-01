@@ -6,46 +6,31 @@
 
 #ifdef AUDIO_USE_RTAUDIO
 
-#include <framework/audio/rtaudio/RtAudio.h>
+#include <framework/external/RtAudio/RtAudio.h>
 
-#include <foo/base/sys.h>
 #include <framework/base/log.h>
-#include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
+#include "internal.h"
 #include "audiokit.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
-//
-// Audio Kit using RtAudio
-//
-class CAudioKit_RtAudio : public CAudioKit
+namespace
 {
-public:
-	CAudioKit_RtAudio();
-	~CAudioKit_RtAudio();
-
-	bool		Initialize(int, int, int);
-	bool		Finalize();
-
-	int			GetNumVoices() const;
-
-	void		InitMixer();
-
-	RtAudio*	m_pAudio;
-};
-MACRO_REGISTER_CLASS(CAudioKit_RtAudio, "framework/audiokit");
-
-int16 *pOutput;
+	int16*			pOutput;
+	RtAudio			m_RtAudio;
+	CMixer			m_Mixer;
+}
 
 // ----------------------------------------------------------------
-// Name:		Callback
+// Name:		AudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(char *pOutputBuffer, int Samples, void *)
+static int AudioCallback(void *pOutputBuffer, void *pInputBuffer, uint Frames, double StreamTime, RtAudioStreamStatus Status, void *pData)
 {
-	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Samples);
+	NAudioKit::MixerCallback(&m_Mixer, m_pModule, (int16*)pOutputBuffer, Frames);
 
 	pOutput = (int16 *)pOutputBuffer;
 
@@ -53,98 +38,52 @@ static int Callback(char *pOutputBuffer, int Samples, void *)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CAudioKit_RtAudio::CAudioKit_RtAudio()
-{
-	m_pAudio = 0x0;
-	m_pModule = 0x0;
-
-#ifdef ENABLE_DSP_EFFECTS
-	m_pEffect = 0x0;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CAudioKit_RtAudio::~CAudioKit_RtAudio()
-{
-	Finalize();
-}
-
-// ----------------------------------------------------------------
-// Name:		InitMixer
-// Description: None
-// ----------------------------------------------------------------
-void CAudioKit_RtAudio::InitMixer()
-{
-	m_MixBuffer.SetLength(m_Format.m_BufferSize, 0);
-
-	m_Mixer.Init(m_Format.m_SampleRate, m_Format.m_Channels);
-	m_MixVolume = 2;
-}
-
-// ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_RtAudio::Initialize(int SampleRate, int Channels, int BufferLengthMSec)
+bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 {
-	if (m_Started)
-	{
-		CLog::Write("Audio Kit already started. Halting...\n");
-		Finalize();
-	}
+	m_pModule = 0x0;
+#ifdef ENABLE_DSP_EFFECTS
+	m_pEffect = 0x0;
+#endif
 
-	CLog::Write("Starting Audio Kit\n");
-	CLog::Write("  Initializing [RTAudio]...\n");
+	CLog::Write("Initializing Audio Kit... ");
 
-	m_Format.m_SampleRate = SampleRate;
-
-	if (Channels == 1 || Channels == 2)
-		m_Format.m_Channels = Channels;
+	if (NumChannels == 1 || NumChannels == 2)
+		m_StreamFormat.m_NumChannels = Channels;
 	else
 		return false;
 
-	// Initialize RtAudio
-	int BufferSize = 128;
-	int NumBuffers = Max( (BufferLengthMSec * SampleRate + (BufferSize-1)*1000) / (1000 * BufferSize), 2);
-
-	try
-	{
-		m_pAudio = new RtAudio(0, m_Format.m_Channels, 0, 0, RTAUDIO_SINT16, SampleRate, &BufferSize, &NumBuffers);
-	}
-	catch (...)
-	{
-		SafeDelete(m_pAudio);
-		CLog::Write("  Failed: \n");
-		return false;
-	}
-
-	m_Format.m_BufferSize = BufferSize * m_Format.m_Channels;
-
 	// Open Stream
+	m_StreamFormat.m_SampleRate = SampleRate;
+	uint Frames = 256;
+
 	try
 	{
-		m_pAudio->setStreamCallback(&Callback, 0x0);
+		RtAudio::StreamParameters Params;
+		Params.deviceId = m_RtAudio.getDefaultOutputDevice();
+		Params.nChannels = Channels;
+		Params.firstChannel = 0;
+
+		m_RtAudio.openStream(&Params, 0x0, RTAUDIO_SINT16, SampleRate, &Frames, &AudioCallback, 0x0);
+
+		CLog::Write("OK\n");
+		CLog::Write("  %i Hz, 16-bit %s, %i ms latency\n", SampleRate, Channels == 1 ? "Mono" : "Stereo", 1000 * Frames / SampleRate);
 	}
 	catch (...)
 	{
-		SafeDelete(m_pAudio);
-		CLog::Write("  Failed: \n");
+		CLog::Write("Failed\n");
 		return false;
 	}
-
-	CLog::Write("  Sample Rate: %i Hz, Format: 16-bit %s, Latency: %i msec\n", SampleRate, Channels == 1 ? "Mono" : "Stereo", 1000 * NumBuffers * BufferSize / SampleRate);
 
 	// Initialize Mixer
-	InitMixer();
+	m_Mixer.Initialize(m_StreamFormat.m_SampleRate, m_StreamFormat.m_NumChannels);
+	m_MixBuffer.SetLength(Frames * m_StreamFormat.m_NumChannels, 0);
+	m_MixVolume = 2;
 
-	m_pAudio->startStream();
-	m_Started = true;
+	// Start stream
+	m_RtAudio.startStream();
 
 	return true;
 }
@@ -153,18 +92,11 @@ bool CAudioKit_RtAudio::Initialize(int SampleRate, int Channels, int BufferLengt
 // Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_RtAudio::Finalize()
+bool NAudioKit::Finalize()
 {
-	if (m_Started == false)
-		return false;
-
-	SafeDelete(m_pAudio);
-
-	m_MixerChunks.DeleteAndClear();
+	m_RtAudio.closeStream();
 	m_MixBuffer.Clear();
-
-	m_pModule = 0x0;
-	m_Started = false;
+	m_MixerChunks.DeleteAndClear();
 
 	return true;
 }

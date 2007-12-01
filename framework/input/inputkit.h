@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_INPUTKIT
 #define FRAMEWORK_INPUTKIT
 
+#include <framework/base/base.h>
+
 namespace NFramework
 {
 	enum
@@ -64,16 +66,17 @@ namespace NFramework
 	//
 	// Input Kit
 	//
-	class CInputKit
+	namespace NInputKit
 	{
-	public:
 		class CController
 		{
-			// Events maybe?
+		public:
+			virtual ~CController();
+			virtual void Update() pure;
 		};
 
 		// Mouse
-		class CMouse : public CController
+		class CMouseController : public CController
 		{
 		public:
 			int				GetMovementX()					const;
@@ -83,6 +86,8 @@ namespace NFramework
 			bool			IsButtonReleased(uint8 Button)	const;
 			bool			HasMoved()						const;
 
+			void			Update();
+
 		private:
 			uint8			m_aButtonFlags[3];
 			int16			m_MovementX;
@@ -90,7 +95,7 @@ namespace NFramework
 		};
 
 		// Keyboard
-		class CKeyboard : public CController
+		class CKeyboardController : public CController
 		{
 		public:
 			bool			IsKeyDown(uint8 Key)			const;
@@ -98,30 +103,19 @@ namespace NFramework
 			bool			IsKeyReleased(uint8 Key)		const;
 			bool			IsAsciiKeyPressed(uint8 Key)	const;
 			bool			IsAsciiKeyReleased(uint8 Key)	const;
-		
+
+			void			Update();
+
 		private:
 			uint8			m_aKeyFlags[256];
 		};
 
-		CInputKit() : m_Started(false)								{ ms_pInstance = this; }
-		virtual ~CInputKit()										{ ms_pInstance = 0x0; }
-
-		bool				Initialize();
-		bool				Finalize();
-		void				Update();
-
-		const CMouse&		GetMouse()						const	{ return m_pMouse; }
-		const CKeyboard&	GetKeyboard()					const	{ return m_pKeyboard; }
-		static CInputKit&	GetInstance()							{ return *ms_pInstance; }
-		static CInputKit*	Create();
-
-	protected:
-		bool				m_Started;
-		CMouse				m_pMouse;
-		CKeyboard			m_pKeyboard;
-
-	private:
-		static CInputKit*	ms_pInstance;
+		// Functions
+		bool Initialize();
+		bool Finalize();
+		void Update();
+		void AddController(CController *);
+		void RemoveController(CController *);
 	};
 }
 

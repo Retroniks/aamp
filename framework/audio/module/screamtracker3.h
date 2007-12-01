@@ -6,12 +6,13 @@
 
 #ifdef MODULE_S3M
 
-#include <foo/func/random.h>
+#include <framework/base/random.h>
 #include "tables.h"
 #include "period.h"
 #include "track.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // Scream Tracker
 class CScreamTracker3Track : public CTrack
@@ -809,7 +810,7 @@ public:
 				break;
 
 			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * NFoo::GlobalRandom.RandomInt32(8));
+				SetPeriodAdd(m_VibratoDepth * Randomizer.RandomInt32(8));
 				break;
 		}
 
@@ -836,7 +837,7 @@ public:
 				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? 2 : 0));
 
 			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * NFoo::GlobalRandom.RandomInt32(2));
+				SetPeriodAdd(m_VibratoDepth * Randomizer.RandomInt32(2));
 				break;
 		}
 
@@ -878,7 +879,7 @@ public:
 				SetVolumeAdd(0);
 
 			case 3: // Random
-				SetVolumeAdd(-m_TremoloDepth * NFoo::GlobalRandom.RandomInt32(2));
+				SetVolumeAdd(-m_TremoloDepth * Randomizer.RandomInt32(2));
 				break;
 		}
 
@@ -937,7 +938,7 @@ public:
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
 
-			m_SampleOffset = Clamp(m_SampleOffset, 0, m_pSample->m_NumSamples);
+			m_SampleOffset = Clamp(m_SampleOffset, 0u, m_pSample->m_NumSamples);
 		}
 		else if (m_SampleOffset >= m_pSample->m_NumSamples)
 		{
@@ -1101,7 +1102,7 @@ private:
 	uint8	m_TremoloDepth;
 	uint8	m_TremoloPosition;
 	uint8	m_WaveControl;
-	int32	m_SampleOffset;
+	uint32	m_SampleOffset;
 	uint8	m_RetrigTick;
 	uint8	m_RetrigRate;
 	uint8	m_RetrigVol;

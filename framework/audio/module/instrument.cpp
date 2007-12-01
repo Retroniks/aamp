@@ -4,13 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/math.h>
-#include <foo/base/memory.h>
 #include <framework/base/log.h>
+#include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -112,7 +112,7 @@ CModule::CInstrument::CInstrument()
 	m_VolEnvelopeTableSize = 0;
 	m_PanEnvelopeTableSize = 0;
 
-	NFoo::MemorySet(m_SampleTable, 0, 96);
+	MemFill(m_SampleTable, 0, 96);
 }
 
 // ----------------------------------------------------------------

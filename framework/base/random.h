@@ -32,8 +32,8 @@ namespace NFramework
 		fp32	RandomFP32Exc(fp32 n);			// real number in [0,n)
 		fp32	RandomFP32DblExc();				// real number in (0,1)
 		fp32	RandomFP32DblExc(fp32 n);		// real number in (0,n)
-		uint32	RandomINT32();					// integer in [0,2^32-1]
-		uint32	RandomINT32(uint32 n);			// integer in [0,n] for n < 2^32
+		uint32	RandomInt32();					// integer in [0,2^32-1]
+		uint32	RandomInt32(uint32 n);			// integer in [0,n] for n < 2^32
 
 		// Access to 53-bit random numbers (capacity of IEEE double precision)
 		fp64	RandomFP53();					// real number in [0,1)
@@ -50,6 +50,8 @@ namespace NFramework
 		uint32*	m_pNext;						// next value to get from state
 		int		m_Left;							// number of values left before reload needed
 	};
+
+	extern CRandom Randomizer;
 }
 
 #endif

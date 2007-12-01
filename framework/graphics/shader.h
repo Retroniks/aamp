@@ -7,20 +7,18 @@
 #ifndef FRAMEWORK_SHADER
 #define FRAMEWORK_SHADER
 
-#include <framework/func/string.h>
-#include <framework/func/hashmap.h>
-#include <framework/func/hashmap.h>
-#include <framework/func/staticstring.h>
+#include <framework/base/string.h>
+#include <framework/base/staticstring.h>
+#include <framework/base/hashmap.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
 class mat3;
 class mat4;
 
-namespace NFoo { class CInputStream; }
-
 namespace NFramework
 {
+	class CInputStream;
 
 	//
 	// Shader Parameter
@@ -75,7 +73,7 @@ namespace NFramework
 		bool				IsReady() const { return m_Ready; }
 
 	private:
-		void				ReadFile(NFoo::CInputStream &, const CString &, CString &, CString &, int InitialSection = SECTION_COMMON);
+		void				ReadFile(CInputStream &, const CString &, CString &, CString &, int InitialSection = SECTION_COMMON);
 
 		bool				CompileShader(uintr);
 		bool				LinkProgram();

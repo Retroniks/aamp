@@ -12,6 +12,7 @@
 #include "track.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // FastTracker 2
 class CFastTracker2Track : public CTrack

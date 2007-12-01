@@ -6,44 +6,31 @@
 
 #ifdef AUDIO_USE_PORTAUDIO
 
-#include <framework/audio/portaudio/portaudio.h>
+#include <framework/external/portaudio/portaudio.h>
 
 #include <framework/base/log.h>
-#include "module/module.h"
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
+#include "internal.h"
 #include "audiokit.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
-//
-// Audio Kit using PortAudio
-//
-class CAudioKit_PortAudio : public CAudioKit
+namespace
 {
-public:
-	CAudioKit_PortAudio();
-	~CAudioKit_PortAudio();
-
-	bool		Initialize(int, int, int);
-	void		InitializeMixer(int Frames);
-	bool		Finalize();
-
-	int			GetNumVoices() const;
-
-	PaStream*	m_pStream;
-};
-MACRO_REGISTER_CLASS(CAudioKit_PortAudio, "framework/audiokit");
-
-int16 *pOutput;
+	int16*			pOutput;
+	PaStream*		m_pStream;
+	CMixer			m_Mixer;
+}
 
 // ----------------------------------------------------------------
-// Name:		Callback
+// Name:		AudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int Callback(const void *pInputBuffer, void *pOutputBuffer, uint32 Frames, const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags, void *)
+static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
-	CAudioKit::GetInstance().MixerCallback((int16 *)pOutputBuffer, Frames);
+	NAudioKit::MixerCallback(&m_Mixer, m_pModule, (int16 *)pOutputBuffer, Frames);
 
 	pOutput = (int16 *)pOutputBuffer;
 
@@ -51,62 +38,23 @@ static int Callback(const void *pInputBuffer, void *pOutputBuffer, uint32 Frames
 }
 
 // ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CAudioKit_PortAudio::CAudioKit_PortAudio()
-{
-	m_pStream = 0x0;
-	m_pModule = 0x0;
-
-#ifdef ENABLE_DSP_EFFECTS
-	m_pEffect = 0x0;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CAudioKit_PortAudio::~CAudioKit_PortAudio()
-{
-	Finalize();
-}
-
-// ----------------------------------------------------------------
-// Name:		InitializeMixer
-// Description: None
-// ----------------------------------------------------------------
-void CAudioKit_PortAudio::InitializeMixer(int Frames)
-{
-	m_MixBuffer.SetLength(Frames, 0);
-
-	m_Mixer.Initialize(m_Format.m_SampleRate, m_Format.m_NumChannels);
-	m_MixVolume = 2;
-}
-
-// ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_PortAudio::Initialize(int SampleRate, int NumChannels, int BufferLengthMSec)
+bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 {
-	const int FramesPerBuffer = 128;
+	m_pModule = 0x0;
+#ifdef ENABLE_DSP_EFFECTS
+	m_pEffect = 0x0;
+#endif
 
-	if (m_Started)
-	{
-		CLog::Write("Audio Kit already started. Halting...\n");
-		Finalize();
-	}
-
-	CLog::Write("Starting Audio Kit\n");
-	CLog::Write("  Initializing...\n");
+	CLog::Write("Initializing Audio Kit... ");
 
 	if (NumChannels != 1 && NumChannels != 2)
 		return false;
 
-	m_Format.m_NumChannels = NumChannels;
-	m_Format.m_SampleRate = SampleRate;
+	m_StreamFormat.m_SampleRate = SampleRate;
+	m_StreamFormat.m_NumChannels = NumChannels;
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -118,9 +66,7 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int NumChannels, int Buffer
 	}
 
 	// Open Stream
-	PaStreamParameters StreamInfo;
-
-	Status = Pa_OpenDefaultStream(&m_pStream, 0, m_Format.m_NumChannels, paInt16, SampleRate, FramesPerBuffer, Callback, 0x0);
+	Status = Pa_OpenDefaultStream(&m_pStream, 0, m_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
 
 	if (Status != paNoError)
 	{
@@ -131,15 +77,15 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int NumChannels, int Buffer
 	const PaHostApiInfo *pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pInfo = Pa_GetStreamInfo(m_pStream);
 
-	CLog::Write("  Host API: %s\n", pHostAPI->name);
-	CLog::Write("  Sample Rate: %i\n", SampleRate);
-	CLog::Write("  Sample Format: 16-bit %s\n", NumChannels == 1 ? "Mono" : "Stereo");
-	CLog::Write("  Latency: %i msec\n", int(1000*pInfo->outputLatency));
+	CLog::Write("OK\n");
+	CLog::Write("  %s, %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, SampleRate, NumChannels == 1 ? "Mono" : "Stereo", int(1000*pInfo->outputLatency));
 
-	InitializeMixer(FramesPerBuffer * NumChannels);
+	// Initialize Mixer
+	m_Mixer.Initialize(m_StreamFormat.m_SampleRate, m_StreamFormat.m_NumChannels);
+	m_MixVolume = 2;
 
+	// Start stream
 	Pa_StartStream(m_pStream);
-	m_Started = true;
 
 	return true;
 }
@@ -148,20 +94,16 @@ bool CAudioKit_PortAudio::Initialize(int SampleRate, int NumChannels, int Buffer
 // Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioKit_PortAudio::Finalize()
+bool NAudioKit::Finalize()
 {
-	if (m_Started == false)
-		return false;
-
 	m_pModule = 0x0;
-	m_Started = false;
 
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
 	Pa_Terminate();
 
-	m_MixerChunks.DeleteAndClear();
 	m_MixBuffer.Clear();
+	m_MixerChunks.DeleteAndClear();
 
 	return true;
 }

@@ -4,9 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
+#include <glfw/include/GL/glfw.h>
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
-#include <framework/opengl/glew/glew.h>
 #include "graphics.h"
 #include "image.h"
 
@@ -126,36 +127,19 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 	m_StencilBufferBits = StencilBits;
 	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
 
-	/*
-	g_pFooDevice = NFoo::N3D::Create3DDevice();
+	glfwInit();
 
-	NFoo::N3D::CMode DisplayMode;
-	DisplayMode.Set(NFoo::N3D::CMode::EWidth,		NFoo::N3D::CMode::EType_Specified, Width);
-	DisplayMode.Set(NFoo::N3D::CMode::EHeight,		NFoo::N3D::CMode::EType_Specified, Height);
-	DisplayMode.Set(NFoo::N3D::CMode::EColorBits,	NFoo::N3D::CMode::EType_Specified, ColorBits);
-	DisplayMode.Set(NFoo::N3D::CMode::EDepthBits,	NFoo::N3D::CMode::EType_Specified, DepthBits);
-	DisplayMode.Set(NFoo::N3D::CMode::EStencilBits, NFoo::N3D::CMode::EType_Specified, StencilBits);
-	DisplayMode.Set(NFoo::N3D::CMode::EFullscreen,	NFoo::N3D::CMode::EType_Specified, Flags & FLAG_FULLSCREEN);
-
-	if (!g_pFooDevice->Init(DisplayMode))
-	{
-		SafeDelete(g_pFooDevice);
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, GLFW_WINDOW))
 		return false;
-	}
-	*/
+
+	glfwSetWindowTitle("Uncreation");
+
+	if (glewInit() != GLEW_OK)
+		return false;
 
 	CheckError();
 
-	if (glewInit() != GLEW_OK)
-	{
-//		SafeDelete(g_pFooDevice);
-		return false;
-	}
-
 	// Init OpenGL States
-	glActiveTextureARB(GL_TEXTURE0);
-	glClientActiveTextureARB(GL_TEXTURE0);
-
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
 	glClearStencil(0);
@@ -166,6 +150,7 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	glDepthFunc(GL_LESS);
 	glCullFace(GL_BACK);
 	glFrontFace(GL_CCW);
@@ -185,6 +170,8 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 
 	glColor4ub(255, 255, 255, 255);
 	glLoadIdentity();
+	glActiveTextureARB(GL_TEXTURE0);
+	glClientActiveTextureARB(GL_TEXTURE0);
 	glEnableClientState(GL_VERTEX_ARRAY);
 
 	glViewport(0, 0, Width, Height);
@@ -200,13 +187,7 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 // ----------------------------------------------------------------
 bool NGraphics::CContext::Destroy()
 {
-	/*
-	if (g_pFooDevice)
-	{
-		g_pFooDevice->Shutdown();
-		g_pFooDevice = 0x0;
-	}
-	*/
+	glfwTerminate();
 
 	return true;
 }
@@ -236,7 +217,7 @@ void NGraphics::CContext::DumpStates()
 // ----------------------------------------------------------------
 void NGraphics::CContext::SwapBuffers()
 {
-//	g_pFooDevice->SwapBuffers();
+	glfwSwapBuffers();
 }
 
 // ----------------------------------------------------------------
@@ -271,12 +252,12 @@ void NGraphics::Flush()
 	glFlush();
 }
 
-#ifdef FOO_MODE_DEBUG
+#ifdef CONF_DEBUG
 // ----------------------------------------------------------------
-// Name:		CheckErrorInternal
+// Name:		CheckErrorImpl
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphics::CheckErrorInternal(const int8 *pFile, int Line)
+bool NGraphics::CheckErrorImpl(const char *pFile, int Line)
 {
 	int Error;
 
@@ -731,11 +712,9 @@ void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)	{ glSelectBuffer(
 int  NGraphics::EndSelection()									{ glPopName(); return glRenderMode(GL_RENDER); }
 void NGraphics::LoadName(int n)									{ glLoadName(n); }
 
-/*
 #include "texture.cpp"
 #include "animatedtexture.cpp"
 #include "framebuffer.cpp"
 #include "occlusionquery.cpp"
 #include "vertexarray.cpp"
 #include "shader.cpp"
-*/

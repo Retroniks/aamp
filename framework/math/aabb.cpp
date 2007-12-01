@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/vertexarray.h>
+#include <framework/graphics/vertexarray.h>
 #include "convexpolygon.h"
 #include "triangle.h"
 #include "sphere.h"

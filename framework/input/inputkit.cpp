@@ -4,42 +4,65 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
+#include <glfw/include/GL/glfw.h>
+#include <framework/base/vector.h>
 #include "inputkit.h"
 
 using namespace NFramework;
 
-CInputKit* CInputKit::ms_pInstance = 0x0;
+namespace
+{
+	TVector<NInputKit::CController*> g_Controllers;
+}
 
-int CInputKit::CMouse::GetMovementX()						const	{ return m_MovementX; }
-int CInputKit::CMouse::GetMovementY()						const	{ return m_MovementY; }
-bool CInputKit::CMouse::IsButtonDown(uint8 Button)			const	{ return false;/*NFoo::CInput::GetMouse().IsButtonPressed(Button);*/ }
-bool CInputKit::CMouse::IsButtonPressed(uint8 Button)		const	{ return (m_aButtonFlags[Button] & 1) != 0; }
-bool CInputKit::CMouse::IsButtonReleased(uint8 Button)		const	{ return (m_aButtonFlags[Button] & 2) != 0; }
-bool CInputKit::CMouse::HasMoved()							const	{ return m_MovementX != 0 || m_MovementY != 0; }
+// ----------------------------------------------------------------
+// Mouse
+// ----------------------------------------------------------------
+int NInputKit::CMouseController::GetMovementX()							const	{ return m_MovementX; }
+int NInputKit::CMouseController::GetMovementY()							const	{ return m_MovementY; }
+bool NInputKit::CMouseController::IsButtonDown(uint8 Button)			const	{ return false;/*NFoo::CInput::GetMouse().IsButtonPressed(Button);*/ }
+bool NInputKit::CMouseController::IsButtonPressed(uint8 Button)			const	{ return (m_aButtonFlags[Button] & 1) != 0; }
+bool NInputKit::CMouseController::IsButtonReleased(uint8 Button)		const	{ return (m_aButtonFlags[Button] & 2) != 0; }
+bool NInputKit::CMouseController::HasMoved()							const	{ return m_MovementX != 0 || m_MovementY != 0; }
 
-bool CInputKit::CKeyboard::IsKeyDown(uint8 Key)				const	{ return false;/*NFoo::CInput::GetKeyboard().IsButtonPressed(Key);*/ }
-bool CInputKit::CKeyboard::IsKeyPressed(uint8 Key)			const	{ return (m_aKeyFlags[Key] & 1) != 0; }
-bool CInputKit::CKeyboard::IsKeyReleased(uint8 Key)			const	{ return (m_aKeyFlags[Key] & 2) != 0; }
-bool CInputKit::CKeyboard::IsAsciiKeyPressed(uint8 Key)		const	{ return (m_aKeyFlags[Key] & 4) != 0; }
-bool CInputKit::CKeyboard::IsAsciiKeyReleased(uint8 Key)	const	{ return (m_aKeyFlags[Key] & 8) != 0; }
+void NFramework::NInputKit::CMouseController::Update()
+{
+
+}
+
+// ----------------------------------------------------------------
+// Keyboard
+// ----------------------------------------------------------------
+bool NInputKit::CKeyboardController::IsKeyDown(uint8 Key)				const	{ return false;/*NFoo::CInput::GetKeyboard().IsButtonPressed(Key);*/ }
+bool NInputKit::CKeyboardController::IsKeyPressed(uint8 Key)			const	{ return (m_aKeyFlags[Key] & 1) != 0; }
+bool NInputKit::CKeyboardController::IsKeyReleased(uint8 Key)			const	{ return (m_aKeyFlags[Key] & 2) != 0; }
+bool NInputKit::CKeyboardController::IsAsciiKeyPressed(uint8 Key)		const	{ return (m_aKeyFlags[Key] & 4) != 0; }
+bool NInputKit::CKeyboardController::IsAsciiKeyReleased(uint8 Key)		const	{ return (m_aKeyFlags[Key] & 8) != 0; }
+
+void NFramework::NInputKit::CKeyboardController::Update()
+{
+	for (int i = 0; i < 256; i++)
+	{
+		m_aKeyFlags[i] = glfwGetKey(i) ? 0xFFFFFFFF : 0;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		~CController
+// Description: None
+// ----------------------------------------------------------------
+NFramework::NInputKit::CController::~CController()
+{
+	RemoveController(this);
+}
 
 // ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CInputKit::Initialize()
+bool NInputKit::Initialize()
 {
-	/*
-	NFoo::CInput::InitDevice(NFoo::CInput::EDevice_Mouse);
-	NFoo::CInput::InitDevice(NFoo::CInput::EDevice_Keyboard);
-	NFoo::CInput::GetMouse().ResetAxis();
-	NFoo::CInput::GetMouse().UseEvents(true);
-	NFoo::CInput::GetKeyboard().UseEvents(true);
-	*/
-
-//	m_RepeatKey = 0;
-	m_Started = true;
+	glfwPollEvents();
 
 	return true;
 }
@@ -48,13 +71,8 @@ bool CInputKit::Initialize()
 // Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-bool CInputKit::Finalize()
+bool NInputKit::Finalize()
 {
-	if (!m_Started)
-		return false;
-
-	m_Started = false;
-
 	return true;
 }
 
@@ -62,8 +80,11 @@ bool CInputKit::Finalize()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CInputKit::Update()
+void NInputKit::Update()
 {
+	for (int i = 0;  i < g_Controllers.GetLength(); i++)
+		g_Controllers[i]->Update();
+
 	/*
 	// Keyboard
 	NFoo::MemorySet(m_pFooKeyboard->m_aKeyFlags, 0, 256);
@@ -114,4 +135,23 @@ void CInputKit::Update()
 	m_pFooMouse->m_MovementY = NFoo::CInput::GetMouse().MovementY();
 	NFoo::CInput::GetMouse().ResetAxis();
 	*/
+}
+
+// ----------------------------------------------------------------
+// Name:		AddController
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NInputKit::AddController(CController *pController)
+{
+	pController->Update();
+	g_Controllers.InsertLast(pController);
+}
+
+// ----------------------------------------------------------------
+// Name:		RemoveController
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NInputKit::RemoveController(CController *pController)
+{
+	g_Controllers.EraseElement(pController);
 }

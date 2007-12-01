@@ -13,6 +13,7 @@
 #include "player.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -66,7 +67,7 @@ void CModulePlayer::AllocateTracks()
 			m_Tracks[i] = new CFastTracker2Track;
 #endif
 
-		Assert(m_Tracks[i]);
+		Assert(m_Tracks[i] != 0x0);
 	}
 }
 
@@ -88,7 +89,7 @@ void CModulePlayer::AllocateInternalChannels()
 {
 	ReleaseInternalChannels();
 
-	m_pMixerVoices = CAudioKit::GetInstance().AllocateVoices(m_NumTracks);
+	m_pMixerVoices = NAudioKit::AllocateVoices(m_NumTracks);
 }
 
 // ----------------------------------------------------------------
@@ -97,9 +98,9 @@ void CModulePlayer::AllocateInternalChannels()
 // ----------------------------------------------------------------
 void CModulePlayer::ReleaseInternalChannels()
 {
-	if (CAudioKit::IsCreated() && m_pMixerVoices)
+	if (m_pMixerVoices)
 	{
-		CAudioKit::GetInstance().ReleaseVoices(m_pMixerVoices);
+		NAudioKit::ReleaseVoices(m_pMixerVoices);
 		m_pMixerVoices = 0x0;
 	}
 }
@@ -140,7 +141,7 @@ void CModulePlayer::Start(CModule &rModule, bool Looped)
 
 		m_Playing = true;
 
-		CAudioKit::GetInstance().AttachModule(this);
+		NAudioKit::AttachModule(this);
 	}
 }
 
@@ -154,7 +155,7 @@ void CModulePlayer::Stop()
 	
 	if (m_pMixerVoices)
 	{
-		CAudioKit::GetInstance().AttachModule(0x0);
+		NAudioKit::AttachModule(0x0);
 
 		for (int i = 0; i < m_NumTracks; i++)
 			m_Tracks[i]->StopSample();

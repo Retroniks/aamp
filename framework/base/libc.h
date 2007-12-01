@@ -21,6 +21,8 @@ namespace NFramework
 	fp32	ArcCos(fp32);
 	fp32	ArcTan(fp32);
 	fp32	Sqrt(fp32);
+	fp32	Log2(fp32);
+	fp32	Log10(fp32);
 
 	void	StringCopy(char *pDest, const char *pSrc);
 	void	StringCopy(char *pDest, const char *pSrc, int Max);

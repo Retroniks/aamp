@@ -1,3 +1,4 @@
+#ifdef APA
 // ----------------------------------------------------------------
 // File: vertexarray.cpp
 //
@@ -147,3 +148,4 @@ void CVertexArray::SetVertexArray(const fp32 *pData, int Components, int Count)
 	m_VertexComponents = Components;
 	m_pVertexArray = pData;
 }
+#endif

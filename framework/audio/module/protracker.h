@@ -11,6 +11,7 @@
 #include "track.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ProTracker
 class CProTrackerTrack : public CTrack
@@ -765,7 +766,7 @@ private:
 	uint8	m_TremoloDepth;
 	uint8	m_TremoloPosition;
 	uint8	m_WaveControl;
-	int32	m_SampleOffset;
+	uint32	m_SampleOffset;
 };
 
 #endif
