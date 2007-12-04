@@ -26,7 +26,7 @@ typedef float					fp32;
 typedef double					fp64;
 
 // Debug
-#ifdef CONF_DEBUG
+#ifndef CONF_FINAL
 	void AssertImpl(const char *pStatementString, bool StatementValue);
 	#define Assert(b) AssertImpl(#b, b)
 #else

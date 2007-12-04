@@ -4,15 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cstdio>
-#include <foo/base/memory.h>
 #include <framework/base/log.h>
-#include <framework/utils/vorbis/vorbisfile.h>
+//#include <framework/utils/vorbis/vorbisfile.h>
 #include <framework/audio/mixer/mixer.h>
 #include "sample.h"
 #include "wav.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -41,7 +40,7 @@ CStreamSample::~CStreamSample()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CStreamSample::Load(NFoo::CInputStream &rStream)
+bool CStreamSample::Load(CInputStream &rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -118,7 +117,7 @@ void CStreamSample::FillFirstHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
+			MemFill(m_pTempBuffer, 0, m_BufferFillBytes);
 			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 
@@ -137,7 +136,7 @@ void CStreamSample::FillFirstHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			NFoo::MemorySet(pBuffer + BytesRead, 0, 2 * m_BufferFillBytes - BytesRead);
+			MemFill(pBuffer + BytesRead, 0, 2 * m_BufferFillBytes - BytesRead);
 			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 	}
@@ -156,7 +155,7 @@ void CStreamSample::FillSecondHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			NFoo::MemorySet(m_pTempBuffer, 0, m_BufferFillBytes);
+			MemFill(m_pTempBuffer, 0, m_BufferFillBytes);
 			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 
@@ -177,7 +176,7 @@ void CStreamSample::FillSecondHalf()
 		if (BytesRead < m_BufferFillBytes)
 		{
 			// End of sample. Fill with zeros and disable looping
-			NFoo::MemorySet(pBuffer + BytesRead, 0, m_BufferFillBytes - BytesRead);
+			MemFill(pBuffer + BytesRead, 0, m_BufferFillBytes - BytesRead);
 			m_pVoice->SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
 		}
 	}

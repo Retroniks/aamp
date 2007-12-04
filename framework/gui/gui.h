@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI
 #define FRAMEWORK_GUI
 
-#include <framework/func/string.h>
+#include <framework/base/string.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 #include "skin.h"

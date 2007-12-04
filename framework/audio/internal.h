@@ -14,12 +14,12 @@ namespace NFramework { namespace NAudioKit
 	class CMixerEffect;
 	class CMixerChunk;
 
-	extern uint8					m_MixVolume;
-	extern TStaticVector<int32>		m_MixBuffer;
-	extern TVector<CMixerChunk*>	m_MixerChunks;
-	extern CStreamFormat			m_StreamFormat;
-	extern CMusicPlayer*			m_pModule;
+	extern uint8					g_MixVolume;
+	extern TStaticVector<int32>		g_MixBuffer;
+	extern TVector<CMixerChunk*>	g_MixerChunks;
+	extern CStreamFormat			g_StreamFormat;
+	extern CMusicPlayer*			g_pMusicPlayer;
 #ifdef ENABLE_DSP_EFFECTS
-	extern CMixerEffect*			m_pEffect;
+	extern CMixerEffect*			g_pGlobalPostEffect;
 #endif
 } }

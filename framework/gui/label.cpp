@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/opengl.h>
+#include <framework/graphics/graphics.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -13,7 +13,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLabel::CLabel(const int8 *pText, int x, int y)
+CLabel::CLabel(const char *pText, int x, int y)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -26,7 +26,7 @@ CLabel::CLabel(const int8 *pText, int x, int y)
 // ----------------------------------------------------------------
 void CLabel::DrawText(const CSkin &Skin)
 {
-	NOpenGL::SetColor(m_TextColor);
+	NGraphics::SetColor(m_TextColor);
 
 	Skin.GetFont().Print(m_Position.x, m_Position.y, m_pText);
 }

@@ -9,3 +9,4 @@
 #include "sample.h"
 
 using namespace NFramework;
+using namespace NAudioKit;

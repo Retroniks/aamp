@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/func/string.h>
-#include <framework/opengl/opengl.h>
+#include <framework/base/string.h>
+#include <framework/graphics/graphics.h>
 #include "components.h"
 #include "skin.h"
 
@@ -62,11 +62,11 @@ void CListView::Draw(const CSkin &Skin)
 		int x = m_Position.x + EdgeSize;
 		int y = m_Position.y + EdgeSize;
 
-		NOpenGL::SetColor(m_pComponent->GetParam(0), m_pComponent->GetParam(1), m_pComponent->GetParam(2));
-		NOpenGL::SetTextureRect(false);
-		NOpenGL::QuickDrawRect(x, y, x+w, y+h); 
-		NOpenGL::SetTextureRect(true);
-		NOpenGL::SetColor(255, 255, 255);
+		NGraphics::SetColor(m_pComponent->GetParam(0), m_pComponent->GetParam(1), m_pComponent->GetParam(2));
+		NGraphics::SetTextureRect(false);
+		NGraphics::QuickDrawRect(x, y, x+w, y+h); 
+		NGraphics::SetTextureRect(true);
+		NGraphics::SetColor(255, 255, 255);
 	}
 }
 
@@ -82,20 +82,20 @@ void CListView::DrawText(const CSkin &Skin)
 	int x = m_Position.x + 4;
 	int y = m_Position.y + 4;
 
-	NOpenGL::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
+	NGraphics::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
 
-	NOpenGL::SetColor(0, 0, 0);
+	NGraphics::SetColor(0, 0, 0);
 
 	for (int i = m_pScroll->GetCurValue(); i < m_Items.GetLength(); i++)
 	{
 		if (i == m_SelectedItem)
 		{
-			NOpenGL::SetColor(127, 177, 216);
-			NOpenGL::SetTextureRect(false);
-			NOpenGL::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
-			NOpenGL::SetTextureRect(true);
+			NGraphics::SetColor(127, 177, 216);
+			NGraphics::SetTextureRect(false);
+			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
+			NGraphics::SetTextureRect(true);
 
-			NOpenGL::SetColor(0, 0, 0);
+			NGraphics::SetColor(0, 0, 0);
 			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
 		}
 		else
@@ -107,7 +107,7 @@ void CListView::DrawText(const CSkin &Skin)
 			break;
 	}
 
-	NOpenGL::DisableScissorTest();
+	NGraphics::DisableScissorTest();
 }
 
 // ----------------------------------------------------------------

@@ -9,13 +9,13 @@
 
 namespace NFramework { namespace NAudioKit
 {
-	uint8					m_MixVolume;
-	TStaticVector<int32>	m_MixBuffer;
-	TVector<CMixerChunk*>	m_MixerChunks;
-	CStreamFormat			m_StreamFormat;
-	CMusicPlayer*			m_pModule;
+	uint8					g_MixVolume;
+	TStaticVector<int32>	g_MixBuffer;
+	TVector<CMixerChunk*>	g_MixerChunks;
+	CStreamFormat			g_StreamFormat;
+	CMusicPlayer*			g_pMusicPlayer;
 #ifdef ENABLE_DSP_EFFECTS
-	CMixerEffect*			m_pEffect;
+	CMixerEffect*			g_pGlobalPostEffect;
 #endif
 } }
 
@@ -29,7 +29,7 @@ NFramework::NAudioKit::CMixerChunk* NFramework::NAudioKit::AllocateVoices(int n)
 {
 	CMixerChunk *pChunk = new CMixerChunk(n);
 
-	m_MixerChunks.InsertLast(pChunk);
+	g_MixerChunks.InsertLast(pChunk);
 
 	return pChunk;
 }
@@ -40,12 +40,12 @@ NFramework::NAudioKit::CMixerChunk* NFramework::NAudioKit::AllocateVoices(int n)
 // ----------------------------------------------------------------
 bool NFramework::NAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
 {
-	int i = m_MixerChunks.Find(pMixerChunk);
+	int i = g_MixerChunks.Find(pMixerChunk);
 
 	if (i > -1)
 	{
-		SafeDelete(m_MixerChunks[i]);
-		m_MixerChunks.EraseByIndex(i);
+		SafeDelete(g_MixerChunks[i]);
+		g_MixerChunks.EraseByIndex(i);
 
 		return true;
 	}
@@ -60,9 +60,9 @@ bool NFramework::NAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
 void NFramework::NAudioKit::AttachModule(CMusicPlayer *pModule)
 {
 	if (pModule && pModule->IsReady())
-		m_pModule = pModule;
+		g_pMusicPlayer = pModule;
 	else
-		m_pModule = 0x0;
+		g_pMusicPlayer = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -71,7 +71,7 @@ void NFramework::NAudioKit::AttachModule(CMusicPlayer *pModule)
 // ----------------------------------------------------------------
 void NFramework::NAudioKit::SetMixVolume(int Bits)
 {
-	m_MixVolume = Bits;
+	g_MixVolume = Bits;
 }
 
 // ----------------------------------------------------------------
@@ -81,7 +81,7 @@ void NFramework::NAudioKit::SetMixVolume(int Bits)
 void NFramework::NAudioKit::SetPostEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
-	m_pEffect = pEffect;
+	g_pGlobalPostEffect = pEffect;
 #endif
 }
 
@@ -92,7 +92,7 @@ void NFramework::NAudioKit::SetPostEffect(CMixerEffect *pEffect)
 bool NFramework::NAudioKit::HasPostEffect()
 {
 #ifdef ENABLE_DSP_EFFECTS
-	return m_pEffect != 0x0;
+	return g_pGlobalPostEffect != 0x0;
 #endif
 
 	return false;
@@ -104,7 +104,7 @@ bool NFramework::NAudioKit::HasPostEffect()
 // ----------------------------------------------------------------
 const NFramework::NAudioKit::CStreamFormat& NFramework::NAudioKit::GetFormat()
 {
-	return m_StreamFormat;
+	return g_StreamFormat;
 }
 
 // ----------------------------------------------------------------
@@ -113,7 +113,7 @@ const NFramework::NAudioKit::CStreamFormat& NFramework::NAudioKit::GetFormat()
 // ----------------------------------------------------------------
 int NFramework::NAudioKit::GetFramesFromTime(int ms)
 {
-	return m_StreamFormat.m_SampleRate * ms / 1000;
+	return g_StreamFormat.m_SampleRate * ms / 1000;
 }
 
 // ----------------------------------------------------------------
@@ -124,9 +124,9 @@ int NFramework::NAudioKit::GetNumVoices()
 {
 	int n = 0;
 
-	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
-		for (int j = 0; j < m_MixerChunks[i]->GetNumVoices(); j++)
-			if (m_MixerChunks[i]->GetVoice(j).IsEnabled())
+	for (int i = 0; i < g_MixerChunks.GetLength(); i++)
+		for (int j = 0; j < g_MixerChunks[i]->GetNumVoices(); j++)
+			if (g_MixerChunks[i]->GetVoice(j).IsEnabled())
 				n++;
 
 	return n;

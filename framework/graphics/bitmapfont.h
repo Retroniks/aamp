@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/string.h>
-#include <framework/opengl/texture.h>
+#include "texture.h"
 
 namespace NFramework
 {

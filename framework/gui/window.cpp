@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/func/string.h>
-#include <framework/opengl/opengl.h>
+#include <framework/base/string.h>
+#include <framework/graphics/graphics.h>
 #include "components.h"
 #include "skin.h"
 

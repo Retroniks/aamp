@@ -5,8 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/log.h>
-#include <framework/func/smlfile.h>
-#include <framework/opengl/opengl.h>
+#include <framework/base/stream.h>
+#include <framework/base/propertyfile.h>
+#include <framework/graphics/graphics.h>
 #include "skin.h"
 
 using namespace NFramework;
@@ -33,7 +34,7 @@ CSkin::~CSkin()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CSkin::Load(NFoo::CInputStream &Stream)
+bool CSkin::Load(CInputStream &Stream)
 {
 	CSMLFile Skin;
 
@@ -173,7 +174,7 @@ bool CSkin::ReadComponents(const CSMLProperty &Components)
 // Name:		GetComponent
 // Description: None
 // ----------------------------------------------------------------
-CSkinComponent* CSkin::GetComponent(const int8 *pName) const
+CSkinComponent* CSkin::GetComponent(const char *pName) const
 {
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->GetName() == pName)
@@ -205,7 +206,7 @@ void CSkin::DrawComponent(const CSkinComponent *pComponent, int iSubComponent, c
 	int w = c.GetWidth();
 	int h = c.GetHeight();
 
-	NOpenGL::QuickDrawRect(Position.x, Position.y, Position.x + w, Position.y + h, c.u0, c.v0, c.u1, c.v1);
+	NGraphics::QuickDrawRect(Position.x, Position.y, Position.x + w, Position.y + h, c.u0, c.v0, c.u1, c.v1);
 }
 
 // ----------------------------------------------------------------
@@ -236,8 +237,8 @@ void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubCompon
 	// Start and end parts
 	if (cw)
 	{
-		NOpenGL::QuickDrawRect(x, y, x + cw, y + h, c.u0, c.v0, c.u0 + cw, c.v1);
-		NOpenGL::QuickDrawRect(x + w - cw, y, x + w, y + h, c.u1 - cw, c.v0, c.u1, c.v1);
+		NGraphics::QuickDrawRect(x, y, x + cw, y + h, c.u0, c.v0, c.u0 + cw, c.v1);
+		NGraphics::QuickDrawRect(x + w - cw, y, x + w, y + h, c.u1 - cw, c.v0, c.u1, c.v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
@@ -248,7 +249,7 @@ void CSkin::DrawTiledComponentH(const CSkinComponent *pComponent, int iSubCompon
 	{
 		int BlockSize = Min(16, Left);
 
-		NOpenGL::QuickDrawRect(Start, y, Start + BlockSize, y + h, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v1);
+		NGraphics::QuickDrawRect(Start, y, Start + BlockSize, y + h, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v1);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -283,8 +284,8 @@ void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubCompon
 	// Start and end parts
 	if (ch)
 	{
-		NOpenGL::QuickDrawRect(x, y, x + w, y + ch, c.u0, c.v0, c.u1, c.v0 + ch);
-		NOpenGL::QuickDrawRect(x, y + h - ch, x + w, y + h, c.u0, c.v1 - ch, c.u1, c.v1);
+		NGraphics::QuickDrawRect(x, y, x + w, y + ch, c.u0, c.v0, c.u1, c.v0 + ch);
+		NGraphics::QuickDrawRect(x, y + h - ch, x + w, y + h, c.u0, c.v1 - ch, c.u1, c.v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
@@ -295,7 +296,7 @@ void CSkin::DrawTiledComponentV(const CSkinComponent *pComponent, int iSubCompon
 	{
 		int BlockSize = Min(16, Left);
 
-		NOpenGL::QuickDrawRect(x, Start, x + w, Start + BlockSize, c.u0, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
+		NGraphics::QuickDrawRect(x, Start, x + w, Start + BlockSize, c.u0, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -323,11 +324,11 @@ void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubCompone
 	// Start and end parts
 	if (cw && ch)
 	{
-		NOpenGL::QuickDrawRect(x, y, x + cw, y + ch, c.u0, c.v0, c.u0 + cw, c.v0 + ch);
-		NOpenGL::QuickDrawRect(x + w - cw, y, x + w, y + ch, c.u1 - cw, c.v0, c.u1, c.v0 + ch);
+		NGraphics::QuickDrawRect(x, y, x + cw, y + ch, c.u0, c.v0, c.u0 + cw, c.v0 + ch);
+		NGraphics::QuickDrawRect(x + w - cw, y, x + w, y + ch, c.u1 - cw, c.v0, c.u1, c.v0 + ch);
 
-		NOpenGL::QuickDrawRect(x, y + h - ch, x + cw, y + h, c.u0, c.v1 - ch, c.u0 + cw, c.v1);
-		NOpenGL::QuickDrawRect(x + w - cw, y + h - ch, x + w, y + h, c.u1 - cw, c.v1 - ch, c.u1, c.v1);
+		NGraphics::QuickDrawRect(x, y + h - ch, x + cw, y + h, c.u0, c.v1 - ch, c.u0 + cw, c.v1);
+		NGraphics::QuickDrawRect(x + w - cw, y + h - ch, x + w, y + h, c.u1 - cw, c.v1 - ch, c.u1, c.v1);
 	}
 
 	// Horizontal tile
@@ -340,8 +341,8 @@ void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubCompone
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			NOpenGL::QuickDrawRect(Start, y, Start + BlockSize, y + ch, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v0 + ch);
-			NOpenGL::QuickDrawRect(Start, y + h - ch, Start + BlockSize, y + h, c.u0 + cw, c.v1 - ch, c.u0 + cw + BlockSize, c.v1);
+			NGraphics::QuickDrawRect(Start, y, Start + BlockSize, y + ch, c.u0 + cw, c.v0, c.u0 + cw + BlockSize, c.v0 + ch);
+			NGraphics::QuickDrawRect(Start, y + h - ch, Start + BlockSize, y + h, c.u0 + cw, c.v1 - ch, c.u0 + cw + BlockSize, c.v1);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -358,8 +359,8 @@ void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubCompone
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			NOpenGL::QuickDrawRect(x, Start, x + cw, Start + BlockSize, c.u0, c.v0 + ch, c.u0 + cw, c.v0 + ch + BlockSize);
-			NOpenGL::QuickDrawRect(x + w - cw, Start, x + w, Start + BlockSize, c.u1 - cw, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
+			NGraphics::QuickDrawRect(x, Start, x + cw, Start + BlockSize, c.u0, c.v0 + ch, c.u0 + cw, c.v0 + ch + BlockSize);
+			NGraphics::QuickDrawRect(x + w - cw, Start, x + w, Start + BlockSize, c.u1 - cw, c.v0 + ch, c.u1, c.v0 + ch + BlockSize);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -368,7 +369,7 @@ void CSkin::DrawTiledComponent(const CSkinComponent *pComponent, int iSubCompone
 
 	// Central part
 	{
-		NOpenGL::QuickDrawRect(	x + cw, y + ch, x + w - cw, y + h - ch,
+		NGraphics::QuickDrawRect(	x + cw, y + ch, x + w - cw, y + h - ch,
 								c.u0 + cw, c.v0 + ch, c.u1 - cw, c.v1 - ch);
 	}
 }

@@ -18,7 +18,7 @@ namespace NFramework
 	{
 	public:
 		CWindow();
-		CWindow(const int8 *pTitle, int x, int y, int w, int h);
+		CWindow(const char *pTitle, int x, int y, int w, int h);
 		virtual ~CWindow() { }
 
 		void		Prepare(const CSkin &);
@@ -43,7 +43,7 @@ namespace NFramework
 		bool		m_Movable : 1;
 		bool		m_Resizable : 1;
 		
-		const int8*	m_pTitle;
+		const char*	m_pTitle;
 	};
 
 	//
@@ -52,12 +52,12 @@ namespace NFramework
 	class CLabel : public CGUI::CComponent
 	{
 	public:
-		CLabel(const int8 *pText, int x, int y);
+		CLabel(const char *pText, int x, int y);
 
 		void		DrawText(const CSkin &);
 
 	protected:
-		const int8*	m_pText;
+		const char*	m_pText;
 	};
 
 	//
@@ -67,7 +67,7 @@ namespace NFramework
 	{
 	public:
 		CButton();
-		CButton(const int8 *pText, int x, int y, int w);
+		CButton(const char *pText, int x, int y, int w);
 		virtual ~CButton() { }
 
 		void		Prepare(const CSkin &);
@@ -81,7 +81,7 @@ namespace NFramework
 		void		OnMouseLeave();
 
 		uint8		m_ButtonStatus;
-		const int8*	m_pText;
+		const char*	m_pText;
 	};
 
 	//
@@ -91,7 +91,7 @@ namespace NFramework
 	{
 	public:
 		CSwitchButton();
-		CSwitchButton(const int8 *pText, int x, int y, int w);
+		CSwitchButton(const char *pText, int x, int y, int w);
 
 		void	SetButtonState(int State) { m_ButtonStatus = State; }
 
@@ -130,7 +130,7 @@ namespace NFramework
 	{
 	public:
 		CLevelControl();
-		CLevelControl(const int8 *pText, int x, int y);
+		CLevelControl(const char *pText, int x, int y);
 
 		void		Prepare(const CSkin &);
 		void		Draw(const CSkin &);
@@ -151,7 +151,7 @@ namespace NFramework
 		int16		m_CurValue;
 
 		uint8		m_ButtonStatus;
-		const int8*	m_pText;
+		const char*	m_pText;
 	};
 
 	//

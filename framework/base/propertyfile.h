@@ -1,15 +1,14 @@
 // ----------------------------------------------------------------
-// File: smlfile.h
+// File: propertyfile.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_SMLFILE
-#define FRAMEWORK_SMLFILE
+#ifndef FRAMEWORK_PROPERTYFILE
+#define FRAMEWORK_PROPERTYFILE
 
-#include <foo/func/filestream.h>
-#include <framework/func/vector.h>
-#include <framework/func/string.h>
+#include <framework/base/vector.h>
+#include <framework/base/string.h>
 #include <framework/math/vector3.h>
 
 /*
@@ -41,6 +40,7 @@ or
 namespace NFramework
 {
 	class CSMLFile;	
+	class CInputStream;
 
 	//
 	// Node
@@ -94,12 +94,12 @@ namespace NFramework
 		CSMLFile() : CSMLProperty("root") { }
 		~CSMLFile();
 
-		bool Read(NFoo::CInputStream &);
+		bool Read(CInputStream &);
 		bool Read(const CString &Filename);
 
 	private:
 		void ReportError(const CString &);
-		int GetToken(NFoo::CInputStream &, CString &);
+		int GetToken(CInputStream &, CString &);
 
 		uint32 m_CurrentLine;
 	};

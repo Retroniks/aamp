@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/input/inputkit.h>
-#include <framework/opengl/opengl.h>
+#include <framework/graphics/graphics.h>
 #include "skin.h"
 #include "gui.h"
 #include "components.h"
@@ -88,12 +88,12 @@ void CGUI::CComponent::DrawHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 	if (!m_Visible)
 		return;
 
-	NOpenGL::PushTransform();
-	NOpenGL::Translate(ScreenPosition);
+	NGraphics::PushTransform();
+	NGraphics::Translate(ScreenPosition);
 
 	Draw(Skin);
 
-	NOpenGL::PopTransform();
+	NGraphics::PopTransform();
 
 	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
 		m_ChildComponenets[i]->DrawHierarchy(Skin, ScreenPosition + m_Position);
@@ -108,12 +108,12 @@ void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition
 	if (!m_Visible)
 		return;
 
-	NOpenGL::PushTransform();
-	NOpenGL::Translate(ScreenPosition);
+	NGraphics::PushTransform();
+	NGraphics::Translate(ScreenPosition);
 
 	DrawText(Skin);
 
-	NOpenGL::PopTransform();
+	NGraphics::PopTransform();
 
 	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
 		m_ChildComponenets[i]->DrawTextHierarchy(Skin, ScreenPosition + m_Position);
@@ -155,7 +155,7 @@ bool CGUI::Initialize(CSkin &rSkin)
 
 	m_pSkin = &rSkin;
 	m_pMouseCursor = m_pSkin->GetComponent("mousecursor");
-	m_MousePosition = ivec2(NOpenGL::GetContext().GetWidth() / 2, NOpenGL::GetContext().GetHeight() / 2);
+	m_MousePosition = ivec2(NGraphics::GetContext()->GetWidth() / 2, NGraphics::GetContext()->GetHeight() / 2);
 
 	return true;
 }
@@ -189,8 +189,8 @@ void CGUI::LockComponent(CGUI::CComponent *pComponent)
 // ----------------------------------------------------------------
 void CGUI::Update()
 {
-	m_MouseDelta.x = CInputKit::GetInstance().GetMouse().GetMovementX();
-	m_MouseDelta.y = CInputKit::GetInstance().GetMouse().GetMovementY();
+//	m_MouseDelta.x = CInputKit::GetInstance().GetMouse().GetMovementX();
+//	m_MouseDelta.y = CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	if (!m_pLockedComponent)
 	{
@@ -240,6 +240,7 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 			pFocusedComponent->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
+		/*
 		const CInputKit::CMouse &Mouse = CInputKit::GetInstance().GetMouse();
 
 		// Mouse Down
@@ -257,6 +258,7 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 		// Mouse Move
 		if (pFocusedComponent->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
 			pFocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
+			*/
 	}
 
 	m_pFocusedComponent = pFocusedComponent;
@@ -270,6 +272,7 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 // ----------------------------------------------------------------
 void CGUI::UpdateLockedComponent()
 {
+	/*
 	if (CInputKit::GetInstance().GetMouse().HasMoved())
 		m_pLockedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 
@@ -278,6 +281,7 @@ void CGUI::UpdateLockedComponent()
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 0);
 	else if (CInputKit::GetInstance().GetMouse().IsButtonReleased(MB_RIGHT))
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 1);
+	*/
 }
 
 // ----------------------------------------------------------------
@@ -286,7 +290,7 @@ void CGUI::UpdateLockedComponent()
 // ----------------------------------------------------------------
 void CGUI::Draw()
 {
-	NOpenGL::SetColor(255, 255, 255);
+	NGraphics::SetColor(255, 255, 255);
 
 	m_pSkin->PerpareToDraw();
 
@@ -295,13 +299,13 @@ void CGUI::Draw()
 			m_Components[i]->DrawHierarchy(*m_pSkin);
 
 	m_pSkin->PerpareToPrint();
-	NOpenGL::SetColor(0, 0, 0);
+	NGraphics::SetColor(0, 0, 0);
 
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->m_Visible)
 			m_Components[i]->DrawTextHierarchy(*m_pSkin);
 
-	NOpenGL::SetColor(255, 255, 255);
+	NGraphics::SetColor(255, 255, 255);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
@@ -329,8 +333,8 @@ void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
 {
 	int w = 300;
 	int h = 100;
-	int x = (NOpenGL::GetContext().GetWidth() - w) / 2;
-	int y = (NOpenGL::GetContext().GetHeight() - h) / 2;
+	int x = (NGraphics::GetContext()->GetWidth() - w) / 2;
+	int y = (NGraphics::GetContext()->GetHeight() - h) / 2;
 
 	CWindow *pWindow = new CWindow(pCaption, x, y, w, h);
 	CButton *pOK = new CButton("Cancel", w - 65, h - 30, 50);

@@ -8,88 +8,114 @@
 #define FRAMEWORK_INPUTKIT
 
 #include <framework/base/base.h>
+#include <framework/base/vector.h>
 
 namespace NFramework
 {
-	enum
-	{
-		KEY_DELETE			= 0x2E,
-		KEY_INSERT			= 0x2D,
-		KEY_HOME			= 36,
-		KEY_END				= 35,
-		KEY_PAGEUP			= 33,
-		KEY_PAGEDOWN		= 34,
-
-		KEY_BACKSPACE		= 0x08,
-		KEY_TAB				= 0x09,
-		KEY_ENTER			= 0x0D,
-		KEY_SHIFT			= 0x10,
-		KEY_CONTROL			= 0x11,
-		KEY_ESCAPE			= 0x1B,
-		KEY_SPACE			= 0x20,
-
-		KEY_LSHIFT			= 0x10,
-		KEY_RSHIFT			= 0x10,
-		KEY_LCONTROL		= 0x11,
-		KEY_RCONTROL		= 0x11,
-		KEY_LMENU			= 0xA4,
-		KEY_RMENU			= 0xA5,
-
-		KEY_LSPECIAL		= 0x5B,
-		KEY_RSPECIAL		= 0x5C,
-
-		KEY_LEFT			= 0x25,
-		KEY_UP				= 0x26,
-		KEY_RIGHT			= 0x27,
-		KEY_DOWN			= 0x28,
-
-		KEY_PARAGRAPH		= 0xDC,
-
-		KEY_F1				= 0x70,
-		KEY_F2				= 0x71,
-		KEY_F3				= 0x72,
-		KEY_F4				= 0x73,
-		KEY_F5				= 0x74,
-		KEY_F6				= 0x75,
-		KEY_F7				= 0x76,
-		KEY_F8				= 0x77,
-		KEY_F9				= 0x78,
-		KEY_F10				= 0x79,
-		KEY_F11				= 0x7A,
-		KEY_F12				= 0x7B,
-
-		MB_LEFT				= 0x0,
-		MB_RIGHT,
-		MB_MIDDLE
-	};
-
-	//
-	// Input Kit
-	//
 	namespace NInputKit
 	{
+		enum
+		{
+			KEY_SPACE			= 0x20,
+			KEY_ESC				= 0x100 + 1,
+			KEY_F1,
+			KEY_F2,
+			KEY_F3,
+			KEY_F4,
+			KEY_F5,
+			KEY_F6,
+			KEY_F7,
+			KEY_F8,
+			KEY_F9,
+			KEY_F10,
+			KEY_F11,
+			KEY_F12,
+
+			KEY_UP				= 0x100 + 27,
+			KEY_DOWN,
+			KEY_LEFT,
+			KEY_RIGHT,
+			KEY_LSHIFT,
+			KEY_RSHIFT,
+			KEY_LCTRL,
+			KEY_RCTRL,
+			KEY_LALT,
+			KEY_RALT,
+			KEY_TAB,
+			KEY_ENTER,
+			KEY_BACKSPACE,
+			KEY_INSERT,
+			KEY_DELETE,
+			KEY_PAGEUP,
+			KEY_PAGEDOWN,
+			KEY_HOME,
+			KEY_END
+		};
+
+		// Abstract controller
 		class CController
 		{
 		public:
+			struct SEvent
+			{
+				enum EEventFlags
+				{
+					FLAG_PRESSED = 1,
+					FLAG_RELEASED = 2
+				};
+
+				int16		m_Key;
+				int8		m_Char;
+				int8		m_Flags;
+			};
+
+		public:
+			CController();
 			virtual ~CController();
-			virtual void Update() pure;
+			virtual void 	OnAdded()	{ }
+			virtual void 	OnRemoved()	{ }
+			virtual void 	Update()	{ }
+
+			bool			GetEvent(SEvent &rEvent);
+			void			EnableEvents();
+			void			DisableEvents();
+
+		protected:
+			void			AddEvent(int Key, int Char, SEvent::EEventFlags Flags);
+
+		private:
+			bool			m_UseEvents;
+			TVector<SEvent> m_Events;
 		};
 
 		// Mouse
 		class CMouseController : public CController
 		{
-		public:
-			int				GetMovementX()					const;
-			int				GetMovementY()					const;
-			bool			IsButtonDown(uint8 Button)		const;
-			bool			IsButtonPressed(uint8 Button)	const;
-			bool			IsButtonReleased(uint8 Button)	const;
-			bool			HasMoved()						const;
+			enum
+			{
+				MAX_BUTTONS		= 8,
+				FLAG_DOWN		= 1,
+				FLAG_PRESSED	= 2,
+				FLAG_RELEASED	= 4
+			};
 
+		public:
+			CMouseController();
+
+			int				GetMovementX()					const	{ return m_MovementX; }
+			int				GetMovementY()					const	{ return m_MovementY; }
+			bool			HasMoved()						const	{ return m_MovementX != 0 || m_MovementY != 0; }
+			bool			IsButtonDown(int Button)		const;
+			bool			IsButtonPressed(int Button)		const;
+			bool			IsButtonReleased(int Button)	const;
+
+			void			OnAdded();
 			void			Update();
 
 		private:
-			uint8			m_aButtonFlags[3];
+			uint8			m_ButtonFlags[MAX_BUTTONS];
+			int16			m_OldX;
+			int16			m_OldY;
 			int16			m_MovementX;
 			int16			m_MovementY;
 		};
@@ -97,17 +123,25 @@ namespace NFramework
 		// Keyboard
 		class CKeyboardController : public CController
 		{
+			enum
+			{
+				MAX_KEYS		= 0x100 + 62,
+				FLAG_DOWN		= 1,
+				FLAG_PRESSED	= 2,
+				FLAG_RELEASED	= 4
+			};
+
 		public:
-			bool			IsKeyDown(uint8 Key)			const;
-			bool			IsKeyPressed(uint8 Key)			const;
-			bool			IsKeyReleased(uint8 Key)		const;
-			bool			IsAsciiKeyPressed(uint8 Key)	const;
-			bool			IsAsciiKeyReleased(uint8 Key)	const;
+			CKeyboardController();
+
+			bool			IsKeyDown(int Key)			const;
+			bool			IsKeyPressed(int Key)		const;
+			bool			IsKeyReleased(int Key)		const;
 
 			void			Update();
 
 		private:
-			uint8			m_aKeyFlags[256];
+			uint8			m_KeyFlags[MAX_KEYS];
 		};
 
 		// Functions

@@ -19,9 +19,8 @@ using namespace NAudioKit;
 
 namespace
 {
-	int16*			pOutput;
-	PaStream*		m_pStream;
-	CMixer			m_Mixer;
+	PaStream*		g_pStream;
+	CMixer			g_Mixer;
 }
 
 // ----------------------------------------------------------------
@@ -30,9 +29,7 @@ namespace
 // ----------------------------------------------------------------
 static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
-	NAudioKit::MixerCallback(&m_Mixer, m_pModule, (int16 *)pOutputBuffer, Frames);
-
-	pOutput = (int16 *)pOutputBuffer;
+	NAudioKit::MixerCallback(&g_Mixer, g_pMusicPlayer, (int16 *)pOutputBuffer, Frames);
 
     return 0;
 }
@@ -43,9 +40,9 @@ static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned
 // ----------------------------------------------------------------
 bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 {
-	m_pModule = 0x0;
+	g_pMusicPlayer = 0x0;
 #ifdef ENABLE_DSP_EFFECTS
-	m_pEffect = 0x0;
+	g_pGlobalPostEffect = 0x0;
 #endif
 
 	CLog::Write("Initializing Audio Kit... ");
@@ -53,8 +50,8 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 	if (NumChannels != 1 && NumChannels != 2)
 		return false;
 
-	m_StreamFormat.m_SampleRate = SampleRate;
-	m_StreamFormat.m_NumChannels = NumChannels;
+	g_StreamFormat.m_SampleRate = SampleRate;
+	g_StreamFormat.m_NumChannels = NumChannels;
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -66,7 +63,7 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 	}
 
 	// Open Stream
-	Status = Pa_OpenDefaultStream(&m_pStream, 0, m_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
+	Status = Pa_OpenDefaultStream(&g_pStream, 0, g_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
 
 	if (Status != paNoError)
 	{
@@ -75,17 +72,17 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 	}
 
 	const PaHostApiInfo *pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
-	const PaStreamInfo* pInfo = Pa_GetStreamInfo(m_pStream);
+	const PaStreamInfo* pInfo = Pa_GetStreamInfo(g_pStream);
 
 	CLog::Write("OK\n");
 	CLog::Write("  %s, %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, SampleRate, NumChannels == 1 ? "Mono" : "Stereo", int(1000*pInfo->outputLatency));
 
 	// Initialize Mixer
-	m_Mixer.Initialize(m_StreamFormat.m_SampleRate, m_StreamFormat.m_NumChannels);
-	m_MixVolume = 2;
+	g_Mixer.Initialize(g_StreamFormat.m_SampleRate, g_StreamFormat.m_NumChannels);
+	g_MixVolume = 2;
 
 	// Start stream
-	Pa_StartStream(m_pStream);
+	Pa_StartStream(g_pStream);
 
 	return true;
 }
@@ -96,14 +93,13 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 // ----------------------------------------------------------------
 bool NAudioKit::Finalize()
 {
-	m_pModule = 0x0;
-
-	Pa_StopStream(m_pStream);
-	Pa_CloseStream(m_pStream);
+	Pa_StopStream(g_pStream);
+	Pa_CloseStream(g_pStream);
 	Pa_Terminate();
 
-	m_MixBuffer.Clear();
-	m_MixerChunks.DeleteAndClear();
+	g_MixBuffer.Clear();
+	g_MixerChunks.DeleteAndClear();
+	g_pMusicPlayer = 0x0;
 
 	return true;
 }

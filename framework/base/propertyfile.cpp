@@ -1,15 +1,15 @@
 // ----------------------------------------------------------------
-// File: smlfile.cpp
+// File: propertyfile.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/base.h>
-#include <foo/func/filestream.h>
 #include <framework/base/base.h>
+#include <framework/base/sys.h>
 #include <framework/base/log.h>
-#include <framework/func/stringio.h>
-#include "smlfile.h"
+#include <framework/base/file.h>
+#include <framework/base/stringio.h>
+#include "propertyfile.h"
 
 using namespace NFramework;
 
@@ -54,7 +54,7 @@ bool CSMLProperty::Equals(const char *pName, int Args) const
 // ----------------------------------------------------------------
 bool CSMLFile::Read(const CString &Filename)
 {
-	NFoo::CFileReader File(Filename.GetPointer());
+	CFileReader File(Filename.GetPointer());
 
 	return Read(File);
 }
@@ -63,13 +63,11 @@ bool CSMLFile::Read(const CString &Filename)
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CSMLFile::Read(NFoo::CInputStream &Stream)
+bool CSMLFile::Read(CInputStream &Stream)
 {
 	// Open
 	if (!Stream.IsReady())
 		return false;
-
-	NFoo::CBlockReader Reader = NFoo::CBlockReader(Stream);
 
 	TVector<CSMLProperty*> NodeStack;
 	CString TokenString;
@@ -82,7 +80,7 @@ bool CSMLFile::Read(NFoo::CInputStream &Stream)
 
 	m_CurrentLine = 1;
 
-	while ((Token = GetToken(Reader, TokenString)) != -1)
+	while ((Token = GetToken(Stream, TokenString)) != -1)
 	{
 		if (!(ExpectedTokens & Token))
 		{
@@ -150,7 +148,7 @@ void CSMLFile::ReportError(const CString &Msg)
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CSMLFile::GetToken(NFoo::CInputStream &Reader, CString &rString)
+int CSMLFile::GetToken(CInputStream &Reader, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
@@ -172,7 +170,7 @@ int CSMLFile::GetToken(NFoo::CInputStream &Reader, CString &rString)
 		// Read a new line?
 		while (Index >= Line.GetLength())
 		{
-			if (Reader.EndOfStream())
+			if (Reader.IsEOF())
 				return -1;
 
 			ReadLine(Reader, Line);
@@ -236,6 +234,6 @@ const CSMLProperty& CSMLProperty::FindProperty(const CString &Name) const
 		if (GetProperty(i).GetName() == n)
 			return GetProperty(i);
 
-	NFoo::DebugBreak();
+	Breakpoint();
 	return GetProperty(0);
 }

@@ -7,15 +7,15 @@
 #ifndef FRAMEWORK_AUDIO_WAV
 #define FRAMEWORK_AUDIO_WAV
 
-#include <foo/func/stream.h>
-#include <foo/base/string.h>
+#include <framework/base/libc.h>
+#include <framework/base/stream.h>
 
 struct SWavHeader
 {
-	int8		aRiffID[4];
+	char		aRiffID[4];
 	int32		RiffLength;
-	int8		aWaveID[4];
-	int8		aFmtID[4];
+	char		aWaveID[4];
+	char		aFmtID[4];
 	int32		FmtLength;
 	int16   	FormatTag;
 	int16		Channels;
@@ -23,11 +23,11 @@ struct SWavHeader
 	int32		AvgBytesPerSec;
 	int16		BlockAlign;
 	int16		FmtSpecific;
-	int8		aDataID[4];
+	char		aDataID[4];
 	uint32		DataLength;
 };
 
-static bool ReadWavHeader(NFoo::CInputStream &rStream, SWavHeader &rHeader)
+static bool ReadWavHeader(NFramework::CInputStream &rStream, SWavHeader &rHeader)
 {
 	rStream.Read(rHeader.aRiffID, 4);
 	rStream.ReadLE(rHeader.RiffLength);
@@ -43,9 +43,9 @@ static bool ReadWavHeader(NFoo::CInputStream &rStream, SWavHeader &rHeader)
 	rStream.Read(rHeader.aDataID, 4);
 	rStream.ReadLE(rHeader.DataLength);
 
-	if (NFoo::StringCompare(rHeader.aRiffID, "RIFF", 4) ||
-		NFoo::StringCompare(rHeader.aWaveID, "WAVE", 4) ||
-		NFoo::StringCompare(rHeader.aDataID, "data", 4) ||
+	if (NFramework::StringCompare(rHeader.aRiffID, "RIFF", 4) ||
+		NFramework::StringCompare(rHeader.aWaveID, "WAVE", 4) ||
+		NFramework::StringCompare(rHeader.aDataID, "data", 4) ||
 		!rHeader.aDataID || rHeader.FormatTag != 1)
 		return false;
 	

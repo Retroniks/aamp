@@ -170,7 +170,7 @@ CMixerVoice::CMixerVoice()
 	m_OutputSample = 0;
 
 #ifdef ENABLE_DSP_EFFECTS
-	m_pEffect	= 0x0;
+	g_pGlobalPostEffect	= 0x0;
 #endif
 
 #ifdef ENABLE_RAMPING
@@ -188,7 +188,7 @@ CMixerVoice::CMixerVoice()
 CMixerVoice::~CMixerVoice()
 {
 #ifdef ENABLE_DSP_EFFECTS	
-	SafeDelete(m_pEffect);
+	SafeDelete(g_pGlobalPostEffect);
 #endif
 }
 
@@ -216,12 +216,12 @@ void CMixerVoice::Enable()
 void CMixerVoice::Disable()
 {
 #ifdef ENABLE_DSP_EFFECTS
-	if (m_pEffect)
+	if (g_pGlobalPostEffect)
 	{
-		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
+		if (!g_pGlobalPostEffect->IsDone(m_Position >> FracBits, m_DataLength))
 			return;
 
-		m_pEffect->Reset();
+		g_pGlobalPostEffect->Reset();
 	}
 #endif
 
@@ -242,8 +242,8 @@ void CMixerVoice::ForceDisable()
 	m_Enabled = false;
 
 #ifdef ENABLE_DSP_EFFECTS
-	if (m_pEffect)
-		m_pEffect->Reset();
+	if (g_pGlobalPostEffect)
+		g_pGlobalPostEffect->Reset();
 #endif
 
 #ifdef ENABLE_RAMPING
@@ -326,7 +326,7 @@ void CMixerVoice::SetPan(int Pan)
 void CMixerVoice::SetEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
-	m_pEffect = pEffect;
+	g_pGlobalPostEffect = pEffect;
 #endif
 }
 
@@ -400,8 +400,8 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(Output, Output);
+		if (g_pGlobalPostEffect)
+			g_pGlobalPostEffect->Process(Output, Output);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
@@ -421,8 +421,8 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(Output, Output);
+		if (g_pGlobalPostEffect)
+			g_pGlobalPostEffect->Process(Output, Output);
 #else
 		SampleMonoData(Output, m_pData[0], m_Position);
 		Output = Output * m_Volume; // Apply Volume
@@ -471,8 +471,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (g_pGlobalPostEffect)
+			g_pGlobalPostEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
@@ -497,8 +497,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (g_pGlobalPostEffect)
+			g_pGlobalPostEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		int32 Data;
 		SampleMonoData(Data, m_pData[0], m_Position);
@@ -737,56 +737,56 @@ void NFramework::NAudioKit::MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer,
 		// Some Sample Rate -> BPM Conversion
 		Counter += Frames * pPlayer->GetBPM() << 1;
 
-		if (Counter >= m_StreamFormat.m_SampleRate * 5)
+		if (Counter >= g_StreamFormat.m_SampleRate * 5)
 		{
-			Counter -= m_StreamFormat.m_SampleRate * 5;
+			Counter -= g_StreamFormat.m_SampleRate * 5;
 			pPlayer->PlayTick();
 		}
 	}
 
-	int Samples = Frames * m_StreamFormat.m_NumChannels;
+	int Samples = Frames * g_StreamFormat.m_NumChannels;
 
-	if (m_MixBuffer.GetLength() < Samples)
-		m_MixBuffer.SetLength(Samples);
+	if (g_MixBuffer.GetLength() < Samples)
+		g_MixBuffer.SetLength(Samples);
 
-	int32 *pMixBuffer = m_MixBuffer.GetPointer();
+	int32 *pMixBuffer = g_MixBuffer.GetPointer();
 
 	// Make silence
 	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
 
 	// Mix voices
-	for (int i = 0; i < m_MixerChunks.GetLength(); i++)
+	for (int i = 0; i < g_MixerChunks.GetLength(); i++)
 	{
-		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, m_MixerChunks[i]->GetVoices(), m_MixerChunks[i]->GetNumVoices());
+		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, g_MixerChunks[i]->GetVoices(), g_MixerChunks[i]->GetNumVoices());
 	}
 
 	// Fill output buffer
 #ifdef ENABLE_DSP_EFFECTS
-	if (m_pEffect)
+	if (g_pGlobalPostEffect)
 	{
-		if (m_StreamFormat.m_NumChannels == 1)
+		if (g_StreamFormat.m_NumChannels == 1)
 		{
 			for (int i = 0; i < Samples; i++)
 			{
-				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
+				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, -0x8000, 0x7FFF));
 			}
 		}
 		else
 		{
 			for (int i = 0; i < Samples; i += 2)
 			{
-				m_pEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> m_MixVolume, -0x8000, 0x7FFF));
-				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> m_MixVolume, -0x8000, 0x7FFF));
+				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> g_MixVolume, -0x8000, 0x7FFF));
 			}
 		}
 	}
 	else
 		for (int i = 0; i < Samples; i++)
-			*pOutput++ = int16(Clamp(*pMixBuffer++ >> m_MixVolume, -0x8000, 0x7FFF));
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> g_MixVolume, -0x8000, 0x7FFF));
 #else
-	int MixVolume = m_MixVolume + VolumeBits;
+	int MixVolume = g_MixVolume + VolumeBits;
 
 	for (int i = 0; i < Samples; i++)
 		*pOutput++ = int16(Clamp(*pMixBuffer++ >> MixVolume, -0x8000, 0x7FFF));

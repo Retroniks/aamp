@@ -4,14 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cstdio>
-#include <foo/base/memory.h>
-#include <framework/utils/vorbis/vorbisfile.h>
+//#include <framework/utils/vorbis/vorbisfile.h>
 #include <framework/audio/mixer/mixer.h>
 #include "sample.h"
 #include "wav.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -97,7 +96,7 @@ void CMemorySample::Play(CMixerChunk *pMixerChunk, int Channel, uint8 Volume, in
 // Name:		LoadWAV
 // Description: None
 // ----------------------------------------------------------------
-bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
+bool CMemorySample::LoadWAV(CInputStream &rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -162,7 +161,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 		}
 		else
 		{
-			NFoo::MemoryCopy(m_pData[0], pData, Header.DataLength);
+			MemCopy(m_pData[0], pData, Header.DataLength);
 		}
 
 		SafeArrayDelete(pData);
@@ -181,6 +180,7 @@ bool CMemorySample::LoadWAV(NFoo::CInputStream &rStream)
 // ----------------------------------------------------------------
 bool CMemorySample::LoadOGG(const int8 *pFilename)
 {
+	/*
     FILE *pFile = fopen(pFilename, "rb");
 
 	if (!pFile)
@@ -227,7 +227,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 			break;
 		else if (Ret < 0)
 		{
-			NFoo::DebugBreak();
+			DebugBreak();
 			break;
 		}
 		else
@@ -246,7 +246,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 		}
 	}
 	else
-		NFoo::MemoryCopy(m_pData[0], pTempData, NumBytes);
+		MemoryCopy(m_pData[0], pTempData, NumBytes);
 
 	SafeArrayDelete(pTempData);
 
@@ -254,6 +254,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
     fclose(pFile);
 
 	DoPadding();
+	*/
 
 	return true;
 }

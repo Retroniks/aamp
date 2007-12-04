@@ -8,11 +8,13 @@
 #define FRAMEWORK_GUI_SKIN
 
 #include <framework/math/vector2.h>
-#include <framework/opengl/texture.h>
-#include <framework/func/bitmapfont.h>
+#include <framework/graphics/texture.h>
+#include <framework/graphics/bitmapfont.h>
 
 namespace NFramework
 {
+	class CInputStream;
+
 	//
 	// Skin Component
 	//
@@ -59,7 +61,7 @@ namespace NFramework
 		CSkin();
 		~CSkin();
 
-		bool					Load(NFoo::CInputStream &);
+		bool					Load(CInputStream &);
 
 		void					DrawComponent(const CSkinComponent *, int iSubComponent, int x, int y) const;
 		void					DrawComponent(const CSkinComponent *, int iSubComponent, const ivec2 &Position) const;
@@ -69,7 +71,7 @@ namespace NFramework
 		void					DrawTiledComponentH(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Width) const;
 		void					DrawTiledComponentV(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Height) const;
 
-		CSkinComponent*			GetComponent(const int8 *pName)								const;
+		CSkinComponent*			GetComponent(const char *pName)								const;
 		const CBitmapFont&		GetFont()													const	{ return m_Font; }
 		bool					IsLoaded()													const	{ return m_Loaded; }
 		void					PerpareToDraw()												const	{ m_Skin.Bind(); }

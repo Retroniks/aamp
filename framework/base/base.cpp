@@ -8,7 +8,7 @@
 #include "sys.h"
 #include "log.h"
 
-#ifdef CONF_DEBUG
+#ifndef CONF_FINAL
 
 // ----------------------------------------------------------------
 // Name:		AssertImpl

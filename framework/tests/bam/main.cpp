@@ -41,15 +41,19 @@ int main()
 	NGraphics::SetDepthTest(false);
 	NGraphics::SetTexture2D(true);
 
+	NInputKit::CMouseController Mouse;
 	NInputKit::CKeyboardController Keyboard;
+	NInputKit::CController::SEvent Event;
 	NInputKit::Initialize();
+	NInputKit::AddController(&Mouse);
 	NInputKit::AddController(&Keyboard);
+	Mouse.EnableEvents();
 
 	NAudioKit::Initialize(48000, 2);
 	NAudioKit::CModule Module;
 	NAudioKit::CModulePlayer Player;
 
-	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("d:/temp/cv.s3m")) ? "OK" : "Failed");
+	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("d:/testsongs/SCRM300.wop.s3m")) ? "OK" : "Failed");
 
 	Player.Start(Module, false);
 
@@ -58,23 +62,36 @@ int main()
 	t.SetWrap(CTexture::WRAP_CLAMP_TO_EDGE);
 	t.SetFilter(CTexture::FILTER_LINEAR, CTexture::FILTER_LINEAR);
 
-	int Frame = 0;
+	int x = 0, y = 0;
+	int w = t.GetWidth();
+	int h = t.GetHeight();
 
 	do
 	{
-		int w = t.GetWidth() * Abs(Cos(Frame / 100.0f)) + 100;
-		int h = t.GetHeight() * Abs(Sin(Frame / 133.0f)) + 100;
+		x += Mouse.GetMovementX();
+		y += Mouse.GetMovementY();
+
+		while (Mouse.GetEvent(Event))
+		{
+			if (Event.m_Flags & NInputKit::CController::SEvent::FLAG_PRESSED)
+			{
+				if (Event.m_Key == 0)
+					NGraphics::SetColor(255, 64, 64);
+				else
+					NGraphics::SetColor(0, 64, 64);
+			}
+			else
+				NGraphics::SetColor(255, 255, 255);
+		}
 
 		t.Bind();
 
 		NGraphics::CheckError();
 		NGraphics::ClearBuffers(NGraphics::BUFFER_COLOR | NGraphics::BUFFER_DEPTH);
-		NGraphics::QuickDrawRect(0, 0, w, h, 0, 0, 1, 1);
+		NGraphics::QuickDrawRect(x, y, w, h, 0, 0, 1, 1);
 		NGraphics::GetContext()->SwapBuffers();
 		NInputKit::Update();
-
-		Frame++;
-	} while (!Keyboard.IsKeyPressed('A'));
+	} while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC));
 
 	NGraphics::GetContext()->Destroy();
 	NInputKit::Finalize();

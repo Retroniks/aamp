@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/opengl.h>
+#include <framework/graphics/graphics.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -21,7 +21,7 @@ CLevelControl::CLevelControl()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLevelControl::CLevelControl(const int8 *pText, int x, int y)
+CLevelControl::CLevelControl(const char *pText, int x, int y)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -58,20 +58,20 @@ void CLevelControl::Draw(const CSkin &Skin)
 	int x0 = m_Position.x + m_Size.x/2;
 	int y0 = m_Position.y + m_Size.y/2;
 
-	NOpenGL::PushTransform();
-	NOpenGL::Translate((fp32)x0, (fp32)y0, 0);
-	NOpenGL::Rotate(fp32(45 + 270*m_CurValue / m_MaxValue), 0, 0, 1);
+	NGraphics::PushTransform();
+	NGraphics::Translate((fp32)x0, (fp32)y0, 0);
+	NGraphics::Rotate(fp32(45 + 270*m_CurValue / m_MaxValue), 0, 0, 1);
 
-	NOpenGL::SetColor(0, 0, 0);
-	NOpenGL::SetLineWidth(2);
-	NOpenGL::SetTextureRect(false);
+	NGraphics::SetColor(0, 0, 0);
+	NGraphics::SetLineWidth(2);
+	NGraphics::SetTextureRect(false);
 
-	NOpenGL::QuickDrawLine(0, 0, 0, 8);
+	NGraphics::QuickDrawLine(0, 0, 0, 8);
 
-	NOpenGL::SetTextureRect(true);
-	NOpenGL::SetLineWidth(1);
-	NOpenGL::SetColor(255, 255, 255);
-	NOpenGL::PopTransform();
+	NGraphics::SetTextureRect(true);
+	NGraphics::SetLineWidth(1);
+	NGraphics::SetColor(255, 255, 255);
+	NGraphics::PopTransform();
 }
 
 // ----------------------------------------------------------------
@@ -80,7 +80,7 @@ void CLevelControl::Draw(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CLevelControl::DrawText(const CSkin &Skin)
 {
-	NOpenGL::SetColor(m_TextColor);
+	NGraphics::SetColor(m_TextColor);
 
 	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
 	int ty = m_Position.y + m_Size.y;

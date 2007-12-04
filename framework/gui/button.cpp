@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/opengl/opengl.h>
+#include <framework/graphics/graphics.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -22,7 +22,7 @@ CButton::CButton()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CButton::CButton(const int8 *pText, int x, int y, int w)
+CButton::CButton(const char *pText, int x, int y, int w)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -59,7 +59,7 @@ void CButton::Draw(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CButton::DrawText(const CSkin &Skin)
 {
-	NOpenGL::SetColor(m_TextColor);
+	NGraphics::SetColor(m_TextColor);
 
 	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
 	int ty = m_Position.y + m_Size.y / 2 - Skin.GetFont().GetCharHeight() / 2 - 1;
@@ -126,7 +126,7 @@ CSwitchButton::CSwitchButton()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSwitchButton::CSwitchButton(const int8 *pText, int x, int y, int w) : CButton(pText, x, y, w)
+CSwitchButton::CSwitchButton(const char *pText, int x, int y, int w) : CButton(pText, x, y, w)
 {
 }
 

@@ -14,9 +14,11 @@ framework_src = Collect("base/*.cpp",
 						"input/*.cpp",
 						"audio/*.cpp",
 						"audio/mixer/*.cpp",
+						"audio/sample/*.cpp",
 						"audio/module/*.cpp",
 						"graphics/graphics.cpp",
-						"graphics/image.cpp")
+						"graphics/image.cpp",
+						"gui/*.cpp")
 
 pnglite_src		= Collect("external/pnglite/*.c")
 zlib_src		= Collect("external/zlib/*.c")
@@ -68,7 +70,7 @@ function CreateBasicConf()
 
 	-- compiler specific flags
 	if compiler_c == compiler_c_cl then
-		conf.cc.flags = "/wd4530"
+		conf.cc.flags = "/wd4530 /W2"
 	end
 
 	conf.cc.defines:add(endian_define)
