@@ -14,7 +14,7 @@ namespace NFramework
 {
 	namespace NInputKit
 	{
-		enum
+		enum EKeys
 		{
 			KEY_SPACE			= 0x20,
 			KEY_ESC				= 0x100 + 1,
@@ -52,18 +52,19 @@ namespace NFramework
 			KEY_END
 		};
 
+		enum EFlags
+		{
+			FLAG_DOWN		= 1,
+			FLAG_PRESSED	= 2,
+			FLAG_RELEASED	= 4
+		};
+
 		// Abstract controller
 		class CController
 		{
 		public:
 			struct SEvent
 			{
-				enum EEventFlags
-				{
-					FLAG_PRESSED = 1,
-					FLAG_RELEASED = 2
-				};
-
 				int16		m_Key;
 				int8		m_Char;
 				int8		m_Flags;
@@ -77,14 +78,9 @@ namespace NFramework
 			virtual void 	Update()	{ }
 
 			bool			GetEvent(SEvent &rEvent);
-			void			EnableEvents();
-			void			DisableEvents();
 
 		protected:
-			void			AddEvent(int Key, int Char, SEvent::EEventFlags Flags);
-
-		private:
-			bool			m_UseEvents;
+			void			AddEvent(int Key, int Char, EFlags Flags);
 			TVector<SEvent> m_Events;
 		};
 
@@ -93,14 +89,14 @@ namespace NFramework
 		{
 			enum
 			{
-				MAX_BUTTONS		= 8,
-				FLAG_DOWN		= 1,
-				FLAG_PRESSED	= 2,
-				FLAG_RELEASED	= 4
+				MAX_BUTTONS	= 8
 			};
 
 		public:
 			CMouseController();
+
+			void			OnAdded();
+			void			Update();
 
 			int				GetMovementX()					const	{ return m_MovementX; }
 			int				GetMovementY()					const	{ return m_MovementY; }
@@ -109,10 +105,10 @@ namespace NFramework
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;
 
-			void			OnAdded();
-			void			Update();
+			void			UseButtonEvents(bool b);
 
 		private:
+			bool			m_UseButtonEvents;
 			uint8			m_ButtonFlags[MAX_BUTTONS];
 			int16			m_OldX;
 			int16			m_OldY;
@@ -125,23 +121,24 @@ namespace NFramework
 		{
 			enum
 			{
-				MAX_KEYS		= 0x100 + 62,
-				FLAG_DOWN		= 1,
-				FLAG_PRESSED	= 2,
-				FLAG_RELEASED	= 4
+				FLAG_DOWN	= 1
 			};
 
 		public:
 			CKeyboardController();
 
-			bool			IsKeyDown(int Key)			const;
-			bool			IsKeyPressed(int Key)		const;
-			bool			IsKeyReleased(int Key)		const;
-
 			void			Update();
 
+			bool			IsKeyDown(int Key)				const;
+			bool			IsKeyPressed(int Key)			const;
+			bool			IsKeyReleased(int Key)			const;
+
+			void			UseKeyEvents(bool b);
+			void			UseCharEvents(bool b);
+
 		private:
-			uint8			m_KeyFlags[MAX_KEYS];
+			bool			m_KeyEvents;
+			bool			m_CharEvents;
 		};
 
 		// Functions

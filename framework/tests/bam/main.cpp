@@ -47,7 +47,9 @@ int main()
 	NInputKit::Initialize();
 	NInputKit::AddController(&Mouse);
 	NInputKit::AddController(&Keyboard);
-	Mouse.EnableEvents();
+	Mouse.UseButtonEvents(true);
+	Keyboard.UseKeyEvents(true);
+	Keyboard.UseCharEvents(true);
 
 	NAudioKit::Initialize(48000, 2);
 	NAudioKit::CModule Module;
@@ -65,6 +67,7 @@ int main()
 	int x = 0, y = 0;
 	int w = t.GetWidth();
 	int h = t.GetHeight();
+	bool Run = true;
 
 	do
 	{
@@ -73,7 +76,7 @@ int main()
 
 		while (Mouse.GetEvent(Event))
 		{
-			if (Event.m_Flags & NInputKit::CController::SEvent::FLAG_PRESSED)
+			if (Event.m_Flags & NInputKit::FLAG_PRESSED)
 			{
 				if (Event.m_Key == 0)
 					NGraphics::SetColor(255, 64, 64);
@@ -84,6 +87,14 @@ int main()
 				NGraphics::SetColor(255, 255, 255);
 		}
 
+		while (Keyboard.GetEvent(Event))
+		{
+			if (Event.m_Key == NInputKit::KEY_ESC)
+				Run = false;
+			else if (Event.m_Flags == NInputKit::FLAG_PRESSED && Event.m_Char > 0)
+				CLog::Write("%c", Event.m_Char);
+		}
+
 		t.Bind();
 
 		NGraphics::CheckError();
@@ -91,7 +102,7 @@ int main()
 		NGraphics::QuickDrawRect(x, y, w, h, 0, 0, 1, 1);
 		NGraphics::GetContext()->SwapBuffers();
 		NInputKit::Update();
-	} while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC));
+	} while (Run);
 
 	NGraphics::GetContext()->Destroy();
 	NInputKit::Finalize();

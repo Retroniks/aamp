@@ -35,7 +35,7 @@ namespace NFramework
 	char*	StringFormat(char *pDest, const char *pFormat, ...);
 	char*	StringFormatArgList(char *pDst, const char **pFormat);
 
-	void	MemFill(void *pDest, int8 Pattern, int Size);
+	void	MemFill(void *pDest, uint8 Pattern, int Size);
 	void	MemCopy(void *pDest, const void *pSrc, int Size);
 }
 

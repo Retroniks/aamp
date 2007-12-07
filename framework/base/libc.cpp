@@ -205,7 +205,7 @@ char* NFramework::StringFormatArgList(char *pDst, const char **pFormat)
 // Name:		MemFill
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::MemFill(void *pDest, int8 Pattern, int Size)
+void NFramework::MemFill(void *pDest, uint8 Pattern, int Size)
 {
 	memset(pDest, Pattern, Size);
 }

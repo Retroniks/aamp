@@ -46,4 +46,7 @@ template<class T1, class T2> inline T1 Max(const T1& rValue1, const T2& rValue2)
 template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
+// Includes
+#include "memorymanager.h"
+
 #endif
