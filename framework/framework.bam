@@ -1,35 +1,52 @@
+---- declare local funcions -----------
+local function concat_table(a, b)
+	local c = a
+	for i in b do table.insert(c, b[i])	end
+	return c
+end
+
+local function CreateSubproject(src, defines, libs)
+	return { src, defines, libs }
+end
+
 ---- initialize -----------------------
-glfw_platform = "win32"
+glfw_platform 	= "win32"
+libpaths		= { }
+includepaths 	= {	Path(".."), 
+					Path("external/"),
+					Path("external/glfw/lib"),
+					Path("external/glfw/lib/" .. glfw_platform),
+					Path("external/portaudio"),
+					Path("external/portaudio/common") }
 
-libpaths = { }
-includepaths = {Path(".."), 
-				Path("external/"),
-				Path("external/glfw/lib"),
-				Path("external/glfw/lib/" .. glfw_platform),
-				Path("external/portaudio"),
-				Path("external/portaudio/common") }
-
-framework_src = Collect("base/*.cpp",
-						"math/*.cpp",
-						"input/*.cpp",
-						"audio/*.cpp",
-						"audio/mixer/*.cpp",
-						"audio/sample/*.cpp",
-						"audio/module/*.cpp",
-						"graphics/graphics.cpp",
-						"graphics/image.cpp",
-						"gui/*.cpp")
-
-pnglite_src		= Collect("external/pnglite/*.c")
-zlib_src		= Collect("external/zlib/*.c")
-glew_src 		= Collect("external/glew/*.c")
-glfw_src 		= Collect("external/glfw/lib/*.c", "external/glfw/lib/" .. glfw_platform  .. "/*.c" )
-portaudio_src 	= Collect("external/portaudio/common/*.c", "external/portaudio/os/win/*.c", "external/portaudio/hostapi/dsound/*.c")
+subprojects = {}
+subprojects["base"] 	= CreateSubproject( Collect("base/*.cpp"), {}, {} )
+subprojects["math"] 	= CreateSubproject( Collect("math/*.cpp"), {}, {} )
+subprojects["input"] 	= CreateSubproject( Collect("input/*.cpp"), {}, {} )
+subprojects["audio"] 	= CreateSubproject( Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
+subprojects["graphics"]	= CreateSubproject( Collect("graphics/graphics.cpp", "graphics/image.cpp"), {}, {"opengl32.lib", "glu32.lib"} )
+subprojects["gui"]		= CreateSubproject( Collect("gui/*.cpp"), {}, {} )
+subprojects["zlib"]		= CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
+subprojects["glew"]		= CreateSubproject( Collect("external/glew/*.c"), {}, {} )
+subprojects["glfw"]		= CreateSubproject( Collect("external/glfw/*.c"), {}, {} )
+subprojects["pnglite"]	= CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
+subprojects["portaudio"]= CreateSubproject( Collect("external/portaudio/common/*.c", "external/portaudio/os/win/*.c", "external/portaudio/hostapi/dsound/*.c"),
+											{"PA_NO_ASIO", "PA_NO_WMME"}, {"dsound.lib"} )
 
 ---- functions ------------------------
-function Build(conf)
-	objfiles = Compile(conf, framework_src, pnglite_src, zlib_src, glew_src, glfw_src, portaudio_src)
-	libfile  = StaticLibrary(conf, "framework", objfiles)
+function Build(conf, projects)
+	local source = {}
+
+	for i in projects do
+		local subproj = subprojects[projects[i]]
+
+		source = concat_table(source, subproj[1])
+		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
+		conf.linker.libs = concat_table(conf.linker.libs, subproj[3])
+	end
+
+	local objfiles = Compile(conf, source)
+	local libfile  = StaticLibrary(conf, "framework", objfiles)
 
 	-- add include paths
 	for k,v in includepaths do
@@ -47,7 +64,7 @@ function Build(conf)
 end
 
 function CreateBasicConf()
-	conf = NewSettings()
+	local conf = NewSettings()
 
 	-- defines
 	if arch == "ppc" then
@@ -76,25 +93,15 @@ function CreateBasicConf()
 	conf.cc.defines:add(endian_define)
 	conf.cc.defines:add(compiler_define)
 	conf.cc.defines:add(platform_define)
-	conf.cc.defines:add("AUDIO_USE_PORTAUDIO")
-	conf.cc.defines:add("MODULE_MOD")
-	conf.cc.defines:add("MODULE_MTM")
-	conf.cc.defines:add("MODULE_S3M")
-	conf.cc.defines:add("MODULE_XM")
-	conf.cc.defines:add("PA_NO_ASIO")
-	conf.cc.defines:add("PA_NO_WMME")
 	conf.linker.libs:add("ole32.lib")
 	conf.linker.libs:add("gdi32.lib")
 	conf.linker.libs:add("user32.lib")
-	conf.linker.libs:add("opengl32.lib")
-	conf.linker.libs:add("glu32.lib")
-	conf.linker.libs:add("dsound.lib")
 
 	return conf
 end
 
 function CreateDebugConf()
-	debug_conf = CreateBasicConf()
+	local debug_conf = CreateBasicConf()
 	debug_conf.config_name = "debug"
 	debug_conf.config_ext = "_d"
 	debug_conf.debug = 1
@@ -105,7 +112,7 @@ function CreateDebugConf()
 end
 
 function CreateReleaseConf()
-	release_conf = CreateBasicConf()
+	local release_conf = CreateBasicConf()
 	release_conf.config_name = "release"
 	release_conf.config_ext = "_r"
 	release_conf.debug = 1
@@ -116,7 +123,7 @@ function CreateReleaseConf()
 end
 
 function CreateFinalConf()
-	final_conf = CreateBasicConf()
+	local final_conf = CreateBasicConf()
 	final_conf.config_name = "final"
 	final_conf.config_ext = ""
 	final_conf.debug = 0

@@ -186,8 +186,7 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	MemoryBlock *pBlock = (MemoryBlock*)((uint8*)pBlockPtr - BLOCK_SIZE);
-
+	MemoryBlock *pBlock = (MemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 	MemFill(pPtr, 0xFE, pBlock->Size);
 
 	if (!RemoveBlock(pBlock))
@@ -203,7 +202,7 @@ static void DebugFree(void *pPtr)
 	if (g_HeapSize < 0)
 		CLog::Write("MMGR: Heap corruption detected. Heap size < 0!\n");
 	else
-		free(pPtr);
+		free(pBlock);
 }
 
 // ----------------------------------------------------------------
