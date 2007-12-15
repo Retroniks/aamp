@@ -97,7 +97,8 @@ void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	m_pGUI->RaiseFlag(CGUI::FLAG_LOCK_MOUSE_X | CGUI::FLAG_LOCK_MOUSE_Y);
+	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_X, true);
+	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_Y, true);
 	m_ButtonStatus = 1;
 }
 
@@ -107,7 +108,8 @@ void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_pGUI->ClearFlag(CGUI::FLAG_LOCK_MOUSE_X | CGUI::FLAG_LOCK_MOUSE_Y);
+	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_X, false);
+	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_Y, false);
 
 	if (Button != 0)
 		return;

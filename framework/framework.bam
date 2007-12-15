@@ -28,7 +28,7 @@ subprojects["graphics"]	= CreateSubproject( Collect("graphics/graphics.cpp", "gr
 subprojects["gui"]		= CreateSubproject( Collect("gui/*.cpp"), {}, {} )
 subprojects["zlib"]		= CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
 subprojects["glew"]		= CreateSubproject( Collect("external/glew/*.c"), {}, {} )
-subprojects["glfw"]		= CreateSubproject( Collect("external/glfw/*.c"), {}, {} )
+subprojects["glfw"]		= CreateSubproject( Collect("external/glfw/lib/*.c", "external/glfw/lib/" .. glfw_platform  .. "/*.c" ), {}, {} )
 subprojects["pnglite"]	= CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
 subprojects["portaudio"]= CreateSubproject( Collect("external/portaudio/common/*.c", "external/portaudio/os/win/*.c", "external/portaudio/hostapi/dsound/*.c"),
 											{"PA_NO_ASIO", "PA_NO_WMME"}, {"dsound.lib"} )

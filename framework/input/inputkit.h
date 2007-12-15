@@ -49,7 +49,12 @@ namespace NFramework
 			KEY_PAGEUP,
 			KEY_PAGEDOWN,
 			KEY_HOME,
-			KEY_END
+			KEY_END,
+
+			// Mouse Buttons
+			MB_LEFT = 0,
+			MB_RIGHT,
+			MB_MIDDLE
 		};
 
 		enum EFlags

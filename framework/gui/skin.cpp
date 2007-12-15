@@ -36,7 +36,7 @@ CSkin::~CSkin()
 // ----------------------------------------------------------------
 bool CSkin::Load(CInputStream &Stream)
 {
-	CSMLFile Skin;
+	CPropertyFile Skin;
 
 	if (!Skin.Read(Stream))
 		return false;

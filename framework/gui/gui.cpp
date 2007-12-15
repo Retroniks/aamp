@@ -130,6 +130,7 @@ void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition
 CGUI::CGUI()
 {
 	m_Flags = 0;
+	m_pSkin = 0x0;
 	m_pEventCallback = 0x0;
 	m_pLockedComponent = 0x0;
 	m_pFocusedComponent = 0x0;
@@ -141,7 +142,7 @@ CGUI::CGUI()
 // ----------------------------------------------------------------
 CGUI::~CGUI()
 {
-	m_Components.DeleteAndClear();
+	Finalize();
 }
 
 // ----------------------------------------------------------------
@@ -157,7 +158,41 @@ bool CGUI::Initialize(CSkin &rSkin)
 	m_pMouseCursor = m_pSkin->GetComponent("mousecursor");
 	m_MousePosition = ivec2(NGraphics::GetContext()->GetWidth() / 2, NGraphics::GetContext()->GetHeight() / 2);
 
+	Enable();
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Finalize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGUI::Finalize()
+{
+	Disable();
+	m_Components.DeleteAndClear();
+}
+
+// ----------------------------------------------------------------
+// Name:		Enable
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGUI::Enable()
+{
+	m_Enabled = true;
+
+	NInputKit::AddController(&m_Mouse);
+}
+
+// ----------------------------------------------------------------
+// Name:		Disable
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGUI::Disable()
+{
+	m_Enabled = false;
+
+	NInputKit::RemoveController(&m_Mouse);
 }
 
 // ----------------------------------------------------------------
@@ -166,9 +201,12 @@ bool CGUI::Initialize(CSkin &rSkin)
 // ----------------------------------------------------------------
 void CGUI::AddComponenet(CGUI::CComponent *pComponent)
 {
-	pComponent->SetGUI(this);
-	pComponent->Prepare(*m_pSkin);
-	m_Components.InsertLast(pComponent);
+	if (m_pSkin)
+	{
+		pComponent->SetOwner(this);
+		pComponent->Prepare(*m_pSkin);
+		m_Components.InsertLast(pComponent);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -189,8 +227,11 @@ void CGUI::LockComponent(CGUI::CComponent *pComponent)
 // ----------------------------------------------------------------
 void CGUI::Update()
 {
-//	m_MouseDelta.x = CInputKit::GetInstance().GetMouse().GetMovementX();
-//	m_MouseDelta.y = CInputKit::GetInstance().GetMouse().GetMovementY();
+	if (!m_Enabled)
+		return;
+
+	m_MouseDelta.x = m_Mouse.GetMovementX();
+	m_MouseDelta.y = m_Mouse.GetMovementY();
 
 	if (!m_pLockedComponent)
 	{
@@ -240,25 +281,21 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 			pFocusedComponent->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
-		/*
-		const CInputKit::CMouse &Mouse = CInputKit::GetInstance().GetMouse();
-
 		// Mouse Down
-		if (Mouse.IsButtonPressed(MB_LEFT))
+		if (m_Mouse.IsButtonPressed(NInputKit::MB_LEFT))
 			pFocusedComponent->OnMouseDown(m_MousePosition, 0);
-		else if (Mouse.IsButtonPressed(MB_RIGHT))
+		else if (m_Mouse.IsButtonPressed(NInputKit::MB_RIGHT))
 			pFocusedComponent->OnMouseDown(m_MousePosition, 1);
 
 		// Mouse Up
-		if (Mouse.IsButtonReleased(MB_LEFT))
+		if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
 			pFocusedComponent->OnMouseUp(m_MousePosition, 0);
-		else if (Mouse.IsButtonReleased(MB_RIGHT))
+		else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
 			pFocusedComponent->OnMouseUp(m_MousePosition, 1);
 
 		// Mouse Move
 		if (pFocusedComponent->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
 			pFocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
-			*/
 	}
 
 	m_pFocusedComponent = pFocusedComponent;
@@ -272,16 +309,14 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 // ----------------------------------------------------------------
 void CGUI::UpdateLockedComponent()
 {
-	/*
-	if (CInputKit::GetInstance().GetMouse().HasMoved())
+	if (m_Mouse.HasMoved())
 		m_pLockedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 
 	// Mouse Up
-	if (CInputKit::GetInstance().GetMouse().IsButtonReleased(MB_LEFT))
+	if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 0);
-	else if (CInputKit::GetInstance().GetMouse().IsButtonReleased(MB_RIGHT))
+	else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
 		m_pLockedComponent->OnMouseUp(m_MousePosition, 1);
-	*/
 }
 
 // ----------------------------------------------------------------
@@ -290,6 +325,9 @@ void CGUI::UpdateLockedComponent()
 // ----------------------------------------------------------------
 void CGUI::Draw()
 {
+	if (!m_Enabled || m_pSkin == 0x0)
+		return;
+
 	NGraphics::SetColor(255, 255, 255);
 
 	m_pSkin->PerpareToDraw();
@@ -345,4 +383,16 @@ void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
 	pWindow->AddComponent(pOK);
 	pWindow->AddComponent(pCancel);
 	pWindow->AddComponent(pLabel);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFlag
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGUI::SetFlag(int Flag, bool On)
+{
+	if (On)
+		m_Flags |= Flag;
+	else
+		m_Flags &= ~Flag;
 }

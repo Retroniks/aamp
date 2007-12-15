@@ -6,7 +6,7 @@ final_conf		= framework.CreateFinalConf()
 
 ---- functions ------------------------
 function Build(conf)
-	framework.Build(conf, {"base", "math", "zlib"})
+	framework.Build(conf, {"base", "math", "input", "audio", "graphics", "gui", "zlib", "glew", "glfw", "pnglite", "portaudio"})
 
 	srcfiles = Collect("*.cpp")
 	objfiles = Compile(conf, srcfiles)

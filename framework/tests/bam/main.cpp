@@ -1,6 +1,8 @@
 #include <cstdio>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
+#include <framework/base/scoped_ptr.h>
+#include <framework/base/propertycontainer.h>
 
 #include <framework/input/inputkit.h>
 
@@ -8,9 +10,11 @@
 #include <framework/audio/module/module.h>
 #include <framework/audio/module/player.h>
 
-#include <framework/graphics/image.h>
 #include <framework/graphics/graphics.h>
 #include <framework/graphics/texture.h>
+
+#include <framework/gui/gui.h>
+#include <framework/gui/components.h>
 
 #include <framework/system/resourcecontainer.h>
 
@@ -18,29 +22,26 @@
 
 using namespace NFramework;
 
-class CStdOutLogger : public CLog::CLogger
+static class CStdOutLogger : public CLog::CLogger
 {
 	void Write(const char *pStr)
 	{
 		printf(pStr);
 		OutputDebugString(pStr);
 	}
-};
+} Logger;
 
-int main()
+void Main()
 {
-	CLog::Attach(new CStdOutLogger);
-
-	CImage Img;
-	if (!Img.Load(CFileReader("d:/foo.png")))
-		return 1;
-
 	NGraphics::CreateContext(800, 600, 32, 24, 8);
 	NGraphics::QuickLoadOrthoProjection();
 	NGraphics::SetCullFace(false);
 	NGraphics::SetDepthTest(false);
-	NGraphics::SetTexture2D(true);
+	NGraphics::SetTextureRect(true);
+	NGraphics::SetAlphaTest(true);
+	NGraphics::SetAlphaFunc(NGraphics::FUNC_GREATER, 0.5f);
 
+	// Test InputKit
 	NInputKit::CMouseController Mouse;
 	NInputKit::CKeyboardController Keyboard;
 	NInputKit::CController::SEvent Event;
@@ -51,29 +52,39 @@ int main()
 	Keyboard.UseKeyEvents(true);
 	Keyboard.UseCharEvents(true);
 
+	// Test AudioKit
 	NAudioKit::Initialize(48000, 2);
 	NAudioKit::CModule Module;
 	NAudioKit::CModulePlayer Player;
 
-	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("d:/testsongs/SCRM300.wop.s3m")) ? "OK" : "Failed");
+	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
 
 	Player.Start(Module, false);
 
-	CTexture t;	
-	t.Create(Img);
-	t.SetWrap(CTexture::WRAP_CLAMP_TO_EDGE);
-	t.SetFilter(CTexture::FILTER_LINEAR, CTexture::FILTER_LINEAR);
+	// Test Gui
+	CGUI Gui;
+	CSkin Skin;
+	CWindow* pWindow = new CWindow("Window", 50, 50, 400, 300);
 
-	int x = 0, y = 0;
-	int w = t.GetWidth();
-	int h = t.GetHeight();
+	Skin.Load(CBufferedFileReader("editor.skin"));
+	Gui.Initialize(Skin);
+	Gui.SetFlag(CGUI::FLAG_SHOW_CURSOR, true);
+	Gui.AddComponenet(pWindow);
+	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
+
+	// Test PropertyContainers
+	const char *str;
+	CPropertyContainer p;
+	p.SetValue("pi", "test");
+	p.GetValue("pi", str);
+	CPropertyContainer p2 = p;
+	p.GetValue("pi", str);
+
+	CVariant &v = p.GetVariant("apa");
 
 	do
 	{
-		x += Mouse.GetMovementX();
-		y += Mouse.GetMovementY();
-
 		while (Mouse.GetEvent(Event))
 		{
 			if (Event.m_Flags & NInputKit::FLAG_PRESSED)
@@ -95,11 +106,12 @@ int main()
 				CLog::Write("%c", Event.m_Char);
 		}
 
-		t.Bind();
-
 		NGraphics::CheckError();
 		NGraphics::ClearBuffers(NGraphics::BUFFER_COLOR | NGraphics::BUFFER_DEPTH);
-		NGraphics::QuickDrawRect(x, y, w, h, 0, 0, 1, 1);
+
+		Gui.Update();
+		Gui.Draw();
+
 		NGraphics::GetContext()->SwapBuffers();
 		NInputKit::Update();
 	} while (Run);
@@ -107,4 +119,13 @@ int main()
 	NGraphics::GetContext()->Destroy();
 	NInputKit::Finalize();
 	NAudioKit::Finalize();
+}
+
+int main()
+{
+	CLog::Attach(&Logger);
+
+	Main();
+
+	NMemoryManager::DumpMemoryBlocks();
 }

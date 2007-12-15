@@ -7,11 +7,8 @@
 #ifndef FRAMEWORK_NOCOPY
 #define FRAMEWORK_NOCOPY
 
-//
 namespace NFramework
 {
-
-	//
 	class CNonCopyable
 	{
 	public:
@@ -21,7 +18,6 @@ namespace NFramework
 		CNonCopyable(const CNonCopyable &) { }
 		void operator =(const CNonCopyable &) { }
 	};
-
 }
 
 #endif

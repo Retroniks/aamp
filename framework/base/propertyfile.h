@@ -39,7 +39,7 @@ or
 
 namespace NFramework
 {
-	class CSMLFile;	
+	class CPropertyFile;	
 	class CInputStream;
 
 	//
@@ -47,7 +47,7 @@ namespace NFramework
 	//
 	class CSMLProperty
 	{
-		friend class CSMLFile;
+		friend class CPropertyFile;
 
 	public:
 		CSMLProperty(const CString &);
@@ -80,7 +80,7 @@ namespace NFramework
 	//
 	// Simple Markup Language
 	//
-	class CSMLFile : public CSMLProperty
+	class CPropertyFile : public CSMLProperty
 	{
 		enum
 		{
@@ -91,8 +91,8 @@ namespace NFramework
 		};
 
 	public:
-		CSMLFile() : CSMLProperty("root") { }
-		~CSMLFile();
+		CPropertyFile() : CSMLProperty("root") { }
+		~CPropertyFile();
 
 		bool Read(CInputStream &);
 		bool Read(const CString &Filename);

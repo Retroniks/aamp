@@ -35,7 +35,7 @@ CSMLProperty::~CSMLProperty()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSMLFile::~CSMLFile()
+CPropertyFile::~CPropertyFile()
 {
 }
 
@@ -52,7 +52,7 @@ bool CSMLProperty::Equals(const char *pName, int Args) const
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CSMLFile::Read(const CString &Filename)
+bool CPropertyFile::Read(const CString &Filename)
 {
 	CFileReader File(Filename.GetPointer());
 
@@ -63,7 +63,7 @@ bool CSMLFile::Read(const CString &Filename)
 // Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-bool CSMLFile::Read(CInputStream &Stream)
+bool CPropertyFile::Read(CInputStream &Stream)
 {
 	// Open
 	if (!Stream.IsReady())
@@ -139,7 +139,7 @@ bool CSMLFile::Read(CInputStream &Stream)
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CSMLFile::ReportError(const CString &Msg)
+void CPropertyFile::ReportError(const CString &Msg)
 {
 	CLog::Write((CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
 }
@@ -148,7 +148,7 @@ void CSMLFile::ReportError(const CString &Msg)
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CSMLFile::GetToken(CInputStream &Reader, CString &rString)
+int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;

@@ -718,3 +718,4 @@ void NGraphics::LoadName(int n)									{ glLoadName(n); }
 #include "occlusionquery.cpp"
 #include "vertexarray.cpp"
 #include "shader.cpp"
+#include "bitmapfont.cpp"

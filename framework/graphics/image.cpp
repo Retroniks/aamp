@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glfw/include/GL/glfw.h>
 #include <pnglite/pnglite.h>
 #include <framework/base/sys.h>
 #include <framework/base/libc.h>
@@ -73,26 +74,68 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 	if (!Stream.IsReady())
 		return false;
 
-	if (Stream.GetDataFormat() == "png")
+	CStaticString Format = Stream.GetDataFormat();
+
+	if (Format == "png")
 	{
 		png_t png;
 		png_init(0, 0);
 
 		if (png_open(&png, PNGReadCallback, &Stream) == PNG_NO_ERROR)
 		{
+			bool Success = true;
+
 			if (png.bpp == 3)
 				Create(FORMAT_RGB8, png.width, png.height);
-			else
+			else if (png.bpp == 4)
 				Create(FORMAT_RGBA8, png.width, png.height);
+			else
+				Success = false;
 
-			if (png_get_data(&png, m_pData) != PNG_NO_ERROR || png.color_type != PNG_TRUECOLOR)
+			if (Success)
 			{
-				Destroy();
-				return false;
+				if (png_get_data(&png, m_pData) != PNG_NO_ERROR || png.color_type != PNG_TRUECOLOR)
+				{
+					Destroy();
+					return false;
+				}
 			}
 
-			return true;
+			return Success;
 		}
+	}
+	else if (Format == "tga")
+	{
+		// TODO: Don't depend of GLFW for image formats
+		GLFWimage Tga;
+
+		int Size = Stream.GetSize() - Stream.GetPosition();
+		uint8 *pData = new uint8 [Size];
+
+		Stream.Read(pData, Size);
+
+		if (!glfwReadMemoryImage(pData, Size, &Tga, GLFW_NO_RESCALE_BIT | GLFW_ORIGIN_UL_BIT))
+		{
+			SafeArrayDelete(pData);
+			return false;
+		}
+
+		bool Success = true;
+
+		if (Tga.BytesPerPixel == 3)
+			Create(FORMAT_RGB8, Tga.Width, Tga.Height);
+		else if (Tga.BytesPerPixel == 4)
+			Create(FORMAT_RGBA8, Tga.Width, Tga.Height);
+		else
+			Success = false;
+
+		if (Success)
+			MemCopy(m_pData, Tga.Data, m_Width * m_Height * m_BytesPerPixel);
+
+		glfwFreeImage(&Tga);
+		
+		SafeArrayDelete(pData);
+		return Success;
 	}
 
 	return false;

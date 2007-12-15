@@ -14,115 +14,98 @@ namespace NFramework
 {
 
 	// Map container
-	template <typename TKEY, typename TVALUE>
+	template <typename TKey, typename TValue>
 	class TMap
 	{
 		template <typename T1, typename T2>
-		class TPair
+		class TKeyValue
 		{
 		public:
-			TPair() { }
-			TPair(const T1 &Key, const T2 &Value) : m_Key(Key), m_Value(Value) { }
+			TKeyValue() { }
+			TKeyValue(const T1 &Key, const T2 &Value) : m_Key(Key), m_Value(Value) { }
+
+			bool operator == (const TKeyValue &Other) const { return m_Key == Other.m_Key; }
 
 			T1 m_Key;
 			T2 m_Value;
 		};
 
+		typedef TKeyValue<TKey, TValue> CKeyValue;
+
 	public:
-		TVALUE& operator [] (const TKEY &Key)
+		// Iterator
+		class CIterator
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return m_Elements[i].m_Value;
+			friend class TMap;
 
-			m_Elements.InsertLast(TPair<TKEY, TVALUE>(Key, TVALUE()));
-			return m_Elements.GetLast().m_Value;
+		public:
+			CIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+			CIterator(int Key, CKeyValue* pCurrent, const CKeyValue* pLast) : m_Key(Key), m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-			/*
-			int iStart = 0;
-			int iEnd = m_Elements.GetLength() - 1;
-			int iMiddle = m_Elements.GetLength() >> 1;
-
-			while (iEnd != iStart)
+			void Step()
 			{
-				if (_Key == m_Elements[iStart].m_Key)
-					return m_Elements[iStart].m_Value;
-				else if (_Key == m_Elements[iEnd].m_Key)
-					return m_Elements[iEnd].m_Value;
-				else if (_Key == m_Elements[iMiddle].m_Key)
-					return m_Elements[iMiddle].m_Value;
-				// Left side
-				else if (_Key < m_Elements[iMiddle].m_Key)
-				{
-					iEnd = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
-				// Right side
-				else if (_Key > m_Elements[iMiddle].m_Key)
-				{
-					iStart = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
+				Assert(m_pCurrent && m_pLast);
+				++m_pCurrent;
 			}
 
-			throw EException_InvalidArgument;
-			*/
-		}
-
-		bool GetValue(const TKEY &Key, TVALUE &rValue)
-		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-				{
-					rValue = m_Elements[i].m_Value;
-					return true;
-				}
-
-			return false;
-		}
-
-		bool IsKeyUsed(const TKEY &Key)
-		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return true;
-
-			return false;
-
-			/*
-			if (m_Elements.IsEmpty())
-				return false;
-
-			int iStart = 0;
-			int iEnd = m_Elements.GetLength() - 1;
-			int iMiddle = m_Elements.GetLength() >> 1;
-
-			while (iEnd != iStart)
+			TValue& operator * ()
 			{
-				if (_Key == m_Elements[iStart].m_Key)
-					return true;
-				else if (_Key == m_Elements[iEnd].m_Key)
-					return true;
-				else if (_Key == m_Elements[iMiddle].m_Key)
-					return true;
-				// Left side
-				else if (_Key < m_Elements[iMiddle].m_Key)
-				{
-					iEnd = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
-				// Right side
-				else if (_Key > m_Elements[iMiddle].m_Key)
-				{
-					iStart = iMiddle;
-					iMiddle = (iStart + iEnd) >> 1;
-				}
+				Assert(m_pCurrent && m_pLast);
+				return m_pCurrent->m_Value;
 			}
 
-			return false;
-			*/
-		}
+			TValue& operator -> ()
+			{
+				Assert(m_pCurrent && m_pLast);
+				return m_pCurrent->m_Value;
+			}
 
+			int GetKey() const { return m_Key; }
+			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+
+		private:
+			int m_Key;
+			CKeyValue* m_pCurrent;
+			const CKeyValue* m_pLast;
+		};
+
+		// Const iterator
+		class CConstIterator
+		{
+			friend class TMap;
+
+		public:
+			CConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
+			CConstIterator(int Key, const CKeyValue* pCurrent, const CKeyValue* pLast) : m_Key(Key), m_pCurrent(pCurrent), m_pLast(pLast) { }
+
+			void Step()
+			{
+				Assert(m_pCurrent && m_pLast);
+				++m_pCurrent;
+			}
+
+			const TValue& operator * () const
+			{
+				Assert(m_pCurrent && m_pLast);
+				return m_pCurrent->m_Value;
+			}
+
+			const TValue& operator -> () const
+			{
+				Assert(m_pCurrent && m_pLast);
+				return m_pCurrent->m_Value;
+			}
+
+			int GetKey() const { return m_Key; }
+			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+
+		private:
+			int m_Key;
+			const CKeyValue* m_pCurrent;
+			const CKeyValue* m_pLast;
+		};
+
+	public:
 		void Clear()
 		{
 			m_Elements.Clear();
@@ -136,13 +119,67 @@ namespace NFramework
 			m_Elements.Clear();
 		}
 
-		int GetLength() const
+		CIterator GetIterator()
 		{
-			return m_Elements.GetLength();
+			if (m_Elements.IsEmpty())
+				return CIterator();
+			else
+				return CIterator(m_Elements[0].m_Key, &m_Elements[0], &m_Elements.GetLast());
+		}
+
+		CConstIterator GetIterator() const
+		{
+			if (m_Elements.IsEmpty())
+				return CConstIterator();
+			else
+				return CConstIterator(m_Elements[0].m_Key, &m_Elements[0], &m_Elements.GetLast());
+		}
+
+		CIterator Find(const TKey &Key)
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+					return CIterator(Key, &m_Elements[i], &m_Elements.GetLast());
+
+			return CIterator();
+		}
+
+		CConstIterator Find(const TKey &Key) const
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+					return CConstIterator(Key, &m_Elements[i], &m_Elements.GetLast());
+
+			return CConstIterator();
+		}
+
+		void Erase(const CIterator &It)
+		{
+			m_Elements.EraseElement(*It.m_pCurrent);
+		}
+
+		TValue& operator [] (const TKey &Key)
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+					return m_Elements[i].m_Value;
+
+			m_Elements.InsertLast(CKeyValue(Key, TValue()));
+			return m_Elements.GetLast().m_Value;
+		}
+
+		const TValue& operator [] (const TKey &Key) const
+		{
+			for (int i = 0; i < m_Elements.GetLength(); i++)
+				if (m_Elements[i].m_Key == Key)
+					return m_Elements[i].m_Value;
+
+			m_Elements.InsertLast(CKeyValue(Key, TValue()));
+			return m_Elements.GetLast().m_Value;
 		}
 
 	private:
-		TVector< TPair<TKEY, TVALUE> > m_Elements;
+		TVector<CKeyValue> m_Elements;
 	};
 
 }

@@ -17,15 +17,13 @@ namespace NFramework
 	namespace NMemoryManager
 	{
 #ifdef CONF_DEBUG
-		int	  	GetNumBlocks();
-		int 	GetHeapSize();
-		bool  	ValidateBlocks();
-		void  	DumpBlocks();
+		void 			GetMemoryInfo(int &rAllocations, int &rHeapSize);
+		void  			DumpMemoryBlocks();
+		bool			ValidateMemoryBlocks();
 #else
-		inline int		GetNumBlocks() { return 0; } 
-		inline int		GetHeapSize() { return 0; }
-		inline bool 	ValidateBlocks() { return true; }
-		inline void 	DumpBlocks() { }
+		inline void		GetMemoryInfo(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
+		inline void 	DumpMemoryBlocks() { }
+		inline bool 	ValidateMemoryBlocks() { return true; }
 #endif
 	}
 }

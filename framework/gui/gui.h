@@ -10,6 +10,7 @@
 #include <framework/base/string.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
+#include <framework/input/inputkit.h>
 #include "skin.h"
 
 namespace NFramework
@@ -49,7 +50,7 @@ namespace NFramework
 		//
 		class CComponent
 		{
-			friend class		CGUI;
+			friend class			CGUI;
 
 		public:
 			CComponent();
@@ -75,7 +76,7 @@ namespace NFramework
 			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 
 			void					SetID(int ID)														{ m_ID = ID; }
-			void					SetGUI(CGUI *pGUI)													{ m_pGUI = pGUI; }
+			void					SetOwner(CGUI *pGUI)													{ m_pGUI = pGUI; }
 			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 			void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 			void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }
@@ -111,38 +112,43 @@ namespace NFramework
 		CGUI();
 		~CGUI();
 
-		bool					Initialize(CSkin &);
-		void					Update();
-		void					Draw();
+		bool						Initialize(CSkin &);
+		void						Finalize();
+		void						Enable();
+		void						Disable();
+		void						Update();
+		void						Draw();
 
-		void					AddComponenet(CComponent *);
-		void					LockComponent(CComponent *);
+		void						AddComponenet(CComponent *);
+		void						LockComponent(CComponent *);
 
-		void					SpawnMessageBox(const char *pText, const char *pCaption);
+		void						SpawnMessageBox(const char *pText, const char *pCaption);
 
-		void					SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
-		void					RaiseFlag(int Flag)													{ m_Flags |= Flag; }
-		void					ClearFlag(int Flag)													{ m_Flags &= ~Flag; }
-		const ivec2&			GetMousePosition()													{ return m_MousePosition; }
-		CSkin*					GetSkin()															{ return m_pSkin; }
+		void						SetFlag(int Flag, bool On);
+		void						SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
+		const ivec2&				GetMousePosition()													{ return m_MousePosition; }
+		CSkin*						GetSkin()															{ return m_pSkin; }
 
-		const CComponent*		GetFocusedComponent()										const	{ return m_pFocusedComponent; }
+		const CComponent*			GetFocusedComponent()										const	{ return m_pFocusedComponent; }
 
 	private:
-		bool					UpdateComponent(CComponent *);
-		void					UpdateLockedComponent();
+		bool						UpdateComponent(CComponent *);
+		void						UpdateLockedComponent();
 
-		uint8					m_Flags;
+		uint8						m_Flags;
+		bool						m_Enabled;
 
-		CSkin*					m_pSkin;
-		CSkinComponent*			m_pMouseCursor;
-		CComponent*				m_pLockedComponent;
-		CComponent*				m_pFocusedComponent;
-		CEventCallback*			m_pEventCallback;
+		CSkin*						m_pSkin;
+		CSkinComponent*				m_pMouseCursor;
+		CComponent*					m_pLockedComponent;
+		CComponent*					m_pFocusedComponent;
+		CEventCallback*				m_pEventCallback;
 
-		ivec2					m_MouseDelta;
-		ivec2					m_MousePosition;
-		TVector<CComponent*>	m_Components;
+		ivec2						m_MouseDelta;
+		ivec2						m_MousePosition;
+		TVector<CComponent*>		m_Components;
+
+		NInputKit::CMouseController	m_Mouse;
 	};
 }
 

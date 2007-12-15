@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <glew/glew.h>
-#include <framework/opengl/opengl.h>
-#include <framework/opengl/texture.h>
+#include <framework/graphics/graphics.h>
+#include <framework/graphics/texture.h>
 #include "bitmapfont.h"
 
 using namespace NFramework;
