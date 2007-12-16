@@ -74,6 +74,48 @@ void NFramework::CVariant::SetValue(fp32 Value)
 // Name:		SetValue
 // Description: None
 // ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const vec2 &Value)
+{
+	Clear();
+
+	m_Vec2Value[0] = Value.x;
+	m_Vec2Value[1] = Value.y;
+	m_ValueType = T_VEC2;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const vec3 &Value)
+{
+	Clear();
+
+	m_Vec3Value[0] = Value.x;
+	m_Vec3Value[1] = Value.y;
+	m_Vec3Value[2] = Value.z;
+	m_ValueType = T_VEC3;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const vec4 &Value)
+{
+	Clear();
+
+	m_Vec4Value[0] = Value.x;
+	m_Vec4Value[1] = Value.y;
+	m_Vec4Value[2] = Value.z;
+	m_Vec4Value[3] = Value.w;
+	m_ValueType = T_VEC4;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const char *pValue)
 {
 	Clear();
@@ -111,6 +153,42 @@ bool NFramework::CVariant::GetValue(fp32 &rValue) const
 // Name:		GetValue
 // Description: None
 // ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(vec2 &rValue) const
+{
+	rValue.x = m_Vec2Value[0];
+	rValue.y = m_Vec2Value[1];
+	return m_ValueType == T_VEC2;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(vec3 &rValue) const
+{
+	rValue.x = m_Vec3Value[0];
+	rValue.y = m_Vec3Value[1];
+	rValue.z = m_Vec3Value[2];
+	return m_ValueType == T_VEC3;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(vec4 &rValue) const
+{
+	rValue.x = m_Vec4Value[0];
+	rValue.y = m_Vec4Value[1];
+	rValue.z = m_Vec4Value[2];
+	rValue.z = m_Vec4Value[3];
+	return m_ValueType == T_VEC4;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(const char *&rValue) const
 {
 	Assert(m_pStringValue != 0x0);
@@ -134,198 +212,85 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 		case T_FLOAT32:
 			SetValue(Other.m_IntValue);
 			break;
+		case T_VEC2:
+			SetValue(vec2(Other.m_Vec2Value[0], Other.m_Vec2Value[1]));
+			break;
+		case T_VEC3:
+			SetValue(vec3(Other.m_Vec3Value[0], Other.m_Vec3Value[1], Other.m_Vec3Value[2]));
+			break;
+		case T_VEC4:
+			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
+			break;
 		case T_STRING:
 			SetValue(Other.m_pStringValue);
 			break;
 		default:
 			Breakpoint();
 	}
-
-	if (m_ValueType == T_STRING)
-		SetValue(Other.m_pStringValue);
-	else
-		m_IntValue = Other.m_IntValue;
-}
-
-
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-NFramework::CPropertyContainer::CPropertyContainer()
-{
 }
 
 // ----------------------------------------------------------------
-// Name:		CPropertyContainer
+// Name:		GetTypeAsString
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CPropertyContainer::CPropertyContainer(const CPropertyContainer &Other)
+const char* NFramework::CVariant::GetTypeAsString() const
 {
-	*this = Other;
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-NFramework::CPropertyContainer::~CPropertyContainer()
-{
-	Clear();
-}
-
-// ----------------------------------------------------------------
-// Name:		Clear
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::Clear()
-{
-	m_Variants.DeleteAndClear();
-	m_Containers.DeleteAndClear();
-}
-
-// ----------------------------------------------------------------
-// Name:		SetVariant
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::SetVariant(KeyType Key, CVariant *pVariant)
-{
-	CVariantIterator It = m_Variants.Find(Key);
-
-	if (It.IsValid())
+	switch (m_ValueType)
 	{
-		delete *It;
-		*It = pVariant;
-	}
-	else
-		m_Variants[Key] = pVariant;
-}
-
-// ----------------------------------------------------------------
-// Name:		SetContainer
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::SetContainer(KeyType Key, CPropertyContainer *pContainer)
-{
-	CContainerIterator It = m_Containers.Find(Key);
-
-	if (It.IsValid())
-	{
-		delete *It;
-		*It = pContainer;
-	}
-	else
-		m_Containers[Key] = pContainer;
-}
-
-// ----------------------------------------------------------------
-// Name:		RemoveVariant
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::RemoveVariant(KeyType Key)
-{
-	CVariantIterator It = m_Variants.Find(Key);
-
-	if (It.IsValid())
-		m_Variants.Erase(It);
-}
-
-// ----------------------------------------------------------------
-// Name:		RemoveContainer
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::RemoveContainer(KeyType Key)
-{
-	CContainerIterator It = m_Containers.Find(Key);
-
-	if (It.IsValid())
-		m_Containers.Erase(It);
-}
-
-// ----------------------------------------------------------------
-// Name:		GetVariant
-// Description: None
-// ----------------------------------------------------------------
-NFramework::CVariant& NFramework::CPropertyContainer::GetVariant(KeyType Key)
-{
-	CVariantIterator It = m_Variants.Find(Key);
-	if (It.IsValid())
-		return **It;
-
-	static CVariant EmptyVariant;
-	EmptyVariant = CVariant();
-	return EmptyVariant;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetVariant
-// Description: None
-// ----------------------------------------------------------------
-const NFramework::CVariant& NFramework::CPropertyContainer::GetVariant(KeyType Key) const
-{
-	CConstVariantIterator It = m_Variants.Find(Key);
-	if (It.IsValid())
-		return **It;
-
-	static CVariant EmptyVariant;
-	return EmptyVariant;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetContainer
-// Description: None
-// ----------------------------------------------------------------
-NFramework::CPropertyContainer& NFramework::CPropertyContainer::GetContainer(KeyType Key)
-{
-	CContainerIterator It = m_Containers.Find(Key);
-	if (It.IsValid())
-		return **It;
-
-	static CPropertyContainer EmptyContainer;
-	EmptyContainer = CPropertyContainer();
-	return EmptyContainer;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetContainer
-// Description: None
-// ----------------------------------------------------------------
-const NFramework::CPropertyContainer& NFramework::CPropertyContainer::GetContainer(KeyType Key) const
-{
-	CConstContainerIterator It = m_Containers.Find(Key);
-	if (It.IsValid())
-		return **It;
-
-	static CPropertyContainer EmptyContainer;
-	return EmptyContainer;
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CPropertyContainer::operator = (const CPropertyContainer &Other)
-{
-	Clear();
-
-	// Copy variants
-	CConstVariantIterator VariantIt = Other.m_Variants.GetIterator();
-
-	while (VariantIt.IsValid())
-	{
-		CVariant *pVariantCopy = new CVariant(**VariantIt);
-		SetVariant(VariantIt.GetKey(), pVariantCopy);
-		VariantIt.Step();
+		case T_UNASSIGNED:
+			return "unassigned";
+		case T_INT32:
+			return "int";
+		case T_FLOAT32:
+			return "float";
+		case T_VEC2:
+			return "vec2";
+		case T_VEC3:
+			return "vec3";
+		case T_VEC4:
+			return "vec4";
+		case T_STRING:
+			return "string";
+		default:
+			Breakpoint();
 	}
 
-	// Copy containers
-	CConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
+	return "";
+}
 
-	while (ContainerIt.IsValid())
+// ----------------------------------------------------------------
+// Name:		GetValueAsString
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CString NFramework::CVariant::GetValueAsString() const
+{
+	char buf[512];
+
+	switch (m_ValueType)
 	{
-		CPropertyContainer* pContainerCopy = new CPropertyContainer(**ContainerIt);
-		SetContainer(ContainerIt.GetKey(), pContainerCopy);
-		ContainerIt.Step();
+		case T_UNASSIGNED:
+			return "?";
+		case T_INT32:
+			StringFormat(buf, "%i", m_IntValue);
+			return buf;
+		case T_FLOAT32:
+			StringFormat(buf, "%f", m_FloatValue);
+			return buf;
+		case T_VEC2:
+			StringFormat(buf, "%f, %f", m_Vec2Value[0], m_Vec2Value[1]);
+			return buf;
+		case T_VEC3:
+			StringFormat(buf, "%f, %f, %f", m_Vec3Value[0], m_Vec3Value[1], m_Vec3Value[2]);
+			return buf;
+		case T_VEC4:
+			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
+			return buf;
+		case T_STRING:
+			Assert(m_pStringValue != 0x0);
+			return m_pStringValue;
+		default:
+			Breakpoint();
 	}
+
+	return CString();
 }

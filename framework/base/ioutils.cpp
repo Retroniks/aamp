@@ -1,0 +1,99 @@
+// ----------------------------------------------------------------
+// File: stringio.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "libc.h"
+#include "string.h"
+#include "stream.h"
+#include "ioutils.h"
+
+using namespace NFramework;
+
+// ----------------------------------------------------------------
+// Name:		ReadLine
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::ReadLine(CInputStream &rStream, CString &rString)
+{
+	char Char;
+
+	do
+	{
+		if (rStream.IsEOF())
+			return;
+
+		rStream.Read(Char);
+	}
+	while (Char == 0 || Char == 10 || Char == 13);
+
+	rString.Clear();
+	rString += Char;
+
+	while (!rStream.IsEOF())
+	{
+		rStream.Read(Char);
+
+		if (Char == 10 || Char == 13)
+			return;
+		else if (Char)
+			rString += Char;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		ReadStream
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::ReadStream(CInputStream &rStream, CString &rString)
+{
+	int Size = rStream.GetSize() - rStream.GetPosition();
+
+	rString.SetLength(Size);
+	rStream.Read(rString.GetPointer(), Size);
+}
+
+// ----------------------------------------------------------------
+// Name:		ReadStreamAsText
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::ReadStreamAsText(CInputStream &rStream, CString &rString)
+{
+	CString Line;
+	rString.Clear();
+
+	while (!rStream.IsEOF())
+	{
+		ReadLine(rStream, Line);
+		rString += Line;
+		rString += '\n';
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteString
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::WriteString(COutputStream &rStream, const char *pString)
+{
+	rStream.Write(pString, StringLength(pString));
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteString
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::WriteString(COutputStream &rStream, const CString &String)
+{
+	rStream.Write(String.GetPointer(), String.GetLength());
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteNewLine
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NIOUtils::WriteNewLine(COutputStream &rStream)
+{
+	rStream.Write('\n');
+}

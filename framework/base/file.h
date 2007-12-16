@@ -57,6 +57,19 @@ namespace NFramework
 	class CFileWriter : public COutputStream
 	{
 	public:
+		CFileWriter();
+		CFileWriter(const char *pFilename);
+		~CFileWriter();
+
+		bool			Open(const char *pFilename);
+		int				Write(const void *pSrc, int NumBytes);
+		void			Close();
+
+		bool			IsReady()		const;
+		int				GetPosition()	const;
+
+	private:
+		void*			m_pHandle;
 	};
 }
 

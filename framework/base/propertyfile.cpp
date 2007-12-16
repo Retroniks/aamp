@@ -8,7 +8,7 @@
 #include <framework/base/sys.h>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
-#include <framework/base/stringio.h>
+#include <framework/base/ioutils.h>
 #include "propertyfile.h"
 
 using namespace NFramework;
@@ -173,7 +173,7 @@ int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
 			if (Reader.IsEOF())
 				return -1;
 
-			ReadLine(Reader, Line);
+			NIOUtils::ReadLine(Reader, Line);
 			m_CurrentLine++;
 			Index = 0;
 
@@ -236,4 +236,45 @@ const CSMLProperty& CSMLProperty::FindProperty(const CString &Name) const
 
 	Breakpoint();
 	return GetProperty(0);
+}
+
+// ----------------------------------------------------------------
+// Name:		Write
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CPropertyFile::Write(COutputStream &rStream, const CStringPropertyContainer &Container)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	// Write variants
+	CStringPropertyContainer::CConstVariantIterator VariantIt = Container.GetVariantIterator();
+
+	while (VariantIt.IsValid())
+	{
+		const CVariant* pVariant = *VariantIt;
+
+		NIOUtils::WriteString(rStream, pVariant->GetTypeAsString());
+		NIOUtils::WriteString(rStream, " ");
+		NIOUtils::WriteString(rStream, VariantIt.GetKey());
+		NIOUtils::WriteString(rStream, " = \"");
+		NIOUtils::WriteString(rStream, pVariant->GetValueAsString());
+		NIOUtils::WriteString(rStream, "\"");
+		NIOUtils::WriteNewLine(rStream);
+
+		++VariantIt;
+	}
+
+	// Write containers
+	CStringPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+
+	while (ContainerIt.IsValid())
+	{
+		NIOUtils::WriteNewLine(rStream);
+		Write(rStream, **ContainerIt);
+
+		++ContainerIt;
+	}
+
+	return true;
 }

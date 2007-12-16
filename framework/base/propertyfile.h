@@ -9,6 +9,7 @@
 
 #include <framework/base/vector.h>
 #include <framework/base/string.h>
+#include <framework/base/propertycontainer.h>
 #include <framework/math/vector3.h>
 
 /*
@@ -96,6 +97,9 @@ namespace NFramework
 
 		bool Read(CInputStream &);
 		bool Read(const CString &Filename);
+
+		bool Write(COutputStream &, const CPropertyContainer &);		// Writes a binary property file
+		bool Write(COutputStream &, const CStringPropertyContainer &);	// Writes a readable text property file
 
 	private:
 		void ReportError(const CString &);

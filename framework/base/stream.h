@@ -28,20 +28,19 @@ namespace NFramework
 		virtual int					Read(void *pDest, int NumBytes)	pure;
 		virtual void				Seek(ESeekOrigin, int Offset)	pure;
 
-		virtual bool				IsReady()		const	pure;
-		virtual bool				IsEOF()			const	pure;
-		virtual int					GetSize()		const	pure;
-		virtual int					GetPosition()	const	pure;
-		virtual CStaticString		GetDataFormat()	const	{ return ""; }
+		virtual bool				IsReady()				const	pure;
+		virtual bool				IsEOF()					const	pure;
+		virtual int					GetSize()				const	pure;
+		virtual int					GetPosition()			const	pure;
+		virtual CStaticString		GetDataFormat()			const	{ return ""; }
 
-		// Endian
-		template <typename T> T 	Read() { T v; Read(v); return v; }
-		template <typename T> T 	ReadLE() { T v; ReadLE(v); return v; }
-		template <typename T> T 	ReadBE() { T v; ReadBE(v); return v; }
+		template <typename T> T 	Read()							{ T v; Read(v); return v; }
+		template <typename T> T 	ReadLE() 						{ T v; ReadLE(v); return v; }
+		template <typename T> T 	ReadBE() 						{ T v; ReadBE(v); return v; }
 
-		template <typename T> void 	Read(T &v) { Read(&v, sizeof(T)); }
-		template <typename T> void 	ReadLE(T &v) { Read(v); ByteSwapLEtoCPU(v); }
-		template <typename T> void 	ReadBE(T &v) { Read(v); ByteSwapBEtoCPU(v); }
+		template <typename T> void 	Read(T &v)						{ Read(&v, sizeof(T)); }
+		template <typename T> void 	ReadLE(T &v) 					{ Read(v); ByteSwapLEtoCPU(v); }
+		template <typename T> void 	ReadBE(T &v) 					{ Read(v); ByteSwapBEtoCPU(v); }
 	};
 
 	// Buffered Input Stream
@@ -72,9 +71,14 @@ namespace NFramework
 	{
 	public:
 		virtual ~COutputStream() { }
-		virtual int					Write(const void *pSrc, int NumBytes) pure;
 
-		template <typename T> void	Write(const T &v) { Write(&v, sizeof(T)); }
+		virtual int					Write(const void *pSrc, int NumBytes)	pure;
+		virtual bool				IsReady()						const	pure;
+		virtual int					GetPosition()					const	pure;
+
+		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
+		template <typename T> void	WriteLE(const T &v)						{ T c=v; ByteSwapCPUtoLE(c); Write(c); }
+		template <typename T> void	WriteBE(const T &v)						{ T c=v; ByteSwapCPUtoBE(c); Write(c); }
 	};
 }
 

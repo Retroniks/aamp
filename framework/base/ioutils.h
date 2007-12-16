@@ -13,10 +13,16 @@ namespace NFramework
 	class CInputStream;
 	class COutputStream;
 
-	void ReadFile(CInputStream &, CString &);
-	void ReadTextFile(CInputStream &, CString &);
-	void ReadLine(CInputStream &, CString &);
-	void WriteLine(COutputStream &, const CString &);
+	namespace NIOUtils
+	{
+		void ReadLine(CInputStream &, CString &);
+		void ReadStream(CInputStream &, CString &);
+		void ReadStreamAsText(CInputStream &, CString &);
+
+		void WriteString(COutputStream &, const char *);
+		void WriteString(COutputStream &, const CString &);
+		void WriteNewLine(COutputStream &);
+	}
 }
 
 #endif

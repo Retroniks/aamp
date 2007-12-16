@@ -79,6 +79,7 @@ void NFramework::CFileReader::Close()
 // ----------------------------------------------------------------
 int NFramework::CFileReader::Read(void *pDest, int NumBytes)
 {
+	Assert(IsReady());
 	return fread(pDest, 1, NumBytes, (FILE*)m_pHandle);
 }
 
@@ -88,6 +89,8 @@ int NFramework::CFileReader::Read(void *pDest, int NumBytes)
 // ----------------------------------------------------------------
 void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
 {
+	Assert(IsReady());
+
 	if (Origin == S_SET)
 		fseek((FILE*)m_pHandle, Offset, SEEK_SET);
 	else /*if (Origin == S_CURRENT)*/
@@ -109,6 +112,7 @@ bool NFramework::CFileReader::IsReady() const
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::IsEOF() const
 {
+	Assert(IsReady());
 	return feof((FILE*)m_pHandle) != 0;
 }
 
@@ -127,6 +131,7 @@ int NFramework::CFileReader::GetSize() const
 // ----------------------------------------------------------------
 int NFramework::CFileReader::GetPosition() const
 {
+	Assert(IsReady());
 	return ftell((FILE*)m_pHandle);
 }
 
@@ -193,4 +198,82 @@ bool NFramework::CBufferedFileReader::Open(const char *pFilename)
 void NFramework::CBufferedFileReader::Close()
 {
 	m_File.Close();
+}
+
+
+
+
+// ----------------------------------------------------------------
+// Name:		CFileWriter
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		CFileWriter
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
+{
+	Open(pFilename);
+}
+
+// ----------------------------------------------------------------
+// Name:		~CFileWriter
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFileWriter::~CFileWriter()
+{
+	Close();
+}
+
+// ----------------------------------------------------------------
+// Name:		Open
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileWriter::Open(const char *pFilename)
+{
+	m_pHandle = fopen(pFilename, "wb");
+	return m_pHandle != 0x0;
+}
+
+// ----------------------------------------------------------------
+// Name:		Write
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
+{
+	Assert(IsReady());
+	return fwrite(pSrc, 1, NumBytes, (FILE*)m_pHandle);
+}
+
+// ----------------------------------------------------------------
+// Name:		Close
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFileWriter::Close()
+{
+	if (m_pHandle)
+		fclose((FILE*)m_pHandle);
+}
+
+// ----------------------------------------------------------------
+// Name:		IsReady
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileWriter::IsReady() const
+{
+	return m_pHandle != 0x0;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetPosition
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFileWriter::GetPosition() const
+{
+	Assert(IsReady());
+	return ftell((FILE*)m_pHandle);
 }

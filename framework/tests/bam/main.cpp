@@ -2,6 +2,7 @@
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/scoped_ptr.h>
+#include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
 
 #include <framework/input/inputkit.h>
@@ -74,14 +75,13 @@ void Main()
 	bool Run = true;
 
 	// Test PropertyContainers
-	const char *str;
-	CPropertyContainer p;
-	p.SetValue("pi", "test");
-	p.GetValue("pi", str);
-	CPropertyContainer p2 = p;
-	p.GetValue("pi", str);
+	CStringPropertyContainer p;
+	p.SetValue("name", "Markus Buretorp");
+	p.SetValue("age", 25);
+	p.SetValue("balance", 0.85f);
 
-	CVariant &v = p.GetVariant("apa");
+	CPropertyFile File;
+	File.Write(CFileWriter("d:/test.txt"), p);
 
 	do
 	{
