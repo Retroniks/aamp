@@ -14,147 +14,42 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		CPropertyFile
 // Description: None
 // ----------------------------------------------------------------
-CSMLProperty::CSMLProperty(const CString &Name) : m_Name(Name)
+NFramework::CPropertyFile::CPropertyFile()
 {
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		~CPropertyFile
 // Description: None
 // ----------------------------------------------------------------
-CSMLProperty::~CSMLProperty()
+NFramework::CPropertyFile::~CPropertyFile()
 {
-	m_Properties.DeleteAndClear();
-}
-
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CPropertyFile::~CPropertyFile()
-{
-}
-
-// ----------------------------------------------------------------
-// Name:		Equals
-// Description: None
-// ----------------------------------------------------------------
-bool CSMLProperty::Equals(const char *pName, int Args) const
-{
-	return GetName() == pName && GetNumValues() == Args;
-}
-
-// ----------------------------------------------------------------
-// Name:		Read
-// Description: None
-// ----------------------------------------------------------------
-bool CPropertyFile::Read(const CString &Filename)
-{
-	CFileReader File(Filename.GetPointer());
-
-	return Read(File);
-}
-
-// ----------------------------------------------------------------
-// Name:		Read
-// Description: None
-// ----------------------------------------------------------------
-bool CPropertyFile::Read(CInputStream &Stream)
-{
-	// Open
-	if (!Stream.IsReady())
-		return false;
-
-	TVector<CSMLProperty*> NodeStack;
-	CString TokenString;
-
-	int ExpectedTokens = TOKEN_IDENTIFIER;
-	int PreviousToken = -1;
-	int Token;
-
-    NodeStack.InsertLast(this);
-
-	m_CurrentLine = 1;
-
-	while ((Token = GetToken(Stream, TokenString)) != -1)
-	{
-		if (!(ExpectedTokens & Token))
-		{
-			ReportError(CString().Format("error: unexpected token '%s': expected %d, got %d, previous %d", TokenString.GetPointer(), ExpectedTokens, Token, PreviousToken));
-			return false;
-		}
-
-		switch (Token)
-		{
-			case TOKEN_IDENTIFIER:
-			{
-				if (PreviousToken == TOKEN_STRING)
-					NodeStack.EraseLast();
-
-				ExpectedTokens = TOKEN_STRING | TOKEN_BEGIN;
-				CSMLProperty *pNode = new CSMLProperty(TokenString);
-
-				NodeStack.GetLast()->m_Properties.InsertLast(pNode);
-				NodeStack.InsertLast(pNode);
-				break;
-			}
-
-			case TOKEN_STRING:
-				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_STRING | TOKEN_BEGIN | TOKEN_END;
-				NodeStack.GetLast()->m_Values.InsertLast(TokenString);
-				break;
-
-			case TOKEN_BEGIN:
-				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_END;
-				break;
-
-			case TOKEN_END:
-				if (PreviousToken == TOKEN_STRING)
-					NodeStack.EraseLast();
-
-				ExpectedTokens = TOKEN_IDENTIFIER | TOKEN_END;
-				NodeStack.EraseLast();
-				break;
-		}
-
-		PreviousToken = Token;
-	}
-
-	if (PreviousToken == TOKEN_STRING)
-		NodeStack.EraseLast();
-
-	if (NodeStack.GetLength() > 1)
-	{
-		ReportError("unexpected end of file");
-	}
-
-	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CPropertyFile::ReportError(const CString &Msg)
+void CPropertyFile::ReportError(int CurrentLine, const CString &Msg)
 {
-	CLog::Write((CString().Format("(%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
+	CLog::Write((CString().Format("Line %i : ", CurrentLine + 1) + Msg + "\n").GetPointer());
 }
 
 // ----------------------------------------------------------------
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
+CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rString, int &rCurrentLine)
 {
 	static CString Line;
 	static int Index = 0;
 
 	bool IgnoreTokens = false;
-	
+	bool Quotation = false;
+
 	rString = "";
 
 	do
@@ -170,11 +65,11 @@ int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
 		// Read a new line?
 		while (Index >= Line.GetLength())
 		{
-			if (Reader.IsEOF())
-				return -1;
+			if (rStream.IsEOF())
+				return T_EOF;
 
-			NIOUtils::ReadLine(Reader, Line);
-			m_CurrentLine++;
+			NIOUtils::ReadLine(rStream, Line);
+			rCurrentLine++;
 			Index = 0;
 
 			// Remove Line Comments
@@ -185,13 +80,19 @@ int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
 
 			while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
 				Index++;
-		}
+		}	
 
 		rString = "";
-		Line = Line.GetLowerCase();
 
-		while (Index < Line.GetLength() && Line[Index] != ' ' && Line[Index] != '\t')
-			rString += Line[Index++];
+		while (Index < Line.GetLength() && (Quotation || (Line[Index] != ' ' && Line[Index] != '\t')))
+		{
+			char Char = Line[Index++];
+
+			if (Char == '"')
+				Quotation = !Quotation;
+
+			rString += Char;
+		}
 
 		// Begin comment block
 		if (rString.BeginsWith("/*"))
@@ -199,43 +100,106 @@ int CPropertyFile::GetToken(CInputStream &Reader, CString &rString)
 	} while (IgnoreTokens);
 
 	// Identify token type
+	if (rString[0] == '{')
+		return T_BRACKET_BEGIN;
+	if (rString[0] == '}')
+		return T_BRACKET_END;
+	if (rString[0] == '=')
+		return T_ASSIGN_OPERATOR;
 	if (rString[0] == '"')
 	{
 		rString.RemoveAll('"');
-
-		return TOKEN_STRING;
+		return T_PROPERTY_VALUE;
 	}
-	else if (rString[0] == '{')
-		return TOKEN_BEGIN;
-	else if (rString[0] == '}')
-		return TOKEN_END;
-	else
-		return TOKEN_IDENTIFIER;
+	if (CVariant::GetTypeFromString(rString) != CVariant::T_UNASSIGNED)
+		return T_PROPERTY_TYPE;
+
+	return T_IDENTIFIER;
 }
 
 // ----------------------------------------------------------------
-// Name:		FindValue
+// Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-const CString& CSMLProperty::FindValue(const CString &Name) const
+bool CPropertyFile::Read(const CString &Filename)
 {
-	return FindProperty(Name.GetLowerCase()).GetValue(0);
+	CBufferedFileReader File(Filename.GetPointer());
+	return Read(File);
 }
 
 // ----------------------------------------------------------------
-// Name:		FindSubNode
+// Name:		Read
 // Description: None
 // ----------------------------------------------------------------
-const CSMLProperty& CSMLProperty::FindProperty(const CString &Name) const
+bool CPropertyFile::Read(CInputStream &rStream)
 {
-	CString n = Name.GetLowerCase();
+	if (!rStream.IsReady())
+		return false;
 
-	for (int i = 0; i < GetNumProperties(); i++)
-		if (GetProperty(i).GetName() == n)
-			return GetProperty(i);
+	EToken Token;
+	CString TokenString;
+	CString PropertyName;
+	CVariant::EValueType PropertyType;
 
-	Breakpoint();
-	return GetProperty(0);
+	int CurrentLine = 0;
+	int ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE;
+
+	CStringPropertyContainer Container;
+
+	while ((Token = GetToken(rStream, TokenString, CurrentLine)) != T_EOF)
+	{
+		if (!(ExpectedTokens & Token))
+		{
+			CString Error;
+			Error.Format("unexpected token '%s': expected %d, got %d", TokenString.GetPointer(), ExpectedTokens, Token);
+			ReportError(CurrentLine, Error);
+			return false;
+		}
+
+		switch (Token)
+		{
+			case T_IDENTIFIER:
+				ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
+				PropertyName = TokenString;
+				break;
+
+			case T_PROPERTY_TYPE:
+				ExpectedTokens = T_IDENTIFIER;
+				PropertyType = CVariant::GetTypeFromString(TokenString);
+				if (PropertyType == CVariant::T_UNASSIGNED)
+				{
+					CString Error;
+					Error.Format("unknown type '%s' used", TokenString.GetPointer());
+					ReportError(CurrentLine, Error);
+					return false;
+				}
+				break;
+
+			case T_PROPERTY_VALUE:
+			{
+				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+
+				CVariant *pVariant = new CVariant;
+				pVariant->SetValue(PropertyType, TokenString);
+				Container.SetVariant(PropertyName, pVariant);
+				break;
+			}
+
+			case T_BRACKET_BEGIN:
+				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+				break;
+
+			case T_BRACKET_END:
+				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+				break;
+
+			case T_ASSIGN_OPERATOR:
+				ExpectedTokens = T_PROPERTY_VALUE;
+				break;
+		}
+	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------

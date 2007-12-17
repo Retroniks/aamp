@@ -18,6 +18,7 @@ using namespace NFramework;
 void NFramework::NIOUtils::ReadLine(CInputStream &rStream, CString &rString)
 {
 	char Char;
+	rString.Clear();
 
 	do
 	{
@@ -28,7 +29,6 @@ void NFramework::NIOUtils::ReadLine(CInputStream &rStream, CString &rString)
 	}
 	while (Char == 0 || Char == 10 || Char == 13);
 
-	rString.Clear();
 	rString += Char;
 
 	while (!rStream.IsEOF())

@@ -8,6 +8,18 @@
 #include <framework/base/libc.h>
 #include "propertycontainer.h"
 
+// Names of all types in EValueType. Must match!
+static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
+	"unassigned",
+	"int",
+	"float",
+	"vec2",
+	"vec3",
+	"vec4",
+	"mat4",
+	"string"
+};
+
 // ----------------------------------------------------------------
 // Name:		CVariant
 // Description: None
@@ -40,8 +52,22 @@ NFramework::CVariant::~CVariant()
 // ----------------------------------------------------------------
 void NFramework::CVariant::Clear()
 {
-	if (m_ValueType == T_STRING)
-		SafeArrayDelete(m_pStringValue);
+	switch (m_ValueType)
+	{
+		case T_UNASSIGNED:
+		case T_INT32:
+		case T_FLOAT32:
+		case T_VEC2:
+		case T_VEC3:
+		case T_VEC4:
+		case T_MAT4:
+			break;
+		case T_STRING:
+			SafeArrayDelete(m_pStringValue);
+			break;
+		default:
+			Breakpoint();
+	}
 
 	m_ValueType = T_UNASSIGNED;
 }
@@ -122,11 +148,54 @@ void NFramework::CVariant::SetValue(const char *pValue)
 
 	Assert(pValue != 0x0);
 
-	int Length = StringLength(pValue);
-	m_pStringValue = new char [Length + 1];
+	m_pStringValue = new char [StringLength(pValue) + 1];
 	StringCopy(m_pStringValue, pValue);
 
 	m_ValueType = T_STRING;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const CString &Value)
+{
+	SetValue(Value.GetPointer());
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(EValueType Type, const CString &String)
+{
+	Clear();
+
+	switch (Type)
+	{
+		case T_UNASSIGNED:
+			break;
+		case T_INT32:
+			int i;
+			break;
+		case T_FLOAT32:
+			break;
+		case T_VEC2:
+			break;
+		case T_VEC3:
+			break;
+		case T_VEC4:
+			break;
+		case T_MAT4:
+			break;
+		case T_STRING:
+			SetValue(String);
+			break;
+		default:
+			Breakpoint();
+	}
+
+	m_ValueType = Type;
 }
 
 // ----------------------------------------------------------------
@@ -197,65 +266,18 @@ bool NFramework::CVariant::GetValue(const char *&rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator =
+// Name:		GetValue
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CVariant::operator = (const CVariant &Other)
+bool NFramework::CVariant::GetValue(CString &Value) const
 {
-	switch (Other.m_ValueType)
+	const char *pString;
+	if (GetValue(pString))
 	{
-		case T_UNASSIGNED:
-			break;
-		case T_INT32:
-			SetValue(Other.m_IntValue);
-			break;
-		case T_FLOAT32:
-			SetValue(Other.m_IntValue);
-			break;
-		case T_VEC2:
-			SetValue(vec2(Other.m_Vec2Value[0], Other.m_Vec2Value[1]));
-			break;
-		case T_VEC3:
-			SetValue(vec3(Other.m_Vec3Value[0], Other.m_Vec3Value[1], Other.m_Vec3Value[2]));
-			break;
-		case T_VEC4:
-			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
-			break;
-		case T_STRING:
-			SetValue(Other.m_pStringValue);
-			break;
-		default:
-			Breakpoint();
+		Value = pString;
+		return true;
 	}
-}
-
-// ----------------------------------------------------------------
-// Name:		GetTypeAsString
-// Description: None
-// ----------------------------------------------------------------
-const char* NFramework::CVariant::GetTypeAsString() const
-{
-	switch (m_ValueType)
-	{
-		case T_UNASSIGNED:
-			return "unassigned";
-		case T_INT32:
-			return "int";
-		case T_FLOAT32:
-			return "float";
-		case T_VEC2:
-			return "vec2";
-		case T_VEC3:
-			return "vec3";
-		case T_VEC4:
-			return "vec4";
-		case T_STRING:
-			return "string";
-		default:
-			Breakpoint();
-	}
-
-	return "";
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -285,6 +307,9 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 		case T_VEC4:
 			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
 			return buf;
+		case T_MAT4:
+//			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
+			return buf;
 		case T_STRING:
 			Assert(m_pStringValue != 0x0);
 			return m_pStringValue;
@@ -293,4 +318,62 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 	}
 
 	return CString();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTypeAsString
+// Description: None
+// ----------------------------------------------------------------
+const char* NFramework::CVariant::GetTypeAsString() const
+{
+	return pTypeNames[m_ValueType];
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTypeFromString
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CVariant::EValueType NFramework::CVariant::GetTypeFromString(const CString &TypeName)
+{
+	for (int i = 0; i < T_MAX_TYPES; i++)
+		if (TypeName == pTypeNames[i])
+			return (EValueType)i;
+
+	return T_UNASSIGNED;
+}
+
+// ----------------------------------------------------------------
+// Name:		operator =
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::operator = (const CVariant &Other)
+{
+	switch (Other.m_ValueType)
+	{
+		case T_UNASSIGNED:
+			break;
+		case T_INT32:
+			SetValue(Other.m_IntValue);
+			break;
+		case T_FLOAT32:
+			SetValue(Other.m_IntValue);
+			break;
+		case T_VEC2:
+			SetValue(vec2(Other.m_Vec2Value[0], Other.m_Vec2Value[1]));
+			break;
+		case T_VEC3:
+			SetValue(vec3(Other.m_Vec3Value[0], Other.m_Vec3Value[1], Other.m_Vec3Value[2]));
+			break;
+		case T_VEC4:
+			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
+			break;
+		case T_MAT4:
+			//			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
+			break;
+		case T_STRING:
+			SetValue(Other.m_pStringValue);
+			break;
+		default:
+			Breakpoint();
+	}
 }

@@ -11,7 +11,6 @@
 
 namespace NFramework
 {
-
 	//
 	// String
 	//
@@ -79,7 +78,6 @@ namespace NFramework
 	protected:
 		TVector<char>	m_Vector;
 	};
-
 }
 
 #endif

@@ -36,6 +36,7 @@ CSkin::~CSkin()
 // ----------------------------------------------------------------
 bool CSkin::Load(CInputStream &Stream)
 {
+	/*
 	CPropertyFile Skin;
 
 	if (!Skin.Read(Stream))
@@ -91,7 +92,7 @@ bool CSkin::Load(CInputStream &Stream)
 	}
 
 	m_Loaded = true;
-
+*/
 	return true;
 }
 // ----------------------------------------------------------------
@@ -100,6 +101,7 @@ bool CSkin::Load(CInputStream &Stream)
 // ----------------------------------------------------------------
 bool CSkin::ReadComponents(const CSMLProperty &Components)
 {
+	/*
 	// For each Component section
 	for (int i = 0; i < Components.GetNumProperties(); i++)
 	{
@@ -166,6 +168,7 @@ bool CSkin::ReadComponents(const CSMLProperty &Components)
 
 		m_Components.InsertLast(pComponent);
 	}
+	*/
 
 	return true;
 }
