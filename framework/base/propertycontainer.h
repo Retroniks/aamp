@@ -24,6 +24,7 @@ namespace NFramework
 		CHashKey() { }
 		CHashKey(int Key) : m_Key(Key) { }
 		CHashKey(const char *pStr) { m_Key = GetHash(pStr); }
+		CHashKey(const CString &Str) { m_Key = GetHash(Str); }
 
 		operator int ()										{ return m_Key; }
 		operator int ()	const								{ return m_Key; }
@@ -66,7 +67,7 @@ namespace NFramework
 		void				SetValue(const vec4 &Value);
 		void				SetValue(const char *pValue);
 		void				SetValue(const CString &Value);
-		void				SetValue(EValueType, const CString &);
+		bool				SetValue(EValueType, const CString &);
 
 		bool 				GetValue(int32 &rValue) const;
 		bool 				GetValue(fp32 &rValue) const;
@@ -121,14 +122,17 @@ namespace NFramework
 		void RemoveContainer(const TKey &Key);
 
 		CVariant&					GetVariant(const TKey &Key);
-		TPropertyContainer&			GetContainer(const TKey &Key);
 		const CVariant&				GetVariant(const TKey &Key)			const;
+		TPropertyContainer&			GetContainer(const TKey &Key);
 		const TPropertyContainer&	GetContainer(const TKey &Key)		const;
 
 		CVariantIterator			GetVariantIterator()						{ return m_Variants.GetIterator(); }
 		CConstVariantIterator		GetVariantIterator()				const	{ return m_Variants.GetIterator(); }
 		CContainerIterator			GetContainerIterator()						{ return m_Containers.GetIterator(); }
 		CConstContainerIterator 	GetContainerIterator()				const	{ return m_Containers.GetIterator(); }
+
+		int							GetNumVariants()					const	{ return m_Variants.GetSize(); }
+		int							GetNumContainers()					const	{ return m_Containers.GetSize(); }
 
 		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
 		template <typename TValue> void GetValue(const TKey &Key, TValue &rValue) const;
@@ -326,7 +330,7 @@ namespace NFramework
 		{
 			CVariant *pVariantCopy = new CVariant(**VariantIt);
 			SetVariant(VariantIt.GetKey(), pVariantCopy);
-			VariantIt.Step();
+			++VariantIt;
 		}
 
 		// Copy containers
@@ -336,7 +340,7 @@ namespace NFramework
 		{
 			TPropertyContainer<TKey>* pContainerCopy = new TPropertyContainer<TKey>(**ContainerIt);
 			SetContainer(ContainerIt.GetKey(), pContainerCopy);
-			ContainerIt.Step();
+			++ContainerIt;
 		}
 	}
 

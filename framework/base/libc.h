@@ -33,7 +33,8 @@ namespace NFramework
 	int		StringGetInt(const char *pStr);
 	fp32	StringGetFloat(const char *pStr);
 	char*	StringFormat(char *pDest, const char *pFormat, ...);
-	char*	StringFormatArgList(char *pDst, const char **pFormat);
+	char*	StringFormatArgList(char *pDest, const char **pFormat);
+	int		StringScan(const char *pStr, const char *pFormat, ...);
 
 	void	MemFill(void *pDest, uint8 Pattern, int Size);
 	void	MemCopy(void *pDest, const void *pSrc, int Size);

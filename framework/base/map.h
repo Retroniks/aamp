@@ -173,6 +173,11 @@ namespace NFramework
 			return m_Elements.GetLast().m_Value;
 		}
 
+		int GetSize() const
+		{
+			return m_Elements.GetLength();
+		}
+
 	private:
 		TVector<CKeyValue> m_Elements;
 	};

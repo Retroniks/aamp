@@ -32,7 +32,7 @@ NFramework::CVariant::CVariant() : m_ValueType(T_UNASSIGNED), m_pStringValue(0x0
 // Name:		CVariant
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CVariant::CVariant(const CVariant &Other)
+NFramework::CVariant::CVariant(const CVariant &Other) : m_ValueType(T_UNASSIGNED), m_pStringValue(0x0)
 {
 	*this = Other;
 }
@@ -167,26 +167,46 @@ void NFramework::CVariant::SetValue(const CString &Value)
 // Name:		SetValue
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CVariant::SetValue(EValueType Type, const CString &String)
+bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 {
 	Clear();
+
+	bool Success = true;
+	const char *pStr = String.GetPointer();
 
 	switch (Type)
 	{
 		case T_UNASSIGNED:
 			break;
 		case T_INT32:
-			int i;
+			SetValue(StringGetInt(pStr));
 			break;
 		case T_FLOAT32:
+			SetValue(StringGetFloat(pStr));
 			break;
 		case T_VEC2:
+		{
+			float k[] = { 0.0f,0.0f };
+			Success = StringScan(pStr, "%f,%f", &k[0], &k[1]) == 2;
+			SetValue(vec2(k[0], k[1]));
 			break;
+		}
 		case T_VEC3:
+		{
+			float k[] = { 0.0f,0.0f,0.0f };
+			Success = StringScan(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
+			SetValue(vec3(k[0], k[1], k[2]));
 			break;
+		}
 		case T_VEC4:
+		{
+			float k[] = { 0.0f,0.0f,0.0f,0.0f };
+			Success = StringScan(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
+			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
+		}
 		case T_MAT4:
+			Breakpoint();
 			break;
 		case T_STRING:
 			SetValue(String);
@@ -196,6 +216,8 @@ void NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 	}
 
 	m_ValueType = Type;
+
+	return Success;
 }
 
 // ----------------------------------------------------------------
@@ -250,7 +272,7 @@ bool NFramework::CVariant::GetValue(vec4 &rValue) const
 	rValue.x = m_Vec4Value[0];
 	rValue.y = m_Vec4Value[1];
 	rValue.z = m_Vec4Value[2];
-	rValue.z = m_Vec4Value[3];
+	rValue.w = m_Vec4Value[3];
 	return m_ValueType == T_VEC4;
 }
 

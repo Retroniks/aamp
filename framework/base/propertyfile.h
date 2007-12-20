@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_PROPERTYFILE
 #define FRAMEWORK_PROPERTYFILE
 
+#include <framework/base/sys.h>
 #include <framework/base/vector.h>
 #include <framework/base/string.h>
 #include <framework/base/propertycontainer.h>
@@ -35,17 +36,204 @@ namespace NFramework
 		CPropertyFile();
 		~CPropertyFile();
 
-		bool Read(CInputStream &);
-		bool Read(const CString &Filename);
+		template <typename T> bool ReadText(CInputStream &, TPropertyContainer<T> &);			// Reads a binary property file
+		template <typename T> bool ReadBinary(CInputStream &, TPropertyContainer<T> &);			// Reads a text property file
 
-		bool Write(COutputStream &, const CPropertyContainer &);		// Writes a binary property file
-		bool Write(COutputStream &, const CStringPropertyContainer &);	// Writes a readable text property file
+		template <typename T> bool WriteText(COutputStream &, const TPropertyContainer<T> &);	// Writes a binary property file
+		template <typename T> bool WriteBinary(COutputStream &, const TPropertyContainer<T> &);	// Writes a readable text property file
+
+		void PrintErrorLog();
 
 	private:
-		void ReportError(int CurrentLine, const CString &);
-		EToken GetToken(CInputStream &rStream, CString &rString, int &rCurrentLine);
+		void ClearErrorLog();
+		void ReportError(const CString &);
+		void WriteNewLine(COutputStream &);
+
+		EToken GetToken(CInputStream &, CString &rString);
+
+	private:
+		int m_CurrentLine;
+		int m_CurrentIndentation;
 	};
 
+	// ----------------------------------------------------------------
+	// Name:		ReadText
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	bool CPropertyFile::ReadText(CInputStream &rStream, TPropertyContainer<T> &Container)
+	{
+		if (!rStream.IsReady())
+			return false;
+
+		EToken Token;
+		CString TokenString;
+		CString LastIdentifier;
+		CVariant::EValueType LastType;
+		TVector<TPropertyContainer<T>*> ContainerStack;
+		int ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE;
+
+		m_CurrentLine = 0;
+
+		Container.Clear();
+		ContainerStack.InsertLast(&Container);
+
+		while ((Token = GetToken(rStream, TokenString)) != T_EOF)
+		{
+			if (!(ExpectedTokens & Token))
+			{
+				CString Error;
+				Error.Format("unexpected token '%s': expected %d, got %d", TokenString.GetPointer(), ExpectedTokens, Token);
+				ReportError(Error);
+				return false;
+			}
+
+			switch (Token)
+			{
+			case T_IDENTIFIER:
+				{
+					ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
+					LastIdentifier = TokenString;
+					break;
+				}
+
+			case T_PROPERTY_TYPE:
+				{
+					ExpectedTokens = T_IDENTIFIER;
+					LastType = CVariant::GetTypeFromString(TokenString);
+					if (LastType == CVariant::T_UNASSIGNED)
+					{
+						CString Error;
+						Error.Format("unknown type '%s' used", TokenString.GetPointer());
+						ReportError(Error);
+						return false;
+					}
+					break;
+				}
+
+			case T_PROPERTY_VALUE:
+				{
+					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+
+					CVariant *pVariant = new CVariant;
+					ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
+
+					if (!pVariant->SetValue(LastType, TokenString))
+					{
+						CString Error;
+						Error.Format("property value '%s' is not nice", TokenString.GetPointer());
+						ReportError(Error);
+					}
+
+					break;
+				}
+
+			case T_BRACKET_BEGIN:
+				{
+					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+
+					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
+					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
+					ContainerStack.InsertLast(pSubContainer);
+
+					break;
+				}
+
+			case T_BRACKET_END:
+				{
+					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+
+					if (ContainerStack.GetLength() <= 1)
+					{
+						CString Error;
+						Error.Format("too many '}'?", TokenString.GetPointer());
+						ReportError(Error);
+						return false;
+					}
+
+					ContainerStack.EraseLast();
+					break;
+				}
+
+			case T_ASSIGN_OPERATOR:
+				{
+					ExpectedTokens = T_PROPERTY_VALUE;
+					break;
+				}
+
+			default:
+				Breakpoint();
+			}
+		}
+
+		if (ContainerStack.GetLength() > 1)
+		{
+			ReportError("unexpected end of file. too many '{'?");
+			return false;
+		}
+
+		return true;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Write
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	bool NFramework::CPropertyFile::WriteText(COutputStream &rStream, const TPropertyContainer<T> &Container)
+	{
+		if (!rStream.IsReady())
+			return false;
+
+		bool ExtraNewline = false;
+
+		// Write variants
+		TPropertyContainer<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
+
+		while (VariantIt.IsValid())
+		{
+			const CVariant* pVariant = *VariantIt;
+
+			WriteNewLine(rStream);
+			WriteString(rStream, pVariant->GetTypeAsString());
+			WriteString(rStream, " ");
+			WriteString(rStream, VariantIt.GetKey());
+			WriteString(rStream, " = \"");
+			WriteString(rStream, pVariant->GetValueAsString());
+			WriteString(rStream, "\""); 
+
+			++VariantIt;
+
+			ExtraNewline = true;
+		}
+
+		// Write containers
+		TPropertyContainer<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+
+		if (ExtraNewline && Container.GetNumContainers() > 0)
+			WriteNewLine(rStream);
+
+		while (ContainerIt.IsValid())
+		{
+			WriteNewLine(rStream);
+			WriteString(rStream, ContainerIt.GetKey());
+			WriteNewLine(rStream);
+			WriteString(rStream, "{");
+
+			m_CurrentIndentation++;
+
+			Write(rStream, **ContainerIt);
+
+			m_CurrentIndentation--;
+
+			WriteNewLine(rStream);
+			WriteString(rStream, "}");
+
+			++ContainerIt;
+		}
+
+		return true;
+	}
 }
 
 #endif

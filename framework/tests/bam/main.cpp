@@ -67,22 +67,12 @@ void Main()
 	CSkin Skin;
 	CWindow* pWindow = new CWindow("Window", 50, 50, 400, 300);
 
-//	Skin.Load(CBufferedFileReader("editor.skin"));
-//	Gui.Initialize(Skin);
-//	Gui.SetFlag(CGUI::FLAG_SHOW_CURSOR, true);
-//	Gui.AddComponenet(pWindow);
-//	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
+	Skin.Load(CBufferedFileReader("editor.skin"));
+	Gui.Initialize(Skin);
+	Gui.SetFlag(CGUI::FLAG_SHOW_CURSOR, true);
+	Gui.AddComponenet(pWindow);
+	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
-
-	// Test PropertyContainers
-	CStringPropertyContainer p;
-	p.SetValue("name", "Markus Buretorp");
-	p.SetValue("age", 25);
-	p.SetValue("balance", 0.85f);
-
-	CPropertyFile File;
-//	File.Write(CFileWriter("d:/test.txt"), p);
-	File.Read("propfile.txt");
 
 	do
 	{

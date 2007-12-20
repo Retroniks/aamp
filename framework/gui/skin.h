@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GUI_SKIN
 #define FRAMEWORK_GUI_SKIN
 
+#include <framework/base/propertycontainer.h>
 #include <framework/math/vector2.h>
 #include <framework/graphics/texture.h>
 #include <framework/graphics/bitmapfont.h>
@@ -71,11 +72,13 @@ namespace NFramework
 		void					DrawTiledComponentH(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Width) const;
 		void					DrawTiledComponentV(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Height) const;
 
-		CSkinComponent*			GetComponent(const char *pName)								const;
-		const CBitmapFont&		GetFont()													const	{ return m_Font; }
-		bool					IsLoaded()													const	{ return m_Loaded; }
-		void					PerpareToDraw()												const	{ m_Skin.Bind(); }
-		void					PerpareToPrint()											const	{ m_Font.Bind(); }
+		CSkinComponent*			GetComponent(const char *pName)			const;
+		const CBitmapFont&		GetFont()								const	{ return m_Font; }
+		bool					IsLoaded()								const	{ return m_Loaded; }
+		void					PerpareToDraw()							const	{ m_Skin.Bind(); }
+		void					PerpareToPrint()						const	{ m_Font.Bind(); }
+
+		const CPropertyContainer& GetPropertyContainer()				const	{ return m_PropertyContainer; }
 
 	protected:
 		bool					ReadComponents(const class CSMLProperty &);
@@ -83,6 +86,8 @@ namespace NFramework
 		bool					m_Loaded;
 		CTexture				m_Skin;
 		CBitmapFont				m_Font;
+
+		CPropertyContainer		m_PropertyContainer;
 
 		TVector<CSkinComponent*> m_Components;
 	};

@@ -41,12 +41,13 @@ CGUI::CComponent::~CComponent()
 // ----------------------------------------------------------------
 void CGUI::CComponent::AddComponent(CComponent *pComponent)
 {
-	Assert(m_pGUI != 0x0);
-
-	pComponent->m_pGUI = m_pGUI;
-	pComponent->m_pParent = this;
-	pComponent->Prepare(*m_pGUI->GetSkin());
-	m_ChildComponenets.InsertLast(pComponent);
+	if (m_pGUI)
+	{
+		pComponent->m_pGUI = m_pGUI;
+		pComponent->m_pParent = this;
+		pComponent->Prepare(*m_pGUI->GetSkin());
+		m_ChildComponenets.InsertLast(pComponent);
+	}
 }
 
 // ----------------------------------------------------------------

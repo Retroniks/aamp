@@ -12,6 +12,7 @@
 #include "propertyfile.h"
 
 using namespace NFramework;
+using namespace NIOUtils;
 
 // ----------------------------------------------------------------
 // Name:		CPropertyFile
@@ -19,6 +20,8 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 NFramework::CPropertyFile::CPropertyFile()
 {
+	m_CurrentLine = 0;
+	m_CurrentIndentation = 0;
 }
 
 // ----------------------------------------------------------------
@@ -33,16 +36,28 @@ NFramework::CPropertyFile::~CPropertyFile()
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CPropertyFile::ReportError(int CurrentLine, const CString &Msg)
+void CPropertyFile::ReportError(const CString &Msg)
 {
-	CLog::Write((CString().Format("Line %i : ", CurrentLine + 1) + Msg + "\n").GetPointer());
+	CLog::Write((CString().Format("Error (%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
+}
+
+// ----------------------------------------------------------------
+// Name:		WriteNewLine
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CPropertyFile::WriteNewLine(COutputStream &rStream)
+{
+	NIOUtils::WriteNewLine(rStream);
+
+	for (int i = 0; i < m_CurrentIndentation; i++)
+		NIOUtils::WriteString(rStream, "\t");
 }
 
 // ----------------------------------------------------------------
 // Name:		GetToken
 // Description: None
 // ----------------------------------------------------------------
-CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rString, int &rCurrentLine)
+CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rString)
 {
 	static CString Line;
 	static int Index = 0;
@@ -68,8 +83,8 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 			if (rStream.IsEOF())
 				return T_EOF;
 
-			NIOUtils::ReadLine(rStream, Line);
-			rCurrentLine++;
+			ReadLine(rStream, Line);
+			m_CurrentLine++;
 			Index = 0;
 
 			// Remove Line Comments
@@ -115,130 +130,4 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 		return T_PROPERTY_TYPE;
 
 	return T_IDENTIFIER;
-}
-
-// ----------------------------------------------------------------
-// Name:		Read
-// Description: None
-// ----------------------------------------------------------------
-bool CPropertyFile::Read(const CString &Filename)
-{
-	CBufferedFileReader File(Filename.GetPointer());
-	return Read(File);
-}
-
-// ----------------------------------------------------------------
-// Name:		Read
-// Description: None
-// ----------------------------------------------------------------
-bool CPropertyFile::Read(CInputStream &rStream)
-{
-	if (!rStream.IsReady())
-		return false;
-
-	EToken Token;
-	CString TokenString;
-	CString PropertyName;
-	CVariant::EValueType PropertyType;
-
-	int CurrentLine = 0;
-	int ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE;
-
-	CStringPropertyContainer Container;
-
-	while ((Token = GetToken(rStream, TokenString, CurrentLine)) != T_EOF)
-	{
-		if (!(ExpectedTokens & Token))
-		{
-			CString Error;
-			Error.Format("unexpected token '%s': expected %d, got %d", TokenString.GetPointer(), ExpectedTokens, Token);
-			ReportError(CurrentLine, Error);
-			return false;
-		}
-
-		switch (Token)
-		{
-			case T_IDENTIFIER:
-				ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
-				PropertyName = TokenString;
-				break;
-
-			case T_PROPERTY_TYPE:
-				ExpectedTokens = T_IDENTIFIER;
-				PropertyType = CVariant::GetTypeFromString(TokenString);
-				if (PropertyType == CVariant::T_UNASSIGNED)
-				{
-					CString Error;
-					Error.Format("unknown type '%s' used", TokenString.GetPointer());
-					ReportError(CurrentLine, Error);
-					return false;
-				}
-				break;
-
-			case T_PROPERTY_VALUE:
-			{
-				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
-
-				CVariant *pVariant = new CVariant;
-				pVariant->SetValue(PropertyType, TokenString);
-				Container.SetVariant(PropertyName, pVariant);
-				break;
-			}
-
-			case T_BRACKET_BEGIN:
-				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
-				break;
-
-			case T_BRACKET_END:
-				ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
-				break;
-
-			case T_ASSIGN_OPERATOR:
-				ExpectedTokens = T_PROPERTY_VALUE;
-				break;
-		}
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		Write
-// Description: None
-// ----------------------------------------------------------------
-bool NFramework::CPropertyFile::Write(COutputStream &rStream, const CStringPropertyContainer &Container)
-{
-	if (!rStream.IsReady())
-		return false;
-
-	// Write variants
-	CStringPropertyContainer::CConstVariantIterator VariantIt = Container.GetVariantIterator();
-
-	while (VariantIt.IsValid())
-	{
-		const CVariant* pVariant = *VariantIt;
-
-		NIOUtils::WriteString(rStream, pVariant->GetTypeAsString());
-		NIOUtils::WriteString(rStream, " ");
-		NIOUtils::WriteString(rStream, VariantIt.GetKey());
-		NIOUtils::WriteString(rStream, " = \"");
-		NIOUtils::WriteString(rStream, pVariant->GetValueAsString());
-		NIOUtils::WriteString(rStream, "\"");
-		NIOUtils::WriteNewLine(rStream);
-
-		++VariantIt;
-	}
-
-	// Write containers
-	CStringPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
-
-	while (ContainerIt.IsValid())
-	{
-		NIOUtils::WriteNewLine(rStream);
-		Write(rStream, **ContainerIt);
-
-		++ContainerIt;
-	}
-
-	return true;
 }

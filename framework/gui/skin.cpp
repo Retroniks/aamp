@@ -36,12 +36,33 @@ CSkin::~CSkin()
 // ----------------------------------------------------------------
 bool CSkin::Load(CInputStream &Stream)
 {
-	/*
-	CPropertyFile Skin;
+	CPropertyFile File;
+	CPropertyContainer Container;
 
-	if (!Skin.Read(Stream))
+	if (!File.ReadText(Stream, Container))
 		return false;
 
+	CString SkinTexture;
+	CString FontTexture;
+
+	Container.GetValue("SkinTexture", SkinTexture);
+	Container.GetValue("FontTexture", FontTexture);
+
+	// Create skin texture
+	m_Skin.SetTarget(CTexture::TARGET_TEXTURE_RECT);
+
+	if (!m_Skin.Create(SkinTexture))
+		return false;
+
+	m_Skin.SetFilter(CTexture::FILTER_NEAREST, CTexture::FILTER_NEAREST);
+
+	// Create font
+	if (!m_Font.Load(FontTexture, 8, 11, 6, 2))
+		return false;
+
+	m_PropertyContainer = Container.GetContainer("Components");
+
+	/*
 	int RequiredSectionRead = 0;
 
 	for (int i = 0; i < Skin.GetNumProperties(); i++)
@@ -90,9 +111,9 @@ bool CSkin::Load(CInputStream &Stream)
 		CLog::Write("  Not all required sections was specified\n");
 		return false;
 	}
-
-	m_Loaded = true;
 */
+	m_Loaded = true;
+
 	return true;
 }
 // ----------------------------------------------------------------

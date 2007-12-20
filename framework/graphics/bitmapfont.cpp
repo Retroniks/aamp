@@ -34,7 +34,7 @@ CBitmapFont::~CBitmapFont()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int Spacing, int YOffset)
+bool CBitmapFont::Load(const CString &Filename, int CharWidth, int CharHeight, int Spacing, int YOffset)
 {
 	if (m_Ready)
 		Clear();
@@ -43,7 +43,7 @@ bool CBitmapFont::Load(const char *pFilename, int CharWidth, int CharHeight, int
 
 	NGraphics::CheckError();
 
-	if (!m_FontSet.Create(pFilename))
+	if (!m_FontSet.Create(Filename))
 		return false;
 
 	if (m_FontSet.GetWidth() % CharWidth || m_FontSet.GetHeight() % CharHeight)

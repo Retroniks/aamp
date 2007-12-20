@@ -34,6 +34,14 @@ CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
 // ----------------------------------------------------------------
 void CWindow::Prepare(const CSkin &Skin)
 {
+	const CPropertyContainer &Container = Skin.GetPropertyContainer().GetContainer("Window");
+
+	vec4 Form;
+	vec4 TitleBar;
+
+	Container.GetValue("Form", Form);
+	Container.GetValue("TitleBar", TitleBar);
+
 	m_pComponent = Skin.GetComponent("window");
 }
 
