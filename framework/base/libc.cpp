@@ -92,7 +92,7 @@ int NFramework::Abs(int v)
 // ----------------------------------------------------------------
 fp32 NFramework::Abs(fp32 v)
 {
-	return abs(v);
+	return fabs(v);
 }
 
 // ----------------------------------------------------------------
@@ -262,14 +262,14 @@ char* NFramework::StringFormat(char *pDest, const char *pFormat, ...)
 }
 
 // ----------------------------------------------------------------
-// Name:		StringFormatArgList
+// Name:		StringFormatPtr
 // Description: None
 // ----------------------------------------------------------------
-char* NFramework::StringFormatArgList(char *pDest, const char **pFormat)
+char* NFramework::StringFormatPtr(char *pDest, const char **pFormatsAndArgs, ... /* just for gcc wine */)
 {
 	va_list args;
-	va_start(args, *pFormat);
-	vsprintf(pDest, *pFormat, args);
+	va_start(args, *pFormatsAndArgs);
+	vsprintf(pDest, *pFormatsAndArgs, args);
 	va_end(args);
 	return pDest;
 }

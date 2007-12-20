@@ -52,7 +52,7 @@ void NFramework::CLog::Write(const char *pFormat, ...)
 {
 	char Buffer[BufferSize];
 
-	NFramework::StringFormatArgList(Buffer, &pFormat);
+	StringFormatPtr(Buffer, &pFormat);
 
 	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);
@@ -68,7 +68,7 @@ void NFramework::CLog::Write(int VerboseLevel, const char *pFormat, ...)
 	{
 		char Buffer[BufferSize];
 
-		NFramework::StringFormatArgList(Buffer, &pFormat);
+		StringFormatPtr(Buffer, &pFormat);
 
 		for (int i = 0; i < g_Loggers.GetLength(); i++)
 			g_Loggers[i]->Write(Buffer);

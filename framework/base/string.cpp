@@ -172,7 +172,7 @@ const CString& CString::Format(const char *pFormat,...)
 	//
 	char aBuffer[1024];
 
-	StringFormatArgList(aBuffer, &pFormat);
+	StringFormatPtr(aBuffer, &pFormat);
 
 	m_Vector.EraseLast();
 	m_Vector.InsertLast(aBuffer, StringLength(aBuffer));

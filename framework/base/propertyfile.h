@@ -10,6 +10,7 @@
 #include <framework/base/sys.h>
 #include <framework/base/vector.h>
 #include <framework/base/string.h>
+#include <framework/base/ioutils.h>
 #include <framework/base/propertycontainer.h>
 
 namespace NFramework
@@ -182,13 +183,15 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::CPropertyFile::WriteText(COutputStream &rStream, const TPropertyContainer<T> &Container)
 	{
+		using namespace NIOUtils;
+
 		if (!rStream.IsReady())
 			return false;
 
 		bool ExtraNewline = false;
 
 		// Write variants
-		TPropertyContainer<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
+		typename TPropertyContainer<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
 
 		while (VariantIt.IsValid())
 		{
@@ -208,7 +211,7 @@ namespace NFramework
 		}
 
 		// Write containers
-		TPropertyContainer<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+		typename TPropertyContainer<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 		if (ExtraNewline && Container.GetNumContainers() > 0)
 			WriteNewLine(rStream);

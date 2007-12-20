@@ -8,11 +8,9 @@
 #include <framework/base/sys.h>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
-#include <framework/base/ioutils.h>
 #include "propertyfile.h"
 
 using namespace NFramework;
-using namespace NIOUtils;
 
 // ----------------------------------------------------------------
 // Name:		CPropertyFile
@@ -83,7 +81,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 			if (rStream.IsEOF())
 				return T_EOF;
 
-			ReadLine(rStream, Line);
+			NIOUtils::ReadLine(rStream, Line);
 			m_CurrentLine++;
 			Index = 0;
 

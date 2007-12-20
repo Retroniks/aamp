@@ -70,4 +70,3 @@ void RadixSort::Sort(float *input, int numvals, int *outputOrder)
 		m_pOrderSwap=tmpi;
 	}
 }
-  
