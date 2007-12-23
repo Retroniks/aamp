@@ -43,7 +43,8 @@ includepaths 	= {	Path(".."),
 					Path("external/glfw/lib"),
 					Path("external/glfw/lib/" .. glfw_platform),
 					Path("external/portaudio"),
-					Path("external/portaudio/common") }
+					Path("external/portaudio/common"),
+					Path("external/portaudio/os/unix") }
 
 subprojects = {}
 subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp")), {}, {} )
@@ -111,7 +112,7 @@ function CreateBasicConf()
 	end
 
 	-- compiler specific flags
-	if compiler_c == compiler_c_cl then
+	if compile_c == compile_c_cl then
 		conf.cc.flags = "/wd4530 /W2"
 	end
 

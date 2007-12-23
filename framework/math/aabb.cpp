@@ -413,3 +413,4 @@ void CAABB::GetCornerPoints(vec3 aPoints[8]) const
 	aPoints[6] = vec3(m_Max.x, m_Max.y, m_Max.z);
 	aPoints[7] = vec3(m_Min.x, m_Max.y, m_Max.z);
 }
+
