@@ -6,7 +6,7 @@
 
 #include <glfw/include/GL/glfw.h>
 #include <pnglite/pnglite.h>
-#include <framework/base/sys.h>
+#include <framework/base/system.h>
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include "image.h"

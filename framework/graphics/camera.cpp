@@ -6,8 +6,7 @@
 
 #include <cmath>
 #include <framework/math/math.h>
-#include <framework/opengl/opengl.h>
-#include <framework/input/inputkit.h>
+#include "graphics.h"
 #include "camera.h"
 
 using namespace NFramework;
@@ -129,8 +128,8 @@ void CCamera::Displace(const vec3 &Velocity)
 // ----------------------------------------------------------------
 void CCamera::Update()
 {
-	int DeltaX = CInputKit::GetInstance().GetMouse().GetMovementX();
-	int DeltaY = CInputKit::GetInstance().GetMouse().GetMovementY();
+	int DeltaX = 0;//CInputKit::GetInstance().GetMouse().GetMovementX();
+	int DeltaY = 0;//CInputKit::GetInstance().GetMouse().GetMovementY();
 
 	if (DeltaX == 0 && DeltaY == 0)
 		return;

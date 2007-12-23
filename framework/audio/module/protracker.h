@@ -4,6 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifndef MODULE_PROTRACKER
+#define MODULE_PROTRACKER
+
 #if defined(MODULE_MOD) || defined(MODULE_MTM)
 
 #include "tables.h"
@@ -769,4 +772,5 @@ private:
 	uint32	m_SampleOffset;
 };
 
+#endif
 #endif

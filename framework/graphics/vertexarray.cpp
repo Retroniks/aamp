@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
+
 #include "vertexarray.h"
 
 using namespace NFramework;

@@ -54,7 +54,7 @@ void Main()
 	Keyboard.UseCharEvents(true);
 
 	// Test AudioKit
-	NAudioKit::Initialize(48000, 2);
+	NAudioKit::Initialize(44100, 2);
 	NAudioKit::CModule Module;
 	NAudioKit::CModulePlayer Player;
 

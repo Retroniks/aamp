@@ -4,8 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
+
 #include <framework/base/libc.h>
+#include <framework/base/system.h>
 #include "framebuffer.h"
+#include "graphics.h"
 
 using namespace NFramework;
 
@@ -156,7 +160,7 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 		glReadBuffer(GL_BACK);
 	}
 
-	CheckError();
+	NGraphics::CheckError();
 
 	return true;
 }

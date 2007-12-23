@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "sys.h"
+#include "system.h"
 #include "log.h"
 #include "timer.h"
 

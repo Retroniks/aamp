@@ -118,10 +118,10 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadSample
+// Name:		LoadMODSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -168,10 +168,10 @@ static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPattern
+// Name:		LoadMODPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
@@ -283,7 +283,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		if (!LoadSample(rStream, m_pInstruments[i]))
+		if (!LoadMODSample(rStream, m_pInstruments[i]))
 			return false;
 
 		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
@@ -324,7 +324,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Read pattern data
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
+		if (!LoadMODPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
 			return false;
 	}
 

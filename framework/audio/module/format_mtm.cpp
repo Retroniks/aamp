@@ -52,10 +52,10 @@ struct MTMTrack
 };
 
 // ----------------------------------------------------------------
-// Name:		LoadSample
+// Name:		LoadMTMSample
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
+static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	MTMSample s;
 	MemFill(&s, 0, sizeof s);
@@ -105,10 +105,10 @@ static bool LoadSample(CInputStream &rStream, CModule::CInstrument &rInstrument,
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPattern
+// Name:		LoadMTMPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
+static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -191,7 +191,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < m_NumInstruments; i++)
 	{
-		if (!LoadSample(rStream, m_pInstruments[i], aSample16Bit[i]))
+		if (!LoadMTMSample(rStream, m_pInstruments[i], aSample16Bit[i]))
 			return false;
 
 		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
@@ -217,7 +217,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadPattern(rStream, m_pPatterns[i], Tracks, h.NumChannels))
+		if (!LoadMTMPattern(rStream, m_pPatterns[i], Tracks, h.NumChannels))
 			return false;
 	}
 

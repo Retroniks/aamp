@@ -19,8 +19,8 @@ using namespace NAudioKit;
 
 namespace
 {
-	PaStream*		g_pStream;
-	CMixer			g_Mixer;
+	CMixer g_Mixer;
+	PaStream* g_pStream;
 }
 
 // ----------------------------------------------------------------
@@ -63,7 +63,7 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 	}
 
 	// Open Stream
-	Status = Pa_OpenDefaultStream(&g_pStream, 0, g_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
+	Status = Pa_OpenDefaultStream(&g_pStream, 0, g_StreamFormat.m_NumChannels, paInt16, SampleRate, 128, AudioCallback, 0x0);
 
 	if (Status != paNoError)
 	{

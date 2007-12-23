@@ -16,9 +16,7 @@
 namespace NFramework
 {
 
-	//
-	// OpenGL Graphical User Interface
-	//
+	// Graphical User Interface
 	class CGUI
 	{
 	public:
@@ -36,18 +34,14 @@ namespace NFramework
 			EVENT_DESTROY
 		};
 
-		//
 		// Event Callback Target
-		//
 		class CEventCallback
 		{
 		public:
 			virtual void OnEvent(int From, int Event, int32 Param) pure;
 		};
 
-		//
 		// Component
-		//
 		class CComponent
 		{
 			friend class			CGUI;
@@ -76,7 +70,7 @@ namespace NFramework
 			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 
 			void					SetID(int ID)														{ m_ID = ID; }
-			void					SetOwner(CGUI *pGUI)													{ m_pGUI = pGUI; }
+			void					SetOwner(CGUI *pGUI)												{ m_pGUI = pGUI; }
 			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 			void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 			void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }

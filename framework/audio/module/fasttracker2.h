@@ -4,6 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifndef MODULE_FASTTRACKER2
+#define MODULE_FASTTRACKER2
+
 #if defined(MODULE_XM) || defined(MODULE_MOD)
 
 #include <framework/math/math.h>
@@ -1552,4 +1555,5 @@ private:
 	uint16	m_InstVibSweepPosition;
 };
 
+#endif
 #endif

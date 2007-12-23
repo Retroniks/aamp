@@ -51,10 +51,10 @@ struct S3MSample
 };
 
 // ----------------------------------------------------------------
-// Name:		LoadInstrument
+// Name:		LoadS3MInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -140,10 +140,10 @@ static bool LoadInstrument(CInputStream &rStream, CModule::CInstrument &rInstrum
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPattern
+// Name:		LoadS3MPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -371,7 +371,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumInstruments; i++)
 	{
 		rStream.Seek(CInputStream::S_SET, InstrumentPointers[i] * 16);
-		LoadInstrument(rStream, m_pInstruments[i]);
+		LoadS3MInstrument(rStream, m_pInstruments[i]);
 	}
 
 	// Read patterns
@@ -382,7 +382,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumPatterns; i++)
 	{
 		rStream.Seek(CInputStream::S_SET, PatternPointers[i] * 16 + 2);
-		LoadPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels);
+		LoadS3MPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels);
 	}
 
 //	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);

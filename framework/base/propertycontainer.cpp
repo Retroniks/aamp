@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/sys.h>
+#include <framework/base/system.h>
 #include <framework/base/libc.h>
 #include "propertycontainer.h"
 

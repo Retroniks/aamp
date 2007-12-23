@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include "base.h"
-#include "sys.h"
+#include "system.h"
 #include "log.h"
 
 #ifndef CONF_FINAL

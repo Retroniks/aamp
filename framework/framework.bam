@@ -1,4 +1,4 @@
----- declare local funcions -----------
+---- local funcions -------------------
 local function concat_table(a, b)
 	local c = a
 	for i in b do table.insert(c, b[i])	end
@@ -7,6 +7,32 @@ end
 
 local function CreateSubproject(src, defines, libs)
 	return { src, defines, libs }
+end
+
+local function Batch(batch_file, input)
+	local batch_file = Path(batch_file)
+	local batch = ""
+	local old_batch = ""
+	
+	for i in input do
+		batch = batch .. "#include <" .. input[i] .. ">\n"
+	end
+
+	local file = io.open(batch_file, "r")	
+	if file then
+		file:close()
+		for line in io.lines(batch_file) do
+			old_batch = old_batch .. line .. "\n"
+		end
+	end
+
+	if batch ~= old_batch then
+		local file = io.open(batch_file, "w")
+		file:write(batch)
+		file:close()
+	end
+
+	return { batch_file }
 end
 
 ---- initialize -----------------------
@@ -20,18 +46,17 @@ includepaths 	= {	Path(".."),
 					Path("external/portaudio/common") }
 
 subprojects = {}
-subprojects["base"] 	= CreateSubproject( Collect("base/*.cpp"), {}, {} )
-subprojects["math"] 	= CreateSubproject( Collect("math/*.cpp"), {}, {} )
-subprojects["input"] 	= CreateSubproject( Collect("input/*.cpp"), {}, {} )
-subprojects["audio"] 	= CreateSubproject( Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
-subprojects["graphics"]	= CreateSubproject( Collect("graphics/graphics.cpp", "graphics/image.cpp"), {}, {"opengl32.lib", "glu32.lib"} )
-subprojects["gui"]		= CreateSubproject( Collect("gui/*.cpp"), {}, {} )
-subprojects["zlib"]		= CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
-subprojects["glew"]		= CreateSubproject( Collect("external/glew/*.c"), {}, {} )
-subprojects["glfw"]		= CreateSubproject( Collect("external/glfw/lib/*.c", "external/glfw/lib/" .. glfw_platform  .. "/*.c" ), {}, {} )
-subprojects["pnglite"]	= CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
-subprojects["portaudio"]= CreateSubproject( Collect("external/portaudio/common/*.c", "external/portaudio/os/win/*.c", "external/portaudio/hostapi/dsound/*.c"),
-											{"PA_NO_ASIO", "PA_NO_WMME"}, {"dsound.lib"} )
+subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp")), {}, {} )
+subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
+subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
+subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
+subprojects["gui"		] = CreateSubproject( Batch("batch/gui_batch.cpp", Collect("gui/*.cpp")), {}, {} )
+subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {"opengl32.lib", "glu32.lib"} )
+subprojects["zlib"		] = CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
+subprojects["glew"		] = CreateSubproject( Collect("external/glew/*.c"), {}, {} )
+subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {}, {} )
+subprojects["pnglite"	] = CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
+subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {} )
 
 ---- functions ------------------------
 function Build(conf, projects)

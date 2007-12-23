@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/sys.h>
+#include <framework/base/system.h>
 #include <framework/base/staticvector.h>
 #include "convexpolygon.h"
 #include "ray.h"

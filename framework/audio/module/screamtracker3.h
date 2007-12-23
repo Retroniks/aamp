@@ -4,6 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifndef MODULE_SCREAMTRACKER3
+#define MODULE_SCREAMTRACKER3
+
 #ifdef MODULE_S3M
 
 #include <framework/base/random.h>
@@ -1113,4 +1116,5 @@ private:
 	uint8	m_0VolOptimization; // Counter
 };
 
+#endif
 #endif

@@ -4,10 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/sys.h>
+#include <glew/glew.h>
+
+#include <framework/base/system.h>
 #include <framework/base/file.h>
 #include <framework/base/string.h>
+#include "graphics.h"
 #include "texture.h"
+#include "image.h"
 
 using namespace NFramework;
 

@@ -1,11 +1,12 @@
 // ----------------------------------------------------------------
-// File: opengl.cpp
+// File: graphics.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
+
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include "graphics.h"
@@ -711,11 +712,3 @@ void NGraphics::DisableLineStipple()								{ glDisable(GL_LINE_STIPPLE); }
 void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)	{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
 int  NGraphics::EndSelection()									{ glPopName(); return glRenderMode(GL_RENDER); }
 void NGraphics::LoadName(int n)									{ glLoadName(n); }
-
-#include "texture.cpp"
-#include "animatedtexture.cpp"
-#include "framebuffer.cpp"
-#include "occlusionquery.cpp"
-#include "vertexarray.cpp"
-#include "shader.cpp"
-#include "bitmapfont.cpp"

@@ -108,10 +108,10 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPattern
+// Name:		LoadXMPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
+static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -202,10 +202,10 @@ static bool LoadPattern(CInputStream &rStream, CModule::CPattern &rPattern, int 
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadInstrument
+// Name:		LoadXMInstrument
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -484,7 +484,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadPattern(rStream, m_pPatterns[i], NumChannels))
+		if (!LoadXMPattern(rStream, m_pPatterns[i], NumChannels))
 			return false;
 	}
 
@@ -495,7 +495,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	AllocateInstruments(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
-		if (!LoadInstrument(rStream, m_pInstruments[i]))
+		if (!LoadXMInstrument(rStream, m_pInstruments[i]))
 			return false;
 
 	// Pan positions (not really used)

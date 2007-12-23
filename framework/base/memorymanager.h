@@ -9,9 +9,6 @@
 
 #include "base.h"
 
-#undef new
-#undef delete
-
 namespace NFramework
 {
 	namespace NMemoryManager
@@ -36,6 +33,8 @@ namespace NFramework
 	void operator delete	(void *pPtr);
 	void operator delete []	(void *pPtr);
 
+	#undef new
+	#undef delete
 	#define new new(__FILE__, __LINE__)
 #endif
 

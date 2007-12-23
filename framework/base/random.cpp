@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <math.h>
-#include "sys.h"
+#include "system.h"
 #include "random.h"
 
 using namespace NFramework;

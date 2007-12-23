@@ -8,11 +8,12 @@
 #include "memorymanager.h"
 #include "libc.h"
 #include "log.h"
-#include "sys.h"
+#include "system.h"
 
 #ifdef CONF_DEBUG
 
 #undef new
+#undef delete
 
 using namespace NFramework;
 
@@ -265,5 +266,7 @@ bool NFramework::NMemoryManager::ValidateMemoryBlocks()
 
 	return true;
 }
+
+#define new new(__FILE__, __LINE__)
 
 #endif

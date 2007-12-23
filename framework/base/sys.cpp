@@ -1,26 +1,38 @@
 // ----------------------------------------------------------------
-// File: base.cpp
+// File: sys.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "base.h"
-#include "sys.h"
-#include "log.h"
-
-#ifdef CONF_DEBUG
+#include "system.h"
 
 // ----------------------------------------------------------------
-// Name:		AssertImpl
-// Description: None
+// Name:		Breakpoint
+// Description: Breaks in to the debugger
 // ----------------------------------------------------------------
-void AssertImpl(const char *pStatementString, bool StatementValue)
+void NFramework::Breakpoint()
 {
-	if (StatementValue == false)
-	{
-		NFramework::CLog::Write("Assert '%s'\n", pStatementString);
-		NFramework::Breakpoint();
-	}
-}
+#if defined(COMPILER_CL)
+	__asm int 0x3
+#elif defined(COMPILER_GCC)
 
 #endif
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTickFreq
+// Description: None
+// ----------------------------------------------------------------
+int64 NFramework::GetTickFreq()
+{
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTickCount
+// Description: None
+// ----------------------------------------------------------------
+int64 NFramework::GetTickCount()
+{
+	return 0;
+}
