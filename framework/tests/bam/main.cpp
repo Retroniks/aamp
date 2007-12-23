@@ -54,11 +54,11 @@ void Main()
 	Keyboard.UseCharEvents(true);
 
 	// Test AudioKit
-	NAudioKit::Initialize(44100, 2);
+//	NAudioKit::Initialize(44100, 2);
 	NAudioKit::CModule Module;
 	NAudioKit::CModulePlayer Player;
 
-	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
+//	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
 
 	Player.Start(Module, false);
 

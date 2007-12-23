@@ -13,7 +13,7 @@ local function Batch(batch_file, input)
 	local batch_file = Path(batch_file)
 	local batch = ""
 	local old_batch = ""
-	
+
 	for i in input do
 		batch = batch .. "#include <" .. input[i] .. ">\n"
 	end

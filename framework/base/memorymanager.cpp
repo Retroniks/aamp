@@ -267,6 +267,7 @@ bool NFramework::NMemoryManager::ValidateMemoryBlocks()
 	return true;
 }
 
+// This needed when batch compiling
 #define new new(__FILE__, __LINE__)
 
 #endif
