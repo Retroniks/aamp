@@ -82,6 +82,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 				return T_EOF;
 
 			NIOUtils::ReadLine(rStream, Line);
+
 			m_CurrentLine++;
 			Index = 0;
 

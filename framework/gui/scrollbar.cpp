@@ -33,10 +33,10 @@ CHScrollBar::CHScrollBar(int x, int y, int w)
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::Prepare(const CSkin &Skin)
+void CHScrollBar::Initialize(const CSkin &Skin)
 {
 	m_pComponent = Skin.GetComponent("horizontalscrollbar");
 }
@@ -66,26 +66,26 @@ int CHScrollBar::GetValueFromPoint(int p)
 // ----------------------------------------------------------------
 void CHScrollBar::Draw(const CSkin &Skin)
 {
-	if (m_CurValue > m_MaxValue)
-		m_CurValue = m_MaxValue;
+	//if (m_CurValue > m_MaxValue)
+	//	m_CurValue = m_MaxValue;
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + 16, m_Position.y);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + 16, m_Position.y);
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 3 ? 1 : 0, m_Position.x + m_Size.x - 31, m_Position.y);
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 4 ? 3 : 2, m_Position.x + m_Size.x - 15, m_Position.y);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 3 ? 1 : 0, m_Position.x + m_Size.x - 31, m_Position.y);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 4 ? 3 : 2, m_Position.x + m_Size.x - 15, m_Position.y);
 
-	Skin.DrawTiledComponentH(m_pComponent, 6, m_Position.x + 31, m_Position.y, m_Size.x - 2*31);
+	//Skin.DrawTiledComponentH(m_pComponent, 6, m_Position.x + 31, m_Position.y, m_Size.x - 2*31);
 
-	int x = 31;
-	
-	if (m_MaxValue > 0)
-	{
-		int w = m_Size.x - 2 * 31 - m_pComponent->GetWidth(4);
-		x += w * m_CurValue / m_MaxValue;
-	}
+	//int x = 31;
+	//
+	//if (m_MaxValue > 0)
+	//{
+	//	int w = m_Size.x - 2 * 31 - m_pComponent->GetWidth(4);
+	//	x += w * m_CurValue / m_MaxValue;
+	//}
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 5 ? 5 : 4, m_Position.x + x, m_Position.y);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 5 ? 5 : 4, m_Position.x + x, m_Position.y);
 }
 
 // ----------------------------------------------------------------
@@ -118,7 +118,7 @@ void CHScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_ButtonStatus = 5;
 		m_CurValue = GetValueFromPoint(MousePosition.x - m_Position.x);
 
-		m_pGUI->LockComponent(this);
+		m_pGUI->LockComponent(m_WeakThis.Lock());
 		m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - 16)
@@ -150,7 +150,7 @@ void CHScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 
 	m_ButtonStatus = 0;
 	
-	m_pGUI->LockComponent(0x0);
+	m_pGUI->UnlockComponent();
 	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_Y, false);
 }
 
@@ -201,10 +201,10 @@ CVScrollBar::CVScrollBar(int x, int y, int h)
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::Prepare(const CSkin &Skin)
+void CVScrollBar::Initialize(const CSkin &Skin)
 {
 	m_pComponent = Skin.GetComponent("verticalscrollbar");
 }
@@ -234,26 +234,26 @@ int CVScrollBar::GetValueFromPoint(int p)
 // ----------------------------------------------------------------
 void CVScrollBar::Draw(const CSkin &Skin)
 {
-	if (m_CurValue > m_MaxValue)
-		m_CurValue = m_MaxValue;
+	//if (m_CurValue > m_MaxValue)
+	//	m_CurValue = m_MaxValue;
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position + ivec2(0, 16));
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position + ivec2(0, 16));
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 3 ? 1 : 0, m_Position + ivec2(0, m_Size.y - 31));
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 4 ? 3 : 2, m_Position + ivec2(0, m_Size.y - 15));
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 3 ? 1 : 0, m_Position + ivec2(0, m_Size.y - 31));
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 4 ? 3 : 2, m_Position + ivec2(0, m_Size.y - 15));
 
-	Skin.DrawTiledComponentV(m_pComponent, 6, m_Position + ivec2(0, 31), m_Size.y - 2*31);
+	//Skin.DrawTiledComponentV(m_pComponent, 6, m_Position + ivec2(0, 31), m_Size.y - 2*31);
 
-	int y = 31;
+	//int y = 31;
 
-	if (m_MaxValue > 0)
-	{
-		int h = m_Size.y - 2 * 31 - m_pComponent->GetHeight(4);
-		y += h * m_CurValue / m_MaxValue;
-	}
+	//if (m_MaxValue > 0)
+	//{
+	//	int h = m_Size.y - 2 * 31 - m_pComponent->GetHeight(4);
+	//	y += h * m_CurValue / m_MaxValue;
+	//}
 
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 5 ? 5 : 4, m_Position + ivec2(0, y));
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 5 ? 5 : 4, m_Position + ivec2(0, y));
 }
 
 // ----------------------------------------------------------------
@@ -286,7 +286,7 @@ void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_ButtonStatus = 5;
 		m_CurValue = GetValueFromPoint(MousePosition.y - m_Position.y);
 
-		m_pGUI->LockComponent(this);
+		m_pGUI->LockComponent(m_WeakThis.Lock());
 		m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - 16)
@@ -331,7 +331,7 @@ void CVScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 
 	m_ButtonStatus = 0;
 
-	m_pGUI->LockComponent(0x0);
+	m_pGUI->UnlockComponent();
 	m_pGUI->SetFlag(CGUI::FLAG_LOCK_MOUSE_X, false);
 }
 

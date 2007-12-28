@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
+#include <framework/base/timer.h>
 #include <framework/base/scoped_ptr.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
@@ -65,12 +66,12 @@ void Main()
 	// Test Gui
 	CGUI Gui;
 	CSkin Skin;
-	CWindow* pWindow = new CWindow("Window", 50, 50, 400, 300);
+	CGUI::CSharedComponentPtr Window(new CWindow("Window", 50, 50, 400, 300));
 
 	Skin.Load(CBufferedFileReader("editor.skin"));
 	Gui.Initialize(Skin);
 	Gui.SetFlag(CGUI::FLAG_SHOW_CURSOR, true);
-	Gui.AddComponenet(pWindow);
+	Gui.AddComponenet(Window);
 	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
 

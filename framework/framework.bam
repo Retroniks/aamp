@@ -32,7 +32,8 @@ local function Batch(batch_file, input)
 		file:close()
 	end
 
-	return { batch_file }
+--	return { batch_file }
+	return input
 end
 
 ---- initialize -----------------------

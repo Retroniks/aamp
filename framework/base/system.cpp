@@ -4,6 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#define WIN32_LEAN_AND_MEAN
+#define VC_EXTRALEAN
+#include <windows.h>
+
 #include "system.h"
 
 // ----------------------------------------------------------------
@@ -25,7 +29,9 @@ void NFramework::Breakpoint()
 // ----------------------------------------------------------------
 int64 NFramework::GetTickFreq()
 {
-	return 0;
+	int64 f;
+	QueryPerformanceFrequency((LARGE_INTEGER*)&f);
+	return f;
 }
 
 // ----------------------------------------------------------------
@@ -34,5 +40,7 @@ int64 NFramework::GetTickFreq()
 // ----------------------------------------------------------------
 int64 NFramework::GetTickCount()
 {
-	return 0;
+	int64 c;
+	QueryPerformanceCounter((LARGE_INTEGER*)&c);
+	return c;
 }

@@ -18,8 +18,6 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CGUI::CComponent::CComponent()
 {
-	m_pParent = 0x0;
-	m_pComponent = 0x0;
 	m_Visible = true;
 	m_Hot = false;
 	m_ID = -1;
@@ -32,21 +30,20 @@ CGUI::CComponent::CComponent()
 // ----------------------------------------------------------------
 CGUI::CComponent::~CComponent()
 {
-	m_ChildComponenets.DeleteAndClear();
 }
 
 // ----------------------------------------------------------------
 // Name:		AddComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::AddComponent(CComponent *pComponent)
+void CGUI::CComponent::AddComponent(const CSharedComponentPtr &Component)
 {
-	if (m_pGUI)
+	if (m_pGUI && Component)
 	{
-		pComponent->m_pGUI = m_pGUI;
-		pComponent->m_pParent = this;
-		pComponent->Prepare(*m_pGUI->GetSkin());
-		m_ChildComponenets.InsertLast(pComponent);
+		Component->m_pGUI = m_pGUI;
+		Component->m_Parent = m_WeakThis;
+		Component->Initialize(*m_pGUI->GetSkin());
+		m_ChildComponenets.InsertLast(Component);
 	}
 }
 
@@ -54,20 +51,20 @@ void CGUI::CComponent::AddComponent(CComponent *pComponent)
 // Name:		GetFocusedComponent
 // Description: None
 // ----------------------------------------------------------------
-CGUI::CComponent* CGUI::CComponent::GetFocusedComponent(const ivec2 &MousePosition, ivec2 ScreenPosition)
+CGUI::CSharedComponentPtr CGUI::CComponent::GetFocusedComponent(const ivec2 &MousePosition, ivec2 ScreenPosition)
 {
 	if (!IsPointInside(MousePosition - ScreenPosition))
-		return 0x0;
+		return CSharedComponentPtr();
 
 	for (int i = 0; i < m_ChildComponenets.GetLength(); i++)
 	{
-		CComponent *pComponent = m_ChildComponenets[i]->GetFocusedComponent(MousePosition, ScreenPosition + m_Position);
+		CSharedComponentPtr Component = m_ChildComponenets[i]->GetFocusedComponent(MousePosition, ScreenPosition + m_Position);
 
-		if (pComponent)
-			return pComponent;
+		if (Component)
+			return Component;
 	}
 
-    return this;	
+    return m_WeakThis.Lock();
 }
 
 // ----------------------------------------------------------------
@@ -133,8 +130,6 @@ CGUI::CGUI()
 	m_Flags = 0;
 	m_pSkin = 0x0;
 	m_pEventCallback = 0x0;
-	m_pLockedComponent = 0x0;
-	m_pFocusedComponent = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -171,7 +166,6 @@ bool CGUI::Initialize(CSkin &rSkin)
 void NFramework::CGUI::Finalize()
 {
 	Disable();
-	m_Components.DeleteAndClear();
 }
 
 // ----------------------------------------------------------------
@@ -200,13 +194,13 @@ void NFramework::CGUI::Disable()
 // Name:		AddComponenet
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::AddComponenet(CGUI::CComponent *pComponent)
+void CGUI::AddComponenet(const CSharedComponentPtr &Component)
 {
-	if (m_pSkin)
+	if (m_pSkin && Component)
 	{
-		pComponent->SetOwner(this);
-		pComponent->Prepare(*m_pSkin);
-		m_Components.InsertLast(pComponent);
+		Component->SetOwner(this);
+		Component->Initialize(*m_pSkin);
+		m_Components.InsertLast(Component);
 	}
 }
 
@@ -214,12 +208,18 @@ void CGUI::AddComponenet(CGUI::CComponent *pComponent)
 // Name:		LockComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::LockComponent(CGUI::CComponent *pComponent)
+void CGUI::LockComponent(const CSharedComponentPtr &Component)
 {
-	if (!pComponent)
-		m_pLockedComponent = 0x0;
-	else if (pComponent->IsHot())
-		m_pLockedComponent = pComponent;
+	m_LockedComponent = Component;
+}
+
+// ----------------------------------------------------------------
+// Name:		UnlockComponent
+// Description: None
+// ----------------------------------------------------------------
+void CGUI::UnlockComponent()
+{
+	m_LockedComponent.Reset();
 }
 
 // ----------------------------------------------------------------
@@ -234,7 +234,7 @@ void CGUI::Update()
 	m_MouseDelta.x = m_Mouse.GetMovementX();
 	m_MouseDelta.y = m_Mouse.GetMovementY();
 
-	if (!m_pLockedComponent)
+	if (m_LockedComponent.Expired())
 	{
 		for (int i = m_Components.GetLength() - 1; i >= 0; i--)
 			if (UpdateComponent(m_Components[i]))
@@ -253,53 +253,53 @@ void CGUI::Update()
 // Name:		UpdateComponent
 // Description: None
 // ----------------------------------------------------------------
-bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
+bool CGUI::UpdateComponent(const CSharedComponentPtr &Component)
 {
-	if (!pComponent->IsVisible())
+	if (!Component->IsVisible())
 		return false;
 
-	CGUI::CComponent *pFocusedComponent = pComponent->GetFocusedComponent(m_MousePosition);
+	CWeakComponentPtr FocusedComponent = Component->GetFocusedComponent(m_MousePosition);
 
-	if (pFocusedComponent == 0x0)
+	if (FocusedComponent.Expired())
 	{
-		m_pFocusedComponent = 0x0;
+		m_FocusedComponent.Reset();
 		return false;
 	}
 
-	if (m_pFocusedComponent && pFocusedComponent != m_pFocusedComponent && m_pFocusedComponent->IsHot())
+	if (m_FocusedComponent && FocusedComponent != m_FocusedComponent && m_FocusedComponent->IsHot())
 	{
-		m_pFocusedComponent->m_Hot = false;
-		m_pFocusedComponent->OnMouseLeave();
-		m_pFocusedComponent->PostEvent(EVENT_MOUSE_LEAVE);
+		m_FocusedComponent->m_Hot = false;
+		m_FocusedComponent->OnMouseLeave();
+		m_FocusedComponent->PostEvent(EVENT_MOUSE_LEAVE);
 	}
 
-	if (pFocusedComponent)
+	if (!FocusedComponent)
 	{
-		if (!pFocusedComponent->IsHot())
+		if (!FocusedComponent->IsHot())
 		{
-			pFocusedComponent->m_Hot = true;
-			pFocusedComponent->OnMouseEnter();
-			pFocusedComponent->PostEvent(EVENT_MOUSE_ENTER);
+			FocusedComponent->m_Hot = true;
+			FocusedComponent->OnMouseEnter();
+			FocusedComponent->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
 		// Mouse Down
 		if (m_Mouse.IsButtonPressed(NInputKit::MB_LEFT))
-			pFocusedComponent->OnMouseDown(m_MousePosition, 0);
+			FocusedComponent->OnMouseDown(m_MousePosition, 0);
 		else if (m_Mouse.IsButtonPressed(NInputKit::MB_RIGHT))
-			pFocusedComponent->OnMouseDown(m_MousePosition, 1);
+			FocusedComponent->OnMouseDown(m_MousePosition, 1);
 
 		// Mouse Up
 		if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
-			pFocusedComponent->OnMouseUp(m_MousePosition, 0);
+			FocusedComponent->OnMouseUp(m_MousePosition, 0);
 		else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
-			pFocusedComponent->OnMouseUp(m_MousePosition, 1);
+			FocusedComponent->OnMouseUp(m_MousePosition, 1);
 
 		// Mouse Move
-		if (pFocusedComponent->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
-			pFocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
+		if (FocusedComponent->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
+			FocusedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
-	m_pFocusedComponent = pFocusedComponent;
+	m_FocusedComponent = FocusedComponent;
 
 	return true;
 }
@@ -311,13 +311,16 @@ bool CGUI::UpdateComponent(CGUI::CComponent *pComponent)
 void CGUI::UpdateLockedComponent()
 {
 	if (m_Mouse.HasMoved())
-		m_pLockedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
+	{
+		if (m_LockedComponent)
+			m_LockedComponent->OnMouseMove(m_MouseDelta, m_MousePosition);
+	}
 
 	// Mouse Up
 	if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
-		m_pLockedComponent->OnMouseUp(m_MousePosition, 0);
+		m_LockedComponent->OnMouseUp(m_MousePosition, 0);
 	else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
-		m_pLockedComponent->OnMouseUp(m_MousePosition, 1);
+		m_LockedComponent->OnMouseUp(m_MousePosition, 1);
 }
 
 // ----------------------------------------------------------------
@@ -350,7 +353,7 @@ void CGUI::Draw()
 	if (m_Flags & FLAG_SHOW_CURSOR)
 	{
 		m_pSkin->PerpareToDraw();
-		m_pSkin->DrawComponent(m_pMouseCursor, 0, m_MousePosition);
+//		m_pSkin->DrawComponent(m_pMouseCursor, 0, m_MousePosition);
 	}
 }
 
@@ -375,15 +378,15 @@ void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
 	int x = (NGraphics::GetContext()->GetWidth() - w) / 2;
 	int y = (NGraphics::GetContext()->GetHeight() - h) / 2;
 
-	CWindow *pWindow = new CWindow(pCaption, x, y, w, h);
-	CButton *pOK = new CButton("Cancel", w - 65, h - 30, 50);
-	CButton *pCancel = new CButton("OK", w - 120, h - 30, 50);
-	CLabel *pLabel = new CLabel(pText, 20, 25);
+	CSharedComponentPtr Window(new CWindow(pCaption, x, y, w, h));
+	CSharedComponentPtr OkButton(new CButton("Cancel", w - 65, h - 30, 50));
+	CSharedComponentPtr CancelButton(new CButton("OK", w - 120, h - 30, 50));
+	CSharedComponentPtr TextLabel(new CLabel(pText, 20, 25));
 
-	AddComponenet(pWindow);
-	pWindow->AddComponent(pOK);
-	pWindow->AddComponent(pCancel);
-	pWindow->AddComponent(pLabel);
+	AddComponenet(Window);
+	Window->AddComponent(OkButton);
+	Window->AddComponent(CancelButton);
+	Window->AddComponent(TextLabel);
 }
 
 // ----------------------------------------------------------------

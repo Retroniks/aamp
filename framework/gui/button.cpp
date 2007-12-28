@@ -31,10 +31,10 @@ CButton::CButton(const char *pText, int x, int y, int w)
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Prepare(const CSkin &Skin)
+void CButton::Initialize(const CSkin &Skin)
 {
 	m_pComponent = Skin.GetComponent("button");
 
@@ -50,7 +50,7 @@ void CButton::Prepare(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CButton::Draw(const CSkin &Skin)
 {
-	Skin.DrawTiledComponentH(m_pComponent, m_ButtonStatus, m_Position, m_Size.x);
+	//Skin.DrawTiledComponentH(m_pComponent, m_ButtonStatus, m_Position, m_Size.x);
 }
 
 // ----------------------------------------------------------------

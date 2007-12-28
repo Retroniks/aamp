@@ -225,7 +225,7 @@ namespace NFramework
 
 			m_CurrentIndentation++;
 
-			Write(rStream, **ContainerIt);
+			WriteText(rStream, **ContainerIt);
 
 			m_CurrentIndentation--;
 

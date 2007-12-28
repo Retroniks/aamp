@@ -8,6 +8,7 @@
 #define FRAMEWORK_GUI
 
 #include <framework/base/string.h>
+#include <framework/base/shared_ptr.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 #include <framework/input/inputkit.h>
@@ -34,6 +35,11 @@ namespace NFramework
 			EVENT_DESTROY
 		};
 
+		class CComponent;
+
+		typedef TWeakPtr<CComponent> CWeakComponentPtr;
+		typedef TSharedPtr<CComponent> CSharedComponentPtr;
+
 		// Event Callback Target
 		class CEventCallback
 		{
@@ -50,7 +56,7 @@ namespace NFramework
 			CComponent();
 			virtual ~CComponent();
 
-			virtual void			Prepare(const CSkin &)												{ }
+			virtual void			Initialize(const CSkin &)												{ }
 			virtual void 			Draw(const CSkin &)													{ }
 			virtual void 			DrawText(const CSkin &)												{ }
 
@@ -62,9 +68,9 @@ namespace NFramework
 			virtual void 			OnMouseLeave()														{ }
 
 			//
-			void					AddComponent(CComponent *pComponent);
+			void					AddComponent(const CSharedComponentPtr &Component);
 			void					PostEvent(int Event, int32 Param = 0);
-			CComponent*				GetFocusedComponent(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
+			CSharedComponentPtr		GetFocusedComponent(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
 
 			void					DrawHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
@@ -93,8 +99,9 @@ namespace NFramework
 			ivec2					m_Size;
 			ubvec3					m_TextColor;
 
-			CComponent*				m_pParent;
-			TVector<CComponent*>	m_ChildComponenets;
+			CWeakComponentPtr		m_Parent;
+			CWeakComponentPtr		m_WeakThis;
+			TVector<CSharedComponentPtr> m_ChildComponenets;
 		};
 
 		class CRoot : public CComponent
@@ -113,8 +120,9 @@ namespace NFramework
 		void						Update();
 		void						Draw();
 
-		void						AddComponenet(CComponent *);
-		void						LockComponent(CComponent *);
+		void						AddComponenet(const CSharedComponentPtr &);
+		void						LockComponent(const CSharedComponentPtr &);
+		void						UnlockComponent();
 
 		void						SpawnMessageBox(const char *pText, const char *pCaption);
 
@@ -123,10 +131,10 @@ namespace NFramework
 		const ivec2&				GetMousePosition()													{ return m_MousePosition; }
 		CSkin*						GetSkin()															{ return m_pSkin; }
 
-		const CComponent*			GetFocusedComponent()										const	{ return m_pFocusedComponent; }
+		const CWeakComponentPtr&	GetFocusedComponent()										const	{ return m_FocusedComponent; }
 
 	private:
-		bool						UpdateComponent(CComponent *);
+		bool						UpdateComponent(const CSharedComponentPtr &);
 		void						UpdateLockedComponent();
 
 		uint8						m_Flags;
@@ -134,13 +142,13 @@ namespace NFramework
 
 		CSkin*						m_pSkin;
 		CSkinComponent*				m_pMouseCursor;
-		CComponent*					m_pLockedComponent;
-		CComponent*					m_pFocusedComponent;
+		CWeakComponentPtr				m_LockedComponent;
+		CWeakComponentPtr				m_FocusedComponent;
 		CEventCallback*				m_pEventCallback;
 
 		ivec2						m_MouseDelta;
 		ivec2						m_MousePosition;
-		TVector<CComponent*>		m_Components;
+		TVector<CSharedComponentPtr>	m_Components;
 
 		NInputKit::CMouseController	m_Mouse;
 	};

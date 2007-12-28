@@ -333,15 +333,15 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 		Bit = (Byte >> (i&7)) & 1;
 
 		if (!Bit)
-            pNode = pNode->m_pLeft;
-        else
-            pNode = pNode->m_pRight;
+			pNode = pNode->m_pLeft;
+		else
+			pNode = pNode->m_pRight;
 
 		if (pNode->m_Leaf)
-        {
+		{
 			FinalData += pNode->m_Char;
-            pNode = &m_Tree;
-        }
+			pNode = &m_Tree;
+		}
 	}
 
 	return FinalData;

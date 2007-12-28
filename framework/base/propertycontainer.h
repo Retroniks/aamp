@@ -135,7 +135,7 @@ namespace NFramework
 		int							GetNumContainers()					const	{ return m_Containers.GetSize(); }
 
 		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
-		template <typename TValue> void GetValue(const TKey &Key, TValue &rValue) const;
+		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue) const;
 
 		void operator = (const TPropertyContainer &);
 
@@ -149,7 +149,6 @@ namespace NFramework
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
 
 	// Function definitions
-
 	// ----------------------------------------------------------------
 	// Name:		None
 	// Description: None
@@ -363,11 +362,12 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	template <typename TKey>
 	template <typename TValue>
-	void TPropertyContainer<TKey>::GetValue(const TKey &Key, TValue &rValue) const
+	bool TPropertyContainer<TKey>::GetValue(const TKey &Key, TValue &rValue) const
 	{
 		CConstVariantIterator it = m_Variants.Find(Key);
 		if (it.IsValid())
-			it->GetValue(rValue);
+			return it->GetValue(rValue);
+		return false;
 	}
 }
 

@@ -29,10 +29,10 @@ CLevelControl::CLevelControl(const char *pText, int x, int y)
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::Prepare(const CSkin &Skin)
+void CLevelControl::Initialize(const CSkin &Skin)
 {
 	m_pComponent = Skin.GetComponent("levelcontrol");
 
@@ -53,25 +53,25 @@ void CLevelControl::Prepare(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CLevelControl::Draw(const CSkin &Skin)
 {
-	Skin.DrawComponent(m_pComponent, 0, m_Position);
-
-	int x0 = m_Position.x + m_Size.x/2;
-	int y0 = m_Position.y + m_Size.y/2;
-
-	NGraphics::PushTransform();
-	NGraphics::Translate((fp32)x0, (fp32)y0, 0);
-	NGraphics::Rotate(fp32(45 + 270*m_CurValue / m_MaxValue), 0, 0, 1);
-
-	NGraphics::SetColor(0, 0, 0);
-	NGraphics::SetLineWidth(2);
-	NGraphics::SetTextureRect(false);
-
-	NGraphics::QuickDrawLine(0, 0, 0, 8);
-
-	NGraphics::SetTextureRect(true);
-	NGraphics::SetLineWidth(1);
-	NGraphics::SetColor(255, 255, 255);
-	NGraphics::PopTransform();
+//	Skin.DrawComponent(m_pComponent, 0, m_Position);
+//
+//	int x0 = m_Position.x + m_Size.x/2;
+//	int y0 = m_Position.y + m_Size.y/2;
+//
+//	NGraphics::PushTransform();
+//	NGraphics::Translate((fp32)x0, (fp32)y0, 0);
+//	NGraphics::Rotate(fp32(45 + 270*m_CurValue / m_MaxValue), 0, 0, 1);
+//
+//	NGraphics::SetColor(0, 0, 0);
+//	NGraphics::SetLineWidth(2);
+//	NGraphics::SetTextureRect(false);
+//
+//	NGraphics::QuickDrawLine(0, 0, 0, 8);
+//
+//	NGraphics::SetTextureRect(true);
+//	NGraphics::SetLineWidth(1);
+//	NGraphics::SetColor(255, 255, 255);
+//	NGraphics::PopTransform();
 }
 
 // ----------------------------------------------------------------

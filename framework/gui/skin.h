@@ -59,18 +59,34 @@ namespace NFramework
 	class CSkin
 	{
 	public:
+		class CImage
+		{
+		public:
+			CImage();
+			CImage(const vec4 &Rect, const vec2 &BorderSize);
+
+			void				Draw(int x, int y) const;
+			void				Draw(const ivec2 &Position) const;
+			void				DrawTiled(const ivec2 &Position, const ivec2 &Size) const;
+			void				DrawTiledH(int x, int y, int Width) const;
+			void				DrawTiledV(int x, int u, int Height) const;
+			void				DrawTiledH(const ivec2 &Position, int Width) const;
+			void				DrawTiledV(const ivec2 &Position, int Height) const;
+
+			int					GetWidth()		const	{ return u1-u0; }
+			int					GetHeight()		const	{ return v1-v0; }
+
+		private:
+			bool				m_Valid;
+			ivec2				m_BorderSize;
+
+			int					u0, v0, u1, v1;
+		};
+
 		CSkin();
 		~CSkin();
 
 		bool					Load(CInputStream &);
-
-		void					DrawComponent(const CSkinComponent *, int iSubComponent, int x, int y) const;
-		void					DrawComponent(const CSkinComponent *, int iSubComponent, const ivec2 &Position) const;
-		void					DrawTiledComponent(const CSkinComponent *, int iSubComponent, const ivec2 &Position, const ivec2 &Size) const;
-		void					DrawTiledComponentH(const CSkinComponent *, int iSubComponent, int x, int y, int Width) const;
-		void					DrawTiledComponentV(const CSkinComponent *, int iSubComponent, int x, int u, int Height) const;
-		void					DrawTiledComponentH(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Width) const;
-		void					DrawTiledComponentV(const CSkinComponent *, int iSubComponent, const ivec2 &Position, int Height) const;
 
 		CSkinComponent*			GetComponent(const char *pName)			const;
 		const CBitmapFont&		GetFont()								const	{ return m_Font; }
@@ -78,16 +94,14 @@ namespace NFramework
 		void					PerpareToDraw()							const	{ m_Skin.Bind(); }
 		void					PerpareToPrint()						const	{ m_Font.Bind(); }
 
-		const CPropertyContainer& GetPropertyContainer()				const	{ return m_PropertyContainer; }
+		const CPropertyContainer& GetComponentContainer(const char *pName) const { return m_ComnponentsContainer; }
 
 	protected:
-		bool					ReadComponents(const class CSMLProperty &);
-
 		bool					m_Loaded;
 		CTexture				m_Skin;
 		CBitmapFont				m_Font;
 
-		CPropertyContainer		m_PropertyContainer;
+		CPropertyContainer		m_ComnponentsContainer;
 
 		TVector<CSkinComponent*> m_Components;
 	};

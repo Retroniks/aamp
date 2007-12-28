@@ -38,17 +38,21 @@ namespace NFramework
 		{
 		}
 
-		TSharedPtr(T *p) : m_pPtr(p), m_pCount(new CSharedCount)
+		explicit TSharedPtr(T *p) : m_pPtr(p), m_pCount(new CSharedCount)
 		{
 		}
 
-		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
+		explicit TSharedPtr(T *p, CSharedCount *pCount) : m_pPtr(p), m_pCount(pCount)
+		{
+		}
+
+		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pCount(w.m_pCount)
 		{
 			if (m_pCount)
 				m_pCount->m_UseCount++;
 		}
 
-		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pCount(w.m_pCount)
+		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
 		{
 			if (m_pCount)
 				m_pCount->m_UseCount++;
@@ -97,17 +101,19 @@ namespace NFramework
 			return m_pCount->m_UseCount;
 		}
 
-		T*			Get()											{ return m_pPtr; }
-		T*			operator -> ()									{ return m_pPtr; }
-		T&			operator * ()									{ return *m_pPtr; }
-		const T* 	Get()									const 	{ return m_pPtr; }
-		const T* 	operator -> ()							const 	{ return m_pPtr; }
-		const T& 	operator * ()							const 	{ return *m_pPtr; }
-		bool 		operator ! ()							const 	{ return m_pPtr != 0x0; }
+		template <typename T2>
+		TSharedPtr<T2> StaticCast() const
+		{
+			return TSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pCount);
+		}
+
+		T* 			Get()									const 	{ return m_pPtr; }
+		T&			operator * ()							const	{ return *m_pPtr; }
+		T* 			operator -> ()							const 	{ return m_pPtr; }
 		bool 		operator < (const TSharedPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-		operator	bool ()									const	{ return m_pPtr; }
+		operator	bool ()									const	{ return m_pPtr != 0x0; }
 
 	private:
 		T* m_pPtr;
@@ -177,6 +183,12 @@ namespace NFramework
 			m_pPtr = 0x0;
 			m_pCount = 0x0;
 		}
+
+		T&			operator * ()							const	{ Assert(!Expired()); return *m_pPtr; }
+		T* 			operator -> ()							const 	{ Assert(!Expired()); return m_pPtr; }
+		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
+		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
+		operator	bool ()									const	{ return m_pPtr != 0x0; }
 
 	private:
 		T* m_pPtr;

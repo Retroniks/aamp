@@ -21,7 +21,7 @@ namespace NFramework
 		CWindow(const char *pTitle, int x, int y, int w, int h);
 		virtual ~CWindow() { }
 
-		void		Prepare(const CSkin &);
+		void		Initialize(const CSkin &);
 		void		Draw(const CSkin &);
 		void		DrawText(const CSkin &);
 
@@ -44,6 +44,9 @@ namespace NFramework
 		bool		m_Resizable : 1;
 		
 		const char*	m_pTitle;
+
+		CSkin::CImage m_FormImage;
+		CSkin::CImage m_TitleBarImage;
 	};
 
 	//
@@ -70,7 +73,7 @@ namespace NFramework
 		CButton(const char *pText, int x, int y, int w);
 		virtual ~CButton() { }
 
-		void		Prepare(const CSkin &);
+		void		Initialize(const CSkin &);
 		void		Draw(const CSkin &);
 		void		DrawText(const CSkin &);
 
@@ -111,7 +114,7 @@ namespace NFramework
 		CArrowButton();
 		CArrowButton(int x, int y);
 
-		void	Prepare(const CSkin &);
+		void	Initialize(const CSkin &);
 		void	Draw(const CSkin &);
 
 	private:
@@ -132,7 +135,7 @@ namespace NFramework
 		CLevelControl();
 		CLevelControl(const char *pText, int x, int y);
 
-		void		Prepare(const CSkin &);
+		void		Initialize(const CSkin &);
 		void		Draw(const CSkin &);
 		void		DrawText(const CSkin &);
 
@@ -183,7 +186,7 @@ namespace NFramework
 	public:
 		CHScrollBar(int x, int y, int w);
 
-		void	Prepare(const CSkin &);
+		void	Initialize(const CSkin &);
 		void	Draw(const CSkin &);
 
 	private:	
@@ -204,7 +207,7 @@ namespace NFramework
 	public:
 		CVScrollBar(int x, int y, int h);
 
-		void	Prepare(const CSkin &);
+		void	Initialize(const CSkin &);
 		void	Draw(const CSkin &);
 
 	private:	
@@ -232,7 +235,7 @@ namespace NFramework
 
 		CListView(int x, int y, int w, int h);
 
-		void				Prepare(const CSkin &);
+		void				Initialize(const CSkin &);
 		void				Draw(const CSkin &);
 		void				DrawText(const CSkin &);
 
@@ -255,7 +258,7 @@ namespace NFramework
 		int16				m_MaxVisibleItems;
 
 		TVector<CString>	m_Items;
-		CVScrollBar*		m_pScroll;
+		TSharedPtr<CVScrollBar>	m_Scroll;
 	};
 }
 

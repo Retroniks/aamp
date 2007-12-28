@@ -27,10 +27,10 @@ CArrowButton::CArrowButton(int x, int y)
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::Prepare(const CSkin &Skin)
+void CArrowButton::Initialize(const CSkin &Skin)
 {
 	m_pComponent = Skin.GetComponent("arrowbutton");
 
@@ -49,8 +49,8 @@ void CArrowButton::Prepare(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CArrowButton::Draw(const CSkin &Skin)
 {
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
-	Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pComponent->GetWidth(0), m_Position.y);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
+	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pComponent->GetWidth(0), m_Position.y);
 }
 
 // ----------------------------------------------------------------
