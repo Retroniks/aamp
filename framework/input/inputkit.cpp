@@ -57,7 +57,7 @@ void NFramework::NInputKit::CMouseController::OnAdded()
 	m_OldY = y;	
 }
 
-void NFramework::NInputKit::CMouseController::Update()
+void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -130,11 +130,21 @@ void NFramework::NInputKit::CMouseController::UseButtonEvents(bool b)
 // ----------------------------------------------------------------
 NFramework::NInputKit::CKeyboardController::CKeyboardController()
 {
+	m_TimeLeft = 0.0f;
+	m_KeyReapat = false;
+	m_KeyEvents = false;
+	m_CharEvents = false;
+	m_LastPressedChar = -1;
+
+	SetKeyRepeatRate(0.02f);
+	SetKeyRepeatDelay(0.5f);
+
 	MemFill(g_KeyFlags, 0, sizeof (g_KeyFlags));
 }
 
-void NFramework::NInputKit::CKeyboardController::Update()
+void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
 {
+	// Handle events
 	if (m_KeyEvents)
 	{
 		for (int i = 0; i < GLFW_KEY_LAST; i++)
@@ -154,6 +164,38 @@ void NFramework::NInputKit::CKeyboardController::Update()
 				AddEvent(-1, i, FLAG_PRESSED);
 			else if (g_AsciiKeyFlags[i] & FLAG_RELEASED)
 				AddEvent(-1, i, FLAG_RELEASED);
+		}
+	}
+
+	// Handle key repeat
+	if (m_KeyReapat)
+	{
+		for (int i = 0; i < 128; i++)
+		{
+			if (g_AsciiKeyFlags[i] & FLAG_PRESSED)
+			{
+				m_TimeLeft = m_KeyRepeatDelay;
+				m_LastPressedChar = i;
+				break;
+			}
+		}
+
+		if (m_LastPressedChar != -1)
+		{
+			int Flags = g_AsciiKeyFlags[m_LastPressedChar];
+
+			if (Flags & FLAG_DOWN)
+			{
+				m_TimeLeft -= dt;
+
+				if (m_TimeLeft <= 0.0f)
+				{
+					m_TimeLeft = m_KeyRepeatRate;
+					AddEvent(-1, m_LastPressedChar, FLAG_PRESSED);
+				}
+			}
+			else
+				m_LastPressedChar = -1;
 		}
 	}
 }
@@ -176,16 +218,31 @@ bool NInputKit::CKeyboardController::IsKeyReleased(int Key) const
 	return (g_KeyFlags[Key] & FLAG_RELEASED) != 0;
 }
 
-void NFramework::NInputKit::CKeyboardController::UseKeyEvents(bool b)
+void NFramework::NInputKit::CKeyboardController::SetKeyRepeat(bool b)
+{
+	m_KeyReapat = b;
+}
+
+void NFramework::NInputKit::CKeyboardController::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
 	m_KeyEvents = b;
 }
 
-void NFramework::NInputKit::CKeyboardController::UseCharEvents(bool b)
+void NFramework::NInputKit::CKeyboardController::SetCharEvents(bool b)
 {
 	m_Events.Clear();
 	m_CharEvents = b;
+}
+
+void NFramework::NInputKit::CKeyboardController::SetKeyRepeatRate(fp32 t)
+{
+	m_KeyRepeatRate = t;
+}
+
+void NFramework::NInputKit::CKeyboardController::SetKeyRepeatDelay(fp32 t)
+{
+	m_KeyRepeatDelay = t;
 }
 
 
@@ -259,6 +316,8 @@ bool NInputKit::Initialize()
 // ----------------------------------------------------------------
 bool NInputKit::Finalize()
 {
+	g_Controllers.Clear();
+
 	return true;
 }
 
@@ -266,7 +325,7 @@ bool NInputKit::Finalize()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void NInputKit::Update()
+void NInputKit::Update(fp32 dt)
 {
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
@@ -289,7 +348,7 @@ void NInputKit::Update()
 	glfwPollEvents();
 
 	for (int i = 0;  i < g_Controllers.GetLength(); i++)
-		g_Controllers[i]->Update();
+		g_Controllers[i]->Update(dt);
 }
 
 // ----------------------------------------------------------------

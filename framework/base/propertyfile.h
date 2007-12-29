@@ -10,7 +10,7 @@
 #include <framework/base/system.h>
 #include <framework/base/vector.h>
 #include <framework/base/string.h>
-#include <framework/base/ioutils.h>
+#include <framework/base/streamutil.h>
 #include <framework/base/propertycontainer.h>
 
 namespace NFramework
@@ -91,14 +91,14 @@ namespace NFramework
 
 			switch (Token)
 			{
-			case T_IDENTIFIER:
+				case T_IDENTIFIER:
 				{
 					ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
 					LastIdentifier = TokenString;
 					break;
 				}
 
-			case T_PROPERTY_TYPE:
+				case T_PROPERTY_TYPE:
 				{
 					ExpectedTokens = T_IDENTIFIER;
 					LastType = CVariant::GetTypeFromString(TokenString);
@@ -112,7 +112,7 @@ namespace NFramework
 					break;
 				}
 
-			case T_PROPERTY_VALUE:
+				case T_PROPERTY_VALUE:
 				{
 					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
 
@@ -129,7 +129,7 @@ namespace NFramework
 					break;
 				}
 
-			case T_BRACKET_BEGIN:
+				case T_BRACKET_BEGIN:
 				{
 					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
 
@@ -140,7 +140,7 @@ namespace NFramework
 					break;
 				}
 
-			case T_BRACKET_END:
+				case T_BRACKET_END:
 				{
 					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
 
@@ -156,14 +156,14 @@ namespace NFramework
 					break;
 				}
 
-			case T_ASSIGN_OPERATOR:
+				case T_ASSIGN_OPERATOR:
 				{
 					ExpectedTokens = T_PROPERTY_VALUE;
 					break;
 				}
 
-			default:
-				Breakpoint();
+				default:
+					Breakpoint();
 			}
 		}
 
@@ -183,7 +183,7 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::CPropertyFile::WriteText(COutputStream &rStream, const TPropertyContainer<T> &Container)
 	{
-		using namespace NIOUtils;
+		using namespace NStreamUtil;
 
 		if (!rStream.IsReady())
 			return false;

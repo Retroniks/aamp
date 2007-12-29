@@ -25,12 +25,8 @@ namespace NFramework
 
 		static void Attach(CLogger *);
 		static void Detach(CLogger *);
-		static void SetVerboseThreshold(uint8 Threshold);
+		static void Write(const CString &);
 		static void Write(const char *, ...);
-		static void Write(int VerboseLevel, const char *, ...);
-		
-	private:
-		static uint8 ms_VerboseThreshold;
 	};
 
 }

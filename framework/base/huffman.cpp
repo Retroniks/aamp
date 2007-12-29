@@ -1,8 +1,10 @@
 // ----------------------------------------------------------------
 // File: huffman.cpp
+// Note: This code could need some serious string optimizations
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
+
 
 #include "list.h"
 #include "vector.h"
@@ -29,7 +31,7 @@ namespace
 			CNode(int8, uint32);
 			~CNode();
 
-			void			ComputeBitStrings(CString *pBitStrings);
+			void			ComputeBitStrings(CString aBitStrings[256], CString &rCurrentBitString);
 			bool			operator < (const CNode &Node)	{ return m_Weight < Node.m_Weight; }
 
 			int8			m_Char;
@@ -37,9 +39,6 @@ namespace
 
 			CNode*			m_pLeftChild;
 			CNode*			m_pRightChild;
-
-		private:
-			static CString	ms_CurrentBitString;
 		};
 
 		CHuffmanEncoder();
@@ -49,8 +48,9 @@ namespace
 
 	private:
 		void				BuildTree();
-		CString				BuildHeader(CString *pBitStrings, uint8 JunkBits);
+		CString				BuildHeader(CString aBitStrings[256], uint8 JunkBits);
 
+	private:
 		TList<CNode*>		m_Forest;
 	};
 
@@ -112,8 +112,6 @@ namespace
 	{
 		return a->m_Weight < b->m_Weight;
 	}
-
-	CString CHuffmanEncoder::CNode::ms_CurrentBitString;
 }
 
 // ----------------------------------------------------------------
@@ -154,26 +152,26 @@ CHuffmanEncoder::CNode::~CNode()
 // Name:		ComputeBitStrings
 // Description: None
 // ----------------------------------------------------------------
-void CHuffmanEncoder::CNode::ComputeBitStrings(CString *pBitStrings)
+void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString &rCurrentBitString)
 {
 	if (m_pLeftChild == 0x0 && m_pRightChild == 0x0)
 	{
-		if (ms_CurrentBitString.IsEmpty())
-			pBitStrings[(uint8)m_Char] = "0"; // This happens only when there are one char in the string
+		if (rCurrentBitString.IsEmpty())
+			aBitStrings[(uint8)m_Char] = "0"; // This happens only when there are one char in the string
 		else
-			pBitStrings[(uint8)m_Char] = ms_CurrentBitString;
+			aBitStrings[(uint8)m_Char] = rCurrentBitString;
 
 		return;
 	}
 
 	// Left Node
-	ms_CurrentBitString += '0';
-	m_pLeftChild->ComputeBitStrings(pBitStrings);
+	rCurrentBitString += '0';
+	m_pLeftChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
 
 	// Right Node
-	ms_CurrentBitString.GetLast() = '1'; // Replace '0' with '1'
-	m_pRightChild->ComputeBitStrings(pBitStrings);
-	ms_CurrentBitString.EraseLast();
+	rCurrentBitString.GetLast() = '1'; // Replace '0' with '1'
+	m_pRightChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
+	rCurrentBitString.EraseLast();
 }
 
 // ----------------------------------------------------------------
@@ -228,7 +226,7 @@ void CHuffmanEncoder::BuildTree()
 // Name:		BuildHeader
 // Description: None
 // ----------------------------------------------------------------
-CString CHuffmanEncoder::BuildHeader(CString *pBitStrings, uint8 JunkBits)
+CString CHuffmanEncoder::BuildHeader(CString aBitStrings[256], uint8 JunkBits)
 {
 	CString Header;
 	int NumChars = 0;
@@ -238,11 +236,11 @@ CString CHuffmanEncoder::BuildHeader(CString *pBitStrings, uint8 JunkBits)
 
 	for (int i = 0; i < 256; i++)
 	{
-		if (pBitStrings[i].GetLength())
+		if (aBitStrings[i].GetLength())
 		{
 			Header += i;
-			Header += (uint8)(pBitStrings[i].GetLength() - 1);
-			Header += pBitStrings[i].BitStringToByteString();
+			Header += (uint8)(aBitStrings[i].GetLength() - 1);
+			Header += aBitStrings[i].BitStringToByteString();
 			NumChars++;
 		}
 	}
@@ -262,8 +260,9 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 		return "";
 
 	CString BitString;
-	CString BitStrings[256];
 	CString ByteString;
+	CString DummyEmptyString;
+	CString aBitStrings[256];
 
 	// Count each byte in the string
 	uint32 aByteCounts[256] = { 0 };
@@ -272,21 +271,23 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 		aByteCounts[(uint8)Stream[i]]++;
 
 	for (int i = 0; i < 256; i++)
+	{
 		if (aByteCounts[i] > 0)
 			m_Forest.InsertLast(new CNode(i, aByteCounts[i]));
+	}
 
 	// Combine the forest into one tree
 	BuildTree();
 
 	// Compute bit strings
-	m_Forest.GetFirst()->ComputeBitStrings(BitStrings);
+	m_Forest.GetFirst()->ComputeBitStrings(aBitStrings, DummyEmptyString);
 
 	for (int i = 0; i < Stream.GetLength(); i++)
-		BitString += BitStrings[(uint8)Stream[i]];
+		BitString += aBitStrings[(uint8)Stream[i]];
 
 	ByteString = BitString.BitStringToByteString();
 
-	return BuildHeader(BitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
+	return BuildHeader(aBitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
 }
 
 // ----------------------------------------------------------------
@@ -351,7 +352,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 // Name:		EncodeHuffmanString
 // Description: None
 // ----------------------------------------------------------------
-CString EncodeHuffmanString(const CString &String)
+CString NFramework::EncodeHuffmanString(const CString &String)
 {
 	CHuffmanEncoder Encoder;
 
@@ -362,7 +363,7 @@ CString EncodeHuffmanString(const CString &String)
 // Name:		DecodeHuffmanString
 // Description: None
 // ----------------------------------------------------------------
-CString DecodeHuffmanString(const CString &String)
+CString NFramework::DecodeHuffmanString(const CString &String)
 {
 	CHuffmanDecoder Decoder;
 

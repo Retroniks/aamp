@@ -19,11 +19,10 @@ namespace NFramework
 		~CTimer();
 
 		void	Reset();
-		fp32	GetElapsedSeconds();
+		fp32	GetElapsedTime();
 
 	private:
-		uint64	m_StartTime;
-		uint64	m_EndTime;
+		fp32	m_StartTime;
 	};
 
 	class CScopeTimer : public CTimer

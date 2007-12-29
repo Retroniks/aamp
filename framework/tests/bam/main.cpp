@@ -2,6 +2,7 @@
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/timer.h>
+#include <framework/base/huffman.h>
 #include <framework/base/scoped_ptr.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
@@ -20,8 +21,6 @@
 
 #include <framework/system/resourcecontainer.h>
 
-#include <windows.h>
-
 using namespace NFramework;
 
 static class CStdOutLogger : public CLog::CLogger
@@ -29,8 +28,7 @@ static class CStdOutLogger : public CLog::CLogger
 	void Write(const char *pStr)
 	{
 		printf(pStr);
-		OutputDebugString(pStr);
-	}
+ 	}
 } Logger;
 
 void Main()
@@ -51,17 +49,18 @@ void Main()
 	NInputKit::AddController(&Mouse);
 	NInputKit::AddController(&Keyboard);
 	Mouse.UseButtonEvents(true);
-	Keyboard.UseKeyEvents(true);
-	Keyboard.UseCharEvents(true);
+	Keyboard.SetKeyRepeat(true);
+	Keyboard.SetKeyEvents(true);
+	Keyboard.SetCharEvents(true);
 
 	// Test AudioKit
-//	NAudioKit::Initialize(44100, 2);
-	NAudioKit::CModule Module;
-	NAudioKit::CModulePlayer Player;
+	//NAudioKit::Initialize(44100, 2);
+	//NAudioKit::CModule Module;
+	//NAudioKit::CModulePlayer Player;
 
-//	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
+	//CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
 
-	Player.Start(Module, false);
+	//Player.Start(Module, false);
 
 	// Test Gui
 	CGUI Gui;
@@ -74,6 +73,9 @@ void Main()
 	Gui.AddComponenet(Window);
 	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
+
+	fp32 dt = 0.0f;
+	fp32 PrevTime = GetTime();
 
 	do
 	{
@@ -105,8 +107,11 @@ void Main()
 		Gui.Draw();
 
 		NGraphics::GetContext()->SwapBuffers();
-		NInputKit::Update();
+		NInputKit::Update(dt);
 		NMemoryManager::ValidateMemoryBlocks();
+
+		dt = GetTime() - PrevTime;
+		PrevTime = GetTime();
 	} while (Run);
 
 	NGraphics::GetContext()->Destroy();

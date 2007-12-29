@@ -59,9 +59,9 @@ namespace NFramework
 
 		enum EFlags
 		{
-			FLAG_DOWN		= 1,
-			FLAG_PRESSED	= 2,
-			FLAG_RELEASED	= 4
+			FLAG_DOWN		= 0x1,
+			FLAG_PRESSED	= 0x2,
+			FLAG_RELEASED	= 0x4
 		};
 
 		// Abstract controller
@@ -78,14 +78,16 @@ namespace NFramework
 		public:
 			CController();
 			virtual ~CController();
-			virtual void 	OnAdded()	{ }
-			virtual void 	OnRemoved()	{ }
-			virtual void 	Update()	{ }
+			virtual void 	OnAdded()		{ }
+			virtual void 	OnRemoved()		{ }
+			virtual void 	Update(fp32 dt)	{ }
 
 			bool			GetEvent(SEvent &rEvent);
 
 		protected:
 			void			AddEvent(int Key, int Char, EFlags Flags);
+
+		protected:
 			TVector<SEvent> m_Events;
 		};
 
@@ -101,7 +103,7 @@ namespace NFramework
 			CMouseController();
 
 			void			OnAdded();
-			void			Update();
+			void			Update(fp32 dt);
 
 			int				GetMovementX()					const	{ return m_MovementX; }
 			int				GetMovementY()					const	{ return m_MovementY; }
@@ -132,24 +134,34 @@ namespace NFramework
 		public:
 			CKeyboardController();
 
-			void			Update();
+			void			Update(fp32 dt);
 
 			bool			IsKeyDown(int Key)				const;
 			bool			IsKeyPressed(int Key)			const;
 			bool			IsKeyReleased(int Key)			const;
 
-			void			UseKeyEvents(bool b);
-			void			UseCharEvents(bool b);
+			void			SetKeyRepeat(bool b);
+			void			SetKeyEvents(bool b);
+			void			SetCharEvents(bool b);
+			void			SetKeyRepeatRate(fp32 t);
+			void			SetKeyRepeatDelay(fp32 t);
 
 		private:
+			bool			m_KeyReapat;
 			bool			m_KeyEvents;
 			bool			m_CharEvents;
+
+			// Key repeat
+			fp32			m_TimeLeft;
+			fp32			m_KeyRepeatRate;
+			fp32			m_KeyRepeatDelay;
+			int				m_LastPressedChar;
 		};
 
 		// Functions
 		bool Initialize();
 		bool Finalize();
-		void Update();
+		void Update(fp32 dt);
 		void AddController(CController *);
 		void RemoveController(CController *);
 	};

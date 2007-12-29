@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <math.h>
+#include <ctime>
 #include "system.h"
 #include "random.h"
 
@@ -169,7 +169,7 @@ void CRandom::Seed(uint32 OneSeed)
 // ----------------------------------------------------------------
 void CRandom::Seed()
 {
-	Seed( int(NFramework::GetTickCount()) );
+	Seed(time(0x0));
 }
 
 // ----------------------------------------------------------------

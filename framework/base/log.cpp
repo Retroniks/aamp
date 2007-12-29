@@ -10,12 +10,11 @@
 
 namespace
 {
-	const int BufferSize = 1024;
+	const int BufferSize = 2048;
+	char Buffer[BufferSize];
 
 	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
 }
-
-uint8 NFramework::CLog::ms_VerboseThreshold = 0xFF;
 
 // ----------------------------------------------------------------
 // Name:		Attach
@@ -23,6 +22,7 @@ uint8 NFramework::CLog::ms_VerboseThreshold = 0xFF;
 // ----------------------------------------------------------------
 void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 {
+	DECLARE_SCOPE_MUTEX;
 	g_Loggers.InsertLast(pLogger);
 }
 
@@ -32,16 +32,17 @@ void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 // ----------------------------------------------------------------
 void NFramework::CLog::Detach(CLog::CLogger *pLogger)
 {
+	DECLARE_SCOPE_MUTEX;
 	g_Loggers.EraseElement(pLogger);
 }
 
 // ----------------------------------------------------------------
-// Name:		SetVerboseThreshold
+// Name:		Write
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CLog::SetVerboseThreshold(uint8 Threshold)
+void NFramework::CLog::Write(const CString &String)
 {
-	ms_VerboseThreshold = Threshold;
+	Write("%s\n", String.GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -50,27 +51,10 @@ void NFramework::CLog::SetVerboseThreshold(uint8 Threshold)
 // ----------------------------------------------------------------
 void NFramework::CLog::Write(const char *pFormat, ...)
 {
-	char Buffer[BufferSize];
+	DECLARE_SCOPE_MUTEX;
 
 	StringFormatPtr(Buffer, &pFormat);
 
 	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);
-}
-
-// ----------------------------------------------------------------
-// Name:		Write
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CLog::Write(int VerboseLevel, const char *pFormat, ...)
-{
-	if (VerboseLevel <= ms_VerboseThreshold)
-	{
-		char Buffer[BufferSize];
-
-		StringFormatPtr(Buffer, &pFormat);
-
-		for (int i = 0; i < g_Loggers.GetLength(); i++)
-			g_Loggers[i]->Write(Buffer);
-	}
 }

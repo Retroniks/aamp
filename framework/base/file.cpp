@@ -150,7 +150,7 @@ NFramework::CStaticString NFramework::CFileReader::GetDataFormat() const
 // ----------------------------------------------------------------
 void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
 {
-	const char *pFileExt = NULL;
+	const char *pFileExt = 0x0;
 
 	while (*pFilename != 0)
 	{
@@ -160,14 +160,19 @@ void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
 		pFilename++;
 	}
 
-	const int MaxLength = sizeof(m_Format);
+	if (pFileExt)
+	{
+		const int MaxLength = sizeof(m_Format);
 
-	strncpy(m_Format, pFileExt, MaxLength-1);
+		strncpy(m_Format, pFileExt, MaxLength-1);
 
-	m_Format[MaxLength-1] = 0;
+		m_Format[MaxLength-1] = 0;
 
-	for (int i = 0; i < MaxLength; i++)
-		m_Format[i] = tolower(m_Format[i]);
+		for (int i = 0; i < MaxLength; i++)
+			m_Format[i] = tolower(m_Format[i]);
+	}
+	else
+		m_Format[0] = 0;
 }
 
 

@@ -11,12 +11,38 @@
 
 namespace NFramework
 {
+	typedef void (*ThreadFunc)(void *);
+
 	// Debug utilities
 	void	Breakpoint();
 
-	// Timer functionality
-	int64	GetTickFreq();
-	int64	GetTickCount();
+	// Time
+	void	Sleep(fp32 Seconds);
+	fp32	GetTime();
+
+	// Threading
+	int		CreateThread(ThreadFunc Func, void *pData = 0x0);
+	void	DestroyThread(int Thread);
+	void	WaitThread(int Thread);
+	int		GetThread();
+
+	int		CreateMutex();
+	void	DestroyMutex(int Mutex);
+	void	LockMutex(int Mutex);
+	void	UnlockMutex(int Mutex);
+
+	// Classes
+	class CScopeMutex
+	{
+	public:
+		CScopeMutex();
+		~CScopeMutex();
+
+	private:
+		int m_Mutex;
+	};
+
+	#define DECLARE_SCOPE_MUTEX CScopeMutex mutex_
 }
 
 #endif

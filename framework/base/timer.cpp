@@ -33,17 +33,16 @@ CTimer::~CTimer()
 // ----------------------------------------------------------------
 void CTimer::Reset()
 {
-	m_StartTime = GetTickCount();
+	m_StartTime = GetTime();
 }
 
 // ----------------------------------------------------------------
-// Name:		GetElapsedSeconds
+// Name:		GetElapsedTime
 // Description: None
 // ----------------------------------------------------------------
-fp32 CTimer::GetElapsedSeconds()
+fp32 CTimer::GetElapsedTime()
 {
-	m_EndTime = GetTickCount();
-	return fp32(m_EndTime - m_StartTime) / fp32(GetTickFreq());
+	return GetTime() - m_StartTime;;
 }
 
 
@@ -62,5 +61,5 @@ CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
 // ----------------------------------------------------------------
 CScopeTimer::~CScopeTimer()
 {
-	CLog::Write("%s: %.02f ms\n", m_pName, GetElapsedSeconds() * 1000.0f);
+	CLog::Write("%s: %.02f ms\n", m_pName, GetElapsedTime() * 1000.0f);
 }

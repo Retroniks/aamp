@@ -45,10 +45,10 @@ void CPropertyFile::ReportError(const CString &Msg)
 // ----------------------------------------------------------------
 void NFramework::CPropertyFile::WriteNewLine(COutputStream &rStream)
 {
-	NIOUtils::WriteNewLine(rStream);
+	NStreamUtil::WriteNewLine(rStream);
 
 	for (int i = 0; i < m_CurrentIndentation; i++)
-		NIOUtils::WriteString(rStream, "\t");
+		NStreamUtil::WriteString(rStream, "\t");
 }
 
 // ----------------------------------------------------------------
@@ -81,7 +81,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 			if (rStream.IsEOF())
 				return T_EOF;
 
-			NIOUtils::ReadLine(rStream, Line);
+			NStreamUtil::ReadLine(rStream, Line);
 
 			m_CurrentLine++;
 			Index = 0;

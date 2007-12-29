@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: stringio.h
+// File: streamutil.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,7 +7,7 @@
 #include "libc.h"
 #include "string.h"
 #include "stream.h"
-#include "ioutils.h"
+#include "streamutil.h"
 
 using namespace NFramework;
 
@@ -15,7 +15,7 @@ using namespace NFramework;
 // Name:		ReadLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::ReadLine(CInputStream &rStream, CString &rString)
+void NFramework::NStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
 {
 	char Char;
 	rString.Clear();
@@ -46,7 +46,7 @@ void NFramework::NIOUtils::ReadLine(CInputStream &rStream, CString &rString)
 // Name:		ReadStream
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::ReadStream(CInputStream &rStream, CString &rString)
+void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString)
 {
 	int Size = rStream.GetSize() - rStream.GetPosition();
 
@@ -58,7 +58,7 @@ void NFramework::NIOUtils::ReadStream(CInputStream &rStream, CString &rString)
 // Name:		ReadStreamAsText
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::ReadStreamAsText(CInputStream &rStream, CString &rString)
+void NFramework::NStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &rString)
 {
 	CString Line;
 	rString.Clear();
@@ -75,7 +75,7 @@ void NFramework::NIOUtils::ReadStreamAsText(CInputStream &rStream, CString &rStr
 // Name:		WriteString
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::WriteString(COutputStream &rStream, const char *pString)
+void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pString)
 {
 	rStream.Write(pString, StringLength(pString));
 }
@@ -84,7 +84,7 @@ void NFramework::NIOUtils::WriteString(COutputStream &rStream, const char *pStri
 // Name:		WriteString
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::WriteString(COutputStream &rStream, const CString &String)
+void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString &String)
 {
 	rStream.Write(String.GetPointer(), String.GetLength());
 }
@@ -93,7 +93,7 @@ void NFramework::NIOUtils::WriteString(COutputStream &rStream, const CString &St
 // Name:		WriteNewLine
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NIOUtils::WriteNewLine(COutputStream &rStream)
+void NFramework::NStreamUtil::WriteNewLine(COutputStream &rStream)
 {
 	rStream.Write('\n');
 }

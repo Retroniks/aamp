@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: stringio.h
+// File: streamutil.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_STRINGIO
-#define FRAMEWORK_STRINGIO
+#ifndef FRAMEWORK_STREAMUTIL
+#define FRAMEWORK_STREAMUTIL
 
 namespace NFramework
 {
@@ -13,7 +13,7 @@ namespace NFramework
 	class CInputStream;
 	class COutputStream;
 
-	namespace NIOUtils
+	namespace NStreamUtil
 	{
 		void ReadLine(CInputStream &, CString &);
 		void ReadStream(CInputStream &, CString &);
