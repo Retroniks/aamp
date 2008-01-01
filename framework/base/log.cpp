@@ -22,7 +22,7 @@ namespace
 // ----------------------------------------------------------------
 void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 {
-	DECLARE_SCOPE_MUTEX;
+	//DECLARE_SCOPE_MUTEX;
 	g_Loggers.InsertLast(pLogger);
 }
 
@@ -32,7 +32,7 @@ void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 // ----------------------------------------------------------------
 void NFramework::CLog::Detach(CLog::CLogger *pLogger)
 {
-	DECLARE_SCOPE_MUTEX;
+	//DECLARE_SCOPE_MUTEX;
 	g_Loggers.EraseElement(pLogger);
 }
 
@@ -51,7 +51,7 @@ void NFramework::CLog::Write(const CString &String)
 // ----------------------------------------------------------------
 void NFramework::CLog::Write(const char *pFormat, ...)
 {
-	DECLARE_SCOPE_MUTEX;
+	//DECLARE_SCOPE_MUTEX;
 
 	StringFormatPtr(Buffer, &pFormat);
 

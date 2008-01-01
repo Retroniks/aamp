@@ -63,13 +63,13 @@ void Main()
 	//Player.Start(Module, false);
 
 	// Test Gui
-	CGUI Gui;
+	CGui Gui;
 	CSkin Skin;
-	CGUI::CSharedComponentPtr Window(new CWindow("Window", 50, 50, 400, 300));
+	CGui::CSharedComponentPtr Window(new CWindow("Window", 50, 50, 400, 300));
 
 	Skin.Load(CBufferedFileReader("editor.skin"));
 	Gui.Initialize(Skin);
-	Gui.SetFlag(CGUI::FLAG_SHOW_CURSOR, true);
+	Gui.SetFlag(CGui::FLAG_SHOW_CURSOR, true);
 	Gui.AddComponenet(Window);
 	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
@@ -126,4 +126,6 @@ int main()
 	Main();
 
 	NMemoryManager::DumpMemoryBlocks();
+
+	return 0;
 }

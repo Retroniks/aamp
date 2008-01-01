@@ -18,7 +18,7 @@ namespace NFramework
 {
 
 	// Graphical User Interface
-	class CGUI
+	class CGui
 	{
 	public:
 		enum
@@ -50,7 +50,7 @@ namespace NFramework
 		// Component
 		class CComponent
 		{
-			friend class			CGUI;
+			friend class			CGui;
 
 		public:
 			CComponent();
@@ -76,7 +76,7 @@ namespace NFramework
 			void					DrawTextHierarchy(const CSkin &, ivec2 ScreenPosition = ivec2(0,0));
 
 			void					SetID(int ID)														{ m_ID = ID; }
-			void					SetOwner(CGUI *pGUI)												{ m_pGUI = pGUI; }
+			void					SetOwner(CGui *pGUI)												{ m_pGUI = pGUI; }
 			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 			void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 			void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }
@@ -88,7 +88,7 @@ namespace NFramework
 			CSkinComponent*			GetSkinComponent()													{ return m_pComponent; }
 
 		protected:
-			CGUI*					m_pGUI;
+			CGui*					m_pGUI;
 			CSkinComponent*			m_pComponent;
 
 			bool					m_Hot;
@@ -110,8 +110,8 @@ namespace NFramework
 			
 		};
 
-		CGUI();
-		~CGUI();
+		CGui();
+		~CGui();
 
 		bool						Initialize(CSkin &);
 		void						Finalize();

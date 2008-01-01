@@ -63,12 +63,12 @@ void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 
 	if (x < 11)
 	{
-		PostEvent(CGUI::EVENT_MOUSE_CLICK, Button ? 10 : 1);
+		PostEvent(CGui::EVENT_MOUSE_CLICK, Button ? 10 : 1);
 		m_ButtonStatus = 1;
 	}
 	else
 	{
-		PostEvent(CGUI::EVENT_MOUSE_CLICK, Button ? -10 : -1);
+		PostEvent(CGui::EVENT_MOUSE_CLICK, Button ? -10 : -1);
 		m_ButtonStatus = 2;
 	}
 }

@@ -113,7 +113,7 @@ function CreateBasicConf()
 
 	-- compiler specific flags
 	if compile_c == compile_c_cl then
-		conf.cc.flags = "/wd4530 /W2"
+		conf.cc.flags = "/W2"
 	end
 
 	conf.cc.defines:add(endian_define)

@@ -125,7 +125,7 @@ void CListView::SetSelectedItem(int SelectedItem)
 	else
 		m_SelectedItem = -1;
 
-	PostEvent(CGUI::EVENT_CHANGE, m_SelectedItem);
+	PostEvent(CGui::EVENT_CHANGE, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -176,7 +176,7 @@ void CListView::RemoveItem(int Index)
 			if (m_SelectedItem >= m_Items.GetLength())
 			{
 				m_SelectedItem = 0;
-				PostEvent(CGUI::EVENT_CHANGE, m_SelectedItem);
+				PostEvent(CGui::EVENT_CHANGE, m_SelectedItem);
 			}
 		}
 	}
@@ -203,7 +203,7 @@ void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 		if (Item < m_Items.GetLength())
 		{
 			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGUI::EVENT_MOUSE_CLICK, m_SelectedItem);
+			PostEvent(CGui::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }
@@ -245,7 +245,7 @@ void CListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 		if (Item < m_Items.GetLength())
 		{
 			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGUI::EVENT_MOUSE_CLICK, m_SelectedItem);
+			PostEvent(CGui::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }

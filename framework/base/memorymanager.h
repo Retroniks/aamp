@@ -14,10 +14,14 @@ namespace NFramework
 	namespace NMemoryManager
 	{
 #ifdef CONF_DEBUG
+		void			Initialize();
+		void			Finalize();
 		void 			GetMemoryInfo(int &rAllocations, int &rHeapSize);
 		void  			DumpMemoryBlocks();
 		bool			ValidateMemoryBlocks();
 #else
+		inline void		Initialize() { }
+		inline void		Finalize() { }
 		inline void		GetMemoryInfo(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
 		inline void 	DumpMemoryBlocks() { }
 		inline bool 	ValidateMemoryBlocks() { return true; }

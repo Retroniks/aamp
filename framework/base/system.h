@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: sys.h
+// File: system.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -31,18 +31,17 @@ namespace NFramework
 	void	LockMutex(int Mutex);
 	void	UnlockMutex(int Mutex);
 
-	// Classes
 	class CScopeMutex
 	{
 	public:
-		CScopeMutex();
+		CScopeMutex(int Mutex);
 		~CScopeMutex();
 
 	private:
 		int m_Mutex;
 	};
 
-	#define DECLARE_SCOPE_MUTEX CScopeMutex mutex_
+	#define SCOPE_MUTEX(x) CScopeMutex ScopeMutex(x)
 }
 
 #endif

@@ -128,8 +128,6 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 	m_StencilBufferBits = StencilBits;
 	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
 
-	glfwInit();
-
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, GLFW_WINDOW))
 		return false;
 
@@ -188,7 +186,7 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 // ----------------------------------------------------------------
 bool NGraphics::CContext::Destroy()
 {
-	glfwTerminate();
+	glfwCloseWindow();
 
 	return true;
 }

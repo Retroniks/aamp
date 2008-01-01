@@ -101,11 +101,19 @@ namespace NFramework
 		};
 
 	public:
+		// ----------------------------------------------------------------
+		// Name:		Clear
+		// Description: None
+		// ----------------------------------------------------------------
 		void Clear()
 		{
 			m_Elements.Clear();
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		DeleteAndClear
+		// Description: None
+		// ----------------------------------------------------------------
 		void DeleteAndClear()
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
@@ -114,6 +122,10 @@ namespace NFramework
 			m_Elements.Clear();
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		GetIterator
+		// Description: None
+		// ----------------------------------------------------------------
 		CIterator GetIterator()
 		{
 			if (m_Elements.IsEmpty())
@@ -122,6 +134,10 @@ namespace NFramework
 				return CIterator(&m_Elements.GetFirst(), &m_Elements.GetLast());
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		GetIterator
+		// Description: None
+		// ----------------------------------------------------------------
 		CConstIterator GetIterator() const
 		{
 			if (m_Elements.IsEmpty())
@@ -130,6 +146,10 @@ namespace NFramework
 				return CConstIterator(&m_Elements.GetFirst(), &m_Elements.GetLast());
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		Find
+		// Description: None
+		// ----------------------------------------------------------------
 		CIterator Find(const TKey &Key)
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
@@ -139,6 +159,10 @@ namespace NFramework
 			return CIterator();
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		Find
+		// Description: None
+		// ----------------------------------------------------------------
 		CConstIterator Find(const TKey &Key) const
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
@@ -148,11 +172,25 @@ namespace NFramework
 			return CConstIterator();
 		}
 
-		void Erase(const CIterator &It)
+		// ----------------------------------------------------------------
+		// Name:		Erase
+		// Description: None
+		// ----------------------------------------------------------------
+		CIterator Erase(const CIterator &It)
 		{
-			m_Elements.EraseElement(*It.m_pCurrent);
+			int i = m_Elements.Find(*It.m_pCurrent);
+			m_Elements.EraseByIndex(i);
+
+			if (m_Elements.IsValidIndex(i))
+				return CIterator(&m_Elements[i], &m_Elements.GetLast());
+
+			return CIterator();
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		operator []
+		// Description: None
+		// ----------------------------------------------------------------
 		TValue& operator [] (const TKey &Key)
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
@@ -163,6 +201,10 @@ namespace NFramework
 			return m_Elements.GetLast().m_Value;
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		operator []
+		// Description: None
+		// ----------------------------------------------------------------
 		const TValue& operator [] (const TKey &Key) const
 		{
 			for (int i = 0; i < m_Elements.GetLength(); i++)
@@ -173,6 +215,10 @@ namespace NFramework
 			return m_Elements.GetLast().m_Value;
 		}
 
+		// ----------------------------------------------------------------
+		// Name:		GetSize
+		// Description: None
+		// ----------------------------------------------------------------
 		int GetSize() const
 		{
 			return m_Elements.GetLength();

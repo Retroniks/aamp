@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// Window
 	//
-	class CWindow : public CGUI::CComponent
+	class CWindow : public CGui::CComponent
 	{
 	public:
 		CWindow();
@@ -52,7 +52,7 @@ namespace NFramework
 	//
 	// Label
 	//
-	class CLabel : public CGUI::CComponent
+	class CLabel : public CGui::CComponent
 	{
 	public:
 		CLabel(const char *pText, int x, int y);
@@ -66,7 +66,7 @@ namespace NFramework
 	//
 	// Button
 	//
-	class CButton : public CGUI::CComponent
+	class CButton : public CGui::CComponent
 	{
 	public:
 		CButton();
@@ -108,7 +108,7 @@ namespace NFramework
 	//
 	// Arrow Button
 	//
-	class CArrowButton : public CGUI::CComponent
+	class CArrowButton : public CGui::CComponent
 	{
 	public:
 		CArrowButton();
@@ -129,7 +129,7 @@ namespace NFramework
 	//
 	// Level Control
 	//
-	class CLevelControl : public CGUI::CComponent
+	class CLevelControl : public CGui::CComponent
 	{
 	public:
 		CLevelControl();
@@ -160,7 +160,7 @@ namespace NFramework
 	//
 	// Scroll Bar
 	//
-	class CScrollBar : public CGUI::CComponent
+	class CScrollBar : public CGui::CComponent
 	{
 	public:
 		CScrollBar();
@@ -223,7 +223,7 @@ namespace NFramework
 	//
 	// List View
 	//
-	class CListView : public CGUI::CComponent
+	class CListView : public CGui::CComponent
 	{
 	public:
 		class IItemList

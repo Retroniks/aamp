@@ -17,14 +17,13 @@
 
 using namespace NFramework;
 
-// ____________________________________________________
-// |                    |                |            |
-// | MemoryBlock struct | Allocated data | Tail guard |
-// |                    |                |            |
-// ----------------------------------------------------
-
 namespace
 {
+	// ____________________________________________________
+	// |                    |                |            |
+	// | MemoryBlock struct | Allocated data | Tail guard |
+	// |                    |                |            |
+	// ----------------------------------------------------
 	struct MemoryBlock
 	{
 		const char*		pFile;			// Filename in which the allocation was invoked
@@ -34,11 +33,12 @@ namespace
 		uint16			HeadGuard;		// Head guard bytes
 	};
 
-	const int BLOCK_SIZE				= sizeof(MemoryBlock);
-	const int GUARD_PATTERN				= 0xBABE;
-	const int GUARD_SIZE				= 2;
+	const int 		BLOCK_SIZE			= sizeof(MemoryBlock);
+	const int 		GUARD_PATTERN		= 0xBABE;
+	const int 		GUARD_SIZE			= 2;
 
-	MemoryBlock* g_pFirst				= 0x0;
+	MemoryBlock*	g_pFirst			= 0x0;
+	int				g_Mutex				= 0;
 }
 
 // ----------------------------------------------------------------
@@ -111,6 +111,8 @@ static bool ValidateBlock(MemoryBlock *pBlock)
 // ----------------------------------------------------------------
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
+	SCOPE_MUTEX(g_Mutex);
+
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
 	uint8 *pPtr = (uint8*)malloc(TotalSize);
@@ -153,6 +155,8 @@ static void DebugFree(void *pPtr)
 {
 	if (pPtr == 0x0)
 		return;
+
+	SCOPE_MUTEX(g_Mutex);
 
 	MemoryBlock *pBlock = (MemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -207,11 +211,31 @@ void operator delete []	(void *pPtr)
 }
 
 // ----------------------------------------------------------------
+// Name:		Initialize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NMemoryManager::Initialize()
+{
+	g_Mutex = NFramework::CreateMutex();
+}
+
+// ----------------------------------------------------------------
+// Name:		Finalize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NMemoryManager::Finalize()
+{
+	NFramework::DestroyMutex(g_Mutex);
+}
+
+// ----------------------------------------------------------------
 // Name:		GetMemoryInfo
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize)
 {
+	SCOPE_MUTEX(g_Mutex);
+
 	rAllocations = 0;
 	rHeapSize = 0;
 
@@ -231,6 +255,8 @@ void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::DumpMemoryBlocks()
 {
+	SCOPE_MUTEX(g_Mutex);
+
 	CLog::Write("Memory Manager: Dumping allocated memory...\n");
 
 	int TotalLeakedBytes = 0;
@@ -240,12 +266,12 @@ void NFramework::NMemoryManager::DumpMemoryBlocks()
 	{
 		CLog::Write("  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
 
-		TotalLeakedBytes += pCurrentBlock->Size;
+		TotalLeakedBytes += pCurrentBlock->Size;	
 
 		pCurrentBlock = pCurrentBlock->pNext;
 	}
 
-	CLog::Write("  Total memory leaked: %i bytes (%i KiB)", TotalLeakedBytes, TotalLeakedBytes >> 10);
+	CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 }
 
 // ----------------------------------------------------------------
@@ -254,6 +280,8 @@ void NFramework::NMemoryManager::DumpMemoryBlocks()
 // ----------------------------------------------------------------
 bool NFramework::NMemoryManager::ValidateMemoryBlocks()
 {
+	SCOPE_MUTEX(g_Mutex);
+
 	MemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)

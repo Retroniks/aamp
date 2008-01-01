@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: sys.cpp
+// File: system.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -16,8 +16,8 @@ void NFramework::Breakpoint()
 {
 #if defined(COMPILER_CL)
 	__asm int 0x3
-#elif defined(COMPILER_GCC)
-
+#else
+	*((int*)0x0) = 0;
 #endif
 }
 
@@ -90,6 +90,7 @@ int NFramework::CreateMutex()
 // ----------------------------------------------------------------
 void NFramework::DestroyMutex(int Mutex)
 {
+	Assert(Mutex != 0);
 	glfwDestroyMutex((GLFWmutex)Mutex);
 }
 
@@ -99,6 +100,7 @@ void NFramework::DestroyMutex(int Mutex)
 // ----------------------------------------------------------------
 void NFramework::LockMutex(int Mutex)
 {
+	Assert(Mutex != 0);
 	glfwLockMutex((GLFWmutex)Mutex);
 }
 
@@ -108,18 +110,16 @@ void NFramework::LockMutex(int Mutex)
 // ----------------------------------------------------------------
 void NFramework::UnlockMutex(int Mutex)
 {
+	Assert(Mutex != 0);
 	glfwUnlockMutex((GLFWmutex)Mutex);
 }
-
-
 
 // ----------------------------------------------------------------
 // Name:		CScopeMutex
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CScopeMutex::CScopeMutex()
+NFramework::CScopeMutex::CScopeMutex(int Mutex) : m_Mutex(Mutex)
 {
-	m_Mutex = CreateMutex();
 	LockMutex(m_Mutex);
 }
 
@@ -130,5 +130,4 @@ NFramework::CScopeMutex::CScopeMutex()
 NFramework::CScopeMutex::~CScopeMutex()
 {
 	UnlockMutex(m_Mutex);
-	DestroyMutex(m_Mutex);
 }

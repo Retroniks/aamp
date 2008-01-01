@@ -16,7 +16,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGUI::CComponent::CComponent()
+CGui::CComponent::CComponent()
 {
 	m_Visible = true;
 	m_Hot = false;
@@ -28,7 +28,7 @@ CGUI::CComponent::CComponent()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGUI::CComponent::~CComponent()
+CGui::CComponent::~CComponent()
 {
 }
 
@@ -36,7 +36,7 @@ CGUI::CComponent::~CComponent()
 // Name:		AddComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::AddComponent(const CSharedComponentPtr &Component)
+void CGui::CComponent::AddComponent(const CSharedComponentPtr &Component)
 {
 	if (m_pGUI && Component)
 	{
@@ -51,7 +51,7 @@ void CGUI::CComponent::AddComponent(const CSharedComponentPtr &Component)
 // Name:		GetFocusedComponent
 // Description: None
 // ----------------------------------------------------------------
-CGUI::CSharedComponentPtr CGUI::CComponent::GetFocusedComponent(const ivec2 &MousePosition, ivec2 ScreenPosition)
+CGui::CSharedComponentPtr CGui::CComponent::GetFocusedComponent(const ivec2 &MousePosition, ivec2 ScreenPosition)
 {
 	if (!IsPointInside(MousePosition - ScreenPosition))
 		return CSharedComponentPtr();
@@ -71,7 +71,7 @@ CGUI::CSharedComponentPtr CGUI::CComponent::GetFocusedComponent(const ivec2 &Mou
 // Name:		PostEvent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::PostEvent(int Event, int32 Param)
+void CGui::CComponent::PostEvent(int Event, int32 Param)
 {
 	if (m_pGUI && m_pGUI->m_pEventCallback)
 		m_pGUI->m_pEventCallback->OnEvent(m_ID, Event, Param);
@@ -81,7 +81,7 @@ void CGUI::CComponent::PostEvent(int Event, int32 Param)
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::DrawHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
+void CGui::CComponent::DrawHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
@@ -101,7 +101,7 @@ void CGUI::CComponent::DrawHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 // Name:		DrawTextHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
+void CGui::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
@@ -125,7 +125,7 @@ void CGUI::CComponent::DrawTextHierarchy(const CSkin &Skin, ivec2 ScreenPosition
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGUI::CGUI()
+CGui::CGui()
 {
 	m_Flags = 0;
 	m_pSkin = 0x0;
@@ -136,7 +136,7 @@ CGUI::CGUI()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGUI::~CGUI()
+CGui::~CGui()
 {
 	Finalize();
 }
@@ -145,7 +145,7 @@ CGUI::~CGUI()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CGUI::Initialize(CSkin &rSkin)
+bool CGui::Initialize(CSkin &rSkin)
 {
 	if (!rSkin.IsLoaded())
 		return false;
@@ -163,7 +163,7 @@ bool CGUI::Initialize(CSkin &rSkin)
 // Name:		Finalize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGUI::Finalize()
+void NFramework::CGui::Finalize()
 {
 	Disable();
 }
@@ -172,7 +172,7 @@ void NFramework::CGUI::Finalize()
 // Name:		Enable
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGUI::Enable()
+void NFramework::CGui::Enable()
 {
 	m_Enabled = true;
 
@@ -183,7 +183,7 @@ void NFramework::CGUI::Enable()
 // Name:		Disable
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGUI::Disable()
+void NFramework::CGui::Disable()
 {
 	m_Enabled = false;
 
@@ -194,7 +194,7 @@ void NFramework::CGUI::Disable()
 // Name:		AddComponenet
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::AddComponenet(const CSharedComponentPtr &Component)
+void CGui::AddComponenet(const CSharedComponentPtr &Component)
 {
 	if (m_pSkin && Component)
 	{
@@ -208,7 +208,7 @@ void CGUI::AddComponenet(const CSharedComponentPtr &Component)
 // Name:		LockComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::LockComponent(const CSharedComponentPtr &Component)
+void CGui::LockComponent(const CSharedComponentPtr &Component)
 {
 	m_LockedComponent = Component;
 }
@@ -217,7 +217,7 @@ void CGUI::LockComponent(const CSharedComponentPtr &Component)
 // Name:		UnlockComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::UnlockComponent()
+void CGui::UnlockComponent()
 {
 	m_LockedComponent.Reset();
 }
@@ -226,7 +226,7 @@ void CGUI::UnlockComponent()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::Update()
+void CGui::Update()
 {
 	if (!m_Enabled)
 		return;
@@ -253,7 +253,7 @@ void CGUI::Update()
 // Name:		UpdateComponent
 // Description: None
 // ----------------------------------------------------------------
-bool CGUI::UpdateComponent(const CSharedComponentPtr &Component)
+bool CGui::UpdateComponent(const CSharedComponentPtr &Component)
 {
 	if (!Component->IsVisible())
 		return false;
@@ -308,7 +308,7 @@ bool CGUI::UpdateComponent(const CSharedComponentPtr &Component)
 // Name:		UpdateLockedComponent
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::UpdateLockedComponent()
+void CGui::UpdateLockedComponent()
 {
 	if (m_Mouse.HasMoved())
 	{
@@ -327,7 +327,7 @@ void CGUI::UpdateLockedComponent()
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::Draw()
+void CGui::Draw()
 {
 	if (!m_Enabled || m_pSkin == 0x0)
 		return;
@@ -361,7 +361,7 @@ void CGUI::Draw()
 // Name:		IsPointInside
 // Description: None
 // ----------------------------------------------------------------
-bool CGUI::CComponent::IsPointInside(const ivec2 &p) const
+bool CGui::CComponent::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;
@@ -371,7 +371,7 @@ bool CGUI::CComponent::IsPointInside(const ivec2 &p) const
 // Name:		SpawnMessageBox
 // Description: None
 // ----------------------------------------------------------------
-void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
+void CGui::SpawnMessageBox(const char *pText, const char *pCaption)
 {
 	int w = 300;
 	int h = 100;
@@ -393,7 +393,7 @@ void CGUI::SpawnMessageBox(const char *pText, const char *pCaption)
 // Name:		SetFlag
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGUI::SetFlag(int Flag, bool On)
+void NFramework::CGui::SetFlag(int Flag, bool On)
 {
 	if (On)
 		m_Flags |= Flag;
