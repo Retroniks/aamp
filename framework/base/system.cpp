@@ -81,7 +81,9 @@ int NFramework::GetThread()
 // ----------------------------------------------------------------
 int NFramework::CreateMutex()
 {
-	return (int)glfwCreateMutex();
+	int Mutex = (int)glfwCreateMutex();
+	Assert(Mutex != 0);
+	return Mutex;
 }
 
 // ----------------------------------------------------------------
@@ -115,19 +117,37 @@ void NFramework::UnlockMutex(int Mutex)
 }
 
 // ----------------------------------------------------------------
-// Name:		CScopeMutex
+// Name:		CSpinlock
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CScopeMutex::CScopeMutex(int Mutex) : m_Mutex(Mutex)
+NFramework::CSpinlock::CSpinlock()
+{
+	m_Mutex = CreateMutex();
+}
+
+// ----------------------------------------------------------------
+// Name:		~CSpinlock
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CSpinlock::~CSpinlock()
+{
+	DestroyMutex(m_Mutex);
+}
+
+// ----------------------------------------------------------------
+// Name:		Lock
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CSpinlock::Lock()
 {
 	LockMutex(m_Mutex);
 }
 
 // ----------------------------------------------------------------
-// Name:		~CScopeMutex
+// Name:		Unlock
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CScopeMutex::~CScopeMutex()
+void NFramework::CSpinlock::Unlock()
 {
 	UnlockMutex(m_Mutex);
 }

@@ -4,15 +4,17 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "log.h"
+#include "system.h"
+#include "string.h"
 #include "libc.h"
-#include "vector.h"
+#include "log.h"
 
 namespace
 {
 	const int BufferSize = 2048;
 	char Buffer[BufferSize];
 
+	NFramework::CSpinlock g_LogSpinlock;
 	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
 }
 
@@ -22,7 +24,7 @@ namespace
 // ----------------------------------------------------------------
 void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 {
-	//DECLARE_SCOPE_MUTEX;
+	SCOPE_SPINLOCK(g_LogSpinlock);
 	g_Loggers.InsertLast(pLogger);
 }
 
@@ -32,7 +34,7 @@ void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 // ----------------------------------------------------------------
 void NFramework::CLog::Detach(CLog::CLogger *pLogger)
 {
-	//DECLARE_SCOPE_MUTEX;
+	SCOPE_SPINLOCK(g_LogSpinlock);
 	g_Loggers.EraseElement(pLogger);
 }
 
@@ -51,7 +53,7 @@ void NFramework::CLog::Write(const CString &String)
 // ----------------------------------------------------------------
 void NFramework::CLog::Write(const char *pFormat, ...)
 {
-	//DECLARE_SCOPE_MUTEX;
+	SCOPE_SPINLOCK(g_LogSpinlock);
 
 	StringFormatPtr(Buffer, &pFormat);
 
