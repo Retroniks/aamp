@@ -18,10 +18,10 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CGui::CComponent::CComponent()
 {
-	m_Visible = true;
-	m_Hot = false;
 	m_ID = -1;
 	m_pGUI = 0x0;
+	m_Hot = false;
+	m_Visible = true;
 }
 
 // ----------------------------------------------------------------

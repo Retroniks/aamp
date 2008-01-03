@@ -31,7 +31,7 @@ namespace NFramework
 	void	LockMutex(int Mutex);
 	void	UnlockMutex(int Mutex);
 
-	// High-level abstraction of mutex
+	// High-level abstraction of mutexes
 	class CSpinlock
 	{
 	public:

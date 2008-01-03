@@ -135,7 +135,8 @@ namespace NFramework
 
 		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pCount(p.m_pCount)
 		{
-			m_pCount->m_WeakCount++;
+			if (m_pCount)
+				m_pCount->m_WeakCount++;
 		}
 
 		~TWeakPtr()
