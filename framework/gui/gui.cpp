@@ -64,6 +64,9 @@ CGui::CSharedComponentPtr CGui::CComponent::GetFocusedComponent(const ivec2 &Mou
 			return Component;
 	}
 
+	if (m_WeakThis.Expired())
+		return CSharedComponentPtr();
+
     return m_WeakThis.Lock();
 }
 

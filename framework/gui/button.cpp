@@ -36,12 +36,21 @@ CButton::CButton(const char *pText, int x, int y, int w)
 // ----------------------------------------------------------------
 void CButton::Initialize(const CSkin &Skin)
 {
-	m_pComponent = Skin.GetComponent("button");
+	const CPropertyContainer &Container = Skin.GetComponentContainer("Button");
+
+	vec4 ButtonUp;
+	vec4 ButtonDown;
+	vec2 BorderSize;
+
+	Container.GetValue("ButtonUp", ButtonUp);
+	Container.GetValue("ButtonDown", ButtonDown);
+	Container.GetValue("BorderSize", BorderSize);
+
+	m_ButtonUpImage = CSkin::CImage(ButtonUp, BorderSize);
+	m_ButtonDownImage = CSkin::CImage(ButtonDown, BorderSize);
 
 	m_ButtonStatus = 0;
-
-	if (m_pComponent)
-		m_Size.y = m_pComponent->GetHeight();
+	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
 // ----------------------------------------------------------------
@@ -50,7 +59,10 @@ void CButton::Initialize(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CButton::Draw(const CSkin &Skin)
 {
-	//Skin.DrawTiledComponentH(m_pComponent, m_ButtonStatus, m_Position, m_Size.x);
+	if (m_ButtonStatus)
+		m_ButtonDownImage.DrawTiledH(m_Position, m_Size.x);
+	else
+		m_ButtonUpImage.DrawTiledH(m_Position, m_Size.x);
 }
 
 // ----------------------------------------------------------------

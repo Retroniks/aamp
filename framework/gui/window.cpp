@@ -37,16 +37,12 @@ void CWindow::Initialize(const CSkin &Skin)
 	const CPropertyContainer &Container = Skin.GetComponentContainer("Window");
 
 	vec4 Form;
-	vec4 TitleBar;
 	vec2 BorderSize;
 
+	Container.GetValue("Form", Form);
 	Container.GetValue("BorderSize", BorderSize);
 
-	if (Container.GetValue("Form", Form))
-		m_FormImage = CSkin::CImage(Form, BorderSize);
-
-	if (Container.GetValue("TitleBar", TitleBar))
-		m_TitleBarImage = CSkin::CImage(TitleBar, BorderSize);
+	m_FormImage = CSkin::CImage(Form, BorderSize);
 }
 
 // ----------------------------------------------------------------
@@ -55,7 +51,7 @@ void CWindow::Initialize(const CSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::Draw(const CSkin &Skin)
 {
-//	Skin.DrawTiledComponent(m_pComponent, 1, m_Position, m_Size);
+	m_FormImage.DrawTiled(m_Position, m_Size);
 }
 
 // ----------------------------------------------------------------

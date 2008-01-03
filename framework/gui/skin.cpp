@@ -25,6 +25,18 @@ CSkin::CImage::CImage()
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
+NFramework::CSkin::CImage::CImage(const vec4 &Rect)
+{
+	u0 = (int)Rect.x;
+	v0 = (int)Rect.y;
+	u1 = (int)Rect.z;
+	v1 = (int)Rect.w;
+}
+
+// ----------------------------------------------------------------
+// Name:		CImage
+// Description: None
+// ----------------------------------------------------------------
 CSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize)
 {
 	u0 = (int)Rect.x;
@@ -299,4 +311,3 @@ CSkinComponent* CSkin::GetComponent(const char *pName) const
 
 	return 0x0;
 }
-

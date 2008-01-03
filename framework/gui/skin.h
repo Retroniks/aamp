@@ -63,6 +63,7 @@ namespace NFramework
 		{
 		public:
 			CImage();
+			CImage(const vec4 &Rect);
 			CImage(const vec4 &Rect, const vec2 &BorderSize);
 
 			void				Draw(int x, int y) const;
@@ -94,7 +95,7 @@ namespace NFramework
 		void					PerpareToDraw()							const	{ m_Skin.Bind(); }
 		void					PerpareToPrint()						const	{ m_Font.Bind(); }
 
-		const CPropertyContainer& GetComponentContainer(const char *pName) const { return m_ComnponentsContainer; }
+		const CPropertyContainer& GetComponentContainer(const char *pName) const { return m_ComnponentsContainer.GetContainer(pName); }
 
 	protected:
 		bool					m_Loaded;

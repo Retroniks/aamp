@@ -23,13 +23,13 @@
 
 using namespace NFramework;
 
-static class CStdOutLogger : public CLog::CLogger
+class CStdOutLogger : public CLog::CLogger
 {
 	void Write(const char *pStr)
 	{
 		printf(pStr);
  	}
-} Logger;
+};
 
 void Main()
 {
@@ -121,11 +121,14 @@ void Main()
 
 int main()
 {
+	CStdOutLogger Logger;
 	CLog::Attach(&Logger);
 
 	Main();
 
 	NMemoryManager::DumpMemoryBlocks();
+
+	CLog::Detach(&Logger);
 
 	return 0;
 }

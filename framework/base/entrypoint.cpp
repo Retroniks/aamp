@@ -6,15 +6,14 @@
 // ----------------------------------------------------------------
 
 #include <glfw/include/GL/glfw.h>
-#include "memorymanager.h"
+#include <framework/base/memorymanager.h>
 
 using namespace NFramework;
 
 #pragma init_seg(lib)
 
-class SGlobalInitializer
+struct SGlobalInitializer
 {
-public:
 	SGlobalInitializer()
 	{
 		glfwInit();
@@ -23,12 +22,7 @@ public:
 
 	~SGlobalInitializer()
 	{
-		NMemoryManager::Finalize();
-		glfwTerminate();
+//		NMemoryManager::Finalize();
+//		glfwTerminate();
 	}
-};
-
-SGlobalInitializer GlobalInitializer;
-
-int a;
-int b;
+} GlobalInitializer;
