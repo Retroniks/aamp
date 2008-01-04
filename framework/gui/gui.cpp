@@ -42,6 +42,7 @@ void CGui::CComponent::AddComponent(const CSharedComponentPtr &Component)
 	{
 		Component->m_pGUI = m_pGUI;
 		Component->m_Parent = m_WeakThis;
+		Component->m_WeakThis = Component;
 		Component->Initialize(*m_pGUI->GetSkin());
 		m_ChildComponenets.InsertLast(Component);
 	}
@@ -63,9 +64,6 @@ CGui::CSharedComponentPtr CGui::CComponent::GetFocusedComponent(const ivec2 &Mou
 		if (Component)
 			return Component;
 	}
-
-	if (m_WeakThis.Expired())
-		return CSharedComponentPtr();
 
     return m_WeakThis.Lock();
 }
