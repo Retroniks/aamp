@@ -21,12 +21,15 @@ namespace NFramework
 	class CGui
 	{
 	public:
-		enum
+		enum EFlag
 		{
 			FLAG_LOCK_MOUSE_X	= 0x1,
 			FLAG_LOCK_MOUSE_Y	= 0x2,
 			FLAG_SHOW_CURSOR	= 0x4,
+		};
 
+		enum EEvent
+		{
 			EVENT_MOUSE_CLICK	= 0,
 			EVENT_MOUSE_ENTER,
 			EVENT_MOUSE_LEAVE,
@@ -142,13 +145,13 @@ namespace NFramework
 
 		CSkin*						m_pSkin;
 		CSkinComponent*				m_pMouseCursor;
-		CWeakComponentPtr				m_LockedComponent;
-		CWeakComponentPtr				m_FocusedComponent;
+		CWeakComponentPtr			m_LockedComponent;
+		CWeakComponentPtr			m_FocusedComponent;
 		CEventCallback*				m_pEventCallback;
 
 		ivec2						m_MouseDelta;
 		ivec2						m_MousePosition;
-		TVector<CSharedComponentPtr>	m_Components;
+		TVector<CSharedComponentPtr> m_Components;
 
 		NInputKit::CMouseController	m_Mouse;
 	};

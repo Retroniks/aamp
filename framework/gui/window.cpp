@@ -36,13 +36,13 @@ void CWindow::Initialize(const CSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetComponentContainer("Window");
 
-	vec4 Form;
+	vec4 FormRect;
 	vec2 BorderSize;
 
-	Container.GetValue("Form", Form);
+	Container.GetValue("Form", FormRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_FormImage = CSkin::CImage(Form, BorderSize);
+	m_FormImage = CSkin::CImage(FormRect, BorderSize);
 }
 
 // ----------------------------------------------------------------

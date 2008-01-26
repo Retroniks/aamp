@@ -9,9 +9,6 @@
 
 #include "string.h"
 
-//
-// NMemory
-//
 namespace NFramework
 {
 

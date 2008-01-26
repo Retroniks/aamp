@@ -7,6 +7,7 @@
 #include "chaineffect.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		IsDone

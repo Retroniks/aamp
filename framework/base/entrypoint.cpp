@@ -6,6 +6,8 @@
 // ----------------------------------------------------------------
 
 #include <glfw/include/GL/glfw.h>
+
+#include <framework/base/system.h>
 #include <framework/base/memorymanager.h>
 
 using namespace NFramework;
@@ -22,7 +24,7 @@ struct SGlobalInitializer
 
 	~SGlobalInitializer()
 	{
-//		NMemoryManager::Finalize();
-//		glfwTerminate();
+		NMemoryManager::Finalize();
+		glfwTerminate();
 	}
 } GlobalInitializer;

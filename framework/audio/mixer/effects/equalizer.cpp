@@ -7,6 +7,7 @@
 #include "equalizer.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -52,16 +53,15 @@ void CEqualizer::Reset()
 // ----------------------------------------------------------------
 void CEqualizer::Process(int32 Input, int32 &rOutput)
 {
-	int32 EqOutput = 0;
 	int32 FilterOutput;
+
+	rOutput = Input;
 
 	for (int i = 0; i < 10; i++)
 	{
 		m_aBand[i].Process(Input, FilterOutput);
-		EqOutput += m_aBandGain[i] * FilterOutput >> 8;
+		rOutput += m_aBandGain[i] * FilterOutput >> 8;
 	}	
-
-	rOutput = Input + EqOutput;
 }
 
 // ----------------------------------------------------------------

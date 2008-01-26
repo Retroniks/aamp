@@ -14,9 +14,7 @@
 
 namespace NFramework
 {
-	//
 	// Quaternion
-	//
 	template <class T>
 	class TQuaternion
 	{

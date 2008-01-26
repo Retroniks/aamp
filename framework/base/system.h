@@ -32,34 +32,34 @@ namespace NFramework
 	void	UnlockMutex(int Mutex);
 
 	// High-level abstraction of mutexes
-	class CSpinlock
+	class CMutex
 	{
 	public:
-		CSpinlock();
-		~CSpinlock();
+		CMutex();
+		~CMutex();
 
 		void Lock();
 		void Unlock();
 
 	private:
-		CSpinlock(const CSpinlock &) {}
-		void operator = (const CSpinlock &) {}
+		CMutex(const CMutex &) {}
+		void operator = (const CMutex &) {}
 
 	private:
 		int m_Mutex;
 	};
 
-	class CScopeSpinlock
+	class CScopeMutex
 	{
 	public:
-		CScopeSpinlock(CSpinlock &rSpinlock) : m_rSpinlock(rSpinlock)	{ m_rSpinlock.Lock(); }
-		~CScopeSpinlock()												{ m_rSpinlock.Unlock(); }
+		CScopeMutex(CMutex &rSpinlock) : m_rSpinlock(rSpinlock)	{ m_rSpinlock.Lock(); }
+		~CScopeMutex()												{ m_rSpinlock.Unlock(); }
 
 	private:
-		CSpinlock& m_rSpinlock;
+		CMutex& m_rSpinlock;
 	};
 
-	#define SCOPE_SPINLOCK(x) CScopeSpinlock ScopeSpinlock(x)
+	#define SCOPE_SPINLOCK(x) CScopeMutex ScopeSpinlock(x)
 }
 
 #endif

@@ -16,16 +16,15 @@ using namespace NFramework;
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CImage::CImage()
+NFramework::CSkin::CImage::CImage() : m_Valid(false)
 {
-	m_Valid = false;
 }
 
 // ----------------------------------------------------------------
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CSkin::CImage::CImage(const vec4 &Rect)
+NFramework::CSkin::CImage::CImage(const vec4 &Rect) : m_Valid(true)
 {
 	u0 = (int)Rect.x;
 	v0 = (int)Rect.y;
@@ -37,7 +36,7 @@ NFramework::CSkin::CImage::CImage(const vec4 &Rect)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize)
+NFramework::CSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize) : m_Valid(true)
 {
 	u0 = (int)Rect.x;
 	v0 = (int)Rect.y;
@@ -52,7 +51,7 @@ CSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::Draw(int x, int y) const
+void NFramework::CSkin::CImage::Draw(int x, int y) const
 {
 	Draw(ivec2(x, y));
 }
@@ -61,7 +60,7 @@ void CSkin::CImage::Draw(int x, int y) const
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::Draw(const ivec2 &Position) const
+void NFramework::CSkin::CImage::Draw(const ivec2 &Position) const
 {
 	if (!m_Valid)
 		return;
@@ -76,7 +75,7 @@ void CSkin::CImage::Draw(const ivec2 &Position) const
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::DrawTiledH(int x, int y, int w) const
+void NFramework::CSkin::CImage::DrawTiledH(int x, int y, int w) const
 {
 	DrawTiledH(ivec2(x, y), w);
 }
@@ -85,7 +84,7 @@ void CSkin::CImage::DrawTiledH(int x, int y, int w) const
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::DrawTiledH(const ivec2 &Position, int w) const
+void NFramework::CSkin::CImage::DrawTiledH(const ivec2 &Position, int w) const
 {
 	if (!m_Valid)
 		return;
@@ -121,7 +120,7 @@ void CSkin::CImage::DrawTiledH(const ivec2 &Position, int w) const
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::DrawTiledV(int x, int y, int h) const
+void NFramework::CSkin::CImage::DrawTiledV(int x, int y, int h) const
 {
 	DrawTiledV(ivec2(x, y), h);
 }
@@ -130,7 +129,7 @@ void CSkin::CImage::DrawTiledV(int x, int y, int h) const
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::DrawTiledV(const ivec2 &Position, int h) const
+void NFramework::CSkin::CImage::DrawTiledV(const ivec2 &Position, int h) const
 {
 	if (!m_Valid)
 		return;
@@ -166,7 +165,7 @@ void CSkin::CImage::DrawTiledV(const ivec2 &Position, int h) const
 // Name:		DrawTiled
 // Description: None
 // ----------------------------------------------------------------
-void CSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 &Size) const
+void NFramework::CSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 &Size) const
 {
 	if (!m_Valid)
 		return;
@@ -249,7 +248,7 @@ void CSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 &Size) const
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CSkin()
+NFramework::CSkin::CSkin()
 {
 	m_Loaded = false;
 }
@@ -258,7 +257,7 @@ CSkin::CSkin()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSkin::~CSkin()
+NFramework::CSkin::~CSkin()
 {
 	m_Components.DeleteAndClear();
 }
@@ -267,7 +266,7 @@ CSkin::~CSkin()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CSkin::Load(CInputStream &Stream)
+bool NFramework::CSkin::Load(CInputStream &Stream)
 {
 	CPropertyFile File;
 	CPropertyContainer Container;
@@ -296,14 +295,28 @@ bool CSkin::Load(CInputStream &Stream)
 	m_ComnponentsContainer = Container.GetContainer("Components");
 	m_Loaded = true;
 
+	// Load required components
+	vec4 MouseCursorRect;
+	m_ComnponentsContainer.GetValue("MouseCursor", MouseCursorRect);
+	m_MouseCursorImage = CImage(MouseCursorRect);
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawMouseCursor
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CSkin::DrawMouseCursor(const ivec2 &Position)
+{
+	m_MouseCursorImage.Draw(Position);
 }
 
 // ----------------------------------------------------------------
 // Name:		GetComponent
 // Description: None
 // ----------------------------------------------------------------
-CSkinComponent* CSkin::GetComponent(const char *pName) const
+CSkinComponent* NFramework::CSkin::GetComponent(const char *pName) const
 {
 	for (int i = 0; i < m_Components.GetLength(); i++)
 		if (m_Components[i]->GetName() == pName)

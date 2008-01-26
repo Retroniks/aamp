@@ -66,45 +66,45 @@ namespace NFramework
 			CImage(const vec4 &Rect);
 			CImage(const vec4 &Rect, const vec2 &BorderSize);
 
-			void				Draw(int x, int y) const;
-			void				Draw(const ivec2 &Position) const;
-			void				DrawTiled(const ivec2 &Position, const ivec2 &Size) const;
-			void				DrawTiledH(int x, int y, int Width) const;
-			void				DrawTiledV(int x, int u, int Height) const;
-			void				DrawTiledH(const ivec2 &Position, int Width) const;
-			void				DrawTiledV(const ivec2 &Position, int Height) const;
+			void					Draw(int x, int y) const;
+			void					Draw(const ivec2 &Position) const;
+			void					DrawTiled(const ivec2 &Position, const ivec2 &Size) const;
+			void					DrawTiledH(int x, int y, int Width) const;
+			void					DrawTiledV(int x, int u, int Height) const;
+			void					DrawTiledH(const ivec2 &Position, int Width) const;
+			void					DrawTiledV(const ivec2 &Position, int Height) const;
 
-			int					GetWidth()		const	{ return u1-u0; }
-			int					GetHeight()		const	{ return v1-v0; }
+			int						GetWidth()		const	{ return u1-u0; }
+			int						GetHeight()		const	{ return v1-v0; }
 
 		private:
-			bool				m_Valid;
-			ivec2				m_BorderSize;
+			bool					m_Valid;
+			ivec2					m_BorderSize;
 
-			int					u0, v0, u1, v1;
+			int						u0, v0, u1, v1;
 		};
 
 		CSkin();
 		~CSkin();
 
-		bool					Load(CInputStream &);
+		bool						Load(CInputStream &);
+		void						DrawMouseCursor(const ivec2 &);
 
-		CSkinComponent*			GetComponent(const char *pName)			const;
-		const CBitmapFont&		GetFont()								const	{ return m_Font; }
-		bool					IsLoaded()								const	{ return m_Loaded; }
-		void					PerpareToDraw()							const	{ m_Skin.Bind(); }
-		void					PerpareToPrint()						const	{ m_Font.Bind(); }
-
-		const CPropertyContainer& GetComponentContainer(const char *pName) const { return m_ComnponentsContainer.GetContainer(pName); }
+		void						PerpareToDraw()								const	{ m_Skin.Bind(); }
+		void						PerpareToPrint()							const	{ m_Font.Bind(); }
+		bool						IsLoaded()									const	{ return m_Loaded; }
+		const CBitmapFont&			GetFont()									const	{ return m_Font; }
+		CSkinComponent*				GetComponent(const char *pName)				const;
+		const CPropertyContainer&	GetComponentContainer(const char *pName)	const	{ return m_ComnponentsContainer.GetContainer(pName); }
 
 	protected:
-		bool					m_Loaded;
-		CTexture				m_Skin;
-		CBitmapFont				m_Font;
+		bool						m_Loaded;
+		CTexture					m_Skin;
+		CBitmapFont					m_Font;
 
-		CPropertyContainer		m_ComnponentsContainer;
-
-		TVector<CSkinComponent*> m_Components;
+		CImage						m_MouseCursorImage;
+		CPropertyContainer			m_ComnponentsContainer;
+		TVector<CSkinComponent*>	m_Components;
 	};
 }
 

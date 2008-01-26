@@ -1,3 +1,6 @@
+---- settings -------------------------
+enable_batching = true
+
 ---- local funcions -------------------
 local function concat_table(a, b)
 	local c = a
@@ -10,6 +13,10 @@ local function CreateSubproject(src, defines, libs)
 end
 
 local function Batch(batch_file, input)
+	if enable_batching == false then
+		return input
+	end
+
 	local batch_file = Path(batch_file)
 	local batch = ""
 	local old_batch = ""
@@ -31,14 +38,14 @@ local function Batch(batch_file, input)
 		file:write(batch)
 		file:close()
 	end
-
+	
 	return { batch_file }
 end
 
 ---- initialize -----------------------
 glfw_platform 	= "win32"
 libpaths		= { }
-includepaths 	= {	Path(".."), 
+includepaths 	= {	Path(".."),
 					Path("external/"),
 					Path("external/glfw/lib"),
 					Path("external/glfw/lib/" .. glfw_platform),
@@ -50,7 +57,7 @@ subprojects = {}
 subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp")), {}, {} )
 subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
 subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
-subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
+subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/mixer/effects/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
 subprojects["gui"		] = CreateSubproject( Batch("batch/gui_batch.cpp", Collect("gui/*.cpp")), {}, {} )
 subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {"opengl32.lib", "glu32.lib"} )
 subprojects["zlib"		] = CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
@@ -59,7 +66,7 @@ subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {}, {} )
 subprojects["pnglite"	] = CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
 subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {} )
 
----- functions ------------------------
+---- global functions -----------------
 function Build(conf, projects)
 	local source = {}
 
@@ -71,9 +78,6 @@ function Build(conf, projects)
 		conf.linker.libs = concat_table(conf.linker.libs, subproj[3])
 	end
 
-	local objfiles = Compile(conf, source)
-	local libfile  = StaticLibrary(conf, "framework", objfiles)
-
 	-- add include paths
 	for k,v in includepaths do
 		conf.cc.includes:add(v)
@@ -84,6 +88,9 @@ function Build(conf, projects)
 		conf.linker.libpath:add(v)
 	end
 
+	local objfiles = Compile(conf, source)
+	local libfile  = StaticLibrary(conf, "framework", objfiles)
+	
 	-- add library dependencies
 	conf.linker.libs:add(libfile)
 	conf.linker.extrafiles:add(libfile)
@@ -158,3 +165,4 @@ function CreateFinalConf()
 
 	return final_conf
 end
+	

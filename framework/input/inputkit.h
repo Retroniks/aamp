@@ -155,6 +155,7 @@ namespace NFramework
 			fp32			m_TimeLeft;
 			fp32			m_KeyRepeatRate;
 			fp32			m_KeyRepeatDelay;
+			int				m_LastPressedKey;
 			int				m_LastPressedChar;
 		};
 

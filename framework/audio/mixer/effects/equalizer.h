@@ -11,25 +11,28 @@
 
 namespace NFramework
 {
-	//
-	// 10-Band Equalizer
-	//
-	class CEqualizer  : public CMixerEffect
+	namespace NAudioKit
 	{
-	public:
-		CEqualizer();
+		//
+		// 10-Band Equalizer
+		//
+		class CEqualizer  : public CMixerEffect
+		{
+		public:
+			CEqualizer();
 
-		void			Reset();
-		void			Process(int32 Input, int32 &rOutput);
-		void			Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
-		bool			IsDone(int Position, int Length) { return true; }
+			void			Reset();
+			void			Process(int32 Input, int32 &rOutput);
+			void			Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+			bool			IsDone(int Position, int Length) { return true; }
 
-		void			SetBandGain(int Index, int Level);
+			void			SetBandGain(int Index, int Level);
 
-	private:
-		int16			m_aBandGain[10]; // -256 - 256
-		CStateFilter	m_aBand[10];
-	};
+		private:
+			int16			m_aBandGain[10]; // -256 - 256
+			CStateFilter	m_aBand[10];
+		};
+	}
 }
 
 #endif

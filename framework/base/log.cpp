@@ -14,7 +14,7 @@ namespace
 	const int BufferSize = 2048;
 	char Buffer[BufferSize];
 
-	NFramework::CSpinlock g_LogSpinlock;
+	NFramework::CMutex g_LogSpinlock;
 	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
 }
 

@@ -4,11 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
-#include <framework/audio/audiokit.h>
 #include "foldbackdistortion.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None

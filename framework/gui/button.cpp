@@ -38,16 +38,16 @@ void CButton::Initialize(const CSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetComponentContainer("Button");
 
-	vec4 ButtonUp;
-	vec4 ButtonDown;
+	vec4 ButtonUpRect;
+	vec4 ButtonDownRect;
 	vec2 BorderSize;
 
-	Container.GetValue("ButtonUp", ButtonUp);
-	Container.GetValue("ButtonDown", ButtonDown);
+	Container.GetValue("ButtonUp", ButtonUpRect);
+	Container.GetValue("ButtonDown", ButtonDownRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_ButtonUpImage = CSkin::CImage(ButtonUp, BorderSize);
-	m_ButtonDownImage = CSkin::CImage(ButtonDown, BorderSize);
+	m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
+	m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 
 	m_ButtonStatus = 0;
 	m_Size.y = m_ButtonUpImage.GetHeight();

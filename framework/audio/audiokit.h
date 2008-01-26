@@ -46,6 +46,7 @@ namespace NFramework
 		bool					HasPostEffect();
 		const CStreamFormat&	GetFormat();
 		int						GetFramesFromTime(int ms);
+		int						GetFramesFromTime(fp32 ms);
 		int						GetNumVoices();
 
 		void					MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames);

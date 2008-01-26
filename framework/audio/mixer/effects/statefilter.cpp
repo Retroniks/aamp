@@ -5,12 +5,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
-#include <foo/base/math.h>
+#include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "statefilter.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 const int32 PrecisionBits = 10;
 
@@ -72,13 +72,13 @@ void CStateFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = CAudioKit::GetInstance().GetFormat().m_SampleRate;
+	int32 SampleRate = NAudioKit::GetFormat().m_SampleRate;
 
 #ifdef DOUBLE_SAMPLED
 	SampleRate <<= 1;
 #endif
 
-	m_F = (int32)((1 << PrecisionBits) * 2 * NFoo::sin(PI * CutOff / SampleRate));
+	m_F = (int32)((1 << PrecisionBits) * 2 * Sin(PI * CutOff / SampleRate));
 }
 
 // ----------------------------------------------------------------

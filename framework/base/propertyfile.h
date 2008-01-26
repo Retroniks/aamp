@@ -17,9 +17,7 @@ namespace NFramework
 {
 	class CInputStream;
 
-	//
-	// Property File
-	//
+	// A property file is a property container in a file format
 	class CPropertyFile
 	{
 		enum EToken

@@ -12,6 +12,9 @@
 #include <framework/audio/audiokit.h>
 #include <framework/audio/module/module.h>
 #include <framework/audio/module/player.h>
+#include <framework/audio/mixer/effects/delay.h>
+#include <framework/audio/mixer/effects/chorus.h>
+#include <framework/audio/mixer/effects/equalizer.h>
 
 #include <framework/graphics/graphics.h>
 #include <framework/graphics/texture.h>
@@ -30,6 +33,31 @@ class CStdOutLogger : public CLog::CLogger
 		printf(pStr);
  	}
 };
+
+/*
+class CTrackerDialog : public CGui::CFrame
+{
+public:
+	CTrackerDialog()
+	{
+		m_Window = CGui::CSharedComponentPtr(new CWindow("Window", 50, 50, 400, 300));
+
+		SubscribeEvent(CGui::EVENT_DESTROY, m_Window);
+	}
+
+	void Show()
+	{
+	}
+
+	void HandleEvent(CGui::EEvent Event, CGui::CSharedComponentPtr &rComponent)
+	{
+
+	}
+
+private:
+	CGui::CSharedComponentPtr m_Window;;
+};
+*/
 
 void Main()
 {
@@ -54,24 +82,22 @@ void Main()
 	Keyboard.SetCharEvents(true);
 
 	// Test AudioKit
-	//NAudioKit::Initialize(44100, 2);
-	//NAudioKit::CModule Module;
-	//NAudioKit::CModulePlayer Player;
+	NAudioKit::Initialize(44100, 2);
+	NAudioKit::CModule Module;
+	NAudioKit::CModulePlayer Player;
+	NAudioKit::CChorus Effect(30, 5, 5000);
+	NAudioKit::SetPostEffect(&Effect);
 
-	//CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/dd8bit.xm")) ? "OK" : "Failed");
-
-	//Player.Start(Module, false);
+	CLog::Write("Loading mod... %s\n", Module.Load(CBufferedFileReader("../audio/songs/term.xm")) ? "OK" : "Failed");
+	Player.Start(Module, false);
 
 	// Test Gui
 	CGui Gui;
 	CSkin Skin;
-	CGui::CSharedComponentPtr Window(new CWindow("Window", 50, 50, 400, 300));
 
 	Skin.Load(CBufferedFileReader("editor.skin"));
 	Gui.Initialize(Skin);
 	Gui.SetFlag(CGui::FLAG_SHOW_CURSOR, true);
-	Gui.AddComponenet(Window);
-	Gui.SpawnMessageBox("Welcome to a test bed", "Welcome");
 	bool Run = true;
 
 	fp32 dt = 0.0f;
@@ -126,9 +152,9 @@ int main()
 
 	Main();
 
-	NMemoryManager::DumpMemoryBlocks();
-
 	CLog::Detach(&Logger);
+
+	NMemoryManager::DumpMemoryBlocks();
 
 	return 0;
 }

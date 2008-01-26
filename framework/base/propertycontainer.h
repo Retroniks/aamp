@@ -278,8 +278,9 @@ namespace NFramework
 		if (It.IsValid())
 			return **It;
 
-		static CVariant EmptyVariant;
-		return EmptyVariant;
+		CVariant *pEmptyVariant = new CVariant;;
+		SetVariant(Key, pEmptyVariant);
+		return *pEmptyVariant;
 	}
 
 	// ----------------------------------------------------------------
@@ -293,9 +294,9 @@ namespace NFramework
 		if (It.IsValid())
 			return **It;
 
-		static TPropertyContainer<TKey> EmptyContainer;
-		EmptyContainer = TPropertyContainer<TKey>();
-		return EmptyContainer;
+		TPropertyContainer<TKey> *pEmptyContainer = new TPropertyContainer<TKey>;
+		SetContainer(Key, pEmptyContainer);
+		return *pEmptyContainer;
 	}
 
 	// ----------------------------------------------------------------

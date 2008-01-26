@@ -117,19 +117,19 @@ void NFramework::UnlockMutex(int Mutex)
 }
 
 // ----------------------------------------------------------------
-// Name:		CSpinlock
+// Name:		CMutex
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CSpinlock::CSpinlock()
+NFramework::CMutex::CMutex()
 {
 	m_Mutex = CreateMutex();
 }
 
 // ----------------------------------------------------------------
-// Name:		~CSpinlock
+// Name:		~CMutex
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CSpinlock::~CSpinlock()
+NFramework::CMutex::~CMutex()
 {
 	DestroyMutex(m_Mutex);
 }
@@ -138,7 +138,7 @@ NFramework::CSpinlock::~CSpinlock()
 // Name:		Lock
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CSpinlock::Lock()
+void NFramework::CMutex::Lock()
 {
 	LockMutex(m_Mutex);
 }
@@ -147,7 +147,7 @@ void NFramework::CSpinlock::Lock()
 // Name:		Unlock
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CSpinlock::Unlock()
+void NFramework::CMutex::Unlock()
 {
 	UnlockMutex(m_Mutex);
 }

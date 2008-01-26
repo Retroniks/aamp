@@ -11,22 +11,25 @@
 
 namespace NFramework
 {	
-	//
-	// Simple Distortion
-	//
-	class CFoldBackDistortion : public CMixerEffect
+	namespace NAudioKit
 	{
-	public:
-		CFoldBackDistortion(int Threshold);
+		//
+		// Simple Distortion
+		//
+		class CFoldBackDistortion : public CMixerEffect
+		{
+		public:
+			CFoldBackDistortion(int Threshold);
 
-		void	Reset() { }
-		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
-		bool	IsDone(int Position, int Length) { return true; }
+			void	Reset() { }
+			void	Process(int32 Input, int32 &rOutput);
+			void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+			bool	IsDone(int Position, int Length) { return true; }
 
-	private:
-		int32	m_Threshold;
-	};
+		private:
+			int32	m_Threshold;
+		};
+	}
 }
 
 #endif

@@ -4,11 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
+#include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "chorus.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -16,38 +17,40 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CChorus::CChorus(int Delay, int Depth, int Rate)
 {
+	Assert(Depth < Delay);
+
 	m_BufferIndex = 0;
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-	int BufferLength = Delay + Depth;
+	int MaxDelay = Delay + Depth;
 
 	// Create Sin Table
 	m_SinTableIndex = 0;
-	m_SinTableLength = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Rate );
-	m_SinStereoSeparation = m_SinTableLength >> 2; // PI/2
+	m_SinTableLength = NAudioKit::GetFramesFromTime(Rate);
+	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by PI/2 in stereo mode
 	m_pSinTable = new uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * NFoo::abs(NFoo::sin(2 * PI * i / m_SinTableLength)));
+		m_pSinTable[i] = uint8(255 * Abs(Sin(2 * PI * i / m_SinTableLength)));
 
 	// Allocate
-	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)BufferLength );
-	m_BufferDepth = CAudioKit::GetInstance().GetBufferSizeForTime( (fp32)Depth );
+	m_BufferSize = NAudioKit::GetFramesFromTime(MaxDelay);
+	m_BufferDepth = NAudioKit::GetFramesFromTime(Depth);
 
-	if (CAudioKit::GetInstance().GetFormat().m_NumChannels == 1)
+	if (NAudioKit::GetFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);;
 	}
 	else
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
 }
 
@@ -69,10 +72,10 @@ CChorus::~CChorus()
 void CChorus::Reset()
 {
 	m_BufferIndex = 0;
-	NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
+	MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 
 	if (m_pBuffers[1])
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 }
 
 // ----------------------------------------------------------------

@@ -119,3 +119,19 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 
 	return true;
 }
+
+// ----------------------------------------------------------------
+// Name:		IgnorePlane
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFrustum::IgnorePlane(int i) const
+{
+	if (m_IgnoreFlags)
+	{
+		if ((i == PLANE_NEAR && (m_IgnoreFlags & IGNORE_NEAR_PLANE)) ||
+			(i == PLANE_FAR && (m_IgnoreFlags & IGNORE_FAR_PLANE)))
+			return true;
+	}
+
+	return false;
+}

@@ -13,9 +13,9 @@ namespace NFramework { namespace NAudioKit
 	TStaticVector<int32>	g_MixBuffer;
 	TVector<CMixerChunk*>	g_MixerChunks;
 	CStreamFormat			g_StreamFormat;
-	CMusicPlayer*			g_pMusicPlayer;
+	CMusicPlayer*			g_pMusicPlayer = 0x0;
 #ifdef ENABLE_DSP_EFFECTS
-	CMixerEffect*			g_pGlobalPostEffect;
+	CMixerEffect*			g_pGlobalPostEffect = 0x0;
 #endif
 } }
 
@@ -114,6 +114,15 @@ const NFramework::NAudioKit::CStreamFormat& NFramework::NAudioKit::GetFormat()
 int NFramework::NAudioKit::GetFramesFromTime(int ms)
 {
 	return g_StreamFormat.m_SampleRate * ms / 1000;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFramesFromTime
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::NAudioKit::GetFramesFromTime(fp32 ms)
+{
+	return int(g_StreamFormat.m_SampleRate * ms / 1000 + 0.5f);
 }
 
 // ----------------------------------------------------------------

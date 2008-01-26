@@ -38,7 +38,7 @@ namespace
 	const int 		GUARD_SIZE			= 2;
 
 	MemoryBlock*	g_pFirst			= 0x0;
-	CSpinlock		g_MemSpinlock;
+	CMutex		g_MemSpinlock;
 }
 
 // ----------------------------------------------------------------
@@ -251,7 +251,7 @@ void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize
 // Name:		DumpMemoryBlocks
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NMemoryManager::DumpMemoryBlocks()
+int NFramework::NMemoryManager::DumpMemoryBlocks()
 {
 	SCOPE_SPINLOCK(g_MemSpinlock);
 
@@ -269,7 +269,10 @@ void NFramework::NMemoryManager::DumpMemoryBlocks()
 		pCurrentBlock = pCurrentBlock->pNext;
 	}
 
-	CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+	if  (TotalLeakedBytes > 0)
+		CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+
+	return TotalLeakedBytes;
 }
 
 // ----------------------------------------------------------------

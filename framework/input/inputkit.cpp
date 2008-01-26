@@ -14,7 +14,7 @@ using namespace NFramework;
 namespace
 {
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
-	uint8 g_AsciiKeyFlags[128];
+	uint8 g_CharFlags[128];
 
 	TVector<NInputKit::CController*> g_Controllers;
 
@@ -29,9 +29,9 @@ namespace
 	void CharCallback(int Char, int Action)
 	{
 		if (Action == GLFW_PRESS)
-			g_AsciiKeyFlags[Char] = NInputKit::FLAG_PRESSED | NInputKit::FLAG_DOWN;
+			g_CharFlags[Char] = NInputKit::FLAG_PRESSED | NInputKit::FLAG_DOWN;
 		else
-			g_AsciiKeyFlags[Char] = NInputKit::FLAG_RELEASED;
+			g_CharFlags[Char] = NInputKit::FLAG_RELEASED;
 	}
 }
 
@@ -134,6 +134,7 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 	m_KeyReapat = false;
 	m_KeyEvents = false;
 	m_CharEvents = false;
+	m_LastPressedKey = -1;
 	m_LastPressedChar = -1;
 
 	SetKeyRepeatRate(0.02f);
@@ -160,42 +161,67 @@ void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
 	{
 		for (int i = 0; i < 128; i++)
 		{
-			if (g_AsciiKeyFlags[i] & FLAG_PRESSED)
+			if (g_CharFlags[i] & FLAG_PRESSED)
 				AddEvent(-1, i, FLAG_PRESSED);
-			else if (g_AsciiKeyFlags[i] & FLAG_RELEASED)
+			else if (g_CharFlags[i] & FLAG_RELEASED)
 				AddEvent(-1, i, FLAG_RELEASED);
 		}
 	}
 
 	// Handle key repeat
-	if (m_KeyReapat)
+	if (m_KeyReapat && (m_KeyEvents || m_CharEvents))
 	{
-		for (int i = 0; i < 128; i++)
+		// Check if a key is pressed
+		if (m_KeyEvents)
 		{
-			if (g_AsciiKeyFlags[i] & FLAG_PRESSED)
+			for (int i = 0; i < GLFW_KEY_LAST; i++)
 			{
-				m_TimeLeft = m_KeyRepeatDelay;
-				m_LastPressedChar = i;
-				break;
+				if (g_KeyFlags[i] & FLAG_PRESSED)
+				{
+					m_TimeLeft = m_KeyRepeatDelay;
+					m_LastPressedKey = i;
+					m_LastPressedChar = -1;
+					break;
+				}
 			}
 		}
 
-		if (m_LastPressedChar != -1)
+		// Check if a char is pressed
+		if (m_CharEvents)
 		{
-			int Flags = g_AsciiKeyFlags[m_LastPressedChar];
-
-			if (Flags & FLAG_DOWN)
+			for (int i = 0; i < 128; i++)
 			{
-				m_TimeLeft -= dt;
-
-				if (m_TimeLeft <= 0.0f)
+				if (g_CharFlags[i] & FLAG_PRESSED)
 				{
-					m_TimeLeft = m_KeyRepeatRate;
-					AddEvent(-1, m_LastPressedChar, FLAG_PRESSED);
+					m_TimeLeft = m_KeyRepeatDelay;
+					m_LastPressedKey = -1;
+					m_LastPressedChar = i;
+					break;
 				}
 			}
-			else
-				m_LastPressedChar = -1;
+		}
+
+		int Flags = 0;
+
+		if (m_LastPressedKey != -1)
+			Flags = g_KeyFlags[m_LastPressedKey];
+		else if (m_LastPressedChar != -1)
+			Flags = g_CharFlags[m_LastPressedChar];
+
+		if (Flags & FLAG_DOWN)
+		{
+			m_TimeLeft -= dt;
+
+			if (m_TimeLeft <= 0.0f)
+			{
+				m_TimeLeft = m_KeyRepeatRate;
+				AddEvent(m_LastPressedKey, m_LastPressedChar, FLAG_PRESSED);
+			}
+		}
+		else
+		{
+			m_LastPressedKey = -1;
+			m_LastPressedChar = -1;
 		}
 	}
 }
@@ -338,11 +364,11 @@ void NInputKit::Update(fp32 dt)
 
 	for (int i = 0; i < 128; i++)
 	{
-		if (g_AsciiKeyFlags[i] & FLAG_PRESSED)
-			g_AsciiKeyFlags[i] &= ~FLAG_PRESSED;
+		if (g_CharFlags[i] & FLAG_PRESSED)
+			g_CharFlags[i] &= ~FLAG_PRESSED;
 
-		if (g_AsciiKeyFlags[i] & FLAG_RELEASED)
-			g_AsciiKeyFlags[i] = 0;
+		if (g_CharFlags[i] & FLAG_RELEASED)
+			g_CharFlags[i] = 0;
 	}
 
 	glfwPollEvents();

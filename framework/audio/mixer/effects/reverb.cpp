@@ -4,11 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
-#include <framework/audio/audiokit.h>
 #include "reverb.h"
 
+#ifdef NOT_WORKING
+
 using namespace NFramework;
+using namespace NAudioKit;
 
 CFreeverb::CFreeverb()
 {
@@ -213,3 +214,5 @@ void CReverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutpu
 	rOutputL = LOutput;
 	rOutputR = ROutput;
 }
+
+#endif

@@ -11,7 +11,6 @@
 
 namespace NFramework
 {
-
 	class CTimer
 	{
 	public:
@@ -34,7 +33,6 @@ namespace NFramework
 	private:
 		const char *m_pName;
 	};
-
 }
 
 #endif

@@ -4,11 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <foo/base/memory.h>
+#include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "delay.h"
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -17,28 +18,28 @@ using namespace NFramework;
 CDelay::CDelay(int ms)
 {
 	m_BufferIndex = 0;
-	m_DelayMix = 64;
+	m_DelayMix = 96;
 	m_Feedback = 64;
 
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
 	// Allocate
-	m_BufferSize = CAudioKit::GetInstance().GetBufferSizeForTime( fp32(ms) );
+	m_BufferSize = NAudioKit::GetFramesFromTime(ms);
 
-	if (CAudioKit::GetInstance().GetFormat().m_NumChannels == 1)
+	if (NAudioKit::GetFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);;
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);;
 	}
 	else
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
-		NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
 }
 
@@ -68,10 +69,10 @@ bool CDelay::IsDone(int Position, int Length)
 void CDelay::Reset()
 {
 	m_BufferIndex = 0;
-	NFoo::MemorySet(m_pBuffers[0], 0, 4 * m_BufferSize);
+	MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 
 	if (m_pBuffers[1])
-		NFoo::MemorySet(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 }
 
 // ----------------------------------------------------------------

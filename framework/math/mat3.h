@@ -52,14 +52,11 @@
 		vec3		GetYAxis()								const	{ return vec3(k[1][0], k[1][1], k[1][2]); }
 		vec3		GetZAxis()								const	{ return vec3(k[2][0], k[2][1], k[2][2]); }
 
-		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 		fp32*		GetPointer()									{ return &k[0][0]; }
+		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 
 		fp32		k[3][3];
 	};
 //}
-
-// GLSL Compatibility
-//typedef NMath::mat3<fp32>	mat3;
 
 #endif

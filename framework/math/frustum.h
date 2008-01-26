@@ -14,6 +14,7 @@ class mat4;
 
 namespace NFramework
 {
+	// View frustum
 	class CFrustum
 	{
 	public:
@@ -43,18 +44,7 @@ namespace NFramework
 		bool OverlapsAABB(const class CAABB &AABB) const;
 
 	private:
-		inline bool IgnorePlane(int i) const
-		{
-			if (m_IgnoreFlags)
-			{
-				if (i == PLANE_NEAR && (m_IgnoreFlags & IGNORE_NEAR_PLANE))
-					return true;
-				if (i == PLANE_FAR && (m_IgnoreFlags & IGNORE_FAR_PLANE))
-					return true;
-			}
-
-			return false;
-		}
+		bool IgnorePlane(int i) const;
 
 		uint8 m_IgnoreFlags;
 		CPlane m_Planes[6];

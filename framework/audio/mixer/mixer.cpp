@@ -170,7 +170,7 @@ CMixerVoice::CMixerVoice()
 	m_OutputSample = 0;
 
 #ifdef ENABLE_DSP_EFFECTS
-	g_pGlobalPostEffect	= 0x0;
+	m_pEffect	= 0x0;
 #endif
 
 #ifdef ENABLE_RAMPING
@@ -188,7 +188,7 @@ CMixerVoice::CMixerVoice()
 CMixerVoice::~CMixerVoice()
 {
 #ifdef ENABLE_DSP_EFFECTS	
-	SafeDelete(g_pGlobalPostEffect);
+	SafeDelete(m_pEffect);
 #endif
 }
 
@@ -216,12 +216,12 @@ void CMixerVoice::Enable()
 void CMixerVoice::Disable()
 {
 #ifdef ENABLE_DSP_EFFECTS
-	if (g_pGlobalPostEffect)
+	if (m_pEffect)
 	{
-		if (!g_pGlobalPostEffect->IsDone(m_Position >> FracBits, m_DataLength))
+		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
 			return;
 
-		g_pGlobalPostEffect->Reset();
+		m_pEffect->Reset();
 	}
 #endif
 
@@ -242,8 +242,8 @@ void CMixerVoice::ForceDisable()
 	m_Enabled = false;
 
 #ifdef ENABLE_DSP_EFFECTS
-	if (g_pGlobalPostEffect)
-		g_pGlobalPostEffect->Reset();
+	if (m_pEffect)
+		m_pEffect->Reset();
 #endif
 
 #ifdef ENABLE_RAMPING
@@ -326,7 +326,7 @@ void CMixerVoice::SetPan(int Pan)
 void CMixerVoice::SetEffect(CMixerEffect *pEffect)
 {
 #ifdef ENABLE_DSP_EFFECTS
-	g_pGlobalPostEffect = pEffect;
+	m_pEffect = pEffect;
 #endif
 }
 
@@ -376,7 +376,7 @@ void CMixerVoice::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CMixerVoice::SetSampleRate(uint32 SampleRate)
 {
-//	m_Speed = (int64(SampleRate) << FracBits) / CAudioKit::GetInstance().GetFormat().m_SampleRate;
+//	m_Speed = (int64(SampleRate) << FracBits) / NAudioKit::.GetFormat().m_SampleRate;
 	m_Speed = int32(SampleRate * g_SampleRateFactor >> RateHackBits); // Speed hack
 }
 
@@ -400,8 +400,8 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (g_pGlobalPostEffect)
-			g_pGlobalPostEffect->Process(Output, Output);
+		if (m_pEffect)
+			m_pEffect->Process(Output, Output);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
@@ -421,8 +421,8 @@ void CMixerVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (g_pGlobalPostEffect)
-			g_pGlobalPostEffect->Process(Output, Output);
+		if (m_pEffect)
+			m_pEffect->Process(Output, Output);
 #else
 		SampleMonoData(Output, m_pData[0], m_Position);
 		Output = Output * m_Volume; // Apply Volume
@@ -471,8 +471,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (g_pGlobalPostEffect)
-			g_pGlobalPostEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (m_pEffect)
+			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
@@ -497,8 +497,8 @@ void CMixerVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (g_pGlobalPostEffect)
-			g_pGlobalPostEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (m_pEffect)
+			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		int32 Data;
 		SampleMonoData(Data, m_pData[0], m_Position);

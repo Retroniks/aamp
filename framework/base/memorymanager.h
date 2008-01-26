@@ -17,13 +17,13 @@ namespace NFramework
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryInfo(int &rAllocations, int &rHeapSize);
-		void  			DumpMemoryBlocks();
+		int  			DumpMemoryBlocks();
 		bool			ValidateMemoryBlocks();
 #else
 		inline void		Initialize() { }
 		inline void		Finalize() { }
 		inline void		GetMemoryInfo(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
-		inline void 	DumpMemoryBlocks() { }
+		inline int	 	DumpMemoryBlocks() { return 0; }
 		inline bool 	ValidateMemoryBlocks() { return true; }
 #endif
 	}

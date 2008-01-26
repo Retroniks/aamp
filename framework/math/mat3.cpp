@@ -29,7 +29,6 @@ mat3::mat3(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 
 mat3::mat3(const vec3 &X, const vec3 &Y, const vec3 &Z)
 {
-	LoadIdentity();
 	SetXAxis(X);
 	SetYAxis(Y);
 	SetZAxis(Z);

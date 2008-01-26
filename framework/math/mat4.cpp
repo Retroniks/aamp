@@ -30,7 +30,6 @@ mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 
 mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 {
-	LoadIdentity();
 	SetXAxis(X);
 	SetYAxis(Y);
 	SetZAxis(Z);

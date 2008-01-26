@@ -199,6 +199,7 @@ void CGui::AddComponenet(const CSharedComponentPtr &Component)
 {
 	if (m_pSkin && Component)
 	{
+		Component->m_WeakThis = Component;
 		Component->SetOwner(this);
 		Component->Initialize(*m_pSkin);
 		m_Components.InsertLast(Component);
@@ -274,7 +275,7 @@ bool CGui::UpdateComponent(const CSharedComponentPtr &Component)
 		m_FocusedComponent->PostEvent(EVENT_MOUSE_LEAVE);
 	}
 
-	if (!FocusedComponent)
+	if (FocusedComponent)
 	{
 		if (!FocusedComponent->IsHot())
 		{
@@ -354,7 +355,7 @@ void CGui::Draw()
 	if (m_Flags & FLAG_SHOW_CURSOR)
 	{
 		m_pSkin->PerpareToDraw();
-//		m_pSkin->DrawComponent(m_pMouseCursor, 0, m_MousePosition);
+		m_pSkin->DrawMouseCursor(m_MousePosition);
 	}
 }
 
