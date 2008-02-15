@@ -24,12 +24,12 @@
 		mat3(const vec3 &X, const vec3 &Y, const vec3 &Z);
 
 		// Operators
-		vec3		operator *(const vec3 &v) const;
-		friend vec3 operator *(const vec3 &v, const mat3 &m);
-		mat3		operator *(const mat3 &m) const;
-		void		operator *=(const mat3 &m);
-		fp32*		operator [](int i);
-		const fp32* operator [](int i) const;
+		vec3		operator * (const vec3 &v) const;
+		friend vec3 operator * (const vec3 &v, const mat3 &m);
+		mat3		operator * (const mat3 &m) const;
+		void		operator *= (const mat3 &m);
+		fp32*		operator [] (int i);
+		const fp32* operator [] (int i) const;
 
 		// Functions
 		const mat3&	LoadIdentity();
@@ -55,6 +55,7 @@
 		fp32*		GetPointer()									{ return &k[0][0]; }
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 
+	private:
 		fp32		k[3][3];
 	};
 //}

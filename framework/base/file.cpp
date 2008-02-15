@@ -7,6 +7,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include "hash.h"
 #include "file.h"
 
 // ----------------------------------------------------------------
@@ -46,6 +47,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 {
 	Close();
 
+	m_Hash = NFramework::GetHash(pFilename); // Should be in lower case!
 	m_pHandle = fopen(pFilename, "rb");
 
 	if (m_pHandle == 0x0)
@@ -117,6 +119,15 @@ bool NFramework::CFileReader::IsEOF() const
 }
 
 // ----------------------------------------------------------------
+// Name:		GetHash
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFileReader::GetHash() const
+{
+	return m_Hash;
+}
+
+// ----------------------------------------------------------------
 // Name:		GetSize
 // Description: None
 // ----------------------------------------------------------------
@@ -136,10 +147,10 @@ int NFramework::CFileReader::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetExtension
+// Name:		GetFormat
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CStaticString NFramework::CFileReader::GetDataFormat() const
+NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 {
 	return m_Format;
 }

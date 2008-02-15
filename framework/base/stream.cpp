@@ -101,6 +101,15 @@ bool NFramework::CBufferedInputStream::IsEOF() const
 }
 
 // ----------------------------------------------------------------
+// Name:		GetHash
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CBufferedInputStream::GetHash() const
+{
+	return m_rStream.GetHash();
+}
+
+// ----------------------------------------------------------------
 // Name:		GetSize
 // Description: None
 // ----------------------------------------------------------------
@@ -116,4 +125,13 @@ int NFramework::CBufferedInputStream::GetSize() const
 int NFramework::CBufferedInputStream::GetPosition() const
 {
 	return m_rStream.GetPosition() - m_BufferLeft;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFormat
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CStaticString NFramework::CBufferedInputStream::GetFormat() const
+{
+	return m_rStream.GetFormat();
 }

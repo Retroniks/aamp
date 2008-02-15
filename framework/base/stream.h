@@ -28,11 +28,12 @@ namespace NFramework
 		virtual int					Read(void *pDest, int NumBytes)	pure;
 		virtual void				Seek(ESeekOrigin, int Offset)	pure;
 
-		virtual bool				IsReady()				const	pure;
-		virtual bool				IsEOF()					const	pure;
-		virtual int					GetSize()				const	pure;
-		virtual int					GetPosition()			const	pure;
-		virtual CStaticString		GetDataFormat()			const	{ return ""; }
+		virtual bool				IsReady()				const	pure;	// Ready to use
+		virtual bool				IsEOF()					const	pure;	// End of stream
+		virtual int					GetHash()				const	pure;	// Hash of the source file or similar
+		virtual int					GetSize()				const	pure;	// Size left in stream
+		virtual int					GetPosition()			const	pure;	// Position in the stream
+		virtual CStaticString		GetFormat()				const	pure;	// Extension of the source file or similar
 
 		template <typename T> T 	Read()							{ T v; Read(v); return v; }
 		template <typename T> T 	ReadLE() 						{ T v; ReadLE(v); return v; }
@@ -55,8 +56,10 @@ namespace NFramework
 
 		bool			IsReady()		const;
 		bool			IsEOF()			const;
+		int				GetHash()		const;
 		int				GetSize()		const;
 		int				GetPosition()	const;
+		CStaticString	GetFormat()		const;
 
 	private:
 		CInputStream&	m_rStream;

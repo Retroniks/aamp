@@ -50,8 +50,10 @@ namespace NFramework
 		// Name:		TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
-		explicit TSharedPtr(T *p, CRefCount *pCount) : m_pPtr(p), m_pRefCount(pCount)
+		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
+			if (m_pRefCount)
+				m_pRefCount->m_UseCount++;
 		}
 
 		// ----------------------------------------------------------------

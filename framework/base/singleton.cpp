@@ -8,4 +8,4 @@
 
 using namespace NFramework;
 
-template <typename T> T* TSingletonPtr<T>::ms_pInstance = 0;
+//template <typename T> T* TSingletonPtr<T>::ms_pInstance = 0;

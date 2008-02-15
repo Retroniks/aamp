@@ -183,19 +183,19 @@ void CModule::AllocateInstruments(int n)
 bool CModule::Load(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 #ifdef MODULE_MOD
-	if (rStream.GetDataFormat() == "mod")
+	if (rStream.GetFormat() == "mod")
 		return LoadMOD(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_MTM
-	if (rStream.GetDataFormat() == "mtm")
+	if (rStream.GetFormat() == "mtm")
 		return LoadMTM(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_S3M
-	if (rStream.GetDataFormat() == "s3m")
+	if (rStream.GetFormat() == "s3m")
 		return LoadS3M(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_XM
-	if (rStream.GetDataFormat() == "xm")
+	if (rStream.GetFormat() == "xm")
 		return LoadXM(rStream, pModuleInfo);
 #endif
 

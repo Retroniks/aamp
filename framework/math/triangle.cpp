@@ -191,28 +191,36 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 {
 	int Classification = Plane.ClassifyTriangle(*this);
 
-	if (Plane.ClassifyTriangle(*this) == CPlane::CLASSIFY_INFRONT || Plane.ClassifyTriangle(*this) == CPlane::CLASSIFY_COPLANAR)
+	if (Classification == CPlane::CLASSIFY_INFRONT || Classification == CPlane::CLASSIFY_COPLANAR)
 	{
 		rPosConvexPoly.InsertLast(m_Vertices[0]);
 		rPosConvexPoly.InsertLast(m_Vertices[1]);
 		rPosConvexPoly.InsertLast(m_Vertices[2]);
 		return false;
 	}
-	else if (Plane.ClassifyTriangle(*this) == CPlane::CLASSIFY_BEHIND)
+	else if (Classification == CPlane::CLASSIFY_BEHIND)
 	{
 		rNegConvexPoly.InsertLast(m_Vertices[0]);
 		rNegConvexPoly.InsertLast(m_Vertices[1]);
 		rNegConvexPoly.InsertLast(m_Vertices[2]);
 		return false;
 	}
-	else if (Plane.ClassifyTriangle(*this) != CPlane::CLASSIFY_CUTS)
+	else if (Classification != CPlane::CLASSIFY_CUTS)
+	{
+		Assert(false);
 		return false;
+	}
 
 	int VertexClassification[3];
 
 	for (int i = 0; i < 3; i++)
+	{
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
+		if (VertexClassification[i] == CPlane::CLASSIFY_COPLANAR)
+			VertexClassification[i] = CPlane::CLASSIFY_INFRONT;
+	}
 
+	fp32 Weight;
 	vec3 IntersectionPoint;
 
 	// Edges
@@ -233,57 +241,41 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 			rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
 			rNegConvexPoly.InsertUniqueLast(m_Vertices[i1]);
 		}
-		// Edge Coplanar
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
-		{
-			Breakpoint();
-		}
 		// Edge Cuts
 		else
 		{
-			if (VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
-			{
-				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-				{
-					rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-					rPosConvexPoly.InsertUniqueLast(m_Vertices[i1]);
-				}
-				else
-				{
-					rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-					rNegConvexPoly.InsertUniqueLast(m_Vertices[i1]);
-				}
-			}
-			else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR)
-			{
-				if (VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
-				{
-					rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-					rPosConvexPoly.InsertUniqueLast(m_Vertices[i1]);
-				}
-				else
-				{
-					rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-					rNegConvexPoly.InsertUniqueLast(m_Vertices[i1]);
-				}
-			}
+			Assert(VertexClassification[i0] != VertexClassification[i1]);
+
+			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+				rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
 			else
+				rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
+
+			if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint, Weight))
 			{
-				Assert(VertexClassification[i0] != VertexClassification[i1]);
-
-				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-					rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
+				// Avoid creating too narrow polygons
+				if (Weight < 1e-3f)
+				{
+					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+						rNegConvexPoly.InsertUniqueLast(IntersectionPoint);
+					else
+						rPosConvexPoly.InsertUniqueLast(IntersectionPoint);
+				}
+				else if (Weight > 1.0f - 1e-3f)
+				{
+					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+						rPosConvexPoly.InsertUniqueLast(IntersectionPoint);
+					else
+						rNegConvexPoly.InsertUniqueLast(IntersectionPoint);
+				}
 				else
-					rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-
-				if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 				{
 					rPosConvexPoly.InsertLast(IntersectionPoint);
 					rNegConvexPoly.InsertLast(IntersectionPoint);
 				}
-				else
-					Breakpoint();
 			}
+			else
+				Breakpoint();
 		}
 	}
 

@@ -74,7 +74,7 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 	if (!Stream.IsReady())
 		return false;
 
-	CStaticString Format = Stream.GetDataFormat();
+	CStaticString Format = Stream.GetFormat();
 
 	if (Format == "png")
 	{

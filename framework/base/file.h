@@ -26,17 +26,19 @@ namespace NFramework
 
 		bool			IsReady()		const;
 		bool			IsEOF()			const;
+		int				GetHash()		const;
 		int				GetSize()		const;
 		int				GetPosition()	const;
-		CStaticString	GetDataFormat()	const;
+		CStaticString	GetFormat()		const;
 
 	private:
 		void			GetFormatFromFilename(const char *pFilename);
 
 	private:
-		void*			m_pHandle;
+		int				m_Hash;
 		int				m_Size;
 		char			m_Format[8];
+		void*			m_pHandle;
 	};
 
 	// Buffered File Input Stream
@@ -47,7 +49,6 @@ namespace NFramework
 
 		bool			Open(const char *pFilename);
 		void			Close();
-		CStaticString	GetDataFormat()	const { return m_File.GetDataFormat(); }
 
 	private:
 		CFileReader 	m_File;

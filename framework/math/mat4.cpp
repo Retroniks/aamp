@@ -39,7 +39,7 @@ mat4::mat4(const mat3 &m)
 {
 	for (int y = 0; y < 3; y++)
 		for (int x = 0; x < 3; x++)
-			k[y][x] = m.k[y][x];
+			k[y][x] = m[y][x];
 
 	k[3][0] = k[3][1] = k[3][2] = k[2][3] = k[1][3] = k[0][3] = 0;
 	k[3][3] = 1;
@@ -110,7 +110,7 @@ void mat4::SetUpper3x3(const mat3 &mat3x3)
 {
 	for (int y = 0; y < 3; y++)
 		for (int x = 0; x < 3; x++)
-			k[x][y] = mat3x3.k[x][y];
+			k[x][y] = mat3x3[x][y];
 }
 
 mat3 mat4::GetUpper3x3() const
@@ -119,7 +119,7 @@ mat3 mat4::GetUpper3x3() const
 
 	for (int y = 0; y < 3; y++)
 		for (int x = 0; x < 3; x++)
-			m.k[x][y] = k[x][y];
+			m[x][y] = k[x][y];
 
 	return m;
 }

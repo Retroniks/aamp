@@ -27,14 +27,14 @@
 		explicit mat4(const mat3 &m);
 
 		// Operators
-		vec3		operator *(const vec3 &v) const;
-		vec4		operator *(const vec4 &v) const;
-		friend vec3 operator *(const vec3 &v, const mat4 &m);
-		friend vec4 operator *(const vec4 &v, const mat4 &m);
-		mat4		operator *(const mat4 &m) const;
-		void		operator *=(const mat4 &m);
-		fp32*		operator [](int i);
-		const fp32* operator [](int i) const;
+		vec3		operator * (const vec3 &v) const;
+		vec4		operator * (const vec4 &v) const;
+		friend vec3 operator * (const vec3 &v, const mat4 &m);
+		friend vec4 operator * (const vec4 &v, const mat4 &m);
+		mat4		operator * (const mat4 &m) const;
+		void		operator *= (const mat4 &m);
+		fp32*		operator [] (int i);
+		const fp32* operator [] (int i) const;
 
 		// Functions
 		const mat4&	LoadZero();
@@ -76,6 +76,7 @@
 		fp32*		GetPointer()									{ return &k[0][0]; }
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 
+	private:
 		fp32		k[4][4];
 	};
 //}
