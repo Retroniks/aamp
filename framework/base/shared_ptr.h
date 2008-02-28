@@ -44,6 +44,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CRefCount)
 		{
+			Assert(p != 0x0);
 		}
 
 		// ----------------------------------------------------------------
@@ -52,8 +53,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
-			if (m_pRefCount)
-				m_pRefCount->m_UseCount++;
+			Assert(m_pPtr && m_pRefCount);
+			Assert(m_pRefCount->m_UseCount > 0);
+			m_pRefCount->m_UseCount++;
 		}
 
 		// ----------------------------------------------------------------
@@ -62,8 +64,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
 		{
-			if (m_pRefCount)
-				m_pRefCount->m_UseCount++;
+			Assert(m_pPtr && m_pRefCount);
+			Assert(m_pRefCount->m_UseCount > 0);
+			m_pRefCount->m_UseCount++;
 		}
 
 		// ----------------------------------------------------------------
@@ -72,8 +75,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
-			if (m_pRefCount)
-				m_pRefCount->m_UseCount++;
+			Assert(m_pPtr && m_pRefCount);
+			Assert(m_pRefCount->m_UseCount > 0);
+			m_pRefCount->m_UseCount++;
 		}
 
 		// ----------------------------------------------------------------
@@ -120,7 +124,10 @@ namespace NFramework
 			m_pRefCount = p.m_pRefCount;
 
 			if (m_pRefCount)
+			{
+				Assert(m_pRefCount->m_UseCount > 0);
 				m_pRefCount->m_UseCount++;
+			}
 
 			return *this;
 		}
@@ -179,8 +186,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
-			if (m_pRefCount)
-				m_pRefCount->m_WeakCount++;
+			Assert(m_pPtr && m_pRefCount);
+			Assert(m_pRefCount->m_UseCount > 0);
+			m_pRefCount->m_WeakCount++;
 		}
 
 		// ----------------------------------------------------------------
@@ -244,7 +252,10 @@ namespace NFramework
 			m_pRefCount = w.m_pRefCount;
 
 			if (m_pRefCount)
+			{
+				Assert(m_pRefCount->m_UseCount > 0)
 				m_pRefCount->m_WeakCount++;
+			}
 
 			return *this;
 		}
@@ -253,7 +264,7 @@ namespace NFramework
 		T* 			operator -> ()							const 	{ Assert(!Expired()); return m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-		operator	bool ()									const	{ return m_pPtr != 0x0; }
+		operator	bool ()									const	{ return !Expired() && m_pPtr != 0x0; }
 
 	private:
 		T* m_pPtr;
