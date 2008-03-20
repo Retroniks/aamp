@@ -15,7 +15,12 @@ namespace NFramework
 	class CResource
 	{
 	public:
+		CResource() { }
 		virtual ~CResource() { }
+
+	private:
+		CResource(const CResource &) { }
+		void operator = (const CResource &) { }
 	};
 
 	typedef TWeakPtr<CResource> CWeakResourcePtr;

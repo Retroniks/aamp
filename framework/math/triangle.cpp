@@ -232,14 +232,14 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 		// Edge In Front
 		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
 		{
-			rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-			rPosConvexPoly.InsertUniqueLast(m_Vertices[i1]);
+			InsertUnique(rPosConvexPoly, m_Vertices[i0]);
+			InsertUnique(rPosConvexPoly, m_Vertices[i1]);
 		}
 		// Edge Behind
 		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
 		{
-			rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
-			rNegConvexPoly.InsertUniqueLast(m_Vertices[i1]);
+			InsertUnique(rNegConvexPoly, m_Vertices[i0]);
+			InsertUnique(rNegConvexPoly, m_Vertices[i1]);
 		}
 		// Edge Cuts
 		else
@@ -247,9 +247,9 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 			Assert(VertexClassification[i0] != VertexClassification[i1]);
 
 			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-				rPosConvexPoly.InsertUniqueLast(m_Vertices[i0]);
+				InsertUnique(rPosConvexPoly, m_Vertices[i0]);
 			else
-				rNegConvexPoly.InsertUniqueLast(m_Vertices[i0]);
+				InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 
 			if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint, Weight))
 			{
@@ -257,16 +257,16 @@ bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVecto
 				if (Weight < 1e-3f)
 				{
 					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						rNegConvexPoly.InsertUniqueLast(IntersectionPoint);
+						InsertUnique(rNegConvexPoly, IntersectionPoint);
 					else
-						rPosConvexPoly.InsertUniqueLast(IntersectionPoint);
+						InsertUnique(rPosConvexPoly, IntersectionPoint);
 				}
 				else if (Weight > 1.0f - 1e-3f)
 				{
 					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						rPosConvexPoly.InsertUniqueLast(IntersectionPoint);
+						InsertUnique(rPosConvexPoly, IntersectionPoint);
 					else
-						rNegConvexPoly.InsertUniqueLast(IntersectionPoint);
+						InsertUnique(rNegConvexPoly, IntersectionPoint);
 				}
 				else
 				{

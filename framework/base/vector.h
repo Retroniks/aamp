@@ -11,8 +11,7 @@
 
 namespace NFramework
 {
-
-	// Dynamic Array/Vector
+	// Dynamic array
 	template <typename T, int TMINSIZE = 16>
 	class TVector
 	{
@@ -143,6 +142,7 @@ namespace NFramework
 			InsertLast(v.GetPointer(), v.GetLength());
 		}
 
+		/*
 		// ----------------------------------------------------------------
 		// Name:		InsertUniqueLast
 		// Description: None
@@ -157,6 +157,7 @@ namespace NFramework
 
 			return m_NumElements-1;
 		}
+		*/
 
 		// ----------------------------------------------------------------
 		// Name:		EraseByIndex
@@ -218,14 +219,23 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
+		// Name:		FreeMemory
+		// Description: None
+		// ----------------------------------------------------------------
+		void FreeMemory()
+		{
+			m_Capacity = 0;
+			m_NumElements = 0;
+			SafeArrayDelete(m_pData);
+		}
+
+		// ----------------------------------------------------------------
 		// Name:		Clear
 		// Description: None
 		// ----------------------------------------------------------------
 		void Clear()
 		{
-			SafeArrayDelete(m_pData);
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_NumElements = 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -237,9 +247,7 @@ namespace NFramework
 			for (int i = 0; i < m_NumElements; i++)
 				delete m_pData[i];
 
-			SafeArrayDelete(m_pData);
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_NumElements = 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -251,16 +259,14 @@ namespace NFramework
 			for (int i = 0; i < m_NumElements; i++)
 				delete [] m_pData[i];
 
-			SafeArrayDelete(m_pData);
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_NumElements = 0;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Optimize
+		// Name:		OptimizeMemoryUse
 		// Description: None
 		// ----------------------------------------------------------------
-		void Optimize()
+		void OptimizeMemoryUse()
 		{
 			if (m_NumElements > 0)
 			{
@@ -279,7 +285,7 @@ namespace NFramework
 				}
 			}
 			else
-				Clear();
+				FreeMemory();
 		}
 
 		// ----------------------------------------------------------------
@@ -414,7 +420,7 @@ namespace NFramework
 		// Name:		operator =
 		// Description: None
 		// ----------------------------------------------------------------
-		void operator =(const TVector<T> &v)
+		void operator = (const TVector<T> &v)
 		{
 			Clear();
 
@@ -434,7 +440,7 @@ namespace NFramework
 		// Name:		operator []
 		// Description: None
 		// ----------------------------------------------------------------
-		T& operator [](int i)
+		T& operator [] (int i)
 		{
 			Assert(IsValidIndex(i));
 
@@ -445,7 +451,7 @@ namespace NFramework
 		// Name:		operator []
 		// Description: None
 		// ----------------------------------------------------------------
-		const T& operator [](int i) const
+		const T& operator [] (int i) const
 		{
 			Assert(IsValidIndex(i));
 
@@ -487,26 +493,26 @@ namespace NFramework
 					m_pData = new T [m_Capacity];					
 			}
 			// Decrease size
-			else if (DeltaSize < 0)
-			{
-				int32 NewCapacity = CapacityFunc(NewElementCount);
+			//else if (DeltaSize < 0)
+			//{
+			//	int32 NewCapacity = CapacityFunc(NewElementCount);
 
-				if (NewCapacity != m_Capacity)
-				{
-					m_Capacity = NewCapacity;
+			//	if (NewCapacity != m_Capacity)
+			//	{
+			//		m_Capacity = NewCapacity;
 
-					// Allocate memory for a new TVector
-					T *pTempVector = new T [m_Capacity];
+			//		// Allocate memory for a new TVector
+			//		T *pTempVector = new T [m_Capacity];
 
-					// Copy
-					for (int i = 0; i < NewElementCount; i++)
-						pTempVector[i] = m_pData[i];
+			//		// Copy
+			//		for (int i = 0; i < NewElementCount; i++)
+			//			pTempVector[i] = m_pData[i];
 
-					delete [] m_pData;
-					m_pData = pTempVector;
-				}
+			//		delete [] m_pData;
+			//		m_pData = pTempVector;
+			//	}
 
-			}
+			//}
 
 			m_NumElements = NewElementCount;
 		}
@@ -524,7 +530,6 @@ namespace NFramework
 		int32	m_Capacity;
 		T*		m_pData;
 	};
-
 }
 
 #endif

@@ -127,7 +127,7 @@ void Main()
 		}
 
 		NGraphics::CheckError();
-		NGraphics::ClearBuffers(NGraphics::BUFFER_COLOR | NGraphics::BUFFER_DEPTH);
+		NGraphics::Clear(NGraphics::CLEAR_COLOR | NGraphics::CLEAR_DEPTH);
 
 		Gui.Update();
 		Gui.Draw();

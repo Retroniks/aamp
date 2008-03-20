@@ -1,4 +1,3 @@
-#ifdef APA
 // ----------------------------------------------------------------
 // File: shader.cpp
 //
@@ -8,20 +7,19 @@
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/string.h>
-#include <framework/base/stringio.h>
+#include <framework/base/ramstream.h>
+#include <framework/base/streamutil.h>
 #include <framework/math/mat3.h>
 #include <framework/math/mat4.h>
 #include "shader.h"
 
 using namespace NFramework;
 
-const int VerboseLevel = 1;
-
 // ----------------------------------------------------------------
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(int v)
+void CShaderParameter::operator = (int v)
 {
 	glUniform1iARB(m_Location, v);
 }
@@ -30,7 +28,7 @@ void CShaderParameter::operator =(int v)
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(fp32 v)
+void CShaderParameter::operator = (fp32 v)
 {
 	glUniform1fARB(m_Location, v);
 }
@@ -39,7 +37,7 @@ void CShaderParameter::operator =(fp32 v)
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const vec2 &v)
+void CShaderParameter::operator = (const vec2 &v)
 {
 	glUniform2fvARB(m_Location, 1, &v.x);
 }
@@ -48,7 +46,7 @@ void CShaderParameter::operator =(const vec2 &v)
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const vec3 &v)
+void CShaderParameter::operator = (const vec3 &v)
 {
 	glUniform3fvARB(m_Location, 1, &v.x);
 }
@@ -57,7 +55,7 @@ void CShaderParameter::operator =(const vec3 &v)
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const mat3 &m)
+void CShaderParameter::operator = (const mat3 &m)
 {
 	static fp32 k[3][3];
 	k[0][0] = m[0][0];
@@ -77,7 +75,7 @@ void CShaderParameter::operator =(const mat3 &m)
 // Name:		operator =
 // Description: None
 // ----------------------------------------------------------------
-void CShaderParameter::operator =(const mat4 &m)
+void CShaderParameter::operator = (const mat4 &m)
 {
 	glUniformMatrix4fvARB(m_Location, 1, false, m.GetPointer());
 }
@@ -136,7 +134,7 @@ void CShader::Release()
 // Name:		CompileShader
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::CompileShader(uintr hShader)
+bool CShader::CompileShader(int hShader)
 {
 	int Status, LogLength;
 
@@ -148,11 +146,11 @@ bool CShader::CompileShader(uintr hShader)
 
 	if (!Status && LogLength)
 	{
-		int8 *pLog = new int8 [LogLength + 1];
+		char *pLog = new char [LogLength + 1];
 
 		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
-//		NFoo::MessageBox(pLog, "Shader Compile Error");
+		CLog::Write("Shader compilation error: %s\n", pLog);
 		SafeArrayDelete(pLog);
 	}
 
@@ -177,11 +175,11 @@ bool CShader::LinkProgram()
 
 	if (!Status && LogLength)
 	{
-		int8 *pLog = new int8 [LogLength + 1];
+		char *pLog = new char [LogLength + 1];
 
 		glGetInfoLogARB(m_hProgram, LogLength, 0x0, pLog);
 
-//		NFoo::MessageBox(pLog, "Shader Link Error");
+		CLog::Write("Shader link error: %s\n", pLog);
 		SafeArrayDelete(pLog);
 	}
 
@@ -213,12 +211,12 @@ bool CShader::CompileCode(const CStaticString &Code)
 		FragmentShader += Define;
 	}
 
-	ReadFile(CMemoryReader(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
+	ReadFile(CRAMInputStream(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
 	{
-		uintr hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+		int hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 
 		const char *pSource = VertexShader.GetPointer();
 		int Length = VertexShader.GetLength();
@@ -240,7 +238,7 @@ bool CShader::CompileCode(const CStaticString &Code)
 	// Compile Fragment Shader
 	if (FragmentShader.GetLength() > 0)
 	{
-		uintr hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+		int hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 
 		const char *pSource = FragmentShader.GetPointer();
 		int Length = FragmentShader.GetLength();
@@ -300,12 +298,12 @@ bool CShader::CompileFile(const CStaticString &Filename)
 			FragmentShader = Define + FragmentShader;
 	}
 
-	CLog::Write(VerboseLevel, "Compiling '%s'\n", Filename.GetPointer());
+	CLog::Write("Compiling '%s'\n", Filename.GetPointer());
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
 	{
-		uintr hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+		int hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 
 		const char *pSource = VertexShader.GetPointer();
 		int Length = VertexShader.GetLength();
@@ -327,7 +325,7 @@ bool CShader::CompileFile(const CStaticString &Filename)
 	// Compile Fragment Shader
 	if (FragmentShader.GetLength() > 0)
 	{
-		uintr hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+		int hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 
 		const char *pSource = FragmentShader.GetPointer();
 		int Length = FragmentShader.GetLength();
@@ -373,9 +371,9 @@ void CShader::ReadFile(CInputStream &Stream, const CString &Path, CString &rVert
 	int32 CurrentSection = InitialSection;
 
 	// Read file
-	while (!Stream.EndOfStream())
+	while (!Stream.IsEOF())
 	{
-		ReadLine(Stream, Line);
+		NStreamUtil::ReadLine(Stream, Line);
 
 		CString LoweredLine = Line.GetLowerCase();
 
@@ -392,7 +390,7 @@ void CShader::ReadFile(CInputStream &Stream, const CString &Path, CString &rVert
 
 			if (!FileStream.Open(Filename.GetPointer()))
 			{
-				CLog::Write(VerboseLevel, "  warning: include file '%s' not found.\n", Filename.GetPointer());
+				CLog::Write("  warning: include file '%s' not found.\n", Filename.GetPointer());
 				continue;
 			}
 
@@ -446,7 +444,7 @@ CShaderParameter& CShader::RegisterParameter(const char *pName)
 	m_Params[pName] = CShaderParameter(hParam);
 	return m_Params[pName];
 }
-
+/*
 // ----------------------------------------------------------------
 // Name:		[]
 // Description: None
@@ -455,4 +453,12 @@ CShaderParameter& CShader::operator[](const char *pParam)
 {
 	return m_Params[pParam];
 }
-#endif
+*/
+// ----------------------------------------------------------------
+// Name:		GetVertexAttributeHandle
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CShader::GetVertexAttributeHandle(const char *pName)
+{
+	return NGraphics::GetVertexAttributeHandle(m_hProgram, pName);
+}

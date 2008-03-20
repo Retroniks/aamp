@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <glfw/include/GL/glfw.h>
+#include <framework/base/set.h>
 #include <framework/base/libc.h>
-#include <framework/base/vector.h>
 #include "inputkit.h"
 
 using namespace NFramework;
@@ -16,7 +16,7 @@ namespace
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
 	uint8 g_CharFlags[128];
 
-	TVector<NInputKit::CController*> g_Controllers;
+	TSet<NInputKit::CController*> g_Controllers;
 
 	void KeyCallback(int Key, int Action)
 	{
@@ -383,7 +383,7 @@ void NInputKit::Update(fp32 dt)
 // ----------------------------------------------------------------
 void NFramework::NInputKit::AddController(CController *pController)
 {
-	if (g_Controllers.InsertUniqueLast(pController) == g_Controllers.GetLength()-1)
+	if (g_Controllers.Insert(pController))
 		pController->OnAdded();
 }
 
@@ -393,6 +393,6 @@ void NFramework::NInputKit::AddController(CController *pController)
 // ----------------------------------------------------------------
 void NFramework::NInputKit::RemoveController(CController *pController)
 {
-	if (g_Controllers.EraseElement(pController))
+	if (g_Controllers.Erase(pController))
 		pController->OnRemoved();
 }

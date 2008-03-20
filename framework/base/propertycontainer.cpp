@@ -11,6 +11,7 @@
 // Names of all types in EValueType. Must match!
 static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
 	"unassigned",
+	"bool",
 	"int",
 	"float",
 	"vec2",
@@ -55,6 +56,7 @@ void NFramework::CVariant::Clear()
 	switch (m_ValueType)
 	{
 		case T_UNASSIGNED:
+		case T_BOOL:
 		case T_INT32:
 		case T_FLOAT32:
 		case T_VEC2:
@@ -70,6 +72,18 @@ void NFramework::CVariant::Clear()
 	}
 
 	m_ValueType = T_UNASSIGNED;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(bool Value)
+{
+	Clear();
+
+	m_BoolValue = Value;
+	m_ValueType = T_BOOL;
 }
 
 // ----------------------------------------------------------------
@@ -178,6 +192,9 @@ bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 	{
 		case T_UNASSIGNED:
 			break;
+		case T_BOOL:
+			SetValue(bool(StringGetInt(pStr)));
+			break;
 		case T_INT32:
 			SetValue(StringGetInt(pStr));
 			break;
@@ -218,6 +235,16 @@ bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 	m_ValueType = Type;
 
 	return Success;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(bool &rValue) const
+{
+	rValue = m_BoolValue;
+	return m_ValueType == T_BOOL;
 }
 
 // ----------------------------------------------------------------
@@ -314,6 +341,9 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 	{
 		case T_UNASSIGNED:
 			return "?";
+		case T_BOOL:
+			StringFormat(buf, "%i", m_BoolValue);
+			return buf;
 		case T_INT32:
 			StringFormat(buf, "%i", m_IntValue);
 			return buf;
@@ -330,7 +360,7 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
 			return buf;
 		case T_MAT4:
-//			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
+			Breakpoint();
 			return buf;
 		case T_STRING:
 			Assert(m_pStringValue != 0x0);
@@ -374,11 +404,14 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 	{
 		case T_UNASSIGNED:
 			break;
+		case T_BOOL:
+			SetValue(Other.m_BoolValue);
+			break;
 		case T_INT32:
 			SetValue(Other.m_IntValue);
 			break;
 		case T_FLOAT32:
-			SetValue(Other.m_IntValue);
+			SetValue(Other.m_FloatValue);
 			break;
 		case T_VEC2:
 			SetValue(vec2(Other.m_Vec2Value[0], Other.m_Vec2Value[1]));
@@ -390,7 +423,7 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
 			break;
 		case T_MAT4:
-			//			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
+			Breakpoint();
 			break;
 		case T_STRING:
 			SetValue(Other.m_pStringValue);

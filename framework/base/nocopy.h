@@ -9,14 +9,14 @@
 
 namespace NFramework
 {
-	class CNonCopyable
+	class CNoCopy
 	{
 	public:
-		CNonCopyable() { } // gcc whine
+		CNoCopy() { } // gcc whine
 
 	private:
-		CNonCopyable(const CNonCopyable &) { }
-		void operator =(const CNonCopyable &) { }
+		CNoCopy(const CNoCopy &) { }
+		void operator = (const CNoCopy &) { }
 	};
 }
 

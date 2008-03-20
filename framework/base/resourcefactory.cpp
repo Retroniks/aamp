@@ -28,7 +28,7 @@ NFramework::CSharedResourcePtr NFramework::CResourceFactory::Create(CInputStream
 {
 	int Format = GetHash(Stream.GetFormat());
 
-	for (int i = 0; ms_Creators[i].m_pCreator != 0x0; i++)
+	for (int i = 0; i < ms_NumCreators; i++)
 	{
 		if (ms_Creators[i].m_Format == Format)
 			return ms_Creators[i].m_pCreator->Create(Stream);

@@ -631,31 +631,31 @@ void NGraphics::DrawBillboard(const vec3 &Position, fp32 Size)
 	glEnd();
 }
 
-void NGraphics::ClearBuffers(int Buffers)							{ glClear(Buffers); }
+void NGraphics::Clear(int Buffers)									{ glClear(Buffers); }
 
 void NGraphics::EditMatrixMode(int m)								{ glMatrixMode(m); }
-void NGraphics::RestoreMatrixMode()								{ glMatrixMode(GL_MODELVIEW); }
-void NGraphics::LoadMatrix(const fp32 *pMatrix)					{ glLoadMatrixf(pMatrix); }
-void NGraphics::MultMatrix(const fp32 *pMatrix)					{ glMultMatrixf(pMatrix); }
+void NGraphics::RestoreMatrixMode()									{ glMatrixMode(GL_MODELVIEW); }
+void NGraphics::LoadMatrix(const fp32 *pMatrix)						{ glLoadMatrixf(pMatrix); }
+void NGraphics::MultMatrix(const fp32 *pMatrix)						{ glMultMatrixf(pMatrix); }
 void NGraphics::LoadIdentityMatrix()								{ glLoadIdentity(); }
 void NGraphics::Translate(const ivec2 &v)							{ glTranslatef((fp32)v.x, (fp32)v.y, 0.0f); }
 void NGraphics::Translate(const vec3 &v)							{ glTranslatef(v.x, v.y, v.z); }
 void NGraphics::Translate(fp32 x, fp32 y, fp32 z)					{ glTranslatef(x, y, z); }
 void NGraphics::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x, Axis.y, Axis.z); }
-void NGraphics::Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z)		{ glRotatef(Angle, x, y, z); }
+void NGraphics::Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z)			{ glRotatef(Angle, x, y, z); }
 void NGraphics::Scale(const vec3 &v)								{ glScalef(v.x, v.y, v.z); }
 void NGraphics::Scale(fp32 x, fp32 y, fp32 z)						{ glScalef(x, y, z); }
 void NGraphics::LookAt(const vec3 &o, const vec3 &p, const vec3 &u) { gluLookAt(o.x, o.y, o.z, p.x, p.y, p.z, u.x, u.y, u.z); }
 
-void NGraphics::PushTransform()									{ glPushMatrix(); }
+void NGraphics::PushTransform()										{ glPushMatrix(); }
 void NGraphics::PushProjection()									{ glMatrixMode(GL_PROJECTION); glPushMatrix(); glMatrixMode(GL_MODELVIEW); }
-void NGraphics::PopTransform()									{ glPopMatrix(); }
-void NGraphics::PopProjection()									{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
+void NGraphics::PopTransform()										{ glPopMatrix(); }
+void NGraphics::PopProjection()										{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
 
-void NGraphics::SetViewport(int x, int y, int w, int h)			{ glViewport(x, y, w, h); }
+void NGraphics::SetViewport(int x, int y, int w, int h)				{ glViewport(x, y, w, h); }
 void NGraphics::RestoreViewport()									{ glViewport(0, 0, GetContext()->GetWidth(), GetContext()->GetHeight()); }
 
-void NGraphics::SetColor(const vec3 &v)							{ glColor3f(v.x, v.y, v.z); }
+void NGraphics::SetColor(const vec3 &v)								{ glColor3f(v.x, v.y, v.z); }
 void NGraphics::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
 void NGraphics::SetColor(const ubvec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
 void NGraphics::SetColor(fp32 a, fp32 b, fp32 c)					{ glColor3f(a, b, c); }
@@ -668,38 +668,38 @@ void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a,
 
 void NGraphics::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
 void NGraphics::SetAlphaFunc(int Func, fp32 Ref)					{ glAlphaFunc(Func, Ref); }
-void NGraphics::SetCullFace(bool b)								{ g_pfnSetState[b](GL_CULL_FACE); }
-void NGraphics::SetCullBackFace(bool b)							{ if (b) glCullFace(GL_BACK); else glCullFace(GL_FRONT); }
+void NGraphics::SetBackfaceCulling(bool b)									{ g_pfnSetState[b](GL_CULL_FACE); }
+void NGraphics::SetCullBackFace(bool b)								{ if (b) glCullFace(GL_BACK); else glCullFace(GL_FRONT); }
 void NGraphics::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NGraphics::SetDepthMask(bool b)								{ glDepthMask(b); }
-void NGraphics::SetDepthFunc(int Func)							{ glDepthFunc(Func); }
+void NGraphics::SetDepthFunc(int Func)								{ glDepthFunc(Func); }
 
-void NGraphics::SetStencilTest(bool b)							{ g_pfnSetState[b](GL_STENCIL_TEST); }
+void NGraphics::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
 void NGraphics::SetStencilOp(int Fail, int ZFail, int ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
 void NGraphics::SetStencilOpBack(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
-void NGraphics::SetStencilOpFront(int Fail, int ZFail, int ZPass) { glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
-void NGraphics::SetStencilFunc(int Func, int Ref, int Mask)		{ glStencilFunc(Func, Ref, Mask); }
+void NGraphics::SetStencilOpFront(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
+void NGraphics::SetStencilFunc(int Func, int Ref, int Mask)			{ glStencilFunc(Func, Ref, Mask); }
 void NGraphics::SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask) { glStencilFuncSeparate(FrontFunc, BackFunc, Ref, Mask); }
 
 void NGraphics::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
 void NGraphics::SetTexture1D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_1D); }
 void NGraphics::SetTexture2D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_2D); }
 void NGraphics::SetTexture3D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_3D); }
-void NGraphics::SetTextureCube(bool b)							{ g_pfnSetState[b](GL_TEXTURE_CUBE_MAP_ARB); }
-void NGraphics::SetTextureRect(bool b)							{ g_pfnSetState[b](GL_TEXTURE_RECTANGLE_ARB); }
+void NGraphics::SetTextureCube(bool b)								{ g_pfnSetState[b](GL_TEXTURE_CUBE_MAP_ARB); }
+void NGraphics::SetTextureRect(bool b)								{ g_pfnSetState[b](GL_TEXTURE_RECTANGLE_ARB); }
 
 void NGraphics::PushStates()										{ glPushAttrib(GL_ALL_ATTRIB_BITS); }
-void NGraphics::PopStates()										{ glPopAttrib(); }
+void NGraphics::PopStates()											{ glPopAttrib(); }
 
 void NGraphics::EnableBlend(int s, int d)							{ glEnable(GL_BLEND); glBlendFunc(s, d); }
-void NGraphics::DisableBlend()									{ glDisable(GL_BLEND); }
+void NGraphics::DisableBlend()										{ glDisable(GL_BLEND); }
 
-void NGraphics::SetPointSize(fp32 Size)							{ glPointSize(Size); }
-void NGraphics::SetLineWidth(fp32 Size)							{ glLineWidth(Size); }
+void NGraphics::SetPointSize(fp32 Size)								{ glPointSize(Size); }
+void NGraphics::SetLineWidth(fp32 Size)								{ glLineWidth(Size); }
 void NGraphics::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
 
 void NGraphics::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
-void NGraphics::DisablePolygonOffset()							{ glDisable(GL_POLYGON_OFFSET_FILL); }
+void NGraphics::DisablePolygonOffset()								{ glDisable(GL_POLYGON_OFFSET_FILL); }
 
 void NGraphics::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, GetContext()->GetHeight()-y1, x1-x0, y1-y0); }
 void NGraphics::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
@@ -707,6 +707,62 @@ void NGraphics::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
 void NGraphics::EnableLineStipple(int Factor, uint16 Pattern)		{ glEnable(GL_LINE_STIPPLE); glLineStipple(Factor, Pattern); }
 void NGraphics::DisableLineStipple()								{ glDisable(GL_LINE_STIPPLE); }
 
-void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)	{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
-int  NGraphics::EndSelection()									{ glPopName(); return glRenderMode(GL_RENDER); }
-void NGraphics::LoadName(int n)									{ glLoadName(n); }
+void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)		{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
+int  NGraphics::EndSelection()										{ glPopName(); return glRenderMode(GL_RENDER); }
+void NGraphics::LoadName(int n)										{ glLoadName(n); }
+
+// ----------------------------------------------------------------
+// Name:		DrawVertexArray
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride)
+{
+	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
+	glDrawArrays(Primitive, 0, VertexCount);
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawIndexedVertexArray
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride)
+{
+	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
+	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetVertexAttributeHandle
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::NGraphics::GetVertexAttributeHandle(int Program, const char *pName)
+{
+	return glGetAttribLocation(Program, pName);
+}
+
+// ----------------------------------------------------------------
+// Name:		EnableVertexAttribArray
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::EnableVertexAttribArray(int Id)
+{
+	glEnableVertexAttribArray(Id);
+}
+
+// ----------------------------------------------------------------
+// Name:		DisableVertexAttribArray
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::DisableVertexAttribArray(int Id)
+{
+	glDisableVertexAttribArray(Id);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetVertexAttribArray
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride /*= 0*/)
+{
+	glVertexAttribPointer(Id, Size, GL_FLOAT, GL_FALSE, Stride, pAttribArray);
+}

@@ -20,8 +20,6 @@ namespace NFramework
 	class TVector3
 	{
 	public:
-		T x,y,z;
-
 						TVector3()																	{ x = y = z = 0; }
 		explicit		TVector3(T a)																{ x = a; y = a; z = a; }
 						TVector3(const TVector3 &a)           										{ x = a.x; y = a.y; z = a.z; }
@@ -38,6 +36,9 @@ namespace NFramework
 		TVector3		operator - ()														const	{ return TVector3(-x, -y, -z); }
 		TVector3		operator + (const TVector3 &a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
 		TVector3		operator - (const TVector3 &a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
+
+		T&				operator [] (int i)															{ Assert(i >= 0 && i < 3); return *(&x + i);  }
+		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 3); return *(&x + i);  }
 
 		// Friends
 		friend TVector3 operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
@@ -77,6 +78,9 @@ namespace NFramework
 		{
 			return TVector3(Clamp(x, a, b), Clamp(y, a, b), Clamp(z, a, b));
 		}
+
+	public:
+		T x,y,z;
 	};
 
 }

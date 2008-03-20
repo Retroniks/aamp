@@ -35,9 +35,9 @@ namespace NFramework
 		void			GetFormatFromFilename(const char *pFilename);
 
 	private:
-		int				m_Hash;
 		int				m_Size;
-		char			m_Format[8];
+		int				m_Hash;
+		char			m_Format[16];
 		void*			m_pHandle;
 	};
 

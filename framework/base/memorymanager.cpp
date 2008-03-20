@@ -38,7 +38,7 @@ namespace
 	const int 		GUARD_SIZE			= 2;
 
 	MemoryBlock*	g_pFirst			= 0x0;
-	CMutex		g_MemSpinlock;
+	int				g_MemMutex;
 }
 
 // ----------------------------------------------------------------
@@ -111,7 +111,7 @@ static bool ValidateBlock(MemoryBlock *pBlock)
 // ----------------------------------------------------------------
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
-	SCOPE_SPINLOCK(g_MemSpinlock);
+	SCOPE_MUTEX(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -156,7 +156,7 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	SCOPE_SPINLOCK(g_MemSpinlock);
+	SCOPE_MUTEX(g_MemMutex);
 
 	MemoryBlock *pBlock = (MemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -216,6 +216,7 @@ void operator delete []	(void *pPtr)
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::Initialize()
 {
+	g_MemMutex = NFramework::CreateMutex();
 }
 
 // ----------------------------------------------------------------
@@ -224,6 +225,7 @@ void NFramework::NMemoryManager::Initialize()
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::Finalize()
 {
+	NFramework::DestroyMutex(g_MemMutex);
 }
 
 // ----------------------------------------------------------------
@@ -232,7 +234,7 @@ void NFramework::NMemoryManager::Finalize()
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize)
 {
-	SCOPE_SPINLOCK(g_MemSpinlock);
+	SCOPE_MUTEX(g_MemMutex);
 
 	rAllocations = 0;
 	rHeapSize = 0;
@@ -253,7 +255,7 @@ void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize
 // ----------------------------------------------------------------
 int NFramework::NMemoryManager::DumpMemoryBlocks()
 {
-	SCOPE_SPINLOCK(g_MemSpinlock);
+	SCOPE_MUTEX(g_MemMutex);
 
 	CLog::Write("Memory Manager: Dumping allocated memory...\n");
 
@@ -281,7 +283,7 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 // ----------------------------------------------------------------
 bool NFramework::NMemoryManager::ValidateMemoryBlocks()
 {
-	SCOPE_SPINLOCK(g_MemSpinlock);
+	SCOPE_MUTEX(g_MemMutex);
 
 	MemoryBlock *pCurrentBlock = g_pFirst;
 

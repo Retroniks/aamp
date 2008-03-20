@@ -7,9 +7,9 @@
 #ifndef FRAMEWORK_SHADER
 #define FRAMEWORK_SHADER
 
+#include <framework/base/map.h>
 #include <framework/base/string.h>
 #include <framework/base/staticstring.h>
-#include <framework/base/hashmap.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
@@ -29,12 +29,12 @@ namespace NFramework
 		CShaderParameter() { }
 		CShaderParameter(int Location) : m_Location(Location) { }
 
-		void operator =(int);
-		void operator =(fp32);
-		void operator =(const vec2 &);
-		void operator =(const vec3 &);
-		void operator =(const mat3 &);
-		void operator =(const mat4 &);
+		void operator = (int);
+		void operator = (fp32);
+		void operator = (const vec2 &);
+		void operator = (const vec3 &);
+		void operator = (const mat3 &);
+		void operator = (const mat4 &);
 		// ...
 
 	private:
@@ -68,21 +68,23 @@ namespace NFramework
 
 		void				SetDefine(const char *pName, const char *pValue = "");
 		CShaderParameter&	RegisterParameter(const char *pName);
-		CShaderParameter&	operator[](const char *pParam);
+		//CShaderParameter&	operator[](const char *pParam);
+
+		int					GetVertexAttributeHandle(const char *pName);
 
 		bool				IsReady() const { return m_Ready; }
 
 	private:
 		void				ReadFile(CInputStream &, const CString &, CString &, CString &, int InitialSection = SECTION_COMMON);
 
-		bool				CompileShader(uintr);
+		bool				CompileShader(int);
 		bool				LinkProgram();
 
 		bool				m_Ready;
-		uintr				m_hProgram;
+		int					m_hProgram;
 
 		TVector<CString>	m_Defines;
-		THashMap<const char*, CShaderParameter> m_Params;
+		TMap<const char*, CShaderParameter> m_Params;
 	};
 }
 

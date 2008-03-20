@@ -14,7 +14,7 @@ namespace
 	const int BufferSize = 2048;
 	char Buffer[BufferSize];
 
-	NFramework::CMutex g_LogSpinlock;
+	NFramework::CMutex g_LogMutex;
 	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
 }
 
@@ -24,7 +24,7 @@ namespace
 // ----------------------------------------------------------------
 void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 {
-	SCOPE_SPINLOCK(g_LogSpinlock);
+	SCOPE_MUTEX(g_LogMutex);
 	g_Loggers.InsertLast(pLogger);
 }
 
@@ -34,7 +34,7 @@ void NFramework::CLog::Attach(CLog::CLogger *pLogger)
 // ----------------------------------------------------------------
 void NFramework::CLog::Detach(CLog::CLogger *pLogger)
 {
-	SCOPE_SPINLOCK(g_LogSpinlock);
+	SCOPE_MUTEX(g_LogMutex);
 	g_Loggers.EraseElement(pLogger);
 }
 
@@ -53,7 +53,7 @@ void NFramework::CLog::Write(const CString &String)
 // ----------------------------------------------------------------
 void NFramework::CLog::Write(const char *pFormat, ...)
 {
-	SCOPE_SPINLOCK(g_LogSpinlock);
+	SCOPE_MUTEX(g_LogMutex);
 
 	StringFormatPtr(Buffer, &pFormat);
 

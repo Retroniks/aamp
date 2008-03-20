@@ -43,6 +43,9 @@ namespace NFramework
 		TVector4		operator + (const TVector4 &a)										const	{ return TVector4(x + a.x, y + a.y, z + a.z, w + a.w); }
 		TVector4		operator - (const TVector4 &a)										const	{ return TVector4(x - a.x, y - a.y, z - a.z, w - a.w); }
 
+		T&				operator [] (int i)															{ Assert(i >= 0 && i < 4); return *(&x + i);  }
+		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 4); return *(&x + i);  }
+
 		// Friends
 		friend TVector4 operator * (const TVector4 &a, const T &b)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
 		friend TVector4 operator * (const T &b, const TVector4 &a)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }

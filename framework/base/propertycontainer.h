@@ -43,6 +43,7 @@ namespace NFramework
 		enum EValueType
 		{
 			T_UNASSIGNED,
+			T_BOOL,
 			T_INT32,
 			T_FLOAT32,
 			T_VEC2,
@@ -60,6 +61,7 @@ namespace NFramework
 
 		void				Clear();
 
+		void				SetValue(bool Value);
 		void				SetValue(int32 Value);
 		void				SetValue(fp32 Value);
 		void				SetValue(const vec2 &Value);
@@ -69,6 +71,7 @@ namespace NFramework
 		void				SetValue(const CString &Value);
 		bool				SetValue(EValueType, const CString &);
 
+		bool				GetValue(bool &rValue) const;
 		bool 				GetValue(int32 &rValue) const;
 		bool 				GetValue(fp32 &rValue) const;
 		bool				GetValue(vec2 &rValue) const;
@@ -89,6 +92,7 @@ namespace NFramework
 
 		union
 		{
+			bool			m_BoolValue;
 			int32			m_IntValue;
 			fp32			m_FloatValue;
 			char*			m_pStringValue;

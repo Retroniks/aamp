@@ -36,30 +36,33 @@ namespace NFramework
 	{
 	public:
 		CMutex();
+		CMutex(int Mutex);
+		CMutex(const CMutex &);
 		~CMutex();
 
-		void Lock();
-		void Unlock();
+		void	Lock();
+		void	Unlock();
+		int		GetMutexId() const { return m_Mutex; }
 
 	private:
-		CMutex(const CMutex &) {}
 		void operator = (const CMutex &) {}
 
 	private:
-		int m_Mutex;
+		int		m_Mutex;
+		bool	m_Owner;
 	};
 
 	class CScopeMutex
 	{
 	public:
-		CScopeMutex(CMutex &rSpinlock) : m_rSpinlock(rSpinlock)	{ m_rSpinlock.Lock(); }
-		~CScopeMutex()												{ m_rSpinlock.Unlock(); }
+		CScopeMutex(CMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
+		~CScopeMutex()								{ m_Mutex.Unlock(); }
 
 	private:
-		CMutex& m_rSpinlock;
+		CMutex m_Mutex;
 	};
 
-	#define SCOPE_SPINLOCK(x) CScopeMutex ScopeSpinlock(x)
+	#define SCOPE_MUTEX(x) CScopeMutex ScopeMutex(x)
 }
 
 #endif

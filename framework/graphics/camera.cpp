@@ -4,8 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cmath>
+#include <framework/base/libc.h>
 #include <framework/math/math.h>
+#include <framework/input/inputkit.h>
 #include "graphics.h"
 #include "camera.h"
 
@@ -126,16 +127,16 @@ void CCamera::Displace(const vec3 &Velocity)
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::Update()
+void CCamera::Update(NInputKit::CMouseController Mouse)
 {
-	int DeltaX = 0;//CInputKit::GetInstance().GetMouse().GetMovementX();
-	int DeltaY = 0;//CInputKit::GetInstance().GetMouse().GetMovementY();
+	int DeltaX = Mouse.GetMovementX();
+	int DeltaY = Mouse.GetMovementY();
 
 	if (DeltaX == 0 && DeltaY == 0)
 		return;
 
-	m_HAngle += 0.001f * DeltaX;
-	m_VAngle -= 0.001f * DeltaY;
+	m_HAngle += 0.002f * DeltaX;
+	m_VAngle -= 0.002f * DeltaY;
 	m_VAngle = Clamp(m_VAngle, -PI / 2.0f + 0.01f, PI / 2.0f - 0.01f);
 
 	if (m_HAngle > 2.0f * PI)
@@ -143,10 +144,10 @@ void CCamera::Update()
 	else if (m_VAngle < 0)
 		m_HAngle += 2.0f * PI;
 
-	fp32 CosYaw		= cos(m_HAngle);
-	fp32 SinYaw		= sin(m_HAngle);
-	fp32 SinPitch	= sin(m_VAngle);
-	fp32 CosPitch	= cos(m_VAngle);
+	fp32 CosYaw		= Cos(m_HAngle);
+	fp32 SinYaw		= Sin(m_HAngle);
+	fp32 SinPitch	= Sin(m_VAngle);
+	fp32 CosPitch	= Cos(m_VAngle);
 
 	m_View.x = CosYaw * CosPitch;
 	m_View.y = SinPitch;
@@ -163,7 +164,7 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	vec3 x = z.Cross(m_Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
-	fp32 tanfov = tan(DegToRad(m_FOV) * 0.5f);
+	fp32 tanfov = Tan(DegToRad(m_FOV) * 0.5f);
 
 	fp32 NearPlaneHeight = tanfov * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;

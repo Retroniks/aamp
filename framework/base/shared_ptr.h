@@ -253,7 +253,7 @@ namespace NFramework
 
 			if (m_pRefCount)
 			{
-				Assert(m_pRefCount->m_UseCount > 0)
+				Assert(m_pRefCount->m_UseCount > 0);
 				m_pRefCount->m_WeakCount++;
 			}
 

@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_TEXTURE
 #define FRAMEWORK_TEXTURE
 
-#include <framework/base/nocopy.h>
 #include <framework/base/vector.h>
+#include <framework/base/resource.h>
 
 namespace NFramework
 {
@@ -18,7 +18,7 @@ namespace NFramework
 	//
 	// Texture Interface
 	//
-	class ITexture : CNonCopyable
+	class ITexture : public CResource
 	{
 	public:
 		virtual ~ITexture() { }

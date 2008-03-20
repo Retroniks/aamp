@@ -21,9 +21,9 @@ namespace NFramework
 		{
 			FLAG_FULLSCREEN							= 1,
 
-			BUFFER_COLOR							= 0x4000,
-			BUFFER_DEPTH							= 0x0100,
-			BUFFER_STENCIL							= 0x0400,
+			CLEAR_COLOR								= 0x4000,
+			CLEAR_DEPTH								= 0x0100,
+			CLEAR_STENCIL							= 0x0400,
 
 			MATRIXMODE_TEXTURE						= 0x1702,
 			MATRIXMODE_PROJECTION					= 0x1701,
@@ -62,6 +62,19 @@ namespace NFramework
 			SRC_ALPHA_SATURATE						= 0x0308,
 		};
 
+		enum EPrimitive
+		{
+			PRIMITIVE_POINTS				= 0x0000,	// From gl.h
+			PRIMITIVE_LINES					= 0x0001,	// From gl.h
+			PRIMITIVE_LINELOOP				= 0x0002,	// From gl.h
+			PRIMITIVE_LINESTRIP				= 0x0003,	// From gl.h
+			PRIMITIVE_TRIANGLES				= 0x0004,	// From gl.h
+			PRIMITIVE_TRIANGLESTRIP			= 0x0005,	// From gl.h
+			PRIMITIVE_TRIANGLEFAN			= 0x0006,	// From gl.h
+			PRIMITIVE_QUADS					= 0x0007,	// From gl.h
+			PRIMITIVE_QUADSTRIP				= 0x0008,	// From gl.h
+		};
+
 		class CContext
 		{
 		public:
@@ -93,9 +106,18 @@ namespace NFramework
 		CContext*	GetContext();
 
 		bool		CheckExtension(const char *pName);
-		void		ClearBuffers(int);
+		void		Clear(int);
 		void		Finish();
 		void		Flush();
+
+		// Vertex Arrays
+		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
+		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
+
+		int			GetVertexAttributeHandle(int Program, const char *pName);
+		void		EnableVertexAttribArray(int Id);
+		void		DisableVertexAttribArray(int Id);
+		void		SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride = 0);
 
 		// Matrices
 		void		EditMatrixMode(int);
@@ -148,7 +170,7 @@ namespace NFramework
 
 		void		SetAlphaTest(bool);
 		void		SetAlphaFunc(int Func, fp32 Ref);
-		void		SetCullFace(bool);
+		void		SetBackfaceCulling(bool);
 		void		SetCullBackFace(bool); // Front or Back
 		void		SetDepthTest(bool);
 		void		SetDepthMask(bool);

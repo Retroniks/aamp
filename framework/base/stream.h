@@ -7,14 +7,14 @@
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
 
-#include "staticstring.h"
-#include "nocopy.h"
 #include "endian.h"
+#include "nocopy.h"
+#include "staticstring.h"
 
 namespace NFramework
 {
 	// Input Stream
-	class CInputStream : CNonCopyable
+	class CInputStream : CNoCopy
 	{
 	public:
 		enum ESeekOrigin
@@ -70,7 +70,7 @@ namespace NFramework
 	};
 
 	// Output Stream
-	class COutputStream : CNonCopyable
+	class COutputStream : CNoCopy
 	{
 	public:
 		virtual ~COutputStream() { }

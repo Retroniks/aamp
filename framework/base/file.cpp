@@ -23,7 +23,7 @@ NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
 // Name:		CFileReader
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CFileReader::CFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0)
+NFramework::CFileReader::CFileReader(const char *pFilename) : m_Size(0), m_Hash(0), m_pHandle(0x0)
 {
 	m_Format[0] = 0;
 
@@ -115,7 +115,8 @@ bool NFramework::CFileReader::IsReady() const
 bool NFramework::CFileReader::IsEOF() const
 {
 	Assert(IsReady());
-	return feof((FILE*)m_pHandle) != 0;
+	//return feof((FILE*)m_pHandle) != 0;
+	return GetPosition() >= m_Size;
 }
 
 // ----------------------------------------------------------------
