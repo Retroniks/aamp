@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_VERTEXARRAY
 #define FRAMEWORK_VERTEXARRAY
 
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 
 namespace NFramework
 {
@@ -109,7 +109,7 @@ namespace NFramework
 		uint8					m_VertexComponents; // 2, 3, 4
 		const uint16*			m_pIndexArray;
 		const fp32*				m_pVertexArray;
-		TVector<CAttribute*>	m_Attributes;
+		TArray<CAttribute*>		m_Attributes;
 	};
 }
 

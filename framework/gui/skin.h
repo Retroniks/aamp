@@ -49,8 +49,8 @@ namespace NFramework
 		uint8					m_TileHOffset;
 		uint8					m_TileVOffset;
 
-		TVector<CComponent>		m_SubComponents;
-		TVector<int16>			m_Params;
+		TArray<CComponent>		m_SubComponents;
+		TArray<int16>			m_Params;
 	};
 
 	//
@@ -104,7 +104,7 @@ namespace NFramework
 
 		CImage						m_MouseCursorImage;
 		CPropertyContainer			m_ComnponentsContainer;
-		TVector<CSkinComponent*>	m_Components;
+		TArray<CSkinComponent*>	m_Components;
 	};
 }
 

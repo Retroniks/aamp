@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_AUDIO_SAMPLE
 #define FRAMEWORK_AUDIO_SAMPLE
 
-#include <framework/base/staticvector.h>
 #include <framework/audio/audiokit.h>
 
 namespace NFramework

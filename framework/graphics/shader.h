@@ -8,6 +8,7 @@
 #define FRAMEWORK_SHADER
 
 #include <framework/base/map.h>
+#include <framework/base/array.h>
 #include <framework/base/string.h>
 #include <framework/base/staticstring.h>
 #include <framework/math/vector2.h>
@@ -83,7 +84,7 @@ namespace NFramework
 		bool				m_Ready;
 		int					m_hProgram;
 
-		TVector<CString>	m_Defines;
+		TArray<CString>	m_Defines;
 		TMap<const char*, CShaderParameter> m_Params;
 	};
 }

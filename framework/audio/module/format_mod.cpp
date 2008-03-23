@@ -178,7 +178,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	int NumNotes = rPattern.m_Length * NumChannels;
 
 	CModule::CNote Note;
-	TVector<CModule::CNote> Notes;
+	TArray<CModule::CNote> Notes;
 
 	for (int i = 0; i < NumNotes; i++)
 	{

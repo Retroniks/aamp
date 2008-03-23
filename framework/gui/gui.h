@@ -104,7 +104,7 @@ namespace NFramework
 
 			CWeakComponentPtr		m_Parent;
 			CWeakComponentPtr		m_WeakThis;
-			TVector<CSharedComponentPtr> m_ChildComponenets;
+			TArray<CSharedComponentPtr> m_ChildComponenets;
 		};
 
 		class CRoot : public CComponent
@@ -151,7 +151,7 @@ namespace NFramework
 
 		ivec2						m_MouseDelta;
 		ivec2						m_MousePosition;
-		TVector<CSharedComponentPtr> m_Components;
+		TArray<CSharedComponentPtr> m_Components;
 
 		NInputKit::CMouseController	m_Mouse;
 	};

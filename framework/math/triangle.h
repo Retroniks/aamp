@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_TRIANGLE
 #define FRAMEWORK_MATH_TRIANGLE
 
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 #include "plane.h"
 
 namespace NFramework
@@ -24,7 +24,7 @@ namespace NFramework
 		CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 
 		void			Rebuild();
-		bool			Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVector<vec3> &rNegConvexPoly) const;
+		bool			Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const;
 
 		// Overlapping tests
 		bool			OverlapsPoint(const vec3 &Point) const;

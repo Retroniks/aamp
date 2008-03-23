@@ -7,7 +7,6 @@
 
 
 #include "list.h"
-#include "vector.h"
 #include "memory.h"
 #include "huffman.h"
 

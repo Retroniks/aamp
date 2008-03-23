@@ -15,7 +15,7 @@ namespace
 	char Buffer[BufferSize];
 
 	NFramework::CMutex g_LogMutex;
-	NFramework::TVector<NFramework::CLog::CLogger*> g_Loggers;
+	NFramework::TArray<NFramework::CLog::CLogger*> g_Loggers;
 }
 
 // ----------------------------------------------------------------

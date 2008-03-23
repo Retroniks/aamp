@@ -108,7 +108,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 // Name:		LoadMTMPattern
 // Description: None
 // ----------------------------------------------------------------
-static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TStaticVector<MTMTrack>& Tracks, int NumChannels)
+static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -117,7 +117,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 		rStream.ReadLE(aTracks[j]);
 
 	CModule::CNote Note;
-	TVector<CModule::CNote> Notes;
+	TArray<CModule::CNote> Notes;
 
 	for (int j = 0; j < 64; j++)
 	{
@@ -205,7 +205,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
-	TStaticVector<MTMTrack> Tracks(h.NumTracks + 1);
+	TFixedArray<MTMTrack> Tracks(h.NumTracks + 1);
 	MemFill(&Tracks[0], 0, sizeof (MTMTrack)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetLength(); i++)

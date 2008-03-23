@@ -187,7 +187,7 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 // Name:		Split
 // Description: None
 // ----------------------------------------------------------------
-bool CTriangle::Split(const CPlane &Plane, TVector<vec3> &rPosConvexPoly, TVector<vec3> &rNegConvexPoly) const
+bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const
 {
 	int Classification = Plane.ClassifyTriangle(*this);
 

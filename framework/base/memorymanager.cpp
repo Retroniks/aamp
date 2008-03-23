@@ -10,7 +10,7 @@
 #include "log.h"
 #include "system.h"
 
-#ifdef CONF_DEBUG
+#ifdef ENABLE_MEMORY_MANAGER
 
 #undef new
 #undef delete

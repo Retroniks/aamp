@@ -8,7 +8,7 @@
 #define FRAMEWORK_INPUTKIT
 
 #include <framework/base/base.h>
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 
 namespace NFramework
 {
@@ -88,7 +88,7 @@ namespace NFramework
 			void			AddEvent(int Key, int Char, EFlags Flags);
 
 		protected:
-			TVector<SEvent> m_Events;
+			TArray<SEvent>	m_Events;
 		};
 
 		// Mouse

@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_STRING
 #define FRAMEWORK_STRING
 
-#include "vector.h"
+#include "array.h"
 
 namespace NFramework
 {
@@ -25,6 +25,7 @@ namespace NFramework
 		void			operator = (const CString &);
 		bool			operator == (const CString &) 										const;
 		bool			operator != (const CString &) 										const;
+		bool			operator < (const CString &) 										const;
 		CString			operator + (char)													const;
 		CString			operator + (const CString &)										const;
 		friend CString	operator + (const char *pString1, const CString &String2)					{ return CString(pString1) + String2; }
@@ -33,13 +34,13 @@ namespace NFramework
 		char&			operator [] (int);
 		char			operator [] (int)													const;
 
-		int				GetLength()															const	{ return m_Vector.GetLength()-1; }
-		char&			GetFirst()																	{ return m_Vector.GetFirst(); }
-		char&			GetLast()																	{ return m_Vector[GetLength()-1]; }
-		const char&		GetFirst()															const	{ return m_Vector.GetFirst(); }
-		const char&		GetLast()															const	{ return m_Vector[GetLength()-1]; }
-		const char*		GetPointer()														const	{ return m_Vector.GetPointer(); }
-		char*			GetPointer()																{ return m_Vector.GetPointer(); }
+		int				GetLength()															const	{ return m_Data.GetLength()-1; }
+		char&			GetFirst()																	{ return m_Data.GetFirst(); }
+		char&			GetLast()																	{ return m_Data[GetLength()-1]; }
+		const char&		GetFirst()															const	{ return m_Data.GetFirst(); }
+		const char&		GetLast()															const	{ return m_Data[GetLength()-1]; }
+		const char*		GetPointer()														const	{ return m_Data.GetPointer(); }
+		char*			GetPointer()																{ return m_Data.GetPointer(); }
 		int				GetInt()															const;
 		fp32			GetFloat()															const;
 		bool			GetBool()															const;
@@ -67,7 +68,7 @@ namespace NFramework
 		bool			Replace(const CString &Replace, const CString &With);
 		void			RemoveAll(char Char);
 
-		void			Explode(TVector<CString> &SubStrings, char Seperator = ' ')			const;
+		void			Explode(TArray<CString> &SubStrings, char Seperator = ' ')			const;
 		CString			GetSubString(int Pos, int Len)										const;
 		CString 		GetFirstSubString(char Seperator)									const;
 		CString 		GetLastSubString(char Seperator)									const;
@@ -76,7 +77,7 @@ namespace NFramework
 		CString 		ByteStringToBitString(int32 Bits)									const;
 
 	protected:
-		TVector<char>	m_Vector;
+		TArray<char>	m_Data;
 	};
 }
 

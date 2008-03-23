@@ -4,14 +4,16 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/array.h>
+#include <framework/base/fixedarray.h>
 #include "mixer/mixereffect.h"
 #include "audiokit.h"
 
 namespace NFramework { namespace NAudioKit
 {
 	uint8					g_MixVolume;
-	TStaticVector<int32>	g_MixBuffer;
-	TVector<CMixerChunk*>	g_MixerChunks;
+	TFixedArray<int32>		g_MixBuffer;
+	TArray<CMixerChunk*>	g_MixerChunks;
 	CStreamFormat			g_StreamFormat;
 	CMusicPlayer*			g_pMusicPlayer = 0x0;
 #ifdef ENABLE_DSP_EFFECTS

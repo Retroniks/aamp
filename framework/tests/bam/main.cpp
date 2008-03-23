@@ -1,4 +1,7 @@
+#include <map>
+#include <vector>
 #include <cstdio>
+#include <cstdlib>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/timer.h>
@@ -58,12 +61,12 @@ private:
 	CGui::CSharedComponentPtr m_Window;;
 };
 */
-
+/*
 void Main()
 {
 	NGraphics::CreateContext(800, 600, 32, 24, 8);
 	NGraphics::QuickLoadOrthoProjection();
-	NGraphics::SetCullFace(false);
+	NGraphics::SetBackfaceCulling(false);
 	NGraphics::SetDepthTest(false);
 	NGraphics::SetTextureRect(true);
 	NGraphics::SetAlphaTest(true);
@@ -157,4 +160,106 @@ int main()
 	NMemoryManager::DumpMemoryBlocks();
 
 	return 0;
+}
+*/
+/*
+int TestVector()
+{
+	CTimer Timer;
+	const int Tests = 500000;
+
+	TVector<int> v1;
+	std::vector<int> v2;
+
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+		v1.InsertLast(i);
+	printf("TVector insertion: %f s\n", Timer.GetElapsedTime());
+
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+		v2.push_back(i);
+	printf("std::vector insertion: %f s\n", Timer.GetElapsedTime());
+
+	
+	return v1.GetLength() + v2.size();
+}
+
+int TestMap()
+{
+	CTimer Timer;
+	const int Tests = 10000;
+
+	TMap<int, int> Map;
+	std::map<int, int> StlMap;
+
+	static int Order[Tests];
+
+	for (int i = 0; i < Tests; i++)
+	{
+redo:	int rnd = rand() % Tests;
+
+		for (int j = 0; j < i; j++)
+		{
+			if (Order[j] == rnd)
+				goto redo;
+		}
+
+		Order[i] = rnd;
+	}
+
+
+	// Insertion
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+	{
+		Map[Order[i]] = i;
+		//Vector.InsertLast(buf);
+	}
+	printf("Insertion to TMap: %f s\n", Timer.GetElapsedTime());
+
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+	{
+		StlMap[Order[i]] = i;
+		//StlVector.push_back(buf);
+	}
+	printf("Insertion to std::map: %f s\n", Timer.GetElapsedTime());
+
+	// Look-up
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+	{
+		if (Map[Order[i]] != i)
+			Breakpoint();
+	}
+	printf("Look up in TMap: %f s\n", Timer.GetElapsedTime());
+
+	Timer.Reset();
+	for (int i = 0; i < Tests; i++)
+	{
+		if (StlMap[Order[i]] != i)
+			Breakpoint();
+	}
+	printf("Look up in std::map: %f s\n", Timer.GetElapsedTime());
+
+	return Map.GetSize() + StlMap.size();
+}
+
+int main()
+{
+	int r = TestMap();
+//	int r = TestVector();
+
+	return r;
+}
+*/
+
+int main()
+{
+	CPropertyFile pf;
+	CStringPropertyContainer pc;
+
+	CBufferedFileReader file("file.pf");
+	pf.ReadText(file, pc);
 }

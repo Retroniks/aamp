@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/vector.h>
-#include <framework/base/staticvector.h>
+#include <framework/base/array.h>
+#include <framework/base/fixedarray.h>
 #include "audiokit.h"
 
 namespace NFramework { namespace NAudioKit
@@ -15,8 +15,8 @@ namespace NFramework { namespace NAudioKit
 	class CMixerChunk;
 
 	extern uint8					g_MixVolume;
-	extern TStaticVector<int32>		g_MixBuffer;
-	extern TVector<CMixerChunk*>	g_MixerChunks;
+	extern TFixedArray<int32>		g_MixBuffer;
+	extern TArray<CMixerChunk*>		g_MixerChunks;
 	extern CStreamFormat			g_StreamFormat;
 	extern CMusicPlayer*			g_pMusicPlayer;
 #ifdef ENABLE_DSP_EFFECTS

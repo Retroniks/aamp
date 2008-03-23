@@ -1,33 +1,29 @@
 // ----------------------------------------------------------------
-// File: staticvector.h
+// File: fixedarray.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_STATICVECTOR
-#define FRAMEWORK_STATICVECTOR
+#ifndef FRAMEWORK_FIXEDARRAY
+#define FRAMEWORK_FIXEDARRAY
 
 #include "base.h"
 
 namespace NFramework
 {
-
-	//
-	// Static Array/Vector
-	//
 	template <typename T>
-	class TStaticVector
+	class TFixedArray
 	{
 	public:
 		//
-		TStaticVector()
+		TFixedArray()
 		{
 			m_pData		= 0x0;
 			m_Length	= 0;
 		}
 
 		//
-		explicit TStaticVector(int Length)
+		explicit TFixedArray(int Length)
 		{
 			m_pData		= 0x0;
 			m_Length	= 0;
@@ -36,7 +32,7 @@ namespace NFramework
 		}
 
 		//
-		TStaticVector(const TStaticVector<T> &v)
+		TFixedArray(const TFixedArray<T> &v)
 		{
 			m_Length = v.m_Length;
 
@@ -50,7 +46,7 @@ namespace NFramework
 		}
 
 		//
-		virtual ~TStaticVector()
+		virtual ~TFixedArray()
 		{
 			SafeArrayDelete(m_pData);
 		}
@@ -155,7 +151,7 @@ namespace NFramework
 		}
 
 		//
-		void operator =(const TStaticVector<T> &v)
+		void operator =(const TFixedArray<T> &v)
 		{
 			Clear();
 
@@ -207,7 +203,6 @@ namespace NFramework
 		int32	m_Length;
 		T*		m_pData;
 	};
-
 }
 
 #endif

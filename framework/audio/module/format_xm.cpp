@@ -133,7 +133,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 		int NumNotes = PatternLength * NumChannels;
 
 		CModule::CNote Note;
-		TVector<CModule::CNote> Notes;
+		TArray<CModule::CNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{

@@ -8,7 +8,7 @@
 #define FRAMEWORK_MAP
 
 #include "base.h"
-#include "vector.h"
+#include "array.h"
 
 namespace NFramework
 {
@@ -23,6 +23,7 @@ namespace NFramework
 			CKeyValue() { }
 			CKeyValue(const TKey &Key, const TValue &Value) : m_Key(Key), m_Value(Value) { }
 
+			bool operator <  (const CKeyValue &Other) const { return m_Key < Other.m_Key; }
 			bool operator == (const CKeyValue &Other) const { return m_Key == Other.m_Key; }
 
 			TKey m_Key;
@@ -102,6 +103,15 @@ namespace NFramework
 
 	public:
 		// ----------------------------------------------------------------
+		// Name:		FreeMemory
+		// Description: None
+		// ----------------------------------------------------------------
+		void FreeMemory()
+		{
+			m_Elements.FreeMemory();
+		}
+
+		// ----------------------------------------------------------------
 		// Name:		Clear
 		// Description: None
 		// ----------------------------------------------------------------
@@ -152,9 +162,10 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		CIterator Find(const TKey &Key)
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return CIterator(&m_Elements[i], &m_Elements.GetLast());
+			int i;
+
+			if (BinarySearch(Key, i))
+				return CIterator(&m_Elements[i], &m_Elements.GetLast());
 
 			return CIterator();
 		}
@@ -165,9 +176,10 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		CConstIterator Find(const TKey &Key) const
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return CConstIterator(&m_Elements[i], &m_Elements.GetLast());
+			int i;
+
+			if (BinarySearch(Key, i))
+				return CConstIterator(&m_Elements[i], &m_Elements.GetLast());
 
 			return CConstIterator();
 		}
@@ -193,12 +205,12 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TValue& operator [] (const TKey &Key)
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return m_Elements[i].m_Value;
+			int i;
 
-			m_Elements.InsertLast(CKeyValue(Key, TValue()));
-			return m_Elements.GetLast().m_Value;
+			if (BinarySearch(Key, i))
+				return m_Elements[i].m_Value;
+
+			return Insert(i, CKeyValue(Key, TValue()));
 		}
 
 		// ----------------------------------------------------------------
@@ -207,12 +219,13 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		const TValue& operator [] (const TKey &Key) const
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
-				if (m_Elements[i].m_Key == Key)
-					return m_Elements[i].m_Value;
+			int i;
 
-			m_Elements.InsertLast(CKeyValue(Key, TValue()));
-			return m_Elements.GetLast().m_Value;
+			if (BinarySearch(Key, i))
+				return m_Elements[i].m_Value;
+
+			static TValue DummyValue;
+			return DummyValue;
 		}
 
 		// ----------------------------------------------------------------
@@ -221,11 +234,48 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		int GetSize() const
 		{
-			return m_Elements.GetLength();
+			return m_Elements.GetSize();
 		}
 
 	private:
-		TVector<CKeyValue> m_Elements;
+		// ----------------------------------------------------------------
+		// Name:		Insert
+		// Description: None
+		// ----------------------------------------------------------------
+		TValue& Insert(int Index, const CKeyValue &KeyValue)
+		{
+			m_Elements.InsertByIndex(Index, KeyValue);
+			return m_Elements[Index].m_Value;
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		BinarySearch
+		// Description: None
+		// ----------------------------------------------------------------
+		bool BinarySearch(const TKey &Key, int &rIndex) const
+		{
+			int Size = m_Elements.GetSize();
+			int High = Size;
+			int Low = 0;
+			int Mid;
+
+			while (Low < High)
+			{
+				Mid = (Low + High) / 2;
+				
+				if (m_Elements[Mid].m_Key < Key)
+					Low = Mid + 1;
+				else
+					High = Mid;
+			}
+
+			rIndex = Low;
+
+			return Low < Size && m_Elements[Low].m_Key == Key;
+		}
+
+	private:
+		TArray<CKeyValue> m_Elements;
 	};
 
 }

@@ -8,7 +8,7 @@
 #define FRAMEWORK_RESOURCECONTAINER
 
 #include <framework/base/hash.h>
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 #include <framework/base/shared_ptr.h>
 #include <framework/base/resource.h>
 
@@ -27,7 +27,7 @@ namespace NFramework
 		void	ReleaseAll();
 
 	private:
-		TVector<CSharedResourcePtr> m_Resources;
+		TArray<CSharedResourcePtr> m_Resources;
 	};
 }
 

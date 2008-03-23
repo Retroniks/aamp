@@ -232,7 +232,7 @@ namespace NFramework
 		{
 		public:
 			virtual int32 Length() pure;
-			virtual TVector<CString> CollectItemStrings() pure;
+			virtual TArray<CString> CollectItemStrings() pure;
 		};
 
 		CListView(int x, int y, int w, int h);
@@ -259,7 +259,7 @@ namespace NFramework
 		int16			m_SelectedItem;
 		int16			m_MaxVisibleItems;
 
-		TVector<CString> m_Items;
+		TArray<CString> m_Items;
 		TSharedPtr<CVScrollBar>	m_Scroll;
 	};
 }

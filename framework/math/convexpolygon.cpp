@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/system.h>
-#include <framework/base/staticvector.h>
+#include <framework/base/fixedarray.h>
 #include "convexpolygon.h"
 #include "ray.h"
 
@@ -14,7 +14,7 @@ using namespace NFramework;
 
 namespace
 {
-	bool InsertUnique(TVector<vec3> &v, const vec3& e)
+	bool InsertUnique(TArray<vec3> &v, const vec3& e)
 	{
 		if (v.Find(e) != -1)
 			return false;
@@ -66,8 +66,8 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 	else if (Classification != CPlane::CLASSIFY_CUTS)
 		return false;
 
-	TStaticVector<int> VertexClassification(m_Vertices.GetLength());
-	TVector<vec3> NewVertices;
+	TFixedArray<int> VertexClassification(m_Vertices.GetLength());
+	TArray<vec3> NewVertices;
 	vec3 IntersectionPoint;
 
 	for (int i = 0; i < m_Vertices.GetLength(); i++)
@@ -152,7 +152,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
 		return false;
 
-	TStaticVector<int8> VertexClassification(m_Vertices.GetLength());
+	TFixedArray<int8> VertexClassification(m_Vertices.GetLength());
 
 	for (int i = 0; i < m_Vertices.GetLength(); i++)
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);

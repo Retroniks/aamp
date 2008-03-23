@@ -7,8 +7,6 @@
 #ifndef FRAMEWORK_AUDIO_AUDIOKIT
 #define FRAMEWORK_AUDIO_AUDIOKIT
 
-#include <framework/base/vector.h>
-#include <framework/base/staticvector.h>
 #include "mixer/mixer.h"
 
 namespace NFramework

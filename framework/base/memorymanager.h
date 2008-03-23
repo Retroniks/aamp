@@ -13,7 +13,7 @@ namespace NFramework
 {
 	namespace NMemoryManager
 	{
-#ifdef CONF_DEBUG
+#ifdef ENABLE_MEMORY_MANAGER
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryInfo(int &rAllocations, int &rHeapSize);
@@ -30,7 +30,7 @@ namespace NFramework
 }
 
 
-#ifdef CONF_DEBUG
+#ifdef ENABLE_MEMORY_MANAGER
 	void *operator new		(uint Size, const char *pFile, int Line) throw();
 	void *operator new []	(uint Size, const char *pFile, int Line) throw();
 

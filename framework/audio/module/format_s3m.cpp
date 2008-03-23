@@ -150,7 +150,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	uint8 Row = 0;
 	uint8 Data;
 
-	TVector<CModule::CNote> Notes;
+	TArray<CModule::CNote> Notes;
 
 	while (Row < 64)
 	{
@@ -349,8 +349,8 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	SafeArrayDelete(pOrders);
 
 	// Read parapointers
-	TStaticVector<uint16> InstrumentPointers;
-	TStaticVector<uint16> PatternPointers;
+	TFixedArray<uint16> InstrumentPointers;
+	TFixedArray<uint16> PatternPointers;
 
 	InstrumentPointers.SetLength(NumInstruments);
 	PatternPointers.SetLength(NumPatterns);

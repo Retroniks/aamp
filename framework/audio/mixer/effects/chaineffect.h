@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_CHAINEFFECT
 #define FRAMEWORK_AUDIO_CHAINEFFECT
 
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 #include "../mixereffect.h"
 
 namespace NFramework
@@ -28,7 +28,7 @@ namespace NFramework
 			void	AddEffect(CMixerEffect *);
 
 		private:
-			TVector<CMixerEffect*> m_Effects;
+			TArray<CMixerEffect*> m_Effects;
 		};
 	}
 }

@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_PROPERTYFILE
 #define FRAMEWORK_PROPERTYFILE
 
+#include <framework/base/array.h>
 #include <framework/base/system.h>
-#include <framework/base/vector.h>
 #include <framework/base/string.h>
 #include <framework/base/streamutil.h>
 #include <framework/base/propertycontainer.h>
@@ -69,7 +69,7 @@ namespace NFramework
 		CString TokenString;
 		CString LastIdentifier;
 		CVariant::EValueType LastType;
-		TVector<TPropertyContainer<T>*> ContainerStack;
+		TArray<TPropertyContainer<T>*> ContainerStack;
 		int ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE;
 
 		m_CurrentLine = 0;

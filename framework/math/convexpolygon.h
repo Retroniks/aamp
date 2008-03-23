@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_CONVEXPOLYGON
 #define FRAMEWORK_MATH_CONVEXPOLYGON
 
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 #include "plane.h"
 
 namespace NFramework
@@ -29,7 +29,7 @@ namespace NFramework
 		bool	Clip(const CPlane &Plane);
 		bool	Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon);
 
-		TVector<vec3> m_Vertices;
+		TArray<vec3> m_Vertices;
 	};
 
 }

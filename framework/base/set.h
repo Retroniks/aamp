@@ -8,7 +8,7 @@
 #define FRAMEWORK_SET
 
 #include "base.h"
-#include "vector.h"
+#include "array.h"
 
 namespace NFramework
 {
@@ -23,15 +23,15 @@ namespace NFramework
 		void				DeleteAndClear();
 		void				ArrayDeleteAndClear();
 
-		int					GetLength()							const	{ return m_Vector.GetLength(); }
-		const TVector<T>&	GetAsVector()						const	{ return m_Vector; }
+		int					GetLength()							const	{ return m_Array.GetLength(); }
+		const TArray<T>&	GetArray()							const	{ return m_Array; }
 
-		T&					operator [] (int i)							{ return m_Vector[i]; }
-		const T&			operator [] (int i)					const	{ return m_Vector[i]; }
-		void				operator = (const TSet<T> &Set)				{ m_Vector = Set.m_Vector; }
+		T&					operator [] (int i)							{ return m_Array[i]; }
+		const T&			operator [] (int i)					const	{ return m_Array[i]; }
+		void				operator = (const TSet<T> &Set)				{ m_Array = Set.m_Array; }
 
 	private:
-		TVector<T> m_Vector;
+		TArray<T>			m_Array;
 	};
 
 	// ----------------------------------------------------------------
@@ -41,7 +41,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TSet<T>::Clear()
 	{
-		m_Vector.Clear();
+		m_Array.Clear();
 	}
 
 	// ----------------------------------------------------------------
@@ -51,22 +51,18 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::TSet<T>::Insert(const T &Elem)
 	{
-		if (m_Vector.IsEmpty())
-		{
-			m_Vector.InsertLast(Elem);
-		}
-		else
+		if (!m_Array.IsEmpty())
 		{
 			for (int i = 0; i < GetLength(); i++)
 			{
-				const T &e = m_Vector[i];
-
-				if (m_Vector[i] > Elem)
-					m_Vector.InsertByIndex(i, Elem);
-				else if (e == Elem)
+				if (m_Array[i] > Elem)
+					m_Array.InsertByIndex(i, Elem);
+				else if (m_Array[i] == Elem)
 					return false;
 			}
 		}
+		else
+			m_Array.InsertLast(Elem);
 
 		return true;
 	}
@@ -78,7 +74,7 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::TSet<T>::Erase(const T &Elem)
 	{
-		return m_Vector.EraseElement(Elem);
+		return m_Array.EraseElement(Elem);
 	}
 
 	// ----------------------------------------------------------------
@@ -88,7 +84,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TSet<T>::DeleteAndClear()
 	{
-		m_Vector.DeleteAndClear();
+		m_Array.DeleteAndClear();
 	}
 
 	// ----------------------------------------------------------------
@@ -98,7 +94,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TSet<T>::ArrayDeleteAndClear()
 	{
-		m_Vector.ArrayDeleteAndClear();
+		m_Array.ArrayDeleteAndClear();
 	}
 }
 

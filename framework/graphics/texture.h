@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_TEXTURE
 #define FRAMEWORK_TEXTURE
 
-#include <framework/base/vector.h>
+#include <framework/base/array.h>
 #include <framework/base/resource.h>
 
 namespace NFramework
@@ -138,7 +138,7 @@ namespace NFramework
 	private:
 		fp32			m_Framerate;
 		int				m_CurrentFrame;
-		TVector<const ITexture*> m_Frames;
+		TArray<const ITexture*> m_Frames;
 	};
 }
 
