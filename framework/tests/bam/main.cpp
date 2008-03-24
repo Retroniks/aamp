@@ -1,7 +1,7 @@
-#include <map>
-#include <vector>
+//#include <map>
+//#include <vector>
 #include <cstdio>
-#include <cstdlib>
+//#include <cstdlib>
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/timer.h>
@@ -25,11 +25,9 @@
 #include <framework/gui/gui.h>
 #include <framework/gui/components.h>
 
-#include <framework/system/resourcecontainer.h>
-
 using namespace NFramework;
 
-class CStdOutLogger : public CLog::CLogger
+class CStdOutLogger : public CLog::ILogger
 {
 	void Write(const char *pStr)
 	{
@@ -257,8 +255,10 @@ int main()
 
 int main()
 {
+	CLog::Attach(TSharedPtr<CLog::ILogger>(new CStdOutLogger));
+
 	CPropertyFile pf;
-	CStringPropertyContainer pc;
+	CPropertyContainer pc;
 
 	CBufferedFileReader file("file.pf");
 	pf.ReadText(file, pc);
