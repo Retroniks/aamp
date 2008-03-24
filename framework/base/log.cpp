@@ -9,33 +9,35 @@
 #include "libc.h"
 #include "log.h"
 
+using namespace NFramework;
+
 namespace
 {
 	const int BufferSize = 2048;
 	char Buffer[BufferSize];
 
 	NFramework::CMutex g_LogMutex;
-	NFramework::TArray<NFramework::CLog::CLogger*> g_Loggers;
+	NFramework::TArray< TSharedPtr<CLog::ILogger> > g_Loggers;
 }
 
 // ----------------------------------------------------------------
 // Name:		Attach
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CLog::Attach(CLog::CLogger *pLogger)
+void NFramework::CLog::Attach(const TSharedPtr<ILogger> &Logger)
 {
 	SCOPE_MUTEX(g_LogMutex);
-	g_Loggers.InsertLast(pLogger);
+	g_Loggers.InsertLast(Logger);
 }
 
 // ----------------------------------------------------------------
 // Name:		Detach
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CLog::Detach(CLog::CLogger *pLogger)
+void NFramework::CLog::Detach(const TSharedPtr<ILogger> &Logger)
 {
 	SCOPE_MUTEX(g_LogMutex);
-	g_Loggers.EraseElement(pLogger);
+	g_Loggers.EraseElement(Logger);
 }
 
 // ----------------------------------------------------------------

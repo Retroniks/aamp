@@ -63,7 +63,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 	bool IgnoreTokens = false;
 	bool Quotation = false;
 
-	rString = "";
+	rString.Clear();
 
 	do
 	{
@@ -96,7 +96,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 				Index++;
 		}	
 
-		rString = "";
+		rString.Clear();
 
 		while (Index < Line.GetLength() && (Quotation || (Line[Index] != ' ' && Line[Index] != '\t')))
 		{

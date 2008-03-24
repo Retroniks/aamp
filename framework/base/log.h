@@ -8,6 +8,7 @@
 #define FRAMEWORK_LOG
 
 #include "base.h"
+#include "shared_ptr.h"
 
 namespace NFramework
 {
@@ -17,14 +18,14 @@ namespace NFramework
 	class CLog
 	{
 	public:
-		class CLogger
+		class ILogger
 		{
 		public:
 			virtual void Write(const char *) pure;
 		};
 
-		static void Attach(CLogger *);
-		static void Detach(CLogger *);
+		static void Attach(const TSharedPtr<ILogger> &);
+		static void Detach(const TSharedPtr<ILogger> &);
 		static void Write(const CString &);
 		static void Write(const char *, ...);
 	};
