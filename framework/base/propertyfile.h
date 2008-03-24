@@ -167,7 +167,7 @@ namespace NFramework
 
 		if (ContainerStack.GetLength() > 1)
 		{
-			ReportError("unexpected end of file. too many '{'?");
+			ReportError("unexpected end of file. missing '}'?");
 			return false;
 		}
 
