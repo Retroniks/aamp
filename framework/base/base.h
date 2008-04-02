@@ -25,7 +25,9 @@ typedef unsigned long long int  uint64;
 typedef float					fp32;
 typedef double					fp64;
 
-// Debug
+//
+// Debug utilities
+//
 #ifndef CONF_FINAL
 	void AssertImpl(const char *pStatementString, bool StatementValue);
 	#define Assert(b) AssertImpl(#b, b)
@@ -33,10 +35,9 @@ typedef double					fp64;
 	#define Assert(b)
 #endif
 
+//
 // Common functions
-#define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
-#define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
-
+//
 template<class T1, class T2> inline T1 Min(const T1& rValue1, const T2& rValue2)
 { return (rValue1 < rValue2 ? rValue1 : rValue2); }
 
@@ -46,7 +47,13 @@ template<class T1, class T2> inline T1 Max(const T1& rValue1, const T2& rValue2)
 template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
-// Includes
+#define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
+#define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
+#define TOUCH_CLASS(Class)		extern void Touch_##Class(); class CClassTouch_##Class { public: CClassTouch_##Class() { Touch_##Class(); } }; CClassTouch_##Class g_ClassTouch_##Class;
+
+//
+// Dependencies
+//
 #include "memorymanager.h"
 
 #endif

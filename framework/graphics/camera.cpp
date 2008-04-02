@@ -18,8 +18,8 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CCamera::CCamera()
 {
-	SetUpVector(vec3(0,1,0));
-	SetViewVector(vec3(0,0,-1));
+	SetUpVector(vec3(0, 1, 0));
+	LookAlong(vec3(0, 0, -1));
 
 	SetFOV(90);
 	SetNearClip(1);
@@ -67,10 +67,10 @@ void CCamera::SetPosition(const vec3 &Position)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetViewPoint
+// Name:		LookAt
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::SetViewPoint(const vec3 &Point)
+void CCamera::LookAt(const vec3 &Point)
 {
 	m_View = Point - m_Position;
 	m_View.Normalize();
@@ -91,10 +91,10 @@ void CCamera::SetViewPoint(const vec3 &Point)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetViewVector
+// Name:		LookAlong
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::SetViewVector(const vec3 &View)
+void CCamera::LookAlong(const vec3 &View)
 {
 	m_View = View;
 	m_View.Normalize();
@@ -135,8 +135,8 @@ void CCamera::Update(NInputKit::CMouseController Mouse)
 	if (DeltaX == 0 && DeltaY == 0)
 		return;
 
-	m_HAngle += 0.002f * DeltaX;
-	m_VAngle -= 0.002f * DeltaY;
+	m_HAngle += 0.001f * DeltaX;
+	m_VAngle -= 0.001f * DeltaY;
 	m_VAngle = Clamp(m_VAngle, -PI / 2.0f + 0.01f, PI / 2.0f - 0.01f);
 
 	if (m_HAngle > 2.0f * PI)

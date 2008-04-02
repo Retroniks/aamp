@@ -272,8 +272,17 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void SetLength(int Length)
 		{
-			if (Length > m_NumElements)
-				AddElements(Length - m_NumElements);
+			SetSize(Length);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		SetSize
+		// Description: None
+		// ----------------------------------------------------------------
+		void SetSize(int Size)
+		{
+			if (Size > m_NumElements)
+				AddElements(Size - m_NumElements);
 		}
 
 		// ----------------------------------------------------------------

@@ -9,6 +9,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/resource.h>
+#include <framework/base/shared_ptr.h>
 
 namespace NFramework
 {
@@ -40,6 +41,8 @@ namespace NFramework
 	//
 	class CTexture : public ITexture
 	{
+		DECLARE_RESOURCE_CLASS(CTexture, "textures/");
+
 	public:
 		enum
 		{
@@ -91,7 +94,7 @@ namespace NFramework
 		bool			Create(CInputStream &, bool GenMipmaps = false);
 		bool			Create(const CImage &Image, bool GenMipmaps = false);
 		bool			Create(const class CString &Filename, bool GenMipmaps = false);
-		void			Release();
+		void			Destroy();
 
 		void			SetWrap(int);
 		void			SetFilter(int Min, int Mag);
@@ -106,6 +109,8 @@ namespace NFramework
 		void			BindToUnit(int)	const;
 		int				GetWidth()		const	{ return m_Width; }
 		int				GetHeight()		const	{ return m_Height; }
+
+		static TSharedPtr<CTexture> GetFallbackTexture();
 
 	private:
 		uint			ChooseInternalFormat(const CImage &);

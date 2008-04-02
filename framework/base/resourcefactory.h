@@ -8,6 +8,7 @@
 #define FRAMEWORK_RESOURCEFACTORY
 
 #include <framework/base/map.h>
+#include <framework/base/hash.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
 #include <framework/base/resource.h>
@@ -20,47 +21,41 @@ namespace NFramework
 	// Resource factory
 	class CResourceFactory
 	{
-		class CResourceCreator;
+		class IResourceCreator;
 
 		// Creator struct
 		struct SCreator
 		{
 			SCreator() : m_Format(0), m_pCreator(0x0) { }
-			SCreator(int Format, CResourceCreator *pCreator) : m_Format(Format), m_pCreator(pCreator) { }
+			SCreator(int Format, IResourceCreator *pCreator) : m_Format(Format), m_pCreator(pCreator) { }
 
 			int m_Format;
-			CResourceCreator* m_pCreator;
+			IResourceCreator* m_pCreator;
 		};
 
 	public:
 		// Resource creator
-		class CResourceCreator
+		class IResourceCreator
 		{
 		public:
 			virtual CSharedResourcePtr Create(CInputStream &) pure;
+			virtual int GetResourceClassId() pure;
 		};
 
 		template <typename TRESOURCE, typename TCREATOR>
-		class TResourceCreator : public CResourceCreator
+		class TResourceCreator : public IResourceCreator
 		{
 		public:
-			CSharedResourcePtr Create(CInputStream &Stream)
-			{
-				int Hash = Stream.GetHash();
-				TSharedPtr<TRESOURCE> Resource = TResourceCollection<TRESOURCE>::Get(Hash);
-
-				if (!Resource)
-					Resource = TCREATOR::CreateResource(Stream);
-				if (Resource)
-					TResourceCollection<TRESOURCE>::Add(Hash, Resource);
-
-				return Resource.StaticCast<CResource>();
-			}
+			CSharedResourcePtr Create(CInputStream &Stream);
+			int GetResourceClassId() { return TRESOURCE::GetResourceClassId(); }
 		};
 
 	public:
-		static void AddCreator(const char *pFormat, CResourceCreator *pCreator);
-		static CSharedResourcePtr Create(CInputStream &);
+		template <typename TRESOURCE> 
+		static TSharedPtr<TRESOURCE>	Create(CInputStream &); // Creates a resource from a stream
+		static CSharedResourcePtr		Create(CInputStream &); // Creates a resource from a stream
+
+		static void						AddCreator(const char *pFormat, IResourceCreator *pCreator);
 
 	private:
 		enum
@@ -71,6 +66,53 @@ namespace NFramework
 		static int ms_NumCreators;
 		static SCreator ms_Creators[MAX_RESOURCE_CREATORS];
 	};
+
+	// ----------------------------------------------------------------
+	// Name:		Create
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TRESOURCE>
+	TSharedPtr<TRESOURCE> NFramework::CResourceFactory::Create(CInputStream &Stream)
+	{
+		int Format = GetHash(Stream.GetFormat());
+
+		// Make sure that the formats are the same
+		for (int i = 0; i < ms_NumCreators; i++)
+		{
+			if (ms_Creators[i].m_Format == Format &&
+				ms_Creators[i].m_pCreator->GetResourceClassId() == TRESOURCE::GetResourceClassId())
+			{
+				return ms_Creators[i].m_pCreator->Create(Stream).StaticCast<TRESOURCE>();
+			}
+		}
+
+		return TSharedPtr<TRESOURCE>();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Create
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TRESOURCE, typename TCREATOR>
+	NFramework::CSharedResourcePtr NFramework::CResourceFactory::TResourceCreator<TRESOURCE, TCREATOR>::Create(CInputStream &Stream)
+	{
+		int Hash = Stream.GetHash();
+
+		// Check if this resource already is created
+		TSharedPtr<TRESOURCE> Resource = TResourceCollection<TRESOURCE>::Get(Hash);
+
+		if (!Resource)
+		{
+			Resource = TCREATOR::CreateResource(Stream);
+
+			if (Resource)
+				TResourceCollection<TRESOURCE>::Add(Hash, Resource);
+		}
+
+		return Resource.StaticCast<CResource>();
+	}
+
+
 
 	// Contains Weak references to all created resources of a specific type
 	template <typename T>
@@ -143,14 +185,21 @@ namespace NFramework
 	}
 }
 
-// Some Magic macros
-#define REGISTER_RESOURCE_CLASS(Class) template <> NFramework::TMap< int, NFramework::TWeakPtr<Class> > NFramework::TResourceCollection<Class>::ms_Resources
+#define DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
+	public: \
+	typedef ResourceClass ResourceType; \
+	static const char* GetResourceFormat() { return Format; } \
+	static TSharedPtr<ResourceClass> CreateResource(CInputStream &);
 
-#define REGISTER_RESOURCE_CREATOR(Resource, Creator) \
+#define DEFINE_RESOURCE_CLASS(Class) \
+	template <> NFramework::TMap< int, NFramework::TWeakPtr<Class> > NFramework::TResourceCollection<Class>::ms_Resources
+
+#define REGISTER_RESOURCE_CREATOR(Creator) \
 	struct SResourceCreator_##Creator { \
 		SResourceCreator_##Creator() {  \
-			NFramework::CResourceFactory::AddCreator(Creator::GetResourceFormat(), new NFramework::CResourceFactory::TResourceCreator<Resource, Creator>()); \
+			NFramework::CResourceFactory::AddCreator(Creator::GetResourceFormat(), new NFramework::CResourceFactory::TResourceCreator<Creator::ResourceType, Creator>()); \
 		} \
-	} ResourceCreator_##Creator;
+	} ResourceCreator_##Creator; \
+	void Touch_##Creator() { Creator *pTouched = 0x0; }
 
 #endif

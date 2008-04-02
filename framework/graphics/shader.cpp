@@ -7,6 +7,7 @@
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/string.h>
+#include <framework/base/filepath.h>
 #include <framework/base/ramstream.h>
 #include <framework/base/streamutil.h>
 #include <framework/math/mat3.h>
@@ -95,13 +96,14 @@ CShader::CShader()
 // ----------------------------------------------------------------
 CShader::~CShader()
 {
+	Destroy();
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Name:		Destroy
 // Description: None
 // ----------------------------------------------------------------
-void CShader::Finalize()
+void CShader::Destroy()
 {
 	glDeleteObjectARB(m_hProgram);
 
@@ -152,6 +154,8 @@ bool CShader::CompileShader(int hShader)
 
 		CLog::Write("Shader compilation error: %s\n", pLog);
 		SafeArrayDelete(pLog);
+
+		Breakpoint();
 	}
 
 	NGraphics::CheckError();
@@ -181,6 +185,8 @@ bool CShader::LinkProgram()
 
 		CLog::Write("Shader link error: %s\n", pLog);
 		SafeArrayDelete(pLog);
+
+		Breakpoint();
 	}
 
 	NGraphics::CheckError();
@@ -211,7 +217,9 @@ bool CShader::CompileCode(const CStaticString &Code)
 		FragmentShader += Define;
 	}
 
-	ReadFile(CRAMInputStream(Code.GetPointer(), Code.GetLength()), "", VertexShader, FragmentShader);
+	CFilePath Path;
+
+	ReadFile(CRAMInputStream(Code.GetPointer(), Code.GetLength()), Path, VertexShader, FragmentShader);
 
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
@@ -276,7 +284,7 @@ bool CShader::CompileFile(const CStaticString &Filename)
 
 	CString VertexShader;
 	CString FragmentShader;
-	CString Path = CString(Filename.GetPointer()).GetFilePath();;
+	CFilePath Path = Filename;
 
 	// Create program object if not created
 	if (m_hProgram == 0)
@@ -365,7 +373,7 @@ bool CShader::Link()
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void CShader::ReadFile(CInputStream &Stream, const CString &Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
+void CShader::ReadFile(CInputStream &Stream, CFilePath Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
 {
 	CString Line;
 	int32 CurrentSection = InitialSection;
@@ -383,12 +391,13 @@ void CShader::ReadFile(CInputStream &Stream, const CString &Path, CString &rVert
 			CString Filename = Line;
 			Filename.Replace("#include ", "");
 			Filename.RemoveAll('"');
-			Filename = Path + Filename;
+
+			Path.Concat(Filename);
 
 			// Read file
 			CFileReader FileStream;
 
-			if (!FileStream.Open(Filename.GetPointer()))
+			if (!FileStream.Open(CString(Path).GetPointer()))
 			{
 				CLog::Write("  warning: include file '%s' not found.\n", Filename.GetPointer());
 				continue;

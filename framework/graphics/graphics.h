@@ -103,7 +103,7 @@ namespace NFramework
 		};
 
 		bool		CreateContext(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		CContext*	GetContext();
+		CContext&	GetContext();
 
 		bool		CheckExtension(const char *pName);
 		void		Clear(int);

@@ -1,0 +1,146 @@
+// ----------------------------------------------------------------
+// File: filepath.cpp
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#include "filepath.h"
+
+// ----------------------------------------------------------------
+// Name:		CFilePath
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFilePath::CFilePath(const CString &Path)
+{
+	m_Path = Path;
+
+	for (int i = 0; i < Path.GetLength(); i++)
+	{
+		if (m_Path[i] == '\\')
+			m_Path[i] = '/';
+	}
+
+	//m_Path.Replace("./", "");
+}
+
+// ----------------------------------------------------------------
+// Name:		~CFilePath
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFilePath::~CFilePath()
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		Concat
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::Concat(const CFilePath &Path)
+{
+	if (Path.BeginsWithSlash())
+	{
+		if (EndsWithSlash())
+			m_Path.EraseLast();
+	}
+	else
+	{
+		if (!EndsWithSlash())
+			m_Path += '/';
+	}
+
+	m_Path += Path;
+}
+
+// ----------------------------------------------------------------
+// Name:		StripPath
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::StripPath()
+{
+	int i = m_Path.FindFromEnd('/');
+
+	if (i != -1)
+		m_Path = CString(m_Path.GetPointer() + i + 1);
+
+	i = m_Path.FindFromEnd('\\');
+
+	if (i != -1)
+		m_Path = CString(m_Path.GetPointer() + i + 1);
+}
+
+// ----------------------------------------------------------------
+// Name:		StripExtension
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::StripExtension()
+{
+	int i = m_Path.FindFromEnd('.');
+
+	if (i >= 0)
+	{
+		while (m_Path.GetLength() > i)
+			m_Path.EraseLast();
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		SetExtension
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::SetExtension(const CString &Ext)
+{
+	if (EndsWithSlash())
+		return;
+
+	StripExtension();
+
+	m_Path += Ext;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFilename
+// Description: None
+// ----------------------------------------------------------------
+CString NFramework::CFilePath::GetFilename() const
+{
+	if (m_Path.IsEmpty())
+		return "";
+
+	int i0 = m_Path.FindFromEnd('/');
+	int i1 = m_Path.FindFromEnd('.');
+
+	if (i0 == -1)
+		i0 = 0;
+	if (i1 == -1)
+		i1 = m_Path.GetLength() - 1;
+
+	return m_Path.GetSubString(i0, i1);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetExtension
+// Description: None
+// ----------------------------------------------------------------
+CString NFramework::CFilePath::GetExtension() const
+{
+	int i = m_Path.FindFromEnd('.');
+
+	if (i == -1)
+		return "";
+
+	return CString(m_Path.GetPointer() + i);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetPathToFile
+// Description: None
+// ----------------------------------------------------------------
+CString NFramework::CFilePath::GetPathToFile() const
+{
+	int i = m_Path.FindFromEnd('/');
+
+	if (i == -1)
+		return "";
+
+	return m_Path.GetSubString(0, i+1);
+}

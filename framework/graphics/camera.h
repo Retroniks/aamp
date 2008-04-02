@@ -30,13 +30,12 @@ namespace NFramework
 		void			ApplyTransform() const;
 		void			ApplyProjection() const;
 
+		void			LookAt(const vec3 &);
+		void			LookAlong(const vec3 &);
 		void			Displace(const vec3 &);
 		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
-		void			SetViewPoint(const vec3 &);
-		void			SetViewVector(const vec3 &);
-
 		void			SetUpVector(const vec3 &v)								{ m_Up = v; }
 		void			SetFOV(fp32 v)											{ m_FOV = v; }
 		void			SetFarClip(fp32 v)										{ m_FarClip = v; }

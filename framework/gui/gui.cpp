@@ -153,7 +153,7 @@ bool CGui::Initialize(CSkin &rSkin)
 
 	m_pSkin = &rSkin;
 	m_pMouseCursor = m_pSkin->GetComponent("mousecursor");
-	m_MousePosition = ivec2(NGraphics::GetContext()->GetWidth() / 2, NGraphics::GetContext()->GetHeight() / 2);
+	m_MousePosition = ivec2(NGraphics::GetContext().GetWidth() / 2, NGraphics::GetContext().GetHeight() / 2);
 
 	Enable();
 
@@ -377,8 +377,8 @@ void CGui::SpawnMessageBox(const char *pText, const char *pCaption)
 {
 	int w = 300;
 	int h = 100;
-	int x = (NGraphics::GetContext()->GetWidth() - w) / 2;
-	int y = (NGraphics::GetContext()->GetHeight() - h) / 2;
+	int x = (NGraphics::GetContext().GetWidth() - w) / 2;
+	int y = (NGraphics::GetContext().GetHeight() - h) / 2;
 
 	CSharedComponentPtr Window(new CWindow(pCaption, x, y, w, h));
 	CSharedComponentPtr OkButton(new CButton("Cancel", w - 65, h - 30, 50));

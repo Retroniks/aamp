@@ -6,14 +6,17 @@
 
 #include <glew/glew.h>
 
-#include <framework/base/system.h>
 #include <framework/base/file.h>
+#include <framework/base/system.h>
 #include <framework/base/string.h>
+#include <framework/base/resourcefactory.h>
 #include "graphics.h"
 #include "texture.h"
 #include "image.h"
 
 using namespace NFramework;
+
+DEFINE_RESOURCE_CLASS(CTexture);
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -33,7 +36,7 @@ CTexture::CTexture()
 // ----------------------------------------------------------------
 CTexture::~CTexture()
 {
-//	Release();
+	Destroy();
 }
 
 // ----------------------------------------------------------------
@@ -143,9 +146,12 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 // ----------------------------------------------------------------
 void CTexture::Create()
 {
-	Release();
+	Destroy();
 	glGenTextures(1, &m_hTexture);
 	Bind();
+
+	SetWrap(WRAP_REPEAT);
+	SetFilter(FILTER_LINEAR, CTexture::FILTER_LINEAR);
 
 	NGraphics::CheckError();
 }
@@ -223,7 +229,7 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // Name:		Release
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::Release()
+void CTexture::Destroy()
 {
 	NGraphics::CheckError();
 
@@ -252,7 +258,6 @@ void CTexture::BindToUnit(int Unit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(m_Target, m_hTexture);
-	glActiveTextureARB(GL_TEXTURE0);
 }
 
 // ----------------------------------------------------------------
@@ -394,4 +399,25 @@ void CTexture::CopyTo(int x, int y, int w, int h)
 	Bind();
 
 	glCopyTexImage2D(m_Target, 0, GL_RGBA8, x, y, w, h, 0);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFallbackTexture
+// Description: None
+// ----------------------------------------------------------------
+TSharedPtr<CTexture> CTexture::GetFallbackTexture()
+{
+	static TSharedPtr<CTexture> Texture;
+
+	if (!Texture)
+	{
+		int Pixel = 0xFFFF8080;
+		int Data[4] = { Pixel, Pixel, Pixel, Pixel };
+
+		Texture = TSharedPtr<CTexture>(new CTexture);
+		Texture->Create();
+		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, CTexture::FORMAT_RGBA8);
+	}
+
+	return Texture;
 }

@@ -7,7 +7,8 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
-#include "hash.h"
+#include <framework/base/hash.h>
+#include <framework/base/string.h>
 #include "file.h"
 
 // ----------------------------------------------------------------
@@ -31,6 +32,17 @@ NFramework::CFileReader::CFileReader(const char *pFilename) : m_Size(0), m_Hash(
 }
 
 // ----------------------------------------------------------------
+// Name:		CFileReader
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFileReader::CFileReader(const CString &Filename) : m_Size(0), m_Hash(0), m_pHandle(0x0)
+{
+	m_Format[0] = 0;
+
+	Open(Filename);
+}
+
+// ----------------------------------------------------------------
 // Name:		~CFileReader
 // Description: None
 // ----------------------------------------------------------------
@@ -46,6 +58,7 @@ NFramework::CFileReader::~CFileReader()
 bool NFramework::CFileReader::Open(const char *pFilename)
 {
 	Close();
+	GetFormatFromFilename(pFilename);
 
 	m_Hash = NFramework::GetHash(pFilename); // Should be in lower case!
 	m_pHandle = fopen(pFilename, "rb");
@@ -57,9 +70,16 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	m_Size = ftell((FILE*)m_pHandle);
 	fseek((FILE*)m_pHandle, 0, SEEK_SET);
 
-	GetFormatFromFilename(pFilename);
-
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Open
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileReader::Open(const CString &Filename)
+{
+	return Open(Filename.GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -200,12 +220,30 @@ NFramework::CBufferedFileReader::CBufferedFileReader(const char *pFilename) : CB
 }
 
 // ----------------------------------------------------------------
+// Name:		CBufferedFileReader
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CBufferedFileReader::CBufferedFileReader(const CString &Filename) : CBufferedInputStream(m_File)
+{
+	Open(Filename);
+}
+
+// ----------------------------------------------------------------
 // Name:		Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CBufferedFileReader::Open(const char *pFilename)
 {
 	return m_File.Open(pFilename);
+}
+
+// ----------------------------------------------------------------
+// Name:		Open
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CBufferedFileReader::Open(const CString &Filename)
+{
+	return Open(Filename.GetPointer());
 }
 
 // ----------------------------------------------------------------

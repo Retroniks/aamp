@@ -11,15 +11,19 @@
 
 namespace NFramework
 {
+	class CString;
+
 	// File Input Stream
 	class CFileReader : public CInputStream
 	{
 	public:
 		CFileReader();
 		CFileReader(const char *pFilename);
+		CFileReader(const CString &Filename);
 		~CFileReader();
 
 		bool			Open(const char *pFilename);
+		bool			Open(const CString &Filename);
 		int				Read(void *pDest, int NumBytes);
 		void			Seek(ESeekOrigin, int Offset);
 		void			Close();
@@ -46,8 +50,10 @@ namespace NFramework
 	{
 	public:
 		CBufferedFileReader(const char *pFilename);
+		CBufferedFileReader(const CString &Filename);
 
 		bool			Open(const char *pFilename);
+		bool			Open(const CString &Filename);
 		void			Close();
 
 	private:

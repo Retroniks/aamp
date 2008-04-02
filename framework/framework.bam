@@ -1,5 +1,5 @@
 ---- settings -------------------------
-enable_batching = true
+local enable_batching = true
 
 ---- local funcions -------------------
 local function concat_table(a, b)
@@ -43,17 +43,17 @@ local function Batch(batch_file, input)
 end
 
 ---- initialize -----------------------
-glfw_platform 	= "win32"
-libpaths		= { }
-includepaths 	= {	Path(".."),
-					Path("external/"),
-					Path("external/glfw/lib"),
-					Path("external/glfw/lib/" .. glfw_platform),
-					Path("external/portaudio"),
-					Path("external/portaudio/common"),
-					Path("external/portaudio/os/unix") }
+local glfw_platform = "win32"
+local libpaths		= { }
+local includepaths 	= {	Path(".."),
+						Path("external/"),
+						Path("external/glfw/lib"),
+						Path("external/glfw/lib/" .. glfw_platform),
+						Path("external/portaudio"),
+						Path("external/portaudio/common"),
+						Path("external/portaudio/os/unix") }
 
-subprojects = {}
+local subprojects = {}
 subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp")), {}, {} )
 subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
 subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
@@ -72,8 +72,7 @@ function Build(conf, projects)
 
 	for i in projects do
 		local subproj = subprojects[projects[i]]
-
-		source = concat_table(source, subproj[1])
+		local source = concat_table(source, subproj[1])
 		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
 		conf.linker.libs = concat_table(conf.linker.libs, subproj[3])
 	end
@@ -98,6 +97,9 @@ end
 
 function CreateBasicConf()
 	local conf = NewSettings()
+	local endian_define
+	local compiler_define
+	local platform_define
 
 	-- defines
 	if arch == "ppc" then

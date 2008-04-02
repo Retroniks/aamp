@@ -11,6 +11,8 @@
 
 namespace NFramework
 {
+	class CStaticString;
+
 	//
 	// String
 	//
@@ -20,6 +22,7 @@ namespace NFramework
 		CString();
 		CString(const char *pString);
 		CString(const CString &String);
+		CString(const CStaticString &String);
 		~CString();
 
 		void			operator = (const CString &);
@@ -55,12 +58,6 @@ namespace NFramework
 		const CString&	Format(const char *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
-
-		bool			HasFileExt()														const;
-		CString			GetFileExt()														const;
-		CString			GetFilePath()														const;
-		void			RemoveFileExt();
-		void			RemoveFilePath();
 
 		int				Find(char Char)														const;
 		int				Find(const CString &String)											const;

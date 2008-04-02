@@ -110,9 +110,9 @@ bool NGraphics::CreateContext(int Width, int Height, int ColorBits, int DepthBit
 // Name:		GetContext
 // Description: None
 // ----------------------------------------------------------------
-CContext* NGraphics::GetContext()
+CContext& NGraphics::GetContext()
 {
-	return &g_Context;
+	return g_Context;
 }
 
 // ----------------------------------------------------------------
@@ -317,7 +317,7 @@ void NGraphics::GetProjectionMatrix(fp32 *pMatrix)
 // ----------------------------------------------------------------
 void NGraphics::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
-	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext()->GetAspect());
+	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspect());
 }
 
 // ----------------------------------------------------------------
@@ -335,7 +335,7 @@ void NGraphics::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip,
 // ----------------------------------------------------------------
 void NGraphics::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
-	MultInfPerspectiveProjection(FOV, NearClip, GetContext()->GetInvAspect());
+	MultInfPerspectiveProjection(FOV, NearClip, GetContext().GetInvAspect());
 }
 
 // ----------------------------------------------------------------
@@ -371,7 +371,7 @@ void NGraphics::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 Far
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext()->GetAspect());
+	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspect());
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -407,7 +407,7 @@ void NGraphics::QuickLoadOrthoProjection()
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultOrthoProjection(0, GetContext()->GetWidth(), GetContext()->GetHeight(), 0);
+	MultOrthoProjection(0, GetContext().GetWidth(), GetContext().GetHeight(), 0);
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -653,7 +653,7 @@ void NGraphics::PopTransform()										{ glPopMatrix(); }
 void NGraphics::PopProjection()										{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
 
 void NGraphics::SetViewport(int x, int y, int w, int h)				{ glViewport(x, y, w, h); }
-void NGraphics::RestoreViewport()									{ glViewport(0, 0, GetContext()->GetWidth(), GetContext()->GetHeight()); }
+void NGraphics::RestoreViewport()									{ glViewport(0, 0, GetContext().GetWidth(), GetContext().GetHeight()); }
 
 void NGraphics::SetColor(const vec3 &v)								{ glColor3f(v.x, v.y, v.z); }
 void NGraphics::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
@@ -701,7 +701,7 @@ void NGraphics::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK
 void NGraphics::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
 void NGraphics::DisablePolygonOffset()								{ glDisable(GL_POLYGON_OFFSET_FILL); }
 
-void NGraphics::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, GetContext()->GetHeight()-y1, x1-x0, y1-y0); }
+void NGraphics::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, GetContext().GetHeight()-y1, x1-x0, y1-y0); }
 void NGraphics::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
 
 void NGraphics::EnableLineStipple(int Factor, uint16 Pattern)		{ glEnable(GL_LINE_STIPPLE); glLineStipple(Factor, Pattern); }
@@ -746,6 +746,9 @@ int NFramework::NGraphics::GetVertexAttributeHandle(int Program, const char *pNa
 // ----------------------------------------------------------------
 void NFramework::NGraphics::EnableVertexAttribArray(int Id)
 {
+	if (Id == -1)
+		return;
+
 	glEnableVertexAttribArray(Id);
 }
 
@@ -755,6 +758,9 @@ void NFramework::NGraphics::EnableVertexAttribArray(int Id)
 // ----------------------------------------------------------------
 void NFramework::NGraphics::DisableVertexAttribArray(int Id)
 {
+	if (Id == -1)
+		return;
+
 	glDisableVertexAttribArray(Id);
 }
 
@@ -764,5 +770,8 @@ void NFramework::NGraphics::DisableVertexAttribArray(int Id)
 // ----------------------------------------------------------------
 void NFramework::NGraphics::SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride /*= 0*/)
 {
+	if (Id == -1)
+		return;
+
 	glVertexAttribPointer(Id, Size, GL_FLOAT, GL_FALSE, Stride, pAttribArray);
 }

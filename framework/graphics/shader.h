@@ -10,7 +10,6 @@
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 #include <framework/base/string.h>
-#include <framework/base/staticstring.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
@@ -19,7 +18,9 @@ class mat4;
 
 namespace NFramework
 {
+	class CFilePath;
 	class CInputStream;
+	class CStaticString;
 
 	//
 	// Shader Parameter
@@ -58,7 +59,7 @@ namespace NFramework
 		CShader();
 		~CShader();
 
-		void				Finalize();
+		void				Destroy();
 
 		void				Bind();
 		static void			Release();
@@ -76,7 +77,7 @@ namespace NFramework
 		bool				IsReady() const { return m_Ready; }
 
 	private:
-		void				ReadFile(CInputStream &, const CString &, CString &, CString &, int InitialSection = SECTION_COMMON);
+		void				ReadFile(CInputStream &, CFilePath, CString &, CString &, int InitialSection = SECTION_COMMON);
 
 		bool				CompileShader(int);
 		bool				LinkProgram();

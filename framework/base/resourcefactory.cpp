@@ -14,7 +14,7 @@ NFramework::CResourceFactory::SCreator NFramework::CResourceFactory::ms_Creators
 // Name:		AddCreator
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CResourceFactory::AddCreator(const char *pFormat, CResourceCreator *pCreator)
+void NFramework::CResourceFactory::AddCreator(const char *pFormat, IResourceCreator *pCreator)
 {
 	Assert(ms_NumCreators < MAX_RESOURCE_CREATORS);
 	ms_Creators[ms_NumCreators++] = SCreator(GetHash(pFormat), pCreator);

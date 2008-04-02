@@ -4,8 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "libc.h"
-#include "memory.h"
+#include <framework/base/libc.h>
+#include <framework/base/memory.h>
+#include <framework/base/staticstring.h>
 #include "string.h"
 
 using namespace NFramework;
@@ -27,6 +28,15 @@ CString::CString(const char *pString)
 CString::CString(const CString &String)
 {
 	m_Data = String.m_Data;
+}
+
+// ----------------------------------------------------------------
+// Name:		CString
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CString::CString(const CStaticString &String)
+{
+
 }
 
 //
@@ -195,63 +205,6 @@ void CString::Trim()
 		EraseLast();
 }
 
-//
-bool CString::HasFileExt() const
-{
-	return FindFromEnd('.') > FindFromEnd('/');
-}
-
-//
-CString CString::GetFileExt() const
-{
-	int Pos = FindFromEnd('.');
-
-	if (Pos == -1)
-		return "";
-
-	return CString(GetPointer() + Pos);
-}
-
-//
-CString CString::GetFilePath() const
-{
-	int Pos = FindFromEnd('/');
-
-	if (Pos == -1)
-		return "";
-
-	return GetSubString(0, Pos+1);
-}
-
-//
-void CString::RemoveFileExt()
-{
-	int Pos = FindFromEnd('.');
-
-	if (Pos == -1)
-		return;
-
-	while (GetLength() > Pos)
-		EraseLast();
-}
-
-//
-void CString::RemoveFilePath()
-{
-	// /
-	int Pos = FindFromEnd('/');
-
-	if (Pos != -1)
-		*this = CString(GetPointer() + Pos + 1);
-
-	// \ 
-	Pos = FindFromEnd('\\');
-
-	if (Pos != -1)
-		*this = CString(GetPointer() + Pos + 1);
-}
-
-//
 int CString::Find(char Char) const
 {
 	for (int i = 0; i < GetLength(); i++)
@@ -295,22 +248,29 @@ int CString::Find(const CString &String) const
 //
 bool CString::Replace(const CString &Replace, const CString &With)
 {
-	int Pos = Find(Replace);
+	bool Replaced = false;
 
-	if (Pos == -1)
-		return false;
+	for (;;)
+	{
+		int Pos = Find(Replace);
 
-	m_Data.EraseLast();
+		if (Pos == -1)
+			return Replaced;
 
-	for (int i = 0; i < Replace.GetLength(); i++)
-		m_Data.EraseByIndex(Pos);
+		m_Data.EraseLast();
 
-	for (int i = 0; i < With.GetLength(); i++)
-		m_Data.InsertByIndex(Pos++, With[i]);
+		for (int i = 0; i < Replace.GetLength(); i++)
+			m_Data.EraseByIndex(Pos);
 
-	m_Data.InsertLast(0);
+		for (int i = 0; i < With.GetLength(); i++)
+			m_Data.InsertByIndex(Pos++, With[i]);
 
-	return true;
+		m_Data.InsertLast(0);
+
+		Replaced = true;
+	}
+
+	return Replaced;
 }
 
 //
