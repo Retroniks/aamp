@@ -40,6 +40,9 @@ namespace NFramework
 			bool							IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
 			bool							IsPlaying()											const	{ return m_Playing; }
 			int								GetBPM()											const	{ return m_BPM; }
+			int								GetCurrentRow()										const	{ return m_CurrentRow; }
+			int								GetCurrentPosition()								const	{ return m_CurrentPosition; }
+			int								GetCurrentPatternLength()							const	{ return m_pModule->m_pPatterns[m_CurrentPattern].m_Length; }
 
 		private:
 			void							AllocateTracks();
@@ -65,7 +68,7 @@ namespace NFramework
 			uint8							m_GlobalVolume;			// 0 - 64
 			int16							m_CurrentRow;			// Pattern Row
 			int16							m_CurrentPattern;		// Current Pattern
-			int16							m_SongPosition;			// Current Position in m_PatternOrders
+			int16							m_CurrentPosition;		// Current Position in m_PatternOrders
 
 			// Pattern Effects
 			int8							m_PatternEffect;

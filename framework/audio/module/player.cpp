@@ -127,7 +127,7 @@ void CModulePlayer::Start(CModule &rModule, bool Looped)
 		m_Tick = 0;
 		m_CurrentRow = 0;
 		m_CurrentPattern = m_pModule->m_PatternOrders[0];
-		m_SongPosition = 0;
+		m_CurrentPosition = 0;
 		m_PatternDelay = 0;
 
 		AllocateInternalChannels();
@@ -183,15 +183,15 @@ void CModulePlayer::JumpToNextPattern()
 	// End of song?
 	int LastPosition = m_pModule->m_NumOrders;
 
-	if (++m_SongPosition >= LastPosition)
+	if (++m_CurrentPosition >= LastPosition)
 	{
-		m_SongPosition = m_pModule->m_RestartPosition;
+		m_CurrentPosition = m_pModule->m_RestartPosition;
 
 		if (!m_Looped)
 			Stop();
 	}
 
-	m_CurrentPattern = m_pModule->m_PatternOrders[m_SongPosition];
+	m_CurrentPattern = m_pModule->m_PatternOrders[m_CurrentPosition];
 	m_CurrentRow = 0;
 
 	if (m_CurrentPattern >= m_pModule->m_NumPatterns)
@@ -264,15 +264,15 @@ void CModulePlayer::ProcessRow()
 			if (m_PatternEffectParam < m_pModule->m_NumOrders)
 			{
 				m_CurrentRow = 0;
-				m_SongPosition = m_PatternEffectParam;
-				m_CurrentPattern = m_pModule->m_PatternOrders[m_SongPosition];
+				m_CurrentPosition = m_PatternEffectParam;
+				m_CurrentPattern = m_pModule->m_PatternOrders[m_CurrentPosition];
 			}
 			break;
 
 		case PATTERNEFFECT_BREAK:
 			if (IsLastPattern())
 			{
-				m_SongPosition = 0;
+				m_CurrentPosition = 0;
 				m_CurrentPattern = m_pModule->m_PatternOrders[0];
 			}
 			else
@@ -307,5 +307,5 @@ void CModulePlayer::ProcessEffects()
 // ----------------------------------------------------------------
 bool CModulePlayer::IsLastPattern() const
 {
-	return m_SongPosition == m_pModule->m_NumOrders - 1;
+	return m_CurrentPosition == m_pModule->m_NumOrders - 1;
 }

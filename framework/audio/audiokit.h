@@ -45,7 +45,7 @@ namespace NFramework
 		const CStreamFormat&	GetFormat();
 		int						GetFramesFromTime(int ms);
 		int						GetFramesFromTime(fp32 ms);
-		int						GetNumVoices();
+		int						GetNumPlayingVoices();
 
 		void					MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames);
 	}

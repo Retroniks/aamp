@@ -128,10 +128,10 @@ int NFramework::NAudioKit::GetFramesFromTime(fp32 ms)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetNumVoices
+// Name:		GetNumPlayingVoices
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NAudioKit::GetNumVoices()
+int NFramework::NAudioKit::GetNumPlayingVoices()
 {
 	int n = 0;
 
