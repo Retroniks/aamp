@@ -28,11 +28,11 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 	// Create Sin Table
 	m_SinTableIndex = 0;
 	m_SinTableLength = NAudioKit::GetFramesFromTime(Rate);
-	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by PI/2 in stereo mode
+	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
 	m_pSinTable = new uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * Abs(Sin(2 * PI * i / m_SinTableLength)));
+		m_pSinTable[i] = uint8(255 * Abs(Sin(2 * Pi * i / m_SinTableLength)));
 
 	// Allocate
 	m_BufferSize = NAudioKit::GetFramesFromTime(MaxDelay);
@@ -42,7 +42,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);;
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 	}
 	else
 	{

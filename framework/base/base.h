@@ -8,7 +8,9 @@
 #define FRAMEWORK_BASE
 
 #define pure					= 0
-#define PI						3.14159265f
+
+// Global constants
+const float	Pi					= 3.14159265f;
 
 // Types
 typedef signed char             int8;

@@ -9,10 +9,18 @@
 
 using namespace NFramework;
 
+// ----------------------------------------------------------------
+// Name:		mat4
+// Description: None
+// ----------------------------------------------------------------
 mat4::mat4()
 {
 }
 
+// ----------------------------------------------------------------
+// Name:		mat4
+// Description: None
+// ----------------------------------------------------------------
 mat4::mat4(const fp32 *pMatrix)
 {
 	int i = 0;
@@ -22,12 +30,20 @@ mat4::mat4(const fp32 *pMatrix)
 			k[y][x] = pMatrix[i++];
 }
 
+// ----------------------------------------------------------------
+// Name:		mat4
+// Description: None
+// ----------------------------------------------------------------
 mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
 	LoadEuler(AngleX, AngleY, AngleZ);
 }
 
 
+// ----------------------------------------------------------------
+// Name:		mat4
+// Description: None
+// ----------------------------------------------------------------
 mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 {
 	SetXAxis(X);
@@ -35,24 +51,22 @@ mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 	SetZAxis(Z);
 }
 
-mat4::mat4(const mat3 &m)
-{
-	for (int y = 0; y < 3; y++)
-		for (int x = 0; x < 3; x++)
-			k[y][x] = m[y][x];
-
-	k[3][0] = k[3][1] = k[3][2] = k[2][3] = k[1][3] = k[0][3] = 0;
-	k[3][3] = 1;
-}
-
-vec3 mat4::operator *(const vec3 &v) const
+// ----------------------------------------------------------------
+// Name:		operator *
+// Description: None
+// ----------------------------------------------------------------
+vec3 mat4::operator * (const vec3 &v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
 				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
 				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
 }
 
-vec4 mat4::operator *(const vec4 &v) const
+// ----------------------------------------------------------------
+// Name:		operator *
+// Description: None
+// ----------------------------------------------------------------
+vec4 mat4::operator * (const vec4 &v) const
 {
 	return vec4(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
 				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
@@ -60,14 +74,22 @@ vec4 mat4::operator *(const vec4 &v) const
 				v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
 }
 
-vec3 operator *(const vec3 &v, const mat4 &m)
+// ----------------------------------------------------------------
+// Name:		operator *
+// Description: None
+// ----------------------------------------------------------------
+vec3 operator * (const vec3 &v, const mat4 &m)
 {
 	return vec3(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
 				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
 				v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
 }
 
-vec4 operator *(const vec4 &v, const mat4 &m)
+// ----------------------------------------------------------------
+// Name:		operator *
+// Description: None
+// ----------------------------------------------------------------
+vec4 operator * (const vec4 &v, const mat4 &m)
 {
 	return vec4(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
 				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
@@ -75,7 +97,11 @@ vec4 operator *(const vec4 &v, const mat4 &m)
 				v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
 }
 
-mat4 mat4::operator *(const mat4 &m) const
+// ----------------------------------------------------------------
+// Name:		operator *
+// Description: None
+// ----------------------------------------------------------------
+mat4 mat4::operator * (const mat4 &m) const
 {
 	mat4 Result;
 
@@ -91,45 +117,70 @@ mat4 mat4::operator *(const mat4 &m) const
 	return Result;
 }
 
-void mat4::operator *=(const mat4 &m)
+// ----------------------------------------------------------------
+// Name:		operator *=
+// Description: None
+// ----------------------------------------------------------------
+void mat4::operator *= (const mat4 &m)
 {
 	*this = *this * m;
 }
 
-fp32* mat4::operator [](int i)
+// ----------------------------------------------------------------
+// Name:		operator []
+// Description: None
+// ----------------------------------------------------------------
+fp32* mat4::operator [] (int i)
 {
 	return k[i];
 }
 
-const fp32* mat4::operator [](int i) const
+// ----------------------------------------------------------------
+// Name:		operator []
+// Description: None
+// ----------------------------------------------------------------
+const fp32* mat4::operator [] (int i) const
 {
 	return k[i];
 }
 
-void mat4::SetUpper3x3(const mat3 &mat3x3)
+// ----------------------------------------------------------------
+// Name:		Multiply3x3
+// Description: None
+// ----------------------------------------------------------------
+vec3 mat4::Multiply3x3(const vec3 &v)
 {
-	for (int y = 0; y < 3; y++)
-		for (int x = 0; x < 3; x++)
-			k[x][y] = mat3x3[x][y];
+	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
+				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
+				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+
 }
 
-mat3 mat4::GetUpper3x3() const
+// ----------------------------------------------------------------
+// Name:		Multiply3x3Transpose
+// Description: None
+// ----------------------------------------------------------------
+vec3 mat4::Multiply3x3Transpose(const vec3 &v)
 {
-	mat3 m;
-
-	for (int y = 0; y < 3; y++)
-		for (int x = 0; x < 3; x++)
-			m[x][y] = k[x][y];
-
-	return m;
+	return vec3(v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
+				v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
+				v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadZero
+// Description: None
+// ----------------------------------------------------------------
 const mat4& mat4::LoadZero()
 {
 	MemFill(k, 0, sizeof(k));
 	return *this;
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadIdentity
+// Description: None
+// ----------------------------------------------------------------
 const mat4& mat4::LoadIdentity()
 {
 	k[0][1] = k[0][2] = k[0][3] = 0;
@@ -141,6 +192,10 @@ const mat4& mat4::LoadIdentity()
 	return *this;
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadEuler
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
 	LoadRotateX(AngleX);
@@ -148,18 +203,30 @@ void mat4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 	RotateZ(AngleZ);
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadTranslate
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadTranslate(fp32 x, fp32 y, fp32 z)
 {
 	LoadIdentity();
 	SetTranslation(vec3(x, y, z));
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadTranslate
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadTranslate(const vec3 &v)
 {
 	LoadIdentity();
 	SetTranslation(v);
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadScale
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
 {
 	LoadIdentity();
@@ -169,6 +236,10 @@ void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
 	k[2][2] = z;
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadRotateX
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadRotateX(fp32 Angle)
 {
 	fp32 sina = (fp32)Sin(Angle);
@@ -180,6 +251,10 @@ void mat4::LoadRotateX(fp32 Angle)
 	k[1][2] = sina; k[2][2] = cosa;
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadRotateY
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadRotateY(fp32 Angle)
 {
 	fp32 sina = (fp32)Sin(Angle);
@@ -191,6 +266,10 @@ void mat4::LoadRotateY(fp32 Angle)
 	k[2][0] = sina; k[2][2] = cosa;
 }
 
+// ----------------------------------------------------------------
+// Name:		LoadRotateZ
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LoadRotateZ(fp32 Angle)
 {
 	fp32 sina = (fp32)Sin(Angle);
@@ -202,6 +281,10 @@ void mat4::LoadRotateZ(fp32 Angle)
 	k[0][1] = sina; k[1][1] = cosa;
 }
 
+// ----------------------------------------------------------------
+// Name:		Translate
+// Description: None
+// ----------------------------------------------------------------
 void mat4::Translate(fp32 x, fp32 y, fp32 z)
 {
 	mat4 m;
@@ -210,6 +293,10 @@ void mat4::Translate(fp32 x, fp32 y, fp32 z)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		Translate
+// Description: None
+// ----------------------------------------------------------------
 void mat4::Translate(const vec3 &v)
 {
 	mat4 m;
@@ -218,6 +305,10 @@ void mat4::Translate(const vec3 &v)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		Scale
+// Description: None
+// ----------------------------------------------------------------
 void mat4::Scale(fp32 x, fp32 y, fp32 z)
 {
 	mat4 m;
@@ -226,6 +317,10 @@ void mat4::Scale(fp32 x, fp32 y, fp32 z)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		RotateX
+// Description: None
+// ----------------------------------------------------------------
 void mat4::RotateX(fp32 Angle)
 {
 	mat4 m;
@@ -234,6 +329,10 @@ void mat4::RotateX(fp32 Angle)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		RotateY
+// Description: None
+// ----------------------------------------------------------------
 void mat4::RotateY(fp32 Angle)
 {
 	mat4 m;
@@ -242,6 +341,10 @@ void mat4::RotateY(fp32 Angle)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		RotateZ
+// Description: None
+// ----------------------------------------------------------------
 void mat4::RotateZ(fp32 Angle)
 {
 	mat4 m;
@@ -250,6 +353,10 @@ void mat4::RotateZ(fp32 Angle)
 	*this = *this * m;
 }
 
+// ----------------------------------------------------------------
+// Name:		GetTranspose
+// Description: None
+// ----------------------------------------------------------------
 mat4 mat4::GetTranspose() const
 {
 	mat4 Result;
@@ -261,6 +368,10 @@ mat4 mat4::GetTranspose() const
 	return Result;
 }
 
+// ----------------------------------------------------------------
+// Name:		GetOrthogonalInverse
+// Description: None
+// ----------------------------------------------------------------
 mat4 mat4::GetOrthogonalInverse() const
 {
 	mat4 Inverse;
@@ -276,27 +387,37 @@ mat4 mat4::GetOrthogonalInverse() const
     return Inverse;
 }
 
+// ----------------------------------------------------------------
+// Name:		LookAt
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
-	mat3 M;
-	vec3 z = View;
+	vec3 z = -View;
 	vec3 x = z.Cross(Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
 	LoadIdentity();
-	M.SetXAxis(x);
-	M.SetYAxis(y);
-	M.SetZAxis(-z);
-	SetUpper3x3(M.GetTranspose());
+	SetRow(0, x);
+	SetRow(1, y);
+	SetRow(2, z);
 }
 
+// ----------------------------------------------------------------
+// Name:		LookAt
+// Description: None
+// ----------------------------------------------------------------
 void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 {
 	LookAt(View, Up);
 	Translate(-Position);
 }
 
-void mat4::LoadOrthoProjection( fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax )
+// ----------------------------------------------------------------
+// Name:		LoadOrthoProjection
+// Description: None
+// ----------------------------------------------------------------
+void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
 	MemFill(k, 0, sizeof(k));
 

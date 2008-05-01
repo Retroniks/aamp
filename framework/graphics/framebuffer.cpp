@@ -62,7 +62,7 @@ bool CFramebuffer::CheckStatus()
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::Create(int Target, int Width, int Height)
+bool CFramebuffer::Create(int Width, int Height)
 {
 	m_Width = Width;
 	m_Height = Height;
@@ -78,7 +78,7 @@ bool CFramebuffer::Create(int Target, int Width, int Height)
 // Name:		AddColorTexture
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int Wrap)
+bool CFramebuffer::AddColorTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap)
 {
 	int i = -1;
 	for (int j = 0; j < MAX_COLOR_TEXTURES; j++)
@@ -100,6 +100,10 @@ bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, Wrap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinFilter);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagFilter);
+
+	if (MinFilter == FILTER_NEAREST_MIPMAP ||  MinFilter == FILTER_LINEAR_MIPMAP)
+		glGenerateMipmapEXT(GL_TEXTURE_2D);
+
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT+i, GL_TEXTURE_2D, m_hColorTextures[i], 0);
 
@@ -115,7 +119,7 @@ bool CFramebuffer::AddColorTexture(int Format, int MinFilter, int MagFilter, int
 // Name:		AddDepthTexture
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int Wrap)
+bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap)
 {
 	if (m_hFrameBuffer == 0)
 		return false;
@@ -135,8 +139,13 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinFilter);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagFilter);
 	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE_ARB, GL_LUMINANCE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_COMPARE_R_TO_TEXTURE_ARB);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+
+	if (IsShadowMap)
+	{
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_COMPARE_R_TO_TEXTURE_ARB);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+	}
+	
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, m_hDepthTexture, 0);
@@ -170,7 +179,7 @@ bool CFramebuffer::AddDepthTexture(int Format, int MinFilter, int MagFilter, int
 // Name:		AddDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthBuffer(int Format)
+bool CFramebuffer::AddDepthBuffer(EFormat Format)
 {
 	if (m_hFrameBuffer == 0)
 		return false;
@@ -191,6 +200,19 @@ bool CFramebuffer::AddDepthBuffer(int Format)
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		GenerateMipmaps
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFramebuffer::GenerateMipmaps()
+{
+	for (int i = 0; i < MAX_COLOR_TEXTURES && m_hColorTextures[i] != 0; i++)
+	{
+		glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
+		glGenerateMipmapEXT(GL_TEXTURE_2D);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -224,7 +246,6 @@ bool CFramebuffer::Destroy()
 void CFramebuffer::Bind()
 {
 	glViewport(0, 0, m_Width, m_Height);
-	glBindTexture(GL_TEXTURE_2D, 0);
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 
 	if (!HasColorTexture())
@@ -258,21 +279,10 @@ void CFramebuffer::Release()
 // Name:		BindColorTexture
 // Description: None
 // ----------------------------------------------------------------
-void CFramebuffer::BindColorTexture(int i)
-{
-	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
-	NGraphics::CheckError();
-}
-
-// ----------------------------------------------------------------
-// Name:		BindColorTextureToUnit
-// Description: None
-// ----------------------------------------------------------------
-void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
+void CFramebuffer::BindColorTexture(int Unit, int i)
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
-	glActiveTextureARB(GL_TEXTURE0);
 	NGraphics::CheckError();
 }
 
@@ -280,8 +290,9 @@ void CFramebuffer::BindColorTextureToUnit(int Unit, int i)
 // Name:		BindDepthTexture
 // Description: None
 // ----------------------------------------------------------------
-void CFramebuffer::BindDepthTexture()
+void CFramebuffer::BindDepthTexture(int Unit)
 {
+	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
 	NGraphics::CheckError();
 }

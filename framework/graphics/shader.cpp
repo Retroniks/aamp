@@ -10,76 +10,10 @@
 #include <framework/base/filepath.h>
 #include <framework/base/ramstream.h>
 #include <framework/base/streamutil.h>
-#include <framework/math/mat3.h>
 #include <framework/math/mat4.h>
 #include "shader.h"
 
 using namespace NFramework;
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (int v)
-{
-	glUniform1iARB(m_Location, v);
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (fp32 v)
-{
-	glUniform1fARB(m_Location, v);
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (const vec2 &v)
-{
-	glUniform2fvARB(m_Location, 1, &v.x);
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (const vec3 &v)
-{
-	glUniform3fvARB(m_Location, 1, &v.x);
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (const mat3 &m)
-{
-	static fp32 k[3][3];
-	k[0][0] = m[0][0];
-	k[1][0] = m[1][0];
-	k[2][0] = m[2][0];
-	k[0][1] = m[0][1];
-	k[1][1] = m[1][1];
-	k[2][1] = m[2][1];
-	k[0][2] = m[0][2];
-	k[1][2] = m[1][2];
-	k[2][2] = m[2][2];
-
-	glUniformMatrix3fvARB(m_Location, 1, false, &k[0][0]);
-}
-
-// ----------------------------------------------------------------
-// Name:		operator =
-// Description: None
-// ----------------------------------------------------------------
-void CShaderParameter::operator = (const mat4 &m)
-{
-	glUniformMatrix4fvARB(m_Location, 1, false, m.GetPointer());
-}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -87,6 +21,7 @@ void CShaderParameter::operator = (const mat4 &m)
 // ----------------------------------------------------------------
 CShader::CShader()
 {
+	m_Ready = false;
 	m_hProgram = 0;
 }
 
@@ -106,30 +41,6 @@ CShader::~CShader()
 void CShader::Destroy()
 {
 	glDeleteObjectARB(m_hProgram);
-
-	NGraphics::CheckError();
-
-	m_Params.Clear();
-}
-
-// ----------------------------------------------------------------
-// Name:		Bind
-// Description: None
-// ----------------------------------------------------------------
-void CShader::Bind()
-{
-	glUseProgramObjectARB(m_hProgram);
-	NGraphics::CheckError();
-}
-
-// ----------------------------------------------------------------
-// Name:		Release
-// Description: None
-// ----------------------------------------------------------------
-void CShader::Release()
-{
-	glUseProgramObjectARB(0);
-	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -171,11 +82,27 @@ bool CShader::LinkProgram()
 {
 	int Status, LogLength;
 
+	m_hProgram = glCreateProgramObjectARB();
+
+	// Attach shaders
+	for (int i = 0; i < m_VertexShaders.GetSize(); i++)
+	{
+		glAttachObjectARB(m_hProgram, m_VertexShaders[i]);
+		glDeleteObjectARB(m_VertexShaders[i]);
+	}
+
+	for (int i = 0; i < m_FragmentShaders.GetSize(); i++)
+	{
+		glAttachObjectARB(m_hProgram, m_FragmentShaders[i]);
+		glDeleteObjectARB(m_FragmentShaders[i]);
+	}
+
+	m_VertexShaders.FreeMemory();
+	m_FragmentShaders.FreeMemory();
+
 	glLinkProgramARB(m_hProgram);
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
-
-	NGraphics::CheckError();
 
 	if (!Status && LogLength)
 	{
@@ -195,87 +122,10 @@ bool CShader::LinkProgram()
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileCode
+// Name:		Compile
 // Description: None
 // ----------------------------------------------------------------
-bool CShader::CompileCode(const CStaticString &Code)
-{
-	CString VertexShader;
-	CString FragmentShader;
-
-	// Create program object if not created
-	if (m_hProgram == 0)
-		m_hProgram = glCreateProgramObjectARB();
-
-	NGraphics::CheckError();
-
-	// Defines
-	for (int i = 0; i < m_Defines.GetLength(); i++)
-	{
-		CString Define = "#define " + m_Defines[i] + "\n";
-		VertexShader += Define;
-		FragmentShader += Define;
-	}
-
-	CFilePath Path;
-
-	ReadFile(CRAMInputStream(Code.GetPointer(), Code.GetLength()), Path, VertexShader, FragmentShader);
-
-	// Compile Vertex Shader
-	if (VertexShader.GetLength() > 0)
-	{
-		int hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-
-		const char *pSource = VertexShader.GetPointer();
-		int Length = VertexShader.GetLength();
-
-		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
-
-		NGraphics::CheckError();
-
-		if (!CompileShader(hVertexShader))
-		{
-			glDeleteObjectARB(hVertexShader);
-			return false;
-		}
-
-		glAttachObjectARB(m_hProgram, hVertexShader);
-		glDeleteObjectARB(hVertexShader);
-	}
-
-	// Compile Fragment Shader
-	if (FragmentShader.GetLength() > 0)
-	{
-		int hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-
-		const char *pSource = FragmentShader.GetPointer();
-		int Length = FragmentShader.GetLength();
-
-		NGraphics::CheckError();
-		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
-
-		NGraphics::CheckError();
-
-		if (!CompileShader(hFragmentShader))
-		{
-			glDeleteObjectARB(hFragmentShader);
-			return false;
-		}
-
-		glAttachObjectARB(m_hProgram, hFragmentShader); NGraphics::CheckError();
-		glDeleteObjectARB(hFragmentShader); NGraphics::CheckError();
-	}
-
-	NGraphics::CheckError();
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		CompileFile
-// Description: None
-// ----------------------------------------------------------------
-bool CShader::CompileFile(const CStaticString &Filename)
+bool CShader::Compile(const CStaticString &Filename)
 {
 	CFileReader File(Filename.GetPointer());
 
@@ -311,14 +161,11 @@ bool CShader::CompileFile(const CStaticString &Filename)
 	// Compile Vertex Shader
 	if (VertexShader.GetLength() > 0)
 	{
-		int hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-
 		const char *pSource = VertexShader.GetPointer();
-		int Length = VertexShader.GetLength();
+		const int Length = VertexShader.GetLength();
 
+		int hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
-
-		NGraphics::CheckError();
 
 		if (!CompileShader(hVertexShader))
 		{
@@ -326,22 +173,17 @@ bool CShader::CompileFile(const CStaticString &Filename)
 			return false;
 		}
 
-		glAttachObjectARB(m_hProgram, hVertexShader);
-		glDeleteObjectARB(hVertexShader);
+		m_VertexShaders.InsertLast(hVertexShader);
 	}
 
 	// Compile Fragment Shader
 	if (FragmentShader.GetLength() > 0)
 	{
-		int hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-
 		const char *pSource = FragmentShader.GetPointer();
-		int Length = FragmentShader.GetLength();
+		const int Length = FragmentShader.GetLength();
 
-		NGraphics::CheckError();
+		int hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
-
-		NGraphics::CheckError();
 
 		if (!CompileShader(hFragmentShader))
 		{
@@ -349,13 +191,12 @@ bool CShader::CompileFile(const CStaticString &Filename)
 			return false;
 		}
 
-		glAttachObjectARB(m_hProgram, hFragmentShader); NGraphics::CheckError();
-		glDeleteObjectARB(hFragmentShader); NGraphics::CheckError();
+		m_FragmentShaders.InsertLast(hFragmentShader);
 	}
 
 	NGraphics::CheckError();
 
-	File.Close();
+	m_Ready = true;
 
 	return true;
 }
@@ -367,6 +208,18 @@ bool CShader::CompileFile(const CStaticString &Filename)
 bool CShader::Link()
 {
 	return m_Ready = LinkProgram();
+}
+
+// ----------------------------------------------------------------
+// Name:		AddDependency
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CShader::AddDependency(const CShader &s)
+{
+	m_VertexShaders.InsertLast(s.m_VertexShaders);
+	m_FragmentShaders.InsertLast(s.m_FragmentShaders);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -438,36 +291,4 @@ void CShader::ReadFile(CInputStream &Stream, CFilePath Path, CString &rVertexSha
 void CShader::SetDefine(const char *pName, const char *pValue)
 {
 	m_Defines.InsertLast(CString(pName) + " " + CString(pValue));
-}
-
-// ----------------------------------------------------------------
-// Name:		RegisterParameter
-// Description: None
-// ----------------------------------------------------------------
-CShaderParameter& CShader::RegisterParameter(const char *pName)
-{
-	int32 hParam = glGetUniformLocationARB(m_hProgram, pName);
-
-	NGraphics::CheckError();
-
-	m_Params[pName] = CShaderParameter(hParam);
-	return m_Params[pName];
-}
-/*
-// ----------------------------------------------------------------
-// Name:		[]
-// Description: None
-// ----------------------------------------------------------------
-CShaderParameter& CShader::operator[](const char *pParam)
-{
-	return m_Params[pParam];
-}
-*/
-// ----------------------------------------------------------------
-// Name:		GetVertexAttributeHandle
-// Description: None
-// ----------------------------------------------------------------
-int NFramework::CShader::GetVertexAttributeHandle(const char *pName)
-{
-	return NGraphics::GetVertexAttributeHandle(m_hProgram, pName);
 }

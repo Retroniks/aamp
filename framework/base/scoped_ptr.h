@@ -15,9 +15,11 @@ namespace NFramework
 	class TScopedPtr
 	{
 	public:
+		TScopedPtr() : m_pPtr(0x0)		{ }
 		TScopedPtr(T *p) : m_pPtr(p)	{ }
-		~TScopedPtr() 					{ if (m_pPtr) delete m_pPtr; }
+		~TScopedPtr() 					{ delete m_pPtr; }
 
+		void Reset(T *p)				{ delete m_pPtr; m_pPtr = p; }
 		bool IsNull()			const 	{ return m_pPtr == 0x0; }
 		bool IsValid()			const 	{ return m_pPtr != 0x0; }
 

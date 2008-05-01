@@ -282,7 +282,7 @@ namespace NFramework
 		if (It.IsValid())
 			return **It;
 
-		CVariant *pEmptyVariant = new CVariant;;
+		CVariant *pEmptyVariant = new CVariant;
 		SetVariant(Key, pEmptyVariant);
 		return *pEmptyVariant;
 	}

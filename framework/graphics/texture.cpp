@@ -151,7 +151,7 @@ void CTexture::Create()
 	Bind();
 
 	SetWrap(WRAP_REPEAT);
-	SetFilter(FILTER_LINEAR, CTexture::FILTER_LINEAR);
+	SetFilter(FILTER_NEAREST, FILTER_NEAREST);
 
 	NGraphics::CheckError();
 }
@@ -190,6 +190,11 @@ bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 
 		if (!SendImage2D(m_Target, Image, GenMipmaps))
 			return false;
+
+		if (GenMipmaps)
+			SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
+		else
+			SetFilter(FILTER_LINEAR, FILTER_LINEAR);
 	}
 	else
 		return false;
@@ -211,6 +216,11 @@ bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 	if (!SendImage2D(m_Target, Image.GetPointer(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
 		false;
 
+	if (GenMipmaps)
+		SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
+	else
+		SetFilter(FILTER_LINEAR, FILTER_LINEAR);
+
 	return true;
 }
 
@@ -231,12 +241,8 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 // ----------------------------------------------------------------
 void CTexture::Destroy()
 {
-	NGraphics::CheckError();
-
 	if (m_hTexture)
 		glDeleteTextures(1, &m_hTexture);
-
-	NGraphics::CheckError();
 
 	m_Width = m_Height = 0;
 }

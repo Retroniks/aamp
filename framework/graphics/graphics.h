@@ -8,12 +8,14 @@
 #define FRAMEWORK_GRAPHICS
 
 #include <framework/base/base.h>
+#include <framework/math/mat4.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
 namespace NFramework
 {
 	class CImage;
+	class CShader;
 
 	namespace NGraphics
 	{
@@ -78,11 +80,13 @@ namespace NFramework
 		class CContext
 		{
 		public:
-			bool		Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
+			bool		Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
 			bool		Destroy();
 			void		DumpStates();
 			void		SwapBuffers();
 			void		Capture(CImage &);
+
+			void		SetShader(int Shader)			{ m_Shader = Shader; }
 
 			bool		GetFullscreen()			const	{ return m_Fullscreen; }
 			uint16		GetWidth()				const	{ return m_Width; } 
@@ -90,8 +94,9 @@ namespace NFramework
 			uint8		GetColorBufferBits()	const	{ return m_ColorBufferBits; } 
 			uint8		GetDepthBufferBits()	const	{ return m_DepthBufferBits; } 
 			uint8		GetStencilBufferBits()	const	{ return m_StencilBufferBits; } 
-			fp32		GetAspect()				const	{ return fp32(m_Width) / fp32(m_Height); }
-			fp32		GetInvAspect()			const	{ return fp32(m_Height) / fp32(m_Width); }
+			fp32		GetAspectRatio()		const	{ return fp32(m_Width) / fp32(m_Height); }
+			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
+			int			GetShader()				const	{ return m_Shader; }
 
 		private:
 			bool		m_Fullscreen;
@@ -100,9 +105,11 @@ namespace NFramework
 			uint8		m_ColorBufferBits;
 			uint8		m_DepthBufferBits;
 			uint8		m_StencilBufferBits;
+
+			int			m_Shader;
 		};
 
-		bool		CreateContext(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
+		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
 		CContext&	GetContext();
 
 		bool		CheckExtension(const char *pName);
@@ -110,14 +117,22 @@ namespace NFramework
 		void		Finish();
 		void		Flush();
 
-		// Vertex Arrays
-		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
-		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
+		// Shaders
+		void		SetShader(int Handle);
+		void		SetShaderConstant(const char *pName, int Value);
+		void		SetShaderConstant(const char *pName, fp32 Value);
+		void		SetShaderConstant(const char *pName, const vec2 &Value);
+		void		SetShaderConstant(const char *pName, const vec3 &Value);
+		void		SetShaderConstant(const char *pName, const mat4 &Value);
 
-		int			GetVertexAttributeHandle(int Program, const char *pName);
+		int			GetVertexAttributeHandle(const char *pName);
 		void		EnableVertexAttribArray(int Id);
 		void		DisableVertexAttribArray(int Id);
 		void		SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride = 0);
+
+		// Vertex Arrays
+		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
+		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
 
 		// Matrices
 		void		EditMatrixMode(int);
@@ -158,7 +173,7 @@ namespace NFramework
 
 		// States
 		void		SetClearColor(fp32, fp32, fp32, fp32);
-		void		SetColorMask(bool, bool, bool, bool);
+		void		SetColorWrite(bool, bool, bool, bool);
 
 		void		SetColor(const vec3 &);
 		void		SetColor(const ivec3 &);
@@ -173,7 +188,7 @@ namespace NFramework
 		void		SetBackfaceCulling(bool);
 		void		SetCullBackFace(bool); // Front or Back
 		void		SetDepthTest(bool);
-		void		SetDepthMask(bool);
+		void		SetDepthWrite(bool);
 		void		SetDepthFunc(int);
 
 		void		SetStencilTest(bool);

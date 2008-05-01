@@ -27,8 +27,8 @@ namespace
 	// Inf Perspective Projection
 	fp32 g_InfProjectionMaxtrix[4][4] =
 	{
-		(1.0f / Tan(PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
-		0, 1.0f / Tan(PI / 4.0f), 0, 0,
+		(1.0f / Tan(Pi / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
+		0, 1.0f / Tan(Pi / 4.0f), 0, 0,
 		0, 0, -1, -1,
 		0, 0, -2, 0
 	};
@@ -101,9 +101,9 @@ namespace
 // Name:		CreateContext
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphics::CreateContext(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags /*= 0*/)
+bool NGraphics::CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags /*= 0*/)
 {
-	return g_Context.Create(Width, Height, ColorBits, DepthBits, StencilBits, Flags);
+	return g_Context.Create(pName, Width, Height, ColorBits, DepthBits, StencilBits, Flags);
 }
 
 // ----------------------------------------------------------------
@@ -119,7 +119,7 @@ CContext& NGraphics::GetContext()
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
+bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
 	m_Width = Width;
 	m_Height = Height;
@@ -127,11 +127,12 @@ bool NGraphics::CContext::Create(int Width, int Height, int ColorBits, int Depth
 	m_DepthBufferBits = DepthBits;
 	m_StencilBufferBits = StencilBits;
 	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
+	m_Shader = 0;
 
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, GLFW_WINDOW))
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, m_Fullscreen ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
 
-	glfwSetWindowTitle("Uncreation");
+	glfwSetWindowTitle(pName);
 
 	if (glewInit() != GLEW_OK)
 		return false;
@@ -209,14 +210,24 @@ void NGraphics::CContext::DumpStates()
 		pState++;
 	}
 }
-
+#include <framework/base/timer.h>
 // ----------------------------------------------------------------
 // Name:		SwapBuffers
 // Description: None
 // ----------------------------------------------------------------
 void NGraphics::CContext::SwapBuffers()
 {
+	static CTimer Timer;
+	static char buf[16];
+
 	glfwSwapBuffers();
+
+	float Fps = 1.0f / Timer.GetElapsedTime();
+	Timer.Reset();
+
+	StringFormat(buf, 16, "%f", Fps);
+
+	glfwSetWindowTitle(buf);
 }
 
 // ----------------------------------------------------------------
@@ -317,7 +328,7 @@ void NGraphics::GetProjectionMatrix(fp32 *pMatrix)
 // ----------------------------------------------------------------
 void NGraphics::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
-	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspect());
+	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspectRatio());
 }
 
 // ----------------------------------------------------------------
@@ -335,7 +346,7 @@ void NGraphics::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip,
 // ----------------------------------------------------------------
 void NGraphics::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
-	MultInfPerspectiveProjection(FOV, NearClip, GetContext().GetInvAspect());
+	MultInfPerspectiveProjection(FOV, NearClip, GetContext().GetInvAspectRatio());
 }
 
 // ----------------------------------------------------------------
@@ -344,7 +355,7 @@ void NGraphics::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 // ----------------------------------------------------------------
 void NGraphics::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
-	fp32 f = 1.0f / Tan(FOV * PI / (180 * 2));
+	fp32 f = 1.0f / Tan(FOV * Pi / (180 * 2));
 
 	g_InfProjectionMaxtrix[3][2] = -NearClip;
 	g_InfProjectionMaxtrix[0][0] = f * InvAspectRatio;
@@ -371,7 +382,7 @@ void NGraphics::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 Far
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspect());
+	MultPerspectiveProjection(FOV, NearClip, FarClip, GetContext().GetAspectRatio());
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -663,15 +674,15 @@ void NGraphics::SetColor(fp32 a, fp32 b, fp32 c, fp32 d)			{ glColor4f(a, b, c, 
 void NGraphics::SetColor(int a, int b, int c)						{ glColor3ub(a, b, c); }
 void NGraphics::SetColor(int a, int b, int c, int d)				{ glColor4ub(a, b, c, d); }
 
-void NGraphics::SetColorMask(bool r, bool g, bool b, bool a)		{ glColorMask(r, g, b, a); }
+void NGraphics::SetColorWrite(bool r, bool g, bool b, bool a)		{ glColorMask(r, g, b, a); }
 void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
 
 void NGraphics::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
 void NGraphics::SetAlphaFunc(int Func, fp32 Ref)					{ glAlphaFunc(Func, Ref); }
-void NGraphics::SetBackfaceCulling(bool b)									{ g_pfnSetState[b](GL_CULL_FACE); }
+void NGraphics::SetBackfaceCulling(bool b)							{ g_pfnSetState[b](GL_CULL_FACE); }
 void NGraphics::SetCullBackFace(bool b)								{ if (b) glCullFace(GL_BACK); else glCullFace(GL_FRONT); }
 void NGraphics::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
-void NGraphics::SetDepthMask(bool b)								{ glDepthMask(b); }
+void NGraphics::SetDepthWrite(bool b)								{ glDepthMask(b); }
 void NGraphics::SetDepthFunc(int Func)								{ glDepthFunc(Func); }
 
 void NGraphics::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
@@ -711,6 +722,67 @@ void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)		{ glSelectBuffer
 int  NGraphics::EndSelection()										{ glPopName(); return glRenderMode(GL_RENDER); }
 void NGraphics::LoadName(int n)										{ glLoadName(n); }
 
+
+// ----------------------------------------------------------------
+// Name:		SetShader
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShader(int Handle)
+{
+	GetContext().SetShader(Handle);
+	glUseProgramObjectARB(Handle);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, int Value)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	glUniform1iARB(Location, Value);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, fp32 Value)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	glUniform1fARB(Location, Value);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec2 &Value)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	glUniform2fvARB(Location, 1, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec3 &Value)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	glUniform3fvARB(Location, 1, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Value)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	glUniformMatrix4fvARB(Location, 1, false, Value.GetPointer());
+}
+
 // ----------------------------------------------------------------
 // Name:		DrawVertexArray
 // Description: None
@@ -735,9 +807,9 @@ void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, uint16 
 // Name:		GetVertexAttributeHandle
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NGraphics::GetVertexAttributeHandle(int Program, const char *pName)
+int NFramework::NGraphics::GetVertexAttributeHandle(const char *pName)
 {
-	return glGetAttribLocation(Program, pName);
+	return glGetAttribLocation(GetContext().GetShader(), pName);
 }
 
 // ----------------------------------------------------------------

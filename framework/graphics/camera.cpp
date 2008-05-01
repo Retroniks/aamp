@@ -21,7 +21,7 @@ CCamera::CCamera()
 	SetUpVector(vec3(0, 1, 0));
 	LookAlong(vec3(0, 0, -1));
 
-	SetFOV(90);
+	SetFov(90);
 	SetNearClip(1);
 	SetFarClip(1000);
 
@@ -52,9 +52,9 @@ void CCamera::ApplyTransform() const
 void CCamera::ApplyProjection() const
 {
 	if (m_UseInfProjection)
-		NGraphics::QuickLoadInfPerspectiveProjection(m_FOV, m_NearClip);
+		NGraphics::QuickLoadInfPerspectiveProjection(m_Fov, m_NearClip);
 	else
-		NGraphics::QuickLoadPerspectiveProjection(m_FOV, m_NearClip, m_FarClip);
+		NGraphics::QuickLoadPerspectiveProjection(m_Fov, m_NearClip, m_FarClip);
 }
 
 // ----------------------------------------------------------------
@@ -137,12 +137,12 @@ void CCamera::Update(NInputKit::CMouseController Mouse)
 
 	m_HAngle += 0.001f * DeltaX;
 	m_VAngle -= 0.001f * DeltaY;
-	m_VAngle = Clamp(m_VAngle, -PI / 2.0f + 0.01f, PI / 2.0f - 0.01f);
+	m_VAngle = Clamp(m_VAngle, -Pi / 2.0f + 0.01f, Pi / 2.0f - 0.01f);
 
-	if (m_HAngle > 2.0f * PI)
-		m_HAngle -= 2.0f * PI;
+	if (m_HAngle > 2.0f * Pi)
+		m_HAngle -= 2.0f * Pi;
 	else if (m_VAngle < 0)
-		m_HAngle += 2.0f * PI;
+		m_HAngle += 2.0f * Pi;
 
 	fp32 CosYaw		= Cos(m_HAngle);
 	fp32 SinYaw		= Sin(m_HAngle);
@@ -164,7 +164,7 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	vec3 x = z.Cross(m_Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
-	fp32 tanfov = Tan(DegToRad(m_FOV) * 0.5f);
+	fp32 tanfov = Tan(DegToRad(m_Fov) * 0.5f);
 
 	fp32 NearPlaneHeight = tanfov * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;

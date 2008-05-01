@@ -185,14 +185,14 @@ namespace NFramework
 	}
 }
 
+#define DEFINE_RESOURCE_CLASS(Class) \
+	template <> NFramework::TMap< int, NFramework::TWeakPtr<Class> > NFramework::TResourceCollection<Class>::ms_Resources
+
 #define DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
 	public: \
 	typedef ResourceClass ResourceType; \
 	static const char* GetResourceFormat() { return Format; } \
 	static TSharedPtr<ResourceClass> CreateResource(CInputStream &);
-
-#define DEFINE_RESOURCE_CLASS(Class) \
-	template <> NFramework::TMap< int, NFramework::TWeakPtr<Class> > NFramework::TResourceCollection<Class>::ms_Resources
 
 #define REGISTER_RESOURCE_CREATOR(Creator) \
 	struct SResourceCreator_##Creator { \

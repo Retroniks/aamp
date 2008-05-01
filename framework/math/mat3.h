@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_MATH_MAT3
 #define FRAMEWORK_MATH_MAT3
 
+#error "use mat3 instead"
+
 #include <framework/base/base.h>
 #include "vector3.h"
 

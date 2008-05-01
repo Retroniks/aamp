@@ -13,7 +13,7 @@ using namespace NFramework;
 
 namespace
 {
-	const int BufferSize = 2048;
+	const int BufferSize = 4 * 1024;
 	char Buffer[BufferSize];
 
 	NFramework::CMutex g_LogMutex;
@@ -57,7 +57,7 @@ void NFramework::CLog::Write(const char *pFormat, ...)
 {
 	SCOPE_MUTEX(g_LogMutex);
 
-	StringFormatPtr(Buffer, &pFormat);
+	StringFormatPtr(Buffer, BufferSize, &pFormat);
 
 	for (int i = 0; i < g_Loggers.GetLength(); i++)
 		g_Loggers[i]->Write(Buffer);

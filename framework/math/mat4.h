@@ -10,12 +10,11 @@
 #include <framework/base/base.h>
 #include "vector3.h"
 #include "vector4.h"
-#include "mat3.h"
 
 //namespace NMath
 //{
 	//
-	// 4x4 fp32 matrix
+	// 4x4 matrix
 	//
 	class mat4
 	{
@@ -24,7 +23,6 @@
 		mat4(const fp32 *pMatrix);
 		mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 		mat4(const vec3 &X, const vec3 &Y, const vec3 &Z);
-		explicit mat4(const mat3 &m);
 
 		// Operators
 		vec3		operator * (const vec3 &v) const;
@@ -37,15 +35,18 @@
 		const fp32* operator [] (int i) const;
 
 		// Functions
+		vec3		Multiply3x3(const vec3 &v);
+		vec3		Multiply3x3Transpose(const vec3 &v);
+
 		const mat4&	LoadZero();
 		const mat4&	LoadIdentity();
 		void 		LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 		void 		LoadTranslate(fp32 x, fp32 y, fp32 z);
 		void 		LoadTranslate(const vec3 &v);
-		void 		LoadScale(fp32 x, fp32 y, fp32 z);
 		void 		LoadRotateX(fp32 Angle);
 		void 		LoadRotateY(fp32 Angle);
 		void 		LoadRotateZ(fp32 Angle);
+		void 		LoadScale(fp32 x, fp32 y, fp32 z);
 
 		void 		Translate(fp32 x, fp32 y, fp32 z);
 		void 		Translate(const vec3 &v);
@@ -58,21 +59,22 @@
 		void		LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up);
 		void		LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
 
-		void 		SetUpper3x3(const mat3 &mat3x3);
-		mat3 		GetUpper3x3()							const;
 		mat4 		GetTranspose()							const;
 		mat4		GetOrthogonalInverse()					const; 
 
-		// Inline
-		void		SetXAxis(const vec3 &v)							{ k[0][0] = v.x; k[0][1] = v.y; k[0][2] = v.z; }
-		void		SetYAxis(const vec3 &v)							{ k[1][0] = v.x; k[1][1] = v.y; k[1][2] = v.z; }
-		void		SetZAxis(const vec3 &v)							{ k[2][0] = v.x; k[2][1] = v.y; k[2][2] = v.z; }
-		void		SetTranslation(const vec3 &v)					{ k[3][0] = v.x; k[3][1] = v.y; k[3][2] = v.z; }
-		vec3		GetXAxis()								const	{ return vec3(k[0][0], k[0][1], k[0][2]); }
-		vec3		GetYAxis()								const	{ return vec3(k[1][0], k[1][1], k[1][2]); }
-		vec3		GetZAxis()								const	{ return vec3(k[2][0], k[2][1], k[2][2]); }
-		vec3		GetTranslation()						const	{ return vec3(k[3][0], k[3][1], k[3][2]); }
-
+		// Inlined functions
+		void		SetRow(int i, const vec3 &v)					{ k[0][i] = v.x; k[1][i] = v.y; k[2][i] = v.z; }
+		void		SetColumn(int i, const vec3 &v)					{ k[i][0] = v.x; k[i][1] = v.y; k[i][2] = v.z; }
+		void		SetXAxis(const vec3 &v)							{ SetColumn(0, v); }
+		void		SetYAxis(const vec3 &v)							{ SetColumn(1, v); }
+		void		SetZAxis(const vec3 &v)							{ SetColumn(2, v); }
+		void		SetTranslation(const vec3 &v)					{ SetColumn(3, v); }
+		vec3		GetRow(int i)							const	{ return vec3(k[0][i], k[1][i], k[2][i]); }
+		vec3		GetColumn(int i)						const	{ return vec3(k[i][0], k[i][1], k[i][2]); }
+		vec3		GetXAxis()								const	{ return GetColumn(0); }
+		vec3		GetYAxis()								const	{ return GetColumn(1); }
+		vec3		GetZAxis()								const	{ return GetColumn(2); }
+		vec3		GetTranslation()						const	{ return GetColumn(3); }
 		fp32*		GetPointer()									{ return &k[0][0]; }
 		const fp32*	GetPointer()							const	{ return &k[0][0]; }
 

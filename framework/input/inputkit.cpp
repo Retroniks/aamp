@@ -77,7 +77,7 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
 				if (m_UseButtonEvents)
-					AddEvent(i, -1, FLAG_PRESSED);;
+					AddEvent(i, -1, FLAG_PRESSED);
 				m_ButtonFlags[i] &= ~FLAG_PRESSED;
 			}
 			else
@@ -90,7 +90,7 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
 				if (m_UseButtonEvents)
-					AddEvent(i, -1, FLAG_RELEASED);;
+					AddEvent(i, -1, FLAG_RELEASED);
 				m_ButtonFlags[i] |= FLAG_RELEASED;
 			}
 			else

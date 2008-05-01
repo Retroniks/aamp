@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef APA
+
 #include <framework/base/libc.h>
 #include "mat3.h"
 
@@ -163,3 +165,5 @@ mat3 mat3::GetTranspose() const
 
 	return Result;
 }
+
+#endif

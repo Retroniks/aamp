@@ -42,7 +42,7 @@ void CTimer::Reset()
 // ----------------------------------------------------------------
 fp32 CTimer::GetElapsedTime()
 {
-	return GetTime() - m_StartTime;;
+	return GetTime() - m_StartTime;
 }
 
 

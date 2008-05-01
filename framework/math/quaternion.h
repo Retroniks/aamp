@@ -9,7 +9,7 @@
 
 #include <framework/base/libc.h>
 #include "vector3.h"
-#include "mat3.h"
+#include "mat4.h"
 
 namespace NFramework
 {
@@ -142,7 +142,7 @@ namespace NFramework
 		}
 
 		//
-		mat3 GetMatrix() const
+		mat4 GetMatrix() const
 		{
 			fp32 xx = x * x;
 			fp32 xy = x * y;
@@ -154,17 +154,24 @@ namespace NFramework
 			fp32 zz = z * z;
 			fp32 zw = z * w;
 
-			mat3 M;
+			mat4 M;
 
 			M[0][0] = 1 - 2 * ( yy + zz );
 			M[1][0] =     2 * ( xy - zw );
 			M[2][0] =     2 * ( xz + yw );
+			M[3][0] = 0;
 			M[0][1] =     2 * ( xy + zw );
 			M[1][1] = 1 - 2 * ( xx + zz );
 			M[2][1] =     2 * ( yz - xw );
+			M[3][1] = 0;
 			M[0][2] =     2 * ( xz - yw );
 			M[1][2] =     2 * ( yz + xw );
 			M[2][2] = 1 - 2 * ( xx + yy );
+			M[3][2] = 0;
+			M[0][3] = 0;
+			M[1][3] = 0;
+			M[2][3] = 0;
+			M[3][3] = 1;
 
 			return M;
 		}

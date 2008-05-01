@@ -10,6 +10,7 @@
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 #include <framework/base/string.h>
+#include <framework/base/staticstring.h>
 #include <framework/math/vector2.h>
 #include <framework/math/vector3.h>
 
@@ -20,28 +21,6 @@ namespace NFramework
 {
 	class CFilePath;
 	class CInputStream;
-	class CStaticString;
-
-	//
-	// Shader Parameter
-	//
-	class CShaderParameter
-	{
-	public:
-		CShaderParameter() { }
-		CShaderParameter(int Location) : m_Location(Location) { }
-
-		void operator = (int);
-		void operator = (fp32);
-		void operator = (const vec2 &);
-		void operator = (const vec3 &);
-		void operator = (const mat3 &);
-		void operator = (const mat4 &);
-		// ...
-
-	private:
-		int m_Location;
-	};
 
 	//
 	// Shader
@@ -61,20 +40,14 @@ namespace NFramework
 
 		void				Destroy();
 
-		void				Bind();
-		static void			Release();
-
-		bool				CompileCode(const CStaticString &Code);
-		bool				CompileFile(const CStaticString &Filename);
+		bool				Compile(const CStaticString &Filename);
+		bool				AddDependency(const CShader &);
 		bool				Link();
 
 		void				SetDefine(const char *pName, const char *pValue = "");
-		CShaderParameter&	RegisterParameter(const char *pName);
-		//CShaderParameter&	operator[](const char *pParam);
-
-		int					GetVertexAttributeHandle(const char *pName);
-
 		bool				IsReady() const { return m_Ready; }
+
+		operator const int () { return m_hProgram; }
 
 	private:
 		void				ReadFile(CInputStream &, CFilePath, CString &, CString &, int InitialSection = SECTION_COMMON);
@@ -82,11 +55,13 @@ namespace NFramework
 		bool				CompileShader(int);
 		bool				LinkProgram();
 
+	private:
 		bool				m_Ready;
 		int					m_hProgram;
+		TArray<int>			m_VertexShaders;
+		TArray<int>			m_FragmentShaders;
 
-		TArray<CString>	m_Defines;
-		TMap<const char*, CShaderParameter> m_Params;
+		TArray<CString>		m_Defines;
 	};
 }
 

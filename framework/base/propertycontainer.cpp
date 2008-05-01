@@ -335,6 +335,7 @@ bool NFramework::CVariant::GetValue(CString &Value) const
 // ----------------------------------------------------------------
 NFramework::CString NFramework::CVariant::GetValueAsString() const
 {
+	const int BufferSize = 512;
 	char buf[512];
 
 	switch (m_ValueType)
@@ -342,22 +343,22 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 		case T_UNASSIGNED:
 			return "?";
 		case T_BOOL:
-			StringFormat(buf, "%i", m_BoolValue);
+			StringFormat(buf, BufferSize, "%i", m_BoolValue);
 			return buf;
 		case T_INT32:
-			StringFormat(buf, "%i", m_IntValue);
+			StringFormat(buf, BufferSize, "%i", m_IntValue);
 			return buf;
 		case T_FLOAT32:
-			StringFormat(buf, "%f", m_FloatValue);
+			StringFormat(buf, BufferSize, "%f", m_FloatValue);
 			return buf;
 		case T_VEC2:
-			StringFormat(buf, "%f, %f", m_Vec2Value[0], m_Vec2Value[1]);
+			StringFormat(buf, BufferSize, "%f, %f", m_Vec2Value[0], m_Vec2Value[1]);
 			return buf;
 		case T_VEC3:
-			StringFormat(buf, "%f, %f, %f", m_Vec3Value[0], m_Vec3Value[1], m_Vec3Value[2]);
+			StringFormat(buf, BufferSize, "%f, %f, %f", m_Vec3Value[0], m_Vec3Value[1], m_Vec3Value[2]);
 			return buf;
 		case T_VEC4:
-			StringFormat(buf, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
+			StringFormat(buf, BufferSize, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
 			return buf;
 		case T_MAT4:
 			Breakpoint();

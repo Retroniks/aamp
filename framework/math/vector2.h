@@ -27,17 +27,18 @@ namespace NFramework
 						TVector2(const TVector2<T> &a)												{ x = a.x; y = a.y; }
 						TVector2(T a, T b)															{ x = a; y = b; }
 
-		bool			operator ==(const TVector2 &a)										const	{ return (x == a.x && y == a.y); }
-		bool			operator !=(const TVector2 &a)										const	{ return (x != a.x || y != a.y); }
+		bool			operator == (const TVector2 &a)										const	{ return (x == a.x && y == a.y); }
+		bool			operator != (const TVector2 &a)										const	{ return (x != a.x || y != a.y); }
 		const TVector2& operator =	(const TVector2 &a)												{ x = a.x; y = a.y; return *this; }
-		void			operator +=(const TVector2 &a)												{ x += a.x; y += a.y; }
-		void			operator -=(const TVector2 &a)												{ x -= a.x; y -= a.y; }
-		void			operator *=(T a)															{ x *= a; y *= a; }
-		void			operator /=(T a)															{ x /= a; y /= a; }
+		void			operator += (const TVector2 &a)												{ x += a.x; y += a.y; }
+		void			operator -= (const TVector2 &a)												{ x -= a.x; y -= a.y; }
+		void			operator *= (T a)															{ x *= a; y *= a; }
+		void			operator /= (T a)															{ x /= a; y /= a; }
 
-		TVector2		operator -()														const	{ return TVector2(-x, -y); }
-		TVector2		operator +(const TVector2 &a)										const	{ return TVector2(x + a.x, y + a.y); }
-		TVector2		operator -(const TVector2 &a)										const	{ return TVector2(x - a.x, y - a.y); }
+		TVector2		operator - ()														const	{ return TVector2(-x, -y); }
+		TVector2		operator + (const TVector2 &a)										const	{ return TVector2(x + a.x, y + a.y); }
+		TVector2		operator - (const TVector2 &a)										const	{ return TVector2(x - a.x, y - a.y); }
+		TVector2		operator * (const TVector2 &a)										const	{ return TVector2(x * a.x, y * a.y); }
 
 		T&				operator [] (int i)															{ Assert(i >= 0 && i < 2); return *(&x + i);  }
 		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 2); return *(&x + i);  }

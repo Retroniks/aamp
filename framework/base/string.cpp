@@ -186,7 +186,7 @@ const CString& CString::Format(const char *pFormat,...)
 	//
 	char aBuffer[1024];
 
-	StringFormatPtr(aBuffer, &pFormat);
+	StringFormatPtr(aBuffer, 1024, &pFormat);
 
 	m_Data.EraseLast();
 	m_Data.InsertLast(aBuffer, StringLength(aBuffer));

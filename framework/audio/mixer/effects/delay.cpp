@@ -31,7 +31,7 @@ CDelay::CDelay(int ms)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);;
+		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 	}
 	else
 	{

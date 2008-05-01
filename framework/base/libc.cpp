@@ -12,6 +12,10 @@
 #include "libc.h"
 
 #ifdef COMPILER_CL
+
+#define snprintf sprintf_s
+#define vsnprintf vsprintf_s
+
 int vsscanf(const char *src, const char *format, va_list argPtr)
 {
 	// http://www.codeguru.com/Cpp/Cpp/string/comments.php/c5631/?thread=61724
@@ -261,11 +265,11 @@ fp32 NFramework::StringGetFloat(const char *pStr)
 // Name:		StringFormat
 // Description: None
 // ----------------------------------------------------------------
-char* NFramework::StringFormat(char *pDest, const char *pFormat, ...)
+char* NFramework::StringFormat(char *pDest, int MaxBufferSize, const char *pFormat, ...)
 {
 	va_list args;
 	va_start(args, pFormat);
-	vsprintf(pDest, pFormat, args);
+	vsnprintf(pDest, MaxBufferSize, pFormat, args);
 	va_end(args);
 	return pDest;
 }
@@ -274,11 +278,11 @@ char* NFramework::StringFormat(char *pDest, const char *pFormat, ...)
 // Name:		StringFormatPtr
 // Description: None
 // ----------------------------------------------------------------
-char* NFramework::StringFormatPtr(char *pDest, const char **pFormatsAndArgs, ... /* just for gcc wine */)
+char* NFramework::StringFormatPtr(char *pDest, int MaxBufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */)
 {
 	va_list args;
 	va_start(args, *pFormatsAndArgs);
-	vsprintf(pDest, *pFormatsAndArgs, args);
+	vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, args);
 	va_end(args);
 	return pDest;
 }

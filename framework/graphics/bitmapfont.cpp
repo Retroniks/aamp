@@ -145,7 +145,7 @@ void CBitmapFont::Print(int x, int y, const char *pFormat, ...) const
 		return;
 
 	char Buffer[1024];
-	StringFormatPtr(Buffer, &pFormat);
+	StringFormatPtr(Buffer, 1024, &pFormat);
 
 	glPushMatrix();
 	glTranslatef((fp32)x, (fp32)y, 0);

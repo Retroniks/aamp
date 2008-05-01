@@ -128,6 +128,7 @@ function CreateBasicConf()
 	conf.cc.defines:add(endian_define)
 	conf.cc.defines:add(compiler_define)
 	conf.cc.defines:add(platform_define)
+
 	conf.linker.libs:add("ole32.lib")
 	conf.linker.libs:add("gdi32.lib")
 	conf.linker.libs:add("user32.lib")

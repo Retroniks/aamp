@@ -19,31 +19,8 @@ namespace NFramework
 		};
 
 	public:
-		enum
+		enum EFormat
 		{
-			// Filter
-			FILTER_NEAREST						= 0x2600,
-			FILTER_NEAREST_MIPMAP				= 0x2700,
-			FILTER_LINEAR						= 0x2601,
-			FILTER_LINEAR_MIPMAP				= 0x2703,
-
-			// Wrap
-			WRAP_REPEAT							= 0x2901,						// GL_REPEAT
-			WRAP_CLAMP							= 0x2900,						// GL_CLAMP
-			WRAP_CLAMP_TO_EDGE					= 0x812F,						// GL_CLAMP_TO_EDGE
-
-			// Texture Targets
-			TARGET_TEXTURE_2D					= 0x0DE1,						// GL_TEXTURE_2D
-			TARGET_TEXTURE_RECT					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
-			TARGET_TEXTURE_CUBE_MAP				= 0x8513,						// GL_TEXTURE_CUBE_MAP
-
-			FACE_CUBE_MAP_POS_X					= 0x8515,						// GL_TEXTURE_CUBE_MAP_POSITIVE_X
-			FACE_CUBE_MAP_NEG_X					= 0x8516,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_X
-			FACE_CUBE_MAP_POS_Y					= 0x8517,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Y
-			FACE_CUBE_MAP_NEG_Y					= 0x8518,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
-			FACE_CUBE_MAP_POS_Z					= 0x8519,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
-			FACE_CUBE_MAP_NEG_Z					= 0x851A,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
-
 			// Color Integer Formats
 			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
 			FORMAT_RGB8							= 0x8051,						// GL_RGB8
@@ -62,19 +39,54 @@ namespace NFramework
 			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
 		};
 
+		enum ETarget
+		{
+			// Texture Targets
+			TARGET_TEXTURE_2D					= 0x0DE1,						// GL_TEXTURE_2D
+			TARGET_TEXTURE_RECT					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
+			TARGET_TEXTURE_CUBE_MAP				= 0x8513						// GL_TEXTURE_CUBE_MAP
+		};
+
+		enum EFilter
+		{
+			// Filter
+			FILTER_NEAREST						= 0x2600,
+			FILTER_NEAREST_MIPMAP				= 0x2700,
+			FILTER_LINEAR						= 0x2601,
+			FILTER_LINEAR_MIPMAP				= 0x2703
+		};
+
+		enum EWrapMode
+		{
+			// Wrap
+			WRAP_REPEAT							= 0x2901,						// GL_REPEAT
+			WRAP_CLAMP							= 0x2900,						// GL_CLAMP
+			WRAP_CLAMP_TO_EDGE					= 0x812F						// GL_CLAMP_TO_EDGE
+		};
+
+		enum EFace
+		{
+			FACE_CUBE_MAP_POS_X					= 0x8515,						// GL_TEXTURE_CUBE_MAP_POSITIVE_X
+			FACE_CUBE_MAP_NEG_X					= 0x8516,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_X
+			FACE_CUBE_MAP_POS_Y					= 0x8517,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Y
+			FACE_CUBE_MAP_NEG_Y					= 0x8518,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
+			FACE_CUBE_MAP_POS_Z					= 0x8519,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
+			FACE_CUBE_MAP_NEG_Z					= 0x851A						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+		};
+
 		CFramebuffer();
 		~CFramebuffer();
 
-		bool		Create(int Target, int Width, int Height);
-		bool		AddColorTexture(int Format, int MinFilter, int MagFilter, int Wrap);
-		bool		AddDepthTexture(int Format, int MinFilter, int MagFilter, int Wrap);
-		bool		AddDepthBuffer(int Bits);
+		bool		Create(int Width, int Height);
+		bool		AddColorTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
+		bool		AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
+		bool		AddDepthBuffer(EFormat Format);
+		void		GenerateMipmaps();
 		bool		Destroy();
 
 		void		Bind();
-		void		BindColorTexture(int i = 0);
-		void		BindColorTextureToUnit(int Unit, int i = 0);
-		void		BindDepthTexture();
+		void		BindColorTexture(int Unit, int i = 0);
+		void		BindDepthTexture(int Unit);
 		void		Release();
 
 		void		SetDrawBuffer(int i);
