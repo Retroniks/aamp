@@ -174,10 +174,9 @@ public:
 			// Amiga Periods
 			int RelNote = Note % 12;
 			int Octave  = Note / 12;
-			int Frac	= FineTune & 0xF;
 
 			// Table Indices
-			int Index0	= (RelNote<<3) + (FineTune>>4) + 8;
+			int Index0	= (RelNote << 3) + (FineTune >> 4) + 8;
 			int Index1	= Index0 + 1;
 
 			// Period Values
@@ -185,7 +184,7 @@ public:
 			int Period1	= XMAmigaPeriodTable[Index1] << 4;
 
 			// Interpolate for finer tuning
-			int Period = Period0 + ((Period1 - Period0) * Frac >> 4);
+			int Period = Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
 
 			return Period >> Octave;
 		}
