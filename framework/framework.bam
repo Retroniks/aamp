@@ -59,10 +59,10 @@ subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect(
 subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
 subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/mixer/effects/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
 subprojects["gui"		] = CreateSubproject( Batch("batch/gui_batch.cpp", Collect("gui/*.cpp")), {}, {} )
-subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {"opengl32.lib", "glu32.lib"} )
+subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {} )
 subprojects["zlib"		] = CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
 subprojects["glew"		] = CreateSubproject( Collect("external/glew/*.c"), {}, {} )
-subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {}, {} )
+subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {}, {"opengl32.lib", "glu32.lib"} )
 subprojects["pnglite"	] = CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
 subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {} )
 
