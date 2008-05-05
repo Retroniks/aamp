@@ -37,7 +37,7 @@ namespace NFramework
 		static void Swap(T &v) { }
 	};
 
-	// 16-bit
+	// 16-bit integer
 	template <typename T>
 	class TByteSwapper<T, 2>
 	{
@@ -45,7 +45,7 @@ namespace NFramework
 		static void Swap(T &v) { v = (v>>8)|((v&0xFF)<<8); }
 	};
 
-	// 32-bit
+	// 32-bit integer
 	template <typename T>
 	class TByteSwapper<T, 4>
 	{
