@@ -22,9 +22,6 @@
 #include <framework/graphics/graphics.h>
 #include <framework/graphics/texture.h>
 
-#include <framework/gui/gui.h>
-#include <framework/gui/components.h>
-
 using namespace NFramework;
 
 class CStdOutLogger : public CLog::ILogger
@@ -253,9 +250,46 @@ int main()
 }
 */
 
+#include <framework/base/rtti.h>
+
+class A : public CRtti
+{
+};
+
+class B : public A
+{
+	RTTI_SINGLE_INHERITANCE(B, A);
+};
+
+class C : public A
+{
+	RTTI_SINGLE_INHERITANCE(C, A);
+};
+
 int main()
 {
 	CLog::Attach(TSharedPtr<CLog::ILogger>(new CStdOutLogger));
+
+	A *p = new B;
+
+	if (p->IsType<A>())
+		CLog::Write("Yes\n");
+	else
+		CLog::Write("No\n");
+
+	if (p->IsType<B>())
+		CLog::Write("Yes\n");
+	else
+		CLog::Write("No\n");
+
+	if (p->IsType<C>())
+		CLog::Write("Yes\n");
+	else
+		CLog::Write("No\n");
+
+	B* b = RttiCast<B>(p);
+
+	CLog::Write("0x%X\n", b);
 
 	CPropertyFile pf;
 	CPropertyContainer pc;
