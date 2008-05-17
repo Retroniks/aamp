@@ -28,7 +28,8 @@ namespace NFramework
 			T_BRACKET_BEGIN		= 0x08,
 			T_BRACKET_END		= 0x10,
 			T_ASSIGN_OPERATOR	= 0x20,
-			T_EOF				= 0x40
+			T_CONTAINER			= 0x40,
+			T_EOF				= 0x80
 		};
 
 	public:
@@ -70,7 +71,7 @@ namespace NFramework
 		CString LastIdentifier;
 		CVariant::EValueType LastType;
 		TArray<TPropertyContainer<T>*> ContainerStack;
-		int ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE;
+		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE;
 
 		m_CurrentLine = 0;
 
@@ -82,13 +83,20 @@ namespace NFramework
 			if (!(ExpectedTokens & Token))
 			{
 				CString Error;
-				Error.Format("unexpected token '%s': expected %d, got %d", TokenString.GetPointer(), ExpectedTokens, Token);
+				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPointer(), ExpectedTokens, Token);
 				ReportError(Error);
 				return false;
 			}
 
 			switch (Token)
 			{
+				case T_CONTAINER:
+				{
+					ExpectedTokens = T_IDENTIFIER;
+					LastIdentifier = TokenString;
+					break;
+				}
+
 				case T_IDENTIFIER:
 				{
 					ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
@@ -112,7 +120,7 @@ namespace NFramework
 
 				case T_PROPERTY_VALUE:
 				{
-					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
 
 					CVariant *pVariant = new CVariant;
 					ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
@@ -129,7 +137,7 @@ namespace NFramework
 
 				case T_BRACKET_BEGIN:
 				{
-					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
 
 					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
 					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
@@ -140,7 +148,7 @@ namespace NFramework
 
 				case T_BRACKET_END:
 				{
-					ExpectedTokens = T_IDENTIFIER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
 
 					if (ContainerStack.GetLength() <= 1)
 					{
@@ -217,7 +225,7 @@ namespace NFramework
 		while (ContainerIt.IsValid())
 		{
 			WriteNewLine(rStream);
-			WriteString(rStream, ContainerIt.GetKey());
+			WriteString(rStream, "container " + ContainerIt.GetKey());
 			WriteNewLine(rStream);
 			WriteString(rStream, "{");
 

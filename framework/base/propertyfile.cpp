@@ -125,6 +125,8 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 		rString.RemoveAll('"');
 		return T_PROPERTY_VALUE;
 	}
+	if (rString == "container")
+		return T_CONTAINER;
 	if (CVariant::GetTypeFromString(rString) != CVariant::T_UNASSIGNED)
 		return T_PROPERTY_TYPE;
 
