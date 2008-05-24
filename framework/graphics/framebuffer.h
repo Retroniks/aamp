@@ -84,10 +84,8 @@ namespace NFramework
 		void		GenerateMipmaps();
 		bool		Destroy();
 
-		void		Bind();
 		void		BindColorTexture(int Unit, int i = 0);
 		void		BindDepthTexture(int Unit);
-		void		Release();
 
 		void		SetDrawBuffer(int i);
 		void		SetReadBuffer(int i);
@@ -96,22 +94,22 @@ namespace NFramework
 		bool		HasColorTexture()	const	{ return m_hColorTextures[0] != 0; }
 		bool		HasDepthTexture()	const	{ return m_hDepthTexture != 0; }
 		bool		HasDepthBuffer()	const	{ return m_hDepthBuffer != 0; }
-		int16		GetWidth()			const	{ return m_Width; }
-		int16		GetHeight()			const	{ return m_Height; }
+		int			GetWidth()			const	{ return m_Width; }
+		int			GetHeight()			const	{ return m_Height; }
+		uint		GetHandle()			const	{ return m_hFrameBuffer; }
 
 	private:
 		bool		CheckStatus();
 
 		bool		m_Ready;
 
-		int16		m_Width;
-		int16		m_Height;
+		int			m_Width;
+		int			m_Height;
 
 		uint		m_hFrameBuffer;
 		uint		m_hColorTextures[MAX_COLOR_TEXTURES];
 		uint		m_hDepthTexture;
 		uint		m_hDepthBuffer;
-		uint		m_hStencilBuffer;
 	};
 }
 

@@ -13,6 +13,7 @@
 #include <framework/base/string.h>
 #include <framework/base/resource.h>
 #include <framework/base/shared_ptr.h>
+#include <framework/base/scoped_ptr.h>
 
 namespace NFramework
 {
@@ -26,11 +27,10 @@ namespace NFramework
 		// Creator struct
 		struct SCreator
 		{
-			SCreator() : m_Format(0), m_pCreator(0x0) { }
-			SCreator(int Format, IResourceCreator *pCreator) : m_Format(Format), m_pCreator(pCreator) { }
+			SCreator() : m_Format(0) { }
 
 			int m_Format;
-			IResourceCreator* m_pCreator;
+			TScopedPtr<IResourceCreator> m_Creator;
 		};
 
 	public:
@@ -79,10 +79,9 @@ namespace NFramework
 		// Make sure that the formats are the same
 		for (int i = 0; i < ms_NumCreators; i++)
 		{
-			if (ms_Creators[i].m_Format == Format &&
-				ms_Creators[i].m_pCreator->GetResourceClassId() == TRESOURCE::GetResourceClassId())
+			if (ms_Creators[i].m_Format == Format && ms_Creators[i].m_Creator->GetResourceClassId() == TRESOURCE::GetResourceClassId())
 			{
-				return ms_Creators[i].m_pCreator->Create(Stream).StaticCast<TRESOURCE>();
+				return ms_Creators[i].m_Creator->Create(Stream).StaticCast<TRESOURCE>();
 			}
 		}
 

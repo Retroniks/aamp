@@ -9,6 +9,56 @@
 
 #include "hash.h"
 
+namespace NFramework
+{
+	// Rtti must inheritance this class
+	class CRtti
+	{
+	public:
+		virtual ~CRtti() { }
+
+		template <typename T>
+		friend bool IsType(const CRtti *pRtti);
+
+		static int GetTypeId()
+		{
+			static const int Id = GetHash("CRtti");
+			return Id;
+		}
+
+	protected:
+		virtual bool IsType(int Id) const
+		{
+			return Id == CRtti::GetTypeId();
+		}
+	};
+
+	// Functions
+	template <typename T>
+	bool IsType(const CRtti *pRtti)
+	{
+		return pRtti->IsType(T::GetTypeId());
+	}
+
+	template <typename T>
+	T* RttiCast(CRtti *pObj)
+	{
+		if (pObj && IsType<T>(pObj))
+			return (T*)pObj;
+
+		return 0x0;
+	}
+
+	template <typename T>
+	const T* RttiCast(const CRtti *pObj)
+	{
+		if (pObj && IsType<T>(pObj))
+			return (const T*)pObj;
+
+		return 0x0;
+	}
+}
+
 // Macros
 #define RTTI_SINGLE_INHERITANCE(ThisClass, BaseClass)						\
 	public:																	\
@@ -41,49 +91,5 @@
 				return true;												\
 			return false;													\
 		}																	\
-
-// Rtti must inheritance this class
-class CRtti
-{
-public:
-	virtual ~CRtti() { }
-
-	template <typename T>
-	bool IsType()
-	{
-		return IsType(T::GetTypeId());
-	}
-
-protected:
-	static int GetTypeId()
-	{
-		static const int Id = GetHash("CRtti");
-		return Id;
-	}
-
-	virtual bool IsType(int Id) const
-	{
-		return Id == CRtti::GetTypeId();
-	}
-};
-
-// Functions
-template< typename T >
-T* RttiCast(CRtti *pObj)
-{
-	if (pObj && pObj->IsType<T>())
-		return (T*)pObj;
-
-	return 0x0;
-}
-
-template< typename T >
-const T* RttiCast(const CRtti *pObj)
-{
-	if (pObj && pObj->IsType<T>())
-		return (const T*)pObj;
-
-	return 0x0;
-}
 
 #endif

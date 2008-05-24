@@ -223,8 +223,6 @@ bool CFramebuffer::Destroy()
 {
 	if (m_Ready)
 	{
-		Release();
-
 		for (int i = 0; i < MAX_COLOR_TEXTURES; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
 
@@ -237,42 +235,6 @@ bool CFramebuffer::Destroy()
 	}
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		Bind
-// Description: None
-// ----------------------------------------------------------------
-void CFramebuffer::Bind()
-{
-	glViewport(0, 0, m_Width, m_Height);
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
-
-	if (!HasColorTexture())
-	{
-		glDrawBuffer(GL_NONE);
-		glReadBuffer(GL_NONE);
-	}
-
-	NGraphics::CheckError();
-}
-
-// ----------------------------------------------------------------
-// Name:		Release
-// Description: None
-// ----------------------------------------------------------------
-void CFramebuffer::Release()
-{
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-
-	if (!HasColorTexture())
-	{
-		glDrawBuffer(GL_BACK);
-		glReadBuffer(GL_BACK);
-	}
-
-	NGraphics::RestoreViewport();
-	NGraphics::CheckError();
 }
 
 // ----------------------------------------------------------------

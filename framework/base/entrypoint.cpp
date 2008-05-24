@@ -24,6 +24,9 @@ struct SGlobalInitializer
 
 	~SGlobalInitializer()
 	{
+		if (NMemoryManager::DumpMemoryBlocks() > 0)
+			Breakpoint();
+
 		NMemoryManager::Finalize();
 		glfwTerminate();
 	}

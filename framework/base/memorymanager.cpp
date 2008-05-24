@@ -24,20 +24,20 @@ namespace
 	// | MemoryBlock struct | Allocated data | Tail guard |
 	// |                    |                |            |
 	// ----------------------------------------------------
-	struct MemoryBlock
+	struct SMemoryBlock
 	{
 		const char*		pFile;			// Filename in which the allocation was invoked
-		MemoryBlock*	pNext;			// Pointer to next memory block
+		SMemoryBlock*	pNext;			// Pointer to next memory block
 		uint32			Size;			// Size of allocation
 		uint16			Line;			// Line number in filename
 		uint16			HeadGuard;		// Head guard bytes
 	};
 
-	const int 		BLOCK_SIZE			= sizeof(MemoryBlock);
+	const int 		BLOCK_SIZE			= sizeof(SMemoryBlock);
 	const int 		GUARD_PATTERN		= 0xBABE;
 	const int 		GUARD_SIZE			= 2;
 
-	MemoryBlock*	g_pFirst			= 0x0;
+	SMemoryBlock*	g_pFirst			= 0x0;
 	int				g_MemMutex;
 }
 
@@ -45,7 +45,7 @@ namespace
 // Name:		AddBlock
 // Description: None
 // ----------------------------------------------------------------
-static void AddBlock(MemoryBlock *pBlock)
+static void AddBlock(SMemoryBlock *pBlock)
 {
 	pBlock->pNext = g_pFirst;
 	g_pFirst = pBlock;
@@ -55,10 +55,10 @@ static void AddBlock(MemoryBlock *pBlock)
 // Name:		RemoveBlock
 // Description: None
 // ----------------------------------------------------------------
-static bool RemoveBlock(MemoryBlock *pBlock)
+static bool RemoveBlock(SMemoryBlock *pBlock)
 {
-	MemoryBlock *pPrevBlock = 0x0;
-	MemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock *pPrevBlock = 0x0;
+	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
@@ -83,7 +83,7 @@ static bool RemoveBlock(MemoryBlock *pBlock)
 // Name:		ValidateBlock
 // Description: Check guard bytes of a memory block
 // ----------------------------------------------------------------
-static bool ValidateBlock(MemoryBlock *pBlock)
+static bool ValidateBlock(SMemoryBlock *pBlock)
 {
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
@@ -124,7 +124,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 		return 0x0;
 	}
 
-	MemoryBlock *pBlock = (MemoryBlock*)pPtr;
+	SMemoryBlock *pBlock = (SMemoryBlock*)pPtr;
 
 	pBlock->Size = Size;
 	pBlock->Line = Line;
@@ -158,7 +158,7 @@ static void DebugFree(void *pPtr)
 
 	SCOPE_MUTEX(g_MemMutex);
 
-	MemoryBlock *pBlock = (MemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
+	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
 	if (!RemoveBlock(pBlock))
 	{
@@ -239,7 +239,7 @@ void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize
 	rAllocations = 0;
 	rHeapSize = 0;
 
-	MemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
@@ -257,22 +257,21 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 {
 	SCOPE_MUTEX(g_MemMutex);
 
-	CLog::Write("Memory Manager: Dumping allocated memory...\n");
+//	CLog::Write("Memory Manager: Dumping allocated memory...\n");
 
 	int TotalLeakedBytes = 0;
-	MemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
-		CLog::Write("  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
+//		CLog::Write("  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
-
 		pCurrentBlock = pCurrentBlock->pNext;
 	}
 
-	if  (TotalLeakedBytes > 0)
-		CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+//	if  (TotalLeakedBytes > 0)
+//		CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 
 	return TotalLeakedBytes;
 }
@@ -285,7 +284,7 @@ bool NFramework::NMemoryManager::ValidateMemoryBlocks()
 {
 	SCOPE_MUTEX(g_MemMutex);
 
-	MemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{

@@ -16,6 +16,7 @@ namespace NFramework
 {
 	class CImage;
 	class CShader;
+	class CFramebuffer;
 
 	namespace NGraphics
 	{
@@ -116,6 +117,10 @@ namespace NFramework
 		void		Clear(int);
 		void		Finish();
 		void		Flush();
+
+		// Framebuffers
+		void		SetFramebuffer(const CFramebuffer &);
+		void		SetMainFramebuffer();
 
 		// Shaders
 		void		SetShader(int Handle);

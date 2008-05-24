@@ -29,7 +29,7 @@ namespace NFramework
 	{
 		enum
 		{
-			SECTION_COMMON,
+			SECTION_SHARED,
 			SECTION_VERTEXSHADER,
 			SECTION_FRAGMENTSHADER
 		};
@@ -50,7 +50,7 @@ namespace NFramework
 		operator const int () { return m_hProgram; }
 
 	private:
-		void				ReadFile(CInputStream &, CFilePath, CString &, CString &, int InitialSection = SECTION_COMMON);
+		void				ReadFile(CInputStream &, const CFilePath &, CString &, CString &, int InitialSection = SECTION_SHARED);
 
 		bool				CompileShader(int);
 		bool				LinkProgram();

@@ -136,23 +136,28 @@ bool CShader::Compile(const CStaticString &Filename)
 	CString FragmentShader;
 	CFilePath Path = Filename;
 
+	Path.StripFilename();
+
 	// Create program object if not created
 	if (m_hProgram == 0)
 		m_hProgram = glCreateProgramObjectARB();
 
-	NGraphics::CheckError();
-
 	ReadFile(File, Path, VertexShader, FragmentShader);
 
 	// Defines
+	if (!VertexShader.IsEmpty())
+		VertexShader = "#define VERTEX_SHADER\n" + VertexShader;
+	if (!FragmentShader.IsEmpty())
+		FragmentShader = "#define FRAGMENT_SHADER\n" + FragmentShader;
+
 	for (int i = 0; i < m_Defines.GetLength(); i++)
 	{
 		CString Define = "#define " + m_Defines[i] + "\n";
 
-		if (VertexShader.GetLength())
+		if (!VertexShader.IsEmpty())
 			VertexShader = Define + VertexShader;
 
-		if (FragmentShader.GetLength())
+		if (!FragmentShader.IsEmpty())
 			FragmentShader = Define + FragmentShader;
 	}
 
@@ -226,17 +231,16 @@ bool NFramework::CShader::AddDependency(const CShader &s)
 // Name:		ReadFile
 // Description: None
 // ----------------------------------------------------------------
-void CShader::ReadFile(CInputStream &Stream, CFilePath Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
+void CShader::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexShader, CString &rFragmentShader, int InitialSection)
 {
 	CString Line;
-	int32 CurrentSection = InitialSection;
+
+	int CurrentSection = InitialSection;
 
 	// Read file
 	while (!Stream.IsEOF())
 	{
 		NStreamUtil::ReadLine(Stream, Line);
-
-		CString LoweredLine = Line.GetLowerCase();
 
 		// #include
 		if (Line.BeginsWith("#include "))
@@ -245,12 +249,13 @@ void CShader::ReadFile(CInputStream &Stream, CFilePath Path, CString &rVertexSha
 			Filename.Replace("#include ", "");
 			Filename.RemoveAll('"');
 
-			Path.Concat(Filename);
+			CFilePath NewPath = Path;
+			NewPath.Concat(Filename);
 
 			// Read file
 			CFileReader FileStream;
 
-			if (!FileStream.Open(CString(Path).GetPointer()))
+			if (!FileStream.Open(NewPath))
 			{
 				CLog::Write("  warning: include file '%s' not found.\n", Filename.GetPointer());
 				continue;
@@ -258,20 +263,21 @@ void CShader::ReadFile(CInputStream &Stream, CFilePath Path, CString &rVertexSha
 
 			ReadFile(FileStream, Path, rVertexShader, rFragmentShader, CurrentSection);
 		}
-		// Common
-		else if (LoweredLine == "#common")
-			CurrentSection = SECTION_COMMON;
 		// Vertex Shader
-		else if (LoweredLine == "#vertexshader")
+		else if (Line == "#vertexshader")
+		{
 			CurrentSection = SECTION_VERTEXSHADER;
+		}
 		// Fragment Shader
-		else if (LoweredLine == "#fragmentshader")
+		else if (Line == "#fragmentshader")
+		{
 			CurrentSection = SECTION_FRAGMENTSHADER;
+		}
 		else
 		{
 			Line += '\n';
 
-			if (CurrentSection == SECTION_COMMON)
+			if (CurrentSection == SECTION_SHARED)
 			{
 				rVertexShader += Line;
 				rFragmentShader += Line;

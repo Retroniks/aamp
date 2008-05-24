@@ -11,20 +11,29 @@
 
 using namespace NFramework;
 
-//
+// ----------------------------------------------------------------
+// Name:		CString
+// Description: None
+// ----------------------------------------------------------------
 CString::CString()
 {
 	m_Data.InsertLast(0); // Insert trailing zero
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		CString
+// Description: None
+// ----------------------------------------------------------------
 CString::CString(const char *pString)
 {
 	m_Data.InsertLast(pString, StringLength(pString));
 	m_Data.InsertLast(0); // Insert trailing zero
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		CString
+// Description: None
+// ----------------------------------------------------------------
 CString::CString(const CString &String)
 {
 	m_Data = String.m_Data;
@@ -36,10 +45,14 @@ CString::CString(const CString &String)
 // ----------------------------------------------------------------
 NFramework::CString::CString(const CStaticString &String)
 {
-
+	m_Data.InsertLast(String.GetPointer(), String.GetLength());
+	m_Data.InsertLast(0); // Insert trailing zero
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		~CString
+// Description: None
+// ----------------------------------------------------------------
 CString::~CString()
 {
 }
@@ -48,6 +61,11 @@ CString::~CString()
 void CString::operator = (const CString &String)
 {
 	m_Data = String.m_Data;
+}
+
+bool CString::operator == (const char *s) const
+{
+	return StringCompare(GetPointer(), s) == 0;
 }
 
 //

@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_CAMERA
 #define FRAMEWORK_CAMERA
 
+#include <framework/math/mat4.h>
 #include <framework/math/vector3.h>
 
 namespace NFramework
@@ -42,12 +43,17 @@ namespace NFramework
 		void			SetNearClip(fp32 v)										{ m_NearClip = v; }
 		void			SetUseInfProjection(bool b)								{ m_UseInfProjection = b; }
 
+		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
+		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
 		const vec3&		GetPosition()									const	{ return m_Position; }
 		const vec3&		GetViewVector()									const	{ return m_View; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
 		fp32			GetFov()										const	{ return m_Fov; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetFarClip()									const	{ return m_FarClip; }
+
+	private:
+		void			UpdateMatrices();
 
 	protected:
 		// Projection
@@ -62,6 +68,9 @@ namespace NFramework
 		vec3			m_Up;
 		fp32			m_HAngle;
 		fp32			m_VAngle;
+
+		mat4			m_ViewMatrix;
+		mat4			m_ViewMatrixInverse;
 	};
 
 }

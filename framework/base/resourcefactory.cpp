@@ -17,7 +17,9 @@ NFramework::CResourceFactory::SCreator NFramework::CResourceFactory::ms_Creators
 void NFramework::CResourceFactory::AddCreator(const char *pFormat, IResourceCreator *pCreator)
 {
 	Assert(ms_NumCreators < MAX_RESOURCE_CREATORS);
-	ms_Creators[ms_NumCreators++] = SCreator(GetHash(pFormat), pCreator);
+	ms_Creators[ms_NumCreators].m_Format = GetHash(pFormat);
+	ms_Creators[ms_NumCreators].m_Creator.Reset(pCreator);
+	ms_NumCreators++;
 }
 
 // ----------------------------------------------------------------
@@ -31,7 +33,7 @@ NFramework::CSharedResourcePtr NFramework::CResourceFactory::Create(CInputStream
 	for (int i = 0; i < ms_NumCreators; i++)
 	{
 		if (ms_Creators[i].m_Format == Format)
-			return ms_Creators[i].m_pCreator->Create(Stream);
+			return ms_Creators[i].m_Creator->Create(Stream);
 	}
 
 	return CSharedResourcePtr();

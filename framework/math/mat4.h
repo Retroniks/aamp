@@ -35,8 +35,8 @@
 		const fp32* operator [] (int i) const;
 
 		// Functions
-		vec3		Multiply3x3(const vec3 &v);
-		vec3		Multiply3x3Transpose(const vec3 &v);
+		vec3		Multiply3x3(const vec3 &v) const;
+		vec3		Multiply3x3Transpose(const vec3 &v) const;
 
 		const mat4&	LoadZero();
 		const mat4&	LoadIdentity();

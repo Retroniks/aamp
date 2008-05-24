@@ -42,7 +42,7 @@ CCamera::~CCamera()
 // ----------------------------------------------------------------
 void CCamera::ApplyTransform() const
 {
-	NGraphics::LookAt(m_Position, m_Position + m_View, m_Up);
+	NGraphics::LoadMatrix(m_ViewMatrix.GetPointer());
 }
 
 // ----------------------------------------------------------------
@@ -64,6 +64,8 @@ void CCamera::ApplyProjection() const
 void CCamera::SetPosition(const vec3 &Position)
 {
 	m_Position = Position;
+
+	UpdateMatrices();
 }
 
 // ----------------------------------------------------------------
@@ -88,6 +90,8 @@ void CCamera::LookAt(const vec3 &Point)
 		m_VAngle = -GetAngle(Vector, m_View);
 	else
 		m_VAngle = GetAngle(Vector, m_View);
+
+	UpdateMatrices();
 }
 
 // ----------------------------------------------------------------
@@ -112,6 +116,8 @@ void CCamera::LookAlong(const vec3 &View)
 		m_VAngle = -GetAngle(Vector, m_View);
 	else
 		m_VAngle = GetAngle(Vector, m_View);
+
+	UpdateMatrices();
 }
 
 // ----------------------------------------------------------------
@@ -121,6 +127,8 @@ void CCamera::LookAlong(const vec3 &View)
 void CCamera::Displace(const vec3 &Velocity)
 {
 	m_Position += Velocity;
+
+	UpdateMatrices();
 }
 
 // ----------------------------------------------------------------
@@ -152,6 +160,8 @@ void CCamera::Update(NInputKit::CMouseController Mouse)
 	m_View.x = CosYaw * CosPitch;
 	m_View.y = SinPitch;
 	m_View.z = SinYaw * CosPitch;
+
+	UpdateMatrices();
 }
 
 // ----------------------------------------------------------------
@@ -184,4 +194,14 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	pPoints[5] = vec3(FarPlaneCenter - x*FarPlaneWidth + y*FarPlaneHeight);
 	pPoints[6] = vec3(FarPlaneCenter + x*FarPlaneWidth + y*FarPlaneHeight);
 	pPoints[7] = vec3(FarPlaneCenter + x*FarPlaneWidth - y*FarPlaneHeight);
+}
+
+// ----------------------------------------------------------------
+// Name:		UpdateMatrices
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CCamera::UpdateMatrices()
+{
+	m_ViewMatrix.LookAt(m_Position, m_View, m_Up);
+	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
 }

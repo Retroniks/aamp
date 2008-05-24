@@ -14,7 +14,7 @@ NFramework::CFilePath::CFilePath(const CString &Path)
 {
 	m_Path = Path;
 
-	for (int i = 0; i < Path.GetLength(); i++)
+	for (int i = 0; i < m_Path.GetLength(); i++)
 	{
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
@@ -61,11 +61,18 @@ void NFramework::CFilePath::StripPath()
 
 	if (i != -1)
 		m_Path = CString(m_Path.GetPointer() + i + 1);
+}
 
-	i = m_Path.FindFromEnd('\\');
+// ----------------------------------------------------------------
+// Name:		StripFilename
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::StripFilename()
+{
+	int i = m_Path.FindFromEnd('/');
 
-	if (i != -1)
-		m_Path = CString(m_Path.GetPointer() + i + 1);
+	while (m_Path.GetLength() > i)
+		m_Path.EraseLast();
 }
 
 // ----------------------------------------------------------------
@@ -76,11 +83,8 @@ void NFramework::CFilePath::StripExtension()
 {
 	int i = m_Path.FindFromEnd('.');
 
-	if (i >= 0)
-	{
-		while (m_Path.GetLength() > i)
-			m_Path.EraseLast();
-	}
+	while (m_Path.GetLength() > i)
+		m_Path.EraseLast();
 }
 
 // ----------------------------------------------------------------
@@ -132,10 +136,10 @@ CString NFramework::CFilePath::GetExtension() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPathToFile
+// Name:		GetPath
 // Description: None
 // ----------------------------------------------------------------
-CString NFramework::CFilePath::GetPathToFile() const
+CString NFramework::CFilePath::GetPath() const
 {
 	int i = m_Path.FindFromEnd('/');
 

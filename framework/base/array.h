@@ -33,10 +33,10 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TArray(const TArray<T> &v)
 		{
+			m_Capacity		= v.m_NumElements;
 			m_NumElements	= v.m_NumElements;
-			m_Capacity		= v.m_Capacity;
 
-			if (m_Capacity)
+			if (m_Capacity > 0)
 				m_pData	= new T [m_Capacity];
 			else
 				m_pData = 0x0;
@@ -416,12 +416,12 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void operator = (const TArray<T> &v)
 		{
-			Clear();
+			FreeMemory();
 
+			m_Capacity		= v.m_NumElements;
 			m_NumElements	= v.m_NumElements;
-			m_Capacity		= v.m_Capacity;
 
-			if (m_Capacity)
+			if (m_Capacity > 0)
 				m_pData	= new T [m_Capacity];
 			else
 				m_pData = 0x0;
@@ -517,7 +517,7 @@ namespace NFramework
 		// Description: None
 		// ----------------------------------------------------------------
 		inline int CapacityFunc(int n)
-		{
+		{	
 			const int MinSize = 1 << 3;
 
 			// Round n to the smallest power-of-2 that is greater than n

@@ -26,6 +26,7 @@ namespace NFramework
 		~CString();
 
 		void			operator = (const CString &);
+		bool			operator == (const char *) 											const;
 		bool			operator == (const CString &) 										const;
 		bool			operator != (const CString &) 										const;
 		bool			operator < (const CString &) 										const;

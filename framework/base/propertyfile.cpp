@@ -65,10 +65,14 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 
 	rString.Clear();
 
+	const CString &CommendStart = "/*";
+	const CString &CommendEnd	= "*/";
+	const CString &LineComment	= "//";
+
 	do
 	{
 		// End comment block
-		if (rString.BeginsWith("*/"))
+		if (rString.BeginsWith(CommendEnd))
 			IgnoreTokens = false;
 
 		// No spaces
@@ -87,7 +91,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 			Index = 0;
 
 			// Remove Line Comments
-			int CommentPos = Line.Find("//");
+			int CommentPos = Line.Find(LineComment);
 
 			if (CommentPos != -1)
 				Line.SetLength(CommentPos);
@@ -109,7 +113,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 		}
 
 		// Begin comment block
-		if (rString.BeginsWith("/*"))
+		if (rString.BeginsWith(CommendStart))
 			IgnoreTokens = true;
 	} while (IgnoreTokens);
 

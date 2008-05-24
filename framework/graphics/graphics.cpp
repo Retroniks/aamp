@@ -9,6 +9,7 @@
 
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
+#include "framebuffer.h"
 #include "graphics.h"
 #include "image.h"
 
@@ -846,4 +847,42 @@ void NFramework::NGraphics::SetVertexAttribArray(int Id, const float *pAttribArr
 		return;
 
 	glVertexAttribPointer(Id, Size, GL_FLOAT, GL_FALSE, Stride, pAttribArray);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFramebuffer
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetFramebuffer(const CFramebuffer &f)
+{
+	glViewport(0, 0, f.GetWidth(), f.GetHeight());
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, f.GetHandle());
+
+	if (f.HasColorTexture())
+	{
+		glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT);
+		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
+	}
+	else
+	{
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+	}
+
+	CheckError();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetMainFramebuffer
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetMainFramebuffer()
+{
+	glViewport(0, 0, GetContext().GetWidth(), GetContext().GetHeight());
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	glDrawBuffer(GL_BACK);
+	glReadBuffer(GL_BACK);
+
+	CheckError();
 }

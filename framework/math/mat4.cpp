@@ -148,7 +148,7 @@ const fp32* mat4::operator [] (int i) const
 // Name:		Multiply3x3
 // Description: None
 // ----------------------------------------------------------------
-vec3 mat4::Multiply3x3(const vec3 &v)
+vec3 mat4::Multiply3x3(const vec3 &v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
 				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
@@ -160,7 +160,7 @@ vec3 mat4::Multiply3x3(const vec3 &v)
 // Name:		Multiply3x3Transpose
 // Description: None
 // ----------------------------------------------------------------
-vec3 mat4::Multiply3x3Transpose(const vec3 &v)
+vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
 				v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
@@ -393,14 +393,14 @@ mat4 mat4::GetOrthogonalInverse() const
 // ----------------------------------------------------------------
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
-	vec3 z = -View;
+	vec3 z = View;
 	vec3 x = z.Cross(Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
 	LoadIdentity();
 	SetRow(0, x);
 	SetRow(1, y);
-	SetRow(2, z);
+	SetRow(2, -z);
 }
 
 // ----------------------------------------------------------------
