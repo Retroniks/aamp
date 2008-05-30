@@ -15,11 +15,11 @@ namespace NFramework
 	{
 		enum
 		{
-			MAX_COLOR_TEXTURES					= 16
+			MAX_COLOR_TEXTURES					= 4
 		};
 
 	public:
-		enum EFormat
+		enum EColorFormat
 		{
 			// Color Integer Formats
 			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
@@ -33,6 +33,11 @@ namespace NFramework
 			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
 			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
 			FORMAT_RGBA32F						= 0x8814,						// GL_RGBA32F_ARB
+		};
+
+		enum EDepthFormat
+		{
+			FORMAT_UNDEFINED					= 0,
 			FORMAT_DEPTH16						= 0x81A5,						// GL_DEPTH_COMPONENT16
 			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
 			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
@@ -77,39 +82,42 @@ namespace NFramework
 		CFramebuffer();
 		~CFramebuffer();
 
-		bool		Create(int Width, int Height);
-		bool		AddColorTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
-		bool		AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
-		bool		AddDepthBuffer(EFormat Format);
-		void		GenerateMipmaps();
-		bool		Destroy();
+		bool			Create(int Width, int Height);
+		bool			AddColorTexture(EColorFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
+		bool			AddDepthTexture(EDepthFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
+		bool			AddDepthBuffer(EDepthFormat Format);
+		void			ShareDepthBuffer(CFramebuffer &);
+		void			GenerateMipmaps();
+		bool			Destroy();
 
-		void		BindColorTexture(int Unit, int i = 0);
-		void		BindDepthTexture(int Unit);
+		void			BindColorTexture(int Unit, int i = 0);
+		void			BindDepthTexture(int Unit);
 
-		void		SetDrawBuffer(int i);
-		void		SetReadBuffer(int i);
-
-		bool		IsReady()			const	{ return m_Ready; }
-		bool		HasColorTexture()	const	{ return m_hColorTextures[0] != 0; }
-		bool		HasDepthTexture()	const	{ return m_hDepthTexture != 0; }
-		bool		HasDepthBuffer()	const	{ return m_hDepthBuffer != 0; }
-		int			GetWidth()			const	{ return m_Width; }
-		int			GetHeight()			const	{ return m_Height; }
-		uint		GetHandle()			const	{ return m_hFrameBuffer; }
+		bool			IsReady()				const	{ return m_Ready; }
+		bool			HasColorTexture()		const	{ return m_hColorTextures[0] != 0; }
+		bool			HasDepthTexture()		const	{ return m_hDepthTexture != 0; }
+		bool			HasDepthBuffer()		const	{ return m_hDepthBuffer != 0; }
+		int				GetWidth()				const	{ return m_Width; }
+		int				GetHeight()				const	{ return m_Height; }
+		int				GetNumColorTextures()	const	{ return m_NumColorTextures; }
+		uint			GetHandle()				const	{ return m_hFrameBuffer; }
+		EDepthFormat	GetDepthFormat()		const	{ return m_DepthFormat; }
 
 	private:
-		bool		CheckStatus();
+		bool			CheckStatus();
 
-		bool		m_Ready;
+		bool			m_Ready;
 
-		int			m_Width;
-		int			m_Height;
+		int				m_Width;
+		int				m_Height;
+		int				m_NumColorTextures;
 
-		uint		m_hFrameBuffer;
-		uint		m_hColorTextures[MAX_COLOR_TEXTURES];
-		uint		m_hDepthTexture;
-		uint		m_hDepthBuffer;
+		uint			m_hFrameBuffer;
+		uint			m_hColorTextures[MAX_COLOR_TEXTURES];
+		uint			m_hDepthTexture;
+		uint			m_hDepthBuffer;
+
+		EDepthFormat	m_DepthFormat;
 	};
 }
 

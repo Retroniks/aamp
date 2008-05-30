@@ -25,13 +25,20 @@ namespace
 	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
 #endif
 
-	// Inf Perspective Projection
 	fp32 g_InfProjectionMaxtrix[4][4] =
 	{
 		(1.0f / Tan(Pi / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
 		0, 1.0f / Tan(Pi / 4.0f), 0, 0,
 		0, 0, -1, -1,
 		0, 0, -2, 0
+	};
+
+	const uint g_DrawBuffersConstants[] =
+	{
+		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
+		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
+		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
+		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
 	};
 
 	// Useful OpenGL States
@@ -687,6 +694,7 @@ void NGraphics::SetDepthWrite(bool b)								{ glDepthMask(b); }
 void NGraphics::SetDepthFunc(int Func)								{ glDepthFunc(Func); }
 
 void NGraphics::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
+void NGraphics::SetStencilMask(int m)								{ glStencilMask(m); }
 void NGraphics::SetStencilOp(int Fail, int ZFail, int ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
 void NGraphics::SetStencilOpBack(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
 void NGraphics::SetStencilOpFront(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
@@ -860,7 +868,7 @@ void NFramework::NGraphics::SetFramebuffer(const CFramebuffer &f)
 
 	if (f.HasColorTexture())
 	{
-		glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT);
+		glDrawBuffers(f.GetNumColorTextures(), g_DrawBuffersConstants);
 		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
 	}
 	else

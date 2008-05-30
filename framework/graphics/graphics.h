@@ -197,6 +197,7 @@ namespace NFramework
 		void		SetDepthFunc(int);
 
 		void		SetStencilTest(bool);
+		void		SetStencilMask(int);
 		void		SetStencilOp(int Fail, int ZFail, int ZPass);
 		void		SetStencilOpBack(int Fail, int ZFail, int ZPass);
 		void		SetStencilOpFront(int Fail, int ZFail, int ZPass);

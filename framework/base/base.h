@@ -31,10 +31,10 @@ typedef double					fp64;
 // Debug utilities
 //
 #ifndef CONF_FINAL
-	void AssertImpl(const char *pStatementString, bool StatementValue);
-	#define Assert(b) AssertImpl(#b, b)
+	void AssertImpl(bool Statement, const char *pStatementString, const char *pFile, int Line);
+	#define Assert(s) AssertImpl(s, #s, __FILE__, __LINE__)
 #else
-	#define Assert(b)
+	#define Assert(s)
 #endif
 
 //

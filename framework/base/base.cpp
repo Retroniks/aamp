@@ -14,11 +14,11 @@
 // Name:		AssertImpl
 // Description: None
 // ----------------------------------------------------------------
-void AssertImpl(const char *pStatementString, bool StatementValue)
+void AssertImpl(bool Statement, const char *pStatementString, const char *pFile, int Line)
 {
-	if (StatementValue == false)
+	if (Statement == false)
 	{
-		NFramework::CLog::Write("Assert '%s'\n", pStatementString);
+		NFramework::CLog::Write("%s(%d) : Assert '%s'\n", pFile, Line, pStatementString);
 		NFramework::Breakpoint();
 	}
 }

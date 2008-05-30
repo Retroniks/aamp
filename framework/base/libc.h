@@ -25,8 +25,8 @@ namespace NFramework
 	fp32	Log2(fp32);
 	fp32	Log10(fp32);
 
-	void	StringCopy(char *pDest, const char *pSrc);
-	void	StringCopy(char *pDest, const char *pSrc, int Max);
+	void	StringCopy(char *pDest, const char *pSrc, int BufferSize);
+	void	StringConcat(char *pDest, const char *pSrc, int BufferSize);
 	bool	StringFind(const char *pStr, const char *pToFind);
 	int		StringLength(const char *pSrc);
 	int		StringCompare(const char *pStr0, const char *pStr1);

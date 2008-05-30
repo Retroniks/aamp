@@ -193,18 +193,18 @@ fp32 NFramework::Log10(fp32 v)
 // Name:		StringCopy
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::StringCopy(char *pDest, const char *pSrc)
+void NFramework::StringCopy(char *pDest, const char *pSrc, int BufferSize)
 {
-	strcpy(pDest, pSrc);
+	strncpy(pDest, pSrc, BufferSize);
 }
 
 // ----------------------------------------------------------------
-// Name:		StringCopy
+// Name:		StringConcat
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::StringCopy(char *pDest, const char *pSrc, int Max)
+void NFramework::StringConcat(char *pDest, const char *pSrc, int BufferSize)
 {
-	strncpy(pDest, pSrc, Max);
+	strncat(pDest, pSrc, BufferSize);
 }
 
 // ----------------------------------------------------------------

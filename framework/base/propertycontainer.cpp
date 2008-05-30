@@ -158,12 +158,14 @@ void NFramework::CVariant::SetValue(const vec4 &Value)
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const char *pValue)
 {
-	Clear();
-
 	Assert(pValue != 0x0);
 
-	m_pStringValue = new char [StringLength(pValue) + 1];
-	StringCopy(m_pStringValue, pValue);
+	Clear();
+
+	int Length = StringLength(pValue)+1;
+
+	m_pStringValue = new char [Length];
+	StringCopy(m_pStringValue, pValue, Length);
 
 	m_ValueType = T_STRING;
 }

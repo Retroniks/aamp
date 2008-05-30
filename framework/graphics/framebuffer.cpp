@@ -20,10 +20,14 @@ using namespace NFramework;
 CFramebuffer::CFramebuffer()
 {
 	m_Ready = false;
+	m_Width = 0;
+	m_Height = 0;
+	m_NumColorTextures = 0;
 
 	m_hFrameBuffer = 0;
 	m_hDepthBuffer = 0;
 	m_hDepthTexture = 0;
+	m_DepthFormat = FORMAT_UNDEFINED;
 
 	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
 }
@@ -78,18 +82,12 @@ bool CFramebuffer::Create(int Width, int Height)
 // Name:		AddColorTexture
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddColorTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap)
+bool CFramebuffer::AddColorTexture(EColorFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap)
 {
-	int i = -1;
-	for (int j = 0; j < MAX_COLOR_TEXTURES; j++)
-		if (m_hColorTextures[j] == 0)
-		{
-			i = j;
-			break;
-		}
-
-	if (m_hFrameBuffer == 0 || i == -1)
+	if (m_hFrameBuffer == 0 || m_NumColorTextures >= MAX_COLOR_TEXTURES)
 		return false;
+
+	int i = m_NumColorTextures++;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
 
@@ -119,9 +117,9 @@ bool CFramebuffer::AddColorTexture(EFormat Format, EFilter MinFilter, EFilter Ma
 // Name:		AddDepthTexture
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap)
+bool CFramebuffer::AddDepthTexture(EDepthFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap)
 {
-	if (m_hFrameBuffer == 0)
+	if (m_hFrameBuffer == 0 || Format == FORMAT_UNDEFINED)
 		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
@@ -130,7 +128,7 @@ bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter Ma
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
 
 	if (Format == FORMAT_DEPTH24_STENCIL8)
-		glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_STENCIL_EXT, GL_UNSIGNED_BYTE, 0x0);
+		glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_STENCIL_EXT, GL_UNSIGNED_INT_24_8_EXT, 0x0);
 	else
 		glTexImage2D(GL_TEXTURE_2D, 0, Format, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
 
@@ -145,13 +143,12 @@ bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter Ma
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_COMPARE_R_TO_TEXTURE_ARB);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 	}
-	
+
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, m_hDepthTexture, 0);
-
 	if (Format == FORMAT_DEPTH24_STENCIL8)
-		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
+		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, m_hDepthTexture, 0);
 
 	if (!HasColorTexture())
 	{
@@ -170,7 +167,7 @@ bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter Ma
 		glReadBuffer(GL_BACK);
 	}
 
-	NGraphics::CheckError();
+	m_DepthFormat = Format;
 
 	return true;
 }
@@ -179,9 +176,9 @@ bool CFramebuffer::AddDepthTexture(EFormat Format, EFilter MinFilter, EFilter Ma
 // Name:		AddDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
-bool CFramebuffer::AddDepthBuffer(EFormat Format)
+bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 {
-	if (m_hFrameBuffer == 0)
+	if (m_hFrameBuffer == 0 || Format == FORMAT_UNDEFINED)
 		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
@@ -189,8 +186,8 @@ bool CFramebuffer::AddDepthBuffer(EFormat Format)
 	glGenRenderbuffersEXT(1, &m_hDepthBuffer);
 	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, Format, m_Width, m_Height);
-	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 
+	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 	if (Format == FORMAT_DEPTH24_STENCIL8)
 		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hDepthBuffer);
 
@@ -199,7 +196,36 @@ bool CFramebuffer::AddDepthBuffer(EFormat Format)
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
+	m_DepthFormat = Format;
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		ShareDepthBuffer
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFramebuffer::ShareDepthBuffer(CFramebuffer &f)
+{
+	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == FORMAT_UNDEFINED)
+		return;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
+
+	if (f.HasDepthBuffer())
+	{
+		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, f.m_hDepthBuffer);
+		if (f.GetDepthFormat() == FORMAT_DEPTH24_STENCIL8)
+			glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, f.m_hDepthBuffer);
+	}
+	else if (f.HasDepthTexture())
+	{
+		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, f.m_hDepthTexture, 0);
+		if (f.GetDepthFormat() == FORMAT_DEPTH24_STENCIL8)
+			glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, f.m_hDepthTexture, 0);
+	}
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
 // ----------------------------------------------------------------
@@ -208,7 +234,7 @@ bool CFramebuffer::AddDepthBuffer(EFormat Format)
 // ----------------------------------------------------------------
 void NFramework::CFramebuffer::GenerateMipmaps()
 {
-	for (int i = 0; i < MAX_COLOR_TEXTURES && m_hColorTextures[i] != 0; i++)
+	for (int i = 0; i < m_NumColorTextures; i++)
 	{
 		glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
 		glGenerateMipmapEXT(GL_TEXTURE_2D);
@@ -223,7 +249,7 @@ bool CFramebuffer::Destroy()
 {
 	if (m_Ready)
 	{
-		for (int i = 0; i < MAX_COLOR_TEXTURES; i++)
+		for (int i = 0; i < m_NumColorTextures; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
 
 		glDeleteTextures(1, &m_hDepthTexture);
@@ -256,25 +282,5 @@ void CFramebuffer::BindDepthTexture(int Unit)
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-	NGraphics::CheckError();
-}
-
-// ----------------------------------------------------------------
-// Name:		SetDrawBuffer
-// Description: None
-// ----------------------------------------------------------------
-void CFramebuffer::SetDrawBuffer(int i)
-{
-	glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT+i);
-	NGraphics::CheckError();
-}
-
-// ----------------------------------------------------------------
-// Name:		SetReadBuffer
-// Description: None
-// ----------------------------------------------------------------
-void CFramebuffer::SetReadBuffer(int i)
-{
-	glReadBuffer(GL_COLOR_ATTACHMENT0_EXT+i);
 	NGraphics::CheckError();
 }
