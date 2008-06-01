@@ -20,8 +20,6 @@ namespace NFramework
 		~TScopedPtr() 					{ delete m_pPtr; }
 
 		void Reset(T *p)				{ delete m_pPtr; m_pPtr = p; }
-		bool IsNull()			const 	{ return m_pPtr == 0x0; }
-		bool IsValid()			const 	{ return m_pPtr != 0x0; }
 
 		T* Get()		 				{ return m_pPtr; }
 		T& operator * ()				{ return *m_pPtr; }
@@ -29,6 +27,7 @@ namespace NFramework
 		const T* Get()		 	const 	{ return m_pPtr; }
 		const T& operator * ()	const 	{ return *m_pPtr; }
 		const T* operator -> ()	const 	{ return m_pPtr; }
+		operator bool()			const	{ return m_pPtr != 0x0; }
 
 	private:
 		TScopedPtr(const TScopedPtr<T> &) { }

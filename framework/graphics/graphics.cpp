@@ -687,12 +687,11 @@ void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a,
 
 void NGraphics::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
 void NGraphics::SetAlphaFunc(int Func, fp32 Ref)					{ glAlphaFunc(Func, Ref); }
-void NGraphics::SetBackfaceCulling(bool b)							{ g_pfnSetState[b](GL_CULL_FACE); }
-void NGraphics::SetCullBackFace(bool b)								{ if (b) glCullFace(GL_BACK); else glCullFace(GL_FRONT); }
 void NGraphics::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NGraphics::SetDepthWrite(bool b)								{ glDepthMask(b); }
 void NGraphics::SetDepthFunc(int Func)								{ glDepthFunc(Func); }
 
+void NGraphics::SetClearStencil(int s)								{ glClearStencil(s); }
 void NGraphics::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
 void NGraphics::SetStencilMask(int m)								{ glStencilMask(m); }
 void NGraphics::SetStencilOp(int Fail, int ZFail, int ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
@@ -796,7 +795,7 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Val
 // Name:		DrawVertexArray
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride)
+void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const void *pVertexArray, int Stride)
 {
 	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
 	glDrawArrays(Primitive, 0, VertexCount);
@@ -806,7 +805,7 @@ void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, int VertexComp
 // Name:		DrawIndexedVertexArray
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride)
+void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, const void *pVertexArray, int Stride)
 {
 	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
@@ -893,4 +892,26 @@ void NFramework::NGraphics::SetMainFramebuffer()
 	glReadBuffer(GL_BACK);
 
 	CheckError();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetCullFace
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetCullFace(ECull Cull)
+{
+	switch (Cull)
+	{
+		case CULL_NONE:
+			glDisable(GL_CULL_FACE);
+			break;
+		case CULL_BACK:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
+			break;
+		case CULL_FRONT:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_FRONT);
+			break;
+	}
 }

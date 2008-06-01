@@ -40,11 +40,12 @@ namespace NFramework
 			FUNC_EQUAL								= 0x0202,
 			FUNC_LEQUAL								= 0x0203,
 			FUNC_GREATER							= 0x0204,
-			FUNC_NOTEQUAL							= 0x0205,
+			FUNC_NOT_EQUAL							= 0x0205,
 			FUNC_GEQUAL								= 0x0206,
 			FUNC_ALWAYS								= 0x0207,
 
 			OP_KEEP									= 0x1E00,
+			OP_ZERO									= 0x0,
 			OP_REPLACE								= 0x1E01,
 			OP_INCREASE								= 0x1E02,
 			OP_DECREASE								= 0x1E03,
@@ -63,6 +64,13 @@ namespace NFramework
 			DST_COLOR								= 0x0306,
 			ONE_MINUS_DST_COLOR						= 0x0307,
 			SRC_ALPHA_SATURATE						= 0x0308,
+		};
+
+		enum ECull
+		{
+			CULL_NONE,
+			CULL_BACK,
+			CULL_FRONT
 		};
 
 		enum EPrimitive
@@ -136,8 +144,8 @@ namespace NFramework
 		void		SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride = 0);
 
 		// Vertex Arrays
-		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
-		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, int VertexCount, const fp32 *pVertexArray, int Stride = 0);
+		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const void *pVertexArray, int Stride = 0);
+		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, const void *pVertexArray, int Stride = 0);
 
 		// Matrices
 		void		EditMatrixMode(int);
@@ -190,12 +198,12 @@ namespace NFramework
 
 		void		SetAlphaTest(bool);
 		void		SetAlphaFunc(int Func, fp32 Ref);
-		void		SetBackfaceCulling(bool);
-		void		SetCullBackFace(bool); // Front or Back
+		void		SetCullFace(ECull);
 		void		SetDepthTest(bool);
 		void		SetDepthWrite(bool);
 		void		SetDepthFunc(int);
 
+		void		SetClearStencil(int);
 		void		SetStencilTest(bool);
 		void		SetStencilMask(int);
 		void		SetStencilOp(int Fail, int ZFail, int ZPass);
