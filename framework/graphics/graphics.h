@@ -151,7 +151,9 @@ namespace NFramework
 		void		EditMatrixMode(int);
 		void		RestoreMatrixMode();
 
+		void		LoadMatrix(const mat4 &);
 		void		LoadMatrix(const fp32 *);
+		void		MultMatrix(const mat4 &);
 		void		MultMatrix(const fp32 *);
 		void		Translate(const ivec2 &);
 		void		Translate(const vec3 &);

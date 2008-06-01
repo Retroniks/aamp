@@ -207,7 +207,7 @@ void mat4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 // Name:		LoadTranslate
 // Description: None
 // ----------------------------------------------------------------
-void mat4::LoadTranslate(fp32 x, fp32 y, fp32 z)
+void mat4::LoadTranslation(fp32 x, fp32 y, fp32 z)
 {
 	LoadIdentity();
 	SetTranslation(vec3(x, y, z));
@@ -217,7 +217,7 @@ void mat4::LoadTranslate(fp32 x, fp32 y, fp32 z)
 // Name:		LoadTranslate
 // Description: None
 // ----------------------------------------------------------------
-void mat4::LoadTranslate(const vec3 &v)
+void mat4::LoadTranslation(const vec3 &v)
 {
 	LoadIdentity();
 	SetTranslation(v);
@@ -288,7 +288,7 @@ void mat4::LoadRotateZ(fp32 Angle)
 void mat4::Translate(fp32 x, fp32 y, fp32 z)
 {
 	mat4 m;
-	m.LoadTranslate(x, y, z);
+	m.LoadTranslation(x, y, z);
 
 	*this = *this * m;
 }
@@ -300,7 +300,7 @@ void mat4::Translate(fp32 x, fp32 y, fp32 z)
 void mat4::Translate(const vec3 &v)
 {
 	mat4 m;
-	m.LoadTranslate(v);
+	m.LoadTranslation(v);
 
 	*this = *this * m;
 }

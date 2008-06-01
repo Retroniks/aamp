@@ -915,3 +915,21 @@ void NFramework::NGraphics::SetCullFace(ECull Cull)
 			break;
 	}
 }
+
+// ----------------------------------------------------------------
+// Name:		LoadMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::LoadMatrix(const mat4 &m)
+{
+	glLoadMatrixf(m.GetPointer());
+}
+
+// ----------------------------------------------------------------
+// Name:		MultMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::MultMatrix(const mat4 &m)
+{
+	glMultMatrixf(m.GetPointer());
+}

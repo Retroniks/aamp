@@ -41,8 +41,8 @@
 		const mat4&	LoadZero();
 		const mat4&	LoadIdentity();
 		void 		LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
-		void 		LoadTranslate(fp32 x, fp32 y, fp32 z);
-		void 		LoadTranslate(const vec3 &v);
+		void 		LoadTranslation(fp32 x, fp32 y, fp32 z);
+		void 		LoadTranslation(const vec3 &v);
 		void 		LoadRotateX(fp32 Angle);
 		void 		LoadRotateY(fp32 Angle);
 		void 		LoadRotateZ(fp32 Angle);

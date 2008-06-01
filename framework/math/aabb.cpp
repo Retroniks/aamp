@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/vertexarray.h>
 #include "convexpolygon.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -380,6 +379,7 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 // ----------------------------------------------------------------
 void CAABB::Render() const
 {
+	/*
 	vec3 aVertices[8];
 	const uint16 aIndices[] = {
 		0,1, 1,2, 2,3, 3,0,
@@ -396,6 +396,7 @@ void CAABB::Render() const
 	vb.SetVertexArray((const fp32 *)aVertices, 3);
 	vb.SetIndexArray(aIndices, sizeof aIndices / sizeof *aIndices);
 	vb.RenderNoAttributes();
+	*/
 }
 
 // ----------------------------------------------------------------

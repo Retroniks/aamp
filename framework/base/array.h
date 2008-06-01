@@ -454,7 +454,7 @@ namespace NFramework
 
 	private:
 		// ----------------------------------------------------------------
-		// Name:		AddElements
+		// Name:		AddElements(
 		// Description: None
 		// ----------------------------------------------------------------
 		void AddElements(int DeltaSize)

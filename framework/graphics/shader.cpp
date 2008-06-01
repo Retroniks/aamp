@@ -138,10 +138,6 @@ bool CShader::Compile(const CStaticString &Filename)
 
 	Path.StripFilename();
 
-	// Create program object if not created
-	if (m_hProgram == 0)
-		m_hProgram = glCreateProgramObjectARB();
-
 	ReadFile(File, Path, VertexShader, FragmentShader);
 
 	// Defines

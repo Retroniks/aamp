@@ -19,7 +19,7 @@ namespace NFramework
 		TScopedPtr(T *p) : m_pPtr(p)	{ }
 		~TScopedPtr() 					{ delete m_pPtr; }
 
-		void Reset(T *p)				{ delete m_pPtr; m_pPtr = p; }
+		void Reset(T *p = 0x0)			{ delete m_pPtr; m_pPtr = p; }
 
 		T* Get()		 				{ return m_pPtr; }
 		T& operator * ()				{ return *m_pPtr; }
