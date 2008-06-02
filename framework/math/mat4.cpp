@@ -21,22 +21,9 @@ mat4::mat4()
 // Name:		mat4
 // Description: None
 // ----------------------------------------------------------------
-mat4::mat4(const fp32 *pMatrix)
-{
-	int i = 0;
-
-	for (int y = 0; y < 4; y++)
-		for (int x = 0; x < 4; x++)
-			k[y][x] = pMatrix[i++];
-}
-
-// ----------------------------------------------------------------
-// Name:		mat4
-// Description: None
-// ----------------------------------------------------------------
 mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
-	LoadEuler(AngleX, AngleY, AngleZ);
+	LoadEulerRotation(AngleX, AngleY, AngleZ);
 }
 
 
@@ -49,6 +36,19 @@ mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 	SetXAxis(X);
 	SetYAxis(Y);
 	SetZAxis(Z);
+}
+
+// ----------------------------------------------------------------
+// Name:		mat4
+// Description: None
+// ----------------------------------------------------------------
+mat4::mat4(const fp32 *pMatrix)
+{
+	int i = 0;
+
+	for (int y = 0; y < 4; y++)
+		for (int x = 0; x < 4; x++)
+			k[y][x] = pMatrix[i++];
 }
 
 // ----------------------------------------------------------------
@@ -193,10 +193,10 @@ const mat4& mat4::LoadIdentity()
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadEuler
+// Name:		LoadEulerRotation
 // Description: None
 // ----------------------------------------------------------------
-void mat4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+void mat4::LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
 	LoadRotateX(AngleX);
 	RotateY(AngleY);
@@ -432,4 +432,22 @@ void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 
 	k[3][0] = -(xmax + xmin) * invxdelta;
 	k[3][1] = -(ymax + ymin) * invydelta;
 	k[3][2] = -(zmax + zmin) * invzdelta;
+}
+
+// ----------------------------------------------------------------
+// Name:		LoadPerspectiveProjection
+// Description: None
+// ----------------------------------------------------------------
+void mat4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+{
+	MemFill(k, 0, sizeof(k));
+
+	fp32 f = 1.0f / Tan(Fov * Pi / 360.0f);
+	fp32 d = 1.0f / (Near - Far);
+
+	k[0][0] = f / Aspect;
+	k[1][1] = f;
+	k[2][2] = (Far + Near) * d;
+	k[3][2] = (2.0f * Far * Near) * d;
+	k[2][3] = -1;
 }

@@ -24,8 +24,6 @@ CCamera::CCamera()
 	SetFov(90);
 	SetNearClip(1);
 	SetFarClip(1000);
-
-	m_UseInfProjection = false;
 }
 
 // ----------------------------------------------------------------
@@ -42,7 +40,7 @@ CCamera::~CCamera()
 // ----------------------------------------------------------------
 void CCamera::ApplyTransform() const
 {
-	NGraphics::LoadMatrix(m_ViewMatrix.GetPointer());
+	NGraphics::LoadModelViewMatrix(m_ViewMatrix);
 }
 
 // ----------------------------------------------------------------
@@ -51,10 +49,7 @@ void CCamera::ApplyTransform() const
 // ----------------------------------------------------------------
 void CCamera::ApplyProjection() const
 {
-	if (m_UseInfProjection)
-		NGraphics::QuickLoadInfPerspectiveProjection(m_Fov, m_NearClip);
-	else
-		NGraphics::QuickLoadPerspectiveProjection(m_Fov, m_NearClip, m_FarClip);
+	NGraphics::QuickLoadPerspectiveProjection(m_Fov, m_NearClip, m_FarClip);
 }
 
 // ----------------------------------------------------------------
@@ -174,7 +169,7 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	vec3 x = z.Cross(m_Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
-	fp32 tanfov = Tan(DegToRad(m_Fov) * 0.5f);
+	fp32 tanfov = Tan(m_Fov * Pi / 360.0f);
 
 	fp32 NearPlaneHeight = tanfov * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;

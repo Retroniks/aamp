@@ -652,19 +652,7 @@ void NGraphics::DrawBillboard(const vec3 &Position, fp32 Size)
 
 void NGraphics::Clear(int Buffers)									{ glClear(Buffers); }
 
-void NGraphics::EditMatrixMode(int m)								{ glMatrixMode(m); }
-void NGraphics::RestoreMatrixMode()									{ glMatrixMode(GL_MODELVIEW); }
-void NGraphics::LoadMatrix(const fp32 *pMatrix)						{ glLoadMatrixf(pMatrix); }
-void NGraphics::MultMatrix(const fp32 *pMatrix)						{ glMultMatrixf(pMatrix); }
-void NGraphics::LoadIdentityMatrix()								{ glLoadIdentity(); }
-void NGraphics::Translate(const ivec2 &v)							{ glTranslatef((fp32)v.x, (fp32)v.y, 0.0f); }
-void NGraphics::Translate(const vec3 &v)							{ glTranslatef(v.x, v.y, v.z); }
-void NGraphics::Translate(fp32 x, fp32 y, fp32 z)					{ glTranslatef(x, y, z); }
-void NGraphics::Rotate(fp32 Angle, const vec3 &Axis)				{ glRotatef(Angle, Axis.x, Axis.y, Axis.z); }
-void NGraphics::Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z)			{ glRotatef(Angle, x, y, z); }
-void NGraphics::Scale(const vec3 &v)								{ glScalef(v.x, v.y, v.z); }
-void NGraphics::Scale(fp32 x, fp32 y, fp32 z)						{ glScalef(x, y, z); }
-void NGraphics::LookAt(const vec3 &o, const vec3 &p, const vec3 &u) { gluLookAt(o.x, o.y, o.z, p.x, p.y, p.z, u.x, u.y, u.z); }
+void NGraphics::ResetModelViewMatrix()								{ glLoadIdentity(); }
 
 void NGraphics::PushTransform()										{ glPushMatrix(); }
 void NGraphics::PushProjection()									{ glMatrixMode(GL_PROJECTION); glPushMatrix(); glMatrixMode(GL_MODELVIEW); }
@@ -917,19 +905,30 @@ void NFramework::NGraphics::SetCullFace(ECull Cull)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMatrix
+// Name:		LoadModelViewMatrix
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::LoadMatrix(const mat4 &m)
+void NFramework::NGraphics::LoadModelViewMatrix(const mat4 &m)
 {
 	glLoadMatrixf(m.GetPointer());
 }
 
 // ----------------------------------------------------------------
-// Name:		MultMatrix
+// Name:		MultModelViewMatrix
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::MultMatrix(const mat4 &m)
+void NFramework::NGraphics::MultModelViewMatrix(const mat4 &m)
 {
 	glMultMatrixf(m.GetPointer());
+}
+
+// ----------------------------------------------------------------
+// Name:		LoadProjectionMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::LoadProjectionMatrix(const mat4 &m)
+{
+	glMatrixMode(GL_PROJECTION);
+	glLoadMatrixf(m.GetPointer());
+	glMatrixMode(GL_MODELVIEW);
 }

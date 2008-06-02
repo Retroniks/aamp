@@ -20,9 +20,9 @@
 	{
 	public:
 		mat4();
-		mat4(const fp32 *pMatrix);
 		mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 		mat4(const vec3 &X, const vec3 &Y, const vec3 &Z);
+		explicit mat4(const fp32 *pMatrix); // explicit for performance reasons
 
 		// Operators
 		vec3		operator * (const vec3 &v) const;
@@ -40,7 +40,7 @@
 
 		const mat4&	LoadZero();
 		const mat4&	LoadIdentity();
-		void 		LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+		void 		LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 		void 		LoadTranslation(fp32 x, fp32 y, fp32 z);
 		void 		LoadTranslation(const vec3 &v);
 		void 		LoadRotateX(fp32 Angle);
@@ -58,6 +58,7 @@
 		void		LookAt(const vec3 &View, const vec3 &Up);
 		void		LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up);
 		void		LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
+		void		LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
 		mat4 		GetTranspose()							const;
 		mat4		GetOrthogonalInverse()					const; 

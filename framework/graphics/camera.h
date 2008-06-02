@@ -41,7 +41,6 @@ namespace NFramework
 		void			SetFov(fp32 v)											{ m_Fov = v; }
 		void			SetFarClip(fp32 v)										{ m_FarClip = v; }
 		void			SetNearClip(fp32 v)										{ m_NearClip = v; }
-		void			SetUseInfProjection(bool b)								{ m_UseInfProjection = b; }
 
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
@@ -57,7 +56,6 @@ namespace NFramework
 
 	protected:
 		// Projection
-		bool			m_UseInfProjection;
 		fp32			m_Fov;
 		fp32			m_FarClip;
 		fp32			m_NearClip;
@@ -71,6 +69,7 @@ namespace NFramework
 
 		mat4			m_ViewMatrix;
 		mat4			m_ViewMatrixInverse;
+		mat4			m_ProjectionMatrix;
 	};
 
 }

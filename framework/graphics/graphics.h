@@ -28,9 +28,6 @@ namespace NFramework
 			CLEAR_DEPTH								= 0x0100,
 			CLEAR_STENCIL							= 0x0400,
 
-			MATRIXMODE_TEXTURE						= 0x1702,
-			MATRIXMODE_PROJECTION					= 0x1701,
-
 			POLYGONMODE_POINT						= 0x1B00,
 			POLYGONMODE_LINE						= 0x1B01,
 			POLYGONMODE_FILL						= 0x1B02,
@@ -148,21 +145,9 @@ namespace NFramework
 		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, const void *pVertexArray, int Stride = 0);
 
 		// Matrices
-		void		EditMatrixMode(int);
-		void		RestoreMatrixMode();
-
-		void		LoadMatrix(const mat4 &);
-		void		LoadMatrix(const fp32 *);
-		void		MultMatrix(const mat4 &);
-		void		MultMatrix(const fp32 *);
-		void		Translate(const ivec2 &);
-		void		Translate(const vec3 &);
-		void		Translate(fp32 x, fp32 y, fp32 z);
-		void		Rotate(fp32 Angle, const vec3 &Axis);
-		void		Rotate(fp32 Angle, fp32 x, fp32 y, fp32 z);
-		void		Scale(const vec3 &);
-		void		Scale(fp32 x, fp32 y, fp32 z);
-		void		LookAt(const vec3 &Origin, const vec3 &Point, const vec3 &Up);
+		void		LoadModelViewMatrix(const mat4 &);
+		void		MultModelViewMatrix(const mat4 &);
+		void		LoadProjectionMatrix(const mat4 &);
 
 		void		GetModelviewMatrix(fp32 [16]);
 		void		GetProjectionMatrix(fp32 [16]);
@@ -172,7 +157,7 @@ namespace NFramework
 		void		PopTransform();
 		void		PopProjection();
 
-		void		LoadIdentityMatrix();
+		void		ResetModelViewMatrix();
 		void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
 		void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
 		void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
