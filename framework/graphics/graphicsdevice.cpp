@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: graphics.cpp
+// File: graphicsdevice.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,8 +9,8 @@
 
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
+#include "graphicsdevice.h"
 #include "framebuffer.h"
-#include "graphics.h"
 #include "image.h"
 
 using namespace NFramework;
@@ -39,67 +39,6 @@ namespace
 		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
 		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
 		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
-	};
-
-	// Useful OpenGL States
-	const struct SOpenGLState
-	{
-		const char *m_pName;
-		uint32 m_State;
-	} aOpenGLStates[] = {
-		"Alpha Test",				GL_ALPHA_TEST,
-		"Alpha Test Func",			GL_ALPHA_TEST_FUNC,
-		"Alpha Test Ref",			GL_ALPHA_TEST_REF,
-		"Blend",					GL_BLEND,
-		"Blend Dst",				GL_BLEND_DST,
-		"Blend Src",				GL_BLEND_SRC,
-		"Cull Face",				GL_CULL_FACE,
-		"Cull Face Mode",			GL_CULL_FACE_MODE,
-		"Current Color",			GL_CURRENT_COLOR,
-		"Current Normal",			GL_CURRENT_NORMAL,
-		"Current Texcoords",		GL_CURRENT_TEXTURE_COORDS,
-		"Depth Clear Value",		GL_DEPTH_CLEAR_VALUE,
-		"Depth Func",				GL_DEPTH_FUNC,
-		"Depth Range",				GL_DEPTH_RANGE,
-		"Depth Write Mask",			GL_DEPTH_WRITEMASK,
-		"Draw Buffer",				GL_DRAW_BUFFER,
-		"Edge Flag",				GL_EDGE_FLAG,
-		"Fog",						GL_FOG,
-		"Lighting",					GL_LIGHTING,
-		"Line Smooth",				GL_LINE_SMOOTH,
-		"Line Stipple",				GL_LINE_STIPPLE,
-		"Line Width",				GL_LINE_WIDTH,
-		"List Base",				GL_LIST_BASE,
-		"List Index",				GL_LIST_INDEX,
-		"List Mode",				GL_LIST_MODE,
-		"Matrix Mode",				GL_MATRIX_MODE,
-		"Modelview Stack Depth",	GL_MODELVIEW_STACK_DEPTH,
-		"Normalize",				GL_NORMALIZE,
-		"Point Size",				GL_POINT_SIZE,
-		"Point Smooth",				GL_POINT_SMOOTH,
-		"Polygon Mode",				GL_POLYGON_MODE,
-		"Polygon Smooth",			GL_POLYGON_SMOOTH,
-		"Polygon Stipple",			GL_POLYGON_STIPPLE,
-		"Projection Stack Depth",	GL_PROJECTION_STACK_DEPTH,
-		"Read Buffer",				GL_READ_BUFFER,
-		"Render Mode",				GL_RENDER_MODE,
-		"Scissor Test",				GL_SCISSOR_TEST,
-		"Stencil Clear Value",		GL_STENCIL_CLEAR_VALUE,
-		"Stencil Fail",				GL_STENCIL_FAIL,
-		"Stencil Func",				GL_STENCIL_FUNC,
-		"Stencil Pass Depth Fail",	GL_STENCIL_PASS_DEPTH_FAIL,
-		"Stencil Pass Depth Pass",	GL_STENCIL_PASS_DEPTH_PASS,
-		"Stencil Ref",				GL_STENCIL_REF,
-		"Stencil Test",				GL_STENCIL_TEST,
-		"Stencil Value Mask",		GL_STENCIL_VALUE_MASK,
-		"Stencil Write Mask",		GL_STENCIL_WRITEMASK,
-		"Texture 1D",				GL_TEXTURE_1D,
-		"Texture 2D",				GL_TEXTURE_2D,
-		"Texture 3D",				GL_TEXTURE_3D,
-		"Texture Cube",				GL_TEXTURE_CUBE_MAP_ARB,
-		"Texture Rectangle",		GL_TEXTURE_RECTANGLE_ARB,
-		"Texture Stack Depth",		GL_TEXTURE_STACK_DEPTH,
-		0x0,						0
 	};
 
 	CContext g_Context;
@@ -200,24 +139,6 @@ bool NGraphics::CContext::Destroy()
 	return true;
 }
 
-// ----------------------------------------------------------------
-// Name:		DumpStates
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::CContext::DumpStates()
-{
-	fp32 Param[8];
-	SOpenGLState *pState = (SOpenGLState *)aOpenGLStates;
-
-	CLog::Write("OpenGL States:\n");
-
-	while (pState->m_pName)
-	{
-		glGetFloatv(pState->m_State, Param);
-		CLog::Write("  %s: %f\n", pState->m_pName, Param[0]);
-		pState++;
-	}
-}
 #include <framework/base/timer.h>
 // ----------------------------------------------------------------
 // Name:		SwapBuffers
@@ -461,163 +382,7 @@ void NGraphics::QuickLoadPickMatrix(int x, int y, int w, int h)
 	glMatrixMode(GL_MODELVIEW);
 }
 
-// ----------------------------------------------------------------
-// Name:		QuickDrawTri
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2)
-{
-	glBegin(GL_TRIANGLES);
-	glVertex2i(x0, y0);
-	glVertex2i(x1, y1);
-	glVertex2i(x2, y2);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawRect
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawRect(int x0, int y0, int x1, int y1)
-{
-	glBegin(GL_QUADS);
-	glVertex2i(x0, y0);
-	glVertex2i(x0, y1);
-	glVertex2i(x1, y1);
-	glVertex2i(x1, y0);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawRect
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1)
-{
-	glBegin(GL_QUADS);
-	glTexCoord2i(u0, v0);
-	glVertex2i(x0, y0);
-	glTexCoord2i(u0, v1);
-	glVertex2i(x0, y1);
-	glTexCoord2i(u1, v1);
-	glVertex2i(x1, y1);
-	glTexCoord2i(u1, v0);
-	glVertex2i(x1, y0);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawRect
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1)
-{
-	glBegin(GL_QUADS);
-	glTexCoord2f(u0, v0);
-	glVertex2i(x0, y0);
-	glTexCoord2f(u0, v1);
-	glVertex2i(x0, y1);
-	glTexCoord2f(u1, v1);
-	glVertex2i(x1, y1);
-	glTexCoord2f(u1, v0);
-	glVertex2i(x1, y0);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawPoint
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawPoint(int x, int y)
-{
-	glBegin(GL_POINTS);
-	glVertex2i(x, y);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawLine
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawLine(int x0, int y0, int x1, int y1)
-{
-	glBegin(GL_LINES);
-	glVertex2i(x0, y0);
-	glVertex2i(x1, y1);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawLine
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawLine(const vec3 &a, const vec3 &b)
-{
-	glBegin(GL_LINES);
-	glVertex3f(a.x, a.y, a.z);
-	glVertex3f(b.x, b.y, b.z);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawPoint
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawPoint(const vec3 &p)
-{
-	glBegin(GL_POINTS);
-	glVertex3f(p.x, p.y, p.z);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawTri
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c)
-{
-	glBegin(GL_TRIANGLES);
-	glVertex3f(a.x, a.y, a.z);
-	glVertex3f(b.x, b.y, b.z);
-	glVertex3f(c.x, c.y, c.z);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawQuad
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d)
-{
-	glBegin(GL_QUADS);
-	glVertex3f(a.x, a.y, a.z);
-	glVertex3f(b.x, b.y, b.z);
-	glVertex3f(c.x, c.y, c.z);
-	glVertex3f(d.x, d.y, d.z);
-	glEnd();
-}
-
-// ----------------------------------------------------------------
-// Name:		QuickDrawQuad
-// Description: None
-// ----------------------------------------------------------------
-void NGraphics::QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2])
-{
-	glBegin(GL_QUADS);
-	glTexCoord2f(uv[0], uv[1]);
-	glVertex3f(v[0], v[1], v[2]);
-
-	glTexCoord2f(uv[2], uv[3]);
-	glVertex3f(v[3], v[4], v[5]);
-
-	glTexCoord2f(uv[4], uv[5]);
-	glVertex3f(v[6], v[7], v[8]);
-
-	glTexCoord2f(uv[6], uv[7]);
-	glVertex3f(v[9], v[10], v[11]);
-	glEnd();
-}
-
+/*
 // ----------------------------------------------------------------
 // Name:		DrawBillboard
 // Description: None
@@ -649,6 +414,7 @@ void NGraphics::DrawBillboard(const vec3 &Position, fp32 Size)
 	glVertex3f(v[3].x, v[3].y, v[3].z);
 	glEnd();
 }
+*/
 
 void NGraphics::Clear(int Buffers)									{ glClear(Buffers); }
 
@@ -674,36 +440,31 @@ void NGraphics::SetColorWrite(bool r, bool g, bool b, bool a)		{ glColorMask(r, 
 void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
 
 void NGraphics::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
-void NGraphics::SetAlphaFunc(int Func, fp32 Ref)					{ glAlphaFunc(Func, Ref); }
+void NGraphics::SetAlphaFunc(EAlphaFunc Func, fp32 Ref)				{ glAlphaFunc(Func, Ref); }
 void NGraphics::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
 void NGraphics::SetDepthWrite(bool b)								{ glDepthMask(b); }
-void NGraphics::SetDepthFunc(int Func)								{ glDepthFunc(Func); }
+void NGraphics::SetDepthFunc(EDepthFunc Func)						{ glDepthFunc(Func); }
 
 void NGraphics::SetClearStencil(int s)								{ glClearStencil(s); }
 void NGraphics::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
 void NGraphics::SetStencilMask(int m)								{ glStencilMask(m); }
-void NGraphics::SetStencilOp(int Fail, int ZFail, int ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
-void NGraphics::SetStencilOpBack(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
-void NGraphics::SetStencilOpFront(int Fail, int ZFail, int ZPass)	{ glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
-void NGraphics::SetStencilFunc(int Func, int Ref, int Mask)			{ glStencilFunc(Func, Ref, Mask); }
-void NGraphics::SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask) { glStencilFuncSeparate(FrontFunc, BackFunc, Ref, Mask); }
+void NGraphics::SetStencilOp(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
+void NGraphics::SetStencilOpBack(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
+void NGraphics::SetStencilOpFront(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass)	{ glStencilOpSeparate(GL_FRONT, Fail, ZFail, ZPass); }
+void NGraphics::SetStencilFunc(EStencilFunc Func, int Ref, int Mask)			{ glStencilFunc(Func, Ref, Mask); }
+void NGraphics::SetStencilFunc(EStencilFunc FrontFunc, EStencilFunc BackFunc, int Ref, int Mask) { glStencilFuncSeparate(FrontFunc, BackFunc, Ref, Mask); }
 
 void NGraphics::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
-void NGraphics::SetTexture1D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_1D); }
-void NGraphics::SetTexture2D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_2D); }
-void NGraphics::SetTexture3D(bool b)								{ g_pfnSetState[b](GL_TEXTURE_3D); }
-void NGraphics::SetTextureCube(bool b)								{ g_pfnSetState[b](GL_TEXTURE_CUBE_MAP_ARB); }
-void NGraphics::SetTextureRect(bool b)								{ g_pfnSetState[b](GL_TEXTURE_RECTANGLE_ARB); }
 
 void NGraphics::PushStates()										{ glPushAttrib(GL_ALL_ATTRIB_BITS); }
 void NGraphics::PopStates()											{ glPopAttrib(); }
 
-void NGraphics::EnableBlend(int s, int d)							{ glEnable(GL_BLEND); glBlendFunc(s, d); }
+void NGraphics::EnableBlend(EBlendFunc s, EBlendFunc d)				{ glEnable(GL_BLEND); glBlendFunc(s, d); }
 void NGraphics::DisableBlend()										{ glDisable(GL_BLEND); }
 
 void NGraphics::SetPointSize(fp32 Size)								{ glPointSize(Size); }
 void NGraphics::SetLineWidth(fp32 Size)								{ glLineWidth(Size); }
-void NGraphics::SetPolygonMode(int Mode)							{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
+void NGraphics::SetPolygonMode(EPolygonMode Mode)					{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
 
 void NGraphics::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
 void NGraphics::DisablePolygonOffset()								{ glDisable(GL_POLYGON_OFFSET_FILL); }
@@ -886,18 +647,18 @@ void NFramework::NGraphics::SetMainFramebuffer()
 // Name:		SetCullFace
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::SetCullFace(ECull Cull)
+void NFramework::NGraphics::SetCullFace(ECullFace Cull)
 {
 	switch (Cull)
 	{
-		case CULL_NONE:
+		case CULLFACE_NONE:
 			glDisable(GL_CULL_FACE);
 			break;
-		case CULL_BACK:
+		case CULLFACE_BACK:
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_BACK);
 			break;
-		case CULL_FRONT:
+		case CULLFACE_FRONT:
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_FRONT);
 			break;

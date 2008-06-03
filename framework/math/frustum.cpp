@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "mat4.h"
 #include "aabb.h"
 #include "frustum.h"

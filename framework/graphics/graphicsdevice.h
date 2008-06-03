@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: graphics.h
+// File: graphicsdevice.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GRAPHICS
-#define FRAMEWORK_GRAPHICS
+#ifndef FRAMEWORK_GRAPHICSDEVICE
+#define FRAMEWORK_GRAPHICSDEVICE
 
 #include <framework/base/base.h>
 #include <framework/math/mat4.h>
@@ -20,67 +20,116 @@ namespace NFramework
 
 	namespace NGraphics
 	{
-		enum
+		// Flags
+		enum EFlag
 		{
 			FLAG_FULLSCREEN							= 1,
+		};
 
+		// Clear
+		enum EClear
+		{
 			CLEAR_COLOR								= 0x4000,
 			CLEAR_DEPTH								= 0x0100,
-			CLEAR_STENCIL							= 0x0400,
-
-			POLYGONMODE_POINT						= 0x1B00,
-			POLYGONMODE_LINE						= 0x1B01,
-			POLYGONMODE_FILL						= 0x1B02,
-
-			FUNC_NEVER								= 0x0200,
-			FUNC_LESS								= 0x0201,
-			FUNC_EQUAL								= 0x0202,
-			FUNC_LEQUAL								= 0x0203,
-			FUNC_GREATER							= 0x0204,
-			FUNC_NOT_EQUAL							= 0x0205,
-			FUNC_GEQUAL								= 0x0206,
-			FUNC_ALWAYS								= 0x0207,
-
-			OP_KEEP									= 0x1E00,
-			OP_ZERO									= 0x0,
-			OP_REPLACE								= 0x1E01,
-			OP_INCREASE								= 0x1E02,
-			OP_DECREASE								= 0x1E03,
-			OP_INCREASE_WRAP						= 0x8507,
-			OP_DECREASE_WRAP						= 0x8508,
-			OP_INVERT								= 0x150A,
-
-			ZERO									= 0x0,
-			ONE										= 0x1,
-			SRC_COLOR								= 0x0300,
-			ONE_MINUS_SRC_COLOR						= 0x0301,
-			SRC_ALPHA								= 0x0302,
-			ONE_MINUS_SRC_ALPHA						= 0x0303,
-			DST_ALPHA								= 0x0304,
-			ONE_MINUS_DST_ALPHA						= 0x0305,
-			DST_COLOR								= 0x0306,
-			ONE_MINUS_DST_COLOR						= 0x0307,
-			SRC_ALPHA_SATURATE						= 0x0308,
+			CLEAR_STENCIL							= 0x0400
 		};
 
-		enum ECull
+		// Face culling
+		enum ECullFace
 		{
-			CULL_NONE,
-			CULL_BACK,
-			CULL_FRONT
+			CULLFACE_NONE,
+			CULLFACE_BACK,
+			CULLFACE_FRONT
 		};
 
+		// Drimtivies
 		enum EPrimitive
 		{
-			PRIMITIVE_POINTS				= 0x0000,	// From gl.h
-			PRIMITIVE_LINES					= 0x0001,	// From gl.h
-			PRIMITIVE_LINELOOP				= 0x0002,	// From gl.h
-			PRIMITIVE_LINESTRIP				= 0x0003,	// From gl.h
-			PRIMITIVE_TRIANGLES				= 0x0004,	// From gl.h
-			PRIMITIVE_TRIANGLESTRIP			= 0x0005,	// From gl.h
-			PRIMITIVE_TRIANGLEFAN			= 0x0006,	// From gl.h
-			PRIMITIVE_QUADS					= 0x0007,	// From gl.h
-			PRIMITIVE_QUADSTRIP				= 0x0008,	// From gl.h
+			PRIMITIVE_POINTS						= 0x0000,
+			PRIMITIVE_LINES							= 0x0001,
+			PRIMITIVE_LINELOOP						= 0x0002,
+			PRIMITIVE_LINESTRIP						= 0x0003,
+			PRIMITIVE_TRIANGLES						= 0x0004,
+			PRIMITIVE_TRIANGLESTRIP					= 0x0005,
+			PRIMITIVE_TRIANGLEFAN					= 0x0006,
+			PRIMITIVE_QUADS							= 0x0007,
+			PRIMITIVE_QUADSTRIP						= 0x0008
+		};
+
+		// Polygon mode
+		enum EPolygonMode
+		{
+			POLYGONMODE_POINT						= 0x1B00,
+			POLYGONMODE_LINE						= 0x1B01,
+			POLYGONMODE_FILL						= 0x1B02
+		};
+
+		// Alpha function
+		enum EAlphaFunc
+		{
+			ALPHAFUNC_NEVER							= 0x0200,
+			ALPHAFUNC_LESS							= 0x0201,
+			ALPHAFUNC_EQUAL							= 0x0202,
+			ALPHAFUNC_LEQUAL						= 0x0203,
+			ALPHAFUNC_GREATER						= 0x0204,
+			ALPHAFUNC_NOT_EQUAL						= 0x0205,
+			ALPHAFUNC_GEQUAL						= 0x0206,
+			ALPHAFUNC_ALWAYS						= 0x0207
+		};
+
+		// Depth function
+		enum EDepthFunc
+		{
+			DEPTHFUNC_NEVER							= 0x0200,
+			DEPTHFUNC_LESS							= 0x0201,
+			DEPTHFUNC_EQUAL							= 0x0202,
+			DEPTHFUNC_LEQUAL						= 0x0203,
+			DEPTHFUNC_GREATER						= 0x0204,
+			DEPTHFUNC_NOT_EQUAL						= 0x0205,
+			DEPTHFUNC_GEQUAL						= 0x0206,
+			DEPTHFUNC_ALWAYS						= 0x0207
+		};
+
+		// Stencil function
+		enum EStencilFunc
+		{
+			STENCILFUNC_NEVER						= 0x0200,
+			STENCILFUNC_LESS						= 0x0201,
+			STENCILFUNC_EQUAL						= 0x0202,
+			STENCILFUNC_LEQUAL						= 0x0203,
+			STENCILFUNC_GREATER						= 0x0204,
+			STENCILFUNC_NOT_EQUAL					= 0x0205,
+			STENCILFUNC_GEQUAL						= 0x0206,
+			STENCILFUNC_ALWAYS						= 0x0207
+		};
+
+		// Stencil operation
+		enum EStencilOp
+		{
+			STENCILOP_ZERO							= 0x0,
+			STENCILOP_KEEP							= 0x1E00,
+			STENCILOP_REPLACE						= 0x1E01,
+			STENCILOP_INCREASE						= 0x1E02,
+			STENCILOP_DECREASE						= 0x1E03,
+			STENCILOP_INCREASE_WRAP					= 0x8507,
+			STENCILOP_DECREASE_WRAP					= 0x8508,
+			STENCILOP_INVERT						= 0x150A
+		};
+
+		// Blend function
+		enum EBlendFunc
+		{
+			BLENDFUNC_ZERO							= 0x0,
+			BLENDFUNC_ONE							= 0x1,
+			BLENDFUNC_SRC_COLOR						= 0x0300,
+			BLENDFUNC_ONE_MINUS_SRC_COLOR			= 0x0301,
+			BLENDFUNC_SRC_ALPHA						= 0x0302,
+			BLENDFUNC_ONE_MINUS_SRC_ALPHA			= 0x0303,
+			BLENDFUNC_DST_ALPHA						= 0x0304,
+			BLENDFUNC_ONE_MINUS_DST_ALPHA			= 0x0305,
+			BLENDFUNC_DST_COLOR						= 0x0306,
+			BLENDFUNC_ONE_MINUS_DST_COLOR			= 0x0307,
+			BLENDFUNC_SRC_ALPHA_SATURATE			= 0x0308,
 		};
 
 		class CContext
@@ -184,30 +233,25 @@ namespace NFramework
 		void		SetColor(int, int, int, int);
 
 		void		SetAlphaTest(bool);
-		void		SetAlphaFunc(int Func, fp32 Ref);
-		void		SetCullFace(ECull);
+		void		SetAlphaFunc(EAlphaFunc, fp32 Ref);
+		void		SetCullFace(ECullFace);
 		void		SetDepthTest(bool);
 		void		SetDepthWrite(bool);
-		void		SetDepthFunc(int);
+		void		SetDepthFunc(EDepthFunc);
 
 		void		SetClearStencil(int);
 		void		SetStencilTest(bool);
 		void		SetStencilMask(int);
-		void		SetStencilOp(int Fail, int ZFail, int ZPass);
-		void		SetStencilOpBack(int Fail, int ZFail, int ZPass);
-		void		SetStencilOpFront(int Fail, int ZFail, int ZPass);
-		void		SetStencilFunc(int Func, int Ref, int Mask);
-		void		SetStencilFunc(int FrontFunc, int BackFunc, int Ref, int Mask);
+		void		SetStencilOp(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
+		void		SetStencilOpBack(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
+		void		SetStencilOpFront(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
+		void		SetStencilFunc(EStencilFunc Func, int Ref, int Mask);
+		void		SetStencilFunc(EStencilFunc FrontFunc, EStencilFunc BackFunc, int Ref, int Mask);
 
-		void		EnableBlend(int Src, int Dst);
+		void		EnableBlend(EBlendFunc Src, EBlendFunc Dst);
 		void		DisableBlend();
 
 		void		SetTextureUnit(int);
-		void		SetTexture1D(bool);
-		void		SetTexture2D(bool);
-		void		SetTexture3D(bool);
-		void		SetTextureCube(bool);
-		void		SetTextureRect(bool);
 
 		void		PushStates();
 		void		PopStates();
@@ -215,7 +259,7 @@ namespace NFramework
 		// Misc
 		void		SetPointSize(fp32 Size);
 		void		SetLineWidth(fp32 Size);
-		void		SetPolygonMode(int Mode);
+		void		SetPolygonMode(EPolygonMode Mode);
 		void		SetViewport(int x, int y, int w, int h);
 		void		RestoreViewport();
 
@@ -224,7 +268,7 @@ namespace NFramework
 
 		void		EnableScissorTest(int x0, int y0, int x1, int y1);
 		void		DisableScissorTest();
-			
+
 		void		EnableLineStipple(int Factor, uint16 Pattern);
 		void		DisableLineStipple();
 
@@ -233,31 +277,13 @@ namespace NFramework
 		int			EndSelection();
 		void		LoadName(int);
 
-		// Handy Functions
-		//  2D
-		void		QuickDrawTri(int x0, int y0, int x1, int y1, int x2, int y2);
-		void		QuickDrawRect(int x0, int y0, int x1, int y1);
-		void		QuickDrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1);
-		void		QuickDrawRect(int x0, int y0, int x1, int y1, fp32 u0, fp32 v0, fp32 u1, fp32 v1);
-		void		QuickDrawLine(int x0, int y0, int x1, int y1);
-		void		QuickDrawPoint(int x, int y);
+#define CheckError() CheckErrorImpl(__FILE__, __LINE__)
 
-		//  3D
-		void		QuickDrawTri(const vec3 &a, const vec3 &b, const vec3 &c);
-		void		QuickDrawQuad(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
-		void		QuickDrawQuad(const fp32 v[4*3], const fp32 uv[4*2]);
-		void		QuickDrawLine(const vec3 &a, const vec3 &b);
-		void		QuickDrawPoint(const vec3 &p);
-		void		DrawBillboard(const vec3 &Position, fp32 Size);
-
-		// Error
-		#define CheckError() CheckErrorImpl(__FILE__, __LINE__)
-
-	#ifdef CONF_DEBUG
+#ifdef CONF_DEBUG
 		bool CheckErrorImpl(const char *pFile, int Line);
-	#else
+#else
 		inline bool	CheckErrorImpl(const char *pFile, int Line) { return true; }
-	#endif
+#endif
 	}
 }
 

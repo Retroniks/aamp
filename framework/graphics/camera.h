@@ -37,10 +37,8 @@ namespace NFramework
 		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
-		void			SetUpVector(const vec3 &v)								{ m_Up = v; }
-		void			SetFov(fp32 v)											{ m_Fov = v; }
-		void			SetFarClip(fp32 v)										{ m_FarClip = v; }
-		void			SetNearClip(fp32 v)										{ m_NearClip = v; }
+		void			SetUpVector(const vec3 &v);
+		void			SetProjectionParams(fp32 Fov, fp32 Near, fp32 Far);
 
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
@@ -48,11 +46,12 @@ namespace NFramework
 		const vec3&		GetViewVector()									const	{ return m_View; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
 		fp32			GetFov()										const	{ return m_Fov; }
-		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetFarClip()									const	{ return m_FarClip; }
+		fp32			GetNearClip()									const	{ return m_NearClip; }
 
 	private:
-		void			UpdateMatrices();
+		void			UpdateViewMatrix();
+		void			UpdateProjectionMatrix();
 
 	protected:
 		// Projection

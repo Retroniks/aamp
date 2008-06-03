@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <glew/glew.h>
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include <framework/graphics/texture.h>
 #include "bitmapfont.h"
 

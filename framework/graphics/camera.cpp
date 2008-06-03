@@ -7,7 +7,7 @@
 #include <framework/base/libc.h>
 #include <framework/math/math.h>
 #include <framework/input/inputkit.h>
-#include "graphics.h"
+#include "graphicsdevice.h"
 #include "camera.h"
 
 using namespace NFramework;
@@ -18,12 +18,15 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CCamera::CCamera()
 {
-	SetUpVector(vec3(0, 1, 0));
-	LookAlong(vec3(0, 0, -1));
+	m_Up = vec3(0, 1, 0);
+	m_View = vec3(0, 0, -1);
 
-	SetFov(90);
-	SetNearClip(1);
-	SetFarClip(1000);
+	m_Fov = 90.0f;
+	m_FarClip = 1000.0f;
+	m_NearClip = 1.0f;
+
+	UpdateViewMatrix();
+	UpdateProjectionMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -49,7 +52,7 @@ void CCamera::ApplyTransform() const
 // ----------------------------------------------------------------
 void CCamera::ApplyProjection() const
 {
-	NGraphics::QuickLoadPerspectiveProjection(m_Fov, m_NearClip, m_FarClip);
+	NGraphics::LoadProjectionMatrix(m_ProjectionMatrix);
 }
 
 // ----------------------------------------------------------------
@@ -60,7 +63,31 @@ void CCamera::SetPosition(const vec3 &Position)
 {
 	m_Position = Position;
 
-	UpdateMatrices();
+	UpdateViewMatrix();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetUpVector
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CCamera::SetUpVector(const vec3 &v)
+{
+	m_Up = v;
+
+	UpdateViewMatrix();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProjectionProperties
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Near, fp32 Far)
+{
+	m_Fov = Fov;
+	m_FarClip = Far;
+	m_NearClip = Near;
+
+	UpdateProjectionMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +113,7 @@ void CCamera::LookAt(const vec3 &Point)
 	else
 		m_VAngle = GetAngle(Vector, m_View);
 
-	UpdateMatrices();
+	UpdateViewMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -112,7 +139,7 @@ void CCamera::LookAlong(const vec3 &View)
 	else
 		m_VAngle = GetAngle(Vector, m_View);
 
-	UpdateMatrices();
+	UpdateViewMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -123,7 +150,7 @@ void CCamera::Displace(const vec3 &Velocity)
 {
 	m_Position += Velocity;
 
-	UpdateMatrices();
+	UpdateViewMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -156,7 +183,7 @@ void CCamera::Update(NInputKit::CMouseController Mouse)
 	m_View.y = SinPitch;
 	m_View.z = SinYaw * CosPitch;
 
-	UpdateMatrices();
+	UpdateViewMatrix();
 }
 
 // ----------------------------------------------------------------
@@ -192,11 +219,20 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateMatrices
+// Name:		UpdateViewMatrix
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CCamera::UpdateMatrices()
+void NFramework::CCamera::UpdateViewMatrix()
 {
 	m_ViewMatrix.LookAt(m_Position, m_View, m_Up);
 	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
+}
+
+// ----------------------------------------------------------------
+// Name:		UpdateProjectionMatrix
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CCamera::UpdateProjectionMatrix()
+{
+	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, NGraphics::GetContext().GetAspectRatio(), m_NearClip, m_FarClip);
 }
