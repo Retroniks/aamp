@@ -11,7 +11,7 @@
 
 namespace NFramework
 {
-	// Rtti must inheritance this class
+	// Rtti base class
 	class CRtti
 	{
 	public:
