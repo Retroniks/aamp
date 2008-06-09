@@ -23,6 +23,7 @@ void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *p
 	m_pPlayer = pPlayer;
 	m_pMixerVoice = pChannel;
 
+	Reset();
 	SetPan(DefaultPan);
 }
 

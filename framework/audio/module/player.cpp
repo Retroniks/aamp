@@ -136,7 +136,6 @@ void CModulePlayer::Start(CModule &rModule, bool Looped)
 		for (int i = 0; i < m_NumTracks; i++)
 		{
 			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixerVoices->GetVoice(i), m_pModule->m_InitialPan[i]);
-			m_Tracks[i]->Reset();
 		}
 
 		m_Playing = true;

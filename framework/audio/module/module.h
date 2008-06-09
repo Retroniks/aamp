@@ -39,9 +39,6 @@ namespace NFramework
 		const int	PATTERNEFFECT_LOOP		= 1;
 		const int	PATTERNEFFECT_BREAK		= 2;
 
-		// Flags
-		const int	FLAG_RESET_PAN			= 0x1;
-
 		// Optional Module Information
 		class CModuleInfo
 		{
@@ -178,8 +175,7 @@ namespace NFramework
 
 			// Access 
 			bool						IsReady()											const	{ return m_Ready; }
-			uint8						GetFlags()											const	{ return m_Flags; }
-			uint16						GetFormatFlags()									const	{ return m_FormatFlags; }
+			bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
 			int							GetNumTracks()										const	{ return m_NumTracks; }
 			int							GetNumOrders()										const	{ return m_NumOrders; }
 			CInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
@@ -200,7 +196,6 @@ namespace NFramework
 
 			bool						m_Ready;						// If loaded
 			uint16						m_FormatFlags;					// Format specific flags
-			uint8						m_Flags;						// Flags
 			uint8						m_PlayerEmulation;				// Player emulation
 			uint8						m_InitialSpeed;					// Initial Speed
 			uint8						m_InitialBPM;					// Initial BPM

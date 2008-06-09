@@ -209,9 +209,6 @@ public:
 		if (m_pSample)
 		{
 			SetVolume(m_pSample->m_Volume);
-
-			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
-				SetPan(m_pSample->m_Pan);
 		}
 
 		m_Muted = false;
@@ -451,7 +448,7 @@ public:
 		}
 
 		// 0 Volume Optimitzation
-		if (m_pModule->GetFormatFlags() & FLAG_0VOL_OPTIMIZATION)
+		if (m_pModule->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
 		{
 			if (IsPlaying() && m_Volume == 0)
 			{
@@ -627,7 +624,7 @@ public:
 				SetVolume(m_Volume - b);	// Fine Volume Slide Down
 		}
 
-		if (m_pModule->GetFormatFlags() & FLAG_ST300_VOLUMESLIDES)
+		if (m_pModule->HasFormatFlag(FLAG_ST300_VOLUMESLIDES))
 			DoVolumeSlide();
 	}
 

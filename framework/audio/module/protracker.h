@@ -176,9 +176,6 @@ public:
 		if (m_pSample)
 		{
 			SetVolume(m_pSample->m_Volume);
-
-			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
-				SetPan(m_pSample->m_Pan);
 		}
 
 		// FIXME: check this

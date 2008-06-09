@@ -23,8 +23,9 @@ class CFastTracker2Track : public CTrack
 public:
 	enum
 	{
-		FLAG_PERIOD_SCALE_AMIGA				= 0x1,
-		FLAG_PERIOD_SCALE_LINEAR			= 0x2,
+		FLAG_PERIOD_SCALE_AMIGA				= 0x1,	// Non-linear (Amiga) period scale
+		FLAG_PERIOD_SCALE_LINEAR			= 0x2,	// Linear period scale
+		FLAG_NO_PAN_POSITION_RESET			= 0x4,	// Used when playing .MOD with Fast Tracker II emulation
 
 		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
 		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
@@ -169,7 +170,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputePeriod(int Note, int FineTune)
 	{
-		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_AMIGA)
+		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 		{
 			// Amiga Periods
 			int RelNote = Note % 12;
@@ -203,7 +204,7 @@ public:
 	{
 		// Period = ((Period + 32)&~63);         Glissando test
 
-		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_AMIGA)
+		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 			return 8363*1712 / Period;
 		else
 			return XMLinearFreqTable[Period % 768] >> (Period / 768);
@@ -263,8 +264,8 @@ public:
 		if (m_pSample)
 		{
 			SetVolume(m_pSample->m_Volume);
-
-			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
+		
+			if (m_pModule->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
 				SetPan(m_pSample->m_Pan);
 		}
 
@@ -303,7 +304,7 @@ public:
 		{
 			SetVolume(m_pSample->m_Volume);
 
-			if (m_pModule->GetFlags() & FLAG_RESET_PAN)
+			if (m_pModule->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
 				SetPan(m_pSample->m_Pan);
 		}
 	}
@@ -1217,7 +1218,7 @@ public:
 		int Note0 = m_Note.GetEffectParam0();
 		int Note1 = m_Note.GetEffectParam1();
 
-		if (m_pModule->GetFormatFlags() & FLAG_PERIOD_SCALE_LINEAR)
+		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_LINEAR))
 		{
 			switch (Tick % 3)
 			{

@@ -190,7 +190,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 		Note.m_iInstrument		= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
 		Note.m_Effect			= Bytes[2] & 0xF;
 		Note.m_EffectParam		= Bytes[3];
-		Note.m_VolumeColumn	= 0; // Volume column note used in mod
+		Note.m_VolumeColumn		= 0; // Volume column note used in mod
 		Note.m_Index			= i;
 
 		// Convert Amiga periods to notes
@@ -369,7 +369,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? EMULATION_PT : EMULATION_FT2;
-	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA;
+	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA | CFastTracker2Track::FLAG_NO_PAN_POSITION_RESET;
 	m_Ready = true;
 
 	// Module info

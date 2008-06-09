@@ -511,7 +511,6 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = EMULATION_FT2;
 	m_RestartPosition = RestartPosition;
-	m_Flags = FLAG_RESET_PAN;
 	m_Ready = true;
 
 	if (Flags & 1)

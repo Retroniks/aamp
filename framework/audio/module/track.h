@@ -35,7 +35,6 @@ namespace NFramework
 
 			// Non-abstract functions
 			void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pVoice, int DefaultPan);
-			void						Reset();
 			void						ResetPatternRepeat();
 			void						ApplyMixerChanges();
 			void						StopSample();
@@ -51,6 +50,8 @@ namespace NFramework
 				CHANGE_PAN				= 0x4,
 				CHANGE_RETRIG			= 0x8,
 			};
+
+			void						Reset();
 
 			void						SetPeriod(int);
 			void						SetPeriodAdd(int);

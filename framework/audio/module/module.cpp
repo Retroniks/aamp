@@ -38,6 +38,7 @@ CModule::~CModule()
 void CModule::CleanUp()
 {
 	m_Ready	= false;
+	m_FormatFlags = 0;
 
 	m_NumTracks = 0;
 	m_NumOrders = 0;
