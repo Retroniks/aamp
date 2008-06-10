@@ -21,6 +21,14 @@ enum
 	ID_SCRM					= 0x4D524353,
 	ID_SCRS					= 0x53524353,
 
+	FLAG_ST2_VIBRATO		= 1,
+	FLAG_ST2_TEMPO			= 2,
+	FLAG_AMIGA_SLIDES		= 4,
+	FLAG_0VOL_OPTIMIZATION	= 8,
+	FLAG_AMIGA_LIMITS		= 16,
+	FLAG_SB_FILTER			= 32,
+	FLAG_ST300_VOLUMESLIDES	= 64,
+
 	SAMPLETYPE_SAMPLE		= 1,
 	SAMPLETYPE_ADLIB_MELODY	= 2,
 	SAMPLETYPE_ADLIB_DRUM	= 3,
@@ -118,7 +126,11 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		// Read sample data
 		rStream.Seek(CInputStream::S_SET, (uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);
 
-		Assert(!(Sample.Flags & SAMPLEFLAG_STEREO));
+		if (Sample.Flags & SAMPLEFLAG_STEREO)
+		{
+			CLog::Write("DEBUG: stereo samples not implemented\n");
+			return false;
+		}
 
 		if (Sample.Flags & SAMPLEFLAG_16BIT)
 		{
@@ -286,17 +298,17 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_FormatFlags = Flags;
 
 	if (CreatedWith == 0x1300)
-		m_FormatFlags |= CScreamTracker3Track::FLAG_ST300_VOLUMESLIDES;
+		m_FormatFlags |= FLAG_ST300_VOLUMESLIDES;
 
-	if (Flags & 1)
+	if (Flags & FLAG_ST2_VIBRATO)
 		CLog::Write("DEBUG: \"st2vibrato\" not implemented\n");
-	if (Flags & 2)
+	if (Flags & FLAG_ST2_TEMPO)
 		CLog::Write("DEBUG: \"st2tempo\" not implemented\n");
-	if (Flags & 4)
+	if (Flags & FLAG_AMIGA_SLIDES)
 		CLog::Write("DEBUG: \"amigaslides\" not implemented\n");
-	if (Flags & 16)
+	if (Flags & FLAG_AMIGA_LIMITS)
 		CLog::Write("DEBUG: \"amiga limits\" not implemented\n");
-	if (Flags & 32)
+	if (Flags & FLAG_SB_FILTER)
 		CLog::Write("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
@@ -337,14 +349,18 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	int NumRealOrders = 0;
 
 	for (int i = 0; i < NumOrders; i++)
+	{
 		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
 			NumRealOrders++;
+	}
 
 	m_NumOrders = NumRealOrders;
 
 	for (int i = 0, j = 0; i < NumOrders; i++)
+	{
 		if (pOrders[i] < 254 && pOrders[i] < NumPatterns)
 			m_PatternOrders[j++] = pOrders[i];
+	}
 
 	SafeArrayDelete(pOrders);
 
@@ -371,7 +387,9 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumInstruments; i++)
 	{
 		rStream.Seek(CInputStream::S_SET, InstrumentPointers[i] * 16);
-		LoadS3MInstrument(rStream, m_pInstruments[i]);
+
+		if (!LoadS3MInstrument(rStream, m_pInstruments[i]))
+			return false;
 	}
 
 	// Read patterns
@@ -382,7 +400,9 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	for (int i = 0; i < NumPatterns; i++)
 	{
 		rStream.Seek(CInputStream::S_SET, PatternPointers[i] * 16 + 2);
-		LoadS3MPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels);
+		
+		if (!LoadS3MPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels))
+			return false;
 	}
 
 //	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
