@@ -11,16 +11,12 @@
 #ifndef CONF_FINAL
 
 // ----------------------------------------------------------------
-// Name:		AssertImpl
+// Name:		AssertMessage
 // Description: None
 // ----------------------------------------------------------------
-void AssertImpl(bool Statement, const char *pStatementString, const char *pFile, int Line)
+void AssertMessage(const char *pStatementString, const char *pFile, int Line)
 {
-	if (Statement == false)
-	{
-		NFramework::CLog::Write("%s(%d) : Assert '%s'\n", pFile, Line, pStatementString);
-		NFramework::Breakpoint();
-	}
+	NFramework::CLog::Write("%s(%d) : Assert '%s'\n", pFile, Line, pStatementString);
 }
 
 #endif

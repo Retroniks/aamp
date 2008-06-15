@@ -112,7 +112,7 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 						InsertUnique(NewVertices, IntersectionPoint);
 					else
-						Breakpoint();
+						DebugBreak();
 				}
 			}
 			// Out
@@ -127,7 +127,7 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 						InsertUnique(NewVertices, IntersectionPoint);
 					else
-						Breakpoint();
+						DebugBreak();
 				}
 
 				InsertUnique(NewVertices, m_Vertices[i1]);
@@ -180,7 +180,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 		// Edge Coplanar
 		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
 		{
-			Breakpoint();
+			DebugBreak();
 		}
 		// Edge Cuts
 		else
@@ -226,7 +226,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 					rNegPolygon.m_Vertices.InsertLast(IntersectionPoint);
 				}
 				else
-					Breakpoint();
+					DebugBreak();
 			}
 		}
 	}

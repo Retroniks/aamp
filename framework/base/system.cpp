@@ -9,19 +9,6 @@
 #include "system.h"
 
 // ----------------------------------------------------------------
-// Name:		Breakpoint
-// Description: Breaks in to the debugger
-// ----------------------------------------------------------------
-void NFramework::Breakpoint()
-{
-#if defined(COMPILER_CL)
-	__asm int 0x3
-#else
-	*((int*)0x0) = 0;
-#endif
-}
-
-// ----------------------------------------------------------------
 // Name:		Sleep
 // Description: None
 // ----------------------------------------------------------------

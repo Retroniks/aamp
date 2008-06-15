@@ -62,7 +62,7 @@ uint CTexture::ChooseInternalFormat(const CImage &Image)
 		case 32: return GL_RGBA8;
 	}
 
-	Breakpoint();
+	DebugBreak();
 	return 0;
 }
 
@@ -90,7 +90,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 			return GL_RGBA;
 	}
 
-	Breakpoint();
+	DebugBreak();
 	return 0;
 }
 
@@ -110,7 +110,7 @@ uint CTexture::ChooseType(int InternalFormat)
 			return GL_UNSIGNED_BYTE;
 	}
 
-	Breakpoint();
+	DebugBreak();
 	return 0;
 }
 
@@ -136,7 +136,7 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 			return 4;
 	}
 
-	Breakpoint();
+	DebugBreak();
 	return 0;
 }
 
@@ -293,7 +293,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			break;
 
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	switch (Mag)
@@ -307,7 +307,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			break;
 
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	NGraphics::CheckError();
@@ -342,7 +342,7 @@ void CTexture::SetWrap(int Wrap)
 			break;
 
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	NGraphics::CheckError();

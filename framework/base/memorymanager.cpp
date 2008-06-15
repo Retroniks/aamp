@@ -88,7 +88,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		Breakpoint();
+		DebugBreak();
 		return false;
 	}
 
@@ -98,7 +98,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		Breakpoint();
+		DebugBreak();
 		return false;
 	}
 
@@ -120,7 +120,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	if (pPtr == 0x0)
 	{
 		CLog::Write("MemoryManager: Out of memory!");
-		Breakpoint();
+		DebugBreak();
 		return 0x0;
 	}
 
@@ -163,7 +163,7 @@ static void DebugFree(void *pPtr)
 	if (!RemoveBlock(pBlock))
 	{
 		// Dual delete or just a bad pointer
-		Breakpoint();
+		DebugBreak();
 		return;
 	}
 

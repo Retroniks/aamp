@@ -68,7 +68,7 @@ void NFramework::CVariant::Clear()
 			SafeArrayDelete(m_pStringValue);
 			break;
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	m_ValueType = T_UNASSIGNED;
@@ -225,13 +225,13 @@ bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 			break;
 		}
 		case T_MAT4:
-			Breakpoint();
+			DebugBreak();
 			break;
 		case T_STRING:
 			SetValue(String);
 			break;
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	m_ValueType = Type;
@@ -363,13 +363,13 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 			StringFormat(buf, BufferSize, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
 			return buf;
 		case T_MAT4:
-			Breakpoint();
+			DebugBreak();
 			return buf;
 		case T_STRING:
 			Assert(m_pStringValue != 0x0);
 			return m_pStringValue;
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 
 	return CString();
@@ -426,12 +426,12 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
 			break;
 		case T_MAT4:
-			Breakpoint();
+			DebugBreak();
 			break;
 		case T_STRING:
 			SetValue(Other.m_pStringValue);
 			break;
 		default:
-			Breakpoint();
+			DebugBreak();
 	}
 }

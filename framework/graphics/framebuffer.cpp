@@ -13,6 +13,8 @@
 
 using namespace NFramework;
 
+int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
+
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
@@ -22,6 +24,7 @@ CFramebuffer::CFramebuffer()
 	m_Ready = false;
 	m_Width = 0;
 	m_Height = 0;
+	m_MemoryUsage = 0;
 	m_NumColorTextures = 0;
 
 	m_hFrameBuffer = 0;
@@ -58,7 +61,7 @@ bool CFramebuffer::CheckStatus()
 	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
 		return false;
 
-	Breakpoint();
+	DebugBreak();
 	return false;
 }
 
@@ -109,6 +112,9 @@ bool CFramebuffer::AddColorTexture(EColorFormat Format, EFilter MinFilter, EFilt
 		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	m_MemoryUsage += m_Width * m_Height * GetBytesPerPixel(Format);
+	ms_TotalMemoryUsage += m_MemoryUsage;
 
 	return true;
 }
@@ -168,6 +174,8 @@ bool CFramebuffer::AddDepthTexture(EDepthFormat Format, EFilter MinFilter, EFilt
 	}
 
 	m_DepthFormat = Format;
+	m_MemoryUsage += m_Width * m_Height * GetBytesPerPixel(Format);
+	ms_TotalMemoryUsage += m_MemoryUsage;
 
 	return true;
 }
@@ -197,6 +205,8 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
 	m_DepthFormat = Format;
+	m_MemoryUsage += m_Width * m_Height * GetBytesPerPixel(Format);
+	ms_TotalMemoryUsage += m_MemoryUsage;
 
 	return true;
 }
@@ -249,6 +259,8 @@ bool CFramebuffer::Destroy()
 {
 	if (m_Ready)
 	{
+		m_Ready = false;
+
 		for (int i = 0; i < m_NumColorTextures; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
 
@@ -257,7 +269,8 @@ bool CFramebuffer::Destroy()
 		glDeleteRenderbuffersEXT(1, &m_hDepthBuffer); NGraphics::CheckError();
 		glDeleteFramebuffersEXT(1, &m_hFrameBuffer); NGraphics::CheckError();
 
-		m_Ready = false;
+		ms_TotalMemoryUsage -= m_MemoryUsage;
+		m_MemoryUsage = 0;
 	}
 
 	return true;
@@ -283,4 +296,50 @@ void CFramebuffer::BindDepthTexture(int Unit)
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
 	NGraphics::CheckError();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetBytesPerPixel
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
+{
+	switch (f)
+	{
+		case FORMAT_LUMINANCE8:		return 1;
+		case FORMAT_RGB8:			return 3;
+		case FORMAT_RGBA8:			return 4;
+		case FORMAT_LUMINANCE16F:	return 2;
+		case FORMAT_LUMINANCE32F:	return 4;
+		case FORMAT_RGB16F:			return 3*2;
+		case FORMAT_RGB32F:			return 3*4;
+		case FORMAT_RGBA16F:		return 4*2;
+		case FORMAT_RGBA32F:		return 4*4;
+		default:					return 0;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		GetBytesPerPixel
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
+{
+	switch (f)
+	{
+		case FORMAT_DEPTH16: 			return 2;
+		case FORMAT_DEPTH24: 			return 3;
+		case FORMAT_DEPTH32: 			return 4;
+		case FORMAT_DEPTH24_STENCIL8:	return 4;
+		default:						return 0;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTotalMemoryUsage
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFramebuffer::GetTotalMemoryUsage()
+{
+	return ms_TotalMemoryUsage;
 }

@@ -169,7 +169,7 @@ namespace NFramework
 				}
 
 				default:
-					Breakpoint();
+					DebugBreak();
 			}
 		}
 

@@ -13,9 +13,6 @@ namespace NFramework
 {
 	typedef void (*ThreadFunc)(void *);
 
-	// Debug utilities
-	void	Breakpoint();
-
 	// Time
 	void	Sleep(fp32 Seconds);
 	fp32	GetTime();

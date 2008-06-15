@@ -30,9 +30,15 @@ typedef double					fp64;
 //
 // Debug utilities
 //
+#if defined(COMPILER_CL)
+	#define DebugBreak() __asm int 3
+#else
+	#define DebugBreak() *((int*)0x0) = 0;
+#endif
+
 #ifndef CONF_FINAL
-	void AssertImpl(bool Statement, const char *pStatementString, const char *pFile, int Line);
-	#define Assert(s) AssertImpl(s, #s, __FILE__, __LINE__)
+	void AssertMessage(const char *pStatementString, const char *pFile, int Line);
+	#define Assert(s) if((s) == false) { AssertMessage(#s, __FILE__, __LINE__); DebugBreak() }
 #else
 	#define Assert(s)
 #endif

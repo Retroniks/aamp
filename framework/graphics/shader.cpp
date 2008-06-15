@@ -66,7 +66,7 @@ bool CShader::CompileShader(int hShader)
 		CLog::Write("Shader compilation error: %s\n", pLog);
 		SafeArrayDelete(pLog);
 
-		Breakpoint();
+		DebugBreak();
 	}
 
 	NGraphics::CheckError();
@@ -113,7 +113,7 @@ bool CShader::LinkProgram()
 		CLog::Write("Shader link error: %s\n", pLog);
 		SafeArrayDelete(pLog);
 
-		Breakpoint();
+		DebugBreak();
 	}
 
 	NGraphics::CheckError();

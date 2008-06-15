@@ -275,7 +275,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				}
 			}
 			else
-				Breakpoint();
+				DebugBreak();
 		}
 	}
 

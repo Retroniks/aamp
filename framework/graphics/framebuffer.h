@@ -32,7 +32,7 @@ namespace NFramework
 			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
 			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
 			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
-			FORMAT_RGBA32F						= 0x8814,						// GL_RGBA32F_ARB
+			FORMAT_RGBA32F						= 0x8814						// GL_RGBA32F_ARB
 		};
 
 		enum EDepthFormat
@@ -102,10 +102,15 @@ namespace NFramework
 		int				GetNumColorTextures()	const	{ return m_NumColorTextures; }
 		uint			GetHandle()				const	{ return m_hFrameBuffer; }
 		EDepthFormat	GetDepthFormat()		const	{ return m_DepthFormat; }
+		int				GetMemoryUsage()		const	{ return m_MemoryUsage; }
+		static int		GetTotalMemoryUsage();
 
 	private:
 		bool			CheckStatus();
+		int				GetBytesPerPixel(EColorFormat);
+		int				GetBytesPerPixel(EDepthFormat);
 
+	private:
 		bool			m_Ready;
 
 		int				m_Width;
@@ -116,8 +121,10 @@ namespace NFramework
 		uint			m_hColorTextures[MAX_COLOR_TEXTURES];
 		uint			m_hDepthTexture;
 		uint			m_hDepthBuffer;
-
 		EDepthFormat	m_DepthFormat;
+
+		int				m_MemoryUsage;
+		static int		ms_TotalMemoryUsage;
 	};
 }
 

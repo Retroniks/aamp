@@ -202,7 +202,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 
 	if (m_Format == FORMAT_R5G6B5)
 	{
-		Breakpoint(); // Implement me
+		DebugBreak(); // Implement me
 		r >>= 3;
 		g >>= 2;
 		b >>= 2;
@@ -210,7 +210,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 	}
 
 	if (m_Format == FORMAT_R5G5B5A1)
-		Breakpoint(); // Implement me
+		DebugBreak(); // Implement me
 
 	return r;
 }
