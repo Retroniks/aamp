@@ -147,14 +147,15 @@ bool NGraphics::CContext::Destroy()
 void NGraphics::CContext::SwapBuffers()
 {
 	static CTimer Timer;
-	static char buf[16];
+	static char buf[32];
 
 	glfwSwapBuffers();
 
-	float Fps = 1.0f / Timer.GetElapsedTime();
+	float Time = Timer.GetElapsedTime();
+	float Fps = 1.0f / Time;
 	Timer.Reset();
 
-	StringFormat(buf, 16, "%f", Fps);
+	StringFormat(buf, 32, "%.0f (%.2f ms)", Fps, Time * 1000.0f);
 
 	glfwSetWindowTitle(buf);
 }
