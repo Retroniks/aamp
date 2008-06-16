@@ -71,8 +71,11 @@ void NFramework::CFilePath::StripFilename()
 {
 	int i = m_Path.FindFromEnd('/');
 
-	while (m_Path.GetLength() > i)
-		m_Path.EraseLast();
+	if (i >= 0)
+	{
+		while (m_Path.GetLength() > i)
+			m_Path.EraseLast();
+	}
 }
 
 // ----------------------------------------------------------------
