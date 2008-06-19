@@ -23,7 +23,7 @@ namespace NFramework
 		void				DeleteAndClear();
 		void				ArrayDeleteAndClear();
 
-		int					GetLength()							const	{ return m_Array.GetLength(); }
+		int					GetSize()							const	{ return m_Array.GetSize(); }
 		const TArray<T>&	GetArray()							const	{ return m_Array; }
 
 		T&					operator [] (int i)							{ return m_Array[i]; }
@@ -53,7 +53,7 @@ namespace NFramework
 	{
 		if (!m_Array.IsEmpty())
 		{
-			for (int i = 0; i < GetLength(); i++)
+			for (int i = 0; i < GetSize(); i++)
 			{
 				if (m_Array[i] > Elem)
 					m_Array.InsertByIndex(i, Elem);

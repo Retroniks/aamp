@@ -373,7 +373,7 @@ void NInputKit::Update(fp32 dt)
 
 	glfwPollEvents();
 
-	for (int i = 0;  i < g_Controllers.GetLength(); i++)
+	for (int i = 0;  i < g_Controllers.GetSize(); i++)
 		g_Controllers[i]->Update(dt);
 }
 

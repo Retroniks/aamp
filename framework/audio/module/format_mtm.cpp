@@ -142,9 +142,9 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 	}
 
 	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetLength());
+	rPattern.Allocate(Notes.GetSize());
 
-	for (int i = 0; i < Notes.GetLength(); i++)
+	for (int i = 0; i < Notes.GetSize(); i++)
 		rPattern.m_pNotes[i] = Notes[i];
 
 	return true;
@@ -208,7 +208,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	TFixedArray<MTMTrack> Tracks(h.NumTracks + 1);
 	MemFill(&Tracks[0], 0, sizeof (MTMTrack)); // Track 0 is the empty track
 
-	for (int i = 1; i < Tracks.GetLength(); i++)
+	for (int i = 1; i < Tracks.GetSize(); i++)
 		for (int j = 0; j < 64; j++)
 			rStream.Read(Tracks[i].aByte[j], 3);
 

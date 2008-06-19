@@ -248,9 +248,9 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	}
 
 	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetLength());
+	rPattern.Allocate(Notes.GetSize());
 
-	for (int i = 0; i < Notes.GetLength(); i++)
+	for (int i = 0; i < Notes.GetSize(); i++)
 		rPattern.m_pNotes[i] = Notes[i];
 
 	return true;
@@ -368,8 +368,8 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	TFixedArray<uint16> InstrumentPointers;
 	TFixedArray<uint16> PatternPointers;
 
-	InstrumentPointers.SetLength(NumInstruments);
-	PatternPointers.SetLength(NumPatterns);
+	InstrumentPointers.SetSize(NumInstruments);
+	PatternPointers.SetSize(NumPatterns);
 
 	for (int i = 0; i < NumInstruments; i++)
 		rStream.ReadLE(InstrumentPointers[i]);

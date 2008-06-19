@@ -135,7 +135,7 @@ int NFramework::NAudioKit::GetNumPlayingVoices()
 {
 	int n = 0;
 
-	for (int i = 0; i < g_MixerChunks.GetLength(); i++)
+	for (int i = 0; i < g_MixerChunks.GetSize(); i++)
 		for (int j = 0; j < g_MixerChunks[i]->GetNumVoices(); j++)
 			if (g_MixerChunks[i]->GetVoice(j).IsEnabled())
 				n++;

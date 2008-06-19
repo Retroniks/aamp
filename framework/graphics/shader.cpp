@@ -146,7 +146,7 @@ bool CShader::Compile(const CStaticString &Filename)
 	if (!FragmentShader.IsEmpty())
 		FragmentShader = "#define FRAGMENT_SHADER\n" + FragmentShader;
 
-	for (int i = 0; i < m_Defines.GetLength(); i++)
+	for (int i = 0; i < m_Defines.GetSize(); i++)
 	{
 		CString Define = "#define " + m_Defines[i] + "\n";
 

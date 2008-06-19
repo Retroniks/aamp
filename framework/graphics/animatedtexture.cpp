@@ -45,7 +45,7 @@ void CAnimatedTexture::Animate(fp32 ElapsedTime)
 	if (m_Frames.IsEmpty())
 		return;
 
-	m_CurrentFrame = int(m_Framerate * ElapsedTime) % m_Frames.GetLength();
+	m_CurrentFrame = int(m_Framerate * ElapsedTime) % m_Frames.GetSize();
 }
 
 // ----------------------------------------------------------------

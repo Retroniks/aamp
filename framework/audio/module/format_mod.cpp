@@ -237,9 +237,9 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	}
 
 	// Copy notes to pattern
-	rPattern.Allocate(Notes.GetLength());
+	rPattern.Allocate(Notes.GetSize());
 
-	for (int i = 0; i < Notes.GetLength(); i++)
+	for (int i = 0; i < Notes.GetSize(); i++)
 		rPattern.m_pNotes[i] = Notes[i];
 
 	return true;

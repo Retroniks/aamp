@@ -138,7 +138,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void InsertLast(const TArray &v)
 		{
-			InsertLast(v.GetPointer(), v.GetLength());
+			InsertLast(v.GetPointer(), v.GetSize());
 		}
 
 		// ----------------------------------------------------------------
@@ -362,15 +362,6 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetLength
-		// Description: None
-		// ----------------------------------------------------------------
-		int GetLength() const
-		{
-			return m_NumElements;
-		}
-
-		// ----------------------------------------------------------------
 		// Name:		IsValidIndex
 		// Description: None
 		// ----------------------------------------------------------------
@@ -403,7 +394,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		int Find(const T &v)
 		{
-			for (int i = 0; i < GetLength(); i++)
+			for (int i = 0; i < GetSize(); i++)
 				if (m_pData[i] == v)
 					return i;
 

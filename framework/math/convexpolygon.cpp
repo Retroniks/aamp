@@ -66,18 +66,18 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 	else if (Classification != CPlane::CLASSIFY_CUTS)
 		return false;
 
-	TFixedArray<int> VertexClassification(m_Vertices.GetLength());
+	TFixedArray<int> VertexClassification(m_Vertices.GetSize());
 	TArray<vec3> NewVertices;
 	vec3 IntersectionPoint;
 
-	for (int i = 0; i < m_Vertices.GetLength(); i++)
+	for (int i = 0; i < m_Vertices.GetSize(); i++)
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
 	// Edges
-	for (int i = 0; i < m_Vertices.GetLength(); i++)
+	for (int i = 0; i < m_Vertices.GetSize(); i++)
 	{
 		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.GetLength();
+		int i1 = (i + 1) % m_Vertices.GetSize();
 
 		// Edge In Front
 		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
@@ -152,18 +152,18 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
 		return false;
 
-	TFixedArray<int8> VertexClassification(m_Vertices.GetLength());
+	TFixedArray<int8> VertexClassification(m_Vertices.GetSize());
 
-	for (int i = 0; i < m_Vertices.GetLength(); i++)
+	for (int i = 0; i < m_Vertices.GetSize(); i++)
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
 	vec3 IntersectionPoint;
 
 	// Edges
-	for (int i = 0; i < m_Vertices.GetLength(); i++)
+	for (int i = 0; i < m_Vertices.GetSize(); i++)
 	{
 		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.GetLength();
+		int i1 = (i + 1) % m_Vertices.GetSize();
 
 		// Edge In Front
 		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)

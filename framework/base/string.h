@@ -38,7 +38,7 @@ namespace NFramework
 		char&			operator [] (int);
 		char			operator [] (int)													const;
 
-		int				GetLength()															const	{ return m_Data.GetLength()-1; }
+		int				GetLength()															const	{ return m_Data.GetSize()-1; }
 		char&			GetFirst()																	{ return m_Data.GetFirst(); }
 		char&			GetLast()																	{ return m_Data[GetLength()-1]; }
 		const char&		GetFirst()															const	{ return m_Data.GetFirst(); }

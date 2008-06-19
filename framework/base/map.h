@@ -126,7 +126,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void DeleteAndClear()
 		{
-			for (int i = 0; i < m_Elements.GetLength(); i++)
+			for (int i = 0; i < m_Elements.GetSize(); i++)
 				SafeDelete(m_Elements[i].m_Value);
 
 			m_Elements.Clear();

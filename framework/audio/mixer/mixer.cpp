@@ -746,8 +746,8 @@ void NFramework::NAudioKit::MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer,
 
 	int Samples = Frames * g_StreamFormat.m_NumChannels;
 
-	if (g_MixBuffer.GetLength() < Samples)
-		g_MixBuffer.SetLength(Samples);
+	if (g_MixBuffer.GetSize() < Samples)
+		g_MixBuffer.SetSize(Samples);
 
 	int32 *pMixBuffer = g_MixBuffer.GetPointer();
 
@@ -755,7 +755,7 @@ void NFramework::NAudioKit::MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer,
 	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
 
 	// Mix voices
-	for (int i = 0; i < g_MixerChunks.GetLength(); i++)
+	for (int i = 0; i < g_MixerChunks.GetSize(); i++)
 	{
 		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, g_MixerChunks[i]->GetVoices(), g_MixerChunks[i]->GetNumVoices());
 	}

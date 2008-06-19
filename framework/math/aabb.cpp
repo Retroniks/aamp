@@ -277,7 +277,7 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 // ----------------------------------------------------------------
 bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &Polygon) const
 {
-	if (Polygon.m_Vertices.GetLength() < 2)
+	if (Polygon.m_Vertices.GetSize() < 2)
 		return false;
 
 	CTriangle Tri(Polygon.m_Vertices[0], Polygon.m_Vertices[1], Polygon.m_Vertices[2]);
@@ -285,7 +285,7 @@ bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &Polygon) const
 	if (OverlapsTriangle(Tri))
 		return true;
 
-	for (int i = 2; i < Polygon.m_Vertices.GetLength() - 1; i++)
+	for (int i = 2; i < Polygon.m_Vertices.GetSize() - 1; i++)
 	{
 		Tri.SetVertex(1, Polygon.m_Vertices[i]);
 		Tri.SetVertex(2, Polygon.m_Vertices[i + 1]);
@@ -317,7 +317,7 @@ bool CAABB::OverlapsAABB(const CAABB &AABB) const
 // ----------------------------------------------------------------
 bool CAABB::EnclosesConvexPolygon(const CConvexPolygon &Polygon) const
 {
-	for (int i = 0; i < Polygon.m_Vertices.GetLength(); i++)
+	for (int i = 0; i < Polygon.m_Vertices.GetSize(); i++)
 		if (!OverlapsPoint(Polygon.m_Vertices[i]))
 			return false;
 

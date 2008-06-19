@@ -18,30 +18,30 @@ namespace NFramework
 		//
 		TFixedArray()
 		{
-			m_pData		= 0x0;
-			m_Length	= 0;
+			m_pData	= 0x0;
+			m_Size	= 0;
 		}
 
 		//
-		explicit TFixedArray(int Length)
+		explicit TFixedArray(int Size)
 		{
-			m_pData		= 0x0;
-			m_Length	= 0;
+			m_pData	= 0x0;
+			m_Size	= 0;
 
-			Resize(Length);
+			Resize(Size);
 		}
 
 		//
 		TFixedArray(const TFixedArray<T> &v)
 		{
-			m_Length = v.m_Length;
+			m_Size = v.m_Size;
 
-			if (m_Length)
-				m_pData	= new T [m_Length];
+			if (m_Size)
+				m_pData	= new T [m_Size];
 			else
 				m_pData = 0x0;
 
-			for (int i = 0; i < m_Length; i++)
+			for (int i = 0; i < m_Size; i++)
 				m_pData[i] = v.m_pData[i];
 		}
 
@@ -55,31 +55,31 @@ namespace NFramework
 		void Clear()
 		{
 			SafeArrayDelete(m_pData);
-			m_Length = 0;
+			m_Size = 0;
 		}
 
 		//
 		void DeleteAndClear()
 		{
-			for (int i = 0; i < m_Length; i++)
+			for (int i = 0; i < m_Size; i++)
 				delete m_pData[i];
 
 			SafeArrayDelete(m_pData);
-			m_Length = 0;
+			m_Size = 0;
 		}
 
 		//
-		void SetLength(int _Length)
+		void SetSize(int _Size)
 		{
-			Resize(_Length);
+			Resize(_Size);
 		}
 
 		//
-		void SetLength(int _Length,T _Value)
+		void SetSize(int _Size, T _Value)
 		{
-			Resize(_Length);
+			Resize(_Size);
 
-			for (int i = 0; i < m_Length; i++)
+			for (int i = 0; i < m_Size; i++)
 				m_pData[i] = _Value;
 		}
 
@@ -98,31 +98,31 @@ namespace NFramework
 		//
 		T& GetLast()
 		{
-			return m_pData[m_Length - 1];
+			return m_pData[m_Size - 1];
 		}
 
 		//
 		const T& GetLast() const
 		{
-			return m_pData[m_Length - 1];
+			return m_pData[m_Size - 1];
 		}
 
 		//
 		bool IsEmpty() const
 		{
-			return m_Length == 0;
+			return m_Size == 0;
 		}
 
 		//
-		int GetLength() const
+		int GetSize() const
 		{
-			return m_Length;
+			return m_Size;
 		}
 
 		//
 		bool IsValidIndex(int Index) const
 		{
-			if (Index < 0 || Index >= m_Length)
+			if (Index < 0 || Index >= m_Size)
 				return false;
 
 			return true;
@@ -143,7 +143,7 @@ namespace NFramework
 		//
 		int Find(const T &e)
 		{
-			for (int i = 0; i < GetLength(); i++)
+			for (int i = 0; i < GetSize(); i++)
 				if (m_pData[i] == e)
 					return i;
 
@@ -155,14 +155,14 @@ namespace NFramework
 		{
 			Clear();
 
-			m_Length = v.m_Length;
+			m_Size = v.m_Size;
 
-			if (m_Length)
-				m_pData	= new T [m_Length];
+			if (m_Size)
+				m_pData	= new T [m_Size];
 			else
 				m_pData = 0x0;
 
-			for (int i = 0; i < m_Length; i++)
+			for (int i = 0; i < m_Size; i++)
 				m_pData[i] = v.m_pData[i];
 		}
 
@@ -189,18 +189,18 @@ namespace NFramework
 		}
 
 	private:
-		void Resize(int NewLength)
+		void Resize(int NewSize)
 		{
 			Clear();
 
-			if (NewLength > 0)
+			if (NewSize > 0)
 			{
-				m_pData = new T [NewLength];
-				m_Length = NewLength;
+				m_pData = new T [NewSize];
+				m_Size = NewSize;
 			}
 		}
 
-		int32	m_Length;
+		int32	m_Size;
 		T*		m_pData;
 	};
 }

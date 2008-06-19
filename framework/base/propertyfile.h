@@ -150,7 +150,7 @@ namespace NFramework
 				{
 					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
 
-					if (ContainerStack.GetLength() <= 1)
+					if (ContainerStack.GetSize() <= 1)
 					{
 						CString Error;
 						Error.Format("too many '}'?", TokenString.GetPointer());
@@ -173,7 +173,7 @@ namespace NFramework
 			}
 		}
 
-		if (ContainerStack.GetLength() > 1)
+		if (ContainerStack.GetSize() > 1)
 		{
 			ReportError("unexpected end of file. missing '}'?");
 			return false;
