@@ -106,10 +106,60 @@ namespace
 		CBinaryTree m_Tree;
 	};
 
-	//
 	bool Cmp(CHuffmanEncoder::CNode *a, CHuffmanEncoder::CNode *b)
 	{
 		return a->m_Weight < b->m_Weight;
+	}
+
+	CString BitStringToByteString(CString &s)
+	{
+		//	=> 010101010101
+		//	<= 01010101 01010000
+
+		CString ByteString;
+
+		int CurrentByte = 0;
+		int CurrentBit	= -1;
+
+		ByteString += 0;
+
+		for (int i = 0; i < s.GetLength(); i++)
+		{
+			if (++CurrentBit > 7)
+			{
+				CurrentByte++;
+				CurrentBit = 0;
+
+				ByteString += (char)0;
+			}
+
+			if (s[i] == '1')
+				SetBit(ByteString[CurrentByte], CurrentBit);
+			else
+				ClearBit(ByteString[CurrentByte], CurrentBit);
+		}
+
+		return ByteString;
+	}
+
+	CString ByteStringToBitString(CString &s, int32 Bits)
+	{
+		//	=> 01010101 0101000
+		//	<= 010101010101
+
+		CString BitString;
+		int CurrentBit = 0;
+
+		for (int i = 0; i < s.GetLength(); i++)
+			for (int iBit = 0; iBit < 8; iBit++)
+			{
+				BitString += IsBitSet(s[i], iBit) ? '1' : '0';
+
+				if (++CurrentBit >= Bits)
+					return BitString;
+			}
+
+		return BitString;
 	}
 }
 
@@ -239,7 +289,7 @@ CString CHuffmanEncoder::BuildHeader(CString aBitStrings[256], uint8 JunkBits)
 		{
 			Header += i;
 			Header += (uint8)(aBitStrings[i].GetLength() - 1);
-			Header += aBitStrings[i].BitStringToByteString();
+			Header += BitStringToByteString(aBitStrings[i]);
 			NumChars++;
 		}
 	}
@@ -284,7 +334,7 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 	for (int i = 0; i < Stream.GetLength(); i++)
 		BitString += aBitStrings[(uint8)Stream[i]];
 
-	ByteString = BitString.BitStringToByteString();
+	ByteString = BitStringToByteString(BitString);
 
 	return BuildHeader(aBitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
 }
@@ -319,7 +369,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 		for (uint32 j = 0; j < BytesToScan; j++)
 			ByteString[j] = Stream[CurrentByte++];
 
-		CString BitString = ByteString.ByteStringToBitString(BitStringLength);
+		CString BitString = ByteStringToBitString(ByteString, BitStringLength);
 		m_Tree.Insert(BitString.GetPointer(), Char);
 	}
 

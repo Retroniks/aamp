@@ -117,8 +117,8 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 
 	glColor4ub(255, 255, 255, 255);
 	glLoadIdentity();
-	glActiveTextureARB(GL_TEXTURE0);
-	glClientActiveTextureARB(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0);
+	glClientActiveTexture(GL_TEXTURE0);
 	glEnableClientState(GL_VERTEX_ARRAY);
 
 	glViewport(0, 0, Width, Height);

@@ -121,10 +121,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		DeleteAndClear
+		// Name:		DeleteClear
 		// Description: None
 		// ----------------------------------------------------------------
-		void DeleteAndClear()
+		void DeleteClear()
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
 				SafeDelete(m_Elements[i].m_Value);
@@ -200,7 +200,7 @@ namespace NFramework
 		CIterator Erase(const CIterator &It)
 		{
 			int i = m_Elements.Find(*It.m_pCurrent);
-			m_Elements.EraseByIndex(i);
+			m_Elements.Erase(i);
 
 			if (m_Elements.IsValidIndex(i))
 				return CIterator(&m_Elements[i], &m_Elements.GetLast());
@@ -253,7 +253,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TValue& Insert(int Index, const CKeyValue &KeyValue)
 		{
-			m_Elements.InsertByIndex(Index, KeyValue);
+			m_Elements.Insert(Index, KeyValue);
 			return m_Elements[Index].m_Value;
 		}
 

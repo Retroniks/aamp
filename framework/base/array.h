@@ -11,7 +11,7 @@
 
 namespace NFramework
 {
-	// Dynamic array
+	// Dynamic resizable array
 	template <typename T>
 	class TArray
 	{
@@ -22,9 +22,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TArray()
 		{
-			m_pData			= 0x0;
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_Size		= 0;
+			m_Capacity	= 0;
+			m_pData		= 0x0;
 		}
 
 		// ----------------------------------------------------------------
@@ -33,15 +33,15 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TArray(const TArray<T> &v)
 		{
-			m_Capacity		= v.m_NumElements;
-			m_NumElements	= v.m_NumElements;
+			m_Size = v.m_Size;
+			m_Capacity = v.m_Size;
 
 			if (m_Capacity > 0)
 				m_pData	= new T [m_Capacity];
 			else
 				m_pData = 0x0;
 
-			for (int i = 0; i < m_NumElements; i++)
+			for (int i = 0; i < m_Size; i++)
 				m_pData[i] = v.m_pData[i];
 		}
 
@@ -51,9 +51,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TArray(const T &v)
 		{
-			m_pData			= 0x0;
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_Size		= 0;
+			m_Capacity	= 0;
+			m_pData		= 0x0;
 
 			InsertLast(v);
 		}
@@ -64,9 +64,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TArray(const T *pValues, int Length)
 		{
-			m_pData			= 0x0;
-			m_NumElements	= 0;
-			m_Capacity		= 0;
+			m_Size		= 0;
+			m_Capacity	= 0;
+			m_pData		= 0x0;
 
 			InsertLast(pValues, Length);
 		}
@@ -81,17 +81,18 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		InsertByIndex
+		// Name:		Insert
 		// Description: None
 		// ----------------------------------------------------------------
-		void InsertByIndex(int Index, const T &Element)
+		void Insert(int Index, const T &Element)
 		{
-			AddElements(1);
-
-			for (int i = m_NumElements - 2; i >= Index; i--)
-				m_pData[i + 1] = m_pData[i];
+			InternalExpand(1);
 
 			Assert(IsValidIndex(Index));
+
+			for (int i = m_Size - 2; i >= Index; i--)
+				m_pData[i + 1] = m_pData[i];
+
 			m_pData[Index] = Element;
 		}
 
@@ -101,9 +102,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void InsertFirst(const T &Element)
 		{
-			AddElements(1);
+			InternalExpand(1);
 
-			for (int i = m_NumElements - 2; i >= 0; i--)
+			for (int i = m_Size - 2; i >= 0; i--)
 				m_pData[i + 1] = m_pData[i];
 
 			m_pData[0] = Element;
@@ -115,9 +116,8 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void InsertLast(const T &Element)
 		{
-			AddElements(1);
-
-			m_pData[m_NumElements - 1] = Element;
+			InternalExpand(1);
+			m_pData[m_Size - 1] = Element;
 		}
 
 		// ----------------------------------------------------------------
@@ -126,36 +126,46 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void InsertLast(const T *pElement, int Length)
 		{
-			AddElements(Length);
+			InternalExpand(Length);
 
 			for (int i = 0; i < Length; i++)
-				m_pData[m_NumElements + i - Length] = pElement[i];
+				m_pData[m_Size + i - Length] = pElement[i];
 		}
 
 		// ----------------------------------------------------------------
 		// Name:		InsertLast
 		// Description: None
 		// ----------------------------------------------------------------
-		void InsertLast(const TArray &v)
+		void InsertLast(const TArray<T> &v)
 		{
 			InsertLast(v.GetPointer(), v.GetSize());
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		EraseByIndex
+		// Name:		Erase
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseByIndex(int32 Index)
+		void Erase(int32 Index)
 		{
 			Assert(IsValidIndex(Index));
-			Assert(m_NumElements > 0);
 
-			for (int i = Index; i < m_NumElements - 1; i++)
+			for (int i = Index; i < m_Size - 1; i++)
 				m_pData[i] = m_pData[i + 1];
 
-			RemoveElements(1);
+			InternalShrink(1);
+		}
 
-			return true;
+		// ----------------------------------------------------------------
+		// Name:		EraseSwap
+		// Description: O(1) erase. Does not preserve order!
+		// ----------------------------------------------------------------
+		void EraseSwap(int32 Index)
+		{
+			Assert(IsValidIndex(Index));
+
+			m_pData[Index] = m_pData[m_Size-1];
+
+			InternalShrink(1);
 		}
 
 		// ----------------------------------------------------------------
@@ -164,9 +174,12 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool EraseElement(const T &Elem)
 		{
-			for (int i = 0; i < m_NumElements; i++)
+			for (int i = 0; i < m_Size; i++)
 				if (m_pData[i] == Elem)
-					return EraseByIndex(i);
+				{
+					Erase(i);
+					return true;
+				}
 
 			return false;
 		}
@@ -175,36 +188,19 @@ namespace NFramework
 		// Name:		EraseFirst
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseFirst()
+		void EraseFirst()
 		{
-			EraseByIndex(0);
-
-			return true;
+			Erase(0);
 		}
 
 		// ----------------------------------------------------------------
 		// Name:		EraseLast
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseLast()
+		void EraseLast()
 		{
-			if (m_NumElements == 0)
-				return false;
-
-			RemoveElements(1);
-
-			return true;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		FreeMemory
-		// Description: None
-		// ----------------------------------------------------------------
-		void FreeMemory()
-		{
-			m_Capacity = 0;
-			m_NumElements = 0;
-			SafeArrayDelete(m_pData);
+			Assert(m_Size > 0);
+			InternalShrink(1);
 		}
 
 		// ----------------------------------------------------------------
@@ -213,31 +209,52 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void Clear()
 		{
-			m_NumElements = 0;
+			m_Size = 0;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		DeleteAndClear
+		// Name:		FreeMemory
 		// Description: None
 		// ----------------------------------------------------------------
-		void DeleteAndClear()
+		void FreeMemory()
 		{
-			for (int i = 0; i < m_NumElements; i++)
+			m_Size = 0;
+			m_Capacity = 0;
+			SafeArrayDelete(m_pData);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		Apply
+		// Description: None
+		// ----------------------------------------------------------------
+		void Apply(void(*f)(T&))
+		{
+			for (int i = 0; i < m_Size; i++)
+				f(m_pData[i]);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		DeleteClear
+		// Description: None
+		// ----------------------------------------------------------------
+		void DeleteClear()
+		{
+			for (int i = 0; i < m_Size; i++)
 				delete m_pData[i];
 
-			m_NumElements = 0;
+			m_Size = 0;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		ArrayDeleteAndClear
+		// Name:		ArrayDeleteClear
 		// Description: None
 		// ----------------------------------------------------------------
-		void ArrayDeleteAndClear()
+		void ArrayDeleteClear()
 		{
-			for (int i = 0; i < m_NumElements; i++)
+			for (int i = 0; i < m_Size; i++)
 				delete [] m_pData[i];
 
-			m_NumElements = 0;
+			m_Size = 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -246,33 +263,24 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void OptimizeMemoryUse()
 		{
-			if (m_NumElements > 0)
+			if (m_Size > 0)
 			{
-				if (m_Capacity > m_NumElements)
+				if (m_Capacity > m_Size)
 				{
-					// Allocate memory for a new vector
-					T *pTempVector = new T [m_NumElements];
+					// InternalAllocate memory for a new vector
+					T *pTempVector = new T [m_Size];
 
 					// Copy
-					for (int i = 0; i < m_NumElements; i++)
+					for (int i = 0; i < m_Size; i++)
 						pTempVector[i] = m_pData[i];
 
 					delete [] m_pData;
 					m_pData = pTempVector;
-					m_Capacity = m_NumElements;
+					m_Capacity = m_Size;
 				}
 			}
 			else
 				FreeMemory();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		SetLength
-		// Description: None
-		// ----------------------------------------------------------------
-		void SetLength(int Length)
-		{
-			SetSize(Length);
 		}
 
 		// ----------------------------------------------------------------
@@ -281,8 +289,28 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void SetSize(int Size)
 		{
-			if (Size > m_NumElements)
-				AddElements(Size - m_NumElements);
+			if (Size > m_Size)
+				InternalExpand(Size - m_Size);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		Expand
+		// Description: None
+		// ----------------------------------------------------------------
+		void Expand(int Size)
+		{
+			Assert(Size > 0);
+			InternalExpand(Size);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		Shrink
+		// Description: None
+		// ----------------------------------------------------------------
+		void Shrink(int Size)
+		{
+			Assert(Size > 0);
+			InternalShrink(Size);
 		}
 
 		// ----------------------------------------------------------------
@@ -291,7 +319,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void Reserve(int Size)
 		{
-			Allocate(Size);
+			InternalAllocate(Size);
 		}
 
 		// ----------------------------------------------------------------
@@ -300,7 +328,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		T& GetFirst()
 		{
-			Assert(m_NumElements > 0);
+			Assert(m_Size > 0);
 			return m_pData[0];
 		}
 
@@ -310,7 +338,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		const T& GetFirst() const
 		{
-			Assert(m_NumElements > 0);
+			Assert(m_Size > 0);
 			return m_pData[0];
 		}
 
@@ -320,8 +348,8 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		T& GetLast()
 		{
-			Assert(m_NumElements > 0);
-			return m_pData[m_NumElements - 1];
+			Assert(m_Size > 0);
+			return m_pData[m_Size - 1];
 		}
 
 		// ----------------------------------------------------------------
@@ -330,8 +358,8 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		const T& GetLast() const
 		{
-			Assert(m_NumElements > 0);
-			return m_pData[m_NumElements - 1];
+			Assert(m_Size > 0);
+			return m_pData[m_Size - 1];
 		}
 
 		// ----------------------------------------------------------------
@@ -340,7 +368,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool IsEmpty() const
 		{
-			return m_NumElements == 0;
+			return m_Size == 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -349,7 +377,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool HasElements() const
 		{
-			return m_NumElements > 0;
+			return m_Size > 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -358,7 +386,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		int GetSize() const
 		{
-			return m_NumElements;
+			return m_Size;
 		}
 
 		// ----------------------------------------------------------------
@@ -367,7 +395,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		bool IsValidIndex(int Index) const
 		{
-			return Index >= 0 && Index < m_NumElements;
+			return Index >= 0 && Index < m_Size;
 		}
 
 		// ----------------------------------------------------------------
@@ -409,15 +437,15 @@ namespace NFramework
 		{
 			FreeMemory();
 
-			m_Capacity		= v.m_NumElements;
-			m_NumElements	= v.m_NumElements;
+			m_Capacity		= v.m_Size;
+			m_Size	= v.m_Size;
 
 			if (m_Capacity > 0)
 				m_pData	= new T [m_Capacity];
 			else
 				m_pData = 0x0;
 
-			for (int i = 0; i < m_NumElements; i++)
+			for (int i = 0; i < m_Size; i++)
 				m_pData[i] = v.m_pData[i];
 		}
 
@@ -445,43 +473,43 @@ namespace NFramework
 
 	private:
 		// ----------------------------------------------------------------
-		// Name:		AddElements(
+		// Name:		InternalExpand
 		// Description: None
 		// ----------------------------------------------------------------
-		void AddElements(int DeltaSize)
+		void InternalExpand(int Size)
 		{
-			Assert(DeltaSize >= 0);
+			Assert(Size >= 0);
 
-			int NewNumElements = m_NumElements + DeltaSize;
+			int NewNumElements = m_Size + Size;
 
 			if (NewNumElements > m_Capacity)
 			{
 				int NewCapacity = CapacityFunc(NewNumElements);
-				Allocate(NewCapacity);
+				InternalAllocate(NewCapacity);
 			}
 
-			m_NumElements = NewNumElements;
+			m_Size = NewNumElements;
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		RemoveElements
+		// Name:		InternalShrink
 		// Description: None
 		// ----------------------------------------------------------------
-		void RemoveElements(int DeltaSize)
+		void InternalShrink(int Size)
 		{
-			Assert(DeltaSize >= 0);
+			Assert(Size >= 0);
 
-			m_NumElements -= DeltaSize;
+			m_Size -= Size;
 
-			if (m_NumElements <= 0)
+			if (m_Size <= 0)
 				Clear();
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Allocate
+		// Name:		InternalAllocate
 		// Description: None
 		// ----------------------------------------------------------------
-		void Allocate(int Size)
+		void InternalAllocate(int Size)
 		{
 			if (m_Capacity >= Size)
 				return;
@@ -490,10 +518,10 @@ namespace NFramework
 
 			if (m_pData)
 			{
-				// Allocate memory and copy
+				// InternalAllocate memory and copy
 				T *pTempVector = new T [m_Capacity];
 
-				for (int i = 0; i < m_NumElements; i++)
+				for (int i = 0; i < m_Size; i++)
 					pTempVector[i] = m_pData[i];
 
 				delete [] m_pData;
@@ -518,7 +546,7 @@ namespace NFramework
 		}
 
 	private:
-		int32	m_NumElements;
+		int32	m_Size;
 		int32	m_Capacity;
 		T*		m_pData;
 	};

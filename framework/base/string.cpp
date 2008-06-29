@@ -57,18 +57,28 @@ CString::~CString()
 {
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator =
+// Description: None
+// ----------------------------------------------------------------
 void CString::operator = (const CString &String)
 {
 	m_Data = String.m_Data;
 }
 
+// ----------------------------------------------------------------
+// Name:		operator ==
+// Description: None
+// ----------------------------------------------------------------
 bool CString::operator == (const char *s) const
 {
 	return StringCompare(GetPointer(), s) == 0;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator ==
+// Description: None
+// ----------------------------------------------------------------
 bool CString::operator == (const CString &s) const
 {
 	if (GetLength() != s.GetLength())
@@ -77,12 +87,19 @@ bool CString::operator == (const CString &s) const
 	return StringCompare(GetPointer(), s.GetPointer()) == 0;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator !=
+// Description: None
+// ----------------------------------------------------------------
 bool CString::operator != (const CString &String) const
 {
 	return !(*this == String);
 }
 
+// ----------------------------------------------------------------
+// Name:		~CString
+// Description: None
+// ----------------------------------------------------------------
 bool CString::operator < (const CString &s) const
 {
 	if (GetLength() < s.GetLength())
@@ -91,7 +108,10 @@ bool CString::operator < (const CString &s) const
 	return StringCompare(GetPointer(), s.GetPointer()) < 0;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator +
+// Description: None
+// ----------------------------------------------------------------
 CString CString::operator + (char _Char) const
 {
 	CString Copy = *this;
@@ -103,7 +123,10 @@ CString CString::operator + (char _Char) const
 	return Copy;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator +
+// Description: None
+// ----------------------------------------------------------------
 CString CString::operator + (const CString &String) const
 {
 	CString Copy = *this;
@@ -115,7 +138,10 @@ CString CString::operator + (const CString &String) const
 	return Copy;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator +=
+// Description: None
+// ----------------------------------------------------------------
 void CString::operator += (char Char)
 {
 	m_Data.EraseLast(); // Remove traling zero
@@ -123,7 +149,10 @@ void CString::operator += (char Char)
 	m_Data.InsertLast(0); // Insert trailing zero
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator +=
+// Description: None
+// ----------------------------------------------------------------
 void CString::operator += (const CString &String)
 {
 	m_Data.EraseLast(); // Remove traling zero
@@ -131,7 +160,10 @@ void CString::operator += (const CString &String)
 	m_Data.InsertLast(0); // Insert trailing zero
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator []
+// Description: None
+// ----------------------------------------------------------------
 char& CString::operator [] (int i)
 {
 	Assert(i >= 0 && i < GetLength());
@@ -139,7 +171,10 @@ char& CString::operator [] (int i)
 	return m_Data[i];
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		operator []
+// Description: None
+// ----------------------------------------------------------------
 char CString::operator [] (int i) const
 {
 	Assert(i >= 0 && i < GetLength());
@@ -147,7 +182,10 @@ char CString::operator [] (int i) const
 	return m_Data[i];
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		BeginsWith
+// Description: None
+// ----------------------------------------------------------------
 bool CString::BeginsWith(const CString &String) const
 {
 	if (String.GetLength() > GetLength())
@@ -160,43 +198,61 @@ bool CString::BeginsWith(const CString &String) const
 	return true;
 }
 
-//
-void CString::EraseByIndex(int i)
+// ----------------------------------------------------------------
+// Name:		Erase
+// Description: None
+// ----------------------------------------------------------------
+void CString::Erase(int i)
 {
 	Assert(i >= 0 && i < GetLength());
 
-	m_Data.EraseByIndex(i);
+	m_Data.Erase(i);
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		EraseLast
+// Description: None
+// ----------------------------------------------------------------
 void CString::EraseLast()
 {
 	if (GetLength() > 0)
-		m_Data.EraseByIndex(GetLength() - 1);
+		m_Data.EraseLast();
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		Clear
+// Description: None
+// ----------------------------------------------------------------
 void CString::Clear()
 {
 	m_Data.Clear();
 	m_Data.InsertLast(0);
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		SetLength
+// Description: None
+// ----------------------------------------------------------------
 void CString::SetLength(int Size)
 {
 	m_Data.EraseLast();
-	m_Data.SetLength(Size);
+	m_Data.SetSize(Size);
 	m_Data.InsertLast(0);
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		IsEmpty
+// Description: None
+// ----------------------------------------------------------------
 bool CString::IsEmpty() const
 {
 	return GetLength() == 0;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		Format
+// Description: None
+// ----------------------------------------------------------------
 const CString& CString::Format(const char *pFormat,...)
 {
 	Clear();
@@ -213,16 +269,23 @@ const CString& CString::Format(const char *pFormat,...)
 	return *this;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		Trim
+// Description: None
+// ----------------------------------------------------------------
 void CString::Trim()
 {
-	while (GetLength() && (GetFirst() == ' ' || GetFirst() == '\t'))
-		EraseByIndex(0);
+	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
+		Erase(0);
 
-	while (GetLength() && (GetLast() == ' ' || GetLast() == '\t'))
+	while (GetLength() > 0 && (GetLast() == ' ' || GetLast() == '\t'))
 		EraseLast();
 }
 
+// ----------------------------------------------------------------
+// Name:		Find
+// Description: None
+// ----------------------------------------------------------------
 int CString::Find(char Char) const
 {
 	for (int i = 0; i < GetLength(); i++)
@@ -232,7 +295,10 @@ int CString::Find(char Char) const
 	return -1;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		FindFromEnd
+// Description: None
+// ----------------------------------------------------------------
 int CString::FindFromEnd(char Char) const
 {
 	for (int i = GetLength() - 1; i >= 0; i--)
@@ -242,7 +308,10 @@ int CString::FindFromEnd(char Char) const
 	return -1;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		Find
+// Description: None
+// ----------------------------------------------------------------
 int CString::Find(const CString &String) const
 {
 	for (int i = 0; i <= GetLength() - String.GetLength(); i++)
@@ -263,7 +332,10 @@ int CString::Find(const CString &String) const
 	return -1;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		Replace
+// Description: None
+// ----------------------------------------------------------------
 bool CString::Replace(const CString &Replace, const CString &With)
 {
 	bool Replaced = false;
@@ -278,10 +350,10 @@ bool CString::Replace(const CString &Replace, const CString &With)
 		m_Data.EraseLast();
 
 		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Data.EraseByIndex(Pos);
+			m_Data.Erase(Pos);
 
 		for (int i = 0; i < With.GetLength(); i++)
-			m_Data.InsertByIndex(Pos++, With[i]);
+			m_Data.Insert(Pos++, With[i]);
 
 		m_Data.InsertLast(0);
 
@@ -291,15 +363,21 @@ bool CString::Replace(const CString &Replace, const CString &With)
 	return Replaced;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		RemoveAll
+// Description: None
+// ----------------------------------------------------------------
 void CString::RemoveAll(char Char)
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_Data[i] == Char)
-			m_Data.EraseByIndex(i--);
+			m_Data.Erase(i--);
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetInt
+// Description: None
+// ----------------------------------------------------------------
 int CString::GetInt() const
 {
 	if (m_Data.IsEmpty())
@@ -308,7 +386,10 @@ int CString::GetInt() const
 	return StringGetInt(GetPointer());
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetFloat
+// Description: None
+// ----------------------------------------------------------------
 fp32 CString::GetFloat() const
 {
 	if (m_Data.IsEmpty())
@@ -317,7 +398,10 @@ fp32 CString::GetFloat() const
 	return StringGetFloat(GetPointer());
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetBool
+// Description: None
+// ----------------------------------------------------------------
 bool CString::GetBool() const
 {
 	if (*this == "true")
@@ -328,7 +412,10 @@ bool CString::GetBool() const
         return GetInt() != 0;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetLowerCase
+// Description: None
+// ----------------------------------------------------------------
 CString CString::GetLowerCase() const
 {
 	CString String = *this;
@@ -340,7 +427,10 @@ CString CString::GetLowerCase() const
 	return String;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetUpperCase
+// Description: None
+// ----------------------------------------------------------------
 CString CString::GetUpperCase() const
 {
 	CString String = *this;
@@ -352,7 +442,10 @@ CString CString::GetUpperCase() const
 	return String;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetSubString
+// Description: None
+// ----------------------------------------------------------------
 CString CString::GetSubString(int Pos, int Len) const
 {
 	CString SubString;
@@ -368,8 +461,11 @@ CString CString::GetSubString(int Pos, int Len) const
 	return SubString;
 }
 
-//
-void CString::Explode(TArray<CString> &rSubStrings, char Seperator) const
+// ----------------------------------------------------------------
+// Name:		Split
+// Description: None
+// ----------------------------------------------------------------
+void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
 {
 	int Index = 0;			
 
@@ -388,7 +484,10 @@ void CString::Explode(TArray<CString> &rSubStrings, char Seperator) const
 	}
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetFirstSubString
+// Description: None
+// ----------------------------------------------------------------
 CString CString::GetFirstSubString(char Seperator) const
 {
 	CString SubString;
@@ -404,7 +503,10 @@ CString CString::GetFirstSubString(char Seperator) const
 	return SubString;
 }
 
-//
+// ----------------------------------------------------------------
+// Name:		GetLastSubString
+// Description: None
+// ----------------------------------------------------------------
 CString CString::GetLastSubString(char Seperator) const
 {
 	CString SubString;
@@ -423,73 +525,4 @@ CString CString::GetLastSubString(char Seperator) const
 	}
 
 	return SubString;
-}
-
-//
-uint32 CString::BitStringToNumber() const
-{
-	uint32 Value = 0;
-
-	for (int i = 0; i < GetLength(); i++)
-	{
-		Value <<= 1;
-
-		if (m_Data[i] == '1')
-			Value |= 1;
-	}
-
-	return Value;
-}
-
-//
-CString CString::BitStringToByteString() const
-{
-	//	=> 010101010101
-	//	<= 01010101 01010000
-
-	CString ByteString;
-
-	int CurrentByte = 0;
-	int CurrentBit	= -1;
-
-	ByteString += 0;
-
-	for (int i = 0; i < GetLength(); i++)
-	{
-		if (++CurrentBit > 7)
-		{
-			CurrentByte++;
-			CurrentBit = 0;
-
-			ByteString += (char)0;
-		}
-
-		if (m_Data[i] == '1')
-			SetBit(ByteString[CurrentByte], CurrentBit);
-		else
-			ClearBit(ByteString[CurrentByte], CurrentBit);
-	}
-
-	return ByteString;
-}
-
-//
-CString CString::ByteStringToBitString(int32 Bits) const
-{
-	//	=> 01010101 0101000
-	//	<= 010101010101
-
-	CString BitString;
-	int CurrentBit = 0;
-
-	for (int i = 0; i < GetLength(); i++)
-		for (int iBit = 0; iBit < 8; iBit++)
-		{
-			BitString += IsBitSet(m_Data[i], iBit) ? '1' : '0';
-
-			if (++CurrentBit >= Bits)
-				return BitString;
-		}
-
-	return BitString;
 }

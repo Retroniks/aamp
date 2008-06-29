@@ -47,7 +47,7 @@ bool NFramework::NAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
 	if (i > -1)
 	{
 		SafeDelete(g_MixerChunks[i]);
-		g_MixerChunks.EraseByIndex(i);
+		g_MixerChunks.Erase(i);
 
 		return true;
 	}

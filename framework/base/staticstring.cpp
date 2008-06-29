@@ -52,10 +52,8 @@ bool CStaticString::operator != (const CStaticString &String) const
 
 char CStaticString::operator [] (int i) const
 {
-#ifdef FOO_MODE_DEBUG
 	Assert(m_pString != 0x0);
 	Assert(i >= 0 && i < GetLength());
-#endif
 
 	return m_pString[i];
 }
@@ -66,7 +64,6 @@ int CStaticString::GetInt() const
 	return StringGetInt(m_pString);
 }
 
-//
 fp32 CStaticString::GetFloat() const
 {
 	Assert(m_pString != 0x0);

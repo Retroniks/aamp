@@ -20,8 +20,8 @@ namespace NFramework
 		bool				Insert(const T &Elem);
 		bool				Erase(const T &Elem);
 
-		void				DeleteAndClear();
-		void				ArrayDeleteAndClear();
+		void				DeleteClear();
+		void				ArrayDeleteClear();
 
 		int					GetSize()							const	{ return m_Array.GetSize(); }
 		const TArray<T>&	GetArray()							const	{ return m_Array; }
@@ -56,7 +56,7 @@ namespace NFramework
 			for (int i = 0; i < GetSize(); i++)
 			{
 				if (m_Array[i] > Elem)
-					m_Array.InsertByIndex(i, Elem);
+					m_Array.Insert(i, Elem);
 				else if (m_Array[i] == Elem)
 					return false;
 			}
@@ -78,23 +78,23 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DeleteAndClear
+	// Name:		DeleteClear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TSet<T>::DeleteAndClear()
+	void NFramework::TSet<T>::DeleteClear()
 	{
-		m_Array.DeleteAndClear();
+		m_Array.DeleteClear();
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ArrayDeleteAndClear
+	// Name:		ArrayDeleteClear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TSet<T>::ArrayDeleteAndClear()
+	void NFramework::TSet<T>::ArrayDeleteClear()
 	{
-		m_Array.ArrayDeleteAndClear();
+		m_Array.ArrayDeleteClear();
 	}
 }
 

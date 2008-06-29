@@ -13,9 +13,7 @@ namespace NFramework
 {
 	class CStaticString;
 
-	//
-	// String
-	//
+	// String class
 	class CString
 	{
 	public:
@@ -54,7 +52,7 @@ namespace NFramework
 		void			Trim();
 		void 			Clear();
 		void 			SetLength(int Size);
-		void 			EraseByIndex(int Index);
+		void 			Erase(int Index);
 		void 			EraseLast();
 		const CString&	Format(const char *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
@@ -66,13 +64,10 @@ namespace NFramework
 		bool			Replace(const CString &Replace, const CString &With);
 		void			RemoveAll(char Char);
 
-		void			Explode(TArray<CString> &SubStrings, char Seperator = ' ')			const;
+		void			Split(TArray<CString> &SubStrings, char Seperator = ' ')			const;
 		CString			GetSubString(int Pos, int Len)										const;
 		CString 		GetFirstSubString(char Seperator)									const;
 		CString 		GetLastSubString(char Seperator)									const;
-		uint32	 		BitStringToNumber()													const;
-		CString 		BitStringToByteString()												const;
-		CString 		ByteStringToBitString(int32 Bits)									const;
 
 	protected:
 		TArray<char>	m_Data;

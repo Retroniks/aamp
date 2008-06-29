@@ -98,7 +98,7 @@ bool NAudioKit::Finalize()
 	Pa_Terminate();
 
 	g_MixBuffer.Clear();
-	g_MixerChunks.DeleteAndClear();
+	g_MixerChunks.DeleteClear();
 	g_pMusicPlayer = 0x0;
 
 	return true;

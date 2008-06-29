@@ -189,8 +189,8 @@ namespace NFramework
 	template <typename TKey>
 	void TPropertyContainer<TKey>::Clear()
 	{
-		m_Variants.DeleteAndClear();
-		m_Containers.DeleteAndClear();
+		m_Variants.DeleteClear();
+		m_Containers.DeleteClear();
 	}
 
 	// ----------------------------------------------------------------
