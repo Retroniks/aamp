@@ -123,7 +123,7 @@ int CBitmapFont::GetStringWidth(const CString &String) const
 // ----------------------------------------------------------------
 void CBitmapFont::Bind() const
 {
-	m_FontSet.Bind();
+	m_FontSet.Bind(0);
 }
 
 // ----------------------------------------------------------------

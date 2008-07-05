@@ -65,10 +65,10 @@ void COcclusionQuery::End()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsResultAvailable
+// Name:		IsDone
 // Description: None
 // ----------------------------------------------------------------
-bool COcclusionQuery::IsResultAvailable()
+bool COcclusionQuery::IsDone()
 {
 	int Available;
 

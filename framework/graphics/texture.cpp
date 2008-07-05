@@ -15,6 +15,7 @@
 #include "image.h"
 
 using namespace NFramework;
+using namespace NGraphics;
 
 DEFINE_RESOURCE_CLASS(CTexture);
 
@@ -52,18 +53,18 @@ void CTexture::SetTarget(uint Target)
 // Name:		ChooseInternalFormat
 // Description: None
 // ----------------------------------------------------------------
-uint CTexture::ChooseInternalFormat(const CImage &Image)
+EColorFormat CTexture::ChooseInternalFormat(const CImage &Image)
 {
 	switch (Image.GetBitsPerPixel())
 	{
-		case 8: return GL_LUMINANCE8;
-		case 16: return GL_RGB8;
-		case 24: return GL_RGB8;
-		case 32: return GL_RGBA8;
+		case 8: return FORMAT_LUMINANCE8;
+		case 16: return FORMAT_RGB8;
+		case 24: return FORMAT_RGB8;
+		case 32: return FORMAT_RGBA8;
 	}
 
 	DebugBreak();
-	return 0;
+	return FORMAT_UNDEFINED;
 }
 
 // ----------------------------------------------------------------
@@ -148,19 +149,19 @@ void CTexture::Create()
 {
 	Destroy();
 	glGenTextures(1, &m_hTexture);
-	Bind();
+	Bind(0);
 
 	SetWrap(WRAP_REPEAT);
 	SetFilter(FILTER_NEAREST, FILTER_NEAREST);
 
-	NGraphics::CheckError();
+	CheckError();
 }
 
 // ----------------------------------------------------------------
 // Name:		Create
 // Description: Creates an empty 2D texture
 // ----------------------------------------------------------------
-bool CTexture::Create(int Width, int Height, int Format)
+bool CTexture::Create(int Width, int Height, EColorFormat Format)
 {
 	Create();
 
@@ -251,16 +252,7 @@ void CTexture::Destroy()
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::Bind() const
-{
-	glBindTexture(m_Target, m_hTexture);
-}
-
-// ----------------------------------------------------------------
-// Name:		BindToUnit
-// Description: None
-// ----------------------------------------------------------------
-void CTexture::BindToUnit(int Unit) const
+void CTexture::Bind(int Unit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + Unit);
 	glBindTexture(m_Target, m_hTexture);
@@ -272,7 +264,7 @@ void CTexture::BindToUnit(int Unit) const
 // ----------------------------------------------------------------
 void CTexture::SetFilter(int Min, int Mag)
 {
-	Bind();
+	Bind(0);
 
 	switch (Min)
 	{
@@ -310,7 +302,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			DebugBreak();
 	}
 
-	NGraphics::CheckError();
+	CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -319,7 +311,7 @@ void CTexture::SetFilter(int Min, int Mag)
 // ----------------------------------------------------------------
 void CTexture::SetWrap(int Wrap)
 {
-	Bind();
+	Bind(0);
 
 	switch (Wrap)
 	{
@@ -345,7 +337,7 @@ void CTexture::SetWrap(int Wrap)
 			DebugBreak();
 	}
 
-	NGraphics::CheckError();
+	CheckError();
 }
 
 // ----------------------------------------------------------------
@@ -361,9 +353,9 @@ bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
 // Name:		SendImage2D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, int InternalFormat, bool GenMipmaps)
+bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat InternalFormat, bool GenMipmaps)
 {
-	Bind();
+	Bind(0);
 
 	uint Format = ChooseFormat(InternalFormat);
 	uint Type = ChooseType(InternalFormat);
@@ -373,7 +365,7 @@ bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height
 	else
 		glTexImage2D(Target, 0, InternalFormat, Width, Height, 0, Format, Type, pData);
 
-	NGraphics::CheckError();
+	CheckError();
 
 	return true;
 }
@@ -382,29 +374,18 @@ bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height
 // Name:		SendImage3D
 // Description: None
 // ----------------------------------------------------------------
-bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, int InternalFormat)
+bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat InternalFormat)
 {
-	Bind();
+	Bind(0);
 
 	uint Format = ChooseFormat(InternalFormat);
 	uint Type = ChooseType(InternalFormat);
 
 	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
 
-	NGraphics::CheckError();
+	CheckError();
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		CopyTo
-// Description: None
-// ----------------------------------------------------------------
-void CTexture::CopyTo(int x, int y, int w, int h)
-{
-	Bind();
-
-	glCopyTexImage2D(m_Target, 0, GL_RGBA8, x, y, w, h, 0);
 }
 
 // ----------------------------------------------------------------
@@ -422,7 +403,7 @@ TSharedPtr<CTexture> CTexture::GetFallbackTexture()
 
 		Texture = TSharedPtr<CTexture>(new CTexture);
 		Texture->Create();
-		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, CTexture::FORMAT_RGBA8);
+		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphics::FORMAT_RGBA8);
 	}
 
 	return Texture;

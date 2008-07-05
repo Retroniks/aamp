@@ -10,6 +10,7 @@
 #include <framework/base/array.h>
 #include <framework/base/resource.h>
 #include <framework/base/shared_ptr.h>
+#include <framework/graphics/graphicsdevice.h>
 
 namespace NFramework
 {
@@ -23,8 +24,7 @@ namespace NFramework
 	{
 	public:
 		virtual ~ITexture() { }
-		virtual void Bind() const pure;
-		virtual void BindToUnit(int Unit) const pure;
+		virtual void Bind(int Unit) const pure;
 	};
 
 	//
@@ -70,19 +70,6 @@ namespace NFramework
 			FACE_CUBE_MAP_NEG_Y					= 0x8518,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
 			FACE_CUBE_MAP_POS_Z					= 0x8519,						// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
 			FACE_CUBE_MAP_NEG_Z					= 0x851A,						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
-
-			// Integer Formats
-			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
-			FORMAT_RGB8							= 0x8051,						// GL_RGB8
-			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
-
-			// Float Formats
-			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB
-			FORMAT_LUMINANCE32F					= 0x8818,						// GL_LUMINANCE32F_ARB
-			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
-			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
-			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
-			FORMAT_RGBA32F						= 0x8814						// GL_RGBA32F_ARB
 		};
 
 		CTexture();
@@ -90,7 +77,7 @@ namespace NFramework
 
 		void			SetTarget(uint);
 		void			Create();
-		bool			Create(int Width, int Height, int Format);
+		bool			Create(int Width, int Height, NGraphics::EColorFormat Format);
 		bool			Create(CInputStream &, bool GenMipmaps = false);
 		bool			Create(const CImage &Image, bool GenMipmaps = false);
 		bool			Create(const class CString &Filename, bool GenMipmaps = false);
@@ -100,23 +87,20 @@ namespace NFramework
 		void			SetFilter(int Min, int Mag);
 
 		bool			SendImage2D(uint Target, const CImage &Image, bool GenMipmaps = false);
-		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, int Format, bool GenMipmaps = false);
-		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, int Format);
+		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, NGraphics::EColorFormat Format, bool GenMipmaps = false);
+		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, NGraphics::EColorFormat Format);
 
-		void			CopyTo(int,int,int,int);
-
-		void			Bind()			const;
-		void			BindToUnit(int)	const;
-		int				GetWidth()		const	{ return m_Width; }
-		int				GetHeight()		const	{ return m_Height; }
+		void			Bind(int Unit)		const;
+		int				GetWidth()			const	{ return m_Width; }
+		int				GetHeight()			const	{ return m_Height; }
 
 		static TSharedPtr<CTexture> GetFallbackTexture();
 
 	private:
-		uint			ChooseInternalFormat(const CImage &);
 		uint			ChooseFormat(int InternalFormat);	
 		uint			ChooseType(int InternalFormat);	
 		int				GetBytesPerPixelFromFormat(int InternalFormat);
+		NGraphics::EColorFormat ChooseInternalFormat(const CImage &);
 
 		uint16			m_Width;
 		uint16			m_Height;
@@ -135,8 +119,7 @@ namespace NFramework
 
 		void			AddFrame(const ITexture *);
 		void			Animate(fp32 ElapsedTime);
-		void			Bind() const;
-		void			BindToUnit(int) const;
+		void			Bind(int Unit) const;
 
 		void			SetFramerate(fp32);
 

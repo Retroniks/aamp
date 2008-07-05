@@ -52,21 +52,10 @@ void CAnimatedTexture::Animate(fp32 ElapsedTime)
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CAnimatedTexture::Bind() const
+void CAnimatedTexture::Bind(int Unit) const
 {
 	if (m_Frames.IsEmpty())
 		return;
 
-	m_Frames[m_CurrentFrame]->Bind();
-}
-// ----------------------------------------------------------------
-// Name:		BindToUnit
-// Description: None
-// ----------------------------------------------------------------
-void CAnimatedTexture::BindToUnit(int Unit) const
-{
-	if (m_Frames.IsEmpty())
-		return;
-
-	m_Frames[m_CurrentFrame]->BindToUnit(Unit);
+	m_Frames[m_CurrentFrame]->Bind(Unit);
 }

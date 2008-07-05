@@ -86,6 +86,19 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 
 	CheckError();
 
+	// Check vendor
+	const char *pDevice = (const char *)glGetString(GL_RENDERER);
+	const char *pVendor = (const char *)glGetString(GL_VENDOR);
+
+	if (StringFind(pVendor, "ATI"))
+		m_Vendor = VENDOR_ATI;
+	else if (StringFind(pVendor, "NVIDIA"))
+		m_Vendor = VENDOR_NVIDIA;
+	else
+		m_Vendor = VENDOR_OTHER;
+
+	CLog::Write("Initializing graphics device: %s by %s\n", pDevice, pVendor);
+
 	// Init OpenGL States
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
@@ -226,12 +239,12 @@ bool NGraphics::CheckErrorImpl(const char *pFile, int Line)
 #endif
 
 // ----------------------------------------------------------------
-// Name:		CheckExtension
+// Name:		IsVendor
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphics::CheckExtension(const char *pName)
+bool NGraphics::IsVendor(EVendor Vendor)
 {
-	return glewIsExtensionSupported(pName) != 0;
+	return g_Context.GetVendor() == Vendor;
 }
 
 // ----------------------------------------------------------------
@@ -437,7 +450,7 @@ void NGraphics::SetColor(fp32 a, fp32 b, fp32 c, fp32 d)			{ glColor4f(a, b, c, 
 void NGraphics::SetColor(int a, int b, int c)						{ glColor3ub(a, b, c); }
 void NGraphics::SetColor(int a, int b, int c, int d)				{ glColor4ub(a, b, c, d); }
 
-void NGraphics::SetColorWrite(bool r, bool g, bool b, bool a)		{ glColorMask(r, g, b, a); }
+void NGraphics::SetColorWrite(bool b)								{ glColorMask(b, b, b, b); }
 void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
 
 void NGraphics::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
@@ -480,7 +493,6 @@ void NGraphics::BeginSelection(uint BufferSize, uint *pBuffer)		{ glSelectBuffer
 int  NGraphics::EndSelection()										{ glPopName(); return glRenderMode(GL_RENDER); }
 void NGraphics::LoadName(int n)										{ glLoadName(n); }
 
-
 // ----------------------------------------------------------------
 // Name:		SetShader
 // Description: None
@@ -498,6 +510,7 @@ void NFramework::NGraphics::SetShader(int Handle)
 void NFramework::NGraphics::SetShaderConstant(const char *pName, int Value)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
 	glUniform1iARB(Location, Value);
 }
 
@@ -508,6 +521,7 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, int Value)
 void NFramework::NGraphics::SetShaderConstant(const char *pName, fp32 Value)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
 	glUniform1fARB(Location, Value);
 }
 
@@ -518,6 +532,7 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, fp32 Value)
 void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec2 &Value)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
 	glUniform2fvARB(Location, 1, &Value.x);
 }
 
@@ -528,6 +543,7 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec2 &Val
 void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec3 &Value)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
 	glUniform3fvARB(Location, 1, &Value.x);
 }
 
@@ -538,6 +554,7 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec3 &Val
 void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Value)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
 	glUniformMatrix4fvARB(Location, 1, false, Value.GetPointer());
 }
 

@@ -12,6 +12,7 @@
 #include "graphicsdevice.h"
 
 using namespace NFramework;
+using namespace NGraphics;
 
 int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
 
@@ -30,7 +31,7 @@ CFramebuffer::CFramebuffer()
 	m_hFrameBuffer = 0;
 	m_hDepthBuffer = 0;
 	m_hDepthTexture = 0;
-	m_DepthFormat = FORMAT_UNDEFINED;
+	m_DepthFormat = FORMAT_UNDEFINED_DEPTH;
 
 	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
 }

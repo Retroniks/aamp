@@ -8,6 +8,7 @@
 #define FRAMEWORK_FRAMEBUFFER
 
 #include <framework/base/base.h>
+#include <framework/graphics/graphicsdevice.h>
 
 namespace NFramework
 {
@@ -19,31 +20,6 @@ namespace NFramework
 		};
 
 	public:
-		enum EColorFormat
-		{
-			// Color Integer Formats
-			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
-			FORMAT_RGB8							= 0x8051,						// GL_RGB8
-			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
-
-			// Color Float Formats
-			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB
-			FORMAT_LUMINANCE32F					= 0x8818,						// GL_LUMINANCE32F_ARB
-			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
-			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
-			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
-			FORMAT_RGBA32F						= 0x8814						// GL_RGBA32F_ARB
-		};
-
-		enum EDepthFormat
-		{
-			FORMAT_UNDEFINED					= 0,
-			FORMAT_DEPTH16						= 0x81A5,						// GL_DEPTH_COMPONENT16
-			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
-			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
-			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
-		};
-
 		enum ETarget
 		{
 			// Texture Targets
@@ -83,9 +59,9 @@ namespace NFramework
 		~CFramebuffer();
 
 		bool			Create(int Width, int Height);
-		bool			AddColorTexture(EColorFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
-		bool			AddDepthTexture(EDepthFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
-		bool			AddDepthBuffer(EDepthFormat Format);
+		bool			AddColorTexture(NGraphics::EColorFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
+		bool			AddDepthTexture(NGraphics::EDepthFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
+		bool			AddDepthBuffer(NGraphics::EDepthFormat Format);
 		void			ShareDepthBuffer(CFramebuffer &);
 		void			GenerateMipmaps();
 		bool			Destroy();
@@ -93,22 +69,22 @@ namespace NFramework
 		void			BindColorTexture(int Unit, int i = 0);
 		void			BindDepthTexture(int Unit);
 
-		bool			IsReady()				const	{ return m_Ready; }
-		bool			HasColorTexture()		const	{ return m_hColorTextures[0] != 0; }
-		bool			HasDepthTexture()		const	{ return m_hDepthTexture != 0; }
-		bool			HasDepthBuffer()		const	{ return m_hDepthBuffer != 0; }
-		int				GetWidth()				const	{ return m_Width; }
-		int				GetHeight()				const	{ return m_Height; }
-		int				GetNumColorTextures()	const	{ return m_NumColorTextures; }
-		uint			GetHandle()				const	{ return m_hFrameBuffer; }
-		EDepthFormat	GetDepthFormat()		const	{ return m_DepthFormat; }
-		int				GetMemoryUsage()		const	{ return m_MemoryUsage; }
+		bool			IsReady()					const	{ return m_Ready; }
+		bool			HasColorTexture()			const	{ return m_hColorTextures[0] != 0; }
+		bool			HasDepthTexture()			const	{ return m_hDepthTexture != 0; }
+		bool			HasDepthBuffer()			const	{ return m_hDepthBuffer != 0; }
+		int				GetWidth()					const	{ return m_Width; }
+		int				GetHeight()					const	{ return m_Height; }
+		int				GetNumColorTextures()		const	{ return m_NumColorTextures; }
+		uint			GetHandle()					const	{ return m_hFrameBuffer; }
+		int				GetMemoryUsage()			const	{ return m_MemoryUsage; }
+		NGraphics::EDepthFormat	GetDepthFormat()	const	{ return m_DepthFormat; }
 		static int		GetTotalMemoryUsage();
 
 	private:
 		bool			CheckStatus();
-		int				GetBytesPerPixel(EColorFormat);
-		int				GetBytesPerPixel(EDepthFormat);
+		int				GetBytesPerPixel(NGraphics::EColorFormat);
+		int				GetBytesPerPixel(NGraphics::EDepthFormat);
 
 	private:
 		bool			m_Ready;
@@ -121,7 +97,7 @@ namespace NFramework
 		uint			m_hColorTextures[MAX_COLOR_TEXTURES];
 		uint			m_hDepthTexture;
 		uint			m_hDepthBuffer;
-		EDepthFormat	m_DepthFormat;
+		NGraphics::EDepthFormat	m_DepthFormat;
 
 		int				m_MemoryUsage;
 		static int		ms_TotalMemoryUsage;

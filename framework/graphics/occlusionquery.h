@@ -11,9 +11,6 @@
 
 namespace NFramework
 {
-	//
-	// Occlusion Query
-	//
 	class COcclusionQuery
 	{
 	public:
@@ -25,7 +22,7 @@ namespace NFramework
 
 		void	Begin();
 		void	End();
-		bool	IsResultAvailable();
+		bool	IsDone();
 		int32	GetResult();
 
 	private:

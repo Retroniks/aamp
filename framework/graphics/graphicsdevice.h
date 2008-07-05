@@ -26,6 +26,14 @@ namespace NFramework
 			FLAG_FULLSCREEN							= 1,
 		};
 
+		// Known vendors
+		enum EVendor
+		{
+			VENDOR_ATI,
+			VENDOR_NVIDIA,
+			VENDOR_OTHER
+		};
+
 		// Clear
 		enum EClear
 		{
@@ -42,7 +50,36 @@ namespace NFramework
 			CULLFACE_FRONT
 		};
 
-		// Drimtivies
+		// Color formats
+		enum EColorFormat
+		{
+			FORMAT_UNDEFINED					= 0,
+
+			// Color Integer Formats
+			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
+			FORMAT_RGB8							= 0x8051,						// GL_RGB8
+			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
+
+			// Color Float Formats
+			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB
+			FORMAT_LUMINANCE32F					= 0x8818,						// GL_LUMINANCE32F_ARB
+			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
+			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
+			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
+			FORMAT_RGBA32F						= 0x8814						// GL_RGBA32F_ARB
+		};
+
+		// Depth formats
+		enum EDepthFormat
+		{
+			FORMAT_UNDEFINED_DEPTH				= 0,
+			FORMAT_DEPTH16						= 0x81A5,						// GL_DEPTH_COMPONENT16
+			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
+			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
+			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
+		};
+
+		// Primtivies
 		enum EPrimitive
 		{
 			PRIMITIVE_POINTS						= 0x0000,
@@ -83,10 +120,10 @@ namespace NFramework
 			DEPTHFUNC_NEVER							= 0x0200,
 			DEPTHFUNC_LESS							= 0x0201,
 			DEPTHFUNC_EQUAL							= 0x0202,
-			DEPTHFUNC_LEQUAL						= 0x0203,
+			DEPTHFUNC_LESS_EQUAL					= 0x0203,
 			DEPTHFUNC_GREATER						= 0x0204,
 			DEPTHFUNC_NOT_EQUAL						= 0x0205,
-			DEPTHFUNC_GEQUAL						= 0x0206,
+			DEPTHFUNC_GREATER_EQUAL					= 0x0206,
 			DEPTHFUNC_ALWAYS						= 0x0207
 		};
 
@@ -96,10 +133,10 @@ namespace NFramework
 			STENCILFUNC_NEVER						= 0x0200,
 			STENCILFUNC_LESS						= 0x0201,
 			STENCILFUNC_EQUAL						= 0x0202,
-			STENCILFUNC_LEQUAL						= 0x0203,
+			STENCILFUNC_LESS_EQUAL					= 0x0203,
 			STENCILFUNC_GREATER						= 0x0204,
 			STENCILFUNC_NOT_EQUAL					= 0x0205,
-			STENCILFUNC_GEQUAL						= 0x0206,
+			STENCILFUNC_GREATER_EQUAL				= 0x0206,
 			STENCILFUNC_ALWAYS						= 0x0207
 		};
 
@@ -152,6 +189,7 @@ namespace NFramework
 			fp32		GetAspectRatio()		const	{ return fp32(m_Width) / fp32(m_Height); }
 			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
 			int			GetShader()				const	{ return m_Shader; }
+			EVendor		GetVendor()				const	{ return m_Vendor; }
 
 		private:
 			bool		m_Fullscreen;
@@ -162,11 +200,13 @@ namespace NFramework
 			uint8		m_StencilBufferBits;
 
 			int			m_Shader;
+			EVendor		m_Vendor;
 		};
 
 		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
 		CContext&	GetContext();
 
+		bool		IsVendor(EVendor);
 		bool		CheckExtension(const char *pName);
 		void		Clear(int);
 		void		Finish();
@@ -178,11 +218,17 @@ namespace NFramework
 
 		// Shaders
 		void		SetShader(int Handle);
+		void		SetShaderConstant(int Handle, int Value);
+		void		SetShaderConstant(int Handle, fp32 Value);
+		void		SetShaderConstant(int Handle, const vec2 &Value);
+		void		SetShaderConstant(int Handle, const vec3 &Value);
+		void		SetShaderConstant(int Handle, const mat4 &Value);
 		void		SetShaderConstant(const char *pName, int Value);
 		void		SetShaderConstant(const char *pName, fp32 Value);
 		void		SetShaderConstant(const char *pName, const vec2 &Value);
 		void		SetShaderConstant(const char *pName, const vec3 &Value);
 		void		SetShaderConstant(const char *pName, const mat4 &Value);
+		int			GetShaderConstantHandle(const char *pName);
 
 		int			GetVertexAttributeHandle(const char *pName);
 		void		EnableVertexAttribArray(int Id);
@@ -222,7 +268,7 @@ namespace NFramework
 
 		// States
 		void		SetClearColor(fp32, fp32, fp32, fp32);
-		void		SetColorWrite(bool, bool, bool, bool);
+		void		SetColorWrite(bool);
 
 		void		SetColor(const vec3 &);
 		void		SetColor(const ivec3 &);
