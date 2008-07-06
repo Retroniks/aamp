@@ -22,6 +22,18 @@ static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStre
 		return ((NFramework::CInputStream*)pStream)->Read(output, size * numel);
 }
 
+static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStream)
+{
+	if (output == 0x0)
+	{
+		Assert(false);
+		//((NFramework::COutputStream*)pStream)->Seek(NFramework::CInputStream::S_CURRENT, size * numel);
+		return 0;
+	}
+	else
+		return ((NFramework::COutputStream*)pStream)->Write(output, size * numel);
+}
+
 static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 1, 2, 2, 3, 4 };
 
 // ----------------------------------------------------------------
@@ -142,6 +154,34 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 }
 
 // ----------------------------------------------------------------
+// Name:		Save
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CImage::Save(COutputStream &Stream)
+{
+	if (!Stream.IsReady())
+		return false;
+
+	CStaticString Format = Stream.GetFormat();
+
+	if (Format == "png")
+	{
+		png_t png;
+		png_init(0, 0);
+
+		if (png_open_write(&png, PNGWriteCallback, &Stream) == PNG_NO_ERROR)
+		{
+			if (png_set_data(&png, m_Width, m_Height, 8, PNG_TRUECOLOR, m_pData) == PNG_NO_ERROR)
+				return true;
+			else
+				return false;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Name:		Destroy
 // Description: None
 // ----------------------------------------------------------------
@@ -222,4 +262,14 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 bool NFramework::CImage::IsValid() const
 {
 	return m_Width > 0 && m_Height > 0;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetRawData
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CImage::SetRawData(uint8 *pData)
+{
+	Assert(m_pData != 0x0 && pData != 0x0);
+	MemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
 }

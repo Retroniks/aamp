@@ -11,6 +11,38 @@
 #include <framework/base/string.h>
 #include "file.h"
 
+namespace
+{
+	// ----------------------------------------------------------------
+	// Name:		GetFormatFromFilename
+	// Description: None
+	// ----------------------------------------------------------------
+	void GetFormatFromFilename(const char *pFilename, char *pFormat, int MaxLength)
+	{
+		const char *pFileExt = 0x0;
+
+		while (*pFilename != 0)
+		{
+			if (*pFilename == '.')
+				pFileExt = pFilename+1;
+
+			pFilename++;
+		}
+
+		if (pFileExt)
+		{
+			strncpy(pFormat, pFileExt, MaxLength-1);
+
+			pFormat[MaxLength-1] = 0;
+
+			for (int i = 0; i < MaxLength; i++)
+				pFormat[i] = tolower(pFormat[i]);
+		}
+		else
+			pFormat[0] = 0;
+	}
+}
+
 // ----------------------------------------------------------------
 // Name:		CFileReader
 // Description: None
@@ -58,7 +90,7 @@ NFramework::CFileReader::~CFileReader()
 bool NFramework::CFileReader::Open(const char *pFilename)
 {
 	Close();
-	GetFormatFromFilename(pFilename);
+	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
 
 	m_Hash = NFramework::GetHash(pFilename); // Should be in lower case!
 	m_pHandle = fopen(pFilename, "rb");
@@ -176,37 +208,6 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 	return m_Format;
 }
 
-// ----------------------------------------------------------------
-// Name:		GetExtFromFilename
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CFileReader::GetFormatFromFilename(const char *pFilename)
-{
-	const char *pFileExt = 0x0;
-
-	while (*pFilename != 0)
-	{
-		if (*pFilename == '.')
-			pFileExt = pFilename+1;
-
-		pFilename++;
-	}
-
-	if (pFileExt)
-	{
-		const int MaxLength = sizeof(m_Format);
-
-		strncpy(m_Format, pFileExt, MaxLength-1);
-
-		m_Format[MaxLength-1] = 0;
-
-		for (int i = 0; i < MaxLength; i++)
-			m_Format[i] = tolower(m_Format[i]);
-	}
-	else
-		m_Format[0] = 0;
-}
-
 
 
 
@@ -264,6 +265,7 @@ void NFramework::CBufferedFileReader::Close()
 // ----------------------------------------------------------------
 NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
 {
+	m_Format[0] = 0;
 }
 
 // ----------------------------------------------------------------
@@ -272,6 +274,8 @@ NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
 // ----------------------------------------------------------------
 NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
 {
+	m_Format[0] = 0;
+
 	Open(pFilename);
 }
 
@@ -290,6 +294,9 @@ NFramework::CFileWriter::~CFileWriter()
 // ----------------------------------------------------------------
 bool NFramework::CFileWriter::Open(const char *pFilename)
 {
+	Close();
+	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
+
 	m_pHandle = fopen(pFilename, "wb");
 	return m_pHandle != 0x0;
 }
@@ -331,4 +338,13 @@ int NFramework::CFileWriter::GetPosition() const
 {
 	Assert(IsReady());
 	return ftell((FILE*)m_pHandle);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFormat
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CStaticString NFramework::CFileWriter::GetFormat() const
+{
+	return m_Format;
 }

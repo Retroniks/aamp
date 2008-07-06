@@ -36,9 +36,6 @@ namespace NFramework
 		CStaticString	GetFormat()		const;
 
 	private:
-		void			GetFormatFromFilename(const char *pFilename);
-
-	private:
 		int				m_Size;
 		int				m_Hash;
 		char			m_Format[16];
@@ -74,8 +71,10 @@ namespace NFramework
 
 		bool			IsReady()		const;
 		int				GetPosition()	const;
+		CStaticString	GetFormat()		const;
 
 	private:
+		char			m_Format[16];
 		void*			m_pHandle;
 	};
 }

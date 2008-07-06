@@ -78,6 +78,7 @@ namespace NFramework
 		virtual int					Write(const void *pSrc, int NumBytes)	pure;
 		virtual bool				IsReady()						const	pure;
 		virtual int					GetPosition()					const	pure;
+		virtual CStaticString		GetFormat()						const	pure;	// Extension of the source file or similar
 
 		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
 		template <typename T> void	WriteLE(const T &v)						{ T c=v; ByteSwapCPUtoLE(c); Write(c); }

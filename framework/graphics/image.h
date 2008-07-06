@@ -12,6 +12,7 @@
 namespace NFramework
 {
 	class CInputStream;
+	class COutputStream;
 
 	// Graphical Image
 	class CImage
@@ -59,12 +60,15 @@ namespace NFramework
 		~CImage();
 
 		bool			Create(EFormat Format, int Width, int Height);
-		bool			Load(CInputStream &);
 		void			Destroy();
+
+		bool			Load(CInputStream &);
+		bool			Save(COutputStream &);
 
 		void			ClearToBlack();
 		void			ClearToColor(color_t Color);
 
+		void			SetRawData(uint8 *pData);
 		void			SetPixel(int x, int y, color_t Color);
 		color_t			GetPixel(int x, int y);
 
