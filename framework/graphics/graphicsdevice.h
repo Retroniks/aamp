@@ -222,11 +222,13 @@ namespace NFramework
 		void		SetShaderConstant(int Handle, fp32 Value, int Count = 1);
 		void		SetShaderConstant(int Handle, const vec2 &Value, int Count = 1);
 		void		SetShaderConstant(int Handle, const vec3 &Value, int Count = 1);
+		void		SetShaderConstant(int Handle, const vec4 &Value, int Count = 1);
 		void		SetShaderConstant(int Handle, const mat4 &Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, int Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, fp32 Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, const vec2 &Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, const vec3 &Value, int Count = 1);
+		void		SetShaderConstant(const char *pName, const vec4 &Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, const mat4 &Value, int Count = 1);
 		int			GetShaderConstantHandle(const char *pName);
 

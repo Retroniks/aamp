@@ -551,6 +551,17 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec3 &Val
 // Name:		SetShaderConstant
 // Description: None
 // ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec4 &Value, int Count)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
+	glUniform4fvARB(Location, Count, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
 void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
