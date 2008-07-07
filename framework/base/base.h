@@ -55,6 +55,9 @@ template<class T1, class T2> inline T1 Max(const T1& rValue1, const T2& rValue2)
 template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
+template<class T> inline T Saturate(T Value)
+{ return Value < 0 ? 0 : (Value > 1 ? 1 : Value); }
+
 #define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
 #define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
 #define TOUCH_CLASS(Class)		extern void Touch_##Class(); class CClassTouch_##Class { public: CClassTouch_##Class() { Touch_##Class(); } }; CClassTouch_##Class g_ClassTouch_##Class;
