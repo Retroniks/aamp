@@ -225,12 +225,18 @@ void NFramework::CFramebuffer::ShareDepthBuffer(CFramebuffer &f)
 
 	if (f.HasDepthBuffer())
 	{
+		m_DepthFormat = f.m_DepthFormat;
+		m_hDepthBuffer = f.m_hDepthBuffer;
+
 		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, f.m_hDepthBuffer);
 		if (f.GetDepthFormat() == FORMAT_DEPTH24_STENCIL8)
 			glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, f.m_hDepthBuffer);
 	}
 	else if (f.HasDepthTexture())
 	{
+		m_DepthFormat = f.m_DepthFormat;
+		m_hDepthTexture = f.m_hDepthTexture;
+
 		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, f.m_hDepthTexture, 0);
 		if (f.GetDepthFormat() == FORMAT_DEPTH24_STENCIL8)
 			glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, f.m_hDepthTexture, 0);
