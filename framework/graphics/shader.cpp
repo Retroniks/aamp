@@ -290,6 +290,18 @@ void CShader::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVe
 // Name:		SetDefine
 // Description: None
 // ----------------------------------------------------------------
+void NFramework::CShader::SetDefine(const char *pName, int Value)
+{
+	CString Str;
+	Str.Format("%i", Value);
+
+	SetDefine(pName, Str.GetPointer());
+}
+
+// ----------------------------------------------------------------
+// Name:		SetDefine
+// Description: None
+// ----------------------------------------------------------------
 void CShader::SetDefine(const char *pName, const char *pValue)
 {
 	m_Defines.InsertLast(CString(pName) + " " + CString(pValue));

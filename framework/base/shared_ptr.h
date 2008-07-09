@@ -92,7 +92,7 @@ namespace NFramework
 		// Name:		Reset
 		// Description: None
 		// ----------------------------------------------------------------
-		void Reset()
+		void Reset(T *pPtr = 0x0)
 		{
 			if (m_pRefCount)
 			{
@@ -109,6 +109,9 @@ namespace NFramework
 
 			m_pPtr = 0x0;
 			m_pRefCount = 0x0;
+
+			if (pPtr != 0x0)
+				*this = TSharedPtr<T>(pPtr);
 		}
 
 		// ----------------------------------------------------------------

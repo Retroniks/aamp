@@ -44,6 +44,7 @@ namespace NFramework
 		bool				AddDependency(const CShader &);
 		bool				Link();
 
+		void				SetDefine(const char *pName, int Value);
 		void				SetDefine(const char *pName, const char *pValue = "");
 		bool				IsReady() const { return m_Ready; }
 
