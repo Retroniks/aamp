@@ -31,7 +31,7 @@ typedef double					fp64;
 // Debug utilities
 //
 #if defined(COMPILER_CL)
-	#define DebugBreak() __asm int 3
+	#define DebugBreak() __debugbreak();
 #else
 	#define DebugBreak() *((int*)0x0) = 0;
 #endif

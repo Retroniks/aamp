@@ -7,78 +7,12 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <cstdarg>
 #include <cstring>
 #include "libc.h"
 
 #ifdef COMPILER_CL
-
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s
-
-int vsscanf(const char *src, const char *format, va_list argPtr)
-{
-	// http://www.codeguru.com/Cpp/Cpp/string/comments.php/c5631/?thread=61724
-
-	// Get an upper bound for the # of args
-	size_t count = 0;
-	const char* p = format;
-
-	while(1)
-	{
-		char c = *(p++);
-		if (c == 0) 
-			break;
-
-		if (c == '%' && (p[0] != '*' && p[0] != '%')) 
-			++count;
-	}
-
-	if (count <= 0)
-		return 0;
-
-	int result;
-
-	// copy stack pointer
-	_asm
-	{
-		mov esi, esp;
-	}
-
-	// push variable parameters pointers on stack
-	for (int i = count - 1; i >= 0; --i)
-	{
-		_asm
-		{
-			mov eax, dword ptr[i];
-			mov ecx, dword ptr [argPtr];
-			mov edx, dword ptr [ecx+eax*4];
-			push edx;
-		}
-	}
-
-	int stackAdvance = (2 + count) * 4;
-
-	_asm
-	{
-		// now push on the fixed params
-		mov eax, dword ptr [format];
-		push eax;
-		mov eax, dword ptr [src];
-		push eax;
-
-		// call fscanf, and more the result in to result
-		call dword ptr [sscanf];
-		mov result, eax;
-
-		// restore stack pointer
-		mov eax, dword ptr[stackAdvance];
-		add esp, eax;
-		//mov esp, esi;
-	}
-
-	return result;
-}
 #endif
 
 // ----------------------------------------------------------------
@@ -267,10 +201,11 @@ fp32 NFramework::StringGetFloat(const char *pStr)
 // ----------------------------------------------------------------
 char* NFramework::StringFormat(char *pDest, int MaxBufferSize, const char *pFormat, ...)
 {
-	va_list args;
-	va_start(args, pFormat);
-	vsnprintf(pDest, MaxBufferSize, pFormat, args);
-	va_end(args);
+	//va_list args;
+	//va_start(args, pFormat);
+	//vsnprintf(pDest, MaxBufferSize, pFormat, args);
+	//va_end(args);
+	vsnprintf(pDest, MaxBufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
 	return pDest;
 }
 
@@ -280,24 +215,12 @@ char* NFramework::StringFormat(char *pDest, int MaxBufferSize, const char *pForm
 // ----------------------------------------------------------------
 char* NFramework::StringFormatPtr(char *pDest, int MaxBufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */)
 {
-	va_list args;
-	va_start(args, *pFormatsAndArgs);
-	vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, args);
-	va_end(args);
+	//va_list args;
+	//va_start(args, *pFormatsAndArgs);
+	//vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, args);
+	//va_end(args);
+	vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, (char*)(pFormatsAndArgs) + sizeof(char*));
 	return pDest;
-}
-
-// ----------------------------------------------------------------
-// Name:		StringScan
-// Description: None
-// ----------------------------------------------------------------
-int NFramework::StringScan(const char *pStr, const char *pFormat, ...)
-{
-	va_list args;
-	va_start(args, pFormat);
-	int res = vsscanf(pStr, pFormat, args);
-	va_end(args);
-	return res;
 }
 
 // ----------------------------------------------------------------

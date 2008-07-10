@@ -115,7 +115,8 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 		// Begin comment block
 		if (rString.BeginsWith(CommendStart))
 			IgnoreTokens = true;
-	} while (IgnoreTokens);
+	}
+	while (IgnoreTokens);
 
 	// Identify token type
 	if (rString[0] == '{')

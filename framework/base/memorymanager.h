@@ -30,8 +30,8 @@ namespace NFramework
 }
 
 #ifdef ENABLE_MEMORY_MANAGER
-	void *operator new		(uint Size, const char *pFile, int Line);
-	void *operator new []	(uint Size, const char *pFile, int Line);
+	void *operator new		(size_t Size, const char *pFile, int Line);
+	void *operator new []	(size_t Size, const char *pFile, int Line);
 
 	void operator delete	(void *pPtr);
 	void operator delete []	(void *pPtr);

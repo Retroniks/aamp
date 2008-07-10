@@ -178,7 +178,7 @@ static void DebugFree(void *pPtr)
 // Name:		new
 // Description: None
 // ----------------------------------------------------------------
-void *operator new (uint Size, const char *pFile, int Line)
+void *operator new (size_t Size, const char *pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line);
 }
@@ -187,7 +187,7 @@ void *operator new (uint Size, const char *pFile, int Line)
 // Name:		new []
 // Description: None
 // ----------------------------------------------------------------
-void *operator new [] (uint Size, const char *pFile, int Line)
+void *operator new [] (size_t Size, const char *pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line);
 }

@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <cstdio>
 #include <framework/base/system.h>
 #include <framework/base/libc.h>
 #include "propertycontainer.h"
@@ -206,21 +207,21 @@ bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 		case T_VEC2:
 		{
 			float k[] = { 0.0f,0.0f };
-			Success = StringScan(pStr, "%f,%f", &k[0], &k[1]) == 2;
+			Success = sscanf(pStr, "%f,%f", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
 			float k[] = { 0.0f,0.0f,0.0f };
-			Success = StringScan(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
+			Success = sscanf(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
 			float k[] = { 0.0f,0.0f,0.0f,0.0f };
-			Success = StringScan(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
+			Success = sscanf(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
