@@ -27,7 +27,7 @@ NFramework::CResourceContainer::~CResourceContainer()
 // Name:		Add
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CResourceContainer::Add(const CSharedResourcePtr &Resource)
+void NFramework::CResourceContainer::Add(const CResourceSPtr &Resource)
 {
 	m_Resources.InsertLast(Resource);
 }

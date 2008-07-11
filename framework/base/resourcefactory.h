@@ -38,7 +38,7 @@ namespace NFramework
 		class IResourceCreator
 		{
 		public:
-			virtual CSharedResourcePtr Create(CInputStream &) pure;
+			virtual CResourceSPtr Create(CInputStream &) pure;
 			virtual int GetResourceClassId() pure;
 		};
 
@@ -46,14 +46,14 @@ namespace NFramework
 		class TResourceCreator : public IResourceCreator
 		{
 		public:
-			CSharedResourcePtr Create(CInputStream &Stream);
+			CResourceSPtr Create(CInputStream &Stream);
 			int GetResourceClassId() { return TRESOURCE::GetResourceClassId(); }
 		};
 
 	public:
 		template <typename TRESOURCE> 
 		static TSharedPtr<TRESOURCE>	Create(CInputStream &); // Creates a resource from a stream
-		static CSharedResourcePtr		Create(CInputStream &); // Creates a resource from a stream
+		static CResourceSPtr			Create(CInputStream &); // Creates a resource from a stream
 
 		static void						AddCreator(const char *pFormat, IResourceCreator *pCreator);
 
@@ -93,7 +93,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TRESOURCE, typename TCREATOR>
-	NFramework::CSharedResourcePtr NFramework::CResourceFactory::TResourceCreator<TRESOURCE, TCREATOR>::Create(CInputStream &Stream)
+	NFramework::CResourceSPtr NFramework::CResourceFactory::TResourceCreator<TRESOURCE, TCREATOR>::Create(CInputStream &Stream)
 	{
 		int Hash = Stream.GetHash();
 

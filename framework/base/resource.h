@@ -24,8 +24,8 @@ namespace NFramework
 		void operator = (const CResource &) { }
 	};
 
-	typedef TWeakPtr<CResource> CWeakResourcePtr;
-	typedef TSharedPtr<CResource> CSharedResourcePtr;
+	typedef TWeakPtr<CResource> CResourceWPtr;
+	typedef TSharedPtr<CResource> CResourceSPtr;
 }
 
 #define DECLARE_RESOURCE_CLASS(Class, Path) \

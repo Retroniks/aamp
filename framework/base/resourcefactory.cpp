@@ -26,7 +26,7 @@ void NFramework::CResourceFactory::AddCreator(const char *pFormat, IResourceCrea
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CSharedResourcePtr NFramework::CResourceFactory::Create(CInputStream &Stream)
+NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Stream)
 {
 	int Format = GetHash(Stream.GetFormat());
 
@@ -36,5 +36,5 @@ NFramework::CSharedResourcePtr NFramework::CResourceFactory::Create(CInputStream
 			return ms_Creators[i].m_Creator->Create(Stream);
 	}
 
-	return CSharedResourcePtr();
+	return CResourceSPtr();
 }

@@ -13,6 +13,9 @@ namespace NFramework
 {
 	typedef void (*ThreadFunc)(void *);
 
+	// Machine
+	int		GetNofLogicalProcessors();
+
 	// Time
 	void	Sleep(fp32 Seconds);
 	fp32	GetTime();

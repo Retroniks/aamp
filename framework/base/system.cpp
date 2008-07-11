@@ -4,9 +4,27 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef COMPILER_CL
+#include <intrin.h>
+#endif
 #include <glfw/include/GL/glfw.h>
 
 #include "system.h"
+
+// ----------------------------------------------------------------
+// Name:		GetNofLogicalProcessors
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::GetNofLogicalProcessors()
+{
+#ifdef COMPILER_CL
+	int CPUInfo[4];
+	__cpuid(CPUInfo, 1);
+	return (CPUInfo[1] >> 16) & 0x7F;
+#else
+	return 1;
+#endif
+}
 
 // ----------------------------------------------------------------
 // Name:		Sleep
