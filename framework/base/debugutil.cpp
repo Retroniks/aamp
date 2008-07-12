@@ -1,12 +1,11 @@
 // ----------------------------------------------------------------
-// File: base.cpp
+// File: debugutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "base.h"
-#include "system.h"
-#include "log.h"
+#include <framework/base/base.h>
+#include <framework/base/log.h>
 
 #ifndef CONF_FINAL
 

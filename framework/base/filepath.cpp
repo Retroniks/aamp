@@ -37,16 +37,10 @@ NFramework::CFilePath::~CFilePath()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::Concat(const CFilePath &Path)
 {
+	Assert(IsPathOnly());
+
 	if (Path.BeginsWithSlash())
-	{
-		if (EndsWithSlash())
-			m_Path.EraseLast();
-	}
-	else
-	{
-		if (!EndsWithSlash())
-			m_Path += '/';
-	}
+		m_Path.EraseLast();
 
 	m_Path += Path;
 }
@@ -69,6 +63,9 @@ void NFramework::CFilePath::StripPath()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripFilename()
 {
+	if (IsPathOnly())
+		return;
+
 	int i = m_Path.FindFromEnd('/');
 
 	if (i >= 0)
@@ -84,6 +81,9 @@ void NFramework::CFilePath::StripFilename()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripExtension()
 {
+	if (IsPathOnly())
+		return;
+
 	int i = m_Path.FindFromEnd('.');
 
 	while (m_Path.GetLength() > i)
@@ -96,7 +96,7 @@ void NFramework::CFilePath::StripExtension()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::SetExtension(const CString &Ext)
 {
-	if (EndsWithSlash())
+	if (IsPathOnly())
 		return;
 
 	StripExtension();
@@ -110,7 +110,7 @@ void NFramework::CFilePath::SetExtension(const CString &Ext)
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetFilename() const
 {
-	if (m_Path.IsEmpty())
+	if (IsPathOnly())
 		return "";
 
 	int i0 = m_Path.FindFromEnd('/');
@@ -119,7 +119,7 @@ CString NFramework::CFilePath::GetFilename() const
 	if (i0 == -1)
 		i0 = 0;
 	if (i1 == -1)
-		i1 = m_Path.GetLength() - 1;
+		i1 = m_Path.GetLength();
 
 	return m_Path.GetSubString(i0, i1);
 }
@@ -130,6 +130,9 @@ CString NFramework::CFilePath::GetFilename() const
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetExtension() const
 {
+	if (IsPathOnly())
+		return "";
+
 	int i = m_Path.FindFromEnd('.');
 
 	if (i == -1)
@@ -151,3 +154,32 @@ CString NFramework::CFilePath::GetPath() const
 
 	return m_Path.GetSubString(0, i+1);
 }
+
+// ----------------------------------------------------------------
+// Name:		IsPathOnly
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFilePath::IsPathOnly() const
+{
+	return EndsWithSlash() || m_Path.IsEmpty();
+}
+
+// ----------------------------------------------------------------
+// Name:		BeginsWithSlash
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFilePath::BeginsWithSlash() const
+{
+	return m_Path.GetLength() > 0 && m_Path.GetFirst() == '/';
+}
+
+// ----------------------------------------------------------------
+// Name:		EndsWithSlash
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFilePath::EndsWithSlash() const
+{
+	return m_Path.GetLength() > 0 && m_Path.GetLast() == '/';
+}
+
+

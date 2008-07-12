@@ -32,8 +32,9 @@ namespace NFramework
 		CString 		GetFilename()		const;
 		CString 		GetExtension()		const;
 
-		bool			BeginsWithSlash()	const	{ return m_Path.GetLength() > 0 && m_Path.GetFirst() == '/'; }
-		bool			EndsWithSlash()		const	{ return m_Path.GetLength() > 0 && m_Path.GetLast() == '/'; }
+		bool			IsPathOnly()		const;
+		bool			BeginsWithSlash()	const;
+		bool			EndsWithSlash()		const;
 
 		operator const CString& ()			const	{ return m_Path; }
 

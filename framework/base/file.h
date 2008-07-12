@@ -12,6 +12,7 @@
 namespace NFramework
 {
 	class CString;
+	class CFilePath;
 
 	// File Input Stream
 	class CFileReader : public CInputStream
@@ -76,6 +77,16 @@ namespace NFramework
 	private:
 		char			m_Format[16];
 		void*			m_pHandle;
+	};
+
+	// File traverser
+	class CFileTraverser
+	{
+	public:
+		bool Traverse(const CFilePath &Directory, const CString &Wildcards, bool Recursive);
+
+		virtual void OnFile(const CFilePath &ParentDirectory, const char *pName) { }
+		virtual void OnDirectory(const CFilePath &ParentDirectory, const char *pName) { }
 	};
 }
 

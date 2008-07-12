@@ -28,22 +28,6 @@ typedef float					fp32;
 typedef double					fp64;
 
 //
-// Debug utilities
-//
-#if defined(COMPILER_CL)
-	#define DebugBreak() __debugbreak();
-#else
-	#define DebugBreak() *((int*)0x0) = 0;
-#endif
-
-#ifndef CONF_FINAL
-	void AssertMessage(const char *pStatementString, const char *pFile, int Line);
-	#define Assert(s) if((s) == false) { AssertMessage(#s, __FILE__, __LINE__); DebugBreak() }
-#else
-	#define Assert(s)
-#endif
-
-//
 // Common functions
 //
 template<class T1, class T2> inline T1 Min(const T1& rValue1, const T2& rValue2)
@@ -65,6 +49,7 @@ template<class T> inline T Saturate(T Value)
 //
 // Dependencies
 //
+#include "debugutil.h"
 #include "memorymanager.h"
 
 #endif

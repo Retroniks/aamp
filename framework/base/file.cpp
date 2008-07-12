@@ -9,6 +9,7 @@
 #include <cstring>
 #include <framework/base/hash.h>
 #include <framework/base/string.h>
+#include <framework/base/filepath.h>
 #include "file.h"
 
 namespace
