@@ -70,6 +70,7 @@ void NFramework::CFilePath::StripFilename()
 
 	if (i >= 0)
 	{
+		i++;
 		while (m_Path.GetLength() > i)
 			m_Path.EraseLast();
 	}

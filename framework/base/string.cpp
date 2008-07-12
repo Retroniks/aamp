@@ -112,12 +112,12 @@ bool CString::operator < (const CString &s) const
 // Name:		operator +
 // Description: None
 // ----------------------------------------------------------------
-CString CString::operator + (char _Char) const
+CString CString::operator + (char Char) const
 {
 	CString Copy = *this;
 
 	Copy.m_Data.EraseLast();
-	Copy.m_Data.InsertLast(_Char);
+	Copy.m_Data.InsertLast(Char);
 	Copy.m_Data.InsertLast(0);
 
 	return Copy;
@@ -216,7 +216,11 @@ void CString::Erase(int i)
 void CString::EraseLast()
 {
 	if (GetLength() > 0)
+	{
 		m_Data.EraseLast();
+		m_Data.EraseLast();
+		m_Data.InsertLast(0);
+	}
 }
 
 // ----------------------------------------------------------------
