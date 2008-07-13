@@ -51,7 +51,7 @@ void NFramework::CFilePath::Concat(const CFilePath &Path)
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripPath()
 {
-	int i = m_Path.FindFromEnd('/');
+	int i = m_Path.FindReverse('/');
 
 	if (i != -1)
 		m_Path = CString(m_Path.GetPointer() + i + 1);
@@ -66,7 +66,7 @@ void NFramework::CFilePath::StripFilename()
 	if (IsPathOnly())
 		return;
 
-	int i = m_Path.FindFromEnd('/');
+	int i = m_Path.FindReverse('/');
 
 	if (i >= 0)
 	{
@@ -85,7 +85,7 @@ void NFramework::CFilePath::StripExtension()
 	if (IsPathOnly())
 		return;
 
-	int i = m_Path.FindFromEnd('.');
+	int i = m_Path.FindReverse('.');
 
 	while (m_Path.GetLength() > i)
 		m_Path.EraseLast();
@@ -114,8 +114,8 @@ CString NFramework::CFilePath::GetFilename() const
 	if (IsPathOnly())
 		return "";
 
-	int i0 = m_Path.FindFromEnd('/');
-	int i1 = m_Path.FindFromEnd('.');
+	int i0 = m_Path.FindReverse('/');
+	int i1 = m_Path.FindReverse('.');
 
 	if (i0 == -1)
 		i0 = 0;
@@ -134,7 +134,7 @@ CString NFramework::CFilePath::GetExtension() const
 	if (IsPathOnly())
 		return "";
 
-	int i = m_Path.FindFromEnd('.');
+	int i = m_Path.FindReverse('.');
 
 	if (i == -1)
 		return "";
@@ -148,7 +148,7 @@ CString NFramework::CFilePath::GetExtension() const
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetPath() const
 {
-	int i = m_Path.FindFromEnd('/');
+	int i = m_Path.FindReverse('/');
 
 	if (i == -1)
 		return "";

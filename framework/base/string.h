@@ -60,7 +60,7 @@ namespace NFramework
 
 		int				Find(char Char)														const;
 		int				Find(const CString &String)											const;
-		int				FindFromEnd(char Char)												const;
+		int				FindReverse(char Char)												const;
 		bool			Replace(const CString &Replace, const CString &With);
 		void			RemoveAll(char Char);
 

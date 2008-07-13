@@ -300,10 +300,10 @@ int CString::Find(char Char) const
 }
 
 // ----------------------------------------------------------------
-// Name:		FindFromEnd
+// Name:		FindReverse
 // Description: None
 // ----------------------------------------------------------------
-int CString::FindFromEnd(char Char) const
+int CString::FindReverse(char Char) const
 {
 	for (int i = GetLength() - 1; i >= 0; i--)
 		if (m_Data[i] == Char)
