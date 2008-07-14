@@ -71,9 +71,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
+				BuildCommandLine=""
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				CleanCommandLine=""
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""

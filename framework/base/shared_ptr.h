@@ -151,7 +151,10 @@ namespace NFramework
 		template <typename T2>
 		TSharedPtr<T2> StaticCast() const
 		{
-			return TSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pRefCount);
+			if (m_pPtr != 0x0 && m_pRefCount && m_pRefCount->m_UseCount > 0)
+				return TSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pRefCount);
+			else
+				return TSharedPtr<T2>();
 		}
 
 		T* 			Get()									const 	{ return m_pPtr; }
