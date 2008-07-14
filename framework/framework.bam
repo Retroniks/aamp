@@ -12,7 +12,7 @@ local function CreateSubproject(src, defines, libs)
 	return { src, defines, libs }
 end
 
-local function Batch(batch_file, input)
+local function Batch(batch_file, input, nonbatch_input)
 	if enable_batching == false then
 		return input
 	end
@@ -38,8 +38,8 @@ local function Batch(batch_file, input)
 		file:write(batch)
 		file:close()
 	end
-	
-	return { batch_file }
+
+	return { batch_file, nonbatch_input }
 end
 
 ---- initialize -----------------------
@@ -54,7 +54,7 @@ local includepaths 	= {	Path(".."),
 						Path("external/portaudio/os/unix") }
 
 local subprojects = {}
-subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp")), {}, {} )
+subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp"), Collect("base/windows/*.cpp")), {}, {} )
 subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
 subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
 subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/mixer/effects/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )

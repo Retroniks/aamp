@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <framework/base/hash.h>
+#include <framework/base/libc.h>
 #include <framework/base/string.h>
 #include <framework/base/filepath.h>
 #include "file.h"
@@ -209,8 +210,15 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 	return m_Format;
 }
 
+//////////////////////////////////////////////////////////////////////////
 
-
+// ----------------------------------------------------------------
+// Name:		CBufferedFileReader
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CBufferedFileReader::CBufferedFileReader() : CBufferedInputStream(m_File)
+{
+}
 
 // ----------------------------------------------------------------
 // Name:		CBufferedFileReader
@@ -281,6 +289,17 @@ NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
 }
 
 // ----------------------------------------------------------------
+// Name:		CFileWriter
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFileWriter::CFileWriter(const CString &Filename) : m_pHandle(0x0)
+{
+	m_Format[0] = 0;
+
+	Open(Filename);
+}
+
+// ----------------------------------------------------------------
 // Name:		~CFileWriter
 // Description: None
 // ----------------------------------------------------------------
@@ -303,6 +322,15 @@ bool NFramework::CFileWriter::Open(const char *pFilename)
 }
 
 // ----------------------------------------------------------------
+// Name:		Open
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFileWriter::Open(const CString &Filename)
+{
+	return Open(Filename.GetPointer());
+}
+
+// ----------------------------------------------------------------
 // Name:		Write
 // Description: None
 // ----------------------------------------------------------------
@@ -310,6 +338,16 @@ int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
 {
 	Assert(IsReady());
 	return fwrite(pSrc, 1, NumBytes, (FILE*)m_pHandle);
+}
+
+// ----------------------------------------------------------------
+// Name:		Write
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::CFileWriter::Write(const char *pString, bool WriteNullTermination)
+{
+	int Length = StringLength(pString) + (int)WriteNullTermination;
+	return Write((const void*)pString, Length);
 }
 
 // ----------------------------------------------------------------

@@ -12,7 +12,6 @@
 namespace NFramework
 {
 	class CString;
-	class CFilePath;
 
 	// File Input Stream
 	class CFileReader : public CInputStream
@@ -47,6 +46,7 @@ namespace NFramework
 	class CBufferedFileReader : public CBufferedInputStream
 	{
 	public:
+		CBufferedFileReader();
 		CBufferedFileReader(const char *pFilename);
 		CBufferedFileReader(const CString &Filename);
 
@@ -64,10 +64,13 @@ namespace NFramework
 	public:
 		CFileWriter();
 		CFileWriter(const char *pFilename);
+		CFileWriter(const CString &Filename);
 		~CFileWriter();
 
 		bool			Open(const char *pFilename);
+		bool			Open(const CString &Filename);
 		int				Write(const void *pSrc, int NumBytes);
+		int				Write(const char *pString, bool WriteNullTermination);
 		void			Close();
 
 		bool			IsReady()		const;
@@ -77,16 +80,6 @@ namespace NFramework
 	private:
 		char			m_Format[16];
 		void*			m_pHandle;
-	};
-
-	// File traverser
-	class CFileTraverser
-	{
-	public:
-		bool Traverse(const CFilePath &Directory, const CString &Wildcards, bool Recursive);
-
-		virtual void OnFile(const CFilePath &ParentDirectory, const char *pName) { }
-		virtual void OnDirectory(const CFilePath &ParentDirectory, const char *pName) { }
 	};
 }
 

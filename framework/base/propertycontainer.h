@@ -84,6 +84,8 @@ namespace NFramework
 		const char*			GetTypeAsString() const;
 		static EValueType	GetTypeFromString(const CString &);
 
+		bool				IsType(EValueType Type) const { return m_ValueType == Type; }
+
 		void				operator = (const CVariant &);
 
 

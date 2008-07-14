@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_STREAMUTIL
 #define FRAMEWORK_STREAMUTIL
 
+#include <framework/base/base.h>
+
 namespace NFramework
 {
 	class CString;

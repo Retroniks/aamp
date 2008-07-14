@@ -34,7 +34,7 @@ static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStr
 		return ((NFramework::COutputStream*)pStream)->Write(output, size * numel);
 }
 
-static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 1, 2, 2, 3, 4 };
+static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 0, 1, 2, 2, 3, 4 };
 
 // ----------------------------------------------------------------
 // Name:		CImage
@@ -44,7 +44,7 @@ NFramework::CImage::CImage()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
-	m_Format = -1;
+	m_Format = FORMAT_UNASSIGNED;
 	m_pData = 0x0;
 }
 
@@ -189,7 +189,7 @@ void NFramework::CImage::Destroy()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
-	m_Format = -1;
+	m_Format = FORMAT_UNASSIGNED;
 	SafeArrayDelete(m_pData);
 }
 

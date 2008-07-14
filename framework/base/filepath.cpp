@@ -97,6 +97,8 @@ void NFramework::CFilePath::StripExtension()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::SetExtension(const CString &Ext)
 {
+	Assert(Ext.GetLength() > 0 && Ext[0] == '.');
+
 	if (IsPathOnly())
 		return;
 

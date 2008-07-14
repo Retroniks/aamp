@@ -157,6 +157,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\fileutil.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\base\fileutil.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\fixedarray.h"
 				>
 			</File>
@@ -214,10 +222,6 @@
 			</File>
 			<File
 				RelativePath="..\base\nocopy.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\platform_windows.cpp"
 				>
 			</File>
 			<File
@@ -352,6 +356,14 @@
 				RelativePath="..\base\timer.h"
 				>
 			</File>
+			<Filter
+				Name="windows"
+				>
+				<File
+					RelativePath="..\base\windows\platform_windows.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="graphics"

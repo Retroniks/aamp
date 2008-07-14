@@ -8,42 +8,20 @@
 #ifdef PLATFORM_WINDOWS
 
 #include <framework/base/file.h>
+#include <framework/base/filepath.h>
+#include <framework/base/fileutil.h>
 
-#define MAX_PATH 260
-#define HANDLE void*
-#define INVALID_HANDLE_VALUE ((HANDLE)(long*)-1)
-#define FILE_ATTRIBUTE_DIRECTORY            0x00000010  
+// Feel the pain of including windows.h, ARGH
+#define WIN32_LEAN_AND_MEAN
+#define WIN32_EXTRA_LEAN
+#define VC_EXTRA_LEAN
+#undef Assert
+#undef DebugBreak
+#include <windows.h>
+#undef CopyFile
+#undef CreateDirectory
 
-typedef char CHAR;
-typedef unsigned long DWORD;
-
-typedef struct _FILETIME
-{
-	DWORD dwLowDateTime;
-	DWORD dwHighDateTime;
-} FILETIME;
-
-typedef struct _WIN32_FIND_DATAA {
-	DWORD dwFileAttributes;
-	FILETIME ftCreationTime;
-	FILETIME ftLastAccessTime;
-	FILETIME ftLastWriteTime;
-	DWORD nFileSizeHigh;
-	DWORD nFileSizeLow;
-	DWORD dwReserved0;
-	DWORD dwReserved1;
-	CHAR   cFileName[ MAX_PATH ];
-	CHAR   cAlternateFileName[ 14 ];
-#ifdef _MAC
-	DWORD dwFileType;
-	DWORD dwCreatorType;
-	WORD  wFinderFlags;
-#endif
-} WIN32_FIND_DATA;
-
-extern "C" void __stdcall OutputDebugStringA(const char *);
-extern "C" HANDLE __stdcall FindFirstFileA(__in const char* lpFileName, __out WIN32_FIND_DATA* lpFindFileData);
-extern "C" HANDLE __stdcall FindNextFileA(__in HANDLE hFindFile, __out WIN32_FIND_DATA* lpFindFileData);
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		Traverse
@@ -81,6 +59,8 @@ bool CFileTraverser::Traverse(const CFilePath &Directory, const CString &Pattern
 
 					Traverse(NewDirectory, Pattern, true);
 				}
+
+				OnLeaveDirectory();
 			}
 			else
 				OnFile(Directory, File.cFileName);
@@ -89,7 +69,26 @@ bool CFileTraverser::Traverse(const CFilePath &Directory, const CString &Pattern
 
 		return true;
 	}
+
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Name:		CopyFile
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NFileUtil::CopyFile(const CString &SourceFile, const CString &DestFile)
+{
+	return CopyFileA(SourceFile.GetPointer(), DestFile.GetPointer(), false);
+}
+
+// ----------------------------------------------------------------
+// Name:		CreateDirectory
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
+{
+	return CreateDirectoryA(Directory.GetPointer(), 0x0);
 }
 
 // ----------------------------------------------------------------

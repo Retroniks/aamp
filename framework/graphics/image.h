@@ -35,7 +35,7 @@ namespace NFramework
 			void 	SetOffset(fp32 Offset);
 
 			bool 	Wrap()		const { return m_Wrap;   }
-			fp32 	Scale()	const { return m_Scale;	 }
+			fp32 	Scale()		const { return m_Scale;	 }
 			fp32 	Offset()	const { return m_Offset; }
 
 		private:
@@ -47,6 +47,7 @@ namespace NFramework
 
 		enum EFormat
 		{
+			FORMAT_UNASSIGNED,
 			FORMAT_I8,			// 8-bit
 			FORMAT_R5G6B5,		// 16-bit
 			FORMAT_R5G5B5A1,	// 16-bit
@@ -85,11 +86,13 @@ namespace NFramework
 		int				GetHeight()			const	{ return m_Height; }
 		int				GetBitsPerPixel()	const	{ return m_BytesPerPixel << 3; }
 		int				GetBytesPerPixel()	const	{ return m_BytesPerPixel; }
+		int				GetDataSize()		const	{ return m_Width * m_Height * m_BytesPerPixel; }
+		EFormat			GetFormat()			const	{ return m_Format; }
 		const uint8*	GetPointer()		const	{ return m_pData; }
 		uint8*			GetPointer()				{ return m_pData; }
 
 	private:
-		int8			m_Format;
+		EFormat			m_Format : 8;
 		int8			m_BytesPerPixel;
 		int16			m_Width;
 		int16			m_Height;
