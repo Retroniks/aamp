@@ -3,7 +3,7 @@
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
-
+#ifdef FIXME
 #include "components.h"
 
 using namespace NFramework;
@@ -30,16 +30,16 @@ CArrowButton::CArrowButton(int x, int y)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::Initialize(const CSkin &Skin)
+void CArrowButton::Initialize(const CGuiSkin &Skin)
 {
-	m_pComponent = Skin.GetComponent("arrowbutton");
+	m_pElement = Skin.GetElement("arrowbutton");
 
 	m_ButtonStatus = 0;
 
-	if (m_pComponent)
+	if (m_pElement)
 	{
-		m_Size.x = m_pComponent->GetWidth(0) + m_pComponent->GetWidth(1);
-		m_Size.y = m_pComponent->GetHeight(0);
+		m_Size.x = m_pElement->GetWidth(0) + m_pElement->GetWidth(1);
+		m_Size.y = m_pElement->GetHeight(0);
 	}
 }
 
@@ -47,10 +47,10 @@ void CArrowButton::Initialize(const CSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::Draw(const CSkin &Skin)
+void CArrowButton::Draw(const CGuiSkin &Skin)
 {
-	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 1 ? 1 : 0, m_Position);
-	//Skin.DrawComponent(m_pComponent, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pComponent->GetWidth(0), m_Position.y);
+	//Skin.DrawElement(m_pElement, m_ButtonStatus == 1 ? 1 : 0, m_Position);
+	//Skin.DrawElement(m_pElement, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pElement->GetWidth(0), m_Position.y);
 }
 
 // ----------------------------------------------------------------
@@ -63,12 +63,12 @@ void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 
 	if (x < 11)
 	{
-		PostEvent(CGui::EVENT_MOUSE_CLICK, Button ? 10 : 1);
+		PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, Button ? 10 : 1);
 		m_ButtonStatus = 1;
 	}
 	else
 	{
-		PostEvent(CGui::EVENT_MOUSE_CLICK, Button ? -10 : -1);
+		PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, Button ? -10 : -1);
 		m_ButtonStatus = 2;
 	}
 }
@@ -98,3 +98,4 @@ void CArrowButton::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 }
+#endif

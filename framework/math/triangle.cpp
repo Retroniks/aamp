@@ -151,34 +151,6 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 
 	if (Distances[0] < Sphere.GetRadius() || Distances[1] < Sphere.GetRadius() || Distances[2] < Sphere.GetRadius())
 		return true;
-	/*
-	{
-		if (Distances[0] <= Distances[1] && Distances[0] <= Distances[2])
-		{
-			_Distance = Distances[0];
-			_IntersectionNormal = IntersectionNormals[0];
-			_IntersectionNormal.Normalize();
-
-			return true;
-		}
-		else if (Distances[1] <= Distances[0] && Distances[1] <= Distances[2])
-		{
-			_Distance = Distances[1];
-			_IntersectionNormal = IntersectionNormals[1];
-			_IntersectionNormal.Normalize();
-
-			return true;
-		}
-		else if (Distances[2] <= Distances[0] && Distances[2] <= Distances[1])
-		{
-			_Distance = Distances[2];
-			_IntersectionNormal = IntersectionNormals[2];
-			_IntersectionNormal.Normalize();
-
-			return true;
-		}
-	}
-	*/
 
 	return false;
 }
@@ -282,78 +254,15 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 	return true;
 }
 
-/*
-	if (_Plane.ClassifyTriangle(*this) != CLASSIFY_CUTS)
+// ----------------------------------------------------------------
+// Name:		InsertUnique
+// Description: None
+// ----------------------------------------------------------------
+bool CTriangle::InsertUnique(TArray<vec3> &v, const vec3& e) const
+{
+	if (v.Find(e) != -1)
 		return false;
 
-	int VertexClassification[3];
-
-	for (int i = 0; i < 3; i++)
-		VertexClassification[i] = _Plane.ClassifyPoint(m_Vertices[i]);
-
-	vec3 IntersectionPoint;
-
-	// Edges
-	for (int i = 0; i < 3; i++)
-	{
-		int i0 = i;
-		int i1 = (i + 1) % 3;
-
-		// Edge In Front
-		if (VertexClassification[i0] == CLASSIFY_INFRONT && VertexClassification[i1] == CLASSIFY_INFRONT)
-		{
-			_rPosConvexPoly.InsertLast(m_Vertices[i0]);
-		}
-		// Edge Behind
-		else if (VertexClassification[i0] == CLASSIFY_BEHIND && VertexClassification[i1] == CLASSIFY_BEHIND)
-		{
-			_rNegConvexPoly.InsertLast(m_Vertices[i0]);
-		}
-		// Edge Coplanar
-		else if (VertexClassification[i0] == CLASSIFY_COPLANAR && VertexClassification[i1] == CLASSIFY_COPLANAR)
-		{
-			NFoo::DebugBreak();
-		}
-		// Edge Cuts
-		else
-		{
-			if (VertexClassification[i1] == CLASSIFY_COPLANAR)
-			{
-				if (VertexClassification[i0] == CLASSIFY_INFRONT)
-				{
-					_rPosConvexPoly.InsertLast(m_Vertices[i0]);
-					_rPosConvexPoly.InsertLast(m_Vertices[i1]);
-				}
-				else
-				{
-					_rNegConvexPoly.InsertLast(m_Vertices[i0]);
-					_rNegConvexPoly.InsertLast(m_Vertices[i1]);
-				}
-			}
-			else if (VertexClassification[i0] == CLASSIFY_COPLANAR)
-			{
-				if (VertexClassification[i1] == CLASSIFY_INFRONT)
-					_rPosConvexPoly.InsertLast(m_Vertices[i0]);
-				else
-					_rNegConvexPoly.InsertLast(m_Vertices[i0]);
-			}
-			else
-			{
-				Assert(VertexClassification[i0] != VertexClassification[i1]);
-
-				if (VertexClassification[i0] == CLASSIFY_INFRONT)
-					_rPosConvexPoly.InsertLast(m_Vertices[i0]);
-				else
-					_rNegConvexPoly.InsertLast(m_Vertices[i0]);
-
-				if (_Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-				{
-					_rPosConvexPoly.InsertLast(IntersectionPoint);
-					_rNegConvexPoly.InsertLast(IntersectionPoint);
-				}
-				else
-					NFoo::DebugBreak();
-			}
-		}
-	}
-*/
+	v.InsertLast(e);
+	return true;
+}

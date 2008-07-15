@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
+
 #include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/string.h>
@@ -11,6 +13,7 @@
 #include <framework/base/ramstream.h>
 #include <framework/base/streamutil.h>
 #include <framework/math/mat4.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "shader.h"
 
 using namespace NFramework;

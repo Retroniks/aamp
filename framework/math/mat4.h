@@ -8,8 +8,8 @@
 #define FRAMEWORK_MATH_MAT4
 
 #include <framework/base/base.h>
-#include "vector3.h"
-#include "vector4.h"
+#include "vec3.h"
+#include "vec4.h"
 
 //namespace NMath
 //{

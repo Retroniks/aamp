@@ -10,6 +10,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
+#include <framework/base/fixedarray.h>
 #include <framework/audio/audiokit.h>
 #include "module.h"
 #include "tables.h"

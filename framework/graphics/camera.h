@@ -8,7 +8,7 @@
 #define FRAMEWORK_CAMERA
 
 #include <framework/math/mat4.h>
-#include <framework/math/vector3.h>
+#include <framework/math/vec3.h>
 
 namespace NFramework
 {

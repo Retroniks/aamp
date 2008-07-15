@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_RAY
 #define FRAMEWORK_MATH_RAY
 
-#include "vector3.h"
+#include "vec3.h"
 
 namespace NFramework
 {

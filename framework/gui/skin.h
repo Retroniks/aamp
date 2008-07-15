@@ -8,7 +8,7 @@
 #define FRAMEWORK_GUI_SKIN
 
 #include <framework/base/propertycontainer.h>
-#include <framework/math/vector2.h>
+#include <framework/math/vec2.h>
 #include <framework/graphics/texture.h>
 #include <framework/graphics/bitmapfont.h>
 
@@ -17,46 +17,9 @@ namespace NFramework
 	class CInputStream;
 
 	//
-	// Skin Component
-	//
-	class CSkinComponent
-	{
-		friend class CSkin;
-
-	public:
-		// Sub-Component
-		class CComponent
-		{
-		public:
-			int					GetWidth()													const	{ return u1 - u0; }
-			int					GetHeight()													const	{ return v1 - v0; }
-
-			int					u0,v0, u1,v1;
-		};
-
-		CSkinComponent()																			{ m_TileHOffset = m_TileVOffset = 0; }
-
-		int						GetWidth(int iSubComp=0)									const	{ return m_SubComponents[iSubComp].GetWidth(); }
-		int						GetHeight(int iSubComp=0)									const	{ return m_SubComponents[iSubComp].GetHeight(); }
-		int						GetNumParams()												const	{ return m_Params.GetLength(); }
-		int16					GetParam(int i)												const	{ return m_Params[i]; }
-		const CString&			GetName()													const	{ return m_Name; }
-		const CComponent&		GetSubComponent(int i)										const	{ return m_SubComponents[i]; }
-
-	private:
-		CString					m_Name;
-
-		uint8					m_TileHOffset;
-		uint8					m_TileVOffset;
-
-		TArray<CComponent>		m_SubComponents;
-		TArray<int16>			m_Params;
-	};
-
-	//
 	// Skin
 	//
-	class CSkin
+	class CGuiSkin
 	{
 	public:
 		class CImage
@@ -84,18 +47,17 @@ namespace NFramework
 			int						u0, v0, u1, v1;
 		};
 
-		CSkin();
-		~CSkin();
+		CGuiSkin();
+		~CGuiSkin();
 
 		bool						Load(CInputStream &);
 		void						DrawMouseCursor(const ivec2 &);
 
-		void						PerpareToDraw()								const	{ m_Skin.Bind(); }
+		void						PerpareToDraw()								const	{ m_Skin.Bind(0); }
 		void						PerpareToPrint()							const	{ m_Font.Bind(); }
 		bool						IsLoaded()									const	{ return m_Loaded; }
 		const CBitmapFont&			GetFont()									const	{ return m_Font; }
-		CSkinComponent*				GetComponent(const char *pName)				const;
-		const CPropertyContainer&	GetComponentContainer(const char *pName)	const	{ return m_ComnponentsContainer.GetContainer(pName); }
+		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_ComnponentsContainer.GetContainer(pName); }
 
 	protected:
 		bool						m_Loaded;
@@ -104,9 +66,7 @@ namespace NFramework
 
 		CImage						m_MouseCursorImage;
 		CPropertyContainer			m_ComnponentsContainer;
-		TArray<CSkinComponent*>	m_Components;
 	};
 }
 
 #endif
-

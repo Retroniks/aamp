@@ -24,17 +24,17 @@ namespace NFramework
 	//
 	// Texture Interface
 	//
-	class ITexture : public CResource
+	class CTextureBase : public CResource
 	{
 	public:
-		virtual ~ITexture() { }
+		virtual ~CTextureBase() { }
 		virtual void Bind(int Unit) const pure;
 	};
 
 	//
 	// Animated Texture Interface
 	//
-	class IAnimatedTexture : public ITexture
+	class CAnimatedTextureBase : public CTextureBase
 	{
 	public:
 		virtual void Animate(fp32) pure;
@@ -43,19 +43,16 @@ namespace NFramework
 	//
 	// Static Texture
 	//
-	class CTexture : public ITexture
+	class CTexture : public CTextureBase
 	{
+		typedef NGraphics::ETextureFilter ETextureFilter;
+		typedef NGraphics::EColorFormat EColorFormat;
+
 		DECLARE_RESOURCE_CLASS(CTexture, "textures/");
 
 	public:
 		enum
 		{
-			// Filter
-			FILTER_NEAREST,
-			FILTER_NEAREST_MIPMAP,
-			FILTER_LINEAR,
-			FILTER_LINEAR_MIPMAP,
-
 			// Wrap
 			WRAP_REPEAT,
 			WRAP_CLAMP,
@@ -81,20 +78,21 @@ namespace NFramework
 
 		void			SetTarget(uint);
 		void			Create();
-		bool			Create(int Width, int Height, NGraphics::EColorFormat Format);
+		bool			Create(int Width, int Height, EColorFormat Format);
 		bool			Create(CInputStream &, bool GenMipmaps = false);
 		bool			Create(const CImage &Image, bool GenMipmaps = false);
 		bool			Create(const class CString &Filename, bool GenMipmaps = false);
 		void			Destroy();
 
 		void			SetWrap(int);
-		void			SetFilter(int Min, int Mag);
+		void			SetFilter(ETextureFilter Minification, ETextureFilter Magnification);
 
 		bool			SendImage2D(uint Target, const CImage &Image, bool GenMipmaps = false);
-		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, NGraphics::EColorFormat Format, bool GenMipmaps = false);
-		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, NGraphics::EColorFormat Format);
+		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat Format, bool GenMipmaps = false);
+		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat Format);
 
 		void			Bind(int Unit)		const;
+
 		int				GetWidth()			const	{ return m_Width; }
 		int				GetHeight()			const	{ return m_Height; }
 
@@ -104,8 +102,9 @@ namespace NFramework
 		uint			ChooseFormat(int InternalFormat);	
 		uint			ChooseType(int InternalFormat);	
 		int				GetBytesPerPixelFromFormat(int InternalFormat);
-		NGraphics::EColorFormat ChooseInternalFormat(const CImage &);
+		EColorFormat	ChooseInternalFormat(const CImage &);
 
+	private:
 		uint16			m_Width;
 		uint16			m_Height;
 
@@ -116,12 +115,12 @@ namespace NFramework
 	//
 	// Animated Texture
 	//
-	class CAnimatedTexture : public IAnimatedTexture
+	class CAnimatedTexture : public CAnimatedTextureBase
 	{
 	public:
 		CAnimatedTexture();
 
-		void			AddFrame(const ITexture *);
+		void			AddFrame(const CTextureBase *);
 		void			Animate(fp32 ElapsedTime);
 		void			Bind(int Unit) const;
 
@@ -130,7 +129,7 @@ namespace NFramework
 	private:
 		fp32			m_Framerate;
 		int				m_CurrentFrame;
-		TArray<const ITexture*> m_Frames;
+		TArray<const CTextureBase*> m_Frames;
 	};
 }
 

@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_PLANE
 #define FRAMEWORK_MATH_PLANE
 
-#include "vector3.h"
+#include "vec3.h"
 
 namespace NFramework
 {

@@ -40,6 +40,7 @@ namespace NFramework
 		mutable int8	m_Tag;
 
 	private:
+		bool			InsertUnique(TArray<vec3> &v, const vec3& e) const;
 		bool			EdgesOverlapsSphere(const class CSphere &_Sphere) const;
 
 		vec3			m_Vertices[3];

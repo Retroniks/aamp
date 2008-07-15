@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_AABB
 #define FRAMEWORK_MATH_AABB
 
-#include "vector3.h"
+#include "vec3.h"
 
 namespace NFramework
 {

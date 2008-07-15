@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_MATH_FRUSTUM
 #define FRAMEWORK_MATH_FRUSTUM
 
-#include <framework/math/vector3.h>
+#include <framework/math/vec3.h>
 #include "plane.h"
 
 class mat4;

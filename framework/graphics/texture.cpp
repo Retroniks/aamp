@@ -262,11 +262,11 @@ void CTexture::Bind(int Unit) const
 // Name:		SetFilter
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::SetFilter(int Min, int Mag)
+void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnification)
 {
 	Bind(0);
 
-	switch (Min)
+	switch (Minification)
 	{
 		case FILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -288,7 +288,7 @@ void CTexture::SetFilter(int Min, int Mag)
 			DebugBreak();
 	}
 
-	switch (Mag)
+	switch (Magnification)
 	{
 		case FILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

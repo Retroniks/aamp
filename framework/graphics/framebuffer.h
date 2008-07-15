@@ -14,6 +14,10 @@ namespace NFramework
 {
 	class CFramebuffer
 	{
+		typedef NGraphics::ETextureFilter ETextureFilter;
+		typedef NGraphics::EColorFormat	EColorFormat;
+		typedef NGraphics::EDepthFormat	EDepthFormat;
+
 		enum
 		{
 			MAX_COLOR_TEXTURES					= 4
@@ -26,15 +30,6 @@ namespace NFramework
 			TARGET_TEXTURE_2D					= 0x0DE1,						// GL_TEXTURE_2D
 			TARGET_TEXTURE_RECT					= 0x84F5,						// GL_TEXTURE_RECTANGLE_ARB
 			TARGET_TEXTURE_CUBE_MAP				= 0x8513						// GL_TEXTURE_CUBE_MAP
-		};
-
-		enum EFilter
-		{
-			// Filter
-			FILTER_NEAREST						= 0x2600,
-			FILTER_NEAREST_MIPMAP				= 0x2700,
-			FILTER_LINEAR						= 0x2601,
-			FILTER_LINEAR_MIPMAP				= 0x2703
 		};
 
 		enum EWrapMode
@@ -59,9 +54,9 @@ namespace NFramework
 		~CFramebuffer();
 
 		bool			Create(int Width, int Height);
-		bool			AddColorTexture(NGraphics::EColorFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap);
-		bool			AddDepthTexture(NGraphics::EDepthFormat Format, EFilter MinFilter, EFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
-		bool			AddDepthBuffer(NGraphics::EDepthFormat Format);
+		bool			AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap);
+		bool			AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
+		bool			AddDepthBuffer(EDepthFormat Format);
 		void			ShareDepthBuffer(CFramebuffer &);
 		void			GenerateMipmaps();
 		bool			Destroy();
@@ -78,13 +73,13 @@ namespace NFramework
 		int				GetNumColorTextures()		const	{ return m_NumColorTextures; }
 		uint			GetHandle()					const	{ return m_hFrameBuffer; }
 		int				GetMemoryUsage()			const	{ return m_MemoryUsage; }
-		NGraphics::EDepthFormat	GetDepthFormat()	const	{ return m_DepthFormat; }
+		EDepthFormat	GetDepthFormat()	const	{ return m_DepthFormat; }
 		static int		GetTotalMemoryUsage();
 
 	private:
 		bool			CheckStatus();
-		int				GetBytesPerPixel(NGraphics::EColorFormat);
-		int				GetBytesPerPixel(NGraphics::EDepthFormat);
+		int				GetBytesPerPixel(EColorFormat);
+		int				GetBytesPerPixel(EDepthFormat);
 
 	private:
 		bool			m_Ready;
@@ -97,7 +92,7 @@ namespace NFramework
 		uint			m_hColorTextures[MAX_COLOR_TEXTURES];
 		uint			m_hDepthTexture;
 		uint			m_hDepthBuffer;
-		NGraphics::EDepthFormat	m_DepthFormat;
+		EDepthFormat	m_DepthFormat;
 
 		int				m_MemoryUsage;
 		static int		ms_TotalMemoryUsage;

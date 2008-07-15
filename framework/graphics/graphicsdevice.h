@@ -9,8 +9,8 @@
 
 #include <framework/base/base.h>
 #include <framework/math/mat4.h>
-#include <framework/math/vector2.h>
-#include <framework/math/vector3.h>
+#include <framework/math/vec2.h>
+#include <framework/math/vec3.h>
 
 namespace NFramework
 {
@@ -77,6 +77,15 @@ namespace NFramework
 			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
 			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
 			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
+		};
+
+		// Texture filter
+		enum ETextureFilter
+		{
+			FILTER_NEAREST						= 0x2600,
+			FILTER_NEAREST_MIPMAP				= 0x2700,
+			FILTER_LINEAR						= 0x2601,
+			FILTER_LINEAR_MIPMAP				= 0x2703
 		};
 
 		// Primtivies

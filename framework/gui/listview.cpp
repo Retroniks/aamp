@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/string.h>
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 #include "skin.h"
 
@@ -32,36 +32,36 @@ CListView::CListView(int x, int y, int w, int h)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Initialize(const CSkin &Skin)
+void CListView::Initialize(const CGuiSkin &Skin)
 {
-	m_Scroll = TSharedPtr<CVScrollBar>(new CVScrollBar(0, 0, m_Size.y - 4));
-	m_pComponent = Skin.GetComponent("textbox");
+	//m_Scroll = TSharedPtr<CVScrollBar>(new CVScrollBar(0, 0, m_Size.y - 4));
+	//m_pElement = Skin.GetElement("textbox");
 
-	AddComponent(m_Scroll.StaticCast<CComponent>());
+	//AddElement(m_Scroll.StaticCast<CGuiElement>());
 
-	if (m_Scroll->GetSkinComponent())
-		m_Scroll->SetPosition(ivec2(m_Size.x - m_Scroll->GetSkinComponent()->GetWidth(6) - 2, 2));
+	//if (m_Scroll->GetSkinElement())
+	//	m_Scroll->SetPosition(ivec2(m_Size.x - m_Scroll->GetSkinElement()->GetWidth(6) - 2, 2));
 }
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Draw(const CSkin &Skin)
+void CListView::Draw(const CGuiSkin &Skin)
 {
-	//int EdgeSize = m_pComponent->GetHeight(0);
+	//int EdgeSize = m_pElement->GetHeight(0);
 
-	//Skin.DrawTiledComponent(m_pComponent, 0, m_Position, m_Size);
+	//Skin.DrawTiledElement(m_pElement, 0, m_Position, m_Size);
 
 	//int w = m_Size.x - 2*EdgeSize;
 	//int h = m_Size.y - 2*EdgeSize;
 
-	//if (w > 0 && h > 0 && m_pComponent->GetNumParams() >= 3)
+	//if (w > 0 && h > 0 && m_pElement->GetNumParams() >= 3)
 	//{
 	//	int x = m_Position.x + EdgeSize;
 	//	int y = m_Position.y + EdgeSize;
 
-	//	NGraphics::SetColor(m_pComponent->GetParam(0), m_pComponent->GetParam(1), m_pComponent->GetParam(2));
+	//	NGraphics::SetColor(m_pElement->GetParam(0), m_pElement->GetParam(1), m_pElement->GetParam(2));
 	//	NGraphics::SetTextureRect(false);
 	//	NGraphics::QuickDrawRect(x, y, x+w, y+h); 
 	//	NGraphics::SetTextureRect(true);
@@ -73,7 +73,7 @@ void CListView::Draw(const CSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CListView::DrawText(const CSkin &Skin)
+void CListView::DrawText(const CGuiSkin &Skin)
 {
 	if (m_Items.IsEmpty())
 		return;
@@ -85,14 +85,14 @@ void CListView::DrawText(const CSkin &Skin)
 
 	NGraphics::SetColor(0, 0, 0);
 
-	for (int i = m_Scroll->GetCurValue(); i < m_Items.GetLength(); i++)
+	for (int i = m_Scroll->GetCurValue(); i < m_Items.GetSize(); i++)
 	{
 		if (i == m_SelectedItem)
 		{
 			NGraphics::SetColor(127, 177, 216);
-			NGraphics::SetTextureRect(false);
-			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
-			NGraphics::SetTextureRect(true);
+//			NGraphics::SetTextureRect(false);
+//			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
+//			NGraphics::SetTextureRect(true);
 
 			NGraphics::SetColor(0, 0, 0);
 			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
@@ -125,7 +125,7 @@ void CListView::SetSelectedItem(int SelectedItem)
 	else
 		m_SelectedItem = -1;
 
-	PostEvent(CGui::EVENT_CHANGE, m_SelectedItem);
+	PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -147,8 +147,8 @@ void CListView::AddItem(const CString &Item)
 {
 	m_Items.InsertLast(Item);
 
-	if (m_Items.GetLength() > m_MaxVisibleItems)
-		m_Scroll->SetMaxValue(m_Items.GetLength() - m_MaxVisibleItems);
+	if (m_Items.GetSize() > m_MaxVisibleItems)
+		m_Scroll->SetMaxValue(m_Items.GetSize() - m_MaxVisibleItems);
 	else
 		m_Scroll->SetMaxValue(0);
 }
@@ -159,8 +159,10 @@ void CListView::AddItem(const CString &Item)
 // ----------------------------------------------------------------
 void CListView::RemoveItem(int Index)
 {
-	if (m_Items.EraseByIndex(Index))
+	if (m_Items.IsValidIndex(Index))
 	{
+		m_Items.Erase(Index);
+
 		if (m_Items.IsEmpty())
 		{
 			m_Scroll->SetMaxValue(0);
@@ -168,15 +170,15 @@ void CListView::RemoveItem(int Index)
 		}
 		else
 		{
-			if (m_Items.GetLength() > m_MaxVisibleItems)
-				m_Scroll->SetMaxValue(m_Items.GetLength() - m_MaxVisibleItems);
+			if (m_Items.GetSize() > m_MaxVisibleItems)
+				m_Scroll->SetMaxValue(m_Items.GetSize() - m_MaxVisibleItems);
 			else
 				m_Scroll->SetMaxValue(0);
 
-			if (m_SelectedItem >= m_Items.GetLength())
+			if (m_SelectedItem >= m_Items.GetSize())
 			{
 				m_SelectedItem = 0;
-				PostEvent(CGui::EVENT_CHANGE, m_SelectedItem);
+				PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
 			}
 		}
 	}
@@ -200,10 +202,10 @@ void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 	{
 		int Item = (y - 2) / 13;
 
-		if (Item < m_Items.GetLength())
+		if (Item < m_Items.GetSize())
 		{
-			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGui::EVENT_MOUSE_CLICK, m_SelectedItem);
+			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
+			PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }
@@ -242,10 +244,10 @@ void CListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 	{
 		int Item = (y - 2) / 13;
 
-		if (Item < m_Items.GetLength())
+		if (Item < m_Items.GetSize())
 		{
-			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetLength() - 1);
-			PostEvent(CGui::EVENT_MOUSE_CLICK, m_SelectedItem);
+			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
+			PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }

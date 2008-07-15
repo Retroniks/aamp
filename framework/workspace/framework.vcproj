@@ -533,15 +533,79 @@
 				>
 			</File>
 			<File
-				RelativePath="..\math\vector2.h"
+				RelativePath="..\math\vec2.h"
 				>
 			</File>
 			<File
-				RelativePath="..\math\vector3.h"
+				RelativePath="..\math\vec3.h"
 				>
 			</File>
 			<File
-				RelativePath="..\math\vector4.h"
+				RelativePath="..\math\vec4.h"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="gui"
+			>
+			<File
+				RelativePath="..\gui\arrowbutton.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\button.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\components.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guielement.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guielement.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guirenderadapterbase.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guisystem.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guisystem.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\label.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\levelcontrol.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\listview.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\scrollbar.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\skin.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\skin.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\window.cpp"
 				>
 			</File>
 		</Filter>

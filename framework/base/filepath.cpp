@@ -4,7 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/string.h>
 #include "filepath.h"
+
+using namespace NFramework;
 
 // ----------------------------------------------------------------
 // Name:		CFilePath

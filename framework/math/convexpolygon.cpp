@@ -10,19 +10,6 @@
 #include "ray.h"
 
 using namespace NFramework;
-using namespace NFramework;
-
-namespace
-{
-	bool InsertUnique(TArray<vec3> &v, const vec3& e)
-	{
-		if (v.Find(e) != -1)
-			return false;
-
-		v.InsertLast(e);
-		return true;
-	}
-}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -231,5 +218,18 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 		}
 	}
 
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		InsertUnique
+// Description: None
+// ----------------------------------------------------------------
+bool CConvexPolygon::InsertUnique(TArray<vec3> &v, const vec3& e) const
+{
+	if (v.Find(e) != -1)
+		return false;
+
+	v.InsertLast(e);
 	return true;
 }

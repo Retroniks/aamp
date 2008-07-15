@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: vector4.h
+// File: vec4.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
-#include "vector3.h"
+#include "vec3.h"
 
 namespace NFramework
 {

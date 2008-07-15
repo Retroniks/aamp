@@ -24,12 +24,14 @@ namespace NFramework
 		CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c);
 		CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d);
 
-		bool	OverlapsPoint(const vec3 &Point) const;
+		bool			Clip(const CPlane &Plane);
+		bool			Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon);
+		bool			OverlapsPoint(const vec3 &Point) const;
 
-		bool	Clip(const CPlane &Plane);
-		bool	Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon);
+		TArray<vec3>	m_Vertices;
 
-		TArray<vec3> m_Vertices;
+	private:
+		bool			InsertUnique(TArray<vec3> &v, const vec3& e) const;
 	};
 
 }

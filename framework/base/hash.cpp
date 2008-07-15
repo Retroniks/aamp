@@ -34,8 +34,9 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 -------------------------------------------------------------------------------
 */
 
-#include "libc.h"
-#include "string.h"
+#include <framework/base/libc.h>
+#include <framework/base/string.h>
+#include <framework/base/staticstring.h>
 #include "hash.h"
 
 #if defined CPU_LITTLE_ENDIAN

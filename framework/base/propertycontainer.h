@@ -11,9 +11,9 @@
 #include <framework/base/hash.h>
 #include <framework/base/map.h>
 #include <framework/base/string.h>
-#include <framework/math/vector2.h>
-#include <framework/math/vector3.h>
-#include <framework/math/vector4.h>
+#include <framework/math/vec2.h>
+#include <framework/math/vec3.h>
+#include <framework/math/vec4.h>
 
 namespace NFramework
 {

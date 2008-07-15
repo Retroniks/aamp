@@ -8,7 +8,7 @@
 #define FRAMEWORK_MATH_QUATERNION
 
 #include <framework/base/libc.h>
-#include "vector3.h"
+#include "vec3.h"
 #include "mat4.h"
 
 namespace NFramework

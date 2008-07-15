@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/string.h>
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 #include "skin.h"
 
@@ -32,9 +32,9 @@ CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::Initialize(const CSkin &Skin)
+void CWindow::Initialize(const CGuiSkin &Skin)
 {
-	const CPropertyContainer &Container = Skin.GetComponentContainer("Window");
+	const CPropertyContainer &Container = Skin.GetElementContainer("Window");
 
 	vec4 FormRect;
 	vec2 BorderSize;
@@ -42,14 +42,14 @@ void CWindow::Initialize(const CSkin &Skin)
 	Container.GetValue("Form", FormRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_FormImage = CSkin::CImage(FormRect, BorderSize);
+	m_FormImage = CGuiSkin::CImage(FormRect, BorderSize);
 }
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::Draw(const CSkin &Skin)
+void CWindow::Draw(const CGuiSkin &Skin)
 {
 	m_FormImage.DrawTiled(m_Position, m_Size);
 }
@@ -58,7 +58,7 @@ void CWindow::Draw(const CSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::DrawText(const CSkin &Skin)
+void CWindow::DrawText(const CGuiSkin &Skin)
 {
 	Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
 }

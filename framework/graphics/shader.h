@@ -11,8 +11,8 @@
 #include <framework/base/array.h>
 #include <framework/base/string.h>
 #include <framework/base/staticstring.h>
-#include <framework/math/vector2.h>
-#include <framework/math/vector3.h>
+#include <framework/math/vec2.h>
+#include <framework/math/vec3.h>
 
 class mat3;
 class mat4;

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -34,9 +34,9 @@ CButton::CButton(const char *pText, int x, int y, int w)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Initialize(const CSkin &Skin)
+void CButton::Initialize(const CGuiSkin &Skin)
 {
-	const CPropertyContainer &Container = Skin.GetComponentContainer("Button");
+	const CPropertyContainer &Container = Skin.GetElementContainer("Button");
 
 	vec4 ButtonUpRect;
 	vec4 ButtonDownRect;
@@ -46,8 +46,8 @@ void CButton::Initialize(const CSkin &Skin)
 	Container.GetValue("ButtonDown", ButtonDownRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
-	m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
+	m_ButtonUpImage = CGuiSkin::CImage(ButtonUpRect, BorderSize);
+	m_ButtonDownImage = CGuiSkin::CImage(ButtonDownRect, BorderSize);
 
 	m_ButtonStatus = 0;
 	m_Size.y = m_ButtonUpImage.GetHeight();
@@ -57,7 +57,7 @@ void CButton::Initialize(const CSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Draw(const CSkin &Skin)
+void CButton::Draw(const CGuiSkin &Skin)
 {
 	if (m_ButtonStatus)
 		m_ButtonDownImage.DrawTiledH(m_Position, m_Size.x);
@@ -69,7 +69,7 @@ void CButton::Draw(const CSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CButton::DrawText(const CSkin &Skin)
+void CButton::DrawText(const CGuiSkin &Skin)
 {
 	NGraphics::SetColor(m_TextColor);
 

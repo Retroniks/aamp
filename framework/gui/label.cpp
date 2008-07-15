@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/graphics.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -24,7 +24,7 @@ CLabel::CLabel(const char *pText, int x, int y)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CLabel::DrawText(const CSkin &Skin)
+void CLabel::DrawText(const CGuiSkin &Skin)
 {
 	NGraphics::SetColor(m_TextColor);
 

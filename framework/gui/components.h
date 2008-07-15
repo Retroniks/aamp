@@ -7,23 +7,23 @@
 #ifndef FRAMEWORK_GUI_COMPONENTS
 #define FRAMEWORK_GUI_COMPONENTS
 
-#include "gui.h"
+#include "guisystem.h"
 
 namespace NFramework
 {
 	//
 	// Window
 	//
-	class CWindow : public CGui::CComponent
+	class CWindow : public CGuiElement
 	{
 	public:
 		CWindow();
 		CWindow(const char *pTitle, int x, int y, int w, int h);
 		virtual ~CWindow() { }
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
-		void			DrawText(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
+		void			DrawText(const CGuiSkin &);
 
 		void			SetMovable(bool b) { m_Movable = b; }
 		void			SetResizable(bool b) { m_Movable = b; }
@@ -45,18 +45,18 @@ namespace NFramework
 		
 		const char*		m_pTitle;
 
-		CSkin::CImage	m_FormImage;
+		CGuiSkin::CImage	m_FormImage;
 	};
 
 	//
 	// Label
 	//
-	class CLabel : public CGui::CComponent
+	class CLabel : public CGuiElement
 	{
 	public:
 		CLabel(const char *pText, int x, int y);
 
-		void			DrawText(const CSkin &);
+		void			DrawText(const CGuiSkin &);
 
 	protected:
 		const char*		m_pText;
@@ -65,16 +65,16 @@ namespace NFramework
 	//
 	// Button
 	//
-	class CButton : public CGui::CComponent
+	class CButton : public CGuiElement
 	{
 	public:
 		CButton();
 		CButton(const char *pText, int x, int y, int w);
 		virtual ~CButton() { }
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
-		void			DrawText(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
+		void			DrawText(const CGuiSkin &);
 
 	protected:
 		void			OnMouseDown(const ivec2 &, int);
@@ -85,8 +85,8 @@ namespace NFramework
 		uint8			m_ButtonStatus;
 		const char*		m_pText;
 
-		CSkin::CImage 	m_ButtonUpImage;
-		CSkin::CImage 	m_ButtonDownImage;
+		CGuiSkin::CImage 	m_ButtonUpImage;
+		CGuiSkin::CImage 	m_ButtonDownImage;
 	};
 
 	//
@@ -110,14 +110,14 @@ namespace NFramework
 	//
 	// Arrow Button
 	//
-	class CArrowButton : public CGui::CComponent
+	class CArrowButton : public CGuiElement
 	{
 	public:
 		CArrowButton();
 		CArrowButton(int x, int y);
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
 
 	private:
 		void			OnMouseDown(const ivec2 &, int);
@@ -131,15 +131,15 @@ namespace NFramework
 	//
 	// Level Control
 	//
-	class CLevelControl : public CGui::CComponent
+	class CLevelControl : public CGuiElement
 	{
 	public:
 		CLevelControl();
 		CLevelControl(const char *pText, int x, int y);
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
-		void			DrawText(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
+		void			DrawText(const CGuiSkin &);
 
 		void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
 		void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
@@ -162,7 +162,7 @@ namespace NFramework
 	//
 	// Scroll Bar
 	//
-	class CScrollBar : public CGui::CComponent
+	class CScrollBar : public CGuiElement
 	{
 	public:
 		CScrollBar();
@@ -188,8 +188,8 @@ namespace NFramework
 	public:
 		CHScrollBar(int x, int y, int w);
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
 
 	private:			
 		void			OnMouseDown(const ivec2 &, int);
@@ -209,8 +209,8 @@ namespace NFramework
 	public:
 		CVScrollBar(int x, int y, int h);
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
 
 	private:			
 		void			OnMouseDown(const ivec2 &, int);
@@ -225,7 +225,7 @@ namespace NFramework
 	//
 	// List View
 	//
-	class CListView : public CGui::CComponent
+	class CListView : public CGuiElement
 	{
 	public:
 		class IItemList
@@ -237,14 +237,14 @@ namespace NFramework
 
 		CListView(int x, int y, int w, int h);
 
-		void			Initialize(const CSkin &);
-		void			Draw(const CSkin &);
-		void			DrawText(const CSkin &);
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
+		void			DrawText(const CGuiSkin &);
 
 		void			Clear();
 		void			AddItem(const CString &Item);
 		void			RemoveItem(int Index);
-		int16			GetNumItems()												const	{ return m_Items.GetLength(); }
+		int16			GetNumItems()												const	{ return m_Items.GetSize(); }
 		const int16&	GetSelectedItem()											const	{ return m_SelectedItem; }
 		void			SetSelectedItem(int);
 
