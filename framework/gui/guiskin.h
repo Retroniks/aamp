@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: skin.h
+// File: guiskin.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI_SKIN
-#define FRAMEWORK_GUI_SKIN
+#ifndef FRAMEWORK_GUISKIN
+#define FRAMEWORK_GUISKIN
 
 #include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
@@ -15,6 +15,7 @@
 namespace NFramework
 {
 	class CInputStream;
+	class CGuiRenderAdapter;
 
 	//
 	// Skin
@@ -53,7 +54,7 @@ namespace NFramework
 		bool						Load(CInputStream &);
 		void						DrawMouseCursor(const ivec2 &);
 
-		void						PerpareToDraw()								const	{ m_Skin.Bind(0); }
+		void						PerpareToDraw()								const	{ m_Skin->Bind(0); }
 		void						PerpareToPrint()							const	{ m_Font.Bind(); }
 		bool						IsLoaded()									const	{ return m_Loaded; }
 		const CBitmapFont&			GetFont()									const	{ return m_Font; }
@@ -61,7 +62,7 @@ namespace NFramework
 
 	protected:
 		bool						m_Loaded;
-		CTexture					m_Skin;
+		CTextureSPtr				m_Skin;
 		CBitmapFont					m_Font;
 
 		CImage						m_MouseCursorImage;

@@ -5,10 +5,10 @@
 // ----------------------------------------------------------------
 
 #include <framework/input/inputkit.h>
-#include "guirenderadapterbase.h"
+#include "guirenderadapter.h"
 #include "guisystem.h"
 #include "components.h"
-#include "skin.h"
+#include "guiskin.h"
 
 using namespace NFramework;
 
@@ -20,6 +20,8 @@ CGuiSystem::CGuiSystem()
 {
 	m_Flags = 0;
 	m_pSkin = 0x0;
+	m_Enabled = false;
+	m_pRenderAdapter = 0x0;
 	m_pEventCallback = 0x0;
 }
 
@@ -36,13 +38,15 @@ CGuiSystem::~CGuiSystem()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapterBase &rRenderAdapter)
+bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 {
 	if (!rSkin.IsLoaded())
 		return false;
 
 	m_pSkin = &rSkin;
 	m_pRenderAdapter = &rRenderAdapter;
+	m_pRenderAdapter->SetSkin(m_pSkin);
+
 	m_MousePosition = ivec2(NGraphics::GetContext().GetWidth() / 2, NGraphics::GetContext().GetHeight() / 2);
 
 	Enable();
@@ -65,9 +69,11 @@ void NFramework::CGuiSystem::Finalize()
 // ----------------------------------------------------------------
 void NFramework::CGuiSystem::Enable()
 {
-	m_Enabled = true;
-
-	NInputKit::AddController(&m_Mouse);
+	if (!m_Enabled)
+	{
+		m_Enabled = true;
+		NInputKit::AddController(&m_Mouse);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -76,9 +82,11 @@ void NFramework::CGuiSystem::Enable()
 // ----------------------------------------------------------------
 void NFramework::CGuiSystem::Disable()
 {
-	m_Enabled = false;
-
-	NInputKit::RemoveController(&m_Mouse);
+	if (m_Enabled)
+	{
+		m_Enabled = false;
+		NInputKit::RemoveController(&m_Mouse);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -118,7 +126,7 @@ void CGuiSystem::UnlockElement()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSystem::Update()
+void CGuiSystem::Update(float dt)
 {
 	if (!m_Enabled)
 		return;
@@ -139,6 +147,9 @@ void CGuiSystem::Update()
 		m_MousePosition.x += m_MouseDelta.x;
 	if (!(m_Flags & FLAG_LOCK_MOUSE_Y))
 		m_MousePosition.y += m_MouseDelta.y;
+
+	// Draw
+	Draw();
 }
 
 // ----------------------------------------------------------------
@@ -234,7 +245,7 @@ void CGuiSystem::Draw()
 			m_Elements[i]->DrawHierarchy(*m_pSkin);
 
 	m_pSkin->PerpareToPrint();
-	m_pRenderAdapter->SetColorModulation(0, 0, 0);
+	m_pRenderAdapter->SetColorModulation(0.0f, 0.0f, 0.0f);
 
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 		if (m_Elements[i]->m_Visible)

@@ -7,7 +7,7 @@
 #include <framework/base/string.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "components.h"
-#include "skin.h"
+#include "guiskin.h"
 
 using namespace NFramework;
 
@@ -51,7 +51,7 @@ void CWindow::Initialize(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::Draw(const CGuiSkin &Skin)
 {
-	m_FormImage.DrawTiled(m_Position, m_Size);
+	//m_FormImage.DrawTiled(m_Position, m_Size);
 }
 
 // ----------------------------------------------------------------
@@ -60,7 +60,7 @@ void CWindow::Draw(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CWindow::DrawText(const CGuiSkin &Skin)
 {
-	Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
+	//Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
 }
 
 // ----------------------------------------------------------------

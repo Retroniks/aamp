@@ -1,14 +1,16 @@
 // ----------------------------------------------------------------
-// File: skin.cpp
+// File: guiskin.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/log.h>
+#include <framework/base/file.h>
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>
+#include <framework/base/resourcefactory.h>
 #include <framework/graphics/graphicsdevice.h>
-#include "skin.h"
+#include "guiskin.h"
 
 using namespace NFramework;
 
@@ -280,16 +282,11 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 	Container.GetValue("FontTexture", FontTexture);
 
 	// Create skin texture
-	m_Skin.SetTarget(CTexture::TARGET_TEXTURE_RECT);
-
-	if (!m_Skin.Create(SkinTexture))
-		return false;
-
-	m_Skin.SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	m_Skin = CResourceFactory::Create<CTexture>(CBufferedFileReader(SkinTexture));
 
 	// Create font
-	if (!m_Font.Load(FontTexture, 8, 11, 6, 2))
-		return false;
+//	if (!m_Font.Load(FontTexture, 8, 11, 6, 2))
+//		return false;
 
 	m_ComnponentsContainer = Container.GetContainer("Elements");
 	m_Loaded = true;

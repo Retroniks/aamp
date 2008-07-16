@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "guirenderadapterbase.h"
+#include "guirenderadapter.h"
 #include "guielement.h"
 #include "guisystem.h"
 
@@ -20,6 +20,7 @@ CGuiElement::CGuiElement()
 	m_Hot = false;
 	m_Visible = true;
 	m_pGuiSystem = 0x0;
+	m_pRenderAdapter = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -49,6 +50,7 @@ void CGuiElement::AddElement(const CGuiElementSPtr &Element)
 	if (m_pGuiSystem && Element)
 	{
 		Element->m_pGuiSystem = m_pGuiSystem;
+		Element->m_pRenderAdapter = m_pRenderAdapter;
 		Element->m_Parent = m_WeakThis;
 		Element->m_WeakThis = Element;
 		Element->Initialize(*m_pGuiSystem->GetSkin());

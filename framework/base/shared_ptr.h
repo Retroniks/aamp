@@ -229,8 +229,10 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TSharedPtr<T> Lock() const
 		{
-			Assert(!Expired());
-			return TSharedPtr<T>(*this);
+			if (Expired())
+				return TSharedPtr<T>();
+			else
+				return TSharedPtr<T>(*this);
 		}
 
 		// ----------------------------------------------------------------

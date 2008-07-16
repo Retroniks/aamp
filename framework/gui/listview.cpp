@@ -7,7 +7,7 @@
 #include <framework/base/string.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "components.h"
-#include "skin.h"
+#include "guiskin.h"
 
 using namespace NFramework;
 

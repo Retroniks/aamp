@@ -289,8 +289,12 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void SetSize(int Size)
 		{
+			Assert(Size > 0);
+
 			if (Size > m_Size)
 				InternalExpand(Size - m_Size);
+
+			m_Size = Size;
 		}
 
 		// ----------------------------------------------------------------

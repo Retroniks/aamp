@@ -51,12 +51,15 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::TSet<T>::Insert(const T &Elem)
 	{
-		if (!m_Array.IsEmpty())
+		if (m_Array.HasElements())
 		{
 			for (int i = 0; i < GetSize(); i++)
 			{
 				if (m_Array[i] > Elem)
+				{
 					m_Array.Insert(i, Elem);
+					return true;
+				}
 				else if (m_Array[i] == Elem)
 					return false;
 			}

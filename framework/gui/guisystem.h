@@ -10,12 +10,12 @@
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
 #include "guielement.h"
-#include "skin.h"
+#include "guiskin.h"
 
 namespace NFramework
 {
 	class CGuiSystem;
-	class CGuiRenderAdapterBase;
+	class CGuiRenderAdapter;
 
 	// Graphical User Interface
 	class CGuiSystem
@@ -50,12 +50,11 @@ namespace NFramework
 		CGuiSystem();
 		~CGuiSystem();
 
-		bool						Initialize(CGuiSkin &, CGuiRenderAdapterBase &);
+		bool						Initialize(CGuiSkin &, CGuiRenderAdapter &);
 		void						Finalize();
 		void						Enable();
 		void						Disable();
-		void						Update();
-		void						Draw();
+		void						Update(float dt);
 
 		void						AddElement(const CGuiElementSPtr &);
 		void						LockElement(const CGuiElementSPtr &);
@@ -66,18 +65,19 @@ namespace NFramework
 		void						SetFlag(int Flag, bool On);
 		void						SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
 		const ivec2&				GetMousePosition()													{ return m_MousePosition; }
-		CGuiSkin*						GetSkin()															{ return m_pSkin; }
+		CGuiSkin*					GetSkin()															{ return m_pSkin; }
 
 		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
 
 	private:
+		void						Draw();
 		bool						UpdateElement(const CGuiElementSPtr &);
 		void						UpdateLockedElement();
 
 		uint8						m_Flags;
 		bool						m_Enabled;
 
-		CGuiSkin*						m_pSkin;
+		CGuiSkin*					m_pSkin;
 		CGuiElementWPtr				m_LockedElement;
 		CGuiElementWPtr				m_FocusedElement;
 		CEventCallback*				m_pEventCallback;
@@ -86,7 +86,7 @@ namespace NFramework
 		ivec2						m_MousePosition;
 		TArray<CGuiElementSPtr>		m_Elements;
 
-		CGuiRenderAdapterBase*		m_pRenderAdapter;
+		CGuiRenderAdapter*		m_pRenderAdapter;
 
 		NInputKit::CMouseController	m_Mouse;
 	};

@@ -17,7 +17,7 @@ namespace NFramework
 	class CGuiSkin;
 	class CGuiSystem;
 	class CGuiElement;
-	class CGuiRenderAdapterBase;
+	class CGuiRenderAdapter;
 
 	typedef TWeakPtr<CGuiElement> CGuiElementWPtr;
 	typedef TSharedPtr<CGuiElement> CGuiElementSPtr;
@@ -63,7 +63,7 @@ namespace NFramework
 
 	protected:
 		CGuiSystem*				m_pGuiSystem;
-		CGuiRenderAdapterBase*	m_pRenderAdapter;
+		CGuiRenderAdapter*	m_pRenderAdapter;
 
 		bool					m_Hot;
 		bool					m_Visible;

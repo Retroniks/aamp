@@ -569,7 +569,15 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guirenderadapterbase.h"
+				RelativePath="..\gui\guirenderadapter.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiskin.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiskin.h"
 				>
 			</File>
 			<File
@@ -594,14 +602,6 @@
 			</File>
 			<File
 				RelativePath="..\gui\scrollbar.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\skin.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\skin.h"
 				>
 			</File>
 			<File
