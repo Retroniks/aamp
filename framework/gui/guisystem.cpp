@@ -18,7 +18,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CGuiSystem::CGuiSystem()
 {
-	m_Flags = 0;
+	m_Flags = FLAG_SHOW_CURSOR;
 	m_pSkin = 0x0;
 	m_Enabled = false;
 	m_pRenderAdapter = 0x0;
@@ -45,7 +45,6 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 
 	m_pSkin = &rSkin;
 	m_pRenderAdapter = &rRenderAdapter;
-	m_pRenderAdapter->SetSkin(m_pSkin);
 
 	m_MousePosition = ivec2(NGraphics::GetContext().GetWidth() / 2, NGraphics::GetContext().GetHeight() / 2);
 
@@ -72,7 +71,7 @@ void NFramework::CGuiSystem::Enable()
 	if (!m_Enabled)
 	{
 		m_Enabled = true;
-		NInputKit::AddController(&m_Mouse);
+		NInputKit::AddController(&m_MouseController);
 	}
 }
 
@@ -85,7 +84,7 @@ void NFramework::CGuiSystem::Disable()
 	if (m_Enabled)
 	{
 		m_Enabled = false;
-		NInputKit::RemoveController(&m_Mouse);
+		NInputKit::RemoveController(&m_MouseController);
 	}
 }
 
@@ -131,8 +130,8 @@ void CGuiSystem::Update(float dt)
 	if (!m_Enabled)
 		return;
 
-	m_MouseDelta.x = m_Mouse.GetMovementX();
-	m_MouseDelta.y = m_Mouse.GetMovementY();
+	m_MouseDelta.x = m_MouseController.GetMovementX();
+	m_MouseDelta.y = m_MouseController.GetMovementY();
 
 	if (m_LockedElement.Expired())
 	{
@@ -188,15 +187,15 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 		}
 
 		// Mouse Down
-		if (m_Mouse.IsButtonPressed(NInputKit::MB_LEFT))
+		if (m_MouseController.IsButtonPressed(NInputKit::MB_LEFT))
 			CurFocusedElement->OnMouseDown(m_MousePosition, 0);
-		else if (m_Mouse.IsButtonPressed(NInputKit::MB_RIGHT))
+		else if (m_MouseController.IsButtonPressed(NInputKit::MB_RIGHT))
 			CurFocusedElement->OnMouseDown(m_MousePosition, 1);
 
 		// Mouse Up
-		if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
+		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
 			CurFocusedElement->OnMouseUp(m_MousePosition, 0);
-		else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
+		else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
 			CurFocusedElement->OnMouseUp(m_MousePosition, 1);
 
 		// Mouse Move
@@ -215,16 +214,16 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 // ----------------------------------------------------------------
 void CGuiSystem::UpdateLockedElement()
 {
-	if (m_Mouse.HasMoved())
+	if (m_MouseController.HasMoved())
 	{
 		if (m_LockedElement)
 			m_LockedElement.Lock()->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
 	// Mouse Up
-	if (m_Mouse.IsButtonReleased(NInputKit::MB_LEFT))
+	if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 0);
-	else if (m_Mouse.IsButtonReleased(NInputKit::MB_RIGHT))
+	else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 1);
 }
 
@@ -237,28 +236,15 @@ void CGuiSystem::Draw()
 	if (!m_Enabled || m_pSkin == 0x0)
 		return;
 
-	m_pRenderAdapter->ResetColorModulation();
-	m_pSkin->PerpareToDraw();
+	m_pRenderAdapter->Reset();
 
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 		if (m_Elements[i]->m_Visible)
 			m_Elements[i]->DrawHierarchy(*m_pSkin);
 
-	m_pSkin->PerpareToPrint();
-	m_pRenderAdapter->SetColorModulation(0.0f, 0.0f, 0.0f);
-
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-		if (m_Elements[i]->m_Visible)
-			m_Elements[i]->DrawTextHierarchy(*m_pSkin);
-
-	m_pRenderAdapter->ResetColorModulation();
-
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-	{
-		m_pSkin->PerpareToDraw();
-		m_pSkin->DrawMouseCursor(m_MousePosition);
-	}
+		m_MouseCursorImage.Draw(m_pRenderAdapter, m_MousePosition);
 }
 
 // ----------------------------------------------------------------
@@ -277,17 +263,19 @@ bool CGuiElement::IsPointInside(const ivec2 &p) const
 // ----------------------------------------------------------------
 void CGuiSystem::SpawnMessageBox(const char *pText, const char *pCaption)
 {
-	int w = 300;
-	int h = 100;
+	int w = 450;
+	int h = 350;
 	int x = (NGraphics::GetContext().GetWidth() - w) / 2;
 	int y = (NGraphics::GetContext().GetHeight() - h) / 2;
 
-	CGuiElementSPtr Window(new CWindow(pCaption, x, y, w, h));
-	CGuiElementSPtr OkButton(new CButton("Cancel", w - 65, h - 30, 50));
-	CGuiElementSPtr CancelButton(new CButton("OK", w - 120, h - 30, 50));
-	CGuiElementSPtr TextLabel(new CLabel(pText, 20, 25));
+	CGuiElementSPtr Window(new CGuiWindow(pCaption, x, y, w, h));
+	CGuiElementSPtr OkButton(new CGuiButton("Cancel", w - 80, h - 45, 50));
+	CGuiElementSPtr CancelButton(new CGuiButton("OK", w - 135, h - 45, 50));
+	CGuiElementSPtr TextLabel(new CGuiLabel(pText, 20, 25));
+	CGuiElementSPtr Image(new CGuiImage);
 
 	AddElement(Window);
+	Window->AddElement(Image);
 	Window->AddElement(OkButton);
 	Window->AddElement(CancelButton);
 	Window->AddElement(TextLabel);

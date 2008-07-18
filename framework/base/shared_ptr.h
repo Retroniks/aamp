@@ -160,7 +160,10 @@ namespace NFramework
 		T* 			Get()									const 	{ return m_pPtr; }
 		T&			operator * ()							const	{ return *m_pPtr; }
 		T* 			operator -> ()							const 	{ return m_pPtr; }
-		bool 		operator < (const TSharedPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
+		bool 		operator <  (const TWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
+		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr; }
+		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr; }
+		bool 		operator <  (const TSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
 		operator	bool ()									const	{ return m_pPtr != 0x0; }
@@ -267,9 +270,11 @@ namespace NFramework
 			return *this;
 		}
 
+		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr; }
+		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr; }
 		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
 		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-		operator	bool ()									const	{ return !Expired() && m_pPtr != 0x0; }
+		operator	bool ()									const	{ return m_pPtr != 0x0 && !Expired(); }
 
 	private:
 		T* m_pPtr;

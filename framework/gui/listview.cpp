@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/string.h>
-#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 #include "guiskin.h"
 
@@ -15,7 +14,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CListView::CListView(int x, int y, int w, int h)
+CGuiListView::CGuiListView(int x, int y, int w, int h)
 {
 	m_Position.x	= x;
 	m_Position.y	= y;
@@ -32,7 +31,7 @@ CListView::CListView(int x, int y, int w, int h)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Initialize(const CGuiSkin &Skin)
+void CGuiListView::Initialize(const CGuiSkin &Skin)
 {
 	//m_Scroll = TSharedPtr<CVScrollBar>(new CVScrollBar(0, 0, m_Size.y - 4));
 	//m_pElement = Skin.GetElement("textbox");
@@ -47,7 +46,7 @@ void CListView::Initialize(const CGuiSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Draw(const CGuiSkin &Skin)
+void CGuiListView::Draw(const CGuiSkin &Skin)
 {
 	//int EdgeSize = m_pElement->GetHeight(0);
 
@@ -73,7 +72,7 @@ void CListView::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CListView::DrawText(const CGuiSkin &Skin)
+void CGuiListView::DrawText(const CGuiSkin &Skin)
 {
 	if (m_Items.IsEmpty())
 		return;
@@ -81,20 +80,20 @@ void CListView::DrawText(const CGuiSkin &Skin)
 	int x = m_Position.x + 4;
 	int y = m_Position.y + 4;
 
-	NGraphics::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
+//	NGraphics::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
 
-	NGraphics::SetColor(0, 0, 0);
+//	NGraphics::SetColor(0, 0, 0);
 
 	for (int i = m_Scroll->GetCurValue(); i < m_Items.GetSize(); i++)
 	{
 		if (i == m_SelectedItem)
 		{
-			NGraphics::SetColor(127, 177, 216);
+//			NGraphics::SetColor(127, 177, 216);
 //			NGraphics::SetTextureRect(false);
 //			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
 //			NGraphics::SetTextureRect(true);
 
-			NGraphics::SetColor(0, 0, 0);
+//			NGraphics::SetColor(0, 0, 0);
 			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
 		}
 		else
@@ -106,14 +105,14 @@ void CListView::DrawText(const CGuiSkin &Skin)
 			break;
 	}
 
-	NGraphics::DisableScissorTest();
+//	NGraphics::DisableScissorTest();
 }
 
 // ----------------------------------------------------------------
 // Name:		SetSelectedItem
 // Description: None
 // ----------------------------------------------------------------
-void CListView::SetSelectedItem(int SelectedItem)
+void CGuiListView::SetSelectedItem(int SelectedItem)
 {
 	if (!m_Items.IsEmpty())
 	{
@@ -132,7 +131,7 @@ void CListView::SetSelectedItem(int SelectedItem)
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void CListView::Clear()
+void CGuiListView::Clear()
 {
 	m_Items.Clear();
 	m_Scroll->SetMaxValue(0);
@@ -143,7 +142,7 @@ void CListView::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void CListView::AddItem(const CString &Item)
+void CGuiListView::AddItem(const CString &Item)
 {
 	m_Items.InsertLast(Item);
 
@@ -157,7 +156,7 @@ void CListView::AddItem(const CString &Item)
 // Name:		RemoveItem
 // Description: None
 // ----------------------------------------------------------------
-void CListView::RemoveItem(int Index)
+void CGuiListView::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
@@ -188,7 +187,7 @@ void CListView::RemoveItem(int Index)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -214,7 +213,7 @@ void CListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CListView::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiListView::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_ButtonStatus = 0;
 }
@@ -223,7 +222,7 @@ void CListView::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CListView::OnMouseLeave()
+void CGuiListView::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 }
@@ -232,7 +231,7 @@ void CListView::OnMouseLeave()
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus == 0)
 		return;

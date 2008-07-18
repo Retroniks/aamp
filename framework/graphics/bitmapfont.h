@@ -24,12 +24,13 @@ namespace NFramework
 		~CBitmapFont();
 
 		void			Clear();
-		bool			Load(const CString &Filename, int CharWidth, int CharHeight, int Spacing, int YOffset = 0);
+		bool			Load(const CString &Filename);
 
 		void			Bind()														const;
 		void			Print(int, int, const CString &)							const;
 		void			Print(int, int, const char *, ...)							const;
 
+		int				GetStringWidth(const char *)								const;
 		int				GetStringWidth(const CString &)								const;
 		int				GetCharWidth()												const	{ return m_CharWidth; }
 		int				GetCharHeight()												const	{ return m_CharHeight; }
@@ -42,7 +43,7 @@ namespace NFramework
 		int				m_CharHeight;
 		int				m_Spacing;
 
-		CTexture		m_FontSet;
+		CTextureSPtr	m_FontSet;
 		uint32			m_FontList;
 	};
 

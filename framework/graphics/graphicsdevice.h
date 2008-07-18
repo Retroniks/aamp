@@ -178,6 +178,13 @@ namespace NFramework
 			BLENDFUNC_SRC_ALPHA_SATURATE			= 0x0308,
 		};
 
+		// Data type
+		enum EType
+		{
+			TYPE_INT								= 0x1404,
+			TYPE_FLOAT								= 0x1406
+		};
+
 		class CContext
 		{
 		public:
@@ -244,11 +251,11 @@ namespace NFramework
 		int			GetVertexAttributeHandle(const char *pName);
 		void		EnableVertexAttribArray(int Id);
 		void		DisableVertexAttribArray(int Id);
-		void		SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride = 0);
+		void		SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride = 0, EType Type = TYPE_FLOAT);
 
 		// Vertex Arrays
-		void		DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const void *pVertexArray, int Stride = 0);
-		void		DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, const void *pVertexArray, int Stride = 0);
+		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EType Type = TYPE_FLOAT);
+		void		DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride = 0, EType Type = TYPE_FLOAT);
 
 		// Matrices
 		void		LoadModelViewMatrix(const mat4 &);
@@ -273,21 +280,13 @@ namespace NFramework
 		void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
 		void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
 		void		QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-		void		QuickLoadOrthoProjection();
+		void		QuickLoadOrthoProjection(fp32 near = -1, fp32 far = 1);
 		void		QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 		void		QuickLoadPickMatrix(int x, int y, int w, int h);
 
 		// States
 		void		SetClearColor(fp32, fp32, fp32, fp32);
 		void		SetColorWrite(bool);
-
-		void		SetColor(const vec3 &);
-		void		SetColor(const ivec3 &);
-		void		SetColor(const ubvec3 &);
-		void		SetColor(fp32, fp32, fp32);
-		void		SetColor(fp32, fp32, fp32, fp32);
-		void		SetColor(int, int, int);
-		void		SetColor(int, int, int, int);
 
 		void		SetAlphaTest(bool);
 		void		SetAlphaFunc(EAlphaFunc, fp32 Ref);

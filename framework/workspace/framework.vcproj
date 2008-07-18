@@ -589,6 +589,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\image.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\label.cpp"
 				>
 			</File>

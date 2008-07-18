@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/graphicsdevice.h>
+#include "guirenderadapter.h"
 #include "components.h"
 
 using namespace NFramework;
@@ -13,7 +13,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CButton::CButton()
+CGuiButton::CGuiButton()
 {
 	m_Size.x = 92;
 }
@@ -22,7 +22,7 @@ CButton::CButton()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CButton::CButton(const char *pText, int x, int y, int w)
+CGuiButton::CGuiButton(const char *pText, int x, int y, int w)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -34,7 +34,7 @@ CButton::CButton(const char *pText, int x, int y, int w)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Initialize(const CGuiSkin &Skin)
+void CGuiButton::Initialize(const CGuiSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetElementContainer("Button");
 
@@ -57,36 +57,36 @@ void CButton::Initialize(const CGuiSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CButton::Draw(const CGuiSkin &Skin)
+void CGuiButton::Draw(const CGuiSkin &Skin)
 {
 	if (m_ButtonStatus)
-		m_ButtonDownImage.DrawTiledH(m_Position, m_Size.x);
+		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 	else
-		m_ButtonUpImage.DrawTiledH(m_Position, m_Size.x);
+		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CButton::DrawText(const CGuiSkin &Skin)
+void CGuiButton::DrawText(const CGuiSkin &Skin)
 {
-	NGraphics::SetColor(m_TextColor);
+	const CBitmapFont &Font = Skin.GetFont();
 
-	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
-	int ty = m_Position.y + m_Size.y / 2 - Skin.GetFont().GetCharHeight() / 2 - 1;
+	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_pText) / 2;
+	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2 - 1;
 
 	if (m_ButtonStatus)
-		Skin.GetFont().Print(tx+1, ty+1, m_pText);
+		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_pText);
 	else
-		Skin.GetFont().Print(tx, ty, m_pText);
+		m_pRenderAdapter->DrawText(Font, tx, ty, m_pText);
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == 0)
 		m_ButtonStatus = 1;
@@ -96,7 +96,7 @@ void CButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -111,7 +111,7 @@ void CButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CButton::OnMouseEnter()
+void CGuiButton::OnMouseEnter()
 {
 }
 
@@ -119,7 +119,7 @@ void CButton::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CButton::OnMouseLeave()
+void CGuiButton::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 }
@@ -130,7 +130,7 @@ void CButton::OnMouseLeave()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSwitchButton::CSwitchButton()
+CGuiSwitchButton::CGuiSwitchButton()
 {
 }
 
@@ -138,7 +138,7 @@ CSwitchButton::CSwitchButton()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSwitchButton::CSwitchButton(const char *pText, int x, int y, int w) : CButton(pText, x, y, w)
+CGuiSwitchButton::CGuiSwitchButton(const char *pText, int x, int y, int w) : CGuiButton(pText, x, y, w)
 {
 }
 
@@ -146,7 +146,7 @@ CSwitchButton::CSwitchButton(const char *pText, int x, int y, int w) : CButton(p
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == 0)
 	{
@@ -159,7 +159,7 @@ void CSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 }
 
@@ -167,7 +167,7 @@ void CSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseEnter()
+void CGuiSwitchButton::OnMouseEnter()
 {
 }
 
@@ -175,6 +175,6 @@ void CSwitchButton::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseLeave()
+void CGuiSwitchButton::OnMouseLeave()
 {
 }

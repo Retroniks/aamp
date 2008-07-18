@@ -14,12 +14,12 @@ namespace NFramework
 	//
 	// Window
 	//
-	class CWindow : public CGuiElement
+	class CGuiWindow : public CGuiElement
 	{
 	public:
-		CWindow();
-		CWindow(const char *pTitle, int x, int y, int w, int h);
-		virtual ~CWindow() { }
+		CGuiWindow();
+		CGuiWindow(const char *pTitle, int x, int y, int w, int h);
+		virtual ~CGuiWindow() { }
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -51,10 +51,10 @@ namespace NFramework
 	//
 	// Label
 	//
-	class CLabel : public CGuiElement
+	class CGuiLabel : public CGuiElement
 	{
 	public:
-		CLabel(const char *pText, int x, int y);
+		CGuiLabel(const char *pText, int x, int y);
 
 		void			DrawText(const CGuiSkin &);
 
@@ -65,12 +65,12 @@ namespace NFramework
 	//
 	// Button
 	//
-	class CButton : public CGuiElement
+	class CGuiButton : public CGuiElement
 	{
 	public:
-		CButton();
-		CButton(const char *pText, int x, int y, int w);
-		virtual ~CButton() { }
+		CGuiButton();
+		CGuiButton(const char *pText, int x, int y, int w);
+		virtual ~CGuiButton() { }
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -92,11 +92,11 @@ namespace NFramework
 	//
 	// Switch Button
 	//
-	class CSwitchButton : public CButton
+	class CGuiSwitchButton : public CGuiButton
 	{
 	public:
-		CSwitchButton();
-		CSwitchButton(const char *pText, int x, int y, int w);
+		CGuiSwitchButton();
+		CGuiSwitchButton(const char *pText, int x, int y, int w);
 
 		void			SetButtonState(int State) { m_ButtonStatus = State; }
 
@@ -110,11 +110,11 @@ namespace NFramework
 	//
 	// Arrow Button
 	//
-	class CArrowButton : public CGuiElement
+	class CGuiArrowButton : public CGuiElement
 	{
 	public:
-		CArrowButton();
-		CArrowButton(int x, int y);
+		CGuiArrowButton();
+		CGuiArrowButton(int x, int y);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -131,11 +131,11 @@ namespace NFramework
 	//
 	// Level Control
 	//
-	class CLevelControl : public CGuiElement
+	class CGuiLevelControl : public CGuiElement
 	{
 	public:
-		CLevelControl();
-		CLevelControl(const char *pText, int x, int y);
+		CGuiLevelControl();
+		CGuiLevelControl(const char *pText, int x, int y);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -162,11 +162,11 @@ namespace NFramework
 	//
 	// Scroll Bar
 	//
-	class CScrollBar : public CGuiElement
+	class CGuiScrollBar : public CGuiElement
 	{
 	public:
-		CScrollBar();
-		virtual ~CScrollBar() { }
+		CGuiScrollBar();
+		virtual ~CGuiScrollBar() { }
 
 		void			SetMaxValue(int16 MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
 		void			SetCurValue(int16 CurValue)												{ m_CurValue = CurValue; }
@@ -183,10 +183,10 @@ namespace NFramework
 	//
 	// Horizontal Scroll Bar
 	//
-	class CHScrollBar : public CScrollBar
+	class CGuiHorizontalScrollBar : public CGuiScrollBar
 	{
 	public:
-		CHScrollBar(int x, int y, int w);
+		CGuiHorizontalScrollBar(int x, int y, int w);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -204,10 +204,10 @@ namespace NFramework
 	//
 	// Vertical Scroll Bar
 	//
-	class CVScrollBar : public CScrollBar
+	class CGuiVertcalScrollBar : public CGuiScrollBar
 	{
 	public:
-		CVScrollBar(int x, int y, int h);
+		CGuiVertcalScrollBar(int x, int y, int h);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -225,17 +225,10 @@ namespace NFramework
 	//
 	// List View
 	//
-	class CListView : public CGuiElement
+	class CGuiListView : public CGuiElement
 	{
 	public:
-		class IItemList
-		{
-		public:
-			virtual int32 Length() pure;
-			virtual TArray<CString> CollectItemStrings() pure;
-		};
-
-		CListView(int x, int y, int w, int h);
+		CGuiListView(int x, int y, int w, int h);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -260,7 +253,22 @@ namespace NFramework
 		int16			m_MaxVisibleItems;
 
 		TArray<CString> m_Items;
-		TSharedPtr<CVScrollBar>	m_Scroll;
+		TSharedPtr<CGuiVertcalScrollBar> m_Scroll;
+	};
+
+	//
+	// Image
+	//
+	class CGuiImage : public CGuiElement
+	{
+	public:
+		void			Initialize(const CGuiSkin &);
+		void			Draw(const CGuiSkin &);
+
+		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
+
+	private:
+		CTextureSPtr	m_Image;
 	};
 }
 

@@ -63,32 +63,37 @@ namespace NFramework
 		void						SpawnMessageBox(const char *pText, const char *pCaption);
 
 		void						SetFlag(int Flag, bool On);
-		void						SetEventCallback(CEventCallback *pCallback)							{ m_pEventCallback = pCallback; }
-		const ivec2&				GetMousePosition()													{ return m_MousePosition; }
-		CGuiSkin*					GetSkin()															{ return m_pSkin; }
-
+		void						SetEventCallback(CEventCallback *pCallback)						{ m_pEventCallback = pCallback; }
+		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
+		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
+		CGuiSkin*					GetSkin()														{ return m_pSkin; }
 
 	private:
 		void						Draw();
 		bool						UpdateElement(const CGuiElementSPtr &);
 		void						UpdateLockedElement();
 
-		uint8						m_Flags;
+	private:
+		int							m_Flags;
 		bool						m_Enabled;
 
 		CGuiSkin*					m_pSkin;
-		CGuiElementWPtr				m_LockedElement;
-		CGuiElementWPtr				m_FocusedElement;
 		CEventCallback*				m_pEventCallback;
 
+		// Elements
+		TArray<CGuiElementSPtr>		m_Elements;
+		CGuiElementWPtr				m_LockedElement;
+		CGuiElementWPtr				m_FocusedElement;
+
+		// Rendering
+		CGuiRenderAdapter*			m_pRenderAdapter;
+
+		// Mouse handling
 		ivec2						m_MouseDelta;
 		ivec2						m_MousePosition;
-		TArray<CGuiElementSPtr>		m_Elements;
-
-		CGuiRenderAdapter*		m_pRenderAdapter;
-
-		NInputKit::CMouseController	m_Mouse;
+		CGuiSkin::CImage			m_MouseCursorImage;
+		NInputKit::CMouseController	m_MouseController;
 	};
 }
 

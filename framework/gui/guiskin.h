@@ -30,13 +30,13 @@ namespace NFramework
 			CImage(const vec4 &Rect);
 			CImage(const vec4 &Rect, const vec2 &BorderSize);
 
-			void					Draw(int x, int y) const;
-			void					Draw(const ivec2 &Position) const;
-			void					DrawTiled(const ivec2 &Position, const ivec2 &Size) const;
-			void					DrawTiledH(int x, int y, int Width) const;
-			void					DrawTiledV(int x, int u, int Height) const;
-			void					DrawTiledH(const ivec2 &Position, int Width) const;
-			void					DrawTiledV(const ivec2 &Position, int Height) const;
+			void					Draw(CGuiRenderAdapter *, int x, int y) const;
+			void					Draw(CGuiRenderAdapter *, const ivec2 &Position) const;
+			void					DrawTiled(CGuiRenderAdapter *, const ivec2 &Position, const ivec2 &Size) const;
+			void					DrawTiledH(CGuiRenderAdapter *, int x, int y, int Width) const;
+			void					DrawTiledV(CGuiRenderAdapter *, int x, int u, int Height) const;
+			void					DrawTiledH(CGuiRenderAdapter *, const ivec2 &Position, int Width) const;
+			void					DrawTiledV(CGuiRenderAdapter *, const ivec2 &Position, int Height) const;
 
 			int						GetWidth()		const	{ return u1-u0; }
 			int						GetHeight()		const	{ return v1-v0; }
@@ -52,21 +52,17 @@ namespace NFramework
 		~CGuiSkin();
 
 		bool						Load(CInputStream &);
-		void						DrawMouseCursor(const ivec2 &);
 
-		void						PerpareToDraw()								const	{ m_Skin->Bind(0); }
-		void						PerpareToPrint()							const	{ m_Font.Bind(); }
 		bool						IsLoaded()									const	{ return m_Loaded; }
+		const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 		const CBitmapFont&			GetFont()									const	{ return m_Font; }
-		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_ComnponentsContainer.GetContainer(pName); }
+		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 
 	protected:
 		bool						m_Loaded;
-		CTextureSPtr				m_Skin;
 		CBitmapFont					m_Font;
-
-		CImage						m_MouseCursorImage;
-		CPropertyContainer			m_ComnponentsContainer;
+		CTextureSPtr				m_Texture;
+		CPropertyContainer			m_Container;
 	};
 }
 

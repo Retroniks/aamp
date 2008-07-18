@@ -15,7 +15,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
+CGuiWindow::CGuiWindow(const char *pTitle, int x, int y, int w, int h)
 {
 	m_pTitle		= pTitle;
 	m_Position.x	= x;
@@ -32,7 +32,7 @@ CWindow::CWindow(const char *pTitle, int x, int y, int w, int h)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::Initialize(const CGuiSkin &Skin)
+void CGuiWindow::Initialize(const CGuiSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetElementContainer("Window");
 
@@ -42,6 +42,7 @@ void CWindow::Initialize(const CGuiSkin &Skin)
 	Container.GetValue("Form", FormRect);
 	Container.GetValue("BorderSize", BorderSize);
 
+	m_Margin = ivec2((int)BorderSize.x, (int)BorderSize.y);
 	m_FormImage = CGuiSkin::CImage(FormRect, BorderSize);
 }
 
@@ -49,16 +50,16 @@ void CWindow::Initialize(const CGuiSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::Draw(const CGuiSkin &Skin)
+void CGuiWindow::Draw(const CGuiSkin &Skin)
 {
-	//m_FormImage.DrawTiled(m_Position, m_Size);
+	m_FormImage.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::DrawText(const CGuiSkin &Skin)
+void CGuiWindow::DrawText(const CGuiSkin &Skin)
 {
 	//Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
 }
@@ -67,7 +68,7 @@ void CWindow::DrawText(const CGuiSkin &Skin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (m_Movable && Button == 0)
 		m_CanMove = true;
@@ -77,7 +78,7 @@ void CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_CanMove = false;
 }
@@ -86,7 +87,7 @@ void CWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_CanMove)
 		m_Position += MouseDelta;

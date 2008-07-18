@@ -9,7 +9,6 @@
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/resourcefactory.h>
-#include <framework/graphics/graphicsdevice.h>
 #include "guiskin.h"
 
 using namespace NFramework;
@@ -53,16 +52,16 @@ NFramework::CGuiSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize) :
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::Draw(int x, int y) const
+void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, int x, int y) const
 {
-	Draw(ivec2(x, y));
+	Draw(pRenderAdapter, ivec2(x, y));
 }
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::Draw(const ivec2 &Position) const
+void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position) const
 {
 	if (!m_Valid)
 		return;
@@ -70,23 +69,23 @@ void NFramework::CGuiSkin::CImage::Draw(const ivec2 &Position) const
 	int w = GetWidth();
 	int h = GetHeight();
 
-//	NGraphics::QuickDrawRect(Position.x, Position.y, Position.x + w, Position.y + h, u0, v0, u1, v1);
+	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x + w, Position.y + h, u0, v0, u1, v1);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledH(int x, int y, int w) const
+void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter, int x, int y, int w) const
 {
-	DrawTiledH(ivec2(x, y), w);
+	DrawTiledH(pRenderAdapter, ivec2(x, y), w);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledH(const ivec2 &Position, int w) const
+void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int w) const
 {
 	if (!m_Valid)
 		return;
@@ -99,8 +98,8 @@ void NFramework::CGuiSkin::CImage::DrawTiledH(const ivec2 &Position, int w) cons
 	// Start and end parts
 	if (cw)
 	{
-//		NGraphics::QuickDrawRect(x, y, x + cw, y + h, u0, v0, u0 + cw, v1);
-//		NGraphics::QuickDrawRect(x + w - cw, y, x + w, y + h, u1 - cw, v0, u1, v1);
+		pRenderAdapter->DrawRect(x, y, x + cw, y + h, u0, v0, u0 + cw, v1);
+		pRenderAdapter->DrawRect(x + w - cw, y, x + w, y + h, u1 - cw, v0, u1, v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
@@ -111,7 +110,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledH(const ivec2 &Position, int w) cons
 	{
 		int BlockSize = Min(16, Left);
 
-//		NGraphics::QuickDrawRect(Start, y, Start + BlockSize, y + h, u0 + cw, v0, u0 + cw + BlockSize, v1);
+		pRenderAdapter->DrawRect(Start, y, Start + BlockSize, y + h, u0 + cw, v0, u0 + cw + BlockSize, v1);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -122,16 +121,16 @@ void NFramework::CGuiSkin::CImage::DrawTiledH(const ivec2 &Position, int w) cons
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledV(int x, int y, int h) const
+void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter, int x, int y, int h) const
 {
-	DrawTiledV(ivec2(x, y), h);
+	DrawTiledV(pRenderAdapter, ivec2(x, y), h);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledV(const ivec2 &Position, int h) const
+void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int h) const
 {
 	if (!m_Valid)
 		return;
@@ -144,8 +143,8 @@ void NFramework::CGuiSkin::CImage::DrawTiledV(const ivec2 &Position, int h) cons
 	// Start and end parts
 	if (ch)
 	{
-//		NGraphics::QuickDrawRect(x, y, x + w, y + ch, u0, v0, u1, v0 + ch);
-//		NGraphics::QuickDrawRect(x, y + h - ch, x + w, y + h, u0, v1 - ch, u1, v1);
+		pRenderAdapter->DrawRect(x, y, x + w, y + ch, u0, v0, u1, v0 + ch);
+		pRenderAdapter->DrawRect(x, y + h - ch, x + w, y + h, u0, v1 - ch, u1, v1);
 	}
 
 	// Draw the middle as parts of max 16 pixel wide blocks
@@ -156,7 +155,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledV(const ivec2 &Position, int h) cons
 	{
 		int BlockSize = Min(16, Left);
 
-//		NGraphics::QuickDrawRect(x, Start, x + w, Start + BlockSize, u0, v0 + ch, u1, v0 + ch + BlockSize);
+		pRenderAdapter->DrawRect(x, Start, x + w, Start + BlockSize, u0, v0 + ch, u1, v0 + ch + BlockSize);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -167,7 +166,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledV(const ivec2 &Position, int h) cons
 // Name:		DrawTiled
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 &Size) const
+void NFramework::CGuiSkin::CImage::DrawTiled(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size) const
 {
 	if (!m_Valid)
 		return;
@@ -182,11 +181,11 @@ void NFramework::CGuiSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 
 	// Start and end parts
 	if (cw && ch)
 	{
-//		NGraphics::QuickDrawRect(x, y, x + cw, y + ch, u0, v0, u0 + cw, v0 + ch);
-//		NGraphics::QuickDrawRect(x + w - cw, y, x + w, y + ch, u1 - cw, v0, u1, v0 + ch);
+		pRenderAdapter->DrawRect(x, y, x + cw, y + ch, u0, v0, u0 + cw, v0 + ch);
+		pRenderAdapter->DrawRect(x + w - cw, y, x + w, y + ch, u1 - cw, v0, u1, v0 + ch);
 
-//		NGraphics::QuickDrawRect(x, y + h - ch, x + cw, y + h, u0, v1 - ch, u0 + cw, v1);
-//		NGraphics::QuickDrawRect(x + w - cw, y + h - ch, x + w, y + h, u1 - cw, v1 - ch, u1, v1);
+		pRenderAdapter->DrawRect(x, y + h - ch, x + cw, y + h, u0, v1 - ch, u0 + cw, v1);
+		pRenderAdapter->DrawRect(x + w - cw, y + h - ch, x + w, y + h, u1 - cw, v1 - ch, u1, v1);
 	}
 
 	// Horizontal tile
@@ -199,8 +198,8 @@ void NFramework::CGuiSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-//			NGraphics::QuickDrawRect(Start, y, Start + BlockSize, y + ch, u0 + cw, v0, u0 + cw + BlockSize, v0 + ch);
-//			NGraphics::QuickDrawRect(Start, y + h - ch, Start + BlockSize, y + h, u0 + cw, v1 - ch, u0 + cw + BlockSize, v1);
+			pRenderAdapter->DrawRect(Start, y, Start + BlockSize, y + ch, u0 + cw, v0, u0 + cw + BlockSize, v0 + ch);
+			pRenderAdapter->DrawRect(Start, y + h - ch, Start + BlockSize, y + h, u0 + cw, v1 - ch, u0 + cw + BlockSize, v1);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -217,8 +216,8 @@ void NFramework::CGuiSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-//			NGraphics::QuickDrawRect(x, Start, x + cw, Start + BlockSize, u0, v0 + ch, u0 + cw, v0 + ch + BlockSize);
-//			NGraphics::QuickDrawRect(x + w - cw, Start, x + w, Start + BlockSize, u1 - cw, v0 + ch, u1, v0 + ch + BlockSize);
+			pRenderAdapter->DrawRect(x, Start, x + cw, Start + BlockSize, u0, v0 + ch, u0 + cw, v0 + ch + BlockSize);
+			pRenderAdapter->DrawRect(x + w - cw, Start, x + w, Start + BlockSize, u1 - cw, v0 + ch, u1, v0 + ch + BlockSize);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -227,7 +226,7 @@ void NFramework::CGuiSkin::CImage::DrawTiled(const ivec2 &Position, const ivec2 
 
 	// Central part
 	{
-//		NGraphics::QuickDrawRect(x + cw, y + ch, x + w - cw, y + h - ch, u0 + cw, v0 + ch, u1 - cw, v1 - ch);
+		pRenderAdapter->DrawRect(x + cw, y + ch, x + w - cw, y + h - ch, u0 + cw, v0 + ch, u1 - cw, v1 - ch);
 	}
 }
 
@@ -275,35 +274,21 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 	if (!File.ReadText(Stream, Container))
 		return false;
 
-	CString SkinTexture;
-	CString FontTexture;
+	CString FontFilename;
+	CString TextureFilename;
 
-	Container.GetValue("SkinTexture", SkinTexture);
-	Container.GetValue("FontTexture", FontTexture);
+	Container.GetValue("Font", FontFilename);
+	Container.GetValue("Texture", TextureFilename);
 
 	// Create skin texture
-	m_Skin = CResourceFactory::Create<CTexture>(CBufferedFileReader(SkinTexture));
+	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
 
 	// Create font
-//	if (!m_Font.Load(FontTexture, 8, 11, 6, 2))
-//		return false;
+	if (!m_Font.Load(FontFilename))
+		return false;
 
-	m_ComnponentsContainer = Container.GetContainer("Elements");
+	m_Container = Container.GetContainer("Elements");
 	m_Loaded = true;
 
-	// Load required components
-	vec4 MouseCursorRect;
-	m_ComnponentsContainer.GetValue("MouseCursor", MouseCursorRect);
-	m_MouseCursorImage = CImage(MouseCursorRect);
-
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		DrawMouseCursor
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiSkin::DrawMouseCursor(const ivec2 &Position)
-{
-	m_MouseCursorImage.Draw(Position);
 }

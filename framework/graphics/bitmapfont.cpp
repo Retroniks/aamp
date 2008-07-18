@@ -5,6 +5,10 @@
 // ----------------------------------------------------------------
 
 #include <glew/glew.h>
+#include <framework/base/file.h>
+#include <framework/base/propertyfile.h>
+#include <framework/base/propertycontainer.h>
+#include <framework/base/resourcefactory.h>
 #include <framework/graphics/graphicsdevice.h>
 #include <framework/graphics/texture.h>
 #include "bitmapfont.h"
@@ -34,32 +38,39 @@ CBitmapFont::~CBitmapFont()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool CBitmapFont::Load(const CString &Filename, int CharWidth, int CharHeight, int Spacing, int YOffset)
+bool CBitmapFont::Load(const CString &Filename)
 {
-	if (m_Ready)
-		Clear();
+	Clear();
 
-	m_FontSet.SetTarget(CTexture::TARGET_TEXTURE_RECT);
+	CPropertyFile pf;
+	CPropertyContainer pc;
 
-	NGraphics::CheckError();
-
-	if (!m_FontSet.Create(Filename))
+	if (!pf.ReadText(CBufferedFileReader(Filename), pc))
 		return false;
 
-	if (m_FontSet.GetWidth() % CharWidth || m_FontSet.GetHeight() % CharHeight)
+	int OffsetY = 0;
+	CString TextureFilename;
+
+	pc.GetValue("Texture", TextureFilename);
+	pc.GetValue("Width", m_CharWidth);
+	pc.GetValue("Height", m_CharHeight);
+	pc.GetValue("Spacing", m_Spacing);
+	pc.GetValue("OffsetY", OffsetY);
+
+	m_FontSet = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
+
+	if (m_FontSet->GetWidth() % m_CharWidth || m_FontSet->GetHeight() % m_CharHeight)
 		return false;
 
-	m_Spacing		= Spacing;
-	m_CharWidth		= CharWidth;
-	m_CharHeight	= CharHeight;
-	m_FontList		= glGenLists(256);
+	m_FontList = glGenLists(256);
 
-	int CharCountX = m_FontSet.GetWidth() / CharWidth;
-	int CharCountY = m_FontSet.GetHeight() / CharHeight;
+	int CharCountX = m_FontSet->GetWidth() / m_CharWidth;
+	int CharCountY = m_FontSet->GetHeight() / m_CharHeight;
 
 	glPushMatrix();
 
 	for (int i = 0, y = 0; y < CharCountX; y++)
+	{
 		for (int x = 0; x < CharCountY; x++)
 		{
 			int u = x * m_CharWidth;
@@ -69,21 +80,22 @@ bool CBitmapFont::Load(const CString &Filename, int CharWidth, int CharHeight, i
 
 			glBegin(GL_QUADS);
 				glTexCoord2i(u, v);
-				glVertex2i(0, YOffset);
+				glVertex2i(0, OffsetY);
 
-				glTexCoord2i(u, v + CharHeight);
-				glVertex2i(0, YOffset + CharHeight);
+				glTexCoord2i(u, v + m_CharHeight);
+				glVertex2i(0, OffsetY + m_CharHeight);
 
-				glTexCoord2i(u + CharWidth, v + CharHeight);
-				glVertex2i(CharWidth, YOffset + CharHeight);
+				glTexCoord2i(u + m_CharWidth, v + m_CharHeight);
+				glVertex2i(m_CharWidth, OffsetY + m_CharHeight);
 
-				glTexCoord2i(u + CharWidth, v);
-				glVertex2i(CharWidth, YOffset);
+				glTexCoord2i(u + m_CharWidth, v);
+				glVertex2i(m_CharWidth, OffsetY);
 			glEnd();
 
 			glTranslatef((fp32)m_Spacing, 0, 0);
 			glEndList();
 		}
+	}
 
 	glPopMatrix();
 
@@ -112,6 +124,15 @@ void CBitmapFont::Clear()
 // Name:		GetStringWidth
 // Description: None
 // ----------------------------------------------------------------
+int CBitmapFont::GetStringWidth(const char *pString) const
+{
+	return m_Spacing * StringLength(pString) + (m_CharWidth - m_Spacing);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetStringWidth
+// Description: None
+// ----------------------------------------------------------------
 int CBitmapFont::GetStringWidth(const CString &String) const
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
@@ -123,7 +144,7 @@ int CBitmapFont::GetStringWidth(const CString &String) const
 // ----------------------------------------------------------------
 void CBitmapFont::Bind() const
 {
-	m_FontSet.Bind(0);
+	m_FontSet->Bind(0);
 }
 
 // ----------------------------------------------------------------

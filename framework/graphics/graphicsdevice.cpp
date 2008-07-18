@@ -357,11 +357,11 @@ void NGraphics::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 // Name:		QuickLoadOrthoProjection
 // Description: None
 // ----------------------------------------------------------------
-void NGraphics::QuickLoadOrthoProjection()
+void NGraphics::QuickLoadOrthoProjection(fp32 near, fp32 far)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	MultOrthoProjection(0, GetContext().GetWidth(), GetContext().GetHeight(), 0);
+	MultOrthoProjection(0, GetContext().GetWidth(), GetContext().GetHeight(), 0, near, far);
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -441,14 +441,6 @@ void NGraphics::PopProjection()										{ glMatrixMode(GL_PROJECTION); glPopMat
 
 void NGraphics::SetViewport(int x, int y, int w, int h)				{ glViewport(x, y, w, h); }
 void NGraphics::RestoreViewport()									{ glViewport(0, 0, GetContext().GetWidth(), GetContext().GetHeight()); }
-
-void NGraphics::SetColor(const vec3 &v)								{ glColor3f(v.x, v.y, v.z); }
-void NGraphics::SetColor(const ivec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
-void NGraphics::SetColor(const ubvec3 &v)							{ glColor3ub(v.x, v.y, v.z); }
-void NGraphics::SetColor(fp32 a, fp32 b, fp32 c)					{ glColor3f(a, b, c); }
-void NGraphics::SetColor(fp32 a, fp32 b, fp32 c, fp32 d)			{ glColor4f(a, b, c, d); }
-void NGraphics::SetColor(int a, int b, int c)						{ glColor3ub(a, b, c); }
-void NGraphics::SetColor(int a, int b, int c, int d)				{ glColor4ub(a, b, c, d); }
 
 void NGraphics::SetColorWrite(bool b)								{ glColorMask(b, b, b, b); }
 void NGraphics::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
@@ -573,19 +565,19 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Val
 // Name:		DrawVertexArray
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, int VertexComponents, int VertexCount, const void *pVertexArray, int Stride)
+void NFramework::NGraphics::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EType Type)
 {
-	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
-	glDrawArrays(Primitive, 0, VertexCount);
+	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
+	glDrawArrays(Primitive, 0, Count);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawIndexedVertexArray
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, uint16 IndexCount, const uint16 *pIndexBuffer, int VertexComponents, const void *pVertexArray, int Stride)
+void NFramework::NGraphics::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EType Type)
 {
-	glVertexPointer(VertexComponents, GL_FLOAT, Stride, pVertexArray);
+	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
 }
 
@@ -626,12 +618,10 @@ void NFramework::NGraphics::DisableVertexAttribArray(int Id)
 // Name:		SetVertexAttribArray
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::SetVertexAttribArray(int Id, const float *pAttribArray, int Size, int Stride /*= 0*/)
+void NFramework::NGraphics::SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride, EType Type)
 {
-	if (Id == -1)
-		return;
-
-	glVertexAttribPointer(Id, Size, GL_FLOAT, GL_FALSE, Stride, pAttribArray);
+	if (Id != -1)
+		glVertexAttribPointer(Id, Size, Type, GL_FALSE, Stride, pAttribArray);
 }
 
 // ----------------------------------------------------------------

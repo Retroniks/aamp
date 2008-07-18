@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 #ifdef FIXME
-#include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 
 using namespace NFramework;
@@ -13,7 +12,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLevelControl::CLevelControl()
+CGuiLevelControl::CGuiLevelControl()
 {
 }
 
@@ -21,7 +20,7 @@ CLevelControl::CLevelControl()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CLevelControl::CLevelControl(const char *pText, int x, int y)
+CGuiLevelControl::CGuiLevelControl(const char *pText, int x, int y)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -32,7 +31,7 @@ CLevelControl::CLevelControl(const char *pText, int x, int y)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::Initialize(const CGuiSkin &Skin)
+void CGuiLevelControl::Initialize(const CGuiSkin &Skin)
 {
 	m_pElement = Skin.GetElement("levelcontrol");
 
@@ -51,7 +50,7 @@ void CLevelControl::Initialize(const CGuiSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::Draw(const CGuiSkin &Skin)
+void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 {
 //	Skin.DrawElement(m_pElement, 0, m_Position);
 //
@@ -78,9 +77,9 @@ void CLevelControl::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::DrawText(const CGuiSkin &Skin)
+void CGuiLevelControl::DrawText(const CGuiSkin &Skin)
 {
-	NGraphics::SetColor(m_TextColor);
+//	NGraphics::SetColor(m_TextColor);
 
 	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
 	int ty = m_Position.y + m_Size.y;
@@ -92,7 +91,7 @@ void CLevelControl::DrawText(const CGuiSkin &Skin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -106,7 +105,7 @@ void CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);
 	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -124,7 +123,7 @@ void CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - MouseDelta.y, 0, m_MaxValue);

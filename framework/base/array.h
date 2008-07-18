@@ -77,7 +77,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		virtual ~TArray()
 		{
-			SafeArrayDelete(m_pData);
+			FreeMemory();
 		}
 
 		// ----------------------------------------------------------------
@@ -148,6 +148,7 @@ namespace NFramework
 		void Erase(int32 Index)
 		{
 			Assert(IsValidIndex(Index));
+			Destruct(Index);
 
 			for (int i = Index; i < m_Size - 1; i++)
 				m_pData[i] = m_pData[i + 1];
@@ -162,6 +163,7 @@ namespace NFramework
 		void EraseSwap(int32 Index)
 		{
 			Assert(IsValidIndex(Index));
+			Destruct(Index);
 
 			m_pData[Index] = m_pData[m_Size-1];
 
@@ -200,6 +202,7 @@ namespace NFramework
 		void EraseLast()
 		{
 			Assert(m_Size > 0);
+			Destruct(m_Size-1);
 			InternalShrink(1);
 		}
 
@@ -209,6 +212,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void Clear()
 		{
+			Destruct(0, m_Size);
 			m_Size = 0;
 		}
 
@@ -218,9 +222,9 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void FreeMemory()
 		{
-			m_Size = 0;
-			m_Capacity = 0;
+			Clear();
 			SafeArrayDelete(m_pData);
+			m_Capacity = 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -242,7 +246,7 @@ namespace NFramework
 			for (int i = 0; i < m_Size; i++)
 				delete m_pData[i];
 
-			m_Size = 0;
+			Clear();
 		}
 
 		// ----------------------------------------------------------------
@@ -254,7 +258,7 @@ namespace NFramework
 			for (int i = 0; i < m_Size; i++)
 				delete [] m_pData[i];
 
-			m_Size = 0;
+			Clear();
 		}
 
 		// ----------------------------------------------------------------
@@ -289,12 +293,12 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void SetSize(int Size)
 		{
-			Assert(Size > 0);
+			Assert(Size >= 0);
 
 			if (Size > m_Size)
-				InternalExpand(Size - m_Size);
-
-			m_Size = Size;
+				Expand(Size - m_Size);
+			else if (Size < m_Size)
+				Shrink(m_Size - Size);
 		}
 
 		// ----------------------------------------------------------------
@@ -314,6 +318,7 @@ namespace NFramework
 		void Shrink(int Size)
 		{
 			Assert(Size > 0);
+			Destruct(m_Size - Size, m_Size);
 			InternalShrink(Size);
 		}
 
@@ -506,7 +511,7 @@ namespace NFramework
 			m_Size -= Size;
 
 			if (m_Size <= 0)
-				Clear();
+				m_Size = 0;
 		}
 
 		// ----------------------------------------------------------------
@@ -547,6 +552,25 @@ namespace NFramework
 			n--; n |= n >> 1; n |= n >> 2; n |= n >> 4; n |= n >> 8; n |= n >> 16; n++;
 
 			return Max(MinSize, n);
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		Destruct
+		// Description: None
+		// ----------------------------------------------------------------
+		inline void Destruct(int Index)
+		{	
+			m_pData[Index].~T();
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		Destruct
+		// Description: None
+		// ----------------------------------------------------------------
+		inline void Destruct(int Start, int End)
+		{	
+			for (int i = Start; i < End; i++)
+				m_pData[i].~T();
 		}
 
 	private:

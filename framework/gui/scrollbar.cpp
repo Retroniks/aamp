@@ -13,7 +13,7 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CScrollBar::CScrollBar()
+CGuiScrollBar::CGuiScrollBar()
 {
 	m_CurValue = 0;
 	m_MaxValue = 0;
@@ -25,7 +25,7 @@ CScrollBar::CScrollBar()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CHScrollBar::CHScrollBar(int x, int y, int w)
+CGuiHorizontalScrollBar::CGuiHorizontalScrollBar(int x, int y, int w)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -37,7 +37,7 @@ CHScrollBar::CHScrollBar(int x, int y, int w)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::Initialize(const CGuiSkin &Skin)
+void CGuiHorizontalScrollBar::Initialize(const CGuiSkin &Skin)
 {
 	m_pElement = Skin.GetElement("horizontalscrollbar");
 }
@@ -46,7 +46,7 @@ void CHScrollBar::Initialize(const CGuiSkin &Skin)
 // Name:		GetValueFromPoint
 // Description: None
 // ----------------------------------------------------------------
-int CHScrollBar::GetValueFromPoint(int p)
+int CGuiHorizontalScrollBar::GetValueFromPoint(int p)
 {
 	if (!m_pElement)
 		return -1;
@@ -65,7 +65,7 @@ int CHScrollBar::GetValueFromPoint(int p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::Draw(const CGuiSkin &Skin)
+void CGuiHorizontalScrollBar::Draw(const CGuiSkin &Skin)
 {
 	//if (m_CurValue > m_MaxValue)
 	//	m_CurValue = m_MaxValue;
@@ -93,7 +93,7 @@ void CHScrollBar::Draw(const CGuiSkin &Skin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -144,7 +144,7 @@ void CHScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
+void CGuiHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -159,7 +159,7 @@ void CHScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiHorizontalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus != 5)
 		return;
@@ -172,7 +172,7 @@ void CHScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePositio
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseEnter()
+void CGuiHorizontalScrollBar::OnMouseEnter()
 {
 }
 
@@ -180,7 +180,7 @@ void CHScrollBar::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CHScrollBar::OnMouseLeave()
+void CGuiHorizontalScrollBar::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -193,7 +193,7 @@ void CHScrollBar::OnMouseLeave()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CVScrollBar::CVScrollBar(int x, int y, int h)
+CGuiVertcalScrollBar::CGuiVertcalScrollBar(int x, int y, int h)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -205,7 +205,7 @@ CVScrollBar::CVScrollBar(int x, int y, int h)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::Initialize(const CGuiSkin &Skin)
+void CGuiVertcalScrollBar::Initialize(const CGuiSkin &Skin)
 {
 	m_pElement = Skin.GetElement("verticalscrollbar");
 }
@@ -214,7 +214,7 @@ void CVScrollBar::Initialize(const CGuiSkin &Skin)
 // Name:		GetValueFromPoint
 // Description: None
 // ----------------------------------------------------------------
-int CVScrollBar::GetValueFromPoint(int p)
+int CGuiVertcalScrollBar::GetValueFromPoint(int p)
 {
 	if (!m_pElement)
 		return -1;
@@ -233,7 +233,7 @@ int CVScrollBar::GetValueFromPoint(int p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::Draw(const CGuiSkin &Skin)
+void CGuiVertcalScrollBar::Draw(const CGuiSkin &Skin)
 {
 	//if (m_CurValue > m_MaxValue)
 	//	m_CurValue = m_MaxValue;
@@ -261,7 +261,7 @@ void CVScrollBar::Draw(const CGuiSkin &Skin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiVertcalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -312,7 +312,7 @@ void CVScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiVertcalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus != 5)
 		return;
@@ -325,7 +325,7 @@ void CVScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePositio
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiVertcalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -340,7 +340,7 @@ void CVScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseEnter()
+void CGuiVertcalScrollBar::OnMouseEnter()
 {
 }
 
@@ -348,7 +348,7 @@ void CVScrollBar::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CVScrollBar::OnMouseLeave()
+void CGuiVertcalScrollBar::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);

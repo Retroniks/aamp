@@ -48,7 +48,6 @@ namespace NFramework
 		CGuiElementSPtr			GetFocusedElement(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
 
 		void					DrawHierarchy(const CGuiSkin &, ivec2 ScreenPosition = ivec2(0,0));
-		void					DrawTextHierarchy(const CGuiSkin &, ivec2 ScreenPosition = ivec2(0,0));
 
 		void					SetGuiSystem(CGuiSystem *pGUI);
 
@@ -62,16 +61,17 @@ namespace NFramework
 		bool					IsPointInside(const ivec2 &p)								const;
 
 	protected:
-		CGuiSystem*				m_pGuiSystem;
-		CGuiRenderAdapter*	m_pRenderAdapter;
-
 		bool					m_Hot;
 		bool					m_Visible;
 
 		int16					m_ID;
 		ivec2					m_Position;
+		ivec2					m_Margin;
 		ivec2					m_Size;
 		ubvec3					m_TextColor;
+
+		CGuiSystem*				m_pGuiSystem;
+		CGuiRenderAdapter*		m_pRenderAdapter;
 
 		CGuiElementWPtr			m_Parent;
 		CGuiElementWPtr			m_WeakThis;

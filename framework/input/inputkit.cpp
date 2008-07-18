@@ -44,6 +44,7 @@ NFramework::NInputKit::CMouseController::CMouseController()
 	m_OldY = 0;
 	m_MovementX = 0;
 	m_MovementY = 0;
+	m_ButtonEvents = false;
 
 	MemFill(m_ButtonFlags, 0, sizeof (m_ButtonFlags));
 }
@@ -76,7 +77,7 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 		{
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
-				if (m_UseButtonEvents)
+				if (m_ButtonEvents)
 					AddEvent(i, -1, FLAG_PRESSED);
 				m_ButtonFlags[i] &= ~FLAG_PRESSED;
 			}
@@ -89,7 +90,7 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 		{
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
-				if (m_UseButtonEvents)
+				if (m_ButtonEvents)
 					AddEvent(i, -1, FLAG_RELEASED);
 				m_ButtonFlags[i] |= FLAG_RELEASED;
 			}
@@ -119,10 +120,10 @@ bool NInputKit::CMouseController::IsButtonReleased(int Button) const
 	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;
 }
 
-void NFramework::NInputKit::CMouseController::UseButtonEvents(bool b)
+void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
-	m_UseButtonEvents = b;
+	m_ButtonEvents = b;
 }
 
 // ----------------------------------------------------------------

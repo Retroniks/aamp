@@ -112,10 +112,10 @@ namespace NFramework
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;
 
-			void			UseButtonEvents(bool b);
+			void			SetButtonEvents(bool b);
 
 		private:
-			bool			m_UseButtonEvents;
+			bool			m_ButtonEvents;
 			uint8			m_ButtonFlags[MAX_BUTTONS];
 			int16			m_OldX;
 			int16			m_OldY;

@@ -7,9 +7,9 @@
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
 
-#include "endian.h"
-#include "nocopy.h"
-#include "staticstring.h"
+#include <framework/base/endian.h>
+#include <framework/base/nocopy.h>
+#include <framework/base/staticstring.h>
 
 namespace NFramework
 {
@@ -30,10 +30,10 @@ namespace NFramework
 
 		virtual bool				IsReady()				const	pure;	// Ready to use
 		virtual bool				IsEOF()					const	pure;	// End of stream
-		virtual int					GetHash()				const	pure;	// Hash of the source file or similar
+		virtual int					GetHash()				const	pure;	// Hash of the source filename or similar
 		virtual int					GetSize()				const	pure;	// Size left in stream
 		virtual int					GetPosition()			const	pure;	// Position in the stream
-		virtual CStaticString		GetFormat()				const	pure;	// Extension of the source file or similar
+		virtual CStaticString		GetFormat()				const	pure;	// Extension of the source filename or similar
 
 		template <typename T> T 	Read()							{ T v; Read(v); return v; }
 		template <typename T> T 	ReadLE() 						{ T v; ReadLE(v); return v; }

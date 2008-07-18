@@ -67,9 +67,11 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 	if (!IsPointInside(MousePosition - ScreenPosition))
 		return CGuiElementSPtr();
 
+	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
+
 	for (int i = 0; i < m_ChildElements.GetSize(); i++)
 	{
-		CGuiElementSPtr Element = m_ChildElements[i]->GetFocusedElement(MousePosition, ScreenPosition + m_Position);
+		CGuiElementSPtr Element = m_ChildElements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element)
 			return Element;
@@ -97,31 +99,16 @@ void CGuiElement::DrawHierarchy(const CGuiSkin &Skin, ivec2 ScreenPosition)
 	if (!m_Visible)
 		return;
 
-	m_pRenderAdapter->SetTranslation(ScreenPosition.x, ScreenPosition.y);
+	m_pRenderAdapter->SetTranslation(ScreenPosition);
 
 	Draw(Skin);
-
-	m_pRenderAdapter->ResetTranslation();
-
-	for (int i = 0; i < m_ChildElements.GetSize(); i++)
-		m_ChildElements[i]->DrawHierarchy(Skin, ScreenPosition + m_Position);
-}
-
-// ----------------------------------------------------------------
-// Name:		DrawTextHierarchy
-// Description: None
-// ----------------------------------------------------------------
-void CGuiElement::DrawTextHierarchy(const CGuiSkin &Skin, ivec2 ScreenPosition)
-{
-	if (!m_Visible)
-		return;
-
-	m_pRenderAdapter->SetTranslation(ScreenPosition.x, ScreenPosition.y);
-
 	DrawText(Skin);
 
-	m_pRenderAdapter->ResetTranslation();
+	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
+
+	// Draw children
+	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
 
 	for (int i = 0; i < m_ChildElements.GetSize(); i++)
-		m_ChildElements[i]->DrawTextHierarchy(Skin, ScreenPosition + m_Position);
+		m_ChildElements[i]->DrawHierarchy(Skin, ChildPosition);
 }
