@@ -27,8 +27,8 @@ namespace NFramework
 		{
 		public:
 			CImage();
-			CImage(const vec4 &Rect);
-			CImage(const vec4 &Rect, const vec2 &BorderSize);
+			CImage(const ivec4 &Rect);
+			CImage(const ivec4 &Rect, const ivec2 &BorderSize);
 
 			void					Draw(CGuiRenderAdapter *, int x, int y) const;
 			void					Draw(CGuiRenderAdapter *, const ivec2 &Position) const;

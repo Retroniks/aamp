@@ -25,27 +25,25 @@ NFramework::CGuiSkin::CImage::CImage() : m_Valid(false)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CImage::CImage(const vec4 &Rect) : m_Valid(true)
+NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
 {
-	u0 = (int)Rect.x;
-	v0 = (int)Rect.y;
-	u1 = (int)Rect.z;
-	v1 = (int)Rect.w;
+	u0 = Rect.x;
+	v0 = Rect.y;
+	u1 = Rect.z;
+	v1 = Rect.w;
 }
 
 // ----------------------------------------------------------------
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CImage::CImage(const vec4 &Rect, const vec2 &BorderSize) : m_Valid(true)
+NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_Valid(true)
 {
-	u0 = (int)Rect.x;
-	v0 = (int)Rect.y;
-	u1 = (int)Rect.z;
-	v1 = (int)Rect.w;
-
-	m_BorderSize.x = (int)BorderSize.x;
-	m_BorderSize.y = (int)BorderSize.y;
+	u0 = Rect.x;
+	v0 = Rect.y;
+	u1 = Rect.z;
+	v1 = Rect.w;
+	m_BorderSize = BorderSize;
 }
 
 // ----------------------------------------------------------------

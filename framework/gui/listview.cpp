@@ -64,7 +64,6 @@ void CGuiListView::Draw(const CGuiSkin &Skin)
 	//	NGraphics::SetTextureRect(false);
 	//	NGraphics::QuickDrawRect(x, y, x+w, y+h); 
 	//	NGraphics::SetTextureRect(true);
-	//	NGraphics::SetColor(255, 255, 255);
 	//}
 }
 
@@ -82,8 +81,6 @@ void CGuiListView::DrawText(const CGuiSkin &Skin)
 
 //	NGraphics::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
 
-//	NGraphics::SetColor(0, 0, 0);
-
 	for (int i = m_Scroll->GetCurValue(); i < m_Items.GetSize(); i++)
 	{
 		if (i == m_SelectedItem)
@@ -93,7 +90,6 @@ void CGuiListView::DrawText(const CGuiSkin &Skin)
 //			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
 //			NGraphics::SetTextureRect(true);
 
-//			NGraphics::SetColor(0, 0, 0);
 			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
 		}
 		else

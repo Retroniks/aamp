@@ -18,7 +18,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CGuiSystem::CGuiSystem()
 {
-	m_Flags = FLAG_SHOW_CURSOR;
+	m_Flags = 0;
 	m_pSkin = 0x0;
 	m_Enabled = false;
 	m_pRenderAdapter = 0x0;
@@ -46,7 +46,7 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 	m_pSkin = &rSkin;
 	m_pRenderAdapter = &rRenderAdapter;
 
-	m_MousePosition = ivec2(NGraphics::GetContext().GetWidth() / 2, NGraphics::GetContext().GetHeight() / 2);
+	m_MousePosition = m_MouseController.GetCursorPosition();
 
 	Enable();
 
@@ -142,10 +142,7 @@ void CGuiSystem::Update(float dt)
 	else
 		UpdateLockedElement();
 
-	if (!(m_Flags & FLAG_LOCK_MOUSE_X))
-		m_MousePosition.x += m_MouseDelta.x;
-	if (!(m_Flags & FLAG_LOCK_MOUSE_Y))
-		m_MousePosition.y += m_MouseDelta.y;
+	m_MousePosition += m_MouseDelta;
 
 	// Draw
 	Draw();
@@ -273,22 +270,12 @@ void CGuiSystem::SpawnMessageBox(const char *pText, const char *pCaption)
 	CGuiElementSPtr CancelButton(new CGuiButton("OK", w - 135, h - 45, 50));
 	CGuiElementSPtr TextLabel(new CGuiLabel(pText, 20, 25));
 	CGuiElementSPtr Image(new CGuiImage);
+	CGuiElementSPtr LevelControl(new CGuiLevelControl("", 20, 20));
 
 	AddElement(Window);
 	Window->AddElement(Image);
 	Window->AddElement(OkButton);
 	Window->AddElement(CancelButton);
 	Window->AddElement(TextLabel);
-}
-
-// ----------------------------------------------------------------
-// Name:		SetFlag
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiSystem::SetFlag(int Flag, bool On)
-{
-	if (On)
-		m_Flags |= Flag;
-	else
-		m_Flags &= ~Flag;
+	Window->AddElement(LevelControl);
 }

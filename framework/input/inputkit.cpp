@@ -126,6 +126,23 @@ void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
 	m_ButtonEvents = b;
 }
 
+void NFramework::NInputKit::CMouseController::ShowCursor()
+{
+	glfwEnable(GLFW_MOUSE_CURSOR);
+}
+
+void NFramework::NInputKit::CMouseController::HideCursor()
+{
+	glfwDisable(GLFW_MOUSE_CURSOR);
+}
+
+ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
+{
+	int x, y;
+	glfwGetMousePos(&x, &y);
+	return ivec2(x, y);
+}
+
 // ----------------------------------------------------------------
 // Keyboard
 // ----------------------------------------------------------------

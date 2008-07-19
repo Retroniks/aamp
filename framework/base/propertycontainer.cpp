@@ -157,6 +157,48 @@ void NFramework::CVariant::SetValue(const vec4 &Value)
 // Name:		SetValue
 // Description: None
 // ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const ivec2 &Value)
+{
+	Clear();
+
+	m_Vec2Value[0] = (fp32)Value.x;
+	m_Vec2Value[1] = (fp32)Value.y;
+	m_ValueType = T_VEC2;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const ivec3 &Value)
+{
+	Clear();
+
+	m_Vec3Value[0] = (fp32)Value.x;
+	m_Vec3Value[1] = (fp32)Value.y;
+	m_Vec3Value[2] = (fp32)Value.z;
+	m_ValueType = T_VEC3;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CVariant::SetValue(const ivec4 &Value)
+{
+	Clear();
+
+	m_Vec4Value[0] = (fp32)Value.x;
+	m_Vec4Value[1] = (fp32)Value.y;
+	m_Vec4Value[2] = (fp32)Value.z;
+	m_Vec4Value[3] = (fp32)Value.w;
+	m_ValueType = T_VEC4;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const char *pValue)
 {
 	Assert(pValue != 0x0);
@@ -303,6 +345,42 @@ bool NFramework::CVariant::GetValue(vec4 &rValue) const
 	rValue.y = m_Vec4Value[1];
 	rValue.z = m_Vec4Value[2];
 	rValue.w = m_Vec4Value[3];
+	return m_ValueType == T_VEC4;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(ivec2 &rValue) const
+{
+	rValue.x = (int)m_Vec2Value[0];
+	rValue.y = (int)m_Vec2Value[1];
+	return m_ValueType == T_VEC2;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(ivec3 &rValue) const
+{
+	rValue.x = (int)m_Vec3Value[0];
+	rValue.y = (int)m_Vec3Value[1];
+	rValue.z = (int)m_Vec3Value[2];
+	return m_ValueType == T_VEC3;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetValue
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CVariant::GetValue(ivec4 &rValue) const
+{
+	rValue.x = (int)m_Vec4Value[0];
+	rValue.y = (int)m_Vec4Value[1];
+	rValue.z = (int)m_Vec4Value[2];
+	rValue.w = (int)m_Vec4Value[3];
 	return m_ValueType == T_VEC4;
 }
 

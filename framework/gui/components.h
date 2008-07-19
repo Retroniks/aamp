@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GUI_COMPONENTS
 #define FRAMEWORK_GUI_COMPONENTS
 
+#include <framework/base/propertycontainer.h>
 #include "guisystem.h"
 
 namespace NFramework
@@ -18,10 +19,11 @@ namespace NFramework
 	{
 	public:
 		CGuiWindow();
-		CGuiWindow(const char *pTitle, int x, int y, int w, int h);
+		CGuiWindow(const char *pCaption, int x, int y, int w, int h);
 		virtual ~CGuiWindow() { }
 
 		void			Initialize(const CGuiSkin &);
+		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin &);
 		void			DrawText(const CGuiSkin &);
 
@@ -39,13 +41,14 @@ namespace NFramework
 		void			OnMouseUp(const ivec2 &, int);
 		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 
-		bool			m_CanMove : 1;
-		bool			m_Movable : 1;
-		bool			m_Resizable : 1;
+	private:
+		bool			m_CanMove;
+		bool			m_Movable;
+		bool			m_Resizable;
 		
-		const char*		m_pTitle;
+		CString			m_Caption;
 
-		CGuiSkin::CImage	m_FormImage;
+		CGuiSkin::CImage m_FormImage;
 	};
 
 	//
@@ -73,6 +76,7 @@ namespace NFramework
 		virtual ~CGuiButton() { }
 
 		void			Initialize(const CGuiSkin &);
+		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin &);
 		void			DrawText(const CGuiSkin &);
 
@@ -82,8 +86,9 @@ namespace NFramework
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 
+	protected:
 		uint8			m_ButtonStatus;
-		const char*		m_pText;
+		CString			m_Text;
 
 		CGuiSkin::CImage 	m_ButtonUpImage;
 		CGuiSkin::CImage 	m_ButtonDownImage;
@@ -125,6 +130,7 @@ namespace NFramework
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 
+	private:
 		uint8			m_ButtonStatus;
 	};
 
@@ -152,11 +158,14 @@ namespace NFramework
 		void			OnMouseUp(const ivec2 &, int);
 		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 
+	private:
 		int16			m_MaxValue;
 		int16			m_CurValue;
 
 		uint8			m_ButtonStatus;
 		const char*		m_pText;
+
+		CGuiSkin::CImage m_Image;
 	};
 
 	//
@@ -247,6 +256,7 @@ namespace NFramework
 		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 		void			OnMouseLeave();
 
+	private:
 		int8			m_ButtonStatus;
 
 		int16			m_SelectedItem;

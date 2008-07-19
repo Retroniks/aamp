@@ -15,9 +15,9 @@ using namespace NFramework;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiWindow::CGuiWindow(const char *pTitle, int x, int y, int w, int h)
+CGuiWindow::CGuiWindow(const char *pCaption, int x, int y, int w, int h)
 {
-	m_pTitle		= pTitle;
+	m_Caption		= pCaption;
 	m_Position.x	= x;
 	m_Position.y	= y;
 	m_Size.x		= w;
@@ -36,14 +36,25 @@ void CGuiWindow::Initialize(const CGuiSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetElementContainer("Window");
 
-	vec4 FormRect;
-	vec2 BorderSize;
+	ivec4 FormRect;
+	ivec2 BorderSize;
 
 	Container.GetValue("Form", FormRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Margin = ivec2((int)BorderSize.x, (int)BorderSize.y);
+	m_Margin = BorderSize;
 	m_FormImage = CGuiSkin::CImage(FormRect, BorderSize);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void CGuiWindow::SetProperties(const CPropertyContainer &pc)
+{
+	pc.GetValue("Size", m_Size);
+	pc.GetValue("Caption", m_Caption);
+	pc.GetValue("Position", m_Position);
 }
 
 // ----------------------------------------------------------------

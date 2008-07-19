@@ -25,7 +25,5 @@ CGuiLabel::CGuiLabel(const char *pText, int x, int y)
 // ----------------------------------------------------------------
 void CGuiLabel::DrawText(const CGuiSkin &Skin)
 {
-//	NGraphics::SetColor(m_TextColor);
-
 	Skin.GetFont().Print(m_Position.x, m_Position.y, m_pText);
 }

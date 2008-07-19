@@ -25,9 +25,7 @@ namespace NFramework
 	public:
 		enum EFlag
 		{
-			FLAG_LOCK_MOUSE_X	= 0x1,
-			FLAG_LOCK_MOUSE_Y	= 0x2,
-			FLAG_SHOW_CURSOR	= 0x4,
+			FLAG_SHOW_CURSOR	= 0x1,
 		};
 
 		enum EEvent
@@ -62,7 +60,9 @@ namespace NFramework
 
 		void						SpawnMessageBox(const char *pText, const char *pCaption);
 
-		void						SetFlag(int Flag, bool On);
+		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
+		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
+
 		void						SetEventCallback(CEventCallback *pCallback)						{ m_pEventCallback = pCallback; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }

@@ -9,6 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
+#include <framework/math/vec2.h>
 
 namespace NFramework
 {
@@ -105,14 +106,17 @@ namespace NFramework
 			void			OnAdded();
 			void			Update(fp32 dt);
 
+			bool			HasMoved()						const	{ return m_MovementX != 0 || m_MovementY != 0; }
 			int				GetMovementX()					const	{ return m_MovementX; }
 			int				GetMovementY()					const	{ return m_MovementY; }
-			bool			HasMoved()						const	{ return m_MovementX != 0 || m_MovementY != 0; }
 			bool			IsButtonDown(int Button)		const;
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;
-
 			void			SetButtonEvents(bool b);
+
+			void			ShowCursor();
+			void			HideCursor();
+			ivec2			GetCursorPosition()				const;
 
 		private:
 			bool			m_ButtonEvents;

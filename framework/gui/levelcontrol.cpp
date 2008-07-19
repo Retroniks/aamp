@@ -3,7 +3,7 @@
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
-#ifdef FIXME
+
 #include "components.h"
 
 using namespace NFramework;
@@ -33,17 +33,17 @@ CGuiLevelControl::CGuiLevelControl(const char *pText, int x, int y)
 // ----------------------------------------------------------------
 void CGuiLevelControl::Initialize(const CGuiSkin &Skin)
 {
-	m_pElement = Skin.GetElement("levelcontrol");
+	ivec4 ImageRect;
+	const CPropertyContainer &Container = Skin.GetElementContainer("LevelControl");
+	Container.GetValue("Coords", ImageRect);
+
+	m_Image = CGuiSkin::CImage(ImageRect);
+	m_Size.x = m_Image.GetWidth();
+	m_Size.y = m_Image.GetHeight();
 
 	m_CurValue = 128;
 	m_MaxValue = 255;
 	m_ButtonStatus = 0;
-
-	if (m_pElement)
-	{
-		m_Size.x = m_pElement->GetWidth();
-		m_Size.y = m_pElement->GetHeight();
-	}
 }
 
 // ----------------------------------------------------------------
@@ -52,6 +52,7 @@ void CGuiLevelControl::Initialize(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 {
+	m_Image.Draw(m_pRenderAdapter, m_Position);
 //	Skin.DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;
@@ -61,7 +62,6 @@ void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 //	NGraphics::Translate((fp32)x0, (fp32)y0, 0);
 //	NGraphics::Rotate(fp32(45 + 270*m_CurValue / m_MaxValue), 0, 0, 1);
 //
-//	NGraphics::SetColor(0, 0, 0);
 //	NGraphics::SetLineWidth(2);
 //	NGraphics::SetTextureRect(false);
 //
@@ -69,7 +69,6 @@ void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 //
 //	NGraphics::SetTextureRect(true);
 //	NGraphics::SetLineWidth(1);
-//	NGraphics::SetColor(255, 255, 255);
 //	NGraphics::PopTransform();
 }
 
@@ -79,8 +78,6 @@ void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiLevelControl::DrawText(const CGuiSkin &Skin)
 {
-//	NGraphics::SetColor(m_TextColor);
-
 	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
 	int ty = m_Position.y + m_Size.y;
 
@@ -96,8 +93,7 @@ void CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, true);
-	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, true);
+	m_pGuiSystem->LockElement(m_WeakThis.Lock());
 	m_ButtonStatus = 1;
 }
 
@@ -107,8 +103,7 @@ void CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);
-	m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
+	m_pGuiSystem->UnlockElement();
 
 	if (Button != 0)
 		return;
@@ -128,4 +123,3 @@ void CGuiLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePo
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - MouseDelta.y, 0, m_MaxValue);
 }
-#endif

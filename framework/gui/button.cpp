@@ -27,7 +27,7 @@ CGuiButton::CGuiButton(const char *pText, int x, int y, int w)
 	m_Position.x = x;
 	m_Position.y = y;
 	m_Size.x = w;
-	m_pText = pText;
+	m_Text = pText;
 }
 
 // ----------------------------------------------------------------
@@ -38,9 +38,9 @@ void CGuiButton::Initialize(const CGuiSkin &Skin)
 {
 	const CPropertyContainer &Container = Skin.GetElementContainer("Button");
 
-	vec4 ButtonUpRect;
-	vec4 ButtonDownRect;
-	vec2 BorderSize;
+	ivec4 ButtonUpRect;
+	ivec4 ButtonDownRect;
+	ivec2 BorderSize;
 
 	Container.GetValue("ButtonUp", ButtonUpRect);
 	Container.GetValue("ButtonDown", ButtonDownRect);
@@ -51,6 +51,17 @@ void CGuiButton::Initialize(const CGuiSkin &Skin)
 
 	m_ButtonStatus = 0;
 	m_Size.y = m_ButtonUpImage.GetHeight();
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void CGuiButton::SetProperties(const CPropertyContainer &pc)
+{
+	pc.GetValue("Text", m_Text);
+	pc.GetValue("Size", m_Size);
+	pc.GetValue("Position", m_Position);
 }
 
 // ----------------------------------------------------------------
@@ -73,13 +84,13 @@ void CGuiButton::DrawText(const CGuiSkin &Skin)
 {
 	const CBitmapFont &Font = Skin.GetFont();
 
-	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_pText) / 2;
+	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2 - 1;
 
 	if (m_ButtonStatus)
-		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_pText);
+		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_Text.GetPointer());
 	else
-		m_pRenderAdapter->DrawText(Font, tx, ty, m_pText);
+		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text.GetPointer());
 }
 
 // ----------------------------------------------------------------

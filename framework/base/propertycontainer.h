@@ -67,6 +67,9 @@ namespace NFramework
 		void				SetValue(const vec2 &Value);
 		void				SetValue(const vec3 &Value);
 		void				SetValue(const vec4 &Value);
+		void				SetValue(const ivec2 &Value);
+		void				SetValue(const ivec3 &Value);
+		void				SetValue(const ivec4 &Value);
 		void				SetValue(const char *pValue);
 		void				SetValue(const CString &Value);
 		bool				SetValue(EValueType, const CString &);
@@ -77,6 +80,9 @@ namespace NFramework
 		bool				GetValue(vec2 &rValue) const;
 		bool				GetValue(vec3 &rValue) const;
 		bool				GetValue(vec4 &rValue) const;
+		bool				GetValue(ivec2 &rValue) const;
+		bool				GetValue(ivec3 &rValue) const;
+		bool				GetValue(ivec4 &rValue) const;
 		bool 				GetValue(const char *&rValue) const;
 		bool				GetValue(CString &Value) const;
 

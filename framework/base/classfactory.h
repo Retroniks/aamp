@@ -11,14 +11,9 @@
 
 namespace NFramework
 {
-	template <typename T, typename TAG>
+	template <typename T, typename TAG, int MAX_CREATORS>
 	class TClassFactory
 	{
-		enum
-		{
-			MAX_CREATORS = 128
-		};
-
 		typedef void*(*ClassCreateFunc)();
 
 		struct SCreator
@@ -43,8 +38,8 @@ namespace NFramework
 	// Name:		TClassFactory
 	// Description: None
 	// ----------------------------------------------------------------
-	template <typename T, typename TAG>
-	NFramework::TClassFactory<T, TAG>::TClassFactory() : m_NumCreators(0)
+	template <typename T, typename TAG, int MAX_CREATORS>
+	NFramework::TClassFactory<T, TAG, MAX_CREATORS>::TClassFactory() : m_NumCreators(0)
 	{
 	}
 
@@ -52,8 +47,8 @@ namespace NFramework
 	// Name:		TClassFactory
 	// Description: None
 	// ----------------------------------------------------------------
-	template <typename T, typename TAG>
-	NFramework::TClassFactory<T, TAG>::~TClassFactory()
+	template <typename T, typename TAG, int MAX_CREATORS>
+	NFramework::TClassFactory<T, TAG, MAX_CREATORS>::~TClassFactory()
 	{
 	}
 
@@ -61,8 +56,8 @@ namespace NFramework
 	// Name:		Create
 	// Description: None
 	// ----------------------------------------------------------------
-	template <typename T, typename TAG>
-	T* NFramework::TClassFactory<T, TAG>::Create(TAG Tag)
+	template <typename T, typename TAG, int MAX_CREATORS>
+	T* NFramework::TClassFactory<T, TAG, MAX_CREATORS>::Create(TAG Tag)
 	{
 		for (int i = 0; i < m_NumCreators; i++)
 		{
@@ -77,8 +72,8 @@ namespace NFramework
 	// Name:		Register
 	// Description: None
 	// ----------------------------------------------------------------
-	template <typename T, typename TAG>
-	void NFramework::TClassFactory<T, TAG>::Register(TAG Tag, ClassCreateFunc Func)
+	template <typename T, typename TAG, int MAX_CREATORS>
+	void NFramework::TClassFactory<T, TAG, MAX_CREATORS>::Register(TAG Tag, ClassCreateFunc Func)
 	{
 		Assert(m_NumCreators < MAX_CREATORS);
 
