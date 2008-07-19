@@ -44,7 +44,7 @@ template<class T> inline T Saturate(T Value)
 
 #define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
 #define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
-#define TOUCH_CLASS(Class)		extern void Touch_##Class(); class CClassTouch_##Class { public: CClassTouch_##Class() { Touch_##Class(); } }; CClassTouch_##Class g_ClassTouch_##Class;
+#define TOUCH_CLASS(Class)		extern void Touch_##Class(); struct SClassTouch_##Class { SClassTouch_##Class() { Touch_##Class(); } } g_ClassTouch_##Class;
 
 //
 // Dependencies

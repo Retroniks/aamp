@@ -14,12 +14,13 @@ namespace NFramework
 	template <typename T, typename TAG, int MAX_CREATORS>
 	class TClassFactory
 	{
-		typedef void*(*ClassCreateFunc)();
+	public:
+		typedef void*(*CreateClassFunc)();
 
 		struct SCreator
 		{
 			TAG m_Tag;
-			ClassCreateFunc m_pfnFunc;
+			CreateClassFunc m_pfnFunc;
 		};
 
 	public:
@@ -27,7 +28,7 @@ namespace NFramework
 		~TClassFactory();
 
 		T*			Create(TAG Tag);
-		void		Register(TAG Tag, ClassCreateFunc Func);
+		void		Register(TAG Tag, CreateClassFunc Func);
 
 	private:
 		int			m_NumCreators;
@@ -73,7 +74,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T, typename TAG, int MAX_CREATORS>
-	void NFramework::TClassFactory<T, TAG, MAX_CREATORS>::Register(TAG Tag, ClassCreateFunc Func)
+	void NFramework::TClassFactory<T, TAG, MAX_CREATORS>::Register(TAG Tag, CreateClassFunc Func)
 	{
 		Assert(m_NumCreators < MAX_CREATORS);
 
