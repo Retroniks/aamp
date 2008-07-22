@@ -311,6 +311,9 @@ void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnificati
 // ----------------------------------------------------------------
 void CTexture::SetWrap(int Wrap)
 {
+	if (m_Target == CTexture::TARGET_TEXTURE_RECT)
+		return;
+
 	Bind(0);
 
 	switch (Wrap)
