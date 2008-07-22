@@ -4,10 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include "guirenderadapter.h"
 #include "components.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiWindow);
 
 // ----------------------------------------------------------------
 // Name:		None

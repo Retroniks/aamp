@@ -273,6 +273,7 @@ namespace NFramework
 	{
 	public:
 		void			Initialize(const CGuiSkin &);
+		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin &);
 
 		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }

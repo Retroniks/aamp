@@ -30,6 +30,7 @@ CFramebuffer::CFramebuffer()
 	m_hFrameBuffer = 0;
 	m_hDepthBuffer = 0;
 	m_hDepthTexture = 0;
+	m_hStencilBuffer = 0;
 	m_DepthFormat = NGraphics::FORMAT_UNDEFINED_DEPTH;
 
 	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
@@ -215,7 +216,7 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 // Name:		ShareDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CFramebuffer::ShareDepthBuffer(CFramebuffer &f)
+void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 {
 	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == NGraphics::FORMAT_UNDEFINED)
 		return;
@@ -242,6 +243,34 @@ void NFramework::CFramebuffer::ShareDepthBuffer(CFramebuffer &f)
 	}
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+}
+
+// ----------------------------------------------------------------
+// Name:		AddStencilBuffer
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CFramebuffer::AddStencilBuffer()
+{
+	if (m_hFrameBuffer == 0)
+		return false;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
+
+	glGenRenderbuffersEXT(1, &m_hStencilBuffer);
+	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_hStencilBuffer);
+	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_STENCIL_INDEX, m_Width, m_Height);
+
+	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_hStencilBuffer);
+
+	if (!CheckStatus())
+		return false;
+
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	m_MemoryUsage += m_Width * m_Height;
+	ms_TotalMemoryUsage += m_MemoryUsage;
+
+	return true;
 }
 
 // ----------------------------------------------------------------

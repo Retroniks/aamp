@@ -408,3 +408,28 @@ TSharedPtr<CTexture> CTexture::GetFallbackTexture()
 
 	return Texture;
 }
+
+// ----------------------------------------------------------------
+// Name:		CreateDepthCopy
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CTexture::CreateDepthCopy(int Width, int Height, NGraphics::EDepthFormat Format)
+{
+	Create();
+	Bind(0);
+
+	m_Width = Width;
+	m_Height = Height;
+
+	int Format2 = GL_DEPTH_COMPONENT32;
+
+//	glReadBuffer(GL_DEPTH_ATTACHMENT_EXT);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE_ARB, GL_LUMINANCE);
+	glTexImage2D(GL_TEXTURE_2D, 0, Format2, Width, Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
+	glCopyTexImage2D(GL_TEXTURE_2D, 0, Format2, 0, 0, Width, Height, 0);
+
+	glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
+
+	return true;
+}

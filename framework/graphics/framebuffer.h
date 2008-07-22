@@ -57,7 +57,8 @@ namespace NFramework
 		bool			AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap);
 		bool			AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
 		bool			AddDepthBuffer(EDepthFormat Format);
-		void			ShareDepthBuffer(CFramebuffer &);
+		void			AddSharedDepthBuffer(CFramebuffer &);
+		bool			AddStencilBuffer();
 		void			GenerateMipmaps();
 		bool			Destroy();
 
@@ -92,6 +93,7 @@ namespace NFramework
 		uint			m_hColorTextures[MAX_COLOR_TEXTURES];
 		uint			m_hDepthTexture;
 		uint			m_hDepthBuffer;
+		uint			m_hStencilBuffer;
 		EDepthFormat	m_DepthFormat;
 
 		int				m_MemoryUsage;

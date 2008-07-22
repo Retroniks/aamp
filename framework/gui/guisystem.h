@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GUISYSTEM
 #define FRAMEWORK_GUISYSTEM
 
+#include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
 #include "guielement.h"
@@ -58,8 +59,6 @@ namespace NFramework
 		void						LockElement(const CGuiElementSPtr &);
 		void						UnlockElement();
 
-		void						SpawnMessageBox(const char *pText, const char *pCaption);
-
 		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
@@ -68,6 +67,8 @@ namespace NFramework
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
+
+		void						SpawnDialog(const CPropertyContainer &, CGuiElement *pRootElement);
 
 	private:
 		void						Draw();

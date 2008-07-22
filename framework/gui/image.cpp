@@ -5,10 +5,13 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/file.h>
+#include <framework/base/classfactory.h>
 #include <framework/base/resourcefactory.h>
 #include "components.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiImage);
 
 // ----------------------------------------------------------------
 // Name:		Initialize
@@ -16,8 +19,20 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 void CGuiImage::Initialize(const CGuiSkin &Skin)
 {
-	CBufferedFileReader File("editor/sample.utex");
-	m_Image = CResourceFactory::Create<CTexture>(File);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void CGuiImage::SetProperties(const CPropertyContainer &p)
+{
+	CString Filename;
+
+	p.GetValue("Filename", Filename);
+	p.GetValue("Position", m_Position);
+
+	m_Image = CResourceFactory::Create<CTexture>(CBufferedFileReader(Filename));
 }
 
 // ----------------------------------------------------------------

@@ -9,6 +9,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/shared_ptr.h>
+#include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 
@@ -31,9 +32,10 @@ namespace NFramework
 		CGuiElement();
 		virtual ~CGuiElement();
 
-		virtual void			Initialize(const CGuiSkin &)											{ }
-		virtual void 			Draw(const CGuiSkin &)													{ }
-		virtual void 			DrawText(const CGuiSkin &)												{ }
+		virtual void			Initialize(const CGuiSkin &)										{ }
+		virtual void			SetProperties(const CPropertyContainer &)							{ }
+		virtual void 			Draw(const CGuiSkin &)												{ }
+		virtual void 			DrawText(const CGuiSkin &)											{ }
 
 		// Events
 		virtual void 			OnMouseDown(const ivec2 &MousePosition, int)						{ }

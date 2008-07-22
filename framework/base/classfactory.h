@@ -8,6 +8,7 @@
 #define FRAMEWORK_CLASSFACTORY
 
 #include <framework/base/base.h>
+#include <framework/base/string.h>
 
 namespace NFramework
 {
@@ -33,6 +34,7 @@ namespace NFramework
 
 		static void*	Create(int32 Tag);
 		static void*	Create(const char *pClassName);
+		static void*	Create(const CString &ClassName);
 		static void		Register(int32 Tag, CreateClassFunc pfnCreateFunc);
 		static void		Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 		static int32	GetClassTag(const char *pClassName);
@@ -42,5 +44,13 @@ namespace NFramework
 		static SCreator	m_Creators[MAX_CREATORS];
 	};
 }
+
+#define REGISTER_CLASS(Class) \
+	void* CreateClass_##Class() { return new Class; } \
+	struct SClassRegister_##Class { \
+		SClassRegister_##Class() {  \
+		NFramework::CClassFactory::Register(#Class, CreateClass_##Class); \
+	} \
+	} g_ClassRegister_##Class;
 
 #endif

@@ -89,6 +89,40 @@ void NFramework::CGuiSystem::Disable()
 }
 
 // ----------------------------------------------------------------
+// Name:		SpawnDialog
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::SpawnDialog(const CPropertyContainer &Container, CGuiElement *pRootElement)
+{
+	CString Class;
+
+	if (Container.GetValue("Class", Class))
+	{
+		void* pClass = CClassFactory::Create(Class);
+
+		if (pClass)
+		{
+			CGuiElementSPtr Element((CGuiElement*)pClass);
+			Element->SetProperties(Container);
+
+			if (pRootElement)
+				pRootElement->AddElement(Element);
+			else
+				AddElement(Element);
+
+			// Recursively
+			CPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+
+			while (ContainerIt.IsValid())
+			{
+				SpawnDialog(**ContainerIt, Element.Get());
+				++ContainerIt;
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
@@ -252,30 +286,4 @@ bool CGuiElement::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;
-}
-
-// ----------------------------------------------------------------
-// Name:		SpawnMessageBox
-// Description: None
-// ----------------------------------------------------------------
-void CGuiSystem::SpawnMessageBox(const char *pText, const char *pCaption)
-{
-	int w = 450;
-	int h = 350;
-	int x = (NGraphics::GetContext().GetWidth() - w) / 2;
-	int y = (NGraphics::GetContext().GetHeight() - h) / 2;
-
-	CGuiElementSPtr Window(new CGuiWindow(pCaption, x, y, w, h));
-	CGuiElementSPtr OkButton(new CGuiButton("Cancel", w - 80, h - 45, 50));
-	CGuiElementSPtr CancelButton(new CGuiButton("OK", w - 135, h - 45, 50));
-	CGuiElementSPtr TextLabel(new CGuiLabel(pText, 20, 25));
-	CGuiElementSPtr Image(new CGuiImage);
-	CGuiElementSPtr LevelControl(new CGuiLevelControl("", 20, 20));
-
-	AddElement(Window);
-	Window->AddElement(Image);
-	Window->AddElement(OkButton);
-	Window->AddElement(CancelButton);
-	Window->AddElement(TextLabel);
-	Window->AddElement(LevelControl);
 }

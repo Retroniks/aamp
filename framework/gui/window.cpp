@@ -5,11 +5,26 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/string.h>
+#include <framework/base/classfactory.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "components.h"
 #include "guiskin.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiButton);
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CGuiWindow::CGuiWindow()
+{
+	m_Caption		= "";
+	m_CanMove		= false;
+	m_Movable		= true;
+	m_Resizable		= false;
+}
 
 // ----------------------------------------------------------------
 // Name:		None

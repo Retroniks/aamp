@@ -12,7 +12,6 @@
 
 namespace NFramework
 {
-
 	// Map container
 	template <typename TKey, typename TValue>
 	class TMap
@@ -286,7 +285,6 @@ namespace NFramework
 	private:
 		TArray<CKeyValue> m_Elements;
 	};
-
 }
 
 #endif
