@@ -17,9 +17,15 @@ namespace NFramework
 	//
 	class CGuiWindow : public CGuiElement
 	{
+		enum EState
+		{
+			STATE_DEFAULT,
+			STATE_MOVING,
+			STATE_RESIZING
+		};
+
 	public:
 		CGuiWindow();
-		CGuiWindow(const char *pCaption, int x, int y, int w, int h);
 		virtual ~CGuiWindow() { }
 
 		void			Initialize(const CGuiSkin &);
@@ -27,25 +33,25 @@ namespace NFramework
 		void			Draw(const CGuiSkin &);
 		void			DrawText(const CGuiSkin &);
 
+		void			Close();
+
 		void			SetMovable(bool b) { m_Movable = b; }
 		void			SetResizable(bool b) { m_Movable = b; }
 
 	protected:
-		enum
-		{
-			FLAG_MOVABLE	= 0x1,
-			FLAG_RESIZABLE	= 0x2
-		};
-
+		void			OnMouseLeave();
 		void			OnMouseDown(const ivec2 &, int);
 		void			OnMouseUp(const ivec2 &, int);
 		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 
 	private:
-		bool			m_CanMove;
 		bool			m_Movable;
 		bool			m_Resizable;
-		
+		bool			m_Visible;
+
+		EState			m_State;
+		ivec2			m_MinSize;
+		ivec2			m_SnapDistance;
 		CString			m_Caption;
 
 		CGuiSkin::CImage m_FormImage;
@@ -237,6 +243,7 @@ namespace NFramework
 	class CGuiListView : public CGuiElement
 	{
 	public:
+		CGuiListView();
 		CGuiListView(int x, int y, int w, int h);
 
 		void			Initialize(const CGuiSkin &);

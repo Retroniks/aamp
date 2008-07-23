@@ -10,6 +10,14 @@
 #include "components.h"
 #include "guiskin.h"
 
+namespace NFramework
+{
+	class CGuiRootElement : public CGuiElement
+	{
+
+	};
+}
+
 using namespace NFramework;
 
 // ----------------------------------------------------------------
@@ -45,8 +53,13 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 
 	m_pSkin = &rSkin;
 	m_pRenderAdapter = &rRenderAdapter;
-
 	m_MousePosition = m_MouseController.GetCursorPosition();
+
+	m_RootElement.Reset(new CGuiRootElement);
+	m_RootElement->Initialize(rSkin);
+	m_RootElement->SetGuiSystem(this);
+	m_RootElement->SetPosition(ivec2(0, 0));
+	m_RootElement->SetSize(ivec2(1024, 768));
 
 	Enable();
 
@@ -59,6 +72,8 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 // ----------------------------------------------------------------
 void NFramework::CGuiSystem::Finalize()
 {
+	m_RootElement.Reset();
+
 	Disable();
 }
 
@@ -103,12 +118,13 @@ void NFramework::CGuiSystem::SpawnDialog(const CPropertyContainer &Container, CG
 		if (pClass)
 		{
 			CGuiElementSPtr Element((CGuiElement*)pClass);
-			Element->SetProperties(Container);
 
 			if (pRootElement)
 				pRootElement->AddElement(Element);
 			else
 				AddElement(Element);
+
+			Element->SetProperties(Container);
 
 			// Recursively
 			CPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
@@ -128,13 +144,16 @@ void NFramework::CGuiSystem::SpawnDialog(const CPropertyContainer &Container, CG
 // ----------------------------------------------------------------
 void CGuiSystem::AddElement(const CGuiElementSPtr &Element)
 {
-	if (m_pSkin && Element)
-	{
-		Element->m_WeakThis = Element;
-		Element->SetGuiSystem(this);
-		Element->Initialize(*m_pSkin);
-		m_Elements.InsertLast(Element);
-	}
+	m_RootElement->AddElement(Element);
+}
+
+// ----------------------------------------------------------------
+// Name:		RemoveElement
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::RemoveElement(const CGuiElementSPtr &Element)
+{
+	m_RootElement->RemoveElement(Element);
 }
 
 // ----------------------------------------------------------------
@@ -169,16 +188,13 @@ void CGuiSystem::Update(float dt)
 
 	if (m_LockedElement.Expired())
 	{
-		for (int i = m_Elements.GetSize() - 1; i >= 0; i--)
-			if (UpdateElement(m_Elements[i]))
-				break;
+		UpdateElement(m_RootElement);
 	}
 	else
 		UpdateLockedElement();
 
 	m_MousePosition += m_MouseDelta;
 
-	// Draw
 	Draw();
 }
 
@@ -192,13 +208,6 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 		return false;
 
 	CGuiElementSPtr CurFocusedElement = Element->GetFocusedElement(m_MousePosition);
-
-	if (!CurFocusedElement)
-	{
-		m_FocusedElement.Reset();
-		return false;
-	}
-
 	CGuiElementSPtr PrevFocusedElement = m_FocusedElement.Lock();
 
 	if (PrevFocusedElement && CurFocusedElement != m_FocusedElement && PrevFocusedElement->IsHot())
@@ -234,7 +243,10 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 			CurFocusedElement->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
-	m_FocusedElement = CurFocusedElement;
+	if (CurFocusedElement)
+		m_FocusedElement = CurFocusedElement;
+	else
+		m_FocusedElement.Reset();
 
 	return true;
 }
@@ -269,9 +281,12 @@ void CGuiSystem::Draw()
 
 	m_pRenderAdapter->Reset();
 
+	/*
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 		if (m_Elements[i]->m_Visible)
 			m_Elements[i]->DrawHierarchy(*m_pSkin);
+	*/
+	m_RootElement->DrawHierarchy(*m_pSkin);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)

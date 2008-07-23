@@ -44,6 +44,12 @@ namespace
 	CContext g_Context;
 }
 
+int NGraphics::OnContextDestroyed()
+{
+	g_Context.m_Alive = false;
+	return 0;
+}
+
 // ----------------------------------------------------------------
 // Name:		CreateContext
 // Description: None
@@ -68,6 +74,7 @@ CContext& NGraphics::GetContext()
 // ----------------------------------------------------------------
 bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
+	m_Alive = true;
 	m_Width = Width;
 	m_Height = Height;
 	m_ColorBufferBits = ColorBits;
@@ -80,6 +87,7 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 		return false;
 
 	glfwSetWindowTitle(pName);
+	glfwSetWindowCloseCallback(OnContextDestroyed);
 
 	if (glewInit() != GLEW_OK)
 		return false;

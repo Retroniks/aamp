@@ -23,28 +23,28 @@ namespace NFramework
 		CBitmapFont();
 		~CBitmapFont();
 
-		void			Clear();
-		bool			Load(const CString &Filename);
+		void				Clear();
+		bool				Load(const CString &Filename);
 
-		void			Bind()														const;
-		void			Print(int, int, const CString &)							const;
-		void			Print(int, int, const char *, ...)							const;
-
-		int				GetStringWidth(const char *)								const;
-		int				GetStringWidth(const CString &)								const;
-		int				GetCharWidth()												const	{ return m_CharWidth; }
-		int				GetCharHeight()												const	{ return m_CharHeight; }
-		int				GetSpacing()												const	{ return m_Spacing;	}
+		void				Bind()									const;
+		int					GetStringWidth(const char *)			const;
+		int					GetStringWidth(const CString &)			const;
+		int					GetCharWidth()							const	{ return m_CharWidth; }
+		int					GetCharHeight()							const	{ return m_CharHeight; }
+		int					GetSpacing()							const	{ return m_Spacing;	}
+		const CTextureSPtr&	GetTexture()							const	{ return m_Texture; }
+		void				GetCharUv(char, int &u, int &v)			const;
 
 	private:
-		bool			m_Ready;
+		bool				m_Ready;
 
-		int				m_CharWidth;
-		int				m_CharHeight;
-		int				m_Spacing;
+		int					m_CharWidth;
+		int					m_CharHeight;
+		int					m_CharCountX;
+		int					m_CharCountY;
+		int					m_Spacing;
 
-		CTextureSPtr	m_FontSet;
-		uint32			m_FontList;
+		CTextureSPtr		m_Texture;
 	};
 
 }

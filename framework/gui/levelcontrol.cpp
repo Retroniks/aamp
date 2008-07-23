@@ -4,9 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include "components.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiLevelControl);
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -81,7 +84,7 @@ void CGuiLevelControl::DrawText(const CGuiSkin &Skin)
 	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_pText) / 2;
 	int ty = m_Position.y + m_Size.y;
 
-	Skin.GetFont().Print(tx, ty, m_pText);
+	//Skin.GetFont().Print(tx, ty, m_pText);
 }
 
 // ----------------------------------------------------------------

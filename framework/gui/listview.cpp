@@ -4,11 +4,25 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include <framework/base/string.h>
 #include "components.h"
 #include "guiskin.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiListView);
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CGuiListView::CGuiListView()
+{
+	m_ButtonStatus = 0;
+	m_SelectedItem = -1;
+	m_MaxVisibleItems = 0;
+}
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -23,7 +37,6 @@ CGuiListView::CGuiListView(int x, int y, int w, int h)
 
 	m_ButtonStatus	= 0;
 	m_SelectedItem	= -1;
-
 	m_MaxVisibleItems = (h - 8) / 13;
 }
 
@@ -90,10 +103,10 @@ void CGuiListView::DrawText(const CGuiSkin &Skin)
 //			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
 //			NGraphics::SetTextureRect(true);
 
-			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
+			//Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
 		}
 		else
-			Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
+			//Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
 
 		y += 13;
 

@@ -54,8 +54,17 @@ void CGuiElement::AddElement(const CGuiElementSPtr &Element)
 		Element->m_Parent = m_WeakThis;
 		Element->m_WeakThis = Element;
 		Element->Initialize(*m_pGuiSystem->GetSkin());
-		m_ChildElements.InsertLast(Element);
+		m_Elements.InsertLast(Element);
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		RemoveElement
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
+{
+	m_Elements.EraseElement(Element);
 }
 
 // ----------------------------------------------------------------
@@ -69,9 +78,9 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 
 	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
 
-	for (int i = 0; i < m_ChildElements.GetSize(); i++)
+	for (int i = 0; i < m_Elements.GetSize(); i++)
 	{
-		CGuiElementSPtr Element = m_ChildElements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		CGuiElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element)
 			return Element;
@@ -109,6 +118,6 @@ void CGuiElement::DrawHierarchy(const CGuiSkin &Skin, ivec2 ScreenPosition)
 	// Draw children
 	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
 
-	for (int i = 0; i < m_ChildElements.GetSize(); i++)
-		m_ChildElements[i]->DrawHierarchy(Skin, ChildPosition);
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+		m_Elements[i]->DrawHierarchy(Skin, ChildPosition);
 }

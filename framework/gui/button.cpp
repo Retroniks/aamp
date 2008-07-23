@@ -65,6 +65,8 @@ void CGuiButton::SetProperties(const CPropertyContainer &pc)
 	pc.GetValue("Text", m_Text);
 	pc.GetValue("Size", m_Size);
 	pc.GetValue("Position", m_Position);
+
+	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
 // ----------------------------------------------------------------
@@ -88,12 +90,12 @@ void CGuiButton::DrawText(const CGuiSkin &Skin)
 	const CBitmapFont &Font = Skin.GetFont();
 
 	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
-	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2 - 1;
+	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2;
 
 	if (m_ButtonStatus)
-		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_Text.GetPointer());
+		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_Text);
 	else
-		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text.GetPointer());
+		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text);
 }
 
 // ----------------------------------------------------------------

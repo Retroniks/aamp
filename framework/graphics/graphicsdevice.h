@@ -206,8 +206,12 @@ namespace NFramework
 			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
 			int			GetShader()				const	{ return m_Shader; }
 			EVendor		GetVendor()				const	{ return m_Vendor; }
+			bool		IsAlive()				const	{ return m_Alive; }
+
+			friend int	OnContextDestroyed();
 
 		private:
+			bool		m_Alive;
 			bool		m_Fullscreen;
 			uint16		m_Width;
 			uint16		m_Height;

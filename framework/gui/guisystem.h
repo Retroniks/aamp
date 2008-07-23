@@ -16,6 +16,7 @@
 namespace NFramework
 {
 	class CGuiSystem;
+	class CGuiRootElement;
 	class CGuiRenderAdapter;
 
 	// Graphical User Interface
@@ -56,6 +57,7 @@ namespace NFramework
 		void						Update(float dt);
 
 		void						AddElement(const CGuiElementSPtr &);
+		void						RemoveElement(const CGuiElementSPtr &);
 		void						LockElement(const CGuiElementSPtr &);
 		void						UnlockElement();
 
@@ -67,6 +69,7 @@ namespace NFramework
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
+		bool						IsEnabled()												const	{ return m_Enabled; }
 
 		void						SpawnDialog(const CPropertyContainer &, CGuiElement *pRootElement);
 
@@ -83,7 +86,7 @@ namespace NFramework
 		CEventCallback*				m_pEventCallback;
 
 		// Elements
-		TArray<CGuiElementSPtr>		m_Elements;
+		CGuiElementSPtr				m_RootElement;
 		CGuiElementWPtr				m_LockedElement;
 		CGuiElementWPtr				m_FocusedElement;
 

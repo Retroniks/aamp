@@ -46,6 +46,8 @@ namespace NFramework
 
 		//
 		void					AddElement(const CGuiElementSPtr &Element);
+		void					RemoveElement(const CGuiElementSPtr &);
+
 		void					PostEvent(int Event, int32 Param = 0);
 		CGuiElementSPtr			GetFocusedElement(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
 
@@ -56,7 +58,7 @@ namespace NFramework
 		void					SetID(int ID)														{ m_ID = ID; }
 		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
-		void					SetTextColor(const ubvec3 &Color)									{ m_TextColor = Color; }
+		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
@@ -77,7 +79,7 @@ namespace NFramework
 
 		CGuiElementWPtr			m_Parent;
 		CGuiElementWPtr			m_WeakThis;
-		TArray<CGuiElementSPtr> m_ChildElements;
+		TArray<CGuiElementSPtr> m_Elements;
 	};
 }
 

@@ -21,6 +21,8 @@
 #undef CopyFile
 #undef CreateDirectory
 
+extern int main(int argc, char **argv);
+
 using namespace NFramework;
 
 // ----------------------------------------------------------------
@@ -98,6 +100,15 @@ bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
 void NFramework::DebugOutput(const char *pStr)
 {
 	OutputDebugStringA(pStr);
+}
+
+// ----------------------------------------------------------------
+// Name:		WinMain
+// Description: None
+// ----------------------------------------------------------------
+int WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
+{
+	main(0, 0x0);
 }
 
 #endif

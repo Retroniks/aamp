@@ -25,7 +25,7 @@ namespace NFramework
 		virtual void SetClipBounds(const ivec2 &Min, const ivec2 &Max) pure;
 
 		// Text output
-		virtual void DrawText(const CBitmapFont &, int x, int y, const char *pText) pure;
+		virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;
 
 		// Brushes
 		virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;

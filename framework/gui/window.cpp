@@ -21,26 +21,11 @@ REGISTER_CLASS(CGuiButton);
 CGuiWindow::CGuiWindow()
 {
 	m_Caption		= "";
-	m_CanMove		= false;
 	m_Movable		= true;
-	m_Resizable		= false;
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CGuiWindow::CGuiWindow(const char *pCaption, int x, int y, int w, int h)
-{
-	m_Caption		= pCaption;
-	m_Position.x	= x;
-	m_Position.y	= y;
-	m_Size.x		= w;
-	m_Size.y		= h;
-
-	m_CanMove		= false;
-	m_Movable		= true;
-	m_Resizable		= false;
+	m_Resizable		= true;
+	m_Visible		= true;
+	m_State			= STATE_DEFAULT;
+	m_MinSize		= ivec2(100, 100);
 }
 
 // ----------------------------------------------------------------
@@ -67,9 +52,22 @@ void CGuiWindow::Initialize(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiWindow::SetProperties(const CPropertyContainer &pc)
 {
+	bool Centered = false;
+
 	pc.GetValue("Size", m_Size);
 	pc.GetValue("Caption", m_Caption);
 	pc.GetValue("Position", m_Position);
+	pc.GetValue("Movable", m_Movable);
+	pc.GetValue("Resizable", m_Resizable);
+	pc.GetValue("Margin", m_Margin);
+	pc.GetValue("Centered", Centered);
+	pc.GetValue("Visible", m_Visible);
+
+	if (Centered)
+	{
+		m_Position.x = 1024 / 2 - m_Size.x / 2;
+		m_Position.y = 768 / 2 - m_Size.y / 2;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -78,7 +76,8 @@ void CGuiWindow::SetProperties(const CPropertyContainer &pc)
 // ----------------------------------------------------------------
 void CGuiWindow::Draw(const CGuiSkin &Skin)
 {
-	m_FormImage.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+	if (m_Visible)
+		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
 }
 
 // ----------------------------------------------------------------
@@ -87,7 +86,17 @@ void CGuiWindow::Draw(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiWindow::DrawText(const CGuiSkin &Skin)
 {
-	//Skin.GetFont().Print(m_Position.x + 4, m_Position.y - 1, m_pTitle);
+	if (m_Visible)
+		m_pRenderAdapter->DrawText(Skin.GetFont(), m_Position.x + 4, m_Position.y + 1, m_Caption);
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseLeave
+// Description: None
+// ----------------------------------------------------------------
+void CGuiWindow::OnMouseLeave()
+{
+	m_State = STATE_DEFAULT;
 }
 
 // ----------------------------------------------------------------
@@ -96,8 +105,20 @@ void CGuiWindow::DrawText(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (m_Movable && Button == 0)
-		m_CanMove = true;
+	if (Button == NInputKit::MB_LEFT)
+	{
+		ivec2 ResizeBorder = m_Position + m_Size - m_Margin;
+
+		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
+		{
+			if (m_Resizable)
+				m_State = STATE_RESIZING;
+		}
+		else if (m_Movable)
+		{
+			m_State = STATE_MOVING;
+		}
+	}
 }
 
 // ----------------------------------------------------------------
@@ -106,7 +127,7 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_CanMove = false;
+	m_State = STATE_DEFAULT;
 }
 
 // ----------------------------------------------------------------
@@ -115,6 +136,29 @@ void CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
-	if (m_CanMove)
-		m_Position += MouseDelta;
+	const int SnapDistance = 15;
+
+	switch (m_State)
+	{
+		case STATE_DEFAULT:
+			break;
+
+		case STATE_MOVING:
+			m_Position += MouseDelta;
+			break;
+
+		case STATE_RESIZING:
+			m_Size.x = Max(m_Size.x + MouseDelta.x, m_MinSize.x);
+			m_Size.y = Max(m_Size.y + MouseDelta.y, m_MinSize.y);
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		Close
+// Description: None
+// ----------------------------------------------------------------
+void CGuiWindow::Close()
+{
+	m_pGuiSystem->RemoveElement(m_WeakThis.Lock());
 }
