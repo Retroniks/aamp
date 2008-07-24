@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: image.cpp
+// File: guiimage.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,6 +7,7 @@
 #include <framework/base/file.h>
 #include <framework/base/classfactory.h>
 #include <framework/base/resourcefactory.h>
+#include "guirenderadapter.h"
 #include "components.h"
 
 using namespace NFramework;

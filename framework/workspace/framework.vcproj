@@ -41,27 +41,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -74,6 +53,27 @@
 				BuildCommandLine=""
 				ReBuildCommandLine=""
 				CleanCommandLine=""
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -553,15 +553,15 @@
 			Name="gui"
 			>
 			<File
-				RelativePath="..\gui\arrowbutton.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\button.cpp"
-				>
-			</File>
-			<File
 				RelativePath="..\gui\components.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiarrowbutton.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guibutton.cpp"
 				>
 			</File>
 			<File
@@ -573,7 +573,27 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guiimage.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guilabel.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guilevelcontrol.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guilistview.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guirenderadapter.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiscrollbar.cpp"
 				>
 			</File>
 			<File
@@ -593,27 +613,7 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\image.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\label.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\levelcontrol.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\listview.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\scrollbar.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\window.cpp"
+				RelativePath="..\gui\guiwindow.cpp"
 				>
 			</File>
 		</Filter>

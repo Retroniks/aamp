@@ -9,6 +9,7 @@
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/resourcefactory.h>
+#include "guirenderadapter.h"
 #include "guiskin.h"
 
 using namespace NFramework;

@@ -17,9 +17,7 @@ namespace NFramework
 	class CInputStream;
 	class CGuiRenderAdapter;
 
-	//
 	// Skin
-	//
 	class CGuiSkin
 	{
 	public:

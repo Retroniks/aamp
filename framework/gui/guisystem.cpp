@@ -4,19 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include <framework/input/inputkit.h>
 #include "guirenderadapter.h"
 #include "guisystem.h"
 #include "components.h"
 #include "guiskin.h"
-
-namespace NFramework
-{
-	class CGuiRootElement : public CGuiElement
-	{
-
-	};
-}
 
 using namespace NFramework;
 
@@ -55,7 +48,7 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 	m_pRenderAdapter = &rRenderAdapter;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
-	m_RootElement.Reset(new CGuiRootElement);
+	m_RootElement.Reset(new CGuiElement);
 	m_RootElement->Initialize(rSkin);
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetPosition(ivec2(0, 0));

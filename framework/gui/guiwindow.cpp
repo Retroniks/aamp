@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: window.cpp
+// File: guiwindow.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,6 +7,7 @@
 #include <framework/base/string.h>
 #include <framework/base/classfactory.h>
 #include <framework/graphics/graphicsdevice.h>
+#include "guirenderadapter.h"
 #include "components.h"
 #include "guiskin.h"
 

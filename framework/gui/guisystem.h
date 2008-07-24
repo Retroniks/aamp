@@ -16,7 +16,6 @@
 namespace NFramework
 {
 	class CGuiSystem;
-	class CGuiRootElement;
 	class CGuiRenderAdapter;
 
 	// Graphical User Interface
