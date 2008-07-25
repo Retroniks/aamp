@@ -63,12 +63,11 @@ namespace NFramework
 	class CGuiLabel : public CGuiElement
 	{
 	public:
-		CGuiLabel(const char *pText, int x, int y);
-
 		void			DrawText(const CGuiSkin &);
+		void			SetText(const CString &Text) { m_Text = Text; }
 
 	protected:
-		const char*		m_pText;
+		CString			m_Text;
 	};
 
 	//
@@ -78,7 +77,6 @@ namespace NFramework
 	{
 	public:
 		CGuiButton();
-		CGuiButton(const char *pText, int x, int y, int w);
 		virtual ~CGuiButton() { }
 
 		void			Initialize(const CGuiSkin &);
@@ -107,7 +105,6 @@ namespace NFramework
 	{
 	public:
 		CGuiSwitchButton();
-		CGuiSwitchButton(const char *pText, int x, int y, int w);
 
 		void			SetButtonState(int State) { m_ButtonStatus = State; }
 
@@ -125,7 +122,6 @@ namespace NFramework
 	{
 	public:
 		CGuiArrowButton();
-		CGuiArrowButton(int x, int y);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -147,7 +143,6 @@ namespace NFramework
 	{
 	public:
 		CGuiLevelControl();
-		CGuiLevelControl(const char *pText, int x, int y);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -169,7 +164,7 @@ namespace NFramework
 		int16			m_CurValue;
 
 		uint8			m_ButtonStatus;
-		const char*		m_pText;
+		CString			m_Text;
 
 		CGuiSkin::CImage m_Image;
 	};
@@ -201,7 +196,7 @@ namespace NFramework
 	class CGuiHorizontalScrollBar : public CGuiScrollBar
 	{
 	public:
-		CGuiHorizontalScrollBar(int x, int y, int w);
+		CGuiHorizontalScrollBar();
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -222,7 +217,7 @@ namespace NFramework
 	class CGuiVertcalScrollBar : public CGuiScrollBar
 	{
 	public:
-		CGuiVertcalScrollBar(int x, int y, int h);
+		CGuiVertcalScrollBar();
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);
@@ -244,7 +239,6 @@ namespace NFramework
 	{
 	public:
 		CGuiListView();
-		CGuiListView(int x, int y, int w, int h);
 
 		void			Initialize(const CGuiSkin &);
 		void			Draw(const CGuiSkin &);

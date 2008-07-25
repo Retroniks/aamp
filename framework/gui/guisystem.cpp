@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
 #include <framework/input/inputkit.h>
 #include "guirenderadapter.h"
 #include "guisystem.h"
@@ -39,7 +38,7 @@ CGuiSystem::~CGuiSystem()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
+bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter, const ivec2 &GuiSize)
 {
 	if (!rSkin.IsLoaded())
 		return false;
@@ -51,8 +50,7 @@ bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter)
 	m_RootElement.Reset(new CGuiElement);
 	m_RootElement->Initialize(rSkin);
 	m_RootElement->SetGuiSystem(this);
-	m_RootElement->SetPosition(ivec2(0, 0));
-	m_RootElement->SetSize(ivec2(1024, 768));
+	m_RootElement->SetSize(GuiSize);
 
 	Enable();
 
@@ -93,41 +91,6 @@ void NFramework::CGuiSystem::Disable()
 	{
 		m_Enabled = false;
 		NInputKit::RemoveController(&m_MouseController);
-	}
-}
-
-// ----------------------------------------------------------------
-// Name:		SpawnDialog
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiSystem::SpawnDialog(const CPropertyContainer &Container, CGuiElement *pRootElement)
-{
-	CString Class;
-
-	if (Container.GetValue("Class", Class))
-	{
-		void* pClass = CClassFactory::Create(Class);
-
-		if (pClass)
-		{
-			CGuiElementSPtr Element((CGuiElement*)pClass);
-
-			if (pRootElement)
-				pRootElement->AddElement(Element);
-			else
-				AddElement(Element);
-
-			Element->SetProperties(Container);
-
-			// Recursively
-			CPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
-
-			while (ContainerIt.IsValid())
-			{
-				SpawnDialog(**ContainerIt, Element.Get());
-				++ContainerIt;
-			}
-		}
 	}
 }
 

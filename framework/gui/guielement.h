@@ -60,6 +60,9 @@ namespace NFramework
 		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
 
+		const ivec2&			GetSize()													const	{ return m_Size; }
+		const ivec2&			GetPosition()												const	{ return m_Position; }
+
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
 		bool					IsPointInside(const ivec2 &p)								const;

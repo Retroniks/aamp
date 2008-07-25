@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_GUISYSTEM
 #define FRAMEWORK_GUISYSTEM
 
-#include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
 #include "guielement.h"
@@ -49,7 +48,7 @@ namespace NFramework
 		CGuiSystem();
 		~CGuiSystem();
 
-		bool						Initialize(CGuiSkin &, CGuiRenderAdapter &);
+		bool						Initialize(CGuiSkin &, CGuiRenderAdapter &, const ivec2 &GuiSize);
 		void						Finalize();
 		void						Enable();
 		void						Disable();
@@ -65,12 +64,12 @@ namespace NFramework
 
 		void						SetEventCallback(CEventCallback *pCallback)						{ m_pEventCallback = pCallback; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
+
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
+		const CGuiElementSPtr&		GetRootElement()										const	{ return m_RootElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
 		bool						IsEnabled()												const	{ return m_Enabled; }
-
-		void						SpawnDialog(const CPropertyContainer &, CGuiElement *pRootElement);
 
 	private:
 		void						Draw();

@@ -22,18 +22,6 @@ CGuiButton::CGuiButton()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CGuiButton::CGuiButton(const char *pText, int x, int y, int w)
-{
-	m_Position.x = x;
-	m_Position.y = y;
-	m_Size.x = w;
-	m_Text = pText;
-}
-
-// ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
@@ -147,14 +135,6 @@ void CGuiButton::OnMouseLeave()
 // Description: None
 // ----------------------------------------------------------------
 CGuiSwitchButton::CGuiSwitchButton()
-{
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CGuiSwitchButton::CGuiSwitchButton(const char *pText, int x, int y, int w) : CGuiButton(pText, x, y, w)
 {
 }
 

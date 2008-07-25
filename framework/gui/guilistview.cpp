@@ -22,22 +22,7 @@ CGuiListView::CGuiListView()
 	m_ButtonStatus = 0;
 	m_SelectedItem = -1;
 	m_MaxVisibleItems = 0;
-}
-
-// ----------------------------------------------------------------
-// Name:		None
-// Description: None
-// ----------------------------------------------------------------
-CGuiListView::CGuiListView(int x, int y, int w, int h)
-{
-	m_Position.x	= x;
-	m_Position.y	= y;
-	m_Size.x		= w;
-	m_Size.y		= h;
-
-	m_ButtonStatus	= 0;
-	m_SelectedItem	= -1;
-	m_MaxVisibleItems = (h - 8) / 13;
+	//m_MaxVisibleItems = (h - 8) / 13;
 }
 
 // ----------------------------------------------------------------
