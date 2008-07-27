@@ -28,10 +28,10 @@ namespace NFramework
 		CGuiWindow();
 		virtual ~CGuiWindow() { }
 
-		void			Initialize(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin &);
-		void			DrawText(const CGuiSkin &);
+		void			Draw(const CGuiSkin *);
+		void			DrawText(const CGuiSkin *);
 
 		void			Close();
 
@@ -63,7 +63,7 @@ namespace NFramework
 	class CGuiLabel : public CGuiElement
 	{
 	public:
-		void			DrawText(const CGuiSkin &);
+		void			DrawText(const CGuiSkin *);
 		void			SetText(const CString &Text) { m_Text = Text; }
 
 	protected:
@@ -79,10 +79,10 @@ namespace NFramework
 		CGuiButton();
 		virtual ~CGuiButton() { }
 
-		void			Initialize(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin &);
-		void			DrawText(const CGuiSkin &);
+		void			Draw(const CGuiSkin *);
+		void			DrawText(const CGuiSkin *);
 
 	protected:
 		void			OnMouseDown(const ivec2 &, int);
@@ -91,7 +91,7 @@ namespace NFramework
 		void			OnMouseLeave();
 
 	protected:
-		uint8			m_ButtonStatus;
+		int				m_ButtonStatus;
 		CString			m_Text;
 
 		CGuiSkin::CImage 	m_ButtonUpImage;
@@ -123,8 +123,8 @@ namespace NFramework
 	public:
 		CGuiArrowButton();
 
-		void			Initialize(const CGuiSkin &);
-		void			Draw(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
+		void			Draw(const CGuiSkin *);
 
 	private:
 		void			OnMouseDown(const ivec2 &, int);
@@ -144,9 +144,9 @@ namespace NFramework
 	public:
 		CGuiLevelControl();
 
-		void			Initialize(const CGuiSkin &);
-		void			Draw(const CGuiSkin &);
-		void			DrawText(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
+		void			Draw(const CGuiSkin *);
+		void			DrawText(const CGuiSkin *);
 
 		void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
 		void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
@@ -178,16 +178,17 @@ namespace NFramework
 		CGuiScrollBar();
 		virtual ~CGuiScrollBar() { }
 
-		void			SetMaxValue(int16 MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
-		void			SetCurValue(int16 CurValue)												{ m_CurValue = CurValue; }
+		void			SetProperties(const CPropertyContainer &);
 
-		int16			GetMaxValue()													const	{ return m_MaxValue; }
-		int16			GetCurValue()													const	{ return m_CurValue; }
+		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
+		void			SetCurValue(int CurValue)												{ m_CurValue = CurValue; }
+
+		int				GetMaxValue()													const	{ return m_MaxValue; }
+		int				GetCurValue()													const	{ return m_CurValue; }
 
 	protected:
-		int16			m_MaxValue;
-		int16			m_CurValue;
-		uint8			m_ButtonStatus;
+		int				m_MaxValue;
+		int				m_CurValue;
 	};
 
 	//
@@ -195,11 +196,22 @@ namespace NFramework
 	//
 	class CGuiHorizontalScrollBar : public CGuiScrollBar
 	{
+		enum EButton
+		{
+			BUTTON_NONE,
+			BUTTON_FIRST_LEFT,
+			BUTTON_FIRST_RIGHT,
+			BUTTON_SECOND_LEFT,
+			BUTTON_SECOND_RIGHT,
+			BUTTON_SLIDER
+		};
+
 	public:
 		CGuiHorizontalScrollBar();
 
-		void			Initialize(const CGuiSkin &);
-		void			Draw(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
 
 	private:			
 		void			OnMouseDown(const ivec2 &, int);
@@ -209,18 +221,40 @@ namespace NFramework
 		void			OnMouseLeave();
 
 		int				GetValueFromPoint(int p);
+
+	private:
+		EButton			m_PressedButton;
+
+		CGuiSkin::CImage 	m_LeftButtonUpImage;
+		CGuiSkin::CImage 	m_LeftButtonDownImage;
+		CGuiSkin::CImage 	m_RightButtonUpImage;
+		CGuiSkin::CImage 	m_RightButtonDownImage;
+		CGuiSkin::CImage 	m_SliderUpImage;
+		CGuiSkin::CImage 	m_SliderDownImage;
+		CGuiSkin::CImage 	m_FillImage;
 	};
 
 	//
 	// Vertical Scroll Bar
 	//
-	class CGuiVertcalScrollBar : public CGuiScrollBar
+	class CGuiVerticalScrollBar : public CGuiScrollBar
 	{
-	public:
-		CGuiVertcalScrollBar();
+		enum EButton
+		{
+			BUTTON_NONE,
+			BUTTON_FIRST_UP,
+			BUTTON_FIRST_DOWN,
+			BUTTON_SECOND_UP,
+			BUTTON_SECOND_DOWN,
+			BUTTON_SLIDER
+		};
 
-		void			Initialize(const CGuiSkin &);
-		void			Draw(const CGuiSkin &);
+	public:
+		CGuiVerticalScrollBar();
+
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
 
 	private:			
 		void			OnMouseDown(const ivec2 &, int);
@@ -230,6 +264,17 @@ namespace NFramework
 		void			OnMouseLeave();
 
 		int				GetValueFromPoint(int p);
+
+	private:
+		EButton			m_PressedButton;
+
+		CGuiSkin::CImage 	m_UpButtonUpImage;
+		CGuiSkin::CImage 	m_UpButtonDownImage;
+		CGuiSkin::CImage 	m_DownButtonUpImage;
+		CGuiSkin::CImage 	m_DownButtonDownImage;
+		CGuiSkin::CImage 	m_SliderUpImage;
+		CGuiSkin::CImage 	m_SliderDownImage;
+		CGuiSkin::CImage 	m_FillImage;
 	};
 
 	//
@@ -240,15 +285,16 @@ namespace NFramework
 	public:
 		CGuiListView();
 
-		void			Initialize(const CGuiSkin &);
-		void			Draw(const CGuiSkin &);
-		void			DrawText(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
+		void			DrawText(const CGuiSkin *);
 
 		void			Clear();
 		void			AddItem(const CString &Item);
 		void			RemoveItem(int Index);
-		int16			GetNumItems()												const	{ return m_Items.GetSize(); }
-		const int16&	GetSelectedItem()											const	{ return m_SelectedItem; }
+		int				GetNumItems()												const	{ return m_Items.GetSize(); }
+		const int&		GetSelectedItem()											const	{ return m_SelectedItem; }
 		void			SetSelectedItem(int);
 
 	private:
@@ -258,13 +304,13 @@ namespace NFramework
 		void			OnMouseLeave();
 
 	private:
-		int8			m_ButtonStatus;
-
-		int16			m_SelectedItem;
-		int16			m_MaxVisibleItems;
+		int				m_ButtonStatus;
+		int				m_SelectedItem;
+		int				m_MaxVisibleItems;
 
 		TArray<CString> m_Items;
-		TSharedPtr<CGuiVertcalScrollBar> m_Scroll;
+		TSharedPtr<CGuiVerticalScrollBar> m_Scroll;
+		CGuiSkin::CImage m_Image;
 	};
 
 	//
@@ -273,9 +319,9 @@ namespace NFramework
 	class CGuiImage : public CGuiElement
 	{
 	public:
-		void			Initialize(const CGuiSkin &);
+		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin &);
+		void			Draw(const CGuiSkin *);
 
 		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
 

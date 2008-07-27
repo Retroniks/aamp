@@ -33,9 +33,9 @@ CGuiWindow::CGuiWindow()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Initialize(const CGuiSkin &Skin)
+void CGuiWindow::Initialize(const CGuiSkin *pSkin)
 {
-	const CPropertyContainer &Container = Skin.GetElementContainer("Window");
+	const CPropertyContainer &Container = pSkin->GetElementContainer("Window");
 
 	ivec4 FormRect;
 	ivec2 BorderSize;
@@ -75,7 +75,7 @@ void CGuiWindow::SetProperties(const CPropertyContainer &pc)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Draw(const CGuiSkin &Skin)
+void CGuiWindow::Draw(const CGuiSkin *pSkin)
 {
 	if (m_Visible)
 		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
@@ -85,10 +85,10 @@ void CGuiWindow::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::DrawText(const CGuiSkin &Skin)
+void CGuiWindow::DrawText(const CGuiSkin *pSkin)
 {
 	if (m_Visible)
-		m_pRenderAdapter->DrawText(Skin.GetFont(), m_Position.x + 4, m_Position.y + 1, m_Caption);
+		m_pRenderAdapter->DrawText(pSkin->GetFont(), m_Position.x + 4, m_Position.y + 1, m_Caption);
 }
 
 // ----------------------------------------------------------------
@@ -120,6 +120,8 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
+
+	m_pGuiSystem->MakeElementOnTop(m_WeakThis.Lock());
 }
 
 // ----------------------------------------------------------------

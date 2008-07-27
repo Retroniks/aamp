@@ -573,6 +573,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guieventhandler.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guiframe.cpp"
 				>
 			</File>

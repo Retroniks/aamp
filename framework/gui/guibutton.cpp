@@ -6,6 +6,7 @@
 
 #include <framework/base/classfactory.h>
 #include "guirenderadapter.h"
+#include "guieventhandler.h"
 #include "components.h"
 
 using namespace NFramework;
@@ -25,9 +26,9 @@ CGuiButton::CGuiButton()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Initialize(const CGuiSkin &Skin)
+void CGuiButton::Initialize(const CGuiSkin *pSkin)
 {
-	const CPropertyContainer &Container = Skin.GetElementContainer("Button");
+	const CPropertyContainer &Container = pSkin->GetElementContainer("Button");
 
 	ivec4 ButtonUpRect;
 	ivec4 ButtonDownRect;
@@ -50,10 +51,14 @@ void CGuiButton::Initialize(const CGuiSkin &Skin)
 // ----------------------------------------------------------------
 void CGuiButton::SetProperties(const CPropertyContainer &pc)
 {
+	CString Id;
+
+	pc.GetValue("Id", Id);
 	pc.GetValue("Text", m_Text);
 	pc.GetValue("Size", m_Size);
 	pc.GetValue("Position", m_Position);
 
+	m_Id = GetHash(Id);
 	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
@@ -61,7 +66,7 @@ void CGuiButton::SetProperties(const CPropertyContainer &pc)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Draw(const CGuiSkin &Skin)
+void CGuiButton::Draw(const CGuiSkin *pSkin)
 {
 	if (m_ButtonStatus)
 		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
@@ -73,9 +78,9 @@ void CGuiButton::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::DrawText(const CGuiSkin &Skin)
+void CGuiButton::DrawText(const CGuiSkin *pSkin)
 {
-	const CBitmapFont &Font = Skin.GetFont();
+	const CBitmapFont &Font = pSkin->GetFont();
 
 	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2;
@@ -105,8 +110,8 @@ void CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	if (m_ButtonStatus)
-		PostEvent(0, 0);
+	if (m_ButtonStatus && m_pEventHandler)
+		m_pEventHandler->OnClick(m_Id);
 
 	m_ButtonStatus = 0;
 }
@@ -147,7 +152,7 @@ void CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 	if (Button == 0)
 	{
 		m_ButtonStatus = 1;
-		PostEvent(0, 0);
+		//PostEvent(0, 0);
 	}
 }
 

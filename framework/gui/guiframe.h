@@ -12,14 +12,20 @@
 
 namespace NFramework
 {
+	class CGuiEventHandler;
+
 	// Frame
 	class CGuiFrame : public CGuiElement
 	{
 	public:
 		bool AddElementsFromPF(const char *pFilename);
+		void AddEventHandler(CGuiEventHandler *);
+
+		bool IsPointInside(const ivec2 &p) const;
 
 	private:
 		void CreateElements(const CPropertyContainer &Container, CGuiElement *pRootElement);
+		void AddEventHandler(CGuiElement *, CGuiEventHandler *);
 	};
 }
 

@@ -12,7 +12,7 @@ using namespace NFramework;
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLabel::DrawText(const CGuiSkin &Skin)
+void CGuiLabel::DrawText(const CGuiSkin *pSkin)
 {
-	//Skin.GetFont().Print(m_Position.x, m_Position.y, m_pText);
+	//pSkin->GetFont().Print(m_Position.x, m_Position.y, m_pText);
 }

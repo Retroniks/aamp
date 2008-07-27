@@ -16,10 +16,11 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CGuiElement::CGuiElement()
 {
-	m_ID = -1;
+	m_Id = -1;
 	m_Hot = false;
 	m_Visible = true;
 	m_pGuiSystem = 0x0;
+	m_pEventHandler = 0x0;
 	m_pRenderAdapter = 0x0;
 }
 
@@ -53,7 +54,7 @@ void CGuiElement::AddElement(const CGuiElementSPtr &Element)
 		Element->m_pRenderAdapter = m_pRenderAdapter;
 		Element->m_Parent = m_WeakThis;
 		Element->m_WeakThis = Element;
-		Element->Initialize(*m_pGuiSystem->GetSkin());
+		Element->Initialize(m_pGuiSystem->GetSkin());
 		m_Elements.InsertLast(Element);
 	}
 }
@@ -68,6 +69,18 @@ void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
+// Name:		GetScreenPosition
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiElement::GetScreenPosition() const
+{
+	if (m_Parent)
+		return m_Parent.Lock()->GetScreenPosition() + m_Position + m_Margin;
+	else
+		return m_Position + m_Margin;
+}
+
+// ----------------------------------------------------------------
 // Name:		GetFocusedElement
 // Description: None
 // ----------------------------------------------------------------
@@ -76,9 +89,10 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 	if (!IsPointInside(MousePosition - ScreenPosition))
 		return CGuiElementSPtr();
 
+	int LastIndex = m_Elements.GetSize()-1;
 	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
 
-	for (int i = 0; i < m_Elements.GetSize(); i++)
+	for (int i = LastIndex; i >= 0; i--)
 	{
 		CGuiElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
@@ -90,28 +104,18 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 }
 
 // ----------------------------------------------------------------
-// Name:		PostEvent
-// Description: None
-// ----------------------------------------------------------------
-void CGuiElement::PostEvent(int Event, int32 Param)
-{
-	if (m_pGuiSystem && m_pGuiSystem->m_pEventCallback)
-		m_pGuiSystem->m_pEventCallback->OnEvent(m_ID, Event, Param);
-}
-
-// ----------------------------------------------------------------
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::DrawHierarchy(const CGuiSkin &Skin, ivec2 ScreenPosition)
+void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
 
 	m_pRenderAdapter->SetTranslation(ScreenPosition);
 
-	Draw(Skin);
-	DrawText(Skin);
+	Draw(pSkin);
+	DrawText(pSkin);
 
 	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 
@@ -119,5 +123,5 @@ void CGuiElement::DrawHierarchy(const CGuiSkin &Skin, ivec2 ScreenPosition)
 	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
 
 	for (int i = 0; i < m_Elements.GetSize(); i++)
-		m_Elements[i]->DrawHierarchy(Skin, ChildPosition);
+		m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
 }

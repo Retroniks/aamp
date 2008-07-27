@@ -28,28 +28,10 @@ namespace NFramework
 			FLAG_SHOW_CURSOR	= 0x1,
 		};
 
-		enum EEvent
-		{
-			EVENT_MOUSE_CLICK	= 0,
-			EVENT_MOUSE_ENTER,
-			EVENT_MOUSE_LEAVE,
-			EVENT_CHANGE,
-			EVENT_CREATE,
-			EVENT_DESTROY
-		};
-
-		// Event Callback Target
-		class CEventCallback
-		{
-		public:
-			virtual void OnEvent(int From, int Event, int32 Param) pure;
-		};
-
 		CGuiSystem();
 		~CGuiSystem();
 
-		bool						Initialize(CGuiSkin &, CGuiRenderAdapter &, const ivec2 &GuiSize);
-		void						Finalize();
+		bool						Initialize(CGuiSkin *, CGuiRenderAdapter *, const ivec2 &GuiSize);
 		void						Enable();
 		void						Disable();
 		void						Update(float dt);
@@ -58,11 +40,11 @@ namespace NFramework
 		void						RemoveElement(const CGuiElementSPtr &);
 		void						LockElement(const CGuiElementSPtr &);
 		void						UnlockElement();
+		bool						MakeElementOnTop(const CGuiElementSPtr &, CGuiElement* = 0x0);
 
 		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-		void						SetEventCallback(CEventCallback *pCallback)						{ m_pEventCallback = pCallback; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
@@ -81,7 +63,6 @@ namespace NFramework
 		bool						m_Enabled;
 
 		CGuiSkin*					m_pSkin;
-		CEventCallback*				m_pEventCallback;
 
 		// Elements
 		CGuiElementSPtr				m_RootElement;

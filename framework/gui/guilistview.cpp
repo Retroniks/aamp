@@ -29,26 +29,48 @@ CGuiListView::CGuiListView()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::Initialize(const CGuiSkin &Skin)
+void CGuiListView::Initialize(const CGuiSkin *pSkin)
 {
-	//m_Scroll = TSharedPtr<CVScrollBar>(new CVScrollBar(0, 0, m_Size.y - 4));
-	//m_pElement = Skin.GetElement("textbox");
+	const CPropertyContainer &Container = pSkin->GetElementContainer("TextBox");
 
-	//AddElement(m_Scroll.StaticCast<CGuiElement>());
+	ivec4 Coords;
+	ivec2 BorderSize;
+	vec3 BackColor;
 
-	//if (m_Scroll->GetSkinElement())
-	//	m_Scroll->SetPosition(ivec2(m_Size.x - m_Scroll->GetSkinElement()->GetWidth(6) - 2, 2));
+	Container.GetValue("Coords", Coords);
+	Container.GetValue("BorderSize", BorderSize);
+	Container.GetValue("BackColor", BackColor);
+
+	m_Image = CGuiSkin::CImage(Coords, BorderSize);
+	m_Scroll.Reset(new CGuiVerticalScrollBar);
+
+	AddElement(m_Scroll.StaticCast<CGuiElement>());
 }
 
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void CGuiListView::SetProperties(const CPropertyContainer &p)
+{
+	p.GetValue("Size", m_Size);
+	p.GetValue("Position", m_Position);
+
+	m_Scroll->SetSize(ivec2(15, m_Size.y - 2));
+	m_Scroll->SetPosition(ivec2(1, 1));
+}
+	
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::Draw(const CGuiSkin &Skin)
+void CGuiListView::Draw(const CGuiSkin *pSkin)
 {
+	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+
 	//int EdgeSize = m_pElement->GetHeight(0);
 
-	//Skin.DrawTiledElement(m_pElement, 0, m_Position, m_Size);
+	//pSkin->DrawTiledElement(m_pElement, 0, m_Position, m_Size);
 
 	//int w = m_Size.x - 2*EdgeSize;
 	//int h = m_Size.y - 2*EdgeSize;
@@ -69,7 +91,7 @@ void CGuiListView::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::DrawText(const CGuiSkin &Skin)
+void CGuiListView::DrawText(const CGuiSkin *pSkin)
 {
 	if (m_Items.IsEmpty())
 		return;
@@ -85,13 +107,13 @@ void CGuiListView::DrawText(const CGuiSkin &Skin)
 		{
 //			NGraphics::SetColor(127, 177, 216);
 //			NGraphics::SetTextureRect(false);
-//			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + Skin.GetFont().GetCharHeight() + 1);
+//			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + pSkin->GetFont().GetCharHeight() + 1);
 //			NGraphics::SetTextureRect(true);
 
-			//Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
+			//pSkin->GetFont().Print(x, y, m_Items[i].GetPointer());
 		}
 		else
-			//Skin.GetFont().Print(x, y, m_Items[i].GetPointer());
+			//pSkin->GetFont().Print(x, y, m_Items[i].GetPointer());
 
 		y += 13;
 
@@ -118,7 +140,7 @@ void CGuiListView::SetSelectedItem(int SelectedItem)
 	else
 		m_SelectedItem = -1;
 
-	PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
+//	PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -171,7 +193,7 @@ void CGuiListView::RemoveItem(int Index)
 			if (m_SelectedItem >= m_Items.GetSize())
 			{
 				m_SelectedItem = 0;
-				PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
+				//PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
 			}
 		}
 	}
@@ -198,7 +220,7 @@ void CGuiListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 		if (Item < m_Items.GetSize())
 		{
 			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
-			PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
+			//PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }
@@ -240,7 +262,7 @@ void CGuiListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePositi
 		if (Item < m_Items.GetSize())
 		{
 			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
-			PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
+			//PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
 		}
 	}
 }

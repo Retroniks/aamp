@@ -23,10 +23,10 @@ CGuiLevelControl::CGuiLevelControl()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Initialize(const CGuiSkin &Skin)
+void CGuiLevelControl::Initialize(const CGuiSkin *pSkin)
 {
 	ivec4 ImageRect;
-	const CPropertyContainer &Container = Skin.GetElementContainer("LevelControl");
+	const CPropertyContainer &Container = pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", ImageRect);
 
 	m_Image = CGuiSkin::CImage(ImageRect);
@@ -42,10 +42,10 @@ void CGuiLevelControl::Initialize(const CGuiSkin &Skin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Draw(const CGuiSkin &Skin)
+void CGuiLevelControl::Draw(const CGuiSkin *pSkin)
 {
 	m_Image.Draw(m_pRenderAdapter, m_Position);
-//	Skin.DrawElement(m_pElement, 0, m_Position);
+//	pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;
 //	int y0 = m_Position.y + m_Size.y/2;
@@ -68,12 +68,12 @@ void CGuiLevelControl::Draw(const CGuiSkin &Skin)
 // Name:		DrawText
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::DrawText(const CGuiSkin &Skin)
+void CGuiLevelControl::DrawText(const CGuiSkin *pSkin)
 {
-	int tx = m_Position.x + m_Size.x / 2 - Skin.GetFont().GetStringWidth(m_Text) / 2;
+	int tx = m_Position.x + m_Size.x / 2 - pSkin->GetFont().GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y;
 
-	//Skin.GetFont().Print(tx, ty, m_pText);
+	//pSkin->GetFont().Print(tx, ty, m_pText);
 }
 
 // ----------------------------------------------------------------
@@ -100,8 +100,8 @@ void CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	if (m_ButtonStatus)
-		PostEvent(0, 0);
+//	if (m_ButtonStatus)
+//		PostEvent(0, 0);
 
 	m_ButtonStatus = 0;
 }

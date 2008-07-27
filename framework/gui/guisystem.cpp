@@ -22,7 +22,6 @@ CGuiSystem::CGuiSystem()
 	m_pSkin = 0x0;
 	m_Enabled = false;
 	m_pRenderAdapter = 0x0;
-	m_pEventCallback = 0x0;
 }
 
 // ----------------------------------------------------------------
@@ -31,41 +30,32 @@ CGuiSystem::CGuiSystem()
 // ----------------------------------------------------------------
 CGuiSystem::~CGuiSystem()
 {
-	Finalize();
+	m_RootElement.Reset();
+
+	Disable();
 }
 
 // ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSystem::Initialize(CGuiSkin &rSkin, CGuiRenderAdapter &rRenderAdapter, const ivec2 &GuiSize)
+bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
 {
-	if (!rSkin.IsLoaded())
+	if (!pSkin->IsLoaded())
 		return false;
 
-	m_pSkin = &rSkin;
-	m_pRenderAdapter = &rRenderAdapter;
+	m_pSkin = pSkin;
+	m_pRenderAdapter = pRenderAdapter;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
 	m_RootElement.Reset(new CGuiElement);
-	m_RootElement->Initialize(rSkin);
+	m_RootElement->Initialize(pSkin);
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
 
 	Enable();
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		Finalize
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiSystem::Finalize()
-{
-	m_RootElement.Reset();
-
-	Disable();
 }
 
 // ----------------------------------------------------------------
@@ -113,6 +103,36 @@ void NFramework::CGuiSystem::RemoveElement(const CGuiElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
+// Name:		MakeElementOnTop
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CGuiElement *pRootElement)
+{
+	if (pRootElement == 0x0)
+		pRootElement = m_RootElement.Get();
+
+	TArray<CGuiElementSPtr>& rChildElements = pRootElement->GetElements();
+	int Size = rChildElements.GetSize();
+
+	for (int i = 0; i < Size; i++)
+	{
+		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].Get()))
+		{
+			if (Size > 1)
+			{
+				CGuiElementSPtr Temp = rChildElements[Size-1];
+				rChildElements[Size-1] = rChildElements[i];
+				rChildElements[i] = Temp;
+			}
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Name:		LockElement
 // Description: None
 // ----------------------------------------------------------------
@@ -143,9 +163,7 @@ void CGuiSystem::Update(float dt)
 	m_MouseDelta.y = m_MouseController.GetMovementY();
 
 	if (m_LockedElement.Expired())
-	{
 		UpdateElement(m_RootElement);
-	}
 	else
 		UpdateLockedElement();
 
@@ -170,7 +188,7 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 	{
 		PrevFocusedElement->m_Hot = false;
 		PrevFocusedElement->OnMouseLeave();
-		PrevFocusedElement->PostEvent(EVENT_MOUSE_LEAVE);
+		//PrevFocusedElement->PostEvent(EVENT_MOUSE_LEAVE);
 	}
 
 	if (CurFocusedElement)
@@ -179,7 +197,7 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 		{
 			CurFocusedElement->m_Hot = true;
 			CurFocusedElement->OnMouseEnter();
-			CurFocusedElement->PostEvent(EVENT_MOUSE_ENTER);
+			//CurFocusedElement->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
 		// Mouse Down
@@ -242,7 +260,7 @@ void CGuiSystem::Draw()
 		if (m_Elements[i]->m_Visible)
 			m_Elements[i]->DrawHierarchy(*m_pSkin);
 	*/
-	m_RootElement->DrawHierarchy(*m_pSkin);
+	m_RootElement->DrawHierarchy(m_pSkin);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)

@@ -160,25 +160,13 @@ bool NGraphics::CContext::Destroy()
 	return true;
 }
 
-#include <framework/base/timer.h>
 // ----------------------------------------------------------------
 // Name:		SwapBuffers
 // Description: None
 // ----------------------------------------------------------------
 void NGraphics::CContext::SwapBuffers()
 {
-	static CTimer Timer;
-	static char buf[32];
-
 	glfwSwapBuffers();
-
-	float Time = Timer.GetElapsedTime();
-	float Fps = 1.0f / Time;
-	Timer.Reset();
-
-	StringFormat(buf, 32, "%.0f (%.2f ms)", Fps, Time * 1000.0f);
-
-	glfwSetWindowTitle(buf);
 }
 
 // ----------------------------------------------------------------

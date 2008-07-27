@@ -18,6 +18,7 @@ namespace NFramework
 	class CGuiSkin;
 	class CGuiSystem;
 	class CGuiElement;
+	class CGuiEventHandler;
 	class CGuiRenderAdapter;
 
 	typedef TWeakPtr<CGuiElement> CGuiElementWPtr;
@@ -28,61 +29,62 @@ namespace NFramework
 	{
 		friend class			CGuiSystem;
 
+		typedef TArray<CGuiElementSPtr> CGuiElementArray;
+
 	public:
 		CGuiElement();
 		virtual ~CGuiElement();
 
-		virtual void			Initialize(const CGuiSkin &)										{ }
+		virtual void			Initialize(const CGuiSkin *)										{ }
 		virtual void			SetProperties(const CPropertyContainer &)							{ }
-		virtual void 			Draw(const CGuiSkin &)												{ }
-		virtual void 			DrawText(const CGuiSkin &)											{ }
+		virtual void 			Draw(const CGuiSkin *)												{ }
+		virtual void 			DrawText(const CGuiSkin *)											{ }
+		virtual bool			IsPointInside(const ivec2 &p)								const;
 
-		// Events
 		virtual void 			OnMouseDown(const ivec2 &MousePosition, int)						{ }
 		virtual void 			OnMouseUp(const ivec2 &MousePosition, int)							{ }
 		virtual void 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ }
 		virtual void 			OnMouseEnter()														{ }
 		virtual void 			OnMouseLeave()														{ }
 
-		//
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
 
-		void					PostEvent(int Event, int32 Param = 0);
-		CGuiElementSPtr			GetFocusedElement(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
-
-		void					DrawHierarchy(const CGuiSkin &, ivec2 ScreenPosition = ivec2(0,0));
-
+		void					SetId(int Id)														{ m_Id = Id; }
+		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
+		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
+		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
+		void					SetEventHandler(CGuiEventHandler *pHandler)							{ m_pEventHandler = pHandler; }
 		void					SetGuiSystem(CGuiSystem *pGUI);
 
-		void					SetID(int ID)														{ m_ID = ID; }
-		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
-		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
-		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
-
 		const ivec2&			GetSize()													const	{ return m_Size; }
-		const ivec2&			GetPosition()												const	{ return m_Position; }
+		const ivec2&			GetLocalPosition()											const	{ return m_Position; }
+		ivec2					GetScreenPosition()											const;
+		CGuiElementArray&		GetElements() { return m_Elements; }
+		CGuiElementSPtr			GetFocusedElement(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
-		bool					IsPointInside(const ivec2 &p)								const;
+
+	protected:
+		void					DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition = ivec2(0,0));
 
 	protected:
 		bool					m_Hot;
 		bool					m_Visible;
 
-		int16					m_ID;
+		int32					m_Id;
 		ivec2					m_Position;
 		ivec2					m_Margin;
 		ivec2					m_Size;
-		ubvec3					m_TextColor;
-
-		CGuiSystem*				m_pGuiSystem;
-		CGuiRenderAdapter*		m_pRenderAdapter;
 
 		CGuiElementWPtr			m_Parent;
 		CGuiElementWPtr			m_WeakThis;
-		TArray<CGuiElementSPtr> m_Elements;
+		CGuiElementArray		m_Elements;
+
+		CGuiSystem*				m_pGuiSystem;
+		CGuiEventHandler*		m_pEventHandler;
+		CGuiRenderAdapter*		m_pRenderAdapter;
 	};
 }
 

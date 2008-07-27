@@ -18,7 +18,7 @@ REGISTER_CLASS(CGuiImage);
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Initialize(const CGuiSkin &Skin)
+void CGuiImage::Initialize(const CGuiSkin *pSkin)
 {
 }
 
@@ -40,7 +40,7 @@ void CGuiImage::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Draw(const CGuiSkin &Skin)
+void CGuiImage::Draw(const CGuiSkin *pSkin)
 {
 	if (m_Image)
 	{

@@ -207,6 +207,7 @@ namespace NFramework
 			int			GetShader()				const	{ return m_Shader; }
 			EVendor		GetVendor()				const	{ return m_Vendor; }
 			bool		IsAlive()				const	{ return m_Alive; }
+			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
 
 			friend int	OnContextDestroyed();
 

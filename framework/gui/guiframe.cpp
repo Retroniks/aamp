@@ -63,3 +63,38 @@ void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, 
 		}
 	}
 }
+
+// ----------------------------------------------------------------
+// Name:		AddEventHandler
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiFrame::AddEventHandler(CGuiEventHandler *pHandler)
+{
+	AddEventHandler(this, pHandler);
+}
+
+// ----------------------------------------------------------------
+// Name:		AddEventHandler
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiFrame::AddEventHandler(CGuiElement *pElement, CGuiEventHandler *pHandler)
+{
+	const TArray<CGuiElementSPtr>& ChildElements = pElement->GetElements();
+
+	pElement->SetEventHandler(pHandler);
+
+	for (int i = 0; i < ChildElements.GetSize(); i++)
+		AddEventHandler(ChildElements[i].Get(), pHandler);
+}
+
+// ----------------------------------------------------------------
+// Name:		IsPointInside
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CGuiFrame::IsPointInside(const ivec2 &p) const
+{
+	if (m_Elements.HasElements())
+		return m_Elements[0]->IsPointInside(p);
+
+	return false;
+}
