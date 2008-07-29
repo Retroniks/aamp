@@ -14,7 +14,7 @@ namespace NFramework
 	class CGuiEventHandler
 	{
 	public:
-		virtual void OnClick(int32 Id) { }
+		virtual void OnClick(const CString &Id) { }
 	};
 }
 

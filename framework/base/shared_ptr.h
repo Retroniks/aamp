@@ -258,11 +258,11 @@ namespace NFramework
 		{
 			Reset();
 
-			m_pPtr = w.m_pPtr;
-			m_pRefCount = w.m_pRefCount;
-
-			if (m_pRefCount)
+			if (!w.Expired())
 			{
+				m_pPtr = w.m_pPtr;
+				m_pRefCount = w.m_pRefCount;
+
 				Assert(m_pRefCount->m_UseCount > 0);
 				m_pRefCount->m_WeakCount++;
 			}

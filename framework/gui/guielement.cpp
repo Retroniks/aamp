@@ -14,9 +14,8 @@ using namespace NFramework;
 // Name:		CGuiElement
 // Description: None
 // ----------------------------------------------------------------
-CGuiElement::CGuiElement()
+NFramework::CGuiElement::CGuiElement()
 {
-	m_Id = -1;
 	m_Hot = false;
 	m_Visible = true;
 	m_pGuiSystem = 0x0;
@@ -28,8 +27,19 @@ CGuiElement::CGuiElement()
 // Name:		~CGuiElement
 // Description: None
 // ----------------------------------------------------------------
-CGuiElement::~CGuiElement()
+NFramework::CGuiElement::~CGuiElement()
 {
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::SetProperties(const CPropertyContainer &p)
+{
+	p.GetValue("Id", m_Id);
+	p.GetValue("Size", m_Size);
+	p.GetValue("Position", m_Position);
 }
 
 // ----------------------------------------------------------------
@@ -46,7 +56,7 @@ void CGuiElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::AddElement(const CGuiElementSPtr &Element)
+void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
 {
 	if (m_pGuiSystem && Element)
 	{
@@ -66,6 +76,26 @@ void CGuiElement::AddElement(const CGuiElementSPtr &Element)
 void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
 {
 	m_Elements.EraseElement(Element);
+}
+
+// ----------------------------------------------------------------
+// Name:		FindElement
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CGuiElementSPtr NFramework::CGuiElement::FindElement(const CString &Id)
+{
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+	{
+		if (m_Elements[i]->GetId() == Id)	
+			return m_Elements[i];
+
+		CGuiElementSPtr Element = m_Elements[i]->FindElement(Id);
+
+		if (Element)
+			return Element;
+	}
+
+	return CGuiElementSPtr();
 }
 
 // ----------------------------------------------------------------

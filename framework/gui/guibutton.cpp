@@ -49,16 +49,15 @@ void CGuiButton::Initialize(const CGuiSkin *pSkin)
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::SetProperties(const CPropertyContainer &pc)
+void CGuiButton::SetProperties(const CPropertyContainer &p)
 {
-	CString Id;
+	CGuiElement::SetProperties(p);
 
-	pc.GetValue("Id", Id);
-	pc.GetValue("Text", m_Text);
-	pc.GetValue("Size", m_Size);
-	pc.GetValue("Position", m_Position);
+	p.GetValue("Id", m_Id);
+	p.GetValue("Text", m_Text);
+	p.GetValue("Size", m_Size);
+	p.GetValue("Position", m_Position);
 
-	m_Id = GetHash(Id);
 	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 

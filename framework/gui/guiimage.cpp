@@ -28,6 +28,8 @@ void CGuiImage::Initialize(const CGuiSkin *pSkin)
 // ----------------------------------------------------------------
 void CGuiImage::SetProperties(const CPropertyContainer &p)
 {
+	CGuiElement::SetProperties(p);
+
 	CString Filename;
 
 	p.GetValue("Filename", Filename);

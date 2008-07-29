@@ -1,0 +1,132 @@
+// ----------------------------------------------------------------
+// File: guiscrollbar.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef FRAMEWORK_GUI_SCROLLBAR
+#define FRAMEWORK_GUI_SCROLLBAR
+
+#include <framework/base/propertycontainer.h>
+#include "guisystem.h"
+
+namespace NFramework
+{
+	class CGuiEventHandler;
+
+	//
+	// Scroll Bar
+	//
+	class CGuiScrollBar : public CGuiElement
+	{
+		RTTI_SINGLE_INHERITANCE(CGuiScrollBar, CGuiElement);
+
+	public:
+		CGuiScrollBar();
+		virtual ~CGuiScrollBar() { }
+
+		void			SetProperties(const CPropertyContainer &);
+
+		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
+		void			SetCurValue(int CurValue)												{ m_CurValue = CurValue; }
+
+		int				GetMaxValue()													const	{ return m_MaxValue; }
+		int				GetCurValue()													const	{ return m_CurValue; }
+
+	protected:
+		int				m_MaxValue;
+		int				m_CurValue;
+	};
+
+	//
+	// Horizontal Scroll Bar
+	//
+	class CGuiHorizontalScrollBar : public CGuiScrollBar
+	{
+		enum EButton
+		{
+			BUTTON_NONE,
+			BUTTON_FIRST_LEFT,
+			BUTTON_FIRST_RIGHT,
+			BUTTON_SECOND_LEFT,
+			BUTTON_SECOND_RIGHT,
+			BUTTON_SLIDER
+		};
+
+		RTTI_SINGLE_INHERITANCE(CGuiHorizontalScrollBar, CGuiScrollBar);
+
+	public:
+		CGuiHorizontalScrollBar();
+
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
+
+	private:			
+		void			OnMouseDown(const ivec2 &, int);
+		void			OnMouseUp(const ivec2 &, int);
+		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void			OnMouseEnter();
+		void			OnMouseLeave();
+
+		int				GetValueFromPoint(int p);
+
+	private:
+		EButton			m_PressedButton;
+
+		CGuiSkin::CImage 	m_LeftButtonUpImage;
+		CGuiSkin::CImage 	m_LeftButtonDownImage;
+		CGuiSkin::CImage 	m_RightButtonUpImage;
+		CGuiSkin::CImage 	m_RightButtonDownImage;
+		CGuiSkin::CImage 	m_SliderUpImage;
+		CGuiSkin::CImage 	m_SliderDownImage;
+		CGuiSkin::CImage 	m_FillImage;
+	};
+
+	//
+	// Vertical Scroll Bar
+	//
+	class CGuiVerticalScrollBar : public CGuiScrollBar
+	{
+		enum EButton
+		{
+			BUTTON_NONE,
+			BUTTON_FIRST_UP,
+			BUTTON_FIRST_DOWN,
+			BUTTON_SECOND_UP,
+			BUTTON_SECOND_DOWN,
+			BUTTON_SLIDER
+		};
+
+		RTTI_SINGLE_INHERITANCE(CGuiVerticalScrollBar, CGuiScrollBar);
+
+	public:
+		CGuiVerticalScrollBar();
+
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
+
+	private:			
+		void			OnMouseDown(const ivec2 &, int);
+		void			OnMouseUp(const ivec2 &, int);
+		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void			OnMouseEnter();
+		void			OnMouseLeave();
+
+		int				GetValueFromPoint(int p);
+
+	private:
+		EButton			m_PressedButton;
+
+		CGuiSkin::CImage 	m_UpButtonUpImage;
+		CGuiSkin::CImage 	m_UpButtonDownImage;
+		CGuiSkin::CImage 	m_DownButtonUpImage;
+		CGuiSkin::CImage 	m_DownButtonDownImage;
+		CGuiSkin::CImage 	m_SliderUpImage;
+		CGuiSkin::CImage 	m_SliderDownImage;
+		CGuiSkin::CImage 	m_FillImage;
+	};
+}
+
+#endif

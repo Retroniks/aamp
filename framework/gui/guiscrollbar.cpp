@@ -28,8 +28,8 @@ CGuiScrollBar::CGuiScrollBar()
 // ----------------------------------------------------------------
 void CGuiScrollBar::SetProperties(const CPropertyContainer &p)
 {
-	p.GetValue("Size", m_Size);
-	p.GetValue("Position", m_Position);
+	CGuiElement::SetProperties(p);
+
 	p.GetValue("CurValue", m_CurValue);
 	p.GetValue("MaxValue", m_MaxValue);
 }

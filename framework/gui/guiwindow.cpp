@@ -51,18 +51,18 @@ void CGuiWindow::Initialize(const CGuiSkin *pSkin)
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::SetProperties(const CPropertyContainer &pc)
+void CGuiWindow::SetProperties(const CPropertyContainer &p)
 {
+	CGuiElement::SetProperties(p);
+
 	bool Centered = false;
 
-	pc.GetValue("Size", m_Size);
-	pc.GetValue("Caption", m_Caption);
-	pc.GetValue("Position", m_Position);
-	pc.GetValue("Movable", m_Movable);
-	pc.GetValue("Resizable", m_Resizable);
-	pc.GetValue("Margin", m_Margin);
-	pc.GetValue("Centered", Centered);
-	pc.GetValue("Visible", m_Visible);
+	p.GetValue("Caption", m_Caption);
+	p.GetValue("Movable", m_Movable);
+	p.GetValue("Resizable", m_Resizable);
+	p.GetValue("Margin", m_Margin);
+	p.GetValue("Centered", Centered);
+	p.GetValue("Visible", m_Visible);
 
 	if (Centered)
 	{

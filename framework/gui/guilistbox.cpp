@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: guilistview.cpp
+// File: guilistbox.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,17 +7,44 @@
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
 #include "components.h"
+#include "guiscrollbar.h"
+#include "guilistbox.h"
 #include "guiskin.h"
 
 using namespace NFramework;
 
-REGISTER_CLASS(CGuiListView);
+REGISTER_CLASS(CGuiListBox);
+
+// ----------------------------------------------------------------
+// Name:		Draw
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiStringItem::Draw(CGuiRenderAdapter *pRenderAdapter, const CGuiSkin *pSkin, const ivec2 &Position)
+{
+	pRenderAdapter->DrawText(pSkin->GetFont(), Position.x, Position.y, m_String);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetSize
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiStringItem::GetSize(const CGuiSkin *pSkin)
+{
+	const CBitmapFont &Font = pSkin->GetFont();
+
+	int w = Font.GetStringWidth(m_String) + Font.GetCharWidth();
+	int h = Font.GetCharHeight();
+
+	return ivec2(w, h);
+}
+
+//////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiListView::CGuiListView()
+CGuiListBox::CGuiListBox()
 {
 	m_ButtonStatus = 0;
 	m_SelectedItem = -1;
@@ -29,7 +56,7 @@ CGuiListView::CGuiListView()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::Initialize(const CGuiSkin *pSkin)
+void CGuiListBox::Initialize(const CGuiSkin *pSkin)
 {
 	const CPropertyContainer &Container = pSkin->GetElementContainer("TextBox");
 
@@ -51,84 +78,53 @@ void CGuiListView::Initialize(const CGuiSkin *pSkin)
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::SetProperties(const CPropertyContainer &p)
+void CGuiListBox::SetProperties(const CPropertyContainer &p)
 {
-	p.GetValue("Size", m_Size);
-	p.GetValue("Position", m_Position);
+	CGuiElement::SetProperties(p);
 
 	m_Scroll->SetSize(ivec2(15, m_Size.y - 2));
 	m_Scroll->SetPosition(ivec2(1, 1));
+
+	int BorderSize = 2;
+
+	m_DisplayArea.x = 15 + BorderSize;
+	m_DisplayArea.y = 2 + BorderSize;
+	m_DisplayArea.z = m_Size.x - m_DisplayArea.x - BorderSize;
+	m_DisplayArea.w = m_Size.y - m_DisplayArea.y - BorderSize;
 }
 	
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::Draw(const CGuiSkin *pSkin)
+void CGuiListBox::Draw(const CGuiSkin *pSkin)
 {
 	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
 
-	//int EdgeSize = m_pElement->GetHeight(0);
+	int x = 0;
+	int y = 0;
 
-	//pSkin->DrawTiledElement(m_pElement, 0, m_Position, m_Size);
-
-	//int w = m_Size.x - 2*EdgeSize;
-	//int h = m_Size.y - 2*EdgeSize;
-
-	//if (w > 0 && h > 0 && m_pElement->GetNumParams() >= 3)
-	//{
-	//	int x = m_Position.x + EdgeSize;
-	//	int y = m_Position.y + EdgeSize;
-
-	//	NGraphics::SetColor(m_pElement->GetParam(0), m_pElement->GetParam(1), m_pElement->GetParam(2));
-	//	NGraphics::SetTextureRect(false);
-	//	NGraphics::QuickDrawRect(x, y, x+w, y+h); 
-	//	NGraphics::SetTextureRect(true);
-	//}
-}
-
-// ----------------------------------------------------------------
-// Name:		DrawText
-// Description: None
-// ----------------------------------------------------------------
-void CGuiListView::DrawText(const CGuiSkin *pSkin)
-{
-	if (m_Items.IsEmpty())
-		return;
-
-	int x = m_Position.x + 4;
-	int y = m_Position.y + 4;
-
-//	NGraphics::EnableScissorTest(x, y, x + m_Size.x - 8, y + m_Size.y - 8);
-
-	for (int i = m_Scroll->GetCurValue(); i < m_Items.GetSize(); i++)
+	for (int i = 0; i < m_Items.GetSize(); i++)
 	{
-		if (i == m_SelectedItem)
+		ivec2 ItemSize = m_Items[i]->GetSize(pSkin);
+
+		if (x + ItemSize.x > m_DisplayArea.z && x > 0)
 		{
-//			NGraphics::SetColor(127, 177, 216);
-//			NGraphics::SetTextureRect(false);
-//			NGraphics::QuickDrawRect(x, y, x + m_Size.x - 24, y + pSkin->GetFont().GetCharHeight() + 1);
-//			NGraphics::SetTextureRect(true);
-
-			//pSkin->GetFont().Print(x, y, m_Items[i].GetPointer());
+			x = 0;
+			y += ItemSize.y;
 		}
-		else
-			//pSkin->GetFont().Print(x, y, m_Items[i].GetPointer());
 
-		y += 13;
+		m_Items[i]->Draw(m_pRenderAdapter, pSkin, ivec2(m_DisplayArea.x + x, m_DisplayArea.y + y));
 
-		if (y >= m_Position.y + m_Size.y)
-			break;
+		x += ItemSize.x;
 	}
-
-//	NGraphics::DisableScissorTest();
 }
 
 // ----------------------------------------------------------------
 // Name:		SetSelectedItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::SetSelectedItem(int SelectedItem)
+void CGuiListBox::SetSelectedItem(int SelectedItem)
 {
 	if (!m_Items.IsEmpty())
 	{
@@ -147,7 +143,7 @@ void CGuiListView::SetSelectedItem(int SelectedItem)
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::Clear()
+void CGuiListBox::Clear()
 {
 	m_Items.Clear();
 	m_Scroll->SetMaxValue(0);
@@ -158,7 +154,7 @@ void CGuiListView::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::AddItem(const CString &Item)
+void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
 {
 	m_Items.InsertLast(Item);
 
@@ -172,7 +168,7 @@ void CGuiListView::AddItem(const CString &Item)
 // Name:		RemoveItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::RemoveItem(int Index)
+void CGuiListBox::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
@@ -203,7 +199,7 @@ void CGuiListView::RemoveItem(int Index)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
 		return;
@@ -229,7 +225,7 @@ void CGuiListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_ButtonStatus = 0;
 }
@@ -238,7 +234,7 @@ void CGuiListView::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::OnMouseLeave()
+void CGuiListBox::OnMouseLeave()
 {
 	m_ButtonStatus = 0;
 }
@@ -247,7 +243,7 @@ void CGuiListView::OnMouseLeave()
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+void CGuiListBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus == 0)
 		return;

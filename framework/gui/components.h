@@ -24,6 +24,8 @@ namespace NFramework
 			STATE_RESIZING
 		};
 
+		RTTI_SINGLE_INHERITANCE(CGuiWindow, CGuiElement);
+
 	public:
 		CGuiWindow();
 		virtual ~CGuiWindow() { }
@@ -62,6 +64,8 @@ namespace NFramework
 	//
 	class CGuiLabel : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiLabel, CGuiElement);
+
 	public:
 		void			DrawText(const CGuiSkin *);
 		void			SetText(const CString &Text) { m_Text = Text; }
@@ -75,6 +79,8 @@ namespace NFramework
 	//
 	class CGuiButton : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiButton, CGuiElement);
+
 	public:
 		CGuiButton();
 		virtual ~CGuiButton() { }
@@ -103,6 +109,8 @@ namespace NFramework
 	//
 	class CGuiSwitchButton : public CGuiButton
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiSwitchButton, CGuiElement);
+
 	public:
 		CGuiSwitchButton();
 
@@ -120,6 +128,8 @@ namespace NFramework
 	//
 	class CGuiArrowButton : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiArrowButton, CGuiElement);
+
 	public:
 		CGuiArrowButton();
 
@@ -141,6 +151,8 @@ namespace NFramework
 	//
 	class CGuiLevelControl : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiLevelControl, CGuiElement);
+
 	public:
 		CGuiLevelControl();
 
@@ -170,154 +182,12 @@ namespace NFramework
 	};
 
 	//
-	// Scroll Bar
-	//
-	class CGuiScrollBar : public CGuiElement
-	{
-	public:
-		CGuiScrollBar();
-		virtual ~CGuiScrollBar() { }
-
-		void			SetProperties(const CPropertyContainer &);
-
-		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
-		void			SetCurValue(int CurValue)												{ m_CurValue = CurValue; }
-
-		int				GetMaxValue()													const	{ return m_MaxValue; }
-		int				GetCurValue()													const	{ return m_CurValue; }
-
-	protected:
-		int				m_MaxValue;
-		int				m_CurValue;
-	};
-
-	//
-	// Horizontal Scroll Bar
-	//
-	class CGuiHorizontalScrollBar : public CGuiScrollBar
-	{
-		enum EButton
-		{
-			BUTTON_NONE,
-			BUTTON_FIRST_LEFT,
-			BUTTON_FIRST_RIGHT,
-			BUTTON_SECOND_LEFT,
-			BUTTON_SECOND_RIGHT,
-			BUTTON_SLIDER
-		};
-
-	public:
-		CGuiHorizontalScrollBar();
-
-		void			Initialize(const CGuiSkin *);
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
-
-	private:			
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
-
-		int				GetValueFromPoint(int p);
-
-	private:
-		EButton			m_PressedButton;
-
-		CGuiSkin::CImage 	m_LeftButtonUpImage;
-		CGuiSkin::CImage 	m_LeftButtonDownImage;
-		CGuiSkin::CImage 	m_RightButtonUpImage;
-		CGuiSkin::CImage 	m_RightButtonDownImage;
-		CGuiSkin::CImage 	m_SliderUpImage;
-		CGuiSkin::CImage 	m_SliderDownImage;
-		CGuiSkin::CImage 	m_FillImage;
-	};
-
-	//
-	// Vertical Scroll Bar
-	//
-	class CGuiVerticalScrollBar : public CGuiScrollBar
-	{
-		enum EButton
-		{
-			BUTTON_NONE,
-			BUTTON_FIRST_UP,
-			BUTTON_FIRST_DOWN,
-			BUTTON_SECOND_UP,
-			BUTTON_SECOND_DOWN,
-			BUTTON_SLIDER
-		};
-
-	public:
-		CGuiVerticalScrollBar();
-
-		void			Initialize(const CGuiSkin *);
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
-
-	private:			
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
-
-		int				GetValueFromPoint(int p);
-
-	private:
-		EButton			m_PressedButton;
-
-		CGuiSkin::CImage 	m_UpButtonUpImage;
-		CGuiSkin::CImage 	m_UpButtonDownImage;
-		CGuiSkin::CImage 	m_DownButtonUpImage;
-		CGuiSkin::CImage 	m_DownButtonDownImage;
-		CGuiSkin::CImage 	m_SliderUpImage;
-		CGuiSkin::CImage 	m_SliderDownImage;
-		CGuiSkin::CImage 	m_FillImage;
-	};
-
-	//
-	// List View
-	//
-	class CGuiListView : public CGuiElement
-	{
-	public:
-		CGuiListView();
-
-		void			Initialize(const CGuiSkin *);
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
-		void			DrawText(const CGuiSkin *);
-
-		void			Clear();
-		void			AddItem(const CString &Item);
-		void			RemoveItem(int Index);
-		int				GetNumItems()												const	{ return m_Items.GetSize(); }
-		const int&		GetSelectedItem()											const	{ return m_SelectedItem; }
-		void			SetSelectedItem(int);
-
-	private:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseLeave();
-
-	private:
-		int				m_ButtonStatus;
-		int				m_SelectedItem;
-		int				m_MaxVisibleItems;
-
-		TArray<CString> m_Items;
-		TSharedPtr<CGuiVerticalScrollBar> m_Scroll;
-		CGuiSkin::CImage m_Image;
-	};
-
-	//
 	// Image
 	//
 	class CGuiImage : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiImage, CGuiElement);
+
 	public:
 		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);

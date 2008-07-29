@@ -17,6 +17,8 @@ namespace NFramework
 	// Frame
 	class CGuiFrame : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiFrame, CGuiElement);
+
 	public:
 		bool AddElementsFromPF(const char *pFilename);
 		void AddEventHandler(CGuiEventHandler *);

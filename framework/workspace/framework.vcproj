@@ -597,7 +597,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilistview.cpp"
+				RelativePath="..\gui\guilistbox.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guilistbox.h"
 				>
 			</File>
 			<File
@@ -606,6 +610,10 @@
 			</File>
 			<File
 				RelativePath="..\gui\guiscrollbar.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiscrollbar.h"
 				>
 			</File>
 			<File

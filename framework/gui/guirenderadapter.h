@@ -21,8 +21,8 @@ namespace NFramework
 		virtual ~CGuiRenderAdapter() { }
 
 		virtual void Reset() { }
-		virtual void SetTranslation(const ivec2 &Translation) pure;
 		virtual void SetClipBounds(const ivec2 &Min, const ivec2 &Max) pure;
+		virtual void SetTranslation(const ivec2 &Translation) pure;
 
 		// Text output
 		virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;

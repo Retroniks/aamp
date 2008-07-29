@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GUIELEMENT
 #define FRAMEWORK_GUIELEMENT
 
+#include <framework/base/rtti.h>
 #include <framework/base/array.h>
 #include <framework/base/shared_ptr.h>
 #include <framework/base/propertycontainer.h>
@@ -25,7 +26,7 @@ namespace NFramework
 	typedef TSharedPtr<CGuiElement> CGuiElementSPtr;
 
 	// Gui element
-	class CGuiElement
+	class CGuiElement : public CRtti
 	{
 		friend class			CGuiSystem;
 
@@ -36,7 +37,7 @@ namespace NFramework
 		virtual ~CGuiElement();
 
 		virtual void			Initialize(const CGuiSkin *)										{ }
-		virtual void			SetProperties(const CPropertyContainer &)							{ }
+		virtual void			SetProperties(const CPropertyContainer &);
 		virtual void 			Draw(const CGuiSkin *)												{ }
 		virtual void 			DrawText(const CGuiSkin *)											{ }
 		virtual bool			IsPointInside(const ivec2 &p)								const;
@@ -49,14 +50,16 @@ namespace NFramework
 
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
+		CGuiElementSPtr			FindElement(const CString &Id);
 
-		void					SetId(int Id)														{ m_Id = Id; }
+		void					SetId(const CString &Id)											{ m_Id = Id; }
 		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
 		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		void					SetEventHandler(CGuiEventHandler *pHandler)							{ m_pEventHandler = pHandler; }
 		void					SetGuiSystem(CGuiSystem *pGUI);
 
+		const CString&			GetId()														const	{ return m_Id; }
 		const ivec2&			GetSize()													const	{ return m_Size; }
 		const ivec2&			GetLocalPosition()											const	{ return m_Position; }
 		ivec2					GetScreenPosition()											const;
@@ -73,10 +76,11 @@ namespace NFramework
 		bool					m_Hot;
 		bool					m_Visible;
 
-		int32					m_Id;
 		ivec2					m_Position;
 		ivec2					m_Margin;
 		ivec2					m_Size;
+
+		CString					m_Id;
 
 		CGuiElementWPtr			m_Parent;
 		CGuiElementWPtr			m_WeakThis;
