@@ -120,6 +120,15 @@ bool NInputKit::CMouseController::IsButtonReleased(int Button) const
 	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;
 }
 
+bool NFramework::NInputKit::CMouseController::IsAnyButtonPressed() const
+{
+	for (int i = 0; i < MAX_BUTTONS; i++)
+		if (m_ButtonFlags[i] & FLAG_PRESSED)
+			return true;
+
+	return false;
+}
+
 void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
@@ -142,6 +151,7 @@ ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
 	glfwGetMousePos(&x, &y);
 	return ivec2(x, y);
 }
+
 
 // ----------------------------------------------------------------
 // Keyboard

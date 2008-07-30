@@ -99,7 +99,11 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CGuiListBox::Draw(const CGuiSkin *pSkin)
 {
+	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
+	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
+
 	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+	m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
 
 	int x = 0;
 	int y = 0;
@@ -112,12 +116,17 @@ void CGuiListBox::Draw(const CGuiSkin *pSkin)
 		{
 			x = 0;
 			y += ItemSize.y;
+
+			if (y >= m_DisplayArea.w)
+				break;
 		}
 
 		m_Items[i]->Draw(m_pRenderAdapter, pSkin, ivec2(m_DisplayArea.x + x, m_DisplayArea.y + y));
 
 		x += ItemSize.x;
 	}
+
+	m_pRenderAdapter->ResetClipBounds();
 }
 
 // ----------------------------------------------------------------

@@ -51,6 +51,8 @@ void CGuiImage::Draw(const CGuiSkin *pSkin)
 		int x = m_Position.x;
 		int y = m_Position.y;
 
-		m_pRenderAdapter->DrawRect(m_Image, x, y, x+w, y+h, 0, 0, w, h);
+		m_pRenderAdapter->SetTexture(m_Image);
+		m_pRenderAdapter->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
+		m_pRenderAdapter->SetTexture(pSkin->GetTexture());
 	}
 }

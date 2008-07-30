@@ -201,10 +201,15 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 		}
 
 		// Mouse Down
-		if (m_MouseController.IsButtonPressed(NInputKit::MB_LEFT))
-			CurFocusedElement->OnMouseDown(m_MousePosition, 0);
-		else if (m_MouseController.IsButtonPressed(NInputKit::MB_RIGHT))
-			CurFocusedElement->OnMouseDown(m_MousePosition, 1);
+		{
+			if (m_MouseController.IsAnyButtonPressed())
+				MakeElementOnTop(CurFocusedElement);
+
+			if (m_MouseController.IsButtonPressed(NInputKit::MB_LEFT))
+				CurFocusedElement->OnMouseDown(m_MousePosition, 0);
+			else if (m_MouseController.IsButtonPressed(NInputKit::MB_RIGHT))
+				CurFocusedElement->OnMouseDown(m_MousePosition, 1);
+		}
 
 		// Mouse Up
 		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
@@ -254,6 +259,7 @@ void CGuiSystem::Draw()
 		return;
 
 	m_pRenderAdapter->Reset();
+	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 
 	/*
 	for (int i = 0; i < m_Elements.GetSize(); i++)

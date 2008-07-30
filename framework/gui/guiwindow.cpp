@@ -120,8 +120,6 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
-
-	m_pGuiSystem->MakeElementOnTop(m_WeakThis.Lock());
 }
 
 // ----------------------------------------------------------------

@@ -112,6 +112,7 @@ namespace NFramework
 			bool			IsButtonDown(int Button)		const;
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;
+			bool			IsAnyButtonPressed()			const;
 			void			SetButtonEvents(bool b);
 
 			void			ShowCursor();
