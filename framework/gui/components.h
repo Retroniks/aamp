@@ -54,6 +54,7 @@ namespace NFramework
 		EState			m_State;
 		ivec2			m_MinSize;
 		ivec2			m_SnapDistance;
+		ivec2			m_CaptionOffset;
 		CString			m_Caption;
 
 		CGuiSkin::CImage m_FormImage;

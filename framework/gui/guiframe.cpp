@@ -68,23 +68,23 @@ void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, 
 // Name:		AddEventHandler
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiFrame::AddEventHandler(CGuiEventHandler *pHandler)
+void NFramework::CGuiFrame::SetEventHandler(CGuiEventHandler *pHandler)
 {
-	AddEventHandler(this, pHandler);
+	SetEventHandler(this, pHandler);
 }
 
 // ----------------------------------------------------------------
 // Name:		AddEventHandler
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiFrame::AddEventHandler(CGuiElement *pElement, CGuiEventHandler *pHandler)
+void NFramework::CGuiFrame::SetEventHandler(CGuiElement *pElement, CGuiEventHandler *pHandler)
 {
 	const TArray<CGuiElementSPtr>& ChildElements = pElement->GetElements();
 
 	pElement->SetEventHandler(pHandler);
 
 	for (int i = 0; i < ChildElements.GetSize(); i++)
-		AddEventHandler(ChildElements[i].Get(), pHandler);
+		SetEventHandler(ChildElements[i].Get(), pHandler);
 }
 
 // ----------------------------------------------------------------

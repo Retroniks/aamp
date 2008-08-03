@@ -27,7 +27,7 @@ namespace NFramework
 
 		void			SetProperties(const CPropertyContainer &);
 
-		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 1); }
+		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 0); }
 		void			SetCurValue(int CurValue)												{ m_CurValue = CurValue; }
 
 		int				GetMaxValue()													const	{ return m_MaxValue; }

@@ -42,6 +42,7 @@ void CGuiWindow::Initialize(const CGuiSkin *pSkin)
 
 	Container.GetValue("Form", FormRect);
 	Container.GetValue("BorderSize", BorderSize);
+	Container.GetValue("CaptionOffset", m_CaptionOffset);
 
 	m_Margin = BorderSize;
 	m_FormImage = CGuiSkin::CImage(FormRect, BorderSize);
@@ -89,7 +90,10 @@ void CGuiWindow::Draw(const CGuiSkin *pSkin)
 void CGuiWindow::DrawText(const CGuiSkin *pSkin)
 {
 	if (m_Visible)
-		m_pRenderAdapter->DrawText(pSkin->GetFont(), m_Position.x + 4, m_Position.y + 1, m_Caption);
+	{
+		ivec2 Position = m_Position + m_CaptionOffset;
+		m_pRenderAdapter->DrawText(pSkin->GetFont(), Position.x, Position.y, m_Caption);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -120,6 +124,11 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 		{
 			m_State = STATE_MOVING;
 		}
+	}
+	else //if (Button == NInputKit::MB_MIDDLE)
+	{
+		if (MousePosition.y < m_Position.y + m_Margin.y)
+			Close();
 	}
 }
 
@@ -165,5 +174,4 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 // ----------------------------------------------------------------
 void CGuiWindow::Close()
 {
-	m_pGuiSystem->RemoveElement(m_WeakThis.Lock());
 }

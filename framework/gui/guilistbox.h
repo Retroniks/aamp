@@ -20,23 +20,12 @@ namespace NFramework
 	//
 	// List Item
 	//
-	class CGuiListItem
+	class CGuiListItem : public CRtti
 	{
 	public:
 		virtual ~CGuiListItem() { }
 
 		virtual void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected) pure;
-	};
-
-	class CGuiStringItem : public CGuiListItem
-	{
-	public:
-		CGuiStringItem(const CString &String) : m_String(String) { }
-
-		void			Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected);
-
-	private:
-		CString m_String;
 	};
 
 	typedef TSharedPtr<CGuiListItem> CGuiListItemSPtr;
@@ -51,33 +40,34 @@ namespace NFramework
 	public:
 		CGuiListBox();
 
-		void			Initialize(const CGuiSkin *);
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void					Initialize(const CGuiSkin *);
+		void					SetProperties(const CPropertyContainer &);
+		void					Draw(const CGuiSkin *);
 
-		void			Clear();
-		void			AddItem(const CGuiListItemSPtr &);
-		void			RemoveItem(int Index);
-		int				GetNumItems()												const	{ return m_Items.GetSize(); }
-		const int&		GetSelectedItem()											const	{ return m_SelectedItem; }
-		void			SetSelectedItem(int);
-		void			SetTileSize(const ivec2 &TileSize)									{ m_TileSize = TileSize; }
-		void			SetSize(const ivec2 &Size);
+		void					Clear();
+		void					AddItem(const CGuiListItemSPtr &);
+		void					RemoveItem(int Index);
 
-	private:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseLeave();
-		void			OnChanged();
+		void					SetSize(const ivec2 &Size);
+		void					SetTileSize(const ivec2 &TileSize);
+		int						GetNumItems()							const	{ return m_Items.GetSize(); }
+		const CGuiListItemSPtr&	GetItem(int i)							const	{ return m_Items[i]; }
 
 	private:
-		bool			m_ButtonPressed;
-		int				m_SelectedItem;
-		ivec2			m_TileSize;
-		ivec4			m_DisplayArea;
+		void					OnMouseDown(const ivec2 &, int);
+		void					OnMouseUp(const ivec2 &, int);
+		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void					OnMouseLeave();
+		void					OnChanged();
 
-		CGuiSkin::CImage m_Image;
+	private:
+		bool					m_ButtonPressed;
+		int						m_SelectedItem;
+		int						m_ItemsPerRow;
+		ivec2					m_TileSize;
+		ivec4					m_DisplayArea;
+
+		CGuiSkin::CImage		m_Image;
 		TArray<CGuiListItemSPtr> m_Items;
 		TSharedPtr<CGuiVerticalScrollBar> m_Scroll;
 	};

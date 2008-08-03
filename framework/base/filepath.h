@@ -25,6 +25,7 @@ namespace NFramework
 		void			StripPath();
 		void			StripFilename();
 		void			StripExtension();
+		void			StripLastDirectory();
 
 		void			SetExtension(const CString &);
 
@@ -32,6 +33,7 @@ namespace NFramework
 		CString 		GetFilename()		const;
 		CString 		GetExtension()		const;
 
+		bool			IsEmpty()			const	{ return m_Path.IsEmpty(); }
 		bool			IsPathOnly()		const;
 		bool			BeginsWithSlash()	const;
 		bool			EndsWithSlash()		const;

@@ -15,6 +15,7 @@ namespace NFramework
 	{
 	public:
 		virtual void OnClick(const CString &Id) { }
+		virtual void OnSelect(const CString &Id, int Index) { }
 	};
 }
 

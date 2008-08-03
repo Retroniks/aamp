@@ -144,11 +144,6 @@ bool CShader::Compile(const CStaticString &Filename)
 	ReadFile(File, Path, VertexShader, FragmentShader);
 
 	// Defines
-	if (!VertexShader.IsEmpty())
-		VertexShader = "#define VERTEX_SHADER\n" + VertexShader;
-	if (!FragmentShader.IsEmpty())
-		FragmentShader = "#define FRAGMENT_SHADER\n" + FragmentShader;
-
 	for (int i = 0; i < m_Defines.GetSize(); i++)
 	{
 		CString Define = "#define " + m_Defines[i] + "\n";
@@ -158,6 +153,17 @@ bool CShader::Compile(const CStaticString &Filename)
 
 		if (!FragmentShader.IsEmpty())
 			FragmentShader = Define + FragmentShader;
+	}
+
+	if (!VertexShader.IsEmpty())
+	{
+		VertexShader = "#define VERTEX_SHADER\n" + VertexShader;
+		VertexShader = "#version 120\n" + VertexShader;
+	}
+	if (!FragmentShader.IsEmpty())
+	{
+		FragmentShader = "#define FRAGMENT_SHADER\n" + FragmentShader;
+		FragmentShader = "#version 120\n" + FragmentShader;
 	}
 
 	CLog::Write("Compiling '%s'\n", Filename.GetPointer());

@@ -254,6 +254,15 @@ bool CString::IsEmpty() const
 }
 
 // ----------------------------------------------------------------
+// Name:		IsValidIndex
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CString::IsValidIndex(int Index) const
+{
+	return Index >= 0 && Index < GetLength();
+}
+
+// ----------------------------------------------------------------
 // Name:		Format
 // Description: None
 // ----------------------------------------------------------------
@@ -290,11 +299,14 @@ void CString::Trim()
 // Name:		Find
 // Description: None
 // ----------------------------------------------------------------
-int CString::Find(char Char) const
+int CString::Find(char Char, int Start) const
 {
-	for (int i = 0; i < GetLength(); i++)
-		if (m_Data[i] == Char)
-			return i;
+	if (IsValidIndex(Start))
+	{
+		for (int i = Start; i < GetLength(); i++)
+			if (m_Data[i] == Char)
+				return i;
+	}
 
 	return -1;
 }
@@ -303,11 +315,17 @@ int CString::Find(char Char) const
 // Name:		FindReverse
 // Description: None
 // ----------------------------------------------------------------
-int CString::FindReverse(char Char) const
+int CString::FindReverse(char Char, int Start) const
 {
-	for (int i = GetLength() - 1; i >= 0; i--)
-		if (m_Data[i] == Char)
-			return i;
+	if (Start == -1)
+		Start = GetLength() - 1;
+
+	if (IsValidIndex(Start))
+	{
+		for (int i = Start; i >= 0; i--)
+			if (m_Data[i] == Char)
+				return i;
+	}
 
 	return -1;
 }
@@ -316,9 +334,9 @@ int CString::FindReverse(char Char) const
 // Name:		Find
 // Description: None
 // ----------------------------------------------------------------
-int CString::Find(const CString &String) const
+int CString::Find(const CString &String, int Start) const
 {
-	for (int i = 0; i <= GetLength() - String.GetLength(); i++)
+	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
 	{
 		bool Found = true;
 

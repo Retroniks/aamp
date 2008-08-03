@@ -21,13 +21,13 @@ namespace NFramework
 
 	public:
 		bool AddElementsFromPF(const char *pFilename);
-		void AddEventHandler(CGuiEventHandler *);
+		void SetEventHandler(CGuiEventHandler *);
 
 		bool IsPointInside(const ivec2 &p) const;
 
 	private:
 		void CreateElements(const CPropertyContainer &Container, CGuiElement *pRootElement);
-		void AddEventHandler(CGuiElement *, CGuiEventHandler *);
+		void SetEventHandler(CGuiElement *, CGuiEventHandler *);
 	};
 }
 

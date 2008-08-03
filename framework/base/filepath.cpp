@@ -95,6 +95,24 @@ void NFramework::CFilePath::StripExtension()
 }
 
 // ----------------------------------------------------------------
+// Name:		StripLastDirectory
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::StripLastDirectory()
+{
+	int Last = m_Path.FindReverse('/');
+	int First = m_Path.FindReverse('/', Last - 1);
+
+	if (Last != -1)
+	{
+		First++;
+
+		for (int i = First; i <= Last; i++)
+			m_Path.Erase(First);
+	}
+}
+
+// ----------------------------------------------------------------
 // Name:		SetExtension
 // Description: None
 // ----------------------------------------------------------------
@@ -187,5 +205,3 @@ bool NFramework::CFilePath::EndsWithSlash() const
 {
 	return m_Path.GetLength() > 0 && m_Path.GetLast() == '/';
 }
-
-

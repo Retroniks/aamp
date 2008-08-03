@@ -57,10 +57,11 @@ namespace NFramework
 		const CString&	Format(const char *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
+		bool			IsValidIndex(int Index)												const;
 
-		int				Find(char Char)														const;
-		int				Find(const CString &String)											const;
-		int				FindReverse(char Char)												const;
+		int				Find(char Char, int Start = 0)										const;
+		int				Find(const CString &String, int Start = 0)							const;
+		int				FindReverse(char Char, int Start = -1)								const;
 		bool			Replace(const CString &Replace, const CString &With);
 		void			RemoveAll(char Char);
 
