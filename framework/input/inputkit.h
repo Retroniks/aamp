@@ -84,6 +84,7 @@ namespace NFramework
 			virtual void 	Update(fp32 dt)	{ }
 
 			bool			GetEvent(SEvent &rEvent);
+			void			ClearEvents()	{ m_Events.Clear(); }
 
 		protected:
 			void			AddEvent(int Key, int Char, EFlags Flags);

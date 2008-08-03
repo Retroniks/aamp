@@ -37,15 +37,23 @@ void CGuiWindow::Initialize(const CGuiSkin *pSkin)
 {
 	const CPropertyContainer &Container = pSkin->GetElementContainer("Window");
 
-	ivec4 FormRect;
-	ivec2 BorderSize;
+	ivec4 Form;
+	ivec4 TitleBar;
+	ivec4 TitleBarActive;
+	ivec2 TitleBarBorder;
+	ivec2 FormBorderSize;
 
-	Container.GetValue("Form", FormRect);
-	Container.GetValue("BorderSize", BorderSize);
+	Container.GetValue("Form", Form);
+	Container.GetValue("TitleBar", TitleBar);
+	Container.GetValue("TitleBarActive", TitleBarActive);
+	Container.GetValue("TitleBarBorder", TitleBarBorder);
+	Container.GetValue("FormBorderSize", FormBorderSize);
 	Container.GetValue("CaptionOffset", m_CaptionOffset);
 
-	m_Margin = BorderSize;
-	m_FormImage = CGuiSkin::CImage(FormRect, BorderSize);
+	m_FormImage = CGuiSkin::CImage(Form, FormBorderSize);
+	m_TitleBarImage = CGuiSkin::CImage(TitleBar, TitleBarBorder);
+	m_TitleBarActiveImage = CGuiSkin::CImage(TitleBarActive, TitleBarBorder);
+	m_Margin = FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight());
 }
 
 // ----------------------------------------------------------------
@@ -80,7 +88,12 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 void CGuiWindow::Draw(const CGuiSkin *pSkin)
 {
 	if (m_Visible)
-		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+	{
+		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
+
+		m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -125,7 +138,7 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
-	else //if (Button == NInputKit::MB_MIDDLE)
+	else if (Button == NInputKit::MB_MIDDLE)
 	{
 		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();
@@ -147,8 +160,6 @@ void CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
-	const int SnapDistance = 15;
-
 	switch (m_State)
 	{
 		case STATE_DEFAULT:
@@ -174,4 +185,6 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 // ----------------------------------------------------------------
 void CGuiWindow::Close()
 {
+	if (m_pEventHandler)
+		m_pEventHandler->OnClose(m_Id);
 }

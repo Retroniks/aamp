@@ -60,6 +60,8 @@ void NFramework::NInputKit::CMouseController::OnAdded()
 
 void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 {
+	ClearEvents();
+
 	int x, y;
 	glfwGetMousePos(&x, &y);
 
@@ -77,12 +79,15 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 		{
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
-				if (m_ButtonEvents)
-					AddEvent(i, -1, FLAG_PRESSED);
 				m_ButtonFlags[i] &= ~FLAG_PRESSED;
 			}
 			else
+			{
 				m_ButtonFlags[i] |= FLAG_PRESSED;
+
+				if (m_ButtonEvents)
+					AddEvent(i, -1, FLAG_PRESSED);
+			}
 
 			m_ButtonFlags[i] |= FLAG_DOWN;
 		}
@@ -90,9 +95,10 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 		{
 			if (m_ButtonFlags[i] & FLAG_DOWN)
 			{
+				m_ButtonFlags[i] |= FLAG_RELEASED;
+
 				if (m_ButtonEvents)
 					AddEvent(i, -1, FLAG_RELEASED);
-				m_ButtonFlags[i] |= FLAG_RELEASED;
 			}
 			else
 				m_ButtonFlags[i] &= ~FLAG_RELEASED;
@@ -173,6 +179,8 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 
 void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
 {
+	ClearEvents();
+
 	// Handle events
 	if (m_KeyEvents)
 	{

@@ -14,6 +14,7 @@ namespace NFramework
 	class CGuiEventHandler
 	{
 	public:
+		virtual void OnClose(const CString &Id) { }
 		virtual void OnClick(const CString &Id) { }
 		virtual void OnSelect(const CString &Id, int Index) { }
 	};

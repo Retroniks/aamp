@@ -45,6 +45,8 @@ bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, 
 	if (!pSkin->IsLoaded())
 		return false;
 
+	m_MouseController.SetButtonEvents(true);
+
 	m_pSkin = pSkin;
 	m_pRenderAdapter = pRenderAdapter;
 	m_MousePosition = m_MouseController.GetCursorPosition();
@@ -203,26 +205,24 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 			//CurFocusedElement->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
-		// Mouse Down
+		// Handle Mouse Input
 		{
 			if (m_MouseController.IsAnyButtonPressed())
 				MakeElementOnTop(CurFocusedElement);
 
-			if (m_MouseController.IsButtonPressed(NInputKit::MB_LEFT))
-				CurFocusedElement->OnMouseDown(m_MousePosition, 0);
-			else if (m_MouseController.IsButtonPressed(NInputKit::MB_RIGHT))
-				CurFocusedElement->OnMouseDown(m_MousePosition, 1);
+			NInputKit::CMouseController::SEvent Event;
+
+			while (m_MouseController.GetEvent(Event))
+			{
+				if (Event.m_Flags & NInputKit::FLAG_PRESSED)
+					CurFocusedElement->OnMouseDown(m_MousePosition, Event.m_Key);
+				if (Event.m_Flags & NInputKit::FLAG_RELEASED)
+					CurFocusedElement->OnMouseUp(m_MousePosition, Event.m_Key);
+			}
+
+			if (CurFocusedElement->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
+				CurFocusedElement->OnMouseMove(m_MouseDelta, m_MousePosition);
 		}
-
-		// Mouse Up
-		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
-			CurFocusedElement->OnMouseUp(m_MousePosition, 0);
-		else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
-			CurFocusedElement->OnMouseUp(m_MousePosition, 1);
-
-		// Mouse Move
-		if (CurFocusedElement->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
-			CurFocusedElement->OnMouseMove(m_MouseDelta, m_MousePosition);
 	}
 
 	if (CurFocusedElement)
