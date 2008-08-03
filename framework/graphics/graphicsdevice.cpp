@@ -550,6 +550,39 @@ void NFramework::NGraphics::SetShaderConstant(const char *pName, const vec4 &Val
 // Name:		SetShaderConstant
 // Description: None
 // ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const ivec2 &Value, int Count)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
+	glUniform2ivARB(Location, Count, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const ivec3 &Value, int Count)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
+	glUniform3ivARB(Location, Count, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShaderConstant(const char *pName, const ivec4 &Value, int Count)
+{
+	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);
+	//Assert(Location != -1);
+	glUniform4ivARB(Location, Count, &Value.x);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShaderConstant
+// Description: None
+// ----------------------------------------------------------------
 void NFramework::NGraphics::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetContext().GetShader(), pName);

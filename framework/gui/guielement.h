@@ -33,6 +33,12 @@ namespace NFramework
 		typedef TArray<CGuiElementSPtr> CGuiElementArray;
 
 	public:
+		enum EFlag
+		{
+			FLAG_AUTO_RESIZE	= 0x1
+		};
+
+	public:
 		CGuiElement();
 		virtual ~CGuiElement();
 
@@ -40,6 +46,9 @@ namespace NFramework
 		virtual void			SetProperties(const CPropertyContainer &);
 		virtual void 			Draw(const CGuiSkin *)												{ }
 		virtual void 			DrawText(const CGuiSkin *)											{ }
+
+		virtual void			SetSize(const ivec2 &Size);
+		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		virtual bool			IsPointInside(const ivec2 &p)								const;
 
 		virtual void 			OnMouseDown(const ivec2 &MousePosition, int)						{ }
@@ -54,10 +63,12 @@ namespace NFramework
 
 		void					SetId(const CString &Id)											{ m_Id = Id; }
 		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
-		void					SetSize(const ivec2 &Size)											{ m_Size = Size; }
-		void					SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		void					SetEventHandler(CGuiEventHandler *pHandler)							{ m_pEventHandler = pHandler; }
 		void					SetGuiSystem(CGuiSystem *pGUI);
+
+		void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }
+		void					ClearFlag(EFlag Flag)												{ m_Flags &= ~Flag; }
+		bool					CheckFlag(EFlag Flag)										const	{ return (m_Flags & Flag) > 0; }
 
 		const CString&			GetId()														const	{ return m_Id; }
 		const ivec2&			GetSize()													const	{ return m_Size; }
@@ -75,6 +86,8 @@ namespace NFramework
 	protected:
 		bool					m_Hot;
 		bool					m_Visible;
+
+		int						m_Flags;
 
 		ivec2					m_Position;
 		ivec2					m_Margin;

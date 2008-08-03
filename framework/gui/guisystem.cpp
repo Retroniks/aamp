@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/timer.h>
 #include <framework/input/inputkit.h>
 #include "guirenderadapter.h"
 #include "guisystem.h"
@@ -156,6 +157,8 @@ void CGuiSystem::UnlockElement()
 // ----------------------------------------------------------------
 void CGuiSystem::Update(float dt)
 {
+	CScopeTimer t("CGuiSystem");
+
 	if (!m_Enabled)
 		return;
 

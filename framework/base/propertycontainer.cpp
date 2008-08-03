@@ -238,13 +238,13 @@ bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
 		case T_UNASSIGNED:
 			break;
 		case T_BOOL:
-			SetValue(bool(StringGetInt(pStr)));
+			SetValue(String.GetBool());
 			break;
 		case T_INT32:
-			SetValue(StringGetInt(pStr));
+			SetValue(String.GetInt());
 			break;
 		case T_FLOAT32:
-			SetValue(StringGetFloat(pStr));
+			SetValue(String.GetFloat());
 			break;
 		case T_VEC2:
 		{

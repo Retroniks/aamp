@@ -100,11 +100,13 @@ namespace NFramework
 
 				if (--m_pRefCount->m_UseCount == 0)
 				{
+					m_pRefCount->m_UseCount = 1;
 					SafeDelete(m_pPtr);
-
-					if (m_pRefCount->m_WeakCount == 0)
-						SafeDelete(m_pRefCount);
+					m_pRefCount->m_UseCount = 0;
 				}
+
+				if (m_pRefCount->m_UseCount == 0 && m_pRefCount->m_WeakCount == 0)
+					SafeDelete(m_pRefCount);
 			}
 
 			m_pPtr = 0x0;

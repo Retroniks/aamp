@@ -19,23 +19,9 @@ REGISTER_CLASS(CGuiListBox);
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiStringItem::Draw(CGuiRenderAdapter *pRenderAdapter, const CGuiSkin *pSkin, const ivec2 &Position)
+void NFramework::CGuiStringItem::Draw(CGuiRenderAdapter *pRenderAdapter, const CGuiSkin *pSkin, const ivec2 &Position, const ivec2 &Size, bool Selected)
 {
 	pRenderAdapter->DrawText(pSkin->GetFont(), Position.x, Position.y, m_String);
-}
-
-// ----------------------------------------------------------------
-// Name:		GetSize
-// Description: None
-// ----------------------------------------------------------------
-ivec2 NFramework::CGuiStringItem::GetSize(const CGuiSkin *pSkin)
-{
-	const CBitmapFont &Font = pSkin->GetFont();
-
-	int w = Font.GetStringWidth(m_String) + Font.GetCharWidth();
-	int h = Font.GetCharHeight();
-
-	return ivec2(w, h);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -46,10 +32,8 @@ ivec2 NFramework::CGuiStringItem::GetSize(const CGuiSkin *pSkin)
 // ----------------------------------------------------------------
 CGuiListBox::CGuiListBox()
 {
-	m_ButtonStatus = 0;
+	m_ButtonPressed = false;
 	m_SelectedItem = -1;
-	m_MaxVisibleItems = 0;
-	//m_MaxVisibleItems = (h - 8) / 13;
 }
 
 // ----------------------------------------------------------------
@@ -82,15 +66,10 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
-	m_Scroll->SetSize(ivec2(15, m_Size.y - 2));
+	p.GetValue("TileSize", m_TileSize);
 	m_Scroll->SetPosition(ivec2(1, 1));
 
-	int BorderSize = 2;
-
-	m_DisplayArea.x = 15 + BorderSize;
-	m_DisplayArea.y = 2 + BorderSize;
-	m_DisplayArea.z = m_Size.x - m_DisplayArea.x - BorderSize;
-	m_DisplayArea.w = m_Size.y - m_DisplayArea.y - BorderSize;
+	OnChanged();
 }
 	
 // ----------------------------------------------------------------
@@ -103,27 +82,27 @@ void CGuiListBox::Draw(const CGuiSkin *pSkin)
 	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
-	m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+	m_pRenderAdapter->SetClipBounds(m_Position + ClipMin, m_Position + ClipMax);
 
-	int x = 0;
-	int y = 0;
+	int ItemStartX = m_DisplayArea.z % m_TileSize.x / 2;
+	int x = ItemStartX;
+	int y = -m_Scroll->GetCurValue();
 
 	for (int i = 0; i < m_Items.GetSize(); i++)
 	{
-		ivec2 ItemSize = m_Items[i]->GetSize(pSkin);
-
-		if (x + ItemSize.x > m_DisplayArea.z && x > 0)
+		if (x + m_TileSize.x > m_DisplayArea.z && x > 0)
 		{
-			x = 0;
-			y += ItemSize.y;
+			x = ItemStartX;
+			y += m_TileSize.y;
 
 			if (y >= m_DisplayArea.w)
 				break;
 		}
 
-		m_Items[i]->Draw(m_pRenderAdapter, pSkin, ivec2(m_DisplayArea.x + x, m_DisplayArea.y + y));
+		if (y + m_TileSize.y > 0)
+			m_Items[i]->Draw(m_pRenderAdapter, pSkin, m_Position + ivec2(m_DisplayArea.x + x, m_DisplayArea.y + y), m_TileSize, i == m_SelectedItem);
 
-		x += ItemSize.x;
+		x += m_TileSize.x;
 	}
 
 	m_pRenderAdapter->ResetClipBounds();
@@ -166,11 +145,7 @@ void CGuiListBox::Clear()
 void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
 {
 	m_Items.InsertLast(Item);
-
-	if (m_Items.GetSize() > m_MaxVisibleItems)
-		m_Scroll->SetMaxValue(m_Items.GetSize() - m_MaxVisibleItems);
-	else
-		m_Scroll->SetMaxValue(0);
+	OnChanged();
 }
 
 // ----------------------------------------------------------------
@@ -182,26 +157,18 @@ void CGuiListBox::RemoveItem(int Index)
 	if (m_Items.IsValidIndex(Index))
 	{
 		m_Items.Erase(Index);
-
-		if (m_Items.IsEmpty())
-		{
-			m_Scroll->SetMaxValue(0);
-			m_SelectedItem = -1;
-		}
-		else
-		{
-			if (m_Items.GetSize() > m_MaxVisibleItems)
-				m_Scroll->SetMaxValue(m_Items.GetSize() - m_MaxVisibleItems);
-			else
-				m_Scroll->SetMaxValue(0);
-
-			if (m_SelectedItem >= m_Items.GetSize())
-			{
-				m_SelectedItem = 0;
-				//PostEvent(CGuiSystem::EVENT_CHANGE, m_SelectedItem);
-			}
-		}
+		OnChanged();
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		SetSize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListBox::SetSize(const ivec2 &Size)
+{
+	CGuiElement::SetSize(Size);
+	OnChanged();
 }
 
 // ----------------------------------------------------------------
@@ -213,21 +180,24 @@ void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	m_ButtonStatus = 1;
+	m_ButtonPressed = true;
 
-	int x = MousePosition.x - m_Position.x;
-	int y = MousePosition.y - m_Position.y;
+	ivec2 ScreenPosition = GetScreenPosition();
 
-	if (x >= 2 && y >= 2 && x < m_Size.x - 24 && y < m_Size.y - 2)
+	int x = MousePosition.x - ScreenPosition.x;
+	int y = MousePosition.y - ScreenPosition.y;
+	int ItemStartX = m_DisplayArea.x + m_DisplayArea.z % m_TileSize.x / 2;
+	int ItemStartY = m_DisplayArea.y;
+
+	if (x > ItemStartX && x <= ItemStartX + m_DisplayArea.z &&
+		y > ItemStartY && y <= ItemStartY + m_DisplayArea.w)
 	{
-		int Item = (y - 2) / 13;
-
-		if (Item < m_Items.GetSize())
-		{
-			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
-			//PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
-		}
+		int SelectionX = (x - ItemStartX) / m_TileSize.x;
+		int SelectionY = (y - ItemStartY + m_Scroll->GetCurValue()) / m_TileSize.y;
+		m_SelectedItem = SelectionY * 3 + SelectionX;
 	}
+	else
+		m_SelectedItem = -1;
 }
 
 // ----------------------------------------------------------------
@@ -236,7 +206,7 @@ void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_ButtonStatus = 0;
+	m_ButtonPressed = false;
 }
 
 // ----------------------------------------------------------------
@@ -245,7 +215,7 @@ void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void CGuiListBox::OnMouseLeave()
 {
-	m_ButtonStatus = 0;
+	m_ButtonPressed = false;
 }
 
 // ----------------------------------------------------------------
@@ -254,20 +224,29 @@ void CGuiListBox::OnMouseLeave()
 // ----------------------------------------------------------------
 void CGuiListBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
-	if (m_ButtonStatus == 0)
+	if (!m_ButtonPressed)
 		return;
+}
 
-	int x = MousePosition.x - m_Position.x;
-	int y = MousePosition.y - m_Position.y;
+// ----------------------------------------------------------------
+// Name:		OnChanged
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListBox::OnChanged()
+{
+	int BorderSize = 2;
 
-	if (x >= 2 && y >= 2 && x < m_Size.x - 24 && y < m_Size.y - 2)
-	{
-		int Item = (y - 2) / 13;
+	m_DisplayArea.x = 15 + BorderSize;
+	m_DisplayArea.y = 2 + BorderSize;
+	m_DisplayArea.z = m_Size.x - m_DisplayArea.x - BorderSize;
+	m_DisplayArea.w = m_Size.y - m_DisplayArea.y - BorderSize;
 
-		if (Item < m_Items.GetSize())
-		{
-			m_SelectedItem = Min(Item + m_Scroll->GetCurValue(), m_Items.GetSize() - 1);
-			//PostEvent(CGuiSystem::EVENT_MOUSE_CLICK, m_SelectedItem);
-		}
-	}
+	Assert(m_DisplayArea.z > 0 && m_DisplayArea.w > 0);
+
+	// Update scrollbar
+	int NumVerticalItems = 1 + m_Items.GetSize() * m_TileSize.x / m_DisplayArea.z;
+	int ScrollSize = Max(m_TileSize.y * NumVerticalItems - m_DisplayArea.w, 0);
+
+	m_Scroll->SetMaxValue(ScrollSize);
+	m_Scroll->SetSize(ivec2(15, m_Size.y - 2));
 }

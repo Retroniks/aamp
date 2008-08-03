@@ -17,6 +17,7 @@ using namespace NFramework;
 NFramework::CGuiElement::CGuiElement()
 {
 	m_Hot = false;
+	m_Flags = 0;
 	m_Visible = true;
 	m_pGuiSystem = 0x0;
 	m_pEventHandler = 0x0;
@@ -37,9 +38,19 @@ NFramework::CGuiElement::~CGuiElement()
 // ----------------------------------------------------------------
 void NFramework::CGuiElement::SetProperties(const CPropertyContainer &p)
 {
+	bool AutoResize = false;
+	ivec2 Position, Size;
+
 	p.GetValue("Id", m_Id);
-	p.GetValue("Size", m_Size);
-	p.GetValue("Position", m_Position);
+	p.GetValue("Size", Size);
+	p.GetValue("Position", Position);
+	p.GetValue("AutoResize", AutoResize);
+
+	SetSize(Size);
+	SetPosition(Position);
+
+	if (AutoResize)
+		SetFlag(FLAG_AUTO_RESIZE);
 }
 
 // ----------------------------------------------------------------
@@ -108,6 +119,23 @@ ivec2 NFramework::CGuiElement::GetScreenPosition() const
 		return m_Parent.Lock()->GetScreenPosition() + m_Position + m_Margin;
 	else
 		return m_Position + m_Margin;
+}
+
+// ----------------------------------------------------------------
+// Name:		SetSize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::SetSize(const ivec2 &Size)
+{
+	ivec2 Delta = Size - m_Size;
+
+	m_Size = Size;
+
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+	{
+		if (m_Elements[i]->CheckFlag(CGuiElement::FLAG_AUTO_RESIZE))
+			m_Elements[i]->SetSize(m_Elements[i]->GetSize() + Delta);
+	}
 }
 
 // ----------------------------------------------------------------

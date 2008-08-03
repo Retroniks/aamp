@@ -63,6 +63,7 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 	p.GetValue("Margin", m_Margin);
 	p.GetValue("Centered", Centered);
 	p.GetValue("Visible", m_Visible);
+	p.GetValue("MinSize", m_MinSize);
 
 	if (Centered)
 	{
@@ -149,9 +150,12 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 			break;
 
 		case STATE_RESIZING:
-			m_Size.x = Max(m_Size.x + MouseDelta.x, m_MinSize.x);
-			m_Size.y = Max(m_Size.y + MouseDelta.y, m_MinSize.y);
+		{
+			int x = Max(m_Size.x + MouseDelta.x, m_MinSize.x);
+			int y = Max(m_Size.y + MouseDelta.y, m_MinSize.y);
+			SetSize(ivec2(x, y));
 			break;
+		}
 	}
 }
 

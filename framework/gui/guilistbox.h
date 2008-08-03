@@ -25,8 +25,7 @@ namespace NFramework
 	public:
 		virtual ~CGuiListItem() { }
 
-		virtual void	Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position) pure;
-		virtual ivec2	GetSize(const CGuiSkin *) pure;
+		virtual void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected) pure;
 	};
 
 	class CGuiStringItem : public CGuiListItem
@@ -34,8 +33,7 @@ namespace NFramework
 	public:
 		CGuiStringItem(const CString &String) : m_String(String) { }
 
-		void			Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position);
-		ivec2			GetSize(const CGuiSkin *);
+		void			Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected);
 
 	private:
 		CString m_String;
@@ -63,18 +61,20 @@ namespace NFramework
 		int				GetNumItems()												const	{ return m_Items.GetSize(); }
 		const int&		GetSelectedItem()											const	{ return m_SelectedItem; }
 		void			SetSelectedItem(int);
+		void			SetTileSize(const ivec2 &TileSize)									{ m_TileSize = TileSize; }
+		void			SetSize(const ivec2 &Size);
 
 	private:
 		void			OnMouseDown(const ivec2 &, int);
 		void			OnMouseUp(const ivec2 &, int);
 		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 		void			OnMouseLeave();
+		void			OnChanged();
 
 	private:
-		int				m_ButtonStatus;
+		bool			m_ButtonPressed;
 		int				m_SelectedItem;
-		int				m_MaxVisibleItems;
-
+		ivec2			m_TileSize;
 		ivec4			m_DisplayArea;
 
 		CGuiSkin::CImage m_Image;
