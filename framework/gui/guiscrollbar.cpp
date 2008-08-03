@@ -308,6 +308,8 @@ void CGuiVerticalScrollBar::Initialize(const CGuiSkin *pSkin)
 	m_SliderUpImage = CGuiSkin::CImage(SliderUp);
 	m_SliderDownImage = CGuiSkin::CImage(SliderDown);
 	m_FillImage = CGuiSkin::CImage(Fill);
+
+	m_Size.x = m_FillImage.GetWidth();
 }
 
 // ----------------------------------------------------------------

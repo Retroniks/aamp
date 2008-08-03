@@ -44,7 +44,6 @@ void CGuiListBox::Initialize(const CGuiSkin *pSkin)
 
 	// Create vertical scrollbar
 	m_Scroll.Reset(new CGuiVerticalScrollBar);
-	m_Scroll->SetPosition(ivec2(1, 1));
 
 	AddElement(m_Scroll.StaticCast<CGuiElement>());
 }
@@ -226,9 +225,9 @@ void NFramework::CGuiListBox::OnChanged()
 	int BorderSize = 2;
 	int NumItems = m_Items.GetSize();
 
-	m_DisplayArea.x = 15 + BorderSize;
+	m_DisplayArea.x = 2 + BorderSize;
 	m_DisplayArea.y = 2 + BorderSize;
-	m_DisplayArea.z = m_Size.x - m_DisplayArea.x - BorderSize;
+	m_DisplayArea.z = m_Size.x - m_DisplayArea.x - BorderSize - m_Scroll->GetSize().x;
 	m_DisplayArea.w = m_Size.y - m_DisplayArea.y - BorderSize;
 	Assert(m_DisplayArea.z > 0 && m_DisplayArea.w > 0);
 
@@ -239,5 +238,6 @@ void NFramework::CGuiListBox::OnChanged()
 	int ScrollSize = Max(m_TileSize.y * NumVerticalItems - m_DisplayArea.w, 0);
 
 	m_Scroll->SetMaxValue(ScrollSize);
-	m_Scroll->SetSize(ivec2(15, m_Size.y - 2));
+	m_Scroll->SetSize(ivec2(m_Scroll->GetSize().x, m_Size.y - 2));
+	m_Scroll->SetPosition(ivec2(m_Size.x - m_Scroll->GetSize().x - 1, 1));
 }
