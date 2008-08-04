@@ -57,6 +57,7 @@ namespace NFramework
 		void					OnMouseDown(const ivec2 &, int);
 		void					OnMouseUp(const ivec2 &, int);
 		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void					OnMouseWheel(const ivec2 &, int Delta);
 		void					OnMouseLeave();
 		void					OnChanged();
 

@@ -51,9 +51,10 @@ namespace NFramework
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		virtual bool			IsPointInside(const ivec2 &p)								const;
 
-		virtual void 			OnMouseDown(const ivec2 &MousePosition, int)						{ }
-		virtual void 			OnMouseUp(const ivec2 &MousePosition, int)							{ }
+		virtual void 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ }
+		virtual void 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ }
 		virtual void 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ }
+		virtual void 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ }
 		virtual void 			OnMouseEnter()														{ }
 		virtual void 			OnMouseLeave()														{ }
 

@@ -20,6 +20,8 @@ CGuiScrollBar::CGuiScrollBar()
 {
 	m_CurValue = 0;
 	m_MaxValue = 0;
+	m_ScrollUnit = UNIT_VALUE;
+	m_ScrollChange = 1;
 }
 
 // ----------------------------------------------------------------
@@ -30,11 +32,32 @@ void CGuiScrollBar::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
+	bool UsePercent = false;
+
 	p.GetValue("CurValue", m_CurValue);
 	p.GetValue("MaxValue", m_MaxValue);
+	p.GetValue("ScrollChange", m_ScrollChange);
+	p.GetValue("UsePercentScrollUnit", UsePercent);
+
+	if (UsePercent)
+		m_ScrollUnit = UNIT_PERCENT;
+	else
+		m_ScrollUnit = UNIT_VALUE;
 }
 
+// ----------------------------------------------------------------
+// Name:		Scroll
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiScrollBar::Scroll(int Steps)
+{
+	if (m_ScrollUnit == UNIT_VALUE)
+		SetCurValue(m_CurValue + Steps * m_ScrollChange);
+	else if (m_ScrollUnit == UNIT_PERCENT)
+		SetCurValue(m_CurValue + Steps * m_MaxValue * m_ScrollChange / 100);
+}
 
+//////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -182,14 +205,14 @@ void CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 		m_PressedButton = BUTTON_FIRST_LEFT;
 
 		if (m_CurValue > 0)
-			m_CurValue--;
+			Scroll(-1);
 	}
 	else if (x < ButtonsWidth)
 	{
 		m_PressedButton = BUTTON_FIRST_RIGHT;
 
 		if (m_CurValue < m_MaxValue)
-			m_CurValue++;
+			Scroll(1);
 	}
 	else if (x < m_Size.x - ButtonsWidth)
 	{
@@ -204,14 +227,14 @@ void CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 		m_PressedButton = BUTTON_SECOND_LEFT;
 
 		if (m_CurValue > 0)
-			m_CurValue--;
+			Scroll(-1);
 	}
 	else if (x < m_Size.x)
 	{
 		m_PressedButton = BUTTON_SECOND_RIGHT;
 
 		if (m_CurValue < m_MaxValue)
-			m_CurValue++;
+			Scroll(1);
 	}
 
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
@@ -265,8 +288,7 @@ void CGuiHorizontalScrollBar::OnMouseLeave()
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
 }
 
-
-
+//////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -416,14 +438,14 @@ void CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_PressedButton = BUTTON_FIRST_UP;
 
 		if (m_CurValue > 0)
-			m_CurValue--;
+			Scroll(-1);
 	}
 	else if (y < ButtonsHeight)
 	{
 		m_PressedButton = BUTTON_FIRST_DOWN;
 
 		if (m_CurValue < m_MaxValue)
-			m_CurValue++;
+			Scroll(1);
 	}
 	else if (y < m_Size.y - ButtonsHeight)
 	{
@@ -438,14 +460,14 @@ void CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_PressedButton = BUTTON_SECOND_UP;
 
 		if (m_CurValue > 0)
-			m_CurValue--;
+			Scroll(-1);
 	}
 	else if (y < m_Size.y)
 	{
 		m_PressedButton = BUTTON_SECOND_DOWN;
 
 		if (m_CurValue < m_MaxValue)
-			m_CurValue++;
+			Scroll(1);
 	}
 
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);

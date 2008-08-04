@@ -13,7 +13,7 @@
 
 using namespace NFramework;
 
-REGISTER_CLASS(CGuiButton);
+REGISTER_CLASS(CGuiWindow);
 
 // ----------------------------------------------------------------
 // Name:		None

@@ -123,8 +123,8 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 		{
 			if (Size > 1)
 			{
-				CGuiElementSPtr Temp = rChildElements[Size-1];
-				rChildElements[Size-1] = rChildElements[i];
+				CGuiElementSPtr Temp = rChildElements[0];
+				rChildElements[0] = rChildElements[i];
 				rChildElements[i] = Temp;
 			}
 
@@ -218,6 +218,8 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 					CurFocusedElement->OnMouseDown(m_MousePosition, Event.m_Key);
 				if (Event.m_Flags & NInputKit::FLAG_RELEASED)
 					CurFocusedElement->OnMouseUp(m_MousePosition, Event.m_Key);
+				if (Event.m_Key == NInputKit::MB_WHEEL)
+					CurFocusedElement->OnMouseWheel(m_MousePosition, Event.m_Value);
 			}
 
 			if (CurFocusedElement->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
@@ -264,11 +266,6 @@ void CGuiSystem::Draw()
 	m_pRenderAdapter->Reset();
 	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 
-	/*
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-		if (m_Elements[i]->m_Visible)
-			m_Elements[i]->DrawHierarchy(*m_pSkin);
-	*/
 	m_RootElement->DrawHierarchy(m_pSkin);
 
 	// Mouse Cursor

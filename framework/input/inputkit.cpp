@@ -70,6 +70,15 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 	m_OldX = x;
 	m_OldY = y;	
 
+	// Mouse wheel
+	int WheelValue = glfwGetMouseWheel();
+
+	if (WheelValue)
+	{
+		AddEvent(MB_WHEEL, -1, 0, WheelValue);
+		glfwSetMouseWheel(0);
+	}
+
 	// Button status
 	for (int i = 0; i < MAX_BUTTONS; i++)
 	{
@@ -330,12 +339,13 @@ NFramework::NInputKit::CController::~CController()
 // Name:		AddEvent
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NInputKit::CController::AddEvent(int Key, int Char, EFlags Flags)
+void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, int Value)
 {
 	SEvent Event;
 
 	Event.m_Key = Key;
 	Event.m_Char = Char;
+	Event.m_Value = Value;
 	Event.m_Flags = Flags;
 
 	m_Events.InsertLast(Event);
@@ -368,6 +378,7 @@ bool NInputKit::Initialize()
 	glfwDisable(GLFW_AUTO_POLL_EVENTS);
 	glfwSetKeyCallback(KeyCallback);
 	glfwSetCharCallback(CharCallback);
+	glfwSetMouseWheel(0);
 
 	return true;
 }

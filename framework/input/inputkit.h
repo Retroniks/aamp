@@ -55,7 +55,13 @@ namespace NFramework
 			// Mouse Buttons
 			MB_LEFT = 0,
 			MB_RIGHT,
-			MB_MIDDLE
+			MB_MIDDLE,
+			MB_EXT_BUTTON_1,
+			MB_EXT_BUTTON_2,
+			MB_EXT_BUTTON_3,
+			MB_EXT_BUTTON_4,
+			MB_EXT_BUTTON_5,
+			MB_WHEEL
 		};
 
 		enum EFlags
@@ -71,9 +77,10 @@ namespace NFramework
 		public:
 			struct SEvent
 			{
-				int16		m_Key;
-				int8		m_Char;
-				int8		m_Flags;
+				int			m_Key;			// Key code
+				int			m_Char;			// ASCII character (can be -1)
+				int			m_Value;		// Analog value (mouse wheel)
+				int			m_Flags;		// Flags
 			};
 
 		public:
@@ -87,7 +94,7 @@ namespace NFramework
 			void			ClearEvents()	{ m_Events.Clear(); }
 
 		protected:
-			void			AddEvent(int Key, int Char, EFlags Flags);
+			void			AddEvent(int Key, int Char, int Flags, int Value = 0);
 
 		protected:
 			TArray<SEvent>	m_Events;

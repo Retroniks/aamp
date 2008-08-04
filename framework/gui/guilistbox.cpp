@@ -56,6 +56,8 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
+	m_Scroll->SetProperties(p.GetContainer("ScrollBar"));
+
 	p.GetValue("TileSize", m_TileSize);
 	Assert(m_TileSize.x > 0 && m_TileSize.y > 0);
 
@@ -195,6 +197,15 @@ void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 
 	if (m_pEventHandler && m_SelectedItem != -1)
 		m_pEventHandler->OnSelect(m_Id, m_SelectedItem);
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseWheel
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
+{
+	m_Scroll->Scroll(-Delta);
 }
 
 // ----------------------------------------------------------------
