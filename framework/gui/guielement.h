@@ -19,11 +19,13 @@ namespace NFramework
 	class CGuiSkin;
 	class CGuiSystem;
 	class CGuiElement;
+	class CGuiDragAndDrop;
 	class CGuiEventHandler;
 	class CGuiRenderAdapter;
 
 	typedef TWeakPtr<CGuiElement> CGuiElementWPtr;
 	typedef TSharedPtr<CGuiElement> CGuiElementSPtr;
+	typedef TSharedPtr<CGuiDragAndDrop> CGuiDragAndDropSPtr;
 
 	// Gui element
 	class CGuiElement : public CRtti
@@ -51,16 +53,18 @@ namespace NFramework
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		virtual bool			IsPointInside(const ivec2 &p)								const;
 
+		virtual void 			OnMouseEnter()														{ }
+		virtual void 			OnMouseLeave()														{ }
 		virtual void 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ }
 		virtual void 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ }
 		virtual void 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ }
 		virtual void 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ }
-		virtual void 			OnMouseEnter()														{ }
-		virtual void 			OnMouseLeave()														{ }
+		virtual void			OnDragAndDrop(const CGuiDragAndDropSPtr &)							{ }
 
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
 		CGuiElementSPtr			FindElement(const CString &Id);
+		bool					IsTopElement() const;
 
 		void					SetId(const CString &Id)											{ m_Id = Id; }
 		void					SetVisible(bool Visible)											{ m_Visible = Visible; }

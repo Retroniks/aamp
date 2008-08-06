@@ -1,0 +1,65 @@
+// ----------------------------------------------------------------
+// File: guiwindow.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef FRAMEWORK_GUI_WINDOW
+#define FRAMEWORK_GUI_WINDOW
+
+#include <framework/base/propertycontainer.h>
+#include "guisystem.h"
+
+namespace NFramework
+{
+	//
+	// Window
+	//
+	class CGuiWindow : public CGuiElement
+	{
+		enum EState
+		{
+			STATE_DEFAULT,
+			STATE_MOVING,
+			STATE_RESIZING
+		};
+
+		RTTI_SINGLE_INHERITANCE(CGuiWindow, CGuiElement);
+
+	public:
+		CGuiWindow();
+		virtual ~CGuiWindow() { }
+
+		void			Initialize(const CGuiSkin *);
+		void			SetProperties(const CPropertyContainer &);
+		void			Draw(const CGuiSkin *);
+		void			DrawText(const CGuiSkin *);
+
+		void			Close();
+
+		void			SetMovable(bool b) { m_Movable = b; }
+		void			SetResizable(bool b) { m_Movable = b; }
+
+	protected:
+		void			OnMouseLeave();
+		void			OnMouseDown(const ivec2 &, int);
+		void			OnMouseUp(const ivec2 &, int);
+		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+
+	private:
+		bool			m_Movable;
+		bool			m_Resizable;
+		bool			m_Visible;
+
+		EState			m_State;
+		ivec2			m_MinSize;
+		ivec2			m_CaptionOffset;
+		CString			m_Caption;
+
+		CGuiSkin::CImage m_FormImage;
+		CGuiSkin::CImage m_TitleBarImage;
+		CGuiSkin::CImage m_TitleBarActiveImage;
+	};
+}
+
+#endif

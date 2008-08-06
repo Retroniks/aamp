@@ -553,15 +553,19 @@
 			Name="gui"
 			>
 			<File
-				RelativePath="..\gui\components.h"
-				>
-			</File>
-			<File
 				RelativePath="..\gui\guiarrowbutton.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\gui\guibutton.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guibutton.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guidraganddrop.h"
 				>
 			</File>
 			<File
@@ -589,11 +593,23 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guiimage.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guilabel.cpp"
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guilabel.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guilevelcontrol.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guilevelcontrol.h"
 				>
 			</File>
 			<File
@@ -634,6 +650,10 @@
 			</File>
 			<File
 				RelativePath="..\gui\guiwindow.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiwindow.h"
 				>
 			</File>
 		</Filter>

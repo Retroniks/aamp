@@ -8,7 +8,7 @@
 #include <framework/base/classfactory.h>
 #include <framework/base/resourcefactory.h>
 #include "guirenderadapter.h"
-#include "components.h"
+#include "guiimage.h"
 
 using namespace NFramework;
 

@@ -8,6 +8,7 @@
 #define FRAMEWORK_GUI_LISTBOX
 
 #include <framework/base/propertycontainer.h>
+#include "guidraganddrop.h"
 #include "guisystem.h"
 
 namespace NFramework
@@ -26,6 +27,7 @@ namespace NFramework
 		virtual ~CGuiListItem() { }
 
 		virtual void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected) pure;
+		virtual bool TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
 	};
 
 	typedef TSharedPtr<CGuiListItem> CGuiListItemSPtr;

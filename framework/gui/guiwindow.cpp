@@ -8,7 +8,7 @@
 #include <framework/base/classfactory.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "guirenderadapter.h"
-#include "components.h"
+#include "guiwindow.h"
 #include "guiskin.h"
 
 using namespace NFramework;
@@ -76,8 +76,8 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 
 	if (Centered)
 	{
-		m_Position.x = 1024 / 2 - m_Size.x / 2;
-		m_Position.y = 768 / 2 - m_Size.y / 2;
+		const ivec2 &RootSize = m_pGuiSystem->GetRootElement()->GetSize();
+		m_Position = RootSize / 2 - m_Size / 2;
 	}
 }
 
@@ -91,7 +91,11 @@ void CGuiWindow::Draw(const CGuiSkin *pSkin)
 	{
 		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
 
-		m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+		if (IsTopElement())
+			m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+		else
+			m_TitleBarImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+
 		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
 	}
 }

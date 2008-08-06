@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "components.h"
+#include "guilabel.h"
 
 using namespace NFramework;
 

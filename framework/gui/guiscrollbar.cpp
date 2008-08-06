@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/classfactory.h>
-#include "components.h"
+#include "guiscrollbar.h"
 
 using namespace NFramework;
 

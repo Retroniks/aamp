@@ -9,6 +9,7 @@
 
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
+#include "guidraganddrop.h"
 #include "guielement.h"
 #include "guiskin.h"
 
@@ -45,6 +46,7 @@ namespace NFramework
 		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
+		void						SetDragAndDrop(const CGuiDragAndDropSPtr &d)					{ m_DragAndDrop = d; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
@@ -55,8 +57,9 @@ namespace NFramework
 
 	private:
 		void						Draw();
-		bool						UpdateElement(const CGuiElementSPtr &);
+		void						UpdateAllElements();
 		void						UpdateLockedElement();
+		void						HandleDragAndDrop();
 
 	private:
 		int							m_Flags;
@@ -68,6 +71,7 @@ namespace NFramework
 		CGuiElementSPtr				m_RootElement;
 		CGuiElementWPtr				m_LockedElement;
 		CGuiElementWPtr				m_FocusedElement;
+		CGuiDragAndDropSPtr			m_DragAndDrop;
 
 		// Rendering
 		CGuiRenderAdapter*			m_pRenderAdapter;

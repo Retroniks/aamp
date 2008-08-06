@@ -7,8 +7,8 @@
 #include <framework/base/timer.h>
 #include <framework/input/inputkit.h>
 #include "guirenderadapter.h"
+#include "guidraganddrop.h"
 #include "guisystem.h"
-#include "components.h"
 #include "guiskin.h"
 
 using namespace NFramework;
@@ -55,6 +55,7 @@ bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, 
 	m_RootElement->Initialize(pSkin);
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
+	m_RootElement->m_WeakThis = m_RootElement;
 
 	Enable();
 
@@ -123,8 +124,8 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 		{
 			if (Size > 1)
 			{
-				CGuiElementSPtr Temp = rChildElements[0];
-				rChildElements[0] = rChildElements[i];
+				CGuiElementSPtr Temp = rChildElements[Size-1];
+				rChildElements[Size-1] = rChildElements[i];
 				rChildElements[i] = Temp;
 			}
 
@@ -168,9 +169,11 @@ void CGuiSystem::Update(float dt)
 	m_MouseDelta.y = m_MouseController.GetMovementY();
 
 	if (m_LockedElement.Expired())
-		UpdateElement(m_RootElement);
+		UpdateAllElements();
 	else
 		UpdateLockedElement();
+
+	HandleDragAndDrop();
 
 	m_MousePosition += m_MouseDelta;
 
@@ -178,15 +181,12 @@ void CGuiSystem::Update(float dt)
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateElement
+// Name:		UpdateAllElements
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
+void CGuiSystem::UpdateAllElements()
 {
-	if (!Element->IsVisible())
-		return false;
-
-	CGuiElementSPtr CurFocusedElement = Element->GetFocusedElement(m_MousePosition);
+	CGuiElementSPtr CurFocusedElement = m_RootElement->GetFocusedElement(m_MousePosition);
 	CGuiElementSPtr PrevFocusedElement = m_FocusedElement.Lock();
 
 	if (PrevFocusedElement && CurFocusedElement != m_FocusedElement && PrevFocusedElement->IsHot())
@@ -231,8 +231,6 @@ bool CGuiSystem::UpdateElement(const CGuiElementSPtr &Element)
 		m_FocusedElement = CurFocusedElement;
 	else
 		m_FocusedElement.Reset();
-
-	return true;
 }
 
 // ----------------------------------------------------------------
@@ -252,6 +250,26 @@ void CGuiSystem::UpdateLockedElement()
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 0);
 	else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 1);
+}
+
+// ----------------------------------------------------------------
+// Name:		HandleDragAndDrop
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::HandleDragAndDrop()
+{
+	if (m_DragAndDrop)
+	{
+		m_DragAndDrop->Draw(m_pRenderAdapter, m_pSkin, m_MousePosition);
+
+		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
+		{
+			if (m_FocusedElement)
+				m_FocusedElement.Lock()->OnDragAndDrop(m_DragAndDrop);
+
+			m_DragAndDrop.Reset();
+		}
+	}
 }
 
 // ----------------------------------------------------------------

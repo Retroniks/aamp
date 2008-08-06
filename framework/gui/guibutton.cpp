@@ -7,7 +7,7 @@
 #include <framework/base/classfactory.h>
 #include "guirenderadapter.h"
 #include "guieventhandler.h"
-#include "components.h"
+#include "guibutton.h"
 
 using namespace NFramework;
 

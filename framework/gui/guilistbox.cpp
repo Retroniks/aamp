@@ -6,7 +6,6 @@
 
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
-#include "components.h"
 #include "guiscrollbar.h"
 #include "guilistbox.h"
 #include "guiskin.h"
@@ -225,6 +224,14 @@ void CGuiListBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePositio
 {
 	if (!m_ButtonPressed)
 		return;
+
+	if (m_SelectedItem != -1)
+	{
+		CGuiDragAndDropSPtr DragAndDrop;;
+
+		if (m_Items[m_SelectedItem]->TryDragAndDrop(DragAndDrop))
+			m_pGuiSystem->SetDragAndDrop(DragAndDrop);
+	}
 }
 
 // ----------------------------------------------------------------
