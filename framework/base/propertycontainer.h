@@ -90,13 +90,14 @@ namespace NFramework
 		const char*			GetTypeAsString() const;
 		static EType		GetTypeFromString(const CString &);
 
-		bool				IsType(EType Type) const { return m_ValueType == Type; }
+		bool				IsType(EType Type)	const	{ return m_Type == Type; }
+		EType				GetType()			const	{ return m_Type; }
 
 		void				operator = (const CVariant &);
 
 
 	public:
-		EType			m_ValueType : 8;
+		EType				m_Type : 8;
 
 		union
 		{

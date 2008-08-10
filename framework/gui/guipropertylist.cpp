@@ -25,6 +25,10 @@ namespace
 		void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected);
 
 	private:
+		void DrawValue(CGuiRenderAdapter *, const ivec2 &Position);
+		CString GetValue();
+
+	private:
 		CString m_Key;
 		CString m_Value;
 		CVariant* m_pVariant;
@@ -38,7 +42,7 @@ namespace
 	// ----------------------------------------------------------------
 	CVariantItem::CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
 	{
-		m_Value = pVariant->GetValueAsString();
+		m_Value = GetValue();
 	}
 
 	// ----------------------------------------------------------------
@@ -49,19 +53,68 @@ namespace
 	{
 		const CBitmapFont &Font = pSkin->GetFont();
 
-		int SeparatorX = m_pOwner->GetListBox()->GetDisplayArea().z / 2;
+		int Width = m_pOwner->GetListBox()->GetDisplayArea().z;
+		int SeparatorX = Width / 3;
 
 		if (Selected)
 			pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
 
 		m_pOwner->GetCellImage().DrawTiledH(pRenderAdapter, Position, SeparatorX);
-		m_pOwner->GetCellImage().DrawTiledH(pRenderAdapter, Position + ivec2(SeparatorX, 0), SeparatorX);
+		m_pOwner->GetCellImage().DrawTiledH(pRenderAdapter, Position + ivec2(SeparatorX, 0), Width-SeparatorX);
 
 		if (Selected)
 			pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
 
 		pRenderAdapter->DrawText(Font, Position.x, Position.y + 2, m_Key);
 		pRenderAdapter->DrawText(Font, Position.x + SeparatorX + 2, Position.y + 2, m_Value);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DrawValue
+	// Description: None
+	// ----------------------------------------------------------------
+	void CVariantItem::DrawValue(CGuiRenderAdapter *, const ivec2 &Position)
+	{
+
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetValue
+	// Description: None
+	// ----------------------------------------------------------------
+	CString CVariantItem::GetValue()
+	{
+		const int BufferSize = 512;
+		char buf[BufferSize];
+
+		switch (m_pVariant->GetType())
+		{
+			case CVariant::T_BOOL:
+				StringFormat(buf, BufferSize, "%i", m_pVariant->m_BoolValue);
+				return buf;
+			case CVariant::T_INT32:
+				StringFormat(buf, BufferSize, "%i", m_pVariant->m_IntValue);
+				return buf;
+			case CVariant::T_FLOAT32:
+				StringFormat(buf, BufferSize, "%.02f", m_pVariant->m_FloatValue);
+				return buf;
+			case CVariant::T_VEC2:
+				StringFormat(buf, BufferSize, "%.02f, %.02f", m_pVariant->m_Vec2Value[0], m_pVariant->m_Vec2Value[1]);
+				return buf;
+			case CVariant::T_VEC3:
+				StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f", m_pVariant->m_Vec3Value[0], m_pVariant->m_Vec3Value[1], m_pVariant->m_Vec3Value[2]);
+				return buf;
+			case CVariant::T_VEC4:
+				StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
+				return buf;
+			case CVariant::T_STRING:
+				Assert(m_pVariant->m_pStringValue != 0x0);
+				return m_pVariant->m_pStringValue;
+			default:
+				DebugBreak();
+		}
+
+		return CString();
 	}
 }
 

@@ -21,7 +21,7 @@ namespace NFramework
 	//
 	// List Item
 	//
-	class CGuiListItem : public CRtti
+	class CGuiListItem : public CGuiElement
 	{
 	public:
 		virtual ~CGuiListItem() { }

@@ -26,7 +26,7 @@ static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
 // Name:		CVariant
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CVariant::CVariant() : m_ValueType(T_UNASSIGNED), m_pStringValue(0x0)
+NFramework::CVariant::CVariant() : m_Type(T_UNASSIGNED), m_pStringValue(0x0)
 {
 }
 
@@ -34,7 +34,7 @@ NFramework::CVariant::CVariant() : m_ValueType(T_UNASSIGNED), m_pStringValue(0x0
 // Name:		CVariant
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CVariant::CVariant(const CVariant &Other) : m_ValueType(T_UNASSIGNED), m_pStringValue(0x0)
+NFramework::CVariant::CVariant(const CVariant &Other) : m_Type(T_UNASSIGNED), m_pStringValue(0x0)
 {
 	*this = Other;
 }
@@ -54,7 +54,7 @@ NFramework::CVariant::~CVariant()
 // ----------------------------------------------------------------
 void NFramework::CVariant::Clear()
 {
-	switch (m_ValueType)
+	switch (m_Type)
 	{
 		case T_UNASSIGNED:
 		case T_BOOL:
@@ -72,7 +72,7 @@ void NFramework::CVariant::Clear()
 			DebugBreak();
 	}
 
-	m_ValueType = T_UNASSIGNED;
+	m_Type = T_UNASSIGNED;
 }
 
 // ----------------------------------------------------------------
@@ -84,7 +84,7 @@ void NFramework::CVariant::SetValue(bool Value)
 	Clear();
 
 	m_BoolValue = Value;
-	m_ValueType = T_BOOL;
+	m_Type = T_BOOL;
 }
 
 // ----------------------------------------------------------------
@@ -96,7 +96,7 @@ void NFramework::CVariant::SetValue(int32 Value)
 	Clear();
 
 	m_IntValue = Value;
-	m_ValueType = T_INT32;
+	m_Type = T_INT32;
 }
 
 // ----------------------------------------------------------------
@@ -108,7 +108,7 @@ void NFramework::CVariant::SetValue(fp32 Value)
 	Clear();
 
 	m_FloatValue = Value;
-	m_ValueType = T_FLOAT32;
+	m_Type = T_FLOAT32;
 }
 
 // ----------------------------------------------------------------
@@ -121,7 +121,7 @@ void NFramework::CVariant::SetValue(const vec2 &Value)
 
 	m_Vec2Value[0] = Value.x;
 	m_Vec2Value[1] = Value.y;
-	m_ValueType = T_VEC2;
+	m_Type = T_VEC2;
 }
 
 // ----------------------------------------------------------------
@@ -135,7 +135,7 @@ void NFramework::CVariant::SetValue(const vec3 &Value)
 	m_Vec3Value[0] = Value.x;
 	m_Vec3Value[1] = Value.y;
 	m_Vec3Value[2] = Value.z;
-	m_ValueType = T_VEC3;
+	m_Type = T_VEC3;
 }
 
 // ----------------------------------------------------------------
@@ -150,7 +150,7 @@ void NFramework::CVariant::SetValue(const vec4 &Value)
 	m_Vec4Value[1] = Value.y;
 	m_Vec4Value[2] = Value.z;
 	m_Vec4Value[3] = Value.w;
-	m_ValueType = T_VEC4;
+	m_Type = T_VEC4;
 }
 
 // ----------------------------------------------------------------
@@ -163,7 +163,7 @@ void NFramework::CVariant::SetValue(const ivec2 &Value)
 
 	m_Vec2Value[0] = (fp32)Value.x;
 	m_Vec2Value[1] = (fp32)Value.y;
-	m_ValueType = T_VEC2;
+	m_Type = T_VEC2;
 }
 
 // ----------------------------------------------------------------
@@ -177,7 +177,7 @@ void NFramework::CVariant::SetValue(const ivec3 &Value)
 	m_Vec3Value[0] = (fp32)Value.x;
 	m_Vec3Value[1] = (fp32)Value.y;
 	m_Vec3Value[2] = (fp32)Value.z;
-	m_ValueType = T_VEC3;
+	m_Type = T_VEC3;
 }
 
 // ----------------------------------------------------------------
@@ -192,7 +192,7 @@ void NFramework::CVariant::SetValue(const ivec4 &Value)
 	m_Vec4Value[1] = (fp32)Value.y;
 	m_Vec4Value[2] = (fp32)Value.z;
 	m_Vec4Value[3] = (fp32)Value.w;
-	m_ValueType = T_VEC4;
+	m_Type = T_VEC4;
 }
 
 // ----------------------------------------------------------------
@@ -210,7 +210,7 @@ void NFramework::CVariant::SetValue(const char *pValue)
 	m_pStringValue = new char [Length];
 	StringCopy(m_pStringValue, pValue, Length);
 
-	m_ValueType = T_STRING;
+	m_Type = T_STRING;
 }
 
 // ----------------------------------------------------------------
@@ -277,7 +277,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 			DebugBreak();
 	}
 
-	m_ValueType = Type;
+	m_Type = Type;
 
 	return Success;
 }
@@ -289,7 +289,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 bool NFramework::CVariant::GetValue(bool &rValue) const
 {
 	rValue = m_BoolValue;
-	return m_ValueType == T_BOOL;
+	return m_Type == T_BOOL;
 }
 
 // ----------------------------------------------------------------
@@ -299,7 +299,7 @@ bool NFramework::CVariant::GetValue(bool &rValue) const
 bool NFramework::CVariant::GetValue(int32 &rValue) const
 {
 	rValue = m_IntValue;
-	return m_ValueType == T_INT32;
+	return m_Type == T_INT32;
 }
 
 // ----------------------------------------------------------------
@@ -309,7 +309,7 @@ bool NFramework::CVariant::GetValue(int32 &rValue) const
 bool NFramework::CVariant::GetValue(fp32 &rValue) const
 {
 	rValue = m_FloatValue;
-	return m_ValueType == T_FLOAT32;
+	return m_Type == T_FLOAT32;
 }
 
 // ----------------------------------------------------------------
@@ -320,7 +320,7 @@ bool NFramework::CVariant::GetValue(vec2 &rValue) const
 {
 	rValue.x = m_Vec2Value[0];
 	rValue.y = m_Vec2Value[1];
-	return m_ValueType == T_VEC2;
+	return m_Type == T_VEC2;
 }
 
 // ----------------------------------------------------------------
@@ -332,7 +332,7 @@ bool NFramework::CVariant::GetValue(vec3 &rValue) const
 	rValue.x = m_Vec3Value[0];
 	rValue.y = m_Vec3Value[1];
 	rValue.z = m_Vec3Value[2];
-	return m_ValueType == T_VEC3;
+	return m_Type == T_VEC3;
 }
 
 // ----------------------------------------------------------------
@@ -345,7 +345,7 @@ bool NFramework::CVariant::GetValue(vec4 &rValue) const
 	rValue.y = m_Vec4Value[1];
 	rValue.z = m_Vec4Value[2];
 	rValue.w = m_Vec4Value[3];
-	return m_ValueType == T_VEC4;
+	return m_Type == T_VEC4;
 }
 
 // ----------------------------------------------------------------
@@ -356,7 +356,7 @@ bool NFramework::CVariant::GetValue(ivec2 &rValue) const
 {
 	rValue.x = (int)m_Vec2Value[0];
 	rValue.y = (int)m_Vec2Value[1];
-	return m_ValueType == T_VEC2;
+	return m_Type == T_VEC2;
 }
 
 // ----------------------------------------------------------------
@@ -368,7 +368,7 @@ bool NFramework::CVariant::GetValue(ivec3 &rValue) const
 	rValue.x = (int)m_Vec3Value[0];
 	rValue.y = (int)m_Vec3Value[1];
 	rValue.z = (int)m_Vec3Value[2];
-	return m_ValueType == T_VEC3;
+	return m_Type == T_VEC3;
 }
 
 // ----------------------------------------------------------------
@@ -381,7 +381,7 @@ bool NFramework::CVariant::GetValue(ivec4 &rValue) const
 	rValue.y = (int)m_Vec4Value[1];
 	rValue.z = (int)m_Vec4Value[2];
 	rValue.w = (int)m_Vec4Value[3];
-	return m_ValueType == T_VEC4;
+	return m_Type == T_VEC4;
 }
 
 // ----------------------------------------------------------------
@@ -392,7 +392,7 @@ bool NFramework::CVariant::GetValue(const char *&rValue) const
 {
 	Assert(m_pStringValue != 0x0);
 	rValue = m_pStringValue;
-	return m_ValueType == T_STRING;
+	return m_Type == T_STRING;
 }
 
 // ----------------------------------------------------------------
@@ -419,7 +419,7 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 	const int BufferSize = 512;
 	char buf[BufferSize];
 
-	switch (m_ValueType)
+	switch (m_Type)
 	{
 		case T_UNASSIGNED:
 			return "?";
@@ -460,7 +460,7 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 // ----------------------------------------------------------------
 const char* NFramework::CVariant::GetTypeAsString() const
 {
-	return pTypeNames[m_ValueType];
+	return pTypeNames[m_Type];
 }
 
 // ----------------------------------------------------------------
@@ -482,7 +482,7 @@ NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CStrin
 // ----------------------------------------------------------------
 void NFramework::CVariant::operator = (const CVariant &Other)
 {
-	switch (Other.m_ValueType)
+	switch (Other.m_Type)
 	{
 		case T_UNASSIGNED:
 			break;

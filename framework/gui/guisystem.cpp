@@ -124,9 +124,8 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 		{
 			if (Size > 1)
 			{
-				CGuiElementSPtr Temp = rChildElements[Size-1];
-				rChildElements[Size-1] = rChildElements[i];
-				rChildElements[i] = Temp;
+				rChildElements.InsertLast(rChildElements[i]);
+				rChildElements.Erase(i);
 			}
 
 			return true;
