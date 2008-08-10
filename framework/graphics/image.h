@@ -34,9 +34,9 @@ namespace NFramework
 			void 	SetScale(fp32 Scale);
 			void 	SetOffset(fp32 Offset);
 
-			bool 	Wrap()		const { return m_Wrap;   }
-			fp32 	Scale()		const { return m_Scale;	 }
-			fp32 	Offset()	const { return m_Offset; }
+			bool 	GetWrap()		const { return m_Wrap;   }
+			fp32 	GetScale()		const { return m_Scale;	 }
+			fp32 	GetOffset()		const { return m_Offset; }
 
 		private:
 			bool 	m_Wrap;

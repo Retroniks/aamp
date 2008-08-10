@@ -26,7 +26,6 @@ namespace NFramework
 		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);
-		void			DrawText(const CGuiSkin *);
 
 	protected:
 		void			OnMouseDown(const ivec2 &, int);

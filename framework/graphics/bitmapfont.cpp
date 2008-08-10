@@ -58,6 +58,8 @@ bool CBitmapFont::Load(const CString &Filename)
 	pc.GetValue("OffsetY", OffsetY);
 
 	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
+	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
+	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
 
 	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
 		return false;

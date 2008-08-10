@@ -12,6 +12,7 @@
 
 namespace NFramework
 {
+	class CString;
 	class CGuiEventHandler;
 
 	// Frame
@@ -20,7 +21,7 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiFrame, CGuiElement);
 
 	public:
-		bool AddElementsFromPF(const char *pFilename);
+		bool AddElementsFromPF(const CString &Filename);
 		void SetEventHandler(CGuiEventHandler *);
 
 		bool IsPointInside(const ivec2 &p) const;

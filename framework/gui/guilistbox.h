@@ -54,6 +54,7 @@ namespace NFramework
 		void					SetTileSize(const ivec2 &TileSize);
 		int						GetNumItems()							const	{ return m_Items.GetSize(); }
 		const CGuiListItemSPtr&	GetItem(int i)							const	{ return m_Items[i]; }
+		const ivec4&			GetDisplayArea()						const	{ return m_DisplayArea; }
 
 	private:
 		void					OnMouseDown(const ivec2 &, int);
@@ -63,10 +64,16 @@ namespace NFramework
 		void					OnMouseLeave();
 		void					OnChanged();
 
+		ivec2					GetItemPosition(int Index);
+		ivec2					GetItemScreenPosition(int Index);
+
 	private:
+		bool					m_Tiled;
 		bool					m_ButtonPressed;
+
 		int						m_SelectedItem;
-		int						m_ItemsPerRow;
+		int						m_NumVerticalItems;
+		int						m_NumHorizontalItems;
 		ivec2					m_TileSize;
 		ivec4					m_DisplayArea;
 

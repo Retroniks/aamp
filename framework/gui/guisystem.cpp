@@ -260,7 +260,7 @@ void NFramework::CGuiSystem::HandleDragAndDrop()
 {
 	if (m_DragAndDrop)
 	{
-		m_DragAndDrop->Draw(m_pRenderAdapter, m_pSkin, m_MousePosition);
+		m_DragAndDrop->Draw(m_pRenderAdapter, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
 
 		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
 		{

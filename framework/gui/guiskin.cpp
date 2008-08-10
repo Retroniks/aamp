@@ -281,6 +281,8 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 
 	// Create skin texture
 	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
+	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
+	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
 
 	// Create font
 	if (!m_Font.Load(FontFilename))

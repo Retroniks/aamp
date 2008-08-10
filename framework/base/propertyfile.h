@@ -69,7 +69,7 @@ namespace NFramework
 		EToken Token;
 		CString TokenString;
 		CString LastIdentifier;
-		CVariant::EValueType LastType;
+		CVariant::EType LastType;
 		TArray<TPropertyContainer<T>*> ContainerStack;
 		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE;
 

@@ -40,7 +40,7 @@ namespace NFramework
 	class CVariant
 	{
 	public:
-		enum EValueType
+		enum EType
 		{
 			T_UNASSIGNED,
 			T_BOOL,
@@ -72,7 +72,7 @@ namespace NFramework
 		void				SetValue(const ivec4 &Value);
 		void				SetValue(const char *pValue);
 		void				SetValue(const CString &Value);
-		bool				SetValue(EValueType, const CString &);
+		bool				SetValue(EType, const CString &);
 
 		bool				GetValue(bool &rValue) const;
 		bool 				GetValue(int32 &rValue) const;
@@ -88,15 +88,15 @@ namespace NFramework
 
 		CString				GetValueAsString() const;
 		const char*			GetTypeAsString() const;
-		static EValueType	GetTypeFromString(const CString &);
+		static EType		GetTypeFromString(const CString &);
 
-		bool				IsType(EValueType Type) const { return m_ValueType == Type; }
+		bool				IsType(EType Type) const { return m_ValueType == Type; }
 
 		void				operator = (const CVariant &);
 
 
 	public:
-		EValueType			m_ValueType : 8;
+		EType			m_ValueType : 8;
 
 		union
 		{

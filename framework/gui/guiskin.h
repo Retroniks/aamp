@@ -38,6 +38,7 @@ namespace NFramework
 
 			int						GetWidth()		const	{ return u1-u0; }
 			int						GetHeight()		const	{ return v1-v0; }
+			ivec2					GetSize()		const	{ return ivec2(u1-u0, v1-v0); }
 
 		private:
 			bool					m_Valid;

@@ -62,14 +62,8 @@ void CGuiLevelControl::Draw(const CGuiSkin *pSkin)
 //	NGraphics::SetTextureRect(true);
 //	NGraphics::SetLineWidth(1);
 //	NGraphics::PopTransform();
-}
 
-// ----------------------------------------------------------------
-// Name:		DrawText
-// Description: None
-// ----------------------------------------------------------------
-void CGuiLevelControl::DrawText(const CGuiSkin *pSkin)
-{
+	// Draw text
 	int tx = m_Position.x + m_Size.x / 2 - pSkin->GetFont().GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y;
 

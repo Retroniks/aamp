@@ -565,6 +565,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guicheckbox.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guicheckbox.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guidraganddrop.h"
 				>
 			</File>
@@ -618,6 +626,14 @@
 			</File>
 			<File
 				RelativePath="..\gui\guilistbox.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guipropertylist.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guipropertylist.h"
 				>
 			</File>
 			<File

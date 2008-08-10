@@ -71,14 +71,8 @@ void CGuiButton::Draw(const CGuiSkin *pSkin)
 		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 	else
 		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
-}
 
-// ----------------------------------------------------------------
-// Name:		DrawText
-// Description: None
-// ----------------------------------------------------------------
-void CGuiButton::DrawText(const CGuiSkin *pSkin)
-{
+	// Draw text
 	const CBitmapFont &Font = pSkin->GetFont();
 
 	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;

@@ -46,7 +46,7 @@ namespace NFramework
 		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-		void						SetDragAndDrop(const CGuiDragAndDropSPtr &d)					{ m_DragAndDrop = d; }
+		void						SetDragAndDrop(const CGuiDragAndDropSPtr &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
@@ -54,6 +54,7 @@ namespace NFramework
 		const CGuiElementSPtr&		GetRootElement()										const	{ return m_RootElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
 		bool						IsEnabled()												const	{ return m_Enabled; }
+		bool						IsDragAndDropping()										const	{ return m_DragAndDrop; }
 
 	private:
 		void						Draw();
@@ -71,7 +72,10 @@ namespace NFramework
 		CGuiElementSPtr				m_RootElement;
 		CGuiElementWPtr				m_LockedElement;
 		CGuiElementWPtr				m_FocusedElement;
+
+		// Drag and drop
 		CGuiDragAndDropSPtr			m_DragAndDrop;
+		ivec2						m_DragAndDropDrawOffset;
 
 		// Rendering
 		CGuiRenderAdapter*			m_pRenderAdapter;

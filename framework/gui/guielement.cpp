@@ -188,7 +188,6 @@ void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 	m_pRenderAdapter->SetTranslation(ScreenPosition);
 
 	Draw(pSkin);
-	DrawText(pSkin);
 
 	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 

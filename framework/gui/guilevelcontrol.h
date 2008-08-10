@@ -24,7 +24,6 @@ namespace NFramework
 
 		void			Initialize(const CGuiSkin *);
 		void			Draw(const CGuiSkin *);
-		void			DrawText(const CGuiSkin *);
 
 		void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
 		void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }

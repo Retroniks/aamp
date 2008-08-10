@@ -9,10 +9,10 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		DrawText
+// Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLabel::DrawText(const CGuiSkin *pSkin)
+void CGuiLabel::Draw(const CGuiSkin *pSkin)
 {
 	//pSkin->GetFont().Print(m_Position.x, m_Position.y, m_pText);
 }

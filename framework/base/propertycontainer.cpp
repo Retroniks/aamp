@@ -226,7 +226,7 @@ void NFramework::CVariant::SetValue(const CString &Value)
 // Name:		SetValue
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CVariant::SetValue(EValueType Type, const CString &String)
+bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 {
 	Clear();
 
@@ -417,7 +417,7 @@ bool NFramework::CVariant::GetValue(CString &Value) const
 NFramework::CString NFramework::CVariant::GetValueAsString() const
 {
 	const int BufferSize = 512;
-	char buf[512];
+	char buf[BufferSize];
 
 	switch (m_ValueType)
 	{
@@ -467,11 +467,11 @@ const char* NFramework::CVariant::GetTypeAsString() const
 // Name:		GetTypeFromString
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CVariant::EValueType NFramework::CVariant::GetTypeFromString(const CString &TypeName)
+NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CString &TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
 		if (TypeName == pTypeNames[i])
-			return (EValueType)i;
+			return (EType)i;
 
 	return T_UNASSIGNED;
 }

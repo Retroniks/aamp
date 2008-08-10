@@ -97,19 +97,10 @@ void CGuiWindow::Draw(const CGuiSkin *pSkin)
 			m_TitleBarImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 
 		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
-	}
-}
 
-// ----------------------------------------------------------------
-// Name:		DrawText
-// Description: None
-// ----------------------------------------------------------------
-void CGuiWindow::DrawText(const CGuiSkin *pSkin)
-{
-	if (m_Visible)
-	{
-		ivec2 Position = m_Position + m_CaptionOffset;
-		m_pRenderAdapter->DrawText(pSkin->GetFont(), Position.x, Position.y, m_Caption);
+		// Draw text
+		ivec2 TextPosition = m_Position + m_CaptionOffset;
+		m_pRenderAdapter->DrawText(pSkin->GetFont(), TextPosition.x, TextPosition.y, m_Caption);
 	}
 }
 

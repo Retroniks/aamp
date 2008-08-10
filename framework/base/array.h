@@ -381,10 +381,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		HasElements
+		// Name:		IsNotEmpty
 		// Description: None
 		// ----------------------------------------------------------------
-		bool HasElements() const
+		bool IsNotEmpty() const
 		{
 			return m_Size > 0;
 		}

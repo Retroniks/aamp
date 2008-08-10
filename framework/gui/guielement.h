@@ -47,7 +47,6 @@ namespace NFramework
 		virtual void			Initialize(const CGuiSkin *)										{ }
 		virtual void			SetProperties(const CPropertyContainer &);
 		virtual void 			Draw(const CGuiSkin *)												{ }
-		virtual void 			DrawText(const CGuiSkin *)											{ }
 
 		virtual void			SetSize(const ivec2 &Size);
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }

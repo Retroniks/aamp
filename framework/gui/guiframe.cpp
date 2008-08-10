@@ -13,12 +13,12 @@
 // Name:		CreateElements
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiFrame::AddElementsFromPF(const char *pFilename)
+bool NFramework::CGuiFrame::AddElementsFromPF(const CString &Filename)
 {
 	CPropertyFile pf;
 	CPropertyContainer pc;
 
-	if (pf.ReadText(CBufferedFileReader(pFilename), pc))
+	if (pf.ReadText(CBufferedFileReader(Filename), pc))
 	{
 		CreateElements(pc, this);
 		SetSize(m_pGuiSystem->GetRootElement()->GetSize());
@@ -93,7 +93,7 @@ void NFramework::CGuiFrame::SetEventHandler(CGuiElement *pElement, CGuiEventHand
 // ----------------------------------------------------------------
 bool NFramework::CGuiFrame::IsPointInside(const ivec2 &p) const
 {
-	if (m_Elements.HasElements())
+	if (m_Elements.IsNotEmpty())
 		return m_Elements[0]->IsPointInside(p);
 
 	return false;

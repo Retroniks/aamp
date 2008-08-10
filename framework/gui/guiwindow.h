@@ -33,7 +33,6 @@ namespace NFramework
 		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);
-		void			DrawText(const CGuiSkin *);
 
 		void			Close();
 
