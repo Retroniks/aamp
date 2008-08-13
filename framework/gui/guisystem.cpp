@@ -124,7 +124,8 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 		{
 			if (Size > 1)
 			{
-				rChildElements.InsertLast(rChildElements[i]);
+				CGuiElementSPtr Temp = rChildElements[i];
+				rChildElements.InsertLast(Temp);
 				rChildElements.Erase(i);
 			}
 
@@ -159,7 +160,7 @@ void CGuiSystem::UnlockElement()
 // ----------------------------------------------------------------
 void CGuiSystem::Update(float dt)
 {
-	CScopeTimer t("CGuiSystem");
+	//CScopeTimer t("CGuiSystem");
 
 	if (!m_Enabled)
 		return;

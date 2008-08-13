@@ -7,6 +7,7 @@
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
 #include "guipropertylist.h"
+#include "guicheckbox.h"
 #include "guilistbox.h"
 #include "guiskin.h"
 
@@ -20,102 +21,138 @@ namespace
 	class CVariantItem : public CGuiListItem
 	{
 	public:
-		CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner);
+		CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
+		{
+			m_Selected = false;
+		}
 
-		void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected);
+		void Draw(const CGuiSkin *pSkin)
+		{
+			const CBitmapFont &Font = pSkin->GetFont();
+
+			int Width = GetDisplayWidth();
+			int SeparatorX = GetSeparatorPosition();
+
+			bool Selected = m_Selected;
+
+			if (Selected)
+				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
+
+			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
+
+			if (Selected)
+				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+
+			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
+
+			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Key);
+			//m_pRenderAdapter->DrawText(Font, m_Position.x + SeparatorX + 2, m_Position.y + 2, m_Value);
+		}
+
+		void OnMouseDown(const ivec2 &MousePosition, int Button)
+		{
+			m_Selected = true;
+		}
+
+	protected:
+		CString GetValue()
+		{
+			const int BufferSize = 512;
+			char buf[BufferSize];
+
+			switch (m_pVariant->GetType())
+			{
+				case CVariant::T_BOOL:
+					StringFormat(buf, BufferSize, "%i", m_pVariant->m_BoolValue);
+					return buf;
+				case CVariant::T_INT32:
+					StringFormat(buf, BufferSize, "%i", m_pVariant->m_IntValue);
+					return buf;
+				case CVariant::T_FLOAT32:
+					StringFormat(buf, BufferSize, "%.02f", m_pVariant->m_FloatValue);
+					return buf;
+				case CVariant::T_VEC2:
+					StringFormat(buf, BufferSize, "%.02f, %.02f", m_pVariant->m_Vec2Value[0], m_pVariant->m_Vec2Value[1]);
+					return buf;
+				case CVariant::T_VEC3:
+					StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f", m_pVariant->m_Vec3Value[0], m_pVariant->m_Vec3Value[1], m_pVariant->m_Vec3Value[2]);
+					return buf;
+				case CVariant::T_VEC4:
+					StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
+					return buf;
+				case CVariant::T_STRING:
+					Assert(m_pVariant->m_pStringValue != 0x0);
+					return m_pVariant->m_pStringValue;
+				default:
+					DebugBreak();
+			}
+
+			return CString();
+		}
+
+		int GetDisplayWidth()		{ return m_pOwner->GetListBox()->GetDisplayArea().z; }
+		int GetSeparatorPosition()	{ return GetDisplayWidth() / 3; }
 
 	private:
-		void DrawValue(CGuiRenderAdapter *, const ivec2 &Position);
-		CString GetValue();
+		bool m_Selected;
 
-	private:
 		CString m_Key;
-		CString m_Value;
 		CVariant* m_pVariant;
 
 		CGuiPropertyList* m_pOwner;
 	};
 
-	// ----------------------------------------------------------------
-	// Name:		CVariantItem
-	// Description: None
-	// ----------------------------------------------------------------
-	CVariantItem::CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
+	// Checkbox variant item
+	class CCheckBoxVariantItem : public CVariantItem
 	{
-		m_Value = GetValue();
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		Draw
-	// Description: None
-	// ----------------------------------------------------------------
-	void CVariantItem::Draw(CGuiRenderAdapter *pRenderAdapter, const CGuiSkin *pSkin, const ivec2 &Position, const ivec2 &Size, bool Selected)
-	{
-		const CBitmapFont &Font = pSkin->GetFont();
-
-		int Width = m_pOwner->GetListBox()->GetDisplayArea().z;
-		int SeparatorX = Width / 3;
-
-		if (Selected)
-			pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
-
-		m_pOwner->GetCellImage().DrawTiledH(pRenderAdapter, Position, SeparatorX);
-		m_pOwner->GetCellImage().DrawTiledH(pRenderAdapter, Position + ivec2(SeparatorX, 0), Width-SeparatorX);
-
-		if (Selected)
-			pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
-
-		pRenderAdapter->DrawText(Font, Position.x, Position.y + 2, m_Key);
-		pRenderAdapter->DrawText(Font, Position.x + SeparatorX + 2, Position.y + 2, m_Value);
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		DrawValue
-	// Description: None
-	// ----------------------------------------------------------------
-	void CVariantItem::DrawValue(CGuiRenderAdapter *, const ivec2 &Position)
-	{
-
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		GetValue
-	// Description: None
-	// ----------------------------------------------------------------
-	CString CVariantItem::GetValue()
-	{
-		const int BufferSize = 512;
-		char buf[BufferSize];
-
-		switch (m_pVariant->GetType())
+	public:
+		CCheckBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
 		{
-			case CVariant::T_BOOL:
-				StringFormat(buf, BufferSize, "%i", m_pVariant->m_BoolValue);
-				return buf;
-			case CVariant::T_INT32:
-				StringFormat(buf, BufferSize, "%i", m_pVariant->m_IntValue);
-				return buf;
-			case CVariant::T_FLOAT32:
-				StringFormat(buf, BufferSize, "%.02f", m_pVariant->m_FloatValue);
-				return buf;
-			case CVariant::T_VEC2:
-				StringFormat(buf, BufferSize, "%.02f, %.02f", m_pVariant->m_Vec2Value[0], m_pVariant->m_Vec2Value[1]);
-				return buf;
-			case CVariant::T_VEC3:
-				StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f", m_pVariant->m_Vec3Value[0], m_pVariant->m_Vec3Value[1], m_pVariant->m_Vec3Value[2]);
-				return buf;
-			case CVariant::T_VEC4:
-				StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
-				return buf;
-			case CVariant::T_STRING:
-				Assert(m_pVariant->m_pStringValue != 0x0);
-				return m_pVariant->m_pStringValue;
-			default:
-				DebugBreak();
 		}
 
-		return CString();
-	}
+		void Initialize(const CGuiSkin *)
+		{
+			m_CheckBox = TSharedPtr<CGuiCheckBox>(new CGuiCheckBox);
+			AddElement(m_CheckBox.StaticCast<CGuiElement>());
+		}
+
+		void Draw(const CGuiSkin *pSkin)
+		{
+			const ivec2 Offset(1, 1);
+
+			CVariantItem::Draw(pSkin);
+
+			m_CheckBox->SetPosition(Offset + ivec2(GetSeparatorPosition(), 0));
+		}
+
+	private:
+		TSharedPtr<CGuiCheckBox> m_CheckBox;
+	};
+
+	// Textbox variant item
+	class CTextBoxVariantItem : public CVariantItem
+	{
+	public:
+		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
+		{
+			m_Value = GetValue();
+		}
+
+		void Draw(const CGuiSkin *pSkin)
+		{
+			CVariantItem::Draw(pSkin);
+
+			const CBitmapFont &Font = pSkin->GetFont();
+
+			int Width = GetDisplayWidth();
+			int SeparatorX = GetSeparatorPosition();
+
+			m_pRenderAdapter->DrawText(Font, m_Position.x + SeparatorX + 2, m_Position.y + 2, m_Value);
+		}
+
+	private:
+		CString m_Value;
+	};
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -160,8 +197,8 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyContainer &TemplateContainer)
 {
-	m_ListBox->Clear();
-	m_PropertyContainer.Clear();
+//	m_ListBox->Clear();
+//	m_PropertyContainer.Clear();
 
 	CStringPropertyContainer::CConstContainerIterator It = TemplateContainer.GetContainerIterator();
 
@@ -180,7 +217,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 				pVariant->SetValue(CVariant::GetTypeFromString(Type), Value);
 				m_PropertyContainer.SetVariant(It.GetKey(), pVariant);
 
-				CGuiListItemSPtr Item(new CVariantItem(It.GetKey(), pVariant, this));
+				CGuiListItemSPtr Item(CreateVariantItem(It.GetKey(), pVariant));
 				m_ListBox->AddItem(Item);
 			}
 		}
@@ -197,4 +234,21 @@ void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 {
 	CGuiElement::SetSize(Size);
 	m_ListBox->SetSize(Size);
+}
+
+// ----------------------------------------------------------------
+// Name:		CreateVariantItem
+// Description: None
+// ----------------------------------------------------------------
+CGuiListItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant)
+{
+	CVariant::EType Type = pVariant->GetType();
+
+	switch (Type)
+	{
+		case CVariant::T_BOOL:
+			return CGuiListItemSPtr(new CCheckBoxVariantItem(Key, pVariant, this));
+		default:
+			return CGuiListItemSPtr(new CTextBoxVariantItem(Key, pVariant, this));
+	}
 }

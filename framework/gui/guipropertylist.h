@@ -8,10 +8,12 @@
 #define FRAMEWORK_GUI_PROPERTYLIST
 
 #include <framework/base/propertycontainer.h>
+#include "guilistbox.h"
 #include "guisystem.h"
 
 namespace NFramework
 {
+	class CVariant;
 	class CGuiSkin;
 	class CGuiListBox;
 	class CGuiEventHandler;
@@ -36,6 +38,7 @@ namespace NFramework
 		CGuiListBoxSPtr&		GetListBox()	{ return m_ListBox; }
 
 	private:
+		CGuiListItemSPtr		CreateVariantItem(const CString &Key, CVariant *);
 		ivec2					GetItemPosition(int Index);
 		ivec2					GetItemScreenPosition(int Index);
 

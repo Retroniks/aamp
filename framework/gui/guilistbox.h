@@ -25,8 +25,7 @@ namespace NFramework
 	{
 	public:
 		virtual ~CGuiListItem() { }
-
-		virtual void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position, const ivec2 &Size, bool Selected) pure;
+		virtual void SetSelected(bool) { }
 		virtual bool TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
 	};
 
@@ -45,6 +44,7 @@ namespace NFramework
 		void					Initialize(const CGuiSkin *);
 		void					SetProperties(const CPropertyContainer &);
 		void					Draw(const CGuiSkin *);
+		void					DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition);
 
 		void					Clear();
 		void					AddItem(const CGuiListItemSPtr &);
@@ -77,9 +77,10 @@ namespace NFramework
 		ivec2					m_TileSize;
 		ivec4					m_DisplayArea;
 
-		CGuiSkin::CImage		m_Image;
-		TArray<CGuiListItemSPtr> m_Items;
-		TSharedPtr<CGuiVerticalScrollBar> m_Scroll;
+		CGuiSkin::CImage			m_Image;
+		TArray<CGuiListItemSPtr>	m_Items;
+		TSharedPtr<CGuiElement>		m_SliderElement;
+		TSharedPtr<CGuiVerticalScrollBar> m_ScrollElement;
 	};
 }
 

@@ -30,8 +30,7 @@ namespace NFramework
 	// Gui element
 	class CGuiElement : public CRtti
 	{
-		friend class			CGuiSystem;
-
+		friend class CGuiSystem;
 		typedef TArray<CGuiElementSPtr> CGuiElementArray;
 
 	public:
@@ -47,6 +46,7 @@ namespace NFramework
 		virtual void			Initialize(const CGuiSkin *)										{ }
 		virtual void			SetProperties(const CPropertyContainer &);
 		virtual void 			Draw(const CGuiSkin *)												{ }
+		virtual void			DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition = ivec2(0,0));
 
 		virtual void			SetSize(const ivec2 &Size);
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
@@ -83,9 +83,6 @@ namespace NFramework
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
-
-	protected:
-		void					DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition = ivec2(0,0));
 
 	protected:
 		bool					m_Hot;

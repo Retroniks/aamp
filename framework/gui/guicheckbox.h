@@ -20,6 +20,8 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiCheckBox, CGuiElement);
 
 	public:
+		CGuiCheckBox();
+
 		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);

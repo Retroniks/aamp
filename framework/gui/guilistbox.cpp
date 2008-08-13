@@ -42,10 +42,12 @@ void CGuiListBox::Initialize(const CGuiSkin *pSkin)
 
 	m_Image = CGuiSkin::CImage(Coords, BorderSize);
 
-	// Create vertical scrollbar
-	m_Scroll.Reset(new CGuiVerticalScrollBar);
+	// Create sub-elements
+	m_SliderElement.Reset(new CGuiElement);
+	m_ScrollElement.Reset(new CGuiVerticalScrollBar);
 
-	AddElement(m_Scroll.StaticCast<CGuiElement>());
+	AddElement(m_SliderElement);
+	AddElement(m_ScrollElement.StaticCast<CGuiElement>());
 }
 
 // ----------------------------------------------------------------
@@ -56,7 +58,7 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
-	m_Scroll->SetProperties(p.GetContainer("ScrollBar"));
+	m_ScrollElement->SetProperties(p.GetContainer("ScrollBar"));
 
 	p.GetValue("Tiled", m_Tiled);
 	p.GetValue("TileSize", m_TileSize);
@@ -65,45 +67,61 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 
 	OnChanged();
 }
-	
+
+//// ----------------------------------------------------------------
+//// Name:		PreDraw
+//// Description: None
+//// ----------------------------------------------------------------
+//void CGuiListBox::PostDraw(const CGuiSkin *)
+//{
+//	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
+//	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
+//
+//	m_pRenderAdapter->SetClipBounds(m_Position + ClipMin, m_Position + ClipMax);
+//}
+//
+//// ----------------------------------------------------------------
+//// Name:		PostDraw
+//// Description: None
+//// ----------------------------------------------------------------
+//void CGuiListBox::PostDrawChildren(const CGuiSkin *)
+//{
+//	m_pRenderAdapter->ResetClipBounds();
+//}
+
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
 void CGuiListBox::Draw(const CGuiSkin *pSkin)
 {
+	// TODO: Move to OnScroll
+	m_SliderElement->SetPosition(ivec2(0, -m_ScrollElement->GetCurValue()));
+
+	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+}
+
+// ----------------------------------------------------------------
+// Name:		DrawHierarchy
+// Description: None
+// ----------------------------------------------------------------
+void CGuiListBox::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
+{
+	m_pRenderAdapter->SetTranslation(ScreenPosition);
+
+	Draw(pSkin);
+
+	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
+
+	// Draw scrollbar
+	m_ScrollElement->DrawHierarchy(pSkin, ScreenPosition + m_Position);
+
+	// Draw items
 	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
-	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
-
-	if (m_Items.IsNotEmpty())
-	{
-		m_pRenderAdapter->SetClipBounds(m_Position + ClipMin, m_Position + ClipMax);
-
-		ivec2 ItemPos = GetItemPosition(0) - ivec2(m_DisplayArea.x, m_DisplayArea.y);
-		int MostLeftX = ItemPos.x;
-
-		for (int i = 0; i < m_Items.GetSize(); i++)
-		{
-			if (ItemPos.y + m_TileSize.y > 0)
-				m_Items[i]->Draw(m_pRenderAdapter, pSkin, m_Position + ivec2(m_DisplayArea.x + ItemPos.x, m_DisplayArea.y + ItemPos.y), m_TileSize, i == m_SelectedItem);
-
-			if ((i + 1) % m_NumHorizontalItems)
-			{
-				ItemPos.x += m_TileSize.x;
-			}
-			else
-			{
-				ItemPos.x = MostLeftX;
-				ItemPos.y += m_TileSize.y;
-			}
-
-			if (ItemPos.y >= m_DisplayArea.w)
-				break;
-		}
-	}
-
+	m_pRenderAdapter->SetClipBounds(ScreenPosition+m_Position+ClipMin, ScreenPosition+m_Position+ClipMax);
+	m_SliderElement->DrawHierarchy(pSkin, ScreenPosition + m_Position);
 	m_pRenderAdapter->ResetClipBounds();
 }
 
@@ -114,7 +132,7 @@ void CGuiListBox::Draw(const CGuiSkin *pSkin)
 void CGuiListBox::Clear()
 {
 	m_Items.Clear();
-	m_Scroll->SetMaxValue(0);
+	m_ScrollElement->SetMaxValue(0);
 	m_SelectedItem = -1;
 }
 
@@ -124,7 +142,11 @@ void CGuiListBox::Clear()
 // ----------------------------------------------------------------
 void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
 {
+	Item->SetSize(m_TileSize);
+
+	m_SliderElement->AddElement(Item.StaticCast<CGuiElement>());
 	m_Items.InsertLast(Item);
+
 	OnChanged();
 }
 
@@ -136,7 +158,9 @@ void CGuiListBox::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
+		m_SliderElement->RemoveElement(m_Items[Index].StaticCast<CGuiElement>());
 		m_Items.Erase(Index);
+
 		OnChanged();
 	}
 }
@@ -189,7 +213,7 @@ void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 		if (MouseX >= x0 && MouseX < x1 && MouseY >= y0 && MouseY < y1)
 		{
 			int SelectionX = (MouseX - x0) / m_TileSize.x;
-			int SelectionY = (MouseY - y0 + m_Scroll->GetCurValue()) / m_TileSize.y;
+			int SelectionY = (MouseY - y0) / m_TileSize.y;
 			m_SelectedItem = SelectionY * m_NumHorizontalItems + SelectionX;
 
 			if (!m_Items.IsValidIndex(m_SelectedItem))
@@ -218,7 +242,7 @@ void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
 {
-	m_Scroll->Scroll(-Delta);
+	m_ScrollElement->Scroll(-Delta);
 }
 
 // ----------------------------------------------------------------
@@ -266,7 +290,7 @@ void NFramework::CGuiListBox::OnChanged()
 
 	m_DisplayArea.x = 2 + BorderSize;
 	m_DisplayArea.y = 2 + BorderSize;
-	m_DisplayArea.z = Max(m_Size.x - m_DisplayArea.x - BorderSize - m_Scroll->GetSize().x, 0);
+	m_DisplayArea.z = Max(m_Size.x - m_DisplayArea.x - BorderSize - m_ScrollElement->GetSize().x, 0);
 	m_DisplayArea.w = Max(m_Size.y - m_DisplayArea.y - BorderSize, 0);
 
 	if (NumItems > 0)
@@ -290,9 +314,35 @@ void NFramework::CGuiListBox::OnChanged()
 	// Update scrollbar
 	int ScrollSize = Max(m_TileSize.y * m_NumVerticalItems - m_DisplayArea.w, 0);
 
-	m_Scroll->SetMaxValue(ScrollSize);
-	m_Scroll->SetSize(ivec2(m_Scroll->GetSize().x, m_Size.y - 2));
-	m_Scroll->SetPosition(ivec2(m_Size.x - m_Scroll->GetSize().x - 1, 1));
+	m_ScrollElement->SetSize(ivec2(m_ScrollElement->GetSize().x, m_Size.y - 2));
+	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x - 1, 1));
+	m_ScrollElement->SetMaxValue(ScrollSize);
+
+	// Update slider
+	m_SliderElement->SetPosition(ivec2(m_DisplayArea.x, m_DisplayArea.y));
+	m_SliderElement->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_NumVerticalItems));
+
+	//
+	if (m_Items.IsNotEmpty())
+	{
+		ivec2 ItemPos = GetItemPosition(0) - ivec2(m_DisplayArea.x, m_DisplayArea.y);
+		int MostLeftX = ItemPos.x;
+
+		for (int i = 0; i < m_Items.GetSize(); i++)
+		{
+			m_Items[i]->SetPosition(ivec2(m_DisplayArea.x + ItemPos.x, m_DisplayArea.y + ItemPos.y));
+
+			if ((i + 1) % m_NumHorizontalItems)
+			{
+				ItemPos.x += m_TileSize.x;
+			}
+			else
+			{
+				ItemPos.x = MostLeftX;
+				ItemPos.y += m_TileSize.y;
+			}
+		}
+	}
 }
 
 // ----------------------------------------------------------------
@@ -302,7 +352,7 @@ void NFramework::CGuiListBox::OnChanged()
 ivec2 NFramework::CGuiListBox::GetItemPosition(int Index)
 {
 	int x = 0;
-	int y = -m_Scroll->GetCurValue();
+	int y = -m_ScrollElement->GetCurValue();
 
 	if (m_Tiled && m_Items.GetSize() > m_NumHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;

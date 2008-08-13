@@ -474,21 +474,6 @@ void CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
-// Description: None
-// ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
-{
-	if (m_PressedButton != 5)
-		return;
-
-	ivec2 ScreenPosition = GetScreenPosition();
-
-	m_CurValue = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
-	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
-}
-
-// ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
@@ -501,6 +486,21 @@ void CGuiVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 
 	m_pGuiSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseMove
+// Description: None
+// ----------------------------------------------------------------
+void CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+{
+	if (m_PressedButton != 5)
+		return;
+
+	ivec2 ScreenPosition = GetScreenPosition();
+
+	m_CurValue = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
+	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
 }
 
 // ----------------------------------------------------------------

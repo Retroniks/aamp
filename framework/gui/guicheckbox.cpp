@@ -12,6 +12,15 @@ using namespace NFramework;
 REGISTER_CLASS(CGuiCheckBox);
 
 // ----------------------------------------------------------------
+// Name:		CGuiCheckBox
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CGuiCheckBox::CGuiCheckBox()
+{
+	m_Checked = false;
+}
+
+// ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
@@ -27,6 +36,8 @@ void NFramework::CGuiCheckBox::Initialize(const CGuiSkin *pSkin)
 
 	m_CheckedImage = CGuiSkin::CImage(CheckedRect);
 	m_UncheckedImage = CGuiSkin::CImage(UncheckedRect);
+
+	m_Size = m_CheckedImage.GetSize();
 }
 
 // ----------------------------------------------------------------
@@ -38,9 +49,6 @@ void NFramework::CGuiCheckBox::SetProperties(const CPropertyContainer &p)
 	CGuiElement::SetProperties(p);
 
 	p.GetValue("Text", m_Text);
-
-	m_Size = m_CheckedImage.GetSize();
-	m_Checked = false;
 }
 
 // ----------------------------------------------------------------
