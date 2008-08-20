@@ -8,11 +8,12 @@
 #define FRAMEWORK_GUIELEMENT
 
 #include <framework/base/rtti.h>
-#include <framework/base/array.h>
-#include <framework/base/shared_ptr.h>
-#include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
+#include <framework/base/array.h>
+#include <framework/base/signal.h>
+#include <framework/base/shared_ptr.h>
+#include <framework/base/propertycontainer.h>
 
 namespace NFramework
 {
@@ -27,7 +28,16 @@ namespace NFramework
 	typedef TSharedPtr<CGuiElement> CGuiElementSPtr;
 	typedef TSharedPtr<CGuiDragAndDrop> CGuiDragAndDropSPtr;
 
-	// Gui element
+	// Element Type
+	class CGuiElementType
+	{
+	public:
+		virtual void			Initialize(const CGuiSkin *);
+	
+	private:
+	};
+
+	// Element
 	class CGuiElement : public CRtti
 	{
 		friend class CGuiSystem;

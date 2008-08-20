@@ -248,21 +248,21 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 			break;
 		case T_VEC2:
 		{
-			float k[] = { 0.0f,0.0f };
+			float k[2] = { 0.0f, 0.0f };
 			Success = sscanf(pStr, "%f,%f", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
-			float k[] = { 0.0f,0.0f,0.0f };
+			float k[3] = { 0.0f, 0.0f, 0.0f };
 			Success = sscanf(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
-			float k[] = { 0.0f,0.0f,0.0f,0.0f };
+			float k[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 			Success = sscanf(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;

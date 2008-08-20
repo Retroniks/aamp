@@ -27,6 +27,8 @@ namespace NFramework
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);
 
+		TSignal0		ClickSignal;
+
 	protected:
 		void			OnMouseDown(const ivec2 &, int);
 		void			OnMouseUp(const ivec2 &, int);
@@ -37,8 +39,8 @@ namespace NFramework
 		int				m_ButtonStatus;
 		CString			m_Text;
 
-		CGuiSkin::CImage 	m_ButtonUpImage;
-		CGuiSkin::CImage 	m_ButtonDownImage;
+		CGuiSkin::CImage m_ButtonUpImage;
+		CGuiSkin::CImage m_ButtonDownImage;
 	};
 
 	//

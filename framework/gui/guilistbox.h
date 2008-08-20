@@ -18,25 +18,39 @@ namespace NFramework
 	class CGuiRenderAdapter;
 	class CGuiVerticalScrollBar;
 
-	//
 	// List Item
-	//
 	class CGuiListItem : public CGuiElement
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiListItem, CGuiElement);
+
 	public:
+		CGuiListItem() : m_Selected(false) { }
 		virtual ~CGuiListItem() { }
-		virtual void SetSelected(bool) { }
-		virtual bool TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
+
+		virtual void 	SetSelected(bool Selected);
+		virtual bool 	TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
+
+	protected:
+		bool			m_Selected;
 	};
 
 	typedef TSharedPtr<CGuiListItem> CGuiListItemSPtr;
 
-	//
+	// Item Layer
+	class CGuiItemLayer : public CGuiElement
+	{
+		RTTI_SINGLE_INHERITANCE(CGuiItemLayer, CGuiElement);
+
+	public:
+		void OnSelect(const CGuiListItemSPtr &);
+	};
+
 	// List Box
-	//
 	class CGuiListBox : public CGuiElement
 	{
 		RTTI_SINGLE_INHERITANCE(CGuiListBox, CGuiElement);
+
+		friend class CGuiItemLayer;
 
 	public:
 		CGuiListBox();
@@ -63,6 +77,7 @@ namespace NFramework
 		void					OnMouseWheel(const ivec2 &, int Delta);
 		void					OnMouseLeave();
 		void					OnChanged();
+		void					OnSelect(const CGuiListItemSPtr &);
 
 		ivec2					GetItemPosition(int Index);
 		ivec2					GetItemScreenPosition(int Index);
@@ -71,7 +86,6 @@ namespace NFramework
 		bool					m_Tiled;
 		bool					m_ButtonPressed;
 
-		int						m_SelectedItem;
 		int						m_NumVerticalItems;
 		int						m_NumHorizontalItems;
 		ivec2					m_TileSize;
@@ -79,7 +93,7 @@ namespace NFramework
 
 		CGuiSkin::CImage			m_Image;
 		TArray<CGuiListItemSPtr>	m_Items;
-		TSharedPtr<CGuiElement>		m_SliderElement;
+		TSharedPtr<CGuiItemLayer>	m_ItemLayer;
 		TSharedPtr<CGuiVerticalScrollBar> m_ScrollElement;
 	};
 }

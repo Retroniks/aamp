@@ -74,5 +74,9 @@ void NFramework::CGuiCheckBox::Draw(const CGuiSkin *pSkin)
 void NFramework::CGuiCheckBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
+	{
 		m_Checked = !m_Checked;
+
+		ChangeSignal(m_Checked);
+	}
 }

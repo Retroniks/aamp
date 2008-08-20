@@ -6,6 +6,7 @@
 
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
+#include <framework/base/log.h>
 #include "guipropertylist.h"
 #include "guicheckbox.h"
 #include "guilistbox.h"
@@ -23,39 +24,33 @@ namespace
 	public:
 		CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
 		{
-			m_Selected = false;
 		}
 
 		void Draw(const CGuiSkin *pSkin)
 		{
 			const CBitmapFont &Font = pSkin->GetFont();
+			const int SeparatorX = GetSeparatorPosition();
+			const int Width = GetDisplayWidth();
 
-			int Width = GetDisplayWidth();
-			int SeparatorX = GetSeparatorPosition();
-
-			bool Selected = m_Selected;
-
-			if (Selected)
+			if (m_Selected)
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
 
 			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
-
-			if (Selected)
-				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
-
 			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
 
+			if (m_Selected)
+				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+
 			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Key);
-			//m_pRenderAdapter->DrawText(Font, m_Position.x + SeparatorX + 2, m_Position.y + 2, m_Value);
 		}
 
 		void OnMouseDown(const ivec2 &MousePosition, int Button)
 		{
-			m_Selected = true;
+			SetSelected(true);
 		}
 
 	protected:
-		CString GetValue()
+		CString GetValueAsString()
 		{
 			const int BufferSize = 512;
 			char buf[BufferSize];
@@ -91,14 +86,11 @@ namespace
 		}
 
 		int GetDisplayWidth()		{ return m_pOwner->GetListBox()->GetDisplayArea().z; }
-		int GetSeparatorPosition()	{ return GetDisplayWidth() / 3; }
+		int GetSeparatorPosition()	{ return GetDisplayWidth() / 2; }
 
 	private:
-		bool m_Selected;
-
 		CString m_Key;
 		CVariant* m_pVariant;
-
 		CGuiPropertyList* m_pOwner;
 	};
 
@@ -113,16 +105,24 @@ namespace
 		void Initialize(const CGuiSkin *)
 		{
 			m_CheckBox = TSharedPtr<CGuiCheckBox>(new CGuiCheckBox);
+			m_CheckBox->ChangeSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
+
 			AddElement(m_CheckBox.StaticCast<CGuiElement>());
 		}
 
 		void Draw(const CGuiSkin *pSkin)
 		{
 			const ivec2 Offset(1, 1);
+			const int SeparatorX = GetSeparatorPosition();
 
 			CVariantItem::Draw(pSkin);
 
-			m_CheckBox->SetPosition(Offset + ivec2(GetSeparatorPosition(), 0));
+			m_CheckBox->SetPosition(Offset + ivec2(SeparatorX, 0));
+		}
+
+		void OnCheckBoxChange(bool b)
+		{
+			SetSelected(true);
 		}
 
 	private:
@@ -135,17 +135,15 @@ namespace
 	public:
 		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
 		{
-			m_Value = GetValue();
+			m_Value = GetValueAsString();
 		}
 
 		void Draw(const CGuiSkin *pSkin)
 		{
-			CVariantItem::Draw(pSkin);
-
 			const CBitmapFont &Font = pSkin->GetFont();
+			const int SeparatorX = GetSeparatorPosition();
 
-			int Width = GetDisplayWidth();
-			int SeparatorX = GetSeparatorPosition();
+			CVariantItem::Draw(pSkin);
 
 			m_pRenderAdapter->DrawText(Font, m_Position.x + SeparatorX + 2, m_Position.y + 2, m_Value);
 		}
@@ -213,11 +211,16 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 
 			if (VariantType != CVariant::T_UNASSIGNED)
 			{
+				// Create variant
 				CVariant *pVariant = new CVariant;
-				pVariant->SetValue(CVariant::GetTypeFromString(Type), Value);
+
 				m_PropertyContainer.SetVariant(It.GetKey(), pVariant);
 
-				CGuiListItemSPtr Item(CreateVariantItem(It.GetKey(), pVariant));
+				if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
+					CLog::Write("CGuiPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+
+				// Create list item
+				CGuiListItemSPtr Item = CreateVariantItem(It.GetKey(), pVariant);
 				m_ListBox->AddItem(Item);
 			}
 		}

@@ -15,6 +15,46 @@ using namespace NFramework;
 REGISTER_CLASS(CGuiListBox);
 
 // ----------------------------------------------------------------
+// Name:		SetSelected
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListItem::SetSelected(bool Selected)
+{
+	CGuiItemLayer *pLayer = RttiCast<CGuiItemLayer>(m_Parent.Lock().Get());
+	Assert(pLayer != 0x0);
+
+	m_Selected = Selected;
+
+	if (Selected)
+		pLayer->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListItem>());
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Name:		OnSelect
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiItemLayer::OnSelect(const CGuiListItemSPtr &SelectedItem)
+{
+	CGuiListBox *pItemBox = RttiCast<CGuiListBox>(m_Parent.Lock().Get());
+
+	pItemBox->OnSelect(SelectedItem);
+
+	// Deselect other items
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+	{
+		CGuiListItem *pItem = RttiCast<CGuiListItem>(m_Elements[i].Get());
+		Assert(pItem != 0x0);
+
+		if (pItem != SelectedItem.Get())
+			pItem->SetSelected(false);
+	}
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
@@ -22,7 +62,6 @@ CGuiListBox::CGuiListBox()
 {
 	m_Tiled = true;
 	m_ButtonPressed = false;
-	m_SelectedItem = -1;
 	m_TileSize = ivec2(32, 32);
 }
 
@@ -43,10 +82,10 @@ void CGuiListBox::Initialize(const CGuiSkin *pSkin)
 	m_Image = CGuiSkin::CImage(Coords, BorderSize);
 
 	// Create sub-elements
-	m_SliderElement.Reset(new CGuiElement);
+	m_ItemLayer.Reset(new CGuiItemLayer);
 	m_ScrollElement.Reset(new CGuiVerticalScrollBar);
 
-	AddElement(m_SliderElement);
+	AddElement(m_ItemLayer.StaticCast<CGuiElement>());
 	AddElement(m_ScrollElement.StaticCast<CGuiElement>());
 }
 
@@ -68,27 +107,6 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 	OnChanged();
 }
 
-//// ----------------------------------------------------------------
-//// Name:		PreDraw
-//// Description: None
-//// ----------------------------------------------------------------
-//void CGuiListBox::PostDraw(const CGuiSkin *)
-//{
-//	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
-//	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
-//
-//	m_pRenderAdapter->SetClipBounds(m_Position + ClipMin, m_Position + ClipMax);
-//}
-//
-//// ----------------------------------------------------------------
-//// Name:		PostDraw
-//// Description: None
-//// ----------------------------------------------------------------
-//void CGuiListBox::PostDrawChildren(const CGuiSkin *)
-//{
-//	m_pRenderAdapter->ResetClipBounds();
-//}
-
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
@@ -96,7 +114,7 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 void CGuiListBox::Draw(const CGuiSkin *pSkin)
 {
 	// TODO: Move to OnScroll
-	m_SliderElement->SetPosition(ivec2(0, -m_ScrollElement->GetCurValue()));
+	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetCurValue()));
 
 	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
 }
@@ -121,7 +139,7 @@ void CGuiListBox::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 	m_pRenderAdapter->SetClipBounds(ScreenPosition+m_Position+ClipMin, ScreenPosition+m_Position+ClipMax);
-	m_SliderElement->DrawHierarchy(pSkin, ScreenPosition + m_Position);
+	m_ItemLayer->DrawHierarchy(pSkin, ScreenPosition + m_Position);
 	m_pRenderAdapter->ResetClipBounds();
 }
 
@@ -133,7 +151,6 @@ void CGuiListBox::Clear()
 {
 	m_Items.Clear();
 	m_ScrollElement->SetMaxValue(0);
-	m_SelectedItem = -1;
 }
 
 // ----------------------------------------------------------------
@@ -144,7 +161,7 @@ void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
 {
 	Item->SetSize(m_TileSize);
 
-	m_SliderElement->AddElement(Item.StaticCast<CGuiElement>());
+	m_ItemLayer->AddElement(Item.StaticCast<CGuiElement>());
 	m_Items.InsertLast(Item);
 
 	OnChanged();
@@ -158,7 +175,7 @@ void CGuiListBox::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
-		m_SliderElement->RemoveElement(m_Items[Index].StaticCast<CGuiElement>());
+		m_ItemLayer->RemoveElement(m_Items[Index].StaticCast<CGuiElement>());
 		m_Items.Erase(Index);
 
 		OnChanged();
@@ -196,32 +213,6 @@ void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 		return;
 
 	m_ButtonPressed = true;
-
-	if (m_Items.IsNotEmpty())
-	{
-		ivec2 ScreenPosition = GetScreenPosition();
-		ivec2 Item0Position = GetItemPosition(0);
-
-		int MouseX = MousePosition.x - ScreenPosition.x;
-		int MouseY = MousePosition.y - ScreenPosition.y;
-
-		int x0 = Item0Position.x;
-		int y0 = m_DisplayArea.y;
-		int x1 = x0 + m_NumHorizontalItems * m_TileSize.x;
-		int y1 = y0 + m_NumVerticalItems * m_TileSize.x;
-
-		if (MouseX >= x0 && MouseX < x1 && MouseY >= y0 && MouseY < y1)
-		{
-			int SelectionX = (MouseX - x0) / m_TileSize.x;
-			int SelectionY = (MouseY - y0) / m_TileSize.y;
-			m_SelectedItem = SelectionY * m_NumHorizontalItems + SelectionX;
-
-			if (!m_Items.IsValidIndex(m_SelectedItem))
-				m_SelectedItem = -1;
-		}
-		else
-			m_SelectedItem = -1;
-	}
 }
 
 // ----------------------------------------------------------------
@@ -232,8 +223,8 @@ void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_ButtonPressed = false;
 
-	if (m_pEventHandler && m_SelectedItem != -1)
-		m_pEventHandler->OnSelect(m_Id, m_SelectedItem);
+	//if (m_pEventHandler && m_SelectedItem != -1)
+	//	m_pEventHandler->OnSelect(m_Id, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -251,9 +242,6 @@ void NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
 // ----------------------------------------------------------------
 void CGuiListBox::OnMouseLeave()
 {
-	if (m_ButtonPressed)
-		m_SelectedItem = -1;
-
 	m_ButtonPressed = false;
 }
 
@@ -266,17 +254,18 @@ void CGuiListBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePositio
 	if (!m_ButtonPressed)
 		return;
 
-	if (m_SelectedItem != -1 && !m_pGuiSystem->IsDragAndDropping())
-	{
-		CGuiDragAndDropSPtr DragAndDrop;;
+	// Handle drag and drop
+	//if (m_SelectedItem != -1 && !m_pGuiSystem->IsDragAndDropping())
+	//{
+	//	CGuiDragAndDropSPtr DragAndDrop;;
 
-		if (m_Items[m_SelectedItem]->TryDragAndDrop(DragAndDrop))
-		{
-			ivec2 Offset = MousePosition - GetItemScreenPosition(m_SelectedItem);
+	//	if (m_Items[m_SelectedItem]->TryDragAndDrop(DragAndDrop))
+	//	{
+	//		ivec2 Offset = MousePosition - GetItemScreenPosition(m_SelectedItem);
 
-			m_pGuiSystem->SetDragAndDrop(DragAndDrop, Offset);
-		}
-	}
+	//		m_pGuiSystem->SetDragAndDrop(DragAndDrop, Offset);
+	//	}
+	//}
 }
 
 // ----------------------------------------------------------------
@@ -319,10 +308,10 @@ void NFramework::CGuiListBox::OnChanged()
 	m_ScrollElement->SetMaxValue(ScrollSize);
 
 	// Update slider
-	m_SliderElement->SetPosition(ivec2(m_DisplayArea.x, m_DisplayArea.y));
-	m_SliderElement->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_NumVerticalItems));
+	m_ItemLayer->SetPosition(ivec2(m_DisplayArea.x, m_DisplayArea.y));
+	m_ItemLayer->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_NumVerticalItems));
 
-	//
+	// Update item positions
 	if (m_Items.IsNotEmpty())
 	{
 		ivec2 ItemPos = GetItemPosition(0) - ivec2(m_DisplayArea.x, m_DisplayArea.y);
@@ -370,4 +359,12 @@ ivec2 NFramework::CGuiListBox::GetItemPosition(int Index)
 ivec2 NFramework::CGuiListBox::GetItemScreenPosition(int Index)
 {
 	return GetScreenPosition() + GetItemPosition(Index);
+}
+
+// ----------------------------------------------------------------
+// Name:		OnSelect
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListBox::OnSelect(const CGuiListItemSPtr &Item)
+{
 }

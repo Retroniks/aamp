@@ -6,7 +6,6 @@
 
 #include <framework/base/classfactory.h>
 #include "guirenderadapter.h"
-#include "guieventhandler.h"
 #include "guibutton.h"
 
 using namespace NFramework;
@@ -103,8 +102,8 @@ void CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 	if (Button != 0)
 		return;
 
-	if (m_ButtonStatus && m_pEventHandler)
-		m_pEventHandler->OnClick(m_Id);
+	if (m_ButtonStatus)
+		ClickSignal();
 
 	m_ButtonStatus = 0;
 }

@@ -585,7 +585,7 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guieventhandler.h"
+				RelativePath="..\gui\guievent.h"
 				>
 			</File>
 			<File
@@ -626,6 +626,10 @@
 			</File>
 			<File
 				RelativePath="..\gui\guilistbox.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guimacros.h"
 				>
 			</File>
 			<File

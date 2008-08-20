@@ -7,14 +7,13 @@
 #ifndef FRAMEWORK_GUI_CHECKBOX
 #define FRAMEWORK_GUI_CHECKBOX
 
+#include <framework/base/array.h>
+#include <framework/base/signal.h>
 #include <framework/base/propertycontainer.h>
 #include "guisystem.h"
 
 namespace NFramework
 {
-	//
-	// Check box
-	//
 	class CGuiCheckBox : public CGuiElement
 	{
 		RTTI_SINGLE_INHERITANCE(CGuiCheckBox, CGuiElement);
@@ -27,6 +26,8 @@ namespace NFramework
 		void			Draw(const CGuiSkin *);
 
 		bool			IsChecked() const { return m_Checked; }
+
+		TSignal1<bool>	ChangeSignal;
 
 	private:
 		void			OnMouseDown(const ivec2 &MousePosition, int Button);

@@ -180,6 +180,6 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 // ----------------------------------------------------------------
 void CGuiWindow::Close()
 {
-	if (m_pEventHandler)
-		m_pEventHandler->OnClose(m_Id);
+//	if (m_pEventHandler)
+//		m_pEventHandler->OnClose(m_Id);
 }
