@@ -9,6 +9,7 @@
 
 #include <framework/base/propertycontainer.h>
 #include "guisystem.h"
+#include "guievent.h"
 
 namespace NFramework
 {
@@ -27,7 +28,7 @@ namespace NFramework
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);
 
-		TSignal0		ClickSignal;
+		TSignal1<CGuiEvent&> ClickSignal;
 
 	protected:
 		void			OnMouseDown(const ivec2 &, int);

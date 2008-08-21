@@ -103,7 +103,7 @@ void CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 		return;
 
 	if (m_ButtonStatus)
-		ClickSignal();
+		ClickSignal(CGuiEvent(m_WeakThis.Lock()));
 
 	m_ButtonStatus = 0;
 }

@@ -29,7 +29,7 @@ using namespace NFramework;
 // Name:		Traverse
 // Description: None
 // ----------------------------------------------------------------
-bool CFileTraverser::Traverse(const CFilePath &Directory, const CString &Pattern, bool Recursive)
+bool NFileUtil::Traverse(const CFilePath &Directory, const CString &Pattern, bool Recursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsPathOnly())
 		return false;
@@ -48,7 +48,7 @@ bool CFileTraverser::Traverse(const CFilePath &Directory, const CString &Pattern
 
 			if (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 			{
-				OnDirectory(Directory, File.cFileName);
+				pCallback->OnDirectory(Directory, File.cFileName);
 
 				if (Recursive)
 				{
@@ -59,13 +59,13 @@ bool CFileTraverser::Traverse(const CFilePath &Directory, const CString &Pattern
 					CFilePath NewDirectory = Directory;
 					NewDirectory.Concat(SubDirectory);
 
-					Traverse(NewDirectory, Pattern, true);
+					Traverse(NewDirectory, Pattern, true, pCallback);
 				}
 
-				OnLeaveDirectory();
+				pCallback->OnLeaveDirectory();
 			}
 			else
-				OnFile(Directory, File.cFileName);
+				pCallback->OnFile(Directory, File.cFileName);
 		}
 		while (FindNextFileA(Handle, &File));
 

@@ -59,7 +59,7 @@ namespace NFramework
 		MemberFn m_pfnFn;
 	};
 
-	// 1 arguments member function
+	// 1 argument member function
 	template <typename TClass, typename TArg0, typename TReturnType = void>
 	class TMemberFunction1 : public TFunction1<TArg0, TReturnType>
 	{
