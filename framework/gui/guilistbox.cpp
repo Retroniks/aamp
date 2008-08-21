@@ -150,6 +150,7 @@ void CGuiListBox::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 void CGuiListBox::Clear()
 {
 	m_Items.Clear();
+	m_ItemLayer->RemoveAllElements();
 	m_ScrollElement->SetMaxValue(0);
 }
 
@@ -222,9 +223,6 @@ void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_ButtonPressed = false;
-
-	//if (m_pEventHandler && m_SelectedItem != -1)
-	//	m_pEventHandler->OnSelect(m_Id, m_SelectedItem);
 }
 
 // ----------------------------------------------------------------
@@ -367,4 +365,5 @@ ivec2 NFramework::CGuiListBox::GetItemScreenPosition(int Index)
 // ----------------------------------------------------------------
 void NFramework::CGuiListBox::OnSelect(const CGuiListItemSPtr &Item)
 {
+	SelectSignal(CGuiSelectEvent(m_WeakThis.Lock(), Item));
 }

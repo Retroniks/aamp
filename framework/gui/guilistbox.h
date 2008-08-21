@@ -10,6 +10,7 @@
 #include <framework/base/propertycontainer.h>
 #include "guidraganddrop.h"
 #include "guisystem.h"
+#include "guievent.h"
 
 namespace NFramework
 {
@@ -45,6 +46,18 @@ namespace NFramework
 		void OnSelect(const CGuiListItemSPtr &);
 	};
 
+	// Select event
+	class CGuiSelectEvent : public CGuiEvent
+	{
+	public:
+		CGuiSelectEvent(CGuiElementSPtr Source, CGuiListItemSPtr SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
+
+		CGuiListItemSPtr GetSelectedItem() { return m_SelectedItem; }
+
+	private:
+		CGuiListItemSPtr m_SelectedItem;
+	};
+
 	// List Box
 	class CGuiListBox : public CGuiElement
 	{
@@ -55,41 +68,44 @@ namespace NFramework
 	public:
 		CGuiListBox();
 
-		void					Initialize(const CGuiSkin *);
-		void					SetProperties(const CPropertyContainer &);
-		void					Draw(const CGuiSkin *);
-		void					DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition);
+		void						Initialize(const CGuiSkin *);
+		void						SetProperties(const CPropertyContainer &);
+		void						Draw(const CGuiSkin *);
+		void						DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition);
 
-		void					Clear();
-		void					AddItem(const CGuiListItemSPtr &);
-		void					RemoveItem(int Index);
+		void						Clear();
+		void						AddItem(const CGuiListItemSPtr &);
+		void						RemoveItem(int Index);
 
-		void					SetSize(const ivec2 &Size);
-		void					SetTileSize(const ivec2 &TileSize);
-		int						GetNumItems()							const	{ return m_Items.GetSize(); }
-		const CGuiListItemSPtr&	GetItem(int i)							const	{ return m_Items[i]; }
-		const ivec4&			GetDisplayArea()						const	{ return m_DisplayArea; }
+		void						SetSize(const ivec2 &Size);
+		void						SetTileSize(const ivec2 &TileSize);
+		int							GetNumItems()							const	{ return m_Items.GetSize(); }
+		const CGuiListItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
+		const ivec4&				GetDisplayArea()						const	{ return m_DisplayArea; }
 
-	private:
-		void					OnMouseDown(const ivec2 &, int);
-		void					OnMouseUp(const ivec2 &, int);
-		void					OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void					OnMouseWheel(const ivec2 &, int Delta);
-		void					OnMouseLeave();
-		void					OnChanged();
-		void					OnSelect(const CGuiListItemSPtr &);
-
-		ivec2					GetItemPosition(int Index);
-		ivec2					GetItemScreenPosition(int Index);
+		TSignal1<CGuiSelectEvent&>	SelectSignal;
+		TSignal1<CGuiEvent>			DeselectSignal;
 
 	private:
-		bool					m_Tiled;
-		bool					m_ButtonPressed;
+		void						OnMouseDown(const ivec2 &, int);
+		void						OnMouseUp(const ivec2 &, int);
+		void						OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		void						OnMouseWheel(const ivec2 &, int Delta);
+		void						OnMouseLeave();
+		void						OnChanged();
+		void						OnSelect(const CGuiListItemSPtr &);
 
-		int						m_NumVerticalItems;
-		int						m_NumHorizontalItems;
-		ivec2					m_TileSize;
-		ivec4					m_DisplayArea;
+		ivec2						GetItemPosition(int Index);
+		ivec2						GetItemScreenPosition(int Index);
+
+	private:
+		bool						m_Tiled;
+		bool						m_ButtonPressed;
+
+		int							m_NumVerticalItems;
+		int							m_NumHorizontalItems;
+		ivec2						m_TileSize;
+		ivec4						m_DisplayArea;
 
 		CGuiSkin::CImage			m_Image;
 		TArray<CGuiListItemSPtr>	m_Items;

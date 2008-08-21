@@ -20,8 +20,8 @@ namespace NFramework
 		}
 
 	#define GUI_MEMBER_FUNCTION0(MemberFn) new TMemberFunction0<ThisClass>(this, &ThisClass::##MemberFn)
-	#define GUI_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunction0<ThisClass, ##Arg0>(this, &ThisClass::##MemberFn)
-	#define GUI_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunction0<ThisClass, ##Arg0, ##Arg1>(this, &ThisClass::##MemberFn)
+	#define GUI_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunction1<ThisClass, ##Arg0>(this, &ThisClass::##MemberFn)
+	#define GUI_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunction2<ThisClass, ##Arg0, ##Arg1>(this, &ThisClass::##MemberFn)
 }
 
 #endif

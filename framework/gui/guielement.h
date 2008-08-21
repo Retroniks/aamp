@@ -72,6 +72,7 @@ namespace NFramework
 
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
+		void					RemoveAllElements();
 		CGuiElementSPtr			FindElement(const CString &Id);
 		bool					IsTopElement() const;
 

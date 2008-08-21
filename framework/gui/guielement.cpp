@@ -90,6 +90,15 @@ void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
+// Name:		RemoveAllElements
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::RemoveAllElements()
+{
+	m_Elements.Clear();
+}
+
+// ----------------------------------------------------------------
 // Name:		FindElement
 // Description: None
 // ----------------------------------------------------------------

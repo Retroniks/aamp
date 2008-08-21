@@ -16,6 +16,11 @@ namespace NFramework
 	class CGuiEvent
 	{
 	public:
+		CGuiEvent(CGuiElementSPtr Source) : m_Source(Source) { }
+
+		CGuiElementSPtr GetSource() { return m_Source; }
+
+	private:
 		CGuiElementSPtr m_Source;
 	};
 }

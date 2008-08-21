@@ -33,13 +33,12 @@ namespace NFramework
 
 		void			SetProperties(const CPropertyContainer &);
 
+		void			Scroll(int Steps);
+
 		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 0); }
 		void			SetCurValue(int CurValue)												{ m_CurValue = Clamp(CurValue, 0, m_MaxValue); }
-
 		int				GetMaxValue()													const	{ return m_MaxValue; }
 		int				GetCurValue()													const	{ return m_CurValue; }
-
-		void			Scroll(int Steps);
 
 	protected:
 		int				m_MaxValue;
