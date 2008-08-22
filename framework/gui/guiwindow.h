@@ -36,19 +36,27 @@ namespace NFramework
 
 		void			Close();
 
+		void			SetSize(const ivec2 &);
 		void			SetMovable(bool b) { m_Movable = b; }
 		void			SetResizable(bool b) { m_Movable = b; }
+		int				GetDrawBuffer() const { return m_DrawBuffer; }
+
+		TSignal1<CGuiEvent&> CloseSignal;
 
 	protected:
 		void			OnMouseLeave();
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+
+		void			CreateDrawBuffer();
 
 	private:
 		bool			m_Movable;
 		bool			m_Resizable;
 		bool			m_Visible;
+
+		int				m_DrawBuffer;
 
 		EState			m_State;
 		ivec2			m_MinSize;

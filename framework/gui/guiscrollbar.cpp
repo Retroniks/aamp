@@ -188,10 +188,10 @@ void CGuiHorizontalScrollBar::Draw(const CGuiSkin *pSkin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button != 0)
-		return;
+	if (Button != NInputKit::MB_LEFT)
+		return true;
 
 	const int LeftButtonWidth = m_LeftButtonUpImage.GetWidth();
 	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
@@ -237,37 +237,40 @@ void CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 			Scroll(1);
 	}
 
-	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiHorizontalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
-	if (m_PressedButton != 5)
-		return;
+	if (m_PressedButton != BUTTON_SLIDER)
+		return true;
 
 	ivec2 ScreenPosition = GetScreenPosition();
 
 	m_CurValue = GetValueFromPoint(MousePosition.x - ScreenPosition.x);
-	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
+bool CGuiHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 {
-	if (Button != 0)
-		return;
+	if (Button != NInputKit::MB_LEFT)
+		return true;
 
 	m_PressedButton = BUTTON_NONE;
 	
 	m_pGuiSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -421,10 +424,10 @@ void CGuiVerticalScrollBar::Draw(const CGuiSkin *pSkin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
-		return;
+		return true;
 
 	const int UpButtonHeight = m_UpButtonUpImage.GetHeight();
 	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
@@ -471,36 +474,42 @@ void CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	}
 
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (Button != 0)
-		return;
+		return true;
 
 	m_PressedButton = BUTTON_NONE;
 
 	m_pGuiSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_PressedButton != 5)
-		return;
+		return true;
 
 	ivec2 ScreenPosition = GetScreenPosition();
 
 	m_CurValue = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
+
+	return true;
 }
 
 // ----------------------------------------------------------------

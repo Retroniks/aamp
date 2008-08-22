@@ -72,9 +72,9 @@ namespace NFramework
 		void			Draw(const CGuiSkin *);
 
 	private:			
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 
@@ -117,9 +117,9 @@ namespace NFramework
 		void			Draw(const CGuiSkin *);
 
 	private:			
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 

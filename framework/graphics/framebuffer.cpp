@@ -21,19 +21,7 @@ int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
 // ----------------------------------------------------------------
 CFramebuffer::CFramebuffer()
 {
-	m_Ready = false;
-	m_Width = 0;
-	m_Height = 0;
-	m_MemoryUsage = 0;
-	m_NumColorTextures = 0;
-
-	m_hFrameBuffer = 0;
-	m_hDepthBuffer = 0;
-	m_hDepthTexture = 0;
-	m_hStencilBuffer = 0;
-	m_DepthFormat = NGraphics::FORMAT_UNDEFINED_DEPTH;
-
-	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
+	Reset();
 }
 
 // ----------------------------------------------------------------
@@ -308,6 +296,8 @@ bool CFramebuffer::Destroy()
 		m_MemoryUsage = 0;
 	}
 
+	Reset();
+
 	return true;
 }
 
@@ -377,4 +367,25 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 int NFramework::CFramebuffer::GetTotalMemoryUsage()
 {
 	return ms_TotalMemoryUsage;
+}
+
+// ----------------------------------------------------------------
+// Name:		Reset
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFramebuffer::Reset()
+{
+	m_Ready = false;
+	m_Width = 0;
+	m_Height = 0;
+	m_MemoryUsage = 0;
+	m_NumColorTextures = 0;
+
+	m_hFrameBuffer = 0;
+	m_hDepthBuffer = 0;
+	m_hDepthTexture = 0;
+	m_hStencilBuffer = 0;
+	m_DepthFormat = NGraphics::FORMAT_UNDEFINED_DEPTH;
+
+	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
 }

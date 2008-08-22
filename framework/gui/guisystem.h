@@ -61,6 +61,10 @@ namespace NFramework
 		void						UpdateAllElements();
 		void						UpdateLockedElement();
 		void						HandleDragAndDrop();
+		void						HandleMouseMove(const CGuiElementSPtr &);
+		void						HandleMouseDown(const CGuiElementSPtr &, int Button);
+		void						HandleMouseUp(const CGuiElementSPtr &, int Button);
+		void						HandleMouseWheel(const CGuiElementSPtr &, int Value);
 
 	private:
 		int							m_Flags;

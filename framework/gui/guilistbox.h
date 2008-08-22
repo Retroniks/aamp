@@ -25,14 +25,19 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiListItem, CGuiElement);
 
 	public:
-		CGuiListItem() : m_Selected(false) { }
+		CGuiListItem() : m_Selected(false), m_TryDragAndDrop(false) { }
 		virtual ~CGuiListItem() { }
 
 		virtual void 	SetSelected(bool Selected);
 		virtual bool 	TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
 
+		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
+		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
+
 	protected:
 		bool			m_Selected;
+		bool			m_TryDragAndDrop;
 	};
 
 	typedef TSharedPtr<CGuiListItem> CGuiListItemSPtr;
@@ -87,10 +92,9 @@ namespace NFramework
 		TSignal1<CGuiEvent>			DeselectSignal;
 
 	private:
-		void						OnMouseDown(const ivec2 &, int);
-		void						OnMouseUp(const ivec2 &, int);
-		void						OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void						OnMouseWheel(const ivec2 &, int Delta);
+		bool						OnMouseDown(const ivec2 &, int);
+		bool						OnMouseUp(const ivec2 &, int);
+		bool						OnMouseWheel(const ivec2 &, int Delta);
 		void						OnMouseLeave();
 		void						OnChanged();
 		void						OnSelect(const CGuiListItemSPtr &);

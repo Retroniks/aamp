@@ -78,6 +78,7 @@ namespace NFramework
 		static int		GetTotalMemoryUsage();
 
 	private:
+		void			Reset();
 		bool			CheckStatus();
 		int				GetBytesPerPixel(EColorFormat);
 		int				GetBytesPerPixel(EDepthFormat);

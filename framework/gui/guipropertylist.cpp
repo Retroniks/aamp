@@ -44,9 +44,10 @@ namespace
 			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Key);
 		}
 
-		void OnMouseDown(const ivec2 &MousePosition, int Button)
+		bool OnMouseDown(const ivec2 &MousePosition, int Button)
 		{
 			SetSelected(true);
+			return true;
 		}
 
 	protected:

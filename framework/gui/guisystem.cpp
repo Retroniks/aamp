@@ -215,11 +215,11 @@ void CGuiSystem::UpdateAllElements()
 			while (m_MouseController.GetEvent(Event))
 			{
 				if (Event.m_Flags & NInputKit::FLAG_PRESSED)
-					CurFocusedElement->OnMouseDown(m_MousePosition, Event.m_Key);
+					HandleMouseDown(CurFocusedElement, Event.m_Key);
 				if (Event.m_Flags & NInputKit::FLAG_RELEASED)
-					CurFocusedElement->OnMouseUp(m_MousePosition, Event.m_Key);
+					HandleMouseUp(CurFocusedElement, Event.m_Key);
 				if (Event.m_Key == NInputKit::MB_WHEEL)
-					CurFocusedElement->OnMouseWheel(m_MousePosition, Event.m_Value);
+					HandleMouseWheel(CurFocusedElement, Event.m_Value);
 			}
 
 			if (CurFocusedElement->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
@@ -250,6 +250,62 @@ void CGuiSystem::UpdateLockedElement()
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 0);
 	else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
 		m_LockedElement.Lock()->OnMouseUp(m_MousePosition, 1);
+}
+
+// ----------------------------------------------------------------
+// Name:		HandleMouseMove
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::HandleMouseMove(const CGuiElementSPtr &Element)
+{
+	if (Element->OnMouseMove(m_MousePosition, m_MouseDelta) == false)
+	{
+		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		if (Parent)
+			HandleMouseMove(Parent);
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		HandleMouseDown
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::HandleMouseDown(const CGuiElementSPtr &Element, int Button)
+{
+	if (Element->OnMouseDown(m_MousePosition, Button) == false)
+	{
+		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		if (Parent)
+			HandleMouseDown(Parent, Button);
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		HandleMouseUp
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::HandleMouseUp(const CGuiElementSPtr &Element, int Button)
+{
+	if (Element->OnMouseUp(m_MousePosition, Button) == false)
+	{
+		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		if (Parent)
+			HandleMouseUp(Parent, Button);
+	}
+}
+
+// ----------------------------------------------------------------
+// Name:		HandleMouseWheel
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::HandleMouseWheel(const CGuiElementSPtr &Element, int Value)
+{
+	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
+	{
+		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		if (Parent)
+			HandleMouseWheel(Parent, Value);
+	}
 }
 
 // ----------------------------------------------------------------

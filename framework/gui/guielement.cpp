@@ -194,15 +194,32 @@ void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 	if (!m_Visible)
 		return;
 
-	m_pRenderAdapter->SetTranslation(ScreenPosition);
+	int DrawBuffer = GetDrawBuffer();
 
-	Draw(pSkin);
+	if (DrawBuffer != -1)
+	{
+		ivec2 ChildPosition = m_Margin;
 
-	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
+		m_pRenderAdapter->SetDrawBuffer(DrawBuffer);
 
-	// Draw children
-	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
+		Draw(pSkin);
 
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-		m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
+		for (int i = 0; i < m_Elements.GetSize(); i++)
+			m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
+
+		m_pRenderAdapter->SetMainDrawBuffer();
+	}
+	else
+	{
+		ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
+
+		m_pRenderAdapter->SetTranslation(ScreenPosition);
+
+		Draw(pSkin);
+
+		m_pRenderAdapter->SetTranslation(ivec2(0, 0));
+
+		for (int i = 0; i < m_Elements.GetSize(); i++)
+			m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
+	}
 }

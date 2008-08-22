@@ -31,8 +31,10 @@ namespace NFramework
 		virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;
 		virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;
 
-		virtual int  CreateSurfaceCache(const ivec2 &Size) pure;
-		virtual void DestroySurfaceCache(int Handle) pure;
+		virtual int  CreateDrawBuffer(const ivec2 &Size) pure;
+		virtual void DestroyDrawBuffer(int Handle) pure;
+		virtual void SetDrawBuffer(int Handle) pure;
+		virtual void SetMainDrawBuffer() pure;
 	};
 }
 

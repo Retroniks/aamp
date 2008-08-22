@@ -27,6 +27,7 @@ CGuiWindow::CGuiWindow()
 	m_Visible		= true;
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
+	m_DrawBuffer		= -1;
 }
 
 // ----------------------------------------------------------------
@@ -117,7 +118,7 @@ void CGuiWindow::OnMouseLeave()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -138,22 +139,29 @@ void CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
+	if (m_State == STATE_RESIZING)
+		CreateDrawBuffer();
+
 	m_State = STATE_DEFAULT;
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	switch (m_State)
 	{
@@ -172,6 +180,8 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 			break;
 		}
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -180,6 +190,29 @@ void CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition
 // ----------------------------------------------------------------
 void CGuiWindow::Close()
 {
-//	if (m_pEventHandler)
-//		m_pEventHandler->OnClose(m_Id);
+	CloseSignal(CGuiEvent(m_WeakThis.Lock()));
+}
+
+// ----------------------------------------------------------------
+// Name:		SetSize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiWindow::SetSize(const ivec2 &Size)
+{
+	CGuiElement::SetSize(Size);
+
+	if (m_State != STATE_RESIZING)
+		CreateDrawBuffer();
+}
+
+// ----------------------------------------------------------------
+// Name:		CreateDrawBuffer
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiWindow::CreateDrawBuffer()
+{
+	//if (m_DrawBuffer != -1)
+	//	m_pRenderAdapter->DestroyDrawBuffer(m_DrawBuffer);
+
+	//m_DrawBuffer = m_pRenderAdapter->CreateDrawBuffer(m_Size);
 }

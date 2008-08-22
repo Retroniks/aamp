@@ -31,8 +31,8 @@ namespace NFramework
 		TSignal1<CGuiEvent&> ClickSignal;
 
 	protected:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 
@@ -57,8 +57,8 @@ namespace NFramework
 		void			SetButtonState(int State) { m_ButtonStatus = State; }
 
 	private:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 	};
@@ -77,8 +77,8 @@ namespace NFramework
 		void			Draw(const CGuiSkin *);
 
 	private:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
 		void			OnMouseEnter();
 		void			OnMouseLeave();
 

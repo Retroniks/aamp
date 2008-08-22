@@ -74,38 +74,39 @@ void CGuiLevelControl::Draw(const CGuiSkin *pSkin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button != 0)
-		return;
+	if (Button == NInputKit::MB_LEFT)
+	{
+		m_pGuiSystem->LockElement(m_WeakThis.Lock());
+		m_ButtonStatus = 1;
+	}
 
-	m_pGuiSystem->LockElement(m_WeakThis.Lock());
-	m_ButtonStatus = 1;
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_pGuiSystem->UnlockElement();
 
-	if (Button != 0)
-		return;
+	if (Button == NInputKit::MB_LEFT)
+		m_ButtonStatus = 0;
 
-//	if (m_ButtonStatus)
-//		PostEvent(0, 0);
-
-	m_ButtonStatus = 0;
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - MouseDelta.y, 0, m_MaxValue);
+
+	return true;
 }

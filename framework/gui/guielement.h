@@ -46,7 +46,8 @@ namespace NFramework
 	public:
 		enum EFlag
 		{
-			FLAG_AUTO_RESIZE	= 0x1
+			FLAG_AUTO_RESIZE = 0x1,
+			FLAG_RECEIVE_CHILD_EVENTS = 0x2
 		};
 
 	public:
@@ -61,14 +62,15 @@ namespace NFramework
 		virtual void			SetSize(const ivec2 &Size);
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 		virtual bool			IsPointInside(const ivec2 &p)								const;
+		virtual int				GetDrawBuffer()												const	{ return -1; }
 
 		virtual void 			OnMouseEnter()														{ }
 		virtual void 			OnMouseLeave()														{ }
-		virtual void 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ }
-		virtual void 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ }
-		virtual void 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ }
-		virtual void 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ }
-		virtual void			OnDragAndDrop(const CGuiDragAndDropSPtr &)							{ }
+		virtual bool 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ return false; }
+		virtual bool 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ return false; }
+		virtual bool 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ return true;  }
+		virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
+		virtual bool			OnDragAndDrop(const CGuiDragAndDropSPtr &)							{ return false; }
 
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);

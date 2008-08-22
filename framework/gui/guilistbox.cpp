@@ -29,6 +29,49 @@ void NFramework::CGuiListItem::SetSelected(bool Selected)
 		pLayer->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListItem>());
 }
 
+// ----------------------------------------------------------------
+// Name:		OnMouseMove
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CGuiListItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+{
+	// Handle drag and drop
+	if (m_TryDragAndDrop && m_Selected && !m_pGuiSystem->IsDragAndDropping())
+	{
+		CGuiDragAndDropSPtr DragAndDrop;
+
+		if (TryDragAndDrop(DragAndDrop))
+		{
+			ivec2 Offset = MousePosition - GetScreenPosition();
+			m_pGuiSystem->SetDragAndDrop(DragAndDrop, Offset);
+		}
+
+		m_TryDragAndDrop = false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseDown
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CGuiListItem::OnMouseDown(const ivec2 &MousePosition, int Button)
+{
+	m_TryDragAndDrop = Button == NInputKit::MB_LEFT;
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseUp
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CGuiListItem::OnMouseUp(const ivec2 &MousePosition, int Button)
+{
+	m_TryDragAndDrop = false;
+	return true;
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -208,30 +251,34 @@ void NFramework::CGuiListBox::SetTileSize(const ivec2 &TileSize)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button != 0)
-		return;
+	if (Button == NInputKit::MB_LEFT)
+		m_ButtonPressed = true;
 
-	m_ButtonPressed = true;
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_ButtonPressed = false;
+	if (Button == NInputKit::MB_LEFT)
+		m_ButtonPressed = false;
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseWheel
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
+bool NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -241,29 +288,6 @@ void NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
 void CGuiListBox::OnMouseLeave()
 {
 	m_ButtonPressed = false;
-}
-
-// ----------------------------------------------------------------
-// Name:		OnMouseMove
-// Description: None
-// ----------------------------------------------------------------
-void CGuiListBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
-{
-	if (!m_ButtonPressed)
-		return;
-
-	// Handle drag and drop
-	//if (m_SelectedItem != -1 && !m_pGuiSystem->IsDragAndDropping())
-	//{
-	//	CGuiDragAndDropSPtr DragAndDrop;;
-
-	//	if (m_Items[m_SelectedItem]->TryDragAndDrop(DragAndDrop))
-	//	{
-	//		ivec2 Offset = MousePosition - GetItemScreenPosition(m_SelectedItem);
-
-	//		m_pGuiSystem->SetDragAndDrop(DragAndDrop, Offset);
-	//	}
-	//}
 }
 
 // ----------------------------------------------------------------

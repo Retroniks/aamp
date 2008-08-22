@@ -87,25 +87,29 @@ void CGuiButton::Draw(const CGuiSkin *pSkin)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button == 0)
+	if (Button == NInputKit::MB_LEFT)
 		m_ButtonStatus = 1;
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	if (Button != 0)
-		return;
+	if (Button == NInputKit::MB_LEFT)
+	{
+		if (m_ButtonStatus)
+			ClickSignal(CGuiEvent(m_WeakThis.Lock()));
 
-	if (m_ButtonStatus)
-		ClickSignal(CGuiEvent(m_WeakThis.Lock()));
+		m_ButtonStatus = 0;
+	}
 
-	m_ButtonStatus = 0;
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -139,21 +143,24 @@ CGuiSwitchButton::CGuiSwitchButton()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	if (Button == 0)
+	if (Button == NInputKit::MB_LEFT)
 	{
 		m_ButtonStatus = 1;
 		//PostEvent(0, 0);
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
+	return true;
 }
 
 // ----------------------------------------------------------------

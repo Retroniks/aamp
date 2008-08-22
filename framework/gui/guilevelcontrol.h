@@ -32,9 +32,9 @@ namespace NFramework
 		int16			GetCurValue()												const	{ return m_CurValue; }
 
 	protected:
-		void			OnMouseDown(const ivec2 &, int);
-		void			OnMouseUp(const ivec2 &, int);
-		void			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseDown(const ivec2 &, int);
+		bool			OnMouseUp(const ivec2 &, int);
+		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
 
 	private:
 		int16			m_MaxValue;

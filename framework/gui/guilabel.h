@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_GUI_LABEL
 #define FRAMEWORK_GUI_LABEL
 
-#include <framework/base/propertycontainer.h>
 #include "guisystem.h"
 
 namespace NFramework
