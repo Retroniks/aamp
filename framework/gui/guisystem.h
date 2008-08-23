@@ -50,7 +50,7 @@ namespace NFramework
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
-		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_FocusedElement; }
+		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_HotElement; }
 		const CGuiElementSPtr&		GetRootElement()										const	{ return m_RootElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
 		bool						IsEnabled()												const	{ return m_Enabled; }
@@ -75,7 +75,8 @@ namespace NFramework
 		// Elements
 		CGuiElementSPtr				m_RootElement;
 		CGuiElementWPtr				m_LockedElement;
-		CGuiElementWPtr				m_FocusedElement;
+		CGuiElementWPtr				m_HotElement;
+		CGuiElementWPtr				m_FocusElement;
 
 		// Drag and drop
 		CGuiDragAndDropSPtr			m_DragAndDrop;
@@ -89,6 +90,7 @@ namespace NFramework
 		ivec2						m_MousePosition;
 		CGuiSkin::CImage			m_MouseCursorImage;
 		NInputKit::CMouseController	m_MouseController;
+		NInputKit::CKeyboardController m_KeyboardController;
 	};
 }
 

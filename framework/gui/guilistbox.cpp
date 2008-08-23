@@ -157,7 +157,7 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 void CGuiListBox::Draw(const CGuiSkin *pSkin)
 {
 	// TODO: Move to OnScroll
-	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetCurValue()));
+	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
 	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
 }
@@ -363,7 +363,7 @@ void NFramework::CGuiListBox::OnChanged()
 ivec2 NFramework::CGuiListBox::GetItemPosition(int Index)
 {
 	int x = 0;
-	int y = -m_ScrollElement->GetCurValue();
+	int y = -m_ScrollElement->GetValue();
 
 	if (m_Tiled && m_Items.GetSize() > m_NumHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;
@@ -390,4 +390,13 @@ ivec2 NFramework::CGuiListBox::GetItemScreenPosition(int Index)
 void NFramework::CGuiListBox::OnSelect(const CGuiListItemSPtr &Item)
 {
 	SelectSignal(CGuiSelectEvent(m_WeakThis.Lock(), Item));
+}
+
+// ----------------------------------------------------------------
+// Name:		GetScrollBar
+// Description: None
+// ----------------------------------------------------------------
+TSharedPtr<CGuiScrollBar> NFramework::CGuiListBox::GetScrollBar()
+{
+	return m_ScrollElement.StaticCast<CGuiScrollBar>();
 }

@@ -188,6 +188,7 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 	m_ListBox->SetProperties(p.GetContainer("ListBox"));
 	m_ListBox->SetSize(m_Size);
 	m_ListBox->SetTileSize(ivec2(m_ListBox->GetSize().x, m_CellImage.GetHeight()));
+	m_ListBox->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 
 // ----------------------------------------------------------------

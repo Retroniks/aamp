@@ -4,9 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include "guilabel.h"
 
 using namespace NFramework;
+
+REGISTER_CLASS(CGuiLabel);
 
 // ----------------------------------------------------------------
 // Name:		Draw

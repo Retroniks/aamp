@@ -37,7 +37,7 @@ namespace NFramework
 	template <typename T>
 	bool IsType(const CRtti *pRtti)
 	{
-		return pRtti->IsType(T::GetTypeId());
+		return pRtti && pRtti->IsType(T::GetTypeId());
 	}
 
 	template <typename T>

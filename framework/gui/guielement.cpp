@@ -20,7 +20,6 @@ NFramework::CGuiElement::CGuiElement()
 	m_Flags = 0;
 	m_Visible = true;
 	m_pGuiSystem = 0x0;
-	m_pEventHandler = 0x0;
 	m_pRenderAdapter = 0x0;
 }
 

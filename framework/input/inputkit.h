@@ -121,11 +121,8 @@ namespace NFramework
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;
 			bool			IsAnyButtonPressed()			const;
-			void			SetButtonEvents(bool b);
-
-			void			ShowCursor();
-			void			HideCursor();
 			ivec2			GetCursorPosition()				const;
+			void			SetButtonEvents(bool b);
 
 		private:
 			bool			m_ButtonEvents;
@@ -178,6 +175,9 @@ namespace NFramework
 		void Update(fp32 dt);
 		void AddController(CController *);
 		void RemoveController(CController *);
+
+		void ShowSystemCursor();
+		void HideSystemCursor();
 	};
 }
 

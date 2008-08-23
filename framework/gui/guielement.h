@@ -14,6 +14,7 @@
 #include <framework/base/signal.h>
 #include <framework/base/shared_ptr.h>
 #include <framework/base/propertycontainer.h>
+#include <framework/input/inputkit.h>
 
 namespace NFramework
 {
@@ -21,7 +22,6 @@ namespace NFramework
 	class CGuiSystem;
 	class CGuiElement;
 	class CGuiDragAndDrop;
-	class CGuiEventHandler;
 	class CGuiRenderAdapter;
 
 	typedef TWeakPtr<CGuiElement> CGuiElementWPtr;
@@ -65,6 +65,8 @@ namespace NFramework
 		virtual int				GetDrawBuffer()												const	{ return -1; }
 
 		virtual void 			OnMouseEnter()														{ }
+
+		virtual void			OnKeyEvent(const NInputKit::CController::SEvent &)					{ }
 		virtual void 			OnMouseLeave()														{ }
 		virtual bool 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ return false; }
 		virtual bool 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ return false; }
@@ -80,7 +82,6 @@ namespace NFramework
 
 		void					SetId(const CString &Id)											{ m_Id = Id; }
 		void					SetVisible(bool Visible)											{ m_Visible = Visible; }
-		void					SetEventHandler(CGuiEventHandler *pHandler)							{ m_pEventHandler = pHandler; }
 		void					SetGuiSystem(CGuiSystem *pGUI);
 
 		void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }
@@ -114,7 +115,6 @@ namespace NFramework
 		CGuiElementArray		m_Elements;
 
 		CGuiSystem*				m_pGuiSystem;
-		CGuiEventHandler*		m_pEventHandler;
 		CGuiRenderAdapter*		m_pRenderAdapter;
 	};
 }

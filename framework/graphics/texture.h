@@ -96,6 +96,7 @@ namespace NFramework
 
 		int				GetWidth()			const	{ return m_Width; }
 		int				GetHeight()			const	{ return m_Height; }
+		ivec2			GetSize()			const	{ return ivec2(m_Width, m_Height); }
 
 		static TSharedPtr<CTexture> GetFallbackTexture();
 

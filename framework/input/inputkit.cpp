@@ -150,16 +150,6 @@ void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
 	m_ButtonEvents = b;
 }
 
-void NFramework::NInputKit::CMouseController::ShowCursor()
-{
-	glfwEnable(GLFW_MOUSE_CURSOR);
-}
-
-void NFramework::NInputKit::CMouseController::HideCursor()
-{
-	glfwDisable(GLFW_MOUSE_CURSOR);
-}
-
 ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
 {
 	int x, y;
@@ -180,8 +170,8 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 	m_LastPressedKey = -1;
 	m_LastPressedChar = -1;
 
-	SetKeyRepeatRate(0.02f);
-	SetKeyRepeatDelay(0.5f);
+	SetKeyRepeatRate(0.0175f);
+	SetKeyRepeatDelay(0.2f);
 
 	MemFill(g_KeyFlags, 0, sizeof (g_KeyFlags));
 }
@@ -442,4 +432,22 @@ void NFramework::NInputKit::RemoveController(CController *pController)
 {
 	if (g_Controllers.Erase(pController))
 		pController->OnRemoved();
+}
+
+// ----------------------------------------------------------------
+// Name:		ShowMouseCursor
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NInputKit::ShowSystemCursor()
+{
+	glfwEnable(GLFW_MOUSE_CURSOR);
+}
+
+// ----------------------------------------------------------------
+// Name:		HideMouseCursor
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NInputKit::HideSystemCursor()
+{
+	glfwDisable(GLFW_MOUSE_CURSOR);
 }

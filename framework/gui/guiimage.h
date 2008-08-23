@@ -23,6 +23,7 @@ namespace NFramework
 		void			Initialize(const CGuiSkin *);
 		void			SetProperties(const CPropertyContainer &);
 		void			Draw(const CGuiSkin *);
+		bool			OnMouseMove(const ivec2 &, const ivec2 &) { return false; }
 
 		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
 

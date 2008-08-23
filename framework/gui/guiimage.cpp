@@ -36,6 +36,7 @@ void CGuiImage::SetProperties(const CPropertyContainer &p)
 	p.GetValue("Position", m_Position);
 
 	m_Image = CResourceFactory::Create<CTexture>(CBufferedFileReader(Filename));
+	m_Size = m_Image->GetSize();
 }
 
 // ----------------------------------------------------------------

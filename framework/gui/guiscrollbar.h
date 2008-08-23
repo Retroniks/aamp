@@ -12,8 +12,6 @@
 
 namespace NFramework
 {
-	class CGuiEventHandler;
-
 	//
 	// Scroll Bar
 	//
@@ -35,14 +33,15 @@ namespace NFramework
 
 		void			Scroll(int Steps);
 
-		void			SetMaxValue(int MaxValue)												{ m_MaxValue = Max(MaxValue, 0); }
-		void			SetCurValue(int CurValue)												{ m_CurValue = Clamp(CurValue, 0, m_MaxValue); }
-		int				GetMaxValue()													const	{ return m_MaxValue; }
-		int				GetCurValue()													const	{ return m_CurValue; }
+		void			SetValue(int Value)									{ m_Value = Clamp(Value, 0, m_MaxValue); }
+		void			SetMaxValue(int MaxValue)							{ m_MaxValue = Max(MaxValue, 0); }
+		void			SetScrollChange(int Change)							{ m_ScrollChange = Change; }
+		int				GetValue()									const	{ return m_Value; }
+		int				GetMaxValue()								const	{ return m_MaxValue; }
 
 	protected:
+		int				m_Value;
 		int				m_MaxValue;
-		int				m_CurValue;
 		int				m_ScrollChange;
 		EScrollUnit		m_ScrollUnit;
 	};

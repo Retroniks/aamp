@@ -13,7 +13,6 @@
 namespace NFramework
 {
 	class CString;
-	class CGuiEventHandler;
 
 	// Frame
 	class CGuiFrame : public CGuiElement
@@ -22,13 +21,11 @@ namespace NFramework
 
 	public:
 		bool AddElementsFromPF(const CString &Filename);
-		void SetEventHandler(CGuiEventHandler *);
 
 		bool IsPointInside(const ivec2 &p) const;
 
 	private:
 		void CreateElements(const CPropertyContainer &Container, CGuiElement *pRootElement);
-		void SetEventHandler(CGuiElement *, CGuiEventHandler *);
 	};
 }
 

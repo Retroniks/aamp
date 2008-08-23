@@ -12,10 +12,10 @@
 #include "system.h"
 
 // ----------------------------------------------------------------
-// Name:		GetNofLogicalProcessors
+// Name:		GetNumLogicalProcessors
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::GetNofLogicalProcessors()
+int NFramework::GetNumLogicalProcessors()
 {
 #ifdef COMPILER_CL
 	int CPUInfo[4];

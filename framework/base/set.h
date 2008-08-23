@@ -64,8 +64,8 @@ namespace NFramework
 					return false;
 			}
 		}
-		else
-			m_Array.InsertLast(Elem);
+
+		m_Array.InsertLast(Elem);
 
 		return true;
 	}

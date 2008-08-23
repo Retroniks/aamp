@@ -16,7 +16,6 @@ namespace NFramework
 	class CVariant;
 	class CGuiSkin;
 	class CGuiListBox;
-	class CGuiEventHandler;
 	class CGuiRenderAdapter;
 
 	//

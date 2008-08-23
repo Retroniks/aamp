@@ -12,6 +12,8 @@
 
 namespace NFramework
 {
+	class CGuiEvent;
+
 	//
 	// Window
 	//

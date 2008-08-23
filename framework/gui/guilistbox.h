@@ -15,7 +15,7 @@
 namespace NFramework
 {
 	class CGuiSkin;
-	class CGuiEventHandler;
+	class CGuiScrollBar;
 	class CGuiRenderAdapter;
 	class CGuiVerticalScrollBar;
 
@@ -87,6 +87,7 @@ namespace NFramework
 		int							GetNumItems()							const	{ return m_Items.GetSize(); }
 		const CGuiListItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
 		const ivec4&				GetDisplayArea()						const	{ return m_DisplayArea; }
+		TSharedPtr<CGuiScrollBar>	GetScrollBar();
 
 		TSignal1<CGuiSelectEvent&>	SelectSignal;
 		TSignal1<CGuiEvent>			DeselectSignal;
