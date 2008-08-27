@@ -35,6 +35,9 @@ namespace NFramework
 		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
 		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
 
+		void			OnGotFocus()	{ SetSelected(true); }
+		void			OnLostFocus()	{ SetSelected(false); }
+
 	protected:
 		bool			m_Selected;
 		bool			m_TryDragAndDrop;

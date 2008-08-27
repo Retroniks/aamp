@@ -15,6 +15,7 @@
 #include <framework/base/shared_ptr.h>
 #include <framework/base/propertycontainer.h>
 #include <framework/input/inputkit.h>
+#include "guievent.h"
 
 namespace NFramework
 {
@@ -73,6 +74,8 @@ namespace NFramework
 		virtual bool 			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)	{ return true;  }
 		virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 		virtual bool			OnDragAndDrop(const CGuiDragAndDropSPtr &)							{ return false; }
+		virtual void			OnGotFocus();
+		virtual void			OnLostFocus();
 
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
@@ -97,6 +100,9 @@ namespace NFramework
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
+
+	public:
+		TSignal1<CFocusEvent&>	FocusChangedSignal;
 
 	protected:
 		bool					m_Hot;

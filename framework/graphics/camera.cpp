@@ -81,9 +81,10 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 // Name:		SetProjectionProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Near, fp32 Far)
+void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	m_Fov = Fov;
+	m_Aspect = Aspect;
 	m_FarClip = Far;
 	m_NearClip = Near;
 
@@ -234,5 +235,5 @@ void NFramework::CCamera::UpdateViewMatrix()
 // ----------------------------------------------------------------
 void NFramework::CCamera::UpdateProjectionMatrix()
 {
-	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, NGraphics::GetContext().GetAspectRatio(), m_NearClip, m_FarClip);
+	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_Aspect, m_NearClip, m_FarClip);
 }

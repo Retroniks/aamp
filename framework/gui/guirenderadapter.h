@@ -35,6 +35,9 @@ namespace NFramework
 		virtual void DestroyDrawBuffer(int Handle) pure;
 		virtual void SetDrawBuffer(int Handle) pure;
 		virtual void SetMainDrawBuffer() pure;
+
+		// Helper functions
+		void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position.x, Position.y, Text); }
 	};
 }
 

@@ -50,7 +50,8 @@ namespace NFramework
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
-		const CGuiElementWPtr&		GetFocusedElement()										const	{ return m_HotElement; }
+		const CGuiElementWPtr&		GetHotElement()											const	{ return m_HotElement; }
+		const CGuiElementWPtr&		GetFocusElement()										const	{ return m_FocusElement; }
 		const CGuiElementSPtr&		GetRootElement()										const	{ return m_RootElement; }
 		CGuiSkin*					GetSkin()														{ return m_pSkin; }
 		bool						IsEnabled()												const	{ return m_Enabled; }

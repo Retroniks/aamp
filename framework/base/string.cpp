@@ -17,7 +17,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CString::CString()
 {
-	m_Data.InsertLast(0); // Insert trailing zero
+	m_Array.InsertLast(0); // Insert trailing zero
 }
 
 // ----------------------------------------------------------------
@@ -26,8 +26,8 @@ CString::CString()
 // ----------------------------------------------------------------
 CString::CString(const char *pString)
 {
-	m_Data.InsertLast(pString, StringLength(pString));
-	m_Data.InsertLast(0); // Insert trailing zero
+	m_Array.InsertLast(pString, StringLength(pString));
+	m_Array.InsertLast(0); // Insert trailing zero
 }
 
 // ----------------------------------------------------------------
@@ -36,7 +36,7 @@ CString::CString(const char *pString)
 // ----------------------------------------------------------------
 CString::CString(const CString &String)
 {
-	m_Data = String.m_Data;
+	m_Array = String.m_Array;
 }
 
 // ----------------------------------------------------------------
@@ -45,8 +45,8 @@ CString::CString(const CString &String)
 // ----------------------------------------------------------------
 NFramework::CString::CString(const CStaticString &String)
 {
-	m_Data.InsertLast(String.GetPointer(), String.GetLength());
-	m_Data.InsertLast(0); // Insert trailing zero
+	m_Array.InsertLast(String.GetPointer(), String.GetLength());
+	m_Array.InsertLast(0); // Insert trailing zero
 }
 
 // ----------------------------------------------------------------
@@ -63,7 +63,7 @@ CString::~CString()
 // ----------------------------------------------------------------
 void CString::operator = (const CString &String)
 {
-	m_Data = String.m_Data;
+	m_Array = String.m_Array;
 }
 
 // ----------------------------------------------------------------
@@ -116,9 +116,9 @@ CString CString::operator + (char Char) const
 {
 	CString Copy = *this;
 
-	Copy.m_Data.EraseLast();
-	Copy.m_Data.InsertLast(Char);
-	Copy.m_Data.InsertLast(0);
+	Copy.m_Array.EraseLast();
+	Copy.m_Array.InsertLast(Char);
+	Copy.m_Array.InsertLast(0);
 
 	return Copy;
 }
@@ -131,9 +131,9 @@ CString CString::operator + (const CString &String) const
 {
 	CString Copy = *this;
 
-	Copy.m_Data.EraseLast();
-	Copy.m_Data.InsertLast(String.GetPointer(), String.GetLength());
-	Copy.m_Data.InsertLast(0);
+	Copy.m_Array.EraseLast();
+	Copy.m_Array.InsertLast(String.GetPointer(), String.GetLength());
+	Copy.m_Array.InsertLast(0);
 
 	return Copy;
 }
@@ -144,9 +144,9 @@ CString CString::operator + (const CString &String) const
 // ----------------------------------------------------------------
 void CString::operator += (char Char)
 {
-	m_Data.EraseLast(); // Remove traling zero
-	m_Data.InsertLast(Char);
-	m_Data.InsertLast(0); // Insert trailing zero
+	m_Array.EraseLast(); // Remove traling zero
+	m_Array.InsertLast(Char);
+	m_Array.InsertLast(0); // Insert trailing zero
 }
 
 // ----------------------------------------------------------------
@@ -155,9 +155,9 @@ void CString::operator += (char Char)
 // ----------------------------------------------------------------
 void CString::operator += (const CString &String)
 {
-	m_Data.EraseLast(); // Remove traling zero
-	m_Data.InsertLast(String.GetPointer(), String.GetLength());
-	m_Data.InsertLast(0); // Insert trailing zero
+	m_Array.EraseLast(); // Remove traling zero
+	m_Array.InsertLast(String.GetPointer(), String.GetLength());
+	m_Array.InsertLast(0); // Insert trailing zero
 }
 
 // ----------------------------------------------------------------
@@ -168,7 +168,7 @@ char& CString::operator [] (int i)
 {
 	Assert(i >= 0 && i < GetLength());
 
-	return m_Data[i];
+	return m_Array[i];
 }
 
 // ----------------------------------------------------------------
@@ -179,7 +179,7 @@ char CString::operator [] (int i) const
 {
 	Assert(i >= 0 && i < GetLength());
 
-	return m_Data[i];
+	return m_Array[i];
 }
 
 // ----------------------------------------------------------------
@@ -192,10 +192,19 @@ bool CString::BeginsWith(const CString &String) const
 		return false;
 
 	for (int i = 0; i < String.GetLength(); i++)
-		if (m_Data[i] != String[i])
+		if (m_Array[i] != String[i])
 			return false;
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		Insert
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CString::Insert(int Index, int Char)
+{
+	m_Array.Insert(Index, Char);
 }
 
 // ----------------------------------------------------------------
@@ -206,7 +215,7 @@ void CString::Erase(int i)
 {
 	Assert(i >= 0 && i < GetLength());
 
-	m_Data.Erase(i);
+	m_Array.Erase(i);
 }
 
 // ----------------------------------------------------------------
@@ -217,9 +226,9 @@ void CString::EraseLast()
 {
 	if (GetLength() > 0)
 	{
-		m_Data.EraseLast();
-		m_Data.EraseLast();
-		m_Data.InsertLast(0);
+		m_Array.EraseLast();
+		m_Array.EraseLast();
+		m_Array.InsertLast(0);
 	}
 }
 
@@ -229,8 +238,8 @@ void CString::EraseLast()
 // ----------------------------------------------------------------
 void CString::Clear()
 {
-	m_Data.Clear();
-	m_Data.InsertLast(0);
+	m_Array.Clear();
+	m_Array.InsertLast(0);
 }
 
 // ----------------------------------------------------------------
@@ -239,9 +248,9 @@ void CString::Clear()
 // ----------------------------------------------------------------
 void CString::SetLength(int Size)
 {
-	m_Data.EraseLast();
-	m_Data.SetSize(Size);
-	m_Data.InsertLast(0);
+	m_Array.EraseLast();
+	m_Array.SetSize(Size);
+	m_Array.InsertLast(0);
 }
 
 // ----------------------------------------------------------------
@@ -275,9 +284,9 @@ const CString& CString::Format(const char *pFormat,...)
 
 	StringFormatPtr(aBuffer, 1024, &pFormat);
 
-	m_Data.EraseLast();
-	m_Data.InsertLast(aBuffer, StringLength(aBuffer));
-	m_Data.InsertLast(0);
+	m_Array.EraseLast();
+	m_Array.InsertLast(aBuffer, StringLength(aBuffer));
+	m_Array.InsertLast(0);
 
 	return *this;
 }
@@ -304,7 +313,7 @@ int CString::Find(char Char, int Start) const
 	if (IsValidIndex(Start))
 	{
 		for (int i = Start; i < GetLength(); i++)
-			if (m_Data[i] == Char)
+			if (m_Array[i] == Char)
 				return i;
 	}
 
@@ -323,7 +332,7 @@ int CString::FindReverse(char Char, int Start) const
 	if (IsValidIndex(Start))
 	{
 		for (int i = Start; i >= 0; i--)
-			if (m_Data[i] == Char)
+			if (m_Array[i] == Char)
 				return i;
 	}
 
@@ -341,7 +350,7 @@ int CString::Find(const CString &String, int Start) const
 		bool Found = true;
 
 		for (int j = 0; j < String.GetLength(); j++)
-			if (m_Data[i + j] != String[j])
+			if (m_Array[i + j] != String[j])
 			{
 				Found = false;
 				break;
@@ -369,15 +378,15 @@ bool CString::Replace(const CString &Replace, const CString &With)
 		if (Pos == -1)
 			return Replaced;
 
-		m_Data.EraseLast();
+		m_Array.EraseLast();
 
 		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Data.Erase(Pos);
+			m_Array.Erase(Pos);
 
 		for (int i = 0; i < With.GetLength(); i++)
-			m_Data.Insert(Pos++, With[i]);
+			m_Array.Insert(Pos++, With[i]);
 
-		m_Data.InsertLast(0);
+		m_Array.InsertLast(0);
 
 		Replaced = true;
 	}
@@ -392,8 +401,8 @@ bool CString::Replace(const CString &Replace, const CString &With)
 void CString::RemoveAll(char Char)
 {
 	for (int i = 0; i < GetLength(); i++)
-		if (m_Data[i] == Char)
-			m_Data.Erase(i--);
+		if (m_Array[i] == Char)
+			m_Array.Erase(i--);
 }
 
 // ----------------------------------------------------------------
@@ -402,7 +411,7 @@ void CString::RemoveAll(char Char)
 // ----------------------------------------------------------------
 int CString::GetInt() const
 {
-	if (m_Data.IsEmpty())
+	if (m_Array.IsEmpty())
 		return 0; // Hmm
 
 	return StringGetInt(GetPointer());
@@ -414,7 +423,7 @@ int CString::GetInt() const
 // ----------------------------------------------------------------
 fp32 CString::GetFloat() const
 {
-	if (m_Data.IsEmpty())
+	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
 
 	return StringGetFloat(GetPointer());
@@ -477,7 +486,7 @@ CString CString::GetSubString(int Pos, int Len) const
 		if (i >= GetLength())
 			break;
 
-		SubString += m_Data[i];
+		SubString += m_Array[i];
 	}
 
 	return SubString;
@@ -493,14 +502,14 @@ void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
 
 	while (Index < GetLength())
 	{
-		while (m_Data[Index] == Seperator)
+		while (m_Array[Index] == Seperator)
 			if (++Index >= GetLength())
 				return;
 
 		CString SubString;
 
-		while (Index < GetLength() && m_Data[Index] != Seperator)
-			SubString += m_Data[Index++];
+		while (Index < GetLength() && m_Array[Index] != Seperator)
+			SubString += m_Array[Index++];
 
 		rSubStrings.InsertLast(SubString);
 	}
@@ -515,12 +524,12 @@ CString CString::GetFirstSubString(char Seperator) const
 	CString SubString;
 	int Index = 0;			
 
-	while (m_Data[Index] == Seperator)
+	while (m_Array[Index] == Seperator)
 		if (++Index >= GetLength())
 			return SubString;
 
-	while (Index < GetLength() && m_Data[Index] != Seperator)
-		SubString += m_Data[Index++];
+	while (Index < GetLength() && m_Array[Index] != Seperator)
+		SubString += m_Array[Index++];
 
 	return SubString;
 }
@@ -538,12 +547,12 @@ CString CString::GetLastSubString(char Seperator) const
 	{
 		SubString = "";
 
-		while (m_Data[Index] == Seperator)
+		while (m_Array[Index] == Seperator)
 			if (++Index >= GetLength())
 				return SubString;
 
-		while (Index < GetLength() && m_Data[Index] != Seperator)
-			SubString += m_Data[Index++];
+		while (Index < GetLength() && m_Array[Index] != Seperator)
+			SubString += m_Array[Index++];
 	}
 
 	return SubString;

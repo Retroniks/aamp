@@ -134,6 +134,8 @@ namespace NFramework
 		void RemoveVariant(const TKey &Key);
 		void RemoveContainer(const TKey &Key);
 
+		bool IsKeyUsed(const TKey &Key) const;
+
 		CVariant&					GetVariant(const TKey &Key);
 		const CVariant&				GetVariant(const TKey &Key)			const;
 		TPropertyContainer&			GetContainer(const TKey &Key);
@@ -264,6 +266,17 @@ namespace NFramework
 			m_Containers.Erase(It);
 	}
 
+	// ----------------------------------------------------------------
+	// Name:		IsKeyUsed
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TKey>
+	bool NFramework::TPropertyContainer<TKey>::IsKeyUsed(const TKey &Key) const
+	{
+		CConstVariantIterator It = m_Variants.Find(Key);
+		return It.IsValid();
+	}
+	
 	// ----------------------------------------------------------------
 	// Name:		GetVariant
 	// Description: None

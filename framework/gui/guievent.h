@@ -8,10 +8,12 @@
 #define FRAMEWORK_GUI_EVENT
 
 #include <framework/base/base.h>
-#include "guielement.h"
 
 namespace NFramework
 {
+	class CGuiElement;
+	typedef TSharedPtr<CGuiElement> CGuiElementSPtr;
+
 	// Event
 	class CGuiEvent
 	{
@@ -22,6 +24,18 @@ namespace NFramework
 
 	private:
 		CGuiElementSPtr m_Source;
+	};
+
+	// Focus event
+	class CFocusEvent : public CGuiEvent
+	{
+	public:
+		CFocusEvent(CGuiElementSPtr Source, bool Focus) : CGuiEvent(Source), m_Focus(Focus) { }
+
+		bool InFocus() const { return m_Focus; }
+
+	private:
+		bool m_Focus;
 	};
 }
 

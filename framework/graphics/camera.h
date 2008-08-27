@@ -38,7 +38,7 @@ namespace NFramework
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);
-		void			SetProjectionParams(fp32 Fov, fp32 Near, fp32 Far);
+		void			SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
@@ -56,6 +56,7 @@ namespace NFramework
 	protected:
 		// Projection
 		fp32			m_Fov;
+		fp32			m_Aspect;
 		fp32			m_FarClip;
 		fp32			m_NearClip;
 

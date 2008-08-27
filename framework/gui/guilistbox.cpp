@@ -83,16 +83,6 @@ void NFramework::CGuiItemLayer::OnSelect(const CGuiListItemSPtr &SelectedItem)
 	CGuiListBox *pItemBox = RttiCast<CGuiListBox>(m_Parent.Lock().Get());
 
 	pItemBox->OnSelect(SelectedItem);
-
-	// Deselect other items
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-	{
-		CGuiListItem *pItem = RttiCast<CGuiListItem>(m_Elements[i].Get());
-		Assert(pItem != 0x0);
-
-		if (pItem != SelectedItem.Get())
-			pItem->SetSelected(false);
-	}
 }
 
 //////////////////////////////////////////////////////////////////////////

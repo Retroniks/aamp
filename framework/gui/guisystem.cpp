@@ -221,7 +221,18 @@ void CGuiSystem::UpdateAllElements()
 			while (m_MouseController.GetEvent(Event))
 			{
 				if (Event.m_Flags & NInputKit::FLAG_PRESSED)
+				{
+					if (CurHotElement != m_FocusElement)
+					{
+						if (m_FocusElement)
+							m_FocusElement.Lock()->OnLostFocus();
+
+						m_FocusElement = CurHotElement;
+						m_FocusElement.Lock()->OnGotFocus();
+					}
+
 					HandleMouseDown(CurHotElement, Event.m_Key);
+				}
 				if (Event.m_Flags & NInputKit::FLAG_RELEASED)
 					HandleMouseUp(CurHotElement, Event.m_Key);
 				if (Event.m_Key == NInputKit::MB_WHEEL)
@@ -293,8 +304,6 @@ void NFramework::CGuiSystem::HandleMouseDown(const CGuiElementSPtr &Element, int
 		if (Parent)
 			HandleMouseDown(Parent, Button);
 	}
-
-	m_FocusElement = Element;
 }
 
 // ----------------------------------------------------------------

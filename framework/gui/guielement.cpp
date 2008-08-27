@@ -162,6 +162,24 @@ bool NFramework::CGuiElement::IsTopElement() const
 }
 
 // ----------------------------------------------------------------
+// Name:		OnGotFocus
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::OnGotFocus()
+{
+	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), true));
+}
+
+// ----------------------------------------------------------------
+// Name:		OnLostFocus
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiElement::OnLostFocus()
+{
+	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), false));
+}
+
+// ----------------------------------------------------------------
 // Name:		GetFocusedElement
 // Description: None
 // ----------------------------------------------------------------

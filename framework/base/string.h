@@ -36,24 +36,26 @@ namespace NFramework
 		char&			operator [] (int);
 		char			operator [] (int)													const;
 
-		int				GetLength()															const	{ return m_Data.GetSize()-1; }
-		char&			GetFirst()																	{ return m_Data.GetFirst(); }
-		char&			GetLast()																	{ return m_Data[GetLength()-1]; }
-		const char&		GetFirst()															const	{ return m_Data.GetFirst(); }
-		const char&		GetLast()															const	{ return m_Data[GetLength()-1]; }
-		const char*		GetPointer()														const	{ return m_Data.GetPointer(); }
-		char*			GetPointer()																{ return m_Data.GetPointer(); }
+		int				GetLength()															const	{ return m_Array.GetSize()-1; }
+		char&			GetFirst()																	{ return m_Array.GetFirst(); }
+		char&			GetLast()																	{ return m_Array[GetLength()-1]; }
+		const char&		GetFirst()															const	{ return m_Array.GetFirst(); }
+		const char&		GetLast()															const	{ return m_Array[GetLength()-1]; }
+		const char*		GetPointer()														const	{ return m_Array.GetPointer(); }
+		char*			GetPointer()																{ return m_Array.GetPointer(); }
 		int				GetInt()															const;
 		fp32			GetFloat()															const;
 		bool			GetBool()															const;
 		CString			GetLowerCase()														const;
 		CString			GetUpperCase()														const;
 
+		void			Insert(int Index, int Char);
+		void 			Erase(int Index);
+		void 			EraseLast();
+
 		void			Trim();
 		void 			Clear();
 		void 			SetLength(int Size);
-		void 			Erase(int Index);
-		void 			EraseLast();
 		const CString&	Format(const char *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
@@ -71,7 +73,7 @@ namespace NFramework
 		CString 		GetLastSubString(char Seperator)									const;
 
 	protected:
-		TArray<char>	m_Data;
+		TArray<char>	m_Array;
 	};
 }
 

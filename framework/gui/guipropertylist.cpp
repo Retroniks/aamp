@@ -9,6 +9,7 @@
 #include <framework/base/log.h>
 #include "guipropertylist.h"
 #include "guicheckbox.h"
+#include "guitextbox.h"
 #include "guilistbox.h"
 #include "guiskin.h"
 
@@ -16,7 +17,7 @@ using namespace NFramework;
 
 REGISTER_CLASS(CGuiPropertyList);
 
-namespace
+namespace NStudio
 {
 	// Variant list item
 	class CVariantItem : public CGuiListItem
@@ -30,24 +31,22 @@ namespace
 		{
 			const CBitmapFont &Font = pSkin->GetFont();
 			const int SeparatorX = GetSeparatorPosition();
-			const int Width = GetDisplayWidth();
+			const int Width = m_Size.x;
 
 			if (m_Selected)
+			{
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
-
-			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
-			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
-
-			if (m_Selected)
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+			}
+			else
+			{
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
+			}
 
 			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Key);
-		}
-
-		bool OnMouseDown(const ivec2 &MousePosition, int Button)
-		{
-			SetSelected(true);
-			return true;
 		}
 
 	protected:
@@ -86,10 +85,20 @@ namespace
 			return CString();
 		}
 
-		int GetDisplayWidth()		{ return m_pOwner->GetListBox()->GetDisplayArea().z; }
-		int GetSeparatorPosition()	{ return GetDisplayWidth() / 2; }
+		void OnChildFocusChanged(CFocusEvent &Event)
+		{
+			if (Event.InFocus())
+				OnGotFocus();
+			else
+				OnLostFocus();
+		}
 
-	private:
+		int GetSeparatorPosition()
+		{
+			return m_Size.x / 2;
+		}
+
+	protected:
 		CString m_Key;
 		CVariant* m_pVariant;
 		CGuiPropertyList* m_pOwner;
@@ -107,6 +116,7 @@ namespace
 		{
 			m_CheckBox = TSharedPtr<CGuiCheckBox>(new CGuiCheckBox);
 			m_CheckBox->ChangeSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
+			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, CFocusEvent&>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
 
 			AddElement(m_CheckBox.StaticCast<CGuiElement>());
 		}
@@ -116,9 +126,9 @@ namespace
 			const ivec2 Offset(1, 1);
 			const int SeparatorX = GetSeparatorPosition();
 
-			CVariantItem::Draw(pSkin);
-
 			m_CheckBox->SetPosition(Offset + ivec2(SeparatorX, 0));
+
+			CVariantItem::Draw(pSkin);
 		}
 
 		void OnCheckBoxChange(bool b)
@@ -136,21 +146,43 @@ namespace
 	public:
 		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
 		{
-			m_Value = GetValueAsString();
+		}
+
+		void Initialize(const CGuiSkin *)
+		{
+			m_TextBox = TSharedPtr<CGuiTextBox>(new CGuiTextBox);
+			m_TextBox->SetText(GetValueAsString());
+			m_TextBox->SetEmbeddedMode(true);
+			m_TextBox->TypeSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CGuiTypeEvent&>(this, &CTextBoxVariantItem::OnType));
+			m_TextBox->FocusChangedSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CFocusEvent&>(this, &CTextBoxVariantItem::OnChildFocusChanged));
+
+			AddElement(m_TextBox.StaticCast<CGuiElement>());
 		}
 
 		void Draw(const CGuiSkin *pSkin)
 		{
-			const CBitmapFont &Font = pSkin->GetFont();
+			const ivec2 Offset(1, 1);
 			const int SeparatorX = GetSeparatorPosition();
 
-			CVariantItem::Draw(pSkin);
+			m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
+			m_TextBox->SetSize(m_Size);
 
-			m_pRenderAdapter->DrawText(Font, m_Position.x + SeparatorX + 2, m_Position.y + 2, m_Value);
+			CVariantItem::Draw(pSkin);
+		}
+
+		void OnType(CGuiTypeEvent &Event)
+		{
+			SetSelected(true);
+
+			if (Event.GetKey() == NInputKit::KEY_ENTER)
+			{
+				m_pVariant->SetValue(m_pVariant->GetType(), m_TextBox->GetText());
+				m_TextBox->SetText(GetValueAsString());
+			}
 		}
 
 	private:
-		CString m_Value;
+		TSharedPtr<CGuiTextBox> m_TextBox;
 	};
 }
 
@@ -187,7 +219,6 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 
 	m_ListBox->SetProperties(p.GetContainer("ListBox"));
 	m_ListBox->SetSize(m_Size);
-	m_ListBox->SetTileSize(ivec2(m_ListBox->GetSize().x, m_CellImage.GetHeight()));
 	m_ListBox->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 
@@ -197,8 +228,8 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyContainer &TemplateContainer)
 {
-//	m_ListBox->Clear();
-//	m_PropertyContainer.Clear();
+	m_ListBox->Clear();
+	m_PropertyContainer.Clear();
 
 	CStringPropertyContainer::CConstContainerIterator It = TemplateContainer.GetContainerIterator();
 
@@ -213,6 +244,8 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 
 			if (VariantType != CVariant::T_UNASSIGNED)
 			{
+				Assert(!m_PropertyContainer.IsKeyUsed(It.GetKey()));
+
 				// Create variant
 				CVariant *pVariant = new CVariant;
 
@@ -239,6 +272,7 @@ void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 {
 	CGuiElement::SetSize(Size);
 	m_ListBox->SetSize(Size);
+	m_ListBox->SetTileSize(ivec2(Size.x, m_CellImage.GetHeight()));
 }
 
 // ----------------------------------------------------------------
@@ -252,8 +286,8 @@ CGuiListItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGuiListItemSPtr(new CCheckBoxVariantItem(Key, pVariant, this));
+			return CGuiListItemSPtr(new NStudio::CCheckBoxVariantItem(Key, pVariant, this));
 		default:
-			return CGuiListItemSPtr(new CTextBoxVariantItem(Key, pVariant, this));
+			return CGuiListItemSPtr(new NStudio::CTextBoxVariantItem(Key, pVariant, this));
 	}
 }

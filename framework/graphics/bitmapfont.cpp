@@ -113,7 +113,7 @@ void CBitmapFont::Bind() const
 // Name:		GetCharUv
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CBitmapFont::GetCharUv(char c, int &u, int &v) const
+void NFramework::CBitmapFont::GetCharUv(uint8 c, int &u, int &v) const
 {
 	u = m_CharWidth * (c % m_CharCountX);
 	v = m_CharHeight * (c / m_CharCountY);
