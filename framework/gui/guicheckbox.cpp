@@ -62,9 +62,11 @@ void NFramework::CGuiCheckBox::Draw(const CGuiSkin *pSkin)
 	else
 		m_UncheckedImage.Draw(m_pRenderAdapter, m_Position);
 
-	ivec2 TextOffset(2 + m_Size.x, 2);
-
-	m_pRenderAdapter->DrawText(pSkin->GetFont(), m_Position.x + TextOffset.x, m_Position.y + TextOffset.y, m_Text);
+	if (!m_Text.IsEmpty())
+	{
+		ivec2 TextOffset(2 + m_Size.x, 2);
+		m_pRenderAdapter->DrawText(pSkin->GetFont(), m_Position.x + TextOffset.x, m_Position.y + TextOffset.y, m_Text);
+	}
 }
 
 // ----------------------------------------------------------------

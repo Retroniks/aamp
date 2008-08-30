@@ -219,6 +219,7 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 
 	m_ListBox->SetProperties(p.GetContainer("ListBox"));
 	m_ListBox->SetSize(m_Size);
+	m_ListBox->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
 	m_ListBox->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 
@@ -271,8 +272,14 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 {
 	CGuiElement::SetSize(Size);
+
 	m_ListBox->SetSize(Size);
-	m_ListBox->SetTileSize(ivec2(Size.x, m_CellImage.GetHeight()));
+
+	// Resize variant items
+	int ItemHeight = m_CellImage.GetHeight();
+
+	for (int i = m_ListBox->GetNumItems()-1; i >= 0; i--)
+		m_ListBox->GetItem(i)->SetSize(ivec2(Size.x, ItemHeight));
 }
 
 // ----------------------------------------------------------------

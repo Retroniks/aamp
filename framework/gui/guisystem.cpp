@@ -118,6 +118,9 @@ void NFramework::CGuiSystem::RemoveElement(const CGuiElementSPtr &Element)
 // ----------------------------------------------------------------
 bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CGuiElement *pRootElement)
 {
+	if (Element->CheckFlag(CGuiElement::FLAG_ALWAYS_ON_BOTTOM))
+		return false;
+
 	if (pRootElement == 0x0)
 		pRootElement = m_RootElement.Get();
 

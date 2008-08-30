@@ -21,10 +21,7 @@ CCamera::CCamera()
 	m_Up = vec3(0, 1, 0);
 	m_View = vec3(0, 0, -1);
 
-	m_Fov = 90.0f;
-	m_FarClip = 1000.0f;
-	m_NearClip = 1.0f;
-
+	SetProjectionParams(90.0f, 4.0f/3.0f, 1.0f, 1000.0f);
 	UpdateViewMatrix();
 	UpdateProjectionMatrix();
 }
@@ -166,8 +163,8 @@ void CCamera::Update(NInputKit::CMouseController Mouse)
 	if (DeltaX == 0 && DeltaY == 0)
 		return;
 
-	m_HAngle += 0.001f * DeltaX;
-	m_VAngle -= 0.001f * DeltaY;
+	m_HAngle += 0.005f * DeltaX;
+	m_VAngle -= 0.005f * DeltaY;
 	m_VAngle = Clamp(m_VAngle, -Pi / 2.0f + 0.01f, Pi / 2.0f - 0.01f);
 
 	if (m_HAngle > 2.0f * Pi)

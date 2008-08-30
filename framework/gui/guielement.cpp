@@ -41,12 +41,13 @@ void NFramework::CGuiElement::SetProperties(const CPropertyContainer &p)
 	ivec2 Position, Size;
 
 	p.GetValue("Id", m_Id);
-	p.GetValue("Size", Size);
-	p.GetValue("Position", Position);
 	p.GetValue("AutoResize", AutoResize);
 
-	SetSize(Size);
-	SetPosition(Position);
+	if (p.GetValue("Size", Size))
+		SetSize(Size);
+
+	if (p.GetValue("Position", Position))
+		SetPosition(Position);
 
 	if (AutoResize)
 		SetFlag(FLAG_AUTO_RESIZE);
@@ -75,7 +76,11 @@ void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
 		Element->m_Parent = m_WeakThis;
 		Element->m_WeakThis = Element;
 		Element->Initialize(m_pGuiSystem->GetSkin());
-		m_Elements.InsertLast(Element);
+
+		if (Element->CheckFlag(FLAG_ALWAYS_ON_BOTTOM))
+			m_Elements.InsertFirst(Element);
+		else
+			m_Elements.InsertLast(Element);
 	}
 }
 

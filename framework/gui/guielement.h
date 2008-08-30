@@ -47,8 +47,9 @@ namespace NFramework
 	public:
 		enum EFlag
 		{
-			FLAG_AUTO_RESIZE = 0x1,
-			FLAG_RECEIVE_CHILD_EVENTS = 0x2
+			FLAG_AUTO_RESIZE			= 0x1,
+			FLAG_ALWAYS_ON_TOP			= 0x2,
+			FLAG_ALWAYS_ON_BOTTOM		= 0x4
 		};
 
 	public:
