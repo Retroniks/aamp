@@ -27,9 +27,9 @@ namespace NStudio
 		{
 		}
 
-		void Draw(const CGuiSkin *pSkin)
+		void Draw()
 		{
-			const CBitmapFont &Font = pSkin->GetFont();
+			const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
@@ -112,7 +112,7 @@ namespace NStudio
 		{
 		}
 
-		void Initialize(const CGuiSkin *)
+		void Initialize()
 		{
 			m_CheckBox = TSharedPtr<CGuiCheckBox>(new CGuiCheckBox);
 			m_CheckBox->ChangeSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
@@ -121,14 +121,14 @@ namespace NStudio
 			AddElement(m_CheckBox.StaticCast<CGuiElement>());
 		}
 
-		void Draw(const CGuiSkin *pSkin)
+		void Draw()
 		{
 			const ivec2 Offset(1, 1);
 			const int SeparatorX = GetSeparatorPosition();
 
 			m_CheckBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 
-			CVariantItem::Draw(pSkin);
+			CVariantItem::Draw();
 		}
 
 		void OnCheckBoxChange(bool b)
@@ -148,7 +148,7 @@ namespace NStudio
 		{
 		}
 
-		void Initialize(const CGuiSkin *)
+		void Initialize()
 		{
 			m_TextBox = TSharedPtr<CGuiTextBox>(new CGuiTextBox);
 			m_TextBox->SetText(GetValueAsString());
@@ -159,7 +159,7 @@ namespace NStudio
 			AddElement(m_TextBox.StaticCast<CGuiElement>());
 		}
 
-		void Draw(const CGuiSkin *pSkin)
+		void Draw()
 		{
 			const ivec2 Offset(1, 1);
 			const int SeparatorX = GetSeparatorPosition();
@@ -167,7 +167,7 @@ namespace NStudio
 			m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 			m_TextBox->SetSize(m_Size);
 
-			CVariantItem::Draw(pSkin);
+			CVariantItem::Draw();
 		}
 
 		void OnType(CGuiTypeEvent &Event)
@@ -192,9 +192,9 @@ namespace NStudio
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiPropertyList::Initialize(const CGuiSkin *pSkin)
+void NFramework::CGuiPropertyList::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("PropertyFile");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;

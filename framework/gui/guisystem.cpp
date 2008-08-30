@@ -50,7 +50,7 @@ bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, 
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
 	m_RootElement.Reset(new CGuiElement);
-	m_RootElement->Initialize(pSkin);
+	m_RootElement->Initialize();
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
 	m_RootElement->m_WeakThis = m_RootElement;
@@ -369,7 +369,7 @@ void CGuiSystem::Draw()
 	m_pRenderAdapter->Reset();
 	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 
-	m_RootElement->DrawHierarchy(m_pSkin);
+	m_RootElement->DrawHierarchy();
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)

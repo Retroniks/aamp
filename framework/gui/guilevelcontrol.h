@@ -22,8 +22,8 @@ namespace NFramework
 	public:
 		CGuiLevelControl();
 
-		void			Initialize(const CGuiSkin *);
-		void			Draw(const CGuiSkin *);
+		void			Initialize();
+		void			Draw();
 
 		void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
 		void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }

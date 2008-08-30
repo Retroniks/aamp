@@ -24,9 +24,9 @@ namespace NFramework
 		CGuiButton();
 		virtual ~CGuiButton() { }
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 		TSignal1<CGuiEvent&> ClickSignal;
 
@@ -73,8 +73,8 @@ namespace NFramework
 	public:
 		CGuiArrowButton();
 
-		void			Initialize(const CGuiSkin *);
-		void			Draw(const CGuiSkin *);
+		void			Initialize();
+		void			Draw();
 
 	private:
 		bool			OnMouseDown(const ivec2 &, int);

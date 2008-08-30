@@ -36,14 +36,14 @@ void NFramework::CGuiListItem::SetSelected(bool Selected)
 bool NFramework::CGuiListItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	// Handle drag and drop
-	if (m_TryDragAndDrop && m_Selected && !m_pGuiSystem->IsDragAndDropping())
+	if (m_TryDragAndDrop && m_Selected && !m_pSystem->IsDragAndDropping())
 	{
 		CGuiDragAndDropSPtr DragAndDrop;
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
 			ivec2 Offset = MousePosition - GetScreenPosition();
-			m_pGuiSystem->SetDragAndDrop(DragAndDrop, Offset);
+			m_pSystem->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
 		m_TryDragAndDrop = false;
@@ -102,9 +102,9 @@ CGuiListBox::CGuiListBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::Initialize(const CGuiSkin *pSkin)
+void CGuiListBox::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("TextBox");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -144,7 +144,7 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::Draw(const CGuiSkin *pSkin)
+void CGuiListBox::Draw()
 {
 	// TODO: Move to OnScroll
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
@@ -156,23 +156,23 @@ void CGuiListBox::Draw(const CGuiSkin *pSkin)
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
+void CGuiListBox::DrawHierarchy(ivec2 ScreenPosition)
 {
 	m_pRenderAdapter->SetTranslation(ScreenPosition);
 
-	Draw(pSkin);
+	Draw();
 
 	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 
 	// Draw scrollbar
-	m_ScrollElement->DrawHierarchy(pSkin, ScreenPosition + m_Position);
+	m_ScrollElement->DrawHierarchy(ScreenPosition + m_Position);
 
 	// Draw items
 	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 	m_pRenderAdapter->SetClipBounds(ScreenPosition+m_Position+ClipMin, ScreenPosition+m_Position+ClipMax);
-	m_ItemLayer->DrawHierarchy(pSkin, ScreenPosition + m_Position);
+	m_ItemLayer->DrawHierarchy(ScreenPosition + m_Position);
 	m_pRenderAdapter->ResetClipBounds();
 }
 

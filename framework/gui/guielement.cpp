@@ -19,7 +19,8 @@ NFramework::CGuiElement::CGuiElement()
 	m_Hot = false;
 	m_Flags = 0;
 	m_Visible = true;
-	m_pGuiSystem = 0x0;
+	m_pSkin = 0x0;
+	m_pSystem = 0x0;
 	m_pRenderAdapter = 0x0;
 }
 
@@ -59,7 +60,8 @@ void NFramework::CGuiElement::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CGuiElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 {
-	m_pGuiSystem = pGuiSystem;
+	m_pSkin = pGuiSystem->GetSkin();
+	m_pSystem = pGuiSystem;
 	m_pRenderAdapter = pGuiSystem->m_pRenderAdapter;
 }
 
@@ -69,13 +71,14 @@ void CGuiElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // ----------------------------------------------------------------
 void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
 {
-	if (m_pGuiSystem && Element)
+	if (m_pSystem && Element)
 	{
-		Element->m_pGuiSystem = m_pGuiSystem;
+		Element->m_pSkin = m_pSkin;
+		Element->m_pSystem = m_pSystem;
 		Element->m_pRenderAdapter = m_pRenderAdapter;
 		Element->m_Parent = m_WeakThis;
 		Element->m_WeakThis = Element;
-		Element->Initialize(m_pGuiSystem->GetSkin());
+		Element->Initialize();
 
 		if (Element->CheckFlag(FLAG_ALWAYS_ON_BOTTOM))
 			m_Elements.InsertFirst(Element);
@@ -211,7 +214,7 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
+void CGuiElement::DrawHierarchy(ivec2 ScreenPosition)
 {
 	if (!m_Visible)
 		return;
@@ -224,10 +227,10 @@ void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 
 		m_pRenderAdapter->SetDrawBuffer(DrawBuffer);
 
-		Draw(pSkin);
+		Draw();
 
 		for (int i = 0; i < m_Elements.GetSize(); i++)
-			m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
+			m_Elements[i]->DrawHierarchy(ChildPosition);
 
 		m_pRenderAdapter->SetMainDrawBuffer();
 	}
@@ -237,11 +240,11 @@ void CGuiElement::DrawHierarchy(const CGuiSkin *pSkin, ivec2 ScreenPosition)
 
 		m_pRenderAdapter->SetTranslation(ScreenPosition);
 
-		Draw(pSkin);
+		Draw();
 
 		m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 
 		for (int i = 0; i < m_Elements.GetSize(); i++)
-			m_Elements[i]->DrawHierarchy(pSkin, ChildPosition);
+			m_Elements[i]->DrawHierarchy(ChildPosition);
 	}
 }

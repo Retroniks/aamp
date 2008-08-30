@@ -20,9 +20,9 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiImage, CGuiElement);
 
 	public:
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 		bool			OnMouseMove(const ivec2 &, const ivec2 &) { return false; }
 
 		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }

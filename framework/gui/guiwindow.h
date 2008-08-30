@@ -32,9 +32,9 @@ namespace NFramework
 		CGuiWindow();
 		virtual ~CGuiWindow() { }
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 		void			Close();
 

@@ -72,9 +72,9 @@ CGuiHorizontalScrollBar::CGuiHorizontalScrollBar()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::Initialize(const CGuiSkin *pSkin)
+void CGuiHorizontalScrollBar::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("HorizontalScrollBar");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -136,7 +136,7 @@ int CGuiHorizontalScrollBar::GetValueFromPoint(int p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::Draw(const CGuiSkin *pSkin)
+void CGuiHorizontalScrollBar::Draw()
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -219,7 +219,7 @@ bool CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.x - ScreenPosition.x);
 
-		m_pGuiSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_WeakThis.Lock());
 		//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - RightButtonWidth)
@@ -267,7 +267,7 @@ bool CGuiHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 	
-	m_pGuiSystem->UnlockElement();
+	m_pSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
 
 	return true;
@@ -306,9 +306,9 @@ CGuiVerticalScrollBar::CGuiVerticalScrollBar()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::Initialize(const CGuiSkin *pSkin)
+void CGuiVerticalScrollBar::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("VerticalScrollBar");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -372,7 +372,7 @@ int CGuiVerticalScrollBar::GetValueFromPoint(int p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::Draw(const CGuiSkin *pSkin)
+void CGuiVerticalScrollBar::Draw()
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -455,7 +455,7 @@ bool CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
 
-		m_pGuiSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_WeakThis.Lock());
 		//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - DownButtonHeight)
@@ -489,7 +489,7 @@ bool CGuiVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 
 	m_PressedButton = BUTTON_NONE;
 
-	m_pGuiSystem->UnlockElement();
+	m_pSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);
 
 	return true;

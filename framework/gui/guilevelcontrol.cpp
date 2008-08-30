@@ -23,10 +23,10 @@ CGuiLevelControl::CGuiLevelControl()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Initialize(const CGuiSkin *pSkin)
+void CGuiLevelControl::Initialize()
 {
 	ivec4 ImageRect;
-	const CPropertyContainer &Container = pSkin->GetElementContainer("LevelControl");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", ImageRect);
 
 	m_Image = CGuiSkin::CImage(ImageRect);
@@ -42,10 +42,10 @@ void CGuiLevelControl::Initialize(const CGuiSkin *pSkin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Draw(const CGuiSkin *pSkin)
+void CGuiLevelControl::Draw()
 {
 	m_Image.Draw(m_pRenderAdapter, m_Position);
-//	pSkin->DrawElement(m_pElement, 0, m_Position);
+//	m_pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;
 //	int y0 = m_Position.y + m_Size.y/2;
@@ -64,10 +64,10 @@ void CGuiLevelControl::Draw(const CGuiSkin *pSkin)
 //	NGraphics::PopTransform();
 
 	// Draw text
-	int tx = m_Position.x + m_Size.x / 2 - pSkin->GetFont().GetStringWidth(m_Text) / 2;
+	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont("Regular").GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y;
 
-	//pSkin->GetFont().Print(tx, ty, m_pText);
+	//m_pSkin->GetFont("Regular").Print(tx, ty, m_pText);
 }
 
 // ----------------------------------------------------------------
@@ -78,7 +78,7 @@ bool CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_pGuiSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_WeakThis.Lock());
 		m_ButtonStatus = 1;
 	}
 
@@ -91,7 +91,7 @@ bool CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 bool CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
-	m_pGuiSystem->UnlockElement();
+	m_pSystem->UnlockElement();
 
 	if (Button == NInputKit::MB_LEFT)
 		m_ButtonStatus = 0;

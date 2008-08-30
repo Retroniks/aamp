@@ -20,6 +20,12 @@ namespace NFramework
 	// Skin
 	class CGuiSkin
 	{
+		struct SFont
+		{
+			int32 m_Id;
+			TSharedPtr<CBitmapFont> m_Font;
+		};
+
 	public:
 		class CImage
 		{
@@ -52,14 +58,15 @@ namespace NFramework
 
 		bool						Load(CInputStream &);
 
-		bool						IsLoaded()									const	{ return m_Loaded; }
+		const CBitmapFont&			GetFont(const char *pId)					const;
 		const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
-		const CBitmapFont&			GetFont()									const	{ return m_Font; }
 		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
+		bool						IsLoaded()									const	{ return m_Loaded; }
 
 	protected:
 		bool						m_Loaded;
-		CBitmapFont					m_Font;
+
+		TArray<SFont>				m_Fonts;
 		CTextureSPtr				m_Texture;
 		CPropertyContainer			m_Container;
 	};

@@ -28,7 +28,7 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiPropertyList, CGuiElement);
 
 	public:
-		void						Initialize(const CGuiSkin *);
+		void						Initialize();
 		void						SetProperties(const CPropertyContainer &);
 		void						SetTemplateContainer(const CStringPropertyContainer &);
 		void						SetSize(const ivec2 &Size);

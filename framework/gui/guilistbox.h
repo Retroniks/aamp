@@ -76,10 +76,10 @@ namespace NFramework
 	public:
 		CGuiListBox();
 
-		void						Initialize(const CGuiSkin *);
+		void						Initialize();
 		void						SetProperties(const CPropertyContainer &);
-		void						Draw(const CGuiSkin *);
-		void						DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition);
+		void						Draw();
+		void						DrawHierarchy(ivec2 ScreenPosition);
 
 		void						Clear();
 		void						AddItem(const CGuiListItemSPtr &);

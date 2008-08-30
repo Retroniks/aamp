@@ -36,9 +36,9 @@ namespace NFramework
 	public:
 		CGuiTextBox();
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 		void			OnKeyEvent(const NInputKit::CController::SEvent &);
 		bool			OnMouseDown(const ivec2 &MousePosition, int Button);

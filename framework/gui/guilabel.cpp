@@ -15,7 +15,7 @@ REGISTER_CLASS(CGuiLabel);
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLabel::Draw(const CGuiSkin *pSkin)
+void CGuiLabel::Draw()
 {
-	//pSkin->GetFont().Print(m_Position.x, m_Position.y, m_pText);
+	//m_pSkin->GetFont("Regular").Print(m_Position.x, m_Position.y, m_pText);
 }

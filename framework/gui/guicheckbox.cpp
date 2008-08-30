@@ -24,9 +24,9 @@ NFramework::CGuiCheckBox::CGuiCheckBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiCheckBox::Initialize(const CGuiSkin *pSkin)
+void NFramework::CGuiCheckBox::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("CheckBox");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
@@ -55,7 +55,7 @@ void NFramework::CGuiCheckBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiCheckBox::Draw(const CGuiSkin *pSkin)
+void NFramework::CGuiCheckBox::Draw()
 {
 	if (m_Checked)
 		m_CheckedImage.Draw(m_pRenderAdapter, m_Position);
@@ -65,7 +65,7 @@ void NFramework::CGuiCheckBox::Draw(const CGuiSkin *pSkin)
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pRenderAdapter->DrawText(pSkin->GetFont(), m_Position.x + TextOffset.x, m_Position.y + TextOffset.y, m_Text);
+		m_pRenderAdapter->DrawText(m_pSkin->GetFont("Regular"), m_Position.x + TextOffset.x, m_Position.y + TextOffset.y, m_Text);
 	}
 }
 

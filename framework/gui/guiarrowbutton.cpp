@@ -30,9 +30,9 @@ CGuiArrowButton::CGuiArrowButton(int x, int y)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::Initialize(const CGuiSkin *pSkin)
+void CGuiArrowButton::Initialize()
 {
-	m_pElement = pSkin->GetElement("arrowbutton");
+	m_pElement = m_pSkin->GetElement("arrowbutton");
 
 	m_ButtonStatus = 0;
 
@@ -47,10 +47,10 @@ void CGuiArrowButton::Initialize(const CGuiSkin *pSkin)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::Draw(const CGuiSkin *pSkin)
+void CGuiArrowButton::Draw()
 {
-	//pSkin->DrawElement(m_pElement, m_ButtonStatus == 1 ? 1 : 0, m_Position);
-	//pSkin->DrawElement(m_pElement, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pElement->GetWidth(0), m_Position.y);
+	//m_pSkin->DrawElement(m_pElement, m_ButtonStatus == 1 ? 1 : 0, m_Position);
+	//m_pSkin->DrawElement(m_pElement, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pElement->GetWidth(0), m_Position.y);
 }
 
 // ----------------------------------------------------------------

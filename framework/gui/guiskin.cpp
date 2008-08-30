@@ -284,12 +284,50 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
 	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
 
-	// Create font
-	if (!m_Font.Load(FontFilename))
-		return false;
+	// Create fonts
+	{
+		const CPropertyContainer &FontContainer = Container.GetContainer("Fonts");
+
+		CPropertyContainer::CConstVariantIterator It = FontContainer.GetVariantIterator();
+
+		while (It.IsValid())
+		{
+			CString Filename;
+
+			if (It->GetValue(Filename))
+			{
+				SFont FontEntry;
+				FontEntry.m_Id = It.GetKey();
+				FontEntry.m_Font.Reset(new CBitmapFont); 
+				FontEntry.m_Font->Load(Filename);
+
+				m_Fonts.InsertLast(FontEntry);
+			}
+
+			++It;
+		}
+	}
 
 	m_Container = Container.GetContainer("Elements");
 	m_Loaded = true;
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFont
+// Description: None
+// ----------------------------------------------------------------
+const CBitmapFont& NFramework::CGuiSkin::GetFont(const char *pId) const
+{
+	int Id = GetHash(pId);
+
+	for (int i = 0; i < m_Fonts.GetSize(); i++)
+	{
+		if (m_Fonts[i].m_Id == Id)
+			return *m_Fonts[i].m_Font;
+	}
+
+	static CBitmapFont DummyFont;
+	return DummyFont;
 }

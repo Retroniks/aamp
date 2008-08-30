@@ -19,7 +19,7 @@ namespace NFramework
 		RTTI_SINGLE_INHERITANCE(CGuiLabel, CGuiElement);
 
 	public:
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 		void			SetText(const CString &Text) { m_Text = Text; }
 
 	private:

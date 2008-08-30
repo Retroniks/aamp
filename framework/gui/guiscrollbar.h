@@ -66,9 +66,9 @@ namespace NFramework
 	public:
 		CGuiHorizontalScrollBar();
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 	private:			
 		bool			OnMouseDown(const ivec2 &, int);
@@ -111,9 +111,9 @@ namespace NFramework
 	public:
 		CGuiVerticalScrollBar();
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 	private:			
 		bool			OnMouseDown(const ivec2 &, int);

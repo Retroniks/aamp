@@ -18,7 +18,7 @@ REGISTER_CLASS(CGuiImage);
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Initialize(const CGuiSkin *pSkin)
+void CGuiImage::Initialize()
 {
 }
 
@@ -43,7 +43,7 @@ void CGuiImage::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Draw(const CGuiSkin *pSkin)
+void CGuiImage::Draw()
 {
 	if (m_Image)
 	{
@@ -54,6 +54,6 @@ void CGuiImage::Draw(const CGuiSkin *pSkin)
 
 		m_pRenderAdapter->SetTexture(m_Image);
 		m_pRenderAdapter->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
-		m_pRenderAdapter->SetTexture(pSkin->GetTexture());
+		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 	}
 }

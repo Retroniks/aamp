@@ -34,9 +34,9 @@ CGuiWindow::CGuiWindow()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Initialize(const CGuiSkin *pSkin)
+void CGuiWindow::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("Window");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Window");
 
 	ivec4 Form;
 	ivec4 TitleBar;
@@ -77,7 +77,7 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 
 	if (Centered)
 	{
-		const ivec2 &RootSize = m_pGuiSystem->GetRootElement()->GetSize();
+		const ivec2 &RootSize = m_pSystem->GetRootElement()->GetSize();
 		m_Position = RootSize / 2 - m_Size / 2;
 	}
 }
@@ -86,22 +86,30 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Draw(const CGuiSkin *pSkin)
+void CGuiWindow::Draw()
 {
 	if (m_Visible)
 	{
-		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
+		// Draw title bar
+		{
+			const CBitmapFont &CaptionFont = m_pSkin->GetFont("Regular");
+			int TitleBarWidth = CaptionFont.GetStringWidth(m_Caption) + 24;
 
-		if (IsTopElement())
-			m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
-		else
-			m_TitleBarImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+			if (IsTopElement())
+				m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, TitleBarWidth);
+			else
+				m_TitleBarImage.DrawTiledH(m_pRenderAdapter, m_Position, TitleBarWidth);
 
-		m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
+			// Draw text
+			ivec2 TextPosition = m_Position + m_CaptionOffset;
+			m_pRenderAdapter->DrawText(CaptionFont, TextPosition.x, TextPosition.y, m_Caption);
+		}
 
-		// Draw text
-		ivec2 TextPosition = m_Position + m_CaptionOffset;
-		m_pRenderAdapter->DrawText(pSkin->GetFont(), TextPosition.x, TextPosition.y, m_Caption);
+		// Draw form
+		{
+			ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
+			m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
+		}
 	}
 }
 

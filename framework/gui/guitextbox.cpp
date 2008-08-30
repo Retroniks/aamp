@@ -27,9 +27,9 @@ NFramework::CGuiTextBox::CGuiTextBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::Initialize(const CGuiSkin *pSkin)
+void NFramework::CGuiTextBox::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("TextBox");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -55,11 +55,11 @@ void NFramework::CGuiTextBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::Draw(const CGuiSkin *pSkin)
+void NFramework::CGuiTextBox::Draw()
 {
-	const CBitmapFont &Font = pSkin->GetFont();
+	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
-	bool InFocus = m_pGuiSystem->GetFocusElement() == m_WeakThis;
+	bool InFocus = m_pSystem->GetFocusElement() == m_WeakThis;
 
 	if (m_EmbeddedMode)
 	{

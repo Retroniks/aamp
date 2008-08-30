@@ -21,7 +21,7 @@ bool NFramework::CGuiFrame::AddElementsFromPF(const CString &Filename)
 	if (pf.ReadText(CBufferedFileReader(Filename), pc))
 	{
 		CreateElements(pc, this);
-		SetSize(m_pGuiSystem->GetRootElement()->GetSize());
+		SetSize(m_pSystem->GetRootElement()->GetSize());
 
 		return true;
 	}

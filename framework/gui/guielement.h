@@ -56,10 +56,10 @@ namespace NFramework
 		CGuiElement();
 		virtual ~CGuiElement();
 
-		virtual void			Initialize(const CGuiSkin *)										{ }
+		virtual void			Initialize()														{ }
 		virtual void			SetProperties(const CPropertyContainer &);
-		virtual void 			Draw(const CGuiSkin *)												{ }
-		virtual void			DrawHierarchy(const CGuiSkin *, ivec2 ScreenPosition = ivec2(0,0));
+		virtual void			Draw()																{ }
+		virtual void			DrawHierarchy(ivec2 ScreenPosition = ivec2(0,0));
 
 		virtual void			SetSize(const ivec2 &Size);
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
@@ -121,7 +121,8 @@ namespace NFramework
 		CGuiElementWPtr			m_WeakThis;
 		CGuiElementArray		m_Elements;
 
-		CGuiSystem*				m_pGuiSystem;
+		CGuiSkin*				m_pSkin;
+		CGuiSystem*				m_pSystem;
 		CGuiRenderAdapter*		m_pRenderAdapter;
 	};
 }

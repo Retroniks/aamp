@@ -21,9 +21,9 @@ namespace NFramework
 	public:
 		CGuiCheckBox();
 
-		void			Initialize(const CGuiSkin *);
+		void			Initialize();
 		void			SetProperties(const CPropertyContainer &);
-		void			Draw(const CGuiSkin *);
+		void			Draw();
 
 		bool			IsChecked() const { return m_Checked; }
 

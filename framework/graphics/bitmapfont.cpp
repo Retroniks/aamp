@@ -48,14 +48,13 @@ bool CBitmapFont::Load(const CString &Filename)
 	if (!pf.ReadText(CBufferedFileReader(Filename), pc))
 		return false;
 
-	int OffsetY = 0;
 	CString TextureFilename;
 
 	pc.GetValue("Texture", TextureFilename);
 	pc.GetValue("Width", m_CharWidth);
 	pc.GetValue("Height", m_CharHeight);
 	pc.GetValue("Spacing", m_Spacing);
-	pc.GetValue("OffsetY", OffsetY);
+	pc.GetValue("Offset", m_Offset);
 
 	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
 	m_Texture->SetWrap(CTexture::WRAP_REPEAT);

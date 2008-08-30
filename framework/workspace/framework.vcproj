@@ -637,7 +637,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guimacros.h"
+				RelativePath="..\gui\guimenubar.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guimenubar.h"
 				>
 			</File>
 			<File

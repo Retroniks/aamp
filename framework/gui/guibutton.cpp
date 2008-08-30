@@ -25,9 +25,9 @@ CGuiButton::CGuiButton()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Initialize(const CGuiSkin *pSkin)
+void CGuiButton::Initialize()
 {
-	const CPropertyContainer &Container = pSkin->GetElementContainer("Button");
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Button");
 
 	ivec4 ButtonUpRect;
 	ivec4 ButtonDownRect;
@@ -64,7 +64,7 @@ void CGuiButton::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Draw(const CGuiSkin *pSkin)
+void CGuiButton::Draw()
 {
 	if (m_ButtonStatus)
 		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
@@ -72,7 +72,7 @@ void CGuiButton::Draw(const CGuiSkin *pSkin)
 		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 
 	// Draw text
-	const CBitmapFont &Font = pSkin->GetFont();
+	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
 	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2;
