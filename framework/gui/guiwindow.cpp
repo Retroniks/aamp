@@ -93,7 +93,7 @@ void CGuiWindow::Draw()
 		// Draw title bar
 		{
 			const CBitmapFont &CaptionFont = m_pSkin->GetFont("Regular");
-			int TitleBarWidth = CaptionFont.GetStringWidth(m_Caption) + 24;
+			int TitleBarWidth = Min(CaptionFont.GetStringWidth(m_Caption) + 48, m_Size.x);
 
 			if (IsTopElement())
 				m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, TitleBarWidth);

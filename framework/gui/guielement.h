@@ -96,14 +96,17 @@ namespace NFramework
 		const ivec2&			GetSize()													const	{ return m_Size; }
 		const ivec2&			GetLocalPosition()											const	{ return m_Position; }
 		ivec2					GetScreenPosition()											const;
+		CGuiSystem*				GetSystem()															{ return m_pSystem; }
 		CGuiElementArray&		GetElements() { return m_Elements; }
-		CGuiElementSPtr			GetFocusedElement(const ivec2 &MousePositon, ivec2 ScreenPosition = ivec2(0,0));
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
 
 	public:
 		TSignal1<CFocusEvent&>	FocusChangedSignal;
+
+	protected:
+		CGuiElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 	protected:
 		bool					m_Hot;

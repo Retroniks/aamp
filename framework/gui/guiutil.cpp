@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: guiframe.cpp
+// File: guiutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,33 +7,13 @@
 #include <framework/base/file.h>
 #include <framework/base/classfactory.h>
 #include <framework/base/propertyfile.h>
-#include "guiframe.h"
+#include "guiutil.h"
 
 // ----------------------------------------------------------------
-// Name:		CreateElements
+// Name:		CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiFrame::AddElementsFromPF(const CString &Filename)
-{
-	CPropertyFile pf;
-	CPropertyContainer pc;
-
-	if (pf.ReadText(CBufferedFileReader(Filename), pc))
-	{
-		CreateElements(pc, this);
-		SetSize(m_pSystem->GetRootElement()->GetSize());
-
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		CreateElements
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, CGuiElement *pRootElement)
+static void CreateElements(CGuiElement* pRoot, const CPropertyContainer &Container)
 {
 	CString Class;
 
@@ -45,11 +25,7 @@ void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, 
 		{
 			CGuiElementSPtr Element((CGuiElement*)pClass);
 
-			if (pRootElement)
-				pRootElement->AddElement(Element);
-			else
-				AddElement(Element);
-
+			pRoot->AddElement(Element);
 			Element->SetProperties(Container);
 
 			// Recursively
@@ -57,7 +33,7 @@ void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, 
 
 			while (ContainerIt.IsValid())
 			{
-				CreateElements(**ContainerIt, Element.Get());
+				CreateElements(Element.Get(), **ContainerIt);
 				++ContainerIt;
 			}
 		}
@@ -65,13 +41,21 @@ void NFramework::CGuiFrame::CreateElements(const CPropertyContainer &Container, 
 }
 
 // ----------------------------------------------------------------
-// Name:		IsPointInside
+// Name:		CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiFrame::IsPointInside(const ivec2 &p) const
+bool NFramework::NGuiUtil::CreateElementsFromFile(CGuiElement* pRoot, const CString &Filename)
 {
-	if (m_Elements.IsNotEmpty())
-		return m_Elements[0]->IsPointInside(p);
+	CPropertyFile pf;
+	CPropertyContainer pc;
+
+	if (pf.ReadText(CBufferedFileReader(Filename), pc))
+	{
+		CreateElements(pRoot, pc);
+		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());
+
+		return true;
+	}
 
 	return false;
 }

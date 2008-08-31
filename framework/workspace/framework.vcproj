@@ -593,15 +593,15 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guielementcontainer.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guielementcontainer.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guievent.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guiframe.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guiframe.h"
 				>
 			</File>
 			<File
@@ -686,6 +686,14 @@
 			</File>
 			<File
 				RelativePath="..\gui\guitextbox.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiutil.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiutil.h"
 				>
 			</File>
 			<File

@@ -24,7 +24,7 @@ void NFramework::CGuiMenuBar::Initialize()
 	Container.GetValue("BorderSize", BorderSize);
 
 	m_Image = CGuiSkin::CImage(Coords, BorderSize);
-	m_Size = m_Image.GetSize();
+	m_Size.y = m_Image.GetHeight();
 }
 
 // ----------------------------------------------------------------
@@ -34,7 +34,6 @@ void NFramework::CGuiMenuBar::Initialize()
 void NFramework::CGuiMenuBar::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
-
 	m_Size.y = m_Image.GetHeight();
 }
 
@@ -48,5 +47,5 @@ void NFramework::CGuiMenuBar::Draw()
 
 	ivec2 TextOffset(4, 4);
 
-	m_pRenderAdapter->DrawText(m_pSkin->GetFont("Bold"), m_Position + TextOffset, "File   Edit   Prefab");
+	m_pRenderAdapter->DrawText(m_pSkin->GetFont("Bold"), m_Position + TextOffset, "File    Edit    Prefab    Build    Options");
 }

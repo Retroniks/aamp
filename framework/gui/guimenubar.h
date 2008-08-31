@@ -8,6 +8,7 @@
 #define FRAMEWORK_GUI_MENUBAR
 
 #include "guielement.h"
+#include "guiskin.h"
 
 namespace NFramework
 {
