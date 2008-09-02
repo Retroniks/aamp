@@ -202,7 +202,6 @@ void CGuiSystem::UpdateAllElements()
 	{
 		PrevHotElement->m_Hot = false;
 		PrevHotElement->OnMouseLeave();
-		//PrevFocusedElement->PostEvent(EVENT_MOUSE_LEAVE);
 	}
 
 	if (CurHotElement)
@@ -211,7 +210,6 @@ void CGuiSystem::UpdateAllElements()
 		{
 			CurHotElement->m_Hot = true;
 			CurHotElement->OnMouseEnter();
-			//CurFocusedElement->PostEvent(EVENT_MOUSE_ENTER);
 		}
 
 		// Handle Mouse Input

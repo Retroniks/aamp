@@ -15,8 +15,9 @@
 // ----------------------------------------------------------------
 bool NFramework::CGuiElementContainer::IsPointInside(const ivec2 &p) const
 {
-	if (m_Elements.IsNotEmpty())
-		return m_Elements[0]->IsPointInside(p);
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+		if (m_Elements[i]->IsPointInside(p))
+			return true;
 
 	return false;
 }
