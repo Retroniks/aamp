@@ -17,7 +17,7 @@ using namespace NFramework;
 
 REGISTER_CLASS(CGuiPropertyList);
 
-namespace NStudio
+namespace NPropertyList
 {
 	// Variant list item
 	class CVariantItem : public CGuiListItem
@@ -46,7 +46,7 @@ namespace NStudio
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 
-			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Key);
+			m_pRenderAdapter->DrawText(Font, m_Position.x + 2, m_Position.y + 2, m_Key);
 		}
 
 	protected:
@@ -101,6 +101,27 @@ namespace NStudio
 	protected:
 		CString m_Key;
 		CVariant* m_pVariant;
+		CGuiPropertyList* m_pOwner;
+	};
+
+	// Category
+	class CCategoryItem : public CGuiListItem
+	{
+	public:
+		CCategoryItem(const CString &Text, CGuiPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
+		{
+		}
+
+		void Draw()
+		{
+			const CBitmapFont &Font = m_pSkin->GetFont("Bold");
+
+			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Text);
+		}
+
+	private:
+		CString m_Text;
 		CGuiPropertyList* m_pOwner;
 	};
 
@@ -234,30 +255,40 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 
 	CStringPropertyContainer::CConstContainerIterator It = TemplateContainer.GetContainerIterator();
 
+	CString Type;
+	CString Text;
+	CString Key;
+	CString Value;
+
 	while (It.IsValid())
 	{
-		CString Type;
-		CString Value;
-
-		if (It->GetValue("Type", Type) && It->GetValue("Value", Value))
+		if (It->GetValue("Type", Type))
 		{
-			CVariant::EType VariantType = CVariant::GetTypeFromString(Type);
-
-			if (VariantType != CVariant::T_UNASSIGNED)
+			if (Type == "category" && It->GetValue("Text", Text))
 			{
-				Assert(!m_PropertyContainer.IsKeyUsed(It.GetKey()));
-
-				// Create variant
-				CVariant *pVariant = new CVariant;
-
-				m_PropertyContainer.SetVariant(It.GetKey(), pVariant);
-
-				if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
-					CLog::Write("CGuiPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
-
-				// Create list item
-				CGuiListItemSPtr Item = CreateVariantItem(It.GetKey(), pVariant);
+				CGuiListItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
 				m_ListBox->AddItem(Item);
+			}
+			else if (It->GetValue("Key", Key) && It->GetValue("Value", Value))
+			{
+				CVariant::EType VariantType = CVariant::GetTypeFromString(Type);
+
+				if (VariantType != CVariant::T_UNASSIGNED)
+				{
+					Assert(!m_PropertyContainer.IsKeyUsed(Key));
+
+					// Create variant
+					CVariant *pVariant = new CVariant;
+
+					m_PropertyContainer.SetVariant(Key, pVariant);
+
+					if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
+						CLog::Write("CGuiPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+
+					// Create list item
+					CGuiListItemSPtr Item = CreateVariantItem(Key, pVariant);
+					m_ListBox->AddItem(Item);
+				}
 			}
 		}
 
@@ -293,8 +324,8 @@ CGuiListItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGuiListItemSPtr(new NStudio::CCheckBoxVariantItem(Key, pVariant, this));
+			return CGuiListItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
 		default:
-			return CGuiListItemSPtr(new NStudio::CTextBoxVariantItem(Key, pVariant, this));
+			return CGuiListItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this));
 	}
 }

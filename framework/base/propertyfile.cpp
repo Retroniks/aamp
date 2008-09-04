@@ -20,6 +20,7 @@ NFramework::CPropertyFile::CPropertyFile()
 {
 	m_CurrentLine = 0;
 	m_CurrentIndentation = 0;
+	m_GeneratedKey = 0;
 }
 
 // ----------------------------------------------------------------

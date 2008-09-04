@@ -29,7 +29,8 @@ namespace NFramework
 			T_BRACKET_END		= 0x10,
 			T_ASSIGN_OPERATOR	= 0x20,
 			T_CONTAINER			= 0x40,
-			T_EOF				= 0x80
+			T_EOF				= 0x80,
+			T_UNASSIGNED		= 0x100
 		};
 
 	public:
@@ -54,6 +55,7 @@ namespace NFramework
 	private:
 		int m_CurrentLine;
 		int m_CurrentIndentation;
+		int m_GeneratedKey;
 	};
 
 	// ----------------------------------------------------------------
@@ -66,11 +68,13 @@ namespace NFramework
 		if (!rStream.IsReady())
 			return false;
 
-		EToken Token;
 		CString TokenString;
 		CString LastIdentifier;
 		CVariant::EType LastType;
 		TArray<TPropertyContainer<T>*> ContainerStack;
+
+		EToken Token = T_UNASSIGNED;
+		EToken LastToken = T_UNASSIGNED;
 		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE;
 
 		m_CurrentLine = 0;
@@ -92,7 +96,7 @@ namespace NFramework
 			{
 				case T_CONTAINER:
 				{
-					ExpectedTokens = T_IDENTIFIER;
+					ExpectedTokens = T_IDENTIFIER | T_BRACKET_BEGIN;
 					LastIdentifier = TokenString;
 					break;
 				}
@@ -139,6 +143,12 @@ namespace NFramework
 				{
 					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
 
+					if (LastToken == T_CONTAINER)
+					{
+						// If a key wasn't specified generate a key that is guaranteed to be sorted
+						LastIdentifier.Format("%.8i", m_GeneratedKey++);
+					}
+
 					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
 					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
 					ContainerStack.InsertLast(pSubContainer);
@@ -171,6 +181,8 @@ namespace NFramework
 				default:
 					DebugBreak();
 			}
+
+			LastToken = Token;
 		}
 
 		if (ContainerStack.GetSize() > 1)
