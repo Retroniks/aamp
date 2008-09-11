@@ -629,11 +629,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilistbox.cpp"
+				RelativePath="..\gui\guilistview.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guilistbox.h"
+				RelativePath="..\gui\guilistview.h"
 				>
 			</File>
 			<File
@@ -686,6 +686,14 @@
 			</File>
 			<File
 				RelativePath="..\gui\guitextbox.h"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guitreeview.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guitreeview.h"
 				>
 			</File>
 			<File

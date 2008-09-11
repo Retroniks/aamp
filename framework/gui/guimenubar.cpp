@@ -47,5 +47,7 @@ void NFramework::CGuiMenuBar::Draw()
 
 	ivec2 TextOffset(4, 4);
 
+	m_pRenderAdapter->SetAdditiveColor(ivec4(255, 255, 255, 0));
 	m_pRenderAdapter->DrawText(m_pSkin->GetFont("Bold"), m_Position + TextOffset, "File    Edit    Prefab    Build    Options");
+	m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
 }

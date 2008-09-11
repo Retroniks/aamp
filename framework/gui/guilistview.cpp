@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: guilistbox.cpp
+// File: guilistview.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -7,18 +7,18 @@
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
 #include "guiscrollbar.h"
-#include "guilistbox.h"
+#include "guilistview.h"
 #include "guiskin.h"
 
 using namespace NFramework;
 
-REGISTER_CLASS(CGuiListBox);
+REGISTER_CLASS(CGuiListView);
 
 // ----------------------------------------------------------------
 // Name:		SetSelected
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListItem::SetSelected(bool Selected)
+void NFramework::CGuiListViewItem::SetSelected(bool Selected)
 {
 	CGuiItemLayer *pLayer = RttiCast<CGuiItemLayer>(m_Parent.Lock().Get());
 	Assert(pLayer != 0x0);
@@ -26,14 +26,14 @@ void NFramework::CGuiListItem::SetSelected(bool Selected)
 	m_Selected = Selected;
 
 	if (Selected)
-		pLayer->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListItem>());
+		pLayer->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListViewItem>());
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiListItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool NFramework::CGuiListViewItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
 {
 	// Handle drag and drop
 	if (m_TryDragAndDrop && m_Selected && !m_pSystem->IsDragAndDropping())
@@ -42,7 +42,7 @@ bool NFramework::CGuiListItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
-			ivec2 Offset = MousePosition - GetScreenPosition();
+			ivec2 Offset = MousePosition - GetAbsolutePosition();
 			m_pSystem->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
@@ -56,7 +56,7 @@ bool NFramework::CGuiListItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiListItem::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool NFramework::CGuiListViewItem::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	m_TryDragAndDrop = Button == NInputKit::MB_LEFT;
 	return true;
@@ -66,7 +66,7 @@ bool NFramework::CGuiListItem::OnMouseDown(const ivec2 &MousePosition, int Butto
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiListItem::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool NFramework::CGuiListViewItem::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_TryDragAndDrop = false;
 	return true;
@@ -80,7 +80,7 @@ bool NFramework::CGuiListItem::OnMouseUp(const ivec2 &MousePosition, int Button)
 // ----------------------------------------------------------------
 void NFramework::CGuiItemLayer::OnSelect(const CGuiListItemSPtr &SelectedItem)
 {
-	CGuiListBox *pItemBox = RttiCast<CGuiListBox>(m_Parent.Lock().Get());
+	CGuiListView *pItemBox = RttiCast<CGuiListView>(m_Parent.Lock().Get());
 
 	pItemBox->OnSelect(SelectedItem);
 }
@@ -91,7 +91,7 @@ void NFramework::CGuiItemLayer::OnSelect(const CGuiListItemSPtr &SelectedItem)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiListBox::CGuiListBox()
+CGuiListView::CGuiListView()
 {
 	m_Tiled = true;
 	m_ButtonPressed = false;
@@ -102,7 +102,7 @@ CGuiListBox::CGuiListBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::Initialize()
+void CGuiListView::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
 
@@ -126,7 +126,7 @@ void CGuiListBox::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::SetProperties(const CPropertyContainer &p)
+void CGuiListView::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
@@ -144,35 +144,36 @@ void CGuiListBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::Draw()
+void CGuiListView::Draw()
 {
 	// TODO: Move to OnScroll
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
+	m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
 }
 
 // ----------------------------------------------------------------
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::DrawHierarchy(ivec2 ScreenPosition)
+void CGuiListView::DrawHierarchy(ivec2 AbsolutePosition)
 {
-	m_pRenderAdapter->SetTranslation(ScreenPosition);
+	ivec2 Translation = AbsolutePosition + m_Position;
+
+	m_pRenderAdapter->SetTranslation(Translation);
 
 	Draw();
 
-	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
-
 	// Draw scrollbar
-	m_ScrollElement->DrawHierarchy(ScreenPosition + m_Position);
+	m_ScrollElement->DrawHierarchy(Translation);
 
 	// Draw items
 	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
-	m_pRenderAdapter->SetClipBounds(ScreenPosition+m_Position+ClipMin, ScreenPosition+m_Position+ClipMax);
-	m_ItemLayer->DrawHierarchy(ScreenPosition + m_Position);
+	m_pRenderAdapter->SetTranslation(Translation);
+	m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+	m_ItemLayer->DrawHierarchy(AbsolutePosition + m_Position);
 	m_pRenderAdapter->ResetClipBounds();
 }
 
@@ -180,7 +181,7 @@ void CGuiListBox::DrawHierarchy(ivec2 ScreenPosition)
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::Clear()
+void CGuiListView::Clear()
 {
 	m_Items.Clear();
 	m_ItemLayer->RemoveAllElements();
@@ -191,7 +192,7 @@ void CGuiListBox::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
+void CGuiListView::AddItem(const CGuiListItemSPtr &Item)
 {
 	Item->SetSize(m_TileSize);
 
@@ -205,7 +206,7 @@ void CGuiListBox::AddItem(const CGuiListItemSPtr &Item)
 // Name:		RemoveItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::RemoveItem(int Index)
+void CGuiListView::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
@@ -220,7 +221,7 @@ void CGuiListBox::RemoveItem(int Index)
 // Name:		SetSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListBox::SetSize(const ivec2 &Size)
+void NFramework::CGuiListView::SetSize(const ivec2 &Size)
 {
 	CGuiElement::SetSize(Size);
 	OnChanged();
@@ -230,7 +231,7 @@ void NFramework::CGuiListBox::SetSize(const ivec2 &Size)
 // Name:		SetTileSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListBox::SetTileSize(const ivec2 &TileSize)
+void NFramework::CGuiListView::SetTileSize(const ivec2 &TileSize)
 {
 	m_TileSize = TileSize;
 	Assert(m_TileSize.x >= 0 && m_TileSize.y > 0);
@@ -241,7 +242,7 @@ void NFramework::CGuiListBox::SetTileSize(const ivec2 &TileSize)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CGuiListView::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 		m_ButtonPressed = true;
@@ -253,7 +254,7 @@ bool CGuiListBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CGuiListView::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 		m_ButtonPressed = false;
@@ -265,7 +266,7 @@ bool CGuiListBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseWheel
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
+bool NFramework::CGuiListView::OnMouseWheel(const ivec2 &, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
 	return true;
@@ -275,7 +276,7 @@ bool NFramework::CGuiListBox::OnMouseWheel(const ivec2 &, int Delta)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListBox::OnMouseLeave()
+void CGuiListView::OnMouseLeave()
 {
 	m_ButtonPressed = false;
 }
@@ -284,7 +285,7 @@ void CGuiListBox::OnMouseLeave()
 // Name:		OnChanged
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListBox::OnChanged()
+void NFramework::CGuiListView::OnChanged()
 {
 	int BorderSize = 2;
 	int NumItems = m_Items.GetSize();
@@ -350,7 +351,7 @@ void NFramework::CGuiListBox::OnChanged()
 // Name:		GetItemPosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiListBox::GetItemPosition(int Index)
+ivec2 NFramework::CGuiListView::GetItemPosition(int Index)
 {
 	int x = 0;
 	int y = -m_ScrollElement->GetValue();
@@ -365,19 +366,19 @@ ivec2 NFramework::CGuiListBox::GetItemPosition(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetItemScreenPosition
+// Name:		GetItemAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiListBox::GetItemScreenPosition(int Index)
+ivec2 NFramework::CGuiListView::GetItemAbsolutePosition(int Index)
 {
-	return GetScreenPosition() + GetItemPosition(Index);
+	return GetAbsolutePosition() + GetItemPosition(Index);
 }
 
 // ----------------------------------------------------------------
 // Name:		OnSelect
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListBox::OnSelect(const CGuiListItemSPtr &Item)
+void NFramework::CGuiListView::OnSelect(const CGuiListItemSPtr &Item)
 {
 	SelectSignal(CGuiSelectEvent(m_WeakThis.Lock(), Item));
 }
@@ -386,7 +387,7 @@ void NFramework::CGuiListBox::OnSelect(const CGuiListItemSPtr &Item)
 // Name:		GetScrollBar
 // Description: None
 // ----------------------------------------------------------------
-TSharedPtr<CGuiScrollBar> NFramework::CGuiListBox::GetScrollBar()
+TSharedPtr<CGuiScrollBar> NFramework::CGuiListView::GetScrollBar()
 {
 	return m_ScrollElement.StaticCast<CGuiScrollBar>();
 }

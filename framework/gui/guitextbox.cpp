@@ -63,7 +63,7 @@ void NFramework::CGuiTextBox::Draw()
 
 	if (m_EmbeddedMode)
 	{
-		m_pRenderAdapter->DrawText(Font, m_Position, m_Text);
+		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 
 		if (InFocus)
 		{
@@ -71,13 +71,13 @@ void NFramework::CGuiTextBox::Draw()
 			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
 			CursorPixelPos.y = -1;
 
-			m_pRenderAdapter->DrawText(Font, m_Position + CursorPixelPos, "\xB3");
+			m_pRenderAdapter->DrawText(Font, CursorPixelPos, "\xB3");
 		}
 	}
 	else
 	{
-		m_Image.DrawTiled(m_pRenderAdapter, m_Position, m_Size);
-		m_pRenderAdapter->DrawText(Font, m_Position.x + 4, m_Position.y + 4, m_Text);
+		m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
+		m_pRenderAdapter->DrawText(Font, 4, 4, m_Text);
 	}
 }
 

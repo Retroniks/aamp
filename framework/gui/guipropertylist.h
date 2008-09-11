@@ -8,14 +8,14 @@
 #define FRAMEWORK_GUI_PROPERTYLIST
 
 #include <framework/base/propertycontainer.h>
-#include "guilistbox.h"
+#include "guilistview.h"
 #include "guisystem.h"
 
 namespace NFramework
 {
 	class CVariant;
 	class CGuiSkin;
-	class CGuiListBox;
+	class CGuiListView;
 	class CGuiRenderAdapter;
 
 	//
@@ -23,7 +23,7 @@ namespace NFramework
 	//
 	class CGuiPropertyList : public CGuiElement
 	{
-		typedef TSharedPtr<CGuiListBox> CGuiListBoxSPtr;
+		typedef TSharedPtr<CGuiListView> CGuiListViewSPtr;
 
 		RTTI_SINGLE_INHERITANCE(CGuiPropertyList, CGuiElement);
 
@@ -34,16 +34,16 @@ namespace NFramework
 		void						SetSize(const ivec2 &Size);
 
 		CGuiSkin::CImage&			GetCellImage()					{ return m_CellImage; }
-		CGuiListBoxSPtr&			GetListBox()					{ return m_ListBox; }
+		CGuiListViewSPtr&			GetListView()					{ return m_ListView; }
 		const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
 
 	private:
 		CGuiListItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
 		ivec2						GetItemPosition(int Index);
-		ivec2						GetItemScreenPosition(int Index);
+		ivec2						GetItemAbsolutePosition(int Index);
 
 	private:
-		CGuiListBoxSPtr				m_ListBox;
+		CGuiListViewSPtr			m_ListView;
 		CPropertyContainer			m_PropertyContainer;
 		CGuiSkin::CImage			m_CellImage;
 	};

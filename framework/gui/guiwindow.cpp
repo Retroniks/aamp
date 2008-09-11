@@ -96,19 +96,19 @@ void CGuiWindow::Draw()
 			int TitleBarWidth = m_Size.x;//Min(CaptionFont.GetStringWidth(m_Caption) + 48, m_Size.x);
 
 			if (IsTopElement())
-				m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, m_Position, TitleBarWidth);
+				m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), TitleBarWidth);
 			else
-				m_TitleBarImage.DrawTiledH(m_pRenderAdapter, m_Position, TitleBarWidth);
+				m_TitleBarImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), TitleBarWidth);
 
 			// Draw text
-			ivec2 TextPosition = m_Position + m_CaptionOffset;
+			ivec2 TextPosition = m_CaptionOffset;
 			m_pRenderAdapter->DrawText(CaptionFont, TextPosition.x, TextPosition.y, m_Caption);
 		}
 
 		// Draw form
 		{
 			ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
-			m_FormImage.DrawTiled(m_pRenderAdapter, m_Position + FormOffset, m_Size - FormOffset);
+			m_FormImage.DrawTiled(m_pRenderAdapter, FormOffset, m_Size - FormOffset);
 		}
 	}
 }

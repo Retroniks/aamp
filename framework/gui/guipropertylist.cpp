@@ -8,9 +8,9 @@
 #include <framework/base/string.h>
 #include <framework/base/log.h>
 #include "guipropertylist.h"
+#include "guilistview.h"
 #include "guicheckbox.h"
 #include "guitextbox.h"
-#include "guilistbox.h"
 #include "guiskin.h"
 
 using namespace NFramework;
@@ -20,7 +20,7 @@ REGISTER_CLASS(CGuiPropertyList);
 namespace NPropertyList
 {
 	// Variant list item
-	class CVariantItem : public CGuiListItem
+	class CVariantItem : public CGuiListViewItem
 	{
 	public:
 		CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
@@ -36,17 +36,17 @@ namespace NPropertyList
 			if (m_Selected)
 			{
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
 			}
 			else
 			{
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, SeparatorX);
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position + ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 
-			m_pRenderAdapter->DrawText(Font, m_Position.x + 2, m_Position.y + 2, m_Key);
+			m_pRenderAdapter->DrawText(Font, 2, 2, m_Key);
 		}
 
 	protected:
@@ -105,7 +105,7 @@ namespace NPropertyList
 	};
 
 	// Category
-	class CCategoryItem : public CGuiListItem
+	class CCategoryItem : public CGuiListViewItem
 	{
 	public:
 		CCategoryItem(const CString &Text, CGuiPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
@@ -116,8 +116,8 @@ namespace NPropertyList
 		{
 			const CBitmapFont &Font = m_pSkin->GetFont("Bold");
 
-			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
-			m_pRenderAdapter->DrawText(Font, m_Position.x, m_Position.y + 2, m_Text);
+			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+			m_pRenderAdapter->DrawText(Font, 0, 2, m_Text);
 		}
 
 	private:
@@ -225,9 +225,9 @@ void NFramework::CGuiPropertyList::Initialize()
 
 	m_CellImage = CGuiSkin::CImage(CellRect, CellBorderSize);
 
-	// Create listbox
-	m_ListBox.Reset(new CGuiListBox);
-	AddElement(m_ListBox.StaticCast<CGuiElement>());
+	// Create listview
+	m_ListView.Reset(new CGuiListView);
+	AddElement(m_ListView.StaticCast<CGuiElement>());
 }
 
 // ----------------------------------------------------------------
@@ -238,10 +238,10 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 {
 	CGuiElement::SetProperties(p);
 
-	m_ListBox->SetProperties(p.GetContainer("ListBox"));
-	m_ListBox->SetSize(m_Size);
-	m_ListBox->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
-	m_ListBox->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
+	m_ListView->SetProperties(p.GetContainer("ListView"));
+	m_ListView->SetSize(m_Size);
+	m_ListView->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
+	m_ListView->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 
 // ----------------------------------------------------------------
@@ -250,7 +250,7 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyContainer &TemplateContainer)
 {
-	m_ListBox->Clear();
+	m_ListView->Clear();
 	m_PropertyContainer.Clear();
 
 	CStringPropertyContainer::CConstContainerIterator It = TemplateContainer.GetContainerIterator();
@@ -267,7 +267,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 			if (Type == "category" && It->GetValue("Text", Text))
 			{
 				CGuiListItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
-				m_ListBox->AddItem(Item);
+				m_ListView->AddItem(Item);
 			}
 			else if (It->GetValue("Key", Key) && It->GetValue("Value", Value))
 			{
@@ -287,7 +287,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 
 					// Create list item
 					CGuiListItemSPtr Item = CreateVariantItem(Key, pVariant);
-					m_ListBox->AddItem(Item);
+					m_ListView->AddItem(Item);
 				}
 			}
 		}
@@ -304,13 +304,13 @@ void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 {
 	CGuiElement::SetSize(Size);
 
-	m_ListBox->SetSize(Size);
+	m_ListView->SetSize(Size);
 
 	// Resize variant items
 	int ItemHeight = m_CellImage.GetHeight();
 
-	for (int i = m_ListBox->GetNumItems()-1; i >= 0; i--)
-		m_ListBox->GetItem(i)->SetSize(ivec2(Size.x, ItemHeight));
+	for (int i = m_ListView->GetNumItems()-1; i >= 0; i--)
+		m_ListView->GetItem(i)->SetSize(ivec2(Size.x, ItemHeight));
 }
 
 // ----------------------------------------------------------------

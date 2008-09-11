@@ -24,9 +24,11 @@ namespace NFramework
 		virtual void ResetClipBounds() pure;
 
 		virtual void SetTexture(const CTextureSPtr &) pure;
+		//virtual void SetSolidColor(const ivec4 &Color) pure;
+		virtual void SetAdditiveColor(const ivec4 &Color) pure;
+
 		virtual void SetClipBounds(const ivec2 &Min, const ivec2 &Max) pure;
 		virtual void SetTranslation(const ivec2 &Translation) pure;
-		virtual void SetAdditiveColor(const ivec4 &Color) pure;
 
 		virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;
 		virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;

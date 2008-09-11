@@ -59,7 +59,7 @@ namespace NFramework
 		virtual void			Initialize()														{ }
 		virtual void			SetProperties(const CPropertyContainer &);
 		virtual void			Draw()																{ }
-		virtual void			DrawHierarchy(ivec2 ScreenPosition = ivec2(0,0));
+		virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 
 		virtual void			SetSize(const ivec2 &Size);
 		virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
@@ -95,7 +95,7 @@ namespace NFramework
 		const CString&			GetId()														const	{ return m_Id; }
 		const ivec2&			GetSize()													const	{ return m_Size; }
 		const ivec2&			GetLocalPosition()											const	{ return m_Position; }
-		ivec2					GetScreenPosition()											const;
+		ivec2					GetAbsolutePosition()											const;
 		CGuiSystem*				GetSystem()															{ return m_pSystem; }
 		CGuiElementArray&		GetElements() { return m_Elements; }
 

@@ -58,14 +58,14 @@ void NFramework::CGuiCheckBox::SetProperties(const CPropertyContainer &p)
 void NFramework::CGuiCheckBox::Draw()
 {
 	if (m_Checked)
-		m_CheckedImage.Draw(m_pRenderAdapter, m_Position);
+		m_CheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
 	else
-		m_UncheckedImage.Draw(m_pRenderAdapter, m_Position);
+		m_UncheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
 
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pRenderAdapter->DrawText(m_pSkin->GetFont("Regular"), m_Position.x + TextOffset.x, m_Position.y + TextOffset.y, m_Text);
+		m_pRenderAdapter->DrawText(m_pSkin->GetFont("Regular"), TextOffset.x, TextOffset.y, m_Text);
 	}
 }
 

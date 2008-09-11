@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: guilistbox.h
+// File: guilistview.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI_LISTBOX
-#define FRAMEWORK_GUI_LISTBOX
+#ifndef FRAMEWORK_GUI_LISTVIEW
+#define FRAMEWORK_GUI_LISTVIEW
 
 #include <framework/base/propertycontainer.h>
 #include "guidraganddrop.h"
@@ -14,19 +14,17 @@
 
 namespace NFramework
 {
-	class CGuiSkin;
 	class CGuiScrollBar;
-	class CGuiRenderAdapter;
 	class CGuiVerticalScrollBar;
 
 	// List Item
-	class CGuiListItem : public CGuiElement
+	class CGuiListViewItem : public CGuiElement
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiListItem, CGuiElement);
+		RTTI_SINGLE_INHERITANCE(CGuiListViewItem, CGuiElement);
 
 	public:
-		CGuiListItem() : m_Selected(false), m_TryDragAndDrop(false) { }
-		virtual ~CGuiListItem() { }
+		CGuiListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
+		virtual ~CGuiListViewItem() { }
 
 		virtual void 	SetSelected(bool Selected);
 		virtual bool 	TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
@@ -43,7 +41,7 @@ namespace NFramework
 		bool			m_TryDragAndDrop;
 	};
 
-	typedef TSharedPtr<CGuiListItem> CGuiListItemSPtr;
+	typedef TSharedPtr<CGuiListViewItem> CGuiListItemSPtr;
 
 	// Item Layer
 	class CGuiItemLayer : public CGuiElement
@@ -66,20 +64,20 @@ namespace NFramework
 		CGuiListItemSPtr m_SelectedItem;
 	};
 
-	// List Box
-	class CGuiListBox : public CGuiElement
+	// List View
+	class CGuiListView : public CGuiElement
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiListBox, CGuiElement);
+		RTTI_SINGLE_INHERITANCE(CGuiListView, CGuiElement);
 
 		friend class CGuiItemLayer;
 
 	public:
-		CGuiListBox();
+		CGuiListView();
 
 		void						Initialize();
 		void						SetProperties(const CPropertyContainer &);
 		void						Draw();
-		void						DrawHierarchy(ivec2 ScreenPosition);
+		void						DrawHierarchy(ivec2 AbsolutePosition);
 
 		void						Clear();
 		void						AddItem(const CGuiListItemSPtr &);
@@ -104,7 +102,7 @@ namespace NFramework
 		void						OnSelect(const CGuiListItemSPtr &);
 
 		ivec2						GetItemPosition(int Index);
-		ivec2						GetItemScreenPosition(int Index);
+		ivec2						GetItemAbsolutePosition(int Index);
 
 	private:
 		bool						m_Tiled;

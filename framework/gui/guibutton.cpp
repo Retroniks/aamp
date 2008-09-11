@@ -67,15 +67,15 @@ void CGuiButton::SetProperties(const CPropertyContainer &p)
 void CGuiButton::Draw()
 {
 	if (m_ButtonStatus)
-		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
 	else
-		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
+		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
 
 	// Draw text
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
-	int tx = m_Position.x + m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
-	int ty = m_Position.y + m_Size.y / 2 - Font.GetCharHeight() / 2;
+	int tx = m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
+	int ty = m_Size.y / 2 - Font.GetCharHeight() / 2;
 
 	if (m_ButtonStatus)
 		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_Text);

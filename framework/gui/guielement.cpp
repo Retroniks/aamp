@@ -126,13 +126,13 @@ NFramework::CGuiElementSPtr NFramework::CGuiElement::FindElement(const CString &
 }
 
 // ----------------------------------------------------------------
-// Name:		GetScreenPosition
+// Name:		GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiElement::GetScreenPosition() const
+ivec2 NFramework::CGuiElement::GetAbsolutePosition() const
 {
 	if (m_Parent)
-		return m_Parent.Lock()->GetScreenPosition() + m_Position + m_Margin;
+		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
 	else
 		return m_Position + m_Margin;
 }
@@ -191,13 +191,13 @@ void NFramework::CGuiElement::OnLostFocus()
 // Name:		GetFocusedElement
 // Description: None
 // ----------------------------------------------------------------
-CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 ScreenPosition)
+CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
-	if (!IsPointInside(MousePosition - ScreenPosition))
+	if (!IsPointInside(MousePosition - AbsolutePosition))
 		return CGuiElementSPtr();
 
 	int LastIndex = m_Elements.GetSize() - 1;
-	ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
+	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = LastIndex; i >= 0; i--)
 	{
@@ -214,7 +214,7 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::DrawHierarchy(ivec2 ScreenPosition)
+void CGuiElement::DrawHierarchy(ivec2 AbsolutePosition)
 {
 	if (!m_Visible)
 		return;
@@ -223,26 +223,24 @@ void CGuiElement::DrawHierarchy(ivec2 ScreenPosition)
 
 	if (DrawBuffer != -1)
 	{
-		ivec2 ChildPosition = m_Margin;
+		//ivec2 ChildPosition = m_Margin;
 
-		m_pRenderAdapter->SetDrawBuffer(DrawBuffer);
+		//m_pRenderAdapter->SetDrawBuffer(DrawBuffer);
 
-		Draw();
+		//Draw();
 
-		for (int i = 0; i < m_Elements.GetSize(); i++)
-			m_Elements[i]->DrawHierarchy(ChildPosition);
+		//for (int i = 0; i < m_Elements.GetSize(); i++)
+		//	m_Elements[i]->DrawHierarchy(ChildPosition);
 
-		m_pRenderAdapter->SetMainDrawBuffer();
+		//m_pRenderAdapter->SetMainDrawBuffer();
 	}
 	else
 	{
-		ivec2 ChildPosition = ScreenPosition + m_Position + m_Margin;
-
-		m_pRenderAdapter->SetTranslation(ScreenPosition);
+		m_pRenderAdapter->SetTranslation(AbsolutePosition + m_Position);
 
 		Draw();
 
-		m_pRenderAdapter->SetTranslation(ivec2(0, 0));
+		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 		for (int i = 0; i < m_Elements.GetSize(); i++)
 			m_Elements[i]->DrawHierarchy(ChildPosition);

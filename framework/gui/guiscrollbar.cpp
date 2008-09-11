@@ -145,12 +145,12 @@ void CGuiHorizontalScrollBar::Draw()
 	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
-	m_LeftButtonUpImage.Draw(m_pRenderAdapter, m_Position);
-	m_RightButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(LeftButtonWidth, 0));
-	m_LeftButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(m_Size.x - ButtonsWidth, 0));
-	m_RightButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(m_Size.x - RightButtonWidth, 0));
+	m_LeftButtonUpImage.Draw(m_pRenderAdapter, ivec2(0, 0));
+	m_RightButtonUpImage.Draw(m_pRenderAdapter, ivec2(LeftButtonWidth, 0));
+	m_LeftButtonUpImage.Draw(m_pRenderAdapter, ivec2(m_Size.x - ButtonsWidth, 0));
+	m_RightButtonUpImage.Draw(m_pRenderAdapter, ivec2(m_Size.x - RightButtonWidth, 0));
 
-	m_FillImage.DrawTiledH(m_pRenderAdapter, m_Position + ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
+	m_FillImage.DrawTiledH(m_pRenderAdapter, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
 
 	int x = ButtonsWidth;
 
@@ -160,26 +160,26 @@ void CGuiHorizontalScrollBar::Draw()
 		x += w * m_Value / m_MaxValue;
 	}
 
-	m_SliderUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(x, 0));
+	m_SliderUpImage.Draw(m_pRenderAdapter, ivec2(x, 0));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_LEFT:
-			m_LeftButtonDownImage.Draw(m_pRenderAdapter, m_Position);
+			m_LeftButtonDownImage.Draw(m_pRenderAdapter, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_RIGHT:
-			m_RightButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(LeftButtonWidth, 0));
+			m_RightButtonDownImage.Draw(m_pRenderAdapter, ivec2(LeftButtonWidth, 0));
 			break;
 		case BUTTON_SECOND_LEFT:
-			m_LeftButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(m_Size.x - ButtonsWidth, 0));
+			m_LeftButtonDownImage.Draw(m_pRenderAdapter, ivec2(m_Size.x - ButtonsWidth, 0));
 			break;
 		case BUTTON_SECOND_RIGHT:
-			m_RightButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(m_Size.x - RightButtonWidth, 0));
+			m_RightButtonDownImage.Draw(m_pRenderAdapter, ivec2(m_Size.x - RightButtonWidth, 0));
 			break;
 		case BUTTON_SLIDER:
-			m_SliderDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(x, 0));
+			m_SliderDownImage.Draw(m_pRenderAdapter, ivec2(x, 0));
 			break;
 	}
 }
@@ -197,8 +197,8 @@ bool CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
-	ivec2 ScreenPosition = GetScreenPosition();
-	int x = MousePosition.x - ScreenPosition.x;
+	ivec2 AbsolutePosition = GetAbsolutePosition();
+	int x = MousePosition.x - AbsolutePosition.x;
 
 	if (x < LeftButtonWidth)
 	{
@@ -217,7 +217,7 @@ bool CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 	else if (x < m_Size.x - ButtonsWidth)
 	{
 		m_PressedButton = BUTTON_SLIDER;
-		m_Value = GetValueFromPoint(MousePosition.x - ScreenPosition.x);
+		m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
 		m_pSystem->LockElement(m_WeakThis.Lock());
 		//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, true);
@@ -249,9 +249,9 @@ bool CGuiHorizontalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
 
-	ivec2 ScreenPosition = GetScreenPosition();
+	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(MousePosition.x - ScreenPosition.x);
+	m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
 	return true;
 }
@@ -381,12 +381,12 @@ void CGuiVerticalScrollBar::Draw()
 	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
-	m_UpButtonUpImage.Draw(m_pRenderAdapter, m_Position);
-	m_DownButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, UpButtonHeight));
-	m_UpButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, m_Size.y - ButtonsHeight));
-	m_DownButtonUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, m_Size.y - DownButtonHeight));
+	m_UpButtonUpImage.Draw(m_pRenderAdapter, ivec2(0, 0));
+	m_DownButtonUpImage.Draw(m_pRenderAdapter, ivec2(0, UpButtonHeight));
+	m_UpButtonUpImage.Draw(m_pRenderAdapter, ivec2(0, m_Size.y - ButtonsHeight));
+	m_DownButtonUpImage.Draw(m_pRenderAdapter, ivec2(0, m_Size.y - DownButtonHeight));
 
-	m_FillImage.DrawTiledV(m_pRenderAdapter, m_Position + ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
+	m_FillImage.DrawTiledV(m_pRenderAdapter, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
 
 	int y = ButtonsHeight;
 
@@ -396,26 +396,26 @@ void CGuiVerticalScrollBar::Draw()
 		y += h * m_Value / m_MaxValue;
 	}
 
-	m_SliderUpImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, y));
+	m_SliderUpImage.Draw(m_pRenderAdapter, ivec2(0, y));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_UP:
-			m_UpButtonDownImage.Draw(m_pRenderAdapter, m_Position);
+			m_UpButtonDownImage.Draw(m_pRenderAdapter, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_DOWN:
-			m_DownButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, UpButtonHeight));
+			m_DownButtonDownImage.Draw(m_pRenderAdapter, ivec2(0, UpButtonHeight));
 			break;
 		case BUTTON_SECOND_UP:
-			m_UpButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, m_Size.y - ButtonsHeight));
+			m_UpButtonDownImage.Draw(m_pRenderAdapter, ivec2(0, m_Size.y - ButtonsHeight));
 			break;
 		case BUTTON_SECOND_DOWN:
-			m_DownButtonDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, m_Size.y - DownButtonHeight));
+			m_DownButtonDownImage.Draw(m_pRenderAdapter, ivec2(0, m_Size.y - DownButtonHeight));
 			break;
 		case BUTTON_SLIDER:
-			m_SliderDownImage.Draw(m_pRenderAdapter, m_Position + ivec2(0, y));
+			m_SliderDownImage.Draw(m_pRenderAdapter, ivec2(0, y));
 			break;
 	}
 }
@@ -433,8 +433,8 @@ bool CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
-	ivec2 ScreenPosition = GetScreenPosition();
-	int y = MousePosition.y - ScreenPosition.y;
+	ivec2 AbsolutePosition = GetAbsolutePosition();
+	int y = MousePosition.y - AbsolutePosition.y;
 
 	if (y < UpButtonHeight)
 	{
@@ -453,7 +453,7 @@ bool CGuiVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	else if (y < m_Size.y - ButtonsHeight)
 	{
 		m_PressedButton = BUTTON_SLIDER;
-		m_Value = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
+		m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 
 		m_pSystem->LockElement(m_WeakThis.Lock());
 		//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, true);
@@ -504,9 +504,9 @@ bool CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &Mo
 	if (m_PressedButton != 5)
 		return true;
 
-	ivec2 ScreenPosition = GetScreenPosition();
+	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(MousePosition.y - ScreenPosition.y);
+	m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
 
 	return true;
