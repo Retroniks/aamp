@@ -19,7 +19,7 @@ namespace NFramework
 	class CGuiRenderAdapter;
 
 	//
-	// Property List (Visualized property container)
+	// A property list is like a visualized property container
 	//
 	class CGuiPropertyList : public CGuiElement
 	{
@@ -38,7 +38,7 @@ namespace NFramework
 		const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
 
 	private:
-		CGuiListItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
+		CGuiListViewItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
 		ivec2						GetItemPosition(int Index);
 		ivec2						GetItemAbsolutePosition(int Index);
 

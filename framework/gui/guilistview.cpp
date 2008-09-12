@@ -20,13 +20,15 @@ REGISTER_CLASS(CGuiListView);
 // ----------------------------------------------------------------
 void NFramework::CGuiListViewItem::SetSelected(bool Selected)
 {
-	CGuiItemLayer *pLayer = RttiCast<CGuiItemLayer>(m_Parent.Lock().Get());
+	CGuiElement *pLayer = m_Parent.Lock().Get();
 	Assert(pLayer != 0x0);
+	CGuiListView *pListView = RttiCast<CGuiListView>(pLayer->GetParent().Lock().Get());
+	Assert(pListView!= 0x0);
 
 	m_Selected = Selected;
 
 	if (Selected)
-		pLayer->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListViewItem>());
+		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListViewItem>());
 }
 
 // ----------------------------------------------------------------
@@ -75,19 +77,6 @@ bool NFramework::CGuiListViewItem::OnMouseUp(const ivec2 &MousePosition, int But
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		OnSelect
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CGuiItemLayer::OnSelect(const CGuiListItemSPtr &SelectedItem)
-{
-	CGuiListView *pItemBox = RttiCast<CGuiListView>(m_Parent.Lock().Get());
-
-	pItemBox->OnSelect(SelectedItem);
-}
-
-//////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
@@ -96,6 +85,14 @@ CGuiListView::CGuiListView()
 	m_Tiled = true;
 	m_ButtonPressed = false;
 	m_TileSize = ivec2(32, 32);
+}
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CGuiListView::~CGuiListView()
+{
 }
 
 // ----------------------------------------------------------------
@@ -115,7 +112,7 @@ void CGuiListView::Initialize()
 	m_Image = CGuiSkin::CImage(Coords, BorderSize);
 
 	// Create sub-elements
-	m_ItemLayer.Reset(new CGuiItemLayer);
+	m_ItemLayer.Reset(new CGuiElement);
 	m_ScrollElement.Reset(new CGuiVerticalScrollBar);
 
 	AddElement(m_ItemLayer.StaticCast<CGuiElement>());
@@ -192,7 +189,7 @@ void CGuiListView::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::AddItem(const CGuiListItemSPtr &Item)
+void CGuiListView::AddItem(const CGuiListViewItemSPtr &Item)
 {
 	Item->SetSize(m_TileSize);
 
@@ -378,7 +375,7 @@ ivec2 NFramework::CGuiListView::GetItemAbsolutePosition(int Index)
 // Name:		OnSelect
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListView::OnSelect(const CGuiListItemSPtr &Item)
+void NFramework::CGuiListView::OnSelect(const CGuiListViewItemSPtr &Item)
 {
 	SelectSignal(CGuiSelectEvent(m_WeakThis.Lock(), Item));
 }

@@ -16,8 +16,20 @@ namespace NFramework
 {
 	class CGuiSkin;
 	class CGuiScrollBar;
+	class CGuiTreeViewItem;
 	class CGuiRenderAdapter;
 	class CGuiVerticalScrollBar;
+
+	typedef TSharedPtr<CGuiTreeViewItem> CGuiTreeViewItemSPtr;
+
+	// Tree view item
+	class CGuiTreeViewItem : public CGuiListViewItem
+	{
+	public:
+
+	private:
+		TArray<CGuiTreeViewItemSPtr> m_Items;
+	};
 
 	// Tree View
 	class CGuiTreeView : public CGuiElement
@@ -28,13 +40,15 @@ namespace NFramework
 
 	public:
 		CGuiTreeView();
+		~CGuiTreeView();
 
-		void						Initialize();
-		void						SetProperties(const CPropertyContainer &);
-		void						Draw();
+		void				Initialize();
+		void				SetProperties(const CPropertyContainer &);
+		void				Draw();
 
 	private:
-		CGuiListViewSPtr			m_ListView;
+		CGuiListViewSPtr	m_ListView;
+		TArray<CGuiTreeViewItemSPtr> m_Items;
 	};
 }
 

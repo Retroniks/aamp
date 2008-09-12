@@ -266,7 +266,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 		{
 			if (Type == "category" && It->GetValue("Text", Text))
 			{
-				CGuiListItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
+				CGuiListViewItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
 				m_ListView->AddItem(Item);
 			}
 			else if (It->GetValue("Key", Key) && It->GetValue("Value", Value))
@@ -286,7 +286,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 						CLog::Write("CGuiPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
 
 					// Create list item
-					CGuiListItemSPtr Item = CreateVariantItem(Key, pVariant);
+					CGuiListViewItemSPtr Item = CreateVariantItem(Key, pVariant);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -317,15 +317,15 @@ void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 // Name:		CreateVariantItem
 // Description: None
 // ----------------------------------------------------------------
-CGuiListItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant)
+CGuiListViewItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant)
 {
 	CVariant::EType Type = pVariant->GetType();
 
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGuiListItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
+			return CGuiListViewItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
 		default:
-			return CGuiListItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this));
+			return CGuiListViewItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this));
 	}
 }
