@@ -21,11 +21,11 @@ namespace NFramework
 		class CMixerEffect;
 
 		//
-		// Mixer Voice
+		// Voice
 		//
-		class CMixerVoice
+		class CVoice
 		{
-			friend class CMixer;
+			friend class CInternalMixer;
 
 		public:
 			enum 
@@ -35,8 +35,8 @@ namespace NFramework
 				PLAYMODE_PINGPONG
 			};
 
-			CMixerVoice();
-			~CMixerVoice();
+			CVoice();
+			~CVoice();
 
 			void					Enable();
 			void					Disable();
@@ -110,38 +110,44 @@ namespace NFramework
 		};
 
 		//
-		// Mixer Chunk
+		// Mixer
 		//
-		class CMixerChunk
+		class CMixer
 		{
 		public:
-			CMixerChunk(int);
-			~CMixerChunk();
+			CMixer(int);
+			~CMixer();
+
+			void					SetGain(int Gain);
+			int						GetGain();
 
 			int						GetNumVoices()												const	{ return m_NumVoices; }
-			CMixerVoice&			GetVoice(int i)														{ return m_pVoices[i]; }
-			CMixerVoice*			GetVoices()															{ return m_pVoices; }
+			CVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
+			CVoice*					GetVoices()															{ return m_pVoices; }
 			int						GetFreeVoice();
 
 		private:
+			CMixer(const CMixer &) { }
+			void operator = (const CMixer &) { }
+
 			int16					m_NumVoices;
-			CMixerVoice*			m_pVoices;
+			CVoice*					m_pVoices;
 		};
 
 		//
 		// Software Mixer
 		//
-		class CMixer
+		class CInternalMixer
 		{
-			typedef void			(CMixer::*MixFunc)(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+			typedef void			(CInternalMixer::*MixFunc)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 
 		public:
 			bool					Initialize(int32 SampleRate, int FormatChannels);
 			MixFunc					Mix;
 
 		private:
-			void					Mix1Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
-			void					Mix2Ch(int32 *pOutput, int Length, CMixerVoice *pVoices, int NumVoices);
+			void					Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			void					Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 		};
 	}
 }

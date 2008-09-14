@@ -339,11 +339,11 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 
 				// Looping
 				if (pXMSamples[j].Flags & 1)
-					rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
+					rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
 				else if (pXMSamples[j].Flags & 2)
-					rSample.m_PlayMode = CMixerVoice::PLAYMODE_PINGPONG;
+					rSample.m_PlayMode = CVoice::PLAYMODE_PINGPONG;
 				else
-					rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
+					rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
 			}
 			else
 				rSample.m_Valid = false;

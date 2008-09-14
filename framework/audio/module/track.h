@@ -14,7 +14,7 @@ namespace NFramework
 {
 	namespace NAudioKit
 	{
-		class CMixerVoice;
+		class CVoice;
 		class CModulePlayer;
 
 		// A track in the player
@@ -34,13 +34,13 @@ namespace NFramework
 			virtual int					ComputeChannelPan()											pure;
 
 			// Non-abstract functions
-			void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pVoice, int DefaultPan);
+			void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pVoice, int DefaultPan);
 			void						ResetPatternRepeat();
 			void						ApplyMixerChanges();
 			void						StopSample();
 
 			bool						IsPlaying()											const	{ return m_pMixerVoice->IsEnabled(); }
-			CMixerVoice*				GetMixerVoice()										const	{ return m_pMixerVoice; }
+			CVoice*				GetMixerVoice()										const	{ return m_pMixerVoice; }
 
 		protected:
 			enum
@@ -105,7 +105,7 @@ namespace NFramework
 		private:
 			int32						m_TrigPosition;
 
-			CMixerVoice*				m_pMixerVoice;				// Pointer to a internal channel
+			CVoice*				m_pMixerVoice;				// Pointer to a internal channel
 		};
 	}
 }

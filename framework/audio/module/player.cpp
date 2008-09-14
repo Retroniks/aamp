@@ -24,7 +24,7 @@ CModulePlayer::CModulePlayer()
 	m_Playing = false;
 	m_NumTracks = 0;
 	m_pModule = 0x0;
-	m_pMixerVoices = 0x0;
+	m_pMixer = 0x0;
 
 	for (int i = 0; i < MAX_TRACKS; i++)
 		m_Tracks[i] = 0x0;
@@ -89,7 +89,7 @@ void CModulePlayer::AllocateInternalChannels()
 {
 	ReleaseInternalChannels();
 
-	m_pMixerVoices = NAudioKit::AllocateVoices(m_NumTracks);
+	m_pMixer = NAudioKit::CreateMixer(m_NumTracks);
 }
 
 // ----------------------------------------------------------------
@@ -98,10 +98,10 @@ void CModulePlayer::AllocateInternalChannels()
 // ----------------------------------------------------------------
 void CModulePlayer::ReleaseInternalChannels()
 {
-	if (m_pMixerVoices)
+	if (m_pMixer)
 	{
-		NAudioKit::ReleaseVoices(m_pMixerVoices);
-		m_pMixerVoices = 0x0;
+		NAudioKit::DestroyMixer(m_pMixer);
+		m_pMixer = 0x0;
 	}
 }
 
@@ -135,7 +135,7 @@ void CModulePlayer::Start(CModule &rModule, bool Looped)
 
 		for (int i = 0; i < m_NumTracks; i++)
 		{
-			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixerVoices->GetVoice(i), m_pModule->m_InitialPan[i]);
+			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixer->GetVoice(i), m_pModule->m_InitialPan[i]);
 		}
 
 		m_Playing = true;
@@ -152,7 +152,7 @@ void CModulePlayer::Stop()
 {
 	m_Playing = false;
 	
-	if (m_pMixerVoices)
+	if (m_pMixer)
 	{
 		NAudioKit::AttachModule(0x0);
 

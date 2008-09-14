@@ -32,11 +32,13 @@ namespace NFramework
 			int32				m_SampleRate;
 		};
 
-		bool					Initialize(int SampleRate, int NumChannels);
-		bool					Finalize();
+		// Functions
+		bool					StartStream(int SampleRate, int NumChannels);
+		bool					StopStream();
 
-		CMixerChunk*			AllocateVoices(int);
-		bool					ReleaseVoices(CMixerChunk *);
+		CMixer*			CreateMixer(int Channels);
+		bool					DestroyMixer(CMixer *);
+
 		void					AttachModule(CMusicPlayer *);
 
 		void					SetMixVolume(int Bits);
@@ -47,7 +49,7 @@ namespace NFramework
 		int						GetFramesFromTime(fp32 ms);
 		int						GetNumPlayingVoices();
 
-		void					MixerCallback(CMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames);
+		void					MixerCallback(CInternalMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames);
 	}
 }
 

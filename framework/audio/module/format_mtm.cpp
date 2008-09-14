@@ -98,9 +98,9 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	rSample.m_RelativeNote	= 0;
 
 	if (s.LoopEnd - s.LoopStart > 2)
-		rSample.m_PlayMode	= CMixerVoice::PLAYMODE_LOOP;
+		rSample.m_PlayMode	= CVoice::PLAYMODE_LOOP;
 	else
-		rSample.m_PlayMode	= CMixerVoice::PLAYMODE_NORMAL;
+		rSample.m_PlayMode	= CVoice::PLAYMODE_NORMAL;
 
 	return true;
 }

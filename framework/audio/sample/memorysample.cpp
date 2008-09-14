@@ -64,7 +64,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 		m_Sound.m_LoopEnd = End;
 	}
 
-	m_Sound.m_PlayMode = CMixerVoice::EPlayMode_Loop;
+	m_Sound.m_PlayMode = CVoice::EPlayMode_Loop;
 	*/
 }
 
@@ -72,22 +72,22 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(CMixerChunk *pMixerChunk, int Channel, uint8 Volume, int8 Pan)
+void CMemorySample::Play(CMixer *pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;
 
 	if (Channel < 0)
-		Channel = pMixerChunk->GetFreeVoice();
+		Channel = pMixer->GetFreeVoice();
 
-	CMixerVoice &rVoice = pMixerChunk->GetVoice(Channel);
+	CVoice &rVoice = pMixer->GetVoice(Channel);
 
 	rVoice.Disable();
 	rVoice.SetData(m_pData[0], m_pData[1], m_DataLength);
 	rVoice.SetSampleRate(m_SampleRate);
 	rVoice.SetVolume(Volume);
 	rVoice.SetPan(Pan);
-	rVoice.SetPlayMode(CMixerVoice::PLAYMODE_NORMAL);
+	rVoice.SetPlayMode(CVoice::PLAYMODE_NORMAL);
 	rVoice.ResetPosition();
 	rVoice.Enable();
 }

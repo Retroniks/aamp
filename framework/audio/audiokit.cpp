@@ -13,7 +13,7 @@ namespace NFramework { namespace NAudioKit
 {
 	uint8					g_MixVolume;
 	TFixedArray<int32>		g_MixBuffer;
-	TArray<CMixerChunk*>	g_MixerChunks;
+	TArray<CMixer*>	g_Mixers;
 	CStreamFormat			g_StreamFormat;
 	CMusicPlayer*			g_pMusicPlayer = 0x0;
 #ifdef ENABLE_DSP_EFFECTS
@@ -24,30 +24,30 @@ namespace NFramework { namespace NAudioKit
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		AllocateVoices
+// Name:		CreateMixer
 // Description: None
 // ----------------------------------------------------------------
-NFramework::NAudioKit::CMixerChunk* NFramework::NAudioKit::AllocateVoices(int n)
+NFramework::NAudioKit::CMixer* NFramework::NAudioKit::CreateMixer(int Channels)
 {
-	CMixerChunk *pChunk = new CMixerChunk(n);
+	CMixer *pMixer = new CMixer(Channels);
 
-	g_MixerChunks.InsertLast(pChunk);
+	g_Mixers.InsertLast(pMixer);
 
-	return pChunk;
+	return pMixer;
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseVoices
+// Name:		DestroyMixer
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NAudioKit::ReleaseVoices(CMixerChunk *pMixerChunk)
+bool NFramework::NAudioKit::DestroyMixer(CMixer *pMixer)
 {
-	int i = g_MixerChunks.Find(pMixerChunk);
+	int i = g_Mixers.Find(pMixer);
 
 	if (i > -1)
 	{
-		SafeDelete(g_MixerChunks[i]);
-		g_MixerChunks.Erase(i);
+		SafeDelete(g_Mixers[i]);
+		g_Mixers.Erase(i);
 
 		return true;
 	}
@@ -135,9 +135,9 @@ int NFramework::NAudioKit::GetNumPlayingVoices()
 {
 	int n = 0;
 
-	for (int i = 0; i < g_MixerChunks.GetSize(); i++)
-		for (int j = 0; j < g_MixerChunks[i]->GetNumVoices(); j++)
-			if (g_MixerChunks[i]->GetVoice(j).IsEnabled())
+	for (int i = 0; i < g_Mixers.GetSize(); i++)
+		for (int j = 0; j < g_Mixers[i]->GetNumVoices(); j++)
+			if (g_Mixers[i]->GetVoice(j).IsEnabled())
 				n++;
 
 	return n;

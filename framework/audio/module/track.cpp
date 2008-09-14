@@ -17,7 +17,7 @@ using namespace NAudioKit;
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CMixerVoice *pChannel, int DefaultPan)
+void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;

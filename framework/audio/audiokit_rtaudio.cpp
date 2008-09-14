@@ -20,7 +20,7 @@ using namespace NAudioKit;
 namespace
 {
 	RtAudio			g_RtAudio;
-	CMixer			g_Mixer;
+	CInternalMixer			g_Mixer;
 }
 
 // ----------------------------------------------------------------
@@ -92,7 +92,7 @@ bool NAudioKit::Finalize()
 {
 	g_RtAudio.closeStream();
 	m_MixBuffer.Clear();
-	m_MixerChunks.DeleteAndClear();
+	m_Mixers.DeleteAndClear();
 
 	return true;
 }

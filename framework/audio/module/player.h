@@ -80,7 +80,7 @@ namespace NFramework
 			uint8							m_NumTracks;			// Number of tracks allocated
 
 			// Internal
-			CMixerChunk*					m_pMixerVoices;
+			CMixer*							m_pMixer;
 		};
 	}
 }

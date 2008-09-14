@@ -19,7 +19,7 @@ using namespace NAudioKit;
 
 namespace
 {
-	CMixer g_Mixer;
+	CInternalMixer g_Mixer;
 	PaStream* g_pStream;
 }
 
@@ -35,10 +35,10 @@ static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Name:		StartStream
 // Description: None
 // ----------------------------------------------------------------
-bool NAudioKit::Initialize(int SampleRate, int NumChannels)
+bool NAudioKit::StartStream(int SampleRate, int NumChannels)
 {
 	g_pMusicPlayer = 0x0;
 #ifdef ENABLE_DSP_EFFECTS
@@ -88,17 +88,17 @@ bool NAudioKit::Initialize(int SampleRate, int NumChannels)
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Name:		StopStream
 // Description: None
 // ----------------------------------------------------------------
-bool NAudioKit::Finalize()
+bool NAudioKit::StopStream()
 {
 	Pa_StopStream(g_pStream);
 	Pa_CloseStream(g_pStream);
 	Pa_Terminate();
 
 	g_MixBuffer.Clear();
-	g_MixerChunks.DeleteClear();
+	g_Mixers.DeleteClear();
 	g_pMusicPlayer = 0x0;
 
 	return true;

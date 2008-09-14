@@ -120,9 +120,9 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		// Looping
 		if (Sample.Flags & SAMPLEFLAG_LOOP)
-			rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
+			rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
 		else
-			rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
+			rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
 
 		// Read sample data
 		rStream.Seek(CInputStream::S_SET, (uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);

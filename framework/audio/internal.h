@@ -12,11 +12,11 @@ namespace NFramework { namespace NAudioKit
 {
 	class CMusicPlayer;
 	class CMixerEffect;
-	class CMixerChunk;
+	class CMixer;
 
 	extern uint8					g_MixVolume;
 	extern TFixedArray<int32>		g_MixBuffer;
-	extern TArray<CMixerChunk*>		g_MixerChunks;
+	extern TArray<CMixer*>		g_Mixers;
 	extern CStreamFormat			g_StreamFormat;
 	extern CMusicPlayer*			g_pMusicPlayer;
 #ifdef ENABLE_DSP_EFFECTS

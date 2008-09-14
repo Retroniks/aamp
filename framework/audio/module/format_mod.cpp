@@ -160,9 +160,9 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 		rSample.m_LoopEnd = rSample.m_NumSamples;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = CMixerVoice::PLAYMODE_LOOP;
+		rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
 	else
-		rSample.m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
+		rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
 
 	return true;
 }

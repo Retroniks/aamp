@@ -933,7 +933,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != CMixerVoice::PLAYMODE_NORMAL)
+		if (m_pSample->m_PlayMode != CVoice::PLAYMODE_NORMAL)
 		{
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;

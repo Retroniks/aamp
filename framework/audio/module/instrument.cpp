@@ -45,12 +45,12 @@ void CModule::CSample::Prepare()
 	}
 
 	// Sanity checks
-	if (m_PlayMode != CMixerVoice::PLAYMODE_NORMAL)
+	if (m_PlayMode != CVoice::PLAYMODE_NORMAL)
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
 			CLog::Write("DEBUG: invalid loop\n");
-			m_PlayMode = CMixerVoice::PLAYMODE_NORMAL;
+			m_PlayMode = CVoice::PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_NumSamples)
@@ -63,9 +63,9 @@ void CModule::CSample::Prepare()
 	// This padding is needed by mixer interpolation
 	m_pData[m_NumSamples] = m_pData[m_NumSamples - 1];
 
-	if (m_PlayMode == CMixerVoice::PLAYMODE_LOOP)
+	if (m_PlayMode == CVoice::PLAYMODE_LOOP)
 		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
-	else if (m_PlayMode == CMixerVoice::PLAYMODE_PINGPONG)
+	else if (m_PlayMode == CVoice::PLAYMODE_PINGPONG)
 		m_pData[m_LoopEnd] = m_pData[m_LoopEnd - 1];
 }
 
