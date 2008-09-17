@@ -61,10 +61,13 @@ namespace NFramework
 		const CBitmapFont&			GetFont(const char *pId)					const;
 		const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
+		const ivec4&				GetSelectionColor()							const	{ return m_SelectionColor; }
 		bool						IsLoaded()									const	{ return m_Loaded; }
 
 	protected:
 		bool						m_Loaded;
+
+		ivec4						m_SelectionColor;
 
 		TArray<SFont>				m_Fonts;
 		CTextureSPtr				m_Texture;

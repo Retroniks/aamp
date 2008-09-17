@@ -46,10 +46,10 @@ namespace NFramework
 		TSignal1<CGuiEvent&> CloseSignal;
 
 	protected:
-		void			OnMouseLeave();
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseMove(const NInputKit::CMouseController &);
 
 		void			CreateDrawBuffer();
 

@@ -143,7 +143,7 @@ bool NFramework::CGuiTextBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiTextBox::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool NFramework::CGuiTextBox::OnMouseMove(const NInputKit::CMouseController &)
 {
 	return true;
 }

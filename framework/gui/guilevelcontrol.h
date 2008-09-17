@@ -34,7 +34,7 @@ namespace NFramework
 	protected:
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseMove(const NInputKit::CMouseController &);
 
 	private:
 		int16			m_MaxValue;

@@ -15,27 +15,46 @@ using namespace NFramework;
 REGISTER_CLASS(CGuiListView);
 
 // ----------------------------------------------------------------
-// Name:		SetSelected
+// Name:		AcquireSelection
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiListViewItem::SetSelected(bool Selected)
+bool NFramework::CGuiListViewItem::AcquireSelection()
 {
-	CGuiElement *pLayer = m_Parent.Lock().Get();
-	Assert(pLayer != 0x0);
-	CGuiListView *pListView = RttiCast<CGuiListView>(pLayer->GetParent().Lock().Get());
-	Assert(pListView!= 0x0);
+	m_Selected = true;
+	return true;
+}
 
-	m_Selected = Selected;
+// ----------------------------------------------------------------
+// Name:		ReleaseSelection
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListViewItem::ReleaseSelection()
+{
+	m_Selected = false;
+}
 
-	if (Selected)
+// ----------------------------------------------------------------
+// Name:		ConfirmSelection
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListViewItem::ConfirmSelection()
+{
+	if (m_Selected)
+	{
+		CGuiElement *pLayer = m_Parent.Lock().Get();
+		Assert(pLayer != 0x0);
+		CGuiListView *pListView = RttiCast<CGuiListView>(pLayer->GetParent().Lock().Get());
+		Assert(pListView!= 0x0);
+
 		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CGuiListViewItem>());
+	}
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiListViewItem::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool NFramework::CGuiListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	// Handle drag and drop
 	if (m_TryDragAndDrop && m_Selected && !m_pSystem->IsDragAndDropping())
@@ -44,7 +63,7 @@ bool NFramework::CGuiListViewItem::OnMouseMove(const ivec2 &MouseDelta, const iv
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
-			ivec2 Offset = MousePosition - GetAbsolutePosition();
+			ivec2 Offset = Mouse.GetCursorPosition() - GetAbsolutePosition();
 			m_pSystem->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
@@ -71,7 +90,28 @@ bool NFramework::CGuiListViewItem::OnMouseDown(const ivec2 &MousePosition, int B
 bool NFramework::CGuiListViewItem::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_TryDragAndDrop = false;
+
+	ConfirmSelection();
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnGotFocus
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListViewItem::OnGotFocus()
+{
+	AcquireSelection();
+}
+
+// ----------------------------------------------------------------
+// Name:		OnLostFocus
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiListViewItem::OnLostFocus()
+{
+	ReleaseSelection();
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -273,7 +313,7 @@ bool NFramework::CGuiListView::OnMouseWheel(const ivec2 &, int Delta)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiListView::OnMouseLeave()
+void CGuiListView::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_ButtonPressed = false;
 }

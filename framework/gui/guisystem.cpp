@@ -131,12 +131,12 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 	{
 		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].Get()))
 		{
-			if (Size > 1)
-			{
-				CGuiElementSPtr Temp = rChildElements[i];
-				rChildElements.InsertLast(Temp);
-				rChildElements.Erase(i);
-			}
+			if (rChildElements[i]->CheckFlag(CGuiElement::FLAG_ALWAYS_ON_BOTTOM))
+				return false;
+
+			CGuiElementSPtr Temp = rChildElements[i];
+			rChildElements.InsertLast(Temp);
+			rChildElements.Erase(i);
 
 			return true;
 		}
@@ -174,8 +174,7 @@ void CGuiSystem::Update(float dt)
 	if (!m_Enabled)
 		return;
 
-	m_MouseDelta.x = m_MouseController.GetMovementX();
-	m_MouseDelta.y = m_MouseController.GetMovementY();
+	m_MouseDelta = m_MouseController.GetMovement();
 
 	if (m_LockedElement.Expired())
 		UpdateAllElements();
@@ -201,7 +200,7 @@ void CGuiSystem::UpdateAllElements()
 	if (PrevHotElement && CurHotElement != m_HotElement && PrevHotElement->IsHot())
 	{
 		PrevHotElement->m_Hot = false;
-		PrevHotElement->OnMouseLeave();
+		PrevHotElement->OnMouseLeave(m_MouseController);
 	}
 
 	if (CurHotElement)
@@ -209,7 +208,7 @@ void CGuiSystem::UpdateAllElements()
 		if (!CurHotElement->IsHot())
 		{
 			CurHotElement->m_Hot = true;
-			CurHotElement->OnMouseEnter();
+			CurHotElement->OnMouseEnter(m_MouseController);
 		}
 
 		// Handle Mouse Input
@@ -224,13 +223,7 @@ void CGuiSystem::UpdateAllElements()
 				if (Event.m_Flags & NInputKit::FLAG_PRESSED)
 				{
 					if (CurHotElement != m_FocusElement)
-					{
-						if (m_FocusElement)
-							m_FocusElement.Lock()->OnLostFocus();
-
-						m_FocusElement = CurHotElement;
-						m_FocusElement.Lock()->OnGotFocus();
-					}
+						SetFocusElement(CurHotElement);
 
 					HandleMouseDown(CurHotElement, Event.m_Key);
 				}
@@ -269,7 +262,7 @@ void CGuiSystem::UpdateLockedElement()
 	if (m_MouseController.HasMoved())
 	{
 		if (m_LockedElement)
-			m_LockedElement.Lock()->OnMouseMove(m_MouseDelta, m_MousePosition);
+			m_LockedElement.Lock()->OnMouseMove(m_MouseController);
 	}
 
 	// Mouse Up
@@ -285,7 +278,7 @@ void CGuiSystem::UpdateLockedElement()
 // ----------------------------------------------------------------
 void NFramework::CGuiSystem::HandleMouseMove(const CGuiElementSPtr &Element)
 {
-	if (Element->OnMouseMove(m_MouseDelta, m_MousePosition) == false)
+	if (Element->OnMouseMove(m_MouseController) == false)
 	{
 		CGuiElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent)
@@ -343,6 +336,7 @@ void NFramework::CGuiSystem::HandleDragAndDrop()
 {
 	if (m_DragAndDrop)
 	{
+		m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 		m_DragAndDrop->Draw(m_pRenderAdapter, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
 
 		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
@@ -353,6 +347,21 @@ void NFramework::CGuiSystem::HandleDragAndDrop()
 			m_DragAndDrop.Reset();
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFocusElement
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSystem::SetFocusElement(const CGuiElementSPtr &Element)
+{
+	if (m_FocusElement)
+		m_FocusElement.Lock()->OnLostFocus();
+
+	m_FocusElement = Element;
+
+	if (m_FocusElement)
+		m_FocusElement.Lock()->OnGotFocus();
 }
 
 // ----------------------------------------------------------------

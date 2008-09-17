@@ -115,8 +115,7 @@ namespace NFramework
 			void			Update(fp32 dt);
 
 			bool			HasMoved()						const	{ return m_MovementX != 0 || m_MovementY != 0; }
-			int				GetMovementX()					const	{ return m_MovementX; }
-			int				GetMovementY()					const	{ return m_MovementY; }
+			ivec2			GetMovement()					const	{ return ivec2(m_MovementX, m_MovementY); }
 			bool			IsButtonDown(int Button)		const;
 			bool			IsButtonPressed(int Button)		const;
 			bool			IsButtonReleased(int Button)	const;

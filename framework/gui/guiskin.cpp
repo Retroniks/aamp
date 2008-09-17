@@ -273,11 +273,10 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 	if (!File.ReadText(Stream, Container))
 		return false;
 
-	CString FontFilename;
 	CString TextureFilename;
 
-	Container.GetValue("Font", FontFilename);
 	Container.GetValue("Texture", TextureFilename);
+	Container.GetValue("SelectionColor", m_SelectionColor);
 
 	// Create skin texture
 	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));

@@ -28,15 +28,16 @@ namespace NFramework
 	public:
 		CGuiListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
 
-		virtual void 	SetSelected(bool Selected);
+		virtual bool	AcquireSelection();
+		virtual void	ReleaseSelection();
+		virtual void 	ConfirmSelection();
 		virtual bool 	TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
 
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseMove(const NInputKit::CMouseController &);
 		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
 		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
-
-		void			OnGotFocus()	{ SetSelected(true); }
-		void			OnLostFocus()	{ SetSelected(false); }
+		void			OnGotFocus();
+		void			OnLostFocus();
 
 	protected:
 		bool			m_Selected;
@@ -73,8 +74,6 @@ namespace NFramework
 		void							AddItem(const CGuiListViewItemSPtr &);
 		void							RemoveItem(int Index);
 
-		void							OnSelect(const CGuiListViewItemSPtr &);
-
 		void							SetSize(const ivec2 &Size);
 		void							SetTileSize(const ivec2 &TileSize);
 		int								GetNumItems()							const	{ return m_Items.GetSize(); }
@@ -82,14 +81,14 @@ namespace NFramework
 		const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
 		TSharedPtr<CGuiScrollBar>		GetScrollBar();
 
+		void							OnSelect(const CGuiListViewItemSPtr &);
 		TSignal1<CGuiSelectEvent&>		SelectSignal;
-		TSignal1<CGuiEvent>				DeselectSignal;
 
 	private:
 		bool							OnMouseDown(const ivec2 &, int);
 		bool							OnMouseUp(const ivec2 &, int);
 		bool							OnMouseWheel(const ivec2 &, int Delta);
-		void							OnMouseLeave();
+		void							OnMouseLeave(const NInputKit::CMouseController &);
 		void							OnChanged();
 
 		ivec2							GetItemPosition(int Index);

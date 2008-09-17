@@ -103,10 +103,10 @@ bool CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiLevelControl::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiLevelControl::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	if (m_ButtonStatus)
-		m_CurValue = Clamp(m_CurValue - MouseDelta.y, 0, m_MaxValue);
+		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);
 
 	return true;
 }

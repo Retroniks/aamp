@@ -48,6 +48,7 @@ namespace NFramework
 
 		void						SetDragAndDrop(const CGuiDragAndDropSPtr &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
 		void						SetMouseCursorImage(const CGuiSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
+		void						SetFocusElement(const CGuiElementSPtr &Element);
 
 		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 		const CGuiElementWPtr&		GetHotElement()											const	{ return m_HotElement; }

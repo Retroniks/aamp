@@ -86,7 +86,7 @@ void CGuiArrowButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseEnter()
+void CGuiArrowButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -94,7 +94,7 @@ void CGuiArrowButton::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseLeave()
+void CGuiArrowButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_ButtonStatus = 0;
 }

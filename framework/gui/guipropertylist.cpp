@@ -154,7 +154,8 @@ namespace NPropertyList
 
 		void OnCheckBoxChange(bool b)
 		{
-			SetSelected(true);
+			AcquireSelection();
+			ConfirmSelection();
 		}
 
 	private:
@@ -193,7 +194,8 @@ namespace NPropertyList
 
 		void OnType(CGuiTypeEvent &Event)
 		{
-			SetSelected(true);
+			AcquireSelection();
+			ConfirmSelection();
 
 			if (Event.GetKey() == NInputKit::KEY_ENTER)
 			{

@@ -244,14 +244,14 @@ bool CGuiHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiHorizontalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
+	m_Value = GetValueFromPoint(Mouse.GetCursorPosition().x - AbsolutePosition.x);
 
 	return true;
 }
@@ -277,7 +277,7 @@ bool CGuiHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::OnMouseEnter()
+void CGuiHorizontalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -285,7 +285,7 @@ void CGuiHorizontalScrollBar::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiHorizontalScrollBar::OnMouseLeave()
+void CGuiHorizontalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -499,14 +499,14 @@ bool CGuiVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiVerticalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	if (m_PressedButton != 5)
 		return true;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
 
-	m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
+	m_Value = GetValueFromPoint(Mouse.GetCursorPosition().y - AbsolutePosition.y);
 	//PostEvent(CGuiSystem::EVENT_CHANGE, m_CurValue);
 
 	return true;
@@ -516,7 +516,7 @@ bool CGuiVerticalScrollBar::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &Mo
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseEnter()
+void CGuiVerticalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -524,7 +524,7 @@ void CGuiVerticalScrollBar::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiVerticalScrollBar::OnMouseLeave()
+void CGuiVerticalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CGuiSystem::FLAG_LOCK_MOUSE_X, false);

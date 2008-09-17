@@ -43,7 +43,7 @@ namespace NFramework
 		void			OnKeyEvent(const NInputKit::CController::SEvent &);
 		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
 		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
+		bool			OnMouseMove(const NInputKit::CMouseController &);
 
 		void			SetText(const CString &Text);
 		void			SetMultiLine(bool b)			{ m_MultiLine = b; }

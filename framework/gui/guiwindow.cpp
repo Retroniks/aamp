@@ -117,7 +117,7 @@ void CGuiWindow::Draw()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::OnMouseLeave()
+void CGuiWindow::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -169,21 +169,23 @@ bool CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiWindow::OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition)
+bool CGuiWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
+	ivec2 MouseMovement = Mouse.GetMovement();
+
 	switch (m_State)
 	{
 		case STATE_DEFAULT:
 			break;
 
 		case STATE_MOVING:
-			m_Position += MouseDelta;
+			m_Position += MouseMovement;
 			break;
 
 		case STATE_RESIZING:
 		{
-			int x = Max(m_Size.x + MouseDelta.x, m_MinSize.x);
-			int y = Max(m_Size.y + MouseDelta.y, m_MinSize.y);
+			int x = Max(m_Size.x + MouseMovement.x, m_MinSize.x);
+			int y = Max(m_Size.y + MouseMovement.y, m_MinSize.y);
 			SetSize(ivec2(x, y));
 			break;
 		}

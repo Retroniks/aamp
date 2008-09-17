@@ -73,9 +73,9 @@ namespace NFramework
 	private:			
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
+		bool			OnMouseMove(const NInputKit::CMouseController &);
+		void			OnMouseEnter(const NInputKit::CMouseController &);
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 
 		int				GetValueFromPoint(int p);
 
@@ -118,9 +118,9 @@ namespace NFramework
 	private:			
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const ivec2 &MouseDelta, const ivec2 &MousePosition);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
+		bool			OnMouseMove(const NInputKit::CMouseController &);
+		void			OnMouseEnter(const NInputKit::CMouseController &);
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 
 		int				GetValueFromPoint(int p);
 

@@ -23,9 +23,10 @@ namespace NFramework
 		virtual void Reset() { }
 		virtual void ResetClipBounds() pure;
 
+		virtual void SetBlankTexture() pure;
 		virtual void SetTexture(const CTextureSPtr &) pure;
-		//virtual void SetSolidColor(const ivec4 &Color) pure;
 		virtual void SetAdditiveColor(const ivec4 &Color) pure;
+		virtual void SetModulationColor(const ivec4  &Color) pure;
 
 		virtual void SetClipBounds(const ivec2 &Min, const ivec2 &Max) pure;
 		virtual void SetTranslation(const ivec2 &Translation) pure;

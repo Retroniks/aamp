@@ -28,6 +28,7 @@ namespace NFramework
 	public:
 
 	private:
+		CTextureSPtr m_Icon;
 		TArray<CGuiTreeViewItemSPtr> m_Items;
 	};
 

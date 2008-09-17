@@ -116,7 +116,7 @@ bool CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseEnter()
+void CGuiButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -124,7 +124,7 @@ void CGuiButton::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseLeave()
+void CGuiButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_ButtonStatus = 0;
 }
@@ -167,7 +167,7 @@ bool CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseEnter()
+void CGuiSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -175,6 +175,6 @@ void CGuiSwitchButton::OnMouseEnter()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseLeave()
+void CGuiSwitchButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 }

@@ -33,8 +33,8 @@ namespace NFramework
 	protected:
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
+		void			OnMouseEnter(const NInputKit::CMouseController &);
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 
 	protected:
 		int				m_ButtonStatus;
@@ -59,8 +59,8 @@ namespace NFramework
 	private:
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
+		void			OnMouseEnter(const NInputKit::CMouseController &);
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 	};
 
 	//
@@ -79,8 +79,8 @@ namespace NFramework
 	private:
 		bool			OnMouseDown(const ivec2 &, int);
 		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter();
-		void			OnMouseLeave();
+		void			OnMouseEnter(const NInputKit::CMouseController &);
+		void			OnMouseLeave(const NInputKit::CMouseController &);
 
 	private:
 		uint8			m_ButtonStatus;
