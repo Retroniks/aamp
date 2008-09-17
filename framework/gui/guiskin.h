@@ -59,6 +59,7 @@ namespace NFramework
 		bool						Load(CInputStream &);
 
 		const CBitmapFont&			GetFont(const char *pId)					const;
+		const CTextureSPtr&			GetBlackTexture()							const;
 		const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 		const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 		const ivec4&				GetSelectionColor()							const	{ return m_SelectionColor; }
@@ -71,6 +72,7 @@ namespace NFramework
 
 		TArray<SFont>				m_Fonts;
 		CTextureSPtr				m_Texture;
+		CTextureSPtr				m_BlackTexture;
 		CPropertyContainer			m_Container;
 	};
 }

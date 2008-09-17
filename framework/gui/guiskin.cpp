@@ -230,18 +230,7 @@ void NFramework::CGuiSkin::CImage::DrawTiled(CGuiRenderAdapter *pRenderAdapter, 
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+//////////////////////////////////////////////////////////////////////////
 
 
 // ----------------------------------------------------------------
@@ -307,6 +296,16 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 		}
 	}
 
+	// Create black texture
+	{
+		int Pixel = 0x00000000;
+		int Data[4] = { Pixel, Pixel, Pixel, Pixel };
+
+		m_BlackTexture.Reset(new CTexture);
+		m_BlackTexture->Create();
+		m_BlackTexture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphics::FORMAT_RGBA8);
+	}
+
 	m_Container = Container.GetContainer("Elements");
 	m_Loaded = true;
 
@@ -329,4 +328,13 @@ const CBitmapFont& NFramework::CGuiSkin::GetFont(const char *pId) const
 
 	static CBitmapFont DummyFont;
 	return DummyFont;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetBlackTexture
+// Description: None
+// ----------------------------------------------------------------
+const CTextureSPtr& NFramework::CGuiSkin::GetBlackTexture() const
+{
+	return m_BlackTexture;
 }
