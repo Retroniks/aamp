@@ -199,7 +199,7 @@ namespace NFramework
 		CIterator Erase(const CIterator &It)
 		{
 			int i = m_Elements.Find(*It.m_pCurrent);
-			m_Elements.Erase(i);
+			m_Elements.EraseAt(i);
 
 			if (m_Elements.IsValidIndex(i))
 				return CIterator(&m_Elements[i], &m_Elements.GetLast());

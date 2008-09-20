@@ -93,11 +93,14 @@ namespace NFramework
 
 		const CString&			GetId()														const	{ return m_Id; }
 		const ivec2&			GetSize()													const	{ return m_Size; }
-		const ivec2&			GetLocalPosition()											const	{ return m_Position; }
 		const CGuiElementWPtr&	GetParent()													const	{ return m_Parent; }
-		ivec2					GetAbsolutePosition()										const;
 		CGuiSystem*				GetSystem()															{ return m_pSystem; }
 		CGuiElementArray&		GetElements() { return m_Elements; }
+
+		const ivec2&			GetRelativePosition()										const	{ return m_Position; }
+		ivec2					GetAbsolutePosition()										const;
+		ivec2					GetAbsolutePosition(const ivec2 &RelativePosition)			const;
+		ivec2					GetRelativePosition(const ivec2 &AbsolutePosition)			const;
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }

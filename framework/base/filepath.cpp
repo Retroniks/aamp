@@ -108,7 +108,7 @@ void NFramework::CFilePath::StripLastDirectory()
 		First++;
 
 		for (int i = First; i <= Last; i++)
-			m_Path.Erase(First);
+			m_Path.EraseAt(First);
 	}
 }
 

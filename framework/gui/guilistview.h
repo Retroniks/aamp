@@ -75,6 +75,7 @@ namespace NFramework
 		void							RemoveItem(int Index);
 
 		void							SetSize(const ivec2 &Size);
+		void							SetTiled(bool Tiled)							{ m_Tiled = Tiled; }
 		void							SetTileSize(const ivec2 &TileSize);
 		int								GetNumItems()							const	{ return m_Items.GetSize(); }
 		const CGuiListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }

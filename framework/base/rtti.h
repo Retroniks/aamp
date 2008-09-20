@@ -8,6 +8,7 @@
 #define FRAMEWORK_RTTI
 
 #include "hash.h"
+#include "shared_ptr.h"
 
 namespace NFramework
 {
@@ -18,7 +19,7 @@ namespace NFramework
 		virtual ~CRtti() { }
 
 		template <typename T>
-		friend bool IsType(const CRtti *pRtti);
+		friend bool RttiIsType(const CRtti *pRtti);
 
 		static int GetTypeId()
 		{
@@ -35,7 +36,7 @@ namespace NFramework
 
 	// Functions
 	template <typename T>
-	bool IsType(const CRtti *pRtti)
+	bool RttiIsType(const CRtti *pRtti)
 	{
 		return pRtti && pRtti->IsType(T::GetTypeId());
 	}
@@ -43,7 +44,7 @@ namespace NFramework
 	template <typename T>
 	T* RttiCast(CRtti *pObj)
 	{
-		if (pObj && IsType<T>(pObj))
+		if (pObj && RttiIsType<T>(pObj))
 			return (T*)pObj;
 
 		return 0x0;
@@ -52,7 +53,7 @@ namespace NFramework
 	template <typename T>
 	const T* RttiCast(const CRtti *pObj)
 	{
-		if (pObj && IsType<T>(pObj))
+		if (pObj && RttiIsType<T>(pObj))
 			return (const T*)pObj;
 
 		return 0x0;

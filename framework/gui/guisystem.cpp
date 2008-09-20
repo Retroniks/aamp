@@ -136,7 +136,7 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 
 			CGuiElementSPtr Temp = rChildElements[i];
 			rChildElements.InsertLast(Temp);
-			rChildElements.Erase(i);
+			rChildElements.EraseAt(i);
 
 			return true;
 		}

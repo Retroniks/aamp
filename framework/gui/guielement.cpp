@@ -93,7 +93,7 @@ void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
 // ----------------------------------------------------------------
 void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
 {
-	m_Elements.EraseElement(Element);
+	m_Elements.Erase(Element);
 }
 
 // ----------------------------------------------------------------
@@ -135,6 +135,24 @@ ivec2 NFramework::CGuiElement::GetAbsolutePosition() const
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
 	else
 		return m_Position + m_Margin;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetAbsolutePosition
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
+{
+	return GetAbsolutePosition() + RelativePosition;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetRelativePosition
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
+{
+	return AbsolutePosition - GetAbsolutePosition();
 }
 
 // ----------------------------------------------------------------

@@ -16,10 +16,15 @@ namespace NFramework
 	class TSignalBase
 	{
 	public:
+		TSignalBase()				{ }
 		virtual ~TSignalBase()		{ m_Connections.DeleteClear(); }
 
 		void Connect(T* Func)		{ m_Connections.InsertLast(Func); }
 		void Disconnect(T* Func)	{ m_Connections.EraseElement(Func); }
+
+	protected:
+		TSignalBase(const TSignalBase &) { }
+		void operator = (const TSignalBase &) { }
 
 	protected:
 		TArray<T*> m_Connections;

@@ -208,14 +208,14 @@ void NFramework::CString::Insert(int Index, int Char)
 }
 
 // ----------------------------------------------------------------
-// Name:		Erase
+// Name:		EraseAt
 // Description: None
 // ----------------------------------------------------------------
-void CString::Erase(int i)
+void CString::EraseAt(int i)
 {
 	Assert(i >= 0 && i < GetLength());
 
-	m_Array.Erase(i);
+	m_Array.EraseAt(i);
 }
 
 // ----------------------------------------------------------------
@@ -298,7 +298,7 @@ const CString& CString::Format(const char *pFormat,...)
 void CString::Trim()
 {
 	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
-		Erase(0);
+		EraseAt(0);
 
 	while (GetLength() > 0 && (GetLast() == ' ' || GetLast() == '\t'))
 		EraseLast();
@@ -381,7 +381,7 @@ bool CString::Replace(const CString &Replace, const CString &With)
 		m_Array.EraseLast();
 
 		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Array.Erase(Pos);
+			m_Array.EraseAt(Pos);
 
 		for (int i = 0; i < With.GetLength(); i++)
 			m_Array.Insert(Pos++, With[i]);
@@ -402,7 +402,7 @@ void CString::RemoveAll(char Char)
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_Array[i] == Char)
-			m_Array.Erase(i--);
+			m_Array.EraseAt(i--);
 }
 
 // ----------------------------------------------------------------

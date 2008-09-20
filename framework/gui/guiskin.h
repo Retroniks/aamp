@@ -58,6 +58,9 @@ namespace NFramework
 
 		bool						Load(CInputStream &);
 
+		void						Draw16x16Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index);
+		void						Draw32x32Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index);
+
 		const CBitmapFont&			GetFont(const char *pId)					const;
 		const CTextureSPtr&			GetBlackTexture()							const;
 		const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
@@ -71,6 +74,7 @@ namespace NFramework
 		ivec4						m_SelectionColor;
 
 		TArray<SFont>				m_Fonts;
+		CTextureSPtr				m_Icons;
 		CTextureSPtr				m_Texture;
 		CTextureSPtr				m_BlackTexture;
 		CPropertyContainer			m_Container;

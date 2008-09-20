@@ -47,7 +47,7 @@ bool NFramework::NAudioKit::DestroyMixer(CMixer *pMixer)
 	if (i > -1)
 	{
 		SafeDelete(g_Mixers[i]);
-		g_Mixers.Erase(i);
+		g_Mixers.EraseAt(i);
 
 		return true;
 	}

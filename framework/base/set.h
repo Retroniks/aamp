@@ -77,7 +77,7 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::TSet<T>::Erase(const T &Elem)
 	{
-		return m_Array.EraseElement(Elem);
+		return m_Array.Erase(Elem);
 	}
 
 	// ----------------------------------------------------------------

@@ -25,10 +25,32 @@ namespace NFramework
 	// Tree view item
 	class CGuiTreeViewItem : public CGuiListViewItem
 	{
+		RTTI_SINGLE_INHERITANCE(CGuiTreeViewItem, CGuiListViewItem);
+
+		friend class CGuiTreeView;
+
 	public:
+		CGuiTreeViewItem(const CString &Text, int IconIndex);
+
+		void				Initialize();
+		void				Draw();
+
+		bool				OnMouseDown(const ivec2 &MousePosition, int Button);
+		void				SetOwner(const TWeakPtr<CGuiTreeView> &Owner) { m_Owner = Owner; }
 
 	private:
-		CTextureSPtr m_Icon;
+		void				RebuildItemList();
+
+	private:
+		bool				m_Expanded;
+
+		int					m_IconIndex;
+		int					m_Indentation;
+
+		CString				m_Text;
+		CGuiSkin::CImage	m_ExpandImage;
+		CGuiSkin::CImage	m_ContractImage;
+		TWeakPtr<CGuiTreeView> m_Owner;
 		TArray<CGuiTreeViewItemSPtr> m_Items;
 	};
 
@@ -45,7 +67,16 @@ namespace NFramework
 
 		void				Initialize();
 		void				SetProperties(const CPropertyContainer &);
-		void				Draw();
+
+		void				AddItem(const CGuiTreeViewItemSPtr &Item);
+		void				AddItem(const CGuiTreeViewItemSPtr &Parent, const CGuiTreeViewItemSPtr &Item);
+		void				RemoveItem(int Index);
+		void				RemoveItem(const CGuiTreeViewItemSPtr &Parent, int Index);
+
+		void				RebuildItemList();
+
+	private:
+		void				RebuildItemList(const CGuiTreeViewItemSPtr &, int Indentation);
 
 	private:
 		CGuiListViewSPtr	m_ListView;

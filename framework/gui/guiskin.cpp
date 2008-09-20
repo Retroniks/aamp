@@ -262,10 +262,17 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 	if (!File.ReadText(Stream, Container))
 		return false;
 
+	CString IconsFilename;
 	CString TextureFilename;
 
+	Container.GetValue("Icons", IconsFilename);
 	Container.GetValue("Texture", TextureFilename);
 	Container.GetValue("SelectionColor", m_SelectionColor);
+
+	// Create icons
+	m_Icons = CResourceFactory::Create<CTexture>(CBufferedFileReader(IconsFilename));
+	m_Icons->SetWrap(CTexture::WRAP_REPEAT);
+	m_Icons->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
 
 	// Create skin texture
 	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
@@ -337,4 +344,17 @@ const CBitmapFont& NFramework::CGuiSkin::GetFont(const char *pId) const
 const CTextureSPtr& NFramework::CGuiSkin::GetBlackTexture() const
 {
 	return m_BlackTexture;
+}
+
+// ----------------------------------------------------------------
+// Name:		Draw16x16Icon
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiSkin::Draw16x16Icon(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index)
+{
+	int u = 16 * Index;
+
+	pRenderAdapter->SetTexture(m_Icons);
+	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, 0, u+16, 16);
+	pRenderAdapter->SetTexture(m_Texture);
 }

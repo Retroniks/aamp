@@ -142,10 +142,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Erase
+		// Name:		EraseAt
 		// Description: None
 		// ----------------------------------------------------------------
-		void Erase(int32 Index)
+		void EraseAt(int32 Index)
 		{
 			Assert(IsValidIndex(Index));
 			Destruct(Index);
@@ -171,15 +171,15 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		EraseElement
+		// Name:		Erase
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseElement(const T &Elem)
+		bool Erase(const T &Elem)
 		{
 			for (int i = 0; i < m_Size; i++)
 				if (m_pData[i] == Elem)
 				{
-					Erase(i);
+					EraseAt(i);
 					return true;
 				}
 
@@ -192,7 +192,7 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		void EraseFirst()
 		{
-			Erase(0);
+			EraseAt(0);
 		}
 
 		// ----------------------------------------------------------------

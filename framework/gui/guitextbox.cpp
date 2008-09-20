@@ -95,11 +95,11 @@ void NFramework::CGuiTextBox::OnKeyEvent(const NInputKit::CController::SEvent &E
 		{
 			case NInputKit::KEY_DELETE:
 				if (m_CursorPosition < m_Text.GetLength())
-					m_Text.Erase(m_CursorPosition);
+					m_Text.EraseAt(m_CursorPosition);
 				break;
 			case NInputKit::KEY_BACKSPACE:
 				if (m_CursorPosition > 0)
-					m_Text.Erase(--m_CursorPosition);
+					m_Text.EraseAt(--m_CursorPosition);
 				break;
 			case NInputKit::KEY_ENTER:
 				break;

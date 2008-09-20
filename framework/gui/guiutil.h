@@ -22,7 +22,7 @@ namespace NFramework
 		#define GUI_CONNECT_SIGNAL(SourceClass, SourceId, Signal, Function) \
 		{ \
 			CGuiElementSPtr Element = m_Container->FindElement(SourceId); \
-			if (IsType<##SourceClass>(Element.Get())) \
+			if (RttiIsType<##SourceClass>(Element.Get())) \
 			{ \
 				##SourceClass *pElement = (##SourceClass*)Element.Get(); \
 				pElement->##Signal.Connect(##Function); \
