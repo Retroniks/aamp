@@ -9,6 +9,7 @@
 
 #include <framework/base/propertycontainer.h>
 #include "guidraganddrop.h"
+#include "guilistview.h"
 #include "guisystem.h"
 #include "guievent.h"
 
@@ -68,6 +69,7 @@ namespace NFramework
 		void				Initialize();
 		void				SetProperties(const CPropertyContainer &);
 
+		void				Clear();
 		void				AddItem(const CGuiTreeViewItemSPtr &Item);
 		void				AddItem(const CGuiTreeViewItemSPtr &Parent, const CGuiTreeViewItemSPtr &Item);
 		void				RemoveItem(int Index);

@@ -205,13 +205,27 @@ void CGuiListView::DrawHierarchy(ivec2 AbsolutePosition)
 	m_ScrollElement->DrawHierarchy(Translation);
 
 	// Draw items
-	ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
-	ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
+	{
+		ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
+		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
-	m_pRenderAdapter->SetTranslation(Translation);
-	m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
-	m_ItemLayer->DrawHierarchy(AbsolutePosition + m_Position);
-	m_pRenderAdapter->ResetClipBounds();
+		m_pRenderAdapter->SetTranslation(Translation);
+		m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+
+		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
+		Translation += ItemLayerPosition;
+
+		// Find out first and last visible item to draw
+		int FirstItem = m_NumHorizontalItems * (-ItemLayerPosition.y / m_TileSize.y);
+		int LastItem = FirstItem + m_NumHorizontalItems * (1 + m_DisplayArea.w / m_TileSize.y);
+
+		LastItem = Min(LastItem, m_Items.GetSize());
+
+		for (int i = FirstItem; i < LastItem; i++)
+			m_Items[i]->DrawHierarchy(Translation);
+
+		m_pRenderAdapter->ResetClipBounds();
+	}
 }
 
 // ----------------------------------------------------------------

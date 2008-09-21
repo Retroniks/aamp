@@ -106,26 +106,6 @@ void NFramework::CGuiElement::RemoveAllElements()
 }
 
 // ----------------------------------------------------------------
-// Name:		FindElement
-// Description: None
-// ----------------------------------------------------------------
-NFramework::CGuiElementSPtr NFramework::CGuiElement::FindElement(const CString &Id)
-{
-	for (int i = 0; i < m_Elements.GetSize(); i++)
-	{
-		if (m_Elements[i]->GetId() == Id)	
-			return m_Elements[i];
-
-		CGuiElementSPtr Element = m_Elements[i]->FindElement(Id);
-
-		if (Element)
-			return Element;
-	}
-
-	return CGuiElementSPtr();
-}
-
-// ----------------------------------------------------------------
 // Name:		GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------

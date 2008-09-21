@@ -82,7 +82,6 @@ namespace NFramework
 		bool			Create(CInputStream &, bool GenMipmaps = false);
 		bool			Create(const CImage &Image, bool GenMipmaps = false);
 		bool			Create(const class CString &Filename, bool GenMipmaps = false);
-		bool			CreateDepthCopy(int Width, int Height, NGraphics::EDepthFormat Format);
 		void			Destroy();
 
 		void			SetWrap(int);

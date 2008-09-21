@@ -21,12 +21,9 @@ namespace NFramework
 		// Macros
 		#define GUI_CONNECT_SIGNAL(SourceClass, SourceId, Signal, Function) \
 		{ \
-			CGuiElementSPtr Element = m_Container->FindElement(SourceId); \
-			if (RttiIsType<##SourceClass>(Element.Get())) \
-			{ \
-				##SourceClass *pElement = (##SourceClass*)Element.Get(); \
-				pElement->##Signal.Connect(##Function); \
-			} \
+			TSharedPtr<##SourceClass> Element = m_Container->FindElement<##SourceClass>(SourceId); \
+			if (Element) \
+				Element->##Signal.Connect(##Function); \
 		}
 
 		#define GUI_MEMBER_FUNCTION0(MemberFn) new TMemberFunction0<ThisClass>(this, &ThisClass::##MemberFn)

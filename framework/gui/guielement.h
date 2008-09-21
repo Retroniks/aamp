@@ -80,7 +80,6 @@ namespace NFramework
 		void					AddElement(const CGuiElementSPtr &Element);
 		void					RemoveElement(const CGuiElementSPtr &);
 		void					RemoveAllElements();
-		CGuiElementSPtr			FindElement(const CString &Id);
 		bool					IsTopElement() const;
 
 		void					SetId(const CString &Id)											{ m_Id = Id; }
@@ -104,6 +103,9 @@ namespace NFramework
 
 		bool					IsHot()														const	{ return m_Hot; }
 		bool					IsVisible()													const	{ return m_Visible; }
+
+		template <typename T>
+		TSharedPtr<T>			FindElement(const CString &Id);
 
 	public:
 		TSignal1<CFocusEvent&>	FocusChangedSignal;
@@ -131,6 +133,27 @@ namespace NFramework
 		CGuiSystem*				m_pSystem;
 		CGuiRenderAdapter*		m_pRenderAdapter;
 	};
+
+	// ----------------------------------------------------------------
+	// Name:		FindElement
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	TSharedPtr<T> NFramework::CGuiElement::FindElement(const CString &Id)
+	{
+		for (int i = 0; i < m_Elements.GetSize(); i++)
+		{
+			if (m_Elements[i]->GetId() == Id && RttiIsType<T>(m_Elements[i].Get()))
+				return m_Elements[i].StaticCast<T>();
+
+			TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);
+
+			if (Element)
+				return Element;
+		}
+
+		return TSharedPtr<T>();
+	}
 }
 
 #endif

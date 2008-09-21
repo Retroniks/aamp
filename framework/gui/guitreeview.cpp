@@ -55,12 +55,12 @@ void NFramework::CGuiTreeViewItem::Draw()
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_Expanded)
-			m_ContractImage.Draw(m_pRenderAdapter, ivec2(x, 3));
+			m_ContractImage.Draw(m_pRenderAdapter, ivec2(x, 4));
 		else
-			m_ExpandImage.Draw(m_pRenderAdapter, ivec2(x, 3));
+			m_ExpandImage.Draw(m_pRenderAdapter, ivec2(x, 4));
 	}
 
-	x += m_ExpandImage.GetWidth() + 4;
+	x += m_ExpandImage.GetWidth() + 2;
 
 	if (m_Selected)
 	{
@@ -148,6 +148,15 @@ void NFramework::CGuiTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTiled(false);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
+}
+
+// ----------------------------------------------------------------
+// Name:		Clear
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CGuiTreeView::Clear()
+{
+	m_ListView->Clear();
 }
 
 // ----------------------------------------------------------------
