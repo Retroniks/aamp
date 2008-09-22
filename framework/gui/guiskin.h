@@ -58,8 +58,8 @@ namespace NFramework
 
 		bool						Load(CInputStream &);
 
-		void						Draw16x16Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index);
-		void						Draw32x32Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index);
+		void						Draw16x16Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index) const;
+		void						Draw32x32Icon(CGuiRenderAdapter *, const ivec2 &Position, int Index) const;
 
 		const CBitmapFont&			GetFont(const char *pId)					const;
 		const CTextureSPtr&			GetBlackTexture()							const;

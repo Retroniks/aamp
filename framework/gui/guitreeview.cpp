@@ -11,8 +11,6 @@ using namespace NFramework;
 
 REGISTER_CLASS(CGuiTreeView);
 
-const int INDENTATION_PIXEL_SIZE = 16;
-
 // ----------------------------------------------------------------
 // Name:		CGuiTreeViewItem
 // Description: None
@@ -50,30 +48,34 @@ void NFramework::CGuiTreeViewItem::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
-	int x = m_Indentation * INDENTATION_PIXEL_SIZE;
+	ivec2 Position = ivec2(m_Indentation, 4);
 
+	// Draw +/-
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_Expanded)
-			m_ContractImage.Draw(m_pRenderAdapter, ivec2(x, 4));
+			m_ContractImage.Draw(m_pRenderAdapter, Position);
 		else
-			m_ExpandImage.Draw(m_pRenderAdapter, ivec2(x, 4));
+			m_ExpandImage.Draw(m_pRenderAdapter, Position);
 	}
 
-	x += m_ExpandImage.GetWidth() + 2;
+	// Draw icon
+	Position = GetIconOffset();
 
 	if (m_Selected)
 	{
 		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
 		m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetSelectionColor());
-		m_pRenderAdapter->DrawRect(x, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
+		m_pRenderAdapter->DrawRect(Position.x, Position.y, m_Size.x, m_Size.y, 0, 0, 0, 0);
 		m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
 	}
 
-	m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x, 0), m_IconIndex);
-	x += 18;
+	m_pSkin->Draw16x16Icon(m_pRenderAdapter, Position, m_IconIndex);
 
-	m_pRenderAdapter->DrawText(Font, ivec2(x, 3), m_Text);
+	// Draw text
+	Position = GetTextOffset();
+
+	m_pRenderAdapter->DrawText(Font, Position, m_Text);
 	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 }
 
@@ -83,7 +85,9 @@ void NFramework::CGuiTreeViewItem::Draw()
 // ----------------------------------------------------------------
 bool NFramework::CGuiTreeViewItem::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	int x = m_Indentation * INDENTATION_PIXEL_SIZE;
+	CGuiListViewItem::OnMouseDown(MousePosition, Button);
+
+	int x = m_Indentation;
 	ivec2 p = GetRelativePosition(MousePosition);
 
 	if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
@@ -105,6 +109,24 @@ void NFramework::CGuiTreeViewItem::RebuildItemList()
 
 	if (Owner)
 		Owner->RebuildItemList();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetIconOffset
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiTreeViewItem::GetIconOffset() const
+{
+	return ivec2(m_Indentation + m_ExpandImage.GetWidth() + 2, 0);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTextOffset
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::CGuiTreeViewItem::GetTextOffset() const
+{
+	return ivec2(GetIconOffset().x + 18, 3);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -221,7 +243,7 @@ void NFramework::CGuiTreeView::RebuildItemList()
 // ----------------------------------------------------------------
 void NFramework::CGuiTreeView::RebuildItemList(const CGuiTreeViewItemSPtr &Item, int Indentation)
 {
-	Item->m_Indentation = Indentation;
+	Item->m_Indentation = Indentation * 16;
 	m_ListView->AddItem(Item.StaticCast<CGuiListViewItem>());
 
 	if (Item->m_Expanded)

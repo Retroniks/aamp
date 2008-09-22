@@ -417,15 +417,6 @@ ivec2 NFramework::CGuiListView::GetItemPosition(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetItemAbsolutePosition
-// Description: None
-// ----------------------------------------------------------------
-ivec2 NFramework::CGuiListView::GetItemAbsolutePosition(int Index)
-{
-	return GetAbsolutePosition() + GetItemPosition(Index);
-}
-
-// ----------------------------------------------------------------
 // Name:		OnSelect
 // Description: None
 // ----------------------------------------------------------------

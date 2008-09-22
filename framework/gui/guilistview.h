@@ -93,7 +93,6 @@ namespace NFramework
 		void							OnChanged();
 
 		ivec2							GetItemPosition(int Index);
-		ivec2							GetItemAbsolutePosition(int Index);
 
 	private:
 		bool							m_Tiled;

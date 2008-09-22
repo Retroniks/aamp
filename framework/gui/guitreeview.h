@@ -39,6 +39,11 @@ namespace NFramework
 		bool				OnMouseDown(const ivec2 &MousePosition, int Button);
 		void				SetOwner(const TWeakPtr<CGuiTreeView> &Owner) { m_Owner = Owner; }
 
+		bool				IsExpanded()	const	{ return m_Expanded; }
+		const CString&		GetText()		const	{ return m_Text; }
+		ivec2				GetIconOffset()	const;
+		ivec2				GetTextOffset()	const;
+
 	private:
 		void				RebuildItemList();
 

@@ -350,7 +350,7 @@ const CTextureSPtr& NFramework::CGuiSkin::GetBlackTexture() const
 // Name:		Draw16x16Icon
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::Draw16x16Icon(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index)
+void NFramework::CGuiSkin::Draw16x16Icon(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
 {
 	int u = 16 * Index;
 
