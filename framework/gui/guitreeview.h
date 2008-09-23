@@ -15,80 +15,83 @@
 
 namespace NFramework
 {
-	class CGuiSkin;
-	class CGuiScrollBar;
-	class CGuiTreeViewItem;
-	class CGuiRenderAdapter;
-	class CGuiVerticalScrollBar;
-
-	typedef TSharedPtr<CGuiTreeViewItem> CGuiTreeViewItemSPtr;
-
-	// Tree view item
-	class CGuiTreeViewItem : public CGuiListViewItem
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiTreeViewItem, CGuiListViewItem);
+		class CSkin;
+		class CScrollBar;
+		class CTreeViewItem;
+		class CRenderAdapter;
+		class CVerticalScrollBar;
 
-		friend class CGuiTreeView;
+		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSPtr;
 
-	public:
-		CGuiTreeViewItem(const CString &Text, int IconIndex);
+		// Tree view item
+		class CTreeViewItem : public CListViewItem
+		{
+			RTTI_SINGLE_INHERITANCE(CTreeViewItem, CListViewItem);
 
-		void				Initialize();
-		void				Draw();
+			friend class CTreeView;
 
-		bool				OnMouseDown(const ivec2 &MousePosition, int Button);
-		void				SetOwner(const TWeakPtr<CGuiTreeView> &Owner) { m_Owner = Owner; }
+		public:
+			CTreeViewItem(const CString &Text, int IconIndex);
 
-		bool				IsExpanded()	const	{ return m_Expanded; }
-		const CString&		GetText()		const	{ return m_Text; }
-		ivec2				GetIconOffset()	const;
-		ivec2				GetTextOffset()	const;
+			void				Initialize();
+			void				Draw();
 
-	private:
-		void				RebuildItemList();
+			bool				OnMouseDown(const ivec2 &MousePosition, int Button);
+			void				SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
 
-	private:
-		bool				m_Expanded;
+			bool				IsExpanded()	const	{ return m_Expanded; }
+			const CString&		GetText()		const	{ return m_Text; }
+			ivec2				GetIconOffset()	const;
+			ivec2				GetTextOffset()	const;
 
-		int					m_IconIndex;
-		int					m_Indentation;
+		private:
+			void				RebuildItemList();
 
-		CString				m_Text;
-		CGuiSkin::CImage	m_ExpandImage;
-		CGuiSkin::CImage	m_ContractImage;
-		TWeakPtr<CGuiTreeView> m_Owner;
-		TArray<CGuiTreeViewItemSPtr> m_Items;
-	};
+		private:
+			bool				m_Expanded;
 
-	// Tree View
-	class CGuiTreeView : public CGuiElement
-	{
-		typedef TSharedPtr<CGuiListView> CGuiListViewSPtr;
+			int					m_IconIndex;
+			int					m_Indentation;
 
-		RTTI_SINGLE_INHERITANCE(CGuiTreeView, CGuiElement);
+			CString				m_Text;
+			CSkin::CImage		m_ExpandImage;
+			CSkin::CImage		m_ContractImage;
+			TWeakPtr<CTreeView> m_Owner;
+			TArray<CTreeViewItemSPtr> m_Items;
+		};
 
-	public:
-		CGuiTreeView();
-		~CGuiTreeView();
+		// Tree View
+		class CTreeView : public CElement
+		{
+			typedef TSharedPtr<CListView> CListViewSPtr;
 
-		void				Initialize();
-		void				SetProperties(const CPropertyContainer &);
+			RTTI_SINGLE_INHERITANCE(CTreeView, CElement);
 
-		void				Clear();
-		void				AddItem(const CGuiTreeViewItemSPtr &Item);
-		void				AddItem(const CGuiTreeViewItemSPtr &Parent, const CGuiTreeViewItemSPtr &Item);
-		void				RemoveItem(int Index);
-		void				RemoveItem(const CGuiTreeViewItemSPtr &Parent, int Index);
+		public:
+			CTreeView();
+			~CTreeView();
 
-		void				RebuildItemList();
+			void				Initialize();
+			void				SetProperties(const CPropertyContainer &);
 
-	private:
-		void				RebuildItemList(const CGuiTreeViewItemSPtr &, int Indentation);
+			void				Clear();
+			void				AddItem(const CTreeViewItemSPtr &Item);
+			void				AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr &Item);
+			void				RemoveItem(int Index);
+			void				RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
 
-	private:
-		CGuiListViewSPtr	m_ListView;
-		TArray<CGuiTreeViewItemSPtr> m_Items;
-	};
+			void				RebuildItemList();
+
+		private:
+			void				RebuildItemList(const CTreeViewItemSPtr &, int Indentation);
+
+		private:
+			CListViewSPtr		m_ListView;
+			TArray<CTreeViewItemSPtr> m_Items;
+		};
+	}
 }
 
 #endif

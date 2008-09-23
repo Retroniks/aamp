@@ -8,14 +8,15 @@
 #include "guilabel.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiLabel);
+REGISTER_CLASS(CLabel);
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLabel::Draw()
+void CLabel::Draw()
 {
 	//m_pSkin->GetFont("Regular").Print(m_Position.x, m_Position.y, m_pText);
 }

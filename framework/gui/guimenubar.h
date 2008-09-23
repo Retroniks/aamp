@@ -14,19 +14,22 @@ namespace NFramework
 {
 	class CString;
 
-	// Frame
-	class CGuiMenuBar : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiMenuBar, CGuiElement);
+		// Frame
+		class CMenuBar : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CMenuBar, CElement);
 
-	public:
-		void Initialize();
-		void SetProperties(const CPropertyContainer &);
-		void Draw();
+		public:
+			void Initialize();
+			void SetProperties(const CPropertyContainer &);
+			void Draw();
 
-	private:
-		CGuiSkin::CImage m_Image;
-	};
+		private:
+			CSkin::CImage m_Image;
+		};
+	}
 }
 
 #endif

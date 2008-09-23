@@ -13,17 +13,20 @@
 
 namespace NFramework
 {
-	class CGuiSkin;
-	class CGuiRenderAdapter;
-
-	// Drag and drop
-	class CGuiDragAndDrop : public CRtti
+	namespace NGui
 	{
-	public:
-		virtual void Draw(CGuiRenderAdapter *, const CGuiSkin *, const ivec2 &Position) pure;
-	};
+		class CSkin;
+		class CRenderAdapter;
 
-	typedef TSharedPtr<CGuiDragAndDrop> CGuiDragAndDropSPtr;
+		// Drag and drop
+		class CDragAndDrop : public CRtti
+		{
+		public:
+			virtual void Draw(CRenderAdapter *, const CSkin *, const ivec2 &Position) pure;
+		};
+
+		typedef TSharedPtr<CDragAndDrop> CDragAndDropSPtr;
+	}
 }
 
 #endif

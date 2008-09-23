@@ -14,14 +14,17 @@ namespace NFramework
 {
 	class CString;
 
-	// Frame
-	class CGuiElementContainer : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiElementContainer, CGuiElement);
+		// Frame
+		class CElementContainer : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CElementContainer, CElement);
 
-	public:
-		bool IsPointInside(const ivec2 &p) const;
-	};
+		public:
+			bool IsPointInside(const ivec2 &p) const;
+		};
+	} 
 }
 
 #endif

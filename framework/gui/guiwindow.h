@@ -12,63 +12,66 @@
 
 namespace NFramework
 {
-	class CGuiEvent;
-
-	//
-	// Window
-	//
-	class CGuiWindow : public CGuiElement
+	namespace NGui
 	{
-		enum EState
+		class CGuiEvent;
+
+		//
+		// Window
+		//
+		class CWindow : public CElement
 		{
-			STATE_DEFAULT,
-			STATE_MOVING,
-			STATE_RESIZING
+			enum EState
+			{
+				STATE_DEFAULT,
+				STATE_MOVING,
+				STATE_RESIZING
+			};
+
+			RTTI_SINGLE_INHERITANCE(CWindow, CElement);
+
+		public:
+			CWindow();
+			virtual ~CWindow() { }
+
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
+
+			void			Close();
+
+			void			SetSize(const ivec2 &);
+			void			SetMovable(bool b) { m_Movable = b; }
+			void			SetResizable(bool b) { m_Movable = b; }
+			int				GetDrawBuffer() const { return m_DrawBuffer; }
+
+			TSignal1<CGuiEvent&> CloseSignal;
+
+		protected:
+			void			OnMouseLeave(const NInputKit::CMouseController &);
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseMove(const NInputKit::CMouseController &);
+
+			void			CreateDrawBuffer();
+
+		private:
+			bool			m_Movable;
+			bool			m_Resizable;
+			bool			m_Visible;
+
+			int				m_DrawBuffer;
+
+			EState			m_State;
+			ivec2			m_MinSize;
+			ivec2			m_CaptionOffset;
+			CString			m_Caption;
+
+			CSkin::CImage m_FormImage;
+			CSkin::CImage m_TitleBarImage;
+			CSkin::CImage m_TitleBarActiveImage;
 		};
-
-		RTTI_SINGLE_INHERITANCE(CGuiWindow, CGuiElement);
-
-	public:
-		CGuiWindow();
-		virtual ~CGuiWindow() { }
-
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
-
-		void			Close();
-
-		void			SetSize(const ivec2 &);
-		void			SetMovable(bool b) { m_Movable = b; }
-		void			SetResizable(bool b) { m_Movable = b; }
-		int				GetDrawBuffer() const { return m_DrawBuffer; }
-
-		TSignal1<CGuiEvent&> CloseSignal;
-
-	protected:
-		void			OnMouseLeave(const NInputKit::CMouseController &);
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const NInputKit::CMouseController &);
-
-		void			CreateDrawBuffer();
-
-	private:
-		bool			m_Movable;
-		bool			m_Resizable;
-		bool			m_Visible;
-
-		int				m_DrawBuffer;
-
-		EState			m_State;
-		ivec2			m_MinSize;
-		ivec2			m_CaptionOffset;
-		CString			m_Caption;
-
-		CGuiSkin::CImage m_FormImage;
-		CGuiSkin::CImage m_TitleBarImage;
-		CGuiSkin::CImage m_TitleBarActiveImage;
-	};
+	}
 }
 
 #endif

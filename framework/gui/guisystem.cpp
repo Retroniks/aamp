@@ -12,6 +12,7 @@
 #include "guiskin.h"
 
 using namespace NFramework;
+using namespace NGui;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -40,7 +41,7 @@ CGuiSystem::~CGuiSystem()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
+bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
 {
 	if (!pSkin->IsLoaded())
 		return false;
@@ -49,7 +50,7 @@ bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, 
 	m_pRenderAdapter = pRenderAdapter;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
-	m_RootElement.Reset(new CGuiElement);
+	m_RootElement.Reset(new CElement);
 	m_RootElement->Initialize();
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
@@ -70,7 +71,7 @@ bool CGuiSystem::Initialize(CGuiSkin *pSkin, CGuiRenderAdapter *pRenderAdapter, 
 // Name:		Enable
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::Enable()
+void CGuiSystem::Enable()
 {
 	if (!m_Enabled)
 	{
@@ -84,7 +85,7 @@ void NFramework::CGuiSystem::Enable()
 // Name:		Disable
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::Disable()
+void CGuiSystem::Disable()
 {
 	if (m_Enabled)
 	{
@@ -98,7 +99,7 @@ void NFramework::CGuiSystem::Disable()
 // Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSystem::AddElement(const CGuiElementSPtr &Element)
+void CGuiSystem::AddElement(const CElementSPtr &Element)
 {
 	m_RootElement->AddElement(Element);
 }
@@ -107,7 +108,7 @@ void CGuiSystem::AddElement(const CGuiElementSPtr &Element)
 // Name:		RemoveElement
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::RemoveElement(const CGuiElementSPtr &Element)
+void CGuiSystem::RemoveElement(const CElementSPtr &Element)
 {
 	m_RootElement->RemoveElement(Element);
 }
@@ -116,25 +117,25 @@ void NFramework::CGuiSystem::RemoveElement(const CGuiElementSPtr &Element)
 // Name:		MakeElementOnTop
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CGuiElement *pRootElement)
+bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootElement)
 {
-	if (Element->CheckFlag(CGuiElement::FLAG_ALWAYS_ON_BOTTOM))
+	if (Element->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
 		pRootElement = m_RootElement.Get();
 
-	TArray<CGuiElementSPtr>& rChildElements = pRootElement->GetElements();
+	TArray<CElementSPtr>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)
 	{
 		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].Get()))
 		{
-			if (rChildElements[i]->CheckFlag(CGuiElement::FLAG_ALWAYS_ON_BOTTOM))
+			if (rChildElements[i]->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
 				return false;
 
-			CGuiElementSPtr Temp = rChildElements[i];
+			CElementSPtr Temp = rChildElements[i];
 			rChildElements.InsertLast(Temp);
 			rChildElements.EraseAt(i);
 
@@ -149,7 +150,7 @@ bool NFramework::CGuiSystem::MakeElementOnTop(const CGuiElementSPtr &Element, CG
 // Name:		LockElement
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSystem::LockElement(const CGuiElementSPtr &Element)
+void CGuiSystem::LockElement(const CElementSPtr &Element)
 {
 	m_LockedElement = Element;
 }
@@ -169,7 +170,7 @@ void CGuiSystem::UnlockElement()
 // ----------------------------------------------------------------
 void CGuiSystem::Update(float dt)
 {
-	//CScopeTimer t("CGuiSystem");
+	//CScopeTimer t("CSystem");
 
 	if (!m_Enabled)
 		return;
@@ -194,8 +195,8 @@ void CGuiSystem::Update(float dt)
 // ----------------------------------------------------------------
 void CGuiSystem::UpdateAllElements()
 {
-	CGuiElementSPtr CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
-	CGuiElementSPtr PrevHotElement = m_HotElement.Lock();
+	CElementSPtr CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
+	CElementSPtr PrevHotElement = m_HotElement.Lock();
 
 	if (PrevHotElement && CurHotElement != m_HotElement && PrevHotElement->IsHot())
 	{
@@ -276,11 +277,11 @@ void CGuiSystem::UpdateLockedElement()
 // Name:		HandleMouseMove
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::HandleMouseMove(const CGuiElementSPtr &Element)
+void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 {
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
-		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseMove(Parent);
 	}
@@ -290,11 +291,11 @@ void NFramework::CGuiSystem::HandleMouseMove(const CGuiElementSPtr &Element)
 // Name:		HandleMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::HandleMouseDown(const CGuiElementSPtr &Element, int Button)
+void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 {
 	if (Element->OnMouseDown(m_MousePosition, Button) == false)
 	{
-		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseDown(Parent, Button);
 	}
@@ -304,11 +305,11 @@ void NFramework::CGuiSystem::HandleMouseDown(const CGuiElementSPtr &Element, int
 // Name:		HandleMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::HandleMouseUp(const CGuiElementSPtr &Element, int Button)
+void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
 {
 	if (Element->OnMouseUp(m_MousePosition, Button) == false)
 	{
-		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseUp(Parent, Button);
 	}
@@ -318,11 +319,11 @@ void NFramework::CGuiSystem::HandleMouseUp(const CGuiElementSPtr &Element, int B
 // Name:		HandleMouseWheel
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::HandleMouseWheel(const CGuiElementSPtr &Element, int Value)
+void CGuiSystem::HandleMouseWheel(const CElementSPtr &Element, int Value)
 {
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
-		CGuiElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent)
 			HandleMouseWheel(Parent, Value);
 	}
@@ -332,7 +333,7 @@ void NFramework::CGuiSystem::HandleMouseWheel(const CGuiElementSPtr &Element, in
 // Name:		HandleDragAndDrop
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::HandleDragAndDrop()
+void CGuiSystem::HandleDragAndDrop()
 {
 	if (m_DragAndDrop)
 	{
@@ -353,7 +354,7 @@ void NFramework::CGuiSystem::HandleDragAndDrop()
 // Name:		SetFocusElement
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSystem::SetFocusElement(const CGuiElementSPtr &Element)
+void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
 {
 	if (m_FocusElement)
 		m_FocusElement.Lock()->OnLostFocus();
@@ -387,7 +388,7 @@ void CGuiSystem::Draw()
 // Name:		IsPointInside
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiElement::IsPointInside(const ivec2 &p) const
+bool CElement::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;

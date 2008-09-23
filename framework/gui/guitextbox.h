@@ -13,55 +13,58 @@
 
 namespace NFramework
 {
-	class CGuiTypeEvent : public CGuiEvent
+	namespace NGui
 	{
-	public:
-		CGuiTypeEvent(CGuiElementSPtr Source, int Key, char Char) : CGuiEvent(Source), m_Key(Key), m_Char(Char) { }
+		class CTypeEvent : public CGuiEvent
+		{
+		public:
+			CTypeEvent(CElementSPtr Source, int Key, char Char) : CGuiEvent(Source), m_Key(Key), m_Char(Char) { }
 
-		int GetKey() const { return m_Key; }
-		char GetChar() const { return m_Char; }
+			int GetKey() const { return m_Key; }
+			char GetChar() const { return m_Char; }
 
-	private:
-		int m_Key;
-		char m_Char;
-	};
+		private:
+			int m_Key;
+			char m_Char;
+		};
 
-	//
-	// Text Box
-	//
-	class CGuiTextBox : public CGuiElement
-	{
-		RTTI_SINGLE_INHERITANCE(CGuiTextBox, CGuiElement);
+		//
+		// Text Box
+		//
+		class CTextBox : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CTextBox, CElement);
 
-	public:
-		CGuiTextBox();
+		public:
+			CTextBox();
 
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
 
-		void			OnKeyEvent(const NInputKit::CController::SEvent &);
-		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
-		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
-		bool			OnMouseMove(const NInputKit::CMouseController &);
+			void			OnKeyEvent(const NInputKit::CController::SEvent &);
+			bool			OnMouseDown(const ivec2 &MousePosition, int Button);
+			bool			OnMouseUp(const ivec2 &MousePosition, int Button);
+			bool			OnMouseMove(const NInputKit::CMouseController &);
 
-		void			SetText(const CString &Text);
-		void			SetMultiLine(bool b)			{ m_MultiLine = b; }
-		void			SetEmbeddedMode(bool b)			{ m_EmbeddedMode = b; }
-		const CString&	GetText()				const	{ return m_Text; }
+			void			SetText(const CString &Text);
+			void			SetMultiLine(bool b)			{ m_MultiLine = b; }
+			void			SetEmbeddedMode(bool b)			{ m_EmbeddedMode = b; }
+			const CString&	GetText()				const	{ return m_Text; }
 
-		TSignal1<CGuiTypeEvent&> TypeSignal;
+			TSignal1<CTypeEvent&> TypeSignal;
 
-	private:
-		bool			m_MultiLine;
-		bool			m_EmbeddedMode;
+		private:
+			bool			m_MultiLine;
+			bool			m_EmbeddedMode;
 
-		int				m_CursorPosition;
-		float			m_BlinkTimer;
+			int				m_CursorPosition;
+			float			m_BlinkTimer;
 
-		CString			m_Text;
-		CGuiSkin::CImage m_Image;
-	};
+			CString			m_Text;
+			CSkin::CImage m_Image;
+		};
+	}
 }
 
 #endif

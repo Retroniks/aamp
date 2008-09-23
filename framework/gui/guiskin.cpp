@@ -13,12 +13,13 @@
 #include "guiskin.h"
 
 using namespace NFramework;
+using namespace NGui;
 
 // ----------------------------------------------------------------
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CImage::CImage() : m_Valid(false)
+CSkin::CImage::CImage() : m_Valid(false)
 {
 }
 
@@ -26,7 +27,7 @@ NFramework::CGuiSkin::CImage::CImage() : m_Valid(false)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
+CSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -38,7 +39,7 @@ NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_Valid(true)
+CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_Valid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -51,7 +52,7 @@ NFramework::CGuiSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, int x, int y) const
+void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, int x, int y) const
 {
 	Draw(pRenderAdapter, ivec2(x, y));
 }
@@ -60,7 +61,7 @@ void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, int x
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position) const
+void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position) const
 {
 	if (!m_Valid)
 		return;
@@ -75,7 +76,7 @@ void NFramework::CGuiSkin::CImage::Draw(CGuiRenderAdapter *pRenderAdapter, const
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter, int x, int y, int w) const
+void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, int x, int y, int w) const
 {
 	DrawTiledH(pRenderAdapter, ivec2(x, y), w);
 }
@@ -84,7 +85,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter,
 // Name:		DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int w) const
+void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int w) const
 {
 	if (!m_Valid)
 		return;
@@ -120,7 +121,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledH(CGuiRenderAdapter *pRenderAdapter,
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter, int x, int y, int h) const
+void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, int x, int y, int h) const
 {
 	DrawTiledV(pRenderAdapter, ivec2(x, y), h);
 }
@@ -129,7 +130,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter,
 // Name:		DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int h) const
+void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int h) const
 {
 	if (!m_Valid)
 		return;
@@ -165,7 +166,7 @@ void NFramework::CGuiSkin::CImage::DrawTiledV(CGuiRenderAdapter *pRenderAdapter,
 // Name:		DrawTiled
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::CImage::DrawTiled(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size) const
+void CSkin::CImage::DrawTiled(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size) const
 {
 	if (!m_Valid)
 		return;
@@ -237,7 +238,7 @@ void NFramework::CGuiSkin::CImage::DrawTiled(CGuiRenderAdapter *pRenderAdapter, 
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::CGuiSkin()
+CSkin::CSkin()
 {
 	m_Loaded = false;
 }
@@ -246,7 +247,7 @@ NFramework::CGuiSkin::CGuiSkin()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiSkin::~CGuiSkin()
+CSkin::~CSkin()
 {
 }
 
@@ -254,7 +255,7 @@ NFramework::CGuiSkin::~CGuiSkin()
 // Name:		Load
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiSkin::Load(CInputStream &Stream)
+bool CSkin::Load(CInputStream &Stream)
 {
 	CPropertyFile File;
 	CPropertyContainer Container;
@@ -323,7 +324,7 @@ bool NFramework::CGuiSkin::Load(CInputStream &Stream)
 // Name:		GetFont
 // Description: None
 // ----------------------------------------------------------------
-const CBitmapFont& NFramework::CGuiSkin::GetFont(const char *pId) const
+const CBitmapFont& CSkin::GetFont(const char *pId) const
 {
 	int Id = GetHash(pId);
 
@@ -341,7 +342,7 @@ const CBitmapFont& NFramework::CGuiSkin::GetFont(const char *pId) const
 // Name:		GetBlackTexture
 // Description: None
 // ----------------------------------------------------------------
-const CTextureSPtr& NFramework::CGuiSkin::GetBlackTexture() const
+const CTextureSPtr& CSkin::GetBlackTexture() const
 {
 	return m_BlackTexture;
 }
@@ -350,7 +351,7 @@ const CTextureSPtr& NFramework::CGuiSkin::GetBlackTexture() const
 // Name:		Draw16x16Icon
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiSkin::Draw16x16Icon(CGuiRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
+void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
 {
 	int u = 16 * Index;
 

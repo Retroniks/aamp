@@ -9,14 +9,15 @@
 #include "guibutton.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiButton);
+REGISTER_CLASS(CButton);
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiButton::CGuiButton()
+CButton::CButton()
 {
 	m_Size.x = 92;
 }
@@ -25,7 +26,7 @@ CGuiButton::CGuiButton()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Initialize()
+void CButton::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Button");
 
@@ -37,8 +38,8 @@ void CGuiButton::Initialize()
 	Container.GetValue("ButtonDown", ButtonDownRect);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_ButtonUpImage = CGuiSkin::CImage(ButtonUpRect, BorderSize);
-	m_ButtonDownImage = CGuiSkin::CImage(ButtonDownRect, BorderSize);
+	m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
+	m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 
 	m_ButtonStatus = 0;
 	m_Size.y = m_ButtonUpImage.GetHeight();
@@ -48,9 +49,9 @@ void CGuiButton::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::SetProperties(const CPropertyContainer &p)
+void CButton::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	p.GetValue("Id", m_Id);
 	p.GetValue("Text", m_Text);
@@ -64,7 +65,7 @@ void CGuiButton::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::Draw()
+void CButton::Draw()
 {
 	if (m_ButtonStatus)
 		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
@@ -87,7 +88,7 @@ void CGuiButton::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 		m_ButtonStatus = 1;
@@ -99,7 +100,7 @@ bool CGuiButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -116,7 +117,7 @@ bool CGuiButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseEnter(const NInputKit::CMouseController &)
+void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -124,7 +125,7 @@ void CGuiButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiButton::OnMouseLeave(const NInputKit::CMouseController &)
+void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_ButtonStatus = 0;
 }
@@ -135,7 +136,7 @@ void CGuiButton::OnMouseLeave(const NInputKit::CMouseController &)
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiSwitchButton::CGuiSwitchButton()
+CSwitchButton::CSwitchButton()
 {
 }
 
@@ -143,7 +144,7 @@ CGuiSwitchButton::CGuiSwitchButton()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -158,7 +159,7 @@ bool CGuiSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	return true;
 }
@@ -167,7 +168,7 @@ bool CGuiSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
+void CSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -175,6 +176,6 @@ void CGuiSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSwitchButton::OnMouseLeave(const NInputKit::CMouseController &)
+void CSwitchButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 }

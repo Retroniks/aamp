@@ -13,10 +13,10 @@ namespace NFramework
 {
 	class CString;
 
-	namespace NGuiUtil
+	namespace NGui
 	{
 		// Functions
-		bool CreateElementsFromFile(CGuiElement* pRoot, const CString &Filename);
+		bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
 
 		// Macros
 		#define GUI_CONNECT_SIGNAL(SourceClass, SourceId, Signal, Function) \

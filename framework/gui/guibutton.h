@@ -13,78 +13,81 @@
 
 namespace NFramework
 {
-	//
-	// Button
-	//
-	class CGuiButton : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiButton, CGuiElement);
+		//
+		// Button
+		//
+		class CButton : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CButton, CElement);
 
-	public:
-		CGuiButton();
-		virtual ~CGuiButton() { }
+		public:
+			CButton();
+			virtual ~CButton() { }
 
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
 
-		TSignal1<CGuiEvent&> ClickSignal;
+			TSignal1<CGuiEvent&> ClickSignal;
 
-	protected:
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter(const NInputKit::CMouseController &);
-		void			OnMouseLeave(const NInputKit::CMouseController &);
+		protected:
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			void			OnMouseEnter(const NInputKit::CMouseController &);
+			void			OnMouseLeave(const NInputKit::CMouseController &);
 
-	protected:
-		int				m_ButtonStatus;
-		CString			m_Text;
+		protected:
+			int				m_ButtonStatus;
+			CString			m_Text;
 
-		CGuiSkin::CImage m_ButtonUpImage;
-		CGuiSkin::CImage m_ButtonDownImage;
-	};
+			CSkin::CImage m_ButtonUpImage;
+			CSkin::CImage m_ButtonDownImage;
+		};
 
-	//
-	// Switch Button
-	//
-	class CGuiSwitchButton : public CGuiButton
-	{
-		RTTI_SINGLE_INHERITANCE(CGuiSwitchButton, CGuiElement);
+		//
+		// Switch Button
+		//
+		class CSwitchButton : public CButton
+		{
+			RTTI_SINGLE_INHERITANCE(CSwitchButton, CElement);
 
-	public:
-		CGuiSwitchButton();
+		public:
+			CSwitchButton();
 
-		void			SetButtonState(int State) { m_ButtonStatus = State; }
+			void			SetButtonState(int State) { m_ButtonStatus = State; }
 
-	private:
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter(const NInputKit::CMouseController &);
-		void			OnMouseLeave(const NInputKit::CMouseController &);
-	};
+		private:
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			void			OnMouseEnter(const NInputKit::CMouseController &);
+			void			OnMouseLeave(const NInputKit::CMouseController &);
+		};
 
-	//
-	// Arrow Button
-	//
-	class CGuiArrowButton : public CGuiElement
-	{
-		RTTI_SINGLE_INHERITANCE(CGuiArrowButton, CGuiElement);
+		//
+		// Arrow Button
+		//
+		class CArrowButton : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CArrowButton, CElement);
 
-	public:
-		CGuiArrowButton();
+		public:
+			CArrowButton();
 
-		void			Initialize();
-		void			Draw();
+			void			Initialize();
+			void			Draw();
 
-	private:
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		void			OnMouseEnter(const NInputKit::CMouseController &);
-		void			OnMouseLeave(const NInputKit::CMouseController &);
+		private:
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			void			OnMouseEnter(const NInputKit::CMouseController &);
+			void			OnMouseLeave(const NInputKit::CMouseController &);
 
-	private:
-		uint8			m_ButtonStatus;
-	};
+		private:
+			uint8			m_ButtonStatus;
+		};
+	}
 }
 
 #endif

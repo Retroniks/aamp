@@ -9,12 +9,13 @@
 #include "guisystem.h"
 
 using namespace NFramework;
+using namespace NGui;
 
 // ----------------------------------------------------------------
-// Name:		CGuiElement
+// Name:		CElement
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiElement::CGuiElement()
+CElement::CElement()
 {
 	m_Hot = false;
 	m_Flags = 0;
@@ -25,10 +26,10 @@ NFramework::CGuiElement::CGuiElement()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CGuiElement
+// Name:		~CElement
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiElement::~CGuiElement()
+CElement::~CElement()
 {
 }
 
@@ -36,29 +37,32 @@ NFramework::CGuiElement::~CGuiElement()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::SetProperties(const CPropertyContainer &p)
+void CElement::SetProperties(const CPropertyContainer &p)
 {
-	bool AutoResize = false;
+	bool Anchor;
 	ivec2 Position, Size;
 
 	p.GetValue("Id", m_Id);
-	p.GetValue("AutoResize", AutoResize);
 
+	if (p.GetValue("AnchorTop", Anchor))
+		SetFlag(FLAG_ANCHOR_TOP);
+	if (p.GetValue("AnchorLeft", Anchor))
+		SetFlag(FLAG_ANCHOR_LEFT);
+	if (p.GetValue("AnchorRight", Anchor))
+		SetFlag(FLAG_ANCHOR_RIGHT);
+	if (p.GetValue("AnchorBottom", Anchor))
+		SetFlag(FLAG_ANCHOR_BOTTOM);
 	if (p.GetValue("Size", Size))
 		SetSize(Size);
-
 	if (p.GetValue("Position", Position))
 		SetPosition(Position);
-
-	if (AutoResize)
-		SetFlag(FLAG_AUTO_RESIZE);
 }
 
 // ----------------------------------------------------------------
 // Name:		SetGuiSystem
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::SetGuiSystem(CGuiSystem *pGuiSystem)
+void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
@@ -69,7 +73,7 @@ void CGuiElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
+void CElement::AddElement(const CElementSPtr &Element)
 {
 	if (m_pSystem && Element)
 	{
@@ -91,7 +95,7 @@ void NFramework::CGuiElement::AddElement(const CGuiElementSPtr &Element)
 // Name:		RemoveElement
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
+void CElement::RemoveElement(const CElementSPtr &Element)
 {
 	m_Elements.Erase(Element);
 }
@@ -100,7 +104,7 @@ void NFramework::CGuiElement::RemoveElement(const CGuiElementSPtr &Element)
 // Name:		RemoveAllElements
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::RemoveAllElements()
+void CElement::RemoveAllElements()
 {
 	m_Elements.Clear();
 }
@@ -109,7 +113,7 @@ void NFramework::CGuiElement::RemoveAllElements()
 // Name:		GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiElement::GetAbsolutePosition() const
+ivec2 CElement::GetAbsolutePosition() const
 {
 	if (m_Parent)
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
@@ -121,7 +125,7 @@ ivec2 NFramework::CGuiElement::GetAbsolutePosition() const
 // Name:		GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
+ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
 {
 	return GetAbsolutePosition() + RelativePosition;
 }
@@ -130,7 +134,7 @@ ivec2 NFramework::CGuiElement::GetAbsolutePosition(const ivec2 &RelativePosition
 // Name:		GetRelativePosition
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
+ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 {
 	return AbsolutePosition - GetAbsolutePosition();
 }
@@ -139,7 +143,7 @@ ivec2 NFramework::CGuiElement::GetRelativePosition(const ivec2 &AbsolutePosition
 // Name:		SetSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::SetSize(const ivec2 &Size)
+void CElement::SetSize(const ivec2 &Size)
 {
 	ivec2 Delta = Size - m_Size;
 
@@ -147,8 +151,26 @@ void NFramework::CGuiElement::SetSize(const ivec2 &Size)
 
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 	{
-		if (m_Elements[i]->CheckFlag(CGuiElement::FLAG_AUTO_RESIZE))
-			m_Elements[i]->SetSize(m_Elements[i]->GetSize() + Delta);
+		ivec2 ChildSize = m_Elements[i]->GetSize();
+		ivec2 ChildPosition = m_Elements[i]->GetRelativePosition();
+
+		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
+		{
+			ChildSize.x -= Delta.x;
+			ChildPosition.x += Delta.x;
+		}
+		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_TOP))
+		{
+			ChildSize.y -= Delta.y;
+			ChildPosition.y += Delta.y;
+		}
+		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
+			ChildSize.x += Delta.x;
+		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
+			ChildSize.y += Delta.y;
+
+		m_Elements[i]->SetSize(ChildSize);
+		m_Elements[i]->SetPosition(ChildPosition);
 	}
 }
 
@@ -156,11 +178,11 @@ void NFramework::CGuiElement::SetSize(const ivec2 &Size)
 // Name:		IsTopElement
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiElement::IsTopElement() const
+bool CElement::IsTopElement() const
 {
 	if (m_Parent)
 	{
-		CGuiElementSPtr Parent = m_Parent.Lock();
+		CElementSPtr Parent = m_Parent.Lock();
 		return Parent->m_Elements.GetLast().Get() == this && Parent->IsTopElement();
 	}
 
@@ -171,7 +193,7 @@ bool NFramework::CGuiElement::IsTopElement() const
 // Name:		OnGotFocus
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::OnGotFocus()
+void CElement::OnGotFocus()
 {
 	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), true));
 }
@@ -180,7 +202,7 @@ void NFramework::CGuiElement::OnGotFocus()
 // Name:		OnLostFocus
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiElement::OnLostFocus()
+void CElement::OnLostFocus()
 {
 	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), false));
 }
@@ -189,17 +211,17 @@ void NFramework::CGuiElement::OnLostFocus()
 // Name:		GetFocusedElement
 // Description: None
 // ----------------------------------------------------------------
-CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
+CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
 	if (!IsPointInside(MousePosition - AbsolutePosition))
-		return CGuiElementSPtr();
+		return CElementSPtr();
 
 	int LastIndex = m_Elements.GetSize() - 1;
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = LastIndex; i >= 0; i--)
 	{
-		CGuiElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		CElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element)
 			return Element;
@@ -212,7 +234,7 @@ CGuiElementSPtr CGuiElement::GetFocusedElement(const ivec2 &MousePosition, ivec2
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
-void CGuiElement::DrawHierarchy(ivec2 AbsolutePosition)
+void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 {
 	if (!m_Visible)
 		return;

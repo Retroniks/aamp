@@ -12,129 +12,132 @@
 
 namespace NFramework
 {
-	//
-	// Scroll Bar
-	//
-	class CGuiScrollBar : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiScrollBar, CGuiElement);
-
-		enum EScrollUnit
+		//
+		// Scroll Bar
+		//
+		class CScrollBar : public CElement
 		{
-			UNIT_VALUE,
-			UNIT_PERCENT
+			RTTI_SINGLE_INHERITANCE(CScrollBar, CElement);
+
+			enum EScrollUnit
+			{
+				UNIT_VALUE,
+				UNIT_PERCENT
+			};
+
+		public:
+			CScrollBar();
+			virtual ~CScrollBar() { }
+
+			void			SetProperties(const CPropertyContainer &);
+
+			void			Scroll(int Steps);
+
+			void			SetValue(int Value)									{ m_Value = Clamp(Value, 0, m_MaxValue); }
+			void			SetMaxValue(int MaxValue)							{ m_MaxValue = Max(MaxValue, 0); }
+			void			SetScrollChange(int Change)							{ m_ScrollChange = Change; }
+			int				GetValue()									const	{ return m_Value; }
+			int				GetMaxValue()								const	{ return m_MaxValue; }
+
+		protected:
+			int				m_Value;
+			int				m_MaxValue;
+			int				m_ScrollChange;
+			EScrollUnit		m_ScrollUnit;
 		};
 
-	public:
-		CGuiScrollBar();
-		virtual ~CGuiScrollBar() { }
-
-		void			SetProperties(const CPropertyContainer &);
-
-		void			Scroll(int Steps);
-
-		void			SetValue(int Value)									{ m_Value = Clamp(Value, 0, m_MaxValue); }
-		void			SetMaxValue(int MaxValue)							{ m_MaxValue = Max(MaxValue, 0); }
-		void			SetScrollChange(int Change)							{ m_ScrollChange = Change; }
-		int				GetValue()									const	{ return m_Value; }
-		int				GetMaxValue()								const	{ return m_MaxValue; }
-
-	protected:
-		int				m_Value;
-		int				m_MaxValue;
-		int				m_ScrollChange;
-		EScrollUnit		m_ScrollUnit;
-	};
-
-	//
-	// Horizontal Scroll Bar
-	//
-	class CGuiHorizontalScrollBar : public CGuiScrollBar
-	{
-		enum EButton
+		//
+		// Horizontal Scroll Bar
+		//
+		class CHorizontalScrollBar : public CScrollBar
 		{
-			BUTTON_NONE,
-			BUTTON_FIRST_LEFT,
-			BUTTON_FIRST_RIGHT,
-			BUTTON_SECOND_LEFT,
-			BUTTON_SECOND_RIGHT,
-			BUTTON_SLIDER
+			enum EButton
+			{
+				BUTTON_NONE,
+				BUTTON_FIRST_LEFT,
+				BUTTON_FIRST_RIGHT,
+				BUTTON_SECOND_LEFT,
+				BUTTON_SECOND_RIGHT,
+				BUTTON_SLIDER
+			};
+
+			RTTI_SINGLE_INHERITANCE(CHorizontalScrollBar, CScrollBar);
+
+		public:
+			CHorizontalScrollBar();
+
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
+
+		private:			
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseMove(const NInputKit::CMouseController &);
+			void			OnMouseEnter(const NInputKit::CMouseController &);
+			void			OnMouseLeave(const NInputKit::CMouseController &);
+
+			int				GetValueFromPoint(int p);
+
+		private:
+			EButton			m_PressedButton;
+
+			CSkin::CImage 	m_LeftButtonUpImage;
+			CSkin::CImage 	m_LeftButtonDownImage;
+			CSkin::CImage 	m_RightButtonUpImage;
+			CSkin::CImage 	m_RightButtonDownImage;
+			CSkin::CImage 	m_SliderUpImage;
+			CSkin::CImage 	m_SliderDownImage;
+			CSkin::CImage 	m_FillImage;
 		};
 
-		RTTI_SINGLE_INHERITANCE(CGuiHorizontalScrollBar, CGuiScrollBar);
-
-	public:
-		CGuiHorizontalScrollBar();
-
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
-
-	private:			
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const NInputKit::CMouseController &);
-		void			OnMouseEnter(const NInputKit::CMouseController &);
-		void			OnMouseLeave(const NInputKit::CMouseController &);
-
-		int				GetValueFromPoint(int p);
-
-	private:
-		EButton			m_PressedButton;
-
-		CGuiSkin::CImage 	m_LeftButtonUpImage;
-		CGuiSkin::CImage 	m_LeftButtonDownImage;
-		CGuiSkin::CImage 	m_RightButtonUpImage;
-		CGuiSkin::CImage 	m_RightButtonDownImage;
-		CGuiSkin::CImage 	m_SliderUpImage;
-		CGuiSkin::CImage 	m_SliderDownImage;
-		CGuiSkin::CImage 	m_FillImage;
-	};
-
-	//
-	// Vertical Scroll Bar
-	//
-	class CGuiVerticalScrollBar : public CGuiScrollBar
-	{
-		enum EButton
+		//
+		// Vertical Scroll Bar
+		//
+		class CVerticalScrollBar : public CScrollBar
 		{
-			BUTTON_NONE,
-			BUTTON_FIRST_UP,
-			BUTTON_FIRST_DOWN,
-			BUTTON_SECOND_UP,
-			BUTTON_SECOND_DOWN,
-			BUTTON_SLIDER
+			enum EButton
+			{
+				BUTTON_NONE,
+				BUTTON_FIRST_UP,
+				BUTTON_FIRST_DOWN,
+				BUTTON_SECOND_UP,
+				BUTTON_SECOND_DOWN,
+				BUTTON_SLIDER
+			};
+
+			RTTI_SINGLE_INHERITANCE(CVerticalScrollBar, CScrollBar);
+
+		public:
+			CVerticalScrollBar();
+
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
+
+		private:			
+			bool			OnMouseDown(const ivec2 &, int);
+			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseMove(const NInputKit::CMouseController &);
+			void			OnMouseEnter(const NInputKit::CMouseController &);
+			void			OnMouseLeave(const NInputKit::CMouseController &);
+
+			int				GetValueFromPoint(int p);
+
+		private:
+			EButton			m_PressedButton;
+
+			CSkin::CImage 	m_UpButtonUpImage;
+			CSkin::CImage 	m_UpButtonDownImage;
+			CSkin::CImage 	m_DownButtonUpImage;
+			CSkin::CImage 	m_DownButtonDownImage;
+			CSkin::CImage 	m_SliderUpImage;
+			CSkin::CImage 	m_SliderDownImage;
+			CSkin::CImage 	m_FillImage;
 		};
-
-		RTTI_SINGLE_INHERITANCE(CGuiVerticalScrollBar, CGuiScrollBar);
-
-	public:
-		CGuiVerticalScrollBar();
-
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
-
-	private:			
-		bool			OnMouseDown(const ivec2 &, int);
-		bool			OnMouseUp(const ivec2 &, int);
-		bool			OnMouseMove(const NInputKit::CMouseController &);
-		void			OnMouseEnter(const NInputKit::CMouseController &);
-		void			OnMouseLeave(const NInputKit::CMouseController &);
-
-		int				GetValueFromPoint(int p);
-
-	private:
-		EButton			m_PressedButton;
-
-		CGuiSkin::CImage 	m_UpButtonUpImage;
-		CGuiSkin::CImage 	m_UpButtonDownImage;
-		CGuiSkin::CImage 	m_DownButtonUpImage;
-		CGuiSkin::CImage 	m_DownButtonDownImage;
-		CGuiSkin::CImage 	m_SliderUpImage;
-		CGuiSkin::CImage 	m_SliderDownImage;
-		CGuiSkin::CImage 	m_FillImage;
-	};
+	}
 }
 
 #endif

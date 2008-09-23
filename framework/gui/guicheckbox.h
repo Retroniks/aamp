@@ -14,31 +14,34 @@
 
 namespace NFramework
 {
-	class CGuiCheckBox : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiCheckBox, CGuiElement);
+		class CCheckBox : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CCheckBox, CElement);
 
-	public:
-		CGuiCheckBox();
+		public:
+			CCheckBox();
 
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
 
-		bool			IsChecked() const { return m_Checked; }
+			bool			IsChecked() const { return m_Checked; }
 
-		TSignal1<bool>	ChangeSignal;
+			TSignal1<bool>	ChangeSignal;
 
-	private:
-		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
+		private:
+			bool			OnMouseDown(const ivec2 &MousePosition, int Button);
 
-	private:
-		bool			m_Checked;
-		CString			m_Text;
+		private:
+			bool			m_Checked;
+			CString			m_Text;
 
-		CGuiSkin::CImage m_CheckedImage;
-		CGuiSkin::CImage m_UncheckedImage;
-	};
+			CSkin::CImage m_CheckedImage;
+			CSkin::CImage m_UncheckedImage;
+		};
+	}
 }
 
 #endif

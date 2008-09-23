@@ -7,13 +7,16 @@
 #include <framework/base/classfactory.h>
 #include "guimenubar.h"
 
-REGISTER_CLASS(CGuiMenuBar);
+using namespace NFramework;
+using namespace NGui;
+
+REGISTER_CLASS(CMenuBar);
 
 // ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiMenuBar::Initialize()
+void CMenuBar::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("MenuBar");
 
@@ -23,7 +26,7 @@ void NFramework::CGuiMenuBar::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Image = CGuiSkin::CImage(Coords, BorderSize);
+	m_Image = CSkin::CImage(Coords, BorderSize);
 	m_Size.y = m_Image.GetHeight();
 }
 
@@ -31,9 +34,9 @@ void NFramework::CGuiMenuBar::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiMenuBar::SetProperties(const CPropertyContainer &p)
+void CMenuBar::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 	m_Size.y = m_Image.GetHeight();
 }
 
@@ -41,7 +44,7 @@ void NFramework::CGuiMenuBar::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiMenuBar::Draw()
+void CMenuBar::Draw()
 {
 	m_Image.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 

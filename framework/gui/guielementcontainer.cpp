@@ -9,11 +9,14 @@
 #include <framework/base/propertyfile.h>
 #include "guielementcontainer.h"
 
+using namespace NFramework;
+using namespace NGui;
+
 // ----------------------------------------------------------------
 // Name:		IsPointInside
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiElementContainer::IsPointInside(const ivec2 &p) const
+bool CElementContainer::IsPointInside(const ivec2 &p) const
 {
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 		if (m_Elements[i]->IsPointInside(p))

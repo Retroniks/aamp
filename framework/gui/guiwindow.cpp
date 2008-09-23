@@ -12,14 +12,15 @@
 #include "guiskin.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiWindow);
+REGISTER_CLASS(CWindow);
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiWindow::CGuiWindow()
+CWindow::CWindow()
 {
 	m_Caption		= "";
 	m_Movable		= true;
@@ -34,7 +35,7 @@ CGuiWindow::CGuiWindow()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Initialize()
+void CWindow::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Window");
 
@@ -51,9 +52,9 @@ void CGuiWindow::Initialize()
 	Container.GetValue("FormBorderSize", FormBorderSize);
 	Container.GetValue("CaptionOffset", m_CaptionOffset);
 
-	m_FormImage = CGuiSkin::CImage(Form, FormBorderSize);
-	m_TitleBarImage = CGuiSkin::CImage(TitleBar, TitleBarBorder);
-	m_TitleBarActiveImage = CGuiSkin::CImage(TitleBarActive, TitleBarBorder);
+	m_FormImage = CSkin::CImage(Form, FormBorderSize);
+	m_TitleBarImage = CSkin::CImage(TitleBar, TitleBarBorder);
+	m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
 	m_Margin = FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight());
 }
 
@@ -61,9 +62,9 @@ void CGuiWindow::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::SetProperties(const CPropertyContainer &p)
+void CWindow::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	bool Centered = false;
 
@@ -86,7 +87,7 @@ void CGuiWindow::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Draw()
+void CWindow::Draw()
 {
 	if (m_Visible)
 	{
@@ -117,7 +118,7 @@ void CGuiWindow::Draw()
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::OnMouseLeave(const NInputKit::CMouseController &)
+void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -126,7 +127,7 @@ void CGuiWindow::OnMouseLeave(const NInputKit::CMouseController &)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -155,7 +156,7 @@ bool CGuiWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -169,7 +170,7 @@ bool CGuiWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
 
@@ -198,7 +199,7 @@ bool CGuiWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // Name:		Close
 // Description: None
 // ----------------------------------------------------------------
-void CGuiWindow::Close()
+void CWindow::Close()
 {
 	CloseSignal(CGuiEvent(m_WeakThis.Lock()));
 }
@@ -207,9 +208,9 @@ void CGuiWindow::Close()
 // Name:		SetSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiWindow::SetSize(const ivec2 &Size)
+void CWindow::SetSize(const ivec2 &Size)
 {
-	CGuiElement::SetSize(Size);
+	CElement::SetSize(Size);
 
 	if (m_State != STATE_RESIZING)
 		CreateDrawBuffer();
@@ -219,7 +220,7 @@ void NFramework::CGuiWindow::SetSize(const ivec2 &Size)
 // Name:		CreateDrawBuffer
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiWindow::CreateDrawBuffer()
+void CWindow::CreateDrawBuffer()
 {
 	//if (m_DrawBuffer != -1)
 	//	m_pRenderAdapter->DestroyDrawBuffer(m_DrawBuffer);

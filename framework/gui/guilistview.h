@@ -14,100 +14,103 @@
 
 namespace NFramework
 {
-	class CGuiScrollBar;
-	class CGuiListViewItem;
-	class CGuiVerticalScrollBar;
-
-	typedef TSharedPtr<CGuiListViewItem> CGuiListViewItemSPtr;
-
-	// List Item
-	class CGuiListViewItem : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiListViewItem, CGuiElement);
+		class CScrollBar;
+		class CListViewItem;
+		class CVerticalScrollBar;
 
-	public:
-		CGuiListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
+		typedef TSharedPtr<CListViewItem> CListViewItemSPtr;
 
-		virtual bool	AcquireSelection();
-		virtual void	ReleaseSelection();
-		virtual void 	ConfirmSelection();
-		virtual bool 	TryDragAndDrop(CGuiDragAndDropSPtr &) { return false; }
+		// List Item
+		class CListViewItem : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CListViewItem, CElement);
 
-		bool			OnMouseMove(const NInputKit::CMouseController &);
-		bool			OnMouseDown(const ivec2 &MousePosition, int Button);
-		bool			OnMouseUp(const ivec2 &MousePosition, int Button);
-		void			OnGotFocus();
-		void			OnLostFocus();
+		public:
+			CListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
 
-	protected:
-		bool			m_Selected;
-		bool			m_TryDragAndDrop;
-	};
+			virtual bool	AcquireSelection();
+			virtual void	ReleaseSelection();
+			virtual void 	ConfirmSelection();
+			virtual bool 	TryDragAndDrop(CDragAndDropSPtr &) { return false; }
 
-	// Select event
-	class CGuiSelectEvent : public CGuiEvent
-	{
-	public:
-		CGuiSelectEvent(CGuiElementSPtr Source, CGuiListViewItemSPtr SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
+			bool			OnMouseMove(const NInputKit::CMouseController &);
+			bool			OnMouseDown(const ivec2 &MousePosition, int Button);
+			bool			OnMouseUp(const ivec2 &MousePosition, int Button);
+			void			OnGotFocus();
+			void			OnLostFocus();
 
-		CGuiListViewItemSPtr GetSelectedItem() const { return m_SelectedItem; }
+		protected:
+			bool			m_Selected;
+			bool			m_TryDragAndDrop;
+		};
 
-	private:
-		CGuiListViewItemSPtr m_SelectedItem;
-	};
+		// Select event
+		class CSelectEvent : public CGuiEvent
+		{
+		public:
+			CSelectEvent(CElementSPtr Source, CListViewItemSPtr SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
 
-	// List View
-	class CGuiListView : public CGuiElement
-	{
-		RTTI_SINGLE_INHERITANCE(CGuiListView, CGuiElement);
+			CListViewItemSPtr GetSelectedItem() const { return m_SelectedItem; }
 
-	public:
-		CGuiListView();
-		~CGuiListView();
+		private:
+			CListViewItemSPtr m_SelectedItem;
+		};
 
-		void							Initialize();
-		void							SetProperties(const CPropertyContainer &);
-		void							Draw();
-		void							DrawHierarchy(ivec2 AbsolutePosition);
+		// List View
+		class CListView : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CListView, CElement);
 
-		void							Clear();
-		void							AddItem(const CGuiListViewItemSPtr &);
-		void							RemoveItem(int Index);
+		public:
+			CListView();
+			~CListView();
 
-		void							SetSize(const ivec2 &Size);
-		void							SetTiled(bool Tiled)							{ m_Tiled = Tiled; }
-		void							SetTileSize(const ivec2 &TileSize);
-		int								GetNumItems()							const	{ return m_Items.GetSize(); }
-		const CGuiListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
-		const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
-		TSharedPtr<CGuiScrollBar>		GetScrollBar();
+			void							Initialize();
+			void							SetProperties(const CPropertyContainer &);
+			void							Draw();
+			void							DrawHierarchy(ivec2 AbsolutePosition);
 
-		void							OnSelect(const CGuiListViewItemSPtr &);
-		TSignal1<CGuiSelectEvent&>		SelectSignal;
+			void							Clear();
+			void							AddItem(const CListViewItemSPtr &);
+			void							RemoveItem(int Index);
 
-	private:
-		bool							OnMouseDown(const ivec2 &, int);
-		bool							OnMouseUp(const ivec2 &, int);
-		bool							OnMouseWheel(const ivec2 &, int Delta);
-		void							OnMouseLeave(const NInputKit::CMouseController &);
-		void							OnChanged();
+			void							SetSize(const ivec2 &Size);
+			void							SetTiled(bool Tiled)							{ m_Tiled = Tiled; }
+			void							SetTileSize(const ivec2 &TileSize);
+			int								GetNumItems()							const	{ return m_Items.GetSize(); }
+			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
+			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
+			TSharedPtr<CScrollBar>			GetScrollBar();
 
-		ivec2							GetItemPosition(int Index);
+			void							OnSelect(const CListViewItemSPtr &);
+			TSignal1<CSelectEvent&>			SelectSignal;
 
-	private:
-		bool							m_Tiled;
-		bool							m_ButtonPressed;
+		private:
+			bool							OnMouseDown(const ivec2 &, int);
+			bool							OnMouseUp(const ivec2 &, int);
+			bool							OnMouseWheel(const ivec2 &, int Delta);
+			void							OnMouseLeave(const NInputKit::CMouseController &);
+			void							OnChanged();
 
-		int								m_NumVerticalItems;
-		int								m_NumHorizontalItems;
-		ivec2							m_TileSize;
-		ivec4							m_DisplayArea;
+			ivec2							GetItemPosition(int Index);
 
-		CGuiSkin::CImage				m_Image;
-		TArray<CGuiListViewItemSPtr>	m_Items;
-		TSharedPtr<CGuiElement>			m_ItemLayer;
-		TSharedPtr<CGuiVerticalScrollBar> m_ScrollElement;
-	};
+		private:
+			bool							m_Tiled;
+			bool							m_ButtonPressed;
+
+			int								m_NumVerticalItems;
+			int								m_NumHorizontalItems;
+			ivec2							m_TileSize;
+			ivec4							m_DisplayArea;
+
+			CSkin::CImage					m_Image;
+			TArray<CListViewItemSPtr>		m_Items;
+			TSharedPtr<CElement>			m_ItemLayer;
+			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;
+		};
+	}
 }
 
 #endif

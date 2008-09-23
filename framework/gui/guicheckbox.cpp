@@ -8,14 +8,15 @@
 #include "guicheckbox.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiCheckBox);
+REGISTER_CLASS(CCheckBox);
 
 // ----------------------------------------------------------------
-// Name:		CGuiCheckBox
+// Name:		CCheckBox
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiCheckBox::CGuiCheckBox()
+CCheckBox::CCheckBox()
 {
 	m_Checked = false;
 }
@@ -24,7 +25,7 @@ NFramework::CGuiCheckBox::CGuiCheckBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiCheckBox::Initialize()
+void CCheckBox::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("CheckBox");
 
@@ -34,8 +35,8 @@ void NFramework::CGuiCheckBox::Initialize()
 	Container.GetValue("Checked", CheckedRect);
 	Container.GetValue("Unchecked", UncheckedRect);
 
-	m_CheckedImage = CGuiSkin::CImage(CheckedRect);
-	m_UncheckedImage = CGuiSkin::CImage(UncheckedRect);
+	m_CheckedImage = CSkin::CImage(CheckedRect);
+	m_UncheckedImage = CSkin::CImage(UncheckedRect);
 
 	m_Size = m_CheckedImage.GetSize();
 }
@@ -44,9 +45,9 @@ void NFramework::CGuiCheckBox::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiCheckBox::SetProperties(const CPropertyContainer &p)
+void CCheckBox::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	p.GetValue("Text", m_Text);
 }
@@ -55,7 +56,7 @@ void NFramework::CGuiCheckBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiCheckBox::Draw()
+void CCheckBox::Draw()
 {
 	if (m_Checked)
 		m_CheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
@@ -73,7 +74,7 @@ void NFramework::CGuiCheckBox::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiCheckBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CCheckBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{

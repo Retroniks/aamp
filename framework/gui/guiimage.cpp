@@ -11,14 +11,15 @@
 #include "guiimage.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiImage);
+REGISTER_CLASS(CImageBox);
 
 // ----------------------------------------------------------------
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Initialize()
+void CImageBox::Initialize()
 {
 }
 
@@ -26,9 +27,9 @@ void CGuiImage::Initialize()
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::SetProperties(const CPropertyContainer &p)
+void CImageBox::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	CString Filename;
 
@@ -43,7 +44,7 @@ void CGuiImage::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiImage::Draw()
+void CImageBox::Draw()
 {
 	if (m_Image)
 	{

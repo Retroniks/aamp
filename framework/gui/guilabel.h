@@ -11,20 +11,23 @@
 
 namespace NFramework
 {
-	//
-	// Label
-	//
-	class CGuiLabel : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiLabel, CGuiElement);
+		//
+		// Label
+		//
+		class CLabel : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CLabel, CElement);
 
-	public:
-		void			Draw();
-		void			SetText(const CString &Text) { m_Text = Text; }
+		public:
+			void			Draw();
+			void			SetText(const CString &Text) { m_Text = Text; }
 
-	private:
-		CString			m_Text;
-	};
+		private:
+			CString			m_Text;
+		};
+	}
 }
 
 #endif

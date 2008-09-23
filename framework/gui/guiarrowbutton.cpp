@@ -7,12 +7,13 @@
 #include "components.h"
 
 using namespace NFramework;
+using namespace NGui;
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiArrowButton::CGuiArrowButton()
+CArrowButton::CArrowButton()
 {
 }
 
@@ -20,7 +21,7 @@ CGuiArrowButton::CGuiArrowButton()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiArrowButton::CGuiArrowButton(int x, int y)
+CArrowButton::CArrowButton(int x, int y)
 {
 	m_Position.x = x;
 	m_Position.y = y;
@@ -30,7 +31,7 @@ CGuiArrowButton::CGuiArrowButton(int x, int y)
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::Initialize()
+void CArrowButton::Initialize()
 {
 	m_pElement = m_pSkin->GetElement("arrowbutton");
 
@@ -47,7 +48,7 @@ void CGuiArrowButton::Initialize()
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::Draw()
+void CArrowButton::Draw()
 {
 	//m_pSkin->DrawElement(m_pElement, m_ButtonStatus == 1 ? 1 : 0, m_Position);
 	//m_pSkin->DrawElement(m_pElement, m_ButtonStatus == 2 ? 3 : 2, m_Position.x + m_pElement->GetWidth(0), m_Position.y);
@@ -57,7 +58,7 @@ void CGuiArrowButton::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	int x = MousePosition.x - m_Position.x;
 
@@ -77,7 +78,7 @@ void CGuiArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CArrowButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_ButtonStatus = 0;
 }
@@ -86,7 +87,7 @@ void CGuiArrowButton::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseEnter(const NInputKit::CMouseController &)
+void CArrowButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -94,7 +95,7 @@ void CGuiArrowButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CGuiArrowButton::OnMouseLeave(const NInputKit::CMouseController &)
+void CArrowButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_ButtonStatus = 0;
 }

@@ -12,24 +12,27 @@
 
 namespace NFramework
 {
-	//
-	// Image
-	//
-	class CGuiImage : public CGuiElement
+	namespace NGui
 	{
-		RTTI_SINGLE_INHERITANCE(CGuiImage, CGuiElement);
+		//
+		// Image Box
+		//
+		class CImageBox : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CImageBox, CElement);
 
-	public:
-		void			Initialize();
-		void			SetProperties(const CPropertyContainer &);
-		void			Draw();
-		bool			OnMouseMove(const ivec2 &, const ivec2 &) { return false; }
+		public:
+			void			Initialize();
+			void			SetProperties(const CPropertyContainer &);
+			void			Draw();
+			bool			OnMouseMove(const ivec2 &, const ivec2 &) { return false; }
 
-		void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
+			void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
 
-	private:
-		CTextureSPtr	m_Image;
-	};
+		private:
+			CTextureSPtr	m_Image;
+		};
+	} 
 }
 
 #endif

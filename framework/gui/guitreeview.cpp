@@ -8,14 +8,15 @@
 #include "guitreeview.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiTreeView);
+REGISTER_CLASS(CTreeView);
 
 // ----------------------------------------------------------------
-// Name:		CGuiTreeViewItem
+// Name:		CTreeViewItem
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiTreeViewItem::CGuiTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
+CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
 	m_Expanded = false;
 	m_IconIndex = IconIndex;
@@ -26,7 +27,7 @@ NFramework::CGuiTreeViewItem::CGuiTreeViewItem(const CString &Text, int IconInde
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeViewItem::Initialize()
+void CTreeViewItem::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TreeView");
 
@@ -36,15 +37,15 @@ void NFramework::CGuiTreeViewItem::Initialize()
 	Container.GetValue("Expand", ExpandRect);
 	Container.GetValue("Contract", ContractRect);
 
-	m_ExpandImage = CGuiSkin::CImage(ExpandRect);
-	m_ContractImage = CGuiSkin::CImage(ContractRect);
+	m_ExpandImage = CSkin::CImage(ExpandRect);
+	m_ContractImage = CSkin::CImage(ContractRect);
 }
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeViewItem::Draw()
+void CTreeViewItem::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
@@ -83,9 +84,9 @@ void NFramework::CGuiTreeViewItem::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiTreeViewItem::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CTreeViewItem::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
-	CGuiListViewItem::OnMouseDown(MousePosition, Button);
+	CListViewItem::OnMouseDown(MousePosition, Button);
 
 	int x = m_Indentation;
 	ivec2 p = GetRelativePosition(MousePosition);
@@ -103,9 +104,9 @@ bool NFramework::CGuiTreeViewItem::OnMouseDown(const ivec2 &MousePosition, int B
 // Name:		RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeViewItem::RebuildItemList()
+void CTreeViewItem::RebuildItemList()
 {
-	TSharedPtr<CGuiTreeView> Owner = m_Owner.Lock();
+	TSharedPtr<CTreeView> Owner = m_Owner.Lock();
 
 	if (Owner)
 		Owner->RebuildItemList();
@@ -115,7 +116,7 @@ void NFramework::CGuiTreeViewItem::RebuildItemList()
 // Name:		GetIconOffset
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiTreeViewItem::GetIconOffset() const
+ivec2 CTreeViewItem::GetIconOffset() const
 {
 	return ivec2(m_Indentation + m_ExpandImage.GetWidth() + 2, 0);
 }
@@ -124,7 +125,7 @@ ivec2 NFramework::CGuiTreeViewItem::GetIconOffset() const
 // Name:		GetTextOffset
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::CGuiTreeViewItem::GetTextOffset() const
+ivec2 CTreeViewItem::GetTextOffset() const
 {
 	return ivec2(GetIconOffset().x + 18, 3);
 }
@@ -132,18 +133,18 @@ ivec2 NFramework::CGuiTreeViewItem::GetTextOffset() const
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		CGuiTreeView
+// Name:		CTreeView
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiTreeView::CGuiTreeView()
+CTreeView::CTreeView()
 {
 }
 
 // ----------------------------------------------------------------
-// Name:		CGuiTreeView
+// Name:		CTreeView
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiTreeView::~CGuiTreeView()
+CTreeView::~CTreeView()
 {
 }
 
@@ -151,20 +152,20 @@ NFramework::CGuiTreeView::~CGuiTreeView()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::Initialize()
+void CTreeView::Initialize()
 {
 	// Create listview
-	m_ListView.Reset(new CGuiListView);
-	AddElement(m_ListView.StaticCast<CGuiElement>());
+	m_ListView.Reset(new CListView);
+	AddElement(m_ListView.StaticCast<CElement>());
 }
 
 // ----------------------------------------------------------------
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::SetProperties(const CPropertyContainer &p)
+void CTreeView::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
@@ -176,7 +177,7 @@ void NFramework::CGuiTreeView::SetProperties(const CPropertyContainer &p)
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::Clear()
+void CTreeView::Clear()
 {
 	m_ListView->Clear();
 }
@@ -185,9 +186,9 @@ void NFramework::CGuiTreeView::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::AddItem(const CGuiTreeViewItemSPtr &Item)
+void CTreeView::AddItem(const CTreeViewItemSPtr &Item)
 {
-	Item->SetOwner(m_WeakThis.StaticCast<CGuiTreeView>());
+	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
 	m_Items.InsertLast(Item);
 	RebuildItemList();
@@ -197,9 +198,9 @@ void NFramework::CGuiTreeView::AddItem(const CGuiTreeViewItemSPtr &Item)
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::AddItem(const CGuiTreeViewItemSPtr &Parent, const CGuiTreeViewItemSPtr &Item)
+void CTreeView::AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr &Item)
 {
-	Item->SetOwner(m_WeakThis.StaticCast<CGuiTreeView>());
+	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
 	Parent->m_Items.InsertLast(Item);
 	RebuildItemList();
@@ -209,7 +210,7 @@ void NFramework::CGuiTreeView::AddItem(const CGuiTreeViewItemSPtr &Parent, const
 // Name:		RemoveItem
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::RemoveItem(int Index)
+void CTreeView::RemoveItem(int Index)
 {
 	m_Items.EraseAt(Index);
 	RebuildItemList();
@@ -219,7 +220,7 @@ void NFramework::CGuiTreeView::RemoveItem(int Index)
 // Name:		RemoveItem
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::RemoveItem(const CGuiTreeViewItemSPtr &Parent, int Index)
+void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
 {
 	Parent->m_Items.EraseAt(Index);
 	RebuildItemList();
@@ -229,7 +230,7 @@ void NFramework::CGuiTreeView::RemoveItem(const CGuiTreeViewItemSPtr &Parent, in
 // Name:		RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::RebuildItemList()
+void CTreeView::RebuildItemList()
 {
 	m_ListView->Clear();
 
@@ -241,10 +242,10 @@ void NFramework::CGuiTreeView::RebuildItemList()
 // Name:		RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTreeView::RebuildItemList(const CGuiTreeViewItemSPtr &Item, int Indentation)
+void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 16;
-	m_ListView->AddItem(Item.StaticCast<CGuiListViewItem>());
+	m_ListView->AddItem(Item.StaticCast<CListViewItem>());
 
 	if (Item->m_Expanded)
 	{

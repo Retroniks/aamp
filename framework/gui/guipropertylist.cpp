@@ -14,16 +14,17 @@
 #include "guiskin.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiPropertyList);
+REGISTER_CLASS(CPropertyList);
 
 namespace NPropertyList
 {
 	// Variant list item
-	class CVariantItem : public CGuiListViewItem
+	class CVariantItem : public CListViewItem
 	{
 	public:
-		CVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
+		CVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner) : m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner)
 		{
 		}
 
@@ -101,14 +102,14 @@ namespace NPropertyList
 	protected:
 		CString m_Key;
 		CVariant* m_pVariant;
-		CGuiPropertyList* m_pOwner;
+		CPropertyList* m_pOwner;
 	};
 
 	// Category
-	class CCategoryItem : public CGuiListViewItem
+	class CCategoryItem : public CListViewItem
 	{
 	public:
-		CCategoryItem(const CString &Text, CGuiPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
+		CCategoryItem(const CString &Text, CPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
 		{
 		}
 
@@ -122,24 +123,24 @@ namespace NPropertyList
 
 	private:
 		CString m_Text;
-		CGuiPropertyList* m_pOwner;
+		CPropertyList* m_pOwner;
 	};
 
 	// Checkbox variant item
 	class CCheckBoxVariantItem : public CVariantItem
 	{
 	public:
-		CCheckBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
+		CCheckBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
 		{
 		}
 
 		void Initialize()
 		{
-			m_CheckBox = TSharedPtr<CGuiCheckBox>(new CGuiCheckBox);
+			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
 			m_CheckBox->ChangeSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
 			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, CFocusEvent&>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
 
-			AddElement(m_CheckBox.StaticCast<CGuiElement>());
+			AddElement(m_CheckBox.StaticCast<CElement>());
 		}
 
 		void Draw()
@@ -159,26 +160,26 @@ namespace NPropertyList
 		}
 
 	private:
-		TSharedPtr<CGuiCheckBox> m_CheckBox;
+		TSharedPtr<CCheckBox> m_CheckBox;
 	};
 
 	// Textbox variant item
 	class CTextBoxVariantItem : public CVariantItem
 	{
 	public:
-		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CGuiPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
+		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner) : CVariantItem(Key, pVariant, pOwner)
 		{
 		}
 
 		void Initialize()
 		{
-			m_TextBox = TSharedPtr<CGuiTextBox>(new CGuiTextBox);
+			m_TextBox = TSharedPtr<CTextBox>(new CTextBox);
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetEmbeddedMode(true);
-			m_TextBox->TypeSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CGuiTypeEvent&>(this, &CTextBoxVariantItem::OnType));
+			m_TextBox->TypeSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CTypeEvent&>(this, &CTextBoxVariantItem::OnType));
 			m_TextBox->FocusChangedSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CFocusEvent&>(this, &CTextBoxVariantItem::OnChildFocusChanged));
 
-			AddElement(m_TextBox.StaticCast<CGuiElement>());
+			AddElement(m_TextBox.StaticCast<CElement>());
 		}
 
 		void Draw()
@@ -192,7 +193,7 @@ namespace NPropertyList
 			CVariantItem::Draw();
 		}
 
-		void OnType(CGuiTypeEvent &Event)
+		void OnType(CTypeEvent &Event)
 		{
 			AcquireSelection();
 			ConfirmSelection();
@@ -205,7 +206,7 @@ namespace NPropertyList
 		}
 
 	private:
-		TSharedPtr<CGuiTextBox> m_TextBox;
+		TSharedPtr<CTextBox> m_TextBox;
 	};
 }
 
@@ -215,7 +216,7 @@ namespace NPropertyList
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiPropertyList::Initialize()
+void CPropertyList::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("PropertyFile");
 
@@ -225,20 +226,20 @@ void NFramework::CGuiPropertyList::Initialize()
 	Container.GetValue("Cell", CellRect);
 	Container.GetValue("CellBorderSize", CellBorderSize);
 
-	m_CellImage = CGuiSkin::CImage(CellRect, CellBorderSize);
+	m_CellImage = CSkin::CImage(CellRect, CellBorderSize);
 
 	// Create listview
-	m_ListView.Reset(new CGuiListView);
-	AddElement(m_ListView.StaticCast<CGuiElement>());
+	m_ListView.Reset(new CListView);
+	AddElement(m_ListView.StaticCast<CElement>());
 }
 
 // ----------------------------------------------------------------
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
+void CPropertyList::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
@@ -250,7 +251,7 @@ void NFramework::CGuiPropertyList::SetProperties(const CPropertyContainer &p)
 // Name:		SetTemplateContainer
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyContainer &TemplateContainer)
+void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &TemplateContainer)
 {
 	m_ListView->Clear();
 	m_PropertyContainer.Clear();
@@ -268,7 +269,7 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 		{
 			if (Type == "category" && It->GetValue("Text", Text))
 			{
-				CGuiListViewItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
+				CListViewItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
 				m_ListView->AddItem(Item);
 			}
 			else if (It->GetValue("Key", Key) && It->GetValue("Value", Value))
@@ -285,10 +286,10 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 					m_PropertyContainer.SetVariant(Key, pVariant);
 
 					if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
-						CLog::Write("CGuiPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+						CLog::Write("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
 
 					// Create list item
-					CGuiListViewItemSPtr Item = CreateVariantItem(Key, pVariant);
+					CListViewItemSPtr Item = CreateVariantItem(Key, pVariant);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -302,9 +303,9 @@ void NFramework::CGuiPropertyList::SetTemplateContainer(const CStringPropertyCon
 // Name:		SetSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
+void CPropertyList::SetSize(const ivec2 &Size)
 {
-	CGuiElement::SetSize(Size);
+	CElement::SetSize(Size);
 
 	m_ListView->SetSize(Size);
 
@@ -319,15 +320,15 @@ void NFramework::CGuiPropertyList::SetSize(const ivec2 &Size)
 // Name:		CreateVariantItem
 // Description: None
 // ----------------------------------------------------------------
-CGuiListViewItemSPtr NFramework::CGuiPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant)
+CListViewItemSPtr CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant)
 {
 	CVariant::EType Type = pVariant->GetType();
 
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGuiListViewItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
+			return CListViewItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
 		default:
-			return CGuiListViewItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this));
+			return CListViewItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this));
 	}
 }

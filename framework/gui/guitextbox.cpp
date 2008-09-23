@@ -8,14 +8,15 @@
 #include "guitextbox.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiTextBox);
+REGISTER_CLASS(CTextBox);
 
 // ----------------------------------------------------------------
-// Name:		CGuiTextBox
+// Name:		CTextBox
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CGuiTextBox::CGuiTextBox()
+CTextBox::CTextBox()
 {
 	m_MultiLine = false;
 	m_EmbeddedMode = false;
@@ -27,7 +28,7 @@ NFramework::CGuiTextBox::CGuiTextBox()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::Initialize()
+void CTextBox::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
 
@@ -37,16 +38,16 @@ void NFramework::CGuiTextBox::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Image = CGuiSkin::CImage(Coords, BorderSize);
+	m_Image = CSkin::CImage(Coords, BorderSize);
 }
 
 // ----------------------------------------------------------------
 // Name:		SetProperties
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::SetProperties(const CPropertyContainer &p)
+void CTextBox::SetProperties(const CPropertyContainer &p)
 {
-	CGuiElement::SetProperties(p);
+	CElement::SetProperties(p);
 
 	p.GetValue("Text", m_Text);
 }
@@ -55,7 +56,7 @@ void NFramework::CGuiTextBox::SetProperties(const CPropertyContainer &p)
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::Draw()
+void CTextBox::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
@@ -85,7 +86,7 @@ void NFramework::CGuiTextBox::Draw()
 // Name:		OnKeyEvent
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
+void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 {
 	Assert(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
@@ -117,7 +118,7 @@ void NFramework::CGuiTextBox::OnKeyEvent(const NInputKit::CController::SEvent &E
 			m_CursorPosition++;
 		}
 
-		TypeSignal(CGuiTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
+		TypeSignal(CTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
 	}
 }
 
@@ -125,7 +126,7 @@ void NFramework::CGuiTextBox::OnKeyEvent(const NInputKit::CController::SEvent &E
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiTextBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CTextBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	return true;
 }
@@ -134,7 +135,7 @@ bool NFramework::CGuiTextBox::OnMouseDown(const ivec2 &MousePosition, int Button
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiTextBox::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CTextBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	return true;
 }
@@ -143,7 +144,7 @@ bool NFramework::CGuiTextBox::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CGuiTextBox::OnMouseMove(const NInputKit::CMouseController &)
+bool CTextBox::OnMouseMove(const NInputKit::CMouseController &)
 {
 	return true;
 }
@@ -152,7 +153,7 @@ bool NFramework::CGuiTextBox::OnMouseMove(const NInputKit::CMouseController &)
 // Name:		SetText
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CGuiTextBox::SetText(const CString &Text)
+void CTextBox::SetText(const CString &Text)
 {
 	m_Text = Text;
 	m_CursorPosition = m_Text.GetLength();

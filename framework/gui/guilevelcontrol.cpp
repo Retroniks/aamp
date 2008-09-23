@@ -8,14 +8,15 @@
 #include "guilevelcontrol.h"
 
 using namespace NFramework;
+using namespace NGui;
 
-REGISTER_CLASS(CGuiLevelControl);
+REGISTER_CLASS(CLevelControl);
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CGuiLevelControl::CGuiLevelControl()
+CLevelControl::CLevelControl()
 {
 }
 
@@ -23,13 +24,13 @@ CGuiLevelControl::CGuiLevelControl()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Initialize()
+void CLevelControl::Initialize()
 {
 	ivec4 ImageRect;
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", ImageRect);
 
-	m_Image = CGuiSkin::CImage(ImageRect);
+	m_Image = CSkin::CImage(ImageRect);
 	m_Size.x = m_Image.GetWidth();
 	m_Size.y = m_Image.GetHeight();
 
@@ -42,7 +43,7 @@ void CGuiLevelControl::Initialize()
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void CGuiLevelControl::Draw()
+void CLevelControl::Draw()
 {
 	m_Image.Draw(m_pRenderAdapter, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
@@ -74,7 +75,7 @@ void CGuiLevelControl::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -89,7 +90,7 @@ bool CGuiLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 {
 	m_pSystem->UnlockElement();
 
@@ -103,7 +104,7 @@ bool CGuiLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
-bool CGuiLevelControl::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CLevelControl::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);

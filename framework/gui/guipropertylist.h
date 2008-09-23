@@ -14,39 +14,43 @@
 namespace NFramework
 {
 	class CVariant;
-	class CGuiSkin;
-	class CGuiListView;
-	class CGuiRenderAdapter;
 
-	//
-	// A property list is like a visualized property container
-	//
-	class CGuiPropertyList : public CGuiElement
+	namespace NGui
 	{
-		typedef TSharedPtr<CGuiListView> CGuiListViewSPtr;
+		class CSkin;
+		class CListView;
+		class CRenderAdapter;
 
-		RTTI_SINGLE_INHERITANCE(CGuiPropertyList, CGuiElement);
+		//
+		// A property list is like a visualized property container
+		//
+		class CPropertyList : public CElement
+		{
+			typedef TSharedPtr<CListView> CListViewSPtr;
 
-	public:
-		void						Initialize();
-		void						SetProperties(const CPropertyContainer &);
-		void						SetTemplateContainer(const CStringPropertyContainer &);
-		void						SetSize(const ivec2 &Size);
+			RTTI_SINGLE_INHERITANCE(CPropertyList, CElement);
 
-		CGuiSkin::CImage&			GetCellImage()					{ return m_CellImage; }
-		CGuiListViewSPtr&			GetListView()					{ return m_ListView; }
-		const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
+		public:
+			void						Initialize();
+			void						SetProperties(const CPropertyContainer &);
+			void						SetTemplateContainer(const CStringPropertyContainer &);
+			void						SetSize(const ivec2 &Size);
 
-	private:
-		CGuiListViewItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
-		ivec2						GetItemPosition(int Index);
-		ivec2						GetItemAbsolutePosition(int Index);
+			CSkin::CImage&			GetCellImage()					{ return m_CellImage; }
+			CListViewSPtr&			GetListView()					{ return m_ListView; }
+			const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
 
-	private:
-		CGuiListViewSPtr			m_ListView;
-		CPropertyContainer			m_PropertyContainer;
-		CGuiSkin::CImage			m_CellImage;
-	};
+		private:
+			CListViewItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
+			ivec2						GetItemPosition(int Index);
+			ivec2						GetItemAbsolutePosition(int Index);
+
+		private:
+			CListViewSPtr			m_ListView;
+			CPropertyContainer			m_PropertyContainer;
+			CSkin::CImage			m_CellImage;
+		};
+	}
 }
 
 #endif

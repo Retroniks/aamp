@@ -9,11 +9,14 @@
 #include <framework/base/propertyfile.h>
 #include "guiutil.h"
 
+using namespace NFramework;
+using namespace NGui;
+
 // ----------------------------------------------------------------
 // Name:		CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
-static void CreateElements(CGuiElement* pRoot, const CPropertyContainer &Container)
+static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 {
 	CString Class;
 
@@ -23,7 +26,7 @@ static void CreateElements(CGuiElement* pRoot, const CPropertyContainer &Contain
 
 		if (pClass)
 		{
-			CGuiElementSPtr Element((CGuiElement*)pClass);
+			CElementSPtr Element((CElement*)pClass);
 
 			pRoot->AddElement(Element);
 			Element->SetProperties(Container);
@@ -44,7 +47,7 @@ static void CreateElements(CGuiElement* pRoot, const CPropertyContainer &Contain
 // Name:		CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NGuiUtil::CreateElementsFromFile(CGuiElement* pRoot, const CString &Filename)
+bool NGui::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 {
 	CPropertyFile pf;
 	CPropertyContainer pc;
