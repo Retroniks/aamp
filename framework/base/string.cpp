@@ -199,12 +199,12 @@ bool CString::BeginsWith(const CString &String) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Insert
+// Name:		InsertAt
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CString::Insert(int Index, int Char)
+void NFramework::CString::InsertAt(int Index, int Char)
 {
-	m_Array.Insert(Index, Char);
+	m_Array.InsertAt(Index, Char);
 }
 
 // ----------------------------------------------------------------
@@ -384,7 +384,7 @@ bool CString::Replace(const CString &Replace, const CString &With)
 			m_Array.EraseAt(Pos);
 
 		for (int i = 0; i < With.GetLength(); i++)
-			m_Array.Insert(Pos++, With[i]);
+			m_Array.InsertAt(Pos++, With[i]);
 
 		m_Array.InsertLast(0);
 

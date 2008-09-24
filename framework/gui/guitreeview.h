@@ -84,6 +84,8 @@ namespace NFramework
 
 			void				RebuildItemList();
 
+			void				SetSize(const ivec2 &Size);
+
 		private:
 			void				RebuildItemList(const CTreeViewItemSPtr &, int Indentation);
 

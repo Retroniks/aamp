@@ -113,6 +113,8 @@ namespace NFramework
 			TSharedPtr<T>			FindElement(const CString &Id);
 
 		public:
+			TSignal1<CGuiEvent&>	ClickSignal;
+			TSignal1<CGuiEvent&>	DoubleClickSignal;
 			TSignal1<CFocusEvent&>	FocusChangedSignal;
 
 		protected:
@@ -133,11 +135,11 @@ namespace NFramework
 
 			CElementWPtr			m_Parent;
 			CElementWPtr			m_WeakThis;
-			CElementArray		m_Elements;
+			CElementArray			m_Elements;
 
-			CSkin*				m_pSkin;
+			CSkin*					m_pSkin;
 			CGuiSystem*				m_pSystem;
-			CRenderAdapter*		m_pRenderAdapter;
+			CRenderAdapter*			m_pRenderAdapter;
 		};
 
 		// ----------------------------------------------------------------

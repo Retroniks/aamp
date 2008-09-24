@@ -253,3 +253,13 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 			RebuildItemList(Item->m_Items[i], Indentation + 1);
 	}
 }
+
+// ----------------------------------------------------------------
+// Name:		SetSize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CTreeView::SetSize(const ivec2 &Size)
+{
+	CElement::SetSize(Size);
+	m_ListView->SetSize(Size);
+}

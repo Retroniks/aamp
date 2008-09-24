@@ -81,10 +81,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Insert
+		// Name:		InsertAt
 		// Description: None
 		// ----------------------------------------------------------------
-		void Insert(int Index, const T &Element)
+		void InsertAt(int Index, const T &Element)
 		{
 			InternalExpand(1);
 

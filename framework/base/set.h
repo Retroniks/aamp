@@ -57,7 +57,7 @@ namespace NFramework
 			{
 				if (m_Array[i] > Elem)
 				{
-					m_Array.Insert(i, Elem);
+					m_Array.InsertAt(i, Elem);
 					return true;
 				}
 				else if (m_Array[i] == Elem)

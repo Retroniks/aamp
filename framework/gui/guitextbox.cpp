@@ -114,7 +114,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 
 		if (Event.m_Char != -1)
 		{
-			m_Text.Insert(m_CursorPosition, Event.m_Char);
+			m_Text.InsertAt(m_CursorPosition, Event.m_Char);
 			m_CursorPosition++;
 		}
 

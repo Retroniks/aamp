@@ -218,7 +218,7 @@ namespace NFramework
 			if (BinarySearch(Key, i))
 				return m_Elements[i].m_Value;
 
-			return Insert(i, CKeyValue(Key, TValue()));
+			return InsertAt(i, CKeyValue(Key, TValue()));
 		}
 
 		// ----------------------------------------------------------------
@@ -247,12 +247,12 @@ namespace NFramework
 
 	private:
 		// ----------------------------------------------------------------
-		// Name:		Insert
+		// Name:		InsertAt
 		// Description: None
 		// ----------------------------------------------------------------
-		TValue& Insert(int Index, const CKeyValue &KeyValue)
+		TValue& InsertAt(int Index, const CKeyValue &KeyValue)
 		{
-			m_Elements.Insert(Index, KeyValue);
+			m_Elements.InsertAt(Index, KeyValue);
 			return m_Elements[Index].m_Value;
 		}
 

@@ -12,11 +12,17 @@
 
 namespace NFramework
 {
-	class CString;
-
 	namespace NGui
 	{
-		// Frame
+		class CMenu : public CElement
+		{
+			RTTI_SINGLE_INHERITANCE(CMenu, CElement);
+
+		public:
+		private:
+			CString m_Text;
+		};
+
 		class CMenuBar : public CElement
 		{
 			RTTI_SINGLE_INHERITANCE(CMenuBar, CElement);
@@ -28,6 +34,7 @@ namespace NFramework
 
 		private:
 			CSkin::CImage m_Image;
+			TArray<CMenu> m_Menus;
 		};
 	}
 }
