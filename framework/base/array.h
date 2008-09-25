@@ -8,6 +8,7 @@
 #define FRAMEWORK_ARRAY
 
 #include "base.h"
+#include "functor.h"
 
 namespace NFramework
 {
@@ -16,568 +17,592 @@ namespace NFramework
 	class TArray
 	{
 	public:
-		// ----------------------------------------------------------------
-		// Name:		None
-		// Description: None
-		// ----------------------------------------------------------------
-		TArray()
-		{
-			m_Size		= 0;
-			m_Capacity	= 0;
-			m_pData		= 0x0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		None
-		// Description: None
-		// ----------------------------------------------------------------
-		TArray(const TArray<T> &v)
-		{
-			m_Size = v.m_Size;
-			m_Capacity = v.m_Size;
-
-			if (m_Capacity > 0)
-				m_pData	= new T [m_Capacity];
-			else
-				m_pData = 0x0;
-
-			for (int i = 0; i < m_Size; i++)
-				m_pData[i] = v.m_pData[i];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		None
-		// Description: None
-		// ----------------------------------------------------------------
-		TArray(const T &v)
-		{
-			m_Size		= 0;
-			m_Capacity	= 0;
-			m_pData		= 0x0;
-
-			InsertLast(v);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		None
-		// Description: None
-		// ----------------------------------------------------------------
-		TArray(const T *pValues, int Length)
-		{
-			m_Size		= 0;
-			m_Capacity	= 0;
-			m_pData		= 0x0;
-
-			InsertLast(pValues, Length);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		None
-		// Description: None
-		// ----------------------------------------------------------------
-		virtual ~TArray()
-		{
-			FreeMemory();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InsertAt
-		// Description: None
-		// ----------------------------------------------------------------
-		void InsertAt(int Index, const T &Element)
-		{
-			InternalExpand(1);
-
-			Assert(IsValidIndex(Index));
-
-			for (int i = m_Size - 2; i >= Index; i--)
-				m_pData[i + 1] = m_pData[i];
-
-			m_pData[Index] = Element;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InsertFirst
-		// Description: None
-		// ----------------------------------------------------------------
-		void InsertFirst(const T &Element)
-		{
-			InternalExpand(1);
-
-			for (int i = m_Size - 2; i >= 0; i--)
-				m_pData[i + 1] = m_pData[i];
-
-			m_pData[0] = Element;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InsertLast
-		// Description: None
-		// ----------------------------------------------------------------
-		void InsertLast(const T &Element)
-		{
-			InternalExpand(1);
-			m_pData[m_Size - 1] = Element;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InsertLast
-		// Description: None
-		// ----------------------------------------------------------------
-		void InsertLast(const T *pElement, int Length)
-		{
-			InternalExpand(Length);
-
-			for (int i = 0; i < Length; i++)
-				m_pData[m_Size + i - Length] = pElement[i];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InsertLast
-		// Description: None
-		// ----------------------------------------------------------------
-		void InsertLast(const TArray<T> &v)
-		{
-			InsertLast(v.GetPointer(), v.GetSize());
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		EraseAt
-		// Description: None
-		// ----------------------------------------------------------------
-		void EraseAt(int32 Index)
-		{
-			Assert(IsValidIndex(Index));
-			Destruct(Index);
-
-			for (int i = Index; i < m_Size - 1; i++)
-				m_pData[i] = m_pData[i + 1];
-
-			InternalShrink(1);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		EraseSwap
-		// Description: O(1) erase. Does not preserve order!
-		// ----------------------------------------------------------------
-		void EraseSwap(int32 Index)
-		{
-			Assert(IsValidIndex(Index));
-			Destruct(Index);
-
-			m_pData[Index] = m_pData[m_Size-1];
-
-			InternalShrink(1);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Erase
-		// Description: None
-		// ----------------------------------------------------------------
-		bool Erase(const T &Elem)
-		{
-			for (int i = 0; i < m_Size; i++)
-				if (m_pData[i] == Elem)
-				{
-					EraseAt(i);
-					return true;
-				}
-
-			return false;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		EraseFirst
-		// Description: None
-		// ----------------------------------------------------------------
-		void EraseFirst()
-		{
-			EraseAt(0);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		EraseLast
-		// Description: None
-		// ----------------------------------------------------------------
-		void EraseLast()
-		{
-			Assert(m_Size > 0);
-			Destruct(m_Size-1);
-			InternalShrink(1);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Clear
-		// Description: None
-		// ----------------------------------------------------------------
-		void Clear()
-		{
-			Destruct(0, m_Size);
-			m_Size = 0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		FreeMemory
-		// Description: None
-		// ----------------------------------------------------------------
-		void FreeMemory()
-		{
-			Clear();
-			SafeArrayDelete(m_pData);
-			m_Capacity = 0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Apply
-		// Description: None
-		// ----------------------------------------------------------------
-		void Apply(void(*f)(T&))
-		{
-			for (int i = 0; i < m_Size; i++)
-				f(m_pData[i]);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		DeleteClear
-		// Description: None
-		// ----------------------------------------------------------------
-		void DeleteClear()
-		{
-			for (int i = 0; i < m_Size; i++)
-				delete m_pData[i];
-
-			Clear();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		ArrayDeleteClear
-		// Description: None
-		// ----------------------------------------------------------------
-		void ArrayDeleteClear()
-		{
-			for (int i = 0; i < m_Size; i++)
-				delete [] m_pData[i];
-
-			Clear();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		OptimizeMemoryUse
-		// Description: None
-		// ----------------------------------------------------------------
-		void OptimizeMemoryUse()
-		{
-			if (m_Size > 0)
-			{
-				if (m_Capacity > m_Size)
-				{
-					// InternalAllocate memory for a new vector
-					T *pTempVector = new T [m_Size];
-
-					// Copy
-					for (int i = 0; i < m_Size; i++)
-						pTempVector[i] = m_pData[i];
-
-					delete [] m_pData;
-					m_pData = pTempVector;
-					m_Capacity = m_Size;
-				}
-			}
-			else
-				FreeMemory();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		SetSize
-		// Description: None
-		// ----------------------------------------------------------------
-		void SetSize(int Size)
-		{
-			Assert(Size >= 0);
-
-			if (Size > m_Size)
-				Expand(Size - m_Size);
-			else if (Size < m_Size)
-				Shrink(m_Size - Size);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Expand
-		// Description: None
-		// ----------------------------------------------------------------
-		void Expand(int Size)
-		{
-			Assert(Size > 0);
-			InternalExpand(Size);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Shrink
-		// Description: None
-		// ----------------------------------------------------------------
-		void Shrink(int Size)
-		{
-			Assert(Size > 0);
-			Destruct(m_Size - Size, m_Size);
-			InternalShrink(Size);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Reserve
-		// Description: None
-		// ----------------------------------------------------------------
-		void Reserve(int Size)
-		{
-			InternalAllocate(Size);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetFirst
-		// Description: None
-		// ----------------------------------------------------------------
-		T& GetFirst()
-		{
-			Assert(m_Size > 0);
-			return m_pData[0];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetFirst
-		// Description: None
-		// ----------------------------------------------------------------
-		const T& GetFirst() const
-		{
-			Assert(m_Size > 0);
-			return m_pData[0];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetLast
-		// Description: None
-		// ----------------------------------------------------------------
-		T& GetLast()
-		{
-			Assert(m_Size > 0);
-			return m_pData[m_Size - 1];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetLast
-		// Description: None
-		// ----------------------------------------------------------------
-		const T& GetLast() const
-		{
-			Assert(m_Size > 0);
-			return m_pData[m_Size - 1];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		IsEmpty
-		// Description: None
-		// ----------------------------------------------------------------
-		bool IsEmpty() const
-		{
-			return m_Size == 0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		IsNotEmpty
-		// Description: None
-		// ----------------------------------------------------------------
-		bool IsNotEmpty() const
-		{
-			return m_Size > 0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetSize
-		// Description: None
-		// ----------------------------------------------------------------
-		int GetSize() const
-		{
-			return m_Size;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		IsValidIndex
-		// Description: None
-		// ----------------------------------------------------------------
-		bool IsValidIndex(int Index) const
-		{
-			return Index >= 0 && Index < m_Size;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetPointer
-		// Description: None
-		// ----------------------------------------------------------------
-		T* GetPointer()
-		{
-			return m_pData;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		GetPointer
-		// Description: None
-		// ----------------------------------------------------------------
-		const T* GetPointer() const
-		{
-			return m_pData;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Find
-		// Description: None
-		// ----------------------------------------------------------------
-		int Find(const T &v)
-		{
-			for (int i = 0; i < GetSize(); i++)
-				if (m_pData[i] == v)
-					return i;
-
-			return -1;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		operator =
-		// Description: None
-		// ----------------------------------------------------------------
-		void operator = (const TArray<T> &v)
-		{
-			FreeMemory();
-
-			m_Capacity		= v.m_Size;
-			m_Size	= v.m_Size;
-
-			if (m_Capacity > 0)
-				m_pData	= new T [m_Capacity];
-			else
-				m_pData = 0x0;
-
-			for (int i = 0; i < m_Size; i++)
-				m_pData[i] = v.m_pData[i];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		operator []
-		// Description: None
-		// ----------------------------------------------------------------
-		T& operator [] (int i)
-		{
-			Assert(IsValidIndex(i));
-
-			return m_pData[i];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		operator []
-		// Description: None
-		// ----------------------------------------------------------------
-		const T& operator [] (int i) const
-		{
-			Assert(IsValidIndex(i));
-
-			return m_pData[i];
-		}
+		// Creates a zero length array
+		TArray();
+		// Creates a copy of another array
+		TArray(const TArray<T> &v);
+		// Creates an array from a pointer and a length
+		TArray(const T *pValues, int Length);
+		// Deallocates array memory
+		virtual ~TArray();
+
+		// Insert an element at the specified index
+		void InsertAt(int Index, const T &Element);
+		// Insert at the begining of the array
+		void InsertFirst(const T &Element);
+		// Insert at the end of the array
+		void InsertLast(const T &Element);
+		// Insert another array the end of the array
+		void InsertLast(const T *pElements, int Length);
+		// Insert another array the end of the array
+		void Concat(const TArray<T> &v);
+
+		// Removes the element at the specified index
+		void RemoveAt(int32 Index);
+		// Removes the element at the specified index by swapping with the last element and decrementing size. This is fast but does not preserve order
+		void RemoveAtSwap(int32 Index);
+		// Remove the specified element by doing a linear search
+		bool Remove(const T &Elem);
+		// Removes the first element
+		void RemoveFirst();
+		// Removes the last element
+		void RemoveLast();
+
+		// Clear the array but don't deallocate memory
+		void Clear();
+		// Clear the array and deallocate memory
+		void ClearAndDeallocate();
+
+		// Find the specified elemeny using linear search
+		int Find(const T &v);
+		// Apply a functor to each element
+		void ApplyFunctor(TFunctor1<T> &);
+		// Tries to reduce the capacity to avoid wasting storage
+		void OptimizeCapacity();
+
+		// Set the size of the array
+		void SetSize(int Size);
+		// Increment the size of the array
+		void Expand(int Size);
+		// Decrement the size of the array
+		void Shrink(int Size);
+		// Ensures no reallocation occurs for any size less than the specified
+		void Reserve(int Size);
+
+		// Returns a reference to the i'th element
+		T& operator [] (int i);
+		// Returns a const reference to the i'th element
+		const T& operator [] (int i) const;
+		// Make a copy of another array
+		void operator = (const TArray<T> &);
+
+		T&			GetFirst();
+		T&			GetLast();
+		const T&	GetFirst()				const;
+		const T&	GetLast()				const;
+
+		T*			GetPointer()					{ return m_pData; }
+		const T*	GetPointer()			const	{ return m_pData; }
+		int			GetSize()				const	{ return m_Size; }
+		bool		IsEmpty()				const	{ return m_Size == 0; }
+		bool		IsNotEmpty()			const	{ return m_Size > 0; }
+		bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
 
 	private:
-		// ----------------------------------------------------------------
-		// Name:		InternalExpand
-		// Description: None
-		// ----------------------------------------------------------------
-		void InternalExpand(int Size)
-		{
-			Assert(Size >= 0);
+		void 		InternalExpand(int Size);
+		void 		InternalShrink(int Size);
+		void 		InternalAllocate(int Size);
 
-			int NewNumElements = m_Size + Size;
-
-			if (NewNumElements > m_Capacity)
-			{
-				int NewCapacity = CapacityFunc(NewNumElements);
-				InternalAllocate(NewCapacity);
-			}
-
-			m_Size = NewNumElements;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InternalShrink
-		// Description: None
-		// ----------------------------------------------------------------
-		void InternalShrink(int Size)
-		{
-			Assert(Size >= 0);
-
-			m_Size -= Size;
-
-			if (m_Size <= 0)
-				m_Size = 0;
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		InternalAllocate
-		// Description: None
-		// ----------------------------------------------------------------
-		void InternalAllocate(int Size)
-		{
-			if (m_Capacity >= Size)
-				return;
-
-			m_Capacity = Size;
-
-			if (m_pData)
-			{
-				// InternalAllocate memory and copy
-				T *pTempVector = new T [m_Capacity];
-
-				for (int i = 0; i < m_Size; i++)
-					pTempVector[i] = m_pData[i];
-
-				delete [] m_pData;
-				m_pData = pTempVector;
-			}
-			else
-				m_pData = new T [m_Capacity];
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		CapacityFunc
-		// Description: None
-		// ----------------------------------------------------------------
-		inline int CapacityFunc(int n)
-		{	
-			const int MinSize = 1 << 3;
-
-			// Round n to the smallest power-of-2 that is greater than n
-			n--; n |= n >> 1; n |= n >> 2; n |= n >> 4; n |= n >> 8; n |= n >> 16; n++;
-
-			return Max(MinSize, n);
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Destruct
-		// Description: None
-		// ----------------------------------------------------------------
-		inline void Destruct(int Index)
-		{	
-			m_pData[Index].~T();
-		}
-
-		// ----------------------------------------------------------------
-		// Name:		Destruct
-		// Description: None
-		// ----------------------------------------------------------------
-		inline void Destruct(int Start, int End)
-		{	
-			for (int i = Start; i < End; i++)
-				m_pData[i].~T();
-		}
+		inline int	CapacityFunc(int n);
+		inline void Destruct(int Index);
+		inline void Destruct(int Start, int End);
 
 	private:
 		int32	m_Size;
 		int32	m_Capacity;
 		T*		m_pData;
 	};
+
+	// ----------------------------------------------------------------
+	// Name:		None
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	TArray<T>::TArray()
+	{
+		m_Size		= 0;
+		m_Capacity	= 0;
+		m_pData		= 0x0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		None
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	TArray<T>::TArray(const TArray<T> &v)
+	{
+		m_Size = v.m_Size;
+		m_Capacity = v.m_Size;
+
+		if (m_Capacity > 0)
+			m_pData	= new T [m_Capacity];
+		else
+			m_pData = 0x0;
+
+		for (int i = 0; i < m_Size; i++)
+			m_pData[i] = v.m_pData[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		None
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	TArray<T>::TArray(const T *pValues, int Length)
+	{
+		m_Size		= 0;
+		m_Capacity	= 0;
+		m_pData		= 0x0;
+
+		InsertLast(pValues, Length);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		None
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	TArray<T>::~TArray()
+	{
+		ClearAndDeallocate();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InsertAt
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InsertAt(int Index, const T &Element)
+	{
+		InternalExpand(1);
+
+		Assert(IsValidIndex(Index));
+
+		for (int i = m_Size - 2; i >= Index; i--)
+			m_pData[i + 1] = m_pData[i];
+
+		m_pData[Index] = Element;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InsertFirst
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InsertFirst(const T &Element)
+	{
+		InternalExpand(1);
+
+		for (int i = m_Size - 2; i >= 0; i--)
+			m_pData[i + 1] = m_pData[i];
+
+		m_pData[0] = Element;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InsertLast
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InsertLast(const T &Element)
+	{
+		InternalExpand(1);
+		m_pData[m_Size - 1] = Element;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InsertLast
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InsertLast(const T *pElements, int Length)
+	{
+		InternalExpand(Length);
+
+		for (int i = 0; i < Length; i++)
+			m_pData[m_Size + i - Length] = pElements[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Concat
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Concat(const TArray<T> &v)
+	{
+		InsertLast(v.GetPointer(), v.GetSize());
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		RemoveAt
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::RemoveAt(int32 Index)
+	{
+		Assert(IsValidIndex(Index));
+		Destruct(Index);
+
+		for (int i = Index; i < m_Size - 1; i++)
+			m_pData[i] = m_pData[i + 1];
+
+		InternalShrink(1);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		RemoveAtSwap
+	// Description: O(1) erase. Does not preserve order!
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::RemoveAtSwap(int32 Index)
+	{
+		Assert(IsValidIndex(Index));
+		Destruct(Index);
+
+		m_pData[Index] = m_pData[m_Size-1];
+
+		InternalShrink(1);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Remove
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	bool TArray<T>::Remove(const T &Elem)
+	{
+		for (int i = 0; i < m_Size; i++)
+			if (m_pData[i] == Elem)
+			{
+				RemoveAt(i);
+				return true;
+			}
+
+			return false;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		RemoveFirst
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::RemoveFirst()
+	{
+		RemoveAt(0);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		RemoveLast
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::RemoveLast()
+	{
+		Assert(m_Size > 0);
+		Destruct(m_Size-1);
+		InternalShrink(1);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Clear
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Clear()
+	{
+		Destruct(0, m_Size);
+		m_Size = 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ClearAndDeallocate
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::ClearAndDeallocate()
+	{
+		Clear();
+		SafeArrayDelete(m_pData);
+		m_Capacity = 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ApplyFunctor
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void NFramework::TArray<T>::ApplyFunctor(TFunctor1<T> &Functor)
+	{
+		for (int i = 0; i < m_Size; i++)
+			Functor(m_pData[i]);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		OptimizeCapacity
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::OptimizeCapacity()
+	{
+		if (m_Size > 0)
+		{
+			if (m_Capacity > m_Size)
+			{
+				// InternalAllocate memory for a new vector
+				T *pTempVector = new T [m_Size];
+
+				// Copy
+				for (int i = 0; i < m_Size; i++)
+					pTempVector[i] = m_pData[i];
+
+				delete [] m_pData;
+				m_pData = pTempVector;
+				m_Capacity = m_Size;
+			}
+		}
+		else
+			ClearAndDeallocate();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		SetSize
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::SetSize(int Size)
+	{
+		Assert(Size >= 0);
+
+		if (Size > m_Size)
+			Expand(Size - m_Size);
+		else if (Size < m_Size)
+			Shrink(m_Size - Size);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Expand
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Expand(int Size)
+	{
+		Assert(Size > 0);
+		InternalExpand(Size);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Shrink
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Shrink(int Size)
+	{
+		Assert(Size > 0);
+		Destruct(m_Size - Size, m_Size);
+		InternalShrink(Size);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Reserve
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Reserve(int Size)
+	{
+		InternalAllocate(Size);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetFirst
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	T& TArray<T>::GetFirst()
+	{
+		Assert(m_Size > 0);
+		return m_pData[0];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetFirst
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	const T& TArray<T>::GetFirst() const
+	{
+		Assert(m_Size > 0);
+		return m_pData[0];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetLast
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	T& TArray<T>::GetLast()
+	{
+		Assert(m_Size > 0);
+		return m_pData[m_Size - 1];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetLast
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	const T& TArray<T>::GetLast() const
+	{
+		Assert(m_Size > 0);
+		return m_pData[m_Size - 1];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Find
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	int TArray<T>::Find(const T &v)
+	{
+		for (int i = 0; i < GetSize(); i++)
+			if (m_pData[i] == v)
+				return i;
+
+		return -1;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		operator []
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	T& TArray<T>::operator [] (int i)
+	{
+		Assert(IsValidIndex(i));
+
+		return m_pData[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		operator []
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	const T& TArray<T>::operator [] (int i) const
+	{
+		Assert(IsValidIndex(i));
+
+		return m_pData[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		operator =
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::operator = (const TArray<T> &v)
+	{
+		ClearAndDeallocate();
+
+		m_Capacity		= v.m_Size;
+		m_Size	= v.m_Size;
+
+		if (m_Capacity > 0)
+			m_pData	= new T [m_Capacity];
+		else
+			m_pData = 0x0;
+
+		for (int i = 0; i < m_Size; i++)
+			m_pData[i] = v.m_pData[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InternalExpand
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InternalExpand(int Size)
+	{
+		Assert(Size >= 0);
+
+		int NewNumElements = m_Size + Size;
+
+		if (NewNumElements > m_Capacity)
+		{
+			int NewCapacity = CapacityFunc(NewNumElements);
+			InternalAllocate(NewCapacity);
+		}
+
+		m_Size = NewNumElements;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InternalShrink
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InternalShrink(int Size)
+	{
+		Assert(Size >= 0);
+
+		m_Size -= Size;
+
+		if (m_Size <= 0)
+			m_Size = 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		InternalAllocate
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::InternalAllocate(int Size)
+	{
+		if (m_Capacity >= Size)
+			return;
+
+		m_Capacity = Size;
+
+		if (m_pData)
+		{
+			// InternalAllocate memory and copy
+			T *pTempVector = new T [m_Capacity];
+
+			for (int i = 0; i < m_Size; i++)
+				pTempVector[i] = m_pData[i];
+
+			delete [] m_pData;
+			m_pData = pTempVector;
+		}
+		else
+			m_pData = new T [m_Capacity];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		CapacityFunc
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	int TArray<T>::CapacityFunc(int n)
+	{	
+		const int MinSize = 1 << 3;
+
+		// Round n to the smallest power-of-2 that is greater than n
+		n--; n |= n >> 1; n |= n >> 2; n |= n >> 4; n |= n >> 8; n |= n >> 16; n++;
+
+		return Max(MinSize, n);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Destruct
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Destruct(int Index)
+	{	
+		m_pData[Index].~T();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Destruct
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Destruct(int Start, int End)
+	{	
+		for (int i = Start; i < End; i++)
+			m_pData[i].~T();
+	}
 }
 
 #endif

@@ -137,7 +137,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 
 			CElementSPtr Temp = rChildElements[i];
 			rChildElements.InsertLast(Temp);
-			rChildElements.EraseAt(i);
+			rChildElements.RemoveAt(i);
 
 			return true;
 		}

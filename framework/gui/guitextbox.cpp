@@ -96,11 +96,11 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 		{
 			case NInputKit::KEY_DELETE:
 				if (m_CursorPosition < m_Text.GetLength())
-					m_Text.EraseAt(m_CursorPosition);
+					m_Text.RemoveAt(m_CursorPosition);
 				break;
 			case NInputKit::KEY_BACKSPACE:
 				if (m_CursorPosition > 0)
-					m_Text.EraseAt(--m_CursorPosition);
+					m_Text.RemoveAt(--m_CursorPosition);
 				break;
 			case NInputKit::KEY_ENTER:
 				break;

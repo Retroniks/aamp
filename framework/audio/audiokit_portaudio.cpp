@@ -9,6 +9,7 @@
 #include <framework/external/portaudio/portaudio.h>
 
 #include <framework/base/log.h>
+#include <framework/base/basicfunctors.h>
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
 #include "internal.h"
@@ -97,8 +98,10 @@ bool NAudioKit::StopStream()
 	Pa_CloseStream(g_pStream);
 	Pa_Terminate();
 
+	g_Mixers.ApplyFunctor(TDeleteFunctor<CMixer*>());
+	g_Mixers.Clear();
+
 	g_MixBuffer.Clear();
-	g_Mixers.DeleteClear();
 	g_pMusicPlayer = 0x0;
 
 	return true;

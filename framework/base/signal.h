@@ -8,7 +8,7 @@
 #define FRAMEWORK_SIGNAL
 
 #include <framework/base/base.h>
-#include <framework/base/function.h>
+#include <framework/base/functor.h>
 
 namespace NFramework
 {
@@ -17,10 +17,14 @@ namespace NFramework
 	{
 	public:
 		TSignalBase()				{ }
-		virtual ~TSignalBase()		{ m_Connections.DeleteClear(); }
+		virtual ~TSignalBase()
+		{
+			for (int i = 0; i < m_Connections.GetSize(); i++)
+				delete m_Connections[i];
+		}
 
 		void Connect(T* Func)		{ m_Connections.InsertLast(Func); }
-		void Disconnect(T* Func)	{ m_Connections.EraseElement(Func); }
+		void Disconnect(T* Func)	{ m_Connections.RemoveElement(Func); }
 
 	protected:
 		TSignalBase(const TSignalBase &) { }
@@ -30,7 +34,7 @@ namespace NFramework
 		TArray<T*> m_Connections;
 	};
 
-	class TSignal0 : public TSignalBase< TFunction0<> >, public TFunction0<>
+	class TSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>
 	{
 	public:
 		void operator() ()
@@ -41,7 +45,7 @@ namespace NFramework
 	};
 
 	template <typename TArg0>
-	class TSignal1 : public TSignalBase< TFunction1<TArg0> >, public TFunction1<TArg0>
+	class TSignal1 : public TSignalBase< TFunctor1<TArg0> >, public TFunctor1<TArg0>
 	{
 	public:
 		void operator() (TArg0 Arg0)
@@ -52,7 +56,7 @@ namespace NFramework
 	};
 
 	template <typename TArg0, typename TArg1>
-	class TSignal2 : public TSignalBase< TFunction2<TArg0, TArg1> >, public TFunction2<TArg0, TArg1>
+	class TSignal2 : public TSignalBase< TFunctor2<TArg0, TArg1> >, public TFunctor2<TArg0, TArg1>
 	{
 	public:
 		void operator() (TArg0 Arg0, TArg1 Arg1)

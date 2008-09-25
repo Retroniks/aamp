@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: function.h
+// File: functor.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_FUNCTION
-#define FRAMEWORK_FUNCTION
+#ifndef FRAMEWORK_FUNCTOR
+#define FRAMEWORK_FUNCTOR
 
 #include <framework/base/base.h>
 
@@ -13,39 +13,39 @@ namespace NFramework
 {
 	// 0 arguments
 	template <typename TReturnType = void>
-	class TFunction0
+	class TFunctor0
 	{
 	public:
-		virtual ~TFunction0() { }
+		virtual ~TFunctor0() { }
 		virtual TReturnType operator() () pure;
 	};
 
 	// 1 argument
 	template <typename TArg0, typename TReturnType = void>
-	class TFunction1
+	class TFunctor1
 	{
 	public:
-		virtual ~TFunction1() { }
+		virtual ~TFunctor1() { }
 		virtual TReturnType operator() (TArg0) pure;
 	};
 
 	// 2 arguments
 	template <typename TArg0, typename TArg1, typename TReturnType = void>
-	class TFunction2
+	class TFunctor2
 	{
 	public:
-		virtual ~TFunction2() { }
+		virtual ~TFunctor2() { }
 		virtual TReturnType operator() (TArg0, TArg1) pure;
 	};
 
 	// 0 arguments member function
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunction0 : public TFunction0<TReturnType>
+	class TMemberFunctor0 : public TFunctor0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
 	public:
-		TMemberFunction0(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunctor0(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -61,12 +61,12 @@ namespace NFramework
 
 	// 1 argument member function
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunction1 : public TFunction1<TArg0, TReturnType>
+	class TMemberFunctor1 : public TFunctor1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 	public:
-		TMemberFunction1(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunctor1(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -82,12 +82,12 @@ namespace NFramework
 
 	// 2 arguments member function
 	template <typename TClass, typename TArg0, typename TArg1, typename TReturnType = void>
-	class TMemberFunction2 : public TFunction2<TArg0, TArg1, TReturnType>
+	class TMemberFunctor2 : public TFunctor2<TArg0, TArg1, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0, TArg1);
 
 	public:
-		TMemberFunction2(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunctor2(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 

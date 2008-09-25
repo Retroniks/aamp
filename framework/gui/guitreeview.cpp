@@ -212,7 +212,7 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr
 // ----------------------------------------------------------------
 void CTreeView::RemoveItem(int Index)
 {
-	m_Items.EraseAt(Index);
+	m_Items.RemoveAt(Index);
 	RebuildItemList();
 }
 
@@ -222,7 +222,7 @@ void CTreeView::RemoveItem(int Index)
 // ----------------------------------------------------------------
 void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
 {
-	Parent->m_Items.EraseAt(Index);
+	Parent->m_Items.RemoveAt(Index);
 	RebuildItemList();
 }
 

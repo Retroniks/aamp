@@ -337,10 +337,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Erase
+		// Name:		Remove
 		// Description: None
 		// ----------------------------------------------------------------
-		bool Erase(const Iterator &Iterator)
+		bool Remove(const Iterator &Iterator)
 		{
 			if (Iterator == GetEnd())
 				return false;
@@ -356,21 +356,21 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		EraseFirst
+		// Name:		RemoveFirst
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseFirst()
+		bool RemoveFirst()
 		{
-			return Erase(GetBegin());
+			return Remove(GetBegin());
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		EraseLast
+		// Name:		RemoveLast
 		// Description: None
 		// ----------------------------------------------------------------
-		bool EraseLast()
+		bool RemoveLast()
 		{
-			return Erase(--GetEnd());
+			return Remove(--GetEnd());
 		}
 
 		// ----------------------------------------------------------------

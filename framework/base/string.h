@@ -50,8 +50,8 @@ namespace NFramework
 		CString			GetUpperCase()														const;
 
 		void			InsertAt(int Index, int Char);
-		void 			EraseAt(int Index);
-		void 			EraseLast();
+		void 			RemoveAt(int Index);
+		void 			RemoveLast();
 
 		void			Trim();
 		void 			Clear();

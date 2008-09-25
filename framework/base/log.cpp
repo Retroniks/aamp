@@ -37,7 +37,7 @@ void NFramework::CLog::Attach(const TSharedPtr<ILogger> &Logger)
 void NFramework::CLog::Detach(const TSharedPtr<ILogger> &Logger)
 {
 	SCOPE_MUTEX(g_LogMutex);
-	g_Loggers.Erase(Logger);
+	g_Loggers.Remove(Logger);
 }
 
 // ----------------------------------------------------------------

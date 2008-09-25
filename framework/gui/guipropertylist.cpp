@@ -137,8 +137,8 @@ namespace NPropertyList
 		void Initialize()
 		{
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
-			m_CheckBox->ChangeSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
-			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunction1<CCheckBoxVariantItem, CFocusEvent&>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
+			m_CheckBox->ChangeSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
+			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, CFocusEvent&>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
 
 			AddElement(m_CheckBox.StaticCast<CElement>());
 		}
@@ -176,8 +176,8 @@ namespace NPropertyList
 			m_TextBox = TSharedPtr<CTextBox>(new CTextBox);
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetEmbeddedMode(true);
-			m_TextBox->TypeSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CTypeEvent&>(this, &CTextBoxVariantItem::OnType));
-			m_TextBox->FocusChangedSignal.Connect(new TMemberFunction1<CTextBoxVariantItem, CFocusEvent&>(this, &CTextBoxVariantItem::OnChildFocusChanged));
+			m_TextBox->TypeSignal.Connect(new TMemberFunctor1<CTextBoxVariantItem, CTypeEvent&>(this, &CTextBoxVariantItem::OnType));
+			m_TextBox->FocusChangedSignal.Connect(new TMemberFunctor1<CTextBoxVariantItem, CFocusEvent&>(this, &CTextBoxVariantItem::OnChildFocusChanged));
 
 			AddElement(m_TextBox.StaticCast<CElement>());
 		}

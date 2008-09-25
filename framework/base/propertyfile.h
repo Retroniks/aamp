@@ -168,7 +168,7 @@ namespace NFramework
 						return false;
 					}
 
-					ContainerStack.EraseLast();
+					ContainerStack.RemoveLast();
 					break;
 				}
 

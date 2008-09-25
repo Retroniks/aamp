@@ -24,9 +24,8 @@ CString::CString()
 // Name:		CString
 // Description: None
 // ----------------------------------------------------------------
-CString::CString(const char *pString)
+CString::CString(const char *pString) : m_Array(pString, StringLength(pString))
 {
-	m_Array.InsertLast(pString, StringLength(pString));
 	m_Array.InsertLast(0); // Insert trailing zero
 }
 
@@ -116,7 +115,7 @@ CString CString::operator + (char Char) const
 {
 	CString Copy = *this;
 
-	Copy.m_Array.EraseLast();
+	Copy.m_Array.RemoveLast();
 	Copy.m_Array.InsertLast(Char);
 	Copy.m_Array.InsertLast(0);
 
@@ -131,7 +130,7 @@ CString CString::operator + (const CString &String) const
 {
 	CString Copy = *this;
 
-	Copy.m_Array.EraseLast();
+	Copy.m_Array.RemoveLast();
 	Copy.m_Array.InsertLast(String.GetPointer(), String.GetLength());
 	Copy.m_Array.InsertLast(0);
 
@@ -144,7 +143,7 @@ CString CString::operator + (const CString &String) const
 // ----------------------------------------------------------------
 void CString::operator += (char Char)
 {
-	m_Array.EraseLast(); // Remove traling zero
+	m_Array.RemoveLast(); // Remove traling zero
 	m_Array.InsertLast(Char);
 	m_Array.InsertLast(0); // Insert trailing zero
 }
@@ -155,7 +154,7 @@ void CString::operator += (char Char)
 // ----------------------------------------------------------------
 void CString::operator += (const CString &String)
 {
-	m_Array.EraseLast(); // Remove traling zero
+	m_Array.RemoveLast(); // Remove traling zero
 	m_Array.InsertLast(String.GetPointer(), String.GetLength());
 	m_Array.InsertLast(0); // Insert trailing zero
 }
@@ -208,26 +207,26 @@ void NFramework::CString::InsertAt(int Index, int Char)
 }
 
 // ----------------------------------------------------------------
-// Name:		EraseAt
+// Name:		RemoveAt
 // Description: None
 // ----------------------------------------------------------------
-void CString::EraseAt(int i)
+void CString::RemoveAt(int i)
 {
 	Assert(i >= 0 && i < GetLength());
 
-	m_Array.EraseAt(i);
+	m_Array.RemoveAt(i);
 }
 
 // ----------------------------------------------------------------
-// Name:		EraseLast
+// Name:		RemoveLast
 // Description: None
 // ----------------------------------------------------------------
-void CString::EraseLast()
+void CString::RemoveLast()
 {
 	if (GetLength() > 0)
 	{
-		m_Array.EraseLast();
-		m_Array.EraseLast();
+		m_Array.RemoveLast();
+		m_Array.RemoveLast();
 		m_Array.InsertLast(0);
 	}
 }
@@ -248,7 +247,7 @@ void CString::Clear()
 // ----------------------------------------------------------------
 void CString::SetLength(int Size)
 {
-	m_Array.EraseLast();
+	m_Array.RemoveLast();
 	m_Array.SetSize(Size);
 	m_Array.InsertLast(0);
 }
@@ -284,7 +283,7 @@ const CString& CString::Format(const char *pFormat,...)
 
 	StringFormatPtr(aBuffer, 1024, &pFormat);
 
-	m_Array.EraseLast();
+	m_Array.RemoveLast();
 	m_Array.InsertLast(aBuffer, StringLength(aBuffer));
 	m_Array.InsertLast(0);
 
@@ -298,10 +297,10 @@ const CString& CString::Format(const char *pFormat,...)
 void CString::Trim()
 {
 	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
-		EraseAt(0);
+		RemoveAt(0);
 
 	while (GetLength() > 0 && (GetLast() == ' ' || GetLast() == '\t'))
-		EraseLast();
+		RemoveLast();
 }
 
 // ----------------------------------------------------------------
@@ -378,10 +377,10 @@ bool CString::Replace(const CString &Replace, const CString &With)
 		if (Pos == -1)
 			return Replaced;
 
-		m_Array.EraseLast();
+		m_Array.RemoveLast();
 
 		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Array.EraseAt(Pos);
+			m_Array.RemoveAt(Pos);
 
 		for (int i = 0; i < With.GetLength(); i++)
 			m_Array.InsertAt(Pos++, With[i]);
@@ -402,7 +401,7 @@ void CString::RemoveAll(char Char)
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_Array[i] == Char)
-			m_Array.EraseAt(i--);
+			m_Array.RemoveAt(i--);
 }
 
 // ----------------------------------------------------------------

@@ -250,7 +250,7 @@ namespace NFramework
 		CVariantIterator It = m_Variants.Find(Key);
 
 		if (It.IsValid())
-			m_Variants.Erase(It);
+			m_Variants.Remove(It);
 	}
 
 	// ----------------------------------------------------------------
@@ -263,7 +263,7 @@ namespace NFramework
 		CContainerIterator It = m_Containers.Find(Key);
 
 		if (It.IsValid())
-			m_Containers.Erase(It);
+			m_Containers.Remove(It);
 	}
 
 	// ----------------------------------------------------------------

@@ -351,7 +351,7 @@ bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
 		return false;
 
 	rEvent = m_Events.GetLast();
-	m_Events.EraseLast();
+	m_Events.RemoveLast();
 
 	return true;
 }
@@ -430,7 +430,7 @@ void NFramework::NInputKit::AddController(CController *pController)
 // ----------------------------------------------------------------
 void NFramework::NInputKit::RemoveController(CController *pController)
 {
-	if (g_Controllers.Erase(pController))
+	if (g_Controllers.Remove(pController))
 		pController->OnRemoved();
 }
 

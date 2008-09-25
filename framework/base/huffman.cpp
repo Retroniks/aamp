@@ -220,7 +220,7 @@ void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString
 	// Right Node
 	rCurrentBitString.GetLast() = '1'; // Replace '0' with '1'
 	m_pRightChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
-	rCurrentBitString.EraseLast();
+	rCurrentBitString.RemoveLast();
 }
 
 // ----------------------------------------------------------------
@@ -260,11 +260,11 @@ void CHuffmanEncoder::BuildTree()
 
 		pNode->m_Weight = m_Forest.GetFirst()->m_Weight;
 		pNode->m_pLeftChild = m_Forest.GetFirst();
-		m_Forest.EraseFirst();
+		m_Forest.RemoveFirst();
 
 		pNode->m_Weight += m_Forest.GetFirst()->m_Weight;
 	 	pNode->m_pRightChild = m_Forest.GetFirst();
-		m_Forest.EraseFirst();
+		m_Forest.RemoveFirst();
 
 		m_Forest.InsertFirst(pNode);
 		NumNodes--;

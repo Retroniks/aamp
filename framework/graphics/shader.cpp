@@ -100,8 +100,8 @@ bool CShader::LinkProgram()
 		glDeleteObjectARB(m_FragmentShaders[i]);
 	}
 
-	m_VertexShaders.FreeMemory();
-	m_FragmentShaders.FreeMemory();
+	m_VertexShaders.ClearAndDeallocate();
+	m_FragmentShaders.ClearAndDeallocate();
 
 	glLinkProgramARB(m_hProgram);
 	glGetObjectParameterivARB(m_hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
@@ -226,8 +226,8 @@ bool CShader::Link()
 // ----------------------------------------------------------------
 bool NFramework::CShader::AddDependency(const CShader &s)
 {
-	m_VertexShaders.InsertLast(s.m_VertexShaders);
-	m_FragmentShaders.InsertLast(s.m_FragmentShaders);
+	m_VertexShaders.Concat(s.m_VertexShaders);
+	m_FragmentShaders.Concat(s.m_FragmentShaders);
 
 	return true;
 }

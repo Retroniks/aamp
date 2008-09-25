@@ -193,13 +193,13 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Erase
+		// Name:		Remove
 		// Description: None
 		// ----------------------------------------------------------------
-		CIterator Erase(const CIterator &It)
+		CIterator Remove(const CIterator &It)
 		{
 			int i = m_Elements.Find(*It.m_pCurrent);
-			m_Elements.EraseAt(i);
+			m_Elements.RemoveAt(i);
 
 			if (m_Elements.IsValidIndex(i))
 				return CIterator(&m_Elements[i], &m_Elements.GetLast());

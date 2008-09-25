@@ -263,7 +263,7 @@ void CListView::RemoveItem(int Index)
 	if (m_Items.IsValidIndex(Index))
 	{
 		m_ItemLayer->RemoveElement(m_Items[Index].StaticCast<CElement>());
-		m_Items.EraseAt(Index);
+		m_Items.RemoveAt(Index);
 
 		OnChanged();
 	}

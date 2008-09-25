@@ -18,7 +18,7 @@ namespace NFramework
 	public:
 		void				Clear();
 		bool				Insert(const T &Elem);
-		bool				Erase(const T &Elem);
+		bool				Remove(const T &Elem);
 
 		void				DeleteClear();
 		void				ArrayDeleteClear();
@@ -71,13 +71,13 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Erase
+	// Name:		Remove
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	bool NFramework::TSet<T>::Erase(const T &Elem)
+	bool NFramework::TSet<T>::Remove(const T &Elem)
 	{
-		return m_Array.Erase(Elem);
+		return m_Array.Remove(Elem);
 	}
 
 	// ----------------------------------------------------------------

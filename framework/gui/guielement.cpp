@@ -97,7 +97,7 @@ void CElement::AddElement(const CElementSPtr &Element)
 // ----------------------------------------------------------------
 void CElement::RemoveElement(const CElementSPtr &Element)
 {
-	m_Elements.Erase(Element);
+	m_Elements.Remove(Element);
 }
 
 // ----------------------------------------------------------------
