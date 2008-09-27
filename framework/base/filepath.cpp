@@ -43,7 +43,7 @@ void NFramework::CFilePath::Concat(const CFilePath &Path)
 	Assert(IsPathOnly());
 
 	if (Path.BeginsWithSlash())
-		m_Path.RemoveLast();
+		m_Path.PopBack();
 
 	m_Path += Path;
 }
@@ -75,7 +75,7 @@ void NFramework::CFilePath::StripFilename()
 	{
 		i++;
 		while (m_Path.GetLength() > i)
-			m_Path.RemoveLast();
+			m_Path.PopBack();
 	}
 }
 
@@ -91,7 +91,7 @@ void NFramework::CFilePath::StripExtension()
 	int i = m_Path.FindReverse('.');
 
 	while (m_Path.GetLength() > i)
-		m_Path.RemoveLast();
+		m_Path.PopBack();
 }
 
 // ----------------------------------------------------------------

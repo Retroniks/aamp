@@ -273,7 +273,7 @@ namespace NFramework
 			m_ItemCount		= 0;
 
 			for (CIterator Iter = Iterator; Iter.m_pCurrentNode->m_pNextNode; Iter++)
-				InsertLast(*Iter);
+				PushBack(*Iter);
 		}
 
 		// ----------------------------------------------------------------
@@ -287,7 +287,7 @@ namespace NFramework
 			m_ItemCount		= 0;
 
 			for (Iterator Iter = List.Begin(); Iter != List.End(); Iter++)
-				InsertLast(*Iter);
+				PushBack(*Iter);
 		}
 
 		// ----------------------------------------------------------------
@@ -328,10 +328,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		InsertLast
+		// Name:		PushBack
 		// Description: None
 		// ----------------------------------------------------------------
-		CIterator InsertLast(const T &Item)
+		CIterator PushBack(const T &Item)
 		{
 			return Insert(GetEnd(), Item);
 		}
@@ -365,10 +365,10 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		RemoveLast
+		// Name:		PopBack
 		// Description: None
 		// ----------------------------------------------------------------
-		bool RemoveLast()
+		bool PopBack()
 		{
 			return Remove(--GetEnd());
 		}

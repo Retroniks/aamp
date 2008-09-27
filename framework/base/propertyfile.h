@@ -80,7 +80,7 @@ namespace NFramework
 		m_CurrentLine = 0;
 
 		Container.Clear();
-		ContainerStack.InsertLast(&Container);
+		ContainerStack.PushBack(&Container);
 
 		while ((Token = GetToken(rStream, TokenString)) != T_EOF)
 		{
@@ -151,7 +151,7 @@ namespace NFramework
 
 					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
 					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
-					ContainerStack.InsertLast(pSubContainer);
+					ContainerStack.PushBack(pSubContainer);
 
 					break;
 				}
@@ -168,7 +168,7 @@ namespace NFramework
 						return false;
 					}
 
-					ContainerStack.RemoveLast();
+					ContainerStack.PopBack();
 					break;
 				}
 

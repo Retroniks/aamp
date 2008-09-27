@@ -17,7 +17,6 @@ using namespace NGui;
 // ----------------------------------------------------------------
 CElement::CElement()
 {
-	m_Hot = false;
 	m_Flags = 0;
 	m_Visible = true;
 	m_pSkin = 0x0;
@@ -85,9 +84,9 @@ void CElement::AddElement(const CElementSPtr &Element)
 		Element->Initialize();
 
 		if (Element->CheckFlag(FLAG_ALWAYS_ON_BOTTOM))
-			m_Elements.InsertFirst(Element);
+			m_Elements.InsertAt(0, Element);
 		else
-			m_Elements.InsertLast(Element);
+			m_Elements.PushBack(Element);
 	}
 }
 
@@ -265,4 +264,22 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = 0; i < m_Elements.GetSize(); i++)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		IsHot
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NGui::CElement::IsHot() const
+{
+	return m_pSystem->GetHotElement() == m_WeakThis;
+}
+
+// ----------------------------------------------------------------
+// Name:		HasFocus
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NGui::CElement::HasFocus() const
+{
+	return m_pSystem->GetFocusElement() == m_WeakThis;
 }

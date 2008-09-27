@@ -338,7 +338,7 @@ void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, 
 	Event.m_Value = Value;
 	Event.m_Flags = Flags;
 
-	m_Events.InsertLast(Event);
+	m_Events.PushBack(Event);
 }
 
 // ----------------------------------------------------------------
@@ -351,7 +351,7 @@ bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
 		return false;
 
 	rEvent = m_Events.GetLast();
-	m_Events.RemoveLast();
+	m_Events.PopBack();
 
 	return true;
 }

@@ -165,16 +165,16 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 
 	if (Classification == CPlane::CLASSIFY_INFRONT || Classification == CPlane::CLASSIFY_COPLANAR)
 	{
-		rPosConvexPoly.InsertLast(m_Vertices[0]);
-		rPosConvexPoly.InsertLast(m_Vertices[1]);
-		rPosConvexPoly.InsertLast(m_Vertices[2]);
+		rPosConvexPoly.PushBack(m_Vertices[0]);
+		rPosConvexPoly.PushBack(m_Vertices[1]);
+		rPosConvexPoly.PushBack(m_Vertices[2]);
 		return false;
 	}
 	else if (Classification == CPlane::CLASSIFY_BEHIND)
 	{
-		rNegConvexPoly.InsertLast(m_Vertices[0]);
-		rNegConvexPoly.InsertLast(m_Vertices[1]);
-		rNegConvexPoly.InsertLast(m_Vertices[2]);
+		rNegConvexPoly.PushBack(m_Vertices[0]);
+		rNegConvexPoly.PushBack(m_Vertices[1]);
+		rNegConvexPoly.PushBack(m_Vertices[2]);
 		return false;
 	}
 	else if (Classification != CPlane::CLASSIFY_CUTS)
@@ -242,8 +242,8 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				}
 				else
 				{
-					rPosConvexPoly.InsertLast(IntersectionPoint);
-					rNegConvexPoly.InsertLast(IntersectionPoint);
+					rPosConvexPoly.PushBack(IntersectionPoint);
+					rNegConvexPoly.PushBack(IntersectionPoint);
 				}
 			}
 			else
@@ -263,6 +263,6 @@ bool CTriangle::InsertUnique(TArray<vec3> &v, const vec3& e) const
 	if (v.Find(e) != -1)
 		return false;
 
-	v.InsertLast(e);
+	v.PushBack(e);
 	return true;
 }

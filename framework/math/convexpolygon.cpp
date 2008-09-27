@@ -17,9 +17,9 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c)
 {
-	m_Vertices.InsertLast(a);
-	m_Vertices.InsertLast(b);
-	m_Vertices.InsertLast(c);
+	m_Vertices.PushBack(a);
+	m_Vertices.PushBack(b);
+	m_Vertices.PushBack(c);
 }
 
 // ----------------------------------------------------------------
@@ -28,10 +28,10 @@ CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c)
 // ----------------------------------------------------------------
 CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, const vec3 &d)
 {
-	m_Vertices.InsertLast(a);
-	m_Vertices.InsertLast(b);
-	m_Vertices.InsertLast(c);
-	m_Vertices.InsertLast(d);
+	m_Vertices.PushBack(a);
+	m_Vertices.PushBack(b);
+	m_Vertices.PushBack(c);
+	m_Vertices.PushBack(d);
 }
 
 // ----------------------------------------------------------------
@@ -209,8 +209,8 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 
 				if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 				{
-					rPosPolygon.m_Vertices.InsertLast(IntersectionPoint);
-					rNegPolygon.m_Vertices.InsertLast(IntersectionPoint);
+					rPosPolygon.m_Vertices.PushBack(IntersectionPoint);
+					rNegPolygon.m_Vertices.PushBack(IntersectionPoint);
 				}
 				else
 					DebugBreak();
@@ -230,6 +230,6 @@ bool CConvexPolygon::InsertUnique(TArray<vec3> &v, const vec3& e) const
 	if (v.Find(e) != -1)
 		return false;
 
-	v.InsertLast(e);
+	v.PushBack(e);
 	return true;
 }

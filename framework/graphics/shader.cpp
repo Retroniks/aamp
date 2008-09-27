@@ -183,7 +183,7 @@ bool CShader::Compile(const CStaticString &Filename)
 			return false;
 		}
 
-		m_VertexShaders.InsertLast(hVertexShader);
+		m_VertexShaders.PushBack(hVertexShader);
 	}
 
 	// Compile Fragment Shader
@@ -201,7 +201,7 @@ bool CShader::Compile(const CStaticString &Filename)
 			return false;
 		}
 
-		m_FragmentShaders.InsertLast(hFragmentShader);
+		m_FragmentShaders.PushBack(hFragmentShader);
 	}
 
 	NGraphics::CheckError();
@@ -313,5 +313,5 @@ void NFramework::CShader::SetDefine(const char *pName, int Value)
 // ----------------------------------------------------------------
 void CShader::SetDefine(const char *pName, const char *pValue)
 {
-	m_Defines.InsertLast(CString(pName) + " " + CString(pValue));
+	m_Defines.PushBack(CString(pName) + " " + CString(pValue));
 }

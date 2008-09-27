@@ -188,7 +188,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 
 			// Only add non-empty nodes
 			if (!Note.IsEmpty())
-				Notes.InsertLast(Note);
+				Notes.PushBack(Note);
 		}
 
 		// Copy notes to pattern

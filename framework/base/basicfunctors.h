@@ -13,18 +13,18 @@ namespace NFramework
 {
 	// delete wrapper
 	template <typename T>
-	class TDeleteFunctor : public TFunctor1<T>
+	class TDeleteFunctor : public TFunctor1<T&>
 	{
 	public:
-		void operator() (T pPtr) { delete pPtr; }
+		void operator() (T& pPtr) { delete pPtr; }
 	};
 
 	// delete [] wrapper
 	template <typename T>
-	class TDeleteArrayFunctor : public TFunctor1<T>
+	class TDeleteArrayFunctor : public TFunctor1<T&>
 	{
 	public:
-		void operator() (T pPtr) { delete [] pPtr; }
+		void operator() (T& pPtr) { delete [] pPtr; }
 	};
 }
 

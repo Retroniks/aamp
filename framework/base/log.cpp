@@ -27,7 +27,7 @@ namespace
 void NFramework::CLog::Attach(const TSharedPtr<ILogger> &Logger)
 {
 	SCOPE_MUTEX(g_LogMutex);
-	g_Loggers.InsertLast(Logger);
+	g_Loggers.PushBack(Logger);
 }
 
 // ----------------------------------------------------------------

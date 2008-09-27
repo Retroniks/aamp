@@ -220,7 +220,7 @@ void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString
 	// Right Node
 	rCurrentBitString.GetLast() = '1'; // Replace '0' with '1'
 	m_pRightChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
-	rCurrentBitString.RemoveLast();
+	rCurrentBitString.PopBack();
 }
 
 // ----------------------------------------------------------------
@@ -322,7 +322,7 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 	for (int i = 0; i < 256; i++)
 	{
 		if (aByteCounts[i] > 0)
-			m_Forest.InsertLast(new CNode(i, aByteCounts[i]));
+			m_Forest.PushBack(new CNode(i, aByteCounts[i]));
 	}
 
 	// Combine the forest into one tree

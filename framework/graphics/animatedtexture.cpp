@@ -33,7 +33,7 @@ void CAnimatedTexture::SetFramerate(fp32 Framerate)
 // ----------------------------------------------------------------
 void CAnimatedTexture::AddFrame(const CTextureBase *pFrame)
 {
-	m_Frames.InsertLast(pFrame);
+	m_Frames.PushBack(pFrame);
 }
 
 // ----------------------------------------------------------------

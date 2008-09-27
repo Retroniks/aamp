@@ -249,7 +249,7 @@ void CListView::AddItem(const CListViewItemSPtr &Item)
 	Item->SetSize(m_TileSize);
 
 	m_ItemLayer->AddElement(Item.StaticCast<CElement>());
-	m_Items.InsertLast(Item);
+	m_Items.PushBack(Item);
 
 	OnChanged();
 }

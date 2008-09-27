@@ -233,6 +233,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\podarray.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\propertycontainer.cpp"
 				>
 			</File>

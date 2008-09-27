@@ -60,13 +60,11 @@ void CTextBox::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
-	bool InFocus = m_pSystem->GetFocusElement() == m_WeakThis;
-
 	if (m_EmbeddedMode)
 	{
 		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 
-		if (InFocus)
+		if (HasFocus())
 		{
 			ivec2 CursorPixelPos;
 			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;

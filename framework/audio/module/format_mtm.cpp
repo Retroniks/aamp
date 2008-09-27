@@ -138,7 +138,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 
 			// Only add non-empty nodes
 			if (!Note.IsEmpty())
-				Notes.InsertLast(Note);
+				Notes.PushBack(Note);
 		}
 	}
 

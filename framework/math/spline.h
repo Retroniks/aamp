@@ -82,7 +82,7 @@ namespace NFramework
 	template <typename TSPLINE, typename T>
 	void TSpline<TSPLINE,T>::AddControlPoint(const T &ControlPoint)
 	{
-		m_ControlPoints.InsertLast(ControlPoint);
+		m_ControlPoints.PushBack(ControlPoint);
 	}
 
 	// ----------------------------------------------------------------

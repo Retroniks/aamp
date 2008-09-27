@@ -23,7 +23,7 @@ namespace NFramework
 				delete m_Connections[i];
 		}
 
-		void Connect(T* Func)		{ m_Connections.InsertLast(Func); }
+		void Connect(T* Func)		{ m_Connections.PushBack(Func); }
 		void Disconnect(T* Func)	{ m_Connections.RemoveElement(Func); }
 
 	protected:

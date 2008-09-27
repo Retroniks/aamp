@@ -106,7 +106,8 @@ namespace NFramework
 			ivec2					GetAbsolutePosition(const ivec2 &RelativePosition)			const;
 			ivec2					GetRelativePosition(const ivec2 &AbsolutePosition)			const;
 
-			bool					IsHot()														const	{ return m_Hot; }
+			bool					IsHot()														const;
+			bool					HasFocus()													const;
 			bool					IsVisible()													const	{ return m_Visible; }
 
 			template <typename T>
@@ -117,11 +118,10 @@ namespace NFramework
 			TSignal1<CGuiEvent&>	DoubleClickSignal;
 			TSignal1<CFocusEvent&>	FocusChangedSignal;
 
-		protected:
+		private:
 			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
-			bool					m_Hot;
 			bool					m_Visible;
 
 			int						m_Flags;

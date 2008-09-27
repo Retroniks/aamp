@@ -136,7 +136,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 				return false;
 
 			CElementSPtr Temp = rChildElements[i];
-			rChildElements.InsertLast(Temp);
+			rChildElements.PushBack(Temp);
 			rChildElements.RemoveAt(i);
 
 			return true;
@@ -198,20 +198,18 @@ void CGuiSystem::UpdateAllElements()
 	CElementSPtr CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
 	CElementSPtr PrevHotElement = m_HotElement.Lock();
 
-	if (PrevHotElement && CurHotElement != m_HotElement && PrevHotElement->IsHot())
+	if (CurHotElement != PrevHotElement)
 	{
-		PrevHotElement->m_Hot = false;
-		PrevHotElement->OnMouseLeave(m_MouseController);
+		m_HotElement = CurHotElement;
+
+		if (PrevHotElement)
+			PrevHotElement->OnMouseLeave(m_MouseController);
+		if (CurHotElement)
+			CurHotElement->OnMouseEnter(m_MouseController);
 	}
 
 	if (CurHotElement)
 	{
-		if (!CurHotElement->IsHot())
-		{
-			CurHotElement->m_Hot = true;
-			CurHotElement->OnMouseEnter(m_MouseController);
-		}
-
 		// Handle Mouse Input
 		{
 			if (m_MouseController.IsAnyButtonPressed())
@@ -234,7 +232,7 @@ void CGuiSystem::UpdateAllElements()
 					HandleMouseWheel(CurHotElement, Event.m_Value);
 			}
 
-			if (CurHotElement->m_Hot && (m_MouseDelta.x != 0 || m_MouseDelta.y != 0))
+			if (m_MouseDelta.x != 0 || m_MouseDelta.y != 0)
 				HandleMouseMove(CurHotElement);
 		}
 
@@ -247,11 +245,6 @@ void CGuiSystem::UpdateAllElements()
 				m_FocusElement.Lock()->OnKeyEvent(Event);
 		}
 	}
-
-	if (CurHotElement)
-		m_HotElement = CurHotElement;
-	else
-		m_HotElement.Reset();
 }
 
 // ----------------------------------------------------------------

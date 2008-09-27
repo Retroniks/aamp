@@ -223,7 +223,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 
 				// Only add non-empty nodes
 				if (!Note.IsEmpty())
-					Notes.InsertLast(Note);
+					Notes.PushBack(Note);
 			}
 			else
 			{

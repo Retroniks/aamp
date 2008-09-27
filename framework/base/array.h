@@ -12,7 +12,6 @@
 
 namespace NFramework
 {
-	// Dynamic resizable array
 	template <typename T>
 	class TArray
 	{
@@ -28,12 +27,10 @@ namespace NFramework
 
 		// Insert an element at the specified index
 		void InsertAt(int Index, const T &Element);
-		// Insert at the begining of the array
-		void InsertFirst(const T &Element);
 		// Insert at the end of the array
-		void InsertLast(const T &Element);
+		void PushBack(const T &Element);
 		// Insert another array the end of the array
-		void InsertLast(const T *pElements, int Length);
+		void Concat(const T *pElements, int Length);
 		// Insert another array the end of the array
 		void Concat(const TArray<T> &v);
 
@@ -43,10 +40,8 @@ namespace NFramework
 		void RemoveAtSwap(int32 Index);
 		// Remove the specified element by doing a linear search
 		bool Remove(const T &Elem);
-		// Removes the first element
-		void RemoveFirst();
 		// Removes the last element
-		void RemoveLast();
+		void PopBack();
 
 		// Clear the array but don't deallocate memory
 		void Clear();
@@ -56,7 +51,7 @@ namespace NFramework
 		// Find the specified elemeny using linear search
 		int Find(const T &v);
 		// Apply a functor to each element
-		void ApplyFunctor(TFunctor1<T> &);
+		void ApplyFunctor(TFunctor1<T&> &);
 		// Tries to reduce the capacity to avoid wasting storage
 		void OptimizeCapacity();
 
@@ -93,7 +88,7 @@ namespace NFramework
 		void 		InternalShrink(int Size);
 		void 		InternalAllocate(int Size);
 
-		inline int	CapacityFunc(int n);
+		inline int	GetNewCapacity(int Size);
 		inline void Destruct(int Index);
 		inline void Destruct(int Start, int End);
 
@@ -145,7 +140,7 @@ namespace NFramework
 		m_Capacity	= 0;
 		m_pData		= 0x0;
 
-		InsertLast(pValues, Length);
+		Concat(pValues, Length);
 	}
 
 	// ----------------------------------------------------------------
@@ -176,37 +171,22 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InsertFirst
+	// Name:		PushBack
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TArray<T>::InsertFirst(const T &Element)
-	{
-		InternalExpand(1);
-
-		for (int i = m_Size - 2; i >= 0; i--)
-			m_pData[i + 1] = m_pData[i];
-
-		m_pData[0] = Element;
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		InsertLast
-	// Description: None
-	// ----------------------------------------------------------------
-	template <typename T>
-	void TArray<T>::InsertLast(const T &Element)
+	void TArray<T>::PushBack(const T &Element)
 	{
 		InternalExpand(1);
 		m_pData[m_Size - 1] = Element;
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InsertLast
+	// Name:		Concat
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TArray<T>::InsertLast(const T *pElements, int Length)
+	void TArray<T>::Concat(const T *pElements, int Length)
 	{
 		InternalExpand(Length);
 
@@ -221,7 +201,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Concat(const TArray<T> &v)
 	{
-		InsertLast(v.GetPointer(), v.GetSize());
+		Concat(v.GetPointer(), v.GetSize());
 	}
 
 	// ----------------------------------------------------------------
@@ -269,25 +249,15 @@ namespace NFramework
 				return true;
 			}
 
-			return false;
+		return false;
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RemoveFirst
+	// Name:		PopBack
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TArray<T>::RemoveFirst()
-	{
-		RemoveAt(0);
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		RemoveLast
-	// Description: None
-	// ----------------------------------------------------------------
-	template <typename T>
-	void TArray<T>::RemoveLast()
+	void TArray<T>::PopBack()
 	{
 		Assert(m_Size > 0);
 		Destruct(m_Size-1);
@@ -322,7 +292,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TArray<T>::ApplyFunctor(TFunctor1<T> &Functor)
+	void NFramework::TArray<T>::ApplyFunctor(TFunctor1<T&> &Functor)
 	{
 		for (int i = 0; i < m_Size; i++)
 			Functor(m_pData[i]);
@@ -339,15 +309,13 @@ namespace NFramework
 		{
 			if (m_Capacity > m_Size)
 			{
-				// InternalAllocate memory for a new vector
-				T *pTempVector = new T [m_Size];
+				T *pData = new T [m_Size];
 
-				// Copy
 				for (int i = 0; i < m_Size; i++)
-					pTempVector[i] = m_pData[i];
+					pData[i] = m_pData[i];
 
 				delete [] m_pData;
-				m_pData = pTempVector;
+				m_pData = pData;
 				m_Capacity = m_Size;
 			}
 		}
@@ -494,8 +462,8 @@ namespace NFramework
 	{
 		ClearAndDeallocate();
 
-		m_Capacity		= v.m_Size;
-		m_Size	= v.m_Size;
+		m_Size = v.m_Size;
+		m_Capacity = v.m_Size;
 
 		if (m_Capacity > 0)
 			m_pData	= new T [m_Capacity];
@@ -519,7 +487,7 @@ namespace NFramework
 
 		if (NewNumElements > m_Capacity)
 		{
-			int NewCapacity = CapacityFunc(NewNumElements);
+			int NewCapacity = GetNewCapacity(NewNumElements);
 			InternalAllocate(NewCapacity);
 		}
 
@@ -555,25 +523,24 @@ namespace NFramework
 
 		if (m_pData)
 		{
-			// InternalAllocate memory and copy
-			T *pTempVector = new T [m_Capacity];
+			T *pData = new T [m_Capacity];
 
 			for (int i = 0; i < m_Size; i++)
-				pTempVector[i] = m_pData[i];
+				pData[i] = m_pData[i];
 
 			delete [] m_pData;
-			m_pData = pTempVector;
+			m_pData = pData;
 		}
 		else
 			m_pData = new T [m_Capacity];
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		CapacityFunc
+	// Name:		GetNewCapacity
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	int TArray<T>::CapacityFunc(int n)
+	int TArray<T>::GetNewCapacity(int n)
 	{	
 		const int MinSize = 1 << 3;
 

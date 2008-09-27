@@ -8,6 +8,7 @@
 #define FRAMEWORK_STRING
 
 #include "array.h"
+#include "podarray.h"
 
 namespace NFramework
 {
@@ -51,7 +52,7 @@ namespace NFramework
 
 		void			InsertAt(int Index, int Char);
 		void 			RemoveAt(int Index);
-		void 			RemoveLast();
+		void 			PopBack();
 
 		void			Trim();
 		void 			Clear();
@@ -73,7 +74,7 @@ namespace NFramework
 		CString 		GetLastSubString(char Seperator)									const;
 
 	protected:
-		TArray<char>	m_Array;
+		TPodArray<char>	m_Array;
 	};
 }
 

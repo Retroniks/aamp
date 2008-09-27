@@ -297,7 +297,7 @@ bool CSkin::Load(CInputStream &Stream)
 				FontEntry.m_Font.Reset(new CBitmapFont); 
 				FontEntry.m_Font->Load(Filename);
 
-				m_Fonts.InsertLast(FontEntry);
+				m_Fonts.PushBack(FontEntry);
 			}
 
 			++It;

@@ -233,7 +233,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 
 		// Only add non-empty nodes
 		if (!Note.IsEmpty())
-			Notes.InsertLast(Note);
+			Notes.PushBack(Note);
 	}
 
 	// Copy notes to pattern

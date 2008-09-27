@@ -31,7 +31,7 @@ NFramework::NAudioKit::CMixer* NFramework::NAudioKit::CreateMixer(int Channels)
 {
 	CMixer *pMixer = new CMixer(Channels);
 
-	g_Mixers.InsertLast(pMixer);
+	g_Mixers.PushBack(pMixer);
 
 	return pMixer;
 }

@@ -190,7 +190,7 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Item)
 {
 	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
-	m_Items.InsertLast(Item);
+	m_Items.PushBack(Item);
 	RebuildItemList();
 }
 
@@ -202,7 +202,7 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr
 {
 	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
-	Parent->m_Items.InsertLast(Item);
+	Parent->m_Items.PushBack(Item);
 	RebuildItemList();
 }
 

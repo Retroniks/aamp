@@ -38,7 +38,7 @@ void CChainEffect::Reset()
 // ----------------------------------------------------------------
 void CChainEffect::AddEffect(CMixerEffect *pEffect)
 {
-	m_Effects.InsertLast(pEffect);
+	m_Effects.PushBack(pEffect);
 }
 
 // ----------------------------------------------------------------

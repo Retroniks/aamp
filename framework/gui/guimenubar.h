@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_GUI_MENUBAR
 #define FRAMEWORK_GUI_MENUBAR
 
+#include <framework/base/podarray.h>
 #include "guielement.h"
 #include "guiskin.h"
 
@@ -19,8 +20,11 @@ namespace NFramework
 			RTTI_SINGLE_INHERITANCE(CMenu, CElement);
 
 		public:
+			void SetCaption(const CString &Caption) { m_Caption = Caption; }
+			const CString& GetCaption() const { return m_Caption; }
+
 		private:
-			CString m_Text;
+			CString m_Caption;
 		};
 
 		class CMenuBar : public CElement
@@ -28,13 +32,22 @@ namespace NFramework
 			RTTI_SINGLE_INHERITANCE(CMenuBar, CElement);
 
 		public:
+			CMenuBar();
+			~CMenuBar();
+
 			void Initialize();
 			void SetProperties(const CPropertyContainer &);
 			void Draw();
 
+			bool OnMouseMove(const NInputKit::CMouseController &);
+
+			void AddMenu(CMenu *);
+
 		private:
+			int m_SelectedMenu;
+
 			CSkin::CImage m_Image;
-			TArray<CMenu> m_Menus;
+			TPodArray<CMenu*> m_Menus;
 		};
 	}
 }

@@ -29,7 +29,7 @@ NFramework::CResourceContainer::~CResourceContainer()
 // ----------------------------------------------------------------
 void NFramework::CResourceContainer::Add(const CResourceSPtr &Resource)
 {
-	m_Resources.InsertLast(Resource);
+	m_Resources.PushBack(Resource);
 }
 
 // ----------------------------------------------------------------

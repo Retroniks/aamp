@@ -5,12 +5,31 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/classfactory.h>
+#include <framework/base/basicfunctors.h>
 #include "guimenubar.h"
 
 using namespace NFramework;
 using namespace NGui;
 
 REGISTER_CLASS(CMenuBar);
+
+// ----------------------------------------------------------------
+// Name:		CMenuBar
+// Description: None
+// ----------------------------------------------------------------
+NFramework::NGui::CMenuBar::CMenuBar()
+{
+	m_SelectedMenu = -1;
+}
+
+// ----------------------------------------------------------------
+// Name:		~CMenuBar
+// Description: None
+// ----------------------------------------------------------------
+NFramework::NGui::CMenuBar::~CMenuBar()
+{
+	m_Menus.ApplyFunctor(TDeleteFunctor<CMenu*>());
+}
 
 // ----------------------------------------------------------------
 // Name:		Initialize
@@ -46,11 +65,47 @@ void CMenuBar::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CMenuBar::Draw()
 {
+	const bool Hot = IsHot();
+	const CBitmapFont &Font = m_pSkin->GetFont("Bold");
+
 	m_Image.DrawTiledH(m_pRenderAdapter, m_Position, m_Size.x);
 
-	ivec2 TextOffset(4, 4);
+	ivec2 TextOffset(16, 4);
 
-	m_pRenderAdapter->SetAdditiveColor(ivec4(255, 255, 255, 0));
-	m_pRenderAdapter->DrawText(m_pSkin->GetFont("Bold"), m_Position + TextOffset, "File    Edit    Prefab    Build    Options");
+	for (int i = 0; i < m_Menus.GetSize(); i++)
+	{
+		const CMenu *pMenu = m_Menus[i];
+		const CString &Caption = pMenu->GetCaption();
+
+		if (Hot && m_SelectedMenu == i)
+			m_pRenderAdapter->SetAdditiveColor(ivec4(255, 255, 0, 0));
+		else
+			m_pRenderAdapter->SetAdditiveColor(ivec4(255, 255, 255, 0));
+
+		m_pRenderAdapter->DrawText(Font, m_Position + TextOffset, Caption);
+	}
+
 	m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseMove
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NGui::CMenuBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
+{
+	ivec2 MousePosition = GetRelativePosition(Mouse.GetCursorPosition());
+
+	m_SelectedMenu = 0;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		AddMenu
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CMenuBar::AddMenu(CMenu *pMenu)
+{
+	m_Menus.PushBack(pMenu);
 }
