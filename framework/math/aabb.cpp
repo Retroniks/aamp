@@ -5,10 +5,10 @@
 // ----------------------------------------------------------------
 
 #include "convexpolygon.h"
+#include "linesegment.h"
 #include "triangle.h"
 #include "sphere.h"
 #include "aabb.h"
-#include "ray.h"
 
 using namespace NFramework;
 

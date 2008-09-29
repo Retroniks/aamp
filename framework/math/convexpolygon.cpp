@@ -7,7 +7,7 @@
 #include <framework/base/system.h>
 #include <framework/base/fixedarray.h>
 #include "convexpolygon.h"
-#include "ray.h"
+#include "linesegment.h"
 
 using namespace NFramework;
 
@@ -76,12 +76,6 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
 		{
 		}
-		// Edge Coplanar
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
-		{
-			InsertUnique(NewVertices, m_Vertices[i0]);
-			InsertUnique(NewVertices, m_Vertices[i1]);
-		}
 		// Edge Cuts
 		else
 		{
@@ -90,32 +84,18 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 			{
 				InsertUnique(NewVertices, m_Vertices[i0]);
 
-				if (VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
-				{
-					InsertUnique(NewVertices, m_Vertices[i1]);
-				}
+				if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+					InsertUnique(NewVertices, IntersectionPoint);
 				else
-				{
-					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-						InsertUnique(NewVertices, IntersectionPoint);
-					else
-						DebugBreak();
-				}
+					DebugBreak();
 			}
 			// Out
 			else 
 			{
-				if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR)
-				{
-					InsertUnique(NewVertices, m_Vertices[i0]);
-				}
+				if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+					InsertUnique(NewVertices, IntersectionPoint);
 				else
-				{
-					if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-						InsertUnique(NewVertices, IntersectionPoint);
-					else
-						DebugBreak();
-				}
+					DebugBreak();
 
 				InsertUnique(NewVertices, m_Vertices[i1]);
 			}
@@ -164,57 +144,23 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
 			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
 		}
-		// Edge Coplanar
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR && VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
-		{
-			DebugBreak();
-		}
 		// Edge Cuts
 		else
 		{
-			if (VertexClassification[i1] == CPlane::CLASSIFY_COPLANAR)
+			Assert(VertexClassification[i0] != VertexClassification[i1]);
+
+			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+				InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
+			else
+				InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
+
+			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
 			{
-				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-				{
-					InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
-					InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i1]);
-				}
-				else
-				{
-					InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
-					InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
-				}
-			}
-			else if (VertexClassification[i0] == CPlane::CLASSIFY_COPLANAR)
-			{
-				if (VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
-				{
-					InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
-					InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i1]);
-				}
-				else
-				{
-					InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
-					InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
-				}
+				rPosPolygon.m_Vertices.PushBack(IntersectionPoint);
+				rNegPolygon.m_Vertices.PushBack(IntersectionPoint);
 			}
 			else
-			{
-				Assert(VertexClassification[i0] != VertexClassification[i1]);
-
-				if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-					InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
-				else
-					InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
-
-				if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-				{
-					rPosPolygon.m_Vertices.PushBack(IntersectionPoint);
-					rNegPolygon.m_Vertices.PushBack(IntersectionPoint);
-				}
-				else
-					DebugBreak();
-			}
+				DebugBreak();
 		}
 	}
 

@@ -43,6 +43,7 @@ namespace NFramework
 		fp32			GetFov()										const	{ return m_Fov; }
 		fp32			GetFarClip()									const	{ return m_FarClip; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
+		fp32			GetAspectRatio()								const	{ return m_AspectRatio; }
 		vec3			GetRightVector()								const	{ return m_View.Cross(m_Up); }
 		const vec3&		GetViewVector()									const	{ return m_View; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
@@ -57,7 +58,7 @@ namespace NFramework
 	protected:
 		// Projection
 		fp32			m_Fov;
-		fp32			m_Aspect;
+		fp32			m_AspectRatio;
 		fp32			m_FarClip;
 		fp32			m_NearClip;
 

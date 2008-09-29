@@ -442,7 +442,7 @@ void mat4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	MemFill(k, 0, sizeof(k));
 
-	fp32 f = 1.0f / Tan(Fov * Pi / 360.0f);
+	fp32 f = 1.0f / Tan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);
 
 	k[0][0] = f / Aspect;

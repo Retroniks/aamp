@@ -30,7 +30,7 @@ namespace NFramework
 		bool			OverlapsPoint(const vec3 &Point) const;
 		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
 		bool			OverlapsConvexPolygon(const class CConvexPolygon &Polygon) const;
-		bool			OverlapsRay(const class CRay &Ray) const;
+		bool			OverlapsRay(const class CLineSegment &Ray) const;
 		bool			OverlapsAABB(const CAABB &AABB) const;
 		bool			OverlapsSphere(const class CSphere &) const;
 

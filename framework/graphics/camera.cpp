@@ -21,7 +21,7 @@ CCamera::CCamera()
 	m_Up = vec3(0, 1, 0);
 	m_View = vec3(0, 0, -1);
 
-	SetProjectionParams(90.0f, 4.0f/3.0f, 1.0f, 1000.0f);
+	SetProjectionParams(DegToRad(90.0f), 4.0f/3.0f, 1.0f, 1000.0f);
 	UpdateViewMatrix();
 	UpdateProjectionMatrix();
 }
@@ -81,7 +81,7 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	m_Fov = Fov;
-	m_Aspect = Aspect;
+	m_AspectRatio = Aspect;
 	m_FarClip = Far;
 	m_NearClip = Near;
 
@@ -194,7 +194,7 @@ void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 As
 	vec3 x = z.Cross(m_Up); x.Normalize();
 	vec3 y = x.Cross(z);
 
-	fp32 tanfov = Tan(m_Fov * Pi / 360.0f);
+	fp32 tanfov = Tan(m_Fov * 0.5f);
 
 	fp32 NearPlaneHeight = tanfov * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
@@ -232,5 +232,5 @@ void NFramework::CCamera::UpdateViewMatrix()
 // ----------------------------------------------------------------
 void NFramework::CCamera::UpdateProjectionMatrix()
 {
-	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_Aspect, m_NearClip, m_FarClip);
+	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_AspectRatio, m_NearClip, m_FarClip);
 }

@@ -497,6 +497,22 @@
 				>
 			</File>
 			<File
+				RelativePath="..\math\intersect.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\math\intersect.h"
+				>
+			</File>
+			<File
+				RelativePath="..\math\linesegment.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\math\linesegment.h"
+				>
+			</File>
+			<File
 				RelativePath="..\math\mat4.cpp"
 				>
 			</File>
@@ -522,14 +538,6 @@
 			</File>
 			<File
 				RelativePath="..\math\quaternion.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\ray.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\ray.h"
 				>
 			</File>
 			<File

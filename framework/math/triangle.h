@@ -28,8 +28,8 @@ namespace NFramework
 
 		// Overlapping tests
 		bool			OverlapsPoint(const vec3 &Point) const;
-		bool			OverlapsRay(const class CRay &Ray) const;
-		bool			OverlapsRay(const class CRay &Ray, vec3 &rIntersectionPoint) const;
+		bool			OverlapsRay(const class CLineSegment &Ray) const;
+		bool			OverlapsRay(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const;
 		bool			OverlapsSphere(const class CSphere &Sphere) const;
 
 		void			SetVertex(int i, const vec3 &v)				{ m_Vertices[i] = v; }

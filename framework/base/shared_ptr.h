@@ -196,9 +196,13 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
-			Assert(m_pPtr && m_pRefCount);
-			Assert(m_pRefCount->m_UseCount > 0);
-			m_pRefCount->m_WeakCount++;
+			if (m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount <= 0)
+			{
+				m_pPtr = 0x0;
+				m_pRefCount = 0x0;
+			}
+			else
+				m_pRefCount->m_WeakCount++;
 		}
 
 		// ----------------------------------------------------------------

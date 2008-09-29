@@ -5,10 +5,10 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/system.h>
-#include "math.h"
+#include "linesegment.h"
 #include "triangle.h"
 #include "sphere.h"
-#include "ray.h"
+#include "math.h"
 
 using namespace NFramework;
 
@@ -62,12 +62,12 @@ bool CTriangle::OverlapsPoint(const vec3 &Point) const
 
 	return true;
 }
-
+/*
 // ----------------------------------------------------------------
 // Name:		OverlapsRay
 // Description: None
 // ----------------------------------------------------------------
-bool CTriangle::OverlapsRay(const CRay &Ray) const
+bool CTriangle::OverlapsRay(const CLineSegment &Ray) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
@@ -89,7 +89,7 @@ bool CTriangle::OverlapsRay(const CRay &Ray) const
 // Name:		OverlapsRay
 // Description: None
 // ----------------------------------------------------------------
-bool CTriangle::OverlapsRay(const CRay &Ray, vec3 &rIntersectionPoint) const
+bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
@@ -104,6 +104,7 @@ bool CTriangle::OverlapsRay(const CRay &Ray, vec3 &rIntersectionPoint) const
 
 	return false;
 }
+*/
 
 // ----------------------------------------------------------------
 // Name:		OverlapsSphere
@@ -163,7 +164,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 {
 	int Classification = Plane.ClassifyTriangle(*this);
 
-	if (Classification == CPlane::CLASSIFY_INFRONT || Classification == CPlane::CLASSIFY_COPLANAR)
+	if (Classification == CPlane::CLASSIFY_INFRONT)
 	{
 		rPosConvexPoly.PushBack(m_Vertices[0]);
 		rPosConvexPoly.PushBack(m_Vertices[1]);
@@ -186,11 +187,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 	int VertexClassification[3];
 
 	for (int i = 0; i < 3; i++)
-	{
 		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
-		if (VertexClassification[i] == CPlane::CLASSIFY_COPLANAR)
-			VertexClassification[i] = CPlane::CLASSIFY_INFRONT;
-	}
 
 	fp32 Weight;
 	vec3 IntersectionPoint;
@@ -223,7 +220,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 			else
 				InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 
-			if (Plane.RayIntersection(CRay(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint, Weight))
+			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint, Weight))
 			{
 				// Avoid creating too narrow polygons
 				if (Weight < 1e-3f)

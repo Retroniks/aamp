@@ -8,6 +8,7 @@
 #define FRAMEWORK_MATH_PLANE
 
 #include "vec3.h"
+#include "vec4.h"
 
 namespace NFramework
 {
@@ -19,7 +20,6 @@ namespace NFramework
 	public:
 		enum
 		{
-			CLASSIFY_COPLANAR,
 			CLASSIFY_INFRONT,
 			CLASSIFY_BEHIND,
 			CLASSIFY_INSIDE,
@@ -39,22 +39,20 @@ namespace NFramework
 		int			ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const;
 		int			ClassifyAABB(const class CAABB &AABB) const;
 
-		bool		RayIntersection(const class CRay &Ray) const;
-		bool		RayIntersection(const class CRay &Ray, fp32 &rWeight) const;
-		bool		RayIntersection(const class CRay &Ray, vec3 &rIntersectionPoint) const;
-		bool		RayIntersection(const class CRay &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const;
+		bool		RayIntersection(const class CLineSegment &Ray) const;
+		bool		RayIntersection(const class CLineSegment &Ray, fp32 &rWeight) const;
+		bool		RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const;
+		bool		RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const;
 
 		float		GetDistance(const vec3 &Point) const;
 		vec3		GetClosestPoint(const vec3 &Point) const;
 
-		const vec3&	GetOrigin()		const { return m_Origin; }
-		const vec3&	GetNormal()		const { return m_Normal; }
-		fp32		GetDistance()	const { return m_Distance; }
+		const vec4& GetPlane()		const	{ return m_Plane; }
+		const vec3&	GetNormal()		const	{ return *(vec3*)&m_Plane; }
+		fp32		GetDistance()	const	{ return m_Plane.w; }
 
 	private:
-		vec3		m_Origin;
-		vec3		m_Normal;
-		fp32		m_Distance;
+		vec4		m_Plane;
 	};
 
 }
