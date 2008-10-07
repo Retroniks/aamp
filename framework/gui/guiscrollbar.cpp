@@ -189,7 +189,7 @@ void CHorizontalScrollBar::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CHorizontalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button != NInputKit::MB_LEFT)
 		return true;
@@ -199,6 +199,7 @@ bool CHorizontalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
+	ivec2 MousePosition = Mouse.GetCursorPosition();
 	int x = MousePosition.x - AbsolutePosition.x;
 
 	if (x < LeftButtonWidth)
@@ -261,7 +262,7 @@ bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CHorizontalScrollBar::OnMouseUp(const ivec2 &_MousePosition, int Button)
+bool CHorizontalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button != NInputKit::MB_LEFT)
 		return true;
@@ -425,7 +426,7 @@ void CVerticalScrollBar::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CVerticalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -435,6 +436,7 @@ bool CVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
+	ivec2 MousePosition = Mouse.GetCursorPosition();
 	int y = MousePosition.y - AbsolutePosition.y;
 
 	if (y < UpButtonHeight)
@@ -483,7 +485,7 @@ bool CVerticalScrollBar::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CVerticalScrollBar::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CVerticalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button != 0)
 		return true;

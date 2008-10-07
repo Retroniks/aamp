@@ -75,7 +75,7 @@ void CLevelControl::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CLevelControl::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -90,7 +90,7 @@ bool CLevelControl::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CLevelControl::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CLevelControl::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	m_pSystem->UnlockElement();
 

@@ -84,11 +84,13 @@ void CTreeViewItem::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CTreeViewItem::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
-	CListViewItem::OnMouseDown(MousePosition, Button);
+	CListViewItem::OnMouseDown(Mouse, Button);
 
 	int x = m_Indentation;
+
+	ivec2 MousePosition = Mouse.GetCursorPosition();
 	ivec2 p = GetRelativePosition(MousePosition);
 
 	if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())

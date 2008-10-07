@@ -38,7 +38,7 @@ namespace NFramework
 			void				Initialize();
 			void				Draw();
 
-			bool				OnMouseDown(const ivec2 &MousePosition, int Button);
+			bool				OnMouseDown(const NInputKit::CMouseController &, int Button);
 			void				SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
 
 			bool				IsExpanded()	const	{ return m_Expanded; }

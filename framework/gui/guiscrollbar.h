@@ -73,8 +73,8 @@ namespace NFramework
 			void			Draw();
 
 		private:			
-			bool			OnMouseDown(const ivec2 &, int);
-			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseDown(const NInputKit::CMouseController &, int);
+			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 			void			OnMouseEnter(const NInputKit::CMouseController &);
 			void			OnMouseLeave(const NInputKit::CMouseController &);
@@ -118,8 +118,8 @@ namespace NFramework
 			void			Draw();
 
 		private:			
-			bool			OnMouseDown(const ivec2 &, int);
-			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseDown(const NInputKit::CMouseController &, int);
+			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 			void			OnMouseEnter(const NInputKit::CMouseController &);
 			void			OnMouseLeave(const NInputKit::CMouseController &);

@@ -32,7 +32,7 @@ namespace NFramework
 			TSignal1<bool>	ChangeSignal;
 
 		private:
-			bool			OnMouseDown(const ivec2 &MousePosition, int Button);
+			bool			OnMouseDown(const NInputKit::CMouseController &, int Button);
 
 		private:
 			bool			m_Checked;

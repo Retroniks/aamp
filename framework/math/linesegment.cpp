@@ -18,3 +18,44 @@ CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
 	m_Start = Start;
 	m_Direction = (End - Start).Normalize();
 }
+
+// ----------------------------------------------------------------
+// Name:		GetPointAt
+// Description: None
+// ----------------------------------------------------------------
+vec3 NFramework::CLineSegment::GetPointAt(fp32 t) const
+{
+	return m_Start + t * (m_End - m_Start);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetClosestApproach
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const
+{
+	vec3 d0 = m_End - m_Start;
+	vec3 d1 = Other.m_End - Other.m_Start;
+
+	fp32 a = d0.Dot(d0);
+	fp32 b = d0.Dot(d1);
+	fp32 c = d1.Dot(d1);
+	fp32 d = d0.Dot(m_Start - Other.m_Start);
+	fp32 e = d1.Dot(m_Start - Other.m_Start);
+
+	fp32 Denomenator = a*c - b*b;
+
+	if (Abs(Denomenator) > 1e-5f)
+	{
+		fp32 s = Saturate((b*e - c*d) / Denomenator);
+		fp32 t = Saturate((a*e - b*d) / Denomenator);
+
+		p0 = GetPointAt(s);
+		p1 = Other.GetPointAt(s);
+	}
+	else
+	{
+		p0 = m_Start;
+		p1 = Other.m_Start;
+	}
+}

@@ -49,8 +49,8 @@ namespace NFramework
 
 		protected:
 			void			OnMouseLeave(const NInputKit::CMouseController &);
-			bool			OnMouseDown(const ivec2 &, int);
-			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseDown(const NInputKit::CMouseController &Mouse, int);
+			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 
 			void			CreateDrawBuffer();

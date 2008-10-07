@@ -34,8 +34,8 @@ namespace NFramework
 			int16			GetCurValue()												const	{ return m_CurValue; }
 
 		protected:
-			bool			OnMouseDown(const ivec2 &, int);
-			bool			OnMouseUp(const ivec2 &, int);
+			bool			OnMouseDown(const NInputKit::CMouseController &, int);
+			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 
 		private:

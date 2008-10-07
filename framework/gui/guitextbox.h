@@ -43,8 +43,8 @@ namespace NFramework
 			void			Draw();
 
 			void			OnKeyEvent(const NInputKit::CController::SEvent &);
-			bool			OnMouseDown(const ivec2 &MousePosition, int Button);
-			bool			OnMouseUp(const ivec2 &MousePosition, int Button);
+			bool			OnMouseDown(const NInputKit::CMouseController &, int Button);
+			bool			OnMouseUp(const NInputKit::CMouseController &, int Button);
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 
 			void			SetText(const CString &Text);

@@ -58,7 +58,7 @@ void CArrowButton::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+void CArrowButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	int x = MousePosition.x - m_Position.x;
 
@@ -78,7 +78,7 @@ void CArrowButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-void CArrowButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+void CArrowButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	m_ButtonStatus = 0;
 }

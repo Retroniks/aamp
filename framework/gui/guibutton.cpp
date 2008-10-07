@@ -88,7 +88,7 @@ void CButton::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 		m_ButtonStatus = 1;
@@ -100,7 +100,7 @@ bool CButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -144,7 +144,7 @@ CSwitchButton::CSwitchButton()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CSwitchButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -159,7 +159,7 @@ bool CSwitchButton::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CSwitchButton::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CSwitchButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	return true;
 }

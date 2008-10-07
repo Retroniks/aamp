@@ -127,8 +127,10 @@ void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
+	ivec2 MousePosition = Mouse.GetCursorPosition();
+
 	if (Button == NInputKit::MB_LEFT)
 	{
 		ivec2 ResizeBorder = m_Position + m_Size - m_Margin;
@@ -156,7 +158,7 @@ bool CWindow::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CWindow::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();

@@ -124,7 +124,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CTextBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CTextBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	return true;
 }
@@ -133,7 +133,7 @@ bool CTextBox::OnMouseDown(const ivec2 &MousePosition, int Button)
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CTextBox::OnMouseUp(const ivec2 &MousePosition, int Button)
+bool CTextBox::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	return true;
 }

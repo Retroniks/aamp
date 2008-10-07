@@ -74,8 +74,8 @@ namespace NFramework
 			virtual void			OnKeyEvent(const NInputKit::CController::SEvent &)					{ }
 			virtual void 			OnMouseEnter(const NInputKit::CMouseController &)					{ }
 			virtual void 			OnMouseLeave(const NInputKit::CMouseController &)					{ }
-			virtual bool 			OnMouseDown(const ivec2 &MousePosition, int Button)					{ return false; }
-			virtual bool 			OnMouseUp(const ivec2 &MousePosition, int Button)					{ return false; }
+			virtual bool			OnMouseDown(const NInputKit::CMouseController &, int Button)					{ return false; }
+			virtual bool			OnMouseUp(const NInputKit::CMouseController &, int Button)					{ return false; }
 			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return true;  }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)							{ return false; }

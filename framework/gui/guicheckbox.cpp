@@ -74,7 +74,7 @@ void CCheckBox::Draw()
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CCheckBox::OnMouseDown(const ivec2 &MousePosition, int Button)
+bool CCheckBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
