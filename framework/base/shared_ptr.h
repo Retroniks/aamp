@@ -76,7 +76,10 @@ namespace NFramework
 		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
 			if (m_pRefCount)
+			{
+				Assert(m_pPtr != 0x0);
 				m_pRefCount->m_UseCount++;
+			}
 		}
 
 		// ----------------------------------------------------------------
