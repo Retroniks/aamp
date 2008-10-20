@@ -4,11 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <cstdlib>
 #include "memorymanager.h"
-#include "libc.h"
-#include "log.h"
 #include "system.h"
+#include "libc.h"
 
 #ifdef ENABLE_MEMORY_MANAGER
 
@@ -119,7 +117,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	if (pPtr == 0x0)
 	{
-		CLog::Write("MemoryManager: Out of memory!");
+		DebugOutput("MemoryManager: Out of memory!");
 		DebugBreak();
 		return 0x0;
 	}
@@ -257,21 +255,27 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 {
 	SCOPE_MUTEX(g_MemMutex);
 
-//	CLog::Write("Memory Manager: Dumping allocated memory...\n");
+	DebugOutput("Memory Manager: Dumping allocations...\n");
 
 	int TotalLeakedBytes = 0;
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
-//		CLog::Write("  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
+		char Str[1024];
+		StringFormat(Str, 1024, "  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
+		DebugOutput(Str);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
 	}
 
-//	if  (TotalLeakedBytes > 0)
-//		CLog::Write("  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+	if  (TotalLeakedBytes > 0)
+	{
+		char Str[1024];
+		StringFormat(Str, 1024, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+		DebugOutput(Str);
+	}
 
 	return TotalLeakedBytes;
 }

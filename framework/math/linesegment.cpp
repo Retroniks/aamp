@@ -51,7 +51,7 @@ void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec
 		fp32 t = Saturate((a*e - b*d) / Denomenator);
 
 		p0 = GetPointAt(s);
-		p1 = Other.GetPointAt(s);
+		p1 = Other.GetPointAt(t);
 	}
 	else
 	{
