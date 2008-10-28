@@ -57,6 +57,7 @@ namespace NFramework
 			const CElementWPtr&			GetFocusElement()										const	{ return m_FocusElement; }
 			const CElementSPtr&			GetRootElement()										const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
+			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
 			bool						IsEnabled()												const	{ return m_Enabled; }
 			bool						IsDragAndDropping()										const	{ return m_DragAndDrop; }
 
