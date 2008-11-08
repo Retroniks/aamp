@@ -52,7 +52,6 @@ namespace NFramework
 		friend TVector4 operator / (const TVector4 &a, const T &b)									{ return TVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 		// Operations
-		T				Dot(const TVector3<T> &a)											const	{ return x * a.x + y * a.y + z * a.z; }
 		T				Dot(const TVector4<T> &a)											const	{ return x * a.x + y * a.y + z * a.z + w * a.w; }
 		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }

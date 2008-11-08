@@ -56,6 +56,8 @@ namespace NFramework
 		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
 		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
 		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
+		T				GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
+		T				GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
 
 		const TVector3& Normalize()
 		{

@@ -823,7 +823,7 @@ public:
 				m_FadeOutVolume = 0;
 
 			m_Changes |= CHANGE_VOLUME;
-		}	
+		}
 
 		// Volume Envelope
 		if (m_pInstrument->m_VolEnvelopeFlags & ENVELOPE_ON)
@@ -1516,7 +1516,7 @@ public:
 
 private:
 	// Effects
-	int16	m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used in reTrig
+	int16	m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used in retrig
 
 	int16	m_PortaUpSpeed;
 	int16	m_PortaDownSpeed;

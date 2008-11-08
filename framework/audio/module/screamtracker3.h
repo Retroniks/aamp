@@ -877,6 +877,7 @@ public:
 				// This seem to be unimplemented in ST3
 				//SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition < 32 ? -2 : 0));
 				SetVolumeAdd(0);
+				break;
 
 			case 3: // Random
 				SetVolumeAdd(-m_TremoloDepth * Randomizer.RandomInt32(2));
