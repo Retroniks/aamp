@@ -156,8 +156,6 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 // ----------------------------------------------------------------
 bool NGraphics::CContext::Destroy()
 {
-	glfwCloseWindow();
-
 	return true;
 }
 
@@ -497,7 +495,7 @@ void NFramework::NGraphics::SetShader(CShader &Shader)
 // ----------------------------------------------------------------
 void NFramework::NGraphics::SetShader(CShader *pShader)
 {
-	int Handle = pShader != 0x0 ? pShader->GetHandle() : 0;
+	int Handle = pShader != 0x0 ? pShader->GetProgramHandle() : 0;
 
 	GetContext().SetShader(Handle);
 	glUseProgramObjectARB(Handle);

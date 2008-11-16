@@ -8,11 +8,14 @@
 #define FRAMEWORK_SHADERFACTORY
 
 #include <framework/base/array.h>
+#include <framework/base/podarray.h>
 #include <framework/base/string.h>
 
 namespace NFramework
 {
 	class CShader;
+	class CFilePath;
+	class CInputStream;
 
 	// Shader Descriptor
 	struct SShaderDesc
@@ -38,6 +41,13 @@ namespace NFramework
 	// Shader Factory
 	class CShaderFactory
 	{
+		enum ESection
+		{
+			SECTION_SHARED,
+			SECTION_VERTEXSHADER,
+			SECTION_FRAGMENTSHADER
+		};
+
 	public:
 		static void 				Initialize(const CString &RootDirectory);
 		static void 				Finalize();
@@ -51,6 +61,10 @@ namespace NFramework
 		static SShaderDesc*			AddShaderDesc(const SShaderDesc *);
 		static SShaderDesc*			FindMatchingShaderDesc(const SShaderDesc *);
 		static SShaderDesc*			FindMatchingShaderDesc(const CString &Filename);
+
+		static bool					CompileShader(int hShader);
+		static bool					CompileShader(SShaderDesc *, const TPodArray<int> &, const TPodArray<int> &);
+		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, ESection = SECTION_SHARED);
 
 	private:
 		static CString				m_RootDirectory;

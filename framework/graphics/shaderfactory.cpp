@@ -4,16 +4,20 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
+
 #include <framework/base/hash.h>
+#include <framework/base/file.h>
+#include <framework/base/filepath.h>
 #include <framework/base/basicfunctors.h>
 #include "shaderfactory.h"
 #include "shader.h"
 
 using namespace NFramework;
 
-CString CShaderFactory::m_RootDirectory;
-TArray<CString> CShaderFactory::m_GlobalDefines;
-TArray<SShaderDesc*> CShaderFactory::m_ShaderDescs;
+CString					CShaderFactory::m_RootDirectory;
+TArray<CString>			CShaderFactory::m_GlobalDefines;
+TArray<SShaderDesc*>	CShaderFactory::m_ShaderDescs;
 
 // ----------------------------------------------------------------
 // Name:		AddDefine
@@ -120,41 +124,33 @@ CShader* NFramework::CShaderFactory::Create(const SShaderDesc &Desc)
 // ----------------------------------------------------------------
 CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 {
-	if (pDesc->m_pShader)
-	{
-		pDesc->m_pShader->~CShader();
-		*pDesc->m_pShader = CShader();
-	}
-	else
-		pDesc->m_pShader = new CShader;
+	// Compile dependencies
+	TPodArray<int> VertexShaderDeps;
+	TPodArray<int> FragmentShaderDeps;
 
-	CShader *pShader = pDesc->m_pShader;
-
-	// Make sure dependencies are compiled
 	for (int i = 0; i < pDesc->m_Dependencies.GetSize(); i++)
 	{
 		const CString &Dependency = pDesc->m_Dependencies[i];
 
-		SShaderDesc *pDependencyDesc = FindMatchingShaderDesc(Dependency);
-		Assert(pDependencyDesc && "Dependency descriptor not found");
+		SShaderDesc *pDepDesc = FindMatchingShaderDesc(Dependency);
+		Assert(pDepDesc && "Dependency descriptor not found");
 
-		if (pDependencyDesc->m_pShader == 0x0)
-			CompileShaderDesc(pDependencyDesc);
+		if (pDepDesc->m_pShader == 0x0)
+			CompileShaderDesc(pDepDesc);
 
-		pShader->AddDependency(*pDependencyDesc->m_pShader);
+		Assert(pDepDesc->m_pShader->GetProgramHandle() == 0 && "You can not have a dependency on another program");
+
+		if (pDepDesc->m_pShader->m_hVertexShader != 0)
+			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
+		if (pDepDesc->m_pShader->m_hFragmentShader != 0)
+			FragmentShaderDeps.PushBack(pDepDesc->m_pShader->m_hFragmentShader);
 	}
 
 	// Complie
-	for (int i = 0; i < pDesc->m_Defines.GetSize(); i++)
-		pShader->SetDefine(pDesc->m_Defines[i].GetPointer());
-
-	bool CompileOK = pShader->Compile((m_RootDirectory + pDesc->m_Filename).GetPointer());
+	bool CompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
 	Assert(CompileOK);
 
-	if (pDesc->m_Link)
-		pShader->Link();
-
-	return pShader;
+	return pDesc->m_pShader;
 }
 
 // ----------------------------------------------------------------
@@ -216,4 +212,247 @@ void NFramework::CShaderFactory::RecompileAll()
 void NFramework::CShaderFactory::AddGlobalDefine(const CString &Define)
 {
 	m_GlobalDefines.PushBack(Define);
+}
+
+// ----------------------------------------------------------------
+// Name:		CompileShader
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArray<int> &VertexShaderDeps, const TPodArray<int> &FragmentShaderDeps)
+{
+	CString Filename = m_RootDirectory + pDesc->m_Filename;
+	CFileReader File(Filename.GetPointer());
+
+	if (!File.IsReady())
+	{
+		CLog::Write("CShaderFactory: '%s' not found\n", Filename.GetPointer());
+		return false;
+	}
+
+	CString VertexShaderData;
+	CString FragmentShaderData;
+	CFilePath Path = Filename;
+	Path.StripFilename();
+
+	ReadFile(File, Path, VertexShaderData, FragmentShaderData);
+
+	// Create shader
+	if (pDesc->m_pShader)
+	{
+		pDesc->m_pShader->~CShader();
+		*pDesc->m_pShader = CShader();
+	}
+	else
+		pDesc->m_pShader = new CShader;
+
+	// Defines
+	for (int i = 0; i < pDesc->m_Defines.GetSize(); i++)
+	{
+		CString Define = "#define " + pDesc->m_Defines[i] + "\n";
+
+		if (!VertexShaderData.IsEmpty())
+			VertexShaderData = Define + VertexShaderData;
+
+		if (!FragmentShaderData.IsEmpty())
+			FragmentShaderData = Define + FragmentShaderData;
+	}
+
+	if (!VertexShaderData.IsEmpty())
+	{
+		VertexShaderData = "#define VERTEX_SHADER\n" + VertexShaderData;
+		VertexShaderData = "#version 120\n" + VertexShaderData;
+	}
+	if (!FragmentShaderData.IsEmpty())
+	{
+		FragmentShaderData = "#define FRAGMENT_SHADER\n" + FragmentShaderData;
+		FragmentShaderData = "#version 120\n" + FragmentShaderData;
+	}
+
+	// Compile Vertex Shader
+	int hVertexShader = 0;
+
+	if (VertexShaderData.GetLength() > 0)
+	{
+		const char *pSource = VertexShaderData.GetPointer();
+		const int Length = VertexShaderData.GetLength();
+
+		hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
+
+		if (!CompileShader(hVertexShader))
+		{
+			glDeleteObjectARB(hVertexShader);
+			return false;
+		}
+
+		if (pDesc->m_Link == false)
+			pDesc->m_pShader->m_hVertexShader = hVertexShader;
+	}
+
+	// Compile Fragment Shader
+	int hFragmentShader = 0;
+
+	if (FragmentShaderData.GetLength() > 0)
+	{
+		const char *pSource = FragmentShaderData.GetPointer();
+		const int Length = FragmentShaderData.GetLength();
+
+		hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
+
+		if (!CompileShader(hFragmentShader))
+		{
+			glDeleteObjectARB(hFragmentShader);
+			return false;
+		}
+
+		if (pDesc->m_Link == false)
+			pDesc->m_pShader->m_hFragmentShader = hFragmentShader;
+	}
+
+	// Link
+	if (pDesc->m_Link)
+	{
+		int Status;
+		int LogLength;
+		int hProgram = glCreateProgramObjectARB();
+
+		// Attach shaders
+		if (hVertexShader != 0)
+			glAttachObjectARB(hProgram, hVertexShader);
+		if (hFragmentShader != 0)
+			glAttachObjectARB(hProgram, hFragmentShader);
+		for (int i = 0; i < VertexShaderDeps.GetSize(); i++)
+			glAttachObjectARB(hProgram, VertexShaderDeps[i]);
+		for (int i = 0; i < FragmentShaderDeps.GetSize(); i++)
+			glAttachObjectARB(hProgram, FragmentShaderDeps[i]);
+
+		// Delete unused objects
+		glDeleteObjectARB(hVertexShader);
+		glDeleteObjectARB(hFragmentShader);
+
+		// Link
+		glLinkProgramARB(hProgram);
+
+		// Query link status
+		glGetObjectParameterivARB(hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
+		glGetObjectParameterivARB(hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
+
+		if (!Status && LogLength > 0)
+		{
+			char *pLog = new char [LogLength + 1];
+
+			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
+
+			CLog::Write("Shader link error: %s\n", pLog);
+			SafeArrayDelete(pLog);
+
+			DebugBreak();
+		}
+
+		Assert(pDesc->m_pShader->m_hVertexShader == 0);
+		Assert(pDesc->m_pShader->m_hFragmentShader == 0);
+
+		pDesc->m_pShader->m_hProgram = hProgram;
+	}
+
+	NGraphics::CheckError();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		CompileShader
+// Description: None
+// ----------------------------------------------------------------
+bool CShaderFactory::CompileShader(int hShader)
+{
+	int Status;
+	int LogLength;
+
+	glCompileShaderARB(hShader);
+	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
+	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
+
+	NGraphics::CheckError();
+
+	if (!Status && LogLength > 0)
+	{
+		char *pLog = new char [LogLength + 1];
+
+		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
+
+		CLog::Write("Shader compilation error: %s\n", pLog);
+		SafeArrayDelete(pLog);
+
+		DebugBreak();
+	}
+
+	NGraphics::CheckError();
+
+	return Status;
+}
+
+// ----------------------------------------------------------------
+// Name:		ReadFile
+// Description: None
+// ----------------------------------------------------------------
+void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexShader, CString &rFragmentShader, ESection InitialSection)
+{
+	CString Line;
+
+	ESection CurrentSection = InitialSection;
+
+	// Read file
+	while (!Stream.IsEOF())
+	{
+		NStreamUtil::ReadLine(Stream, Line);
+
+		// #include
+		if (Line.BeginsWith("#include "))
+		{
+			CString Filename = Line;
+			Filename.Replace("#include ", "");
+			Filename.RemoveAll('"');
+
+			CFilePath NewPath = Path;
+			NewPath.Concat(Filename);
+
+			// Read file
+			CFileReader FileStream;
+
+			if (!FileStream.Open(NewPath))
+			{
+				CLog::Write("  error: include file '%s' not found.\n", Filename.GetPointer());
+				Assert(false);
+				continue;
+			}
+
+			ReadFile(FileStream, Path, rVertexShader, rFragmentShader, CurrentSection);
+		}
+		// Vertex Shader
+		else if (Line == "#vertexshader")
+		{
+			CurrentSection = SECTION_VERTEXSHADER;
+		}
+		// Fragment Shader
+		else if (Line == "#fragmentshader")
+		{
+			CurrentSection = SECTION_FRAGMENTSHADER;
+		}
+		else
+		{
+			Line += '\n';
+
+			if (CurrentSection == SECTION_SHARED)
+			{
+				rVertexShader += Line;
+				rFragmentShader += Line;
+			}
+			else if (CurrentSection == SECTION_VERTEXSHADER)
+				rVertexShader += Line;
+			else if (CurrentSection == SECTION_FRAGMENTSHADER)
+				rFragmentShader += Line;
+		}
+	}
 }

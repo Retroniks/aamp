@@ -19,6 +19,7 @@ struct SGlobalInitializer
 	SGlobalInitializer()
 	{
 		glfwInit();
+
 		NMemoryManager::Initialize();
 	}
 
@@ -26,6 +27,8 @@ struct SGlobalInitializer
 	{
 		NMemoryManager::DumpMemoryBlocks();
 		NMemoryManager::Finalize();
+
+		glfwCloseWindow();
 		glfwTerminate();
 	}
 } GlobalInitializer;

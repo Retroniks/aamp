@@ -22,46 +22,21 @@ namespace NFramework
 	class CFilePath;
 	class CInputStream;
 
-	//
 	// Shader
-	//
 	class CShader
 	{
-		enum
-		{
-			SECTION_SHARED,
-			SECTION_VERTEXSHADER,
-			SECTION_FRAGMENTSHADER
-		};
+		friend class CShaderFactory;
 
 	public:
 		CShader();
 		~CShader();
 
-		void				Destroy();
-
-		bool				Compile(const CStaticString &Filename);
-		bool				AddDependency(const CShader &);
-		bool				Link();
-
-		void				SetDefine(const char *pName, int Value);
-		void				SetDefine(const char *pName, const char *pValue = "");
-		int					GetHandle() const { return m_hProgram; }
-		bool				IsReady() const { return m_Ready; }
+		int GetProgramHandle() const { return m_hProgram; }
 
 	private:
-		void				ReadFile(CInputStream &, const CFilePath &, CString &, CString &, int InitialSection = SECTION_SHARED);
-
-		bool				CompileShader(int);
-		bool				LinkProgram();
-
-	private:
-		bool				m_Ready;
-		int					m_hProgram;
-		TArray<int>			m_VertexShaders;
-		TArray<int>			m_FragmentShaders;
-
-		TArray<CString>		m_Defines;
+		int m_hProgram;
+		int m_hVertexShader;
+		int m_hFragmentShader;
 	};
 }
 
