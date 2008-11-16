@@ -11,6 +11,7 @@
 #include <framework/base/libc.h>
 #include "graphicsdevice.h"
 #include "framebuffer.h"
+#include "shader.h"
 #include "image.h"
 
 using namespace NFramework;
@@ -485,8 +486,19 @@ void NGraphics::LoadName(int n)										{ glLoadName(n); }
 // Name:		SetShader
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGraphics::SetShader(int Handle)
+void NFramework::NGraphics::SetShader(CShader &Shader)
 {
+	SetShader(&Shader);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetShader
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGraphics::SetShader(CShader *pShader)
+{
+	int Handle = pShader != 0x0 ? pShader->GetHandle() : 0;
+
 	GetContext().SetShader(Handle);
 	glUseProgramObjectARB(Handle);
 }

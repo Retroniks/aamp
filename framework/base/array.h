@@ -70,6 +70,8 @@ namespace NFramework
 		const T& operator [] (int i) const;
 		// Make a copy of another array
 		void operator = (const TArray<T> &);
+		// Compares this array with the other array
+		bool operator == (const TArray<T> &);
 
 		T&			GetFirst();
 		T&			GetLast();
@@ -472,6 +474,25 @@ namespace NFramework
 
 		for (int i = 0; i < m_Size; i++)
 			m_pData[i] = v.m_pData[i];
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		operator ==
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	bool TArray<T>::operator == (const TArray<T> &v)
+	{
+		if (m_Size != v.m_Size)
+			return false;
+
+		for (int i = 0; i < m_Size; i++)
+		{
+			if (m_pData[i] != v.m_pData[i])
+				return false;
+		}
+
+		return true;
 	}
 
 	// ----------------------------------------------------------------

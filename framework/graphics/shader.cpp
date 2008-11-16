@@ -44,6 +44,7 @@ CShader::~CShader()
 void CShader::Destroy()
 {
 	glDeleteObjectARB(m_hProgram);
+	m_hProgram = 0;
 }
 
 // ----------------------------------------------------------------
@@ -262,7 +263,8 @@ void CShader::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVe
 
 			if (!FileStream.Open(NewPath))
 			{
-				CLog::Write("  warning: include file '%s' not found.\n", Filename.GetPointer());
+				CLog::Write("  error: include file '%s' not found.\n", Filename.GetPointer());
+				Assert(false);
 				continue;
 			}
 

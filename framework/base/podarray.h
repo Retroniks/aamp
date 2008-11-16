@@ -71,6 +71,8 @@ namespace NFramework
 		const T& operator [] (int i) const;
 		// Make a copy of another array
 		void operator = (const TPodArray<T> &);
+		// Compares this array with the other array
+		bool operator == (const TPodArray<T> &);
 
 		T&			GetFirst();
 		T&			GetLast();
@@ -461,6 +463,25 @@ namespace NFramework
 		}
 		else
 			m_pData = 0x0;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		operator ==
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	bool TPodArray<T>::operator == (const TPodArray<T> &v)
+	{
+		if (m_Size != v.m_Size)
+			return false;
+
+		for (int i = 0; i < m_Size; i++)
+		{
+			if (m_pData[i] != v.m_pData[i])
+				return false;
+		}
+
+		return true;
 	}
 
 	// ----------------------------------------------------------------

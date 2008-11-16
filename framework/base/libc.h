@@ -33,8 +33,10 @@ namespace NFramework
 	int		StringCompare(const char *pStr0, const char *pStr1, int Max);
 	int		StringGetInt(const char *pStr);
 	fp32	StringGetFloat(const char *pStr);
-	char*	StringFormat(char *pDest, int MaxBufferSize, const char *pFormat, ...);
-	char*	StringFormatPtr(char *pDest, int MaxBufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */);
+	void	StringSetInt(char *pDest, int BufferSize, int v);
+	void	StringSetFloat(char *pDest, int BufferSize, fp32 v);
+	char*	StringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
+	char*	StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */);
 
 	void	MemFill(void *pDest, uint8 Pattern, int Size);
 	void	MemCopy(void *pDest, const void *pSrc, int Size);

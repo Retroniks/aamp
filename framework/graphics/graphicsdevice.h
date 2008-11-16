@@ -239,7 +239,8 @@ namespace NFramework
 		void		SetMainFramebuffer();
 
 		// Shaders
-		void		SetShader(int Handle);
+		void		SetShader(CShader &Shader);
+		void		SetShader(CShader *pShader);
 		void		SetShaderConstant(int Handle, int Value, int Count = 1);
 		void		SetShaderConstant(int Handle, fp32 Value, int Count = 1);
 		void		SetShaderConstant(int Handle, const vec2 &Value, int Count = 1);

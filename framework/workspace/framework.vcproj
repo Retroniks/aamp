@@ -449,6 +449,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\graphics\shaderfactory.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\shaderfactory.h"
+				>
+			</File>
+			<File
 				RelativePath="..\graphics\texture.cpp"
 				>
 			</File>

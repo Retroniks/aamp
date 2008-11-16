@@ -196,16 +196,34 @@ fp32 NFramework::StringGetFloat(const char *pStr)
 }
 
 // ----------------------------------------------------------------
+// Name:		StringSetInt
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::StringSetInt(char *pDest, int BufferSize, int v)
+{
+	StringFormat(pDest, BufferSize, "%i", v);
+}
+
+// ----------------------------------------------------------------
+// Name:		StringSetFloat
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::StringSetFloat(char *pDest, int BufferSize, fp32 v)
+{
+	StringFormat(pDest, BufferSize, "%f", v);
+}
+
+// ----------------------------------------------------------------
 // Name:		StringFormat
 // Description: None
 // ----------------------------------------------------------------
-char* NFramework::StringFormat(char *pDest, int MaxBufferSize, const char *pFormat, ...)
+char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
 	//va_list args;
 	//va_start(args, pFormat);
 	//vsnprintf(pDest, MaxBufferSize, pFormat, args);
 	//va_end(args);
-	vsnprintf(pDest, MaxBufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
+	vsnprintf(pDest, BufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
 	return pDest;
 }
 
@@ -213,13 +231,13 @@ char* NFramework::StringFormat(char *pDest, int MaxBufferSize, const char *pForm
 // Name:		StringFormatPtr
 // Description: None
 // ----------------------------------------------------------------
-char* NFramework::StringFormatPtr(char *pDest, int MaxBufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */)
+char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */)
 {
 	//va_list args;
 	//va_start(args, *pFormatsAndArgs);
 	//vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, args);
 	//va_end(args);
-	vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, (char*)(pFormatsAndArgs) + sizeof(char*));
+	vsnprintf(pDest, BufferSize, *pFormatsAndArgs, (char*)(pFormatsAndArgs) + sizeof(char*));
 	return pDest;
 }
 

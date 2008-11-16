@@ -1,0 +1,62 @@
+// ----------------------------------------------------------------
+// File: shaderfactory.h
+//
+// Copyright (C) Markus Buretorp
+// ----------------------------------------------------------------
+
+#ifndef FRAMEWORK_SHADERFACTORY
+#define FRAMEWORK_SHADERFACTORY
+
+#include <framework/base/array.h>
+#include <framework/base/string.h>
+
+namespace NFramework
+{
+	class CShader;
+
+	// Shader Descriptor
+	struct SShaderDesc
+	{
+		SShaderDesc() : m_Link(true), m_pShader(0x0) { }
+		SShaderDesc(const CString &Filename, bool Link = true) : m_Filename(Filename), m_Link(Link), m_pShader(0x0) { }
+
+		void						AddDefine(const CString &s, int Value);
+		void						AddDefine(const CString &s, fp32 Value);
+		void						AddDefine(const CString &s, const char *pValue = 0x0);
+		void						AddDependency(const CString &s) { m_Dependencies.PushBack(s); }
+
+		bool						operator == (const SShaderDesc &);
+
+		bool						m_Link;
+		CString						m_Filename;
+		TArray<CString>				m_Defines;
+		TArray<CString>				m_Dependencies;
+
+		CShader*					m_pShader;
+	};
+
+	// Shader Factory
+	class CShaderFactory
+	{
+	public:
+		static void 				Initialize(const CString &RootDirectory);
+		static void 				Finalize();
+		static void 				RecompileAll();
+
+		static void					AddGlobalDefine(const CString &);
+		static CShader*				Create(const SShaderDesc &);
+
+	private:
+		static CShader*				CompileShaderDesc(SShaderDesc *);
+		static SShaderDesc*			AddShaderDesc(const SShaderDesc *);
+		static SShaderDesc*			FindMatchingShaderDesc(const SShaderDesc *);
+		static SShaderDesc*			FindMatchingShaderDesc(const CString &Filename);
+
+	private:
+		static CString				m_RootDirectory;
+		static TArray<CString>		m_GlobalDefines;
+		static TArray<SShaderDesc*>	m_ShaderDescs;
+	};
+}
+
+#endif

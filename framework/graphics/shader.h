@@ -46,9 +46,8 @@ namespace NFramework
 
 		void				SetDefine(const char *pName, int Value);
 		void				SetDefine(const char *pName, const char *pValue = "");
+		int					GetHandle() const { return m_hProgram; }
 		bool				IsReady() const { return m_Ready; }
-
-		operator const int () { return m_hProgram; }
 
 	private:
 		void				ReadFile(CInputStream &, const CFilePath &, CString &, CString &, int InitialSection = SECTION_SHARED);
