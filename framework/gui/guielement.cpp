@@ -18,6 +18,7 @@ using namespace NGui;
 CElement::CElement()
 {
 	m_Flags = 0;
+	m_Anchor = 0;
 	m_Visible = true;
 	m_pSkin = 0x0;
 	m_pSystem = 0x0;

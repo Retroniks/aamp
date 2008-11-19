@@ -18,8 +18,10 @@ using namespace NGui;
 // ----------------------------------------------------------------
 bool CElementContainer::IsPointInside(const ivec2 &p) const
 {
+	ivec2 p2 = p - (m_Position + m_Margin);
+
 	for (int i = 0; i < m_Elements.GetSize(); i++)
-		if (m_Elements[i]->IsPointInside(p))
+		if (m_Elements[i]->IsPointInside(p2))
 			return true;
 
 	return false;

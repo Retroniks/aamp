@@ -156,6 +156,7 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 // ----------------------------------------------------------------
 bool NGraphics::CContext::Destroy()
 {
+	m_Alive = false;
 	return true;
 }
 
