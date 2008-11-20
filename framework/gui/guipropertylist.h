@@ -36,8 +36,8 @@ namespace NFramework
 			void						SetTemplateContainer(const CStringPropertyContainer &);
 			void						SetSize(const ivec2 &Size);
 
-			CSkin::CImage&			GetCellImage()					{ return m_CellImage; }
-			CListViewSPtr&			GetListView()					{ return m_ListView; }
+			CSkin::CImage&				GetCellImage()					{ return m_CellImage; }
+			CListViewSPtr&				GetListView()					{ return m_ListView; }
 			const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
 
 		private:
@@ -46,9 +46,9 @@ namespace NFramework
 			ivec2						GetItemAbsolutePosition(int Index);
 
 		private:
-			CListViewSPtr			m_ListView;
+			CListViewSPtr				m_ListView;
 			CPropertyContainer			m_PropertyContainer;
-			CSkin::CImage			m_CellImage;
+			CSkin::CImage				m_CellImage;
 		};
 	}
 }

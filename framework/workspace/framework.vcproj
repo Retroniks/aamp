@@ -713,6 +713,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guitoolbar.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guitoolbar.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guitreeview.cpp"
 				>
 			</File>
@@ -945,6 +953,10 @@
 				</File>
 			</Filter>
 		</Filter>
+		<File
+			RelativePath="..\framework.bam"
+			>
+		</File>
 	</Files>
 	<Globals>
 	</Globals>

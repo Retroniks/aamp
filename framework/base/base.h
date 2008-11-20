@@ -42,8 +42,8 @@ template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 template<class T> inline T Saturate(T Value)
 { return Value < 0 ? 0 : (Value > 1 ? 1 : Value); }
 
-#define SafeDelete(p)			{ if (p) { delete p; p = 0x0; } }
-#define SafeArrayDelete(p)		{ if (p) { delete [] p; p = 0x0; } }
+#define SafeDelete(p)			{ delete p; p = 0x0; }
+#define SafeArrayDelete(p)		{ delete [] p; p = 0x0; }
 #define TOUCH_CLASS(Class)		extern void Touch_##Class(); struct SClassTouch_##Class { SClassTouch_##Class() { Touch_##Class(); } } g_ClassTouch_##Class;
 
 //

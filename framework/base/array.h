@@ -10,6 +10,8 @@
 #include "base.h"
 #include "functor.h"
 
+#include "libc.h"
+
 namespace NFramework
 {
 	template <typename T>
@@ -91,8 +93,10 @@ namespace NFramework
 		void 		InternalAllocate(int Size);
 
 		inline int	GetNewCapacity(int Size);
-		inline void Destruct(int Index);
-		inline void Destruct(int Start, int End);
+		inline void Construct(T *pPtr, int Index, const T &Value);
+		inline void Construct(T *pPtr, int Start, int End, const T &Value);
+		inline void Destruct(T *pPtr, int Index);
+		inline void Destruct(T *pPtr, int Start, int End);
 
 	private:
 		int32	m_Size;
@@ -123,12 +127,12 @@ namespace NFramework
 		m_Capacity = v.m_Size;
 
 		if (m_Capacity > 0)
-			m_pData	= new T [m_Capacity];
+			m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
 		else
 			m_pData = 0x0;
 
 		for (int i = 0; i < m_Size; i++)
-			m_pData[i] = v.m_pData[i];
+			Construct(m_pData, i, v.m_pData[i]);
 	}
 
 	// ----------------------------------------------------------------
@@ -167,9 +171,9 @@ namespace NFramework
 		Assert(IsValidIndex(Index));
 
 		for (int i = m_Size - 2; i >= Index; i--)
-			m_pData[i + 1] = m_pData[i];
+			Construct(m_pData, i + 1, m_pData[i]);
 
-		m_pData[Index] = Element;
+		Construct(m_pData, Index, Element);
 	}
 
 	// ----------------------------------------------------------------
@@ -180,7 +184,7 @@ namespace NFramework
 	void TArray<T>::PushBack(const T &Element)
 	{
 		InternalExpand(1);
-		m_pData[m_Size - 1] = Element;
+		Construct(m_pData, m_Size - 1, Element);
 	}
 
 	// ----------------------------------------------------------------
@@ -193,7 +197,7 @@ namespace NFramework
 		InternalExpand(Length);
 
 		for (int i = 0; i < Length; i++)
-			m_pData[m_Size + i - Length] = pElements[i];
+			Construct(m_pData, m_Size + i - Length, pElements[i]);
 	}
 
 	// ----------------------------------------------------------------
@@ -214,10 +218,10 @@ namespace NFramework
 	void TArray<T>::RemoveAt(int32 Index)
 	{
 		Assert(IsValidIndex(Index));
-		Destruct(Index);
+		Destruct(m_pData, Index);
 
 		for (int i = Index; i < m_Size - 1; i++)
-			m_pData[i] = m_pData[i + 1];
+			Construct(m_pData, i, m_pData[i + 1]);
 
 		InternalShrink(1);
 	}
@@ -230,10 +234,8 @@ namespace NFramework
 	void TArray<T>::RemoveAtSwap(int32 Index)
 	{
 		Assert(IsValidIndex(Index));
-		Destruct(Index);
-
-		m_pData[Index] = m_pData[m_Size-1];
-
+		Destruct(m_pData, Index);
+		Construct(m_pData, Index, m_pData[m_Size-1]);
 		InternalShrink(1);
 	}
 
@@ -262,7 +264,7 @@ namespace NFramework
 	void TArray<T>::PopBack()
 	{
 		Assert(m_Size > 0);
-		Destruct(m_Size-1);
+		Destruct(m_pData, m_Size-1);
 		InternalShrink(1);
 	}
 
@@ -273,7 +275,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Clear()
 	{
-		Destruct(0, m_Size);
+		Destruct(m_pData, 0, m_Size);
 		m_Size = 0;
 	}
 
@@ -285,8 +287,9 @@ namespace NFramework
 	void TArray<T>::ClearAndDeallocate()
 	{
 		Clear();
-		SafeArrayDelete(m_pData);
+		delete (int8*)m_pData;
 		m_Capacity = 0;
+		m_pData = 0x0;
 	}
 
 	// ----------------------------------------------------------------
@@ -307,22 +310,6 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::OptimizeCapacity()
 	{
-		if (m_Size > 0)
-		{
-			if (m_Capacity > m_Size)
-			{
-				T *pData = new T [m_Size];
-
-				for (int i = 0; i < m_Size; i++)
-					pData[i] = m_pData[i];
-
-				delete [] m_pData;
-				m_pData = pData;
-				m_Capacity = m_Size;
-			}
-		}
-		else
-			ClearAndDeallocate();
 	}
 
 	// ----------------------------------------------------------------
@@ -349,6 +336,7 @@ namespace NFramework
 	{
 		Assert(Size > 0);
 		InternalExpand(Size);
+		Construct(m_pData, m_Size - Size, m_Size, T());
 	}
 
 	// ----------------------------------------------------------------
@@ -359,7 +347,7 @@ namespace NFramework
 	void TArray<T>::Shrink(int Size)
 	{
 		Assert(Size > 0);
-		Destruct(m_Size - Size, m_Size);
+		Destruct(m_pData, m_Size - Size, m_Size);
 		InternalShrink(Size);
 	}
 
@@ -468,12 +456,12 @@ namespace NFramework
 		m_Capacity = v.m_Size;
 
 		if (m_Capacity > 0)
-			m_pData	= new T [m_Capacity];
+			m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
 		else
 			m_pData = 0x0;
 
 		for (int i = 0; i < m_Size; i++)
-			m_pData[i] = v.m_pData[i];
+			Construct(m_pData, i, v.m_pData[i]);
 	}
 
 	// ----------------------------------------------------------------
@@ -544,16 +532,18 @@ namespace NFramework
 
 		if (m_pData)
 		{
-			T *pData = new T [m_Capacity];
+			T *pData = (T*)new int8 [sizeof(T) * m_Capacity];
 
 			for (int i = 0; i < m_Size; i++)
-				pData[i] = m_pData[i];
+				Construct(pData, i, m_pData[i]);
 
-			delete [] m_pData;
+			Destruct(m_pData, 0, m_Size);
+
+			//delete [] (int*)m_pData;
 			m_pData = pData;
 		}
 		else
-			m_pData = new T [m_Capacity];
+			m_pData = (T*)new int8 [sizeof(T) * m_Capacity];
 	}
 
 	// ----------------------------------------------------------------
@@ -572,13 +562,24 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Destruct
+	// Name:		Construct
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TArray<T>::Destruct(int Index)
+	void TArray<T>::Construct(T *pPtr, int Index, const T &Value)
 	{	
-		m_pData[Index].~T();
+		new (pPtr+Index) T(Value);
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Construct
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Construct(T *pPtr, int Start, int End, const T &Value)
+	{	
+		for (int i = Start; i < End; i++)
+			Construct(pPtr, i, Value);
 	}
 
 	// ----------------------------------------------------------------
@@ -586,10 +587,20 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TArray<T>::Destruct(int Start, int End)
+	void TArray<T>::Destruct(T *pPtr, int Index)
+	{	
+		pPtr[Index].~T();
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Destruct
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void TArray<T>::Destruct(T *pPtr, int Start, int End)
 	{	
 		for (int i = Start; i < End; i++)
-			m_pData[i].~T();
+			Destruct(pPtr, i);
 	}
 }
 
