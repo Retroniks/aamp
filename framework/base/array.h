@@ -539,7 +539,7 @@ namespace NFramework
 
 			Destruct(m_pData, 0, m_Size);
 
-			//delete [] (int*)m_pData;
+			delete [] (int8*)m_pData;
 			m_pData = pData;
 		}
 		else
