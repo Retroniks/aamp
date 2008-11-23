@@ -104,6 +104,10 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	m_Size = ftell((FILE*)m_pHandle);
 	fseek((FILE*)m_pHandle, 0, SEEK_SET);
 
+#ifdef CONF_DEBUG
+	m_Filename = pFilename;
+#endif
+
 	return true;
 }
 
@@ -127,6 +131,10 @@ void NFramework::CFileReader::Close()
 
 	m_Size = 0;
 	m_pHandle = 0x0;
+
+#ifdef CONF_DEBUG
+	m_Filename = "";
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -210,6 +218,19 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 	return m_Format;
 }
 
+// ----------------------------------------------------------------
+// Name:		GetDebugName
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
+{
+#ifdef CONF_DEBUG
+	return m_Filename.GetPointer();
+#else
+	return "";
+#endif
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -265,8 +286,7 @@ void NFramework::CBufferedFileReader::Close()
 	m_File.Close();
 }
 
-
-
+//////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		CFileWriter

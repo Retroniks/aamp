@@ -20,7 +20,7 @@ namespace NFramework
 		CRefCount() : m_UseCount(1), m_WeakCount(0) { }
 
 		int m_UseCount;
-		int m_WeakCount;	
+		int m_WeakCount;
 	};
 
 	// Reference counted pointer
@@ -191,6 +191,21 @@ namespace NFramework
 		// ----------------------------------------------------------------
 		TWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 		{
+		}
+
+		// ----------------------------------------------------------------
+		// Name:		TWeakPtr
+		// Description: None
+		// ----------------------------------------------------------------
+		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
+		{
+			if (m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount <= 0)
+			{
+				m_pPtr = 0x0;
+				m_pRefCount = 0x0;
+			}
+			else
+				m_pRefCount->m_WeakCount++;
 		}
 
 		// ----------------------------------------------------------------

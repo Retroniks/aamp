@@ -10,8 +10,6 @@
 #include "base.h"
 #include "functor.h"
 
-#include "libc.h"
-
 namespace NFramework
 {
 	template <typename T>
@@ -167,13 +165,19 @@ namespace NFramework
 	void TArray<T>::InsertAt(int Index, const T &Element)
 	{
 		InternalExpand(1);
-
 		Assert(IsValidIndex(Index));
 
-		for (int i = m_Size - 2; i >= Index; i--)
-			Construct(m_pData, i + 1, m_pData[i]);
+		if (m_Size > 1)
+		{
+			Construct(m_pData, m_Size-1, m_pData[m_Size-2]);
 
-		Construct(m_pData, Index, Element);
+			for (int i = m_Size - 3; i >= Index; i--)
+				m_pData[i+1] = m_pData[i];
+
+			m_pData[Index] = Element;
+		}
+		else
+			Construct(m_pData, 0, Element);
 	}
 
 	// ----------------------------------------------------------------
@@ -218,11 +222,11 @@ namespace NFramework
 	void TArray<T>::RemoveAt(int32 Index)
 	{
 		Assert(IsValidIndex(Index));
-		Destruct(m_pData, Index);
 
 		for (int i = Index; i < m_Size - 1; i++)
-			Construct(m_pData, i, m_pData[i + 1]);
+			m_pData[i] = m_pData[i+1];
 
+		Destruct(m_pData, m_Size-1);
 		InternalShrink(1);
 	}
 
@@ -235,7 +239,13 @@ namespace NFramework
 	{
 		Assert(IsValidIndex(Index));
 		Destruct(m_pData, Index);
-		Construct(m_pData, Index, m_pData[m_Size-1]);
+
+		if (Index != m_Size-1)
+		{
+			Construct(m_pData, Index, m_pData[m_Size-1]);
+			Destruct(m_pData, m_Size-1);
+		}
+
 		InternalShrink(1);
 	}
 
@@ -427,7 +437,6 @@ namespace NFramework
 	T& TArray<T>::operator [] (int i)
 	{
 		Assert(IsValidIndex(i));
-
 		return m_pData[i];
 	}
 
@@ -439,7 +448,6 @@ namespace NFramework
 	const T& TArray<T>::operator [] (int i) const
 	{
 		Assert(IsValidIndex(i));
-
 		return m_pData[i];
 	}
 
@@ -567,8 +575,14 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	template <typename T>
 	void TArray<T>::Construct(T *pPtr, int Index, const T &Value)
-	{	
+	{
+#ifdef ENABLE_MEMORY_MANAGER
+#undef new
 		new (pPtr+Index) T(Value);
+#define new new(__FILE__, __LINE__)
+#else
+		new (pPtr+Index) T(Value);
+#endif
 	}
 
 	// ----------------------------------------------------------------

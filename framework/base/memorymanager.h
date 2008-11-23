@@ -29,6 +29,10 @@ namespace NFramework
 	}
 }
 
+// Define operators
+inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
+inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
+
 #ifdef ENABLE_MEMORY_MANAGER
 	void* operator new		(size_t Size, const char *pFile, int Line);
 	void* operator new []	(size_t Size, const char *pFile, int Line);
@@ -39,14 +43,6 @@ namespace NFramework
 	#undef new
 	#undef delete
 	#define new new(__FILE__, __LINE__)
-
-#else
-
-	// Define inplace new operators
-//	inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
-//	inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
-#include <new>
-
 #endif
 
 #endif

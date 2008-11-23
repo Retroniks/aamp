@@ -72,7 +72,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> NFramework::CResourceFactory::Create(CInputStream &Stream)
+	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &Stream)
 	{
 		int Format = GetHash(Stream.GetFormat());
 
@@ -93,7 +93,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TRESOURCE, typename TCREATOR>
-	NFramework::CResourceSPtr NFramework::CResourceFactory::TResourceCreator<TRESOURCE, TCREATOR>::Create(CInputStream &Stream)
+	CResourceSPtr CResourceFactory::TResourceCreator<TRESOURCE, TCREATOR>::Create(CInputStream &Stream)
 	{
 		int Hash = Stream.GetHash();
 
@@ -105,7 +105,10 @@ namespace NFramework
 			Resource = TCREATOR::CreateResource(Stream);
 
 			if (Resource)
+			{
 				TResourceCollection<TRESOURCE>::Add(Hash, Resource);
+				Resource->SetDebugFilename(Stream.GetDebugName());
+			}
 		}
 
 		return Resource.StaticCast<CResource>();
@@ -133,7 +136,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TResourceCollection<T>::Clear()
+	void TResourceCollection<T>::Clear()
 	{
 		ms_Resources.Clear();
 	}
@@ -143,7 +146,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TResourceCollection<T>::Add(int Hash, const TWeakPtr<T> &Resource)
+	void TResourceCollection<T>::Add(int Hash, const TWeakPtr<T> &Resource)
 	{
 		ms_Resources[Hash] = Resource;
 	}
@@ -153,7 +156,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	TSharedPtr<T> NFramework::TResourceCollection<T>::Get(int Hash)
+	TSharedPtr<T> TResourceCollection<T>::Get(int Hash)
 	{
 		TMap<int, TWeakPtr<T>>::CIterator It = ms_Resources.Find(Hash);
 
@@ -168,7 +171,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	TSharedPtr<T> NFramework::TResourceCollection<T>::Get(const char *pFilename)
+	TSharedPtr<T> TResourceCollection<T>::Get(const char *pFilename)
 	{
 		return Get(GetHash(pFilename));
 	}
@@ -178,14 +181,14 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	TSharedPtr<T> NFramework::TResourceCollection<T>::Get(const CString &Filename)
+	TSharedPtr<T> TResourceCollection<T>::Get(const CString &Filename)
 	{
 		return Get(GetHash(Filename));
 	}
 }
 
 #define DEFINE_RESOURCE_CLASS(Class) \
-	template <> NFramework::TMap< int, NFramework::TWeakPtr<Class> > NFramework::TResourceCollection<Class>::ms_Resources
+	template <> TMap< int, TWeakPtr<Class> > TResourceCollection<Class>::ms_Resources
 
 #define DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
 	public: \
@@ -196,7 +199,7 @@ namespace NFramework
 #define REGISTER_RESOURCE_CREATOR(Creator) \
 	struct SResourceCreator_##Creator { \
 		SResourceCreator_##Creator() {  \
-			NFramework::CResourceFactory::AddCreator(Creator::GetResourceFormat(), new NFramework::CResourceFactory::TResourceCreator<Creator::ResourceType, Creator>()); \
+			CResourceFactory::AddCreator(Creator::GetResourceFormat(), new CResourceFactory::TResourceCreator<Creator::ResourceType, Creator>()); \
 		} \
 	} ResourceCreator_##Creator; \
 	void Touch_##Creator() { Creator *pTouched = 0x0; }

@@ -135,3 +135,12 @@ NFramework::CStaticString NFramework::CBufferedInputStream::GetFormat() const
 {
 	return m_rStream.GetFormat();
 }
+
+// ----------------------------------------------------------------
+// Name:		GetDebugName
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CStaticString NFramework::CBufferedInputStream::GetDebugName() const
+{
+	return m_rStream.GetDebugName();
+}

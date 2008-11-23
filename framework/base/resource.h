@@ -10,6 +10,10 @@
 #include <framework/base/hash.h>
 #include <framework/base/shared_ptr.h>
 
+#ifdef CONF_DEBUG
+#include <framework/base/string.h>
+#endif
+
 namespace NFramework
 {
 	// Resource
@@ -19,9 +23,20 @@ namespace NFramework
 		CResource() { }
 		virtual ~CResource() { }
 
+		void SetDebugFilename(const CString &Filename)
+		{
+#ifdef CONF_DEBUG
+			m_Filename = Filename;
+#endif
+		}
+
 	private:
 		CResource(const CResource &) { }
 		void operator = (const CResource &) { }
+
+#ifdef CONF_DEBUG
+		CString m_Filename;
+#endif
 	};
 
 	typedef TWeakPtr<CResource> CResourceWPtr;

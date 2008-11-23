@@ -9,6 +9,10 @@
 
 #include "stream.h"
 
+#ifdef CONF_DEBUG
+#include "string.h"
+#endif
+
 namespace NFramework
 {
 	class CString;
@@ -34,12 +38,17 @@ namespace NFramework
 		int				GetSize()		const;
 		int				GetPosition()	const;
 		CStaticString	GetFormat()		const;
+		CStaticString	GetDebugName()	const;
 
 	private:
 		int				m_Size;
 		int				m_Hash;
 		char			m_Format[16];
 		void*			m_pHandle;
+
+#ifdef CONF_DEBUG
+		CString			m_Filename;
+#endif
 	};
 
 	// Buffered File Input Stream
