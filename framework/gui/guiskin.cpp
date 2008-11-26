@@ -102,13 +102,14 @@ void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 		pRenderAdapter->DrawRect(x + w - cw, y, x + w, y + h, u1 - cw, v0, u1, v1);
 	}
 
-	// Draw the middle as parts of max 16 pixel wide blocks
+	// Draw the middle as tiled rects
 	int Start = x + cw;
 	int Left = w - 2*cw;
+	int MaxBlockSize = u1 - u0 - 2*cw;
 
 	while (Left > 0)
 	{
-		int BlockSize = Min(16, Left);
+		int BlockSize = Min(MaxBlockSize, Left);
 
 		pRenderAdapter->DrawRect(Start, y, Start + BlockSize, y + h, u0 + cw, v0, u0 + cw + BlockSize, v1);
 
@@ -147,13 +148,14 @@ void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 		pRenderAdapter->DrawRect(x, y + h - ch, x + w, y + h, u0, v1 - ch, u1, v1);
 	}
 
-	// Draw the middle as parts of max 16 pixel wide blocks
+	// Draw the middle as tiled rects
 	int Start = y + ch;
 	int Left = h - 2*ch;
+	int MaxBlockSize = v1 - v0 - 2*ch;
 
 	while (Left > 0)
 	{
-		int BlockSize = Min(16, Left);
+		int BlockSize = Min(MaxBlockSize, Left);
 
 		pRenderAdapter->DrawRect(x, Start, x + w, Start + BlockSize, u0, v0 + ch, u1, v0 + ch + BlockSize);
 
@@ -353,9 +355,11 @@ const CTextureSPtr& CSkin::GetBlackTexture() const
 // ----------------------------------------------------------------
 void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
 {
-	int u = 16 * Index;
+	int w = m_Icons->GetWidth() / 16;
+	int u = 16 * (Index % w);
+	int v = 16 * (Index / w);
 
 	pRenderAdapter->SetTexture(m_Icons);
-	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, 0, u+16, 16);
+	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, v, u+16, v+16);
 	pRenderAdapter->SetTexture(m_Texture);
 }

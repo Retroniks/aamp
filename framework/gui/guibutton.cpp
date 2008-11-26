@@ -130,25 +130,50 @@ void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 	m_ButtonStatus = 0;
 }
 
+//////////////////////////////////////////////////////////////////////////
 
+REGISTER_CLASS(CTabButton);
 
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CSwitchButton::CSwitchButton()
+CTabButton::CTabButton()
 {
+}
+
+// ----------------------------------------------------------------
+// Name:		Initialize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CTabButton::Initialize()
+{
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TabButton");
+
+	ivec4 ActiveRect;
+	ivec4 InactiveRect;
+	ivec2 BorderSize;
+
+	Container.GetValue("Active", ActiveRect);
+	Container.GetValue("Inactive", InactiveRect);
+	Container.GetValue("BorderSize", BorderSize);
+
+	m_ButtonUpImage = CSkin::CImage(InactiveRect, BorderSize);
+	m_ButtonDownImage = CSkin::CImage(ActiveRect, BorderSize);
+
+	m_ButtonStatus = 0;
+	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
 // ----------------------------------------------------------------
 // Name:		OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
-bool CSwitchButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CTabButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_ButtonStatus = 1;
+		m_ButtonStatus ^= 1;
 		//PostEvent(0, 0);
 	}
 
@@ -159,7 +184,7 @@ bool CSwitchButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 // Name:		OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
-bool CSwitchButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CTabButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	return true;
 }
@@ -168,7 +193,7 @@ bool CSwitchButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 // Name:		OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
+void CTabButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
@@ -176,6 +201,6 @@ void CSwitchButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Name:		OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
-void CSwitchButton::OnMouseLeave(const NInputKit::CMouseController &)
+void CTabButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 }

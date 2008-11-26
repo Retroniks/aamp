@@ -55,7 +55,8 @@ void CWindow::Initialize()
 	m_FormImage = CSkin::CImage(Form, FormBorderSize);
 	m_TitleBarImage = CSkin::CImage(TitleBar, TitleBarBorder);
 	m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
-	m_Margin = FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight());
+
+	SetMargin( FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight()) );
 }
 
 // ----------------------------------------------------------------

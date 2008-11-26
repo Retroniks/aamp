@@ -67,6 +67,7 @@ namespace NFramework
 			virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 
 			virtual void			SetSize(const ivec2 &Size);
+			virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
 			virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 			virtual bool			IsPointInside(const ivec2 &p)								const;
 			virtual int				GetDrawBuffer()												const	{ return -1; }
@@ -74,11 +75,11 @@ namespace NFramework
 			virtual void			OnKeyEvent(const NInputKit::CController::SEvent &)					{ }
 			virtual void 			OnMouseEnter(const NInputKit::CMouseController &)					{ }
 			virtual void 			OnMouseLeave(const NInputKit::CMouseController &)					{ }
-			virtual bool			OnMouseDown(const NInputKit::CMouseController &, int Button)					{ return false; }
-			virtual bool			OnMouseUp(const NInputKit::CMouseController &, int Button)					{ return false; }
+			virtual bool			OnMouseDown(const NInputKit::CMouseController &, int Button)		{ return false; }
+			virtual bool			OnMouseUp(const NInputKit::CMouseController &, int Button)			{ return false; }
 			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return true;  }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
-			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)							{ return false; }
+			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)								{ return false; }
 			virtual void			OnGotFocus();
 			virtual void			OnLostFocus();
 

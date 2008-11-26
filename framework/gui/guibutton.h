@@ -30,6 +30,8 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
+			void			SetText(const CString &Text) { m_Text = Text; }
+
 			TSignal1<CGuiEvent&> ClickSignal;
 
 		protected:
@@ -47,15 +49,16 @@ namespace NFramework
 		};
 
 		//
-		// Switch Button
+		// Tab Button
 		//
-		class CSwitchButton : public CButton
+		class CTabButton : public CButton
 		{
-			RTTI_SINGLE_INHERITANCE(CSwitchButton, CElement);
+			RTTI_SINGLE_INHERITANCE(CTabButton, CElement);
 
 		public:
-			CSwitchButton();
+			CTabButton();
 
+			void			Initialize();
 			void			SetButtonState(int State) { m_ButtonStatus = State; }
 
 		private:

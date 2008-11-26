@@ -18,6 +18,8 @@ REGISTER_CLASS(CToolBar);
 // ----------------------------------------------------------------
 NFramework::NGui::CToolBar::CToolBar()
 {
+	m_Spacing = 26;
+	m_PushedButton = -1;
 }
 
 // ----------------------------------------------------------------
@@ -34,6 +36,16 @@ NFramework::NGui::CToolBar::~CToolBar()
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::Initialize()
 {
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("ToolBar");
+
+	ivec4 Coords;
+	ivec2 BorderSize;
+
+	Container.GetValue("Coords", Coords);
+	Container.GetValue("BorderSize", BorderSize);
+
+	m_Image = CSkin::CImage(Coords, BorderSize);
+	m_Size.y = m_Image.GetHeight();
 }
 
 // ----------------------------------------------------------------
@@ -50,13 +62,18 @@ void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::Draw()
 {
-	int x = 0;
-	int Spacing = 20;
+	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+
+	int x = m_Margin.x;
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
-		m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x, 0), 0);
-		x += Spacing;
+		if (i == m_PushedButton)
+			m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_IconIndex);
+		else
+			m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_IconIndex);
+
+		x += m_Spacing;
 	}
 }
 
@@ -67,4 +84,51 @@ void NFramework::NGui::CToolBar::Draw()
 void NFramework::NGui::CToolBar::AddButton(const SButton &Button)
 {
 	m_Buttons.PushBack(Button);
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseDown
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NGui::CToolBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+{
+	int HotButton = GetHotButton(Mouse.GetCursorPosition());
+
+	m_PushedButton = HotButton;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseUp
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NGui::CToolBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
+{
+	m_PushedButton = -1;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseLeave
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CToolBar::OnMouseLeave(const NInputKit::CMouseController &)
+{
+	m_PushedButton = -1;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetHotButton
+// Description: None
+// ----------------------------------------------------------------
+int NFramework::NGui::CToolBar::GetHotButton(const ivec2 &Position)
+{
+	if (Position.x < m_Margin.x)
+		return -1;
+
+	int Index = (Position.x - m_Margin.x) / m_Spacing;
+
+	return Index < m_Buttons.GetSize() ? Index : -1;
 }

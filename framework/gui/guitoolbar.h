@@ -32,11 +32,21 @@ namespace NFramework
 
 			void Initialize();
 			void SetProperties(const CPropertyContainer &);
+			void AddButton(const SButton &);
 			void Draw();
 
-			void AddButton(const SButton &);
+			bool OnMouseDown(const NInputKit::CMouseController &, int Button);
+			bool OnMouseUp(const NInputKit::CMouseController &, int Button);
+			void OnMouseLeave(const NInputKit::CMouseController &);
 
 		private:
+			int GetHotButton(const ivec2 &Position);
+
+		private:
+			int m_Spacing;
+			int m_PushedButton;
+
+			CSkin::CImage m_Image;
 			TArray<SButton> m_Buttons;
 		};
 	}
