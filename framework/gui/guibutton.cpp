@@ -173,8 +173,8 @@ bool CTabButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Butto
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_ButtonStatus ^= 1;
-		//PostEvent(0, 0);
+		m_ButtonStatus = 1;
+		ClickSignal(CGuiEvent(m_WeakThis.Lock()));
 	}
 
 	return true;

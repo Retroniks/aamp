@@ -17,6 +17,15 @@ namespace NFramework
 	public:
 		CStepInfo() : m_DeltaTime(0.0f), m_InvDeltaTime(0.0f), m_RunningTime(0.0f) { }
 
+		inline void Reset()
+		{
+			m_DeltaTime = 0.0f;
+			m_InvDeltaTime = 0.0f;
+			m_RunningTime = 0.0f;
+
+			m_Timer.Reset();
+		}
+
 		inline void Step()
 		{
 			fp32 dt = m_Timer.GetElapsedTime();

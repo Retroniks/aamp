@@ -67,6 +67,8 @@ namespace NFramework
 			virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 
 			virtual void			SetSize(const ivec2 &Size);
+			virtual void			SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
+			virtual void			SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 			virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
 			virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
 			virtual bool			IsPointInside(const ivec2 &p)								const;
