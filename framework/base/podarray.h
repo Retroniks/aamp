@@ -301,18 +301,7 @@ namespace NFramework
 	void TPodArray<T>::OptimizeCapacity()
 	{
 		if (m_Size > 0)
-		{
-			if (m_Capacity > m_Size)
-			{
-				T *pData = new T [m_Size];
-
-				MemCopy(pData, m_pData, m_Size * sizeof(T));
-
-				delete [] m_pData;
-				m_pData = pData;
-				m_Capacity = m_Size;
-			}
-		}
+			InternalAllocate(m_Size);
 		else
 			ClearAndDeallocate();
 	}
@@ -526,7 +515,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::InternalAllocate(int Size)
 	{
-		if (m_Capacity >= Size)
+		if (Size < m_Size)
 			return;
 
 		m_Capacity = Size;

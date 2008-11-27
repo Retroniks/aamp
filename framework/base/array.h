@@ -320,6 +320,10 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::OptimizeCapacity()
 	{
+		if (m_Size > 0)
+			InternalAllocate(m_Size);
+		else
+			ClearAndDeallocate();
 	}
 
 	// ----------------------------------------------------------------
@@ -533,7 +537,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::InternalAllocate(int Size)
 	{
-		if (m_Capacity >= Size)
+		if (Size < m_Size)
 			return;
 
 		m_Capacity = Size;
