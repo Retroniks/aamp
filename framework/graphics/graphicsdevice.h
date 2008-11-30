@@ -210,7 +210,8 @@ namespace NFramework
 			bool		IsAlive()				const	{ return m_Alive; }
 			bool		IsFullscreen()			const	{ return m_Fullscreen; }
 
-			friend int	OnContextDestroyed();
+			friend void	OnContextResize(int, int);
+			friend int	OnContextDestroy();
 
 		private:
 			bool		m_Alive;

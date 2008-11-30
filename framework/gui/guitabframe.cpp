@@ -8,6 +8,43 @@
 #include "guitabframe.h"
 
 // ----------------------------------------------------------------
+// Name:		Initialize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CTabFrame::Initialize()
+{
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Frame");
+
+	ivec4 FrameRect;
+	ivec2 BorderSize;
+
+	Container.GetValue("Frame", FrameRect);
+	Container.GetValue("BorderSize", BorderSize);
+
+	m_Image = CSkin::CImage(FrameRect, BorderSize);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CTabFrame::SetProperties(const CPropertyContainer &)
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		Draw
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CTabFrame::Draw()
+{
+	if (m_Draw)
+	{
+		m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
+	}
+}
+
+// ----------------------------------------------------------------
 // Name:		AddTab
 // Description: None
 // ----------------------------------------------------------------
@@ -18,11 +55,24 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 	TFunctor1<CGuiEvent&> *pClickFunctor = new TMemberFunctor1<CTabFrame, CGuiEvent&>(this, &CTabFrame::OnClickTabButton);
 
 	AddElement(Frame);
-	m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
+
+
+	if (m_TabLocation == TL_INSIDE)
+	{
+		AddElement(Button.StaticCast<CElement>());
+
+		Button->SetPosition(ivec2(m_NextTabPosition, 0));
+	}
+	else
+	{
+		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
+
+		Button->SetPosition(m_Position + ivec2(m_NextTabPosition, -Button->GetSize().y));
+	}
+
 
 	Button->SetText(Text);
-	Button->SetSizeX(150);
-	Button->SetPosition(m_Position + ivec2(m_NextTabPosition, -Button->GetSize().y));
+	Button->SetSizeX(m_TabSize);
 	Button->ClickSignal.Connect(pClickFunctor);
 
 	m_TabFrames.PushBack(Frame);
@@ -39,6 +89,7 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 // ----------------------------------------------------------------
 void NFramework::NGui::CTabFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
 {
+	Element->SetPosition(Element->GetRelativePosition() + GetFrameOffset());
 	m_TabFrames[TabIndex]->AddElement(Element);
 }
 
@@ -76,4 +127,28 @@ void NFramework::NGui::CTabFrame::OnClickTabButton(CGuiEvent &Event)
 
 	if (Index != -1)
 		SetActiveTab(Index);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFrameSize
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::NGui::CTabFrame::GetFrameSize() const
+{
+	if (m_TabLocation == TL_INSIDE && m_TabButtons.IsNotEmpty())
+		return ivec2(m_Size.x, m_Size.y - m_TabButtons[0]->GetSize().y);
+	else
+		return m_Size;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetFramePosition
+// Description: None
+// ----------------------------------------------------------------
+ivec2 NFramework::NGui::CTabFrame::GetFrameOffset() const
+{
+	if (m_TabLocation == TL_INSIDE && m_TabButtons.IsNotEmpty())
+		return ivec2(0, m_TabButtons[0]->GetSize().y);
+	else
+		return ivec2(0, 0);
 }

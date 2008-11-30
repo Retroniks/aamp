@@ -45,7 +45,15 @@ namespace
 	CContext g_Context;
 }
 
-int NGraphics::OnContextDestroyed()
+void NGraphics::OnContextResize(int w, int h)
+{
+	g_Context.m_Width = w;
+	g_Context.m_Height = h;
+
+	NGraphics::RestoreViewport();
+}
+
+int NGraphics::OnContextDestroy()
 {
 	g_Context.m_Alive = false;
 	return 0;
@@ -90,7 +98,8 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 		return false;
 
 	glfwSetWindowTitle(pName);
-	glfwSetWindowCloseCallback(OnContextDestroyed);
+	glfwSetWindowSizeCallback(OnContextResize);
+	glfwSetWindowCloseCallback(OnContextDestroy);
 
 	if (glewInit() != GLEW_OK)
 		return false;
