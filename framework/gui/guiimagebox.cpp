@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: guiimage.cpp
+// File: guiimagebox.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,7 +8,7 @@
 #include <framework/base/classfactory.h>
 #include <framework/base/resourcefactory.h>
 #include "guirenderadapter.h"
-#include "guiimage.h"
+#include "guiimagebox.h"
 
 using namespace NFramework;
 using namespace NGui;

@@ -150,22 +150,10 @@ end
 function CreateReleaseConf()
 	local release_conf = CreateBasicConf()
 	release_conf.config_name = "release"
-	release_conf.config_ext = "_r"
+	release_conf.config_ext = ""
 	release_conf.debug = 1
 	release_conf.cc.optimize = 1
 	release_conf.cc.defines:add("CONF_RELEASE")
 
 	return release_conf
 end
-
-function CreateFinalConf()
-	local final_conf = CreateBasicConf()
-	final_conf.config_name = "final"
-	final_conf.config_ext = ""
-	final_conf.debug = 0
-	final_conf.cc.optimize = 1
-	final_conf.cc.defines:add("CONF_FINAL")
-
-	return final_conf
-end
-	

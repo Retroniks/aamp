@@ -20,6 +20,7 @@ REGISTER_CLASS(CButton);
 CButton::CButton()
 {
 	m_Size.x = 92;
+	m_ClickTextOffset = ivec2(1, 1);
 }
 
 // ----------------------------------------------------------------
@@ -79,7 +80,7 @@ void CButton::Draw()
 	int ty = m_Size.y / 2 - Font.GetCharHeight() / 2;
 
 	if (m_ButtonStatus)
-		m_pRenderAdapter->DrawText(Font, tx+1, ty+1, m_Text);
+		m_pRenderAdapter->DrawText(Font, tx+m_ClickTextOffset.x, ty+m_ClickTextOffset.y, m_Text);
 	else
 		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text);
 }
@@ -140,6 +141,7 @@ REGISTER_CLASS(CTabButton);
 // ----------------------------------------------------------------
 CTabButton::CTabButton()
 {
+	m_ClickTextOffset = ivec2(0, 1);
 }
 
 // ----------------------------------------------------------------

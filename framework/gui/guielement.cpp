@@ -213,7 +213,7 @@ void CElement::OnLostFocus()
 // ----------------------------------------------------------------
 CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
-	if (!IsPointInside(MousePosition - AbsolutePosition))
+	if (!IsVisible() || !IsPointInside(MousePosition - AbsolutePosition))
 		return CElementSPtr();
 
 	int LastIndex = m_Elements.GetSize() - 1;

@@ -42,10 +42,11 @@ namespace NFramework
 
 		protected:
 			int				m_ButtonStatus;
+			ivec2			m_ClickTextOffset;
 			CString			m_Text;
 
-			CSkin::CImage m_ButtonUpImage;
-			CSkin::CImage m_ButtonDownImage;
+			CSkin::CImage	m_ButtonUpImage;
+			CSkin::CImage	m_ButtonDownImage;
 		};
 
 		//

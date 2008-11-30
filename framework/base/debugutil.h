@@ -15,7 +15,7 @@
 #endif
 
 // Assert
-#ifndef CONF_FINAL
+#ifdef CONF_DEBUG
 	void AssertMessage(const char *pStatementString, const char *pFile, int Line);
 	#define Assert(s) if((s) == false) { AssertMessage(#s, __FILE__, __LINE__); DebugBreak() }
 #else

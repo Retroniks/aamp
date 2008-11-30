@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: guiimage.h
+// File: guiimagebox.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI_IMAGE
-#define FRAMEWORK_GUI_IMAGE
+#ifndef FRAMEWORK_GUI_IMAGEBOX
+#define FRAMEWORK_GUI_IMAGEBOX
 
 #include <framework/base/propertycontainer.h>
 #include "guisystem.h"
@@ -23,11 +23,9 @@ namespace NFramework
 
 		public:
 			void			Initialize();
+			void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
-			bool			OnMouseMove(const ivec2 &, const ivec2 &) { return false; }
-
-			void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
 
 		private:
 			CTextureSPtr	m_Image;

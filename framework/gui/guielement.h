@@ -71,6 +71,7 @@ namespace NFramework
 			virtual void			SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 			virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
 			virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
+			virtual void			SetVisible(bool Visible)											{ m_Visible = Visible; }
 			virtual bool			IsPointInside(const ivec2 &p)								const;
 			virtual int				GetDrawBuffer()												const	{ return -1; }
 
@@ -79,7 +80,7 @@ namespace NFramework
 			virtual void 			OnMouseLeave(const NInputKit::CMouseController &)					{ }
 			virtual bool			OnMouseDown(const NInputKit::CMouseController &, int Button)		{ return false; }
 			virtual bool			OnMouseUp(const NInputKit::CMouseController &, int Button)			{ return false; }
-			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return true;  }
+			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return false;  }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)								{ return false; }
 			virtual void			OnGotFocus();
@@ -91,7 +92,6 @@ namespace NFramework
 			bool					IsTopElement() const;
 
 			void					SetId(const CString &Id)											{ m_Id = Id; }
-			void					SetVisible(bool Visible)											{ m_Visible = Visible; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
 			void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }
@@ -122,6 +122,7 @@ namespace NFramework
 			TSignal1<CFocusEvent&>	FocusChangedSignal;
 
 		private:
+			void					NotifyVisibilityChanged(bool Visible);
 			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:

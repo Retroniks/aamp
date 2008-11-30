@@ -170,7 +170,7 @@ void CGuiSystem::UnlockElement()
 // ----------------------------------------------------------------
 void CGuiSystem::Update(float dt)
 {
-	//CScopeTimer t("CSystem");
+	CScopeTimer t("CSystem");
 
 	if (!m_Enabled)
 		return;
