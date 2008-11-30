@@ -151,7 +151,7 @@ function CreateReleaseConf()
 	local release_conf = CreateBasicConf()
 	release_conf.config_name = "release"
 	release_conf.config_ext = ""
-	release_conf.debug = 1
+	release_conf.debug = 0
 	release_conf.cc.optimize = 1
 	release_conf.cc.defines:add("CONF_RELEASE")
 
