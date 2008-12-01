@@ -8,6 +8,7 @@
 #define FRAMEWORK_SIGNAL
 
 #include <framework/base/base.h>
+#include <framework/base/podarray.h>
 #include <framework/base/functor.h>
 
 namespace NFramework
@@ -31,7 +32,7 @@ namespace NFramework
 		void operator = (const TSignalBase &) { }
 
 	protected:
-		TArray<T*> m_Connections;
+		TPodArray<T*> m_Connections;
 	};
 
 	class TSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>

@@ -8,9 +8,12 @@
 #define FRAMEWORK_GRAPHICSDEVICE
 
 #include <framework/base/base.h>
-#include <framework/math/mat4.h>
+#include <framework/base/signal.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
+#include <framework/math/vec4.h>
+
+class mat4;
 
 namespace NFramework
 {
@@ -212,6 +215,8 @@ namespace NFramework
 
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();
+
+			TSignal1<CContext&> ResizeSignal;
 
 		private:
 			bool		m_Alive;

@@ -49,8 +49,7 @@ void NGraphics::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
 	g_Context.m_Height = h;
-
-	NGraphics::RestoreViewport();
+	g_Context.ResizeSignal(g_Context);
 }
 
 int NGraphics::OnContextDestroy()
@@ -92,7 +91,7 @@ bool NGraphics::CContext::Create(const char *pName, int Width, int Height, int C
 	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
 	m_Shader = 0;
 
-	glfwOpenWindowHint(GLFW_WINDOW_NO_RESIZE, true);
+	//glfwOpenWindowHint(GLFW_WINDOW_NO_RESIZE, true);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, m_Fullscreen ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
