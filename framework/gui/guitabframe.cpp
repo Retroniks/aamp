@@ -4,8 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/classfactory.h>
 #include "guibutton.h"
 #include "guitabframe.h"
+
+using namespace NGui;
+
+REGISTER_CLASS(CTabFrame);
 
 // ----------------------------------------------------------------
 // Name:		Initialize
@@ -56,20 +61,16 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 
 	AddElement(Frame);
 
-
 	if (m_TabLocation == TL_INSIDE)
 	{
 		AddElement(Button.StaticCast<CElement>());
-
 		Button->SetPosition(ivec2(m_NextTabPosition, 0));
 	}
 	else
 	{
 		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
-
 		Button->SetPosition(m_Position + ivec2(m_NextTabPosition, -Button->GetSize().y));
 	}
-
 
 	Button->SetText(Text);
 	Button->SetSizeX(m_TabSize);
@@ -89,7 +90,6 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 // ----------------------------------------------------------------
 void NFramework::NGui::CTabFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
 {
-	Element->SetPosition(Element->GetRelativePosition() + GetFrameOffset());
 	m_TabFrames[TabIndex]->AddElement(Element);
 }
 
