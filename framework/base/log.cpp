@@ -59,6 +59,8 @@ void NFramework::CLog::Write(const char *pFormat, ...)
 
 	StringFormatPtr(Buffer, BufferSize, &pFormat);
 
+	DebugOutput(Buffer);
+
 	for (int i = 0; i < g_Loggers.GetSize(); i++)
 		g_Loggers[i]->Write(Buffer);
 }

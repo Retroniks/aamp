@@ -59,16 +59,19 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 	TSharedPtr<CElement> Frame(new CElementContainer);
 	TFunctor1<CGuiEvent&> *pClickFunctor = new TMemberFunctor1<CTabFrame, CGuiEvent&>(this, &CTabFrame::OnClickTabButton);
 
-	AddElement(Frame);
-
 	if (m_TabLocation == TL_INSIDE)
 	{
+		AddElement(Frame);
 		AddElement(Button.StaticCast<CElement>());
+
+		Frame->SetPosition(ivec2(0, Button->GetSize().y));
 		Button->SetPosition(ivec2(m_NextTabPosition, 0));
 	}
 	else
 	{
+		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
+
 		Button->SetPosition(m_Position + ivec2(m_NextTabPosition, -Button->GetSize().y));
 	}
 
@@ -130,25 +133,13 @@ void NFramework::NGui::CTabFrame::OnClickTabButton(CGuiEvent &Event)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFrameSize
+// Name:		GetSize
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::NGui::CTabFrame::GetFrameSize() const
+ivec2 NFramework::NGui::CTabFrame::GetSize() const
 {
 	if (m_TabLocation == TL_INSIDE && m_TabButtons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_TabButtons[0]->GetSize().y);
 	else
 		return m_Size;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetFramePosition
-// Description: None
-// ----------------------------------------------------------------
-ivec2 NFramework::NGui::CTabFrame::GetFrameOffset() const
-{
-	if (m_TabLocation == TL_INSIDE && m_TabButtons.IsNotEmpty())
-		return ivec2(0, m_TabButtons[0]->GetSize().y);
-	else
-		return ivec2(0, 0);
 }

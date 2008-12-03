@@ -48,8 +48,7 @@ namespace NFramework
 			void 			SetActiveTab(int TabIndex);
 			void			SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
 			void 			SetNextTabPosition(int x)			{ m_NextTabPosition = x; }
-			ivec2			GetFrameSize() const;
-			ivec2			GetFrameOffset() const;
+			ivec2			GetSize() const;
 
 		private:
 			void 			OnClickTabButton(CGuiEvent &);

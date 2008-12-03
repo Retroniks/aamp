@@ -39,6 +39,7 @@ namespace NFramework
 		TVector2		operator + (const TVector2 &a)										const	{ return TVector2(x + a.x, y + a.y); }
 		TVector2		operator - (const TVector2 &a)										const	{ return TVector2(x - a.x, y - a.y); }
 		TVector2		operator * (const TVector2 &a)										const	{ return TVector2(x * a.x, y * a.y); }
+		TVector2		operator / (const TVector2 &a)										const	{ return TVector2(x / a.x, y / a.y); }
 
 		T&				operator [] (int i)															{ Assert(i >= 0 && i < 2); return *(&x + i);  }
 		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 2); return *(&x + i);  }
