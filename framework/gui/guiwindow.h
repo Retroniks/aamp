@@ -40,7 +40,6 @@ namespace NFramework
 
 			void			Close();
 
-			void			SetDraw(bool Draw) { m_Draw = Draw; }
 			void			SetSize(const ivec2 &);
 			void			SetMovable(bool b) { m_Movable = b; }
 			void			SetResizable(bool b) { m_Movable = b; }
@@ -59,7 +58,6 @@ namespace NFramework
 		private:
 			bool			m_Movable;
 			bool			m_Resizable;
-			bool			m_Draw;
 
 			int				m_DrawBuffer;
 

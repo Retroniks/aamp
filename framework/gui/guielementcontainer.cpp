@@ -12,6 +12,8 @@
 using namespace NFramework;
 using namespace NGui;
 
+REGISTER_CLASS(CElementContainer);
+
 // ----------------------------------------------------------------
 // Name:		IsPointInside
 // Description: None

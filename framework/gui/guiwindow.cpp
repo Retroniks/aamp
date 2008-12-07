@@ -25,10 +25,9 @@ CWindow::CWindow()
 	m_Caption		= "";
 	m_Movable		= true;
 	m_Resizable		= true;
-	m_Draw			= true;
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
-	m_DrawBuffer		= -1;
+	m_DrawBuffer	= -1;
 }
 
 // ----------------------------------------------------------------
@@ -75,7 +74,6 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 	p.GetValue("Margin", m_Margin);
 	p.GetValue("Centered", Centered);
 	p.GetValue("MinSize", m_MinSize);
-	p.GetValue("Draw", m_Draw);
 
 	if (Centered)
 	{
@@ -90,7 +88,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CWindow::Draw()
 {
-	if (m_Draw)
+	/*if (m_Draw)*/
 	{
 		// Draw title bar
 		{

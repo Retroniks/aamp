@@ -17,12 +17,14 @@ using namespace NGui;
 // ----------------------------------------------------------------
 CElement::CElement()
 {
-	m_Flags = 0;
+	m_Flags = FLAG_VISIBLE;
 	m_Anchor = 0;
-	m_Visible = true;
 	m_pSkin = 0x0;
+	m_pLook = 0x0;
 	m_pSystem = 0x0;
 	m_pRenderAdapter = 0x0;
+	m_PercentualSize = ivec2(-1, -1);
+	m_PercentualPosition = ivec2(-1, -1);
 }
 
 // ----------------------------------------------------------------
@@ -40,22 +42,40 @@ CElement::~CElement()
 void CElement::SetProperties(const CPropertyContainer &p)
 {
 	bool Anchor;
+	bool Visible;
 	ivec2 Position, Size;
 
 	p.GetValue("Id", m_Id);
+	p.GetValue("PercentualSize", m_PercentualSize);
+	p.GetValue("PercentualPosition", m_PercentualPosition);
 
-	if (p.GetValue("AnchorTop", Anchor))
-		SetFlag(FLAG_ANCHOR_TOP);
-	if (p.GetValue("AnchorLeft", Anchor))
-		SetFlag(FLAG_ANCHOR_LEFT);
-	if (p.GetValue("AnchorRight", Anchor))
-		SetFlag(FLAG_ANCHOR_RIGHT);
-	if (p.GetValue("AnchorBottom", Anchor))
-		SetFlag(FLAG_ANCHOR_BOTTOM);
-	if (p.GetValue("Size", Size))
-		SetSize(Size);
+	if (p.GetValue("Visible", Visible))
+	{
+		if (Visible)
+			SetFlag(FLAG_VISIBLE);
+		else
+			ClearFlag(FLAG_VISIBLE);
+	}
+
 	if (p.GetValue("Position", Position))
 		SetPosition(Position);
+	if (p.GetValue("Size", Size))
+		SetSize(Size);
+	if (p.GetValue("AnchorTop", Anchor) && Anchor)
+		SetFlag(FLAG_ANCHOR_TOP);
+	if (p.GetValue("AnchorLeft", Anchor) && Anchor)
+		SetFlag(FLAG_ANCHOR_LEFT);
+	if (p.GetValue("AnchorRight", Anchor) && Anchor)
+		SetFlag(FLAG_ANCHOR_RIGHT);
+	if (p.GetValue("AnchorBottom", Anchor) && Anchor)
+		SetFlag(FLAG_ANCHOR_BOTTOM);
+	if (p.GetValue("AnchorAll", Anchor) && Anchor)
+	{
+		SetFlag(FLAG_ANCHOR_TOP);
+		SetFlag(FLAG_ANCHOR_LEFT);
+		SetFlag(FLAG_ANCHOR_RIGHT);
+		SetFlag(FLAG_ANCHOR_BOTTOM);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -145,10 +165,22 @@ ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 // ----------------------------------------------------------------
 void CElement::SetSize(const ivec2 &Size)
 {
+	CElementSPtr Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
 
+	// Handle percentual size
+	if (m_PercentualSize.x >= 0)
+		m_Size.x = Parent->GetSize().x * m_PercentualSize.x / 100;
+	if (m_PercentualSize.y >= 0)
+		m_Size.y = Parent->GetSize().y * m_PercentualSize.y / 100;
+	if (m_PercentualPosition.x >= 0)
+		m_Position.x = Parent->GetSize().x * m_PercentualPosition.x / 100;
+	if (m_PercentualPosition.y >= 0)
+		m_Position.y = Parent->GetSize().y * m_PercentualPosition.y / 100;
+
+	// Resize anchored children
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 	{
 		ivec2 ChildSize = m_Elements[i]->GetSize();
@@ -169,8 +201,8 @@ void CElement::SetSize(const ivec2 &Size)
 		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
-		m_Elements[i]->SetSize(ChildSize);
 		m_Elements[i]->SetPosition(ChildPosition);
+		m_Elements[i]->SetSize(ChildSize);
 	}
 }
 
@@ -213,7 +245,7 @@ void CElement::OnLostFocus()
 // ----------------------------------------------------------------
 CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
-	if (!IsVisible() || !IsPointInside(MousePosition - AbsolutePosition))
+	if (!CheckFlag(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return CElementSPtr();
 
 	int LastIndex = m_Elements.GetSize() - 1;
@@ -231,12 +263,22 @@ CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absol
 }
 
 // ----------------------------------------------------------------
+// Name:		Draw
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CElement::Draw()
+{
+	if (m_pLook && CheckFlag(FLAG_VISIBLE) && !CheckFlag(FLAG_SKIP_DRAW))
+		m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size);
+}
+
+// ----------------------------------------------------------------
 // Name:		DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
 void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 {
-	if (!m_Visible)
+	if (!CheckFlag(FLAG_VISIBLE))
 		return;
 
 	int DrawBuffer = GetDrawBuffer();

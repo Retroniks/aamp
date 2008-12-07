@@ -19,11 +19,31 @@ namespace NFramework
 	{
 		class CTabButton;
 
-		class CTabFrame : public CElement
+		class CDefaultFrameLook : public CElementLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+
+		private:
+			CSkin::CImage m_Image;
+		};
+
+		class CExpandFrameLook : public CElementLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+
+		private:
+			CSkin::CImage m_Image;
+		};
+
+		class CFrame : public CElement
 		{
 			typedef TSharedPtr<CTabButton> CTabButonSPtr;
 
-			RTTI_SINGLE_INHERITANCE(CTabFrame, CElement);
+			RTTI_SINGLE_INHERITANCE(CFrame, CElement);
 
 		public:
 			enum ETabLocation
@@ -33,33 +53,28 @@ namespace NFramework
 			};
 
 		public:
-			CTabFrame() : m_Draw(true), m_TabSize(100), m_NextTabPosition(0), m_TabLocation(TL_INSIDE) { }
-			~CTabFrame() { }
+			CFrame() : m_TabSize(100), m_TabLocation(TL_INSIDE) { }
+			~CFrame() { }
 
 			void			Initialize();
 			void			SetProperties(const CPropertyContainer &);
-			void			Draw();
 
 			void 			AddTab(const CString &);
 			void 			AddElementToTab(int TabIndex, const CElementSPtr &);
 
-			void 			SetDraw(bool Draw)					{ m_Draw = Draw; }
 			void			SetTabSize(int Size)				{ m_TabSize = Size; }
 			void 			SetActiveTab(int TabIndex);
 			void			SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
-			void 			SetNextTabPosition(int x)			{ m_NextTabPosition = x; }
+			void 			SetTabPosition(const ivec2 &p)		{ m_TabPosition = p; }
 			ivec2			GetSize() const;
 
 		private:
 			void 			OnClickTabButton(CGuiEvent &);
 
 		private:
-			bool			m_Draw;
 			int				m_TabSize;
-			int				m_NextTabPosition;
+			ivec2			m_TabPosition;
 			ETabLocation	m_TabLocation;
-
-			CSkin::CImage	m_Image;
 
 			TArray<CElementSPtr> m_TabFrames;
 			TArray<CTabButonSPtr> m_TabButtons;

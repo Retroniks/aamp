@@ -19,7 +19,7 @@ REGISTER_CLASS(CButton);
 // ----------------------------------------------------------------
 CButton::CButton()
 {
-	m_Size.x = 92;
+	m_DownFlag = false;
 	m_ClickTextOffset = ivec2(1, 1);
 }
 
@@ -42,8 +42,7 @@ void CButton::Initialize()
 	m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
 	m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 
-	m_ButtonStatus = 0;
-	m_Size.y = m_ButtonUpImage.GetHeight();
+	m_DownFlag = false;
 }
 
 // ----------------------------------------------------------------
@@ -54,12 +53,7 @@ void CButton::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
 
-	p.GetValue("Id", m_Id);
 	p.GetValue("Text", m_Text);
-	p.GetValue("Size", m_Size);
-	p.GetValue("Position", m_Position);
-
-	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
 // ----------------------------------------------------------------
@@ -68,10 +62,10 @@ void CButton::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CButton::Draw()
 {
-	if (m_ButtonStatus)
-		m_ButtonDownImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+	if (m_DownFlag)
+		m_ButtonDownImage.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
 	else
-		m_ButtonUpImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+		m_ButtonUpImage.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
 
 	// Draw text
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
@@ -79,7 +73,7 @@ void CButton::Draw()
 	int tx = m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
 	int ty = m_Size.y / 2 - Font.GetCharHeight() / 2;
 
-	if (m_ButtonStatus)
+	if (m_DownFlag)
 		m_pRenderAdapter->DrawText(Font, tx+m_ClickTextOffset.x, ty+m_ClickTextOffset.y, m_Text);
 	else
 		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text);
@@ -92,7 +86,7 @@ void CButton::Draw()
 bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
-		m_ButtonStatus = 1;
+		m_DownFlag = true;
 
 	return true;
 }
@@ -105,10 +99,10 @@ bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		if (m_ButtonStatus)
+		if (m_DownFlag)
 			ClickSignal(CGuiEvent(m_WeakThis.Lock()));
 
-		m_ButtonStatus = 0;
+		m_DownFlag = false;
 	}
 
 	return true;
@@ -128,7 +122,7 @@ void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 // ----------------------------------------------------------------
 void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
-	m_ButtonStatus = 0;
+	m_DownFlag = false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -163,7 +157,7 @@ void NFramework::NGui::CTabButton::Initialize()
 	m_ButtonUpImage = CSkin::CImage(InactiveRect, BorderSize);
 	m_ButtonDownImage = CSkin::CImage(ActiveRect, BorderSize);
 
-	m_ButtonStatus = 0;
+	m_DownFlag = false;
 	m_Size.y = m_ButtonUpImage.GetHeight();
 }
 
@@ -175,7 +169,7 @@ bool CTabButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Butto
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_ButtonStatus = 1;
+		m_DownFlag = true;
 		ClickSignal(CGuiEvent(m_WeakThis.Lock()));
 	}
 
@@ -204,5 +198,80 @@ void CTabButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Description: None
 // ----------------------------------------------------------------
 void CTabButton::OnMouseLeave(const NInputKit::CMouseController &)
+{
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+REGISTER_CLASS(CToggleButton);
+
+// ----------------------------------------------------------------
+// Name:		None
+// Description: None
+// ----------------------------------------------------------------
+CToggleButton::CToggleButton()
+{
+	m_ClickTextOffset = ivec2(0, 1);
+}
+
+// ----------------------------------------------------------------
+// Name:		Initialize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CToggleButton::Initialize()
+{
+	const CPropertyContainer &Container = m_pSkin->GetElementContainer("ToggleButton");
+
+	ivec4 ButtonUpRect;
+	ivec4 ButtonDownRect;
+	ivec2 BorderSize;
+
+	Container.GetValue("ButtonUp", ButtonUpRect);
+	Container.GetValue("ButtonDown", ButtonDownRect);
+	Container.GetValue("BorderSize", BorderSize);
+
+	m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
+	m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
+
+	m_DownFlag = false;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseDown
+// Description: None
+// ----------------------------------------------------------------
+bool CToggleButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+{
+	if (Button == NInputKit::MB_LEFT)
+	{
+		m_DownFlag = !m_DownFlag;
+		ClickSignal(CGuiEvent(m_WeakThis.Lock()));
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseUp
+// Description: None
+// ----------------------------------------------------------------
+bool CToggleButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
+{
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseEnter
+// Description: None
+// ----------------------------------------------------------------
+void CToggleButton::OnMouseEnter(const NInputKit::CMouseController &)
+{
+}
+
+// ----------------------------------------------------------------
+// Name:		OnMouseLeave
+// Description: None
+// ----------------------------------------------------------------
+void CToggleButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 }

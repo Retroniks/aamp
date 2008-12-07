@@ -4,48 +4,109 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/scoped_ptr.h>
 #include <framework/base/classfactory.h>
-#include "guibutton.h"
 #include "guitabframe.h"
+#include "guibutton.h"
 
 using namespace NGui;
 
-REGISTER_CLASS(CTabFrame);
+REGISTER_CLASS(CFrame);
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::Initialize()
+CElementLook* NFramework::NGui::CDefaultFrameLook::Create(const CSkin *pSkin)
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Frame");
+	static TScopedPtr<CDefaultFrameLook> Look = 0x0;
 
-	ivec4 FrameRect;
-	ivec2 BorderSize;
+	if (!Look)
+	{
+		const CPropertyContainer &Container = pSkin->GetElementContainer("Frame");
 
-	Container.GetValue("Frame", FrameRect);
-	Container.GetValue("BorderSize", BorderSize);
+		ivec4 FrameRect;
+		ivec2 BorderSize;
 
-	m_Image = CSkin::CImage(FrameRect, BorderSize);
-}
+		Container.GetValue("Frame", FrameRect);
+		Container.GetValue("BorderSize", BorderSize);
 
-// ----------------------------------------------------------------
-// Name:		SetProperties
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::SetProperties(const CPropertyContainer &)
-{
+		Look.Reset(new CDefaultFrameLook);
+		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
+	}
+
+	return Look.Get();
 }
 
 // ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::Draw()
+void NFramework::NGui::CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
-	if (m_Draw)
+	m_Image.DrawTiled(pRenderAdapter, Position, Size);
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Name:		Create
+// Description: None
+// ----------------------------------------------------------------
+CElementLook* NFramework::NGui::CExpandFrameLook::Create(const CSkin *pSkin)
+{
+	static TScopedPtr<CExpandFrameLook> Look = 0x0;
+
+	if (!Look)
 	{
-		m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
+		const CPropertyContainer &Container = pSkin->GetElementContainer("ExpandFrame");
+
+		ivec4 FrameRect;
+		ivec2 BorderSize;
+
+		Container.GetValue("Frame", FrameRect);
+		Container.GetValue("BorderSize", BorderSize);
+
+		Look.Reset(new CExpandFrameLook);
+		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
+	}
+
+	return Look.Get();
+}
+
+// ----------------------------------------------------------------
+// Name:		Draw
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CExpandFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+{
+	m_Image.DrawTiled(pRenderAdapter, Position, Size);
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Name:		Initialize
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CFrame::Initialize()
+{
+	m_pLook = CDefaultFrameLook::Create(m_pSkin);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CFrame::SetProperties(const CPropertyContainer &p)
+{
+	CElement::SetProperties(p);
+
+	int Look;
+
+	if (p.GetValue("Look", Look))
+	{
+		m_pLook = CExpandFrameLook::Create(m_pSkin);
 	}
 }
 
@@ -53,26 +114,26 @@ void NFramework::NGui::CTabFrame::Draw()
 // Name:		AddTab
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
+void NFramework::NGui::CFrame::AddTab(const CString &Text)
 {
 	TSharedPtr<CTabButton> Button(new CTabButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunctor1<CGuiEvent&> *pClickFunctor = new TMemberFunctor1<CTabFrame, CGuiEvent&>(this, &CTabFrame::OnClickTabButton);
+	TFunctor1<CGuiEvent&> *pClickFunctor = new TMemberFunctor1<CFrame, CGuiEvent&>(this, &CFrame::OnClickTabButton);
 
 	if (m_TabLocation == TL_INSIDE)
 	{
 		AddElement(Frame);
 		AddElement(Button.StaticCast<CElement>());
 
-		Frame->SetPosition(ivec2(0, Button->GetSize().y));
-		Button->SetPosition(ivec2(m_NextTabPosition, 0));
+		Frame->SetPosition(ivec2(0, Button->GetSize().y + m_TabPosition.y));
+		Button->SetPosition(m_TabPosition);
 	}
 	else
 	{
 		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
 
-		Button->SetPosition(m_Position + ivec2(m_NextTabPosition, -Button->GetSize().y));
+		Button->SetPosition(m_Position + ivec2(m_TabPosition.x, -Button->GetSize().y));
 	}
 
 	Button->SetText(Text);
@@ -82,7 +143,7 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 	m_TabFrames.PushBack(Frame);
 	m_TabButtons.PushBack(Button);
 
-	m_NextTabPosition += Button->GetSize().x;
+	m_TabPosition.x += Button->GetSize().x;
 
 	SetActiveTab(m_TabButtons.GetSize() - 1);
 }
@@ -91,7 +152,7 @@ void NFramework::NGui::CTabFrame::AddTab(const CString &Text)
 // Name:		AddElementToTab
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
+void NFramework::NGui::CFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
 {
 	m_TabFrames[TabIndex]->AddElement(Element);
 }
@@ -100,15 +161,15 @@ void NFramework::NGui::CTabFrame::AddElementToTab(int TabIndex, const CElementSP
 // Name:		SetActiveTab
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::SetActiveTab(int TabIndex)
+void NFramework::NGui::CFrame::SetActiveTab(int TabIndex)
 {
 	for (int i = 0; i < m_TabButtons.GetSize(); i++)
 	{
-		m_TabFrames[i]->SetVisible(false);
+		m_TabFrames[i]->ClearFlag(FLAG_VISIBLE);
 		m_TabButtons[i]->SetButtonState(0);
 	}
 
-	m_TabFrames[TabIndex]->SetVisible(true);
+	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE);
 	m_TabButtons[TabIndex]->SetButtonState(1);
 }
 
@@ -116,7 +177,7 @@ void NFramework::NGui::CTabFrame::SetActiveTab(int TabIndex)
 // Name:		OnClickTabButton
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTabFrame::OnClickTabButton(CGuiEvent &Event)
+void NFramework::NGui::CFrame::OnClickTabButton(CGuiEvent &Event)
 {
 	int Index = -1;
 	for (int i = 0 ; i < m_TabButtons.GetSize(); i++)
@@ -136,10 +197,10 @@ void NFramework::NGui::CTabFrame::OnClickTabButton(CGuiEvent &Event)
 // Name:		GetSize
 // Description: None
 // ----------------------------------------------------------------
-ivec2 NFramework::NGui::CTabFrame::GetSize() const
+ivec2 NFramework::NGui::CFrame::GetSize() const
 {
 	if (m_TabLocation == TL_INSIDE && m_TabButtons.IsNotEmpty())
-		return ivec2(m_Size.x, m_Size.y - m_TabButtons[0]->GetSize().y);
+		return ivec2(m_Size.x, m_Size.y - m_TabButtons[0]->GetSize().y - m_TabPosition.y);
 	else
 		return m_Size;
 }

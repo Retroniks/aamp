@@ -22,8 +22,8 @@ namespace NFramework
 	namespace NGui
 	{
 		class CSkin;
-		class CGuiSystem;
 		class CElement;
+		class CGuiSystem;
 		class CDragAndDrop;
 		class CRenderAdapter;
 
@@ -31,13 +31,12 @@ namespace NFramework
 		typedef TSharedPtr<CElement> CElementSPtr;
 		typedef TSharedPtr<CDragAndDrop> CDragAndDropSPtr;
 
-		// Element Type
-		class CElementType
+		// Element Look
+		class CElementLook
 		{
 		public:
-			virtual void			Initialize(const CSkin *);
-
-		private:
+			virtual ~CElementLook() { }
+			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data = 0) pure;
 		};
 
 		// Element
@@ -54,7 +53,9 @@ namespace NFramework
 				FLAG_ANCHOR_TOP			= 0x04,
 				FLAG_ANCHOR_LEFT		= 0x08,
 				FLAG_ANCHOR_RIGHT		= 0x10,
-				FLAG_ANCHOR_BOTTOM		= 0x20
+				FLAG_ANCHOR_BOTTOM		= 0x20,
+				FLAG_VISIBLE			= 0x40,
+				FLAG_SKIP_DRAW			= 0x80
 			};
 
 		public:
@@ -63,13 +64,12 @@ namespace NFramework
 
 			virtual void			Initialize()														{ }
 			virtual void			SetProperties(const CPropertyContainer &);
-			virtual void			Draw()																{ }
+			virtual void			Draw();
 			virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 
 			virtual void			SetSize(const ivec2 &Size);
 			virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
 			virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
-			virtual void			SetVisible(bool Visible)											{ m_Visible = Visible; }
 			virtual bool			IsPointInside(const ivec2 &p)								const;
 			virtual int				GetDrawBuffer()												const	{ return -1; }
 
@@ -90,6 +90,7 @@ namespace NFramework
 			bool					IsTopElement() const;
 
 			void					SetId(const CString &Id)											{ m_Id = Id; }
+			void					SetLook(CElementLook *pLook)										{ m_pLook = pLook; }
 			void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 			void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 			void					SetGuiSystem(CGuiSystem *pGUI);
@@ -111,7 +112,6 @@ namespace NFramework
 
 			bool					IsHot()														const;
 			bool					HasFocus()													const;
-			bool					IsVisible()													const	{ return m_Visible; }
 
 			template <typename T>
 			TSharedPtr<T>			FindElement(const CString &Id);
@@ -126,14 +126,14 @@ namespace NFramework
 			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
-			bool					m_Visible;
-
 			int						m_Flags;
 			int						m_Anchor;
 
-			ivec2					m_Position;
-			ivec2					m_Margin;
 			ivec2					m_Size;
+			ivec2					m_Margin;
+			ivec2					m_Position;
+			ivec2					m_PercentualSize;
+			ivec2					m_PercentualPosition;
 
 			CString					m_Id;
 
@@ -142,6 +142,7 @@ namespace NFramework
 			CElementArray			m_Elements;
 
 			CSkin*					m_pSkin;
+			CElementLook*			m_pLook;
 			CGuiSystem*				m_pSystem;
 			CRenderAdapter*			m_pRenderAdapter;
 		};

@@ -41,7 +41,7 @@ namespace NFramework
 			void			OnMouseLeave(const NInputKit::CMouseController &);
 
 		protected:
-			int				m_ButtonStatus;
+			int				m_DownFlag;
 			ivec2			m_ClickTextOffset;
 			CString			m_Text;
 
@@ -60,7 +60,7 @@ namespace NFramework
 			CTabButton();
 
 			void			Initialize();
-			void			SetButtonState(int State) { m_ButtonStatus = State; }
+			void			SetButtonState(int State) { m_DownFlag = State; }
 
 		private:
 			bool			OnMouseDown(const NInputKit::CMouseController &, int);
@@ -70,26 +70,23 @@ namespace NFramework
 		};
 
 		//
-		// Arrow Button
+		// Toggle Button
 		//
-		class CArrowButton : public CElement
+		class CToggleButton : public CButton
 		{
-			RTTI_SINGLE_INHERITANCE(CArrowButton, CElement);
+			RTTI_SINGLE_INHERITANCE(CTabButton, CElement);
 
 		public:
-			CArrowButton();
+			CToggleButton();
 
 			void			Initialize();
-			void			Draw();
+			void			SetButtonState(int State) { m_DownFlag = State; }
 
 		private:
 			bool			OnMouseDown(const NInputKit::CMouseController &, int);
 			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			void			OnMouseEnter(const NInputKit::CMouseController &);
 			void			OnMouseLeave(const NInputKit::CMouseController &);
-
-		private:
-			uint8			m_ButtonStatus;
 		};
 	}
 }
