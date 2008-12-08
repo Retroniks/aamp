@@ -1,13 +1,13 @@
 // ----------------------------------------------------------------
-// File: guitabframe.cpp
+// File: guiframe.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/scoped_ptr.h>
 #include <framework/base/classfactory.h>
-#include "guitabframe.h"
 #include "guibutton.h"
+#include "guiframe.h"
 
 using namespace NGui;
 

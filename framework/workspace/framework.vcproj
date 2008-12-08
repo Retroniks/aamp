@@ -633,6 +633,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\gui\guiframe.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\gui\guiframe.h"
+				>
+			</File>
+			<File
 				RelativePath="..\gui\guiimagebox.cpp"
 				>
 			</File>
@@ -706,14 +714,6 @@
 			</File>
 			<File
 				RelativePath="..\gui\guisystem.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guitabframe.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guitabframe.h"
 				>
 			</File>
 			<File

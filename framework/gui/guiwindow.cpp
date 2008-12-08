@@ -88,7 +88,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CWindow::Draw()
 {
-	/*if (m_Draw)*/
+	if (!CheckFlag(FLAG_SKIP_DRAW))
 	{
 		// Draw title bar
 		{
