@@ -15,12 +15,46 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		//
-		// Button
-		//
+		// Standard button look
+		class CStandardButtonLook : public CElementLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+			virtual ivec2 GetSize() const { return m_ButtonUpImage.GetSize(); }
+
+			CSkin::CImage m_ButtonUpImage;
+			CSkin::CImage m_ButtonDownImage;
+		};
+
+		// Toggle button look
+		class CToggleButtonLook : public CStandardButtonLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+		};
+
+		// Tab button look
+		class CTabButtonLook : public CStandardButtonLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+		};
+
+		// Button class
 		class CButton : public CElement
 		{
 			RTTI_SINGLE_INHERITANCE(CButton, CElement);
+
+		public:
+			enum EType
+			{
+				TYPE_STANDARD,
+				TYPE_TOGGLE,
+				TYPE_TAB,
+				MAX_TYPES
+			};
 
 		public:
 			CButton();
@@ -30,11 +64,15 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
-			void			SetText(const CString &Text) { m_Text = Text; }
+			void			SetType(EType Type)				{ m_Type = Type; }
+			void			SetText(const CString &Text)	{ m_Text = Text; }
+			void			SetDownFlag(bool DownFlag)		{ m_DownFlag = DownFlag; }
 
 			TSignal1<CGuiEvent&> ClickSignal;
 
 		protected:
+			void			CreateLook();
+
 			bool			OnMouseDown(const NInputKit::CMouseController &, int);
 			bool			OnMouseUp(const NInputKit::CMouseController &, int);
 			void			OnMouseEnter(const NInputKit::CMouseController &);
@@ -43,50 +81,11 @@ namespace NFramework
 		protected:
 			int				m_DownFlag;
 			ivec2			m_ClickTextOffset;
+			EType			m_Type;
 			CString			m_Text;
 
 			CSkin::CImage	m_ButtonUpImage;
 			CSkin::CImage	m_ButtonDownImage;
-		};
-
-		//
-		// Tab Button
-		//
-		class CTabButton : public CButton
-		{
-			RTTI_SINGLE_INHERITANCE(CTabButton, CElement);
-
-		public:
-			CTabButton();
-
-			void			Initialize();
-			void			SetButtonState(int State) { m_DownFlag = State; }
-
-		private:
-			bool			OnMouseDown(const NInputKit::CMouseController &, int);
-			bool			OnMouseUp(const NInputKit::CMouseController &, int);
-			void			OnMouseEnter(const NInputKit::CMouseController &);
-			void			OnMouseLeave(const NInputKit::CMouseController &);
-		};
-
-		//
-		// Toggle Button
-		//
-		class CToggleButton : public CButton
-		{
-			RTTI_SINGLE_INHERITANCE(CTabButton, CElement);
-
-		public:
-			CToggleButton();
-
-			void			Initialize();
-			void			SetButtonState(int State) { m_DownFlag = State; }
-
-		private:
-			bool			OnMouseDown(const NInputKit::CMouseController &, int);
-			bool			OnMouseUp(const NInputKit::CMouseController &, int);
-			void			OnMouseEnter(const NInputKit::CMouseController &);
-			void			OnMouseLeave(const NInputKit::CMouseController &);
 		};
 	}
 }

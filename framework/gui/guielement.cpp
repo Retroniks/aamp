@@ -172,13 +172,13 @@ void CElement::SetSize(const ivec2 &Size)
 
 	// Handle percentual size
 	if (m_PercentualSize.x >= 0)
-		m_Size.x = Parent->GetSize().x * m_PercentualSize.x / 100;
+		m_Size.x = (Parent->GetSize().x * m_PercentualSize.x + 50) / 100;
 	if (m_PercentualSize.y >= 0)
-		m_Size.y = Parent->GetSize().y * m_PercentualSize.y / 100;
+		m_Size.y = (Parent->GetSize().y * m_PercentualSize.y + 50) / 100;
 	if (m_PercentualPosition.x >= 0)
-		m_Position.x = Parent->GetSize().x * m_PercentualPosition.x / 100;
+		m_Position.x = (Parent->GetSize().x * m_PercentualPosition.x + 50) / 100;
 	if (m_PercentualPosition.y >= 0)
-		m_Position.y = Parent->GetSize().y * m_PercentualPosition.y / 100;
+		m_Position.y = (Parent->GetSize().y * m_PercentualPosition.y + 50) / 100;
 
 	// Resize anchored children
 	for (int i = 0; i < m_Elements.GetSize(); i++)

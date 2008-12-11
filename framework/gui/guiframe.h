@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_GUI_TABFRAME
-#define FRAMEWORK_GUI_TABFRAME
+#ifndef FRAMEWORK_GUI_FRAME
+#define FRAMEWORK_GUI_FRAME
 
 #include <framework/base/array.h>
 #include "guielement.h"
@@ -17,8 +17,9 @@ namespace NFramework
 
 	namespace NGui
 	{
-		class CTabButton;
+		class CButton;
 
+		// Default frame look
 		class CDefaultFrameLook : public CElementLook
 		{
 		public:
@@ -29,6 +30,7 @@ namespace NFramework
 			CSkin::CImage m_Image;
 		};
 
+		// Expandable frame look
 		class CExpandFrameLook : public CElementLook
 		{
 		public:
@@ -39,9 +41,10 @@ namespace NFramework
 			CSkin::CImage m_Image;
 		};
 
+		// Frame class
 		class CFrame : public CElement
 		{
-			typedef TSharedPtr<CTabButton> CTabButonSPtr;
+			typedef TSharedPtr<CButton> CButtonSPtr;
 
 			RTTI_SINGLE_INHERITANCE(CFrame, CElement);
 
@@ -76,8 +79,8 @@ namespace NFramework
 			ivec2			m_TabPosition;
 			ETabLocation	m_TabLocation;
 
+			TArray<CButtonSPtr> m_TabButtons;
 			TArray<CElementSPtr> m_TabFrames;
-			TArray<CTabButonSPtr> m_TabButtons;
 		};
 	}
 }

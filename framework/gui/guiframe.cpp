@@ -102,11 +102,16 @@ void NFramework::NGui::CFrame::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
 
-	int Look;
-
-	if (p.GetValue("Look", Look))
+	// Look
 	{
-		m_pLook = CExpandFrameLook::Create(m_pSkin);
+		int Look = -1;
+
+		p.GetValue("Look", Look);
+
+		if (Look == 0)
+			m_pLook = CDefaultFrameLook::Create(m_pSkin);
+		else if (Look == 1)
+			m_pLook = CExpandFrameLook::Create(m_pSkin);
 	}
 }
 
@@ -116,16 +121,18 @@ void NFramework::NGui::CFrame::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void NFramework::NGui::CFrame::AddTab(const CString &Text)
 {
-	TSharedPtr<CTabButton> Button(new CTabButton);
+	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
 	TFunctor1<CGuiEvent&> *pClickFunctor = new TMemberFunctor1<CFrame, CGuiEvent&>(this, &CFrame::OnClickTabButton);
+
+	Button->SetType(CButton::TYPE_TAB);
 
 	if (m_TabLocation == TL_INSIDE)
 	{
 		AddElement(Frame);
 		AddElement(Button.StaticCast<CElement>());
 
-		Frame->SetPosition(ivec2(0, Button->GetSize().y + m_TabPosition.y));
+		Frame->SetPosition(ivec2(0, Button->GetLook()->GetSize().y + m_TabPosition.y));
 		Button->SetPosition(m_TabPosition);
 	}
 	else
@@ -133,11 +140,12 @@ void NFramework::NGui::CFrame::AddTab(const CString &Text)
 		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
 
-		Button->SetPosition(m_Position + ivec2(m_TabPosition.x, -Button->GetSize().y));
+		Button->SetPosition(m_Position + ivec2(m_TabPosition.x, -Button->GetLook()->GetSize().y));
 	}
 
 	Button->SetText(Text);
 	Button->SetSizeX(m_TabSize);
+	Button->SetSizeY(Button->GetLook()->GetSize().y);
 	Button->ClickSignal.Connect(pClickFunctor);
 
 	m_TabFrames.PushBack(Frame);
@@ -166,11 +174,11 @@ void NFramework::NGui::CFrame::SetActiveTab(int TabIndex)
 	for (int i = 0; i < m_TabButtons.GetSize(); i++)
 	{
 		m_TabFrames[i]->ClearFlag(FLAG_VISIBLE);
-		m_TabButtons[i]->SetButtonState(0);
+		m_TabButtons[i]->SetDownFlag(false);
 	}
 
 	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE);
-	m_TabButtons[TabIndex]->SetButtonState(1);
+	m_TabButtons[TabIndex]->SetDownFlag(true);
 }
 
 // ----------------------------------------------------------------

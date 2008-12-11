@@ -37,6 +37,7 @@ namespace NFramework
 		public:
 			virtual ~CElementLook() { }
 			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data = 0) pure;
+			virtual ivec2 GetSize() const { return ivec2(0, 0); }
 		};
 
 		// Element
@@ -102,6 +103,7 @@ namespace NFramework
 			const CString&			GetId()														const	{ return m_Id; }
 			const ivec2&			GetSize()													const	{ return m_Size; }
 			const CElementWPtr&		GetParent()													const	{ return m_Parent; }
+			CElementLook*			GetLook()															{ return m_pLook; }
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
 			CElementArray&			GetElements() { return m_Elements; }
 

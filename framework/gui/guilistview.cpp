@@ -369,7 +369,7 @@ void CListView::OnChanged()
 	int ScrollSize = Max(m_TileSize.y * m_NumVerticalItems - m_DisplayArea.w, 0);
 
 	m_ScrollElement->SetSize(ivec2(m_ScrollElement->GetSize().x, m_Size.y - 2));
-	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x - 1, 1));
+	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x, 1));
 	m_ScrollElement->SetMaxValue(ScrollSize);
 
 	// Update slider
