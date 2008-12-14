@@ -263,5 +263,5 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 void NFramework::NGui::CTreeView::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
-	m_ListView->SetSize(Size);
+	m_ListView->SetSize(m_Size);
 }

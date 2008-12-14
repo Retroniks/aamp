@@ -145,8 +145,6 @@ CButton::CButton()
 // ----------------------------------------------------------------
 void CButton::Initialize()
 {
-	m_DownFlag = false;
-
 	CreateLook();
 }
 
@@ -205,12 +203,12 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_DownFlag = !m_DownFlag;
-			ClickSignal( CGuiEvent(m_WeakThis.Lock()) );
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
 		}
 		else if (m_Type == TYPE_TAB && !m_DownFlag)
 		{
 			m_DownFlag = true;
-			ClickSignal( CGuiEvent(m_WeakThis.Lock()) );
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
 		}
 	}
 
@@ -228,7 +226,7 @@ bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_DownFlag = false;
-			ClickSignal( CGuiEvent(m_WeakThis.Lock()) );
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
 		}
 	}
 

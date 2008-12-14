@@ -243,6 +243,7 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
+	m_ListView->SetTiled(false);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
 	m_ListView->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
@@ -307,13 +308,13 @@ void CPropertyList::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
 
-	m_ListView->SetSize(Size);
+	m_ListView->SetSize(m_Size);
 
 	// Resize variant items
 	int ItemHeight = m_CellImage.GetHeight();
 
 	for (int i = m_ListView->GetNumItems()-1; i >= 0; i--)
-		m_ListView->GetItem(i)->SetSize(ivec2(Size.x, ItemHeight));
+		m_ListView->GetItem(i)->SetSize(ivec2(m_Size.x, ItemHeight));
 }
 
 // ----------------------------------------------------------------

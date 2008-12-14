@@ -49,14 +49,15 @@ namespace NFramework
 		public:
 			enum EFlag
 			{
-				FLAG_ALWAYS_ON_TOP		= 0x01,
-				FLAG_ALWAYS_ON_BOTTOM	= 0x02,
-				FLAG_ANCHOR_TOP			= 0x04,
-				FLAG_ANCHOR_LEFT		= 0x08,
-				FLAG_ANCHOR_RIGHT		= 0x10,
-				FLAG_ANCHOR_BOTTOM		= 0x20,
-				FLAG_VISIBLE			= 0x40,
-				FLAG_SKIP_DRAW			= 0x80
+				FLAG_ALWAYS_ON_TOP		= 0x0001,
+				FLAG_ALWAYS_ON_BOTTOM	= 0x0002,
+				FLAG_ANCHOR_TOP			= 0x0004,
+				FLAG_ANCHOR_LEFT		= 0x0008,
+				FLAG_ANCHOR_RIGHT		= 0x0010,
+				FLAG_ANCHOR_BOTTOM		= 0x0020,
+				FLAG_VISIBLE			= 0x0040,
+				FLAG_SKIP_DRAW			= 0x0080,
+				FLAG_CLIPPING			= 0x0100
 			};
 
 		public:
@@ -94,6 +95,10 @@ namespace NFramework
 			void					SetLook(CElementLook *pLook)										{ m_pLook = pLook; }
 			void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 			void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
+			void					SetPositionX(const int x)											{ SetPosition(ivec2(x, m_Position.y)); }
+			void					SetPositionY(const int y)											{ SetPosition(ivec2(m_Position.x, y)); }
+			void					SetProcentualSize(const ivec2 &s)									{ m_PercentualSize = s; }
+			void					SetProcentualPosition(const ivec2 &p)								{ m_PercentualSize = p; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
 			void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }

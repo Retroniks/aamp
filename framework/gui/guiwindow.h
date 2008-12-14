@@ -15,6 +15,7 @@ namespace NFramework
 	namespace NGui
 	{
 		class CGuiEvent;
+		class CButtonEvent;
 
 		//
 		// Window

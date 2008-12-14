@@ -18,6 +18,7 @@ namespace NFramework
 	namespace NGui
 	{
 		class CButton;
+		class CButtonEvent;
 
 		// Default frame look
 		class CDefaultFrameLook : public CElementLook
@@ -30,8 +31,8 @@ namespace NFramework
 			CSkin::CImage m_Image;
 		};
 
-		// Expandable frame look
-		class CExpandFrameLook : public CElementLook
+		// Fold frame look
+		class CFoldFrameLook : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
@@ -49,6 +50,13 @@ namespace NFramework
 			RTTI_SINGLE_INHERITANCE(CFrame, CElement);
 
 		public:
+			enum EType
+			{
+				TYPE_TAB,
+				TYPE_FOLD,
+				MAX_TYPES
+			};
+
 			enum ETabLocation
 			{
 				TL_OUTSIDE,
@@ -72,14 +80,19 @@ namespace NFramework
 			ivec2			GetSize() const;
 
 		private:
-			void 			OnClickTabButton(CGuiEvent &);
+			void			CreateLook();
+			void 			OnClickTabButton(CButtonEvent &);
 
 		private:
 			int				m_TabSize;
+			int				m_FoldedHeight;
+			int				m_UnfoldedHeight;
 			ivec2			m_TabPosition;
+
+			EType			m_Type;
 			ETabLocation	m_TabLocation;
 
-			TArray<CButtonSPtr> m_TabButtons;
+			TArray<CButtonSPtr> m_Buttons;
 			TArray<CElementSPtr> m_TabFrames;
 		};
 	}

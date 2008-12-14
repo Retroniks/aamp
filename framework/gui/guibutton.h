@@ -42,6 +42,18 @@ namespace NFramework
 			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
 		};
 
+		// Click event
+		class CButtonEvent : public CGuiEvent
+		{
+		public:
+			CButtonEvent(CElementSPtr Source, bool DownFlag) : CGuiEvent(Source), m_DownFlag(DownFlag) { }
+
+			bool IsDown() const { return m_DownFlag; }
+
+		private:
+			bool m_DownFlag;
+		};
+
 		// Button class
 		class CButton : public CElement
 		{
@@ -68,7 +80,7 @@ namespace NFramework
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDownFlag(bool DownFlag)		{ m_DownFlag = DownFlag; }
 
-			TSignal1<CGuiEvent&> ClickSignal;
+			TSignal1<CButtonEvent&> ClickSignal;
 
 		protected:
 			void			CreateLook();
