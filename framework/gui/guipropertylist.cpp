@@ -136,9 +136,14 @@ namespace NPropertyList
 
 		void Initialize()
 		{
+			bool Checked = false;
+
+			m_pVariant->GetValue(Checked);
+
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
 			m_CheckBox->ChangeSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
 			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, CFocusEvent&>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
+			m_CheckBox->SetChecked(Checked);
 
 			AddElement(m_CheckBox.StaticCast<CElement>());
 		}

@@ -27,7 +27,8 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
-			bool			IsChecked() const { return m_Checked; }
+			void			SetChecked(bool b)			{ m_Checked = b;}
+			bool			IsChecked()			const	{ return m_Checked; }
 
 			TSignal1<bool>	ChangeSignal;
 

@@ -77,7 +77,7 @@ namespace NFramework
 			void 			SetActiveTab(int TabIndex);
 			void			SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
 			void 			SetTabPosition(const ivec2 &p)		{ m_TabPosition = p; }
-			ivec2			GetSize() const;
+			ivec2			GetInnerSize() const;
 
 		private:
 			void			CreateLook();

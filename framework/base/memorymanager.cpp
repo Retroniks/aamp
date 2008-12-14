@@ -37,6 +37,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= 0x0;
 	int				g_MemMutex;
+	int				g_NumberOfAllocations = 0;
 }
 
 // ----------------------------------------------------------------
@@ -141,6 +142,8 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	// Add this block to the list
 	AddBlock(pBlock);
+
+	g_NumberOfAllocations++;
 
 	return pPtr + BLOCK_SIZE;
 }
@@ -255,16 +258,16 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 {
 	SCOPE_MUTEX(g_MemMutex);
 
-	DebugOutput("Memory Manager: Dumping allocations...\n");
+	const int BufferSize = 1024;
+	char Buffer[BufferSize];
 
 	int TotalLeakedBytes = 0;
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
-		char Str[1024];
-		StringFormat(Str, 1024, "  %s(%i): %i bytes\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		DebugOutput(Str);
+		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
+		DebugOutput(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -272,10 +275,13 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 
 	if  (TotalLeakedBytes > 0)
 	{
-		char Str[1024];
-		StringFormat(Str, 1024, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		DebugOutput(Str);
+		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+		DebugOutput(Buffer);
 	}
+
+	DebugOutput("Memory Manager: Dumping...\n");
+	StringFormat(Buffer, BufferSize, "  Total number of allocations: %i\n", g_NumberOfAllocations);
+	DebugOutput(Buffer);
 
 	return TotalLeakedBytes;
 }

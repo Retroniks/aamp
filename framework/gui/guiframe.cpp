@@ -244,15 +244,15 @@ void CFrame::OnClickTabButton(CButtonEvent &Event)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetSize
+// Name:		GetInnerSize
 // Description: None
 // ----------------------------------------------------------------
-ivec2 CFrame::GetSize() const
+ivec2 CFrame::GetInnerSize() const
 {
 	if (m_Type == TYPE_TAB && m_TabLocation == TL_INSIDE && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabPosition.y);
-	else
-		return m_Size;
+
+	return CElement::GetInnerSize();
 }
 
 // ----------------------------------------------------------------

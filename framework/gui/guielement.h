@@ -72,8 +72,11 @@ namespace NFramework
 			virtual void			SetSize(const ivec2 &Size);
 			virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
 			virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
-			virtual bool			IsPointInside(const ivec2 &p)								const;
+			virtual ivec2			GetSize()													const	{ return m_Size; }
+			virtual ivec2			GetMargin()													const	{ return m_Margin; }
+			virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
 			virtual int				GetDrawBuffer()												const	{ return -1; }
+			virtual bool			IsPointInside(const ivec2 &p)								const;
 
 			virtual void			OnKeyEvent(const NInputKit::CController::SEvent &)					{ }
 			virtual void 			OnMouseEnter(const NInputKit::CMouseController &)					{ }
@@ -106,7 +109,6 @@ namespace NFramework
 			bool					CheckFlag(EFlag Flag)										const	{ return (m_Flags & Flag) > 0; }
 
 			const CString&			GetId()														const	{ return m_Id; }
-			const ivec2&			GetSize()													const	{ return m_Size; }
 			const CElementWPtr&		GetParent()													const	{ return m_Parent; }
 			CElementLook*			GetLook()															{ return m_pLook; }
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
