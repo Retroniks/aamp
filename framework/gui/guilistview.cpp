@@ -324,7 +324,7 @@ bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
 bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
-	return true;
+	return m_ScrollElement->GetMaxValue() > 0;
 }
 
 // ----------------------------------------------------------------
