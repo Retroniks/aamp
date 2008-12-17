@@ -13,9 +13,7 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		//
-		// Label
-		//
+		// Text label
 		class CLabel : public CElement
 		{
 			RTTI_SINGLE_INHERITANCE(CLabel, CElement);

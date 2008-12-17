@@ -18,5 +18,7 @@ REGISTER_CLASS(CLabel);
 // ----------------------------------------------------------------
 void CLabel::Draw()
 {
-	//m_pSkin->GetFont("Regular").Print(m_Position.x, m_Position.y, m_pText);
+	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
+
+	m_pRenderAdapter->DrawText(Font, m_Position, m_Text);
 }

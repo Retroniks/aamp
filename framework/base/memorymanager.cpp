@@ -14,6 +14,7 @@
 #undef delete
 
 using namespace NFramework;
+using namespace NMemoryManager;
 
 namespace
 {
@@ -36,8 +37,8 @@ namespace
 	const int 		GUARD_SIZE			= 2;
 
 	SMemoryBlock*	g_pFirst			= 0x0;
+	SMemoryStats	g_MemoryStats;
 	int				g_MemMutex;
-	int				g_NumberOfAllocations = 0;
 }
 
 // ----------------------------------------------------------------
@@ -143,7 +144,8 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	// Add this block to the list
 	AddBlock(pBlock);
 
-	g_NumberOfAllocations++;
+	g_MemoryStats.m_HeapSize += Size;
+	g_MemoryStats.m_NumAllocations++;
 
 	return pPtr + BLOCK_SIZE;
 }
@@ -170,6 +172,9 @@ static void DebugFree(void *pPtr)
 
 	if (!ValidateBlock(pBlock))
 		return;
+
+	g_MemoryStats.m_HeapSize -= pBlock->Size;
+	g_MemoryStats.m_NumAllocations--;
 
 	MemFill(pPtr, 0xFE, pBlock->Size);
 	free(pBlock);
@@ -230,24 +235,12 @@ void NFramework::NMemoryManager::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetMemoryInfo
+// Name:		GetMemoryStats
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NMemoryManager::GetMemoryInfo(int &rAllocations, int &rHeapSize)
+void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 {
-	SCOPE_MUTEX(g_MemMutex);
-
-	rAllocations = 0;
-	rHeapSize = 0;
-
-	SMemoryBlock *pCurrentBlock = g_pFirst;
-
-	while (pCurrentBlock)
-	{
-		rAllocations++;
-		rHeapSize += pCurrentBlock->Size;
-		pCurrentBlock = pCurrentBlock->pNext;
-	}
+	rStats = g_MemoryStats;
 }
 
 // ----------------------------------------------------------------
@@ -278,10 +271,6 @@ int NFramework::NMemoryManager::DumpMemoryBlocks()
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 		DebugOutput(Buffer);
 	}
-
-	DebugOutput("Memory Manager: Dumping...\n");
-	StringFormat(Buffer, BufferSize, "  Total number of allocations: %i\n", g_NumberOfAllocations);
-	DebugOutput(Buffer);
 
 	return TotalLeakedBytes;
 }
