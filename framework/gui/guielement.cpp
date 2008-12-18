@@ -127,6 +127,9 @@ void CElement::AddElement(const CElementSPtr &Element)
 			m_Elements.InsertAt(0, Element);
 		else
 			m_Elements.PushBack(Element);
+
+		// Update attached children
+		SetSize(m_Size);
 	}
 }
 

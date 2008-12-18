@@ -101,7 +101,7 @@ namespace NFramework
 			void					SetPositionX(const int x)											{ SetPosition(ivec2(x, m_Position.y)); }
 			void					SetPositionY(const int y)											{ SetPosition(ivec2(m_Position.x, y)); }
 			void					SetProcentualSize(const ivec2 &s)									{ m_PercentualSize = s; }
-			void					SetProcentualPosition(const ivec2 &p)								{ m_PercentualSize = p; }
+			void					SetProcentualPosition(const ivec2 &p)								{ m_PercentualPosition = p; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
 			void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }

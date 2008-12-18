@@ -184,7 +184,10 @@ namespace NFramework
 		// Data type
 		enum EType
 		{
-			TYPE_INT								= 0x1404,
+			TYPE_INT16								= 0x1402,
+			TYPE_UINT16								= 0x1403,
+			TYPE_INT32								= 0x1404,
+			TYPE_UINT32								= 0x1405,
 			TYPE_FLOAT								= 0x1406
 		};
 

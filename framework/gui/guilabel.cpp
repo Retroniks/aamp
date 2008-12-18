@@ -13,6 +13,17 @@ using namespace NGui;
 REGISTER_CLASS(CLabel);
 
 // ----------------------------------------------------------------
+// Name:		SetProperties
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CLabel::SetProperties(const CPropertyContainer &p)
+{
+	CElement::SetProperties(p);
+
+	p.GetValue("Text", m_Text);
+}
+
+// ----------------------------------------------------------------
 // Name:		Draw
 // Description: None
 // ----------------------------------------------------------------
@@ -20,5 +31,5 @@ void CLabel::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
 
-	m_pRenderAdapter->DrawText(Font, m_Position, m_Text);
+	m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 }

@@ -19,7 +19,9 @@ namespace NFramework
 			RTTI_SINGLE_INHERITANCE(CLabel, CElement);
 
 		public:
+			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
+
 			void			SetText(const CString &Text) { m_Text = Text; }
 
 		private:
