@@ -12,7 +12,9 @@
 // Global constants
 const float	Pi					= 3.14159265f;
 
+//
 // Types
+//
 typedef signed char             int8;
 typedef signed short int        int16;
 typedef signed int              int32;
@@ -26,6 +28,8 @@ typedef unsigned long long int  uint64;
 
 typedef float					fp32;
 typedef double					fp64;
+
+typedef unsigned int			size_t;
 
 //
 // Common functions

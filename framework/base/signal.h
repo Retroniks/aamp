@@ -40,8 +40,8 @@ namespace NFramework
 	public:
 		void operator() ()
 		{
-			for (int i = 0; i < m_Connections.GetSize(); i++)
-				(*m_Connections[i])();
+			for (int i = 0; i < TSignalBase< TFunctor0<> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunctor0<> >::m_Connections[i])();
 		}
 	};
 
@@ -51,8 +51,8 @@ namespace NFramework
 	public:
 		void operator() (TArg0 Arg0)
 		{
-			for (int i = 0; i < m_Connections.GetSize(); i++)
-				(*m_Connections[i])(Arg0);
+			for (int i = 0; i < TSignalBase< TFunctor1<TArg0> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunctor1<TArg0> >::m_Connections[i])(Arg0);
 		}
 	};
 
@@ -62,8 +62,8 @@ namespace NFramework
 	public:
 		void operator() (TArg0 Arg0, TArg1 Arg1)
 		{
-			for (int i = 0; i < m_Connections.GetSize(); i++)
-				(*m_Connections[i])(Arg0, Arg1);
+			for (int i = 0; i < TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
 		}
 	};
 }

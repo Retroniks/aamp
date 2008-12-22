@@ -7,6 +7,9 @@
 #ifndef FRAMEWORK_INTERSECT
 #define FRAMEWORK_INTERSECT
 
+#include <framework/base/base.h>
+#include <framework/math/vec3.h>
+
 namespace NFramework
 {
 	// Forward declarations

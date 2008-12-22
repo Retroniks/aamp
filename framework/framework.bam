@@ -25,7 +25,7 @@ local function Batch(batch_file, input, nonbatch_input)
 		batch = batch .. "#include <" .. input[i] .. ">\n"
 	end
 
-	local file = io.open(batch_file, "r")	
+	local file = io.open(batch_file, "r")
 	if file then
 		file:close()
 		for line in io.lines(batch_file) do
@@ -43,7 +43,7 @@ local function Batch(batch_file, input, nonbatch_input)
 end
 
 ---- initialize -----------------------
-local glfw_platform = "win32"
+local glfw_platform = "x11"
 local libpaths		= { }
 local includepaths 	= {	Path(".."),
 						Path("external/"),
@@ -53,8 +53,16 @@ local includepaths 	= {	Path(".."),
 						Path("external/portaudio/common"),
 						Path("external/portaudio/os/unix") }
 
+local function opengl_libs()
+	if family == "windows" then
+		return {"opengl32.lib", "glu32.lib"}
+	else
+		return {"GL", "GLU"}
+	end
+end
+
 local subprojects = {}
-subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp"), Collect("base/windows/*.cpp")), {}, {} )
+subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp"), Collect("base/unix/*.cpp"), Collect("base/windows/*.cpp")), {}, {} )
 subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
 subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
 subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/mixer/effects/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
@@ -62,9 +70,9 @@ subprojects["gui"		] = CreateSubproject( Batch("batch/gui_batch.cpp", Collect("g
 subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {} )
 subprojects["zlib"		] = CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
 subprojects["glew"		] = CreateSubproject( Collect("external/glew/*.c"), {}, {} )
-subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {}, {"opengl32.lib", "glu32.lib"} )
+subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs())
 subprojects["pnglite"	] = CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
-subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {} )
+subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {"asound"} )
 
 ---- global functions -----------------
 function Build(conf, projects)
@@ -89,9 +97,9 @@ function Build(conf, projects)
 
 	local objfiles = Compile(conf, source)
 	local libfile  = StaticLibrary(conf, "framework", objfiles)
-	
+
 	-- add library dependencies
-	conf.linker.libs:add(libfile)
+	--conf.linker.libs:add(libfile)
 	conf.linker.extrafiles:add(libfile)
 end
 
@@ -123,15 +131,19 @@ function CreateBasicConf()
 	-- compiler specific flags
 	if compile_c == compile_c_cl then
 		conf.cc.flags = "/W2"
+	else
+		conf.cc.flags = ""
 	end
 
 	conf.cc.defines:add(endian_define)
 	conf.cc.defines:add(compiler_define)
 	conf.cc.defines:add(platform_define)
 
-	conf.linker.libs:add("ole32.lib")
-	conf.linker.libs:add("gdi32.lib")
-	conf.linker.libs:add("user32.lib")
+	if compile_c == compile_c_cl then
+		conf.linker.libs:add("ole32.lib")
+		conf.linker.libs:add("gdi32.lib")
+		conf.linker.libs:add("user32.lib")
+	end
 
 	return conf
 end

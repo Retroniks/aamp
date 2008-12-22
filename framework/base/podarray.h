@@ -278,8 +278,9 @@ namespace NFramework
 	void TPodArray<T>::ClearAndDeallocate()
 	{
 		Clear();
-		SafeArrayDelete(m_pData);
+		delete [] m_pData;
 		m_Capacity = 0;
+		m_pData = 0x0;
 	}
 
 	// ----------------------------------------------------------------

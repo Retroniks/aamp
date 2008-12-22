@@ -11,6 +11,14 @@
 
 namespace NFramework
 {
+	class CAudioEngine
+	{
+	public:
+		struct SStreamFormat
+		{
+		};
+	};
+
 	namespace NAudioKit
 	{
 		// Music Module

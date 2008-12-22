@@ -31,4 +31,4 @@ struct SGlobalInitializer
 		glfwCloseWindow();
 		glfwTerminate();
 	}
-} GlobalInitializer;
+} GlobalInitializer __attribute__ ((init_priority (101)));

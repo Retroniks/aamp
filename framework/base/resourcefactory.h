@@ -22,17 +22,6 @@ namespace NFramework
 	// Resource factory
 	class CResourceFactory
 	{
-		class IResourceCreator;
-
-		// Creator struct
-		struct SCreator
-		{
-			SCreator() : m_Format(0) { }
-
-			int m_Format;
-			TScopedPtr<IResourceCreator> m_Creator;
-		};
-
 	public:
 		// Resource creator
 		class IResourceCreator
@@ -63,8 +52,31 @@ namespace NFramework
 			MAX_RESOURCE_CREATORS = 64
 		};
 
+		struct SCreator
+		{
+			SCreator() : m_Format(0) { }
+
+			int m_Format;
+			TScopedPtr<IResourceCreator> m_Creator;
+		};
+
 		static int ms_NumCreators;
 		static SCreator ms_Creators[MAX_RESOURCE_CREATORS];
+	};
+
+	// Contains weak references to all created resources of a specific type
+	template <typename T>
+	class TResourceCollection
+	{
+	public:
+		static void Clear();
+		static void Add(int Hash, const TWeakPtr<T> &);
+		static TSharedPtr<T> Get(int Hash);
+		static TSharedPtr<T> Get(const char *pFilename);
+		static TSharedPtr<T> Get(const CString &Filename);
+
+	private:
+		static TMap< int, TWeakPtr<T> > ms_Resources;
 	};
 
 	// ----------------------------------------------------------------
@@ -81,7 +93,7 @@ namespace NFramework
 		{
 			if (ms_Creators[i].m_Format == Format && ms_Creators[i].m_Creator->GetResourceClassId() == TRESOURCE::GetResourceClassId())
 			{
-				return ms_Creators[i].m_Creator->Create(Stream).StaticCast<TRESOURCE>();
+				return ms_Creators[i].m_Creator->Create(Stream).template StaticCast<TRESOURCE>();
 			}
 		}
 
@@ -111,25 +123,8 @@ namespace NFramework
 			}
 		}
 
-		return Resource.StaticCast<CResource>();
+		return Resource.template StaticCast<CResource>();
 	}
-
-
-
-	// Contains Weak references to all created resources of a specific type
-	template <typename T>
-	class TResourceCollection
-	{
-	public:
-		static void Clear();
-		static void Add(int Hash, const TWeakPtr<T> &);
-		static TSharedPtr<T> Get(int Hash);
-		static TSharedPtr<T> Get(const char *pFilename);
-		static TSharedPtr<T> Get(const CString &Filename);
-
-	private:
-		static TMap< int, TWeakPtr<T> > ms_Resources;
-	};
 
 	// ----------------------------------------------------------------
 	// Name:		Clear
@@ -158,7 +153,7 @@ namespace NFramework
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(int Hash)
 	{
-		TMap<int, TWeakPtr<T>>::CIterator It = ms_Resources.Find(Hash);
+		typename TMap< int, TWeakPtr<T> >::CIterator It = ms_Resources.Find(Hash);
 
 		if (It.IsValid() && !(*It).Expired())
 			return (*It).Lock();

@@ -297,7 +297,7 @@ namespace NFramework
 	void TArray<T>::ClearAndDeallocate()
 	{
 		Clear();
-		delete (int8*)m_pData;
+		delete [] (int8*)m_pData;
 		m_Capacity = 0;
 		m_pData = 0x0;
 	}

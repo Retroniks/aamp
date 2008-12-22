@@ -98,7 +98,7 @@ bool NAudioKit::StopStream()
 	Pa_CloseStream(g_pStream);
 	Pa_Terminate();
 
-	g_Mixers.ApplyFunctor(TDeleteFunctor<CMixer*>());
+	g_Mixers.ApplyFunctor(TDeleteFunctor<CMixer*>::Get());
 	g_Mixers.Clear();
 
 	g_MixBuffer.Clear();

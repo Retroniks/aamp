@@ -4,6 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include "plane.h"
+#include "sphere.h"
+#include "linesegment.h"
 #include "intersect.h"
 
 using namespace NFramework;

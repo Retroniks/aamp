@@ -17,6 +17,7 @@ namespace NFramework
 	{
 	public:
 		void operator() (T& pPtr) { delete pPtr; }
+		static TDeleteFunctor<T>& Get() { static TDeleteFunctor<T> f; return f; } 
 	};
 
 	// delete [] wrapper
@@ -25,6 +26,7 @@ namespace NFramework
 	{
 	public:
 		void operator() (T& pPtr) { delete [] pPtr; }
+		static TDeleteArrayFunctor<T>& Get() { static TDeleteArrayFunctor<T> f; return f; } 
 	};
 }
 
