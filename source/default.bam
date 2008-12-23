@@ -1,0 +1,22 @@
+---- initialize -----------------------
+framework 		= Import("../../framework.bam")
+debug_conf 		= framework.CreateDebugConf()
+release_conf 	= framework.CreateReleaseConf()
+
+---- functions ------------------------
+function Build(conf)
+	framework.Build(conf, {"base", "math", "audio", "glfw", "portaudio"})
+
+	srcfiles = Collect("*.cpp")
+	objfiles = Compile(conf, srcfiles)
+	exefile  = Link(conf, "aamp", objfiles)
+
+	Target(exefile)
+	PseudoTarget(conf.config_name, exefile)
+
+	return exefile
+end
+
+---- build ----------------------------
+Build(debug_conf)
+DefaultTarget(Build(release_conf))
