@@ -44,7 +44,7 @@ namespace NFramework
 		bool					StartStream(int SampleRate, int NumChannels);
 		bool					StopStream();
 
-		CMixer*			CreateMixer(int Channels);
+		CMixer*					CreateMixer(int Channels);
 		bool					DestroyMixer(CMixer *);
 
 		void					AttachModule(CMusicPlayer *);
