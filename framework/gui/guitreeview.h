@@ -19,6 +19,7 @@ namespace NFramework
 	{
 		class CSkin;
 		class CScrollBar;
+		class CTreeView;
 		class CTreeViewItem;
 		class CRenderAdapter;
 		class CVerticalScrollBar;

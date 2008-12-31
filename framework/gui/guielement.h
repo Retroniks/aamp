@@ -126,9 +126,9 @@ namespace NFramework
 			TSharedPtr<T>			FindElement(const CString &Id);
 
 		public:
-			TSignal1<CGuiEvent&>	ClickSignal;
-			TSignal1<CGuiEvent&>	DoubleClickSignal;
-			TSignal1<CFocusEvent&>	FocusChangedSignal;
+			TSignal1<CGuiEvent>		ClickSignal;
+			TSignal1<CGuiEvent>		DoubleClickSignal;
+			TSignal1<CFocusEvent>	FocusChangedSignal;
 
 		private:
 			void					NotifyVisibilityChanged(bool Visible);

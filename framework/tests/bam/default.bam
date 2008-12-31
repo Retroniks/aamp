@@ -1,12 +1,19 @@
+CheckVersion("0.2")
+
+function Include(file)
+	current_include_relpath = PathPath(file)
+	dofile(file)
+end
+
+Include("../../framework.bam")
+
 ---- initialize -----------------------
-framework 		= Import("../../framework.bam")
-debug_conf 		= framework.CreateDebugConf()
-release_conf 	= framework.CreateReleaseConf()
-final_conf		= framework.CreateFinalConf()
+debug_conf 		= CreateDebugConf()
+release_conf 	= CreateReleaseConf()
 
 ---- functions ------------------------
 function Build(conf)
-	framework.Build(conf, {"base", "math", "input", "audio", "graphics", "zlib", "glew", "glfw", "pnglite", "portaudio"})
+	BuildFramework(conf, {"base", "math", "input", "audio", "graphics", "zlib", "glew", "glfw", "pnglite", "portaudio"})
 
 	srcfiles = Collect("*.cpp")
 	objfiles = Compile(conf, srcfiles)
@@ -20,5 +27,5 @@ end
 
 ---- build ----------------------------
 Build(debug_conf)
-Build(release_conf)
-DefaultTarget(Build(final_conf))
+DefaultTarget(Build(release_conf))
+

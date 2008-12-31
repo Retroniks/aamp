@@ -80,7 +80,7 @@ namespace NFramework
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDownFlag(bool DownFlag)		{ m_DownFlag = DownFlag; }
 
-			TSignal1<CButtonEvent&> ClickSignal;
+			TSignal1<CButtonEvent> ClickSignal;
 
 		protected:
 			void			CreateLook();

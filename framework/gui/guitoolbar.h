@@ -9,6 +9,7 @@
 
 #include <framework/base/array.h>
 #include "guielement.h"
+#include "guiskin.h"
 
 namespace NFramework
 {

@@ -537,6 +537,8 @@
 		<Unit filename="../../graphics/camera.h" />
 		<Unit filename="../../graphics/framebuffer.cpp" />
 		<Unit filename="../../graphics/framebuffer.h" />
+		<Unit filename="../../graphics/frustum.cpp" />
+		<Unit filename="../../graphics/frustum.h" />
 		<Unit filename="../../graphics/graphicsdevice.cpp" />
 		<Unit filename="../../graphics/graphicsdevice.h" />
 		<Unit filename="../../graphics/image.cpp" />
@@ -596,8 +598,6 @@
 		<Unit filename="../../math/aabb.h" />
 		<Unit filename="../../math/convexpolygon.cpp" />
 		<Unit filename="../../math/convexpolygon.h" />
-		<Unit filename="../../math/frustum.cpp" />
-		<Unit filename="../../math/frustum.h" />
 		<Unit filename="../../math/intersect.cpp" />
 		<Unit filename="../../math/intersect.h" />
 		<Unit filename="../../math/linesegment.cpp" />

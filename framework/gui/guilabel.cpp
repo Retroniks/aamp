@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/classfactory.h>
+#include "guirenderadapter.h"
 #include "guilabel.h"
 
 using namespace NFramework;

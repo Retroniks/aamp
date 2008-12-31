@@ -4,9 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/graphics/graphicsdevice.h>
-#include "mat4.h"
-#include "aabb.h"
+#include <framework/math/mat4.h>
+#include <framework/math/aabb.h>
+#include "graphicsdevice.h"
 #include "frustum.h"
 
 using namespace NFramework;

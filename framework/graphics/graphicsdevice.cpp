@@ -9,6 +9,7 @@
 
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
+#include <framework/math/mat4.h>
 #include "graphicsdevice.h"
 #include "framebuffer.h"
 #include "shader.h"
@@ -45,14 +46,14 @@ namespace
 	CContext g_Context;
 }
 
-void NGraphics::OnContextResize(int w, int h)
+void NFramework::NGraphics::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
 	g_Context.m_Height = h;
 	g_Context.ResizeSignal(g_Context);
 }
 
-int NGraphics::OnContextDestroy()
+int NFramework::NGraphics::OnContextDestroy()
 {
 	g_Context.m_Alive = false;
 	return 0;

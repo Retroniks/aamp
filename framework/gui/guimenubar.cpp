@@ -6,6 +6,7 @@
 
 #include <framework/base/classfactory.h>
 #include <framework/base/basicfunctors.h>
+#include "guirenderadapter.h"
 #include "guimenubar.h"
 
 using namespace NFramework;
@@ -28,7 +29,8 @@ NFramework::NGui::CMenuBar::CMenuBar()
 // ----------------------------------------------------------------
 NFramework::NGui::CMenuBar::~CMenuBar()
 {
-	m_Menus.ApplyFunctor(TDeleteFunctor<CMenu*>());
+	TDeleteFunctor<CMenu*> DeleteFunctor;
+	m_Menus.ApplyFunctor(DeleteFunctor);
 }
 
 // ----------------------------------------------------------------

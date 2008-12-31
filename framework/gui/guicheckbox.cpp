@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/classfactory.h>
+#include "guirenderadapter.h"
 #include "guicheckbox.h"
 
 using namespace NFramework;

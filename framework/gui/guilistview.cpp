@@ -6,6 +6,7 @@
 
 #include <framework/base/classfactory.h>
 #include <framework/base/string.h>
+#include "guirenderadapter.h"
 #include "guiscrollbar.h"
 #include "guilistview.h"
 #include "guiskin.h"

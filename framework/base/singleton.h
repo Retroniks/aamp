@@ -7,11 +7,8 @@
 #ifndef FRAMEWORK_INSTANCE
 #define FRAMEWORK_INSTANCE
 
-#define MACRO_INIT_INSTANCE_PTR template <typename T> T* NFramework::TSingletonPtr<T>::ms_pInstance = 0
-
 namespace NFramework
 {
-
 	//
 	// TSingleton
 	//
@@ -37,6 +34,7 @@ namespace NFramework
 		static T* ms_pInstance;
 	};
 
+	template <typename T> T* NFramework::TSingletonPtr<T>::ms_pInstance = 0;
 }
 
 #endif

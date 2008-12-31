@@ -22,8 +22,21 @@ NFramework::CFilePath::CFilePath(const CString &Path)
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
 	}
+}
 
-	//m_Path.Replace("./", "");
+// ----------------------------------------------------------------
+// Name:		CFilePath
+// Description: None
+// ----------------------------------------------------------------
+NFramework::CFilePath::CFilePath(const char *pPath)
+{
+	m_Path = pPath;
+
+	for (int i = 0; i < m_Path.GetLength(); i++)
+	{
+		if (m_Path[i] == '\\')
+			m_Path[i] = '/';
+	}
 }
 
 // ----------------------------------------------------------------

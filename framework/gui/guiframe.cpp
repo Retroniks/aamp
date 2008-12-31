@@ -6,6 +6,7 @@
 
 #include <framework/base/scoped_ptr.h>
 #include <framework/base/classfactory.h>
+#include "guielementcontainer.h"
 #include "guibutton.h"
 #include "guiframe.h"
 
@@ -20,7 +21,7 @@ REGISTER_CLASS(CFrame);
 // ----------------------------------------------------------------
 CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CDefaultFrameLook> Look = 0x0;
+	static TScopedPtr<CDefaultFrameLook> Look;
 
 	if (!Look)
 	{
@@ -56,7 +57,7 @@ void CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 // ----------------------------------------------------------------
 CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFoldFrameLook> Look = 0x0;
+	static TScopedPtr<CFoldFrameLook> Look;
 
 	if (!Look)
 	{
@@ -121,7 +122,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 	{
 		CString Title;
 		TSharedPtr<CButton> Button(new CButton);
-		TFunctor1<CButtonEvent&> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent&>(this, &CFrame::OnClickTabButton);
+		TFunctor1<CButtonEvent> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent>(this, &CFrame::OnClickTabButton);
 
 		p.GetValue("Title", Title);
 		p.GetValue("FoldedHeight", m_FoldedHeight);
@@ -150,7 +151,7 @@ void CFrame::AddTab(const CString &Text)
 
 	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunctor1<CButtonEvent&> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent&>(this, &CFrame::OnClickTabButton);
+	TFunctor1<CButtonEvent> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent>(this, &CFrame::OnClickTabButton);
 
 	Button->SetType(CButton::TYPE_TAB);
 
@@ -216,7 +217,7 @@ void CFrame::SetActiveTab(int TabIndex)
 // Name:		OnClickTabButton
 // Description: None
 // ----------------------------------------------------------------
-void CFrame::OnClickTabButton(CButtonEvent &Event)
+void CFrame::OnClickTabButton(CButtonEvent Event)
 {
 	if (m_Type == TYPE_TAB)
 	{

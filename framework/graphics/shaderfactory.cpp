@@ -6,10 +6,13 @@
 
 #include <glew/glew.h>
 
+#include <framework/base/log.h>
 #include <framework/base/hash.h>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
+#include <framework/base/streamutil.h>
 #include <framework/base/basicfunctors.h>
+#include <framework/graphics/graphicsdevice.h>
 #include "shaderfactory.h"
 #include "shader.h"
 

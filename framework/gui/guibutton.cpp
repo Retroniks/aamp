@@ -20,7 +20,7 @@ REGISTER_CLASS(CButton);
 // ----------------------------------------------------------------
 CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look = 0x0;
+	static TScopedPtr<CStandardButtonLook> Look;
 
 	if (!Look)
 	{
@@ -62,7 +62,7 @@ void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 // ----------------------------------------------------------------
 CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look = 0x0;
+	static TScopedPtr<CStandardButtonLook> Look;
 
 	if (!Look)
 	{
@@ -92,7 +92,7 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 // ----------------------------------------------------------------
 CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look = 0x0;
+	static TScopedPtr<CStandardButtonLook> Look;
 
 	if (!Look)
 	{

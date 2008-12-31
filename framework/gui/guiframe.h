@@ -81,7 +81,7 @@ namespace NFramework
 
 		private:
 			void			CreateLook();
-			void 			OnClickTabButton(CButtonEvent &);
+			void 			OnClickTabButton(CButtonEvent);
 
 		private:
 			int				m_TabSize;

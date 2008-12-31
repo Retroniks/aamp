@@ -273,14 +273,20 @@ bool CSkin::Load(CInputStream &Stream)
 	Container.GetValue("SelectionColor", m_SelectionColor);
 
 	// Create icons
-	m_Icons = CResourceFactory::Create<CTexture>(CBufferedFileReader(IconsFilename));
-	m_Icons->SetWrap(CTexture::WRAP_REPEAT);
-	m_Icons->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	{
+		CBufferedFileReader Stream(IconsFilename);
+		m_Icons = CResourceFactory::Create<CTexture>(Stream);
+		m_Icons->SetWrap(CTexture::WRAP_REPEAT);
+		m_Icons->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	}
 
 	// Create skin texture
-	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
-	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
-	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	{
+		CBufferedFileReader Stream(TextureFilename);
+		m_Texture = CResourceFactory::Create<CTexture>(Stream);
+		m_Texture->SetWrap(CTexture::WRAP_REPEAT);
+		m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	}
 
 	// Create fonts
 	{

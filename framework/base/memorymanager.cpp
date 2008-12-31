@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <cstdlib>
 #include "memorymanager.h"
 #include "system.h"
 #include "libc.h"

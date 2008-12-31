@@ -68,6 +68,8 @@ namespace NFramework
 	template <typename T>
 	class TResourceCollection
 	{
+		typedef TMap< int, TWeakPtr<T> > ContainerType;	
+
 	public:
 		static void Clear();
 		static void Add(int Hash, const TWeakPtr<T> &);
@@ -76,7 +78,7 @@ namespace NFramework
 		static TSharedPtr<T> Get(const CString &Filename);
 
 	private:
-		static TMap< int, TWeakPtr<T> > ms_Resources;
+		static ContainerType ms_Resources;
 	};
 
 	// ----------------------------------------------------------------
@@ -180,10 +182,9 @@ namespace NFramework
 	{
 		return Get(GetHash(Filename));
 	}
+	
+	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
 }
-
-#define DEFINE_RESOURCE_CLASS(Class) \
-	template <> TMap< int, TWeakPtr<Class> > TResourceCollection<Class>::ms_Resources
 
 #define DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
 	public: \

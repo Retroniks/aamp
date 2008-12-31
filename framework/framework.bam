@@ -1,57 +1,27 @@
----- settings -------------------------
-local enable_batching = true
+CheckVersion("0.2")
 
----- local funcions -------------------
-local function concat_table(a, b)
+local path = Path(PathPath(_bam_modulefilename)) .. "/"
+
+---- helper funcions -------------------
+function concat_table(a, b)
 	local c = a
-	for i in b do table.insert(c, b[i])	end
+	for i,v in ipairs(b) do
+		table.insert(c, v)
+	end
 	return c
 end
 
-local function CreateSubproject(src, defines, libs)
-	return { src, defines, libs }
+local function CreateSubproject(src, defines, libs, batchable)
+	return { src, defines, libs, batchable }
 end
 
-local function Batch(batch_file, input, nonbatch_input)
-	if enable_batching == false then
-		return input
+local function glfw_platform()
+	if family == "windows" then
+		return "win32"
+	else
+		return "x11"
 	end
-
-	local batch_file = Path(batch_file)
-	local batch = ""
-	local old_batch = ""
-
-	for i in input do
-		batch = batch .. "#include <" .. input[i] .. ">\n"
-	end
-
-	local file = io.open(batch_file, "r")
-	if file then
-		file:close()
-		for line in io.lines(batch_file) do
-			old_batch = old_batch .. line .. "\n"
-		end
-	end
-
-	if batch ~= old_batch then
-		local file = io.open(batch_file, "w")
-		file:write(batch)
-		file:close()
-	end
-
-	return { batch_file, nonbatch_input }
 end
-
----- initialize -----------------------
-local glfw_platform = "x11"
-local libpaths		= { }
-local includepaths 	= {	Path(".."),
-						Path("external/"),
-						Path("external/glfw/lib"),
-						Path("external/glfw/lib/" .. glfw_platform),
-						Path("external/portaudio"),
-						Path("external/portaudio/common"),
-						Path("external/portaudio/os/unix") }
 
 local function opengl_libs()
 	if family == "windows" then
@@ -61,46 +31,107 @@ local function opengl_libs()
 	end
 end
 
+---- initialize -----------------------
+local files_per_batch = 1
+local libpaths		= { }
+local includepaths 	= {	path .. "..",
+						path .. "external/glfw/lib",
+						path .. "external/",
+						path .. "external/glfw/lib/" .. glfw_platform(),
+						path .. "external/portaudio",
+						path .. "external/portaudio/common",
+						path .. "external/portaudio/os/unix" }
+
 local subprojects = {}
-subprojects["base"		] = CreateSubproject( Batch("batch/base_batch.cpp", Collect("base/*.cpp"), Collect("base/unix/*.cpp"), Collect("base/windows/*.cpp")), {}, {} )
-subprojects["math"		] = CreateSubproject( Batch("batch/math_batch.cpp", Collect("math/*.cpp")), {}, {} )
-subprojects["input"		] = CreateSubproject( Batch("batch/input_batch.cpp", Collect("input/*.cpp")), {}, {} )
-subprojects["audio"		] = CreateSubproject( Batch("batch/audio_batch.cpp", Collect("audio/*.cpp", "audio/mixer/*.cpp", "audio/mixer/effects/*.cpp", "audio/sample/*.cpp", "audio/module/*.cpp")), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {} )
-subprojects["gui"		] = CreateSubproject( Batch("batch/gui_batch.cpp", Collect("gui/*.cpp")), {}, {} )
-subprojects["graphics"	] = CreateSubproject( Batch("batch/graphics_batch.cpp", Collect("graphics/*.cpp")), {}, {} )
-subprojects["zlib"		] = CreateSubproject( Collect("external/zlib/*.c"), {}, {} )
-subprojects["glew"		] = CreateSubproject( Collect("external/glew/*.c"), {}, {} )
-subprojects["glfw"		] = CreateSubproject( Collect("external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs())
-subprojects["pnglite"	] = CreateSubproject( Collect("external/pnglite/*.c"), {}, {} )
-subprojects["portaudio"	] = CreateSubproject( Collect("external/portaudio/*.c"), {}, {"asound"} )
+subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
+subprojects["math"		] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
+subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
+subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
+subprojects["gui"		] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
+subprojects["graphics"	] = CreateSubproject( CollectRecursive(path .. "graphics/*.cpp"), {}, {}, true )
+subprojects["zlib"		] = CreateSubproject( Collect(path .. "external/zlib/*.c"), {}, {}, false )
+subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), {}, {}, false )
+subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
+subprojects["pnglite"	] = CreateSubproject( Collect(path .. "external/pnglite/*.c"), {}, {}, false )
+subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, {"asound"}, false )
 
 ---- global functions -----------------
-function Build(conf, projects)
-	local source = {}
-
-	for i in projects do
-		local subproj = subprojects[projects[i]]
-		local source = concat_table(source, subproj[1])
-		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
-		conf.linker.libs = concat_table(conf.linker.libs, subproj[3])
+function Batch(input, batch_filename)
+	if files_per_batch <= 1 then
+		return input
 	end
 
+	local batch_index = 0
+	local batch_files = {}
+
+	while #input > 0 do
+		local batch = ""
+		local old_batch = ""
+		local batch_file = batch_filename .. "_" .. batch_index .. ".cpp"
+
+		local files_in_batch = 0
+
+		while files_in_batch < files_per_batch and #input > 0 do
+			batch = batch .. "#include <" .. input[1] .. ">\n"
+			table.remove(input, 1)
+			files_in_batch = files_in_batch + 1
+		end
+
+		local file = io.open(batch_file, "r")
+		if file then
+			file:close()
+			for line in io.lines(batch_file) do
+				old_batch = old_batch .. line .. "\n"
+			end
+		end	
+
+		if batch ~= old_batch then
+			local file = io.open(batch_file, "w")
+			file:write(batch)
+			file:close()
+		end
+		
+		batch_index = batch_index + 1
+		table.insert(batch_files, batch_file)
+	end
+
+	return batch_files
+end
+
+function BuildFramework(conf, projects)
+	local source = {}
+	local batchable_source = {}
+
+	for i,v in ipairs(projects) do
+		local subproj = subprojects[v]
+
+		if subproj[4] then
+			batchable_source = concat_table(batchable_source, subproj[1])
+		else
+			source = concat_table(source, subproj[1])
+		end
+
+		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
+		conf.link.libs = concat_table(conf.link.libs, subproj[3])	end
+
+	source = concat_table(source, Batch(batchable_source, "build/framework_batch"))
+
 	-- add include paths
-	for k,v in includepaths do
-		conf.cc.includes:add(v)
+	for i,v in ipairs(includepaths) do
+		conf.cc.includes:Add(v)
 	end
 
 	-- add lib paths
-	for k,v in libpaths do
-		conf.linker.libpath:add(v)
+	for i,v in ipairs(libpaths) do
+		conf.link.libpath:Add(v)
 	end
 
 	local objfiles = Compile(conf, source)
 	local libfile  = StaticLibrary(conf, "framework", objfiles)
 
 	-- add library dependencies
-	--conf.linker.libs:add(libfile)
-	conf.linker.extrafiles:add(libfile)
+	--conf.link.libs:Add(libfile)
+	conf.link.extrafiles:Add(libfile)
 end
 
 function CreateBasicConf()
@@ -130,19 +161,17 @@ function CreateBasicConf()
 
 	-- compiler specific flags
 	if compile_c == compile_c_cl then
-		conf.cc.flags = "/W2"
-	else
-		conf.cc.flags = ""
+		conf.cc.flags:Add("/W2")
 	end
 
-	conf.cc.defines:add(endian_define)
-	conf.cc.defines:add(compiler_define)
-	conf.cc.defines:add(platform_define)
+	conf.cc.defines:Add(endian_define)
+	conf.cc.defines:Add(compiler_define)
+	conf.cc.defines:Add(platform_define)
 
 	if compile_c == compile_c_cl then
-		conf.linker.libs:add("ole32.lib")
-		conf.linker.libs:add("gdi32.lib")
-		conf.linker.libs:add("user32.lib")
+		conf.link.libs:Add("ole32.lib")
+		conf.link.libs:Add("gdi32.lib")
+		conf.link.libs:Add("user32.lib")
 	end
 
 	return conf
@@ -154,7 +183,7 @@ function CreateDebugConf()
 	debug_conf.config_ext = "_d"
 	debug_conf.debug = 1
 	debug_conf.cc.optimize = 0
-	debug_conf.cc.defines:add("CONF_DEBUG")
+	debug_conf.cc.defines:Add("CONF_DEBUG")
 
 	return debug_conf
 end
@@ -165,7 +194,7 @@ function CreateReleaseConf()
 	release_conf.config_ext = ""
 	release_conf.debug = 0
 	release_conf.cc.optimize = 1
-	release_conf.cc.defines:add("CONF_RELEASE")
+	release_conf.cc.defines:Add("CONF_RELEASE")
 
 	return release_conf
 end

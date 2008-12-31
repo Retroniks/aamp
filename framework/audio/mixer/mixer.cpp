@@ -62,23 +62,15 @@ inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile in
 	int32 iSample = int32(Position >> FracBits);
 	int32 Weight = int32(Position & FracMask);
 
-	if (Weight)
-	{
-		int32 Data0, Data1;
+	int32 Data0, Data1;
 
-		Data0 = pData[0][iSample];
-		Data1 = pData[0][iSample + 1];
-		rOutputL = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
+	Data0 = pData[0][iSample];
+	Data1 = pData[0][iSample + 1];
+	rOutputL = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 
-		Data0 = pData[1][iSample];
-		Data1 = pData[1][iSample + 1];
-		rOutputR = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
-	}
-	else
-	{
-		rOutputL = pData[0][iSample];
-		rOutputR = pData[1][iSample];
-	}
+	Data0 = pData[1][iSample];
+	Data1 = pData[1][iSample + 1];
+	rOutputR = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 #else
 	int32 iSample = Position >> FracBits;
 	rOutputL = pData[0][iSample];
@@ -187,7 +179,7 @@ CVoice::CVoice()
 // ----------------------------------------------------------------
 CVoice::~CVoice()
 {
-#ifdef ENABLE_DSP_EFFECTS	
+#ifdef ENABLE_DSP_EFFECTS
 	SafeDelete(m_pEffect);
 #endif
 }

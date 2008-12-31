@@ -17,8 +17,6 @@
 using namespace NFramework;
 using namespace NGraphics;
 
-DEFINE_RESOURCE_CLASS(CTexture);
-
 // ----------------------------------------------------------------
 // Name:		None
 // Description: None

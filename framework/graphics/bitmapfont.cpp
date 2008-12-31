@@ -31,7 +31,7 @@ CBitmapFont::CBitmapFont()
 // ----------------------------------------------------------------
 CBitmapFont::~CBitmapFont()
 {
-//	Clear();
+	Clear();
 }
 
 // ----------------------------------------------------------------
@@ -44,19 +44,24 @@ bool CBitmapFont::Load(const CString &Filename)
 
 	CPropertyFile pf;
 	CPropertyContainer pc;
+	CBufferedFileReader Stream(Filename);
 
-	if (!pf.ReadText(CBufferedFileReader(Filename), pc))
+	if (!pf.ReadText(Stream, pc))
 		return false;
 
 	CString TextureFilename;
 
+	// Read properties
 	pc.GetValue("Texture", TextureFilename);
 	pc.GetValue("Width", m_CharWidth);
 	pc.GetValue("Height", m_CharHeight);
 	pc.GetValue("Spacing", m_Spacing);
 	pc.GetValue("Offset", m_Offset);
 
-	m_Texture = CResourceFactory::Create<CTexture>(CBufferedFileReader(TextureFilename));
+	// Read texture
+	CBufferedFileReader TextureStream(TextureFilename);
+
+	m_Texture = CResourceFactory::Create<CTexture>(TextureStream);
 	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
 	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
 

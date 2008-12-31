@@ -52,7 +52,7 @@ namespace NFramework
 			void			SetEmbeddedMode(bool b)			{ m_EmbeddedMode = b; }
 			const CString&	GetText()				const	{ return m_Text; }
 
-			TSignal1<CTypeEvent&> TypeSignal;
+			TSignal1<CTypeEvent> TypeSignal;
 
 		private:
 			bool			m_MultiLine;

@@ -85,7 +85,8 @@ namespace NFramework
 			TSharedPtr<CScrollBar>			GetScrollBar();
 
 			void							OnSelect(const CListViewItemSPtr &);
-			TSignal1<CSelectEvent&>			SelectSignal;
+
+			TSignal1<CSelectEvent>			SelectSignal;
 
 		private:
 			bool							OnMouseDown(const NInputKit::CMouseController &, int);

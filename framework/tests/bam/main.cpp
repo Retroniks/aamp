@@ -1,4 +1,11 @@
-//#include <map>
+
+int main()
+{
+	return 0;
+}
+
+#ifdef APA
+#include <map>
 //#include <vector>
 #include <cstdio>
 //#include <cstdlib>
@@ -263,4 +270,5 @@ int main()
 
 	pf.ReadText(in_file, pc);
 	pf.WriteText(out_file, pc);
-}
+}#endif
+
