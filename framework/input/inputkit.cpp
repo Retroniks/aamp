@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
 #include <framework/base/set.h>
 #include <framework/base/libc.h>

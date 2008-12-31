@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
 #include <pnglite/pnglite.h>
 #include <framework/base/system.h>

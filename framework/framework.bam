@@ -25,22 +25,32 @@ end
 
 local function opengl_libs()
 	if family == "windows" then
-		return {"opengl32.lib", "glu32.lib"}
+		return {"opengl32", "glu32"}
 	else
 		return {"GL", "GLU"}
 	end
 end
 
+local function portaudio_libs()
+	if family == "linux" then
+		return {"asound"}
+	else
+		return { }
+	end
+end
+
 ---- initialize -----------------------
-local files_per_batch = 1
-local libpaths		= { }
-local includepaths 	= {	path .. "..",
-						path .. "external/glfw/lib",
-						path .. "external/",
-						path .. "external/glfw/lib/" .. glfw_platform(),
-						path .. "external/portaudio",
-						path .. "external/portaudio/common",
-						path .. "external/portaudio/os/unix" }
+files_per_batch			= 10
+batch_exception			= "platform_windows.cpp"
+
+local libpaths			= { }
+local includepaths 		= {	path .. "..",
+							path .. "external/glfw/lib",
+							path .. "external/",
+							path .. "external/glfw/lib/" .. glfw_platform(),
+							path .. "external/portaudio",
+							path .. "external/portaudio/common",
+							path .. "external/portaudio/os/unix" }
 
 local subprojects = {}
 subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
@@ -53,7 +63,7 @@ subprojects["zlib"		] = CreateSubproject( Collect(path .. "external/zlib/*.c"), 
 subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
 subprojects["pnglite"	] = CreateSubproject( Collect(path .. "external/pnglite/*.c"), {}, {}, false )
-subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, {"asound"}, false )
+subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, portaudio_libs(), false )
 
 ---- global functions -----------------
 function Batch(input, batch_filename)
@@ -68,7 +78,6 @@ function Batch(input, batch_filename)
 		local batch = ""
 		local old_batch = ""
 		local batch_file = batch_filename .. "_" .. batch_index .. ".cpp"
-
 		local files_in_batch = 0
 
 		while files_in_batch < files_per_batch and #input > 0 do
@@ -106,7 +115,13 @@ function BuildFramework(conf, projects)
 		local subproj = subprojects[v]
 
 		if subproj[4] then
-			batchable_source = concat_table(batchable_source, subproj[1])
+			for i,v in ipairs(subproj[1]) do
+				if string.find(v, batch_exception) == nil then
+					table.insert(batchable_source, v)
+				else
+					table.insert(source, v)
+				end
+			end
 		else
 			source = concat_table(source, subproj[1])
 		end
@@ -114,7 +129,7 @@ function BuildFramework(conf, projects)
 		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
 		conf.link.libs = concat_table(conf.link.libs, subproj[3])	end
 
-	source = concat_table(source, Batch(batchable_source, "build/framework_batch"))
+	source = concat_table(source, Batch(batchable_source, path .. "batch/framework_batch"))
 
 	-- add include paths
 	for i,v in ipairs(includepaths) do
@@ -130,7 +145,7 @@ function BuildFramework(conf, projects)
 	local libfile  = StaticLibrary(conf, "framework", objfiles)
 
 	-- add library dependencies
-	--conf.link.libs:Add(libfile)
+	conf.link.libs:Add("framework" .. conf.config_ext)
 	conf.link.extrafiles:Add(libfile)
 end
 
@@ -147,7 +162,7 @@ function CreateBasicConf()
 		endian_define = "CPU_LITTLE_ENDIAN"
 	end
 
-	if compile_c == compile_c_cl then
+	if family == "windows" then
 		compiler_define = "COMPILER_CL"
 	else
 		compiler_define = "COMPILER_GCC"
@@ -160,7 +175,7 @@ function CreateBasicConf()
 	end
 
 	-- compiler specific flags
-	if compile_c == compile_c_cl then
+	if family == "windows" then
 		conf.cc.flags:Add("/W2")
 	end
 
@@ -168,10 +183,10 @@ function CreateBasicConf()
 	conf.cc.defines:Add(compiler_define)
 	conf.cc.defines:Add(platform_define)
 
-	if compile_c == compile_c_cl then
-		conf.link.libs:Add("ole32.lib")
-		conf.link.libs:Add("gdi32.lib")
-		conf.link.libs:Add("user32.lib")
+	if family == "windows" then
+		conf.link.libs:Add("ole32")
+		conf.link.libs:Add("gdi32")
+		conf.link.libs:Add("user32")
 	end
 
 	return conf

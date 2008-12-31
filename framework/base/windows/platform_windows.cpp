@@ -7,6 +7,7 @@
 
 #ifdef PLATFORM_WINDOWS
 
+#include <cstdio>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
@@ -99,6 +100,7 @@ bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
 // ----------------------------------------------------------------
 void NFramework::DebugOutput(const char *pStr)
 {
+	printf(pStr);
 	OutputDebugStringA(pStr);
 }
 

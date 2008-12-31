@@ -5,14 +5,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
 
 #include <framework/base/system.h>
 #include <framework/base/memorymanager.h>
 
 using namespace NFramework;
-
-#pragma init_seg(lib)
 
 struct SGlobalInitializer
 {
@@ -31,4 +30,11 @@ struct SGlobalInitializer
 		glfwCloseWindow();
 		glfwTerminate();
 	}
-} GlobalInitializer __attribute__ ((init_priority (101)));
+};
+
+#ifdef COMPILER_CL
+	#pragma init_seg(lib)
+	SGlobalInitializer GlobalInitializer;
+#else
+	SGlobalInitializer GlobalInitializer __attribute__ ((init_priority (101)));
+#endif
