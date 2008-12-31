@@ -1,11 +1,12 @@
+Import(Path(_bam_path .. "/../../framework.bam"))
+
 ---- initialize -----------------------
-framework 		= Import("../../framework.bam")
-debug_conf 		= framework.CreateDebugConf()
-release_conf 	= framework.CreateReleaseConf()
+local debug_conf 	= CreateDebugConf()
+local release_conf 	= CreateReleaseConf()
 
 ---- functions ------------------------
 function Build(conf)
-	framework.Build(conf, {"base", "math", "audio", "glfw", "portaudio"})
+	BuildFramework(conf, {"base", "math", "audio", "glfw", "portaudio"})
 
 	srcfiles = Collect("*.cpp")
 	objfiles = Compile(conf, srcfiles)
