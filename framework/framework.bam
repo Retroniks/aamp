@@ -137,7 +137,7 @@ function BuildFramework(conf, projects)
 	local libfile  = StaticLibrary(conf, "libframework", objfiles)
 
 	-- add library dependencies
-	conf.link.libs:Add("framework" .. conf.config_ext)
+	conf.link.libs:Add("libframework" .. conf.config_ext)
 	conf.link.extrafiles:Add(libfile)
 end
 
