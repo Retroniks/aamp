@@ -35,9 +35,13 @@ NFramework::CPropertyFile::~CPropertyFile()
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CPropertyFile::ReportError(const CString &Msg)
+void CPropertyFile::ReportError(CInputStream &rStream, const CString &Msg)
 {
-	CLog::Write((CString().Format("Error (%i) : ", m_CurrentLine + 1) + Msg + "\n").GetPointer());
+	CString ErrorString;
+	
+	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
+
+	CLog::Write(ErrorString);
 }
 
 // ----------------------------------------------------------------

@@ -47,7 +47,7 @@ namespace NFramework
 
 	private:
 		void ClearErrorLog();
-		void ReportError(const CString &);
+		void ReportError(CInputStream &, const CString &);
 		void WriteNewLine(COutputStream &);
 
 		EToken GetToken(CInputStream &, CString &rString);
@@ -88,7 +88,7 @@ namespace NFramework
 			{
 				CString Error;
 				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPointer(), ExpectedTokens, Token);
-				ReportError(Error);
+				ReportError(rStream, Error);
 				return false;
 			}
 
@@ -116,7 +116,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("unknown type '%s' used", TokenString.GetPointer());
-						ReportError(Error);
+						ReportError(rStream, Error);
 						return false;
 					}
 					break;
@@ -133,7 +133,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("property value '%s' is not nice", TokenString.GetPointer());
-						ReportError(Error);
+						ReportError(rStream, Error);
 					}
 
 					break;
@@ -164,7 +164,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("too many '}'?", TokenString.GetPointer());
-						ReportError(Error);
+						ReportError(rStream, Error);
 						return false;
 					}
 
@@ -187,7 +187,7 @@ namespace NFramework
 
 		if (ContainerStack.GetSize() > 1)
 		{
-			ReportError("unexpected end of file. missing '}'?");
+			ReportError(rStream, "unexpected end of file. missing '}'?");
 			return false;
 		}
 
