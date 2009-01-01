@@ -73,10 +73,23 @@ bool NAudioKit::StartStream(int SampleRate, int NumChannels)
 	}
 
 	const PaHostApiInfo *pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
-	const PaStreamInfo* pInfo = Pa_GetStreamInfo(g_pStream);
+	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(g_pStream);
+	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
 	CLog::Write("OK\n");
-	CLog::Write("  %s, %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, SampleRate, NumChannels == 1 ? "Mono" : "Stereo", int(1000*pInfo->outputLatency));
+	CLog::Write("  %s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, NumChannels == 1 ? "Mono" : "Stereo", int(1000*pStreamInfo->outputLatency));
+
+#ifdef CONF_DEBUG
+	CLog::Write("  Devices: ");
+
+	for (int i = 0; i < Pa_GetDeviceCount(); i++)
+	{
+		const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(i);
+		CLog::Write("%s, ", pDeviceInfo->name);
+	}
+
+	CLog::Write("\n");
+#endif
 
 	// Initialize Mixer
 	g_Mixer.Initialize(g_StreamFormat.m_SampleRate, g_StreamFormat.m_NumChannels);

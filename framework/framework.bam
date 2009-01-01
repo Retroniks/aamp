@@ -3,14 +3,6 @@ CheckVersion("0.2")
 local path = Path(PathPath(_bam_modulefilename)) .. "/"
 
 ---- helper funcions -------------------
-function concat_table(a, b)
-	local c = a
-	for i,v in ipairs(b) do
-		table.insert(c, v)
-	end
-	return c
-end
-
 local function CreateSubproject(src, defines, libs, batchable)
 	return { src, defines, libs, batchable }
 end
@@ -32,7 +24,7 @@ local function opengl_libs()
 end
 
 local function portaudio_libs()
-	if family == "linux" then
+	if platform == "linux" then
 		return {"asound"}
 	else
 		return { }
@@ -43,7 +35,7 @@ end
 files_per_batch			= 10
 batch_exception			= "platform_windows.cpp"
 
-local libpaths			= { }
+local libpaths			= { _bam_path }
 local includepaths 		= {	path .. "..",
 							path .. "external/glfw/lib",
 							path .. "external/",
@@ -108,8 +100,8 @@ function Batch(input, batch_filename)
 end
 
 function BuildFramework(conf, projects)
-	local source = {}
-	local batchable_source = {}
+	local source = NewTable()
+	local batchable_source = NewTable()
 
 	for i,v in ipairs(projects) do
 		local subproj = subprojects[v]
@@ -123,13 +115,13 @@ function BuildFramework(conf, projects)
 				end
 			end
 		else
-			source = concat_table(source, subproj[1])
+			source:Merge(subproj[1])
 		end
 
-		conf.cc.defines = concat_table(conf.cc.defines, subproj[2])
-		conf.link.libs = concat_table(conf.link.libs, subproj[3])	end
+		conf.cc.defines:Merge(subproj[2])
+		conf.link.libs:Merge(subproj[3])	end
 
-	source = concat_table(source, Batch(batchable_source, path .. "batch/framework_batch"))
+	source:Merge( Batch(batchable_source, path .. "batch/framework_batch") )
 
 	-- add include paths
 	for i,v in ipairs(includepaths) do
@@ -142,7 +134,7 @@ function BuildFramework(conf, projects)
 	end
 
 	local objfiles = Compile(conf, source)
-	local libfile  = StaticLibrary(conf, "framework", objfiles)
+	local libfile  = StaticLibrary(conf, "libframework", objfiles)
 
 	-- add library dependencies
 	conf.link.libs:Add("framework" .. conf.config_ext)
