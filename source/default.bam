@@ -1,4 +1,6 @@
-Import(Path(_bam_path .. "/../../framework.bam"))
+local path = _bam_path .. "/"
+
+Import(Path(path .. "../../framework.bam"))
 
 ---- initialize -----------------------
 local debug_conf 	= CreateDebugConf()
@@ -8,7 +10,7 @@ local release_conf 	= CreateReleaseConf()
 function Build(conf)
 	BuildFramework(conf, {"base", "math", "audio", "glfw", "portaudio"})
 
-	srcfiles = Collect("*.cpp")
+	srcfiles = Collect(path .. "*.cpp")
 	objfiles = Compile(conf, srcfiles)
 	exefile  = Link(conf, "aamp", objfiles)
 
