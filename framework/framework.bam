@@ -34,6 +34,7 @@ end
 ---- initialize -----------------------
 files_per_batch			= 10
 batch_exception			= "platform_windows.cpp"
+build_path				= ""
 
 local libpaths			= { _bam_path }
 local includepaths 		= {	path .. "..",
@@ -69,7 +70,7 @@ function Batch(input, batch_filename)
 	while #input > 0 do
 		local batch = ""
 		local old_batch = ""
-		local batch_file = batch_filename .. "_" .. batch_index .. ".cpp"
+		local batch_file = build_path .. batch_filename .. "_" .. batch_index .. ".cpp"
 		local files_in_batch = 0
 
 		while files_in_batch < files_per_batch and #input > 0 do
@@ -121,7 +122,7 @@ function BuildFramework(conf, projects)
 		conf.cc.defines:Merge(subproj[2])
 		conf.link.libs:Merge(subproj[3])	end
 
-	source:Merge( Batch(batchable_source, path .. "batch/framework_batch") )
+	source:Merge( Batch(batchable_source, "framework_batch") )
 
 	-- add include paths
 	for i,v in ipairs(includepaths) do
@@ -137,8 +138,11 @@ function BuildFramework(conf, projects)
 	local libfile  = StaticLibrary(conf, "libframework", objfiles)
 
 	-- add library dependencies
-	conf.link.libs:Add("libframework" .. conf.config_ext)
 	conf.link.extrafiles:Add(libfile)
+
+	if family == "windows" then
+		conf.link.libs:Add("libframework" .. conf.config_ext)
+	end
 end
 
 function CreateBasicConf()

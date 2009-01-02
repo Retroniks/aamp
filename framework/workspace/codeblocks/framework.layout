@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <CodeBlocks_layout_file>
 	<ActiveTarget name="Debug" />
-	<File name="../../audio/audiokit.cpp" open="1" top="0" tabpos="1">
-		<Cursor position="1114" topLine="21" />
+	<File name="../../audio/audiokit.cpp" open="1" top="1" tabpos="1">
+		<Cursor position="970" topLine="23" />
 	</File>
 	<File name="../../audio/audiokit.h" open="1" top="0" tabpos="2">
-		<Cursor position="317" topLine="11" />
+		<Cursor position="609" topLine="9" />
 	</File>
 	<File name="../../base/base.h" open="1" top="0" tabpos="3">
 		<Cursor position="1096" topLine="38" />
