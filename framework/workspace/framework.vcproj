@@ -241,6 +241,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\propertyblock.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\base\propertyblock.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\propertycontainer.cpp"
 				>
 			</File>

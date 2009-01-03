@@ -94,6 +94,8 @@ void CFoldFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 void CFrame::Initialize()
 {
 	m_Type = TYPE_TAB;
+	m_ActiveTab = 0;
+
 	CreateLook();
 }
 
@@ -211,6 +213,7 @@ void CFrame::SetActiveTab(int TabIndex)
 
 	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE);
 	m_Buttons[TabIndex]->SetDownFlag(true);
+	m_ActiveTab = TabIndex;
 }
 
 // ----------------------------------------------------------------

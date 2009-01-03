@@ -33,7 +33,7 @@ namespace NFramework
 		bool operator == (const CHashKey &Other)	const	{ return m_Key == Other.m_Key; }
 
 	private:
-		int m_Key;
+		int32 m_Key;
 	};
 
 	// Key and value
@@ -165,7 +165,7 @@ namespace NFramework
 
 	// Function definitions
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Name:		TPropertyContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -184,7 +184,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Name:		~TPropertyContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>

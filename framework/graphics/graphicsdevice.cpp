@@ -27,22 +27,6 @@ namespace
 	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
 #endif
 
-	fp32 g_InfProjectionMaxtrix[4][4] =
-	{
-		(1.0f / Tan(Pi / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
-		0, 1.0f / Tan(Pi / 4.0f), 0, 0,
-		0, 0, -1, -1,
-		0, 0, -2, 0
-	};
-
-	const uint g_DrawBuffersConstants[] =
-	{
-		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
-		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
-		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
-		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
-	};
-
 	CContext g_Context;
 }
 
@@ -191,8 +175,7 @@ void NGraphics::CContext::Capture(CImage &Image)
 	glReadPixels(0, 0, m_Width, m_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.GetPointer());
 }
 
-
-
+///////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		Finish
@@ -307,11 +290,19 @@ void NGraphics::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAs
 {
 	fp32 f = 1.0f / Tan(FOV * Pi / (180 * 2));
 
-	g_InfProjectionMaxtrix[3][2] = -NearClip;
-	g_InfProjectionMaxtrix[0][0] = f * InvAspectRatio;
-	g_InfProjectionMaxtrix[1][1] = f;
+	fp32 InfProjectionMatrix[4][4] =
+	{
+		(1.0f / Tan(Pi / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
+		0, 1.0f / Tan(Pi / 4.0f), 0, 0,
+		0, 0, -1, -1,
+		0, 0, -2, 0
+	};
 
-	glMultMatrixf(&g_InfProjectionMaxtrix[0][0]);
+	InfProjectionMatrix[3][2] = -NearClip;
+	InfProjectionMatrix[0][0] = f * InvAspectRatio;
+	InfProjectionMatrix[1][1] = f;
+
+	glMultMatrixf(&InfProjectionMatrix[0][0]);
 }
 
 // ----------------------------------------------------------------
@@ -681,12 +672,20 @@ void NFramework::NGraphics::SetVertexAttribArray(int Id, const void *pAttribArra
 // ----------------------------------------------------------------
 void NFramework::NGraphics::SetFramebuffer(const CFramebuffer &f)
 {
+	const uint DrawBuffersConstants[] =
+	{
+		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
+		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
+		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
+		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
+	};
+
 	glViewport(0, 0, f.GetWidth(), f.GetHeight());
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, f.GetHandle());
 
 	if (f.HasColorTexture())
 	{
-		glDrawBuffers(f.GetNumColorTextures(), g_DrawBuffersConstants);
+		glDrawBuffers(f.GetNumColorTextures(), DrawBuffersConstants);
 		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
 	}
 	else
