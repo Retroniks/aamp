@@ -3,6 +3,8 @@ local path = _bam_path .. "/"
 Import(Path(path .. "../../framework.bam"))
 
 ---- initialize -----------------------
+build_path = path .. "build/"
+
 local debug_conf 	= CreateDebugConf()
 local release_conf 	= CreateReleaseConf()
 
