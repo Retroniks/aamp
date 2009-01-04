@@ -164,8 +164,10 @@ CVoice::CVoice()
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
 
+#ifdef MIXER_ENABLE_STATS
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
+#endif
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect	= 0x0;
@@ -265,20 +267,26 @@ int32 CVoice::GetPosition() const
 // ----------------------------------------------------------------
 int32 CVoice::GetOutputLevel()
 {
+#ifdef MIXER_ENABLE_STATS
 	if (m_StatsOutputSamples == 0)
 		return 0;
 
 	int32 Output = m_StatsOutputLevel;
 	int32 Samples = m_StatsOutputSamples;
 
+#ifdef MIXER_ENABLE_STATS
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
+#endif
 
 #ifndef ENABLE_DSP_EFFECTS
 	Output = Output >> VolumeBits;
 #endif
 
-	return Clamp(Output / m_StatsOutputSamples, 0, ClipMax);
+	return Clamp(Output / Samples, 0, ClipMax);
+#else
+	return 0;
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -414,8 +422,10 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
 #endif
 
+#ifdef MIXER_ENABLE_STATS
 		m_StatsOutputLevel += Abs(Output);
 		m_StatsOutputSamples++;
+#endif
 	}
 	else
 	{
@@ -436,8 +446,10 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = Output * m_Volume; // Apply Volume
 #endif
 
+#ifdef MIXER_ENABLE_STATS
 		m_StatsOutputLevel += Abs(Output);
 		m_StatsOutputSamples++;
+#endif
 	}
 
 #ifdef ENABLE_RAMPING
@@ -488,8 +500,10 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
 #endif
 
+#ifdef MIXER_ENABLE_STATS
 		m_StatsOutputLevel += Abs(LOutput + ROutput);
 		m_StatsOutputSamples++;
+#endif
 	}
 	else
 	{
@@ -516,8 +530,10 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = Data * m_RVolume; // Apply Volume and Pan
 #endif
 
+#ifdef MIXER_ENABLE_STATS
 		m_StatsOutputLevel += Abs(LOutput + ROutput);
 		m_StatsOutputSamples++;
+#endif
 	}
 
 #ifdef ENABLE_RAMPING

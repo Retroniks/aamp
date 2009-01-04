@@ -13,6 +13,7 @@
 #define ENABLE_RAMPING
 #define ENABLE_ZEROVOL_OPT
 #define ENABLE_DSP_EFFECTS
+#define MIXER_ENABLE_STATS
 
 namespace NFramework
 {
@@ -89,9 +90,10 @@ namespace NFramework
 			int64					m_ScaledLoopStart;
 			int64					m_ScaledLoopEnd;
 
-			// Stats
+#ifdef MIXER_ENABLE_STATS
 			volatile int32			m_StatsOutputLevel;
 			volatile int32			m_StatsOutputSamples;
+#endif
 
 #ifdef ENABLE_RAMPING
 			void					EnableRamping();

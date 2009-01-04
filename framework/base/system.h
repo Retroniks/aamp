@@ -8,10 +8,13 @@
 #define FRAMEWORK_SYSTEM
 
 #include "base.h"
+#include "signal.h"
 
 namespace NFramework
 {
 	typedef void (*ThreadFunc)(void *);
+	
+	extern TSignal0 AbortSignal;
 
 	// Machine
 	int		GetNumLogicalProcessors();

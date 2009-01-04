@@ -37,6 +37,26 @@ namespace NFramework
 		virtual ~TFunctor2() { }
 		virtual TReturnType operator() (TArg0, TArg1) pure;
 	};
+	
+	// 0 arguments global functor
+	template <typename TReturnType = void>
+	class TGlobalFunctor0 : public TFunctor0<TReturnType>
+	{
+		typedef TReturnType (*Function)();
+	
+	public:
+		TGlobalFunctor0(Function pfnFn) : m_pfnFn(pfnFn)
+		{
+		}
+
+		virtual TReturnType operator() ()
+		{
+			return m_pfnFn();
+		}
+		
+	private:
+		Function m_pfnFn;
+	};
 
 	// 0 arguments member function
 	template <typename TClass, typename TReturnType = void>
@@ -51,7 +71,7 @@ namespace NFramework
 
 		virtual TReturnType operator() ()
 		{
-			(m_pObject->*m_pfnFn)();
+			return (m_pObject->*m_pfnFn)();
 		}
 
 	private:
@@ -72,7 +92,7 @@ namespace NFramework
 
 		virtual TReturnType operator() (TArg0 Arg0)
 		{
-			(m_pObject->*m_pfnFn)(Arg0);
+			return (m_pObject->*m_pfnFn)(Arg0);
 		}
 
 	private:
@@ -93,7 +113,7 @@ namespace NFramework
 
 		virtual TReturnType operator() (TArg0 Arg0, TArg1 Arg1)
 		{
-			(m_pObject->*m_pfnFn)(Arg0, Arg1);
+			return (m_pObject->*m_pfnFn)(Arg0, Arg1);
 		}
 
 	private:

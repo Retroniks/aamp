@@ -34,6 +34,7 @@ namespace NFramework
 			COLOR_WHITE
 		};
 
+		static void Reset();
 		static void Clear();
 
 		static void ShowCursor();

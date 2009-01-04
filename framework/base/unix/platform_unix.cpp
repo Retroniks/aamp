@@ -11,12 +11,35 @@
 #include <cstdlib>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <sys/signal.h>
 
 #include <framework/base/base.h>
+#include <framework/base/signal.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
 
 using namespace NFramework;
+
+namespace NFramework
+{
+	TSignal0 AbortSignal;
+
+	struct SSignalHandler
+	{
+		static void AbortSignalCallback(int)
+		{
+			AbortSignal();
+			exit(1);
+		}
+
+		SSignalHandler()
+		{
+			signal(SIGHUP, AbortSignalCallback);
+			signal(SIGINT, AbortSignalCallback);
+			signal(SIGKILL, AbortSignalCallback);
+		}
+	} SignalHandler;
+}
 
 // ----------------------------------------------------------------
 // Name:		Traverse
