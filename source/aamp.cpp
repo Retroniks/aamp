@@ -1,0 +1,165 @@
+#include <cstdio>
+
+#include <framework/base/log.h>
+#include <framework/base/libc.h>
+#include <framework/base/file.h>
+#include <framework/base/system.h>
+#include <framework/base/string.h>
+
+#include <framework/terminal/terminalutil.h>
+
+#include <framework/audio/audiokit.h>
+#include <framework/audio/mixer/mixer.h>
+#include <framework/audio/mixer/effects/chorus.h>
+#include <framework/audio/module/module.h>
+#include <framework/audio/module/player.h>
+
+using namespace NFramework;
+
+const char *OPTION_CHORUS = "--chorus";
+const char *OPTION_SAMPLE_RATE = "--sample-rate";
+
+void PrintLayout(const NAudioKit::CModule &Module, const NAudioKit::CModuleInfo &Info)
+{
+	CTerminalUtil::Clear();
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+
+	printf("An Accurate Module Player (aamp) by Markus Buretorp\n\n");
+
+	for (int i = 0; i < Module.GetNumTracks(); i++)
+	{
+		CTerminalUtil::SetColor(CTerminalUtil::COLOR_YELLOW);
+		printf("  %.02i", i + 1);
+		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+		printf(":\n");
+	}
+
+	printf("\n");
+
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+	printf("  Name: ");
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+	printf("%s\n", Info.m_Name.GetPointer());
+
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+	printf("  Format: ");
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+	printf("%s\n", Info.m_pFormat);
+
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+	printf("  Tracker: ");
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+	printf("%s\n", Info.m_TrackerName.GetPointer());
+
+	CTerminalUtil::SetColor(CTerminalUtil::COLOR_DWHITE);
+}
+
+int main(int argc, char **argv)
+{
+	if (argc < 2)
+	{
+		printf("An Accurate Module Player (aamp) by Markus Buretorp\n");
+		printf("Formats supported: mod, mtm, s3m, xm\n\n");
+		printf("Usage: aamp <options> <file>\n\n");
+		printf("Options:\n");
+		printf("  %s=x - Set mixer sampling rate (default 44100)\n", OPTION_SAMPLE_RATE);
+		printf("  %s - Adds a post-processing chorus effect\n", OPTION_CHORUS);
+		return 0;
+	}
+
+	// Parse command line
+	int SampleRate = 44100;
+	bool UseChorus = false;
+
+	for (int i = 1; i < argc - 1; i++)
+	{
+		if (StringFind(argv[i], OPTION_CHORUS))
+			UseChorus = true;
+		else if (StringFind(argv[i], OPTION_SAMPLE_RATE))
+			SampleRate = StringGetInt(argv[i] + StringLength(OPTION_SAMPLE_RATE) + 1);
+	}
+
+	// Initialize Audio Kit
+	if (!NAudioKit::StartStream(SampleRate, 2))
+	{
+		printf("Failed to initialize audio stream\n");
+		return 0;
+	}
+
+	// Load module
+	NAudioKit::CModule Module;
+	NAudioKit::CModuleInfo Info;
+	NAudioKit::CModulePlayer Player;
+
+	CBufferedFileReader ModFile(argv[argc-1]);
+
+	if (!ModFile.IsReady())
+	{
+		printf("Failed to open file\n");
+		return 0;
+	}
+
+	if (!Module.Load(ModFile, &Info))
+	{
+		printf("Failed to load module file\n");
+		return 0;
+	}
+
+	if (UseChorus)
+	{
+		static NAudioKit::CChorus Chorus(25, 3, 5000);
+		NAudioKit::SetPostEffect(&Chorus);
+	}
+
+	// Print layout
+	PrintLayout(Module, Info);
+
+	// Start playback
+	Player.Start(Module, false);
+
+	int AverageOutput[64] = { 0 };
+
+	while (Player.IsPlaying())
+	{
+		int Row			= Player.GetCurrentRow();
+		int MaxRows		= Player.GetCurrentPatternLength();
+		int Position	= Player.GetCurrentPosition();
+		int Length		= Module.GetNumOrders();
+		int Voices		= NAudioKit::GetNumPlayingVoices();
+		int MaxVoices	= Module.GetNumTracks();
+
+		NAudioKit::CMixer* pMixer = Player.GetMixer();
+
+		for (int i = 0; i < MaxVoices; i++)
+		{
+			const int MaxVisualLevels = 30;
+			int Sample = pMixer->GetVoice(i).GetOutputLevel();
+
+			if (Sample > AverageOutput[i])
+				AverageOutput[i] = Sample;
+			else if (AverageOutput[i] > 0)
+				AverageOutput[i] = Max(0, AverageOutput[i] - 500);
+
+			int CurrentVisualLevel = MaxVisualLevels  * AverageOutput[i] / 0x7FFF;
+
+			char *pChar;
+			if (CurrentVisualLevel < MaxVisualLevels * 1/3)
+				pChar = "\xB0";
+			else if (CurrentVisualLevel < MaxVisualLevels * 2/3)
+				pChar = "\xB1";
+			else
+				pChar = "\xB2";
+
+			CTerminalUtil::SetCursorPosition(6, 2 + i);
+
+			for (int j = 0; j < MaxVisualLevels; j++)
+				printf(j < CurrentVisualLevel ? pChar : " ");
+		}
+
+		Sleep(0.01f);
+	}
+
+	NAudioKit::StopStream();
+
+	return 0;
+}
