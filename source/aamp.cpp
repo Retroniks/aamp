@@ -165,7 +165,9 @@ int main(int argc, char **argv)
 			else
 				pChar = "\xB2";
 
+#ifdef PLATFORM_UNIX
 			pChar = "#";
+#endif
 
 			CTerminalUtil::SetCursorPosition(6, 2 + i);
 
