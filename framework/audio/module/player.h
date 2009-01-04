@@ -35,14 +35,16 @@ namespace NFramework
 			// Player core
 			void							PlayTick();											// Player code
 
-			// Access
+			// Inlines
 			void							SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
+
 			bool							IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
 			bool							IsPlaying()											const	{ return m_Playing; }
 			int								GetBPM()											const	{ return m_BPM; }
 			int								GetCurrentRow()										const	{ return m_CurrentRow; }
 			int								GetCurrentPosition()								const	{ return m_CurrentPosition; }
 			int								GetCurrentPatternLength()							const	{ return m_pModule->m_pPatterns[m_CurrentPattern].m_Length; }
+			CMixer*							GetMixer()													{ return m_pMixer; }
 
 		private:
 			void							AllocateTracks();

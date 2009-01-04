@@ -16,6 +16,10 @@
 using namespace NFramework;
 using namespace NAudioKit;
 
+// Limits
+const int32		ClipMin				= -0x8000;
+const int32		ClipMax				= 0x7FFF;
+
 // Precision
 const int32		FracBits			= 24;
 const int32		FracMask			= (1UL << FracBits) - 1;
@@ -159,7 +163,9 @@ CVoice::CVoice()
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
 	m_UserData	= 0;
-	m_OutputSample = 0;
+
+	m_StatsOutputLevel = 0;
+	m_StatsOutputSamples = 0;
 
 #ifdef ENABLE_DSP_EFFECTS
 	m_pEffect	= 0x0;
@@ -254,16 +260,25 @@ int32 CVoice::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetOutputSample
+// Name:		GetOutputLevel
 // Description: None
 // ----------------------------------------------------------------
-int32 CVoice::GetOutputSample() const
+int32 CVoice::GetOutputLevel()
 {
-#ifdef ENABLE_DSP_EFFECTS
-	return m_OutputSample;
-#else
-	return m_OutputSample >> VolumeBits;
+	if (m_StatsOutputSamples == 0)
+		return 0;
+
+	int32 Output = m_StatsOutputLevel;
+	int32 Samples = m_StatsOutputSamples;
+
+	m_StatsOutputLevel = 0;
+	m_StatsOutputSamples = 0;
+
+#ifndef ENABLE_DSP_EFFECTS
+	Output = Output >> VolumeBits;
 #endif
+
+	return Clamp(Output / m_StatsOutputSamples, 0, ClipMax);
 }
 
 // ----------------------------------------------------------------
@@ -399,7 +414,8 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
 #endif
 
-		m_OutputSample = Output;
+		m_StatsOutputLevel += Abs(Output);
+		m_StatsOutputSamples++;
 	}
 	else
 	{
@@ -420,7 +436,8 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = Output * m_Volume; // Apply Volume
 #endif
 
-		m_OutputSample = Output;
+		m_StatsOutputLevel += Abs(Output);
+		m_StatsOutputSamples++;
 	}
 
 #ifdef ENABLE_RAMPING
@@ -439,7 +456,7 @@ void CVoice::GetMonoData(int32 &Output)
 		m_LastLOutput = Output;
 #endif
 
-	Advance();
+	Step();
 }
 
 // ----------------------------------------------------------------
@@ -471,7 +488,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
 #endif
 
-		m_OutputSample = Max(LOutput, ROutput);
+		m_StatsOutputLevel += Abs(LOutput + ROutput);
+		m_StatsOutputSamples++;
 	}
 	else
 	{
@@ -498,7 +516,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = Data * m_RVolume; // Apply Volume and Pan
 #endif
 
-		m_OutputSample = Max(LOutput, ROutput);
+		m_StatsOutputLevel += Abs(LOutput + ROutput);
+		m_StatsOutputSamples++;
 	}
 
 #ifdef ENABLE_RAMPING
@@ -522,14 +541,14 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	}
 #endif
 
-	Advance();
+	Step();
 }
 
 // ----------------------------------------------------------------
-// Name:		Advance
+// Name:		Step
 // Description: None
 // ----------------------------------------------------------------
-void CVoice::Advance()
+void CVoice::Step()
 {
 	if (m_PlayMode == PLAYMODE_NORMAL)
 	{
@@ -655,7 +674,7 @@ void CInternalMixer::Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
   #endif
 			{
 				for (int j = 0; j < Length; j++)
-					pVoices[i].Advance();
+					pVoices[i].Step();
 				continue;
 			}
 #endif
@@ -693,7 +712,7 @@ void CInternalMixer::Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
   #endif
 			{
 				for (int j = 0; j < Length; j += 2)
-					pVoices[i].Advance();
+					pVoices[i].Step();
 				continue;
 			}
 #endif
@@ -759,7 +778,7 @@ void NFramework::NAudioKit::MixerCallback(CInternalMixer *pMixer, CMusicPlayer *
 			for (int i = 0; i < Samples; i++)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, ClipMin, ClipMax));
 			}
 		}
 		else
@@ -767,18 +786,18 @@ void NFramework::NAudioKit::MixerCallback(CInternalMixer *pMixer, CMusicPlayer *
 			for (int i = 0; i < Samples; i += 2)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, -0x8000, 0x7FFF));
-				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> g_MixVolume, -0x8000, 0x7FFF));
+				*pOutput++ = int16(Clamp(pMixBuffer[i] >> g_MixVolume, ClipMin, ClipMax));
+				*pOutput++ = int16(Clamp(pMixBuffer[i+1] >> g_MixVolume, ClipMin, ClipMax));
 			}
 		}
 	}
 	else
 		for (int i = 0; i < Samples; i++)
-			*pOutput++ = int16(Clamp(*pMixBuffer++ >> g_MixVolume, -0x8000, 0x7FFF));
+			*pOutput++ = int16(Clamp(*pMixBuffer++ >> g_MixVolume, ClipMin, ClipMax));
 #else
 	int MixVolume = g_MixVolume + VolumeBits;
 
 	for (int i = 0; i < Samples; i++)
-		*pOutput++ = int16(Clamp(*pMixBuffer++ >> MixVolume, -0x8000, 0x7FFF));
+		*pOutput++ = int16(Clamp(*pMixBuffer++ >> MixVolume, ClipMin, ClipMax));
 #endif
 }

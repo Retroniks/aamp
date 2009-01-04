@@ -159,7 +159,7 @@ void CModulePlayer::Stop()
 		for (int i = 0; i < m_NumTracks; i++)
 			m_Tracks[i]->StopSample();
 
-		ReleaseInternalChannels();
+		//ReleaseInternalChannels();
 	}
 }
 

@@ -65,15 +65,15 @@ bool NAudioKit::StartStream(int SampleRate, int NumChannels)
 
 	// Open Stream
 	PaStreamParameters StreamParams;
-	
+
 	StreamParams.device = Pa_GetDefaultOutputDevice();
 	StreamParams.channelCount = NumChannels;
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.suggestedLatency = 100.0 / 1000.0;
 	StreamParams.hostApiSpecificStreamInfo = 0x0;
-	
+
 //	Status = Pa_OpenDefaultStream(&g_pStream, 0, g_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
-	Status = Pa_OpenStream(&g_pStream, 0, &StreamParams, SampleRate, 0, 0, AudioCallback, 0x0);
+	Status = Pa_OpenStream(&g_pStream, 0, &StreamParams, SampleRate, 128, 0, AudioCallback, 0x0);
 
 	if (Status != paNoError)
 	{

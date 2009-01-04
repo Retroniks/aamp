@@ -32,8 +32,8 @@ local function portaudio_libs()
 end
 
 ---- initialize -----------------------
-files_per_batch			= 5
-batch_exception			= "platform_windows.cpp"
+files_per_batch			= 10
+batch_exception			= "platform_windows.cpp terminalutil_windows.cpp"
 build_path				= ""
 
 local libpaths			= { _bam_path }
@@ -52,6 +52,7 @@ subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp
 subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
 subprojects["gui"		] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
 subprojects["graphics"	] = CreateSubproject( CollectRecursive(path .. "graphics/*.cpp"), {}, {}, true )
+subprojects["terminal"	] = CreateSubproject( CollectRecursive(path .. "terminal/*.cpp"), {}, {}, true )
 subprojects["zlib"		] = CreateSubproject( Collect(path .. "external/zlib/*.c"), {}, {}, false )
 subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
@@ -109,7 +110,7 @@ function BuildFramework(conf, projects)
 
 		if subproj[4] then
 			for i,v in ipairs(subproj[1]) do
-				if string.find(v, batch_exception) == nil then
+				if string.find(batch_exception, PathFilename(v)) == nil then
 					table.insert(batchable_source, v)
 				else
 					table.insert(source, v)

@@ -59,7 +59,7 @@ namespace NFramework
 			uint8					GetVolume()													const	{ return m_Volume; }
 			int8					GetPan()													const	{ return m_Pan; }
 			int32					GetPosition()												const;
-			int32					GetOutputSample()											const;
+			int32					GetOutputLevel();
 
 			// Public User Data
 			uint16					m_UserData;
@@ -67,8 +67,9 @@ namespace NFramework
 		private:
 			void					GetMonoData(int32 &);
 			void					GetStereoData(int32 &, int32 &);
-			void					Advance();
+			void					Step();
 
+		private:
 			volatile bool			m_Enabled;
 			volatile bool			m_Reverse;			// True if the sample is playing backwards
 			volatile int8			m_Pan;				// -64 - 64, 0 = center
@@ -78,8 +79,6 @@ namespace NFramework
 			volatile int32			m_LoopEnd;
 			volatile int64			m_Position;
 			volatile int32			m_Speed;
-
-			// Data
 			volatile uint32			m_DataLength;
 			volatile const int16*	m_pData[2];
 
@@ -90,14 +89,14 @@ namespace NFramework
 			int64					m_ScaledLoopStart;
 			int64					m_ScaledLoopEnd;
 
-			// Handy info
-			int32					m_OutputSample;
+			// Stats
+			volatile int32			m_StatsOutputLevel;
+			volatile int32			m_StatsOutputSamples;
 
 #ifdef ENABLE_RAMPING
 			void					EnableRamping();
 			void					EnableRetrigRamping();
 
-			// Ramping
 			bool					m_Ramping;
 			uint8					m_RampStep;
 			int32					m_LastLOutput;
