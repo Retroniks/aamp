@@ -22,6 +22,7 @@ const char *OPTION_SAMPLE_RATE = "--sample-rate";
 void PrintLayout(const NAudioKit::CModule &Module, const NAudioKit::CModuleInfo &Info)
 {
 	CTerminalUtil::Clear();
+	CTerminalUtil::HideCursor();
 	CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
 
 	printf("An Accurate Module Player (aamp) by Markus Buretorp\n\n");
@@ -54,6 +55,18 @@ void PrintLayout(const NAudioKit::CModule &Module, const NAudioKit::CModuleInfo 
 	CTerminalUtil::SetColor(CTerminalUtil::COLOR_DWHITE);
 }
 
+void Finalize()
+{
+	NAudioKit::StopStream();
+
+	CTerminalUtil::Reset();
+}
+
+void Initialize()
+{
+	AbortSignal.Connect(new TGlobalFunctor0<void>(Finalize));
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2)
@@ -66,6 +79,8 @@ int main(int argc, char **argv)
 		printf("  %s - Adds a post-processing chorus effect\n", OPTION_CHORUS);
 		return 0;
 	}
+
+	Initialize();
 
 	// Parse command line
 	int SampleRate = 44100;
@@ -138,11 +153,11 @@ int main(int argc, char **argv)
 			if (Sample > AverageOutput[i])
 				AverageOutput[i] = Sample;
 			else if (AverageOutput[i] > 0)
-				AverageOutput[i] = Max(0, AverageOutput[i] - 500);
+				AverageOutput[i] = Max(0, AverageOutput[i] - 1000);
 
 			int CurrentVisualLevel = MaxVisualLevels  * AverageOutput[i] / 0x7FFF;
 
-			char *pChar;
+			const char *pChar;
 			if (CurrentVisualLevel < MaxVisualLevels * 1/3)
 				pChar = "\xB0";
 			else if (CurrentVisualLevel < MaxVisualLevels * 2/3)
@@ -150,16 +165,18 @@ int main(int argc, char **argv)
 			else
 				pChar = "\xB2";
 
+			pChar = "#";
+
 			CTerminalUtil::SetCursorPosition(6, 2 + i);
 
 			for (int j = 0; j < MaxVisualLevels; j++)
 				printf(j < CurrentVisualLevel ? pChar : " ");
 		}
 
-		Sleep(0.01f);
+		Sleep(1.0f / 30.0f);
 	}
 
-	NAudioKit::StopStream();
+	Finalize();
 
 	return 0;
 }
