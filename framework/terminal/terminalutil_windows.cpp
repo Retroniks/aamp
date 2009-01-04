@@ -13,6 +13,42 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
+// Name:		Reset
+// Description: None
+// ----------------------------------------------------------------
+void CTerminalUtil::Reset()
+{
+	SetColor(COLOR_DWHITE, COLOR_BLACK);
+	ShowCursor();
+}
+
+// ----------------------------------------------------------------
+// Name:		ShowCursor
+// Description: None
+// ----------------------------------------------------------------
+void CTerminalUtil::ShowCursor()
+{
+	CONSOLE_CURSOR_INFO CursorInfo;
+	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
+
+	CursorInfo.bVisible = true;
+	SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
+}
+
+// ----------------------------------------------------------------
+// Name:		HideCursor
+// Description: None
+// ----------------------------------------------------------------
+void CTerminalUtil::HideCursor()
+{
+	CONSOLE_CURSOR_INFO CursorInfo;
+	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
+
+	CursorInfo.bVisible = false;
+	SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
+}
+
+// ----------------------------------------------------------------
 // Name:		Clear
 // Description: None
 // ----------------------------------------------------------------

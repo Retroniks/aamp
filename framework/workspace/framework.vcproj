@@ -396,6 +396,14 @@
 					>
 				</File>
 			</Filter>
+			<Filter
+				Name="unix"
+				>
+				<File
+					RelativePath="..\base\unix\platform_unix.cpp"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="graphics"
@@ -972,6 +980,22 @@
 					>
 				</File>
 			</Filter>
+		</Filter>
+		<Filter
+			Name="terminal"
+			>
+			<File
+				RelativePath="..\terminal\terminalutil.h"
+				>
+			</File>
+			<File
+				RelativePath="..\terminal\terminalutil_ansi.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\terminal\terminalutil_windows.cpp"
+				>
+			</File>
 		</Filter>
 		<File
 			RelativePath="..\framework.bam"

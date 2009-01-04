@@ -13,7 +13,6 @@
 #include <sys/stat.h>
 #include <sys/signal.h>
 
-#include <framework/base/base.h>
 #include <framework/base/signal.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>

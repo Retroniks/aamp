@@ -8,9 +8,11 @@
 #ifdef PLATFORM_WINDOWS
 
 #include <cstdio>
-#include <framework/base/file.h>
+#include <cstdlib>
+
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
+#include <framework/base/signal.h>
 
 // Feel the pain of including windows.h, ARGH
 #define WIN32_LEAN_AND_MEAN
@@ -18,6 +20,7 @@
 #define VC_EXTRA_LEAN
 #undef Assert
 #undef DebugBreak
+#include <signal.h>
 #include <windows.h>
 #undef CopyFile
 #undef CreateDirectory
@@ -25,6 +28,27 @@
 extern int main(int argc, char **argv);
 
 using namespace NFramework;
+
+
+namespace NFramework
+{
+	TSignal0 AbortSignal;
+
+	struct SSignalHandler
+	{
+		static void AbortSignalCallback(int)
+		{
+			AbortSignal();
+			exit(1);
+		}
+
+		SSignalHandler()
+		{
+			signal(SIGINT, AbortSignalCallback);
+			signal(SIGBREAK, AbortSignalCallback);
+		}
+	} SignalHandler;
+}
 
 // ----------------------------------------------------------------
 // Name:		Traverse
