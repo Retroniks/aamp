@@ -42,7 +42,7 @@ static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned
 bool NAudioKit::StartStream(int SampleRate, int NumChannels)
 {
 	g_pMusicPlayer = 0x0;
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	g_pGlobalPostEffect = 0x0;
 #endif
 

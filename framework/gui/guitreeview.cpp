@@ -94,7 +94,7 @@ bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 	ivec2 p = GetRelativePosition(MousePosition);
 
-	if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
+	//if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
 	{
 		m_Expanded = !m_Expanded;
 		RebuildItemList();

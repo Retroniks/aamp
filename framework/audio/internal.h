@@ -19,7 +19,7 @@ namespace NFramework { namespace NAudioKit
 	extern TArray<CMixer*>		g_Mixers;
 	extern CStreamFormat			g_StreamFormat;
 	extern CMusicPlayer*			g_pMusicPlayer;
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	extern CMixerEffect*			g_pGlobalPostEffect;
 #endif
 } }

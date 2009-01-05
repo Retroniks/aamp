@@ -9,11 +9,11 @@
 
 #include <framework/base/base.h>
 
-#define ENABLE_INTERPOLATION
-#define ENABLE_RAMPING
-#define ENABLE_ZEROVOL_OPT
-#define ENABLE_DSP_EFFECTS
-#define MIXER_ENABLE_STATS
+#define MIXER_INTERPOLATION
+#define MIXER_VOLUME_RAMPING
+#define MIXER_ZEROVOL_OPT
+#define MIXER_DSP_EFFECTS
+#define MIXER_STATISTICS
 
 namespace NFramework
 {
@@ -21,9 +21,7 @@ namespace NFramework
 	{
 		class CMixerEffect;
 
-		//
-		// Voice
-		//
+		// Mixer Voice
 		class CVoice
 		{
 			friend class CInternalMixer;
@@ -62,9 +60,6 @@ namespace NFramework
 			int32					GetPosition()												const;
 			int32					GetOutputLevel();
 
-			// Public User Data
-			uint16					m_UserData;
-
 		private:
 			void					GetMonoData(int32 &);
 			void					GetStereoData(int32 &, int32 &);
@@ -90,12 +85,12 @@ namespace NFramework
 			int64					m_ScaledLoopStart;
 			int64					m_ScaledLoopEnd;
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 			volatile int32			m_StatsOutputLevel;
 			volatile int32			m_StatsOutputSamples;
 #endif
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 			void					EnableRamping();
 			void					EnableRetrigRamping();
 
@@ -105,7 +100,7 @@ namespace NFramework
 			int32					m_LastROutput;
 #endif
 
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 			CMixerEffect*			m_pEffect;
 #endif
 		};

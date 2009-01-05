@@ -16,7 +16,7 @@ namespace NFramework { namespace NAudioKit
 	TArray<CMixer*>	g_Mixers;
 	CStreamFormat			g_StreamFormat;
 	CMusicPlayer*			g_pMusicPlayer = 0x0;
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	CMixerEffect*			g_pGlobalPostEffect = 0x0;
 #endif
 } }
@@ -82,7 +82,7 @@ void NFramework::NAudioKit::SetMixVolume(int Bits)
 // ----------------------------------------------------------------
 void NFramework::NAudioKit::SetPostEffect(CMixerEffect *pEffect)
 {
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	g_pGlobalPostEffect = pEffect;
 #endif
 }
@@ -93,7 +93,7 @@ void NFramework::NAudioKit::SetPostEffect(CMixerEffect *pEffect)
 // ----------------------------------------------------------------
 bool NFramework::NAudioKit::HasPostEffect()
 {
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	return g_pGlobalPostEffect != 0x0;
 #endif
 

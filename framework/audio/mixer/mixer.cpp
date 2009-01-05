@@ -44,7 +44,7 @@ static bool		g_StereoOutput;
 // ----------------------------------------------------------------
 inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
 {
-#ifdef ENABLE_INTERPOLATION
+#ifdef MIXER_INTERPOLATION
 	int32 iSample	= int32(Position >> FracBits);
 	int32 Weight	= int32(Position & FracMask);
 	int32 Data0		= pData[iSample];
@@ -62,7 +62,7 @@ inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const vo
 // ----------------------------------------------------------------
 inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
 {
-#ifdef ENABLE_INTERPOLATION
+#ifdef MIXER_INTERPOLATION
 	int32 iSample = int32(Position >> FracBits);
 	int32 Weight = int32(Position & FracMask);
 
@@ -82,7 +82,7 @@ inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile in
 #endif
 }
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 
 // ----------------------------------------------------------------
 // Name:		EnableRamping
@@ -106,7 +106,7 @@ void CVoice::EnableRetrigRamping()
 	// Stereo sample?
 	if (IsStereo())
 	{
- #ifdef ENABLE_DSP_EFFECTS
+ #ifdef MIXER_DSP_EFFECTS
 		if (Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 			Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
@@ -121,7 +121,7 @@ void CVoice::EnableRetrigRamping()
 		{
 			int16 Data = m_pData[0][m_Position >> FracBits];
 
- #ifdef ENABLE_DSP_EFFECTS
+ #ifdef MIXER_DSP_EFFECTS
 			if (Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 				Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
@@ -132,7 +132,7 @@ void CVoice::EnableRetrigRamping()
 		}
 		else
 		{
- #ifdef ENABLE_DSP_EFFECTS
+ #ifdef MIXER_DSP_EFFECTS
 			if ((Abs(m_pData[0][m_Position >> FracBits] * m_Volume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold)
  #else
 			if (Abs(m_pData[0][m_Position >> FracBits] * m_Volume - m_LastLOutput) > (RampSampleThreshold << VolumeBits))
@@ -162,18 +162,17 @@ CVoice::CVoice()
 	m_PlayMode	= PLAYMODE_NORMAL;
 	m_pData[0]	= 0x0;
 	m_pData[1]	= 0x0;
-	m_UserData	= 0;
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
 #endif
 
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	m_pEffect	= 0x0;
 #endif
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	m_Ramping	= false;
 	m_RampStep	= 1;
 	m_LastLOutput = 0;
@@ -187,7 +186,7 @@ CVoice::CVoice()
 // ----------------------------------------------------------------
 CVoice::~CVoice()
 {
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	SafeDelete(m_pEffect);
 #endif
 }
@@ -204,7 +203,7 @@ void CVoice::Enable()
 	m_Enabled = true;
 	m_Reverse = false;
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	EnableRetrigRamping();
 #endif
 }
@@ -215,7 +214,7 @@ void CVoice::Enable()
 // ----------------------------------------------------------------
 void CVoice::Disable()
 {
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	if (m_pEffect)
 	{
 		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
@@ -227,7 +226,7 @@ void CVoice::Disable()
 
 	m_Enabled = false;
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	m_LastLOutput = 0;
 	m_LastROutput = 0;
 #endif
@@ -241,12 +240,12 @@ void CVoice::ForceDisable()
 {
 	m_Enabled = false;
 
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	if (m_pEffect)
 		m_pEffect->Reset();
 #endif
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	m_LastLOutput = 0;
 	m_LastROutput = 0;
 #endif
@@ -267,19 +266,19 @@ int32 CVoice::GetPosition() const
 // ----------------------------------------------------------------
 int32 CVoice::GetOutputLevel()
 {
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 	if (m_StatsOutputSamples == 0)
 		return 0;
 
 	int32 Output = m_StatsOutputLevel;
 	int32 Samples = m_StatsOutputSamples;
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
 #endif
 
-#ifndef ENABLE_DSP_EFFECTS
+#ifndef MIXER_DSP_EFFECTS
 	Output = Output >> VolumeBits;
 #endif
 
@@ -297,7 +296,7 @@ void CVoice::ResetPosition()
 {
 	m_Position = 0;
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	EnableRetrigRamping();
 #endif
 }
@@ -308,7 +307,7 @@ void CVoice::ResetPosition()
 // ----------------------------------------------------------------
 void CVoice::SetVolume(int Volume)
 {
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	if (Abs(m_Volume - Volume) > RampVolumeThreshold)
 		EnableRamping();
 #endif
@@ -324,7 +323,7 @@ void CVoice::SetVolume(int Volume)
 // ----------------------------------------------------------------
 void CVoice::SetPan(int Pan)
 {
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	if (Abs(m_Pan - Pan) > RampVolumeThreshold)
 		EnableRamping();
 #endif
@@ -340,7 +339,7 @@ void CVoice::SetPan(int Pan)
 // ----------------------------------------------------------------
 void CVoice::SetEffect(CMixerEffect *pEffect)
 {
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	m_pEffect = pEffect;
 #endif
 }
@@ -380,7 +379,7 @@ void CVoice::SetPosition(uint32 Position)
 
 	m_Position = int64(Position) << FracBits;
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	EnableRetrigRamping();
 #endif
 }
@@ -406,7 +405,7 @@ void CVoice::GetMonoData(int32 &Output)
 		// Stereo Data
 		int32 LOutput, ROutput;
 
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
@@ -422,7 +421,7 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
 #endif
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += Abs(Output);
 		m_StatsOutputSamples++;
 #endif
@@ -430,7 +429,7 @@ void CVoice::GetMonoData(int32 &Output)
 	else
 	{
 		// Mono Data
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleMonoData(Output, m_pData[0], m_Position);
@@ -446,13 +445,13 @@ void CVoice::GetMonoData(int32 &Output)
 		Output = Output * m_Volume; // Apply Volume
 #endif
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += Abs(Output);
 		m_StatsOutputSamples++;
 #endif
 	}
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	if (m_Ramping)
 	{
 		// Interpolate
@@ -480,7 +479,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	if (IsStereo())
 	{
 		// Stereo Data
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
@@ -500,7 +499,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
 #endif
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += Abs(LOutput + ROutput);
 		m_StatsOutputSamples++;
 #endif
@@ -508,7 +507,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	else
 	{
 		// Mono Data
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 		if (m_Position < m_ScaledDataLength)
 		{
 			int32 Data;
@@ -530,13 +529,13 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		ROutput = Data * m_RVolume; // Apply Volume and Pan
 #endif
 
-#ifdef MIXER_ENABLE_STATS
+#ifdef MIXER_STATISTICS
 		m_StatsOutputLevel += Abs(LOutput + ROutput);
 		m_StatsOutputSamples++;
 #endif
 	}
 
-#ifdef ENABLE_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 	if (m_Ramping)
 	{
 		// Interpolate
@@ -682,8 +681,8 @@ void CInternalMixer::Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
 	for (int i = 0; i < NumVoices; i++)
 		if (pVoices[i].m_Enabled)
 		{
-#ifdef ENABLE_ZEROVOL_OPT
-  #ifdef ENABLE_RAMPING
+#ifdef MIXER_ZEROVOL_OPT
+  #ifdef MIXER_VOLUME_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
   #else
 			if (!pVoices[i].m_Volume)
@@ -720,8 +719,8 @@ void CInternalMixer::Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
 	for (int i = 0; i < NumVoices; i++)
 		if (pVoices[i].m_Enabled)
 		{
-#ifdef ENABLE_ZEROVOL_OPT
-  #ifdef ENABLE_RAMPING
+#ifdef MIXER_ZEROVOL_OPT
+  #ifdef MIXER_VOLUME_RAMPING
 			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
   #else
 			if (!pVoices[i].m_Volume)
@@ -786,7 +785,7 @@ void NFramework::NAudioKit::MixerCallback(CInternalMixer *pMixer, CMusicPlayer *
 	}
 
 	// Fill output buffer
-#ifdef ENABLE_DSP_EFFECTS
+#ifdef MIXER_DSP_EFFECTS
 	if (g_pGlobalPostEffect)
 	{
 		if (g_StreamFormat.m_NumChannels == 1)
