@@ -22,7 +22,7 @@ namespace NFramework
 
 		typedef TSharedPtr<CListViewItem> CListViewItemSPtr;
 
-		// List Item
+		// List item
 		class CListViewItem : public CElement
 		{
 			RTTI_SINGLE_INHERITANCE(CListViewItem, CElement);
@@ -46,6 +46,18 @@ namespace NFramework
 			bool			m_TryDragAndDrop;
 		};
 
+		// String item
+		class CListViewStringItem : public CListViewItem
+		{
+		public:
+			CListViewStringItem(const CString &Text) : m_Text(Text) { }
+
+			void Draw();
+
+		private:
+			CString m_Text;
+		};
+
 		// Select event
 		class CSelectEvent : public CGuiEvent
 		{
@@ -58,7 +70,7 @@ namespace NFramework
 			CListViewItemSPtr m_SelectedItem;
 		};
 
-		// List View
+		// List view
 		class CListView : public CElement
 		{
 			RTTI_SINGLE_INHERITANCE(CListView, CElement);
@@ -69,16 +81,18 @@ namespace NFramework
 
 			void							Initialize();
 			void							SetProperties(const CPropertyContainer &);
+
 			void							Draw();
-			void							DrawHierarchy(ivec2 AbsolutePosition);
+			void							DrawHierarchy(ivec2);
 
 			void							Clear();
 			void							AddItem(const CListViewItemSPtr &);
 			void							RemoveItem(int Index);
 
-			void							SetSize(const ivec2 &Size);
+			void							SetSize(const ivec2 &);
 			void							SetTiled(bool Tiled)							{ m_Tiled = Tiled; }
-			void							SetTileSize(const ivec2 &TileSize);
+			void							SetTileSize(const ivec2 &);
+
 			int								GetNumItems()							const	{ return m_Items.GetSize(); }
 			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
 			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }

@@ -390,7 +390,7 @@ void CVoice::SetPosition(uint32 Position)
 // ----------------------------------------------------------------
 void CVoice::SetSampleRate(uint32 SampleRate)
 {
-//	m_Speed = (int64(SampleRate) << FracBits) / NAudioKit::.GetFormat().m_SampleRate;
+	//m_Speed = (int64(SampleRate) << FracBits) / NAudioKit::GetFormat().m_SampleRate;
 	m_Speed = int32(SampleRate * g_SampleRateFactor >> RateHackBits); // Speed hack
 }
 
@@ -709,7 +709,7 @@ void CInternalMixer::Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
 
 // ----------------------------------------------------------------
 // Name:		Mix2Ch
-// Description: None
+// Description: Stereo mixing
 // ----------------------------------------------------------------
 void CInternalMixer::Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
 {
