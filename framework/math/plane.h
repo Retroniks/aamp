@@ -44,7 +44,7 @@ namespace NFramework
 		bool		RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const;
 		bool		RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const;
 
-		float		GetDistance(const vec3 &Point) const;
+		fp32		GetDistance(const vec3 &Point) const;
 		vec3		GetClosestPoint(const vec3 &Point) const;
 
 		const vec4& GetPlane()		const	{ return m_Plane; }
