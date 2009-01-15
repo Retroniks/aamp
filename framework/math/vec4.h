@@ -44,8 +44,8 @@ namespace NFramework
 		TVector4		operator * (const TVector4 &a)										const	{ return TVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
 		TVector4		operator / (const TVector4 &a)										const	{ return TVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
 
-		T&				operator [] (int i)															{ Assert(i >= 0 && i < 4); return *(&x + i);  }
-		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 4); return *(&x + i);  }
+		T&				operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+		const T&		operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
 
 		// Friends
 		friend TVector4 operator * (const TVector4 &a, const T &b)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
@@ -61,7 +61,7 @@ namespace NFramework
 		const TVector4& Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z + w * w);
-			Assert(Length > 0.0f);
+			FW_ASSERT(Length > 0.0f);
 			T InvLength = 1 / Length;
 
 			x *= InvLength;
@@ -75,7 +75,7 @@ namespace NFramework
 		const TVector4& NormalizeVec3()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
-			Assert(Length > 0.0f);
+			FW_ASSERT(Length > 0.0f);
 			T InvLength = 1 / Length;
 
 			x *= InvLength;
@@ -92,7 +92,7 @@ namespace NFramework
 
 		const TVector4& HomogenousNormalize()
 		{
-			Assert(w != 0);
+			FW_ASSERT(w != 0);
 			T InvW = 1 / w;
 			x *= InvW;
 			y *= InvW;

@@ -43,14 +43,14 @@ bool CFramebuffer::CheckStatus()
 
 	int Status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
 
-	Assert(Status == GL_FRAMEBUFFER_COMPLETE_EXT);
+	FW_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE_EXT);
 
 	if (Status == GL_FRAMEBUFFER_COMPLETE_EXT)
 		return true;
 	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
 		return false;
 
-	DebugBreak();
+	FW_BREAKPOINT();
 	return false;
 }
 

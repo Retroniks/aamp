@@ -67,9 +67,9 @@ void* NFramework::CClassFactory::Create(const CString &ClassName)
 // ----------------------------------------------------------------
 void NFramework::CClassFactory::Register(int32 Tag, CreateClassFunc pfnCreateFunc)
 {
-	Assert(m_NumCreators < MAX_CREATORS);
+	FW_ASSERT(m_NumCreators < MAX_CREATORS);
 	for (int i = 0; i < m_NumCreators; i++)
-		Assert(m_Creators[i].m_Tag != Tag);
+		FW_ASSERT(m_Creators[i].m_Tag != Tag);
 
 	SCreator Creator;
 	Creator.m_Tag = Tag;

@@ -10,7 +10,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CToolBar);
+FW_REGISTER_CLASS(CToolBar);
 
 // ----------------------------------------------------------------
 // Name:		CToolBar

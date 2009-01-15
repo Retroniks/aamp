@@ -89,17 +89,17 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		DebugBreak();
+		FW_BREAKPOINT();
 		return false;
 	}
 
 	// Read tail guard as bytes as we can't read unaligned words/halfwords
-	uint8 *pTailGuard = (uint8*)pBlock + BLOCK_SIZE + pBlock->Size; // Tail guard
+	uint8 *pTailGuard = (uint8*)pBlock + BLOCK_SIZE + pBlock->Size;
 
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		DebugBreak();
+		FW_BREAKPOINT();
 		return false;
 	}
 
@@ -121,7 +121,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	if (pPtr == 0x0)
 	{
 		DebugOutput("MemoryManager: Out of memory!");
-		DebugBreak();
+		FW_BREAKPOINT();
 		return 0x0;
 	}
 
@@ -167,7 +167,7 @@ static void DebugFree(void *pPtr)
 	if (!RemoveBlock(pBlock))
 	{
 		// Dual delete or just a bad pointer
-		DebugBreak();
+		FW_BREAKPOINT();
 		return;
 	}
 
@@ -245,10 +245,10 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 }
 
 // ----------------------------------------------------------------
-// Name:		DumpMemoryBlocks
+// Name:		DumpAllocations
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NMemoryManager::DumpMemoryBlocks()
+int NFramework::NMemoryManager::DumpAllocations()
 {
 	SCOPE_MUTEX(g_MemMutex);
 

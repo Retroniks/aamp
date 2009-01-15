@@ -19,7 +19,7 @@ namespace NFramework
 		//
 		class CLevelControl : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CLevelControl, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CLevelControl, CElement);
 
 		public:
 			CLevelControl();

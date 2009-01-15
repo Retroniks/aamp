@@ -120,19 +120,19 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 
 bool NInputKit::CMouseController::IsButtonDown(int Button) const
 {
-	Assert(Button < MAX_BUTTONS);
+	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_DOWN) != 0;
 }
 
 bool NInputKit::CMouseController::IsButtonPressed(int Button) const
 {
-	Assert(Button < MAX_BUTTONS);
+	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_PRESSED) != 0;
 }
 
 bool NInputKit::CMouseController::IsButtonReleased(int Button) const
 {
-	Assert(Button < MAX_BUTTONS);
+	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;
 }
 
@@ -264,19 +264,19 @@ void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
 
 bool NInputKit::CKeyboardController::IsKeyDown(int Key) const
 {
-	Assert(Key < GLFW_KEY_LAST);
+	FW_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_DOWN) != 0;
 }
 
 bool NInputKit::CKeyboardController::IsKeyPressed(int Key) const
 {
-	Assert(Key < GLFW_KEY_LAST);
+	FW_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_PRESSED) != 0;
 }
 
 bool NInputKit::CKeyboardController::IsKeyReleased(int Key) const
 {
-	Assert(Key < GLFW_KEY_LAST);
+	FW_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_RELEASED) != 0;
 }
 

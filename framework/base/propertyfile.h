@@ -179,7 +179,7 @@ namespace NFramework
 				}
 
 				default:
-					DebugBreak();
+					FW_BREAKPOINT();
 			}
 
 			LastToken = Token;

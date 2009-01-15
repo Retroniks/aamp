@@ -12,7 +12,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CButton);
+FW_REGISTER_CLASS(CButton);
 
 // ----------------------------------------------------------------
 // Name:		Create

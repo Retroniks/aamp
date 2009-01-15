@@ -53,7 +53,7 @@ NFramework::CFilePath::~CFilePath()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::Concat(const CFilePath &Path)
 {
-	Assert(IsPathOnly());
+	FW_ASSERT(IsPathOnly());
 
 	if (Path.BeginsWithSlash())
 		m_Path.PopBack();
@@ -131,7 +131,7 @@ void NFramework::CFilePath::StripLastDirectory()
 // ----------------------------------------------------------------
 void NFramework::CFilePath::SetExtension(const CString &Ext)
 {
-	Assert(Ext.GetLength() > 0 && Ext[0] == '.');
+	FW_ASSERT(Ext.GetLength() > 0 && Ext[0] == '.');
 
 	if (IsPathOnly())
 		return;

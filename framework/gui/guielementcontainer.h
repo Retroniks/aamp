@@ -19,7 +19,7 @@ namespace NFramework
 		// Frame
 		class CElementContainer : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CElementContainer, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CElementContainer, CElement);
 
 		public:
 			bool IsPointInside(const ivec2 &p) const;

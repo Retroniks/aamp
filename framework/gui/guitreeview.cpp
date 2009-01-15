@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CTreeView);
+FW_REGISTER_CLASS(CTreeView);
 
 // ----------------------------------------------------------------
 // Name:		CTreeViewItem

@@ -16,7 +16,7 @@ NFramework::CResourceFactory::SCreator NFramework::CResourceFactory::ms_Creators
 // ----------------------------------------------------------------
 void NFramework::CResourceFactory::AddCreator(const char *pFormat, IResourceCreator *pCreator)
 {
-	Assert(ms_NumCreators < MAX_RESOURCE_CREATORS);
+	FW_ASSERT(ms_NumCreators < MAX_RESOURCE_CREATORS);
 	ms_Creators[ms_NumCreators].m_Format = GetHash(pFormat);
 	ms_Creators[ms_NumCreators].m_Creator.Reset(pCreator);
 	ms_NumCreators++;

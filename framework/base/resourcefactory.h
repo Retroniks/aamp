@@ -186,18 +186,18 @@ namespace NFramework
 	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
 }
 
-#define DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
+#define FW_DECLARE_RESOURCE_CREATOR(ResourceClass, Format) \
 	public: \
 	typedef ResourceClass ResourceType; \
 	static const char* GetResourceFormat() { return Format; } \
 	static TSharedPtr<ResourceClass> CreateResource(CInputStream &);
 
-#define REGISTER_RESOURCE_CREATOR(Creator) \
+#define FW_REGISTER_RESOURCE_CREATOR(Creator) \
 	struct SResourceCreator_##Creator { \
 		SResourceCreator_##Creator() {  \
 			CResourceFactory::AddCreator(Creator::GetResourceFormat(), new CResourceFactory::TResourceCreator<Creator::ResourceType, Creator>()); \
 		} \
 	} ResourceCreator_##Creator; \
-	void Touch_##Creator() { Creator *pTouched = 0x0; }
+	void Reference_##Creator() { Creator *pTouched = 0x0; }
 
 #endif

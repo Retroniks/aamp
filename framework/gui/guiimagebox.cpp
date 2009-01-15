@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CImageBox);
+FW_REGISTER_CLASS(CImageBox);
 
 // ----------------------------------------------------------------
 // Name:		Initialize

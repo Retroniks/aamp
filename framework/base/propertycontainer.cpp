@@ -69,7 +69,7 @@ void NFramework::CVariant::Clear()
 			SafeArrayDelete(m_pStringValue);
 			break;
 		default:
-			DebugBreak();
+			FW_BREAKPOINT();
 	}
 
 	m_Type = T_UNASSIGNED;
@@ -201,7 +201,7 @@ void NFramework::CVariant::SetValue(const ivec4 &Value)
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const char *pValue)
 {
-	Assert(pValue != 0x0);
+	FW_ASSERT(pValue != 0x0);
 
 	Clear();
 
@@ -268,13 +268,13 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 			break;
 		}
 		case T_MAT4:
-			DebugBreak();
+			FW_BREAKPOINT();
 			break;
 		case T_STRING:
 			SetValue(String);
 			break;
 		default:
-			DebugBreak();
+			FW_BREAKPOINT();
 	}
 
 	m_Type = Type;
@@ -390,7 +390,7 @@ bool NFramework::CVariant::GetValue(ivec4 &rValue) const
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(const char *&rValue) const
 {
-	Assert(m_pStringValue != 0x0);
+	FW_ASSERT(m_pStringValue != 0x0);
 	rValue = m_pStringValue;
 	return m_Type == T_STRING;
 }
@@ -442,13 +442,13 @@ NFramework::CString NFramework::CVariant::GetValueAsString() const
 			StringFormat(buf, BufferSize, "%f, %f, %f, %f", m_Vec4Value[0], m_Vec4Value[1], m_Vec4Value[2], m_Vec4Value[3]);
 			return buf;
 		case T_MAT4:
-			DebugBreak();
+			FW_BREAKPOINT();
 			return buf;
 		case T_STRING:
-			Assert(m_pStringValue != 0x0);
+			FW_ASSERT(m_pStringValue != 0x0);
 			return m_pStringValue;
 		default:
-			DebugBreak();
+			FW_BREAKPOINT();
 	}
 
 	return CString();
@@ -505,12 +505,12 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			SetValue(vec4(Other.m_Vec4Value[0], Other.m_Vec4Value[1], Other.m_Vec4Value[2], Other.m_Vec4Value[3]));
 			break;
 		case T_MAT4:
-			DebugBreak();
+			FW_BREAKPOINT();
 			break;
 		case T_STRING:
 			SetValue(Other.m_pStringValue);
 			break;
 		default:
-			DebugBreak();
+			FW_BREAKPOINT();
 	}
 }

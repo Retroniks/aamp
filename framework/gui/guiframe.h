@@ -47,7 +47,7 @@ namespace NFramework
 		{
 			typedef TSharedPtr<CButton> CButtonSPtr;
 
-			RTTI_SINGLE_INHERITANCE(CFrame, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CFrame, CElement);
 
 		public:
 			enum EType

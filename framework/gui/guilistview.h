@@ -25,7 +25,7 @@ namespace NFramework
 		// List item
 		class CListViewItem : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CListViewItem, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CListViewItem, CElement);
 
 		public:
 			CListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
@@ -73,7 +73,7 @@ namespace NFramework
 		// List view
 		class CListView : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CListView, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CListView, CElement);
 
 		public:
 			CListView();

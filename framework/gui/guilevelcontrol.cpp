@@ -10,7 +10,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CLevelControl);
+FW_REGISTER_CLASS(CLevelControl);
 
 // ----------------------------------------------------------------
 // Name:		None

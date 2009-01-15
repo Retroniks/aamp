@@ -75,7 +75,7 @@ void CModule::CSample::Prepare()
 // ----------------------------------------------------------------
 bool CModule::CSample::AllocateData()
 {
-	Assert(m_pData == 0x0);
+	FW_ASSERT(m_pData == 0x0);
 
 	if (m_NumSamples == 0)
 		return true;
@@ -147,8 +147,8 @@ void CModule::CInstrument::Prepare()
 // ----------------------------------------------------------------
 void CModule::CInstrument::AllocateSamples(int n)
 {
-	Assert(m_pSamples == 0x0);
-	Assert(n > 0 && n <= MAX_SAMPLES);
+	FW_ASSERT(m_pSamples == 0x0);
+	FW_ASSERT(n > 0 && n <= MAX_SAMPLES);
 
 	m_NumSamples = n;
 	m_pSamples = new CSample [n];

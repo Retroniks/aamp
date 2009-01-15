@@ -12,7 +12,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CMenuBar);
+FW_REGISTER_CLASS(CMenuBar);
 
 // ----------------------------------------------------------------
 // Name:		CMenuBar

@@ -41,23 +41,23 @@ namespace NFramework
 
 			void operator ++ ()
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
 			TValue& operator * ()
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
 			TValue& operator -> ()
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { Assert(IsValid()); return m_pCurrent->m_Key; }
+			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 
 		private:
@@ -76,23 +76,23 @@ namespace NFramework
 
 			void operator ++ ()
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
 			const TValue& operator * () const
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
 			const TValue& operator -> () const
 			{
-				Assert(IsValid());
+				FW_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { Assert(IsValid()); return m_pCurrent->m_Key; }
+			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 
 		private:

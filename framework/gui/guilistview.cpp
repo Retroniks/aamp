@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CListView);
+FW_REGISTER_CLASS(CListView);
 
 // ----------------------------------------------------------------
 // Name:		AcquireSelection
@@ -44,9 +44,9 @@ void CListViewItem::ConfirmSelection()
 	if (m_Selected)
 	{
 		CElement *pLayer = m_Parent.Lock().Get();
-		Assert(pLayer != 0x0);
+		FW_ASSERT(pLayer != 0x0);
 		CListView *pListView = RttiCast<CListView>(pLayer->GetParent().Lock().Get());
-		Assert(pListView!= 0x0);
+		FW_ASSERT(pListView!= 0x0);
 
 		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CListViewItem>());
 	}
@@ -186,7 +186,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 	p.GetValue("Tiled", m_Tiled);
 	p.GetValue("TileSize", m_TileSize);
 
-	Assert(m_TileSize.x >= 0 && m_TileSize.y > 0);
+	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 
 	OnChanged();
 }
@@ -302,7 +302,7 @@ void CListView::SetSize(const ivec2 &Size)
 void CListView::SetTileSize(const ivec2 &TileSize)
 {
 	m_TileSize = TileSize;
-	Assert(m_TileSize.x >= 0 && m_TileSize.y > 0);
+	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 	OnChanged();
 }
 

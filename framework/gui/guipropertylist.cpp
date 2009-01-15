@@ -18,7 +18,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CPropertyList);
+FW_REGISTER_CLASS(CPropertyList);
 
 namespace NPropertyList
 {
@@ -79,10 +79,10 @@ namespace NPropertyList
 					StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
 					return buf;
 				case CVariant::T_STRING:
-					Assert(m_pVariant->m_pStringValue != 0x0);
+					FW_ASSERT(m_pVariant->m_pStringValue != 0x0);
 					return m_pVariant->m_pStringValue;
 				default:
-					DebugBreak();
+					FW_BREAKPOINT();
 			}
 
 			return CString();
@@ -286,7 +286,7 @@ void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &Templat
 
 				if (VariantType != CVariant::T_UNASSIGNED)
 				{
-					Assert(!m_PropertyContainer.IsKeyUsed(Key));
+					FW_ASSERT(!m_PropertyContainer.IsKeyUsed(Key));
 
 					// Create variant
 					CVariant *pVariant = new CVariant;

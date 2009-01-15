@@ -180,7 +180,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 	}
 	else if (Classification != CPlane::CLASSIFY_CUTS)
 	{
-		Assert(false);
+		FW_ASSERT(false);
 		return false;
 	}
 
@@ -213,7 +213,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		// Edge Cuts
 		else
 		{
-			Assert(VertexClassification[i0] != VertexClassification[i1]);
+			FW_ASSERT(VertexClassification[i0] != VertexClassification[i1]);
 
 			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
 				InsertUnique(rPosConvexPoly, m_Vertices[i0]);
@@ -244,7 +244,7 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				}
 			}
 			else
-				DebugBreak();
+				FW_BREAKPOINT();
 		}
 	}
 

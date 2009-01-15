@@ -19,7 +19,7 @@ namespace NFramework
 		//
 		class CScrollBar : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CScrollBar, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CScrollBar, CElement);
 
 			enum EScrollUnit
 			{
@@ -63,7 +63,7 @@ namespace NFramework
 				BUTTON_SLIDER
 			};
 
-			RTTI_SINGLE_INHERITANCE(CHorizontalScrollBar, CScrollBar);
+			FW_RTTI_SINGLE_INHERITANCE(CHorizontalScrollBar, CScrollBar);
 
 		public:
 			CHorizontalScrollBar();
@@ -108,7 +108,7 @@ namespace NFramework
 				BUTTON_SLIDER
 			};
 
-			RTTI_SINGLE_INHERITANCE(CVerticalScrollBar, CScrollBar);
+			FW_RTTI_SINGLE_INHERITANCE(CVerticalScrollBar, CScrollBar);
 
 		public:
 			CVerticalScrollBar();

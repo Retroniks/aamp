@@ -17,14 +17,24 @@ struct SGlobalInitializer
 {
 	SGlobalInitializer()
 	{
+		// Initilize
+		FW_ASSERT(sizeof(fp32) == 4);
+		FW_ASSERT(sizeof(fp64) == 8);
+		FW_ASSERT(sizeof(int8) == 1);
+		FW_ASSERT(sizeof(int16) == 2);
+		FW_ASSERT(sizeof(int32) == 4);
+		FW_ASSERT(sizeof(int64) == 8);
+
+		// Initialize glfw
 		glfwInit();
 
+		// Initialize memory manager
 		NMemoryManager::Initialize();
 	}
 
 	~SGlobalInitializer()
 	{
-		NMemoryManager::DumpMemoryBlocks();
+		NMemoryManager::DumpAllocations();
 		NMemoryManager::Finalize();
 
 		glfwCloseWindow();

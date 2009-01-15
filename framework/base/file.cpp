@@ -143,7 +143,7 @@ void NFramework::CFileReader::Close()
 // ----------------------------------------------------------------
 int NFramework::CFileReader::Read(void *pDest, int NumBytes)
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 	return fread(pDest, 1, NumBytes, (FILE*)m_pHandle);
 }
 
@@ -153,7 +153,7 @@ int NFramework::CFileReader::Read(void *pDest, int NumBytes)
 // ----------------------------------------------------------------
 void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 
 	if (Origin == S_SET)
 		fseek((FILE*)m_pHandle, Offset, SEEK_SET);
@@ -176,7 +176,7 @@ bool NFramework::CFileReader::IsReady() const
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::IsEOF() const
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 	//return feof((FILE*)m_pHandle) != 0;
 	return GetPosition() >= m_Size;
 }
@@ -205,7 +205,7 @@ int NFramework::CFileReader::GetSize() const
 // ----------------------------------------------------------------
 int NFramework::CFileReader::GetPosition() const
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);
 }
 
@@ -356,7 +356,7 @@ bool NFramework::CFileWriter::Open(const CString &Filename)
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 	return fwrite(pSrc, 1, NumBytes, (FILE*)m_pHandle);
 }
 
@@ -395,7 +395,7 @@ bool NFramework::CFileWriter::IsReady() const
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::GetPosition() const
 {
-	Assert(IsReady());
+	FW_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);
 }
 

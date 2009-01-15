@@ -67,7 +67,7 @@ void CModulePlayer::AllocateTracks()
 			m_Tracks[i] = new CFastTracker2Track;
 #endif
 
-		Assert(m_Tracks[i] != 0x0);
+		FW_ASSERT(m_Tracks[i] != 0x0);
 	}
 }
 

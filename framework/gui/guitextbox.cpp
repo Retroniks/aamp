@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CTextBox);
+FW_REGISTER_CLASS(CTextBox);
 
 // ----------------------------------------------------------------
 // Name:		CTextBox
@@ -87,7 +87,7 @@ void CTextBox::Draw()
 // ----------------------------------------------------------------
 void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 {
-	Assert(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
+	FW_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
 	if (Event.m_Flags & NInputKit::FLAG_PRESSED)
 	{

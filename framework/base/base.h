@@ -7,8 +7,6 @@
 #ifndef FRAMEWORK_BASE
 #define FRAMEWORK_BASE
 
-#define pure					= 0
-
 // Global constants
 const float	Pi					= 3.14159265f;
 
@@ -46,9 +44,14 @@ template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 template<class T> inline T Saturate(T Value)
 { return Value < 0 ? 0 : (Value > 1 ? 1 : Value); }
 
-#define SafeDelete(p)			{ delete p; p = 0x0; }
-#define SafeArrayDelete(p)		{ delete [] p; p = 0x0; }
-#define TOUCH_CLASS(Class)		extern void Touch_##Class(); struct SClassTouch_##Class { SClassTouch_##Class() { Touch_##Class(); } } g_ClassTouch_##Class;
+//
+// Macros and defines
+//
+#define pure							= 0
+#define SafeDelete(p)					{ delete p; p = 0x0; }
+#define SafeArrayDelete(p)				{ delete [] p; p = 0x0; }
+
+#define FW_REFERENCE_SYMBOL(Symbol)		extern void Reference_##Symbol(); struct SReference_##Symbol { SReference_##Symbol() { Reference_##Symbol(); } } g_Reference_##Symbol;
 
 //
 // Dependencies

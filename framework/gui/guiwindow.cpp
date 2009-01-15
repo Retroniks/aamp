@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CWindow);
+FW_REGISTER_CLASS(CWindow);
 
 // ----------------------------------------------------------------
 // Name:		None

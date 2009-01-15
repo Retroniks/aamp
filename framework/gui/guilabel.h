@@ -16,7 +16,7 @@ namespace NFramework
 		// Text label
 		class CLabel : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CLabel, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CLabel, CElement);
 
 		public:
 			void			SetProperties(const CPropertyContainer &);

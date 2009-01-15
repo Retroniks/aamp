@@ -17,62 +17,62 @@ CStaticString::CStaticString()
 CStaticString::CStaticString(const char *pString)
 {
 	m_pString = pString;
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 }
 
 CStaticString::CStaticString(const CStaticString &String)
 {
 	m_pString = String.GetPointer();
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 }
 
 void CStaticString::operator = (const char *pString)
 {
 	m_pString = pString;
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 }
 
 void CStaticString::operator = (const CStaticString &String)
 {
 	m_pString = String.GetPointer();
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 }
 
 bool CStaticString::operator == (const CStaticString &String) const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	return StringCompare(m_pString, String.m_pString) == 0;
 }
 
 bool CStaticString::operator != (const CStaticString &String) const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	return StringCompare(m_pString, String.m_pString) != 0;
 }
 
 char CStaticString::operator [] (int i) const
 {
-	Assert(m_pString != 0x0);
-	Assert(i >= 0 && i < GetLength());
+	FW_ASSERT(m_pString != 0x0);
+	FW_ASSERT(i >= 0 && i < GetLength());
 
 	return m_pString[i];
 }
 
 int CStaticString::GetInt() const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	return StringGetInt(m_pString);
 }
 
 fp32 CStaticString::GetFloat() const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	return StringGetFloat(m_pString);
 }
 
 bool CStaticString::GetBool() const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	if (*this == "true")
 		return true;
 	else if (*this == "false")
@@ -83,6 +83,6 @@ bool CStaticString::GetBool() const
 
 int CStaticString::GetLength() const
 {
-	Assert(m_pString != 0x0);
+	FW_ASSERT(m_pString != 0x0);
 	return StringLength(m_pString);
 }

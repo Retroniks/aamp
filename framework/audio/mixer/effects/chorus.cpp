@@ -17,7 +17,7 @@ using namespace NAudioKit;
 // ----------------------------------------------------------------
 CChorus::CChorus(int Delay, int Depth, int Rate)
 {
-	Assert(Depth < Delay);
+	FW_ASSERT(Depth < Delay);
 
 	m_BufferIndex = 0;
 	m_pBuffers[0] = 0x0;

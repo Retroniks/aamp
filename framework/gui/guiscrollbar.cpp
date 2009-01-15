@@ -10,8 +10,8 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CVerticalScrollBar);
-REGISTER_CLASS(CHorizontalScrollBar);
+FW_REGISTER_CLASS(CVerticalScrollBar);
+FW_REGISTER_CLASS(CHorizontalScrollBar);
 
 // ----------------------------------------------------------------
 // Name:		None

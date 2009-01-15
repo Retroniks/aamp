@@ -71,7 +71,7 @@ bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 
 	if (Equal)
 	{
-		Assert(m_Link == Other.m_Link);
+		FW_ASSERT(m_Link == Other.m_Link);
 	}
 
 	return Equal;
@@ -136,12 +136,12 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		const CString &Dependency = pDesc->m_Dependencies[i];
 
 		SShaderDesc *pDepDesc = FindMatchingShaderDesc(Dependency);
-		Assert(pDepDesc && "Dependency descriptor not found");
+		FW_ASSERT(pDepDesc && "Dependency descriptor not found");
 
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
-		Assert(pDepDesc->m_pShader->GetProgramHandle() == 0 && "You can not have a dependency on another program");
+		FW_ASSERT_MSG(pDepDesc->m_pShader->GetProgramHandle() == 0, "You can not have a dependency on another program");
 
 		if (pDepDesc->m_pShader->m_hVertexShader != 0)
 			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
@@ -151,7 +151,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 
 	// Complie
 	bool CompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
-	Assert(CompileOK);
+	FW_ASSERT(CompileOK);
 
 	return pDesc->m_pShader;
 }
@@ -350,11 +350,11 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			CLog::Write("Shader link error: %s\n", pLog);
 			SafeArrayDelete(pLog);
 
-			DebugBreak();
+			FW_BREAKPOINT();
 		}
 
-		Assert(pDesc->m_pShader->m_hVertexShader == 0);
-		Assert(pDesc->m_pShader->m_hFragmentShader == 0);
+		FW_ASSERT(pDesc->m_pShader->m_hVertexShader == 0);
+		FW_ASSERT(pDesc->m_pShader->m_hFragmentShader == 0);
 
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
@@ -388,7 +388,7 @@ bool CShaderFactory::CompileShader(int hShader)
 		CLog::Write("Shader compilation error: %s\n", pLog);
 		SafeArrayDelete(pLog);
 
-		DebugBreak();
+		FW_BREAKPOINT();
 	}
 
 	NGraphics::CheckError();
@@ -427,7 +427,7 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 			if (!FileStream.Open(NewPath))
 			{
 				CLog::Write("  error: include file '%s' not found.\n", Filename.GetPointer());
-				Assert(false);
+				FW_ASSERT(false);
 				continue;
 			}
 

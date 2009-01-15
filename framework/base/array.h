@@ -165,7 +165,7 @@ namespace NFramework
 	void TArray<T>::InsertAt(int Index, const T &Element)
 	{
 		InternalExpand(1);
-		Assert(IsValidIndex(Index));
+		FW_ASSERT(IsValidIndex(Index));
 
 		if (m_Size > 1)
 		{
@@ -221,7 +221,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::RemoveAt(int32 Index)
 	{
-		Assert(IsValidIndex(Index));
+		FW_ASSERT(IsValidIndex(Index));
 
 		for (int i = Index; i < m_Size - 1; i++)
 			m_pData[i] = m_pData[i+1];
@@ -237,7 +237,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::RemoveAtSwap(int32 Index)
 	{
-		Assert(IsValidIndex(Index));
+		FW_ASSERT(IsValidIndex(Index));
 		Destruct(m_pData, Index);
 
 		if (Index != m_Size-1)
@@ -273,7 +273,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::PopBack()
 	{
-		Assert(m_Size > 0);
+		FW_ASSERT(m_Size > 0);
 		Destruct(m_pData, m_Size-1);
 		InternalShrink(1);
 	}
@@ -333,7 +333,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::SetSize(int Size)
 	{
-		Assert(Size >= 0);
+		FW_ASSERT(Size >= 0);
 
 		if (Size > m_Size)
 			Expand(Size - m_Size);
@@ -348,7 +348,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Expand(int Size)
 	{
-		Assert(Size > 0);
+		FW_ASSERT(Size > 0);
 		InternalExpand(Size);
 		Construct(m_pData, m_Size - Size, m_Size, T());
 	}
@@ -360,7 +360,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Shrink(int Size)
 	{
-		Assert(Size > 0);
+		FW_ASSERT(Size > 0);
 		Destruct(m_pData, m_Size - Size, m_Size);
 		InternalShrink(Size);
 	}
@@ -382,7 +382,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::GetFirst()
 	{
-		Assert(m_Size > 0);
+		FW_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -393,7 +393,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::GetFirst() const
 	{
-		Assert(m_Size > 0);
+		FW_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -404,7 +404,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::GetLast()
 	{
-		Assert(m_Size > 0);
+		FW_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -415,7 +415,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::GetLast() const
 	{
-		Assert(m_Size > 0);
+		FW_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -440,7 +440,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::operator [] (int i)
 	{
-		Assert(IsValidIndex(i));
+		FW_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -451,7 +451,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::operator [] (int i) const
 	{
-		Assert(IsValidIndex(i));
+		FW_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -502,7 +502,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::InternalExpand(int Size)
 	{
-		Assert(Size >= 0);
+		FW_ASSERT(Size >= 0);
 
 		int NewNumElements = m_Size + Size;
 
@@ -522,7 +522,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::InternalShrink(int Size)
 	{
-		Assert(Size >= 0);
+		FW_ASSERT(Size >= 0);
 
 		m_Size -= Size;
 

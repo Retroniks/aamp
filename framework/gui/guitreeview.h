@@ -29,7 +29,7 @@ namespace NFramework
 		// Tree view item
 		class CTreeViewItem : public CListViewItem
 		{
-			RTTI_SINGLE_INHERITANCE(CTreeViewItem, CListViewItem);
+			FW_RTTI_SINGLE_INHERITANCE(CTreeViewItem, CListViewItem);
 
 			friend class CTreeView;
 
@@ -68,7 +68,7 @@ namespace NFramework
 		{
 			typedef TSharedPtr<CListView> CListViewSPtr;
 
-			RTTI_SINGLE_INHERITANCE(CTreeView, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CTreeView, CElement);
 
 		public:
 			CTreeView();

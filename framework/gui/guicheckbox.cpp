@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CCheckBox);
+FW_REGISTER_CLASS(CCheckBox);
 
 // ----------------------------------------------------------------
 // Name:		CCheckBox

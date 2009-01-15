@@ -149,14 +149,14 @@ namespace NFramework
 
 		T& operator [](int i)
 		{
-			Assert(IsValidIndex(i));
+			FW_ASSERT(IsValidIndex(i));
 
 			return m_pData[i];
 		}
 
 		const T& operator [](int i) const
 		{
-			Assert(IsValidIndex(i));
+			FW_ASSERT(IsValidIndex(i));
 
 			return m_pData[i];
 		}

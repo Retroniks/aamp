@@ -61,7 +61,7 @@ namespace NFramework
 }
 
 // Macros
-#define RTTI_SINGLE_INHERITANCE(ThisClass, BaseClass)						\
+#define FW_RTTI_SINGLE_INHERITANCE(ThisClass, BaseClass)						\
 	public:																	\
 		static int GetTypeId()												\
 		{																	\
@@ -76,7 +76,7 @@ namespace NFramework
 			return BaseClass::IsType(Id);									\
 		}																	\
 
-#define RTTI_DOUBLE_INHERITANCE(ThisClass, BaseClass1, BaseClass2)			\
+#define FW_RTTI_DOUBLE_INHERITANCE(ThisClass, BaseClass1, BaseClass2)			\
 	public:																	\
 		static int GetTypeId()												\
 		{																	\

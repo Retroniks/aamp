@@ -41,8 +41,8 @@ namespace NFramework
 		TVector2		operator * (const TVector2 &a)										const	{ return TVector2(x * a.x, y * a.y); }
 		TVector2		operator / (const TVector2 &a)										const	{ return TVector2(x / a.x, y / a.y); }
 
-		T&				operator [] (int i)															{ Assert(i >= 0 && i < 2); return *(&x + i);  }
-		const T&		operator [] (int i)													const	{ Assert(i >= 0 && i < 2); return *(&x + i);  }
+		T&				operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+		const T&		operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
 
 		// Friends
 		friend TVector2 operator *(const TVector2 &a, const T &b)									{ return TVector2(a.x * b, a.y * b); }
@@ -63,7 +63,7 @@ namespace NFramework
 		const TVector2& Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y);
-			Assert(Length > 0.0f);
+			FW_ASSERT(Length > 0.0f);
 			T InvLength = 1 / Length;
 
 			x *= InvLength;

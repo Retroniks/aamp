@@ -48,7 +48,7 @@ namespace NFramework
 		typedef NGraphics::ETextureFilter ETextureFilter;
 		typedef NGraphics::EColorFormat EColorFormat;
 
-		DECLARE_RESOURCE_CLASS(CTexture, "textures/");
+		FW_DECLARE_RESOURCE_CLASS(CTexture, "textures/");
 
 	public:
 		enum

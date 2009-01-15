@@ -7,19 +7,21 @@
 #ifndef FRAMEWORK_DEBUGUTIL
 #define FRAMEWORK_DEBUGUTIL
 
-// DebugBreak
+// Breakpoint
 #if defined(COMPILER_CL)
-	#define DebugBreak() __debugbreak();
+	#define FW_BREAKPOINT() __debugbreak();
 #else
-	#define DebugBreak() *((int*)0x0) = 0;
+	#define FW_BREAKPOINT() *((int*)0x0) = 0;
 #endif
 
 // Assert
 #ifdef CONF_DEBUG
-	void AssertMessage(const char *pStatementString, const char *pFile, int Line);
-	#define Assert(s) if((s) == false) { AssertMessage(#s, __FILE__, __LINE__); DebugBreak() }
+	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line);
+
+	#define FW_ASSERT(s) if((s) == false) { AssertMessage(#s, "No message", __FILE__, __LINE__); FW_BREAKPOINT() }
+	#define FW_ASSERT_MSG(s, m) if((s) == false) { AssertMessage(#s, m, __FILE__, __LINE__); FW_BREAKPOINT() }
 #else
-	#define Assert(s)
+	#define FW_ASSERT(s)
 #endif
 
 namespace NFramework

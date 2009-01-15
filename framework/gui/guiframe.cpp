@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-REGISTER_CLASS(CFrame);
+FW_REGISTER_CLASS(CFrame);
 
 // ----------------------------------------------------------------
 // Name:		Create
@@ -149,7 +149,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CFrame::AddTab(const CString &Text)
 {
-	Assert(m_Type == TYPE_TAB);
+	FW_ASSERT(m_Type == TYPE_TAB);
 
 	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
@@ -192,7 +192,7 @@ void CFrame::AddTab(const CString &Text)
 // ----------------------------------------------------------------
 void CFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
 {
-	Assert(m_Type == TYPE_TAB);
+	FW_ASSERT(m_Type == TYPE_TAB);
 
 	m_TabFrames[TabIndex]->AddElement(Element);
 }
@@ -203,7 +203,7 @@ void CFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
 // ----------------------------------------------------------------
 void CFrame::SetActiveTab(int TabIndex)
 {
-	Assert(m_Type == TYPE_TAB);
+	FW_ASSERT(m_Type == TYPE_TAB);
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{

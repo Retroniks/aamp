@@ -17,7 +17,7 @@ namespace NFramework
 	{
 		class CToolBar : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CToolBar, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CToolBar, CElement);
 
 		public:
 			struct SButton

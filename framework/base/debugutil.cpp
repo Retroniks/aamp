@@ -13,9 +13,9 @@
 // Name:		AssertMessage
 // Description: None
 // ----------------------------------------------------------------
-void AssertMessage(const char *pStatementString, const char *pFile, int Line)
+void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line)
 {
-	NFramework::CLog::Write("%s(%d) : Assert '%s'\n", pFile, Line, pStatementString);
+	NFramework::CLog::Write("%s(%d) : Assert '%s' failed: %s\n", pFile, Line, pStatement, pMessage);
 }
 
 #endif

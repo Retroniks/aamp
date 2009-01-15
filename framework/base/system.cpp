@@ -87,7 +87,7 @@ int NFramework::GetThread()
 int NFramework::CreateMutex()
 {
 	int Mutex = (int)glfwCreateMutex();
-	Assert(Mutex != 0);
+	FW_ASSERT(Mutex != 0);
 	return Mutex;
 }
 
@@ -97,7 +97,7 @@ int NFramework::CreateMutex()
 // ----------------------------------------------------------------
 void NFramework::DestroyMutex(int Mutex)
 {
-	Assert(Mutex != 0);
+	FW_ASSERT(Mutex != 0);
 	glfwDestroyMutex((GLFWmutex)Mutex);
 }
 
@@ -107,7 +107,7 @@ void NFramework::DestroyMutex(int Mutex)
 // ----------------------------------------------------------------
 void NFramework::LockMutex(int Mutex)
 {
-	Assert(Mutex != 0);
+	FW_ASSERT(Mutex != 0);
 	glfwLockMutex((GLFWmutex)Mutex);
 }
 
@@ -117,7 +117,7 @@ void NFramework::LockMutex(int Mutex)
 // ----------------------------------------------------------------
 void NFramework::UnlockMutex(int Mutex)
 {
-	Assert(Mutex != 0);
+	FW_ASSERT(Mutex != 0);
 	glfwUnlockMutex((GLFWmutex)Mutex);
 }
 

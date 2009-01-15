@@ -43,7 +43,7 @@ namespace NFramework
 	typedef TSharedPtr<CResource> CResourceSPtr;
 }
 
-#define DECLARE_RESOURCE_CLASS(Class, Path) \
+#define FW_DECLARE_RESOURCE_CLASS(Class, Path) \
 	public: \
 	static int GetResourceClassId() { return GetHash(#Class); } \
 	static const char* GetResourcePath() { return Path; }

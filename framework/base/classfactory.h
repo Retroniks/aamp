@@ -45,7 +45,7 @@ namespace NFramework
 	};
 }
 
-#define REGISTER_CLASS(Class) \
+#define FW_REGISTER_CLASS(Class) \
 	void* CreateClass_##Class() { return new Class; } \
 	struct SClassRegister_##Class { \
 		SClassRegister_##Class() {  \

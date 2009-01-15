@@ -17,7 +17,7 @@ namespace NFramework
 	{
 		class CMenu : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CMenu, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CMenu, CElement);
 
 		public:
 			void SetCaption(const CString &Caption) { m_Caption = Caption; }
@@ -29,7 +29,7 @@ namespace NFramework
 
 		class CMenuBar : public CElement
 		{
-			RTTI_SINGLE_INHERITANCE(CMenuBar, CElement);
+			FW_RTTI_SINGLE_INHERITANCE(CMenuBar, CElement);
 
 		public:
 			CMenuBar();
