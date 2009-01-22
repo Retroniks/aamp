@@ -462,15 +462,10 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::operator = (const TArray<T> &v)
 	{
-		ClearAndDeallocate();
+		Clear();
+		Reserve(v.m_Size);
 
 		m_Size = v.m_Size;
-		m_Capacity = v.m_Size;
-
-		if (m_Capacity > 0)
-			m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
-		else
-			m_pData = 0x0;
 
 		for (int i = 0; i < m_Size; i++)
 			Construct(m_pData, i, v.m_pData[i]);

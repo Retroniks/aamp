@@ -8,6 +8,7 @@
 #define FRAMEWORK_RESOURCEFACTORY
 
 #include <framework/base/map.h>
+#include <framework/base/log.h>
 #include <framework/base/hash.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
@@ -122,6 +123,11 @@ namespace NFramework
 			{
 				TResourceCollection<TRESOURCE>::Add(Hash, Resource);
 				Resource->SetDebugFilename(Stream.GetDebugName());
+			}
+			else
+			{
+				CLog::Write("CResourceFactory: ERROR: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
+				Resource = TRESOURCE::GetDummyResource();
 			}
 		}
 

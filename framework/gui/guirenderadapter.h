@@ -23,17 +23,19 @@ namespace NFramework
 		public:
 			virtual ~CRenderAdapter() { }
 
-			virtual void Reset() { }
+			virtual void Reset() pure;
 			virtual void ResetClipBounds() pure;
 
 			virtual void SetTexture(const CTextureSPtr &) pure;
 			virtual void SetAdditiveColor(const ivec4 &Color) pure;
+			virtual void SetAlphaBlending(bool AlphaBlending) pure;
 
 			virtual void SetClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;
 
 			virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;
 			virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;
+			virtual void DrawLine(int x0, int y0, int x1, int y1, const ivec4 &Color) pure;
 
 			virtual int  CreateDrawBuffer(const ivec2 &Size) pure;
 			virtual void DestroyDrawBuffer(int Handle) pure;

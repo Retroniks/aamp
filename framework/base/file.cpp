@@ -94,6 +94,10 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	Close();
 	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
 
+#ifdef CONF_DEBUG
+	m_Filename = pFilename;
+#endif
+
 	m_Hash = NFramework::GetHash(pFilename); // Should be in lower case!
 	m_pHandle = fopen(pFilename, "rb");
 
@@ -104,11 +108,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	m_Size = ftell((FILE*)m_pHandle);
 	fseek((FILE*)m_pHandle, 0, SEEK_SET);
 
-#ifdef CONF_DEBUG
-	m_Filename = pFilename;
-#endif
-
-	return true;
+return true;
 }
 
 // ----------------------------------------------------------------

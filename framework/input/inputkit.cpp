@@ -69,16 +69,13 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 	m_MovementX = x - m_OldX;
 	m_MovementY = y - m_OldY;
 	m_OldX = x;
-	m_OldY = y;	
+	m_OldY = y;
 
 	// Mouse wheel
 	int WheelValue = glfwGetMouseWheel();
 
 	if (WheelValue)
-	{
 		AddEvent(MB_WHEEL, -1, 0, WheelValue);
-		glfwSetMouseWheel(0);
-	}
 
 	// Button status
 	for (int i = 0; i < MAX_BUTTONS; i++)
@@ -357,7 +354,7 @@ bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
 	return true;
 }
 
-
+//////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Name:		Initialize
@@ -413,6 +410,8 @@ void NInputKit::Update(fp32 dt)
 
 	for (int i = 0;  i < g_Controllers.GetSize(); i++)
 		g_Controllers[i]->Update(dt);
+
+	glfwSetMouseWheel(0);
 }
 
 // ----------------------------------------------------------------

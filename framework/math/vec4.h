@@ -113,5 +113,7 @@ namespace NFramework
 // GLSL Compatibility
 typedef NFramework::TVector4<fp32>	vec4;
 typedef NFramework::TVector4<int32>	ivec4;
+typedef NFramework::TVector4<int8>	bvec4;
+typedef NFramework::TVector4<uint8>	ubvec4;
 
 #endif

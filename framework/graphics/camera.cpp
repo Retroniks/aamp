@@ -155,7 +155,7 @@ void CCamera::Displace(const vec3 &Velocity)
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::Update(NInputKit::CMouseController Mouse)
+void CCamera::Update(const NInputKit::CMouseController &Mouse)
 {
 	int DeltaX = Mouse.GetMovement().x;
 	int DeltaY = Mouse.GetMovement().y;

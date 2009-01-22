@@ -441,18 +441,9 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::operator = (const TPodArray<T> &v)
 	{
-		ClearAndDeallocate();
-
-		m_Size = v.m_Size;
-		m_Capacity = v.m_Size;
-
-		if (m_Capacity > 0)
-		{
-			m_pData	= new T [m_Capacity];
-			MemCopy(m_pData, v.m_pData, m_Size * sizeof(T));
-		}
-		else
-			m_pData = 0x0;
+		Clear();
+		SetSize(v.m_Size);
+		MemCopy(m_pData, v.m_pData, m_Size * sizeof(T));
 	}
 
 	// ----------------------------------------------------------------

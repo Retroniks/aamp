@@ -270,11 +270,9 @@ bool NFramework::CString::IsValidIndex(int Index) const
 // ----------------------------------------------------------------
 const CString& CString::Format(const char *pFormat,...)
 {
-	Clear();
-
-	//
 	char aBuffer[1024];
 
+	Clear();
 	StringFormatPtr(aBuffer, 1024, &pFormat);
 
 	m_Array.PopBack();

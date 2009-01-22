@@ -53,7 +53,7 @@ namespace NFramework
 	{
 		if (m_Array.IsNotEmpty())
 		{
-			for (int i = 0; i < GetSize(); i++)
+			for (int i = 0; i < m_Array.GetSize(); i++)
 			{
 				if (m_Array[i] > Elem)
 				{

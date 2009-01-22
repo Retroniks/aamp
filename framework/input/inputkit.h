@@ -130,6 +130,8 @@ namespace NFramework
 			int16			m_OldY;
 			int16			m_MovementX;
 			int16			m_MovementY;
+
+//			int32 padd[1024];
 		};
 
 		// Keyboard

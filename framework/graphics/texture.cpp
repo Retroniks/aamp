@@ -390,10 +390,10 @@ bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFallbackTexture
+// Name:		GetDummyResource
 // Description: None
 // ----------------------------------------------------------------
-TSharedPtr<CTexture> CTexture::GetFallbackTexture()
+TSharedPtr<CTexture> CTexture::GetDummyResource()
 {
 	static TSharedPtr<CTexture> Texture;
 

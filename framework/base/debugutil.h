@@ -22,6 +22,7 @@
 	#define FW_ASSERT_MSG(s, m) if((s) == false) { AssertMessage(#s, m, __FILE__, __LINE__); FW_BREAKPOINT() }
 #else
 	#define FW_ASSERT(s)
+	#define FW_ASSERT_MSG(s, m)
 #endif
 
 namespace NFramework

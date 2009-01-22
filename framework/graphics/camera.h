@@ -26,7 +26,7 @@ namespace NFramework
 		CCamera();
 		virtual ~CCamera();
 
-		virtual void	Update(NInputKit::CMouseController Mouse);
+		virtual void	Update(const NInputKit::CMouseController &Mouse);
 
 		void			ApplyTransform() const;
 		void			ApplyProjection() const;
@@ -41,6 +41,7 @@ namespace NFramework
 		void			SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
 		fp32			GetFov()										const	{ return m_Fov; }
+		fp32			GetHalfFov()									const	{ return m_Fov * 0.5f; }
 		fp32			GetFarClip()									const	{ return m_FarClip; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetAspectRatio()								const	{ return m_AspectRatio; }

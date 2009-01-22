@@ -46,6 +46,7 @@ namespace NFramework
 #define FW_DECLARE_RESOURCE_CLASS(Class, Path) \
 	public: \
 	static int GetResourceClassId() { return GetHash(#Class); } \
-	static const char* GetResourcePath() { return Path; }
+	static const char* GetResourcePath() { return Path; } \
+	static TSharedPtr<Class> GetDummyResource();
 
 #endif
