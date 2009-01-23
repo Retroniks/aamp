@@ -13,7 +13,7 @@ using namespace NFramework;
 // Name:		CFilePath
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CFilePath::CFilePath(const CString &Path)
+NFramework::CFilePath::CFilePath(const CString &Path, bool ForcePath)
 {
 	m_Path = Path;
 
@@ -22,13 +22,16 @@ NFramework::CFilePath::CFilePath(const CString &Path)
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
 	}
+	
+	if (!IsPathOnly())
+		m_Path += "/";
 }
 
 // ----------------------------------------------------------------
 // Name:		CFilePath
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CFilePath::CFilePath(const char *pPath)
+NFramework::CFilePath::CFilePath(const char *pPath, bool ForcePath)
 {
 	m_Path = pPath;
 
@@ -37,6 +40,9 @@ NFramework::CFilePath::CFilePath(const char *pPath)
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
 	}
+
+	if (!IsPathOnly())
+		m_Path += "/";
 }
 
 // ----------------------------------------------------------------
@@ -123,6 +129,20 @@ void NFramework::CFilePath::StripLastDirectory()
 		for (int i = First; i <= Last; i++)
 			m_Path.RemoveAt(First);
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		SetFilename
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFilePath::SetFilename(const CString &Filename)
+{
+	FW_ASSERT(Filename.GetLength() > 0);
+
+	if (!IsPathOnly())
+		StripFilename();
+
+	m_Path += Filename;
 }
 
 // ----------------------------------------------------------------

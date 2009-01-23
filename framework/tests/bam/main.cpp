@@ -1,7 +1,10 @@
-
+#include <framework/base/array.h>
 int main()
 {
-	return 0;
+	NFramework::TArray<int> a;
+	a.PushBack(1);
+	a.PopBack();
+	return a.GetSize();
 }
 
 #ifdef APA

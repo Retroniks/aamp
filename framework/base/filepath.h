@@ -17,8 +17,8 @@ namespace NFramework
 	{
 	public:
 		CFilePath() { }
-		CFilePath(const CString &);
-		CFilePath(const char *);
+		CFilePath(const CString &, bool ForcePath = false);
+		CFilePath(const char *, bool ForcePath = false);
 		~CFilePath();
 
 		void			Concat(const CFilePath &);
@@ -28,6 +28,7 @@ namespace NFramework
 		void			StripExtension();
 		void			StripLastDirectory();
 
+		void			SetFilename(const CString &);
 		void			SetExtension(const CString &);
 
 		CString 		GetPath() 			const;
