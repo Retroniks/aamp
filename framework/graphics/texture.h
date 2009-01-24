@@ -96,6 +96,7 @@ namespace NFramework
 		int				GetWidth()			const	{ return m_Width; }
 		int				GetHeight()			const	{ return m_Height; }
 		ivec2			GetSize()			const	{ return ivec2(m_Width, m_Height); }
+		bool			IsOk()				const	{ return m_hTexture > 0; }
 
 	private:
 		uint			ChooseFormat(int InternalFormat);	

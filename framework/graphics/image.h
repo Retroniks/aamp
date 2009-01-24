@@ -81,7 +81,7 @@ namespace NFramework
 		void			GenerateNormalMap(fp32 Slope = 255.0f);
 		void			GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
 
-		bool			IsValid()			const;
+		bool			IsOk()				const;
 		int				GetWidth()			const	{ return m_Width; }
 		int				GetHeight()			const	{ return m_Height; }
 		int				GetBitsPerPixel()	const	{ return m_BytesPerPixel << 3; }

@@ -23,7 +23,7 @@ NFramework::CFilePath::CFilePath(const CString &Path, bool ForcePath)
 			m_Path[i] = '/';
 	}
 	
-	if (!IsPathOnly())
+	if (ForcePath && !IsPathOnly())
 		m_Path += "/";
 }
 
@@ -41,7 +41,7 @@ NFramework::CFilePath::CFilePath(const char *pPath, bool ForcePath)
 			m_Path[i] = '/';
 	}
 
-	if (!IsPathOnly())
+	if (ForcePath && !IsPathOnly())
 		m_Path += "/";
 }
 

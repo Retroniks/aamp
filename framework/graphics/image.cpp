@@ -4,12 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <glew/glew.h>
-#include <glfw/include/GL/glfw.h>
 #include <pnglite/pnglite.h>
-#include <framework/base/system.h>
+#include <stb_image/stb_image.c>
+
 #include <framework/base/libc.h>
+#include <framework/base/system.h>
 #include <framework/base/stream.h>
+#include <framework/base/fixedarray.h>
 #include "image.h"
 
 static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)
@@ -117,38 +118,34 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 			return Success;
 		}
 	}
-	else if (Format == "tga")
+	else if (Format == "jpg" || Format == "jpeg" || Format == "tga" || Format == "bmp")
 	{
-		// TODO: Don't depend of GLFW for image formats
-		GLFWimage Tga;
-
+		int Width, Height, BytesPerPixel;
 		int Size = Stream.GetSize() - Stream.GetPosition();
-		uint8 *pData = new uint8 [Size];
+		TFixedArray<uint8> Data(Size);
 
-		Stream.Read(pData, Size);
+		Stream.Read(Data.GetPointer(), Size);
 
-		if (!glfwReadMemoryImage(pData, Size, &Tga, GLFW_NO_RESCALE_BIT | GLFW_ORIGIN_UL_BIT))
+		uint8 *pImageData = stbi_load_from_memory(Data.GetPointer(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
+
+		if (pImageData)
 		{
-			SafeArrayDelete(pData);
-			return false;
+			bool Success = true;
+
+			if (BytesPerPixel == 3)
+				Create(FORMAT_RGB8, Width, Height);
+			else if (BytesPerPixel == 4)
+				Create(FORMAT_RGBA8, Width, Height);
+			else
+				Success = false;
+
+			if (Success)
+				MemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
+
+			stbi_image_free(pImageData);
+
+			return Success;
 		}
-
-		bool Success = true;
-
-		if (Tga.BytesPerPixel == 3)
-			Create(FORMAT_RGB8, Tga.Width, Tga.Height);
-		else if (Tga.BytesPerPixel == 4)
-			Create(FORMAT_RGBA8, Tga.Width, Tga.Height);
-		else
-			Success = false;
-
-		if (Success)
-			MemCopy(m_pData, Tga.Data, m_Width * m_Height * m_BytesPerPixel);
-
-		glfwFreeImage(&Tga);
-		
-		SafeArrayDelete(pData);
-		return Success;
 	}
 
 	return false;
@@ -257,10 +254,10 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 }
 
 // ----------------------------------------------------------------
-// Name:		IsValid
+// Name:		IsOk
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CImage::IsValid() const
+bool NFramework::CImage::IsOk() const
 {
 	return m_Width > 0 && m_Height > 0;
 }

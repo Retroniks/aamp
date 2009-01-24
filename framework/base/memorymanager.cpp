@@ -277,10 +277,10 @@ int NFramework::NMemoryManager::DumpAllocations()
 }
 
 // ----------------------------------------------------------------
-// Name:		ValidateMemoryBlocks
+// Name:		ValidateMemory
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NMemoryManager::ValidateMemoryBlocks()
+bool NFramework::NMemoryManager::ValidateMemory()
 {
 	SCOPE_MUTEX(g_MemMutex);
 

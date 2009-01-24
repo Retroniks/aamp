@@ -24,13 +24,13 @@ namespace NFramework
 		void			Finalize();
 		void 			GetMemoryStats(SMemoryStats &rStats);
 		int  			DumpAllocations();
-		bool			ValidateMemoryBlocks();
+		bool			ValidateMemory();
 #else
 		inline void		Initialize() { }
 		inline void		Finalize() { }
 		inline void		GetMemoryStats(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
 		inline int	 	DumpAllocations() { return 0; }
-		inline bool 	ValidateMemoryBlocks() { return true; }
+		inline bool 	ValidateMemory() { return true; }
 #endif
 	}
 }

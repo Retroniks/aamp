@@ -167,7 +167,10 @@ bool CTexture::Create(int Width, int Height, EColorFormat Format)
 	m_Height = Height;
 
 	if (!SendImage2D(m_Target, 0, m_Width, m_Height, Format, false))
+	{
+		Destroy();
 		return false;
+	}
 
 	return true;
 }
@@ -188,7 +191,10 @@ bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 		m_Height = Image.GetHeight();
 
 		if (!SendImage2D(m_Target, Image, GenMipmaps))
+		{
+			Destroy();
 			return false;
+		}
 
 		if (GenMipmaps)
 			SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
@@ -207,13 +213,19 @@ bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 // ----------------------------------------------------------------
 bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 {
+	if (!Image.IsOk())
+		return false;
+
 	Create();
 
 	m_Width = Image.GetWidth();
 	m_Height = Image.GetHeight();
 
 	if (!SendImage2D(m_Target, Image.GetPointer(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
-		false;
+	{
+		Destroy();
+		return false;
+	}
 
 	if (GenMipmaps)
 		SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
@@ -244,6 +256,7 @@ void CTexture::Destroy()
 		glDeleteTextures(1, &m_hTexture);
 
 	m_Width = m_Height = 0;
+	m_hTexture = 0;
 }
 
 // ----------------------------------------------------------------
