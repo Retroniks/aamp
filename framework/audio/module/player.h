@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_PLAYER
 #define FRAMEWORK_AUDIO_PLAYER
 
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include "module.h"
 
 namespace NFramework
@@ -23,7 +23,7 @@ namespace NFramework
 			friend class CTrack;
 
 		public:
-			CModulePlayer();
+			CModulePlayer(CAudioDevice *);
 			~CModulePlayer();
 
 			// Play control
@@ -44,7 +44,7 @@ namespace NFramework
 			int				GetCurrentRow()										const	{ return m_CurrentRow; }
 			int				GetCurrentPosition()								const	{ return m_CurrentPosition; }
 			int				GetCurrentPatternLength()							const	{ return m_pModule->m_pPatterns[m_CurrentPattern].m_Length; }
-			CMixer*			GetMixer()													{ return m_pMixer; }
+			CMixerBoard*	GetMixerBoard()												{ return m_pMixer; }
 
 		private:
 			void			AllocateTracks();
@@ -82,7 +82,7 @@ namespace NFramework
 			uint8			m_NumTracks;				// Number of tracks allocated
 
 			// Internal
-			CMixer*			m_pMixer;
+			CMixerBoard*	m_pMixer;
 			CAudioDevice* 	m_pAudioDevice;
 		};
 	}

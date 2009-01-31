@@ -45,8 +45,8 @@ namespace NFramework
 	//
 	class CTexture : public CTextureBase
 	{
-		typedef NGraphics::ETextureFilter ETextureFilter;
-		typedef NGraphics::EColorFormat EColorFormat;
+		typedef NGraphicsKit::ETextureFilter ETextureFilter;
+		typedef NGraphicsKit::EColorFormat EColorFormat;
 
 		FW_DECLARE_RESOURCE_CLASS(CTexture, "textures/");
 

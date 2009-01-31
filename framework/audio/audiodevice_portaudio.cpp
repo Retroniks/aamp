@@ -13,7 +13,7 @@
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
 #include "internal.h"
-#include "audiokit.h"
+#include "audiodevice.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
@@ -23,8 +23,6 @@ namespace NFramework { namespace NAudioKit
 	struct SAudioDeviceImplData
 	{
 		PaStream* 			m_pStream;		// PortAudio stream
-		CVoiceMixer 		m_VoiceMixer;	// Software mixer
-		TFixedArray<int32> 	m_MixBuffer;	// Mixer output buffer
 	};
 } }
 
@@ -34,8 +32,7 @@ namespace NFramework { namespace NAudioKit
 // ----------------------------------------------------------------
 static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
-	//NAudioKit::MixerCallback(&g_Mixer, m_pMusicCallback, (int16 *)pOutputBuffer, Frames);
-
+	NAudioKit::MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
     return 0;
 }
 
@@ -48,6 +45,9 @@ static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned
 // ----------------------------------------------------------------
 CAudioDevice::CAudioDevice()
 {
+	m_Format = FMT_INVALID;
+	m_SampleRate = 0;
+	m_MixVolumeReduction = 0;
 	m_pImplData = new SAudioDeviceImplData;
 }
 
@@ -57,7 +57,10 @@ CAudioDevice::CAudioDevice()
 // ----------------------------------------------------------------
 CAudioDevice::~CAudioDevice()
 {
-	delete m_pImplData;
+	SafeDelete(m_pImplData);
+
+	m_Mixers.ApplyFunctor(TDeleteFunctor<CMixerBoard*>::Get());
+	m_Mixers.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -68,17 +71,15 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
 	FW_ASSERT_MSG(Format == FMT_MONO || Format == FMT_STEREO, "Only mono and stereo formats are supported.");
 
-	const int32 FramesPerBuffer = 128;
-
-	m_pMusicCallback = 0x0;
-#ifdef MIXER_DSP_EFFECTS
-//	g_pGlobalPostEffect = 0x0;
-#endif
-
 	CLog::Write("Initializing audio device: ");
 
 	m_Format = Format;
 	m_SampleRate = SampleRate;
+	m_pMusicCallback = 0x0;
+
+#ifdef MIXER_DSP_EFFECTS
+//	g_pGlobalPostEffect = 0x0;
+#endif
 
 	// Initialize Portaudio
 	int Status = Pa_Initialize();
@@ -92,14 +93,16 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	// Open Stream
 	PaStreamParameters StreamParams;
 
+	const int32 NumFrames = 128;
+	const int32 NumSamples = NumFrames * GetNumberOfChannels();
+
 	StreamParams.device = Pa_GetDefaultOutputDevice();
-	StreamParams.channelCount = (int)Format;
+	StreamParams.channelCount = GetNumberOfChannels();
 	StreamParams.sampleFormat = paInt16;
 	StreamParams.suggestedLatency = 100.0 / 1000.0;
 	StreamParams.hostApiSpecificStreamInfo = 0x0;
 
-//	Status = Pa_OpenDefaultStream(&m_pImplData->m_pStream, 0, m_StreamFormat.m_NumChannels, paInt16, SampleRate, 0, AudioCallback, 0x0);
-	Status = Pa_OpenStream(&m_pImplData->m_pStream, 0, &StreamParams, SampleRate, FramesPerBuffer, 0, AudioCallback, 0x0);
+	Status = Pa_OpenStream(&m_pImplData->m_pStream, 0, &StreamParams, SampleRate, NumFrames, 0, AudioCallback, this);
 
 	if (Status != paNoError)
 	{
@@ -113,22 +116,9 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 	CLog::Write("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, Format == FMT_MONO ? "Mono" : "Stereo", int(1000*pStreamInfo->outputLatency));
 
-#ifdef CONF_DEBUG
-	CLog::Write("  Devices: ");
-
-	for (int i = 0; i < Pa_GetDeviceCount(); i++)
-	{
-		const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(i);
-		CLog::Write("%s, ", pDeviceInfo->name);
-	}
-
-	CLog::Write("\n");
-#endif
-
 	// Initialize Mixer
-	m_pImplData->m_VoiceMixer.Initialize(m_SampleRate, m_Format);
-	m_pImplData->m_MixBuffer.SetSize(FramesPerBuffer);
-	m_OutputBitShift = 2;
+	m_MixVolumeReduction = 2;
+	CSoftwareMixer::Setup(this, NumSamples);
 
 	// Start stream
 	Pa_StartStream(m_pImplData->m_pStream);
@@ -145,9 +135,6 @@ bool CAudioDevice::StopStream()
 	Pa_StopStream(m_pImplData->m_pStream);
 	Pa_CloseStream(m_pImplData->m_pStream);
 	Pa_Terminate();
-
-	m_Mixers.ApplyFunctor(TDeleteFunctor<CMixer*>::Get());
-	m_Mixers.Clear();
 
 	m_pMusicCallback = 0x0;
 

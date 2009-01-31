@@ -19,16 +19,16 @@ namespace NFramework
 		class CStateFilter  : public CMixerEffect
 		{
 		public:
-			enum EOutput
+			enum EFilter
 			{
-				EOutput_Low,
-				EOutput_High,
-				EOutput_Band,
-				EOutput_Notch
+				FILTER_LOWPASS,
+				FILTER_HIGHPASS,
+				FILTER_BANDPASS,
+				FILTER_NOTCH
 			};
 
-			CStateFilter();
-			CStateFilter(fp32, EOutput);
+			CStateFilter(CAudioDevice *);
+			CStateFilter(CAudioDevice *, fp32 CutOffFrequency, EFilter Filter);
 			~CStateFilter();
 
 			void	Reset();
@@ -36,7 +36,7 @@ namespace NFramework
 			void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 			bool	IsDone(int Position, int Length) { return true; }
 
-			void	SetOutput(EOutput);
+			void	SetFilter(EFilter);
 			void	SetCutOffFrequency(fp32);
 			void	SetResonance(fp32);
 

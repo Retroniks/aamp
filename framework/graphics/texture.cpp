@@ -15,7 +15,7 @@
 #include "image.h"
 
 using namespace NFramework;
-using namespace NGraphics;
+using namespace NGraphicsKit;
 
 // ----------------------------------------------------------------
 // Name:		None
@@ -417,7 +417,7 @@ TSharedPtr<CTexture> CTexture::GetDummyResource()
 
 		Texture = TSharedPtr<CTexture>(new CTexture);
 		Texture->Create();
-		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphics::FORMAT_RGBA8);
+		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphicsKit::FORMAT_RGBA8);
 	}
 
 	return Texture;

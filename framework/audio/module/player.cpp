@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include "track.h"
 #include "protracker.h"
@@ -19,13 +19,13 @@ using namespace NAudioKit;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CModulePlayer::CModulePlayer()
+CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 {
 	m_Playing = false;
 	m_NumTracks = 0;
 	m_pModule = 0x0;
 	m_pMixer = 0x0;
-	m_pAudioDevice = 0x0;
+	m_pAudioDevice = pAudioDevice;
 
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		m_Tracks[i] = 0x0;
@@ -38,7 +38,6 @@ CModulePlayer::CModulePlayer()
 CModulePlayer::~CModulePlayer()
 {
 	StopPlayback();
-
 	ReleaseTracks();
 	ReleaseInternalChannels();
 }
@@ -49,11 +48,9 @@ CModulePlayer::~CModulePlayer()
 // ----------------------------------------------------------------
 void CModulePlayer::AllocateTracks()
 {
-	ReleaseTracks();
-
 	for (int i = 0; i < m_NumTracks; i++)
 	{
-		m_Tracks[i] = 0x0;
+		FW_ASSERT(m_Tracks[i] == 0x0);
 
 #if defined(MODULE_MOD) || defined(MODULE_MTM)
 		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_PT)
@@ -82,6 +79,8 @@ void CModulePlayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		SafeDelete(m_Tracks[i]);
+
+	m_NumTracks = 0;
 }
 
 // ----------------------------------------------------------------
@@ -90,8 +89,7 @@ void CModulePlayer::ReleaseTracks()
 // ----------------------------------------------------------------
 void CModulePlayer::AllocateInternalChannels()
 {
-	ReleaseInternalChannels();
-
+	FW_ASSERT(m_pMixer == 0x0);
 	m_pMixer = m_pAudioDevice->CreateMixer(m_NumTracks);
 }
 
@@ -115,6 +113,8 @@ void CModulePlayer::ReleaseInternalChannels()
 void CModulePlayer::StartPlayback(CModule &rModule, bool Looped)
 {
 	StopPlayback();
+	ReleaseTracks();
+	ReleaseInternalChannels();
 
 	m_pModule = &rModule;
 	m_Looped = Looped;
@@ -133,8 +133,8 @@ void CModulePlayer::StartPlayback(CModule &rModule, bool Looped)
 		m_CurrentPosition = 0;
 		m_PatternDelay = 0;
 
-		AllocateInternalChannels();
 		AllocateTracks();
+		AllocateInternalChannels();
 
 		for (int i = 0; i < m_NumTracks; i++)
 		{
@@ -162,7 +162,8 @@ void CModulePlayer::StopPlayback()
 		for (int i = 0; i < m_NumTracks; i++)
 			m_Tracks[i]->StopSample();
 
-		//ReleaseInternalChannels();
+		ReleaseTracks();
+//		ReleaseInternalChannels();
 	}
 }
 

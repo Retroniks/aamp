@@ -72,7 +72,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CMemorySample::Play(CMixer *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CMemorySample::Play(CMixerBoard *pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;

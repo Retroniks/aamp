@@ -20,6 +20,7 @@ namespace NFramework
 		class CListViewItem;
 		class CVerticalScrollBar;
 
+		typedef TWeakPtr<CListViewItem> CListViewItemWPtr;
 		typedef TSharedPtr<CListViewItem> CListViewItemSPtr;
 
 		// List item
@@ -96,6 +97,7 @@ namespace NFramework
 			int								GetNumItems()							const	{ return m_Items.GetSize(); }
 			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
 			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
+			CListViewItemWPtr				GetSelectedItem()								{ return m_SelectedItem; }
 			TSharedPtr<CScrollBar>			GetScrollBar();
 
 			void							OnSelect(const CListViewItemSPtr &);
@@ -124,6 +126,7 @@ namespace NFramework
 			TArray<CListViewItemSPtr>		m_Items;
 			TSharedPtr<CElement>			m_ItemLayer;
 			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;
+			TWeakPtr<CListViewItem>			m_SelectedItem;
 		};
 	}
 }

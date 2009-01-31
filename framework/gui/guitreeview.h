@@ -24,6 +24,7 @@ namespace NFramework
 		class CRenderAdapter;
 		class CVerticalScrollBar;
 
+		typedef TWeakPtr<CTreeViewItem> CTreeViewItemWPtr;
 		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSPtr;
 
 		// Tree view item
@@ -78,14 +79,15 @@ namespace NFramework
 			void				SetProperties(const CPropertyContainer &);
 
 			void				Clear();
+			void				RebuildItemList();
+
 			void				AddItem(const CTreeViewItemSPtr &Item);
 			void				AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr &Item);
 			void				RemoveItem(int Index);
 			void				RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
 
-			void				RebuildItemList();
-
 			void				SetSize(const ivec2 &Size);
+			CTreeViewItemWPtr	GetSelectedItem();
 
 		private:
 			void				RebuildItemList(const CTreeViewItemSPtr &, int Indentation);

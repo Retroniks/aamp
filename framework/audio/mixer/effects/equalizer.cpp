@@ -10,7 +10,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		CEqualizer
 // Description: None
 // ----------------------------------------------------------------
 CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevice)
@@ -19,11 +19,22 @@ CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevice)
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i].SetOutput(CStateFilter::EOutput_Band);
-		m_aBand[i].SetCutOffFrequency(aBandFreqs[i]);
+		m_aBand[i] = new CStateFilter(pAudioDevice);
+		m_aBand[i]->SetFilter(CStateFilter::FILTER_BANDPASS);
+		m_aBand[i]->SetCutOffFrequency(aBandFreqs[i]);
 
 		m_aBandGain[i] = 0;
 	}
+}
+
+// ----------------------------------------------------------------
+// Name:		~CEqualizer
+// Description: None
+// ----------------------------------------------------------------
+CEqualizer::~CEqualizer()
+{
+	for (int i = 0; i < 10; i++)
+		delete m_aBand[i];
 }
 
 // ----------------------------------------------------------------
@@ -44,7 +55,7 @@ void CEqualizer::SetBandGain(int Index, int Level)
 void CEqualizer::Reset()
 {
 	for (int i = 0; i < 10; i++)
-		m_aBand[i].Reset();
+		m_aBand[i]->Reset();
 }
 
 // ----------------------------------------------------------------
@@ -59,7 +70,7 @@ void CEqualizer::Process(int32 Input, int32 &rOutput)
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i].Process(Input, FilterOutput);
+		m_aBand[i]->Process(Input, FilterOutput);
 		rOutput += m_aBandGain[i] * FilterOutput >> 8;
 	}	
 }
@@ -77,7 +88,7 @@ void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOu
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i].Process(InputL, InputR, FilterOutput[0], FilterOutput[1]);
+		m_aBand[i]->Process(InputL, InputR, FilterOutput[0], FilterOutput[1]);
 		rOutputL += m_aBandGain[i] * FilterOutput[0] >> 8;
 		rOutputR += m_aBandGain[i] * FilterOutput[1] >> 8;
 	}	

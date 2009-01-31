@@ -3,7 +3,6 @@
 #include <framework/base/log.h>
 #include <framework/base/array.h>
 #include <framework/base/random.h>
-#include <framework/base/timer.h>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
@@ -15,26 +14,26 @@
 
 using namespace NFramework;
 
-const int MAX_PRECACHE = 4;
+const int MAX_PRECACHE = 8;
 
 struct SImagePrecache
 {
 	CImage m_Image;
 	CMutex m_Mutex;
 	const char* m_pFilename;
+	int* m_pThreadHandle;
 };
 
 static void LoadImageAsync(void *pData)
 {
-	SImagePrecache *pImage = (SImagePrecache*)pData;
+	SImagePrecache *pPrecache = (SImagePrecache*)pData;
+	CFileReader Stream(pPrecache->m_pFilename);
 
-	pImage->m_Mutex.Lock();
-
-	CFileReader Stream(pImage->m_pFilename);
-
-	pImage->m_Image.Destroy();
-	pImage->m_Image.Load(Stream);
-	pImage->m_Mutex.Unlock();
+	pPrecache->m_Mutex.Lock();
+	pPrecache->m_Image.Destroy();
+	pPrecache->m_Image.Load(Stream);
+	pPrecache->m_Mutex.Unlock();
+	*pPrecache->m_pThreadHandle = THREAD_INVALID;
 }
 
 class CApplication : public NFileUtil::CTraverseCallback
@@ -44,41 +43,52 @@ public:
 	{
 		// Init
 		InitializeDisplay();
-		NInputKit::Initialize();
-		NInputKit::ShowSystemCursor();
 
+		NInputKit::Initialize();
+		if (NGraphicsKit::GetContext().IsFullscreen() == false)
+			NInputKit::ShowSystemCursor();
+
+		m_hThread = THREAD_INVALID;
 		m_iLoadImage = 0;
 		m_iDisplayImage = 0;
+		m_DisplayImageId = 0;
 		m_Files.Reserve(50000);
 
 		// Collect files
-		NFileUtil::Traverse(CFilePath(pPath, true), "*.*", true, this);
+		NFileUtil::Traverse(CFilePath(pPath, true), true, this);
 
 		// Slideshow
 		DoSlideShow();
 	}
-	
+
 	~CApplication()
 	{
+		WaitThread(m_hThread);
+
+		m_DisplayTexture.Destroy();
+
 		NInputKit::Finalize();
 
 		FinalizeDisplay();
 	}
-	
+
 	void InitializeDisplay()
 	{
-		NGraphics::CreateContext("ImageView", 1280/2, 1024/2, 32, 0, 0/*, NGraphics::FLAG_FULLSCREEN*/);
-		NGraphics::QuickLoadOrthoProjection();
+		const int Width = 1280;
+		const int Height = 1024;
+
+		NGraphicsKit::CreateContext("ImageView", Width, Height, 32, 0, 0, 1);
+		NGraphicsKit::QuickLoadOrthoProjection(-Width/2, Width/2, Height/2, -Height/2);
 
 		glColor3f(1.0f, 1.0f, 1.0f);
 		glEnable(GL_TEXTURE_2D);
 		glDisable(GL_CULL_FACE);
 		glDisable(GL_DEPTH_TEST);
 	}
-	
+
 	void FinalizeDisplay()
 	{
-		NGraphics::GetContext().Destroy();
+		NGraphicsKit::GetContext().Destroy();
 	}
 
 	void OnFile(const CFilePath &ParentDirectory, const char *pName)
@@ -88,34 +98,46 @@ public:
 
 		m_Files.PushBack(CompletePath);
 	}
-	
+
 	void DoSlideShow()
 	{
 		if (m_Files.IsEmpty())
 			return;
 
-		CTimer Timer;
-
 		NInputKit::CKeyboardController Keyboard;
 		NInputKit::AddController(&Keyboard);
-	
+
 		while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC))
 		{
+			// Check input
+			if (Keyboard.IsKeyPressed('A'))
+				m_Zoom *= 2.0f;
+			else if (Keyboard.IsKeyPressed('Z'))
+				m_Zoom *= 0.5f;
+
 			// Precache images
 			{
-				bool bLoadImageInvalid = !m_Precache[m_iLoadImage].m_Image.IsOk();
+				bool bIsThreadIdle = !IsThreadRunning(m_hThread);
 
-				if (bLoadImageInvalid)
+				if (bIsThreadIdle)
 				{
 					if (m_Order.IsEmpty())
 						GenSlideShowOrder();
 
-					int iFile = m_Order.GetLast();
+					bool bLoadImageInvalid = !m_Precache[m_iLoadImage].m_Image.IsOk();
 
-					m_Order.PopBack();
-					m_Precache[m_iLoadImage].m_pFilename = m_Files[iFile].GetPointer();
+					if (bLoadImageInvalid)
+					{
+						int iRand = Randomizer.RandomInt32(m_Order.GetSize() - 1);
+						int iFile = m_Order[iRand];
 
-					CreateThread(LoadImageAsync, &m_Precache[m_iLoadImage]);
+						m_hThread = THREAD_INVALID;
+
+						m_Order.RemoveAt(iRand);
+						m_Precache[m_iLoadImage].m_pThreadHandle = &m_hThread;
+						m_Precache[m_iLoadImage].m_pFilename = m_Files[iFile].GetPointer();
+						m_hThread = CreateThread(LoadImageAsync, &m_Precache[m_iLoadImage]);
+					}
 
 					m_iLoadImage = (m_iLoadImage+1) % MAX_PRECACHE;
 				}
@@ -125,45 +147,37 @@ public:
 			{
 				m_Precache[m_iDisplayImage].m_Mutex.Lock();
 
-				bool bTimeIsUp = Timer.GetElapsedTime() > 2.0f;
 				bool bSpacePressed = Keyboard.IsKeyPressed(NInputKit::KEY_SPACE);
-				bool bDisplayImageInvalid = !m_Precache[m_iDisplayImage].m_Image.IsOk();
+				bool bDisplayImageValid = m_Precache[m_iDisplayImage].m_Image.IsOk();
+				bool bDisplayTextureInvalid = !m_DisplayTexture.IsOk();
 
-				if (bSpacePressed || bDisplayImageInvalid || bTimeIsUp)
+				if (bDisplayImageValid && bDisplayTextureInvalid || bSpacePressed)
 				{
+					m_DisplayTexture.Create(m_Precache[m_iDisplayImage].m_Image, false);
 					m_Precache[m_iDisplayImage].m_Image.Destroy();
 					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
-
 					m_iDisplayImage = (m_iDisplayImage+1) % MAX_PRECACHE;
-
-					m_Precache[m_iDisplayImage].m_Mutex.Lock();
-					m_DisplayTexture.Create(m_Precache[m_iDisplayImage].m_Image, false);
-					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
-
-					Timer.Reset();
+					m_DisplayImageId++;
+					m_Zoom = 1.0f;
 				}
 				else
 					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
 			}
 
+			// Draw
 			if (m_DisplayTexture.IsOk())
 				DrawTexture(m_DisplayTexture);
 
-			NFramework::Sleep(0.05f);
+			NFramework::Sleep(0.01f);
 			NInputKit::Update(0.0f);
 
-			for (int i = 0; i < MAX_PRECACHE; i++)
-			{
-				int bOk = m_Precache[i].m_Image.IsOk();
+			//for (int i = 0; i < MAX_PRECACHE; i++)
+			//{
+			//	int bOk = m_Precache[i].m_Image.IsOk();
 
-				if (m_iDisplayImage == i)
-					CLog::Write("%id ", bOk);
-				else if (m_iLoadImage == i)
-					CLog::Write("%il ", bOk);
-				else
-					CLog::Write("%i ", bOk);
-			}
-			CLog::Write("\n");
+			//	CLog::Write("%i ", bOk);
+			//}
+			//CLog::Write("\n");
 		}
 
 		NInputKit::RemoveController(&Keyboard);
@@ -176,9 +190,7 @@ public:
 		m_Order.SetSize(Size);
 
 		for (int i = 0; i < Size; i++)
-		{
-			m_Order[i] = Randomizer.RandomInt32(Size-1);
-		}
+			m_Order[i] = i;
 	}
 
 	void DrawTexture(const CTexture &Texture)
@@ -187,8 +199,8 @@ public:
 
 		int w = Texture.GetWidth();
 		int h = Texture.GetHeight();
-		int sw = NGraphics::GetContext().GetWidth();
-		int sh = NGraphics::GetContext().GetHeight();
+		int sw = NGraphicsKit::GetContext().GetWidth();
+		int sh = NGraphicsKit::GetContext().GetHeight();
 
 		// Scale down
 		if (w > sw)
@@ -218,29 +230,35 @@ public:
 		}
 
 		// Draw
-		NGraphics::Clear(NGraphics::CLEAR_COLOR);
+		NGraphicsKit::Clear(NGraphicsKit::CLEAR_COLOR);
 
 		glLoadIdentity();
-		glTranslatef(fp32((sw - w) / 2), fp32((sh - h) / 2), 0);
+		glScalef(m_Zoom, m_Zoom, 1);
+
+		fp32 HalfW = w / 2.0f;
+		fp32 HalfH = h / 2.0f;
 
 		glBegin(GL_QUADS);
-			glTexCoord2i(0, 0);
-			glVertex2i(0, 0);
-			glTexCoord2i(0, 1);
-			glVertex2i(0, h);
-			glTexCoord2i(1, 1);
-			glVertex2i(w, h);
-			glTexCoord2i(1, 0);
-			glVertex2i(w, 0);
+		glTexCoord2i(0, 0);
+		glVertex2f(-HalfW, -HalfH);
+		glTexCoord2i(0, 1);
+		glVertex2f(-HalfW, HalfH);
+		glTexCoord2i(1, 1);
+		glVertex2f(HalfW, HalfH);
+		glTexCoord2i(1, 0);
+		glVertex2f(HalfW, -HalfH);
 		glEnd();
 
-		NGraphics::GetContext().SwapBuffers();
+		NGraphicsKit::GetContext().SwapBuffers();
 		NMemoryManager::ValidateMemory();
 	}
 
 private:
 	int m_iLoadImage;
 	int m_iDisplayImage;
+	int m_DisplayImageId;
+	int m_hThread;
+	fp32 m_Zoom;
 
 	CTexture m_DisplayTexture;
 	SImagePrecache m_Precache[MAX_PRECACHE];

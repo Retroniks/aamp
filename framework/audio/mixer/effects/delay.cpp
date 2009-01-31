@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include "delay.h"
 
 using namespace NFramework;

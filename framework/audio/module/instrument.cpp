@@ -6,7 +6,7 @@
 
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include "module.h"
 
 using namespace NFramework;
@@ -148,7 +148,7 @@ void CModule::CInstrument::Prepare()
 void CModule::CInstrument::AllocateSamples(int n)
 {
 	FW_ASSERT(m_pSamples == 0x0);
-	FW_ASSERT(n > 0 && n <= MAX_SAMPLES);
+	FW_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_NumSamples = n;
 	m_pSamples = new CSample [n];

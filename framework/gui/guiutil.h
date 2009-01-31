@@ -19,16 +19,16 @@ namespace NFramework
 		bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
 
 		// Macros
-		#define GUI_CONNECT_SIGNAL(SourceClass, SourceId, Signal, Function) \
+		#define FW_GUI_CONNECT_SIGNAL(SourceClass, SourceId, Signal, Function) \
 		{ \
 			TSharedPtr<SourceClass> Element = m_Container->FindElement<SourceClass>(SourceId); \
 			if (Element) \
 				Element->Signal.Connect(Function); \
 		}
 
-		#define GUI_MEMBER_FUNCTION0(MemberFn) new TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
-		#define GUI_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
-		#define GUI_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
+		#define FW_MEMBER_FUNCTION0(MemberFn) new TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
+		#define FW_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
+		#define FW_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
 	}
 }
 

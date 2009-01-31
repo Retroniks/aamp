@@ -15,7 +15,7 @@ namespace NFramework
 {
 	namespace NInputKit
 	{
-		enum EKeys
+		enum EKey
 		{
 			KEY_SPACE			= 0x20,
 			KEY_ESC				= 0x100 + 1,
@@ -51,9 +51,11 @@ namespace NFramework
 			KEY_PAGEDOWN,
 			KEY_HOME,
 			KEY_END,
+		};
 
-			// Mouse Buttons
-			MB_LEFT = 0,
+		enum EMouseButton
+		{
+			MB_LEFT,
 			MB_RIGHT,
 			MB_MIDDLE,
 			MB_EXT_BUTTON_1,
@@ -64,7 +66,7 @@ namespace NFramework
 			MB_WHEEL
 		};
 
-		enum EFlags
+		enum EFlag
 		{
 			FLAG_DOWN		= 0x1,
 			FLAG_PRESSED	= 0x2,
@@ -114,13 +116,13 @@ namespace NFramework
 			void			OnAdded();
 			void			Update(fp32 dt);
 
-			bool			HasMoved()						const	{ return m_MovementX != 0 || m_MovementY != 0; }
-			ivec2			GetMovement()					const	{ return ivec2(m_MovementX, m_MovementY); }
-			bool			IsButtonDown(int Button)		const;
-			bool			IsButtonPressed(int Button)		const;
-			bool			IsButtonReleased(int Button)	const;
-			bool			IsAnyButtonPressed()			const;
-			ivec2			GetCursorPosition()				const;
+			bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
+			ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
+			bool			IsButtonDown(EMouseButton Button)		const;
+			bool			IsButtonPressed(EMouseButton Button)	const;
+			bool			IsButtonReleased(EMouseButton Button)	const;
+			bool			IsAnyButtonPressed()					const;
+			ivec2			GetCursorPosition()						const;
 			void			SetButtonEvents(bool b);
 
 		private:

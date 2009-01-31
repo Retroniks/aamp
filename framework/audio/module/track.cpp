@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include "tables.h"
 #include "player.h"
@@ -190,6 +190,7 @@ void CTrack::ResetPatternRepeat()
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
 }
+
 // ----------------------------------------------------------------
 // Name:		IsPlaying
 // Description: None
@@ -198,6 +199,7 @@ bool CTrack::IsPlaying() const
 {
 	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
 }
+
 // ----------------------------------------------------------------
 // Name:		GetMixerVoice
 // Description: None

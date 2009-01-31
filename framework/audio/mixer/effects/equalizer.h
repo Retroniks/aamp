@@ -20,7 +20,7 @@ namespace NFramework
 		{
 		public:
 			CEqualizer(CAudioDevice *);
-			~CEqualizer() { }
+			~CEqualizer();
 
 			void			Reset();
 			void			Process(int32 Input, int32 &rOutput);
@@ -31,7 +31,7 @@ namespace NFramework
 
 		private:
 			int16			m_aBandGain[10]; // -256 - 256
-			CStateFilter	m_aBand[10];
+			CStateFilter*	m_aBand[10];
 		};
 	}
 }

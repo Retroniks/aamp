@@ -261,8 +261,17 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 // Name:		SetSize
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NGui::CTreeView::SetSize(const ivec2 &Size)
+void CTreeView::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
 	m_ListView->SetSize(m_Size);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetSelectedItem
+// Description: None
+// ----------------------------------------------------------------
+CTreeViewItemWPtr CTreeView::GetSelectedItem()
+{
+	return m_ListView->GetSelectedItem().StaticCast<CTreeViewItem>();
 }

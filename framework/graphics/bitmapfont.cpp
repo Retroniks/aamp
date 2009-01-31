@@ -63,7 +63,7 @@ bool CBitmapFont::Load(const CString &Filename)
 
 	m_Texture = CResourceFactory::Create<CTexture>(TextureStream);
 	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
-	m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+	m_Texture->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
 
 	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
 		return false;

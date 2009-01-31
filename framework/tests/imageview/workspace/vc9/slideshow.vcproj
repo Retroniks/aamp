@@ -46,9 +46,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine=""
+				BuildCommandLine="bam-0.2 -r n -s ../../default.bam -j 3"
 				ReBuildCommandLine=""
-				CleanCommandLine=""
+				CleanCommandLine="bam-0.2 -c -r n -s ../../default.bam"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""

@@ -9,6 +9,8 @@
 
 #include "base.h"
 
+//#define ENABLE_MEMORY_MANAGER
+
 namespace NFramework
 {
 	namespace NMemoryManager

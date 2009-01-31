@@ -25,7 +25,7 @@ namespace NFramework
 		};
 
 		// Functions
-		bool Traverse(const CFilePath &Directory, const CString &Wildcards, bool Recursive, CTraverseCallback *);
+		bool Traverse(const CFilePath &Directory, bool Recursive, CTraverseCallback *);
 		bool CopyFile(const CString &SourceFile, const CString &DestFile);
 		bool CreateDirectory(const CString &Directory);
 	}

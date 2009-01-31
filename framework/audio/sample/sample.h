@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_SAMPLE
 #define FRAMEWORK_AUDIO_SAMPLE
 
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 
 namespace NFramework
 {
@@ -16,7 +16,7 @@ namespace NFramework
 	namespace NAudioKit
 	{
 		class CVoice;
-		class CMixer;
+		class CMixerBoard;
 
 		//
 		// Sample
@@ -41,7 +41,7 @@ namespace NFramework
 			bool					LoadOGG(const int8 *);
 			bool					LoadRAW(const int16 *, uint32);
 
-			void					Play(CMixer *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+			void					Play(CMixerBoard *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 			void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 			const int16*			GetData(int i)		const	{ return m_pData[i]; }
@@ -55,7 +55,7 @@ namespace NFramework
 			uint32					m_DataLength;
 			int16*					m_pData[2];
 
-			CVoice*			m_pVoice;
+			CVoice*					m_pVoice;
 		};
 
 		//
@@ -73,7 +73,7 @@ namespace NFramework
 			~CStreamSample();
 
 			bool					Load(CInputStream &);
-			void					Play(CMixer *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+			void					Play(CMixerBoard *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 			void					Poll();
 
 		private:

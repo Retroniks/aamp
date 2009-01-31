@@ -32,13 +32,13 @@ using namespace NFramework;
 
 namespace NFramework
 {
-	TSignal0 AbortSignal;
+	TSignal0 g_AbortSignal;
 
 	struct SSignalHandler
 	{
 		static void AbortSignalCallback(int)
 		{
-			AbortSignal();
+			g_AbortSignal();
 			exit(1);
 		}
 
@@ -54,12 +54,12 @@ namespace NFramework
 // Name:		Traverse
 // Description: None
 // ----------------------------------------------------------------
-bool NFileUtil::Traverse(const CFilePath &Directory, const CString &Pattern, bool Recursive, CTraverseCallback *pCallback)
+bool NFileUtil::Traverse(const CFilePath &Directory, bool Recursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsPathOnly())
 		return false;
 
-	CString Path = Directory.GetPath() + Pattern;
+	CString Path = Directory.GetPath() + "*.*";
 
 	WIN32_FIND_DATA File;
 	HANDLE Handle = FindFirstFileA(Path.GetPointer(), &File);
@@ -84,7 +84,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, const CString &Pattern, boo
 					CFilePath NewDirectory = Directory;
 					NewDirectory.Concat(SubDirectory);
 
-					Traverse(NewDirectory, Pattern, true, pCallback);
+					Traverse(NewDirectory, true, pCallback);
 				}
 
 				pCallback->OnLeaveDirectory();

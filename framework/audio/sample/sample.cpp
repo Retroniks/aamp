@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include "sample.h"
 

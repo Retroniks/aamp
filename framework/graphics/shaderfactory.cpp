@@ -202,7 +202,7 @@ SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const CString &F
 // ----------------------------------------------------------------
 void NFramework::CShaderFactory::RecompileAll()
 {
-	NGraphics::SetShader(0);
+	NGraphicsKit::SetShader(0);
 
 	for (int i = 0; i < m_ShaderDescs.GetSize(); i++)
 		CompileShaderDesc(m_ShaderDescs[i]);
@@ -359,7 +359,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
 
-	NGraphics::CheckError();
+	NGraphicsKit::CheckError();
 
 	return true;
 }
@@ -377,7 +377,7 @@ bool CShaderFactory::CompileShader(int hShader)
 	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
 	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
 
-	NGraphics::CheckError();
+	NGraphicsKit::CheckError();
 
 	if (!Status && LogLength > 0)
 	{
@@ -391,7 +391,7 @@ bool CShaderFactory::CompileShader(int hShader)
 		FW_BREAKPOINT();
 	}
 
-	NGraphics::CheckError();
+	NGraphicsKit::CheckError();
 
 	return Status;
 }

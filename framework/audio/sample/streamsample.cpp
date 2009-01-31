@@ -78,7 +78,7 @@ bool CStreamSample::Load(CInputStream &rStream)
 // Name:		Play
 // Description: None
 // ----------------------------------------------------------------
-void CStreamSample::Play(CMixer *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CStreamSample::Play(CMixerBoard *pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;

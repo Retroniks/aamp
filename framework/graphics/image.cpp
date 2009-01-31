@@ -90,35 +90,7 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 
 	CStaticString Format = Stream.GetFormat();
 
-	if (Format == "png")
-	{
-		png_t png;
-		png_init(0, 0);
-
-		if (png_open(&png, PNGReadCallback, &Stream) == PNG_NO_ERROR)
-		{
-			bool Success = true;
-
-			if (png.bpp == 3)
-				Create(FORMAT_RGB8, png.width, png.height);
-			else if (png.bpp == 4)
-				Create(FORMAT_RGBA8, png.width, png.height);
-			else
-				Success = false;
-
-			if (Success)
-			{
-				if (png_get_data(&png, m_pData) != PNG_NO_ERROR || png.color_type != PNG_TRUECOLOR)
-				{
-					Destroy();
-					return false;
-				}
-			}
-
-			return Success;
-		}
-	}
-	else if (Format == "jpg" || Format == "jpeg" || Format == "tga" || Format == "bmp")
+	if (Format == "jpg" || Format == "jpeg" || Format == "tga" || Format == "bmp" || Format == "png")
 	{
 		int Width, Height, BytesPerPixel;
 		int Size = Stream.GetSize() - Stream.GetPosition();

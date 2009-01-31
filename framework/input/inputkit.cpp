@@ -115,19 +115,19 @@ void NFramework::NInputKit::CMouseController::Update(fp32 dt)
 	}
 }
 
-bool NInputKit::CMouseController::IsButtonDown(int Button) const
+bool NInputKit::CMouseController::IsButtonDown(EMouseButton Button) const
 {
 	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_DOWN) != 0;
 }
 
-bool NInputKit::CMouseController::IsButtonPressed(int Button) const
+bool NInputKit::CMouseController::IsButtonPressed(EMouseButton Button) const
 {
 	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_PRESSED) != 0;
 }
 
-bool NInputKit::CMouseController::IsButtonReleased(int Button) const
+bool NInputKit::CMouseController::IsButtonReleased(EMouseButton Button) const
 {
 	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;

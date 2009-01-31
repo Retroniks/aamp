@@ -5,10 +5,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef FIXME
-
 #include <framework/base/libc.h>
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include "statefilter.h"
 
 using namespace NFramework;
@@ -19,31 +17,31 @@ const int32 PrecisionBits = 10;
 #define DOUBLE_SAMPLED
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		CStateFilter
 // Description: None
 // ----------------------------------------------------------------
-CStateFilter::CStateFilter()
+CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevice)
 {
 	Reset();
-	SetOutput(EOutput_Band);
+	SetFilter(FILTER_BANDPASS);
 	SetCutOffFrequency(1000);
 	SetResonance(0);
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		CStateFilter
 // Description: None
 // ----------------------------------------------------------------
-CStateFilter::CStateFilter(fp32 CutOff, EOutput Output)
+CStateFilter::CStateFilter(CAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : CMixerEffect(pAudioDevice)
 {
 	Reset();
-	SetOutput(Output);
-	SetCutOffFrequency(CutOff);
+	SetFilter(Filter);
+	SetCutOffFrequency(CutOffFrequency);
 	SetResonance(0);
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Name:		~CStateFilter
 // Description: None
 // ----------------------------------------------------------------
 CStateFilter::~CStateFilter()
@@ -60,12 +58,12 @@ void CStateFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetOutput
+// Name:		SetFilter
 // Description: None
 // ----------------------------------------------------------------
-void CStateFilter::SetOutput(EOutput Output)
+void CStateFilter::SetFilter(EFilter Filter)
 {
-	m_iSelectedOutput = Output << 1;
+	m_iSelectedOutput = Filter << 1;
 }
 
 // ----------------------------------------------------------------
@@ -74,7 +72,7 @@ void CStateFilter::SetOutput(EOutput Output)
 // ----------------------------------------------------------------
 void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 {
-	int32 SampleRate = NAudioKit::GetFormat().m_SampleRate;
+	int32 SampleRate = m_pAudioDevice->GetSampleRate();
 
 #ifdef DOUBLE_SAMPLED
 	SampleRate <<= 1;
@@ -142,6 +140,3 @@ void CStateFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &r
 	rOutputL = (m_Low + m_iSelectedOutput)[0];
 	rOutputR = (m_Low + m_iSelectedOutput)[1];
 }
-
-#endif
-

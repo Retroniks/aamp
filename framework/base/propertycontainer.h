@@ -133,6 +133,7 @@ namespace NFramework
 		void SetContainer(const TKey &Key, TPropertyContainer*);
 		void RemoveVariant(const TKey &Key);
 		void RemoveContainer(const TKey &Key);
+		//void JoinWith(const TPropertyContainer<TKey> &);
 
 		bool IsKeyUsed(const TKey &Key) const;
 

@@ -8,12 +8,12 @@
 #define FRAMEWORK_AUDIO_MIXER
 
 #include <framework/base/base.h>
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
-#define MIXER_DSP_EFFECTS
+//#define MIXER_DSP_EFFECTS
 #define MIXER_STATISTICS
 
 namespace NFramework
@@ -25,7 +25,8 @@ namespace NFramework
 		// Mixer Voice
 		class CVoice
 		{
-			friend class CVoiceMixer;
+			friend class CAudioDevice;
+			friend class CSoftwareMixer;
 
 		public:
 			enum EPlayMode
@@ -106,14 +107,12 @@ namespace NFramework
 #endif
 		};
 
-		//
-		// Mixer
-		//
-		class CMixer
+		// Mixer board
+		class CMixerBoard
 		{
 		public:
-			CMixer(int NumVoices);
-			~CMixer();
+			CMixerBoard(int NumVoices);
+			~CMixerBoard();
 
 			void					SetGain(int Gain);
 
@@ -124,28 +123,32 @@ namespace NFramework
 			int						GetFreeVoiceIndex();
 
 		private:
-			CMixer(const CMixer &) { }
-			void operator = (const CMixer &) { }
+			CMixerBoard(const CMixerBoard &) { }
+			void operator = (const CMixerBoard &) { }
 
 			int16					m_Gain;
 			int16					m_NumVoices;
 			CVoice*					m_pVoices;
 		};
 
-		//
-		// Voice Mixer
-		//
-		class CVoiceMixer
+		// Software mixer
+		class CSoftwareMixer
 		{
-			typedef void			(CVoiceMixer::*MixFunc)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			typedef void (*MixFunction)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 
 		public:
-			bool					Initialize(int32 SampleRate, EFormat Format);
-			MixFunc					Mix;
+			static void Setup(CAudioDevice *, int NumSamples);
 
 		private:
-			void					MixMono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
-			void					MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			// Mix Functions
+			static void MixMono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			static void MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			static void MixSurround51(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+
+		public:
+			static uint64				ms_SampleRateFactor;
+			static MixFunction			ms_pfnMixFunction;
+			static TFixedArray<int32>	ms_MixBuffer;
 		};
 	}
 }

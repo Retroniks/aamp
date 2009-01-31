@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
-#include <framework/audio/audiokit.h>
+#include <framework/audio/audiodevice.h>
 #include "chorus.h"
 
 using namespace NFramework;
@@ -15,7 +15,7 @@ using namespace NAudioKit;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CChorus::CChorus(int Delay, int Depth, int Rate)
+CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : CMixerEffect(pAudioDevice)
 {
 	FW_ASSERT(Depth < Delay);
 
@@ -27,7 +27,7 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 
 	// Create Sin Table
 	m_SinTableIndex = 0;
-	m_SinTableLength = NAudioKit::GetFramesFromTime(Rate);
+	m_SinTableLength = m_pAudioDevice->GetFramesFromTime(Rate);
 	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
 	m_pSinTable = new uint8 [m_SinTableLength];
 
@@ -35,10 +35,10 @@ CChorus::CChorus(int Delay, int Depth, int Rate)
 		m_pSinTable[i] = uint8(255 * Abs(Sin(2 * Pi * i / m_SinTableLength)));
 
 	// Allocate
-	m_BufferSize = NAudioKit::GetFramesFromTime(MaxDelay);
-	m_BufferDepth = NAudioKit::GetFramesFromTime(Depth);
+	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);
+	m_BufferDepth = m_pAudioDevice->GetFramesFromTime(Depth);
 
-	if (NAudioKit::GetFormat().m_NumChannels == 1)
+	if (m_pAudioDevice->GetFormat() == FMT_MONO)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

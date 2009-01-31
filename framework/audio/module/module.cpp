@@ -158,7 +158,7 @@ const CModule::CNote& CModule::CPattern::GetNote(int Index)
 void CModule::AllocatePatterns(int n)
 {
 	FW_ASSERT(m_pPatterns == 0x0);
-	FW_ASSERT(n > 0 && n <= MAX_PATTERNS);
+	FW_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_NumPatterns = n;
 	m_pPatterns = new CPattern [n];
@@ -171,7 +171,7 @@ void CModule::AllocatePatterns(int n)
 void CModule::AllocateInstruments(int n)
 {
 	FW_ASSERT(m_pInstruments == 0x0);
-	FW_ASSERT(n > 0 && n <= MAX_INSTRUMENTS);
+	FW_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_NumInstruments = n;
 	m_pInstruments = new CInstrument [n];

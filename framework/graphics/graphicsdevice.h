@@ -21,7 +21,7 @@ namespace NFramework
 	class CShader;
 	class CFramebuffer;
 
-	namespace NGraphics
+	namespace NGraphicsKit
 	{
 		// Flags
 		enum EFlag
@@ -204,7 +204,7 @@ namespace NFramework
 
 			void		SetShader(int Shader)			{ m_Shader = Shader; }
 
-			bool		GetFullscreen()			const	{ return m_Fullscreen; }
+			bool		IsFullscreen()			const	{ return m_Fullscreen; }
 			uint16		GetWidth()				const	{ return m_Width; } 
 			uint16		GetHeight()				const	{ return m_Height; }
 			uint8		GetColorBufferBits()	const	{ return m_ColorBufferBits; } 
@@ -216,7 +216,6 @@ namespace NFramework
 			EVendor		GetVendor()				const	{ return m_Vendor; }
 			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
 			bool		IsAlive()				const	{ return m_Alive; }
-			bool		IsFullscreen()			const	{ return m_Fullscreen; }
 
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();

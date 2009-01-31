@@ -14,9 +14,9 @@ namespace NFramework
 {
 	class CFramebuffer
 	{
-		typedef NGraphics::ETextureFilter ETextureFilter;
-		typedef NGraphics::EColorFormat	EColorFormat;
-		typedef NGraphics::EDepthFormat	EDepthFormat;
+		typedef NGraphicsKit::ETextureFilter ETextureFilter;
+		typedef NGraphicsKit::EColorFormat	EColorFormat;
+		typedef NGraphicsKit::EDepthFormat	EDepthFormat;
 
 		enum
 		{

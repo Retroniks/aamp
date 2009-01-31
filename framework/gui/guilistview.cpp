@@ -439,6 +439,7 @@ ivec2 CListView::GetItemPosition(int Index)
 // ----------------------------------------------------------------
 void CListView::OnSelect(const CListViewItemSPtr &Item)
 {
+	m_SelectedItem = Item;
 	SelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
 }
 

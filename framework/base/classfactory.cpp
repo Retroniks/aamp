@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/hash.h>
+#include <framework/base/string.h>
 #include "classfactory.h"
 
 using namespace NFramework;

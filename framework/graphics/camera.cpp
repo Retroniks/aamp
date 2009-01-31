@@ -40,7 +40,7 @@ CCamera::~CCamera()
 // ----------------------------------------------------------------
 void CCamera::ApplyTransform() const
 {
-	NGraphics::LoadModelViewMatrix(m_ViewMatrix);
+	NGraphicsKit::LoadModelViewMatrix(m_ViewMatrix);
 }
 
 // ----------------------------------------------------------------
@@ -49,7 +49,7 @@ void CCamera::ApplyTransform() const
 // ----------------------------------------------------------------
 void CCamera::ApplyProjection() const
 {
-	NGraphics::LoadProjectionMatrix(m_ProjectionMatrix);
+	NGraphicsKit::LoadProjectionMatrix(m_ProjectionMatrix);
 }
 
 // ----------------------------------------------------------------

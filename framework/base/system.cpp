@@ -17,13 +17,14 @@
 // ----------------------------------------------------------------
 int NFramework::GetNumLogicalProcessors()
 {
-#ifdef COMPILER_CL
-	int CPUInfo[4];
-	__cpuid(CPUInfo, 1);
-	return (CPUInfo[1] >> 16) & 0x7F;
-#else
-	return 1;
-#endif
+//#ifdef COMPILER_CL
+//	int CPUInfo[4];
+//	__cpuid(CPUInfo, 1);
+//	return (CPUInfo[1] >> 16) & 0x7F;
+//#else
+//	return 1;
+//#endif
+	return glfwGetNumberOfProcessors();
 }
 
 // ----------------------------------------------------------------
@@ -57,18 +58,27 @@ int NFramework::CreateThread(ThreadFunc pfnFunc, void *pData)
 // Name:		DestroyThread
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::DestroyThread(int Thread)
+void NFramework::DestroyThread(int hThread)
 {
-	glfwDestroyThread(Thread);
+	glfwDestroyThread(hThread);
 }
 
 // ----------------------------------------------------------------
 // Name:		WaitThread
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::WaitThread(int Thread)
+void NFramework::WaitThread(int hThread)
 {
-	glfwWaitThread(Thread, GLFW_WAIT);
+	glfwWaitThread(hThread, GLFW_WAIT);
+}
+
+// ----------------------------------------------------------------
+// Name:		IsThreadRunning
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::IsThreadRunning(int hThread)
+{
+	return glfwWaitThread(hThread, GLFW_NOWAIT) == false;
 }
 
 // ----------------------------------------------------------------

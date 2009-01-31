@@ -19,7 +19,7 @@ namespace NFramework
 		class CFoldBackDistortion : public CMixerEffect
 		{
 		public:
-			CFoldBackDistortion(int Threshold);
+			CFoldBackDistortion(CAudioDevice *, int Threshold);
 
 			void	Reset() { }
 			void	Process(int32 Input, int32 &rOutput);

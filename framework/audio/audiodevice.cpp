@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: audiokit.cpp
+// File: audiodevice.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,7 +8,7 @@
 #include <framework/base/fixedarray.h>
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
-#include "audiokit.h"
+#include "audiodevice.h"
 
 using namespace NFramework;
 
@@ -16,9 +16,9 @@ using namespace NFramework;
 // Name:		CreateMixer
 // Description: None
 // ----------------------------------------------------------------
-NAudioKit::CMixer* NAudioKit::CAudioDevice::CreateMixer(int Channels)
+NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixer(int Channels)
 {
-	CMixer *pMixer = new CMixer(Channels);
+	CMixerBoard *pMixer = new CMixerBoard(Channels);
 
 	m_Mixers.PushBack(pMixer);
 
@@ -29,7 +29,7 @@ NAudioKit::CMixer* NAudioKit::CAudioDevice::CreateMixer(int Channels)
 // Name:		DestroyMixer
 // Description: None
 // ----------------------------------------------------------------
-bool NAudioKit::CAudioDevice::DestroyMixer(CMixer *pMixer)
+bool NAudioKit::CAudioDevice::DestroyMixer(CMixerBoard *pMixer)
 {
 	int i = m_Mixers.Find(pMixer);
 
@@ -50,7 +50,7 @@ bool NAudioKit::CAudioDevice::DestroyMixer(CMixer *pMixer)
 // ----------------------------------------------------------------
 void NAudioKit::CAudioDevice::SetMusicCallback(NAudioKit::CMusicCallback *pCallback)
 {
-	if (pCallback && pCallback->IsReady())
+	if (pCallback)
 		m_pMusicCallback = pCallback;
 	else
 		m_pMusicCallback = 0x0;
@@ -72,6 +72,20 @@ int32 NAudioKit::CAudioDevice::GetFramesFromTime(int ms) const
 int32 NAudioKit::CAudioDevice::GetFramesFromTime(fp32 ms) const
 {
 	return int(m_SampleRate * ms / 1000 + 0.5f);
+}
+
+// ----------------------------------------------------------------
+// Name:		GetNumberOfChannels
+// Description: None
+// ----------------------------------------------------------------
+int32 NFramework::NAudioKit::CAudioDevice::GetNumberOfChannels() const
+{
+	if (m_Format == FMT_MONO)
+		return 1;
+	else if (m_Format == FMT_STEREO)
+		return 2;
+
+	return 0;
 }
 
 // ----------------------------------------------------------------

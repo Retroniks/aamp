@@ -102,6 +102,7 @@ namespace NFramework
 			void					SetPositionY(const int y)											{ SetPosition(ivec2(m_Position.x, y)); }
 			void					SetProcentualSize(const ivec2 &s)									{ m_PercentualSize = s; }
 			void					SetProcentualPosition(const ivec2 &p)								{ m_PercentualPosition = p; }
+			void					SetUserData(void *pUserData)										{ m_pUserData = pUserData; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
 			void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }
@@ -112,7 +113,9 @@ namespace NFramework
 			const CElementWPtr&		GetParent()													const	{ return m_Parent; }
 			CElementLook*			GetLook()															{ return m_pLook; }
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
-			CElementArray&			GetElements() { return m_Elements; }
+			CElementArray&			GetElements()														{ return m_Elements; }
+			void*					GetUserData()														{ return m_pUserData; }
+			const void*				GetUserData()												const	{ return m_pUserData; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;
@@ -135,8 +138,8 @@ namespace NFramework
 			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
-			int						m_Flags;
-			int						m_Anchor;
+			int16					m_Flags;
+			void*					m_pUserData;
 
 			ivec2					m_Size;
 			ivec2					m_Margin;

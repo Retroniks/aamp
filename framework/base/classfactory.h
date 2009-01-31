@@ -8,10 +8,11 @@
 #define FRAMEWORK_CLASSFACTORY
 
 #include <framework/base/base.h>
-#include <framework/base/string.h>
 
 namespace NFramework
 {
+	class CString;
+
 	class CClassFactory
 	{
 		enum 
@@ -44,6 +45,9 @@ namespace NFramework
 		static SCreator	m_Creators[MAX_CREATORS];
 	};
 }
+
+#define FW_DECLARE_CLASS(Class) \
+	typedef Class ThisClass;
 
 #define FW_REGISTER_CLASS(Class) \
 	void* CreateClass_##Class() { return new Class; } \

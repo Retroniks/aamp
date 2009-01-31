@@ -277,7 +277,7 @@ bool CSkin::Load(CInputStream &Stream)
 		CBufferedFileReader Stream(IconsFilename);
 		m_Icons = CResourceFactory::Create<CTexture>(Stream);
 		m_Icons->SetWrap(CTexture::WRAP_REPEAT);
-		m_Icons->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+		m_Icons->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
 	}
 
 	// Create skin texture
@@ -285,7 +285,7 @@ bool CSkin::Load(CInputStream &Stream)
 		CBufferedFileReader Stream(TextureFilename);
 		m_Texture = CResourceFactory::Create<CTexture>(Stream);
 		m_Texture->SetWrap(CTexture::WRAP_REPEAT);
-		m_Texture->SetFilter(NGraphics::FILTER_NEAREST, NGraphics::FILTER_NEAREST);
+		m_Texture->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
 	}
 
 	// Create fonts
@@ -319,7 +319,7 @@ bool CSkin::Load(CInputStream &Stream)
 
 		m_BlackTexture.Reset(new CTexture);
 		m_BlackTexture->Create();
-		m_BlackTexture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphics::FORMAT_RGBA8);
+		m_BlackTexture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphicsKit::FORMAT_RGBA8);
 	}
 
 	m_Container = Container.GetContainer("Elements");
