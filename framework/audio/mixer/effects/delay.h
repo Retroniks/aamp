@@ -19,7 +19,7 @@ namespace NFramework
 		class CDelay : public CMixerEffect
 		{
 		public:
-			CDelay(int ms);
+			CDelay(CAudioDevice *, int ms);
 			~CDelay();
 
 			void	Reset();

@@ -171,7 +171,7 @@ void CTrack::ApplyMixerChanges()
 	{
 		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_NumSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
-		m_pMixerVoice->SetPlayMode(m_pSample->m_PlayMode);
+		m_pMixerVoice->SetPlayMode((CVoice::EPlayMode)m_pSample->m_PlayMode);
 		m_pMixerVoice->SetPosition(m_TrigPosition);
 		m_pMixerVoice->Enable();
 
@@ -189,4 +189,20 @@ void CTrack::ResetPatternRepeat()
 {
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
+}
+// ----------------------------------------------------------------
+// Name:		IsPlaying
+// Description: None
+// ----------------------------------------------------------------
+bool CTrack::IsPlaying() const
+{
+	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
+}
+// ----------------------------------------------------------------
+// Name:		GetMixerVoice
+// Description: None
+// ----------------------------------------------------------------
+CVoice* CTrack::GetMixerVoice() const
+{
+	return m_pMixerVoice;
 }

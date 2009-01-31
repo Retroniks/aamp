@@ -19,7 +19,8 @@ namespace NFramework
 		class CEqualizer  : public CMixerEffect
 		{
 		public:
-			CEqualizer();
+			CEqualizer(CAudioDevice *);
+			~CEqualizer() { }
 
 			void			Reset();
 			void			Process(int32 Input, int32 &rOutput);

@@ -160,9 +160,9 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 		rSample.m_LoopEnd = rSample.m_NumSamples;
 
 	if (LoopLength > 2)
-		rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
+		rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
 	else
-		rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
+		rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 	return true;
 }
@@ -269,7 +269,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
-	if (NumChannels > MAX_TRACKS || NumSamples > MAX_INSTRUMENTS)
+	if (NumChannels > MOD_MAX_TRACKS || NumSamples > MOD_MAX_INSTRUMENTS)
 		return false;
 
 	// Song name
@@ -293,7 +293,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	/*m_RestartPosition =*/ rStream.ReadBE<uint8>();
 	m_RestartPosition = 0;
 
-	if (m_NumOrders > MAX_ORDERS)
+	if (m_NumOrders > MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
@@ -312,7 +312,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	++NumPatterns;
 
-	if (NumPatterns > MAX_PATTERNS)
+	if (NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	AllocatePatterns(NumPatterns);
@@ -368,7 +368,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? EMULATION_PT : EMULATION_FT2;
+	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
 	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA | CFastTracker2Track::FLAG_NO_PAN_POSITION_RESET;
 	m_Ready = true;
 

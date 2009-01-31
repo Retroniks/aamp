@@ -17,27 +17,30 @@ namespace NFramework
 	namespace NAudioKit
 	{
 		// Limits
-		const int	MAX_TRACKS				= 32;
-		const int	MAX_ORDERS				= 256;
-		const int	MAX_PATTERNS			= 256;
-		const int	MAX_INSTRUMENTS			= 128;
-		const int	MAX_SAMPLES				= 16;
+		const int	MOD_MAX_TRACKS				= 32;
+		const int	MOD_MAX_ORDERS				= 256;
+		const int	MOD_MAX_PATTERNS			= 256;
+		const int	MOD_MAX_INSTRUMENTS			= 128;
+		const int	MOD_MAX_SAMPLES				= 16;
 
 		// Tracker emulation
-		const int	EMULATION_PT			= 0;		// ProTracker
-		const int	EMULATION_ST3			= 1;		// ScreamTracker 3
-		const int	EMULATION_FT2			= 2;		// FastTracker 2
+		const int	MOD_EMULATION_PT			= 0;		// ProTracker
+		const int	MOD_EMULATION_ST3			= 1;		// ScreamTracker 3
+		const int	MOD_EMULATION_FT2			= 2;		// FastTracker 2
 
 		// Instrument envelopes
-		const int	ENVELOPE_ON				= 0x1;
-		const int	ENVELOPE_SUSTAIN		= 0x2;
-		const int	ENVELOPE_LOOP			= 0x4;
+		const int	MOD_ENVELOPE_ON				= 0x1;
+		const int	MOD_ENVELOPE_SUSTAIN		= 0x2;
+		const int	MOD_ENVELOPE_LOOP			= 0x4;
 
 		// Misc
-		const int	NOTE_KEYOFF				= 0x7F;
-		const int	PATTERNEFFECT_JUMP		= 0;
-		const int	PATTERNEFFECT_LOOP		= 1;
-		const int	PATTERNEFFECT_BREAK		= 2;
+		const int	MOD_NOTE_KEYOFF				= 0x7F;
+		const int	MOD_PLAYMODE_NORMAL			= 0;
+		const int	MOD_PLAYMODE_LOOP			= 1;
+		const int	MOD_PLAYMODE_PINGPONG		= 2;
+		const int	MOD_PATTERNEFFECT_JUMP		= 0;
+		const int	MOD_PATTERNEFFECT_LOOP		= 1;
+		const int	MOD_PATTERNEFFECT_BREAK		= 2;
 
 		// Optional Module Information
 		class CModuleInfo
@@ -128,8 +131,8 @@ namespace NFramework
 				CSample*				GetSampleForNote(int Note)									{ return &m_pSamples[m_SampleTable[Note]]; }
 				int						GetNumSamples()												{ return m_NumSamples; }
 				bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_NumSamples; }
-				bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & ENVELOPE_ON; }
-				bool					HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & ENVELOPE_ON; }
+				bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }
+				bool					HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & MOD_ENVELOPE_ON; }
 
 			public:
 				bool					m_Valid;
@@ -188,25 +191,25 @@ namespace NFramework
 			void						AllocatePatterns(int n);
 			void						AllocateInstruments(int n);
 
-		private:
 			bool						LoadMOD(CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
 			bool						LoadMTM(CInputStream &, CModuleInfo * = 0x0);	// Loads a .mtm module
 			bool						LoadS3M(CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
 			bool						LoadXM (CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 
-			bool						m_Ready;						// If loaded
-			uint16						m_FormatFlags;					// Format specific flags
-			uint8						m_PlayerEmulation;				// Player emulation
-			uint8						m_InitialSpeed;					// Initial Speed
-			uint8						m_InitialBPM;					// Initial BPM
-			uint8						m_InitialGlobalVolume;			// 0 - 64
-			uint8						m_InitialPan[MAX_TRACKS];		// Pan settings for all tracks
-			uint8						m_PatternOrders[MAX_ORDERS];	// Pattern orders
-			uint8						m_NumTracks;					// Number of tracks/channels
-			uint8						m_NumInstruments;				// Number of instruments
-			uint16						m_NumOrders;					// Number of pattern orders (song length)
-			uint16						m_NumPatterns;					// Number of patterns
-			uint16						m_RestartPosition;				// Restart position when looping
+		private:
+			bool						m_Ready;							// If loaded
+			uint16						m_FormatFlags;						// Format specific flags
+			uint8						m_PlayerEmulation;					// Player emulation
+			uint8						m_InitialSpeed;						// Initial Speed
+			uint8						m_InitialBPM;						// Initial BPM
+			uint8						m_InitialGlobalVolume;				// 0 - 64
+			uint8						m_InitialPan[MOD_MAX_TRACKS];		// Pan settings for all tracks
+			uint8						m_PatternOrders[MOD_MAX_ORDERS];	// Pattern orders
+			uint8						m_NumTracks;						// Number of tracks/channels
+			uint8						m_NumInstruments;					// Number of instruments
+			uint16						m_NumOrders;						// Number of pattern orders (song length)
+			uint16						m_NumPatterns;						// Number of patterns
+			uint16						m_RestartPosition;					// Restart position when looping
 
 			CPattern*					m_pPatterns;
 			CInstrument*				m_pInstruments;

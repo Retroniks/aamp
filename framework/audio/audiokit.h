@@ -7,57 +7,67 @@
 #ifndef FRAMEWORK_AUDIO_AUDIOKIT
 #define FRAMEWORK_AUDIO_AUDIOKIT
 
-#include "mixer/mixer.h"
+#include <framework/base/podarray.h>
+//#include "mixer/mixer.h"
 
 namespace NFramework
 {
-	class CAudioEngine
-	{
-	public:
-		struct SStreamFormat
-		{
-		};
-	};
-
 	namespace NAudioKit
 	{
-		// Music Module
-		class CMusicPlayer
+		class CMixer;
+		class CMusicCallback;
+		struct SAudioDeviceImplData;
+
+		enum EFormat
 		{
-		public:
-			virtual ~CMusicPlayer() { }
-			virtual void			PlayTick()															pure;
-			virtual bool			IsReady()													const	pure;
-			virtual bool			IsPlaying()													const	pure;
-			virtual int				GetBPM()													const	pure;
+			FMT_MONO			= 1,
+			FMT_STEREO			= 2,
+			FMT_SOURROUND_5_1	= 5,
+			FMT_INVALID			= -1
 		};
 
-		// Format of the output stream
-		class CStreamFormat
+		class CMusicCallback
 		{
 		public:
-			int8				m_NumChannels;
-			int32				m_SampleRate;
+			virtual ~CMusicCallback() 			{ }
+			virtual void	PlayTick() 			pure;
+			virtual bool	IsReady() 	const   pure;
+			virtual bool	IsPlaying() const   pure;
+			virtual int		GetBPM() 	const   pure;
 		};
 
-		// Functions
-		bool					StartStream(int SampleRate, int NumChannels);
-		bool					StopStream();
+		class CAudioDevice
+		{
+		public:
+			CAudioDevice();
+			virtual ~CAudioDevice();
 
-		CMixer*					CreateMixer(int Channels);
-		bool					DestroyMixer(CMixer *);
+			bool					StartStream(EFormat Format, int SampleRate);
+			bool					StopStream();
 
-		void					AttachModule(CMusicPlayer *);
+			CMixer*					CreateMixer(int NumChannels);
+			bool					DestroyMixer(CMixer *);
 
-		void					SetMixVolume(int Bits);
-		void					SetPostEffect(CMixerEffect *);
-		bool					HasPostEffect();
-		const CStreamFormat&	GetFormat();
-		int						GetFramesFromTime(int ms);
-		int						GetFramesFromTime(fp32 ms);
-		int						GetNumPlayingVoices();
+			void					SetOutputBitShift(int Shift)			{ m_OutputBitShift = Shift; }
+			void					SetMusicCallback(CMusicCallback *);
 
-		void					MixerCallback(CInternalMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames);
+			EFormat					GetFormat()						const	{ return m_Format; }
+			int32					GetSampleRate()					const	{ return m_SampleRate; }
+			int32					GetNumberOfPlayingVoices()		const;
+			int32					GetFramesFromTime(int ms)		const;
+			int32					GetFramesFromTime(fp32 ms)		const;
+
+		private:
+			int32					m_SampleRate;
+			int32					m_OutputBitShift;
+
+			EFormat					m_Format;
+
+			TPodArray<CMixer*>		m_Mixers;
+
+			CMusicCallback*			m_pMusicCallback;
+			SAudioDeviceImplData*	m_pImplData;
+		};
 	}
 }
 

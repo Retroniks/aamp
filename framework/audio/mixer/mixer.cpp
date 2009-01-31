@@ -613,10 +613,12 @@ void CVoice::Step()
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CMixer::CMixer(int n)
+CMixer::CMixer(int NumVoices)
 {
-	m_pVoices = new CVoice [n];
-	m_NumVoices = n;
+	FW_ASSERT(NumVoices > 0);
+
+	m_pVoices = new CVoice [NumVoices];
+	m_NumVoices = NumVoices;
 }
 
 // ----------------------------------------------------------------
@@ -629,10 +631,10 @@ CMixer::~CMixer()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFreeVoice
+// Name:		GetFreeVoiceIndex
 // Description: None
 // ----------------------------------------------------------------
-int CMixer::GetFreeVoice()
+int CMixer::GetFreeVoiceIndex()
 {
 	for (int i = 0; i < m_NumVoices; i++)
 		if (!m_pVoices[i].IsEnabled())
@@ -647,19 +649,19 @@ int CMixer::GetFreeVoice()
 // Name:		Initialize
 // Description: None
 // ----------------------------------------------------------------
-bool CInternalMixer::Initialize(int32 SampleRate, int FormatChannels)
+bool CVoiceMixer::Initialize(int32 SampleRate, EFormat Format)
 {
 	g_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / SampleRate;
 	g_StereoOutput = FormatChannels == 2;
 
-	switch (FormatChannels)
+	switch (Format)
 	{
-		case 1:
-			Mix = &CInternalMixer::Mix1Ch;
+		case FMT_MONO:
+			Mix = &CVoiceMixer::MixMono;
 			break;
 
-		case 2:
-			Mix = &CInternalMixer::Mix2Ch;
+		case FMT_STEREO:
+			Mix = &CVoiceMixer::Mix2Stereo;
 			break;
 
 		default:
@@ -670,10 +672,10 @@ bool CInternalMixer::Initialize(int32 SampleRate, int FormatChannels)
 }
 
 // ----------------------------------------------------------------
-// Name:		Mix1Ch
+// Name:		MixMono
 // Description: Mono mixing
 // ----------------------------------------------------------------
-void CInternalMixer::Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
+void CVoiceMixer::Mix1Mono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
 {
 	int32 Data;
 	int32 *pOut;
@@ -708,10 +710,10 @@ void CInternalMixer::Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
 }
 
 // ----------------------------------------------------------------
-// Name:		Mix2Ch
+// Name:		MixStereo
 // Description: Stereo mixing
 // ----------------------------------------------------------------
-void CInternalMixer::Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
+void CVoiceMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
 {
 	int32 LData, RData;
 	int32 *pOut;
@@ -749,7 +751,7 @@ void CInternalMixer::Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int Num
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NAudioKit::MixerCallback(CInternalMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames)
+void NFramework::NAudioKit::MixerCallback(CVoiceMixer *pMixer, CMusicPlayer *pPlayer, int16 *pOutput, int Frames)
 {
 	#define MACRO_CALL_MEMBER(pObject, Func)  (pObject->*(pObject->Func))
 
@@ -781,7 +783,7 @@ void NFramework::NAudioKit::MixerCallback(CInternalMixer *pMixer, CMusicPlayer *
 	// Mix voices
 	for (int i = 0; i < g_Mixers.GetSize(); i++)
 	{
-		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, g_Mixers[i]->GetVoices(), g_Mixers[i]->GetNumVoices());
+		MACRO_CALL_MEMBER(pMixer, Mix)(pMixBuffer, Samples, g_Mixers[i]->GetVoiceArray(), g_Mixers[i]->GetNumberOfVoices());
 	}
 
 	// Fill output buffer

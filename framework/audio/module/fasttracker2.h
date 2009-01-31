@@ -57,7 +57,7 @@ public:
 		EFFECT_SET_GLOBAL_VOLUME			= 0x10,
 		EFFECT_GLOBAL_VOLUME_SLIDE			= 0x11,
 		EFFECT_KEY_OFF						= 0x14,
-		EFFECT_SET_ENVELOPE_POSITION		= 0x15,
+		EFFECT_SET_MOD_ENVELOPE_POSITION		= 0x15,
 		EFFECT_PANNING_SLIDE				= 0x19,
 		EFFECT_MULTI_RETRIG					= 0x1B,
 		EFFECT_TREMOR						= 0x1D,
@@ -148,7 +148,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_Note == NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+		return m_Note.m_Note == MOD_NOTE_KEYOFF || m_Note.m_Effect == EFFECT_KEY_OFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -383,7 +383,7 @@ public:
 			m_iInstrument = m_Note.m_iInstrument;
 
 		// Note number
-		if (m_Note.m_Note != -1 && m_Note.m_Note != NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_Note != -1 && m_Note.m_Note != MOD_NOTE_KEYOFF && m_iInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -525,7 +525,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_JUMP:
-					SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+					SetPlayerPatternEffect(MOD_PATTERNEFFECT_JUMP);
 					SetPlayerPatternEffectParam(EffectParam);
 					break;
 
@@ -535,7 +535,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_BREAK:
-					SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+					SetPlayerPatternEffect(MOD_PATTERNEFFECT_BREAK);
 					SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 					break;
 
@@ -560,7 +560,7 @@ public:
 							int Ret;
 							if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 							{
-								SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+								SetPlayerPatternEffect(MOD_PATTERNEFFECT_LOOP);
 								SetPlayerPatternEffectParam(Ret);
 							}
 							break;
@@ -601,9 +601,9 @@ public:
 					break;
 
 				case EFFECT_SET_SPEED:
-					if (EffectParam == 0)
-						m_pPlayer->Stop();
-					else if (EffectParam <= 0x1F)
+					/*if (EffectParam == 0)
+						m_pPlayer->StopPlayback();
+					else*/ if (EffectParam <= 0x1F)
 						SetPlayerSpeed( Max(EffectParam, 1) );
 					else
 						SetPlayerBPM(EffectParam);
@@ -626,7 +626,7 @@ public:
 					break;
 				}
 
-				case EFFECT_SET_ENVELOPE_POSITION:
+				case EFFECT_SET_MOD_ENVELOPE_POSITION:
 					if (m_pInstrument)
 						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTableSize - 1);
 					break;
@@ -826,11 +826,11 @@ public:
 		}
 
 		// Volume Envelope
-		if (m_pInstrument->m_VolEnvelopeFlags & ENVELOPE_ON)
+		if (m_pInstrument->m_VolEnvelopeFlags & MOD_ENVELOPE_ON)
 			ProcessVolumeEnvelope();
 
 		// Panning Envelope
-		if (m_pInstrument->m_PanEnvelopeFlags & ENVELOPE_ON)
+		if (m_pInstrument->m_PanEnvelopeFlags & MOD_ENVELOPE_ON)
 			ProcessPanningEnvelope();
 	}
 
@@ -903,7 +903,7 @@ public:
 		const uint8 *pTable = m_pInstrument->m_pVolEnvelopeTable;
 
 		// Loop End
-		if (Flags & ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags & MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Value
@@ -911,7 +911,7 @@ public:
 		m_Changes |= CHANGE_VOLUME;
 
 		// Sustain
-		if ((Flags & ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_KeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -923,7 +923,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags & MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -947,7 +947,7 @@ public:
 		m_Changes |= CHANGE_PAN;
 
 		// Sustain
-		if ((Flags & ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_KeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -959,7 +959,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & ENVELOPE_LOOP && rPosition >= LoopEnd)
+		if (Flags & MOD_ENVELOPE_LOOP && rPosition >= LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -1349,7 +1349,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != CVoice::PLAYMODE_NORMAL)
+		if (m_pSample->m_PlayMode != MOD_PLAYMODE_NORMAL)
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 			{

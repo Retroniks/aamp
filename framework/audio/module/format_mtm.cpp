@@ -98,9 +98,9 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	rSample.m_RelativeNote	= 0;
 
 	if (s.LoopEnd - s.LoopStart > 2)
-		rSample.m_PlayMode	= CVoice::PLAYMODE_LOOP;
+		rSample.m_PlayMode	= MOD_PLAYMODE_LOOP;
 	else
-		rSample.m_PlayMode	= CVoice::PLAYMODE_NORMAL;
+		rSample.m_PlayMode	= MOD_PLAYMODE_NORMAL;
 
 	return true;
 }
@@ -182,7 +182,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_NumOrders = h.LastOrder + 1;
 	int NumPatterns = h.LastPattern + 1;
 
-	if (h.NumChannels > MAX_TRACKS || h.NumSamples > MAX_INSTRUMENTS || m_NumOrders > MAX_ORDERS || NumPatterns > MAX_PATTERNS)
+	if (h.NumChannels > MOD_MAX_TRACKS || h.NumSamples > MOD_MAX_INSTRUMENTS || m_NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	// Read samples
@@ -277,7 +277,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = EMULATION_PT;
+	m_PlayerEmulation = MOD_EMULATION_PT;
 	m_RestartPosition = 0;
 	m_Ready = true;
 

@@ -116,7 +116,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{
-		return m_Note.m_Note == NOTE_KEYOFF;
+		return m_Note.m_Note == MOD_NOTE_KEYOFF;
 	}
 
 	// ----------------------------------------------------------------
@@ -297,7 +297,7 @@ public:
 			HandleNewInstrument();
 
 		// Note number
-		if (m_Note.m_Note != -1 && m_Note.m_Note != NOTE_KEYOFF && m_iInstrument != -1)
+		if (m_Note.m_Note != -1 && m_Note.m_Note != MOD_NOTE_KEYOFF && m_iInstrument != -1)
 			Period = HandleNewNote();
 
 		// Handle Key Off
@@ -333,19 +333,19 @@ public:
 				break;
 
 			case EFFECT_SET_SPEED:
-				if (EffectParam == 0)
-					m_pPlayer->Stop();
-				else
-					SetPlayerSpeed(EffectParam);
+				/*if (EffectParam == 0)
+					m_pPlayer->StopPlayback();
+				else*/
+					SetPlayerSpeed( Max(1, EffectParam) );
 				break;
 
 			case EFFECT_JUMP_TO_ORDER:
-				SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+				SetPlayerPatternEffect(MOD_PATTERNEFFECT_JUMP);
 				SetPlayerPatternEffectParam(EffectParam);
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+				SetPlayerPatternEffect(MOD_PATTERNEFFECT_BREAK);
 				SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 				break;
 
@@ -417,7 +417,7 @@ public:
 						int Ret;
 						if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 						{
-							SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+							SetPlayerPatternEffect(MOD_PATTERNEFFECT_LOOP);
 							SetPlayerPatternEffectParam(Ret);
 						}
 						break;
@@ -934,7 +934,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != CVoice::PLAYMODE_NORMAL)
+		if (m_pSample->m_PlayMode != MOD_PLAYMODE_NORMAL)
 		{
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;

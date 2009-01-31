@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef FIXME
+
 #include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "reverb.h"
@@ -38,11 +40,11 @@ CAllPassFilter::~CAllPassFilter()
 // Name:		AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
-void CAllPassFilter::AllocateBuffers(fp32 ms)
+void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
 {
-	m_BufferSize = NAudioKit::GetFramesFromTime(ms);
+	m_BufferSize = pAudioDevice->GetFramesFromTime(ms);
 
-	if (NAudioKit::GetFormat().m_NumChannels == 1)
+	if (pAudioDevice->GetStreamFormat().m_NumChannels == 1)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;
@@ -108,3 +110,4 @@ void CAllPassFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 
 	if (++m_BufferIndex >= m_BufferSize)
 		m_BufferIndex = 0;
 }
+#endif

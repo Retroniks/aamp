@@ -120,9 +120,9 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		// Looping
 		if (Sample.Flags & SAMPLEFLAG_LOOP)
-			rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
+			rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
 		else
-			rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
+			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 		// Read sample data
 		rStream.Seek(CInputStream::S_SET, (uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);
@@ -191,7 +191,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 					if (Byte == 255)
 						Note.m_Note = -1;
 					else if (Byte == 254)
-						Note.m_Note = NOTE_KEYOFF;
+						Note.m_Note = MOD_NOTE_KEYOFF;
 					else
 					{
 						// 4 bits for note number and 4 bits for octave
@@ -289,7 +289,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (rStream.ReadLE<uint32>() != ID_SCRM)
 		return false;
 
-	if (NumOrders > MAX_ORDERS || NumPatterns > MAX_PATTERNS || NumInstruments > MAX_INSTRUMENTS)
+	if (NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS || NumInstruments > MOD_MAX_INSTRUMENTS)
 		return false;
 
 	uint16 Tracker = CreatedWith >> 12;
@@ -340,7 +340,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			aChannelMap[i] = -1;
 	}
 
-	if (NumChannels > MAX_TRACKS)
+	if (NumChannels > MOD_MAX_TRACKS)
 		return false;
 
 	// Read pattern orders
@@ -436,7 +436,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialBPM = InitialBPM;
 	m_InitialSpeed = InitialSpeed;
 	m_InitialGlobalVolume = GlobalVolume;
-	m_PlayerEmulation = EMULATION_ST3;
+	m_PlayerEmulation = MOD_EMULATION_ST3;
 	m_RestartPosition = 0;
 	m_Ready = true;
 

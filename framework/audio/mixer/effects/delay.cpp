@@ -15,7 +15,7 @@ using namespace NAudioKit;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CDelay::CDelay(int ms)
+CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerEffect(pAudioDevice)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 96;
@@ -25,9 +25,9 @@ CDelay::CDelay(int ms)
 	m_pBuffers[1] = 0x0;
 
 	// Allocate
-	m_BufferSize = NAudioKit::GetFramesFromTime(ms);
+	m_BufferSize = m_pAudioDevice->GetFramesFromTime(ms);
 
-	if (NAudioKit::GetFormat().m_NumChannels == 1)
+	if (m_pAudioDevice->GetFormat() == FMT_MONO)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 

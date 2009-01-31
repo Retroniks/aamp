@@ -171,7 +171,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 
 			// Key Off
 			if (NoteNumber == 96)
-				NoteNumber = NOTE_KEYOFF;
+				NoteNumber = MOD_NOTE_KEYOFF;
 
 			if (Instrument >= 0x80)
 			{
@@ -218,7 +218,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 	rStream.Seek(CInputStream::S_CURRENT, 1);
 	rStream.ReadLE(NumSamples);
 
-	if (NumSamples > MAX_SAMPLES)
+	if (NumSamples > MOD_MAX_SAMPLES)
 		return false;
 
 	StreamSampleOffset += InstrumentSize;
@@ -268,7 +268,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 		}
 
 		// Volume envelope
-		if ((rInstrument.m_VolEnvelopeFlags & ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
+		if ((rInstrument.m_VolEnvelopeFlags & MOD_ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
@@ -286,7 +286,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 			rInstrument.m_VolEnvelopeFlags = 0;
 
 		// Panning envelope
-		if ((rInstrument.m_PanEnvelopeFlags & ENVELOPE_ON) && NumPanEnvelopePoints >= 2)
+		if ((rInstrument.m_PanEnvelopeFlags & MOD_ENVELOPE_ON) && NumPanEnvelopePoints >= 2)
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
@@ -339,11 +339,11 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 
 				// Looping
 				if (pXMSamples[j].Flags & 1)
-					rSample.m_PlayMode = CVoice::PLAYMODE_LOOP;
+					rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
 				else if (pXMSamples[j].Flags & 2)
-					rSample.m_PlayMode = CVoice::PLAYMODE_PINGPONG;
+					rSample.m_PlayMode = MOD_PLAYMODE_PINGPONG;
 				else
-					rSample.m_PlayMode = CVoice::PLAYMODE_NORMAL;
+					rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 			}
 			else
 				rSample.m_Valid = false;
@@ -452,8 +452,8 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(Speed);
 	rStream.ReadLE(BPM);
 
-	if (NumChannels > MAX_TRACKS || NumInstruments > MAX_INSTRUMENTS ||
-		NumPatterns > MAX_PATTERNS || SongLength > MAX_ORDERS)
+	if (NumChannels > MOD_MAX_TRACKS || NumInstruments > MOD_MAX_INSTRUMENTS ||
+		NumPatterns > MOD_MAX_PATTERNS || SongLength > MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
@@ -474,7 +474,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			NumRealPatterns = m_PatternOrders[i] + 1;
 	}
 
-	if (NumRealPatterns > MAX_PATTERNS)
+	if (NumRealPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	// Read pattern data
@@ -499,7 +499,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			return false;
 
 	// Pan positions (not really used)
-	for (int i = 0; i < MAX_TRACKS; i++)
+	for (int i = 0; i < MOD_MAX_TRACKS; i++)
         m_InitialPan[i] = 128;
 
 	// Initialize
@@ -509,7 +509,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialBPM = BPM;
 	m_InitialSpeed = Speed;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = EMULATION_FT2;
+	m_PlayerEmulation = MOD_EMULATION_FT2;
 	m_RestartPosition = RestartPosition;
 	m_Ready = true;
 

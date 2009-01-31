@@ -24,14 +24,14 @@ namespace NFramework
 			// Abstract functions that should be implemented by a tracker emulation layer
 			virtual ~CTrack() { }
 
-			virtual void				OnReset()													pure;
-			virtual void				HandleNote(const CModule::CNote &)							pure;
-			virtual void				UpdateEffects(int Tick)										pure;
+			virtual void				OnReset()									pure;
+			virtual void				HandleNote(const CModule::CNote &)			pure;
+			virtual void				UpdateEffects(int Tick)						pure;
 
-			virtual int					ComputePeriod(int Note, int FineTune)						pure;
-			virtual int					ComputeFrequency(int Period)								pure;
-			virtual int					ComputeChannelVolume()										pure;
-			virtual int					ComputeChannelPan()											pure;
+			virtual int					ComputePeriod(int Note, int FineTune)		pure;
+			virtual int					ComputeFrequency(int Period)				pure;
+			virtual int					ComputeChannelVolume()						pure;
+			virtual int					ComputeChannelPan()							pure;
 
 			// Non-abstract functions
 			void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pVoice, int DefaultPan);
@@ -39,8 +39,8 @@ namespace NFramework
 			void						ApplyMixerChanges();
 			void						StopSample();
 
-			bool						IsPlaying()											const	{ return m_pMixerVoice->IsEnabled(); }
-			CVoice*				GetMixerVoice()										const	{ return m_pMixerVoice; }
+			bool						IsPlaying() 		const;
+			CVoice*						GetMixerVoice() 	const;
 
 		protected:
 			enum
@@ -105,7 +105,7 @@ namespace NFramework
 		private:
 			int32						m_TrigPosition;
 
-			CVoice*				m_pMixerVoice;				// Pointer to a internal channel
+			CVoice*						m_pMixerVoice;				// Pointer to a internal channel
 		};
 	}
 }

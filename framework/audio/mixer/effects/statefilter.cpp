@@ -5,6 +5,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#ifdef FIXME
+
 #include <framework/base/libc.h>
 #include <framework/audio/audiokit.h>
 #include "statefilter.h"
@@ -140,3 +142,6 @@ void CStateFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &r
 	rOutputL = (m_Low + m_iSelectedOutput)[0];
 	rOutputR = (m_Low + m_iSelectedOutput)[1];
 }
+
+#endif
+

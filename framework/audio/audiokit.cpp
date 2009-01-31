@@ -6,20 +6,9 @@
 
 #include <framework/base/array.h>
 #include <framework/base/fixedarray.h>
+#include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
 #include "audiokit.h"
-
-namespace NFramework { namespace NAudioKit
-{
-	uint8					g_MixVolume;
-	TFixedArray<int32>		g_MixBuffer;
-	TArray<CMixer*>	g_Mixers;
-	CStreamFormat			g_StreamFormat;
-	CMusicPlayer*			g_pMusicPlayer = 0x0;
-#ifdef MIXER_DSP_EFFECTS
-	CMixerEffect*			g_pGlobalPostEffect = 0x0;
-#endif
-} }
 
 using namespace NFramework;
 
@@ -27,11 +16,11 @@ using namespace NFramework;
 // Name:		CreateMixer
 // Description: None
 // ----------------------------------------------------------------
-NFramework::NAudioKit::CMixer* NFramework::NAudioKit::CreateMixer(int Channels)
+NAudioKit::CMixer* NAudioKit::CAudioDevice::CreateMixer(int Channels)
 {
 	CMixer *pMixer = new CMixer(Channels);
 
-	g_Mixers.PushBack(pMixer);
+	m_Mixers.PushBack(pMixer);
 
 	return pMixer;
 }
@@ -40,14 +29,14 @@ NFramework::NAudioKit::CMixer* NFramework::NAudioKit::CreateMixer(int Channels)
 // Name:		DestroyMixer
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NAudioKit::DestroyMixer(CMixer *pMixer)
+bool NAudioKit::CAudioDevice::DestroyMixer(CMixer *pMixer)
 {
-	int i = g_Mixers.Find(pMixer);
+	int i = m_Mixers.Find(pMixer);
 
 	if (i > -1)
 	{
-		SafeDelete(g_Mixers[i]);
-		g_Mixers.RemoveAt(i);
+		SafeDelete(m_Mixers[i]);
+		m_Mixers.RemoveAt(i);
 
 		return true;
 	}
@@ -56,89 +45,49 @@ bool NFramework::NAudioKit::DestroyMixer(CMixer *pMixer)
 }
 
 // ----------------------------------------------------------------
-// Name:		AttachModule
+// Name:		SetMusicCallback
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NAudioKit::AttachModule(CMusicPlayer *pModule)
+void NAudioKit::CAudioDevice::SetMusicCallback(NAudioKit::CMusicCallback *pCallback)
 {
-	if (pModule && pModule->IsReady())
-		g_pMusicPlayer = pModule;
+	if (pCallback && pCallback->IsReady())
+		m_pMusicCallback = pCallback;
 	else
-		g_pMusicPlayer = 0x0;
-}
-
-// ----------------------------------------------------------------
-// Name:		SetMixVolume
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::NAudioKit::SetMixVolume(int Bits)
-{
-	g_MixVolume = Bits;
-}
-
-// ----------------------------------------------------------------
-// Name:		SetPostEffect
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::NAudioKit::SetPostEffect(CMixerEffect *pEffect)
-{
-#ifdef MIXER_DSP_EFFECTS
-	g_pGlobalPostEffect = pEffect;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Name:		HasPostEffect
-// Description: None
-// ----------------------------------------------------------------
-bool NFramework::NAudioKit::HasPostEffect()
-{
-#ifdef MIXER_DSP_EFFECTS
-	return g_pGlobalPostEffect != 0x0;
-#endif
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Name:		GetFormat
-// Description: None
-// ----------------------------------------------------------------
-const NFramework::NAudioKit::CStreamFormat& NFramework::NAudioKit::GetFormat()
-{
-	return g_StreamFormat;
+		m_pMusicCallback = 0x0;
 }
 
 // ----------------------------------------------------------------
 // Name:		GetFramesFromTime
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NAudioKit::GetFramesFromTime(int ms)
+int32 NAudioKit::CAudioDevice::GetFramesFromTime(int ms) const
 {
-	return g_StreamFormat.m_SampleRate * ms / 1000;
+	return m_SampleRate * ms / 1000;
 }
 
 // ----------------------------------------------------------------
 // Name:		GetFramesFromTime
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NAudioKit::GetFramesFromTime(fp32 ms)
+int32 NAudioKit::CAudioDevice::GetFramesFromTime(fp32 ms) const
 {
-	return int(g_StreamFormat.m_SampleRate * ms / 1000 + 0.5f);
+	return int(m_SampleRate * ms / 1000 + 0.5f);
 }
 
 // ----------------------------------------------------------------
-// Name:		GetNumPlayingVoices
+// Name:		GetNumberOfPlayingVoices
 // Description: None
 // ----------------------------------------------------------------
-int NFramework::NAudioKit::GetNumPlayingVoices()
+int32 NAudioKit::CAudioDevice::GetNumberOfPlayingVoices() const
 {
 	int n = 0;
 
-	for (int i = 0; i < g_Mixers.GetSize(); i++)
-		for (int j = 0; j < g_Mixers[i]->GetNumVoices(); j++)
-			if (g_Mixers[i]->GetVoice(j).IsEnabled())
+	for (int i = 0; i < m_Mixers.GetSize(); i++)
+	{
+		for (int j = 0; j < m_Mixers[i]->GetNumberOfVoices(); j++)
+			if (m_Mixers[i]->GetVoice(j).IsEnabled())
 				n++;
+	}
 
 	return n;
 }

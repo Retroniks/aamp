@@ -3,7 +3,7 @@
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
-
+/*
 #include <framework/base/array.h>
 #include <framework/base/fixedarray.h>
 #include "audiokit.h"
@@ -23,3 +23,5 @@ namespace NFramework { namespace NAudioKit
 	extern CMixerEffect*			g_pGlobalPostEffect;
 #endif
 } }
+*/
+

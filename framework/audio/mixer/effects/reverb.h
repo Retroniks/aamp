@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_REVERB
 #define FRAMEWORK_REVERB
 
+#ifdef FIXME
+
 #include "../mixereffect.h"
 
 #include "freeverb/revmodel.h"
@@ -15,6 +17,8 @@ namespace NFramework
 {
 	namespace NAudioKit
 	{
+		class CAudioDevice;
+	
 		//
 		// All Pass Filter
 		//
@@ -121,4 +125,4 @@ namespace NFramework
 	}
 }
 
-#endif
+#endif#endif

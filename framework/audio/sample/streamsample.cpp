@@ -84,7 +84,7 @@ void CStreamSample::Play(CMixer *pMixer, int Channel, uint8 Volume, int8 Pan)
 		return;
 
 	if (Channel < 0)
-		Channel = pMixer->GetFreeVoice();
+		Channel = pMixer->GetFreeVoiceIndex();
 
 	CVoice &rVoice = pMixer->GetVoice(Channel);
 

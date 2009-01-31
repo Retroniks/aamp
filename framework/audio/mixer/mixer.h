@@ -8,6 +8,7 @@
 #define FRAMEWORK_AUDIO_MIXER
 
 #include <framework/base/base.h>
+#include <framework/audio/audiokit.h>
 
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
@@ -24,10 +25,10 @@ namespace NFramework
 		// Mixer Voice
 		class CVoice
 		{
-			friend class CInternalMixer;
+			friend class CVoiceMixer;
 
 		public:
-			enum 
+			enum EPlayMode
 			{
 				PLAYMODE_NORMAL	= 0,
 				PLAYMODE_LOOP,
@@ -42,7 +43,7 @@ namespace NFramework
 			void					ForceDisable();
 
 			void					ResetPosition();
-			void					SetPlayMode(int p)													{ m_PlayMode = p; }
+			void					SetPlayMode(EPlayMode p)											{ m_PlayMode = p; }
 			void					SetLoopParams(int Start, int End);
 			void					SetVolume(int);
 			void					SetPan(int);
@@ -111,39 +112,40 @@ namespace NFramework
 		class CMixer
 		{
 		public:
-			CMixer(int);
+			CMixer(int NumVoices);
 			~CMixer();
 
 			void					SetGain(int Gain);
-			int						GetGain();
 
-			int						GetNumVoices()												const	{ return m_NumVoices; }
+			int						GetGain()													const	{ return m_Gain; }			int						GetNumberOfVoices()											const	{ return m_NumVoices; }
+			int						GetNumberOfPlayingVoices()									const;
 			CVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
-			CVoice*					GetVoices()															{ return m_pVoices; }
-			int						GetFreeVoice();
+			CVoice*					GetVoiceArray()														{ return m_pVoices; }
+			int						GetFreeVoiceIndex();
 
 		private:
 			CMixer(const CMixer &) { }
 			void operator = (const CMixer &) { }
 
+			int16					m_Gain;
 			int16					m_NumVoices;
 			CVoice*					m_pVoices;
 		};
 
 		//
-		// Software Mixer
+		// Voice Mixer
 		//
-		class CInternalMixer
+		class CVoiceMixer
 		{
-			typedef void			(CInternalMixer::*MixFunc)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			typedef void			(CVoiceMixer::*MixFunc)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 
 		public:
-			bool					Initialize(int32 SampleRate, int FormatChannels);
+			bool					Initialize(int32 SampleRate, EFormat Format);
 			MixFunc					Mix;
 
 		private:
-			void					Mix1Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
-			void					Mix2Ch(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			void					MixMono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+			void					MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 		};
 	}
 }

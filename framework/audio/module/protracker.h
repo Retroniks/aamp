@@ -322,7 +322,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_JUMP:
-				SetPlayerPatternEffect(PATTERNEFFECT_JUMP);
+				SetPlayerPatternEffect(MOD_PATTERNEFFECT_JUMP);
 				SetPlayerPatternEffectParam(EffectParam);
 				break;
 
@@ -332,7 +332,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				SetPlayerPatternEffect(PATTERNEFFECT_BREAK);
+				SetPlayerPatternEffect(MOD_PATTERNEFFECT_BREAK);
 				SetPlayerPatternEffectParam(EffectParam0 * 10 + EffectParam1);
 				break;
 
@@ -357,7 +357,7 @@ public:
 						int Ret;
 						if ((Ret = DoPatternRepeat(EffectParam1)) != -1)
 						{
-							SetPlayerPatternEffect(PATTERNEFFECT_LOOP);
+							SetPlayerPatternEffect(MOD_PATTERNEFFECT_LOOP);
 							SetPlayerPatternEffectParam(Ret);
 						}
 						break;
@@ -395,9 +395,9 @@ public:
 				break;
 
 			case EFFECT_SET_SPEED:
-				if (EffectParam == 0)
-					m_pPlayer->Stop();
-				else if (EffectParam <= 0x1F)
+				/*if (EffectParam == 0)
+					m_pPlayer->StopPlayback();
+				else*/ if (EffectParam <= 0x1F)
 					SetPlayerSpeed( Max(EffectParam, 1) );
 				else
 					SetPlayerBPM(EffectParam);
@@ -706,7 +706,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (m_pSample->m_PlayMode != CVoice::PLAYMODE_NORMAL)
+		if (m_pSample->m_PlayMode != MOD_PLAYMODE_NORMAL)
 		{
 			if (m_SampleOffset >= m_pSample->m_LoopEnd)
 			{
