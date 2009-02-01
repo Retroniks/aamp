@@ -27,13 +27,7 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerEffect(pAudioDevice)
 	// Allocate
 	m_BufferSize = m_pAudioDevice->GetFramesFromTime(ms);
 
-	if (m_pAudioDevice->GetFormat() == FMT_MONO)
-	{
-		m_pBuffers[0] = new int32 [m_BufferSize];
-
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
-	}
-	else
+	if (m_pAudioDevice->GetFormat() == FMT_STEREO)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
@@ -41,6 +35,8 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerEffect(pAudioDevice)
 		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
+	else
+		FW_BREAKPOINT();
 }
 
 // ----------------------------------------------------------------

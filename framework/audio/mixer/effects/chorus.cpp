@@ -38,13 +38,7 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);
 	m_BufferDepth = m_pAudioDevice->GetFramesFromTime(Depth);
 
-	if (m_pAudioDevice->GetFormat() == FMT_MONO)
-	{
-		m_pBuffers[0] = new int32 [m_BufferSize];
-
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
-	}
-	else
+	if (m_pAudioDevice->GetFormat() == FMT_STEREO)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
@@ -52,6 +46,8 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
+	else
+		FW_BREAKPOINT();
 }
 
 // ----------------------------------------------------------------

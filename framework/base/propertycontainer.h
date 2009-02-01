@@ -133,9 +133,10 @@ namespace NFramework
 		void SetContainer(const TKey &Key, TPropertyContainer*);
 		void RemoveVariant(const TKey &Key);
 		void RemoveContainer(const TKey &Key);
-		//void JoinWith(const TPropertyContainer<TKey> &);
+		void Join(const TPropertyContainer<TKey> &);
 
-		bool IsKeyUsed(const TKey &Key) const;
+		bool IsVariantKeyUsed(const TKey &Key) const;
+		bool IsContainerKeyUsed(const TKey &Key) const;
 
 		CVariant&					GetVariant(const TKey &Key);
 		const CVariant&				GetVariant(const TKey &Key)			const;
@@ -268,16 +269,27 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsKeyUsed
+	// Name:		IsVariantKeyUsed
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
-	bool NFramework::TPropertyContainer<TKey>::IsKeyUsed(const TKey &Key) const
+	bool NFramework::TPropertyContainer<TKey>::IsVariantKeyUsed(const TKey &Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		return It.IsValid();
 	}
-	
+
+	// ----------------------------------------------------------------
+	// Name:		IsContainerKeyUsed
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TKey>
+	bool NFramework::TPropertyContainer<TKey>::IsContainerKeyUsed(const TKey &Key) const
+	{
+		CConstContainerIterator It = m_Containers.Find(Key);
+		return It.IsValid();
+	}
+
 	// ----------------------------------------------------------------
 	// Name:		GetVariant
 	// Description: None
@@ -396,6 +408,44 @@ namespace NFramework
 		if (it.IsValid())
 			return it->GetValue(rValue);
 		return false;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		Join
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TKey>
+	void TPropertyContainer<TKey>::Join(const TPropertyContainer<TKey> &Other)
+	{
+		// Copy variants
+		{
+			CConstVariantIterator It = Other.GetVariantIterator();
+
+			while (It.IsValid())
+			{
+				if (!IsVariantKeyUsed(It.GetKey()))
+					SetVariant(It.GetKey(), new CVariant(**It));
+
+				++It;
+			}
+		}
+
+		// Copy containers
+		{
+			CConstContainerIterator It = Other.GetContainerIterator();
+
+			while (It.IsValid())
+			{
+				const TKey &Key = It.GetKey();
+
+				if (IsContainerKeyUsed(Key))
+					GetContainer(Key).Join(**It);
+				else
+					SetContainer(Key, new TPropertyContainer<TKey>(**It));
+
+				++It;
+			}
+		}
 	}
 }
 

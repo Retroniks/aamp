@@ -69,7 +69,7 @@ CAudioDevice::~CAudioDevice()
 // ----------------------------------------------------------------
 bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
-	FW_ASSERT_MSG(Format == FMT_MONO || Format == FMT_STEREO, "Only mono and stereo formats are supported.");
+	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
 
 	CLog::Write("Initializing audio device: ");
 
@@ -114,7 +114,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pImplData->m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-	CLog::Write("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, Format == FMT_MONO ? "Mono" : "Stereo", int(1000*pStreamInfo->outputLatency));
+	CLog::Write("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
 
 	// Initialize Mixer
 	m_MixVolumeReduction = 2;

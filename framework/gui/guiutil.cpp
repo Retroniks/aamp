@@ -53,7 +53,7 @@ bool NGui::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 	CPropertyContainer pc;
 	CBufferedFileReader Stream(Filename);
 
-	if (pf.ReadText(Stream, pc))
+	if (pf.Read(Stream, pc))
 	{
 		CreateElements(pRoot, pc);
 		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());

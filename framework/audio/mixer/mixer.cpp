@@ -635,46 +635,6 @@ int CMixerBoard::GetFreeVoiceIndex()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		MixMono
-// Description: Mono mixing
-// ----------------------------------------------------------------
-void CSoftwareMixer::MixMono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
-{
-	int32 Data;
-	int32 *pOut;
-
-	for (int i = 0; i < NumVoices; i++)
-	{
-		if (pVoices[i].m_Enabled)
-		{
-#ifdef MIXER_ZEROVOL_OPT
-  #ifdef MIXER_VOLUME_RAMPING
-			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
-  #else
-			if (!pVoices[i].m_Volume)
-  #endif
-			{
-				for (int j = 0; j < Length; j++)
-					pVoices[i].Step();
-				continue;
-			}
-#endif
-
-			pOut = pOutput;
-
-			for (int j = 0; j < Length; j++)
-			{
-				pVoices[i].GetMonoData(Data);
-				*pOut++ += Data;
-
-				if (!pVoices[i].m_Enabled)
-					break;
-			}
-		}
-	}
-}
-
-// ----------------------------------------------------------------
 // Name:		MixStereo
 // Description: Stereo mixing
 // ----------------------------------------------------------------
@@ -726,15 +686,12 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
 
 	switch (pAudioDevice->GetFormat())
 	{
-	case FMT_MONO:
-		ms_pfnMixFunction = MixMono;
-		break;
-	case FMT_STEREO:
-		ms_pfnMixFunction = MixStereo;
-		break;
-	case FMT_SURROUND_5_1:
-	default:
-		FW_BREAKPOINT();
+		case FMT_STEREO:
+			ms_pfnMixFunction = MixStereo;
+			break;
+		case FMT_SURROUND_5_1:
+		default:
+			FW_BREAKPOINT();
 	}
 }
 

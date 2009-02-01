@@ -109,11 +109,23 @@ public:
 
 		while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC))
 		{
+			const fp32 ZoomAmount = 2.0f;
+			const fp32 MoveAmount = 4.0f;
+
 			// Check input
-			if (Keyboard.IsKeyPressed('A'))
-				m_Zoom *= 2.0f;
+			if (Keyboard.IsKeyPressed('X'))
+				m_Zoom *= ZoomAmount;
 			else if (Keyboard.IsKeyPressed('Z'))
-				m_Zoom *= 0.5f;
+				m_Zoom /= ZoomAmount;
+
+			if (Keyboard.IsKeyDown('W'))
+				m_Translation.y += MoveAmount;
+			if (Keyboard.IsKeyDown('S'))
+				m_Translation.y -= MoveAmount;
+			if (Keyboard.IsKeyDown('A'))
+				m_Translation.x += MoveAmount;
+			if (Keyboard.IsKeyDown('D'))
+				m_Translation.x -= MoveAmount;
 
 			// Precache images
 			{
@@ -158,7 +170,9 @@ public:
 					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
 					m_iDisplayImage = (m_iDisplayImage+1) % MAX_PRECACHE;
 					m_DisplayImageId++;
+
 					m_Zoom = 1.0f;
+					m_Translation = vec2();
 				}
 				else
 					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
@@ -234,6 +248,7 @@ public:
 
 		glLoadIdentity();
 		glScalef(m_Zoom, m_Zoom, 1);
+		glTranslatef(m_Translation.x, m_Translation.y, 0);
 
 		fp32 HalfW = w / 2.0f;
 		fp32 HalfH = h / 2.0f;
@@ -259,6 +274,7 @@ private:
 	int m_DisplayImageId;
 	int m_hThread;
 	fp32 m_Zoom;
+	vec2 m_Translation;
 
 	CTexture m_DisplayTexture;
 	SImagePrecache m_Precache[MAX_PRECACHE];

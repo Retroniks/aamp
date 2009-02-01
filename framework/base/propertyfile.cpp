@@ -35,11 +35,11 @@ NFramework::CPropertyFile::~CPropertyFile()
 // Name:		ReportError
 // Description: None
 // ----------------------------------------------------------------
-void CPropertyFile::ReportError(CInputStream &rStream, const CString &Msg)
+void CPropertyFile::ReportError(const CString &Msg)
 {
 	CString ErrorString;
 	
-	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
+	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
 
 	CLog::Write(ErrorString);
 }
@@ -137,6 +137,10 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 	}
 	if (rString == "container")
 		return T_CONTAINER;
+	if (rString == "join")
+		return T_JOIN;
+	if (rString == "join_file")
+		return T_JOIN_FILE;
 	if (CVariant::GetTypeFromString(rString) != CVariant::T_UNASSIGNED)
 		return T_PROPERTY_TYPE;
 

@@ -13,10 +13,10 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CreateMixer
+// Name:		CreateMixerBoard
 // Description: None
 // ----------------------------------------------------------------
-NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixer(int Channels)
+NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixerBoard(int Channels)
 {
 	CMixerBoard *pMixer = new CMixerBoard(Channels);
 
@@ -26,10 +26,10 @@ NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixer(int Channels)
 }
 
 // ----------------------------------------------------------------
-// Name:		DestroyMixer
+// Name:		DestroyMixerBoard
 // Description: None
 // ----------------------------------------------------------------
-bool NAudioKit::CAudioDevice::DestroyMixer(CMixerBoard *pMixer)
+bool NAudioKit::CAudioDevice::DestroyMixerBoard(CMixerBoard *pMixer)
 {
 	int i = m_Mixers.Find(pMixer);
 
@@ -80,12 +80,7 @@ int32 NAudioKit::CAudioDevice::GetFramesFromTime(fp32 ms) const
 // ----------------------------------------------------------------
 int32 NFramework::NAudioKit::CAudioDevice::GetNumberOfChannels() const
 {
-	if (m_Format == FMT_MONO)
-		return 1;
-	else if (m_Format == FMT_STEREO)
-		return 2;
-
-	return 0;
+	return (int)m_Format;
 }
 
 // ----------------------------------------------------------------

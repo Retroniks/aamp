@@ -27,7 +27,7 @@ namespace
 	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
 #endif
 
-	CContext g_Context;
+	CDisplayContext g_Context;
 }
 
 void NFramework::NGraphicsKit::OnContextResize(int w, int h)
@@ -56,7 +56,7 @@ bool NGraphicsKit::CreateContext(const char *pName, int Width, int Height, int C
 // Name:		GetContext
 // Description: None
 // ----------------------------------------------------------------
-CContext& NGraphicsKit::GetContext()
+CDisplayContext& NGraphicsKit::GetContext()
 {
 	return g_Context;
 }
@@ -65,7 +65,7 @@ CContext& NGraphicsKit::GetContext()
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphicsKit::CContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
+bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
 	m_Alive = true;
 	m_Width = Width;
@@ -149,7 +149,7 @@ bool NGraphicsKit::CContext::Create(const char *pName, int Width, int Height, in
 // Name:		Destroy
 // Description: None
 // ----------------------------------------------------------------
-bool NGraphicsKit::CContext::Destroy()
+bool NGraphicsKit::CDisplayContext::Destroy()
 {
 	m_Alive = false;
 	return true;
@@ -159,7 +159,7 @@ bool NGraphicsKit::CContext::Destroy()
 // Name:		SwapBuffers
 // Description: None
 // ----------------------------------------------------------------
-void NGraphicsKit::CContext::SwapBuffers()
+void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
 	glfwSwapBuffers();
 }
@@ -168,7 +168,7 @@ void NGraphicsKit::CContext::SwapBuffers()
 // Name:		Capture
 // Description: None
 // ----------------------------------------------------------------
-void NGraphicsKit::CContext::Capture(CImage &Image)
+void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 {
 	Image.Create(CImage::FORMAT_RGB8, m_Width, m_Height);
 

@@ -22,65 +22,76 @@ namespace NFramework
 	{
 		enum EToken
 		{
-			T_IDENTIFIER		= 0x01,
-			T_PROPERTY_TYPE		= 0x02,
-			T_PROPERTY_VALUE	= 0x04,
-			T_BRACKET_BEGIN		= 0x08,
-			T_BRACKET_END		= 0x10,
-			T_ASSIGN_OPERATOR	= 0x20,
-			T_CONTAINER			= 0x40,
-			T_EOF				= 0x80,
-			T_UNASSIGNED		= 0x100
+			T_IDENTIFIER		= 0x0001,
+			T_PROPERTY_TYPE		= 0x0002,
+			T_PROPERTY_VALUE	= 0x0004,
+			T_BRACKET_BEGIN		= 0x0008,
+			T_BRACKET_END		= 0x0010,
+			T_ASSIGN_OPERATOR	= 0x0020,
+			T_CONTAINER			= 0x0040,
+			T_JOIN				= 0x0080,
+			T_JOIN_FILE			= 0x0100,
+			T_EOF				= 0x0200,
+			T_UNASSIGNED		= 0x0400
 		};
 
 	public:
 		CPropertyFile();
 		~CPropertyFile();
 
-		template <typename T> bool ReadText(CInputStream &, TPropertyContainer<T> &);			// Reads a binary property file
-		template <typename T> bool ReadBinary(CInputStream &, TPropertyContainer<T> &);			// Reads a text property file
+		// Reads a text property file
+		template <typename T> bool Read(CInputStream &, TPropertyContainer<T> &);
+		// Writes a text property file
+		template <typename T> bool Write(COutputStream &, const TPropertyContainer<T> &);
 
-		template <typename T> bool WriteText(COutputStream &, const TPropertyContainer<T> &);	// Writes a binary property file
-		template <typename T> bool WriteBinary(COutputStream &, const TPropertyContainer<T> &);	// Writes a readable text property file
-
+		// Print error log to logger
 		void PrintErrorLog();
 
 	private:
 		void ClearErrorLog();
-		void ReportError(CInputStream &, const CString &);
+		void ReportError(const CString &);
 		void WriteNewLine(COutputStream &);
 
 		EToken GetToken(CInputStream &, CString &rString);
+
+		template <typename T> void DoJoin(TPropertyContainer<T> &, const TArray<CString> &JoinList);
 
 	private:
 		int m_CurrentLine;
 		int m_CurrentIndentation;
 		int m_GeneratedKey;
+
+		CInputStream* m_pStream;
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		ReadText
+	// Name:		Read
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	bool CPropertyFile::ReadText(CInputStream &rStream, TPropertyContainer<T> &Container)
+	bool CPropertyFile::Read(CInputStream &rStream, TPropertyContainer<T> &rContainer)
 	{
+		m_pStream = 0x0;
+
 		if (!rStream.IsReady())
 			return false;
+
+		m_pStream = &rStream;
 
 		CString TokenString;
 		CString LastIdentifier;
 		CVariant::EType LastType;
+		TArray<CString> JoinList;
 		TArray<TPropertyContainer<T>*> ContainerStack;
 
 		EToken Token = T_UNASSIGNED;
 		EToken LastToken = T_UNASSIGNED;
-		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE;
+		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE;
 
 		m_CurrentLine = 0;
 
-		Container.Clear();
-		ContainerStack.PushBack(&Container);
+		rContainer.Clear();
+		ContainerStack.PushBack(&rContainer);
 
 		while ((Token = GetToken(rStream, TokenString)) != T_EOF)
 		{
@@ -88,7 +99,7 @@ namespace NFramework
 			{
 				CString Error;
 				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPointer(), ExpectedTokens, Token);
-				ReportError(rStream, Error);
+				ReportError(Error);
 				return false;
 			}
 
@@ -116,7 +127,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("unknown type '%s' used", TokenString.GetPointer());
-						ReportError(rStream, Error);
+						ReportError(Error);
 						return false;
 					}
 					break;
@@ -124,24 +135,34 @@ namespace NFramework
 
 				case T_PROPERTY_VALUE:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
 
-					CVariant *pVariant = new CVariant;
-					ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
-
-					if (!pVariant->SetValue(LastType, TokenString))
+					if (LastToken == T_ASSIGN_OPERATOR)
 					{
-						CString Error;
-						Error.Format("property value '%s' is not nice", TokenString.GetPointer());
-						ReportError(rStream, Error);
-					}
+						CVariant *pVariant = new CVariant;
+						ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
 
+						if (!pVariant->SetValue(LastType, TokenString))
+						{
+							CString Error;
+							Error.Format("property value '%s' is not nice", TokenString.GetPointer());
+							ReportError(Error);
+						}
+					}
+					else if (LastToken == T_JOIN_FILE)
+					{
+						FW_ASSERT_MSG(0, "join_file not yet implemented");
+					}
+					else if (LastToken == T_JOIN)
+					{
+						JoinList.PushBack(TokenString);
+					}
 					break;
 				}
 
 				case T_BRACKET_BEGIN:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
 
 					if (LastToken == T_CONTAINER)
 					{
@@ -158,21 +179,36 @@ namespace NFramework
 
 				case T_BRACKET_END:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
 
 					if (ContainerStack.GetSize() <= 1)
 					{
 						CString Error;
 						Error.Format("too many '}'?", TokenString.GetPointer());
-						ReportError(rStream, Error);
+						ReportError(Error);
 						return false;
 					}
 
+					DoJoin<T>(rContainer, JoinList);
+
+					JoinList.Clear();
 					ContainerStack.PopBack();
 					break;
 				}
 
 				case T_ASSIGN_OPERATOR:
+				{
+					ExpectedTokens = T_PROPERTY_VALUE;
+					break;
+				}
+
+				case T_JOIN:
+				{
+					ExpectedTokens = T_PROPERTY_VALUE;
+					break;
+				}
+
+				case T_JOIN_FILE:
 				{
 					ExpectedTokens = T_PROPERTY_VALUE;
 					break;
@@ -187,7 +223,7 @@ namespace NFramework
 
 		if (ContainerStack.GetSize() > 1)
 		{
-			ReportError(rStream, "unexpected end of file. missing '}'?");
+			ReportError("unexpected end of file. missing '}'?");
 			return false;
 		}
 
@@ -199,9 +235,11 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	bool NFramework::CPropertyFile::WriteText(COutputStream &rStream, const TPropertyContainer<T> &Container)
+	bool NFramework::CPropertyFile::Write(COutputStream &rStream, const TPropertyContainer<T> &Container)
 	{
 		using namespace NStreamUtil;
+
+		m_pStream = 0x0;
 
 		if (!rStream.IsReady())
 			return false;
@@ -243,7 +281,7 @@ namespace NFramework
 
 			m_CurrentIndentation++;
 
-			WriteText(rStream, **ContainerIt);
+			Write(rStream, **ContainerIt);
 
 			m_CurrentIndentation--;
 
@@ -254,6 +292,25 @@ namespace NFramework
 		}
 
 		return true;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		DoJoin
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void NFramework::CPropertyFile::DoJoin(TPropertyContainer<T> &rContainer, const TArray<CString> &JoinList)
+	{
+		for (int i = 0; i < JoinList.GetSize(); i++)
+		{
+			if (rContainer.IsContainerKeyUsed(JoinList[i]))
+			{
+				const TPropertyContainer<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
+				rContainer.Join(BaseContainer);
+			}
+			else
+				ReportError("join: Container not found");
+		}
 	}
 }
 

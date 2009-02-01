@@ -48,18 +48,13 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 	if (pAudioDevice->GetFormat() == FMT_MONO)
 	{
 		m_pBuffers[0] = new int32 [m_BufferSize];
-		m_pBuffers[1] = 0x0;
-
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
-	}
-	else
-	{
-		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
 		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
+	else
+		FW_BREAKPOINT();
 }
 
 // ----------------------------------------------------------------

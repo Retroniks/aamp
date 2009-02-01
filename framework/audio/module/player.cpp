@@ -90,7 +90,7 @@ void CModulePlayer::ReleaseTracks()
 void CModulePlayer::AllocateInternalChannels()
 {
 	FW_ASSERT(m_pMixer == 0x0);
-	m_pMixer = m_pAudioDevice->CreateMixer(m_NumTracks);
+	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_NumTracks);
 }
 
 // ----------------------------------------------------------------
@@ -101,7 +101,7 @@ void CModulePlayer::ReleaseInternalChannels()
 {
 	if (m_pMixer)
 	{
-		m_pAudioDevice->DestroyMixer(m_pMixer);
+		m_pAudioDevice->DestroyMixerBoard(m_pMixer);
 		m_pMixer = 0x0;
 	}
 }

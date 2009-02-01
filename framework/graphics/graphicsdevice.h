@@ -193,7 +193,7 @@ namespace NFramework
 			TYPE_FLOAT								= 0x1406
 		};
 
-		class CContext
+		class CDisplayContext
 		{
 		public:
 			bool		Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
@@ -220,7 +220,7 @@ namespace NFramework
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();
 
-			TSignal1<CContext&> ResizeSignal;
+			TSignal1<CDisplayContext&> ResizeSignal;
 
 		private:
 			bool		m_Alive;
@@ -236,7 +236,7 @@ namespace NFramework
 		};
 
 		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		CContext&	GetContext();
+		CDisplayContext&	GetContext();
 		void		OnContextResize(int, int);
 		int			OnContextDestroy();
 

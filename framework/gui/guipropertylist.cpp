@@ -286,7 +286,7 @@ void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &Templat
 
 				if (VariantType != CVariant::T_UNASSIGNED)
 				{
-					FW_ASSERT(!m_PropertyContainer.IsKeyUsed(Key));
+					FW_ASSERT(!m_PropertyContainer.IsVariantKeyUsed(Key));
 
 					// Create variant
 					CVariant *pVariant = new CVariant;
