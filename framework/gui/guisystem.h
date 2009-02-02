@@ -15,6 +15,8 @@
 
 namespace NFramework
 {
+	class CStepInfo;
+
 	namespace NGui
 	{
 		class CGuiSystem;
@@ -37,7 +39,7 @@ namespace NFramework
 			bool						Initialize(CSkin *, CRenderAdapter *, const ivec2 &GuiSize);
 			void						Enable();
 			void						Disable();
-			void						Update(float dt);
+			void						Update(const CStepInfo &);
 
 			void						AddElement(const CElementSPtr &);
 			void						RemoveElement(const CElementSPtr &);

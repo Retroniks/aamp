@@ -8,6 +8,7 @@
 #include <glfw/include/GL/glfw.h>
 #include <framework/base/set.h>
 #include <framework/base/libc.h>
+#include <framework/base/stepinfo.h>
 #include "inputkit.h"
 
 using namespace NFramework;
@@ -59,7 +60,7 @@ void NFramework::NInputKit::CMouseController::OnAdded()
 	m_OldY = y;	
 }
 
-void NFramework::NInputKit::CMouseController::Update(fp32 dt)
+void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 {
 	ClearEvents();
 
@@ -174,7 +175,7 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 	MemFill(g_KeyFlags, 0, sizeof (g_KeyFlags));
 }
 
-void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
+void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInfo)
 {
 	ClearEvents();
 
@@ -243,7 +244,7 @@ void NFramework::NInputKit::CKeyboardController::Update(fp32 dt)
 
 		if (Flags & FLAG_DOWN)
 		{
-			m_TimeLeft -= dt;
+			m_TimeLeft -= StepInfo.GetDeltaTime();
 
 			if (m_TimeLeft <= 0.0f)
 			{
@@ -386,7 +387,7 @@ bool NInputKit::Finalize()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void NInputKit::Update(fp32 dt)
+void NInputKit::Update(const CStepInfo &StepInfo)
 {
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
@@ -409,7 +410,7 @@ void NInputKit::Update(fp32 dt)
 	glfwPollEvents();
 
 	for (int i = 0;  i < g_Controllers.GetSize(); i++)
-		g_Controllers[i]->Update(dt);
+		g_Controllers[i]->Update(StepInfo);
 
 	glfwSetMouseWheel(0);
 }

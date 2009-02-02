@@ -7,6 +7,7 @@
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
 #include <framework/base/system.h>
+#include <framework/base/stepinfo.h>
 #include <framework/input/inputkit.h>
 #include <framework/graphics/image.h>
 #include <framework/graphics/texture.h>
@@ -107,6 +108,8 @@ public:
 		NInputKit::CKeyboardController Keyboard;
 		NInputKit::AddController(&Keyboard);
 
+		CStepInfo StepInfo;
+
 		while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC))
 		{
 			const fp32 ZoomAmount = 2.0f;
@@ -183,7 +186,9 @@ public:
 				DrawTexture(m_DisplayTexture);
 
 			NFramework::Sleep(0.01f);
-			NInputKit::Update(0.0f);
+			NInputKit::Update(StepInfo);
+
+			StepInfo.Step();
 
 			//for (int i = 0; i < MAX_PRECACHE; i++)
 			//{

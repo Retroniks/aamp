@@ -62,6 +62,7 @@ namespace NFramework
 			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
 			FORMAT_RGB8							= 0x8051,						// GL_RGB8
 			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
+			FORMAT_RGB10_A2						= 0x8059,						// GL_RGB10_A2
 
 			// Color Float Formats
 			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB

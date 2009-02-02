@@ -13,6 +13,8 @@
 
 namespace NFramework
 {
+	class CStepInfo;
+
 	namespace NInputKit
 	{
 		enum EKey
@@ -88,12 +90,12 @@ namespace NFramework
 		public:
 			CController();
 			virtual ~CController();
-			virtual void 	OnAdded()		{ }
-			virtual void 	OnRemoved()		{ }
-			virtual void 	Update(fp32 dt)	{ }
+			virtual void 	OnAdded()					{ }
+			virtual void 	OnRemoved()					{ }
+			virtual void 	Update(const CStepInfo &)	{ }
 
+			void			ClearEvents()				{ m_Events.Clear(); }
 			bool			GetEvent(SEvent &rEvent);
-			void			ClearEvents()	{ m_Events.Clear(); }
 
 		protected:
 			void			AddEvent(int Key, int Char, int Flags, int Value = 0);
@@ -114,7 +116,7 @@ namespace NFramework
 			CMouseController();
 
 			void			OnAdded();
-			void			Update(fp32 dt);
+			void			Update(const CStepInfo &);
 
 			bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
 			ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
@@ -147,7 +149,7 @@ namespace NFramework
 		public:
 			CKeyboardController();
 
-			void			Update(fp32 dt);
+			void			Update(const CStepInfo &);
 
 			bool			IsKeyDown(int Key)				const;
 			bool			IsKeyPressed(int Key)			const;
@@ -175,7 +177,7 @@ namespace NFramework
 		// Functions
 		bool Initialize();
 		bool Finalize();
-		void Update(fp32 dt);
+		void Update(const CStepInfo &);
 		void AddController(CController *);
 		void RemoveController(CController *);
 

@@ -168,7 +168,7 @@ void CGuiSystem::UnlockElement()
 // Name:		Update
 // Description: None
 // ----------------------------------------------------------------
-void CGuiSystem::Update(float dt)
+void CGuiSystem::Update(const CStepInfo &)
 {
 	if (!m_Enabled)
 		return;

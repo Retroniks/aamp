@@ -105,9 +105,9 @@ void CAABB::Displace(const vec3 &d)
 // ----------------------------------------------------------------
 bool CAABB::OverlapsPoint(const vec3 &Point) const
 {
-	return	Point.x >= m_Min.x && Point.x <= m_Max.x &&
-			Point.y >= m_Min.y && Point.y <= m_Max.y &&
-			Point.z >= m_Min.z && Point.z <= m_Max.z;
+	return	Point.x >= m_Min.x && Point.x < m_Max.x &&
+			Point.y >= m_Min.y && Point.y < m_Max.y &&
+			Point.z >= m_Min.z && Point.z < m_Max.z;
 }
 
 // ----------------------------------------------------------------
