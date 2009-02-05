@@ -11,6 +11,8 @@ release_conf 	= CreateReleaseConf()
 function Build(conf)
 	BuildFramework(conf, {"base", "glfw"})
 
+	conf.cc.flags:Add("-S")
+
 	srcfiles = Collect(path .. "*.cpp")
 	objfiles = Compile(conf, srcfiles)
 	exefile  = Link(conf, "test", objfiles)

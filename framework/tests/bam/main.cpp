@@ -1,10 +1,14 @@
+#include <cstdio>
 #include <framework/base/array.h>
+
 int main()
 {
 	NFramework::TArray<int> a;
-	a.PushBack(1);
-	a.PopBack();
-	return a.GetSize();
+
+	for (int i = 0; i < a.GetSize(); i++)
+		printf("%i", a[i]);
+
+	return 0;
 }
 
 #ifdef APA
@@ -273,5 +277,6 @@ int main()
 
 	pf.ReadText(in_file, pc);
 	pf.WriteText(out_file, pc);
-}#endif
+}
+#endif
 

@@ -12,7 +12,6 @@
 #include <framework/external/portaudio/portaudio.h>
 #include "mixer/mixer.h"
 #include "mixer/mixereffect.h"
-#include "internal.h"
 #include "audiodevice.h"
 
 using namespace NFramework;
@@ -22,15 +21,15 @@ namespace NFramework { namespace NAudioKit
 {
 	struct SAudioDeviceImplData
 	{
-		PaStream* 			m_pStream;		// PortAudio stream
+		PaStream* m_pStream;	// PortAudio stream
 	};
 } }
 
 // ----------------------------------------------------------------
-// Name:		AudioCallback
+// Name:		PortAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int AudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
+static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
 	NAudioKit::MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
     return 0;
@@ -67,7 +66,7 @@ CAudioDevice::~CAudioDevice()
 // Name:		StartStream
 // Description: None
 // ----------------------------------------------------------------
-bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
+	bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
 	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
 
@@ -102,7 +101,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	StreamParams.suggestedLatency = 100.0 / 1000.0;
 	StreamParams.hostApiSpecificStreamInfo = 0x0;
 
-	Status = Pa_OpenStream(&m_pImplData->m_pStream, 0, &StreamParams, SampleRate, NumFrames, 0, AudioCallback, this);
+	Status = Pa_OpenStream(&m_pImplData->m_pStream, 0, &StreamParams, SampleRate, NumFrames, 0, PortAudioCallback, this);
 
 	if (Status != paNoError)
 	{

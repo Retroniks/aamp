@@ -71,6 +71,8 @@ namespace NFramework
 			CMusicCallback*			m_pMusicCallback;
 			SAudioDeviceImplData*	m_pImplData;
 		};
+
+		void MixerCallback(CAudioDevice *, int16 *pOutput, int Frames);
 	}
 }
 
