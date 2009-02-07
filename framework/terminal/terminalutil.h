@@ -36,6 +36,7 @@ namespace NFramework
 
 		static void Reset();
 		static void Clear();
+		static void Flush();
 
 		static void ShowCursor();
 		static void HideCursor();

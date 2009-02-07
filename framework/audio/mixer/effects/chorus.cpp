@@ -32,7 +32,7 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 	m_pSinTable = new uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * Abs(Sin(2 * Pi * i / m_SinTableLength)));
+		m_pSinTable[i] = uint8(255 * Abs(Sin(FW_PI2 * i / m_SinTableLength)));
 
 	// Allocate
 	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);

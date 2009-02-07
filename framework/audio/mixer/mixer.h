@@ -10,10 +10,9 @@
 #include <framework/base/base.h>
 #include <framework/audio/audiodevice.h>
 
-#define MIXER_INTERPOLATION
-#define MIXER_VOLUME_RAMPING
+#define MIXER_INTERPOLATION#define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
-//#define MIXER_DSP_EFFECTS
+#define MIXER_DSP_EFFECTS
 #define MIXER_STATISTICS
 
 namespace NFramework
@@ -88,8 +87,8 @@ namespace NFramework
 			int64					m_ScaledLoopEnd;
 
 #ifdef MIXER_STATISTICS
-			volatile int32			m_StatsOutputLevel;
-			volatile int32			m_StatsOutputSamples;
+			volatile uint64			m_StatsOutputLevel;
+			volatile uint16			m_StatsOutputSamples;
 #endif
 
 #ifdef MIXER_VOLUME_RAMPING

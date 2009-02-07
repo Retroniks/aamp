@@ -258,17 +258,14 @@ int32 CVoice::GetOutputLevel()
 	if (m_StatsOutputSamples == 0)
 		return 0;
 
-	int32 Output = m_StatsOutputLevel;
-	int32 Samples = m_StatsOutputSamples;
+	uint64 Output = m_StatsOutputLevel;
+	uint16 Samples = m_StatsOutputSamples;
 
-#ifdef MIXER_STATISTICS
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
-#endif
-
-#ifndef MIXER_DSP_EFFECTS
+  #ifndef MIXER_DSP_EFFECTS
 	Output = Output >> VolumeBits;
-#endif
+  #endif
 
 	return Clamp(Output / Samples, 0, ClipMax);
 #else
@@ -739,6 +736,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 
 	// Fill output buffer
 #ifdef MIXER_DSP_EFFECTS
+	/*
 	if (g_pGlobalPostEffect)
 	{
 		if (g_StreamFormat.m_NumChannels == 1)
@@ -760,6 +758,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 		}
 	}
 	else
+	*/
 		for (int i = 0; i < Samples; i++)
 			*pOutput++ = (int16)Clamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
 #else

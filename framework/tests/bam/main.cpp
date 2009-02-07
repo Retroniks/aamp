@@ -1,14 +1,10 @@
-#include <cstdio>
 #include <framework/base/array.h>
 
 int main()
 {
 	NFramework::TArray<int> a;
 
-	for (int i = 0; i < a.GetSize(); i++)
-		printf("%i", a[i]);
-
-	return 0;
+	return a[0];
 }
 
 #ifdef APA

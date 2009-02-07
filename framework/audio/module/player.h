@@ -36,6 +36,7 @@ namespace NFramework
 			void			PlayTick();											// Player code
 
 			// Inlines
+			void			SetBPM(int BPM)												{ m_BPM = BPM; }
 			void			SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
 			bool			IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }

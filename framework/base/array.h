@@ -65,9 +65,9 @@ namespace NFramework
 		void Reserve(int Size);
 
 		// Returns a reference to the i'th element
-		T& operator [] (int i);
+		FW_FORCEINLINE T& operator [] (int i);
 		// Returns a const reference to the i'th element
-		const T& operator [] (int i) const;
+		FW_FORCEINLINE const T& operator [] (int i) const;
 		// Make a copy of another array
 		void operator = (const TArray<T> &);
 		// Compares this array with the other array
