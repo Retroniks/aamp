@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <cstdio>
 
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
@@ -165,9 +166,9 @@ public:
 					printf(j < CurrentVisualLevel ? pChar : " ");
 			}
 
-			Sleep(1.0f / 30.0f);
+			CTerminalUtil::Flush();
 
-			NMemoryManager::ValidateMemory();
+			Sleep(1.0f / 15.0f);
 		}
 	}
 
