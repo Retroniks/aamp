@@ -44,12 +44,12 @@ namespace NFramework
 
 		virtual ~TFixedArray()
 		{
-			SafeArrayDelete(m_pData);
+			FW_SAFEARRAYDELETE(m_pData);
 		}
 
 		void Clear()
 		{
-			SafeArrayDelete(m_pData);
+			FW_SAFEARRAYDELETE(m_pData);
 			m_Size = 0;
 		}
 
@@ -58,7 +58,7 @@ namespace NFramework
 			for (int i = 0; i < m_Size; i++)
 				delete m_pData[i];
 
-			SafeArrayDelete(m_pData);
+			FW_SAFEARRAYDELETE(m_pData);
 			m_Size = 0;
 		}
 

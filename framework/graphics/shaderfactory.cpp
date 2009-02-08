@@ -348,7 +348,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
 
 			CLog::Write("Shader link error: %s\n", pLog);
-			SafeArrayDelete(pLog);
+			FW_SAFEARRAYDELETE(pLog);
 
 			FW_BREAKPOINT();
 		}
@@ -386,7 +386,7 @@ bool CShaderFactory::CompileShader(int hShader)
 		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
 		CLog::Write("Shader compilation error: %s\n", pLog);
-		SafeArrayDelete(pLog);
+		FW_SAFEARRAYDELETE(pLog);
 
 		FW_BREAKPOINT();
 	}

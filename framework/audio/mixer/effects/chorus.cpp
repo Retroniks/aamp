@@ -56,9 +56,9 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 // ----------------------------------------------------------------
 CChorus::~CChorus()
 {
-	SafeArrayDelete(m_pBuffers[0]);
-	SafeArrayDelete(m_pBuffers[1]);
-	SafeArrayDelete(m_pSinTable);
+	FW_SAFEARRAYDELETE(m_pBuffers[0]);
+	FW_SAFEARRAYDELETE(m_pBuffers[1]);
+	FW_SAFEARRAYDELETE(m_pSinTable);
 }
 
 // ----------------------------------------------------------------

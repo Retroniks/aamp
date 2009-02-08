@@ -288,12 +288,12 @@ void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 // ----------------------------------------------------------------
 void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
-	fp32 f = 1.0f / Tan(FOV * Pi / (180 * 2));
+	fp32 f = 1.0f / Tan(FOV * FW_PI / (180 * 2));
 
 	fp32 InfProjectionMatrix[4][4] =
 	{
-		(1.0f / Tan(Pi / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
-		0, 1.0f / Tan(Pi / 4.0f), 0, 0,
+		(1.0f / Tan(FW_PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
+		0, 1.0f / Tan(FW_PI / 4.0f), 0, 0,
 		0, 0, -1, -1,
 		0, 0, -2, 0
 	};

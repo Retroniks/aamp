@@ -386,7 +386,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 			}
 		}
 
-		SafeArrayDelete(pXMSamples);
+		FW_SAFEARRAYDELETE(pXMSamples);
 	}
 	else
 	{

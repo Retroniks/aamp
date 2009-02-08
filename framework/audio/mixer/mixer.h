@@ -10,7 +10,8 @@
 #include <framework/base/base.h>
 #include <framework/audio/audiodevice.h>
 
-#define MIXER_INTERPOLATION#define MIXER_VOLUME_RAMPING
+#define MIXER_INTERPOLATION
+#define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
 #define MIXER_DSP_EFFECTS
 #define MIXER_STATISTICS

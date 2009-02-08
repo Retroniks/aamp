@@ -173,7 +173,8 @@ function CreateBasicConf()
 
 	-- compiler specific flags
 	if family == "windows" then
-		conf.cc.flags:Add("/W2")
+		conf.cc.flags:Add("/W2 /Zi")
+		conf.link.flags:Add("/DEBUG")
 	elseif family == "unix" then
 		conf.cc.flags:Add("-Wstrict-aliasing=2")
 	end
@@ -196,7 +197,7 @@ function CreateDebugConf()
 	debug_conf.config_name = "debug"
 	debug_conf.config_ext = "_d"
 	debug_conf.debug = 1
-	debug_conf.cc.optimize = 0
+	debug_conf.optimize = 0
 	debug_conf.cc.defines:Add("CONF_DEBUG")
 
 	return debug_conf
@@ -207,7 +208,7 @@ function CreateReleaseConf()
 	release_conf.config_name = "release"
 	release_conf.config_ext = ""
 	release_conf.debug = 0
-	release_conf.cc.optimize = 1
+	release_conf.optimize = 1
 	release_conf.cc.defines:Add("CONF_RELEASE")
 
 	return release_conf

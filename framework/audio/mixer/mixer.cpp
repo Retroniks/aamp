@@ -175,7 +175,7 @@ CVoice::CVoice()
 CVoice::~CVoice()
 {
 #ifdef MIXER_DSP_EFFECTS
-	SafeDelete(m_pEffect);
+	FW_SAFEDELETE(m_pEffect);
 #endif
 }
 
@@ -263,6 +263,7 @@ int32 CVoice::GetOutputLevel()
 
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
+
   #ifndef MIXER_DSP_EFFECTS
 	Output = Output >> VolumeBits;
   #endif
@@ -613,7 +614,7 @@ CMixerBoard::CMixerBoard(int NumVoices)
 // ----------------------------------------------------------------
 CMixerBoard::~CMixerBoard()
 {
-	SafeArrayDelete(m_pVoices);
+	FW_SAFEARRAYDELETE(m_pVoices);
 }
 
 // ----------------------------------------------------------------

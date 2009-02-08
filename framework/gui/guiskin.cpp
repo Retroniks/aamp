@@ -262,7 +262,7 @@ bool CSkin::Load(CInputStream &Stream)
 	CPropertyFile File;
 	CPropertyContainer Container;
 
-	if (!File.Read(Stream, Container))
+	if (!File.Load(Stream, Container))
 		return false;
 
 	CString IconsFilename;

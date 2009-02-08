@@ -45,8 +45,8 @@ void CModule::CleanUp()
 	m_NumPatterns = 0;
 	m_NumInstruments = 0;
 
-	SafeArrayDelete(m_pPatterns);
-	SafeArrayDelete(m_pInstruments);
+	FW_SAFEARRAYDELETE(m_pPatterns);
+	FW_SAFEARRAYDELETE(m_pInstruments);
 }
 
 // ----------------------------------------------------------------
@@ -96,7 +96,7 @@ CModule::CPattern::CPattern() : m_pNotes(0x0), m_NumNotes(0), m_Length(0)
 // ----------------------------------------------------------------
 CModule::CPattern::~CPattern()
 {
-	SafeArrayDelete(m_pNotes);
+	FW_SAFEARRAYDELETE(m_pNotes);
 }
 
 // ----------------------------------------------------------------

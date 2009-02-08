@@ -160,7 +160,7 @@ void NFramework::CImage::Destroy()
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FORMAT_UNASSIGNED;
-	SafeArrayDelete(m_pData);
+	FW_SAFEARRAYDELETE(m_pData);
 }
 
 // ----------------------------------------------------------------

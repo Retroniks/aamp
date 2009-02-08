@@ -66,7 +66,7 @@ void NFramework::CVariant::Clear()
 		case T_MAT4:
 			break;
 		case T_STRING:
-			SafeArrayDelete(m_pStringValue);
+			FW_SAFEARRAYDELETE(m_pStringValue);
 			break;
 		default:
 			FW_BREAKPOINT();

@@ -35,7 +35,7 @@ bool NAudioKit::CAudioDevice::DestroyMixerBoard(CMixerBoard *pMixer)
 
 	if (i > -1)
 	{
-		SafeDelete(m_Mixers[i]);
+		FW_SAFEDELETE(m_Mixers[i]);
 		m_Mixers.RemoveAt(i);
 
 		return true;

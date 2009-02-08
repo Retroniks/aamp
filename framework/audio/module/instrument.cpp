@@ -29,7 +29,7 @@ CModule::CSample::CSample()
 // ----------------------------------------------------------------
 CModule::CSample::~CSample()
 {
-	SafeArrayDelete(m_pData);
+	FW_SAFEARRAYDELETE(m_pData);
 }
 
 // ----------------------------------------------------------------
@@ -121,9 +121,9 @@ CModule::CInstrument::CInstrument()
 // ----------------------------------------------------------------
 CModule::CInstrument::~CInstrument()
 {
-	SafeArrayDelete(m_pSamples);
-	SafeArrayDelete(m_pVolEnvelopeTable);
-	SafeArrayDelete(m_pPanEnvelopeTable);
+	FW_SAFEARRAYDELETE(m_pSamples);
+	FW_SAFEARRAYDELETE(m_pVolEnvelopeTable);
+	FW_SAFEARRAYDELETE(m_pPanEnvelopeTable);
 }
 
 // ----------------------------------------------------------------
@@ -161,5 +161,5 @@ void CModule::CInstrument::AllocateSamples(int n)
 void CModule::CInstrument::DestroySamples()
 {
 	m_NumSamples = 0;
-	SafeArrayDelete(m_pSamples);
+	FW_SAFEARRAYDELETE(m_pSamples);
 }

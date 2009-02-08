@@ -24,7 +24,7 @@ NFramework::CBufferedInputStream::CBufferedInputStream(CInputStream &rStream, in
 // ----------------------------------------------------------------
 NFramework::CBufferedInputStream::~CBufferedInputStream()
 {
-	SafeArrayDelete(m_pBuffer);
+	FW_SAFEARRAYDELETE(m_pBuffer);
 }
 
 // ----------------------------------------------------------------

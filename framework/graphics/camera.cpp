@@ -165,12 +165,12 @@ void CCamera::Update(const NInputKit::CMouseController &Mouse)
 
 	m_HAngle += 0.005f * DeltaX;
 	m_VAngle -= 0.005f * DeltaY;
-	m_VAngle = Clamp(m_VAngle, -Pi / 2.0f + 0.01f, Pi / 2.0f - 0.01f);
+	m_VAngle = Clamp(m_VAngle, -FW_PIHALF + 0.01f, FW_PIHALF - 0.01f);
 
-	if (m_HAngle > 2.0f * Pi)
-		m_HAngle -= 2.0f * Pi;
+	if (m_HAngle > FW_PI2)
+		m_HAngle -= FW_PI2;
 	else if (m_VAngle < 0)
-		m_HAngle += 2.0f * Pi;
+		m_HAngle += FW_PI2;
 
 	fp32 CosYaw		= Cos(m_HAngle);
 	fp32 SinYaw		= Sin(m_HAngle);

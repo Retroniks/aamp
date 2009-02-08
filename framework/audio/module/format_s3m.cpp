@@ -363,7 +363,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			m_PatternOrders[j++] = pOrders[i];
 	}
 
-	SafeArrayDelete(pOrders);
+	FW_SAFEARRAYDELETE(pOrders);
 
 	// Read parapointers
 	TFixedArray<uint16> InstrumentPointers;

@@ -40,9 +40,9 @@ namespace NFramework
 		~CPropertyFile();
 
 		// Reads a text property file
-		template <typename T> bool Read(CInputStream &, TPropertyContainer<T> &);
+		template <typename T> bool Load(CInputStream &, TPropertyContainer<T> &);
 		// Writes a text property file
-		template <typename T> bool Write(COutputStream &, const TPropertyContainer<T> &);
+		template <typename T> bool Save(COutputStream &, const TPropertyContainer<T> &);
 
 		// Print error log to logger
 		void PrintErrorLog();
@@ -69,7 +69,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	bool CPropertyFile::Read(CInputStream &rStream, TPropertyContainer<T> &rContainer)
+	bool CPropertyFile::Load(CInputStream &rStream, TPropertyContainer<T> &rContainer)
 	{
 		m_pStream = 0x0;
 
@@ -235,7 +235,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	bool NFramework::CPropertyFile::Write(COutputStream &rStream, const TPropertyContainer<T> &Container)
+	bool NFramework::CPropertyFile::Save(COutputStream &rStream, const TPropertyContainer<T> &Container)
 	{
 		using namespace NStreamUtil;
 
@@ -281,7 +281,7 @@ namespace NFramework
 
 			m_CurrentIndentation++;
 
-			Write(rStream, **ContainerIt);
+			Save(rStream, **ContainerIt);
 
 			m_CurrentIndentation--;
 

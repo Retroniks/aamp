@@ -29,12 +29,14 @@ typedef double					fp64;
 
 typedef unsigned int			size_t;
 
+
 //
 // Global constants
 //
 const fp32	FW_PI				= 3.14159265f;
 const fp32	FW_PI2				= 2 * FW_PI;
 const fp32	FW_PIHALF			= 0.5f * FW_PI;
+
 
 //
 // Common functions
@@ -49,25 +51,31 @@ template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
 template<class T> inline T Saturate(T Value)
-{ return Value < 0 ? 0 : (Value > 1 ? 1 : Value); }
+{ return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
+
 
 //
 // Macros and defines
 //
 #define pure							= 0
-#define SafeDelete(p)					{ delete p; p = 0x0; }
-#define SafeArrayDelete(p)				{ delete [] p; p = 0x0; }
-
 #define FW_BIT(i)						(1 << (i))
 #define FW_SAFEDELETE(p)				{ delete p; p = 0x0; }
 #define FW_SAFEARRAYDELETE(p)			{ delete [] p; p = 0x0; }
 #define FW_REFERENCE_SYMBOL(Symbol)		extern void Reference_##Symbol(); struct SReference_##Symbol { SReference_##Symbol() { Reference_##Symbol(); } } g_Reference_##Symbol;
 
-#ifdef COMPILER_GCC
-  #define FW_FORCEINLINE				__attribute__((always_inline))
+// Compiler specifics
+#ifdef CONF_DEBUG
+	#define FW_FORCEINLINE
 #else
-  #define FW_FORCEINLINE				__forceinline
+	#if defined COMPILER_GCC
+		#define FW_FORCEINLINE			__attribute__((always_inline))
+	#elif defined COMPILER_CL
+		#define FW_FORCEINLINE			__forceinline
+	#else
+		#define FW_FORCEINLINE			inline
+	#endif
 #endif
+
 
 //
 // Dependencies

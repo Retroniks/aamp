@@ -20,7 +20,7 @@ using namespace NGui;
 
 FW_REGISTER_CLASS(CPropertyList);
 
-namespace NPropertyList
+namespace NFramework { namespace NPropertyList
 {
 	// Variant list item
 	class CVariantItem : public CListViewItem
@@ -215,7 +215,7 @@ namespace NPropertyList
 	private:
 		TSharedPtr<CTextBox> m_TextBox;
 	};
-}
+} }
 
 //////////////////////////////////////////////////////////////////////////
 

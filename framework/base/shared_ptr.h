@@ -104,12 +104,12 @@ namespace NFramework
 				if (--m_pRefCount->m_UseCount == 0)
 				{
 					m_pRefCount->m_UseCount = 1;
-					SafeDelete(m_pPtr);
+					FW_SAFEDELETE(m_pPtr);
 					m_pRefCount->m_UseCount = 0;
 				}
 
 				if (m_pRefCount->m_UseCount == 0 && m_pRefCount->m_WeakCount == 0)
-					SafeDelete(m_pRefCount);
+					FW_SAFEDELETE(m_pRefCount);
 			}
 
 			m_pPtr = 0x0;
@@ -243,7 +243,7 @@ namespace NFramework
 				FW_ASSERT(m_pRefCount->m_UseCount >= 0 && m_pRefCount->m_WeakCount > 0);
 
 				if (--m_pRefCount->m_WeakCount == 0 && m_pRefCount->m_UseCount == 0)
-					SafeDelete(m_pRefCount);
+					FW_SAFEDELETE(m_pRefCount);
 			}
 
 			m_pPtr = 0x0;

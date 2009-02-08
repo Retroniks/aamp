@@ -12,7 +12,7 @@
 
 using namespace NFramework;
 
-namespace
+namespace NFramework
 {
 	//
 	// Huffman Encoder

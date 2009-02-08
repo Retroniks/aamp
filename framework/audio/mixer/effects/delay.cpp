@@ -45,8 +45,8 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerEffect(pAudioDevice)
 // ----------------------------------------------------------------
 CDelay::~CDelay()
 {
-	SafeArrayDelete(m_pBuffers[0]);
-	SafeArrayDelete(m_pBuffers[1]);
+	FW_SAFEARRAYDELETE(m_pBuffers[0]);
+	FW_SAFEARRAYDELETE(m_pBuffers[1]);
 }
 
 // ----------------------------------------------------------------

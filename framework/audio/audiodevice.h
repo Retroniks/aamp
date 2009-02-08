@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_AUDIO_AUDIOKIT
-#define FRAMEWORK_AUDIO_AUDIOKIT
+#ifndef FRAMEWORK_AUDIODEVICE
+#define FRAMEWORK_AUDIODEVICE
 
 #include <framework/base/podarray.h>
 #include <framework/base/fixedarray.h>

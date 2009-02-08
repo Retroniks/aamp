@@ -46,7 +46,7 @@ bool CBitmapFont::Load(const CString &Filename)
 	CPropertyContainer pc;
 	CBufferedFileReader Stream(Filename);
 
-	if (!pf.Read(Stream, pc))
+	if (!pf.Load(Stream, pc))
 		return false;
 
 	CString TextureFilename;

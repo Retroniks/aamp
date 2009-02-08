@@ -31,9 +31,9 @@ CStreamSample::CStreamSample()
 // ----------------------------------------------------------------
 CStreamSample::~CStreamSample()
 {
-	SafeArrayDelete(m_pData[0]);
-	SafeArrayDelete(m_pData[1]);
-	SafeArrayDelete(m_pTempBuffer);
+	FW_SAFEARRAYDELETE(m_pData[0]);
+	FW_SAFEARRAYDELETE(m_pData[1]);
+	FW_SAFEARRAYDELETE(m_pTempBuffer);
 }
 
 // ----------------------------------------------------------------
@@ -45,9 +45,9 @@ bool CStreamSample::Load(CInputStream &rStream)
 	if (!rStream.IsReady())
 		return false;
 
-	SafeArrayDelete(m_pData[0]);
-	SafeArrayDelete(m_pData[1]);
-	SafeArrayDelete(m_pTempBuffer);
+	FW_SAFEARRAYDELETE(m_pData[0]);
+	FW_SAFEARRAYDELETE(m_pData[1]);
+	FW_SAFEARRAYDELETE(m_pTempBuffer);
 
 	SWavHeader Header;
 

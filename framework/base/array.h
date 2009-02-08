@@ -23,7 +23,7 @@ namespace NFramework
 		// Creates an array from a pointer and a length
 		TArray(const T *pValues, int Length);
 		// Deallocates array memory
-		virtual ~TArray();
+		~TArray();
 
 		// Insert an element at the specified index
 		void InsertAt(int Index, const T &Element);
@@ -64,37 +64,36 @@ namespace NFramework
 		// Ensures no reallocation occurs for any size less than the specified
 		void Reserve(int Size);
 
-		// Returns a reference to the i'th element
-		FW_FORCEINLINE T& operator [] (int i);
-		// Returns a const reference to the i'th element
-		FW_FORCEINLINE const T& operator [] (int i) const;
 		// Make a copy of another array
 		void operator = (const TArray<T> &);
 		// Compares this array with the other array
 		bool operator == (const TArray<T> &);
+		// Returns a reference to the i'th element
+		FW_FORCEINLINE T& operator [] (int i);
+		// Returns a const reference to the i'th element
+		FW_FORCEINLINE const T& operator [] (int i) const;
 
-		T&			GetFirst();
-		T&			GetLast();
-		const T&	GetFirst()				const;
-		const T&	GetLast()				const;
-
-		T*			GetPointer()					{ return m_pData; }
-		const T*	GetPointer()			const	{ return m_pData; }
-		int			GetSize()				const	{ return m_Size; }
-		bool		IsEmpty()				const	{ return m_Size == 0; }
-		bool		IsNotEmpty()			const	{ return m_Size > 0; }
-		bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
+		FW_FORCEINLINE T&		GetFirst();
+		FW_FORCEINLINE T&		GetLast();
+		FW_FORCEINLINE const T&	GetFirst()				const;
+		FW_FORCEINLINE const T&	GetLast()				const;
+		FW_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
+		FW_FORCEINLINE T*		GetPointer()					{ return m_pData; }
+		FW_FORCEINLINE int		GetSize()				const	{ return m_Size; }
+		FW_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
+		FW_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
+		FW_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
 
 	private:
-		void 		InternalExpand(int Size);
-		void 		InternalShrink(int Size);
-		void 		InternalAllocate(int Size);
+		FW_FORCEINLINE int		GetNewCapacity(int Size);
+		FW_FORCEINLINE void 	Construct(T *pPtr, int Index, const T &Value);
+		FW_FORCEINLINE void 	Construct(T *pPtr, int Start, int End, const T &Value);
+		FW_FORCEINLINE void 	Destruct(T *pPtr, int Index);
+		FW_FORCEINLINE void 	Destruct(T *pPtr, int Start, int End);
 
-		inline int	GetNewCapacity(int Size);
-		inline void Construct(T *pPtr, int Index, const T &Value);
-		inline void Construct(T *pPtr, int Start, int End, const T &Value);
-		inline void Destruct(T *pPtr, int Index);
-		inline void Destruct(T *pPtr, int Start, int End);
+		void InternalExpand(int Size);
+		void InternalShrink(int Size);
+		void InternalAllocate(int Size);
 
 	private:
 		int32	m_Size;

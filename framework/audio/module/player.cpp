@@ -78,7 +78,7 @@ void CModulePlayer::AllocateTracks()
 void CModulePlayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
-		SafeDelete(m_Tracks[i]);
+		FW_SAFEDELETE(m_Tracks[i]);
 
 	m_NumTracks = 0;
 }
