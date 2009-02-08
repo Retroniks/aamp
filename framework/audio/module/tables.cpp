@@ -10,7 +10,7 @@ namespace NFramework
 {
 	namespace NAudioKit
 	{
-#if defined(MODULE_MOD) || defined(MODULE_MTM) || defined(MODULE_S3M)
+#if defined MODULE_MOD || defined MODULE_MTM || defined MODULE_S3M
 
 		// Used by MOD/MTM/S3M. Includes 16 finetunes used by MOD/MTM.
 		int16 AmigaPeriodTable[16][60] = {

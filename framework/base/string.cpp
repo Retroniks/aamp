@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
-#include <framework/base/memory.h>
 #include <framework/base/staticstring.h>
 #include "string.h"
 

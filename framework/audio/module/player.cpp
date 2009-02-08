@@ -52,7 +52,7 @@ void CModulePlayer::AllocateTracks()
 	{
 		FW_ASSERT(m_Tracks[i] == 0x0);
 
-#if defined(MODULE_MOD) || defined(MODULE_MTM)
+#if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_PT)
 			m_Tracks[i] = new CProTrackerTrack;
 #endif
@@ -62,7 +62,7 @@ void CModulePlayer::AllocateTracks()
 			m_Tracks[i] = new CScreamTracker3Track;
 #endif
 
-#if defined(MODULE_MOD) || defined(MODULE_XM)
+#if defined MODULE_MOD || defined MODULE_XM
 		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_FT2)
 			m_Tracks[i] = new CFastTracker2Track;
 #endif

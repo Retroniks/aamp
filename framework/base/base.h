@@ -33,25 +33,9 @@ typedef unsigned int			size_t;
 //
 // Global constants
 //
-const fp32	FW_PI				= 3.14159265f;
-const fp32	FW_PI2				= 2 * FW_PI;
-const fp32	FW_PIHALF			= 0.5f * FW_PI;
-
-
-//
-// Common functions
-//
-template<class T1, class T2> inline T1 Min(const T1& rValue1, const T2& rValue2)
-{ return (rValue1 < rValue2 ? rValue1 : rValue2); }
-
-template<class T1, class T2> inline T1 Max(const T1& rValue1, const T2& rValue2)
-{ return (rValue1 > rValue2 ? rValue1 : rValue2); }
-
-template<class T1, class T2, class T3> inline T1 Clamp(T1 Value, T2 Min, T3 Max)
-{ return Value < Min ? Min : (Value > Max ? Max : Value); }
-
-template<class T> inline T Saturate(T Value)
-{ return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
+const fp32 FW_PI				= 3.14159265f;
+const fp32 FW_PI2				= 2 * FW_PI;
+const fp32 FW_PIHALF			= 0.5f * FW_PI;
 
 
 //
@@ -65,16 +49,41 @@ template<class T> inline T Saturate(T Value)
 
 // Compiler specifics
 #ifdef CONF_DEBUG
-	#define FW_FORCEINLINE
+#define FW_FORCEINLINE
 #else
-	#if defined COMPILER_GCC
-		#define FW_FORCEINLINE			__attribute__((always_inline))
-	#elif defined COMPILER_CL
-		#define FW_FORCEINLINE			__forceinline
-	#else
-		#define FW_FORCEINLINE			inline
-	#endif
+#if defined COMPILER_GCC
+#define FW_FORCEINLINE			__attribute__((always_inline))
+#elif defined COMPILER_CL
+#define FW_FORCEINLINE			__forceinline
+#else
+#define FW_FORCEINLINE			inline
 #endif
+#endif
+
+
+//
+// Common functions
+//
+template <typename T1, typename T2> FW_FORCEINLINE T1 Min(const T1& rValue1, const T2& rValue2)
+{ return (rValue1 < rValue2 ? rValue1 : rValue2); }
+
+template <typename T1, typename T2> FW_FORCEINLINE T1 Max(const T1& rValue1, const T2& rValue2)
+{ return (rValue1 > rValue2 ? rValue1 : rValue2); }
+
+template <typename T1, typename T2, typename T3> FW_FORCEINLINE T1 Clamp(T1 Value, T2 Min, T3 Max)
+{ return Value < Min ? Min : (Value > Max ? Max : Value); }
+
+template <typename T> FW_FORCEINLINE T Saturate(T Value)
+{ return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
+
+template <typename T> FW_FORCEINLINE bool IsBitSet(T Value, int BitNumber)
+{ return (Value & (1l << BitNumber)) != 0; }
+
+template <typename T> FW_FORCEINLINE void SetBit(T &Value, int BitNumber)
+{ Value |= (1l << BitNumber); }
+
+template <typename T> FW_FORCEINLINE void ClearBit(T &Value, int BitNumber)
+{ Value &= ~(1l << BitNumber); }
 
 
 //

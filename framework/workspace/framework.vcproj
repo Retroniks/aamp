@@ -221,10 +221,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\memory.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\memorymanager.cpp"
 				>
 			</File>

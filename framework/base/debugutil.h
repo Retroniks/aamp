@@ -8,7 +8,7 @@
 #define FRAMEWORK_DEBUGUTIL
 
 // Breakpoint
-#if defined(COMPILER_CL)
+#if defined COMPILER_CL
 	#define FW_BREAKPOINT() __debugbreak();
 #else
 	#define FW_BREAKPOINT() *((int*)0x0) = 0;

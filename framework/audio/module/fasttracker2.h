@@ -7,7 +7,7 @@
 #ifndef MODULE_FASTTRACKER2
 #define MODULE_FASTTRACKER2
 
-#if defined(MODULE_XM) || defined(MODULE_MOD)
+#if defined MODULE_XM || defined MODULE_MOD
 
 #include <framework/math/math.h>
 #include "tables.h"

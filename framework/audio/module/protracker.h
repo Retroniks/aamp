@@ -7,7 +7,7 @@
 #ifndef MODULE_PROTRACKER
 #define MODULE_PROTRACKER
 
-#if defined(MODULE_MOD) || defined(MODULE_MTM)
+#if defined MODULE_MOD || defined MODULE_MTM
 
 #include "tables.h"
 #include "period.h"

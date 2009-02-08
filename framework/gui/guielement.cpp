@@ -21,7 +21,7 @@ CElement::CElement()
 	m_pSkin = 0x0;
 	m_pLook = 0x0;
 	m_pSystem = 0x0;
-	m_pUserData = 0x0;
+	m_UserData = 0;
 	m_pRenderAdapter = 0x0;
 	m_PercentualSize = ivec2(-1, -1);
 	m_PercentualPosition = ivec2(-1, -1);
