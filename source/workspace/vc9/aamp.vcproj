@@ -46,9 +46,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine=""
+				BuildCommandLine="bam -r n -s ../../default.bam"
 				ReBuildCommandLine=""
-				CleanCommandLine=""
+				CleanCommandLine="bam -c -r n -s ../../default.bam"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -65,14 +65,6 @@
 		<File
 			RelativePath="..\..\aamp.cpp"
 			>
-			<FileConfiguration
-				Name="Debug|Win32"
-				>
-			</FileConfiguration>
-			<FileConfiguration
-				Name="Release|Win32"
-				>
-			</FileConfiguration>
 		</File>
 	</Files>
 	<Globals>
