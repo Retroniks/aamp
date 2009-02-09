@@ -48,7 +48,7 @@ namespace NFramework
 		vec3		GetClosestPoint(const vec3 &Point) const;
 
 		const vec4& GetPlane()		const	{ return m_Plane; }
-		const vec3&	GetNormal()		const	{ return *(vec3*)&m_Plane; }
+		vec3		GetNormal()		const	{ return m_Plane.GetVec3(); }
 		fp32		GetDistance()	const	{ return m_Plane.w; }
 
 	private:

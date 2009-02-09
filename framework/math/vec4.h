@@ -24,6 +24,7 @@ namespace NFramework
 		T x,y,z,w;
 
 						TVector4()																	{ x = y = z = w = 0;  }
+		explicit		TVector4(T* p)																{ x = *p++; y = *p++; z = *p++; w = *p; }
 						TVector4(const TVector3<T> &v, T a = 1)										{ x = v.x; y = v.y; z = v.z; w = a; }
 						TVector4(const TVector4 &v)				 									{ x = v.x; y = v.y; z = v.z; w = v.w; }
 						TVector4(T a)																{ x = a; y = a; z = a; w = a; }

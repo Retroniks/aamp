@@ -22,6 +22,7 @@ namespace NFramework
 	public:
 						TVector3()																	{ x = y = z = 0; }
 		explicit		TVector3(T a)																{ x = a; y = a; z = a; }
+		explicit		TVector3(T* p)																{ x = *p++; y = *p++; z = *p; }
 						TVector3(const TVector3 &a)           										{ x = a.x; y = a.y; z = a.z; }
 						TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
 

@@ -176,7 +176,7 @@ function CreateBasicConf()
 		conf.cc.flags:Add("/W2 /Zi")
 		conf.link.flags:Add("/DEBUG")
 	elseif family == "unix" then
-		conf.cc.flags:Add("-Wstrict-aliasing=2")
+		conf.cc.flags:Add("-Wstrict-aliasing=1 -g")
 	end
 
 	conf.cc.defines:Add(endian_define)

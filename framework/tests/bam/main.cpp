@@ -1,10 +1,20 @@
-#include <framework/base/array.h>
+#include <cstdio>
+#include <framework/base/base.h>
 
 int main()
 {
-	NFramework::TArray<int> a;
+	int32* v = new int32 (1);
+	
+	for (int i = 0; i < 4; i++)
+	{
+		int32 *a = (int32*)v;
+		fp32 *b = (fp32*)v;
 
-	return a[0];
+		printf("%i ", a[0]);
+		*b = 0;
+	}
+	
+	printf("\n");
 }
 
 #ifdef APA
