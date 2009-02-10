@@ -56,7 +56,6 @@ subprojects["terminal"	] = CreateSubproject( CollectRecursive(path .. "terminal/
 subprojects["zlib"		] = CreateSubproject( Collect(path .. "external/zlib/*.c"), {}, {}, false )
 subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
-subprojects["pnglite"	] = CreateSubproject( Collect(path .. "external/pnglite/*.c"), {}, {}, false )
 subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, portaudio_libs(), false )
 
 ---- global functions -----------------

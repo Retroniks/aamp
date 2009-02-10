@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <pnglite/pnglite.h>
 #include <stb_image/stb_image.c>
 
 #include <framework/base/libc.h>
@@ -132,23 +131,7 @@ bool NFramework::CImage::Save(COutputStream &Stream)
 	if (!Stream.IsReady())
 		return false;
 
-	CStaticString Format = Stream.GetFormat();
-
-	if (Format == "png")
-	{
-		png_t png;
-		png_init(0, 0);
-
-		if (png_open_write(&png, PNGWriteCallback, &Stream) == PNG_NO_ERROR)
-		{
-			if (png_set_data(&png, m_Width, m_Height, 8, PNG_TRUECOLOR, m_pData) == PNG_NO_ERROR)
-				return true;
-			else
-				return false;
-		}
-	}
-
-	return true;
+	return false;
 }
 
 // ----------------------------------------------------------------
