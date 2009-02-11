@@ -18,18 +18,36 @@
 using namespace NFramework;
 using namespace NGraphicsKit;
 
-// Local variables
-namespace
+struct SDebuggerEntry
 {
-#ifdef PLATFORM_WINDOWS
-	void (__stdcall *g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
-#else
-	void (*g_pfnSetState[2])(GLenum) = { glDisable, glEnable };
-#endif
+	uint32	m_Id;
+	uint8	m_Operation;
+};
 
-	CDisplayContext g_Context;
-}
+struct SDebuggerData
+{
+	SDebuggerData()			{ Reset(); }
+	~SDebuggerData()		{ }
 
+	void Reset()
+	{
+		m_NumDrawCalls = 0;
+		m_Entries.Clear();
+	}
+
+	bool					m_Enabled;
+	int32					m_NumDrawCalls;
+	TArray<SDebuggerEntry>	m_Entries;
+};
+
+static SDebuggerData	g_DebuggerData;
+static CDisplayContext	g_Context;
+
+
+// ----------------------------------------------------------------
+// Name:		OnContextResize
+// Description: None
+// ----------------------------------------------------------------
 void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
@@ -37,6 +55,10 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 	g_Context.ResizeSignal(g_Context);
 }
 
+// ----------------------------------------------------------------
+// Name:		OnContextDestroy
+// Description: None
+// ----------------------------------------------------------------
 int NFramework::NGraphicsKit::OnContextDestroy()
 {
 	g_Context.m_Alive = false;
@@ -162,6 +184,8 @@ bool NGraphicsKit::CDisplayContext::Destroy()
 void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
 	glfwSwapBuffers();
+
+	g_DebuggerData.m_NumDrawCalls = 0;
 }
 
 // ----------------------------------------------------------------
@@ -443,14 +467,14 @@ void NGraphicsKit::RestoreViewport()									{ glViewport(0, 0, GetContext().Get
 void NGraphicsKit::SetColorWrite(bool b)								{ glColorMask(b, b, b, b); }
 void NGraphicsKit::SetClearColor(fp32 a, fp32 b, fp32 c, fp32 d)		{ glClearColor(a, b, c, d); }
 
-void NGraphicsKit::SetAlphaTest(bool b)								{ g_pfnSetState[b](GL_ALPHA_TEST); }
+void NGraphicsKit::SetAlphaTest(bool b)									{ if(b) glEnable(GL_ALPHA_TEST); else glDisable(GL_ALPHA_TEST); }
 void NGraphicsKit::SetAlphaFunc(EAlphaFunc Func, fp32 Ref)				{ glAlphaFunc(Func, Ref); }
-void NGraphicsKit::SetDepthTest(bool b)								{ g_pfnSetState[b](GL_DEPTH_TEST); }
+void NGraphicsKit::SetDepthTest(bool b)									{ if(b) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST); }
 void NGraphicsKit::SetDepthWrite(bool b)								{ glDepthMask(b); }
 void NGraphicsKit::SetDepthFunc(EDepthFunc Func)						{ glDepthFunc(Func); }
 
 void NGraphicsKit::SetClearStencil(int s)								{ glClearStencil(s); }
-void NGraphicsKit::SetStencilTest(bool b)								{ g_pfnSetState[b](GL_STENCIL_TEST); }
+void NGraphicsKit::SetStencilTest(bool b)								{ if(b) glEnable(GL_STENCIL_TEST); else glDisable(GL_STENCIL_TEST); }
 void NGraphicsKit::SetStencilMask(int m)								{ glStencilMask(m); }
 void NGraphicsKit::SetStencilOp(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass)		{ glStencilOp(Fail, ZFail, ZPass); }
 void NGraphicsKit::SetStencilOpBack(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass)	{ glStencilOpSeparate(GL_BACK, Fail, ZFail, ZPass); }
@@ -460,7 +484,7 @@ void NGraphicsKit::SetStencilFunc(EStencilFunc FrontFunc, EStencilFunc BackFunc,
 
 void NGraphicsKit::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
 
-void NGraphicsKit::PushStates()										{ glPushAttrib(GL_ALL_ATTRIB_BITS); }
+void NGraphicsKit::PushStates()											{ glPushAttrib(GL_ALL_ATTRIB_BITS); }
 void NGraphicsKit::PopStates()											{ glPopAttrib(); }
 
 void NGraphicsKit::EnableBlend(EBlendFunc s, EBlendFunc d)				{ glEnable(GL_BLEND); glBlendFunc(s, d); }
@@ -611,6 +635,8 @@ void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void 
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawArrays(Primitive, 0, Count);
+
+	g_DebuggerData.m_NumDrawCalls++;
 }
 
 // ----------------------------------------------------------------
@@ -621,6 +647,8 @@ void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, cons
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
+
+	g_DebuggerData.m_NumDrawCalls++;
 }
 
 // ----------------------------------------------------------------

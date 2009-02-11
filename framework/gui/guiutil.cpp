@@ -20,7 +20,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 {
 	CString Class;
 
-	if (Container.GetValue("Class", Class))
+	if (Container.GetValue("class", Class))
 	{
 		void* pClass = CClassFactory::Create(Class);
 
