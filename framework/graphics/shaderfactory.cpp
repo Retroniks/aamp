@@ -136,7 +136,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		const CString &Dependency = pDesc->m_Dependencies[i];
 
 		SShaderDesc *pDepDesc = FindMatchingShaderDesc(Dependency);
-		FW_ASSERT(pDepDesc && "Dependency descriptor not found");
+		FW_ASSERT_MSG(pDepDesc != 0x0, "Dependency descriptor not found");
 
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
@@ -151,7 +151,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 
 	// Complie
 	bool CompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
-	FW_ASSERT(CompileOK);
+	FW_ASSERT_MSG(CompileOK, "Shader compilation failed");
 
 	return pDesc->m_pShader;
 }
@@ -346,11 +346,13 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			char *pLog = new char [LogLength + 1];
 
 			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
+			glDeleteObjectARB(hProgram);
 
 			CLog::Write("Shader link error: %s\n", pLog);
+
 			FW_SAFEARRAYDELETE(pLog);
 
-			FW_BREAKPOINT();
+			return false;
 		}
 
 		FW_ASSERT(pDesc->m_pShader->m_hVertexShader == 0);
@@ -387,8 +389,6 @@ bool CShaderFactory::CompileShader(int hShader)
 
 		CLog::Write("Shader compilation error: %s\n", pLog);
 		FW_SAFEARRAYDELETE(pLog);
-
-		FW_BREAKPOINT();
 	}
 
 	NGraphicsKit::CheckError();

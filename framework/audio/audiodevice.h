@@ -31,7 +31,7 @@ namespace NFramework
 		class CMusicCallback
 		{
 		public:
-			virtual ~CMusicCallback() 					{ }
+			virtual					~CMusicCallback() 	{ }
 			virtual void			PlayTick() 			pure;
 			virtual int				GetBPM() 	const   pure;
 		};
@@ -40,8 +40,8 @@ namespace NFramework
 		class CAudioDevice
 		{
 		public:
-			CAudioDevice();
-			virtual ~CAudioDevice();
+									CAudioDevice();
+			virtual					~CAudioDevice();
 
 			bool					StartStream(EFormat Format, int SampleRate);
 			bool					StopStream();

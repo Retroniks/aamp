@@ -116,7 +116,8 @@ namespace NFramework
 
 			void					SetGain(int Gain);
 
-			int						GetGain()													const	{ return m_Gain; }			int						GetNumberOfVoices()											const	{ return m_NumVoices; }
+			int						GetGain()													const	{ return m_Gain; }
+			int						GetNumberOfVoices()											const	{ return m_NumVoices; }
 			int						GetNumberOfPlayingVoices()									const;
 			CVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
 			CVoice*					GetVoiceArray()														{ return m_pVoices; }

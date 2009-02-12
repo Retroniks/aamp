@@ -89,7 +89,9 @@ void CTerminalUtil::SetCursorColumn(int x)
 
 	COORD point;
 	point.X = x; 
-	point.Y = info.dwCursorPosition.Y;	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);}
+	point.Y = info.dwCursorPosition.Y;
+	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
+}
 
 // ----------------------------------------------------------------
 // Name:		SetCursorPosition
