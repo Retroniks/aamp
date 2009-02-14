@@ -32,7 +32,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CBitmapFont &Font = m_pSkin->GetFont("Regular");
+			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
@@ -49,7 +49,7 @@ namespace NFramework { namespace NPropertyList
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 
-			m_pRenderAdapter->DrawText(Font, 2, 2, m_Key);
+			m_pRenderAdapter->DrawText(Font, ivec2(2, 2), m_Key);
 		}
 
 	protected:
@@ -117,10 +117,10 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CBitmapFont &Font = m_pSkin->GetFont("Bold");
+			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
 
 			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
-			m_pRenderAdapter->DrawText(Font, 0, 2, m_Text);
+			m_pRenderAdapter->DrawText(Font, ivec2(0, 2), m_Text);
 		}
 
 	private:
@@ -273,14 +273,14 @@ void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &Templat
 
 	while (It.IsValid())
 	{
-		if (It->GetValue("Type", Type))
+		if ((*It)->GetValue("Type", Type))
 		{
-			if (Type == "category" && It->GetValue("Text", Text))
+			if (Type == "category" && (*It)->GetValue("Text", Text))
 			{
 				CListViewItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
 				m_ListView->AddItem(Item);
 			}
-			else if (It->GetValue("Key", Key) && It->GetValue("Value", Value))
+			else if ((*It)->GetValue("Key", Key) && (*It)->GetValue("Value", Value))
 			{
 				CVariant::EType VariantType = CVariant::GetTypeFromString(Type);
 

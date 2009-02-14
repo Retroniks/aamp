@@ -65,10 +65,10 @@ void CLevelControl::Draw()
 //	NGraphics::PopTransform();
 
 	// Draw text
-	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont("Regular").GetStringWidth(m_Text) / 2;
+	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(FNT_DEFAULT).GetStringWidth(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y;
 
-	//m_pSkin->GetFont("Regular").Print(tx, ty, m_pText);
+	//m_pSkin->GetFont(FNT_DEFAULT).Print(tx, ty, m_pText);
 }
 
 // ----------------------------------------------------------------

@@ -361,7 +361,7 @@ namespace NFramework
 
 #define CheckError() CheckErrorImpl(__FILE__, __LINE__)
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 		bool CheckErrorImpl(const char *pFile, int Line);
 #else
 		inline bool	CheckErrorImpl(const char *pFile, int Line) { return true; }

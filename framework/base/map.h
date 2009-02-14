@@ -51,10 +51,10 @@ namespace NFramework
 				return m_pCurrent->m_Value;
 			}
 
-			TValue& operator -> ()
+			TValue* operator -> ()
 			{
 				FW_ASSERT(IsValid());
-				return m_pCurrent->m_Value;
+				return &m_pCurrent->m_Value;
 			}
 
 			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }
@@ -86,10 +86,10 @@ namespace NFramework
 				return m_pCurrent->m_Value;
 			}
 
-			const TValue& operator -> () const
+			const TValue* operator -> () const
 			{
 				FW_ASSERT(IsValid());
-				return m_pCurrent->m_Value;
+				return &m_pCurrent->m_Value;
 			}
 
 			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }

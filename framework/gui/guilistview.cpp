@@ -124,7 +124,7 @@ void CListViewItem::OnLostFocus()
 // ----------------------------------------------------------------
 void CListViewStringItem::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 	m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 }
 

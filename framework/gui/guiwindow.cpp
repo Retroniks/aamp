@@ -92,7 +92,7 @@ void CWindow::Draw()
 	{
 		// Draw title bar
 		{
-			const CBitmapFont &CaptionFont = m_pSkin->GetFont("Regular");
+			const CBitmapFont &CaptionFont = m_pSkin->GetFont(FNT_DEFAULT);
 			int TitleBarWidth = m_Size.x;//Min(CaptionFont.GetStringWidth(m_Caption) + 48, m_Size.x);
 
 			if (IsTopElement())
@@ -102,7 +102,7 @@ void CWindow::Draw()
 
 			// Draw text
 			ivec2 TextPosition = m_CaptionOffset;
-			m_pRenderAdapter->DrawText(CaptionFont, TextPosition.x, TextPosition.y, m_Caption);
+			m_pRenderAdapter->DrawText(CaptionFont, TextPosition, m_Caption);
 		}
 
 		// Draw form

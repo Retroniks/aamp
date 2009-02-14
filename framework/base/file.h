@@ -9,7 +9,7 @@
 
 #include "stream.h"
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 #include "string.h"
 #endif
 
@@ -46,7 +46,7 @@ namespace NFramework
 		char			m_Format[16];
 		void*			m_pHandle;
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 		CString			m_Filename;
 #endif
 	};

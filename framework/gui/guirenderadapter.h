@@ -33,7 +33,7 @@ namespace NFramework
 			virtual void SetClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;
 
-			virtual void DrawText(const CBitmapFont &, int x, int y, const CString &) pure;
+			virtual void DrawText(const CBitmapFont &, const ivec2 &Position, const char *pText) pure;
 			virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;
 			virtual void DrawLine(int x0, int y0, int x1, int y1, const ivec4 &Color) pure;
 
@@ -43,7 +43,7 @@ namespace NFramework
 			virtual void SetMainDrawBuffer() pure;
 
 			// Helper functions
-			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position.x, Position.y, Text); }
+			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPointer()); }
 		};
 	}
 }

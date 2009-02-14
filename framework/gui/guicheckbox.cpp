@@ -67,7 +67,7 @@ void CCheckBox::Draw()
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pRenderAdapter->DrawText(m_pSkin->GetFont("Regular"), TextOffset.x, TextOffset.y, m_Text);
+		m_pRenderAdapter->DrawText(m_pSkin->GetFont(FNT_DEFAULT), TextOffset, m_Text);
 	}
 }
 

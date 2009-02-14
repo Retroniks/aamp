@@ -177,15 +177,14 @@ void CButton::Draw()
 	m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size, m_DownFlag);
 
 	// Draw text
-	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	int tx = m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2;
-	int ty = m_Size.y / 2 - Font.GetCharHeight() / 2;
+	ivec2 TextPosition(m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 
 	if (m_DownFlag)
-		m_pRenderAdapter->DrawText(Font, tx+m_ClickTextOffset.x, ty+m_ClickTextOffset.y, m_Text);
+		m_pRenderAdapter->DrawText(Font, TextPosition + m_ClickTextOffset, m_Text);
 	else
-		m_pRenderAdapter->DrawText(Font, tx, ty, m_Text);
+		m_pRenderAdapter->DrawText(Font, TextPosition, m_Text);
 }
 
 // ----------------------------------------------------------------

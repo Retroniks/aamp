@@ -23,23 +23,18 @@ namespace NFramework
 		// Fonts
 		enum EFont
 		{
-			FNT_DEFUALT,
+			FNT_DEFAULT,
 			FNT_DEFAULT_BOLD,
 			FNT_CUSTOM0,
 			FNT_CUSTOM1,
 			FNT_CUSTOM2,
 			FNT_CUSTOM3,
+			MAX_FONTS
 		};
 
 		// Skin
 		class CSkin
 		{
-			struct SFont
-			{
-				int32 m_Id;
-				TSharedPtr<CBitmapFont> m_Font;
-			};
-
 		public:
 			class CImage
 			{
@@ -75,7 +70,7 @@ namespace NFramework
 			void						Draw16x16Icon(CRenderAdapter *, const ivec2 &Position, int Index) const;
 			void						Draw32x32Icon(CRenderAdapter *, const ivec2 &Position, int Index) const;
 
-			const CBitmapFont&			GetFont(const char *pId)					const;
+			const CBitmapFont&			GetFont(EFont Font)							const;
 			const CTextureSPtr&			GetBlackTexture()							const;
 			const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
@@ -87,7 +82,7 @@ namespace NFramework
 
 			ivec4						m_SelectionColor;
 
-			TArray<SFont>				m_Fonts;
+			CBitmapFont					m_Fonts[MAX_FONTS];
 			CTextureSPtr				m_Icons;
 			CTextureSPtr				m_Texture;
 			CTextureSPtr				m_BlackTexture;

@@ -298,14 +298,26 @@ bool CSkin::Load(CInputStream &Stream)
 		{
 			CString Filename;
 
-			if (It->GetValue(Filename))
-			{
-				SFont FontEntry;
-				FontEntry.m_Id = It.GetKey();
-				FontEntry.m_Font.Reset(new CBitmapFont); 
-				FontEntry.m_Font->Load(Filename);
+			int iFont = -1;
 
-				m_Fonts.PushBack(FontEntry);
+			if (It.GetKey() == "Default")
+				iFont = FNT_DEFAULT;
+			else if (It.GetKey() == "DefaultBold")
+				iFont = FNT_DEFAULT_BOLD;
+			else if (It.GetKey() == "Custom0")
+				iFont = FNT_CUSTOM0;
+			else if (It.GetKey() == "Custom1")
+				iFont = FNT_CUSTOM1;
+			else if (It.GetKey() == "Custom2")
+				iFont = FNT_CUSTOM2;
+			else if (It.GetKey() == "Custom3")
+				iFont = FNT_CUSTOM3;
+
+			if (iFont != -1)
+			{
+				CString Filename;
+				(*It)->GetValue(Filename);
+				m_Fonts[iFont].Load(Filename);
 			}
 
 			++It;
@@ -332,18 +344,9 @@ bool CSkin::Load(CInputStream &Stream)
 // Name:		GetFont
 // Description: None
 // ----------------------------------------------------------------
-const CBitmapFont& CSkin::GetFont(const char *pId) const
+const CBitmapFont& CSkin::GetFont(EFont Font) const
 {
-	int Id = GetHash(pId);
-
-	for (int i = 0; i < m_Fonts.GetSize(); i++)
-	{
-		if (m_Fonts[i].m_Id == Id)
-			return *m_Fonts[i].m_Font;
-	}
-
-	static CBitmapFont DummyFont;
-	return DummyFont;
+	return m_Fonts[(int)Font];
 }
 
 // ----------------------------------------------------------------

@@ -281,11 +281,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\profile.cpp"
+				RelativePath="..\base\profiler.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\base\profile.h"
+				RelativePath="..\base\profiler.h"
 				>
 			</File>
 			<File

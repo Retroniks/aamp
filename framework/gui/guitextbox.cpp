@@ -59,7 +59,7 @@ void CTextBox::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CTextBox::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont("Regular");
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (m_EmbeddedMode)
 	{
@@ -77,7 +77,7 @@ void CTextBox::Draw()
 	else
 	{
 		m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
-		m_pRenderAdapter->DrawText(Font, 4, 4, m_Text);
+		m_pRenderAdapter->DrawText(Font, ivec2(4, 4), m_Text);
 	}
 }
 

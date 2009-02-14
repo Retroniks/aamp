@@ -219,7 +219,7 @@ void NGraphicsKit::Flush()
 	glFlush();
 }
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 // ----------------------------------------------------------------
 // Name:		CheckErrorImpl
 // Description: None
@@ -700,6 +700,8 @@ void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribA
 // ----------------------------------------------------------------
 void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 {
+	FW_SCOPE(NGraphicsKit::SetFramebuffer);
+
 	const uint DrawBuffersConstants[] =
 	{
 		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
@@ -731,6 +733,8 @@ void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 // ----------------------------------------------------------------
 void NFramework::NGraphicsKit::SetMainFramebuffer()
 {
+	FW_SCOPE(NGraphicsKit::SetMainFramebuffer);
+
 	glViewport(0, 0, GetContext().GetWidth(), GetContext().GetHeight());
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 

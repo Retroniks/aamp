@@ -94,7 +94,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	Close();
 	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 	m_Filename = pFilename;
 #endif
 
@@ -132,7 +132,7 @@ void NFramework::CFileReader::Close()
 	m_Size = 0;
 	m_pHandle = 0x0;
 
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 	m_Filename = "";
 #endif
 }
@@ -224,7 +224,7 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 {
-#ifdef CONF_DEBUG
+#ifndef CONF_RELEASE
 	return m_Filename.GetPointer();
 #else
 	return "";

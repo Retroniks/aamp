@@ -404,9 +404,9 @@ namespace NFramework
 	template <typename TValue>
 	bool TPropertyContainer<TKey>::GetValue(const TKey &Key, TValue &rValue) const
 	{
-		CConstVariantIterator it = m_Variants.Find(Key);
-		if (it.IsValid())
-			return it->GetValue(rValue);
+		CConstVariantIterator It = m_Variants.Find(Key);
+		if (It.IsValid())
+			return (*It)->GetValue(rValue);
 		return false;
 	}
 
