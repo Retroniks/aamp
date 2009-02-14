@@ -67,9 +67,9 @@ namespace NFramework
 			int32					m_MixVolumeReduction;
 			EFormat					m_Format;
 
-			TPodArray<CMixerBoard*>	m_Mixers;
 			CMusicCallback*			m_pMusicCallback;
 			SAudioDeviceImplData*	m_pImplData;
+			TPodArray<CMixerBoard*>	m_Mixers;
 		};
 
 		void MixerCallback(CAudioDevice *, int16 *pOutput, int Frames);

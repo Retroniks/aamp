@@ -5,9 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <cstdlib>
-#include "memorymanager.h"
 #include "system.h"
 #include "libc.h"
+#include "base.h"
 
 #ifdef ENABLE_MEMORY_MANAGER
 

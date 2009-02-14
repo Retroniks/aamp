@@ -290,13 +290,14 @@ private:
 
 int main(int argc, char **argv)
 {
-	if (argc < 2)
-	{
-		printf("Usage: imageview <path>\n\n");
-		return 1;
-	}
+	//if (argc < 2)
+	//{
+	//	printf("Usage: imageview <path>\n\n");
+	//	return 1;
+	//}
 
-	CApplication App(argv[1]);
+	//CApplication App(argv[1]);
+	CApplication App("e:/media/pictures/");
 
 	return 0;
 }

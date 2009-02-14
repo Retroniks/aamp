@@ -11,6 +11,8 @@ local release_conf 	= CreateReleaseConf()
 ---- functions ------------------------
 function Build(conf)
 	BuildFramework(conf, {"base", "math", "input", "graphics", "glfw", "glew"})
+	
+	conf.link.flags:Add("/subsystem:windows")
 
 	srcfiles = Collect(path .. "*.cpp")
 	objfiles = Compile(conf, srcfiles)

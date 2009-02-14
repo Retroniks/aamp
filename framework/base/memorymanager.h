@@ -1,13 +1,12 @@
 // ----------------------------------------------------------------
-// File: memory.h
+// File: memorymanager.h
 //
 // Copyright (C) Markus Buretorp, Per Jonsson
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MEMORYMANAGER
-#define FRAMEWORK_MEMORYMANAGER
-
-#include "base.h"
+#ifndef FRAMEWORK_BASE_INCLUDE
+#error "Included via base.h"
+#endif
 
 //#define ENABLE_MEMORY_MANAGER
 
@@ -51,6 +50,4 @@ inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
 	#undef new
 	#undef delete
 	#define new new(__FILE__, __LINE__)
-#endif
-
 #endif

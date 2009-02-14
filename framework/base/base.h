@@ -89,7 +89,10 @@ template <typename T> FW_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 //
 // Dependencies
 //
+#define FRAMEWORK_BASE_INCLUDE
+#include "profile.h"
 #include "debugutil.h"
 #include "memorymanager.h"
+#undef FRAMEWORK_BASE_INCLUDE
 
 #endif

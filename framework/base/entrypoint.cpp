@@ -8,8 +8,8 @@
 #include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
 
+#include <framework/base/base.h>
 #include <framework/base/system.h>
-#include <framework/base/memorymanager.h>
 
 using namespace NFramework;
 

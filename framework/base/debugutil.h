@@ -4,8 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_DEBUGUTIL
-#define FRAMEWORK_DEBUGUTIL
+#ifndef FRAMEWORK_BASE_INCLUDE
+#error "Included via base.h"
+#endif
 
 // Breakpoint
 #if defined COMPILER_CL
@@ -29,5 +30,3 @@ namespace NFramework
 {
 	void DebugOutput(const char *); // Function to write output to the debugger (if not stdout)
 }
-
-#endif
