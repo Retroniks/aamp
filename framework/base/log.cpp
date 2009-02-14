@@ -26,7 +26,7 @@ namespace
 // ----------------------------------------------------------------
 void NFramework::CLog::Attach(const TSharedPtr<ILogger> &Logger)
 {
-	SCOPE_MUTEX(g_LogMutex);
+	FW_SCOPEMUTEX(g_LogMutex);
 	g_Loggers.PushBack(Logger);
 }
 
@@ -36,7 +36,7 @@ void NFramework::CLog::Attach(const TSharedPtr<ILogger> &Logger)
 // ----------------------------------------------------------------
 void NFramework::CLog::Detach(const TSharedPtr<ILogger> &Logger)
 {
-	SCOPE_MUTEX(g_LogMutex);
+	FW_SCOPEMUTEX(g_LogMutex);
 	g_Loggers.Remove(Logger);
 }
 
@@ -55,7 +55,7 @@ void NFramework::CLog::Write(const CString &String)
 // ----------------------------------------------------------------
 void NFramework::CLog::Write(const char *pFormat, ...)
 {
-	SCOPE_MUTEX(g_LogMutex);
+	FW_SCOPEMUTEX(g_LogMutex);
 
 	StringFormatPtr(Buffer, BufferSize, &pFormat);
 

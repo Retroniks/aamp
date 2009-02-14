@@ -69,7 +69,7 @@ namespace NFramework
 		CMutex m_Mutex;
 	};
 
-	#define SCOPE_MUTEX(x) CScopeMutex ScopeMutex(x)
+	#define FW_SCOPEMUTEX(x) CScopeMutex ScopeMutex(x)
 }
 
 #endif

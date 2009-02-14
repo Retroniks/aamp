@@ -8,8 +8,6 @@
 #error "Included via base.h"
 #endif
 
-//#define ENABLE_MEMORY_MANAGER
-
 namespace NFramework
 {
 	namespace NMemoryManager
@@ -20,7 +18,7 @@ namespace NFramework
 			uint32		m_NumAllocations;
 		};
 
-#ifdef ENABLE_MEMORY_MANAGER
+#ifdef FW_MEMORYMANAGER
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryStats(SMemoryStats &rStats);
@@ -40,7 +38,7 @@ namespace NFramework
 inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
 inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
 
-#ifdef ENABLE_MEMORY_MANAGER
+#ifdef FW_MEMORYMANAGER
 	void* operator new		(size_t Size, const char *pFile, int Line);
 	void* operator new []	(size_t Size, const char *pFile, int Line);
 

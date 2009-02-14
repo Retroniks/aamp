@@ -9,7 +9,7 @@
 #include "libc.h"
 #include "base.h"
 
-#ifdef ENABLE_MEMORY_MANAGER
+#ifdef FW_MEMORYMANAGER
 
 #undef new
 #undef delete
@@ -112,7 +112,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ----------------------------------------------------------------
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
-	SCOPE_MUTEX(g_MemMutex);
+	FW_SCOPEMUTEX(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -160,7 +160,7 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	SCOPE_MUTEX(g_MemMutex);
+	FW_SCOPEMUTEX(g_MemMutex);
 
 	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -250,7 +250,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // ----------------------------------------------------------------
 int NFramework::NMemoryManager::DumpAllocations()
 {
-	SCOPE_MUTEX(g_MemMutex);
+	FW_SCOPEMUTEX(g_MemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -282,7 +282,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 // ----------------------------------------------------------------
 bool NFramework::NMemoryManager::ValidateMemory()
 {
-	SCOPE_MUTEX(g_MemMutex);
+	FW_SCOPEMUTEX(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 

@@ -20,6 +20,17 @@ namespace NFramework
 	{
 		class CRenderAdapter;
 
+		// Fonts
+		enum EFont
+		{
+			FNT_DEFUALT,
+			FNT_DEFAULT_BOLD,
+			FNT_CUSTOM0,
+			FNT_CUSTOM1,
+			FNT_CUSTOM2,
+			FNT_CUSTOM3,
+		};
+
 		// Skin
 		class CSkin
 		{

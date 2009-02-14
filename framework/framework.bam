@@ -171,10 +171,7 @@ function CreateBasicConf()
 	end
 
 	-- compiler specific flags
-	if family == "windows" then
-		conf.cc.flags:Add("/W2 /Zi")
-		conf.link.flags:Add("/DEBUG")
-	elseif family == "unix" then
+	if family == "unix" then
 		conf.cc.flags:Add("-Wstrict-aliasing -g")
 	end
 
@@ -198,8 +195,28 @@ function CreateDebugConf()
 	debug_conf.debug = 1
 	debug_conf.optimize = 0
 	debug_conf.cc.defines:Add("CONF_DEBUG")
+	debug_conf.cc.defines:Add("FW_ASSERTS")
+	debug_conf.cc.defines:Add("FW_MEMORYMANAGER")
 
 	return debug_conf
+end
+
+function CreateProfileConf()
+	local profile_conf = CreateBasicConf()
+	profile_conf.config_name = "profile"
+	profile_conf.config_ext = "_p"
+	profile_conf.debug = 0
+	profile_conf.optimize = 1
+	profile_conf.cc.defines:Add("CONF_PROFILE")
+	profile_conf.cc.defines:Add("FW_ASSERTS")
+	profile_conf.cc.defines:Add("FW_PROFILE")
+
+	if family == "windows" then
+		profile_conf.cc.flags:Add("/W2 /Zi")
+		profile_conf.link.flags:Add("/DEBUG")
+	end
+
+	return profile_conf
 end
 
 function CreateReleaseConf()

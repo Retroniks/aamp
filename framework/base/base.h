@@ -10,32 +10,32 @@
 //
 // Types
 //
-typedef signed char             int8;
-typedef signed short int        int16;
-typedef signed int              int32;
-typedef signed long long int    int64;
+typedef signed char             		int8;
+typedef signed short int        		int16;
+typedef signed int              		int32;
+typedef signed long long int    		int64;
 
-typedef unsigned int            uint;
-typedef unsigned char           uint8;
-typedef unsigned short int      uint16;
-typedef unsigned int            uint32;
-typedef unsigned long long int  uint64;
+typedef unsigned int            		uint;
+typedef unsigned char           		uint8;
+typedef unsigned short int      		uint16;
+typedef unsigned int            		uint32;
+typedef unsigned long long int  		uint64;
 
-typedef unsigned int 			pint;
-typedef unsigned int 			puint;
+typedef unsigned int 					pint;
+typedef unsigned int 					puint;
 
-typedef float					fp32;
-typedef double					fp64;
+typedef float							fp32;
+typedef double							fp64;
 
-typedef unsigned int			size_t;
+typedef unsigned int					size_t;
 
 
 //
 // Global constants
 //
-const fp32 FW_PI				= 3.14159265f;
-const fp32 FW_PI2				= 2 * FW_PI;
-const fp32 FW_PIHALF			= 0.5f * FW_PI;
+const fp32 FW_PI						= 3.14159265f;
+const fp32 FW_PI2						= 2 * FW_PI;
+const fp32 FW_PIHALF					= 0.5f * FW_PI;
 
 
 //
@@ -49,15 +49,15 @@ const fp32 FW_PIHALF			= 0.5f * FW_PI;
 
 // Compiler specifics
 #ifdef CONF_DEBUG
-#define FW_FORCEINLINE
+	#define FW_FORCEINLINE
 #else
-#if defined COMPILER_GCC
-#define FW_FORCEINLINE			__attribute__((always_inline))
-#elif defined COMPILER_CL
-#define FW_FORCEINLINE			__forceinline
-#else
-#define FW_FORCEINLINE			inline
-#endif
+	#if defined COMPILER_GCC
+		#define FW_FORCEINLINE			__attribute__((always_inline))
+	#elif defined COMPILER_CL
+		#define FW_FORCEINLINE			__forceinline
+	#else
+		#define FW_FORCEINLINE			inline
+	#endif
 #endif
 
 
@@ -90,9 +90,9 @@ template <typename T> FW_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 // Dependencies
 //
 #define FRAMEWORK_BASE_INCLUDE
-#include "profile.h"
-#include "debugutil.h"
 #include "memorymanager.h"
+#include "debugutil.h"
+#include "profile.h"
 #undef FRAMEWORK_BASE_INCLUDE
 
 #endif

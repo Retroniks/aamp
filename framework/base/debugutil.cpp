@@ -7,7 +7,7 @@
 #include <framework/base/base.h>
 #include <framework/base/log.h>
 
-#ifdef CONF_DEBUG
+#ifdef FW_ASSERTS
 
 // ----------------------------------------------------------------
 // Name:		AssertMessage
