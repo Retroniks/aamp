@@ -18,31 +18,7 @@
 using namespace NFramework;
 using namespace NGraphicsKit;
 
-struct SDebuggerEntry
-{
-	uint32	m_Id;
-	uint8	m_Operation;
-};
-
-struct SDebuggerData
-{
-	SDebuggerData()			{ Reset(); }
-	~SDebuggerData()		{ }
-
-	void Reset()
-	{
-		m_NumDrawCalls = 0;
-		m_Entries.Clear();
-	}
-
-	bool					m_Enabled;
-	int32					m_NumDrawCalls;
-	TArray<SDebuggerEntry>	m_Entries;
-};
-
-static SDebuggerData	g_DebuggerData;
 static CDisplayContext	g_Context;
-
 
 // ----------------------------------------------------------------
 // Name:		OnContextResize

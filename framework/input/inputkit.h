@@ -65,7 +65,8 @@ namespace NFramework
 			MB_EXT_BUTTON_3,
 			MB_EXT_BUTTON_4,
 			MB_EXT_BUTTON_5,
-			MB_WHEEL
+			MB_WHEEL,
+			MB_MAX
 		};
 
 		enum EFlag
@@ -107,11 +108,6 @@ namespace NFramework
 		// Mouse
 		class CMouseController : public CController
 		{
-			enum
-			{
-				MAX_BUTTONS	= 8
-			};
-
 		public:
 			CMouseController();
 
@@ -129,13 +125,11 @@ namespace NFramework
 
 		private:
 			bool			m_ButtonEvents;
-			uint8			m_ButtonFlags[MAX_BUTTONS];
+			uint8			m_ButtonFlags[MB_MAX];
 			int16			m_OldX;
 			int16			m_OldY;
 			int16			m_MovementX;
 			int16			m_MovementY;
-
-//			int32 padd[1024];
 		};
 
 		// Keyboard

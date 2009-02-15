@@ -79,7 +79,7 @@ void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 		AddEvent(MB_WHEEL, -1, 0, WheelValue);
 
 	// Button status
-	for (int i = 0; i < MAX_BUTTONS; i++)
+	for (int i = 0; i < MB_MAX; i++)
 	{
 		int status = glfwGetMouseButton(i);
 
@@ -118,25 +118,22 @@ void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 
 bool NInputKit::CMouseController::IsButtonDown(EMouseButton Button) const
 {
-	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_DOWN) != 0;
 }
 
 bool NInputKit::CMouseController::IsButtonPressed(EMouseButton Button) const
 {
-	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_PRESSED) != 0;
 }
 
 bool NInputKit::CMouseController::IsButtonReleased(EMouseButton Button) const
 {
-	FW_ASSERT(Button < MAX_BUTTONS);
 	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;
 }
 
 bool NFramework::NInputKit::CMouseController::IsAnyButtonPressed() const
 {
-	for (int i = 0; i < MAX_BUTTONS; i++)
+	for (int i = 0; i < MB_MAX; i++)
 		if (m_ButtonFlags[i] & FLAG_PRESSED)
 			return true;
 
