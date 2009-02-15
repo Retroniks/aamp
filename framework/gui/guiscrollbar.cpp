@@ -532,3 +532,22 @@ void CVerticalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);
 }
+
+// ----------------------------------------------------------------
+// Name:		SetValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CScrollBar::SetValue(int Value)
+{
+	m_Value = Clamp(Value, 0, m_MaxValue);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetMaxValue
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CScrollBar::SetMaxValue(int MaxValue)
+{
+	m_MaxValue = Max(MaxValue, 0);
+	m_Value = Clamp(m_Value, 0, m_MaxValue);
+}

@@ -55,8 +55,10 @@ void CImageBox::Draw()
 		int x = m_Position.x;
 		int y = m_Position.y;
 
+		m_pRenderAdapter->SetAlphaBlend(true);
 		m_pRenderAdapter->SetTexture(m_Image);
 		m_pRenderAdapter->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
 		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
+		m_pRenderAdapter->SetAlphaBlend(false);
 	}
 }

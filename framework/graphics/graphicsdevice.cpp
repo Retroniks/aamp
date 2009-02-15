@@ -160,6 +160,8 @@ bool NGraphicsKit::CDisplayContext::Destroy()
 // ----------------------------------------------------------------
 void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
+	FW_SCOPE(CDisplayContext::SwapBuffers);
+
 	glfwSwapBuffers();
 
 //	g_DebuggerData.m_NumDrawCalls = 0;
@@ -434,7 +436,7 @@ void NGraphicsKit::Clear(int Buffers)									{ glClear(Buffers); }
 void NGraphicsKit::ResetModelViewMatrix()								{ glLoadIdentity(); }
 
 void NGraphicsKit::PushTransform()										{ glPushMatrix(); }
-void NGraphicsKit::PushProjection()									{ glMatrixMode(GL_PROJECTION); glPushMatrix(); glMatrixMode(GL_MODELVIEW); }
+void NGraphicsKit::PushProjection()										{ glMatrixMode(GL_PROJECTION); glPushMatrix(); glMatrixMode(GL_MODELVIEW); }
 void NGraphicsKit::PopTransform()										{ glPopMatrix(); }
 void NGraphicsKit::PopProjection()										{ glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW); }
 

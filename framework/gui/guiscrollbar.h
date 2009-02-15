@@ -35,8 +35,8 @@ namespace NFramework
 
 			void			Scroll(int Steps);
 
-			void			SetValue(int Value)									{ m_Value = Clamp(Value, 0, m_MaxValue); }
-			void			SetMaxValue(int MaxValue)							{ m_MaxValue = Max(MaxValue, 0); }
+			void			SetValue(int Value);
+			void			SetMaxValue(int MaxValue);
 			void			SetScrollChange(int Change)							{ m_ScrollChange = Change; }
 			int				GetValue()									const	{ return m_Value; }
 			int				GetMaxValue()								const	{ return m_MaxValue; }

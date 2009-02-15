@@ -253,6 +253,7 @@ void CListView::Clear()
 {
 	m_Items.Clear();
 	m_ItemLayer->RemoveAllElements();
+	m_ScrollElement->SetValue(0);
 	m_ScrollElement->SetMaxValue(0);
 }
 
@@ -422,7 +423,7 @@ void CListView::OnChanged()
 ivec2 CListView::GetItemPosition(int Index)
 {
 	int x = 0;
-	int y = -m_ScrollElement->GetValue();
+	int y = 0;
 
 	if (m_Tiled && m_Items.GetSize() > m_NumHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;
