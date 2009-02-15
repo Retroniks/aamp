@@ -544,6 +544,10 @@
 				RelativePath="..\graphics\texture.h"
 				>
 			</File>
+			<File
+				RelativePath="..\graphics\xdb.h"
+				>
+			</File>
 		</Filter>
 		<Filter
 			Name="input"

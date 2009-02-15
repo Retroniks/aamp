@@ -126,7 +126,7 @@ namespace NFramework
 			}
 			else
 			{
-				CLog::Write("CResourceFactory: ERROR: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
+				CLog::Write("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
 				Resource = TRESOURCE::GetDummyResource();
 			}
 		}
