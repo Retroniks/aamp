@@ -162,7 +162,7 @@ void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
 	glfwSwapBuffers();
 
-	g_DebuggerData.m_NumDrawCalls = 0;
+//	g_DebuggerData.m_NumDrawCalls = 0;
 }
 
 // ----------------------------------------------------------------
@@ -499,6 +499,8 @@ void NFramework::NGraphicsKit::SetShader(CShader &Shader)
 // ----------------------------------------------------------------
 void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 {
+	FW_SCOPE(NGraphicsKit::SetShader);
+
 	int Handle = pShader != 0x0 ? pShader->GetProgramHandle() : 0;
 
 	GetContext().SetShader(Handle);
@@ -613,7 +615,7 @@ void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void 
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawArrays(Primitive, 0, Count);
 
-	g_DebuggerData.m_NumDrawCalls++;
+//	g_DebuggerData.m_NumDrawCalls++;
 }
 
 // ----------------------------------------------------------------
@@ -625,7 +627,7 @@ void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, cons
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
 
-	g_DebuggerData.m_NumDrawCalls++;
+//	g_DebuggerData.m_NumDrawCalls++;
 }
 
 // ----------------------------------------------------------------

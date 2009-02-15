@@ -13,21 +13,9 @@
 
 using namespace NFramework;
 
-int32 CProfiler::ms_NumScopes = 0;
-SScope CProfiler::ms_RootScope;
+SScope CProfiler::ms_RootScope("Root", 0);
 SScope* CProfiler::ms_pScope = 0x0;
-TPodArray<SScope*> CProfiler::ms_ScopePool;
 TPodArray<SScopeInfo> CProfiler::ms_TopList;
-
-// ----------------------------------------------------------------
-// Name:		~SScope
-// Description: None
-// ----------------------------------------------------------------
-NFramework::SScope::~SScope()
-{
-	TDeleteFunctor<SScope*> DeleteFunctor;
-	m_Scopes.ApplyFunctor(DeleteFunctor);
-}
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -37,10 +25,6 @@ NFramework::SScope::~SScope()
 // ----------------------------------------------------------------
 void NFramework::CProfiler::Initialize()
 {
-	ms_NumScopes = 0;
-	ms_RootScope.m_pName = "Root";
-	ms_RootScope.m_TimeMSec = 0.0f;
-	ms_RootScope.m_ParentScope = 0x0;
 	ms_pScope = &ms_RootScope;
 }
 
@@ -51,9 +35,6 @@ void NFramework::CProfiler::Initialize()
 void NFramework::CProfiler::Finalize()
 {
 	Reset();
-
-	TDeleteFunctor<SScope*> DeleteFunctor;
-	ms_ScopePool.ApplyFunctor(DeleteFunctor);
 }
 
 // ----------------------------------------------------------------
@@ -62,12 +43,11 @@ void NFramework::CProfiler::Finalize()
 // ----------------------------------------------------------------
 void NFramework::CProfiler::Reset()
 {
-	FW_ASSERT_MSG(ms_pScope->m_ParentScope == 0x0, "Not a good idea to run this function inside a scope");
+	FW_ASSERT_MSG(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
 
 	// Update top list
 	UpdateTopList(10);
 
-	ms_NumScopes = 0;
 	ms_RootScope.m_Scopes.Clear();
 	ms_pScope = &ms_RootScope;
 }
@@ -76,18 +56,10 @@ void NFramework::CProfiler::Reset()
 // Name:		PushScope
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CProfiler::PushScope(const char *pName, int32 Hash)
+void NFramework::CProfiler::PushScope(SScope *pScope)
 {
-	if (ms_NumScopes >= ms_ScopePool.GetSize())
-		ms_ScopePool.PushBack(new SScope);
-
-	SScope* pScope = ms_ScopePool[ms_NumScopes++];
-
-	pScope->m_Hash = Hash;
-	pScope->m_pName = pName;
-	pScope->m_TimeMSec = 0.0f;
-	pScope->m_ParentScope = ms_pScope;
 	pScope->m_Scopes.Clear();
+	pScope->m_pParentScope = ms_pScope;
 
 	ms_pScope->m_Scopes.PushBack(pScope);
 	ms_pScope = pScope;
@@ -97,10 +69,10 @@ void NFramework::CProfiler::PushScope(const char *pName, int32 Hash)
 // Name:		PopScope
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CProfiler::PopScope(fp32 TimeSec)
+void NFramework::CProfiler::PopScope(fp64 TimeSec)
 {
-	ms_pScope->m_TimeMSec = TimeSec * 1000;
-	ms_pScope = ms_pScope->m_ParentScope;
+	ms_pScope->m_TimeSec = TimeSec;
+	ms_pScope = ms_pScope->m_pParentScope;
 }
 
 // ----------------------------------------------------------------
@@ -138,7 +110,7 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 	{
 		for (int i = 0; i < CurrentIndent; i++)
 			CLog::Write(" ");
-		CLog::Write("%s : %f msec\n", pScope->m_pName, pScope->m_TimeMSec);
+		CLog::Write("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
 
 		NewIndent += 2;
 	}
@@ -168,7 +140,7 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 			rScopeInfo.m_TimesExecuted = 0;
 		}
 
-		rScopeInfo.m_TimeMSec += pScope->m_TimeMSec;
+		rScopeInfo.m_TimeMSec += pScope->m_TimeSec;
 		rScopeInfo.m_TimesExecuted++;
 	}
 

@@ -14,19 +14,18 @@
 
 namespace NFramework
 {
-	fp32 GetTime();
+	fp64 GetTime64();
 	int32 GetHash(const char *);
 
 	// Profile scope
 	struct SScope
 	{
-		SScope() { }
-		~SScope();
+		SScope(const char *pName, int32 Hash) : m_pName(pName), m_Hash(Hash) { }
 
 		int32					m_Hash;				// Hash value of name
 		const char*				m_pName;			// Name of scope
-		fp32					m_TimeMSec;			// Execution time
-		SScope*					m_ParentScope;		// Pointer to parent scope
+		fp64					m_TimeSec;			// Execution time in seconds
+		SScope*					m_pParentScope;		// Pointer to parent scope
 		TPodArray<SScope*>		m_Scopes;			// Pointers to subscopes
 	};
 
@@ -36,7 +35,7 @@ namespace NFramework
 		SScopeInfo() : m_pName(0x0) { }
 
 		const char*				m_pName;			// Name of scope
-		fp32					m_TimeMSec;			// Total execution time
+		fp64					m_TimeMSec;			// Total execution time
 		int32					m_TimesExecuted;	// Number of times executed
 	};
 
@@ -48,8 +47,8 @@ namespace NFramework
 		static void				Finalize();
 		static void				Reset();
 
-		static void				PushScope(const char *pName, int32 Hash);
-		static void				PopScope(fp32 TimeSec);
+		static void				PushScope(SScope *);
+		static void				PopScope(fp64 TimeSec);
 
 		static SScope*			GetRootScope();
 		static int32			GetLeafTopList(SScopeInfo *pTopList, int NumberOf);
@@ -59,10 +58,8 @@ namespace NFramework
 		static void				UpdateTopList(int MaxSize);
 
 	private:
-		static int32			ms_NumScopes;
 		static SScope*			ms_pScope;			// Active scope
 		static SScope			ms_RootScope;		// Root scope
-		static TPodArray<SScope*> ms_ScopePool;
 		static TPodArray<SScopeInfo> ms_TopList;
 	};
 
@@ -70,26 +67,26 @@ namespace NFramework
 	class CProfilerMeassureScope
 	{
 	public:
-		FW_FORCEINLINE CProfilerMeassureScope(const char *pName, int32 Hash)
+		FW_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
 		{
-			CProfiler::PushScope(pName, Hash);
-			m_StartTime = GetTime();
+			CProfiler::PushScope(pScope);
+			m_StartTime = GetTime64();
 		}
 
 		FW_FORCEINLINE ~CProfilerMeassureScope()
 		{
-			CProfiler::PopScope(GetTime() - m_StartTime);
+			CProfiler::PopScope(GetTime64() - m_StartTime);
 		}
 
 	private:
-		fp32 m_StartTime;
+		fp64 m_StartTime;
 	};
 }
 
 // Profiler macros
-#define FW_SCOPE(Scope)															\
-	static int32 ScopeHash = NFramework::GetHash(#Scope);						\
-	NFramework::CProfilerMeassureScope ProfilerMeassureScope(#Scope, ScopeHash);
+#define FW_SCOPE(ScopeSym)														\
+	static SScope __Scope(#ScopeSym, NFramework::GetHash(#ScopeSym));			\
+	NFramework::CProfilerMeassureScope ProfilerMeassureScope(&__Scope);
 
 #else
 	

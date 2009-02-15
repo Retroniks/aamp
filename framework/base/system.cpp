@@ -37,12 +37,21 @@ void NFramework::Sleep(fp32 Seconds)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTime
+// Name:		GetTime32
 // Description: None
 // ----------------------------------------------------------------
-fp32 NFramework::GetTime()
+fp32 NFramework::GetTime32()
 {
 	return (fp32)glfwGetTime();
+}
+
+// ----------------------------------------------------------------
+// Name:		GetTime64
+// Description: None
+// ----------------------------------------------------------------
+fp64 NFramework::GetTime64()
+{
+	return (fp64)glfwGetTime();
 }
 
 // ----------------------------------------------------------------

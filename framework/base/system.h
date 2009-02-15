@@ -21,7 +21,8 @@ namespace NFramework
 
 	// Time
 	void	Sleep(fp32 Seconds);
-	fp32	GetTime();
+	fp32	GetTime32();
+	fp64	GetTime64();
 
 	// Threading
 	int		CreateThread(ThreadFunc Func, void *pData = 0x0);

@@ -1,13 +1,13 @@
 // ----------------------------------------------------------------
-// File: gxd.h
+// File: xdb.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef PROFILE
+#ifdef FW_PROFILE
 
-#ifndef FRAMEWORK_GXD
-#define FRAMEWORK_GXD
+#ifndef FRAMEWORK_XDB
+#define FRAMEWORK_XDB
 
 #include <framework/base/podarray.h>
 
@@ -15,22 +15,22 @@ namespace NFramework
 {
 	enum
 	{
-		GXD_OP_CLEAR,
-		GXD_OP_DRAWBATCH,
-		GXD_OP_SETFRAMEBUFFER
+		XDB_OP_CLEAR,
+		XDB_OP_DRAWBATCH,
+		XDB_OP_SETFRAMEBUFFER
 	};
 
-	struct SGXDOperation
+	struct SXDBOperation
 	{
 		uint32	m_Id : 24;
 		uint8	m_Operation;
 		uint32	m_Params[4];
 	};
 
-	struct SGXDData
+	struct SXDBData
 	{
-		SGXDData() { Reset(); }
-		~SGXDData() { }
+		SXDBData() { Reset(); }
+		~SXDBData() { }
 
 		void Reset()
 		{
@@ -45,9 +45,8 @@ namespace NFramework
 		TPodArray<SGXDOperation> m_Operations;
 	};
 
-	void GXDPresentate(const SGXDData &);
+	void XDBPresentate(const SXDBData &);
 }
 
 #endif
 #endif
-

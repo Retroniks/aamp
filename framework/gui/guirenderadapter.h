@@ -8,6 +8,7 @@
 #define FRAMEWORK_GUIRENDERADAPTER
 
 #include <framework/base/base.h>
+#include <framework/base/string.h>
 #include <framework/graphics/texture.h>
 
 namespace NFramework
