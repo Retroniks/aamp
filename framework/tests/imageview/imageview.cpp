@@ -169,6 +169,7 @@ public:
 				if (bDisplayImageValid && bDisplayTextureInvalid || bSpacePressed)
 				{
 					m_DisplayTexture.Create(m_Precache[m_iDisplayImage].m_Image, false);
+					//m_Precache[m_iDisplayImage].m_Image.Save("d:/foo.tga");
 					m_Precache[m_iDisplayImage].m_Image.Destroy();
 					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
 					m_iDisplayImage = (m_iDisplayImage+1) % MAX_PRECACHE;
@@ -298,6 +299,7 @@ int main(int argc, char **argv)
 
 	//CApplication App(argv[1]);
 	CApplication App("e:/media/pictures/");
+	//CApplication App("d:/");
 
 	return 0;
 }

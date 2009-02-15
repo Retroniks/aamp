@@ -126,10 +126,17 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 // Name:		Save
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CImage::Save(COutputStream &Stream)
+bool NFramework::CImage::Save(const char *pFilename)
 {
-	if (!Stream.IsReady())
+	if (m_Format != FORMAT_RGB8 && m_Format != FORMAT_RGBA8)
 		return false;
+
+	CString Filename = pFilename;
+
+	if (Filename.GetLowerCase().Find(".tga"))
+	{
+		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FORMAT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData);
+	}
 
 	return false;
 }

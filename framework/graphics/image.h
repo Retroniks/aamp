@@ -64,7 +64,7 @@ namespace NFramework
 		void			Destroy();
 
 		bool			Load(CInputStream &);
-		bool			Save(COutputStream &);
+		bool			Save(const char *pFilename);
 
 		void			ClearToBlack();
 		void			ClearToColor(color_t Color);

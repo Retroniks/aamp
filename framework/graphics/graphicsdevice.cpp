@@ -112,6 +112,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	glDepthFunc(GL_LESS);
 	glCullFace(GL_BACK);
