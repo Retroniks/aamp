@@ -305,10 +305,10 @@ bool CFramebuffer::Destroy()
 // Name:		BindColorTexture
 // Description: None
 // ----------------------------------------------------------------
-void CFramebuffer::BindColorTexture(int Unit, int i)
+void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
 {
-	glActiveTextureARB(GL_TEXTURE0 + Unit);
-	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
+	glActiveTextureARB(GL_TEXTURE0 + iUnit);
+	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[iTexture]);
 	NGraphicsKit::CheckError();
 }
 
@@ -316,9 +316,9 @@ void CFramebuffer::BindColorTexture(int Unit, int i)
 // Name:		BindDepthTexture
 // Description: None
 // ----------------------------------------------------------------
-void CFramebuffer::BindDepthTexture(int Unit)
+void CFramebuffer::BindDepthTexture(int iUnit)
 {
-	glActiveTextureARB(GL_TEXTURE0 + Unit);
+	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
 	NGraphicsKit::CheckError();
 }

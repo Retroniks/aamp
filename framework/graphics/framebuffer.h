@@ -62,8 +62,8 @@ namespace NFramework
 		void			GenerateMipmaps();
 		bool			Destroy();
 
-		void			BindColorTexture(int Unit, int i = 0);
-		void			BindDepthTexture(int Unit);
+		void			BindColorTexture(int iUnit, int iTexture = 0);
+		void			BindDepthTexture(int iUnit);
 
 		bool			IsReady()					const	{ return m_Ready; }
 		bool			HasColorTexture()			const	{ return m_hColorTextures[0] != 0; }
