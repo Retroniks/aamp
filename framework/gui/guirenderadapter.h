@@ -29,7 +29,7 @@ namespace NFramework
 
 			virtual void SetTexture(const CTextureSPtr &) pure;
 			virtual void SetAdditiveColor(const ivec4 &Color) pure;
-			virtual void SetAlphaBlend(bool AlphaBlend) pure;
+			virtual void SetAlphaBlend(bool bAlphaBlend) pure;
 
 			virtual void SetClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;

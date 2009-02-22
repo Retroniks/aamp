@@ -53,7 +53,7 @@ namespace NFramework
 			void					SetEffect(CMixerEffect *);
 			void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
-			bool					IsEnabled()													const	{ return m_Enabled; }
+			bool					IsEnabled()													const	{ return m_bEnabled; }
 			bool					IsStereo()													const	{ return m_pData[1] != 0x0; }
 			volatile const int16*	GetData(int i)												const	{ return m_pData[i]; }
 			int32					GetDataLength()												const	{ return m_DataLength; }
@@ -68,8 +68,8 @@ namespace NFramework
 			void					Step();
 
 		private:
-			volatile bool			m_Enabled;
-			volatile bool			m_Reverse;			// True if the sample is playing backwards
+			volatile bool			m_bEnabled;
+			volatile bool			m_bReverse;			// True if the sample is playing backwards
 			volatile int8			m_Pan;				// -64 - 64, 0 = center
 			volatile uint8			m_Volume;			// 0 - 255, 128 = natural
 			volatile uint8			m_PlayMode;			// Normal, Loop, Ping-Pong Loop
@@ -96,7 +96,7 @@ namespace NFramework
 			void					EnableRamping();
 			void					EnableRetrigRamping();
 
-			bool					m_Ramping;
+			bool					m_bRamping;
 			uint8					m_RampStep;
 			int32					m_LastLOutput;
 			int32					m_LastROutput;

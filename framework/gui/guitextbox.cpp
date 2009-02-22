@@ -19,8 +19,8 @@ FW_REGISTER_CLASS(CTextBox);
 // ----------------------------------------------------------------
 CTextBox::CTextBox()
 {
-	m_MultiLine = false;
-	m_EmbeddedMode = false;
+	m_bMultiLine = false;
+	m_bEmbeddedMode = false;
 	m_CursorPosition = 0;
 	m_BlinkTimer = 0.0f;
 }
@@ -61,7 +61,7 @@ void CTextBox::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	if (m_EmbeddedMode)
+	if (m_bEmbeddedMode)
 	{
 		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 

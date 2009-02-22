@@ -120,6 +120,11 @@ namespace NFramework
 		TClass* m_pObject;
 		MemberFn m_pfnFn;
 	};
+
+	// Macros
+	#define FW_MEMBER_FUNCTION0(MemberFn) new TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
+	#define FW_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
+	#define FW_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
 }
 
 #endif

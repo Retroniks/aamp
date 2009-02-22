@@ -20,8 +20,8 @@ namespace NFramework
 	// Shader Descriptor
 	struct SShaderDesc
 	{
-		SShaderDesc() : m_Link(true), m_pShader(0x0) { }
-		SShaderDesc(const CString &Filename, bool Link = true) : m_Filename(Filename), m_Link(Link), m_pShader(0x0) { }
+		SShaderDesc() : m_bLink(true), m_pShader(0x0) { }
+		SShaderDesc(const CString &Filename, bool bLink = true) : m_Filename(Filename), m_bLink(bLink), m_pShader(0x0) { }
 
 		void						AddDefine(const CString &s, int Value);
 		void						AddDefine(const CString &s, fp32 Value);
@@ -30,7 +30,7 @@ namespace NFramework
 
 		bool						operator == (const SShaderDesc &);
 
-		bool						m_Link;
+		bool						m_bLink;
 		CString						m_Filename;
 		TArray<CString>				m_Defines;
 		TArray<CString>				m_Dependencies;

@@ -19,7 +19,7 @@ FW_REGISTER_CLASS(CCheckBox);
 // ----------------------------------------------------------------
 CCheckBox::CCheckBox()
 {
-	m_Checked = false;
+	m_bChecked = false;
 }
 
 // ----------------------------------------------------------------
@@ -59,7 +59,7 @@ void CCheckBox::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CCheckBox::Draw()
 {
-	if (m_Checked)
+	if (m_bChecked)
 		m_CheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
 	else
 		m_UncheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
@@ -79,9 +79,9 @@ bool CCheckBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_Checked = !m_Checked;
+		m_bChecked = !m_bChecked;
 
-		ChangeSignal(m_Checked);
+		ChangeSignal(m_bChecked);
 	}
 
 	return true;

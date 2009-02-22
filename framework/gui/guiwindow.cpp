@@ -23,8 +23,8 @@ FW_REGISTER_CLASS(CWindow);
 CWindow::CWindow()
 {
 	m_Caption		= "";
-	m_Movable		= true;
-	m_Resizable		= true;
+	m_bMovable		= true;
+	m_bResizable		= true;
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
 	m_DrawBuffer	= -1;
@@ -66,16 +66,16 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
 
-	bool Centered = false;
+	bool bCentered = false;
 
 	p.GetValue("Caption", m_Caption);
-	p.GetValue("Movable", m_Movable);
-	p.GetValue("Resizable", m_Resizable);
+	p.GetValue("Movable", m_bMovable);
+	p.GetValue("Resizable", m_bResizable);
 	p.GetValue("Margin", m_Margin);
-	p.GetValue("Centered", Centered);
+	p.GetValue("Centered", bCentered);
 	p.GetValue("MinSize", m_MinSize);
 
-	if (Centered)
+	if (bCentered)
 	{
 		const ivec2 &RootSize = m_pSystem->GetRootElement()->GetSize();
 		m_Position = RootSize / 2 - m_Size / 2;
@@ -136,10 +136,10 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 
 		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
 		{
-			if (m_Resizable)
+			if (m_bResizable)
 				m_State = STATE_RESIZING;
 		}
-		else if (m_Movable)
+		else if (m_bMovable)
 		{
 			m_State = STATE_MOVING;
 		}

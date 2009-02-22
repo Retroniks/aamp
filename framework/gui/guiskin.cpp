@@ -19,7 +19,7 @@ using namespace NGui;
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CImage::CImage() : m_Valid(false)
+CSkin::CImage::CImage() : m_bValid(false)
 {
 }
 
@@ -27,7 +27,7 @@ CSkin::CImage::CImage() : m_Valid(false)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
+CSkin::CImage::CImage(const ivec4 &Rect) : m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -39,7 +39,7 @@ CSkin::CImage::CImage(const ivec4 &Rect) : m_Valid(true)
 // Name:		CImage
 // Description: None
 // ----------------------------------------------------------------
-CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_Valid(true)
+CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -63,7 +63,7 @@ void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, int x, int y) const
 // ----------------------------------------------------------------
 void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position) const
 {
-	if (!m_Valid)
+	if (!m_bValid)
 		return;
 
 	int w = GetWidth();
@@ -87,7 +87,7 @@ void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, int x, int y, int
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int w) const
 {
-	if (!m_Valid)
+	if (!m_bValid)
 		return;
 
 	int x = Position.x;
@@ -133,7 +133,7 @@ void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, int x, int y, int
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int h) const
 {
-	if (!m_Valid)
+	if (!m_bValid)
 		return;
 
 	int x = Position.x;
@@ -170,7 +170,7 @@ void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiled(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size) const
 {
-	if (!m_Valid)
+	if (!m_bValid)
 		return;
 
 	int x = Position.x;
@@ -242,7 +242,7 @@ void CSkin::CImage::DrawTiled(CRenderAdapter *pRenderAdapter, const ivec2 &Posit
 // ----------------------------------------------------------------
 CSkin::CSkin()
 {
-	m_Loaded = false;
+	m_bLoaded = false;
 }
 
 // ----------------------------------------------------------------
@@ -265,19 +265,29 @@ bool CSkin::Load(CInputStream &Stream)
 	if (!File.Load(Stream, Container))
 		return false;
 
-	CString IconsFilename;
+	CString Icons16Filename;
+	CString Icons32Filename;
 	CString TextureFilename;
 
-	Container.GetValue("Icons", IconsFilename);
 	Container.GetValue("Texture", TextureFilename);
+	Container.GetValue("Icons16x16", Icons16Filename);
+	Container.GetValue("Icons32x32", Icons32Filename);
 	Container.GetValue("SelectionColor", m_SelectionColor);
 
 	// Create icons
+	if (Icons16Filename.IsNotEmpty())
 	{
-		CBufferedFileReader Stream(IconsFilename);
-		m_Icons = CResourceFactory::Create<CTexture>(Stream);
-		m_Icons->SetWrap(CTexture::WRAP_REPEAT);
-		m_Icons->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
+		CBufferedFileReader Stream(Icons16Filename);
+		m_Icons16 = CResourceFactory::Create<CTexture>(Stream);
+		m_Icons16->SetWrap(CTexture::WRAP_REPEAT);
+		m_Icons16->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
+	}
+	if (Icons32Filename.IsNotEmpty())
+	{
+		CBufferedFileReader Stream(Icons32Filename);
+		m_Icons32 = CResourceFactory::Create<CTexture>(Stream);
+		m_Icons32->SetWrap(CTexture::WRAP_REPEAT);
+		m_Icons32->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
 	}
 
 	// Create skin texture
@@ -335,7 +345,7 @@ bool CSkin::Load(CInputStream &Stream)
 	}
 
 	m_Container = Container.GetContainer("Elements");
-	m_Loaded = true;
+	m_bLoaded = true;
 
 	return true;
 }
@@ -364,11 +374,26 @@ const CTextureSPtr& CSkin::GetBlackTexture() const
 // ----------------------------------------------------------------
 void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
 {
-	int w = m_Icons->GetWidth() / 16;
+	int w = m_Icons16->GetWidth() / 16;
 	int u = 16 * (Index % w);
 	int v = 16 * (Index / w);
 
-	pRenderAdapter->SetTexture(m_Icons);
+	pRenderAdapter->SetTexture(m_Icons16);
 	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, v, u+16, v+16);
+	pRenderAdapter->SetTexture(m_Texture);
+}
+
+// ----------------------------------------------------------------
+// Name:		Draw32x32Icon
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NGui::CSkin::Draw32x32Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
+{
+	int w = m_Icons16->GetWidth() / 32;
+	int u = 32 * (Index % w);
+	int v = 32 * (Index / w);
+
+	pRenderAdapter->SetTexture(m_Icons32);
+	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+32, Position.y+32, u, v, u+32, v+32);
 	pRenderAdapter->SetTexture(m_Texture);
 }

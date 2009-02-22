@@ -32,12 +32,12 @@ namespace NFramework
 		class CFocusEvent : public CGuiEvent
 		{
 		public:
-			CFocusEvent(CElementSPtr Source, bool Focus) : CGuiEvent(Source), m_Focus(Focus) { }
+			CFocusEvent(CElementSPtr Source, bool bFocus) : CGuiEvent(Source), m_bFocus(bFocus) { }
 
-			bool InFocus() const { return m_Focus; }
+			bool InFocus() const { return m_bFocus; }
 
 		private:
-			bool m_Focus;
+			bool m_bFocus;
 		};
 	}
 }

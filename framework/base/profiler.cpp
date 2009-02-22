@@ -127,7 +127,7 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 // ----------------------------------------------------------------
 static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
 {
-	bool IsLeaf = pScope->m_Scopes.IsEmpty();
+	bool bIsLeaf = pScope->m_Scopes.IsEmpty();
 
 	//if (IsLeaf)
 	{

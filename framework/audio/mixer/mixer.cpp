@@ -89,7 +89,7 @@ inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile in
 // ----------------------------------------------------------------
 void CVoice::EnableRamping()
 {
-	m_Ramping = true;
+	m_bRamping = true;
 	m_RampStep = 1;
 }
 
@@ -99,7 +99,7 @@ void CVoice::EnableRamping()
 // ----------------------------------------------------------------
 void CVoice::EnableRetrigRamping()
 {
-	if (m_Ramping)
+	if (m_bRamping)
 		return;
 
 	// Stereo sample?
@@ -137,8 +137,8 @@ void CVoice::EnableRetrigRamping()
 // ----------------------------------------------------------------
 CVoice::CVoice()
 {
-	m_Enabled	= false;
-	m_Reverse	= false;
+	m_bEnabled	= false;
+	m_bReverse	= false;
 	m_Volume	= 128;
 	m_LVolume	= 128;
 	m_RVolume	= 128;
@@ -160,7 +160,7 @@ CVoice::CVoice()
 #endif
 
 #ifdef MIXER_VOLUME_RAMPING
-	m_Ramping	= false;
+	m_bRamping	= false;
 	m_RampStep	= 1;
 	m_LastLOutput = 0;
 	m_LastROutput = 0;
@@ -187,8 +187,8 @@ void CVoice::Enable()
 	if (!m_pData[0])
 		return;
 
-	m_Enabled = true;
-	m_Reverse = false;
+	m_bEnabled = true;
+	m_bReverse = false;
 
 #ifdef MIXER_VOLUME_RAMPING
 	EnableRetrigRamping();
@@ -211,7 +211,7 @@ void CVoice::Disable()
 	}
 #endif
 
-	m_Enabled = false;
+	m_bEnabled = false;
 
 #ifdef MIXER_VOLUME_RAMPING
 	m_LastLOutput = 0;
@@ -225,7 +225,7 @@ void CVoice::Disable()
 // ----------------------------------------------------------------
 void CVoice::ForceDisable()
 {
-	m_Enabled = false;
+	m_bEnabled = false;
 
 #ifdef MIXER_DSP_EFFECTS
 	if (m_pEffect)
@@ -437,7 +437,7 @@ void CVoice::GetMonoData(int32 &Output)
 	}
 
 #ifdef MIXER_VOLUME_RAMPING
-	if (m_Ramping)
+	if (m_bRamping)
 	{
 		// Interpolate
 		Output = m_LastLOutput + ((Output - m_LastLOutput) * m_RampStep >> RampBits);
@@ -445,7 +445,7 @@ void CVoice::GetMonoData(int32 &Output)
 		if (++m_RampStep >= RampSteps)
 		{
 			m_LastLOutput = Output;
-			m_Ramping = false;
+			m_bRamping = false;
 		}
 	}
 	else
@@ -521,7 +521,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	}
 
 #ifdef MIXER_VOLUME_RAMPING
-	if (m_Ramping)
+	if (m_bRamping)
 	{
 		// Interpolate
 		LOutput = m_LastLOutput + ((LOutput - m_LastLOutput) * m_RampStep >> RampBits);
@@ -531,7 +531,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		{
 			m_LastLOutput = LOutput;
 			m_LastROutput = ROutput;
-			m_Ramping = false;
+			m_bRamping = false;
 		}
 	}
 	else
@@ -569,14 +569,14 @@ void CVoice::Step()
 	else// if (m_PlayMode == EPlayMode_PingPong)
 	{
 		// Ping-Pong Looped Playback
-		if (m_Reverse)
+		if (m_bReverse)
 		{
 			m_Position -= m_Speed;
 
 			if (m_Position < m_ScaledLoopStart)
 			{
 				m_Position = m_ScaledLoopStart + (m_ScaledLoopStart - m_Position);
-				m_Reverse = !m_Reverse;
+				m_bReverse = !m_bReverse;
 			}
 		}
 		else
@@ -586,7 +586,7 @@ void CVoice::Step()
 			if (m_Position >= m_ScaledLoopEnd)
 			{
 				m_Position = m_ScaledLoopEnd - (m_Position - m_ScaledLoopEnd);
-				m_Reverse = !m_Reverse;
+				m_bReverse = !m_bReverse;
 			}
 		}
 	}
@@ -642,11 +642,11 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 
 	for (int i = 0; i < NumVoices; i++)
 	{
-		if (pVoices[i].m_Enabled)
+		if (pVoices[i].m_bEnabled)
 		{
 #ifdef MIXER_ZEROVOL_OPT
   #ifdef MIXER_VOLUME_RAMPING
-			if (!pVoices[i].m_Ramping && !pVoices[i].m_Volume)
+			if (!pVoices[i].m_bRamping && !pVoices[i].m_Volume)
   #else
 			if (!pVoices[i].m_Volume)
   #endif
@@ -664,7 +664,7 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 				*pOut++ += LData;
 				*pOut++ += RData;
 
-				if (!pVoices[i].m_Enabled)
+				if (!pVoices[i].m_bEnabled)
 					break;
 			}
 		}

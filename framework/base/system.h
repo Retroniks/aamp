@@ -57,7 +57,7 @@ namespace NFramework
 
 	private:
 		int		m_Mutex;
-		bool	m_Owner;
+		bool	m_bOwner;
 	};
 
 	class CScopeMutex

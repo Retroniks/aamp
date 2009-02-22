@@ -228,9 +228,9 @@ public:
 		// Period & Sample
 		int16 Period = ComputePeriod(m_NoteNumber, GetFineTune());
 
-		bool Porta = IsTonePortamento();
+		bool bPorta = IsTonePortamento();
 
-		if (Porta == false)
+		if (bPorta == false)
 		{
 			SetPeriod(Period);
 			SetPeriodAdd(0);

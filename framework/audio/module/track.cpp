@@ -45,7 +45,7 @@ void CTrack::Reset()
 	m_PeriodInstAdd	= 0;
 	m_TrigPosition	= 0;
 	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
-	m_Muted			= false;
+	m_bMuted			= false;
 
 	m_pMixerVoice->SetVolume(0);
 
@@ -102,7 +102,7 @@ void CTrack::SetPeriodAdd(int Add)
 // ----------------------------------------------------------------
 void CTrack::SetVolume(int Volume)
 {
-	m_Muted = false;
+	m_bMuted = false;
 	m_Volume = Clamp(Volume, 0, 64);
 	m_Changes |= CHANGE_VOLUME;
 }
@@ -144,7 +144,7 @@ void CTrack::ApplyMixerChanges()
 	// Volume
 	if (m_Changes & CHANGE_VOLUME)
 	{
-		if (m_Muted == false)
+		if (m_bMuted == false)
 		{
 			int32 ChannelVolume	= ComputeChannelVolume();								// 0 - 64
 			int32 MasterVolume	= m_pPlayer->m_MasterVolume;							// 0 - 64

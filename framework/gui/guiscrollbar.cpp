@@ -33,14 +33,14 @@ void CScrollBar::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
 
-	bool UsePercent = false;
+	bool bUsePercent = false;
 
 	p.GetValue("CurValue", m_Value);
 	p.GetValue("MaxValue", m_MaxValue);
 	p.GetValue("ScrollChange", m_ScrollChange);
-	p.GetValue("UsePercentScrollUnit", UsePercent);
+	p.GetValue("UsePercentScrollUnit", bUsePercent);
 
-	if (UsePercent)
+	if (bUsePercent)
 		m_ScrollUnit = UNIT_PERCENT;
 	else
 		m_ScrollUnit = UNIT_VALUE;

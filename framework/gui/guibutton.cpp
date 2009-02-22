@@ -135,7 +135,7 @@ void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 CButton::CButton()
 {
 	m_Type = TYPE_STANDARD;
-	m_DownFlag = false;
+	m_bDown = false;
 	m_ClickTextOffset = ivec2(1, 1);
 }
 
@@ -174,14 +174,14 @@ void CButton::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CButton::Draw()
 {
-	m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size, m_DownFlag);
+	m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size, m_bDown);
 
 	// Draw text
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	ivec2 TextPosition(m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 
-	if (m_DownFlag)
+	if (m_bDown)
 		m_pRenderAdapter->DrawText(Font, TextPosition + m_ClickTextOffset, m_Text);
 	else
 		m_pRenderAdapter->DrawText(Font, TextPosition, m_Text);
@@ -195,19 +195,19 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		if (m_Type == TYPE_STANDARD && !m_DownFlag)
+		if (m_Type == TYPE_STANDARD && !m_bDown)
 		{
-			m_DownFlag = true;
+			m_bDown = true;
 		}
 		else if (m_Type == TYPE_TOGGLE)
 		{
-			m_DownFlag = !m_DownFlag;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
+			m_bDown = !m_bDown;
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
-		else if (m_Type == TYPE_TAB && !m_DownFlag)
+		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
-			m_DownFlag = true;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
+			m_bDown = true;
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 
@@ -220,12 +220,12 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 // ----------------------------------------------------------------
 bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
-	if (Button == NInputKit::MB_LEFT && m_DownFlag)
+	if (Button == NInputKit::MB_LEFT && m_bDown)
 	{
 		if (m_Type == TYPE_STANDARD)
 		{
-			m_DownFlag = false;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_DownFlag) );
+			m_bDown = false;
+			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 
@@ -246,8 +246,8 @@ void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 // ----------------------------------------------------------------
 void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
-	if (m_DownFlag && m_Type == TYPE_STANDARD)
-		m_DownFlag = false;
+	if (m_bDown && m_Type == TYPE_STANDARD)
+		m_bDown = false;
 }
 
 // ----------------------------------------------------------------

@@ -17,8 +17,8 @@ namespace NFramework
 	{
 	public:
 		CFilePath() { }
-		CFilePath(const CString &, bool ForcePath = false);
-		CFilePath(const char *, bool ForcePath = false);
+		CFilePath(const CString &, bool bForcePath = false);
+		CFilePath(const char *, bool bForcePath = false);
 		~CFilePath();
 
 		void			Concat(const CFilePath &);

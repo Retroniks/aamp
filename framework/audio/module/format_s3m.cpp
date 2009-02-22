@@ -98,13 +98,13 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 			return false;
 		}
 
-		rInstrument.m_Valid = true;
+		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
 		CModule::CSample &rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
-		rSample.m_Valid			= true;
+		rSample.m_bValid			= true;
 		rSample.m_FineTune		= Sample.C4Freq & 0xFFFF;
 		rSample.m_Volume		= Sample.Volume;
 		rSample.m_Pan			= 128;
@@ -147,7 +147,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		}
 	}
 	else
-		rInstrument.m_Valid = false;
+		rInstrument.m_bValid = false;
 
 	return true;
 }
@@ -438,7 +438,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialGlobalVolume = GlobalVolume;
 	m_PlayerEmulation = MOD_EMULATION_ST3;
 	m_RestartPosition = 0;
-	m_Ready = true;
+	m_bReady = true;
 
 	// Module info
 	if (pModuleInfo)

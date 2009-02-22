@@ -87,7 +87,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 		rIs16Bit = false;
 
 	// Assign
-	rSample.m_Valid			= true;
+	rSample.m_bValid			= true;
 	rSample.m_NumSamples	= s.Length;
 	rSample.m_LoopStart		= s.LoopStart;
 	rSample.m_LoopEnd		= s.LoopEnd;
@@ -195,7 +195,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		if (!LoadMTMSample(rStream, m_pInstruments[i], aSample16Bit[i]))
 			return false;
 
-		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
+		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
 	}
 
 	// Read pattern orders
@@ -279,7 +279,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = MOD_EMULATION_PT;
 	m_RestartPosition = 0;
-	m_Ready = true;
+	m_bReady = true;
 
 	// Module info
 	if (pModuleInfo)

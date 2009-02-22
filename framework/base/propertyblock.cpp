@@ -16,7 +16,7 @@ CPropertyBlock::CPropertyBlock()
 {
 	m_pData = 0x0;
 	m_DataSize = 0x0;
-	m_UserAllocated = false;
+	m_bUserAllocated = false;
 }
 
 // ----------------------------------------------------------------
@@ -34,12 +34,12 @@ CPropertyBlock::~CPropertyBlock()
 // ----------------------------------------------------------------
 void CPropertyBlock::Clear()
 {
-	if (m_UserAllocated == false)
+	if (m_bUserAllocated == false)
 		FW_SAFEARRAYDELETE(m_pData);
 
 	m_pData = 0x0;
 	m_DataSize = 0;
-	m_UserAllocated = false;
+	m_bUserAllocated = false;
 }
 
 // ----------------------------------------------------------------
@@ -50,7 +50,7 @@ void CPropertyBlock::Create(void *pData, int32 DataSize)
 {
 	m_pData = (uint8*)pData;
 	m_DataSize = DataSize;
-	m_UserAllocated = true;
+	m_bUserAllocated = true;
 }
 
 // ----------------------------------------------------------------

@@ -244,7 +244,7 @@ namespace NFramework
 		if (!rStream.IsReady())
 			return false;
 
-		bool ExtraNewline = false;
+		bool bExtraNewline = false;
 
 		// Write variants
 		typename TPropertyContainer<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
@@ -263,13 +263,13 @@ namespace NFramework
 
 			++VariantIt;
 
-			ExtraNewline = true;
+			bExtraNewline = true;
 		}
 
 		// Write containers
 		typename TPropertyContainer<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
-		if (ExtraNewline && Container.GetNumContainers() > 0)
+		if (bExtraNewline && Container.GetNumContainers() > 0)
 			WriteNewLine(rStream);
 
 		while (ContainerIt.IsValid())

@@ -46,12 +46,12 @@ namespace NFramework
 		class CButtonEvent : public CGuiEvent
 		{
 		public:
-			CButtonEvent(CElementSPtr Source, bool DownFlag) : CGuiEvent(Source), m_DownFlag(DownFlag) { }
+			CButtonEvent(CElementSPtr Source, bool bDown) : CGuiEvent(Source), m_bDown(bDown) { }
 
-			bool IsDown() const { return m_DownFlag; }
+			bool IsDown() const { return m_bDown; }
 
 		private:
-			bool m_DownFlag;
+			bool m_bDown;
 		};
 
 		// Button class
@@ -78,7 +78,7 @@ namespace NFramework
 
 			void			SetType(EType Type)				{ m_Type = Type; }
 			void			SetText(const CString &Text)	{ m_Text = Text; }
-			void			SetDownFlag(bool DownFlag)		{ m_DownFlag = DownFlag; }
+			void			SetDown(bool bDown)				{ m_bDown = bDown; }
 
 			TSignal1<CButtonEvent> ClickSignal;
 
@@ -91,7 +91,7 @@ namespace NFramework
 			void			OnMouseLeave(const NInputKit::CMouseController &);
 
 		protected:
-			int				m_DownFlag;
+			bool			m_bDown;
 			ivec2			m_ClickTextOffset;
 			EType			m_Type;
 			CString			m_Text;

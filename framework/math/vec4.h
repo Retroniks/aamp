@@ -51,59 +51,44 @@ namespace NFramework
 		friend TVector4 operator / (const TVector4 &a, const T &b)									{ return TVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 		// Operations
-		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
-		T				GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }
-		TVector3<T>		GetVec3()															const	{ return TVector3<T>(x, y, z); }
+		T GetLength()																		const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
+		T GetSquareLength()																	const	{ return x * x + y * y + z * z + w * w; }
+		TVector3<T> GetVec3()																const	{ return TVector3<T>(x, y, z); }
 
-		const TVector4& Normalize()
-		{
-			T Length = (T)Sqrt(x * x + y * y + z * z + w * w);
-			FW_ASSERT(Length > 0.0f);
-			T InvLength = 1 / Length;
-
-			x *= InvLength;
-			y *= InvLength;
-			z *= InvLength;
-			w *= InvLength;
-
-			return *this;
-		}
-
-		void Normalize3()
+		void Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
 			FW_ASSERT(Length > 0.0f);
-			T InvLength = 1 / Length;
 
+			T InvLength = 1 / Length;
 			x *= InvLength;
 			y *= InvLength;
 			z *= InvLength;
-		}
-
-		TVector4 GetNormalized3() const
-		{
-			TVector4 Copy(*this);
-			Copy.Normalize3();
-			return Copy;
 		}
 
 		void HomogenousNormalize()
 		{
 			FW_ASSERT(w != 0);
+
 			T InvW = 1 / w;
 			x *= InvW;
 			y *= InvW;
 			z *= InvW;
 			w = 1;
 		}
-
-		TVector4 GetHomogenousNormalized() const
-		{
-			TVector4 Copy(*this);
-			Copy.HomogenousNormalize();
-			return Copy;
-		}
 	};
+}
+
+// ----------------------------------------------------------------
+// Name:		Normalize
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE NFramework::TVector4<T> Normalize(const NFramework::TVector4<T> &v)
+{
+	NFramework::TVector4<T> Copy(v);
+	Copy.Normalize();
+	return Copy;
 }
 
 // ----------------------------------------------------------------

@@ -19,7 +19,7 @@ FW_REGISTER_CLASS(CTreeView);
 // ----------------------------------------------------------------
 CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
-	m_Expanded = false;
+	m_bUnfolded = false;
 	m_IconIndex = IconIndex;
 	m_Indentation = 0;
 }
@@ -55,7 +55,7 @@ void CTreeViewItem::Draw()
 	// Draw +/-
 	if (m_Items.IsNotEmpty())
 	{
-		if (m_Expanded)
+		if (m_bUnfolded)
 			m_ContractImage.Draw(m_pRenderAdapter, Position);
 		else
 			m_ExpandImage.Draw(m_pRenderAdapter, Position);
@@ -64,7 +64,7 @@ void CTreeViewItem::Draw()
 	// Draw icon
 	Position = GetIconOffset();
 
-	if (m_Selected)
+	if (m_bSelected)
 	{
 		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
 		m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetSelectionColor());
@@ -96,7 +96,7 @@ bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 
 	//if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
 	{
-		m_Expanded = !m_Expanded;
+		m_bUnfolded = !m_bUnfolded;
 		RebuildItemList();
 	}
 
@@ -172,8 +172,8 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
-	m_ListView->SetTiled(false);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
+	m_ListView->SetHorizontalTiling(false);
 }
 
 // ----------------------------------------------------------------
@@ -250,7 +250,7 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 	Item->m_Indentation = Indentation * 16;
 	m_ListView->AddItem(Item.StaticCast<CListViewItem>());
 
-	if (Item->m_Expanded)
+	if (Item->m_bUnfolded)
 	{
 		for (int i = 0; i < Item->m_Items.GetSize(); i++)
 			RebuildItemList(Item->m_Items[i], Indentation + 1);

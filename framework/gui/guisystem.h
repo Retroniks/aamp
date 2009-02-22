@@ -60,7 +60,7 @@ namespace NFramework
 			const CElementSPtr&			GetRootElement()										const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
 			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
-			bool						IsEnabled()												const	{ return m_Enabled; }
+			bool						IsEnabled()												const	{ return m_bEnabled; }
 			bool						IsDragAndDropping()										const	{ return m_DragAndDrop; }
 
 		private:
@@ -75,7 +75,7 @@ namespace NFramework
 
 		private:
 			int							m_Flags;
-			bool						m_Enabled;
+			bool						m_bEnabled;
 
 			CSkin*						m_pSkin;
 

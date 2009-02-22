@@ -27,8 +27,8 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
-			void			SetChecked(bool b)			{ m_Checked = b;}
-			bool			IsChecked()			const	{ return m_Checked; }
+			void			SetChecked(bool b)			{ m_bChecked = b;}
+			bool			IsChecked()			const	{ return m_bChecked; }
 
 			TSignal1<bool>	ChangeSignal;
 
@@ -36,7 +36,7 @@ namespace NFramework
 			bool			OnMouseDown(const NInputKit::CMouseController &, int Button);
 
 		private:
-			bool			m_Checked;
+			bool			m_bChecked;
 			CString			m_Text;
 
 			CSkin::CImage m_CheckedImage;

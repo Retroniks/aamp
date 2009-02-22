@@ -13,7 +13,7 @@ using namespace NFramework;
 // Name:		CFilePath
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CFilePath::CFilePath(const CString &Path, bool ForcePath)
+NFramework::CFilePath::CFilePath(const CString &Path, bool bForcePath)
 {
 	m_Path = Path;
 
@@ -23,7 +23,7 @@ NFramework::CFilePath::CFilePath(const CString &Path, bool ForcePath)
 			m_Path[i] = '/';
 	}
 	
-	if (ForcePath && !IsPathOnly())
+	if (bForcePath && !IsPathOnly())
 		m_Path += "/";
 }
 
@@ -31,7 +31,7 @@ NFramework::CFilePath::CFilePath(const CString &Path, bool ForcePath)
 // Name:		CFilePath
 // Description: None
 // ----------------------------------------------------------------
-NFramework::CFilePath::CFilePath(const char *pPath, bool ForcePath)
+NFramework::CFilePath::CFilePath(const char *pPath, bool bForcePath)
 {
 	m_Path = pPath;
 
@@ -41,7 +41,7 @@ NFramework::CFilePath::CFilePath(const char *pPath, bool ForcePath)
 			m_Path[i] = '/';
 	}
 
-	if (ForcePath && !IsPathOnly())
+	if (bForcePath && !IsPathOnly())
 		m_Path += "/";
 }
 
@@ -109,8 +109,11 @@ void NFramework::CFilePath::StripExtension()
 
 	int i = m_Path.FindReverse('.');
 
-	while (m_Path.GetLength() > i)
-		m_Path.PopBack();
+	if (i >= 0)
+	{
+		while (m_Path.GetLength() > i)
+			m_Path.PopBack();
+	}
 }
 
 // ----------------------------------------------------------------

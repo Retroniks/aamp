@@ -65,7 +65,7 @@ bool CFramebuffer::Create(int Width, int Height)
 
 	glGenFramebuffersEXT(1, &m_hFrameBuffer);
 
-	m_Ready = true;
+	m_bReady = true;
 
 	return true;
 }
@@ -280,9 +280,9 @@ void NFramework::CFramebuffer::GenerateMipmaps()
 // ----------------------------------------------------------------
 bool CFramebuffer::Destroy()
 {
-	if (m_Ready)
+	if (m_bReady)
 	{
-		m_Ready = false;
+		m_bReady = false;
 
 		for (int i = 0; i < m_NumColorTextures; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
@@ -375,7 +375,7 @@ int NFramework::CFramebuffer::GetTotalMemoryUsage()
 // ----------------------------------------------------------------
 void NFramework::CFramebuffer::Reset()
 {
-	m_Ready = false;
+	m_bReady = false;
 	m_Width = 0;
 	m_Height = 0;
 	m_MemoryUsage = 0;

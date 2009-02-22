@@ -40,71 +40,73 @@ CConvexPolygon::CConvexPolygon(const vec3 &a, const vec3 &b, const vec3 &c, cons
 // ----------------------------------------------------------------
 bool CConvexPolygon::Clip(const CPlane &Plane)
 {
-	if (m_Vertices.IsEmpty())
-		return false;
+	FW_BREAKPOINT();
+	return false;
+	//if (m_Vertices.IsEmpty())
+	//	return false;
 
-	int Classification = Plane.ClassifyConvexPolygon(*this);
+	//int Classification = Plane.ClassifyConvexPolygon(*this);
 
-	if (Classification == CPlane::CLASSIFY_BEHIND)
-	{
-		m_Vertices.Clear();
-		return true;
-	}
-	else if (Classification != CPlane::CLASSIFY_CUTS)
-		return false;
+	//if (Classification == CPlane::CLASSIFY_BEHIND)
+	//{
+	//	m_Vertices.Clear();
+	//	return true;
+	//}
+	//else if (Classification != CPlane::CLASSIFY_CUTS)
+	//	return false;
 
-	TFixedArray<int> VertexClassification(m_Vertices.GetSize());
-	TArray<vec3> NewVertices;
-	vec3 IntersectionPoint;
+	//TFixedArray<int> VertexClassification(m_Vertices.GetSize());
+	//TArray<vec3> NewVertices;
+	//vec3 IntersectionPoint;
 
-	for (int i = 0; i < m_Vertices.GetSize(); i++)
-		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
+	//for (int i = 0; i < m_Vertices.GetSize(); i++)
+	//	VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
-	// Edges
-	for (int i = 0; i < m_Vertices.GetSize(); i++)
-	{
-		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.GetSize();
+	//// Edges
+	//for (int i = 0; i < m_Vertices.GetSize(); i++)
+	//{
+	//	int i0 = i;
+	//	int i1 = (i + 1) % m_Vertices.GetSize();
 
-		// Edge In Front
-		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
-		{
-			InsertUnique(NewVertices, m_Vertices[i0]);
-			InsertUnique(NewVertices, m_Vertices[i1]);
-		}
-		// Edge Behind
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
-		{
-		}
-		// Edge Cuts
-		else
-		{
-			// In
-			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-			{
-				InsertUnique(NewVertices, m_Vertices[i0]);
+	//	// Edge In Front
+	//	if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
+	//	{
+	//		InsertUnique(NewVertices, m_Vertices[i0]);
+	//		InsertUnique(NewVertices, m_Vertices[i1]);
+	//	}
+	//	// Edge Behind
+	//	else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
+	//	{
+	//	}
+	//	// Edge Cuts
+	//	else
+	//	{
+	//		// In
+	//		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+	//		{
+	//			InsertUnique(NewVertices, m_Vertices[i0]);
 
-				if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-					InsertUnique(NewVertices, IntersectionPoint);
-				else
-					FW_BREAKPOINT();
-			}
-			// Out
-			else 
-			{
-				if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-					InsertUnique(NewVertices, IntersectionPoint);
-				else
-					FW_BREAKPOINT();
+	//			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+	//				InsertUnique(NewVertices, IntersectionPoint);
+	//			else
+	//				FW_BREAKPOINT();
+	//		}
+	//		// Out
+	//		else 
+	//		{
+	//			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+	//				InsertUnique(NewVertices, IntersectionPoint);
+	//			else
+	//				FW_BREAKPOINT();
 
-				InsertUnique(NewVertices, m_Vertices[i1]);
-			}
-		}
-	}
+	//			InsertUnique(NewVertices, m_Vertices[i1]);
+	//		}
+	//	}
+	//}
 
-	m_Vertices = NewVertices;
+	//m_Vertices = NewVertices;
 
-	return true;
+	//return true;
 }
 
 // ----------------------------------------------------------------
@@ -113,58 +115,60 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 // ----------------------------------------------------------------
 bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CConvexPolygon &rNegPolygon)
 {
-	if (m_Vertices.IsEmpty())
-		return false;
+	FW_BREAKPOINT();
+	return false;
+	//if (m_Vertices.IsEmpty())
+	//	return false;
 
-	if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
-		return false;
+	//if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
+	//	return false;
 
-	TFixedArray<int8> VertexClassification(m_Vertices.GetSize());
+	//TFixedArray<int8> VertexClassification(m_Vertices.GetSize());
 
-	for (int i = 0; i < m_Vertices.GetSize(); i++)
-		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
+	//for (int i = 0; i < m_Vertices.GetSize(); i++)
+	//	VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
 
-	vec3 IntersectionPoint;
+	//vec3 IntersectionPoint;
 
-	// Edges
-	for (int i = 0; i < m_Vertices.GetSize(); i++)
-	{
-		int i0 = i;
-		int i1 = (i + 1) % m_Vertices.GetSize();
+	//// Edges
+	//for (int i = 0; i < m_Vertices.GetSize(); i++)
+	//{
+	//	int i0 = i;
+	//	int i1 = (i + 1) % m_Vertices.GetSize();
 
-		// Edge In Front
-		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
-		{
-			InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
-			InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i1]);
-		}
-		// Edge Behind
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
-		{
-			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
-			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
-		}
-		// Edge Cuts
-		else
-		{
-			FW_ASSERT(VertexClassification[i0] != VertexClassification[i1]);
+	//	// Edge In Front
+	//	if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
+	//	{
+	//		InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
+	//		InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i1]);
+	//	}
+	//	// Edge Behind
+	//	else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
+	//	{
+	//		InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
+	//		InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
+	//	}
+	//	// Edge Cuts
+	//	else
+	//	{
+	//		FW_ASSERT(VertexClassification[i0] != VertexClassification[i1]);
 
-			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-				InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
-			else
-				InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
+	//		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+	//			InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
+	//		else
+	//			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
 
-			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
-			{
-				rPosPolygon.m_Vertices.PushBack(IntersectionPoint);
-				rNegPolygon.m_Vertices.PushBack(IntersectionPoint);
-			}
-			else
-				FW_BREAKPOINT();
-		}
-	}
+	//		if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint))
+	//		{
+	//			rPosPolygon.m_Vertices.PushBack(IntersectionPoint);
+	//			rNegPolygon.m_Vertices.PushBack(IntersectionPoint);
+	//		}
+	//		else
+	//			FW_BREAKPOINT();
+	//	}
+	//}
 
-	return true;
+	//return true;
 }
 
 // ----------------------------------------------------------------

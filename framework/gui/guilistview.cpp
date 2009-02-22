@@ -22,7 +22,7 @@ FW_REGISTER_CLASS(CListView);
 // ----------------------------------------------------------------
 bool CListViewItem::AcquireSelection()
 {
-	m_Selected = true;
+	m_bSelected = true;
 	return true;
 }
 
@@ -32,7 +32,7 @@ bool CListViewItem::AcquireSelection()
 // ----------------------------------------------------------------
 void CListViewItem::ReleaseSelection()
 {
-	m_Selected = false;
+	m_bSelected = false;
 }
 
 // ----------------------------------------------------------------
@@ -41,7 +41,7 @@ void CListViewItem::ReleaseSelection()
 // ----------------------------------------------------------------
 void CListViewItem::ConfirmSelection()
 {
-	if (m_Selected)
+	if (m_bSelected)
 	{
 		CElement *pLayer = m_Parent.Lock().Get();
 		FW_ASSERT(pLayer != 0x0);
@@ -59,7 +59,7 @@ void CListViewItem::ConfirmSelection()
 bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	// Handle drag and drop
-	if (m_TryDragAndDrop && m_Selected && !m_pSystem->IsDragAndDropping())
+	if (m_bTryDragAndDrop && m_bSelected && !m_pSystem->IsDragAndDropping())
 	{
 		CDragAndDropSPtr DragAndDrop;
 
@@ -69,7 +69,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 			m_pSystem->SetDragAndDrop(DragAndDrop, Offset);
 		}
 
-		m_TryDragAndDrop = false;
+		m_bTryDragAndDrop = false;
 	}
 
 	return true;
@@ -81,7 +81,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // ----------------------------------------------------------------
 bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
-	m_TryDragAndDrop = Button == NInputKit::MB_LEFT;
+	m_bTryDragAndDrop = Button == NInputKit::MB_LEFT;
 	return true;
 }
 
@@ -91,7 +91,7 @@ bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 // ----------------------------------------------------------------
 bool CListViewItem::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
-	m_TryDragAndDrop = false;
+	m_bTryDragAndDrop = false;
 
 	ConfirmSelection();
 
@@ -125,7 +125,23 @@ void CListViewItem::OnLostFocus()
 void CListViewStringItem::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
-	m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
+
+	if (m_bSelected)
+	{
+		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
+		m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetSelectionColor());
+		m_pRenderAdapter->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
+		m_pRenderAdapter->SetAdditiveColor(ivec4(0));
+		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
+	}
+
+	if (m_iIcon >= 0)
+	{
+		m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(0, 0), m_iIcon);
+		m_pRenderAdapter->DrawText(Font, ivec2(20, 0), m_Text);
+	}
+	else
+		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -136,8 +152,8 @@ void CListViewStringItem::Draw()
 // ----------------------------------------------------------------
 CListView::CListView()
 {
-	m_Tiled = true;
-	m_ButtonPressed = false;
+	m_bHorizontalTiling = true;
+	m_bButtonPressed = false;
 	m_TileSize = ivec2(32, 32);
 }
 
@@ -183,7 +199,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 
 	m_ScrollElement->SetProperties(p.GetContainer("ScrollBar"));
 
-	p.GetValue("Tiled", m_Tiled);
+	p.GetValue("Tiled", m_bHorizontalTiling);
 	p.GetValue("TileSize", m_TileSize);
 
 	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
@@ -263,10 +279,28 @@ void CListView::Clear()
 // ----------------------------------------------------------------
 void CListView::AddItem(const CListViewItemSPtr &Item)
 {
-	Item->SetSize(m_TileSize);
-
 	m_ItemLayer->AddElement(Item.StaticCast<CElement>());
 	m_Items.PushBack(Item);
+
+	if (m_bHorizontalTiling)
+		Item->SetSize(m_TileSize);
+	else
+		Item->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y));
+
+	OnChanged();
+}
+
+// ----------------------------------------------------------------
+// Name:		RemoveItem
+// Description: None
+// ----------------------------------------------------------------
+void CListView::RemoveItem(const CListViewItemSPtr &Item)
+{
+	m_ItemLayer->RemoveElement(Item.StaticCast<CElement>());
+	m_Items.Remove(Item);
+
+	if (Item == m_SelectedItem)
+		m_SelectedItem.Reset();
 
 	OnChanged();
 }
@@ -314,7 +348,7 @@ void CListView::SetTileSize(const ivec2 &TileSize)
 bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
-		m_ButtonPressed = true;
+		m_bButtonPressed = true;
 
 	return true;
 }
@@ -326,7 +360,7 @@ bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button
 bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
-		m_ButtonPressed = false;
+		m_bButtonPressed = false;
 
 	return true;
 }
@@ -347,7 +381,7 @@ bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 // ----------------------------------------------------------------
 void CListView::OnMouseLeave(const NInputKit::CMouseController &)
 {
-	m_ButtonPressed = false;
+	m_bButtonPressed = false;
 }
 
 // ----------------------------------------------------------------
@@ -366,7 +400,7 @@ void CListView::OnChanged()
 
 	if (NumItems > 0)
 	{
-		if (m_Tiled)
+		if (m_bHorizontalTiling)
 		{
 			m_NumHorizontalItems = Max(m_DisplayArea.z / m_TileSize.x, 1);
 			m_NumHorizontalItems = Min(m_NumHorizontalItems, NumItems);
@@ -425,7 +459,7 @@ ivec2 CListView::GetItemPosition(int Index)
 	int x = 0;
 	int y = 0;
 
-	if (m_Tiled && m_Items.GetSize() > m_NumHorizontalItems)
+	if (m_bHorizontalTiling && m_Items.GetSize() > m_NumHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;
 
 	x += m_TileSize.x * (Index % m_NumHorizontalItems);

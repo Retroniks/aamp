@@ -37,7 +37,7 @@ CModule::~CModule()
 // ----------------------------------------------------------------
 void CModule::CleanUp()
 {
-	m_Ready	= false;
+	m_bReady	= false;
 	m_FormatFlags = 0;
 
 	m_NumTracks = 0;
@@ -67,7 +67,7 @@ bool CModule::IsValidNote(int iInst, int Note) const
 {
 	return IsValidInstrument(iInst) && 
            m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
-           m_pInstruments[iInst].GetSampleForNote(Note)->m_Valid;
+           m_pInstruments[iInst].GetSampleForNote(Note)->m_bValid;
 }
 
 // ----------------------------------------------------------------
@@ -76,7 +76,7 @@ bool CModule::IsValidNote(int iInst, int Note) const
 // ----------------------------------------------------------------
 bool CModule::IsValidInstrument(int iInst) const
 {
-	return iInst >= 0 && iInst < m_NumInstruments && m_pInstruments[iInst].m_Valid && m_pInstruments[iInst].GetNumSamples() > 0;
+	return iInst >= 0 && iInst < m_NumInstruments && m_pInstruments[iInst].m_bValid && m_pInstruments[iInst].GetNumSamples() > 0;
 }
 
 

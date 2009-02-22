@@ -38,7 +38,7 @@ namespace NFramework
 			m_Operations.Clear();
 		}
 
-		bool	m_Enabled;
+		bool	m_bEnabled;
 		int32	m_NumDrawCalls;
 		int32	m_
 

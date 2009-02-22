@@ -42,8 +42,8 @@ namespace NFramework
 			void			Close();
 
 			void			SetSize(const ivec2 &);
-			void			SetMovable(bool b) { m_Movable = b; }
-			void			SetResizable(bool b) { m_Movable = b; }
+			void			SetMovable(bool b) { m_bMovable = b; }
+			void			SetResizable(bool b) { m_bResizable = b; }
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
 
 			TSignal1<CGuiEvent> CloseSignal;
@@ -57,8 +57,8 @@ namespace NFramework
 			void			CreateDrawBuffer();
 
 		private:
-			bool			m_Movable;
-			bool			m_Resizable;
+			bool			m_bMovable;
+			bool			m_bResizable;
 
 			int				m_DrawBuffer;
 

@@ -22,7 +22,7 @@ CGuiSystem::CGuiSystem()
 {
 	m_Flags = 0;
 	m_pSkin = 0x0;
-	m_Enabled = false;
+	m_bEnabled = false;
 	m_pRenderAdapter = 0x0;
 }
 
@@ -73,9 +73,9 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 // ----------------------------------------------------------------
 void CGuiSystem::Enable()
 {
-	if (!m_Enabled)
+	if (!m_bEnabled)
 	{
-		m_Enabled = true;
+		m_bEnabled = true;
 		NInputKit::AddController(&m_MouseController);
 		NInputKit::AddController(&m_KeyboardController);
 	}
@@ -87,9 +87,9 @@ void CGuiSystem::Enable()
 // ----------------------------------------------------------------
 void CGuiSystem::Disable()
 {
-	if (m_Enabled)
+	if (m_bEnabled)
 	{
-		m_Enabled = false;
+		m_bEnabled = false;
 		NInputKit::RemoveController(&m_MouseController);
 		NInputKit::RemoveController(&m_KeyboardController);
 	}
@@ -172,7 +172,7 @@ void CGuiSystem::Update(const CStepInfo &)
 {
 	FW_SCOPE(CGuiSystem::Update);
 
-	if (!m_Enabled)
+	if (!m_bEnabled)
 		return;
 
 	m_MouseDelta = m_MouseController.GetMovement();
@@ -368,7 +368,7 @@ void CGuiSystem::Draw()
 {
 	FW_SCOPE(CGuiSystem::Draw);
 
-	if (!m_Enabled || m_pSkin == 0x0)
+	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
 	m_pRenderAdapter->Reset();

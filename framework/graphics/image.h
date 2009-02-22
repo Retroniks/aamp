@@ -30,16 +30,16 @@ namespace NFramework
 			fp32* operator [] (int32 y) { return m_aFilter[y]; }
 			const fp32* operator [] (int32 y) const { return m_aFilter[y]; }
 
-			void 	SetWrap(bool Wrap); 
+			void 	SetWrap(bool bWrap); 
 			void 	SetScale(fp32 Scale);
 			void 	SetOffset(fp32 Offset);
 
-			bool 	GetWrap()		const { return m_Wrap;   }
+			bool 	GetWrap()		const { return m_bWrap;   }
 			fp32 	GetScale()		const { return m_Scale;	 }
 			fp32 	GetOffset()		const { return m_Offset; }
 
 		private:
-			bool 	m_Wrap;
+			bool 	m_bWrap;
 			fp32 	m_aFilter[3][3];	// YxX
 			fp32 	m_Scale;			// Sum / Scale
 			fp32 	m_Offset;

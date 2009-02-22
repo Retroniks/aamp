@@ -134,7 +134,7 @@ namespace NFramework
 			TSignal1<CFocusEvent>	FocusChangedSignal;
 
 		private:
-			void					NotifyVisibilityChanged(bool Visible);
+			void					NotifyVisibilityChanged(bool bVisible);
 			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:

@@ -101,21 +101,21 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 
 		if (pImageData)
 		{
-			bool Success = true;
+			bool bSuccess = true;
 
 			if (BytesPerPixel == 3)
 				Create(FORMAT_RGB8, Width, Height);
 			else if (BytesPerPixel == 4)
 				Create(FORMAT_RGBA8, Width, Height);
 			else
-				Success = false;
+				bSuccess = false;
 
-			if (Success)
+			if (bSuccess)
 				MemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
 
 			stbi_image_free(pImageData);
 
-			return Success;
+			return bSuccess;
 		}
 	}
 

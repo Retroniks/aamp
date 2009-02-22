@@ -45,7 +45,7 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 	m_Plane.x = n.x;
 	m_Plane.y = n.y;
 	m_Plane.z = n.z;
-	m_Plane.w = -Dot(n, v0);
+	m_Plane.w = -Dot(n, v0) + 1e-4f;
 }
 
 // ----------------------------------------------------------------
@@ -61,7 +61,7 @@ void CPlane::Flip()
 // Name:		ClassifyPoint
 // Description: None
 // ----------------------------------------------------------------
-int CPlane::ClassifyPoint(const vec3 &Point) const
+CPlane::EClassification CPlane::ClassifyPoint(const vec3 &Point) const
 {
 	fp32 Distance = GetDistance(Point);
 
@@ -75,14 +75,14 @@ int CPlane::ClassifyPoint(const vec3 &Point) const
 // Name:		ClassifyTriangle
 // Description: None
 // ----------------------------------------------------------------
-int CPlane::ClassifyTriangle(const CTriangle &Triangle) const
+CPlane::EClassification CPlane::ClassifyTriangle(const CTriangle &Triangle) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
 	for (int i = 0; i < 3; i++)
 	{
 		int Class = ClassifyPoint(Triangle.GetVertex(i));
-		
+
 		if (Class == CLASSIFY_INFRONT)
 			NumPositive++;
 		else if (Class == CLASSIFY_BEHIND)
@@ -103,7 +103,7 @@ int CPlane::ClassifyTriangle(const CTriangle &Triangle) const
 // Name:		ClassifyConvexPolygon
 // Description: None
 // ----------------------------------------------------------------
-int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
+CPlane::EClassification CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
@@ -131,7 +131,7 @@ int CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
 // Name:		ClassifyAABB
 // Description: None
 // ----------------------------------------------------------------
-int CPlane::ClassifyAABB(const CAABB &AABB) const
+CPlane::EClassification CPlane::ClassifyAABB(const CAABB &AABB) const
 {
 	vec3 v[8];
 	AABB.GetCornerPoints(v);
@@ -175,83 +175,83 @@ vec3 CPlane::GetClosestPoint(const vec3 &Point) const
 	return Point - n * Dot(n, Point);
 }
 
-// ----------------------------------------------------------------
-// Name:		RayIntersection
-// Description: None
-// ----------------------------------------------------------------
-bool CPlane::RayIntersection(const CLineSegment &Ray) const
-{
-	return false;
-// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-// 		return false;
-// 
-//     return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		RayIntersection
-// Description: None
-// ----------------------------------------------------------------
-bool CPlane::RayIntersection(const class CLineSegment &Ray, fp32 &rWeight) const
-{
-	return false;
-// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-// 		return false;
-// 
-// 	vec3 Direction = Ray.m_End - Ray.m_Start;	
-// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
-// 
-// 	if (Denominator == 0.0f)
-// 		rWeight = 0;
-// 	else
-// 		rWeight = Numerator / Denominator;
-// 
-//     return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		RayIntersection
-// Description: None
-// ----------------------------------------------------------------
-bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const
-{
-	return false;
-// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-// 		return false;
-// 
-// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-// 	fp32 Denominator = m_Plane.Dot(vec4(Ray.m_Direction, 0));
-// 
-// 	Denominator == 0.0f ? rIntersectionPoint = Ray.m_Start : rIntersectionPoint = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
-// 
-//     return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		RayIntersection
-// Description: None
-// ----------------------------------------------------------------
-bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const
-{
-	return false;
-// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-// 		return false;
-// 
-// 	vec3 Direction = Ray.m_End - Ray.m_Start;
-// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
-// 
-// 	if (Denominator == 0.0f)
-// 	{
-// 		rIntersectionPoint = Ray.m_Start;
-// 		rWeight = 0;
-// 	}
-// 	else
-// 	{
-// 		rWeight = Numerator / Denominator;
-// 		rIntersectionPoint = Ray.m_Start + Direction * rWeight;
-// 	}
-// 
-//     return true;
-}
+//// ----------------------------------------------------------------
+//// Name:		RayIntersection
+//// Description: None
+//// ----------------------------------------------------------------
+//bool CPlane::RayIntersection(const CLineSegment &Ray) const
+//{
+//	return false;
+//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
+//// 		return false;
+//// 
+////     return true;
+//}
+//
+//// ----------------------------------------------------------------
+//// Name:		RayIntersection
+//// Description: None
+//// ----------------------------------------------------------------
+//bool CPlane::RayIntersection(const class CLineSegment &Ray, fp32 &rWeight) const
+//{
+//	return false;
+//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
+//// 		return false;
+//// 
+//// 	vec3 Direction = Ray.m_End - Ray.m_Start;	
+//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
+//// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
+//// 
+//// 	if (Denominator == 0.0f)
+//// 		rWeight = 0;
+//// 	else
+//// 		rWeight = Numerator / Denominator;
+//// 
+////     return true;
+//}
+//
+//// ----------------------------------------------------------------
+//// Name:		RayIntersection
+//// Description: None
+//// ----------------------------------------------------------------
+//bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const
+//{
+//	return false;
+//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
+//// 		return false;
+//// 
+//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
+//// 	fp32 Denominator = m_Plane.Dot(vec4(Ray.m_Direction, 0));
+//// 
+//// 	Denominator == 0.0f ? rIntersectionPoint = Ray.m_Start : rIntersectionPoint = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
+//// 
+////     return true;
+//}
+//
+//// ----------------------------------------------------------------
+//// Name:		RayIntersection
+//// Description: None
+//// ----------------------------------------------------------------
+//bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const
+//{
+//	return false;
+//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
+//// 		return false;
+//// 
+//// 	vec3 Direction = Ray.m_End - Ray.m_Start;
+//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
+//// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
+//// 
+//// 	if (Denominator == 0.0f)
+//// 	{
+//// 		rIntersectionPoint = Ray.m_Start;
+//// 		rWeight = 0;
+//// 	}
+//// 	else
+//// 	{
+//// 		rWeight = Numerator / Denominator;
+//// 		rIntersectionPoint = Ray.m_Start + Direction * rWeight;
+//// 	}
+//// 
+////     return true;
+//}

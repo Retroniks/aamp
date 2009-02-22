@@ -61,7 +61,7 @@ namespace NFramework
 
 		void				Clear();
 
-		void				SetValue(bool Value);
+		void				SetValue(bool bValue);
 		void				SetValue(int32 Value);
 		void				SetValue(fp32 Value);
 		void				SetValue(const vec2 &Value);

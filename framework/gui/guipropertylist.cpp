@@ -36,7 +36,7 @@ namespace NFramework { namespace NPropertyList
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
-			if (m_Selected)
+			if (m_bSelected)
 			{
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
@@ -138,14 +138,14 @@ namespace NFramework { namespace NPropertyList
 
 		void Initialize()
 		{
-			bool Checked = false;
+			bool bChecked = false;
 
-			m_pVariant->GetValue(Checked);
+			m_pVariant->GetValue(bChecked);
 
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
 			m_CheckBox->ChangeSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, bool>(this, &CCheckBoxVariantItem::OnCheckBoxChange));
 			m_CheckBox->FocusChangedSignal.Connect(new TMemberFunctor1<CCheckBoxVariantItem, CFocusEvent>(this, &CCheckBoxVariantItem::OnChildFocusChanged));
-			m_CheckBox->SetChecked(Checked);
+			m_CheckBox->SetChecked(bChecked);
 
 			AddElement(m_CheckBox.StaticCast<CElement>());
 		}
@@ -250,8 +250,8 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
-	m_ListView->SetTiled(false);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
+	m_ListView->SetHorizontalTiling(false);
 	m_ListView->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 

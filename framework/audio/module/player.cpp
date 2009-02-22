@@ -21,7 +21,7 @@ using namespace NAudioKit;
 // ----------------------------------------------------------------
 CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 {
-	m_Playing = false;
+	m_bPlaying = false;
 	m_NumTracks = 0;
 	m_pModule = 0x0;
 	m_pMixer = 0x0;
@@ -110,14 +110,14 @@ void CModulePlayer::ReleaseInternalChannels()
 // Name:		StartPlayback
 // Description: None
 // ----------------------------------------------------------------
-void CModulePlayer::StartPlayback(CModule &rModule, bool Looped)
+void CModulePlayer::StartPlayback(CModule &rModule, bool bLooped)
 {
 	StopPlayback();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 
 	m_pModule = &rModule;
-	m_Looped = Looped;
+	m_bLooped = bLooped;
 
 	if (IsReady())
 	{
@@ -141,7 +141,7 @@ void CModulePlayer::StartPlayback(CModule &rModule, bool Looped)
 			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixer->GetVoice(i), m_pModule->m_InitialPan[i]);
 		}
 
-		m_Playing = true;
+		m_bPlaying = true;
 
 		m_pAudioDevice->SetMusicCallback(this);
 	}
@@ -153,7 +153,7 @@ void CModulePlayer::StartPlayback(CModule &rModule, bool Looped)
 // ----------------------------------------------------------------
 void CModulePlayer::StopPlayback()
 {
-	m_Playing = false;
+	m_bPlaying = false;
 	
 	if (m_pMixer)
 	{
@@ -174,7 +174,7 @@ void CModulePlayer::StopPlayback()
 void CModulePlayer::PausePlayback()
 {
 	if (IsReady())
-		m_Playing = !m_Playing;
+		m_bPlaying = !m_bPlaying;
 }
 
 // ----------------------------------------------------------------
@@ -190,7 +190,7 @@ void CModulePlayer::JumpToNextPattern()
 	{
 		m_CurrentPosition = m_pModule->m_RestartPosition;
 
-		if (!m_Looped)
+		if (!m_bLooped)
 			StopPlayback();
 	}
 
@@ -210,7 +210,7 @@ void CModulePlayer::JumpToNextPattern()
 // ----------------------------------------------------------------
 void CModulePlayer::PlayTick()
 {
-	if (m_Playing)
+	if (m_bPlaying)
 	{
 		if (m_Tick == 0)
 		{
@@ -239,7 +239,7 @@ void CModulePlayer::ProcessRow()
 	if (m_CurrentRow >= m_pModule->m_pPatterns[m_CurrentPattern].m_Length)
 		JumpToNextPattern();
 
-	if (!m_Playing)
+	if (!m_bPlaying)
 		return;
 
 	// Process each channel/track

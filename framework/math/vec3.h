@@ -46,32 +46,37 @@ namespace NFramework
 		friend TVector3 operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
 		// Operations
-		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
-		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
-		T				GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
-		T				GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
+		T GetLength()																		const	{ return (T)Sqrt(x * x + y * y + z * z); }
+		T GetSquareLength()																	const	{ return x * x + y * y + z * z; }
+		T GetDistanceTo(const TVector3 &Other)												const	{ return (*this - Other).GetLength(); }
+		T GetSquareDistanceTo(const TVector3 &Other)										const	{ return (*this - Other).GetSquareLength(); }
 
 		void Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
 			FW_ASSERT(Length > 0.0f);
-			T InvLength = 1 / Length;
 
+			T InvLength = 1 / Length;
 			x *= InvLength;
 			y *= InvLength;
 			z *= InvLength;
 		}
 
-		TVector3 GetNormalized() const
-		{
-			TVector3 Copy(*this);
-			Copy.Normalize();
-			return Copy;
-		}
-
 	public:
 		T x,y,z;
 	};
+}
+
+// ----------------------------------------------------------------
+// Name:		Normalize
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &v)
+{
+	NFramework::TVector3<T> Copy(v);
+	Copy.Normalize();
+	return Copy;
 }
 
 // ----------------------------------------------------------------

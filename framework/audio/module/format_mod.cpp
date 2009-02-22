@@ -143,7 +143,7 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	rStream.ReadBE(LoopLength);
 
     // Assign
-	rSample.m_Valid			= true;
+	rSample.m_bValid			= true;
 	rSample.m_FineTune		= FineTune & 0xF;
 	rSample.m_Volume		= Volume;
 	rSample.m_Pan			= 128;
@@ -154,7 +154,7 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	rSample.m_RelativeNote	= 0;
 
 	if (rSample.m_NumSamples == 0)
-		rSample.m_Valid = false;
+		rSample.m_bValid = false;
 
 	if (rSample.m_LoopEnd > rSample.m_NumSamples)
 		rSample.m_LoopEnd = rSample.m_NumSamples;
@@ -286,7 +286,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		if (!LoadMODSample(rStream, m_pInstruments[i]))
 			return false;
 
-		m_pInstruments[i].m_Valid = m_pInstruments[i].GetSampleRef(0).m_Valid;
+		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
 	}
 
 	m_NumOrders = rStream.ReadBE<uint8>();
@@ -370,7 +370,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
 	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA | CFastTracker2Track::FLAG_NO_PAN_POSITION_RESET;
-	m_Ready = true;
+	m_bReady = true;
 
 	// Module info
 	if (pModuleInfo)

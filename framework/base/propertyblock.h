@@ -27,7 +27,7 @@ namespace NFramework
 		template <typename TValue> bool GetValue(int32 Key, TValue &rValue) const;
 
 	private:
-		bool		m_UserAllocated : 1;
+		bool		m_bUserAllocated : 1;
 		uint8*		m_pData;
 		int32		m_DataSize;
 	};

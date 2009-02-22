@@ -79,11 +79,11 @@ void NFramework::CVariant::Clear()
 // Name:		SetValue
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CVariant::SetValue(bool Value)
+void NFramework::CVariant::SetValue(bool bValue)
 {
 	Clear();
 
-	m_BoolValue = Value;
+	m_BoolValue = bValue;
 	m_Type = T_BOOL;
 }
 
@@ -230,7 +230,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 {
 	Clear();
 
-	bool Success = true;
+	bool bSuccess = true;
 	const char *pStr = String.GetPointer();
 
 	switch (Type)
@@ -249,21 +249,21 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 		case T_VEC2:
 		{
 			float k[2] = { 0.0f, 0.0f };
-			Success = sscanf(pStr, "%f,%f", &k[0], &k[1]) == 2;
+			bSuccess = sscanf(pStr, "%f,%f", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
 			float k[3] = { 0.0f, 0.0f, 0.0f };
-			Success = sscanf(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
+			bSuccess = sscanf(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
 			float k[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-			Success = sscanf(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
+			bSuccess = sscanf(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
@@ -279,7 +279,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 
 	m_Type = Type;
 
-	return Success;
+	return bSuccess;
 }
 
 // ----------------------------------------------------------------

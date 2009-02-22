@@ -56,7 +56,7 @@ namespace NFramework
 				ivec2					GetSize()		const	{ return ivec2(u1-u0, v1-v0); }
 
 			private:
-				bool					m_Valid;
+				bool					m_bValid;
 				ivec2					m_BorderSize;
 
 				int						u0, v0, u1, v1;
@@ -75,15 +75,16 @@ namespace NFramework
 			const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 			const ivec4&				GetSelectionColor()							const	{ return m_SelectionColor; }
-			bool						IsLoaded()									const	{ return m_Loaded; }
+			bool						IsLoaded()									const	{ return m_bLoaded; }
 
 		protected:
-			bool						m_Loaded;
+			bool						m_bLoaded;
 
 			ivec4						m_SelectionColor;
 
 			CBitmapFont					m_Fonts[MAX_FONTS];
-			CTextureSPtr				m_Icons;
+			CTextureSPtr				m_Icons16;
+			CTextureSPtr				m_Icons32;
 			CTextureSPtr				m_Texture;
 			CTextureSPtr				m_BlackTexture;
 			CPropertyContainer			m_Container;

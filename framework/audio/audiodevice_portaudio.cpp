@@ -66,7 +66,7 @@ CAudioDevice::~CAudioDevice()
 // Name:		StartStream
 // Description: None
 // ----------------------------------------------------------------
-	bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
+bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
 	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
 

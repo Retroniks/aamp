@@ -150,7 +150,7 @@ public:
 		// Volume slide
 		else if (e == EFFECT_VOLUME_SLIDE || e == EFFECT_VOLSLIDE_VIBRATO || e == EFFECT_VOLSLIDE_TONE_PORTA)
 		{
-			if (m_Muted)
+			if (m_bMuted)
 				SetVolume(0);
 			else
 				SetVolume(m_Volume + m_VolumeAdd);
@@ -211,7 +211,7 @@ public:
 			SetVolume(m_pSample->m_Volume);
 		}
 
-		m_Muted = false;
+		m_bMuted = false;
 	}
 
 	// ----------------------------------------------------------------
@@ -255,7 +255,7 @@ public:
 			m_TremoloPosition = 0;
 
 		// Period & Sample
-		bool Porta = IsTonePortamento();
+		bool bPorta = IsTonePortamento();
 		int16 Period = 0;
 
 		if (m_pSample)
@@ -263,7 +263,7 @@ public:
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(m_NoteNumber, GetFineTune());
 
-			if (Porta == false)
+			if (bPorta == false)
 			{
 				SetPeriod(Period);
 				ReportChange(CHANGE_RETRIG);
@@ -908,12 +908,12 @@ public:
 	{
 		if (m_TremorTick == 0)
 		{
-			m_Muted = false;
+			m_bMuted = false;
 			ReportChange(CHANGE_VOLUME);
 		}
 		else if (m_TremorTick == m_TremorOn)
 		{
-			m_Muted = true;
+			m_bMuted = true;
 			ReportChange(CHANGE_VOLUME);
 		}
 

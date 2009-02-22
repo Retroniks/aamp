@@ -64,7 +64,7 @@ namespace NFramework
 		class CBinaryTree
 		{
 		public:
-			CBinaryTree() : m_pLeft(0x0), m_pRight(0x0), m_Leaf(false), m_Char(0) { }
+			CBinaryTree() : m_pLeft(0x0), m_pRight(0x0), m_bLeaf(false), m_Char(0) { }
 			~CBinaryTree() { delete m_pLeft; delete m_pRight; }
 
 			void Insert(const char *pStr, int8 Char)
@@ -74,7 +74,7 @@ namespace NFramework
 				if (!First)
 				{
 					m_Char = Char;
-					m_Leaf = true;
+					m_bLeaf = true;
 				}
 				else if (First == '0')
 				{
@@ -96,7 +96,7 @@ namespace NFramework
 			CBinaryTree *m_pRight;
 
 			int8 m_Char;
-			bool m_Leaf;
+			bool m_bLeaf;
 		};
 
 	public:
@@ -387,7 +387,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 		else
 			pNode = pNode->m_pRight;
 
-		if (pNode->m_Leaf)
+		if (pNode->m_bLeaf)
 		{
 			FinalData += pNode->m_Char;
 			pNode = &m_Tree;

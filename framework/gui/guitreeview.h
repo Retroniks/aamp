@@ -43,7 +43,7 @@ namespace NFramework
 			bool				OnMouseDown(const NInputKit::CMouseController &, int Button);
 			void				SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
 
-			bool				IsExpanded()	const	{ return m_Expanded; }
+			bool				IsUnfolded()	const	{ return m_bUnfolded; }
 			const CString&		GetText()		const	{ return m_Text; }
 			ivec2				GetIconOffset()	const;
 			ivec2				GetTextOffset()	const;
@@ -52,7 +52,7 @@ namespace NFramework
 			void				RebuildItemList();
 
 		private:
-			bool				m_Expanded;
+			bool				m_bUnfolded;
 
 			int					m_IconIndex;
 			int					m_Indentation;

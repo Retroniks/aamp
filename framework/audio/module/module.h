@@ -103,7 +103,7 @@ namespace NFramework
 				void					Prepare();
 				bool					AllocateData();
 
-				bool					m_Valid;
+				bool					m_bValid;
 				int8					m_RelativeNote;
 				int32					m_FineTune;			// Value depends on mod type
 				uint8					m_Pan;				// 0 - 255
@@ -135,7 +135,7 @@ namespace NFramework
 				bool					HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & MOD_ENVELOPE_ON; }
 
 			public:
-				bool					m_Valid;
+				bool					m_bValid;
 				uint8					m_SampleTable[96];
 
 				// Envelopes
@@ -177,7 +177,7 @@ namespace NFramework
 			bool						Load(CInputStream &, CModuleInfo * = 0x0);	// Loads any supported format
 
 			// Access 
-			bool						IsReady()											const	{ return m_Ready; }
+			bool						IsReady()											const	{ return m_bReady; }
 			bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
 			int							GetNumTracks()										const	{ return m_NumTracks; }
 			int							GetNumOrders()										const	{ return m_NumOrders; }
@@ -197,7 +197,7 @@ namespace NFramework
 			bool						LoadXM (CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
 
 		private:
-			bool						m_Ready;							// If loaded
+			bool						m_bReady;							// If loaded
 			uint16						m_FormatFlags;						// Format specific flags
 			uint8						m_PlayerEmulation;					// Player emulation
 			uint8						m_InitialSpeed;						// Initial Speed

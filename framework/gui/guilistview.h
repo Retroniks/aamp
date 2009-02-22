@@ -29,7 +29,7 @@ namespace NFramework
 			FW_RTTI_SINGLE_INHERITANCE(CListViewItem, CElement);
 
 		public:
-			CListViewItem() : m_Selected(false), m_TryDragAndDrop(false) { }
+			CListViewItem() : m_bSelected(false), m_bTryDragAndDrop(false) { }
 
 			virtual bool	AcquireSelection();
 			virtual void	ReleaseSelection();
@@ -43,19 +43,20 @@ namespace NFramework
 			void			OnLostFocus();
 
 		protected:
-			bool			m_Selected;
-			bool			m_TryDragAndDrop;
+			bool			m_bSelected;
+			bool			m_bTryDragAndDrop;
 		};
 
 		// String item
 		class CListViewStringItem : public CListViewItem
 		{
 		public:
-			CListViewStringItem(const CString &Text) : m_Text(Text) { }
+			CListViewStringItem(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
 			void Draw();
 
 		private:
+			int m_iIcon;
 			CString m_Text;
 		};
 
@@ -88,11 +89,12 @@ namespace NFramework
 
 			void							Clear();
 			void							AddItem(const CListViewItemSPtr &);
+			void							RemoveItem(const CListViewItemSPtr &);
 			void							RemoveItem(int Index);
 
 			void							SetSize(const ivec2 &);
-			void							SetTiled(bool Tiled)							{ m_Tiled = Tiled; }
 			void							SetTileSize(const ivec2 &);
+			void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 			int								GetNumItems()							const	{ return m_Items.GetSize(); }
 			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
@@ -114,8 +116,8 @@ namespace NFramework
 			ivec2							GetItemPosition(int Index);
 
 		private:
-			bool							m_Tiled;
-			bool							m_ButtonPressed;
+			bool							m_bButtonPressed;
+			bool							m_bHorizontalTiling;
 
 			int								m_NumVerticalItems;
 			int								m_NumHorizontalItems;

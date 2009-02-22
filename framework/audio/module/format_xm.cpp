@@ -249,14 +249,14 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 		rInstrument.m_VibDepth			= rStream.ReadLE<uint8>();
 		rInstrument.m_VibRate			= rStream.ReadLE<uint8>();
 		rInstrument.m_FadeOut			= rStream.ReadLE<uint16>();
-		rInstrument.m_Valid				= true;
+		rInstrument.m_bValid				= true;
 
 		// Valid instrument?
 		for (int i = 0; i < 96; i++)
 		{
 			if (rInstrument.m_SampleTable[i] >= NumSamples)
 			{
-				rInstrument.m_Valid = false;
+				rInstrument.m_bValid = false;
 				break;
 			}
 		}
@@ -329,7 +329,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 
 			if (pXMSamples[j].DataLength > 0)
 			{
-				rSample.m_Valid			= true;
+				rSample.m_bValid			= true;
 				rSample.m_LoopStart		= pXMSamples[j].LoopStart;
 				rSample.m_LoopEnd		= pXMSamples[j].LoopStart + pXMSamples[j].LoopLength;
 				rSample.m_FineTune		= pXMSamples[j].FineTune;
@@ -346,7 +346,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 					rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 			}
 			else
-				rSample.m_Valid = false;
+				rSample.m_bValid = false;
 		}
 
 		// Sample data
@@ -390,7 +390,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 	}
 	else
 	{
-		rInstrument.m_Valid = false;
+		rInstrument.m_bValid = false;
 		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);
 	}
 
@@ -511,7 +511,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = MOD_EMULATION_FT2;
 	m_RestartPosition = RestartPosition;
-	m_Ready = true;
+	m_bReady = true;
 
 	if (Flags & 1)
 		m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_LINEAR;

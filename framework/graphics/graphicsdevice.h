@@ -205,7 +205,7 @@ namespace NFramework
 
 			void		SetShader(int Shader)			{ m_Shader = Shader; }
 
-			bool		IsFullscreen()			const	{ return m_Fullscreen; }
+			bool		IsFullscreen()			const	{ return m_bFullscreen; }
 			uint16		GetWidth()				const	{ return m_Width; } 
 			uint16		GetHeight()				const	{ return m_Height; }
 			uint8		GetColorBufferBits()	const	{ return m_ColorBufferBits; } 
@@ -216,7 +216,7 @@ namespace NFramework
 			int			GetShader()				const	{ return m_Shader; }
 			EVendor		GetVendor()				const	{ return m_Vendor; }
 			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
-			bool		IsAlive()				const	{ return m_Alive; }
+			bool		IsAlive()				const	{ return m_bAlive; }
 
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();
@@ -224,8 +224,8 @@ namespace NFramework
 			TSignal1<CDisplayContext&> ResizeSignal;
 
 		private:
-			bool		m_Alive;
-			bool		m_Fullscreen;
+			bool		m_bAlive;
+			bool		m_bFullscreen;
 			uint16		m_Width;
 			uint16		m_Height;
 			uint8		m_ColorBufferBits;
@@ -237,7 +237,7 @@ namespace NFramework
 		};
 
 		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		CDisplayContext&	GetContext();
+		CDisplayContext& GetContext();
 		void		OnContextResize(int, int);
 		int			OnContextDestroy();
 

@@ -208,11 +208,11 @@ void CFrame::SetActiveTab(int TabIndex)
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		m_TabFrames[i]->ClearFlag(FLAG_VISIBLE);
-		m_Buttons[i]->SetDownFlag(false);
+		m_Buttons[i]->SetDown(false);
 	}
 
 	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE);
-	m_Buttons[TabIndex]->SetDownFlag(true);
+	m_Buttons[TabIndex]->SetDown(true);
 	m_ActiveTab = TabIndex;
 }
 

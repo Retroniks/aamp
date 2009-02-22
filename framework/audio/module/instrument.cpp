@@ -18,7 +18,7 @@ using namespace NAudioKit;
 // ----------------------------------------------------------------
 CModule::CSample::CSample()
 {
-	m_Valid = false;
+	m_bValid = false;
 	m_pData = 0x0;
 	m_NumSamples = 0;
 }
@@ -38,9 +38,9 @@ CModule::CSample::~CSample()
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
 {
-	if (!m_Valid || !m_pData || m_NumSamples == 0)
+	if (!m_bValid || !m_pData || m_NumSamples == 0)
 	{
-		m_Valid = false;
+		m_bValid = false;
 		return;
 	}
 
@@ -96,7 +96,7 @@ bool CModule::CSample::AllocateData()
 // ----------------------------------------------------------------
 CModule::CInstrument::CInstrument()
 {
-	m_Valid				= false;
+	m_bValid				= false;
 	m_VolEnvelopeFlags	= 0;
 	m_PanEnvelopeFlags	= 0;
 	m_VibType			= 0;
@@ -132,7 +132,7 @@ CModule::CInstrument::~CInstrument()
 // ----------------------------------------------------------------
 void CModule::CInstrument::Prepare()
 {
-	if (m_Valid)
+	if (m_bValid)
 	{
 		for (int i = 0; i < m_NumSamples; i++)
 			m_pSamples[i].Prepare();

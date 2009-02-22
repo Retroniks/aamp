@@ -40,6 +40,8 @@ void CTriangle::Rebuild()
 	m_EdgeNormals[0].Normalize();
 	m_EdgeNormals[1].Normalize();
 	m_EdgeNormals[2].Normalize();
+
+	FW_ASSERT_MSG(m_Plane.ClassifyTriangle(*this) == CPlane::CLASSIFY_INFRONT, "Floating point precision issues");
 }
 
 // ----------------------------------------------------------------
@@ -187,13 +189,44 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		return false;
 	}
 
-	int VertexClassification[3];
+	const fp32 Epsilon = 1e-3f;
+	fp32 MaxDist = 0.0f;
+	fp32 MinDist = 0.0f;
+	fp32 aVertexDist[3];
+	SRayIntersection Intersect;
+	CPlane::EClassification aVertexClassification[3];
 
 	for (int i = 0; i < 3; i++)
-		VertexClassification[i] = Plane.ClassifyPoint(m_Vertices[i]);
+	{
+		fp32 Dist = Plane.GetDistance(m_Vertices[i]);
+		CPlane::EClassification Class = Plane.ClassifyPoint(m_Vertices[i]);
 
-	fp32 Weight;
-	vec3 IntersectionPoint;
+		aVertexDist[i] = Dist;
+		aVertexClassification[i] = Class;
+
+		if (Dist > MaxDist)
+			MaxDist = Dist;
+		if (Dist < MinDist)
+			MinDist = Dist;
+	}
+
+	// Fix up for coplanar edges
+	if (MaxDist > -MinDist && MinDist > -Epsilon)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (aVertexClassification[i] == CPlane::CLASSIFY_BEHIND)
+				aVertexClassification[i] = CPlane::CLASSIFY_INFRONT;
+		}
+	}
+	if (MaxDist < -MinDist && MaxDist < Epsilon)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (aVertexClassification[i] == CPlane::CLASSIFY_INFRONT)
+				aVertexClassification[i] = CPlane::CLASSIFY_BEHIND;
+		}
+	}
 
 	// Edges
 	for (int i = 0; i < 3; i++)
@@ -202,13 +235,13 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		int i1 = (i + 1) % 3;
 
 		// Edge In Front
-		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
+		if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT && aVertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
 		{
 			InsertUnique(rPosConvexPoly, m_Vertices[i0]);
 			InsertUnique(rPosConvexPoly, m_Vertices[i1]);
 		}
 		// Edge Behind
-		else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
+		else if (aVertexClassification[i0] == CPlane::CLASSIFY_BEHIND && aVertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
 		{
 			InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 			InsertUnique(rNegConvexPoly, m_Vertices[i1]);
@@ -216,34 +249,38 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		// Edge Cuts
 		else
 		{
-			FW_ASSERT(VertexClassification[i0] != VertexClassification[i1]);
+			FW_ASSERT(aVertexClassification[i0] != aVertexClassification[i1]);
 
-			if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+			if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
 				InsertUnique(rPosConvexPoly, m_Vertices[i0]);
 			else
 				InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 
-			if (Plane.RayIntersection(CLineSegment(m_Vertices[i0], m_Vertices[i1]), IntersectionPoint, Weight))
+			CLineSegment LineSegment(m_Vertices[i0], m_Vertices[i1]);
+
+			if (QueryIntersection(LineSegment, Plane, Intersect))
 			{
+				fp32 Weight = Intersect.m_Distance / LineSegment.GetLength();
+
 				// Avoid creating too narrow polygons
 				if (Weight < 1e-3f)
 				{
-					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						InsertUnique(rNegConvexPoly, IntersectionPoint);
+					if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+						InsertUnique(rNegConvexPoly, Intersect.m_Position);
 					else
-						InsertUnique(rPosConvexPoly, IntersectionPoint);
+						InsertUnique(rPosConvexPoly, Intersect.m_Position);
 				}
 				else if (Weight > 1.0f - 1e-3f)
 				{
-					if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						InsertUnique(rPosConvexPoly, IntersectionPoint);
+					if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+						InsertUnique(rPosConvexPoly, Intersect.m_Position);
 					else
-						InsertUnique(rNegConvexPoly, IntersectionPoint);
+						InsertUnique(rNegConvexPoly, Intersect.m_Position);
 				}
 				else
 				{
-					rPosConvexPoly.PushBack(IntersectionPoint);
-					rNegConvexPoly.PushBack(IntersectionPoint);
+					InsertUnique(rPosConvexPoly, Intersect.m_Position);
+					InsertUnique(rNegConvexPoly, Intersect.m_Position);
 				}
 			}
 			else

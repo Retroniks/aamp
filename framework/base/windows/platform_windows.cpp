@@ -54,7 +54,7 @@ namespace NFramework
 // Name:		Traverse
 // Description: None
 // ----------------------------------------------------------------
-bool NFileUtil::Traverse(const CFilePath &Directory, bool Recursive, CTraverseCallback *pCallback)
+bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsPathOnly())
 		return false;
@@ -75,7 +75,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool Recursive, CTraverseCa
 			{
 				pCallback->OnDirectory(Directory, File.cFileName);
 
-				if (Recursive)
+				if (bRecursive)
 				{
 					CString SubDirectory;
 					SubDirectory += File.cFileName;

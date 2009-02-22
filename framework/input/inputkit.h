@@ -124,7 +124,7 @@ namespace NFramework
 			void			SetButtonEvents(bool b);
 
 		private:
-			bool			m_ButtonEvents;
+			bool			m_bButtonEvents;
 			uint8			m_ButtonFlags[MB_MAX];
 			int16			m_OldX;
 			int16			m_OldY;
@@ -156,9 +156,9 @@ namespace NFramework
 			void			SetKeyRepeatDelay(fp32 t);
 
 		private:
-			bool			m_KeyReapat;
-			bool			m_KeyEvents;
-			bool			m_CharEvents;
+			bool			m_bKeyReapat;
+			bool			m_bKeyEvents;
+			bool			m_bCharEvents;
 
 			// Key repeat
 			fp32			m_TimeLeft;

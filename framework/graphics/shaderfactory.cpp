@@ -71,7 +71,7 @@ bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 
 	if (Equal)
 	{
-		FW_ASSERT(m_Link == Other.m_Link);
+		FW_ASSERT(m_bLink == Other.m_bLink);
 	}
 
 	return Equal;
@@ -150,8 +150,8 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 	}
 
 	// Complie
-	bool CompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
-	FW_ASSERT_MSG(CompileOK, "Shader compilation failed");
+	bool bCompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
+	FW_ASSERT_MSG(bCompileOK, "Shader compilation failed");
 
 	return pDesc->m_pShader;
 }
@@ -288,7 +288,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			return false;
 		}
 
-		if (pDesc->m_Link == false)
+		if (pDesc->m_bLink == false)
 			pDesc->m_pShader->m_hVertexShader = hVertexShader;
 	}
 
@@ -309,12 +309,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			return false;
 		}
 
-		if (pDesc->m_Link == false)
+		if (pDesc->m_bLink == false)
 			pDesc->m_pShader->m_hFragmentShader = hFragmentShader;
 	}
 
 	// Link
-	if (pDesc->m_Link)
+	if (pDesc->m_bLink)
 	{
 		int Status;
 		int LogLength;

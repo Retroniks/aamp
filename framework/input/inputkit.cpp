@@ -46,7 +46,7 @@ NFramework::NInputKit::CMouseController::CMouseController()
 	m_OldY = 0;
 	m_MovementX = 0;
 	m_MovementY = 0;
-	m_ButtonEvents = false;
+	m_bButtonEvents = false;
 
 	MemFill(m_ButtonFlags, 0, sizeof (m_ButtonFlags));
 }
@@ -93,7 +93,7 @@ void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 			{
 				m_ButtonFlags[i] |= FLAG_PRESSED;
 
-				if (m_ButtonEvents)
+				if (m_bButtonEvents)
 					AddEvent(i, -1, FLAG_PRESSED);
 			}
 
@@ -105,7 +105,7 @@ void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 			{
 				m_ButtonFlags[i] |= FLAG_RELEASED;
 
-				if (m_ButtonEvents)
+				if (m_bButtonEvents)
 					AddEvent(i, -1, FLAG_RELEASED);
 			}
 			else
@@ -143,7 +143,7 @@ bool NFramework::NInputKit::CMouseController::IsAnyButtonPressed() const
 void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
-	m_ButtonEvents = b;
+	m_bButtonEvents = b;
 }
 
 ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
@@ -160,9 +160,9 @@ ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
 NFramework::NInputKit::CKeyboardController::CKeyboardController()
 {
 	m_TimeLeft = 0.0f;
-	m_KeyReapat = false;
-	m_KeyEvents = false;
-	m_CharEvents = false;
+	m_bKeyReapat = false;
+	m_bKeyEvents = false;
+	m_bCharEvents = false;
 	m_LastPressedKey = -1;
 	m_LastPressedChar = -1;
 
@@ -177,7 +177,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 	ClearEvents();
 
 	// Handle events
-	if (m_KeyEvents)
+	if (m_bKeyEvents)
 	{
 		for (int i = 0; i < GLFW_KEY_LAST; i++)
 		{
@@ -188,7 +188,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 		}
 	}
 
-	if (m_CharEvents)
+	if (m_bCharEvents)
 	{
 		for (int i = 0; i < 128; i++)
 		{
@@ -200,10 +200,10 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 	}
 
 	// Handle key repeat
-	if (m_KeyReapat && (m_KeyEvents || m_CharEvents))
+	if (m_bKeyReapat && (m_bKeyEvents || m_bCharEvents))
 	{
 		// Check if a key is pressed
-		if (m_KeyEvents)
+		if (m_bKeyEvents)
 		{
 			for (int i = 0; i < GLFW_KEY_LAST; i++)
 			{
@@ -218,7 +218,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 		}
 
 		// Check if a char is pressed
-		if (m_CharEvents)
+		if (m_bCharEvents)
 		{
 			for (int i = 0; i < 128; i++)
 			{
@@ -277,19 +277,19 @@ bool NInputKit::CKeyboardController::IsKeyReleased(int Key) const
 
 void NFramework::NInputKit::CKeyboardController::SetKeyRepeat(bool b)
 {
-	m_KeyReapat = b;
+	m_bKeyReapat = b;
 }
 
 void NFramework::NInputKit::CKeyboardController::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
-	m_KeyEvents = b;
+	m_bKeyEvents = b;
 }
 
 void NFramework::NInputKit::CKeyboardController::SetCharEvents(bool b)
 {
 	m_Events.Clear();
-	m_CharEvents = b;
+	m_bCharEvents = b;
 }
 
 void NFramework::NInputKit::CKeyboardController::SetKeyRepeatRate(fp32 t)

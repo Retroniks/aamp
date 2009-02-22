@@ -79,7 +79,7 @@ namespace NFramework
 		bool			Open(const char *pFilename);
 		bool			Open(const CString &Filename);
 		int				Write(const void *pSrc, int NumBytes);
-		int				Write(const char *pString, bool WriteNullTermination);
+		int				Write(const char *pString, bool bNullTerminate);
 		void			Close();
 
 		bool			IsReady()		const;

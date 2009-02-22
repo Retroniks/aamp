@@ -41,10 +41,10 @@ CElement::~CElement()
 // ----------------------------------------------------------------
 void CElement::SetProperties(const CPropertyContainer &p)
 {
-	bool Anchor;
-	bool Visible;
-	bool Clipping;
-	bool SkipDraw;
+	bool bAnchor;
+	bool bVisible;
+	bool bClipping;
+	bool bSkipDraw;
 	ivec2 Position, Size;
 
 	p.GetValue("Id", m_Id);
@@ -52,25 +52,25 @@ void CElement::SetProperties(const CPropertyContainer &p)
 	p.GetValue("PercentualSize", m_PercentualSize);
 	p.GetValue("PercentualPosition", m_PercentualPosition);
 
-	if (p.GetValue("Visible", Visible))
+	if (p.GetValue("Visible", bVisible))
 	{
-		if (Visible)
+		if (bVisible)
 			SetFlag(FLAG_VISIBLE);
 		else
 			ClearFlag(FLAG_VISIBLE);
 	}
 
-	if (p.GetValue("Clipping", Clipping))
+	if (p.GetValue("Clipping", bClipping))
 	{
-		if (Clipping)
+		if (bClipping)
 			SetFlag(FLAG_CLIPPING);
 		else
 			ClearFlag(FLAG_CLIPPING);
 	}
 
-	if (p.GetValue("SkipDraw", SkipDraw))
+	if (p.GetValue("SkipDraw", bSkipDraw))
 	{
-		if (SkipDraw)
+		if (bSkipDraw)
 			SetFlag(FLAG_SKIP_DRAW);
 		else
 			ClearFlag(FLAG_SKIP_DRAW);
@@ -80,15 +80,15 @@ void CElement::SetProperties(const CPropertyContainer &p)
 		SetPosition(Position);
 	if (p.GetValue("Size", Size))
 		SetSize(Size);
-	if (p.GetValue("AnchorTop", Anchor) && Anchor)
+	if (p.GetValue("AnchorTop", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_TOP);
-	if (p.GetValue("AnchorLeft", Anchor) && Anchor)
+	if (p.GetValue("AnchorLeft", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_LEFT);
-	if (p.GetValue("AnchorRight", Anchor) && Anchor)
+	if (p.GetValue("AnchorRight", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_RIGHT);
-	if (p.GetValue("AnchorBottom", Anchor) && Anchor)
+	if (p.GetValue("AnchorBottom", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_BOTTOM);
-	if (p.GetValue("AnchorAll", Anchor) && Anchor)
+	if (p.GetValue("AnchorAll", bAnchor) && bAnchor)
 	{
 		SetFlag(FLAG_ANCHOR_TOP);
 		SetFlag(FLAG_ANCHOR_LEFT);

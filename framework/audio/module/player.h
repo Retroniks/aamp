@@ -27,7 +27,7 @@ namespace NFramework
 			~CModulePlayer();
 
 			// Play control
-			void			StartPlayback(CModule &, bool Looped);				// Start playing
+			void			StartPlayback(CModule &, bool bLooped);				// Start playing
 			void			StopPlayback();										// Stop playing
 			void			PausePlayback();									// Toggle pause on/off
 			void			JumpToNextPattern();								// Jump to next pattern
@@ -40,7 +40,7 @@ namespace NFramework
 			void			SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
 			bool			IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
-			bool			IsPlaying()											const	{ return m_Playing; }
+			bool			IsPlaying()											const	{ return m_bPlaying; }
 			int				GetBPM()											const	{ return m_BPM; }
 			int				GetCurrentRow()										const	{ return m_CurrentRow; }
 			int				GetCurrentPosition()								const	{ return m_CurrentPosition; }
@@ -60,8 +60,8 @@ namespace NFramework
 			bool			IsLastPattern()										const;
 
 		private:
-			bool			m_Looped : 1;
-			bool			m_Playing : 1;
+			bool			m_bLooped : 1;
+			bool			m_bPlaying : 1;
 
 			// Player variables
 			uint8			m_Speed;					// Song Speed

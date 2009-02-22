@@ -37,7 +37,7 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 // ----------------------------------------------------------------
 int NFramework::NGraphicsKit::OnContextDestroy()
 {
-	g_Context.m_Alive = false;
+	g_Context.m_bAlive = false;
 	return 0;
 }
 
@@ -65,18 +65,18 @@ CDisplayContext& NGraphicsKit::GetContext()
 // ----------------------------------------------------------------
 bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
-	m_Alive = true;
+	m_bAlive = true;
 	m_Width = Width;
 	m_Height = Height;
 	m_ColorBufferBits = ColorBits;
 	m_DepthBufferBits = DepthBits;
 	m_StencilBufferBits = StencilBits;
-	m_Fullscreen = (Flags & FLAG_FULLSCREEN) > 0;
+	m_bFullscreen = (Flags & FLAG_FULLSCREEN) > 0;
 	m_Shader = 0;
 
 	//glfwOpenWindowHint(GLFW_WINDOW_NO_RESIZE, true);
 
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, m_Fullscreen ? GLFW_FULLSCREEN : GLFW_WINDOW))
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, DepthBits, StencilBits, m_bFullscreen ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
 
 	glfwSetWindowTitle(pName);
@@ -150,7 +150,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 // ----------------------------------------------------------------
 bool NGraphicsKit::CDisplayContext::Destroy()
 {
-	m_Alive = false;
+	m_bAlive = false;
 	return true;
 }
 

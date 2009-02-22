@@ -60,6 +60,7 @@ namespace NFramework
 		const CString&	Format(const char *pFormat, ...);
 		bool 			BeginsWith(const CString &String) 									const;
 		bool			IsEmpty()															const;
+		bool			IsNotEmpty()														const;
 		bool			IsValidIndex(int Index)												const;
 
 		int				Find(char Char, int Start = 0)										const;

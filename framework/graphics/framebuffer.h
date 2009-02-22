@@ -65,7 +65,7 @@ namespace NFramework
 		void			BindColorTexture(int iUnit, int iTexture = 0);
 		void			BindDepthTexture(int iUnit);
 
-		bool			IsReady()					const	{ return m_Ready; }
+		bool			IsReady()					const	{ return m_bReady; }
 		bool			HasColorTexture()			const	{ return m_hColorTextures[0] != 0; }
 		bool			HasDepthTexture()			const	{ return m_hDepthTexture != 0; }
 		bool			HasDepthBuffer()			const	{ return m_hDepthBuffer != 0; }
@@ -84,7 +84,7 @@ namespace NFramework
 		int				GetBytesPerPixel(EDepthFormat);
 
 	private:
-		bool			m_Ready;
+		bool			m_bReady;
 
 		int				m_Width;
 		int				m_Height;

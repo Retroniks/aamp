@@ -147,7 +147,7 @@ void NFramework::UnlockMutex(int Mutex)
 NFramework::CMutex::CMutex()
 {
 	m_Mutex = CreateMutex();
-	m_Owner = true;
+	m_bOwner = true;
 }
 
 // ----------------------------------------------------------------
@@ -157,7 +157,7 @@ NFramework::CMutex::CMutex()
 NFramework::CMutex::CMutex(int Mutex)
 {
 	m_Mutex = Mutex;
-	m_Owner = false;
+	m_bOwner = false;
 }
 
 // ----------------------------------------------------------------
@@ -167,7 +167,7 @@ NFramework::CMutex::CMutex(int Mutex)
 NFramework::CMutex::CMutex(const CMutex &Mutex)
 {
 	m_Mutex = Mutex.GetMutexId();
-	m_Owner = false;
+	m_bOwner = false;
 }
 
 // ----------------------------------------------------------------
@@ -176,7 +176,7 @@ NFramework::CMutex::CMutex(const CMutex &Mutex)
 // ----------------------------------------------------------------
 NFramework::CMutex::~CMutex()
 {
-	if (m_Owner)
+	if (m_bOwner)
 		DestroyMutex(m_Mutex);
 }
 

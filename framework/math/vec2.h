@@ -48,12 +48,12 @@ namespace NFramework
 		friend TVector2 operator /(const TVector2 &a, const T &b)									{ return TVector2(a.x / b, a.y / b); }
 
 		// Operations
-		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y); }
-		T				GetSquaredLength()													const	{ return x * x + y * y; }
-		T				GetDistanceTo(const TVector2 &Other)								const	{ return (*this - Other).GetLength(); }
-		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * Dot(Vector); }
-		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
-		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
+		T GetLength()																		const	{ return (T)Sqrt(x * x + y * y); }
+		T GetSquaredLength()																const	{ return x * x + y * y; }
+		T GetDistanceTo(const TVector2 &Other)												const	{ return (*this - Other).GetLength(); }
+		TVector2 UnitProject(const TVector2 &Vector)										const	{ return Vector * Dot(Vector); }
+		TVector2 Project(const TVector2 &Vector)											const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
+		void Reflect(const TVector2 &Normal)														{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
 		template <typename T2>
 		TVector2<T2> CastTo() const { return TVector2<T2>(x, y); }
@@ -67,14 +67,19 @@ namespace NFramework
 			x *= InvLength;
 			y *= InvLength;
 		}
-
-		TVector2 GetNormalized() const
-		{
-			TVector2 Copy(*this);
-			Copy.Normalize();
-			return Copy;
-		}
 	};
+}
+
+// ----------------------------------------------------------------
+// Name:		Normalize
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE NFramework::TVector2<T> Normalize(const NFramework::TVector2<T> &v)
+{
+	NFramework::TVector2<T> Copy(v);
+	Copy.Normalize();
+	return Copy;
 }
 
 // ----------------------------------------------------------------
@@ -92,7 +97,7 @@ FW_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
-TVector2<T> ClampV(const NFramework::TVector2<T> &v, T Min, T Max)
+NFramework::TVector2<T> Clamp(const NFramework::TVector2<T> &v, T Min, T Max)
 {
 	return TVector2<T>(
 		Clamp(v.x, Min, Max),

@@ -77,7 +77,7 @@ namespace NFramework
 			bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
 
 			// Flags
-			bool						m_Muted;
+			bool						m_bMuted;
 
 			CModule*					m_pModule;					// Pointer to module
 			CModulePlayer*				m_pPlayer;					// Pointer to player

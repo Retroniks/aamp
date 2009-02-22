@@ -79,16 +79,16 @@ namespace NFramework
 		void			SetTarget(uint);
 		void			Create();
 		bool			Create(int Width, int Height, EColorFormat Format);
-		bool			Create(CInputStream &, bool GenMipmaps = false);
-		bool			Create(const CImage &Image, bool GenMipmaps = false);
-		bool			Create(const class CString &Filename, bool GenMipmaps = false);
+		bool			Create(CInputStream &, bool bGenMipmaps = false);
+		bool			Create(const CImage &Image, bool bGenMipmaps = false);
+		bool			Create(const class CString &Filename, bool bGenMipmaps = false);
 		void			Destroy();
 
 		void			SetWrap(int);
 		void			SetFilter(ETextureFilter Minification, ETextureFilter Magnification);
 
-		bool			SendImage2D(uint Target, const CImage &Image, bool GenMipmaps = false);
-		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat Format, bool GenMipmaps = false);
+		bool			SendImage2D(uint Target, const CImage &Image, bool bGenMipmaps = false);
+		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat Format, bool bGenMipmaps = false);
 		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat Format);
 
 		void			Bind(int Unit)		const;

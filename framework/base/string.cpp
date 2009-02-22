@@ -255,6 +255,15 @@ bool CString::IsEmpty() const
 }
 
 // ----------------------------------------------------------------
+// Name:		IsNotEmpty
+// Description: None
+// ----------------------------------------------------------------
+bool CString::IsNotEmpty() const
+{
+	return GetLength() > 0;
+}
+
+// ----------------------------------------------------------------
 // Name:		IsValidIndex
 // Description: None
 // ----------------------------------------------------------------
@@ -337,16 +346,16 @@ int CString::Find(const CString &String, int Start) const
 {
 	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
 	{
-		bool Found = true;
+		bool bFound = true;
 
 		for (int j = 0; j < String.GetLength(); j++)
 			if (m_Array[i + j] != String[j])
 			{
-				Found = false;
+				bFound = false;
 				break;
 			}
 
-		if (Found)
+		if (bFound)
 			return i;
 	}
 
@@ -359,14 +368,14 @@ int CString::Find(const CString &String, int Start) const
 // ----------------------------------------------------------------
 bool CString::Replace(const CString &Replace, const CString &With)
 {
-	bool Replaced = false;
+	bool bReplaced = false;
 
 	for (;;)
 	{
 		int Pos = Find(Replace);
 
 		if (Pos == -1)
-			return Replaced;
+			return bReplaced;
 
 		m_Array.PopBack();
 
@@ -378,10 +387,10 @@ bool CString::Replace(const CString &Replace, const CString &With)
 
 		m_Array.PushBack(0);
 
-		Replaced = true;
+		bReplaced = true;
 	}
 
-	return Replaced;
+	return bReplaced;
 }
 
 // ----------------------------------------------------------------

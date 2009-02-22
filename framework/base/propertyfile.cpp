@@ -65,8 +65,8 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 	static CString Line;
 	static int Index = 0;
 
-	bool IgnoreTokens = false;
-	bool Quotation = false;
+	bool bQuotation = false;
+	bool bIgnoreTokens = false;
 
 	rString.Clear();
 
@@ -78,7 +78,7 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 	{
 		// End comment block
 		if (rString.BeginsWith(CommendEnd))
-			IgnoreTokens = false;
+			bIgnoreTokens = false;
 
 		// No spaces
 		while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
@@ -107,21 +107,21 @@ CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rS
 
 		rString.Clear();
 
-		while (Index < Line.GetLength() && (Quotation || (Line[Index] != ' ' && Line[Index] != '\t')))
+		while (Index < Line.GetLength() && (bQuotation || (Line[Index] != ' ' && Line[Index] != '\t')))
 		{
 			char Char = Line[Index++];
 
 			if (Char == '"')
-				Quotation = !Quotation;
+				bQuotation = !bQuotation;
 
 			rString += Char;
 		}
 
 		// Begin comment block
 		if (rString.BeginsWith(CommendStart))
-			IgnoreTokens = true;
+			bIgnoreTokens = true;
 	}
-	while (IgnoreTokens);
+	while (bIgnoreTokens);
 
 	// Identify token type
 	if (rString[0] == '{')

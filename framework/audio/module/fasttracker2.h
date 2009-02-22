@@ -288,7 +288,7 @@ public:
 		m_FadeOutVolume = 0x8000;
 		m_EnvelopeVolume = 64;
 		m_EnvelopePanning = 32;
-		m_KeyOff = false;
+		m_bKeyOff = false;
 	}
 
 	// ----------------------------------------------------------------
@@ -318,10 +318,10 @@ public:
 		m_NoteNumber = m_Note.m_Note;
 
 		// Period & Sample
-		bool Porta = IsTonePortamento();
+		bool bPorta = IsTonePortamento();
 		int16 Period = 0;
 
-		if (Porta == false)
+		if (bPorta == false)
 		{
 			// What sample is used to play this note on this instrument
 			if (!IsValidNote(m_iInstrument, m_NoteNumber))
@@ -348,7 +348,7 @@ public:
 			if (!IsValidNote(m_iInstrument, m_NoteNumber))
 				return Period;
 
-			if (Porta == false)
+			if (bPorta == false)
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
@@ -399,10 +399,10 @@ public:
 			if (GetPlayerTick() > 0)
 			{
 				if (m_pInstrument && !m_pInstrument->HasVolumeEnvelope())
-					m_KeyOff = true;
+					m_bKeyOff = true;
 			}
 			else
-				m_KeyOff = true;
+				m_bKeyOff = true;
 		}
 		else if (m_Note.m_iInstrument != -1)
 			ResetInstrument();
@@ -815,7 +815,7 @@ public:
 		}
 
 		// Volume Fade Out
-		if (m_KeyOff && m_FadeOutVolume && m_pInstrument->m_FadeOut)
+		if (m_bKeyOff && m_FadeOutVolume && m_pInstrument->m_FadeOut)
 		{
 			if (m_FadeOutVolume > m_pInstrument->m_FadeOut)
 				m_FadeOutVolume -= m_pInstrument->m_FadeOut;
@@ -911,7 +911,7 @@ public:
 		m_Changes |= CHANGE_VOLUME;
 
 		// Sustain
-		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -947,7 +947,7 @@ public:
 		m_Changes |= CHANGE_PAN;
 
 		// Sustain
-		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_KeyOff)
+		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
 		{
 			if (rPosition != SustainPoint)
 				rPosition++;
@@ -967,12 +967,12 @@ public:
 	// Name:		InitVolumeSlide
 	// Description: None
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(int Speed, bool RememberLast)
+	void InitVolumeSlide(int Speed, bool bRememberLast)
 	{
 		if (GetPlayerSpeed() == 1)
 			return;
 
-		if (RememberLast)
+		if (bRememberLast)
 		{
 			if (Speed)
 				m_VolumeSlideSpeed = Speed;
@@ -1470,12 +1470,12 @@ public:
 	{
 		if (m_TremorTick == 0)
 		{
-			m_Muted = false;
+			m_bMuted = false;
 			ReportChange(CHANGE_VOLUME);
 		}
 		else if (m_TremorTick == m_TremorOn)
 		{
-			m_Muted = true;
+			m_bMuted = true;
 			ReportChange(CHANGE_VOLUME);
 		}
 
@@ -1546,7 +1546,7 @@ private:
 	uint8	m_TremorOff;
 
 	// Instrument Envelope & Vibrato
-	bool	m_KeyOff;
+	bool	m_bKeyOff;
 	uint8	m_EnvelopeVolume;			// 0 - 64
 	int8	m_EnvelopePanning;			// 0 - 64
 	uint16	m_InstVolEnvelopePosition;	// Table Position
