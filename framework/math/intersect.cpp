@@ -20,12 +20,12 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane
 	const vec4 &p = Plane.GetPlane();
 
 	// If both ends are on the same side, not intersecting
-	if (p.Dot(Line.GetStartPoint()) * p.Dot(Line.GetEndPoint()) > 0)
+	if (Dot(p, vec4(Line.GetStartPoint(), 1.0f)) * Dot(p, vec4(Line.GetEndPoint(), 1.0f)) > 0)
 		return false;
 
 	vec3 Direction = Line.GetEndPoint() - Line.GetStartPoint();
-	fp32 Numerator = -p.Dot(vec4(Line.GetStartPoint(), 1));
-	fp32 Denominator = p.Dot(vec4(Direction, 0));
+	fp32 Numerator = -Dot(p, vec4(Line.GetStartPoint(), 1));
+	fp32 Denominator = Dot(p, vec4(Direction, 0));
 	fp32 t = Numerator / Denominator;
 
 	rIntersect.m_Distance = t;
@@ -43,8 +43,8 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CSphere &Sphe
 	fp32 r = Sphere.GetRadius();
 	vec3 Dist = Line.GetStartPoint() - Sphere.GetPosition();
 
-	float B = Dist.Dot(Line.GetDirection());
-	float C = Dist.Dot(Dist) - r*r;
+	float B = Dot(Dist, Line.GetDirection());
+	float C = Dot(Dist, Dist) - r*r;
 	float D = B*B - C;
 
 	if (D > 0.0f)

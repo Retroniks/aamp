@@ -31,7 +31,7 @@ CPlane::CPlane(const vec3 &Origin, const vec3 &Normal)
 	m_Plane.x = Normal.x;
 	m_Plane.y = Normal.y;
 	m_Plane.z = Normal.z;
-	m_Plane.w = -Normal.Dot(Origin);
+	m_Plane.w = -Dot(Normal, Origin);
 }
 
 // ----------------------------------------------------------------
@@ -45,7 +45,7 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 	m_Plane.x = n.x;
 	m_Plane.y = n.y;
 	m_Plane.z = n.z;
-	m_Plane.w = -n.Dot(v0);
+	m_Plane.w = -Dot(n, v0);
 }
 
 // ----------------------------------------------------------------
@@ -162,7 +162,7 @@ int CPlane::ClassifyAABB(const CAABB &AABB) const
 // ----------------------------------------------------------------
 fp32 CPlane::GetDistance(const vec3 &Point) const
 {
-	return m_Plane.Dot(vec4(Point, 1.0f));
+	return Dot(m_Plane, vec4(Point, 1.0f));
 }
 
 // ----------------------------------------------------------------
@@ -172,7 +172,7 @@ fp32 CPlane::GetDistance(const vec3 &Point) const
 vec3 CPlane::GetClosestPoint(const vec3 &Point) const
 {
 	const vec3& n = GetNormal();
-	return Point - n * n.Dot(Point);
+	return Point - n * Dot(n, Point);
 }
 
 // ----------------------------------------------------------------

@@ -64,13 +64,13 @@ const fp32 FW_PIHALF							= 0.5f * FW_PI;
 //
 // Common functions
 //
-template <typename T1, typename T2> FW_FORCEINLINE T1 Min(const T1& rValue1, const T2& rValue2)
+template <typename T0, typename T1> FW_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
 { return (rValue1 < rValue2 ? rValue1 : rValue2); }
 
-template <typename T1, typename T2> FW_FORCEINLINE T1 Max(const T1& rValue1, const T2& rValue2)
+template <typename T0, typename T1> FW_FORCEINLINE T0 Max(const T0& rValue1, const T1& rValue2)
 { return (rValue1 > rValue2 ? rValue1 : rValue2); }
 
-template <typename T1, typename T2, typename T3> FW_FORCEINLINE T1 Clamp(T1 Value, T2 Min, T3 Max)
+template <typename T0, typename T1, typename T2> FW_FORCEINLINE T0 Clamp(T0 Value, T1 Min, T2 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
 template <typename T> FW_FORCEINLINE T Saturate(T Value)

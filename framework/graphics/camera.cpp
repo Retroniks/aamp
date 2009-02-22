@@ -191,8 +191,8 @@ void CCamera::Update(const NInputKit::CMouseController &Mouse)
 void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
 {
 	vec3 z = m_View;
-	vec3 x = z.Cross(m_Up); x.Normalize();
-	vec3 y = x.Cross(z);
+	vec3 x = Cross(z, m_Up); x.Normalize();
+	vec3 y = Cross(x, z);
 
 	fp32 tanfov = Tan(m_Fov * 0.5f);
 

@@ -34,9 +34,12 @@ void CTriangle::Rebuild()
 {
 	m_Plane = CPlane(m_Vertices[0], m_Vertices[1], m_Vertices[2]);
 
-	m_EdgeNormals[0] = CrossProduct(m_Plane.GetNormal(), m_Vertices[1] - m_Vertices[0]).Normalize();
-	m_EdgeNormals[1] = CrossProduct(m_Plane.GetNormal(), m_Vertices[2] - m_Vertices[1]).Normalize();
-	m_EdgeNormals[2] = CrossProduct(m_Plane.GetNormal(), m_Vertices[0] - m_Vertices[2]).Normalize();
+	m_EdgeNormals[0] = Cross(m_Plane.GetNormal(), m_Vertices[1] - m_Vertices[0]);
+	m_EdgeNormals[1] = Cross(m_Plane.GetNormal(), m_Vertices[2] - m_Vertices[1]);
+	m_EdgeNormals[2] = Cross(m_Plane.GetNormal(), m_Vertices[0] - m_Vertices[2]);
+	m_EdgeNormals[0].Normalize();
+	m_EdgeNormals[1].Normalize();
+	m_EdgeNormals[2].Normalize();
 }
 
 // ----------------------------------------------------------------
@@ -47,17 +50,17 @@ bool CTriangle::OverlapsPoint(const vec3 &Point) const
 {
 	vec3 v = Point - m_Vertices[0];
 
-	if (v.Dot(m_EdgeNormals[0]) < -0.0001f)
+	if (Dot(v, m_EdgeNormals[0]) < -0.0001f)
 		return false;
 
 	v = Point - m_Vertices[1];
 
-	if (v.Dot(m_EdgeNormals[1]) < -0.0001f)
+	if (Dot(v, m_EdgeNormals[1]) < -0.0001f)
 		return false;
 
 	v = Point - m_Vertices[2];
 
-	if (v.Dot(m_EdgeNormals[2]) < -0.0001f)
+	if (Dot(v, m_EdgeNormals[2]) < -0.0001f)
 		return false;
 
 	return true;
@@ -112,7 +115,7 @@ bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) c
 // ----------------------------------------------------------------
 bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
 {
-	fp32 Distance = m_Plane.GetNormal().Dot(Sphere.GetPosition()) + m_Plane.GetDistance();
+	fp32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
 
 	if (Abs(Distance) < Sphere.GetRadius())
 	{

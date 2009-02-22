@@ -222,7 +222,7 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 
 	// 2. Plane Intersection?
 	vec3 Normal = Triangle.GetPlane().GetNormal();
-	fp32 D = -Normal.Dot(v0);  // Plane eq: normal.x + d = 0
+	fp32 D = -Dot(Normal, v0);  // Plane eq: normal.x + d = 0
 
 	vec3 VMin, VMax;
 
@@ -259,10 +259,10 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 		VMax.z = -m_Extent.z;
 	}
 
-	if (Normal.Dot(VMin) + D > 0.0f)
+	if (Dot(Normal, VMin) + D > 0.0f)
 		return false;
 
-	if (Normal.Dot(VMax) + D >= 0.0f)
+	if (Dot(Normal, VMax) + D >= 0.0f)
 		return true;
 
 	return false;

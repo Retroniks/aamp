@@ -4,18 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_VECTOR2
-#define FRAMEWORK_MATH_VECTOR2
+#ifndef FRAMEWORK_MATH_VEC2
+#define FRAMEWORK_MATH_VEC2
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
 
 namespace NFramework
 {
-
-	//
-	// 2D Vector
-	//
+	// 2-component vector
 	template <typename T>
 	class TVector2
 	{
@@ -51,17 +48,17 @@ namespace NFramework
 		friend TVector2 operator /(const TVector2 &a, const T &b)									{ return TVector2(a.x / b, a.y / b); }
 
 		// Operations
-		T				Dot(const TVector2 &a)												const	{ return x * a.x + y * a.y; }
 		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y); }
 		T				GetSquaredLength()													const	{ return x * x + y * y; }
+		T				GetDistanceTo(const TVector2 &Other)								const	{ return (*this - Other).GetLength(); }
 		TVector2		UnitProject(const TVector2 &Vector)									const	{ return Vector * Dot(Vector); }
 		TVector2		Project(const TVector2 &Vector)										const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
 		void			Reflect(const TVector2 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 
-		template <typename TO>
-		TVector2<TO> CastTo() const { return TVector2<TO>(x, y); }
+		template <typename T2>
+		TVector2<T2> CastTo() const { return TVector2<T2>(x, y); }
 
-		const TVector2& Normalize()
+		void Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y);
 			FW_ASSERT(Length > 0.0f);
@@ -69,19 +66,40 @@ namespace NFramework
 
 			x *= InvLength;
 			y *= InvLength;
-
-			return *this;
 		}
 
 		TVector2 GetNormalized() const
 		{
-			return TVector2<T>(*this).Normalize();
+			TVector2 Copy(*this);
+			Copy.Normalize();
+			return Copy;
 		}
 	};
-
 }
 
-// GLSL Compatibility
+// ----------------------------------------------------------------
+// Name:		Dot
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector2<T> &b)
+{
+	return a.x*b.x + a.y*b.y;
+}
+
+// ----------------------------------------------------------------
+// Name:		Clamp
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+TVector2<T> ClampV(const NFramework::TVector2<T> &v, T Min, T Max)
+{
+	return TVector2<T>(
+		Clamp(v.x, Min, Max),
+		Clamp(v.y, Min, Max));
+}
+
+// Type definitions
 typedef NFramework::TVector2<fp32>	vec2;
 typedef NFramework::TVector2<int32>	ivec2;
 typedef NFramework::TVector2<int8>	bvec2;

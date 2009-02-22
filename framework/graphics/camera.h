@@ -17,9 +17,7 @@ namespace NFramework
 		class CMouseController;
 	}
 
-	//
 	// Camera
-	//
 	class CCamera
 	{
 	public:
@@ -45,7 +43,7 @@ namespace NFramework
 		fp32			GetFarClip()									const	{ return m_FarClip; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetAspectRatio()								const	{ return m_AspectRatio; }
-		vec3			GetRightVector()								const	{ return m_View.Cross(m_Up).Normalize(); }
+		vec3			GetRightVector()								const	{ return Cross(m_View, m_Up).Normalize(); }
 		const vec3&		GetViewVector()									const	{ return m_View; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
 		const vec3&		GetPosition()									const	{ return m_Position; }

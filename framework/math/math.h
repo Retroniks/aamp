@@ -27,33 +27,23 @@ namespace NFramework
 	bool	LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1);
 
 	// ----------------------------------------------------------------
-	// Name:		CrossProduct
-	// Description: None
+	// Name:		GetAngle
+	// Description: Return the angle between two 2-dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline TVector3<T> CrossProduct(const TVector3<T> &v1, const TVector3<T> &v2)
+	inline T GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 	{
-		return TVector3<T>(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);
+		return ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ----------------------------------------------------------------
 	// Name:		GetAngle
-	// Description: Return the angle between two 2-Dimensional vectors
+	// Description: Return the angle between two 3-dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
-	inline fp32 GetAngle(const TVector2<T> &u, const TVector2<T> &v)
+	inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 	{
-		return ArcCos(u.Dot(v) / (u.GetLength() * v.GetLength()));
-	}
-
-	// ----------------------------------------------------------------
-	// Name:		GetAngle
-	// Description: Return the angle between two 3-Dimensional vectors
-	// ----------------------------------------------------------------
-	template <typename T>
-	inline fp32 GetAngle(const TVector3<T> &u, const TVector3<T> &v)
-	{
-		return ArcCos(u.Dot(v) / (u.GetLength() * v.GetLength()));
+		return ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ----------------------------------------------------------------

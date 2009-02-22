@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_VECTOR4
-#define FRAMEWORK_MATH_VECTOR4
+#ifndef FRAMEWORK_MATH_VEC4
+#define FRAMEWORK_MATH_VEC4
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
@@ -13,10 +13,7 @@
 
 namespace NFramework
 {
-
-	//
-	// 4D Vector
-	//
+	// 4-component vector
 	template <typename T>
 	class TVector4
 	{
@@ -54,7 +51,6 @@ namespace NFramework
 		friend TVector4 operator / (const TVector4 &a, const T &b)									{ return TVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 		// Operations
-		T				Dot(const TVector4<T> &a)											const	{ return x * a.x + y * a.y + z * a.z + w * a.w; }
 		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }
 		TVector3<T>		GetVec3()															const	{ return TVector3<T>(x, y, z); }
@@ -73,7 +69,7 @@ namespace NFramework
 			return *this;
 		}
 
-		const TVector4& NormalizeVec3()
+		void Normalize3()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
 			FW_ASSERT(Length > 0.0f);
@@ -82,16 +78,16 @@ namespace NFramework
 			x *= InvLength;
 			y *= InvLength;
 			z *= InvLength;
-
-			return *this;
 		}
 
-		TVector4 GetNormalized() const
+		TVector4 GetNormalized3() const
 		{
-			return TVector4<T>(*this).Normalize();
+			TVector4 Copy(*this);
+			Copy.Normalize3();
+			return Copy;
 		}
 
-		const TVector4& HomogenousNormalize()
+		void HomogenousNormalize()
 		{
 			FW_ASSERT(w != 0);
 			T InvW = 1 / w;
@@ -99,19 +95,28 @@ namespace NFramework
 			y *= InvW;
 			z *= InvW;
 			w = 1;
-
-			return *this;
 		}
 
 		TVector4 GetHomogenousNormalized() const
 		{
-			return TVector4<T>(*this).HomogenousNormalize();
+			TVector4 Copy(*this);
+			Copy.HomogenousNormalize();
+			return Copy;
 		}
 	};
-
 }
 
-// GLSL Compatibility
+// ----------------------------------------------------------------
+// Name:		Dot
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE T Dot(const NFramework::TVector4<T> &a, const NFramework::TVector4<T> &b)
+{
+	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+
+// Type definitions
 typedef NFramework::TVector4<fp32>	vec4;
 typedef NFramework::TVector4<int32>	ivec4;
 typedef NFramework::TVector4<int8>	bvec4;

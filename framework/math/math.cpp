@@ -19,15 +19,16 @@ const fp32 EPSILON = 0.000001f;
 // ----------------------------------------------------------------
 vec3 NFramework::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 {
-	vec3 c = CrossProduct(v1 - v0, v2 - v0);
+	vec3 c = Cross(v1 - v0, v2 - v0);
 
 	if (c.x == 0.0f && c.y == 0.0f && c.z == 0.0f)
 	{
-		CLog::Write("WARNING: bad face normal\n");
+		CLog::Write("Error: Zero-length face normal detected\n");
 		return c;
 	}
 
-	return c.Normalize();
+	c.Normalize();
+	return c;
 }
 
 // ----------------------------------------------------------------
@@ -89,14 +90,14 @@ vec3 NFramework::RandomSphereCoords(fp32 Radius)
 // ----------------------------------------------------------------
 vec2 NFramework::ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint)
 {
-    vec2 LineDirection	= LineEndPoint - LineStartPoint;
-	vec2 Vector1		= Point - LineStartPoint;
+    vec2 LineDirection = LineEndPoint - LineStartPoint;
+	vec2 Vector1 = Point - LineStartPoint;
 
     fp32 LineLength = LineDirection.GetLength();
 
 	LineDirection.Normalize();
 
-	fp32 t = LineDirection.Dot(Vector1);
+	fp32 t = Dot(LineDirection, Vector1);
 
     if (t <= 0) 
 		return LineStartPoint;
@@ -120,7 +121,7 @@ vec3 NFramework::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoin
 
 	LineDirection.Normalize();
 
-	fp32 t = LineDirection.Dot(Vector1);
+	fp32 t = Dot(LineDirection, Vector1);
 
     if (t <= 0) 
 		return LineStartPoint;
@@ -137,9 +138,9 @@ vec3 NFramework::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoin
 // ----------------------------------------------------------------
 vec3 NFramework::ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal)
 {
-	vec3 u = Point - PlaneOrigin;
+	vec3 v = Point - PlaneOrigin;
 
-	return PlaneOrigin + u - u.UnitProject(PlaneNormal);
+	return PlaneOrigin + v - ProjectVector(v, PlaneNormal);
 }
 /*
 // ----------------------------------------------------------------
@@ -170,7 +171,7 @@ bool NFramework::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, co
 */
 
 // ----------------------------------------------------------------
-// Name:		PointInsideTriangle
+// Name:		IsPointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool NFramework::IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon)
@@ -181,21 +182,21 @@ bool NFramework::IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2
 	v = p - v0;
 	n = vec2(-(v1 - v0).y, (v1 - v0).x);
 
-	if (v.Dot(n) < Epsilon)
+	if (Dot(v, n) < Epsilon)
 		return false;
 
 	//
 	v = p - v1;
 	n = vec2(-(v2 - v1).y, (v2 - v1).x);
 
-	if (v.Dot(n) < Epsilon)
+	if (Dot(v, n) < Epsilon)
 		return false;
 
 	//
 	v = p - v2;
 	n = vec2(-(v0 - v2).y, (v0 - v2).x);
 
-	if (v.Dot(n) < Epsilon)
+	if (Dot(v, n) < Epsilon)
 		return false;
 
 	return true;
@@ -210,21 +211,21 @@ bool NFramework::IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3
 	vec3 v, EdgeNormal;
 
 	v = p - v0;
-	EdgeNormal = CrossProduct(n, v1 - v0);
+	EdgeNormal = Cross(n, v1 - v0);
 
-	if (v.Dot(EdgeNormal) < Epsilon)
+	if (Dot(v, EdgeNormal) < Epsilon)
 		return false;
 
 	v = p - v1;
-	EdgeNormal = CrossProduct(n, v2 - v1);
+	EdgeNormal = Cross(n, v2 - v1);
 
-	if (v.Dot(EdgeNormal) < Epsilon)
+	if (Dot(v, EdgeNormal) < Epsilon)
 		return false;
 
 	v = p - v2;
-	EdgeNormal = CrossProduct(n, v0 - v2);
+	EdgeNormal = Cross(n, v0 - v2);
 
-	if (v.Dot(EdgeNormal) < Epsilon)
+	if (Dot(v, EdgeNormal) < Epsilon)
 		return false;
 
 	return true;

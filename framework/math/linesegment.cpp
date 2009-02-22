@@ -16,7 +16,8 @@ CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
 {
 	m_End = End;
 	m_Start = Start;
-	m_Direction = (End - Start).Normalize();
+	m_Direction = (End - Start);
+	m_Direction.Normalize();
 }
 
 // ----------------------------------------------------------------
@@ -37,11 +38,11 @@ void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec
 	vec3 d0 = m_End - m_Start;
 	vec3 d1 = Other.m_End - Other.m_Start;
 
-	fp32 a = d0.Dot(d0);
-	fp32 b = d0.Dot(d1);
-	fp32 c = d1.Dot(d1);
-	fp32 d = d0.Dot(m_Start - Other.m_Start);
-	fp32 e = d1.Dot(m_Start - Other.m_Start);
+	fp32 a = Dot(d0, d0);
+	fp32 b = Dot(d0, d1);
+	fp32 c = Dot(d1, d1);
+	fp32 d = Dot(d0, m_Start - Other.m_Start);
+	fp32 e = Dot(d1, m_Start - Other.m_Start);
 
 	fp32 Denomenator = a*c - b*b;
 

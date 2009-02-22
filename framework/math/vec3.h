@@ -4,18 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_MATH_VECTOR3
-#define FRAMEWORK_MATH_VECTOR3
+#ifndef FRAMEWORK_MATH_VEC3
+#define FRAMEWORK_MATH_VEC3
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
 
 namespace NFramework
 {
-
-	//
-	// 3D Vector
-	//
+	// 3-component vector
 	template <typename T>
 	class TVector3
 	{
@@ -49,19 +46,12 @@ namespace NFramework
 		friend TVector3 operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
 		// Operations
-		T				Dot(const TVector3 &a)												const	{ return x * a.x + y * a.y + z * a.z; }
-		TVector3		Cross(const TVector3 &v)											const	{ return TVector3(y*v.z - z*v.y, z*v.x - x*v.z, x*v.y - y*v.x); }
 		T				GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
 		T				GetSquareLength()													const	{ return x * x + y * y + z * z; }
-		T				Sum()																const	{ return x + y + z; }
-		TVector3		UnitProject(const TVector3 &Vector)									const	{ return Vector * Dot(Vector); }
-		TVector3		Project(const TVector3 &Vector)										const	{ return Vector * Dot(Vector) / Vector.GetSquaredLength(); }
-		void			ProjectOnPlane(const TVector3 &Normal)										{ *this = *this - Dot(Normal) * Normal; }
-		void			Reflect(const TVector3 &Normal)												{ *this = *this - 2.0f * Normal * Dot(Normal); }
 		T				GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
 		T				GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
 
-		const TVector3& Normalize()
+		void Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y + z * z);
 			FW_ASSERT(Length > 0.0f);
@@ -70,29 +60,93 @@ namespace NFramework
 			x *= InvLength;
 			y *= InvLength;
 			z *= InvLength;
-
-			return *this;
 		}
 
 		TVector3 GetNormalized() const
 		{
-			return TVector3(*this).Normalize();
-		}
-
-		TVector3 GetClamped(T a, T b) const
-		{
-			return TVector3(Clamp(x, a, b), Clamp(y, a, b), Clamp(z, a, b));
+			TVector3 Copy(*this);
+			Copy.Normalize();
+			return Copy;
 		}
 
 	public:
 		T x,y,z;
 	};
-
 }
 
-// GLSL Compatibility
+// ----------------------------------------------------------------
+// Name:		Dot
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE T Dot(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
+{
+	return a.x*b.x + a.y*b.y + a.z*b.z;
+}
+
+// ----------------------------------------------------------------
+// Name:		Cross
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+FW_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
+{
+	return NFramework::TVector3<T>(a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x);
+}
+
+//	template <typename T>
+//	TVector3<T> ProjectVector(const TVector3<T> &a, const TVector3<T> &b)
+//	{
+//		T k = Dot(a, b) / b.GetSquareLength();
+//		return b * k;
+//	}
+
+// ----------------------------------------------------------------
+// Name:		ProjectVector
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+NFramework::TVector3<T> ProjectVector(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
+{
+	FW_ASSERT_MSG(Abs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
+	return a * Dot(a, b);
+}
+
+// ----------------------------------------------------------------
+// Name:		ProjectPlane
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+void ProjectPlane(const NFramework::TVector3<T> &v, const NFramework::TVector3<T> &n)
+{
+	return v - n * Dot(v, n);
+}
+
+// ----------------------------------------------------------------
+// Name:		Reflect
+// Description: None
+// ----------------------------------------------------------------
+template <typename T>
+void Reflect(const NFramework::TVector3<T> &v, const NFramework::TVector3<T> &n)
+{
+	return v - 2.0f * n * Dot(v, n);
+}
+
+// ----------------------------------------------------------------
+// Name:		Clamp
+// Description: None
+// ----------------------------------------------------------------
+template <typename T0, typename T1, typename T2>
+NFramework::TVector3<T0> Clamp(const NFramework::TVector3<T0> &v, T1 Min, T2 Max)
+{
+	return NFramework::TVector3<T0>(
+		Clamp(v.x, Min, Max),
+		Clamp(v.y, Min, Max),
+		Clamp(v.z, Min, Max));
+}
+
+// Type definitions
 typedef NFramework::TVector3<fp32>	vec3;
-typedef NFramework::TVector3<fp64>	dvec3;
 typedef NFramework::TVector3<int32>	ivec3;
 typedef NFramework::TVector3<int8>	bvec3;
 typedef NFramework::TVector3<uint8>	ubvec3;

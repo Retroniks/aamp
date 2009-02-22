@@ -394,8 +394,8 @@ mat4 mat4::GetOrthogonalInverse() const
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
 {
 	vec3 z = View;
-	vec3 x = z.Cross(Up); x.Normalize();
-	vec3 y = x.Cross(z);
+	vec3 x = Cross(z, Up); x.Normalize();
+	vec3 y = Cross(x, z);
 
 	LoadIdentity();
 	SetRow(0, x);
