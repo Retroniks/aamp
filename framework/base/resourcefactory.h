@@ -100,7 +100,7 @@ namespace NFramework
 			}
 		}
 
-		return TSharedPtr<TRESOURCE>();
+		return TRESOURCE::GetDummyResource();
 	}
 
 	// ----------------------------------------------------------------

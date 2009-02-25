@@ -165,7 +165,7 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 // Name:		Split
 // Description: None
 // ----------------------------------------------------------------
-bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const
+void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const
 {
 	int Classification = Plane.ClassifyTriangle(*this);
 
@@ -174,22 +174,17 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		rPosConvexPoly.PushBack(m_Vertices[0]);
 		rPosConvexPoly.PushBack(m_Vertices[1]);
 		rPosConvexPoly.PushBack(m_Vertices[2]);
-		return false;
 	}
 	else if (Classification == CPlane::CLASSIFY_BEHIND)
 	{
 		rNegConvexPoly.PushBack(m_Vertices[0]);
 		rNegConvexPoly.PushBack(m_Vertices[1]);
 		rNegConvexPoly.PushBack(m_Vertices[2]);
-		return false;
 	}
 	else if (Classification != CPlane::CLASSIFY_CUTS)
-	{
-		FW_ASSERT(false);
-		return false;
-	}
+		return;
 
-	const fp32 Epsilon = 1e-3f;
+	const fp32 Epsilon = 1e-5f;
 	fp32 MaxDist = 0.0f;
 	fp32 MinDist = 0.0f;
 	fp32 aVertexDist[3];
@@ -211,22 +206,22 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 	}
 
 	// Fix up for coplanar edges
-	if (MaxDist > -MinDist && MinDist > -Epsilon)
-	{
-		for (int i = 0; i < 3; i++)
-		{
-			if (aVertexClassification[i] == CPlane::CLASSIFY_BEHIND)
-				aVertexClassification[i] = CPlane::CLASSIFY_INFRONT;
-		}
-	}
-	if (MaxDist < -MinDist && MaxDist < Epsilon)
-	{
-		for (int i = 0; i < 3; i++)
-		{
-			if (aVertexClassification[i] == CPlane::CLASSIFY_INFRONT)
-				aVertexClassification[i] = CPlane::CLASSIFY_BEHIND;
-		}
-	}
+	//if (MaxDist > -MinDist && MinDist > -Epsilon)
+	//{
+	//	for (int i = 0; i < 3; i++)
+	//	{
+	//		if (aVertexClassification[i] == CPlane::CLASSIFY_BEHIND)
+	//			aVertexClassification[i] = CPlane::CLASSIFY_INFRONT;
+	//	}
+	//}
+	//if (MaxDist < -MinDist && MaxDist < Epsilon)
+	//{
+	//	for (int i = 0; i < 3; i++)
+	//	{
+	//		if (aVertexClassification[i] == CPlane::CLASSIFY_INFRONT)
+	//			aVertexClassification[i] = CPlane::CLASSIFY_BEHIND;
+	//	}
+	//}
 
 	// Edges
 	for (int i = 0; i < 3; i++)
@@ -262,22 +257,22 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 			{
 				fp32 Weight = Intersect.m_Distance / LineSegment.GetLength();
 
-				// Avoid creating too narrow polygons
-				if (Weight < 1e-3f)
-				{
-					if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						InsertUnique(rNegConvexPoly, Intersect.m_Position);
-					else
-						InsertUnique(rPosConvexPoly, Intersect.m_Position);
-				}
-				else if (Weight > 1.0f - 1e-3f)
-				{
-					if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
-						InsertUnique(rPosConvexPoly, Intersect.m_Position);
-					else
-						InsertUnique(rNegConvexPoly, Intersect.m_Position);
-				}
-				else
+				//// Avoid creating too narrow polygons
+				//if (Weight < 1e-3f)
+				//{
+				//	if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);
+				//	else
+				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
+				//}
+				//else if (Weight > 1.0f - 1e-3f)
+				//{
+				//	if (aVertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
+				//	else
+				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);
+				//}
+				//else
 				{
 					InsertUnique(rPosConvexPoly, Intersect.m_Position);
 					InsertUnique(rNegConvexPoly, Intersect.m_Position);
@@ -287,8 +282,6 @@ bool CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				FW_BREAKPOINT();
 		}
 	}
-
-	return true;
 }
 
 // ----------------------------------------------------------------

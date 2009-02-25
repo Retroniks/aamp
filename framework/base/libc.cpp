@@ -258,3 +258,12 @@ void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 {
 	memcpy(pDest, pSrc, Size);
 }
+
+// ----------------------------------------------------------------
+// Name:		IsNumeric
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::IsNumeric(char Char)
+{
+	return Char >= '0' && Char <= '9';
+}

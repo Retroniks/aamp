@@ -20,13 +20,14 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane
 	const vec4 &p = Plane.GetPlaneEq();
 
 	// If both ends are on the same side, not intersecting
-	if (Dot(p, vec4(Line.GetStartPoint(), 1.0f)) * Dot(p, vec4(Line.GetEndPoint(), 1.0f)) > 0)
+	fp32 a = Dot(p, vec4(Line.GetStartPoint(), 1.0f)) * Dot(p, vec4(Line.GetEndPoint(), 1.0f));
+	if (a > 1e-3f)
 		return false;
 
 	vec3 Direction = Line.GetEndPoint() - Line.GetStartPoint();
 	fp32 Numerator = -Dot(p, vec4(Line.GetStartPoint(), 1));
 	fp32 Denominator = Dot(p, vec4(Direction, 0));
-	fp32 t = Numerator / Denominator;
+	fp32 t = Saturate(Numerator / Denominator);
 
 	rIntersect.m_Distance = t;
 	rIntersect.m_Position = Line.GetStartPoint() + t * Direction;

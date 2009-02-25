@@ -40,6 +40,8 @@ namespace NFramework
 
 	void	MemFill(void *pDest, uint8 Pattern, int Size);
 	void	MemCopy(void *pDest, const void *pSrc, int Size);
+
+	bool	IsNumeric(char Char);
 }
 
 #endif

@@ -16,11 +16,13 @@
 #endif
 
 // Assert
+#define FW_VERIFY(s)				if(!(s)) FW_BREAKPOINT();
+
 #ifdef FW_ASSERTS
 	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line);
 
-	#define FW_ASSERT(s) if((s) == false) { AssertMessage(#s, "No message", __FILE__, __LINE__); FW_BREAKPOINT() }
-	#define FW_ASSERT_MSG(s, m) if((s) == false) { AssertMessage(#s, m, __FILE__, __LINE__); FW_BREAKPOINT() }
+	#define FW_ASSERT(s)			if(!(s)) { AssertMessage(#s, "No message", __FILE__, __LINE__); FW_BREAKPOINT() }
+	#define FW_ASSERT_MSG(s, m)		if(!(s)) { AssertMessage(#s, m, __FILE__, __LINE__); FW_BREAKPOINT() }
 #else
 	#define FW_ASSERT(s)
 	#define FW_ASSERT_MSG(s, m)

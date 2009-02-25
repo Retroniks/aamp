@@ -45,7 +45,7 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 	m_Plane.x = n.x;
 	m_Plane.y = n.y;
 	m_Plane.z = n.z;
-	m_Plane.w = -Dot(n, v0) + 1e-4f;
+	m_Plane.w = -Dot(n, v0);
 }
 
 // ----------------------------------------------------------------
@@ -65,7 +65,7 @@ CPlane::EClassification CPlane::ClassifyPoint(const vec3 &Point) const
 {
 	fp32 Distance = GetDistance(Point);
 
-	if (Distance >= 0.0f)
+	if (Distance >= 0/*-1e-4f*/)
 		return CLASSIFY_INFRONT;
 	else
 		return CLASSIFY_BEHIND;
