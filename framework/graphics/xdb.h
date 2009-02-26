@@ -22,7 +22,6 @@ namespace NFramework
 
 	struct SXDBOperation
 	{
-		uint32	m_Id : 24;
 		uint8	m_Operation;
 		uint32	m_Params[4];
 	};
@@ -40,7 +39,6 @@ namespace NFramework
 
 		bool	m_bEnabled;
 		int32	m_NumDrawCalls;
-		int32	m_
 
 		TPodArray<SGXDOperation> m_Operations;
 	};
@@ -50,3 +48,4 @@ namespace NFramework
 
 #endif
 #endif
+

@@ -35,7 +35,7 @@ namespace NFramework
 		SScopeInfo() : m_pName(0x0) { }
 
 		const char*				m_pName;			// Name of scope
-		fp64					m_TimeMSec;			// Total execution time
+		fp64					m_TimeSec;			// Total execution time
 		int32					m_TimesExecuted;	// Number of times executed
 	};
 

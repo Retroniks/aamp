@@ -6,6 +6,7 @@
 
 #include <framework/base/system.h>
 #include "linesegment.h"
+#include "intersect.h"
 #include "triangle.h"
 #include "sphere.h"
 #include "math.h"

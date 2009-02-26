@@ -136,11 +136,11 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 		if (rScopeInfo.m_pName == 0x0)
 		{
 			rScopeInfo.m_pName = pScope->m_pName;
-			rScopeInfo.m_TimeMSec = 0.0f;
+			rScopeInfo.m_TimeSec = 0.0f;
 			rScopeInfo.m_TimesExecuted = 0;
 		}
 
-		rScopeInfo.m_TimeMSec += pScope->m_TimeSec;
+		rScopeInfo.m_TimeSec += pScope->m_TimeSec;
 		rScopeInfo.m_TimesExecuted++;
 	}
 
@@ -172,7 +172,7 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 
 		for (int i = 0; i < SortedArray.GetSize(); i++)
 		{
-			if (It->m_TimeMSec > SortedArray[i]->m_TimeMSec)
+			if (It->m_TimeSec > SortedArray[i]->m_TimeSec)
 			{
 				InsertionIndex = i;
 				break;

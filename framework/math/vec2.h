@@ -99,7 +99,7 @@ FW_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector
 template <typename T>
 NFramework::TVector2<T> Clamp(const NFramework::TVector2<T> &v, T Min, T Max)
 {
-	return TVector2<T>(
+	return NFramework::TVector2<T>(
 		Clamp(v.x, Min, Max),
 		Clamp(v.y, Min, Max));
 }
