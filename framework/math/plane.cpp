@@ -19,7 +19,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CPlane::CPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 {
-	m_Plane = vec4(a, b, c, d) / vec3(a, b, c).GetLength();
+	m_PlaneCoeff = vec4(a, b, c, d) / vec3(a, b, c).GetLength();
 }
 
 // ----------------------------------------------------------------
@@ -28,10 +28,10 @@ CPlane::CPlane(fp32 a, fp32 b, fp32 c, fp32 d)
 // ----------------------------------------------------------------
 CPlane::CPlane(const vec3 &Origin, const vec3 &Normal)
 {
-	m_Plane.x = Normal.x;
-	m_Plane.y = Normal.y;
-	m_Plane.z = Normal.z;
-	m_Plane.w = -Dot(Normal, Origin);
+	m_PlaneCoeff.x = Normal.x;
+	m_PlaneCoeff.y = Normal.y;
+	m_PlaneCoeff.z = Normal.z;
+	m_PlaneCoeff.w = -Dot(Normal, Origin);
 }
 
 // ----------------------------------------------------------------
@@ -42,10 +42,10 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 {
 	vec3 n = ComputeFaceNormal(v0, v1, v2);
 
-	m_Plane.x = n.x;
-	m_Plane.y = n.y;
-	m_Plane.z = n.z;
-	m_Plane.w = -Dot(n, v0);
+	m_PlaneCoeff.x = n.x;
+	m_PlaneCoeff.y = n.y;
+	m_PlaneCoeff.z = n.z;
+	m_PlaneCoeff.w = -Dot(n, v0);
 }
 
 // ----------------------------------------------------------------
@@ -54,84 +54,84 @@ CPlane::CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 // ----------------------------------------------------------------
 void CPlane::Flip()
 {
-	m_Plane = -m_Plane;
+	m_PlaneCoeff = -m_PlaneCoeff;
 }
 
 // ----------------------------------------------------------------
-// Name:		ClassifyPoint
+// Name:		Classify
 // Description: None
 // ----------------------------------------------------------------
-CPlane::EClassification CPlane::ClassifyPoint(const vec3 &Point) const
+CPlane::EClass CPlane::Classify(const vec3 &Point) const
 {
 	fp32 Distance = GetDistance(Point);
 
-	if (Distance >= 0/*-1e-4f*/)
-		return CLASSIFY_INFRONT;
+	if (Distance >= 0)
+		return CLASS_INFRONT;
 	else
-		return CLASSIFY_BEHIND;
+		return CLASS_BEHIND;
 }
 
 // ----------------------------------------------------------------
-// Name:		ClassifyTriangle
+// Name:		Classify
 // Description: None
 // ----------------------------------------------------------------
-CPlane::EClassification CPlane::ClassifyTriangle(const CTriangle &Triangle) const
+CPlane::EClass CPlane::Classify(const CTriangle &Triangle) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
 	for (int i = 0; i < 3; i++)
 	{
-		int Class = ClassifyPoint(Triangle.GetVertex(i));
+		EClass Class = Classify(Triangle.GetVertex(i));
 
-		if (Class == CLASSIFY_INFRONT)
+		if (Class == CLASS_INFRONT)
 			NumPositive++;
-		else if (Class == CLASSIFY_BEHIND)
+		else if (Class == CLASS_BEHIND)
 			NumNegative++;
 	}
 
 	if (NumPositive > 0 && NumNegative == 0)
-		return CLASSIFY_INFRONT;
+		return CLASS_INFRONT;
 	else if (NumPositive == 0 && NumNegative > 0)
-		return CLASSIFY_BEHIND;
+		return CLASS_BEHIND;
 	else if (NumPositive == 0 && NumNegative == 0)
-		return CLASSIFY_INFRONT;
+		return CLASS_INFRONT;
 	else
-		return CLASSIFY_CUTS;
+		return CLASS_CUTS;
 }
 
 // ----------------------------------------------------------------
-// Name:		ClassifyConvexPolygon
+// Name:		Classify
 // Description: None
 // ----------------------------------------------------------------
-CPlane::EClassification CPlane::ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const
+CPlane::EClass CPlane::Classify(const class CConvexPolygon &Polygon) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
 	for (int i = 0; i < Polygon.m_Vertices.GetSize(); i++)
 	{
-		int Class = ClassifyPoint(Polygon.m_Vertices[i]);
+		int Class = Classify(Polygon.m_Vertices[i]);
 
-		if (Class == CLASSIFY_INFRONT)
+		if (Class == CLASS_INFRONT)
 			NumPositive++;
-		else if (Class == CLASSIFY_BEHIND)
+		else if (Class == CLASS_BEHIND)
 			NumNegative++;
 	}
 
 	if (NumPositive > 0 && NumNegative == 0)
-		return CLASSIFY_INFRONT;
+		return CLASS_INFRONT;
 	else if (NumPositive == 0 && NumNegative > 0)
-		return CLASSIFY_BEHIND;
+		return CLASS_BEHIND;
 	else if (NumPositive == 0 && NumNegative == 0)
-		return CLASSIFY_INFRONT;
+		return CLASS_INFRONT;
 	else
-		return CLASSIFY_CUTS;
+		return CLASS_CUTS;
 }
 
 // ----------------------------------------------------------------
-// Name:		ClassifyAABB
+// Name:		Classify
 // Description: None
 // ----------------------------------------------------------------
-CPlane::EClassification CPlane::ClassifyAABB(const CAABB &AABB) const
+CPlane::EClass CPlane::Classify(const CAABB &AABB) const
 {
 	vec3 v[8];
 	AABB.GetCornerPoints(v);
@@ -140,20 +140,20 @@ CPlane::EClassification CPlane::ClassifyAABB(const CAABB &AABB) const
 
 	for (int i = 0; i < 8; i++)
 	{
-		int Class = ClassifyPoint(v[i]);
+		int Class = Classify(v[i]);
 
-		if (Class == CLASSIFY_INFRONT)
+		if (Class == CLASS_INFRONT)
 			NumPositive++;
-		else if (Class == CLASSIFY_BEHIND)
+		else
 			NumNegative++;
 	}
 
 	if (NumPositive > 0 && NumNegative == 0)
-		return CLASSIFY_INFRONT;
+		return CLASS_INFRONT;
 	else if (NumPositive == 0 && NumNegative > 0)
-		return CLASSIFY_BEHIND;
+		return CLASS_BEHIND;
 	else
-		return CLASSIFY_CUTS;
+		return CLASS_CUTS;
 }
 
 // ----------------------------------------------------------------
@@ -162,7 +162,7 @@ CPlane::EClassification CPlane::ClassifyAABB(const CAABB &AABB) const
 // ----------------------------------------------------------------
 fp32 CPlane::GetDistance(const vec3 &Point) const
 {
-	return Dot(m_Plane, vec4(Point, 1.0f));
+	return Dot(m_PlaneCoeff, vec4(Point));
 }
 
 // ----------------------------------------------------------------

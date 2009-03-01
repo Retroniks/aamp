@@ -16,37 +16,36 @@ namespace NFramework
 	class CPlane
 	{
 	public:
-		enum EClassification
+		enum EClass
 		{
-			CLASSIFY_INFRONT,
-			CLASSIFY_BEHIND,
-			CLASSIFY_INSIDE,
-			CLASSIFY_OUTSIDE,
-			CLASSIFY_CUTS
+			CLASS_INFRONT,
+			CLASS_BEHIND,
+			CLASS_INSIDE,
+			CLASS_OUTSIDE,
+			CLASS_CUTS
 		};
 
 		CPlane() { }
-		CPlane(const vec4 &Plane) : m_Plane(Plane) { }
+		CPlane(const vec4 &Plane) : m_PlaneCoeff(Plane) { }
 		CPlane(fp32 a, fp32 b, fp32 c, fp32 d);
 		CPlane(const vec3 &Origin, const vec3 &Normal);
 		CPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 
-		void		Flip();
+		EClass 			Classify(const vec3 &Point) const;
+		EClass 			Classify(const class CTriangle &Triangle) const;
+		EClass 			Classify(const class CConvexPolygon &Polygon) const;
+		EClass 			Classify(const class CAABB &AABB) const;
 
-		EClassification ClassifyPoint(const vec3 &Point) const;
-		EClassification ClassifyTriangle(const class CTriangle &Triangle) const;
-		EClassification ClassifyConvexPolygon(const class CConvexPolygon &Polygon) const;
-		EClassification ClassifyAABB(const class CAABB &AABB) const;
+		void			Flip();
 
-		fp32		GetDistance(const vec3 &Point) const;
-		vec3		GetClosestPoint(const vec3 &Point) const;
+		fp32			GetDistance(const vec3 &Point)		const;
+		vec3			GetClosestPoint(const vec3 &Point)	const;
+		vec3			GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
+		fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
+		const vec4&		GetPlaneCoeff()						const	{ return m_PlaneCoeff; }
 
-		const vec4& GetPlaneEq()		const	{ return m_Plane; }
-		vec3		GetNormal()		const	{ return m_Plane.GetVec3(); }
-		fp32		GetDistance()	const	{ return m_Plane.w; }
-
-	private:
-		vec4		m_Plane;
+	public:
+		vec4			m_PlaneCoeff;
 	};
 
 }

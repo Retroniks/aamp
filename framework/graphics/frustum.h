@@ -17,37 +17,30 @@ namespace NFramework
 	// View frustum
 	class CFrustum
 	{
-	public:
 		enum
 		{
-			PLANE_RIGHT,
-			PLANE_LEFT,
-			PLANE_BOTTOM,
-			PLANE_TOP,
-			PLANE_FAR,
-			PLANE_NEAR,
-
-			IGNORE_NEAR_PLANE	= 1,
-			IGNORE_FAR_PLANE	= 2
+			MAX_PLANES = 10
 		};
 
+	public:
 		CFrustum();
+		~CFrustum() {}
 
-		void Extract(const mat4 &MVP);
-		void ExtractFromOpenGL();
-
-		void SetIgnoreFlags(int Flags)						{ m_IgnoreFlags = Flags; }
-		void SetPlane(int iPlane, const CPlane &Plane)		{ m_Planes[iPlane] = Plane; }
+		void Extract(const mat4 &MVP, bool bFar = true, bool bNear = true);
+		void AddPlane(const CPlane &Plane);
+		void ClearPlanes();
 
 		bool OverlapsPoint(const vec3 &Point) const;
+		bool OverlapsPointSet(const vec3 *pPoints, int NumPoints) const;
 		bool OverlapsSphere(const vec3 &Center, fp32 Radius) const;
 		bool OverlapsAABB(const class CAABB &AABB) const;
 
-	private:
-		bool IgnorePlane(int i) const;
+		int GetNumPlanes()				const { return m_NumPlanes; }
+		const CPlane& GetPlane(int i)	const { return m_Planes[i]; }
 
-		uint8 m_IgnoreFlags;
-		CPlane m_Planes[6];
+	private:
+		uint8 m_NumPlanes;
+		CPlane m_Planes[MAX_PLANES];
 	};
 }
 

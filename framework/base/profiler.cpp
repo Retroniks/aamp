@@ -173,6 +173,7 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 		for (int i = 0; i < SortedArray.GetSize(); i++)
 		{
 			if (It->m_TimeSec > SortedArray[i]->m_TimeSec)
+			//if (It->m_TimesExecuted > SortedArray[i]->m_TimesExecuted)
 			{
 				InsertionIndex = i;
 				break;

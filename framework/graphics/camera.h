@@ -9,6 +9,7 @@
 
 #include <framework/math/mat4.h>
 #include <framework/math/vec3.h>
+#include "frustum.h"
 
 namespace NFramework
 {
@@ -24,7 +25,8 @@ namespace NFramework
 		CCamera();
 		virtual ~CCamera();
 
-		virtual void	Update(const NInputKit::CMouseController &Mouse);
+		void			Update(const NInputKit::CMouseController &Mouse);
+		void			UpdateFrustum();
 
 		void			ApplyTransform() const;
 		void			ApplyProjection() const;
@@ -49,6 +51,7 @@ namespace NFramework
 		const vec3&		GetPosition()									const	{ return m_Position; }
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
+		const CFrustum&	GetFrustum()									const	{ return m_Frustum; }
 
 	private:
 		void			UpdateViewMatrix();
@@ -71,6 +74,9 @@ namespace NFramework
 		mat4			m_ViewMatrix;
 		mat4			m_ViewMatrixInverse;
 		mat4			m_ProjectionMatrix;
+
+		// Frustum
+		CFrustum		m_Frustum;
 	};
 
 }

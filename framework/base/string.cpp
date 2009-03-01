@@ -278,13 +278,13 @@ bool NFramework::CString::IsValidIndex(int Index) const
 // ----------------------------------------------------------------
 const CString& CString::Format(const char *pFormat,...)
 {
-	char aBuffer[1024];
+	char pBuffer[1024];
 
 	Clear();
-	StringFormatPtr(aBuffer, 1024, &pFormat);
+	StringFormatPtr(pBuffer, 1024, &pFormat);
 
 	m_Array.PopBack();
-	m_Array.Concat(aBuffer, StringLength(aBuffer));
+	m_Array.Concat(pBuffer, StringLength(pBuffer));
 	m_Array.PushBack(0);
 
 	return *this;

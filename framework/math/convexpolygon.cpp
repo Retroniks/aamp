@@ -47,12 +47,12 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 
 	//int Classification = Plane.ClassifyConvexPolygon(*this);
 
-	//if (Classification == CPlane::CLASSIFY_BEHIND)
+	//if (Classification == CPlane::CLASS_BEHIND)
 	//{
 	//	m_Vertices.Clear();
 	//	return true;
 	//}
-	//else if (Classification != CPlane::CLASSIFY_CUTS)
+	//else if (Classification != CPlane::CLASS_CUTS)
 	//	return false;
 
 	//TFixedArray<int> VertexClassification(m_Vertices.GetSize());
@@ -69,20 +69,20 @@ bool CConvexPolygon::Clip(const CPlane &Plane)
 	//	int i1 = (i + 1) % m_Vertices.GetSize();
 
 	//	// Edge In Front
-	//	if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
+	//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT && VertexClassification[i1] == CPlane::CLASS_INFRONT)
 	//	{
 	//		InsertUnique(NewVertices, m_Vertices[i0]);
 	//		InsertUnique(NewVertices, m_Vertices[i1]);
 	//	}
 	//	// Edge Behind
-	//	else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
+	//	else if (VertexClassification[i0] == CPlane::CLASS_BEHIND && VertexClassification[i1] == CPlane::CLASS_BEHIND)
 	//	{
 	//	}
 	//	// Edge Cuts
 	//	else
 	//	{
 	//		// In
-	//		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+	//		if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
 	//		{
 	//			InsertUnique(NewVertices, m_Vertices[i0]);
 
@@ -120,7 +120,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	//if (m_Vertices.IsEmpty())
 	//	return false;
 
-	//if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASSIFY_CUTS)
+	//if (Plane.ClassifyConvexPolygon(*this) != CPlane::CLASS_CUTS)
 	//	return false;
 
 	//TFixedArray<int8> VertexClassification(m_Vertices.GetSize());
@@ -137,13 +137,13 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	//	int i1 = (i + 1) % m_Vertices.GetSize();
 
 	//	// Edge In Front
-	//	if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT && VertexClassification[i1] == CPlane::CLASSIFY_INFRONT)
+	//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT && VertexClassification[i1] == CPlane::CLASS_INFRONT)
 	//	{
 	//		InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
 	//		InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i1]);
 	//	}
 	//	// Edge Behind
-	//	else if (VertexClassification[i0] == CPlane::CLASSIFY_BEHIND && VertexClassification[i1] == CPlane::CLASSIFY_BEHIND)
+	//	else if (VertexClassification[i0] == CPlane::CLASS_BEHIND && VertexClassification[i1] == CPlane::CLASS_BEHIND)
 	//	{
 	//		InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);
 	//		InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i1]);
@@ -153,7 +153,7 @@ bool CConvexPolygon::Split(const CPlane &Plane, CConvexPolygon &rPosPolygon, CCo
 	//	{
 	//		FW_ASSERT(VertexClassification[i0] != VertexClassification[i1]);
 
-	//		if (VertexClassification[i0] == CPlane::CLASSIFY_INFRONT)
+	//		if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
 	//			InsertUnique(rPosPolygon.m_Vertices, m_Vertices[i0]);
 	//		else
 	//			InsertUnique(rNegPolygon.m_Vertices, m_Vertices[i0]);

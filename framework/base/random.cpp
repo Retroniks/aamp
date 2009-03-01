@@ -112,7 +112,7 @@ fp64 CRandom::RandomFP53()
 // ----------------------------------------------------------------
 uint32 CRandom::RandomInt32()
 {
-	// Pull a 32-bit integer from the generator m_aState
+	// Pull a 32-bit integer from the generator m_pState
 	// Every other access function simply transforms the numbers extracted here
 	
 	if (m_Left == 0)
@@ -178,12 +178,12 @@ void CRandom::Seed()
 // ----------------------------------------------------------------
 void CRandom::Initialize(uint32 seed)
 {
-	// Initialize generator m_aState with seed
+	// Initialize generator m_pState with seed
 	// See Knuth TAOCP Vol 2, 3rd Ed, p.106 for multiplier.
 	// In previous versions, most significant bits (MSBs) of the seed affect
-	// only MSBs of the m_aState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
-	register uint32 *s = m_aState;
-	register uint32 *r = m_aState;
+	// only MSBs of the m_pState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
+	register uint32 *s = m_pState;
+	register uint32 *r = m_pState;
 	register int i = 1;
 	*s++ = seed & 0xffffffffUL;
 	for( ; i < N; ++i )
@@ -199,15 +199,15 @@ void CRandom::Initialize(uint32 seed)
 // ----------------------------------------------------------------
 void CRandom::Reload()
 {
-	// Generate N new values in m_aState
+	// Generate N new values in m_pState
 	// Made clearer and faster by Matthew Bellew (matthew.bellew@home.com)
-	register uint32 *p = m_aState;
+	register uint32 *p = m_pState;
 	register int i;
 	for( i = N - M; i--; ++p )
 		*p = twist( p[M], p[0], p[1] );
 	for( i = M; --i; ++p )
 		*p = twist( p[M-N], p[0], p[1] );
-	*p = twist( p[M-N], p[0], m_aState[0] );
+	*p = twist( p[M-N], p[0], m_pState[0] );
 
-	m_Left = N, m_pNext = m_aState;
+	m_Left = N, m_pNext = m_pState;
 }

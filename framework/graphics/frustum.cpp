@@ -6,7 +6,6 @@
 
 #include <framework/math/mat4.h>
 #include <framework/math/aabb.h>
-#include "graphicsdevice.h"
 #include "frustum.h"
 
 using namespace NFramework;
@@ -17,43 +16,28 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 CFrustum::CFrustum()
 {
-	m_IgnoreFlags = 0;
+	m_NumPlanes = 0;
 }
 
 // ----------------------------------------------------------------
 // Name:		Extract
 // Description: None
 // ----------------------------------------------------------------
-void CFrustum::Extract(const mat4 &MVP)
+void CFrustum::Extract(const mat4 &MVP, bool bFar, bool bNear)
 {
 	const fp32 *mvp = MVP.GetPointer();
 
-	// Extract planes
-	m_Planes[PLANE_RIGHT]	= CPlane(mvp[3] - mvp[0], mvp[7] - mvp[4], mvp[11] - mvp[8], mvp[15] - mvp[12]);
-	m_Planes[PLANE_LEFT]	= CPlane(mvp[3] + mvp[0], mvp[7] + mvp[4], mvp[11] + mvp[8], mvp[15] + mvp[12]);
-	m_Planes[PLANE_BOTTOM]	= CPlane(mvp[3] + mvp[1], mvp[7] + mvp[5], mvp[11] + mvp[9], mvp[15] + mvp[13]);
-	m_Planes[PLANE_TOP]		= CPlane(mvp[3] - mvp[1], mvp[7] - mvp[5], mvp[11] - mvp[9], mvp[15] - mvp[13]);
+	ClearPlanes();
 
-	if (!(m_IgnoreFlags & IGNORE_FAR_PLANE))
-		m_Planes[PLANE_FAR] = CPlane(mvp[3] - mvp[2], mvp[7] - mvp[6], mvp[11] - mvp[10], mvp[15] - mvp[14]);
+	AddPlane(CPlane(mvp[3] - mvp[0], mvp[7] - mvp[4], mvp[11] - mvp[8], mvp[15] - mvp[12])); // Right
+	AddPlane(CPlane(mvp[3] + mvp[0], mvp[7] + mvp[4], mvp[11] + mvp[8], mvp[15] + mvp[12])); // Left
+	AddPlane(CPlane(mvp[3] + mvp[1], mvp[7] + mvp[5], mvp[11] + mvp[9], mvp[15] + mvp[13])); // Bottom
+	AddPlane(CPlane(mvp[3] - mvp[1], mvp[7] - mvp[5], mvp[11] - mvp[9], mvp[15] - mvp[13])); // Top
 
-	if (!(m_IgnoreFlags & IGNORE_NEAR_PLANE))
-		m_Planes[PLANE_NEAR] = CPlane(mvp[3] + mvp[2], mvp[7] + mvp[6], mvp[11] + mvp[10], mvp[15] + mvp[14]);
-}
-
-// ----------------------------------------------------------------
-// Name:		ExtractFromOpenGL
-// Description: None
-// ----------------------------------------------------------------
-void CFrustum::ExtractFromOpenGL()
-{
-	static fp32 ModelviewMatrix[16];
-	static fp32 ProjectionMatrix[16];
-
-	NGraphicsKit::GetModelviewMatrix(ModelviewMatrix);
-	NGraphicsKit::GetProjectionMatrix(ProjectionMatrix);
-
-	Extract( mat4(ProjectionMatrix) * mat4(ModelviewMatrix) );
+	if (bFar)
+		AddPlane(CPlane(mvp[3] - mvp[2], mvp[7] - mvp[6], mvp[11] - mvp[10], mvp[15] - mvp[14])); // Far
+	if (bNear)
+		AddPlane(CPlane(mvp[3] + mvp[2], mvp[7] + mvp[6], mvp[11] + mvp[10], mvp[15] + mvp[14])); // Near
 }
 
 // ----------------------------------------------------------------
@@ -62,12 +46,35 @@ void CFrustum::ExtractFromOpenGL()
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsPoint(const vec3 &Point) const
 {
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < m_NumPlanes; i++)
 	{
-		if (IgnorePlane(i))
-			continue;
+		if (m_Planes[i].GetDistance(Point) < 0)
+			return false;
+	}
 
-		if (m_Planes[i].GetDistance(Point) <= 0)
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		OverlapsPointSet
+// Description: None
+// ----------------------------------------------------------------
+bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int NumPoints) const
+{
+	for (int i = 0; i < m_NumPlanes; i++)
+	{
+		bool bOutside = true;
+
+		for (int j = 0; j < NumPoints; j++)
+		{
+			if (m_Planes[i].GetDistance(pPoints[j]) >= 0)
+			{
+				bOutside = false;
+				break;
+			}
+		}
+
+		if (bOutside)
 			return false;
 	}
 
@@ -80,12 +87,9 @@ bool CFrustum::OverlapsPoint(const vec3 &Point) const
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < m_NumPlanes; i++)
 	{
-		if (IgnorePlane(i))
-			continue;
-
-		if (m_Planes[i].GetDistance(Center) <= -Radius)
+		if (m_Planes[i].GetDistance(Center) < -Radius)
 			return false;
 	}
 
@@ -101,19 +105,16 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 	vec3 v[8];
 	AABB.GetCornerPoints(v);
 
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < m_NumPlanes; i++)
 	{
-		if (IgnorePlane(i))
-			continue;
-
-		if (m_Planes[i].GetDistance(v[0]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[1]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[2]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[3]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[4]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[5]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[6]) > 0) continue;
-		if (m_Planes[i].GetDistance(v[7]) > 0) continue;
+		if (m_Planes[i].GetDistance(v[0]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[1]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[2]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[3]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[4]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[5]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[6]) >= 0) continue;
+		if (m_Planes[i].GetDistance(v[7]) >= 0) continue;
 		return false;
 	}
 
@@ -121,17 +122,20 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 }
 
 // ----------------------------------------------------------------
-// Name:		IgnorePlane
+// Name:		AddPlane
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::CFrustum::IgnorePlane(int i) const
+void NFramework::CFrustum::AddPlane(const CPlane &Plane)
 {
-	if (m_IgnoreFlags)
-	{
-		if ((i == PLANE_NEAR && (m_IgnoreFlags & IGNORE_NEAR_PLANE)) ||
-			(i == PLANE_FAR && (m_IgnoreFlags & IGNORE_FAR_PLANE)))
-			return true;
-	}
+	FW_ASSERT(m_NumPlanes < MAX_PLANES);
+	m_Planes[m_NumPlanes++] = Plane;
+}
 
-	return false;
+// ----------------------------------------------------------------
+// Name:		ClearPlanes
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CFrustum::ClearPlanes()
+{
+	m_NumPlanes = 0;
 }

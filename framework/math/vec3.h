@@ -17,54 +17,58 @@ namespace NFramework
 	class TVector3
 	{
 	public:
-						TVector3()																	{ x = y = z = 0; }
-		explicit		TVector3(T a)																{ x = a; y = a; z = a; }
-		explicit		TVector3(T* p)																{ x = *p++; y = *p++; z = *p; }
-						TVector3(const TVector3 &a)           										{ x = a.x; y = a.y; z = a.z; }
-						TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
+							TVector3()																	{ x = y = z = 0; }
+		explicit			TVector3(T a)																{ x = a; y = a; z = a; }
+		explicit			TVector3(T* p)																{ x = *p++; y = *p++; z = *p; }
+							TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
+		template <class T2> TVector3(const TVector3<T2> &a)											{ x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
-		bool			operator == (const TVector3 &a)										const	{ return (x == a.x && y == a.y && z == a.z); }
-		bool			operator != (const TVector3 &a)										const	{ return (x != a.x || y != a.y || z != a.z); }
-		const TVector3&	operator =  (const TVector3 &a)												{ x = a.x; y = a.y; z = a.z; return *this; }
-		void			operator += (const TVector3 &a)												{ x += a.x; y += a.y; z += a.z; }
-		void			operator -= (const TVector3 &a)												{ x -= a.x; y -= a.y; z -= a.z; }
-		void			operator *= (T v)															{ x *= v; y *= v; z *= v; }
-		void			operator /= (T v)															{ x /= v; y /= v; z /= v; }
+		bool				operator == (const TVector3 &a)										const	{ return (x == a.x && y == a.y && z == a.z); }
+		bool				operator != (const TVector3 &a)										const	{ return (x != a.x || y != a.y || z != a.z); }
+		const TVector3&		operator =  (const TVector3 &a)												{ x = a.x; y = a.y; z = a.z; return *this; }
+		void				operator += (const TVector3 &a)												{ x += a.x; y += a.y; z += a.z; }
+		void				operator -= (const TVector3 &a)												{ x -= a.x; y -= a.y; z -= a.z; }
+		void				operator *= (T v)															{ x *= v; y *= v; z *= v; }
+		void				operator /= (T v)															{ x /= v; y /= v; z /= v; }
 
-		TVector3		operator - ()														const	{ return TVector3(-x, -y, -z); }
-		TVector3		operator + (const TVector3 &a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
-		TVector3		operator - (const TVector3 &a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
-		TVector3		operator * (const TVector3 &a)										const	{ return TVector3(x * a.x, y - a.y, z * a.z); }
-		TVector3		operator / (const TVector3 &a)										const	{ return TVector3(x / a.x, y / a.y, z / a.z); }
+		TVector3			operator - ()														const	{ return TVector3(-x, -y, -z); }
+		TVector3			operator + (const TVector3 &a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
+		TVector3			operator - (const TVector3 &a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
+		TVector3			operator * (const TVector3 &a)										const	{ return TVector3(x * a.x, y - a.y, z * a.z); }
+		TVector3			operator / (const TVector3 &a)										const	{ return TVector3(x / a.x, y / a.y, z / a.z); }
 
-		T&				operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
-		const T&		operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+		T&					operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+		const T&			operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 
-		// Friends
-		friend TVector3 operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
-		friend TVector3 operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
-		friend TVector3 operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
+		friend TVector3 	operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+		friend TVector3 	operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+		friend TVector3 	operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
-		// Operations
-		T GetLength()																		const	{ return (T)Sqrt(x * x + y * y + z * z); }
-		T GetSquareLength()																	const	{ return x * x + y * y + z * z; }
-		T GetDistanceTo(const TVector3 &Other)												const	{ return (*this - Other).GetLength(); }
-		T GetSquareDistanceTo(const TVector3 &Other)										const	{ return (*this - Other).GetSquareLength(); }
-
-		void Normalize()
-		{
-			T Length = (T)Sqrt(x * x + y * y + z * z);
-			FW_ASSERT(Length > 0.0f);
-
-			T InvLength = 1 / Length;
-			x *= InvLength;
-			y *= InvLength;
-			z *= InvLength;
-		}
+		T 					GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
+		T 					GetSquareLength()													const	{ return x * x + y * y + z * z; }
+		T 					GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
+		T 					GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
+		void				Normalize();
 
 	public:
 		T x,y,z;
 	};
+
+	// ----------------------------------------------------------------
+	// Name:		Normalize
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void NFramework::TVector3<T>::Normalize()
+	{
+		T Length = (T)Sqrt(x * x + y * y + z * z);
+		FW_ASSERT(Length > 0);
+
+		T InvLength = 1 / Length;
+		x *= InvLength;
+		y *= InvLength;
+		z *= InvLength;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -152,6 +156,7 @@ NFramework::TVector3<T0> Clamp(const NFramework::TVector3<T0> &v, T1 Min, T2 Max
 
 // Type definitions
 typedef NFramework::TVector3<fp32>	vec3;
+typedef NFramework::TVector3<fp64>	dvec3;
 typedef NFramework::TVector3<int32>	ivec3;
 typedef NFramework::TVector3<int8>	bvec3;
 typedef NFramework::TVector3<uint8>	ubvec3;

@@ -46,7 +46,7 @@ namespace NFramework
 		void 	Initialize(uint32 oneSeed);
 		void 	Reload();
 
-		uint32 	m_aState[N];					// internal state
+		uint32 	m_pState[N];					// internal state
 		uint32*	m_pNext;						// next value to get from state
 		int		m_Left;							// number of values left before reload needed
 	};

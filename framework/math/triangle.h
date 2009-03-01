@@ -37,8 +37,6 @@ namespace NFramework
 		const vec3&		GetEdgeNormal(int i)				const	{ return m_EdgeNormals[i]; }
 		const CPlane&	GetPlane()							const	{ return m_Plane; }	
 
-		mutable int8	m_Tag;
-
 	private:
 		bool			InsertUnique(TArray<vec3> &v, const vec3& e) const;
 		bool			EdgesOverlapsSphere(const class CSphere &_Sphere) const;

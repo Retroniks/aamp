@@ -106,6 +106,7 @@ NFramework::TVector2<T> Clamp(const NFramework::TVector2<T> &v, T Min, T Max)
 
 // Type definitions
 typedef NFramework::TVector2<fp32>	vec2;
+typedef NFramework::TVector2<fp64>	dvec2;
 typedef NFramework::TVector2<int32>	ivec2;
 typedef NFramework::TVector2<int8>	bvec2;
 typedef NFramework::TVector2<uint8>	ubvec2;

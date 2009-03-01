@@ -234,3 +234,12 @@ void NFramework::CCamera::UpdateProjectionMatrix()
 {
 	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_AspectRatio, m_NearClip, m_FarClip);
 }
+
+// ----------------------------------------------------------------
+// Name:		UpdateFrustum
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CCamera::UpdateFrustum()
+{
+	m_Frustum.Extract(m_ProjectionMatrix * m_ViewMatrix);
+}
