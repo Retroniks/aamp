@@ -18,7 +18,6 @@ namespace NFramework
 	class CSphere;
 	class CTriangle;
 	class CLineSegment;
-	class CConvexPolygon;
 
 	// Structures
 	struct SRayIntersection
@@ -32,7 +31,6 @@ namespace NFramework
 	bool QueryIntersection(const CLineSegment &, const CPlane &, SRayIntersection &);
 	bool QueryIntersection(const CLineSegment &, const CSphere &, SRayIntersection &);
 	bool QueryIntersection(const CLineSegment &, const CTriangle &, SRayIntersection &);
-	bool QueryIntersection(const CLineSegment &, const CConvexPolygon &, SRayIntersection &);
 }
 
 #endif

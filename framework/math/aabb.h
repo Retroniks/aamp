@@ -29,13 +29,11 @@ namespace NFramework
 
 		bool			OverlapsPoint(const vec3 &Point) const;
 		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
-		bool			OverlapsConvexPolygon(const class CConvexPolygon &Polygon) const;
 		bool			OverlapsRay(const class CLineSegment &Ray) const;
 		bool			OverlapsAABB(const CAABB &AABB) const;
 		bool			OverlapsSphere(const class CSphere &) const;
 
 		bool			EnclosesTriangle(const class CTriangle &Triangle) const;
-		bool			EnclosesConvexPolygon(const class CConvexPolygon &Polygon) const;
 		bool			EnclosesAABB(const CAABB &AABB) const;
 
 		void			GetCornerPoints(vec3 aPoints[8]) const;

@@ -32,7 +32,7 @@ local function portaudio_libs()
 end
 
 ---- initialize -----------------------
-files_per_batch			= 10
+files_per_batch			= 1
 batch_exception			= "platform_windows.cpp terminalutil_windows.cpp"
 build_path				= ""
 
@@ -212,7 +212,7 @@ function CreateProfileConf()
 	profile_conf.cc.defines:Add("FW_PROFILE")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/W2 /Zi")
+		profile_conf.cc.flags:Add("/W2 /Zi /P")
 		profile_conf.link.flags:Add("/DEBUG")
 	end
 

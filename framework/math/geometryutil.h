@@ -8,6 +8,7 @@
 #define FRAMEWORK_GEOMETRYUTIL
 
 #include <framework/base/base.h>
+#include <framework/base/array.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 
@@ -36,7 +37,7 @@ namespace NFramework
 	void TGeometryUtil<T>::ClipPolygon(const TVec4 &Plane, const TVec3 *pVertices, int NumVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
 		const int MAX_VERTICES = 10;
-		fp32 pVertexDist[MAX_VERTICES];
+		T pVertexDist[MAX_VERTICES];
 		TVec3 PlaneNormal(Plane.x, Plane.y, Plane.z);
 
 		FW_ASSERT_MSG(NumVertices < MAX_VERTICES, "Too many vertices in convex polygon input");
@@ -101,7 +102,7 @@ namespace NFramework
 	{
 		for (int i = rPolygon.GetSize()-1; i >= 0; i--)
 		{
-			if (rPolygon[i].GetSquareDistanceTo(Vertex) < Epsilon)
+			if (rPolygon[i].GetSquareDistanceTo(Vertex) <= Epsilon)
 				return;
 		}
 

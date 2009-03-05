@@ -4,12 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "math.h"
-#include "convexpolygon.h"
 #include "linesegment.h"
 #include "triangle.h"
 #include "plane.h"
 #include "aabb.h"
+#include "math.h"
 
 using namespace NFramework;
 
@@ -103,34 +102,6 @@ CPlane::EClass CPlane::Classify(const CTriangle &Triangle) const
 // Name:		Classify
 // Description: None
 // ----------------------------------------------------------------
-CPlane::EClass CPlane::Classify(const class CConvexPolygon &Polygon) const
-{
-	int NumPositive = 0, NumNegative = 0;
-
-	for (int i = 0; i < Polygon.m_Vertices.GetSize(); i++)
-	{
-		int Class = Classify(Polygon.m_Vertices[i]);
-
-		if (Class == CLASS_INFRONT)
-			NumPositive++;
-		else if (Class == CLASS_BEHIND)
-			NumNegative++;
-	}
-
-	if (NumPositive > 0 && NumNegative == 0)
-		return CLASS_INFRONT;
-	else if (NumPositive == 0 && NumNegative > 0)
-		return CLASS_BEHIND;
-	else if (NumPositive == 0 && NumNegative == 0)
-		return CLASS_INFRONT;
-	else
-		return CLASS_CUTS;
-}
-
-// ----------------------------------------------------------------
-// Name:		Classify
-// Description: None
-// ----------------------------------------------------------------
 CPlane::EClass CPlane::Classify(const CAABB &AABB) const
 {
 	vec3 v[8];
@@ -174,84 +145,3 @@ vec3 CPlane::GetClosestPoint(const vec3 &Point) const
 	const vec3& n = GetNormal();
 	return Point - n * Dot(n, Point);
 }
-
-//// ----------------------------------------------------------------
-//// Name:		RayIntersection
-//// Description: None
-//// ----------------------------------------------------------------
-//bool CPlane::RayIntersection(const CLineSegment &Ray) const
-//{
-//	return false;
-//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-//// 		return false;
-//// 
-////     return true;
-//}
-//
-//// ----------------------------------------------------------------
-//// Name:		RayIntersection
-//// Description: None
-//// ----------------------------------------------------------------
-//bool CPlane::RayIntersection(const class CLineSegment &Ray, fp32 &rWeight) const
-//{
-//	return false;
-//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-//// 		return false;
-//// 
-//// 	vec3 Direction = Ray.m_End - Ray.m_Start;	
-//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-//// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
-//// 
-//// 	if (Denominator == 0.0f)
-//// 		rWeight = 0;
-//// 	else
-//// 		rWeight = Numerator / Denominator;
-//// 
-////     return true;
-//}
-//
-//// ----------------------------------------------------------------
-//// Name:		RayIntersection
-//// Description: None
-//// ----------------------------------------------------------------
-//bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const
-//{
-//	return false;
-//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-//// 		return false;
-//// 
-//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-//// 	fp32 Denominator = m_Plane.Dot(vec4(Ray.m_Direction, 0));
-//// 
-//// 	Denominator == 0.0f ? rIntersectionPoint = Ray.m_Start : rIntersectionPoint = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
-//// 
-////     return true;
-//}
-//
-//// ----------------------------------------------------------------
-//// Name:		RayIntersection
-//// Description: None
-//// ----------------------------------------------------------------
-//bool CPlane::RayIntersection(const class CLineSegment &Ray, vec3 &rIntersectionPoint, fp32 &rWeight) const
-//{
-//	return false;
-//// 	if (m_Plane.Dot(Ray.m_Start) * m_Plane.Dot(Ray.m_End) > 0)
-//// 		return false;
-//// 
-//// 	vec3 Direction = Ray.m_End - Ray.m_Start;
-//// 	fp32 Numerator = -m_Plane.Dot(vec4(Ray.m_Start, 1));
-//// 	fp32 Denominator = m_Plane.Dot(vec4(Direction, 0));
-//// 
-//// 	if (Denominator == 0.0f)
-//// 	{
-//// 		rIntersectionPoint = Ray.m_Start;
-//// 		rWeight = 0;
-//// 	}
-//// 	else
-//// 	{
-//// 		rWeight = Numerator / Denominator;
-//// 		rIntersectionPoint = Ray.m_Start + Direction * rWeight;
-//// 	}
-//// 
-////     return true;
-//}

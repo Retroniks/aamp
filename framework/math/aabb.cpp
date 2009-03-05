@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include "convexpolygon.h"
 #include "linesegment.h"
 #include "triangle.h"
 #include "sphere.h"
@@ -269,33 +268,6 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsConvexPolygon
-// Description: None
-// ----------------------------------------------------------------
-bool CAABB::OverlapsConvexPolygon(const CConvexPolygon &Polygon) const
-{
-	if (Polygon.m_Vertices.GetSize() < 2)
-		return false;
-
-	CTriangle Tri(Polygon.m_Vertices[0], Polygon.m_Vertices[1], Polygon.m_Vertices[2]);
-
-	if (OverlapsTriangle(Tri))
-		return true;
-
-	for (int i = 2; i < Polygon.m_Vertices.GetSize() - 1; i++)
-	{
-		Tri.SetVertex(1, Polygon.m_Vertices[i]);
-		Tri.SetVertex(2, Polygon.m_Vertices[i + 1]);
-		Tri.Rebuild();
-
-		if (OverlapsTriangle(Tri))
-			return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
 // Name:		OverlapsAABB
 // Description: None
 // ----------------------------------------------------------------
@@ -309,20 +281,7 @@ bool CAABB::OverlapsAABB(const CAABB &AABB) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsConvexPolygon
-// Description: None
-// ----------------------------------------------------------------
-bool CAABB::EnclosesConvexPolygon(const CConvexPolygon &Polygon) const
-{
-	for (int i = 0; i < Polygon.m_Vertices.GetSize(); i++)
-		if (!OverlapsPoint(Polygon.m_Vertices[i]))
-			return false;
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Name:		OverlapsConvexPolygon
+// Name:		OverlapsSphere
 // Description: Arvo's Algorithm
 // ----------------------------------------------------------------
 bool CAABB::OverlapsSphere(const CSphere &Sphere) const

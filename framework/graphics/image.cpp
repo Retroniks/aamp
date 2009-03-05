@@ -7,6 +7,7 @@
 #include <stb_image/stb_image.c>
 
 #include <framework/base/libc.h>
+#include <framework/base/string.h>
 #include <framework/base/system.h>
 #include <framework/base/stream.h>
 #include <framework/base/fixedarray.h>

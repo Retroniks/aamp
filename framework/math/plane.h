@@ -33,7 +33,6 @@ namespace NFramework
 
 		EClass 			Classify(const vec3 &Point) const;
 		EClass 			Classify(const class CTriangle &Triangle) const;
-		EClass 			Classify(const class CConvexPolygon &Polygon) const;
 		EClass 			Classify(const class CAABB &AABB) const;
 
 		void			Flip();

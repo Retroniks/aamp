@@ -58,6 +58,8 @@ void NFramework::CProfiler::Reset()
 // ----------------------------------------------------------------
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
+	FW_ASSERT_MSG(pScope != ms_pScope, "Recursion is not supported at the moment");
+
 	pScope->m_Scopes.Clear();
 	pScope->m_pParentScope = ms_pScope;
 
