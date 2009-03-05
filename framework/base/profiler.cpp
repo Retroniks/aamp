@@ -1,15 +1,14 @@
 // ----------------------------------------------------------------
-// File: profile.cpp
+// File: profiler.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef FW_PROFILE
 
-#include "base.h"
-#include "log.h"
+#include "podarray.h"
 #include "map.h"
-#include "basicfunctors.h"
+#include "log.h"
 
 using namespace NFramework;
 
@@ -48,7 +47,7 @@ void NFramework::CProfiler::Reset()
 	// Update top list
 	UpdateTopList(10);
 
-	ms_RootScope.m_Scopes.Clear();
+	ms_RootScope.m_nScopes = 0;
 	ms_pScope = &ms_RootScope;
 }
 
@@ -59,11 +58,12 @@ void NFramework::CProfiler::Reset()
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
 	FW_ASSERT_MSG(pScope != ms_pScope, "Recursion is not supported at the moment");
+	FW_ASSERT_MSG(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
 
-	pScope->m_Scopes.Clear();
+	pScope->m_nScopes = 0;
 	pScope->m_pParentScope = ms_pScope;
 
-	ms_pScope->m_Scopes.PushBack(pScope);
+	ms_pScope->m_pScopes[ms_pScope->m_nScopes++] = pScope;
 	ms_pScope = pScope;
 }
 
@@ -119,8 +119,8 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 	else
 		pScope = &ms_RootScope;
 
-	for (int i = 0; i < pScope->m_Scopes.GetSize(); i++)
-		DumpToLogger(pScope->m_Scopes[i], NewIndent);
+	for (int i = 0; i < pScope->m_nScopes; i++)
+		DumpToLogger(pScope->m_pScopes[i], NewIndent);
 }
 
 // ----------------------------------------------------------------
@@ -129,7 +129,7 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 // ----------------------------------------------------------------
 static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
 {
-	bool bIsLeaf = pScope->m_Scopes.IsEmpty();
+	bool bIsLeaf = pScope->m_nScopes == 0;
 
 	//if (IsLeaf)
 	{
@@ -146,8 +146,8 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 		rScopeInfo.m_TimesExecuted++;
 	}
 
-	for (int i = 0; i < pScope->m_Scopes.GetSize(); i++)
-		CollectScopeInfo(rScopeInfos, pScope->m_Scopes[i]);
+	for (int i = 0; i < pScope->m_nScopes; i++)
+		CollectScopeInfo(rScopeInfos, pScope->m_pScopes[i]);
 }
 
 // ----------------------------------------------------------------

@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: profile.h
+// File: profiler.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -10,23 +10,26 @@
 
 #ifdef FW_PROFILE
 
-#include "podarray.h"
-
 namespace NFramework
 {
 	fp64 GetTime64();
 	int32 GetHash(const char *);
 
+	template <typename T> class TPodArray;
+
+	const int PROF_MAX_SUBSCOPES = 32;
+
 	// Profile scope
 	struct SScope
 	{
-		SScope(const char *pName, int32 Hash) : m_pName(pName), m_Hash(Hash) { }
+		SScope(const char *pName, int32 Hash) : m_pName(pName), m_Hash(Hash), m_nScopes(0) { }
 
-		int32					m_Hash;				// Hash value of name
-		const char*				m_pName;			// Name of scope
-		fp64					m_TimeSec;			// Execution time in seconds
-		SScope*					m_pParentScope;		// Pointer to parent scope
-		TPodArray<SScope*>		m_Scopes;			// Pointers to subscopes
+		int32					m_Hash;							// Hash value of name
+		int16					m_nScopes;						// Number of subscopes
+		fp64					m_TimeSec;						// Execution time in seconds
+		SScope*					m_pParentScope;					// Pointer to parent scope
+		SScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
+		const char*				m_pName;						// Name of scope
 	};
 
 	// Profile scope info
@@ -34,9 +37,9 @@ namespace NFramework
 	{
 		SScopeInfo() : m_pName(0x0) { }
 
-		const char*				m_pName;			// Name of scope
-		fp64					m_TimeSec;			// Total execution time
-		int32					m_TimesExecuted;	// Number of times executed
+		const char*				m_pName;						// Name of scope
+		fp64					m_TimeSec;						// Total execution time
+		int32					m_TimesExecuted;				// Number of times executed
 	};
 
 	// Profiler class
@@ -58,8 +61,8 @@ namespace NFramework
 		static void				UpdateTopList(int MaxSize);
 
 	private:
-		static SScope*			ms_pScope;			// Active scope
-		static SScope			ms_RootScope;		// Root scope
+		static SScope*			ms_pScope;						// Active scope
+		static SScope			ms_RootScope;					// Root scope
 		static TPodArray<SScopeInfo> ms_TopList;
 	};
 
