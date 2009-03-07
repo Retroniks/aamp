@@ -212,7 +212,7 @@ function CreateProfileConf()
 	profile_conf.cc.defines:Add("FW_PROFILE")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/W2 /Zi /P")
+		profile_conf.cc.flags:Add("/W2 /Zi")
 		profile_conf.link.flags:Add("/DEBUG")
 	end
 

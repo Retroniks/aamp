@@ -17,7 +17,7 @@ namespace NFramework
 
 	template <typename T> class TPodArray;
 
-	const int PROF_MAX_SUBSCOPES = 32;
+	const int PROF_MAX_SUBSCOPES = 256;
 
 	// Profile scope
 	struct SScope
