@@ -14,6 +14,10 @@
 
 namespace NFramework
 {
+	// Constants
+	const int32 GEOMUTIL_MAXVERTICES = 10;
+
+	// Geometry Utility Functions
 	template <typename T>
 	class TGeometryUtil
 	{
@@ -23,10 +27,10 @@ namespace NFramework
 		typedef TArray<TVec4> TVec4Array;
 
 	public:
-		static void ClipPolygon(const TVec4 &Plane, const TVec3 *pVertices, int NumVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 0);
+		static void ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg);
 
 	private:
-		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon = 1e-8f);
+		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon = 1e-8);
 	};
 
 	// ----------------------------------------------------------------
@@ -34,22 +38,23 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TGeometryUtil<T>::ClipPolygon(const TVec4 &Plane, const TVec3 *pVertices, int NumVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
+	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg)
 	{
-		const int MAX_VERTICES = 10;
-		T pVertexDist[MAX_VERTICES];
-		TVec3 PlaneNormal(Plane.x, Plane.y, Plane.z);
+		FW_ASSERT_MSG(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
-		FW_ASSERT_MSG(NumVertices < MAX_VERTICES, "Too many vertices in convex polygon input");
+		T pVertexDist[GEOMUTIL_MAXVERTICES];
+		TVec3 ClipPlaneNormal(ClipPlane.x, ClipPlane.y, ClipPlane.z);
+		TVec3 EpsilonClip = ClipPlaneNormal * T(0.0001);
+		TVec3 EpsilonNormal = PolygonNormal * T(0.0001);
 
-		for (int i = 0; i < NumVertices; i++)
-			pVertexDist[i] = Dot(Plane, TVec4(pVertices[i]));
+		for (int i = 0; i < nVertices; i++)
+			pVertexDist[i] = Dot(ClipPlane, TVec4(pVertices[i]));
 
 		// Clip edges
-		for (int i = 0; i < NumVertices; i++)
+		for (int i = 0; i < nVertices; i++)
 		{
 			int i0 = i;
-			int i1 = (i + 1) % NumVertices;
+			int i1 = (i + 1) % nVertices;
 
 			// Edge In Front
 			if (pVertexDist[i0] >= 0 && pVertexDist[i1] >= 0)
@@ -72,24 +77,28 @@ namespace NFramework
 					PolygonAddVertex(rPolygonNeg, pVertices[i0]);
 
 				TVec3 Edge = pVertices[i1] - pVertices[i0];
-				T a = -Dot(Plane, TVec4(pVertices[i0]));
-				T b =  Dot(Plane, TVec4(Edge, 0));
-				TVec3 p = pVertices[i0] + Edge * a / b;
-				TVec3 e = PlaneNormal*T(0.0001);
+				T Numerator = -Dot(ClipPlane, TVec4(pVertices[i0]));
+				T Denominator =  Dot(ClipPlane, TVec4(Edge, 0));
+				TVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
-				PolygonAddVertex(rPolygonPos, p + e);
-				PolygonAddVertex(rPolygonNeg, p - e);
+				PolygonAddVertex(rPolygonPos, p + EpsilonClip/* + EpsilonNormal*/);
+				PolygonAddVertex(rPolygonNeg, p - EpsilonClip/* + EpsilonNormal*/);
 			}
 		}
+
+		if (rPolygonPos.GetSize() < 3)
+			rPolygonPos.Clear();
+		if (rPolygonNeg.GetSize() < 3)
+			rPolygonNeg.Clear();
 
 #ifndef CONF_RELEASE
 		FW_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
 		FW_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
 
 		for (int i = rPolygonPos.GetSize()-1; i >= 0; i--)
-			FW_ASSERT(Dot(Plane, TVec4(rPolygonPos[i])) >= 0);
+			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);
 		for (int i = rPolygonNeg.GetSize()-1; i >= 0; i--)
-			FW_ASSERT(Dot(Plane, TVec4(rPolygonNeg[i])) < 0);
+			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
 #endif
 	}
 

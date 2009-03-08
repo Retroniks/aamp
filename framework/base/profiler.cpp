@@ -12,6 +12,7 @@
 
 using namespace NFramework;
 
+bool CProfiler::ms_bDumpToLog = false;
 SScope CProfiler::ms_RootScope("Root", 0);
 SScope* CProfiler::ms_pScope = 0x0;
 TPodArray<SScopeInfo> CProfiler::ms_TopList;
@@ -44,6 +45,12 @@ void NFramework::CProfiler::Reset()
 {
 	FW_ASSERT_MSG(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
 
+	if (ms_bDumpToLog)
+	{
+		ms_bDumpToLog = false;
+		DumpToLog();
+	}
+
 	// Update top list
 	UpdateTopList(10);
 
@@ -57,14 +64,23 @@ void NFramework::CProfiler::Reset()
 // ----------------------------------------------------------------
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
-	FW_ASSERT_MSG(pScope != ms_pScope, "Recursion is not supported at the moment");
 	FW_ASSERT_MSG(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
 
-	pScope->m_nScopes = 0;
-	pScope->m_pParentScope = ms_pScope;
+	if (pScope != ms_pScope)
+	{
+		pScope->m_nScopes = 0;
+		pScope->m_nRecursiveCalls = 0;
+		pScope->m_CurrentRecursiveCall = 0;
+		pScope->m_pParentScope = ms_pScope;
 
-	ms_pScope->m_pScopes[ms_pScope->m_nScopes++] = pScope;
-	ms_pScope = pScope;
+		ms_pScope->m_pScopes[ms_pScope->m_nScopes++] = pScope;
+		ms_pScope = pScope;
+	}
+	else
+	{
+		pScope->m_nRecursiveCalls++;
+		pScope->m_CurrentRecursiveCall++;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -73,8 +89,11 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 // ----------------------------------------------------------------
 void NFramework::CProfiler::PopScope(fp64 TimeSec)
 {
-	ms_pScope->m_TimeSec = TimeSec;
-	ms_pScope = ms_pScope->m_pParentScope;
+	if (ms_pScope->m_CurrentRecursiveCall-- == 0)
+	{
+		ms_pScope->m_TimeSec = TimeSec;
+		ms_pScope = ms_pScope->m_pParentScope;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -101,10 +120,10 @@ int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
 }
 
 // ----------------------------------------------------------------
-// Name:		DumpToLogger
+// Name:		DumpToLog
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
+void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 
@@ -112,6 +131,7 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 	{
 		for (int i = 0; i < CurrentIndent; i++)
 			CLog::Write(" ");
+
 		CLog::Write("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
 
 		NewIndent += 2;
@@ -120,7 +140,17 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 		pScope = &ms_RootScope;
 
 	for (int i = 0; i < pScope->m_nScopes; i++)
-		DumpToLogger(pScope->m_pScopes[i], NewIndent);
+		DumpToLog(pScope->m_pScopes[i], NewIndent);
+}
+
+
+// ----------------------------------------------------------------
+// Name:		DumpToLogOnReset
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::CProfiler::DumpToLogOnReset()
+{
+	ms_bDumpToLog = true;
 }
 
 // ----------------------------------------------------------------
@@ -129,9 +159,9 @@ void NFramework::CProfiler::DumpToLogger(SScope *pScope, int CurrentIndent)
 // ----------------------------------------------------------------
 static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
 {
-	bool bIsLeaf = pScope->m_nScopes == 0;
+	bool bLeaf = pScope->m_nScopes == 0;
 
-	//if (IsLeaf)
+	//if (bLeaf)
 	{
 		SScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
 
@@ -139,7 +169,7 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 		{
 			rScopeInfo.m_pName = pScope->m_pName;
 			rScopeInfo.m_TimeSec = 0.0f;
-			rScopeInfo.m_TimesExecuted = 0;
+			rScopeInfo.m_TimesExecuted = pScope->m_nRecursiveCalls;
 		}
 
 		rScopeInfo.m_TimeSec += pScope->m_TimeSec;

@@ -282,6 +282,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 // ----------------------------------------------------------------
 bool NFramework::NMemoryManager::ValidateMemory()
 {
+	FW_SCOPE(NMemoryManager::ValidateMemory);
 	FW_SCOPEMUTEX(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;

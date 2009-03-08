@@ -1022,18 +1022,18 @@
 			</Filter>
 		</Filter>
 		<Filter
-			Name="terminal"
+			Name="cli"
 			>
 			<File
-				RelativePath="..\terminal\terminalutil.h"
+				RelativePath="..\cli\terminalutil.h"
 				>
 			</File>
 			<File
-				RelativePath="..\terminal\terminalutil_ansi.cpp"
+				RelativePath="..\cli\terminalutil_ansi.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\terminal\terminalutil_windows.cpp"
+				RelativePath="..\cli\terminalutil_windows.cpp"
 				>
 			</File>
 		</Filter>

@@ -22,10 +22,13 @@ namespace NFramework
 	// Profile scope
 	struct SScope
 	{
-		SScope(const char *pName, int32 Hash) : m_pName(pName), m_Hash(Hash), m_nScopes(0) { }
+		SScope(const char *pName, int32 Hash) : 
+			m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nRecursiveCalls(0), m_CurrentRecursiveCall(0) { }
 
 		int32					m_Hash;							// Hash value of name
 		int16					m_nScopes;						// Number of subscopes
+		int16					m_nRecursiveCalls;				// Number of recursive calls
+		int16					m_CurrentRecursiveCall;			// Current recursive call
 		fp64					m_TimeSec;						// Execution time in seconds
 		SScope*					m_pParentScope;					// Pointer to parent scope
 		SScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
@@ -55,12 +58,14 @@ namespace NFramework
 
 		static SScope*			GetRootScope();
 		static int32			GetLeafTopList(SScopeInfo *pTopList, int NumberOf);
-		static void				DumpToLogger(SScope *pScope = 0x0, int CurrentIndent = 0);
+		static void				DumpToLog(SScope *pScope = 0x0, int CurrentIndent = 0);
+		static void				DumpToLogOnReset();
 
 	private:
 		static void				UpdateTopList(int MaxSize);
 
 	private:
+		static bool				ms_bDumpToLog;
 		static SScope*			ms_pScope;						// Active scope
 		static SScope			ms_RootScope;					// Root scope
 		static TPodArray<SScopeInfo> ms_TopList;

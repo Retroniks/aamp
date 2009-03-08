@@ -237,7 +237,7 @@ namespace NFramework
 		};
 
 		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		CDisplayContext& GetContext();
+		CDisplayContext& GetDisplayContext();
 		void		OnContextResize(int, int);
 		int			OnContextDestroy();
 
