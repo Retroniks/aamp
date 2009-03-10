@@ -10,9 +10,9 @@
 #include <framework/base/stream.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiodevice.h>
-#include "module.h"
-#include "tables.h"
 #include "fasttracker2.h"
+#include "tables.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

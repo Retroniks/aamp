@@ -12,9 +12,9 @@
 #include <framework/base/string.h>
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
-#include "module.h"
-#include "tables.h"
 #include "protracker.h"
+#include "tables.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

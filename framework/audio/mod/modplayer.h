@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: player.h
+// File: modplayer.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
@@ -8,7 +8,7 @@
 #define FRAMEWORK_AUDIO_PLAYER
 
 #include <framework/audio/audiodevice.h>
-#include "module.h"
+#include "mod.h"
 
 namespace NFramework
 {
@@ -27,7 +27,7 @@ namespace NFramework
 			~CModulePlayer();
 
 			// Play control
-			void			StartPlayback(CModule &, bool bLooped);				// Start playing
+			void			StartPlayback(CModule *, bool bLooped);				// Start playing
 			void			StopPlayback();										// Stop playing
 			void			PausePlayback();									// Toggle pause on/off
 			void			JumpToNextPattern();								// Jump to next pattern

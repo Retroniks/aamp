@@ -13,7 +13,7 @@
 
 namespace NFramework
 {
-	enum
+	enum EXDBOperation
 	{
 		XDB_OP_CLEAR,
 		XDB_OP_DRAWBATCH,

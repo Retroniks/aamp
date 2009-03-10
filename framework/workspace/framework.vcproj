@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9,00"
+	Version="9.00"
 	Name="framework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -41,27 +41,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -84,28 +63,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Release|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			WholeProgramOptimization="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Profile|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -118,6 +75,49 @@
 				BuildCommandLine=""
 				ReBuildCommandLine=""
 				CleanCommandLine=""
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Release|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			WholeProgramOptimization="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -921,78 +921,78 @@
 				</Filter>
 			</Filter>
 			<Filter
-				Name="module"
+				Name="mod"
 				>
 				<File
-					RelativePath="..\audio\module\fasttracker2.h"
+					RelativePath="..\audio\mod\fasttracker2.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\format_mod.cpp"
+					RelativePath="..\audio\mod\format_mod.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\format_mtm.cpp"
+					RelativePath="..\audio\mod\format_mtm.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\format_s3m.cpp"
+					RelativePath="..\audio\mod\format_s3m.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\format_xm.cpp"
+					RelativePath="..\audio\mod\format_xm.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\instrument.cpp"
+					RelativePath="..\audio\mod\instrument.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\module.cpp"
+					RelativePath="..\audio\mod\mod.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\module.h"
+					RelativePath="..\audio\mod\mod.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\period.cpp"
+					RelativePath="..\audio\mod\modplayer.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\period.h"
+					RelativePath="..\audio\mod\modplayer.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\player.cpp"
+					RelativePath="..\audio\mod\period.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\player.h"
+					RelativePath="..\audio\mod\period.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\protracker.h"
+					RelativePath="..\audio\mod\protracker.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\screamtracker3.h"
+					RelativePath="..\audio\mod\screamtracker3.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\tables.cpp"
+					RelativePath="..\audio\mod\tables.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\tables.h"
+					RelativePath="..\audio\mod\tables.h"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\track.cpp"
+					RelativePath="..\audio\mod\track.cpp"
 					>
 				</File>
 				<File
-					RelativePath="..\audio\module\track.h"
+					RelativePath="..\audio\mod\track.h"
 					>
 				</File>
 			</Filter>

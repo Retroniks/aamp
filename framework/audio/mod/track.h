@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_AUDIO_TRACK
 #define FRAMEWORK_AUDIO_TRACK
 
-#include "module.h"
-#include "player.h"
+#include "mod.h"
+#include "modplayer.h"
 
 namespace NFramework
 {

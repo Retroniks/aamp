@@ -10,8 +10,8 @@
 #include <framework/base/stream.h>
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
-#include "module.h"
 #include "screamtracker3.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

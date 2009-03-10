@@ -1,11 +1,11 @@
 // ----------------------------------------------------------------
-// File: module.cpp
+// File: mod.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/stream.h>
-#include "module.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

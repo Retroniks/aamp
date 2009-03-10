@@ -7,7 +7,7 @@
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
-#include "module.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

@@ -1,16 +1,16 @@
 // ----------------------------------------------------------------
-// File: player.cpp
+// File: modplayer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include "track.h"
-#include "protracker.h"
-#include "fasttracker2.h"
 #include "screamtracker3.h"
-#include "player.h"
+#include "fasttracker2.h"
+#include "protracker.h"
+#include "modplayer.h"
+#include "track.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
@@ -110,13 +110,13 @@ void CModulePlayer::ReleaseInternalChannels()
 // Name:		StartPlayback
 // Description: None
 // ----------------------------------------------------------------
-void CModulePlayer::StartPlayback(CModule &rModule, bool bLooped)
+void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 {
 	StopPlayback();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 
-	m_pModule = &rModule;
+	m_pModule = pModule;
 	m_bLooped = bLooped;
 
 	if (IsReady())

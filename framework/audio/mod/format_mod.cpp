@@ -11,11 +11,11 @@
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
 #include <framework/audio/audiodevice.h>
-#include "module.h"
+#include "fasttracker2.h"
+#include "protracker.h"
 #include "tables.h"
 #include "period.h"
-#include "protracker.h"
-#include "fasttracker2.h"
+#include "mod.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
