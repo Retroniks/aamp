@@ -46,7 +46,7 @@ public:
 		InitializeDisplay();
 
 		NInputKit::Initialize();
-		if (NGraphicsKit::GetContext().IsFullscreen() == false)
+		if (NGraphicsKit::GetDisplayContext().IsFullscreen() == false)
 			NInputKit::ShowSystemCursor();
 
 		m_hThread = THREAD_INVALID;
@@ -89,7 +89,7 @@ public:
 
 	void FinalizeDisplay()
 	{
-		NGraphicsKit::GetContext().Destroy();
+		NGraphicsKit::GetDisplayContext().Destroy();
 	}
 
 	void OnFile(const CFilePath &ParentDirectory, const char *pName)
@@ -219,8 +219,8 @@ public:
 
 		int w = Texture.GetWidth();
 		int h = Texture.GetHeight();
-		int sw = NGraphicsKit::GetContext().GetWidth();
-		int sh = NGraphicsKit::GetContext().GetHeight();
+		int sw = NGraphicsKit::GetDisplayContext().GetWidth();
+		int sh = NGraphicsKit::GetDisplayContext().GetHeight();
 
 		// Scale down
 		if (w > sw)
@@ -270,7 +270,7 @@ public:
 		glVertex2f(HalfW, -HalfH);
 		glEnd();
 
-		NGraphicsKit::GetContext().SwapBuffers();
+		NGraphicsKit::GetDisplayContext().SwapBuffers();
 		NMemoryManager::ValidateMemory();
 	}
 
