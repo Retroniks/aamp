@@ -66,6 +66,10 @@
 			RelativePath="..\..\aamp.cpp"
 			>
 		</File>
+		<File
+			RelativePath="..\..\default.bam"
+			>
+		</File>
 	</Files>
 	<Globals>
 	</Globals>

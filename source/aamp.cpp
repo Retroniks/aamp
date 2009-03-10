@@ -7,13 +7,13 @@
 #include <framework/base/system.h>
 #include <framework/base/string.h>
 
-#include <framework/terminal/terminalutil.h>
+#include <framework/cli/terminalutil.h>
 
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mixer/effects/chorus.h>
-#include <framework/audio/module/module.h>
-#include <framework/audio/module/player.h>
+#include <framework/audio/mod/mod.h>
+#include <framework/audio/mod/modplayer.h>
 
 using namespace NFramework;
 
@@ -121,7 +121,7 @@ public:
 		PrintLayout(Module, Info);
 
 		// Start playback
-		Player.StartPlayback(Module, false);
+		Player.StartPlayback(&Module, false);
 
 		int AverageOutput[64] = { 0 };
 
