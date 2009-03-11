@@ -85,11 +85,11 @@ namespace NFramework
 				CPattern();
 				~CPattern();
 
-				void					Allocate(int NumNotes);
+				void					Allocate(int nNotes);
 				const CNote&			GetNote(int Index);
 
 				CNote*					m_pNotes;
-				uint16					m_NumNotes;
+				uint16					m_nNotes;
 				uint16					m_Length;
 			};
 
@@ -111,7 +111,7 @@ namespace NFramework
 				uint8					m_PlayMode;			// Normal, Loop, Ping-Pong Loop
 				uint32					m_LoopStart;
 				uint32					m_LoopEnd;
-				uint32					m_NumSamples;
+				uint32					m_nSamples;
 				int16*					m_pData;
 			};
 
@@ -129,8 +129,8 @@ namespace NFramework
 				CSample&				GetSampleRef(int i)											{ return m_pSamples[i]; }
 				CSample*				GetSamplePtr(int i)											{ return &m_pSamples[i]; }
 				CSample*				GetSampleForNote(int Note)									{ return &m_pSamples[m_SampleTable[Note]]; }
-				int						GetNumSamples()												{ return m_NumSamples; }
-				bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_NumSamples; }
+				int						GetNumSamples()												{ return m_nSamples; }
+				bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_nSamples; }
 				bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }
 				bool					HasPanningEnvelope()								const	{ return m_PanEnvelopeFlags & MOD_ENVELOPE_ON; }
 
@@ -163,7 +163,7 @@ namespace NFramework
 				uint8					m_VibRate;
 
 			private:
-				uint8					m_NumSamples;
+				uint8					m_nSamples;
 				CSample*				m_pSamples;
 			};
 
@@ -179,8 +179,8 @@ namespace NFramework
 			// Access 
 			bool						IsReady()											const	{ return m_bReady; }
 			bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
-			int							GetNumTracks()										const	{ return m_NumTracks; }
-			int							GetNumOrders()										const	{ return m_NumOrders; }
+			int							GetNumTracks()										const	{ return m_nTracks; }
+			int							GetNumOrders()										const	{ return m_nOrders; }
 			CInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
 
 		private:
@@ -205,10 +205,10 @@ namespace NFramework
 			uint8						m_InitialGlobalVolume;				// 0 - 64
 			uint8						m_InitialPan[MOD_MAX_TRACKS];		// Pan settings for all tracks
 			uint8						m_PatternOrders[MOD_MAX_ORDERS];	// Pattern orders
-			uint8						m_NumTracks;						// Number of tracks/channels
-			uint8						m_NumInstruments;					// Number of instruments
-			uint16						m_NumOrders;						// Number of pattern orders (song length)
-			uint16						m_NumPatterns;						// Number of patterns
+			uint8						m_nTracks;							// Number of tracks/channels
+			uint8						m_nInstruments;						// Number of instruments
+			uint16						m_nOrders;							// Number of pattern orders (song length)
+			uint16						m_nPatterns;						// Number of patterns
 			uint16						m_RestartPosition;					// Restart position when looping
 
 			CPattern*					m_pPatterns;

@@ -939,9 +939,9 @@ public:
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
 
-			m_SampleOffset = Clamp(m_SampleOffset, 0u, m_pSample->m_NumSamples);
+			m_SampleOffset = Clamp(m_SampleOffset, 0u, m_pSample->m_nSamples);
 		}
-		else if (m_SampleOffset >= m_pSample->m_NumSamples)
+		else if (m_SampleOffset >= m_pSample->m_nSamples)
 		{
 			StopSample();
 			return;

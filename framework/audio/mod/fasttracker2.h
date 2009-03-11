@@ -1359,7 +1359,7 @@ public:
 		}
 
 		// Stop if >= Data Length
-		if (m_SampleOffset >= m_pSample->m_NumSamples)
+		if (m_SampleOffset >= m_pSample->m_nSamples)
 		{
 			StopSample();
 			return;

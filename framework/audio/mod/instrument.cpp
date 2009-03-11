@@ -20,7 +20,7 @@ CModule::CSample::CSample()
 {
 	m_bValid = false;
 	m_pData = 0x0;
-	m_NumSamples = 0;
+	m_nSamples = 0;
 }
 
 // ----------------------------------------------------------------
@@ -38,7 +38,7 @@ CModule::CSample::~CSample()
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
 {
-	if (!m_bValid || !m_pData || m_NumSamples == 0)
+	if (!m_bValid || !m_pData || m_nSamples == 0)
 	{
 		m_bValid = false;
 		return;
@@ -53,15 +53,15 @@ void CModule::CSample::Prepare()
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
-		if (m_LoopEnd > m_NumSamples)
+		if (m_LoopEnd > m_nSamples)
 		{
 			CLog::Write("DEBUG: 'loop end' out of range\n");
-			m_LoopEnd = m_NumSamples;
+			m_LoopEnd = m_nSamples;
 		}
 	}
 
 	// This padding is needed by mixer interpolation
-	m_pData[m_NumSamples] = m_pData[m_NumSamples - 1];
+	m_pData[m_nSamples] = m_pData[m_nSamples - 1];
 
 	if (m_PlayMode == MOD_PLAYMODE_LOOP)
 		m_pData[m_LoopEnd] = m_pData[m_LoopStart];
@@ -77,12 +77,12 @@ bool CModule::CSample::AllocateData()
 {
 	FW_ASSERT(m_pData == 0x0);
 
-	if (m_NumSamples == 0)
+	if (m_nSamples == 0)
 		return true;
 
 	const int Padding = 1;
 
-	m_pData = new int16 [m_NumSamples + Padding];
+	m_pData = new int16 [m_nSamples + Padding];
 
 	return m_pData != 0x0;
 }
@@ -104,7 +104,7 @@ CModule::CInstrument::CInstrument()
 	m_VibDepth			= 0;
 	m_VibSweep			= 0;
 	m_FadeOut			= 0;
-	m_NumSamples		= 0;
+	m_nSamples		= 0;
 
 	m_pSamples = 0x0;
 	m_pVolEnvelopeTable = 0x0;
@@ -134,7 +134,7 @@ void CModule::CInstrument::Prepare()
 {
 	if (m_bValid)
 	{
-		for (int i = 0; i < m_NumSamples; i++)
+		for (int i = 0; i < m_nSamples; i++)
 			m_pSamples[i].Prepare();
 	}
 	else
@@ -150,7 +150,7 @@ void CModule::CInstrument::AllocateSamples(int n)
 	FW_ASSERT(m_pSamples == 0x0);
 	FW_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
-	m_NumSamples = n;
+	m_nSamples = n;
 	m_pSamples = new CSample [n];
 }
 
@@ -160,6 +160,6 @@ void CModule::CInstrument::AllocateSamples(int n)
 // ----------------------------------------------------------------
 void CModule::CInstrument::DestroySamples()
 {
-	m_NumSamples = 0;
+	m_nSamples = 0;
 	FW_SAFEARRAYDELETE(m_pSamples);
 }

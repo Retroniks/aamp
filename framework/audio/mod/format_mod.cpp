@@ -149,15 +149,15 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	rSample.m_Pan			= 128;
 	rSample.m_LoopStart		= LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_NumSamples	= Length * 2;
+	rSample.m_nSamples	= Length * 2;
 	rSample.m_pData			= 0x0;
 	rSample.m_RelativeNote	= 0;
 
-	if (rSample.m_NumSamples == 0)
+	if (rSample.m_nSamples == 0)
 		rSample.m_bValid = false;
 
-	if (rSample.m_LoopEnd > rSample.m_NumSamples)
-		rSample.m_LoopEnd = rSample.m_NumSamples;
+	if (rSample.m_LoopEnd > rSample.m_nSamples)
+		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (LoopLength > 2)
 		rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
@@ -281,7 +281,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Read samples
 	AllocateInstruments(NumSamples);
 
-	for (int i = 0; i < m_NumInstruments; i++)
+	for (int i = 0; i < m_nInstruments; i++)
 	{
 		if (!LoadMODSample(rStream, m_pInstruments[i]))
 			return false;
@@ -289,24 +289,24 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
 	}
 
-	m_NumOrders = rStream.ReadBE<uint8>();
+	m_nOrders = rStream.ReadBE<uint8>();
 	/*m_RestartPosition =*/ rStream.ReadBE<uint8>();
 	m_RestartPosition = 0;
 
-	if (m_NumOrders > MOD_MAX_ORDERS)
+	if (m_nOrders > MOD_MAX_ORDERS)
 		return false;
 
 	// Read pattern orders
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
-	for (int i = 0; i < m_NumOrders; i++)
+	for (int i = 0; i < m_nOrders; i++)
 		m_PatternOrders[i] = Orders[i];
 
 	// Count patterns
 	int NumPatterns = 0;
 
-	for (int i = 0; i < m_NumOrders; i++)
+	for (int i = 0; i < m_nOrders; i++)
 		if (m_PatternOrders[i] > NumPatterns)
 			NumPatterns = m_PatternOrders[i];
 
@@ -329,11 +329,11 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	}
 
 	// Read sample data
-	for (int i = 0; i < m_NumInstruments; i++)
+	for (int i = 0; i < m_nInstruments; i++)
 	{
 		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (rSample.m_NumSamples == 0)
+		if (rSample.m_nSamples == 0)
 			continue;
 
 		// Convert fine tune if in FastTracker mode
@@ -350,7 +350,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		// Read
 		int8 Data;
 
-		for (uint j = 0; j < rSample.m_NumSamples; j++)
+		for (uint j = 0; j < rSample.m_nSamples; j++)
 		{
 			rStream.Read(&Data, 1);
 			rSample.m_pData[j] = Data << 8;
@@ -364,7 +364,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Initialize
 	Prepare();
 
-	m_NumTracks = NumChannels;
+	m_nTracks = NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;

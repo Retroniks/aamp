@@ -88,7 +88,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 
 	// Assign
 	rSample.m_bValid			= true;
-	rSample.m_NumSamples	= s.Length;
+	rSample.m_nSamples	= s.Length;
 	rSample.m_LoopStart		= s.LoopStart;
 	rSample.m_LoopEnd		= s.LoopEnd;
 	rSample.m_FineTune		= s.FineTune & 0xF;
@@ -179,10 +179,10 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	rStream.ReadLE(h.NumChannels);
 	rStream.Read(h.aPanPositions, 32);
 
-	m_NumOrders = h.LastOrder + 1;
+	m_nOrders = h.LastOrder + 1;
 	int NumPatterns = h.LastPattern + 1;
 
-	if (h.NumChannels > MOD_MAX_TRACKS || h.NumSamples > MOD_MAX_INSTRUMENTS || m_NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
+	if (h.NumChannels > MOD_MAX_TRACKS || h.NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	// Read samples
@@ -190,7 +190,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	AllocateInstruments(h.NumSamples);
 
-	for (int i = 0; i < m_NumInstruments; i++)
+	for (int i = 0; i < m_nInstruments; i++)
 	{
 		if (!LoadMTMSample(rStream, m_pInstruments[i], aSample16Bit[i]))
 			return false;
@@ -202,7 +202,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	uint8 Orders[128];
 	rStream.Read(Orders, 128);
 
-	for (int i = 0; i < m_NumOrders; i++)
+	for (int i = 0; i < m_nOrders; i++)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
@@ -232,11 +232,11 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		rStream.Seek(CInputStream::S_CURRENT, h.CommentSize);
 
 	// Load samples
-	for (int i = 0; i < m_NumInstruments; i++)
+	for (int i = 0; i < m_nInstruments; i++)
 	{
 		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (rSample.m_NumSamples == 0)
+		if (rSample.m_nSamples == 0)
 			continue;
 
 		rSample.AllocateData();
@@ -247,7 +247,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 16-bit
 			uint16 Data;
 
-			for (uint i = 0; i < rSample.m_NumSamples; i++)
+			for (uint i = 0; i < rSample.m_nSamples; i++)
 			{
 				rStream.ReadLE(Data);
 				rSample.m_pData[i] = Data - 0x8000;
@@ -258,7 +258,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			// 8-bit
 			uint8 Data;
 
-			for (uint j = 0; j < rSample.m_NumSamples; j++)
+			for (uint j = 0; j < rSample.m_nSamples; j++)
 			{
 				rStream.Read(&Data, 1);
 				rSample.m_pData[j] = (Data - 0x80) << 8;
@@ -273,7 +273,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Prepare
 	Prepare();
 
-	m_NumTracks = h.NumChannels;
+	m_nTracks = h.NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;

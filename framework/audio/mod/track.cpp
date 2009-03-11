@@ -58,7 +58,7 @@ void CTrack::Reset()
 // ----------------------------------------------------------------
 void CTrack::SetPlayerGlobalVolume(int v)
 {
-	for (int i = 0; i < m_pPlayer->m_NumTracks; i++)
+	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
 		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
 
 	m_pPlayer->m_GlobalVolume = Clamp(v, 0, 64);
@@ -169,7 +169,7 @@ void CTrack::ApplyMixerChanges()
 	// Retrig
 	if (m_Changes & CHANGE_RETRIG && m_pSample)
 	{
-		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_NumSamples);
+		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_nSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
 		m_pMixerVoice->SetPlayMode((CVoice::EPlayMode)m_pSample->m_PlayMode);
 		m_pMixerVoice->SetPosition(m_TrigPosition);

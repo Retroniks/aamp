@@ -110,12 +110,12 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		rSample.m_Pan			= 128;
 		rSample.m_LoopStart		= Sample.LoopStart;
 		rSample.m_LoopEnd		= Sample.LoopEnd;
-		rSample.m_NumSamples	= Sample.Length;
+		rSample.m_nSamples	= Sample.Length;
 		rSample.m_RelativeNote	= 0;
 
 		rSample.AllocateData();
 
-		if (rSample.m_NumSamples > 64000)
+		if (rSample.m_nSamples > 64000)
 			CLog::Write("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
@@ -136,13 +136,13 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		if (Sample.Flags & SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
-			for (uint i = 0; i < rSample.m_NumSamples; i++)
+			for (uint i = 0; i < rSample.m_nSamples; i++)
 				rSample.m_pData[i] = rStream.ReadLE<uint16>() - 0x8000;
 		}
 		else
 		{
 			// 8-bit sample data
-			for (uint i = 0; i < rSample.m_NumSamples; i++)
+			for (uint i = 0; i < rSample.m_nSamples; i++)
 				rSample.m_pData[i] = (rStream.Read<uint8>() - 0x80) << 8;
 		}
 	}
@@ -355,7 +355,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			NumRealOrders++;
 	}
 
-	m_NumOrders = NumRealOrders;
+	m_nOrders = NumRealOrders;
 
 	for (int i = 0, j = 0; i < NumOrders; i++)
 	{
@@ -432,7 +432,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Initialize
 	Prepare();
 
-	m_NumTracks = NumChannels;
+	m_nTracks = NumChannels;
 	m_InitialBPM = InitialBPM;
 	m_InitialSpeed = InitialSpeed;
 	m_InitialGlobalVolume = GlobalVolume;

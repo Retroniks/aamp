@@ -44,7 +44,7 @@ static void ConvertDPCMToPCM(CModule::CSample &rSample)
 {
 	int16 PCM = 0;
 
-	for (uint32 i = 0; i < rSample.m_NumSamples; i++)
+	for (uint32 i = 0; i < rSample.m_nSamples; i++)
 	{
 		PCM += rSample.m_pData[i];
 		rSample.m_pData[i] = PCM;
@@ -361,19 +361,19 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 				if (Bits == 8)
 				{
 					// 8-bit sample data
-					rSample.m_NumSamples = pXMSamples[j].DataLength;
+					rSample.m_nSamples = pXMSamples[j].DataLength;
 					rSample.AllocateData();
 
-					for (uint32 i = 0; i < rSample.m_NumSamples; i++)
+					for (uint32 i = 0; i < rSample.m_nSamples; i++)
 						rSample.m_pData[i] = rStream.ReadLE<int8>() << 8;
 				}
 				else
 				{
 					// 16-bit sample data
-					rSample.m_NumSamples = pXMSamples[j].DataLength >> 1;
+					rSample.m_nSamples = pXMSamples[j].DataLength >> 1;
 					rSample.AllocateData();
 
-					for (uint32 i = 0; i < rSample.m_NumSamples; i++)
+					for (uint32 i = 0; i < rSample.m_nSamples; i++)
 						rSample.m_pData[i] = rStream.ReadLE<int16>();
 
 					// Fix loop points in 16 bit
@@ -460,7 +460,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	uint8 Orders[256];
 	rStream.Read(Orders, 256);
 
-	m_NumOrders = SongLength;
+	m_nOrders = SongLength;
 
 	for (int i = 0; i < SongLength; i++)
 		m_PatternOrders[i] = Orders[i];
@@ -505,7 +505,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	// Initialize
 	Prepare();
 
-	m_NumTracks = NumChannels;
+	m_nTracks = NumChannels;
 	m_InitialBPM = BPM;
 	m_InitialSpeed = Speed;
 	m_InitialGlobalVolume = 64;

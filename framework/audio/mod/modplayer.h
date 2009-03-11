@@ -80,7 +80,7 @@ namespace NFramework
 
 			CModule*		m_pModule;					// Current module
 			CTrack*			m_Tracks[MOD_MAX_TRACKS];	// All tracks
-			uint8			m_NumTracks;				// Number of tracks allocated
+			uint8			m_nTracks;					// Number of tracks allocated
 
 			// Internal
 			CMixerBoard*	m_pMixer;

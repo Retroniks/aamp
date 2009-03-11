@@ -22,7 +22,7 @@ using namespace NAudioKit;
 CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 {
 	m_bPlaying = false;
-	m_NumTracks = 0;
+	m_nTracks = 0;
 	m_pModule = 0x0;
 	m_pMixer = 0x0;
 	m_pAudioDevice = pAudioDevice;
@@ -48,7 +48,7 @@ CModulePlayer::~CModulePlayer()
 // ----------------------------------------------------------------
 void CModulePlayer::AllocateTracks()
 {
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 	{
 		FW_ASSERT(m_Tracks[i] == 0x0);
 
@@ -80,7 +80,7 @@ void CModulePlayer::ReleaseTracks()
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		FW_SAFEDELETE(m_Tracks[i]);
 
-	m_NumTracks = 0;
+	m_nTracks = 0;
 }
 
 // ----------------------------------------------------------------
@@ -90,7 +90,7 @@ void CModulePlayer::ReleaseTracks()
 void CModulePlayer::AllocateInternalChannels()
 {
 	FW_ASSERT(m_pMixer == 0x0);
-	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_NumTracks);
+	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_nTracks);
 }
 
 // ----------------------------------------------------------------
@@ -123,7 +123,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 	{
 		m_BPM = m_pModule->m_InitialBPM;
 		m_Speed = m_pModule->m_InitialSpeed;
-		m_NumTracks = m_pModule->GetNumTracks();
+		m_nTracks = m_pModule->GetNumTracks();
 		m_GlobalVolume = 64;
 		m_MasterVolume = 64;
 
@@ -136,7 +136,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 		AllocateTracks();
 		AllocateInternalChannels();
 
-		for (int i = 0; i < m_NumTracks; i++)
+		for (int i = 0; i < m_nTracks; i++)
 		{
 			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixer->GetVoice(i), m_pModule->m_InitialPan[i]);
 		}
@@ -159,7 +159,7 @@ void CModulePlayer::StopPlayback()
 	{
 		m_pAudioDevice->SetMusicCallback(0x0);
 
-		for (int i = 0; i < m_NumTracks; i++)
+		for (int i = 0; i < m_nTracks; i++)
 			m_Tracks[i]->StopSample();
 
 		ReleaseTracks();
@@ -184,7 +184,7 @@ void CModulePlayer::PausePlayback()
 void CModulePlayer::JumpToNextPattern()
 {
 	// End of song?
-	int LastPosition = m_pModule->m_NumOrders;
+	int LastPosition = m_pModule->m_nOrders;
 
 	if (++m_CurrentPosition >= LastPosition)
 	{
@@ -197,10 +197,10 @@ void CModulePlayer::JumpToNextPattern()
 	m_CurrentPattern = m_pModule->m_PatternOrders[m_CurrentPosition];
 	m_CurrentRow = 0;
 
-	if (m_CurrentPattern >= m_pModule->m_NumPatterns)
+	if (m_CurrentPattern >= m_pModule->m_nPatterns)
 		StopPlayback();
 
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->ResetPatternRepeat();
 }
 
@@ -243,15 +243,15 @@ void CModulePlayer::ProcessRow()
 		return;
 
 	// Process each channel/track
-	int CurrentNote = m_CurrentRow * m_NumTracks;
+	int CurrentNote = m_CurrentRow * m_nTracks;
 
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 	{
 		const CModule::CNote &Note = m_pModule->m_pPatterns[m_CurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->ApplyMixerChanges();
 
 	// Step
@@ -264,7 +264,7 @@ void CModulePlayer::ProcessRow()
 			break;
 
 		case MOD_PATTERNEFFECT_JUMP:
-			if (m_PatternEffectParam < m_pModule->m_NumOrders)
+			if (m_PatternEffectParam < m_pModule->m_nOrders)
 			{
 				m_CurrentRow = 0;
 				m_CurrentPosition = m_PatternEffectParam;
@@ -296,10 +296,10 @@ void CModulePlayer::ProcessRow()
 // ----------------------------------------------------------------
 void CModulePlayer::ProcessEffects()
 {
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->UpdateEffects(m_Tick);
 
-	for (int i = 0; i < m_NumTracks; i++)
+	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->ApplyMixerChanges();
 }
 
@@ -310,5 +310,5 @@ void CModulePlayer::ProcessEffects()
 // ----------------------------------------------------------------
 bool CModulePlayer::IsLastPattern() const
 {
-	return m_CurrentPosition == m_pModule->m_NumOrders - 1;
+	return m_CurrentPosition == m_pModule->m_nOrders - 1;
 }
