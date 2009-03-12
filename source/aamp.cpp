@@ -1,14 +1,10 @@
 #include <cstdio>
-#include <cstdio>
-
 #include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/base/file.h>
 #include <framework/base/system.h>
 #include <framework/base/string.h>
-
 #include <framework/cli/terminalutil.h>
-
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mixer/effects/chorus.h>
@@ -75,12 +71,12 @@ public:
 	{
 		// Parse command line
 		int SampleRate = 44100;
-		bool UseChorus = false;
+		bool bChorus = false;
 
 		for (int i = 1; i < argc - 1; i++)
 		{
 			if (StringFind(argv[i], OPTION_CHORUS))
-				UseChorus = true;
+				bChorus = true;
 			else if (StringFind(argv[i], OPTION_SAMPLE_RATE))
 				SampleRate = StringGetInt(argv[i] + StringLength(OPTION_SAMPLE_RATE) + 1);
 		}
@@ -111,10 +107,10 @@ public:
 			return;
 		}
 
-		if (UseChorus)
+		//if (bChorus)
 		{
-			static NAudioKit::CChorus Chorus(&m_AudioDevice, 3, 5000);
-			//NAudioKit::SetPostEffect(&Chorus);
+			//static NAudioKit::CChorus Chorus(&m_AudioDevice, 3, 5000);
+			//Player.GetMixerBoard()->SetDSP(&Chorus);
 		}
 
 		// Print layout
@@ -130,13 +126,13 @@ public:
 			int Row			= Player.GetCurrentRow();
 			int MaxRows		= Player.GetCurrentPatternLength();
 			int Position	= Player.GetCurrentPosition();
-			int Length		= Module.GetNumOrders();
-			int Voices		= m_AudioDevice.GetNumberOfPlayingVoices();
-			int MaxVoices	= Module.GetNumTracks();
+			int nOrders		= Module.GetNumOrders();
+			int nVoices		= m_AudioDevice.GetNumberOfPlayingVoices();
+			int nMaxVoices	= Module.GetNumTracks();
 
 			NAudioKit::CMixerBoard* pMixer = Player.GetMixerBoard();
 
-			for (int i = 0; i < MaxVoices; i++)
+			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
 				int Sample = pMixer->GetVoice(i).GetOutputLevel();

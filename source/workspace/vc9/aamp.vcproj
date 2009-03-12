@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9,00"
+	Version="9.00"
 	Name="aamp"
 	ProjectGUID="{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
 	RootNamespace="aamp"
@@ -27,7 +27,7 @@
 				BuildCommandLine="bam -r n -s ../../default.bam debug"
 				ReBuildCommandLine=""
 				CleanCommandLine="bam -c -r n -s ../../default.bam debug"
-				Output=""
+				Output="aamp_d.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
 				ForcedIncludes=""
@@ -49,7 +49,7 @@
 				BuildCommandLine="bam -r n -s ../../default.bam"
 				ReBuildCommandLine=""
 				CleanCommandLine="bam -c -r n -s ../../default.bam"
-				Output=""
+				Output="aamp.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
 				ForcedIncludes=""
