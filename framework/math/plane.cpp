@@ -143,5 +143,5 @@ fp32 CPlane::GetDistance(const vec3 &Point) const
 vec3 CPlane::GetClosestPoint(const vec3 &Point) const
 {
 	const vec3& n = GetNormal();
-	return Point - n * Dot(n, Point);
+	return Point - n * Dot(n, Point) - n*GetDistance();
 }

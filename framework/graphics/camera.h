@@ -34,7 +34,7 @@ namespace NFramework
 		void			LookAt(const vec3 &);
 		void			LookAlong(const vec3 &);
 		void			Displace(const vec3 &);
-		void			ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
+		void			GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);

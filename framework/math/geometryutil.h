@@ -81,8 +81,8 @@ namespace NFramework
 				T Denominator =  Dot(ClipPlane, TVec4(Edge, 0));
 				TVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
-				PolygonAddVertex(rPolygonPos, p + EpsilonClip/* + EpsilonNormal*/);
-				PolygonAddVertex(rPolygonNeg, p - EpsilonClip/* + EpsilonNormal*/);
+				PolygonAddVertex(rPolygonPos, p + EpsilonClip + EpsilonNormal);
+				PolygonAddVertex(rPolygonNeg, p - EpsilonClip + EpsilonNormal);
 			}
 		}
 

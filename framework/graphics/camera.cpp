@@ -185,10 +185,10 @@ void CCamera::Update(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		ComputeFrustumCorners
+// Name:		GetFrustumPoints
 // Description: None
 // ----------------------------------------------------------------
-void CCamera::ComputeFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
+void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
 {
 	vec3 z = m_View;
 	vec3 x = Cross(z, m_Up); x.Normalize();
