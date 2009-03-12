@@ -76,7 +76,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	m_SampleRate = SampleRate;
 	m_pMusicCallback = 0x0;
 
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 //	g_pGlobalPostEffect = 0x0;
 #endif
 

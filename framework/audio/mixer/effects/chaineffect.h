@@ -17,7 +17,7 @@ namespace NFramework
 		//
 		// Chain Effect
 		//
-		class CChainEffect : public CMixerEffect
+		class CChainEffect : public CMixerDSP
 		{
 		public:
 			void	Reset();
@@ -25,10 +25,10 @@ namespace NFramework
 			void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 			bool	IsDone(int Position, int Length);
 
-			void	AddEffect(CMixerEffect *);
+			void	AddEffect(CMixerDSP *);
 
 		private:
-			TArray<CMixerEffect*> m_Effects;
+			TArray<CMixerDSP*> m_Effects;
 		};
 	}
 }

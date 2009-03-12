@@ -16,7 +16,7 @@ namespace NFramework
 		//
 		// Simple Distortion
 		//
-		class CFoldBackDistortion : public CMixerEffect
+		class CFoldBackDistortion : public CMixerDSP
 		{
 		public:
 			CFoldBackDistortion(CAudioDevice *, int Threshold);

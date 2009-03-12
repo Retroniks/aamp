@@ -20,7 +20,7 @@ const int32 PrecisionBits = 10;
 // Name:		CStateFilter
 // Description: None
 // ----------------------------------------------------------------
-CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevice)
+CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(FILTER_BANDPASS);
@@ -32,7 +32,7 @@ CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevi
 // Name:		CStateFilter
 // Description: None
 // ----------------------------------------------------------------
-CStateFilter::CStateFilter(CAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : CMixerEffect(pAudioDevice)
+CStateFilter::CStateFilter(CAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : CMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(Filter);

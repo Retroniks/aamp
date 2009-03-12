@@ -13,7 +13,7 @@ using namespace NAudioKit;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Threshold) : CMixerEffect(pAudioDevice)
+CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Threshold) : CMixerDSP(pAudioDevice)
 {
 	m_Threshold = Threshold;
 }

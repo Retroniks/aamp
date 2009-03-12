@@ -105,7 +105,7 @@ void CVoice::EnableRetrigRamping()
 	// Stereo sample?
 	if (IsStereo())
 	{
- #ifdef MIXER_DSP_EFFECTS
+ #ifdef MIXER_DSP
 		if (Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 			Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
@@ -118,7 +118,7 @@ void CVoice::EnableRetrigRamping()
 	{
 		int16 Data = m_pData[0][m_Position >> FracBits];
 
- #ifdef MIXER_DSP_EFFECTS
+ #ifdef MIXER_DSP
 		if (Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
 			Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
@@ -155,8 +155,8 @@ CVoice::CVoice()
 	m_StatsOutputSamples = 0;
 #endif
 
-#ifdef MIXER_DSP_EFFECTS
-	m_pEffect	= 0x0;
+#ifdef MIXER_DSP
+	m_pDSP	= 0x0;
 #endif
 
 #ifdef MIXER_VOLUME_RAMPING
@@ -173,8 +173,8 @@ CVoice::CVoice()
 // ----------------------------------------------------------------
 CVoice::~CVoice()
 {
-#ifdef MIXER_DSP_EFFECTS
-	FW_SAFEDELETE(m_pEffect);
+#ifdef MIXER_DSP
+	FW_SAFEDELETE(m_pDSP);
 #endif
 }
 
@@ -201,13 +201,13 @@ void CVoice::Enable()
 // ----------------------------------------------------------------
 void CVoice::Disable()
 {
-#ifdef MIXER_DSP_EFFECTS
-	if (m_pEffect)
+#ifdef MIXER_DSP
+	if (m_pDSP)
 	{
-		if (!m_pEffect->IsDone(m_Position >> FracBits, m_DataLength))
+		if (!m_pDSP->IsDone(m_Position >> FracBits, m_DataLength))
 			return;
 
-		m_pEffect->Reset();
+		m_pDSP->Reset();
 	}
 #endif
 
@@ -227,9 +227,9 @@ void CVoice::ForceDisable()
 {
 	m_bEnabled = false;
 
-#ifdef MIXER_DSP_EFFECTS
-	if (m_pEffect)
-		m_pEffect->Reset();
+#ifdef MIXER_DSP
+	if (m_pDSP)
+		m_pDSP->Reset();
 #endif
 
 #ifdef MIXER_VOLUME_RAMPING
@@ -263,7 +263,7 @@ int32 CVoice::GetOutputLevel()
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
 
-  #ifndef MIXER_DSP_EFFECTS
+  #ifndef MIXER_DSP
 	Output = Output >> VolumeBits;
   #endif
 
@@ -322,10 +322,10 @@ void CVoice::SetPan(int Pan)
 // Name:		SetEffect
 // Description: None
 // ----------------------------------------------------------------
-void CVoice::SetEffect(CMixerEffect *pEffect)
+void CVoice::SetEffect(CMixerDSP *pEffect)
 {
-#ifdef MIXER_DSP_EFFECTS
-	m_pEffect = pEffect;
+#ifdef MIXER_DSP
+	m_pDSP = pEffect;
 #endif
 }
 
@@ -390,7 +390,7 @@ void CVoice::GetMonoData(int32 &Output)
 		// Stereo Data
 		int32 LOutput, ROutput;
 
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
@@ -399,8 +399,8 @@ void CVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(Output, Output);
+		if (m_pDSP)
+			m_pDSP->Process(Output, Output);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 		Output = (LOutput + ROutput) * m_Volume; // Apply Volume
@@ -414,7 +414,7 @@ void CVoice::GetMonoData(int32 &Output)
 	else
 	{
 		// Mono Data
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleMonoData(Output, m_pData[0], m_Position);
@@ -423,8 +423,8 @@ void CVoice::GetMonoData(int32 &Output)
 		else
 			Output = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(Output, Output);
+		if (m_pDSP)
+			m_pDSP->Process(Output, Output);
 #else
 		SampleMonoData(Output, m_pData[0], m_Position);
 		Output = Output * m_Volume; // Apply Volume
@@ -464,7 +464,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	if (IsStereo())
 	{
 		// Stereo Data
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 		if (m_Position < m_ScaledDataLength)
 		{
 			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
@@ -475,8 +475,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (m_pDSP)
+			m_pDSP->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
@@ -492,7 +492,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 	else
 	{
 		// Mono Data
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 		if (m_Position < m_ScaledDataLength)
 		{
 			int32 Data;
@@ -504,8 +504,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		else
 			LOutput = ROutput = 0;
 
-		if (m_pEffect)
-			m_pEffect->Process(LOutput, ROutput, LOutput, ROutput);
+		if (m_pDSP)
+			m_pDSP->Process(LOutput, ROutput, LOutput, ROutput);
 #else
 		int32 Data;
 		SampleMonoData(Data, m_pData[0], m_Position);
@@ -735,7 +735,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, Samples, pMixers[i]->GetVoiceArray(), pMixers[i]->GetNumberOfVoices());
 
 	// Fill output buffer
-#ifdef MIXER_DSP_EFFECTS
+#ifdef MIXER_DSP
 	/*
 	if (g_pGlobalPostEffect)
 	{

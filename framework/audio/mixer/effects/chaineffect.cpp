@@ -36,7 +36,7 @@ void CChainEffect::Reset()
 // Name:		AddEffect
 // Description: None
 // ----------------------------------------------------------------
-void CChainEffect::AddEffect(CMixerEffect *pEffect)
+void CChainEffect::AddEffect(CMixerDSP *pEffect)
 {
 	m_Effects.PushBack(pEffect);
 }

@@ -15,7 +15,7 @@ using namespace NAudioKit;
 // Name:		None
 // Description: None
 // ----------------------------------------------------------------
-CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerEffect(pAudioDevice)
+CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 96;

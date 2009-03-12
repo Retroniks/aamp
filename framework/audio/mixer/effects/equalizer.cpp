@@ -13,7 +13,7 @@ using namespace NAudioKit;
 // Name:		CEqualizer
 // Description: None
 // ----------------------------------------------------------------
-CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerEffect(pAudioDevice)
+CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 {
 	int16 aBandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 

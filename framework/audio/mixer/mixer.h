@@ -13,14 +13,14 @@
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
-#define MIXER_DSP_EFFECTS
+#define MIXER_DSP
 #define MIXER_STATISTICS
 
 namespace NFramework
 {
 	namespace NAudioKit
 	{
-		class CMixerEffect;
+		class CMixerDSP;
 
 		// Mixer Voice
 		class CVoice
@@ -50,7 +50,7 @@ namespace NFramework
 			void					SetPan(int);
 			void					SetSampleRate(uint32);
 			void					SetPosition(uint32);
-			void					SetEffect(CMixerEffect *);
+			void					SetEffect(CMixerDSP *);
 			void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 			bool					IsEnabled()													const	{ return m_bEnabled; }
@@ -102,8 +102,8 @@ namespace NFramework
 			int32					m_LastROutput;
 #endif
 
-#ifdef MIXER_DSP_EFFECTS
-			CMixerEffect*			m_pEffect;
+#ifdef MIXER_DSP
+			CMixerDSP*				m_pDSP;
 #endif
 		};
 
@@ -114,6 +114,7 @@ namespace NFramework
 			CMixerBoard(int NumVoices);
 			~CMixerBoard();
 
+			void					SetDSP(CMixerDSP *);
 			void					SetGain(int Gain);
 
 			int						GetGain()													const	{ return m_Gain; }
@@ -130,6 +131,10 @@ namespace NFramework
 			int16					m_Gain;
 			int16					m_NumVoices;
 			CVoice*					m_pVoices;
+
+#ifdef MIXER_DSP
+			CMixerDSP*				m_pDSP;
+#endif
 		};
 
 		// Software mixer
