@@ -132,7 +132,7 @@ public:
 
 			NAudioKit::CMixerBoard* pMixer = Player.GetMixerBoard();
 
-			for (int i = 0; i < nMaxVoices; i++)
+			for (int i = 0; i < 0*nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
 				int Sample = pMixer->GetVoice(i).GetOutputLevel();
@@ -162,7 +162,7 @@ public:
 					printf(j < CurrentVisualLevel ? pChar : " ");
 			}
 
-			CTerminalUtil::Flush();
+//			CTerminalUtil::Flush();
 
 			Sleep(1.0f / 15.0f);
 		}
