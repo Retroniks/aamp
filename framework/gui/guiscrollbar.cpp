@@ -4,14 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include "guiscrollbar.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CVerticalScrollBar);
-FW_REGISTER_CLASS(CHorizontalScrollBar);
+FW_RTC_REGISTER(CVerticalScrollBar);
+FW_RTC_REGISTER(CHorizontalScrollBar);
 
 // ----------------------------------------------------------------
 // Name:		None

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/file.h>
-#include <framework/base/classfactory.h>
 #include <framework/base/resourcefactory.h>
 #include "guirenderadapter.h"
 #include "guiimagebox.h"
@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CImageBox);
+FW_RTC_REGISTER(CImageBox);
 
 // ----------------------------------------------------------------
 // Name:		Initialize

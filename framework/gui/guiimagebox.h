@@ -19,7 +19,7 @@ namespace NFramework
 		//
 		class CImageBox : public CElement
 		{
-			FW_RTTI_SINGLE_INHERITANCE(CImageBox, CElement);
+			FW_RTC_INHERIT1(CImageBox, CElement);
 
 		public:
 			void			Initialize();

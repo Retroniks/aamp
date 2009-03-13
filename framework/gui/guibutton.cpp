@@ -4,15 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/scoped_ptr.h>
-#include <framework/base/classfactory.h>
 #include "guirenderadapter.h"
 #include "guibutton.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CButton);
+FW_RTC_REGISTER(CButton);
 
 // ----------------------------------------------------------------
 // Name:		Create

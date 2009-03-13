@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/file.h>
-#include <framework/base/classfactory.h>
 #include <framework/base/propertyfile.h>
 #include "guiutil.h"
 
@@ -22,11 +22,12 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 
 	if (Container.GetValue("class", Class))
 	{
-		void* pClass = CClassFactory::Create(Class);
+		CRuntimeClass* pRTC = CRuntimeClassFactory::Create(Class);
 
-		if (pClass)
+		if (pRTC)
 		{
-			CElementSPtr Element((CElement*)pClass);
+			CElement *pElement = RTC_Cast<CElement>(pRTC);
+			CElementSPtr Element(pElement);
 
 			pRoot->AddElement(Element);
 			Element->SetProperties(Container);

@@ -4,14 +4,14 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include "guirenderadapter.h"
 #include "guitreeview.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CTreeView);
+FW_RTC_REGISTER(CTreeView);
 
 // ----------------------------------------------------------------
 // Name:		CTreeViewItem

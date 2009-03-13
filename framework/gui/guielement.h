@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUIELEMENT
 #define FRAMEWORK_GUIELEMENT
 
-#include <framework/base/rtti.h>
+#include <framework/base/rtc.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/base/array.h>
@@ -41,7 +41,7 @@ namespace NFramework
 		};
 
 		// Element
-		class CElement : public CRtti
+		class CElement : public CRuntimeClass
 		{
 			friend class CGuiSystem;
 			typedef TArray<CElementSPtr> CElementArray;
@@ -168,7 +168,7 @@ namespace NFramework
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
 			{
-				if (m_Elements[i]->GetId() == Id && RttiIsType<T>(m_Elements[i].Get()))
+				if (m_Elements[i]->GetId() == Id && RTC_IsType<T>(m_Elements[i].Get()))
 					return m_Elements[i].StaticCast<T>();
 
 				TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);

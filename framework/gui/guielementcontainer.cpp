@@ -4,15 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/file.h>
-#include <framework/base/classfactory.h>
 #include <framework/base/propertyfile.h>
 #include "guielementcontainer.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CElementContainer);
+FW_RTC_REGISTER(CElementContainer);
 
 // ----------------------------------------------------------------
 // Name:		IsPointInside

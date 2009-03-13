@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/scoped_ptr.h>
-#include <framework/base/classfactory.h>
 #include "guielementcontainer.h"
 #include "guibutton.h"
 #include "guiframe.h"
@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CFrame);
+FW_RTC_REGISTER(CFrame);
 
 // ----------------------------------------------------------------
 // Name:		Create

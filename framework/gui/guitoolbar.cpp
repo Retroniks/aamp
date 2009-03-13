@@ -4,13 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include "guitoolbar.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CToolBar);
+FW_RTC_REGISTER(CToolBar);
 
 // ----------------------------------------------------------------
 // Name:		CToolBar

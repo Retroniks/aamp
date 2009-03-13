@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/rtc.h>
 #include <framework/base/string.h>
-#include <framework/base/classfactory.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "guirenderadapter.h"
 #include "guiwindow.h"
@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CWindow);
+FW_RTC_REGISTER(CWindow);
 
 // ----------------------------------------------------------------
 // Name:		None

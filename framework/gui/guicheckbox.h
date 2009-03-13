@@ -18,7 +18,7 @@ namespace NFramework
 	{
 		class CCheckBox : public CElement
 		{
-			FW_RTTI_SINGLE_INHERITANCE(CCheckBox, CElement);
+			FW_RTC_INHERIT1(CCheckBox, CElement);
 
 		public:
 			CCheckBox();

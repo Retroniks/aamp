@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include <framework/base/string.h>
 #include "guirenderadapter.h"
 #include "guiscrollbar.h"
@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CListView);
+FW_RTC_REGISTER(CListView);
 
 // ----------------------------------------------------------------
 // Name:		AcquireSelection
@@ -45,7 +45,7 @@ void CListViewItem::ConfirmSelection()
 	{
 		CElement *pLayer = m_Parent.Lock().Get();
 		FW_ASSERT(pLayer != 0x0);
-		CListView *pListView = RttiCast<CListView>(pLayer->GetParent().Lock().Get());
+		CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
 		FW_ASSERT(pListView!= 0x0);
 
 		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CListViewItem>());

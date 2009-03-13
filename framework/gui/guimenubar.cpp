@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include <framework/base/basicfunctors.h>
 #include "guirenderadapter.h"
 #include "guimenubar.h"
@@ -12,7 +12,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CMenuBar);
+FW_RTC_REGISTER(CMenuBar);
 
 // ----------------------------------------------------------------
 // Name:		CMenuBar

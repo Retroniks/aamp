@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_DRAGANDDROP
 #define FRAMEWORK_GUI_DRAGANDDROP
 
-#include <framework/base/rtti.h>
+#include <framework/base/rtc.h>
 #include <framework/base/shared_ptr.h>
 #include <framework/graphics/texture.h>
 
@@ -19,7 +19,7 @@ namespace NFramework
 		class CRenderAdapter;
 
 		// Drag and drop
-		class CDragAndDrop : public CRtti
+		class CDragAndDrop : public CRuntimeClass
 		{
 		public:
 			virtual void Draw(CRenderAdapter *, const CSkin *, const ivec2 &Position) pure;

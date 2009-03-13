@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/classfactory.h>
+#include <framework/base/rtc.h>
 #include <framework/base/string.h>
 #include <framework/base/log.h>
 #include "guirenderadapter.h"
@@ -18,7 +18,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_REGISTER_CLASS(CPropertyList);
+FW_RTC_REGISTER(CPropertyList);
 
 namespace NFramework { namespace NPropertyList
 {

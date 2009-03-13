@@ -27,7 +27,7 @@ namespace NFramework
 		typedef TArray<TVec4> TVec4Array;
 
 	public:
-		static void ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg);
+		static void ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
 
 	private:
 		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon = 1e-8);
@@ -38,14 +38,13 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg)
+	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
 		FW_ASSERT_MSG(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
 		T pVertexDist[GEOMUTIL_MAXVERTICES];
 		TVec3 ClipPlaneNormal(ClipPlane.x, ClipPlane.y, ClipPlane.z);
-		TVec3 EpsilonClip = ClipPlaneNormal * T(0.0001);
-		TVec3 EpsilonNormal = PolygonNormal * T(0.0001);
+		TVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
 
 		for (int i = 0; i < nVertices; i++)
 			pVertexDist[i] = Dot(ClipPlane, TVec4(pVertices[i]));
@@ -81,15 +80,15 @@ namespace NFramework
 				T Denominator =  Dot(ClipPlane, TVec4(Edge, 0));
 				TVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
-				PolygonAddVertex(rPolygonPos, p + EpsilonClip + EpsilonNormal);
-				PolygonAddVertex(rPolygonNeg, p - EpsilonClip + EpsilonNormal);
+				PolygonAddVertex(rPolygonPos, p + EpsilonClip);
+				PolygonAddVertex(rPolygonNeg, p - EpsilonClip);
 			}
 		}
 
-		if (rPolygonPos.GetSize() < 3)
-			rPolygonPos.Clear();
-		if (rPolygonNeg.GetSize() < 3)
-			rPolygonNeg.Clear();
+		//if (rPolygonPos.GetSize() < 3)
+		//	rPolygonPos.Clear();
+		//if (rPolygonNeg.GetSize() < 3)
+		//	rPolygonNeg.Clear();
 
 #ifndef CONF_RELEASE
 		FW_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
