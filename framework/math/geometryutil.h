@@ -28,6 +28,7 @@ namespace NFramework
 
 	public:
 		static void ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
+		static void ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices);
 
 	private:
 		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon = 1e-8);
@@ -99,6 +100,22 @@ namespace NFramework
 		for (int i = rPolygonNeg.GetSize()-1; i >= 0; i--)
 			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
 #endif
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		ProjectPlanar
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename T>
+	void NFramework::TGeometryUtil<T>::ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices)
+	{
+		TVec3 Normal(Plane.x, Plane.y, Plane.z);
+
+		for (int i = 0; i < nVertices; i++)
+		{
+			TVec3 &rVertex = pVertices[i];
+			rVertex -= Normal * Dot(Normal, rVertex) - Normal*Plane.w;
+		}
 	}
 
 	// ----------------------------------------------------------------

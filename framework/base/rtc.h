@@ -21,32 +21,32 @@ namespace NFramework
 		virtual ~CRuntimeClass() { }
 
 		template <typename T>
-		friend bool RTC_IsType(const CRuntimeClass *pRtti);
+		friend bool RTC_IsClass(const CRuntimeClass *pRtti);
 
-		static int GetTypeId()
+		static int32 GetClassId()
 		{
-			static const int Id = GetHash("CRuntimeClass");
+			static const int32 Id = GetHash("CRuntimeClass");
 			return Id;
 		}
 
 	protected:
-		virtual bool IsType(int Id) const
+		virtual bool IsClass(int32 Id) const
 		{
-			return Id == CRuntimeClass::GetTypeId();
+			return Id == CRuntimeClass::GetClassId();
 		}
 	};
 
 	// Functions
 	template <typename T>
-	bool RTC_IsType(const CRuntimeClass *pRTC)
+	bool RTC_IsClass(const CRuntimeClass *pRTC)
 	{
-		return pRTC && pRTC->IsType(T::GetTypeId());
+		return pRTC && pRTC->IsClass(T::GetClassId());
 	}
 
 	template <typename T>
 	T* RTC_Cast(CRuntimeClass *pRTC)
 	{
-		if (pRTC && RTC_IsType<T>(pRTC))
+		if (pRTC && RTC_IsClass<T>(pRTC))
 			return (T*)pRTC;
 
 		return 0x0;
@@ -55,7 +55,7 @@ namespace NFramework
 	template <typename T>
 	const T* RTC_Cast(const CRuntimeClass *pRTC)
 	{
-		if (pRTC && RTC_IsType<T>(pRTC))
+		if (pRTC && RTC_IsClass<T>(pRTC))
 			return (const T*)pRTC;
 
 		return 0x0;
@@ -90,14 +90,14 @@ namespace NFramework
 		static int32			GetClassTag(const char *pClassName);
 
 	private:
-		static int				m_nCreators;
+		static int32			m_nCreators;
 		static SCreator			m_pCreators[MAX_CREATORS];
 	};
 }
 
 // Macros
 #define FW_RTC_DECLARE(Class)														\
-	typedef Class ThisClass;
+		typedef Class ThisClass;
 
 #define FW_RTC_REGISTER(Class)														\
 	CRuntimeClass* CreateClass_##Class() { return new Class; }						\
@@ -112,34 +112,44 @@ namespace NFramework
 
 #define FW_RTC_INHERIT1(ThisClass, BaseClass)										\
 	public:																			\
-		static int GetTypeId()														\
+		static int32 GetClassId()													\
 		{																			\
-			static const int Id = GetHash(#ThisClass);								\
+			static const int32 Id = GetHash(#ThisClass);							\
 			return Id;																\
 		}																			\
 	protected:																		\
-		virtual bool IsType(int Id) const											\
+		virtual bool IsClass(int32 Id) const										\
 		{																			\
-			if (Id == ThisClass::GetTypeId())										\
+			if (Id == ThisClass::GetClassId())										\
 				return true;														\
-			return BaseClass::IsType(Id);											\
+			return BaseClass::IsClass(Id);											\
 		}																			\
 
 #define FW_RTC_INHERIT2(ThisClass, BaseClass1, BaseClass2)							\
 	public:																			\
-		static int GetTypeId()														\
+		static int32 GetClassId()													\
 		{																			\
-			static const int Id = GetHash(#ThisClass);								\
+			static const int32 Id = GetHash(#ThisClass);							\
 			return Id;																\
 		}																			\
 	protected:																		\
-		virtual bool IsType(int Id) const											\
+		virtual bool IsClass(int32 Id) const										\
 		{																			\
-			if (Id == ThisClass::GetTypeId())										\
+			if (Id == ThisClass::GetClassId())										\
 				return true;														\
-			if (BaseClass1::IsType(Id) || BaseClass2::IsType(Id))					\
+			if (BaseClass1::IsClass(Id) || BaseClass2::IsClass(Id))					\
 				return true;														\
 			return false;															\
 		}																			\
+
+#define FW_RTC_REFERENCE(Class)														\
+	extern void Reference_##Class();												\
+	struct SReference_##Class														\
+	{																				\
+		SReference_##Class()														\
+		{																			\
+			Reference_##Class();													\
+		}																			\
+	} g_Reference_##Class;
 
 #endif

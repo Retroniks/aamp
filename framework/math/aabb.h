@@ -36,7 +36,7 @@ namespace NFramework
 		bool			EnclosesTriangle(const class CTriangle &Triangle) const;
 		bool			EnclosesAABB(const CAABB &AABB) const;
 
-		void			GetCornerPoints(vec3 aPoints[8]) const;
+		void			GetCornerPoints(vec3 pPoints[8]) const;
 
 		const vec3&		GetCenter() const { return m_Center; }
 		const vec3&		GetExtent() const { return m_Extent; }

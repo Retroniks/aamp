@@ -359,15 +359,15 @@ void CAABB::Render() const
 // Name:		GetCornerPoints
 // Description: None
 // ----------------------------------------------------------------
-void CAABB::GetCornerPoints(vec3 aPoints[8]) const
+void CAABB::GetCornerPoints(vec3 pPoints[8]) const
 {
-	aPoints[0] = vec3(m_Min.x, m_Min.y, m_Min.z);
-	aPoints[1] = vec3(m_Max.x, m_Min.y, m_Min.z);
-	aPoints[2] = vec3(m_Max.x, m_Min.y, m_Max.z);
-	aPoints[3] = vec3(m_Min.x, m_Min.y, m_Max.z);
-	aPoints[4] = vec3(m_Min.x, m_Max.y, m_Min.z);
-	aPoints[5] = vec3(m_Max.x, m_Max.y, m_Min.z);
-	aPoints[6] = vec3(m_Max.x, m_Max.y, m_Max.z);
-	aPoints[7] = vec3(m_Min.x, m_Max.y, m_Max.z);
+	pPoints[0] = vec3(m_Min.x, m_Min.y, m_Min.z);
+	pPoints[1] = vec3(m_Max.x, m_Min.y, m_Min.z);
+	pPoints[2] = vec3(m_Max.x, m_Min.y, m_Max.z);
+	pPoints[3] = vec3(m_Min.x, m_Min.y, m_Max.z);
+	pPoints[4] = vec3(m_Min.x, m_Max.y, m_Min.z);
+	pPoints[5] = vec3(m_Max.x, m_Max.y, m_Min.z);
+	pPoints[6] = vec3(m_Max.x, m_Max.y, m_Max.z);
+	pPoints[7] = vec3(m_Min.x, m_Max.y, m_Max.z);
 }
 

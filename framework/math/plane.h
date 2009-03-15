@@ -41,7 +41,8 @@ namespace NFramework
 		vec3			GetClosestPoint(const vec3 &Point)	const;
 		vec3			GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
 		fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
-		const vec4&		GetPlaneCoeff()						const	{ return m_PlaneCoeff; }
+		operator		vec4& ()									{ return m_PlaneCoeff; }
+		operator		const vec4& ()						const	{ return m_PlaneCoeff; }
 
 	public:
 		vec4			m_PlaneCoeff;

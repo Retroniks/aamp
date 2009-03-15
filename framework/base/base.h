@@ -7,6 +7,8 @@
 #ifndef FRAMEWORK_BASE
 #define FRAMEWORK_BASE
 
+#include <cfloat>
+
 //
 // Types
 //
@@ -29,9 +31,30 @@ typedef unsigned int							size_t;
 //
 // Global constants
 //
-const fp32 FW_PI								= 3.14159265f;
-const fp32 FW_PI2								= 2 * FW_PI;
-const fp32 FW_PIHALF							= 0.5f * FW_PI;
+const fp32 		FW_PI							= 3.1415926536f;
+const fp32 		FW_PI2							= 2.0f * FW_PI;
+const fp32 		FW_PIHALF						= 0.5f * FW_PI;
+
+const fp32 		FP32_MIN						= FLT_MIN;
+const fp32 		FP32_MAX						= FLT_MAX;
+const fp32 		FP32_EPSILON					= FLT_EPSILON;
+const fp64 		FP64_MIN						= DBL_MIN;
+const fp64 		FP64_MAX						= DBL_MAX;
+const fp64 		FP64_EPSILON					= DBL_EPSILON;
+
+const int8		INT8_MIN						= 0x80;
+const int8		INT8_MAX						= 0x7F;
+const int16		INT16_MIN						= 0x8000;
+const int16		INT16_MAX						= 0x7FFF;
+const int32		INT32_MIN						= 0x80000000;
+const int32		INT32_MAX						= 0x7FFFFFFF;
+const int64		INT64_MIN						= 0x8000000000000000;
+const int64		INT64_MAX						= 0x7FFFFFFFFFFFFFFF;
+
+const uint8		UINT8_MAX						= 0xFF;
+const uint16	UINT16_MAX						= 0xFFFF;
+const uint32	UINT32_MAX						= 0xFFFFFFFF;
+const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
 
 //
@@ -41,7 +64,6 @@ const fp32 FW_PIHALF							= 0.5f * FW_PI;
 #define FW_BIT(i)								(1 << (i))
 #define FW_SAFEDELETE(p)						{ delete p; p = 0x0; }
 #define FW_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
-#define FW_REFERENCE_SYMBOL(Symbol)				extern void Reference_##Symbol(); struct SReference_##Symbol { SReference_##Symbol() { Reference_##Symbol(); } } g_Reference_##Symbol;
 #define FW_PROTOTYPE_CLASS0(Class)				class Class;
 #define FW_PROTOTYPE_CLASS1(N0, Class)			namespace N0 { class Class; }
 #define FW_PROTOTYPE_CLASS2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }

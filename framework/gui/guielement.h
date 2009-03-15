@@ -168,7 +168,7 @@ namespace NFramework
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
 			{
-				if (m_Elements[i]->GetId() == Id && RTC_IsType<T>(m_Elements[i].Get()))
+				if (m_Elements[i]->GetId() == Id && RTC_IsClass<T>(m_Elements[i].Get()))
 					return m_Elements[i].StaticCast<T>();
 
 				TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);

@@ -17,7 +17,7 @@ using namespace NFramework;
 // ----------------------------------------------------------------
 bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane, SRayIntersection &rIntersect)
 {
-	const vec4 &p = Plane.GetPlaneCoeff();
+	const vec4 &p = Plane;
 
 	// If both ends are on the same side, not intersecting
 	fp32 a = Dot(p, vec4(Line.GetStartPoint(), 1.0f)) * Dot(p, vec4(Line.GetEndPoint(), 1.0f));
