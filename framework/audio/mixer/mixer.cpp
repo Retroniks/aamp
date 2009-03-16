@@ -696,10 +696,8 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
 // Name:		MixerCallback
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int Frames)
+void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 {
-	#define MACRO_CALL_MEMBER(pObject, Func)  (pObject->*(pObject->Func))
-
 	// Music player
 	CMusicCallback *pMusicCallback = pAudioDevice->m_pMusicCallback;
 
@@ -709,7 +707,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 		static int32 Counter;
 
 		int32 SampleRate = pAudioDevice->GetSampleRate();
-		Counter += Frames * pMusicCallback->GetBPM() << 1;
+		Counter += nFrames * pMusicCallback->GetBPM() << 1;
 
 		if (Counter >= SampleRate * 5)
 		{
@@ -719,20 +717,20 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	}
 
 	// Number of samples
-	int Samples = Frames * pAudioDevice->GetNumberOfChannels();
+	int nSamples = nFrames * pAudioDevice->GetNumberOfChannels();
 
-	FW_ASSERT(Samples <= CSoftwareMixer::ms_MixBuffer.GetSize());
+	FW_ASSERT(nSamples <= CSoftwareMixer::ms_MixBuffer.GetSize());
 
 	int32 *pMixBuffer		= CSoftwareMixer::ms_MixBuffer.GetPointer();
 	int32 VolumeReduction	= pAudioDevice->m_MixVolumeReduction;
 	CMixerBoard **pMixers	= pAudioDevice->m_Mixers.GetPointer();
 
 	// Make silence
-	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * Samples);
+	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
 	for (int i = pAudioDevice->m_Mixers.GetSize() - 1; i >= 0; i--)
-		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, Samples, pMixers[i]->GetVoiceArray(), pMixers[i]->GetNumberOfVoices());
+		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, nSamples, pMixers[i]->GetVoiceArray(), pMixers[i]->GetNumberOfVoices());
 
 	// Fill output buffer
 #ifdef MIXER_DSP
@@ -741,7 +739,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	{
 		if (g_StreamFormat.m_NumChannels == 1)
 		{
-			for (int i = 0; i < Samples; i++)
+			for (int i = 0; i < nSamples; i++)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i]);
 				*pOutput++ = (int16)Clamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
@@ -749,7 +747,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 		}
 		else
 		{
-			for (int i = 0; i < Samples; i += 2)
+			for (int i = 0; i < nSamples; i += 2)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
 				*pOutput++ = (int16)Clamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
@@ -759,12 +757,12 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	}
 	else
 	*/
-		for (int i = 0; i < Samples; i++)
+		for (int i = 0; i < nSamples; i++)
 			*pOutput++ = (int16)Clamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
 #else
 	int BitShift = VolumeReduction + VolumeBits;
 
-	for (int i = 0; i < Samples; i++)
+	for (int i = 0; i < nSamples; i++)
 		*pOutput++ = (int16)Clamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
 #endif
 }

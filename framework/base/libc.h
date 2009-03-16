@@ -14,6 +14,7 @@ namespace NFramework
 {
 	int		Abs(int);
 	fp32	Abs(fp32);
+	fp64	Abs(fp64);
 	fp32	Sin(fp32);
 	fp32	Cos(fp32);
 	fp32	Tan(fp32);

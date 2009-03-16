@@ -55,7 +55,7 @@ namespace NFramework
 
 		bool			Create(int Width, int Height);
 		bool			AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap);
-		bool			AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool IsShadowMap);
+		bool			AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap);
 		bool			AddDepthBuffer(EDepthFormat Format);
 		void			AddSharedDepthBuffer(CFramebuffer &);
 		bool			AddStencilBuffer();
