@@ -270,10 +270,9 @@ CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absol
 	if (!CheckFlag(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return CElementSPtr();
 
-	int LastIndex = m_Elements.GetSize() - 1;
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
-	for (int i = LastIndex; i >= 0; i--)
+	for (int i = m_Elements.GetSize(); i--;)
 	{
 		CElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 

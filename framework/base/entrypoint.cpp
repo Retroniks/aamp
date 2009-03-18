@@ -36,19 +36,10 @@ struct SGlobalInitializer
 
 		// Initialize memory manager
 		NMemoryManager::Initialize();
-
-#ifdef FW_PROFILE
-		// Initialize profiler
-		CProfiler::Initialize();
-#endif
 	}
 
 	~SGlobalInitializer()
 	{
-#ifdef FW_PROFILE
-		CProfiler::Finalize();
-#endif
-
 		NMemoryManager::DumpAllocations();
 		NMemoryManager::Finalize();
 

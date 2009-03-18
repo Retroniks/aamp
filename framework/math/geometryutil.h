@@ -15,7 +15,7 @@
 namespace NFramework
 {
 	// Constants
-	const int32 GEOMUTIL_MAXVERTICES = 10;
+	const int32 GEOMUTIL_MAXVERTICES = 32;
 
 	// Geometry Utility Functions
 	template <typename T>
@@ -27,7 +27,7 @@ namespace NFramework
 		typedef TArray<TVec4> TVec4Array;
 
 	public:
-		static void ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
+		static void ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
 		static void ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices);
 
 	private:
@@ -39,7 +39,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, int nVertices, const TVec3 *pVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
+	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
 		FW_ASSERT_MSG(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
@@ -95,9 +95,9 @@ namespace NFramework
 		FW_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
 		FW_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
 
-		for (int i = rPolygonPos.GetSize()-1; i >= 0; i--)
+		for (int i = rPolygonPos.GetSize(); i--;)
 			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);
-		for (int i = rPolygonNeg.GetSize()-1; i >= 0; i--)
+		for (int i = rPolygonNeg.GetSize(); i--;)
 			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
 #endif
 	}
@@ -125,7 +125,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TGeometryUtil<T>::PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon)
 	{
-		for (int i = rPolygon.GetSize()-1; i >= 0; i--)
+		for (int i = rPolygon.GetSize(); i--;)
 		{
 			if (rPolygon[i].GetSquareDistanceTo(Vertex) <= Epsilon)
 				return;

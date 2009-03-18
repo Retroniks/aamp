@@ -729,7 +729,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
-	for (int i = pAudioDevice->m_Mixers.GetSize() - 1; i >= 0; i--)
+	for (int i = pAudioDevice->m_Mixers.GetSize(); i--;)
 		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, nSamples, pMixers[i]->GetVoiceArray(), pMixers[i]->GetNumberOfVoices());
 
 	// Fill output buffer

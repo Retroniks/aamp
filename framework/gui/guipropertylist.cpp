@@ -320,7 +320,7 @@ void CPropertyList::SetSize(const ivec2 &Size)
 	// Resize variant items
 	int ItemHeight = m_CellImage.GetHeight();
 
-	for (int i = m_ListView->GetNumItems()-1; i >= 0; i--)
+	for (int i = m_ListView->GetNumItems(); i--;)
 		m_ListView->GetItem(i)->SetSize(ivec2(m_Size.x, ItemHeight));
 }
 

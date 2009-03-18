@@ -21,6 +21,7 @@ namespace NFramework
 		class ILogger
 		{
 		public:
+			virtual ~ILogger() { }
 			virtual void Write(const char *) pure;
 		};
 

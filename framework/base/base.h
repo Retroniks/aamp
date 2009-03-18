@@ -42,14 +42,14 @@ const fp64 		FP64_MIN						= DBL_MIN;
 const fp64 		FP64_MAX						= DBL_MAX;
 const fp64 		FP64_EPSILON					= DBL_EPSILON;
 
-const int8		INT8_MIN						= 0x80;
-const int8		INT8_MAX						= 0x7F;
-const int16		INT16_MIN						= 0x8000;
-const int16		INT16_MAX						= 0x7FFF;
-const int32		INT32_MIN						= 0x80000000;
-const int32		INT32_MAX						= 0x7FFFFFFF;
-const int64		INT64_MIN						= 0x8000000000000000;
-const int64		INT64_MAX						= 0x7FFFFFFFFFFFFFFF;
+const int8		INT8_MIN						= (int8)0x80;
+const int8		INT8_MAX						= (int8)0x7F;
+const int16		INT16_MIN						= (int16)0x8000;
+const int16		INT16_MAX						= (int16)0x7FFF;
+const int32		INT32_MIN						= (int32)0x80000000;
+const int32		INT32_MAX						= (int32)0x7FFFFFFF;
+const int64		INT64_MIN						= (int64)0x8000000000000000;
+const int64		INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFF;
 
 const uint8		UINT8_MAX						= 0xFF;
 const uint16	UINT16_MAX						= 0xFFFF;
