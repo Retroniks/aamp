@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/base.h>
-#include <framework/base/log.h>
 
 #ifdef FW_ASSERTS
 
@@ -15,7 +14,7 @@
 // ----------------------------------------------------------------
 void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line)
 {
-	NFramework::CLog::Write("%s(%d) : Assert '%s' failed: %s\n", pFile, Line, pStatement, pMessage);
+	FW_TRACE("%s(%d) : Assert '%s' failed: %s\n", pFile, Line, pStatement, pMessage);
 }
 
 #endif

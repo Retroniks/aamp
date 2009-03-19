@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
 //#include <framework/utils/vorbis/vorbisfile.h>
 #include <framework/audio/mixer/mixer.h>
 #include "sample.h"

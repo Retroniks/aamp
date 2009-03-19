@@ -130,9 +130,9 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 	if (pScope != 0x0)
 	{
 		for (int i = 0; i < CurrentIndent; i++)
-			CLog::Write(" ");
+			FW_TRACE(" ");
 
-		CLog::Write("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
+		FW_TRACE("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
 
 		NewIndent += 2;
 	}

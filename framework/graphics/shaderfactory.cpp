@@ -6,7 +6,6 @@
 
 #include <glew/glew.h>
 
-#include <framework/base/log.h>
 #include <framework/base/hash.h>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>
@@ -228,7 +227,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	if (!File.IsReady())
 	{
-		CLog::Write("CShaderFactory: '%s' not found\n", Filename.GetPointer());
+		FW_TRACE("CShaderFactory: '%s' not found\n", Filename.GetPointer());
 		return false;
 	}
 
@@ -348,7 +347,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
 			glDeleteObjectARB(hProgram);
 
-			CLog::Write("Shader link error: %s\n", pLog);
+			FW_TRACE("Shader link error: %s\n", pLog);
 
 			FW_SAFEARRAYDELETE(pLog);
 
@@ -387,7 +386,7 @@ bool CShaderFactory::CompileShader(int hShader)
 
 		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
-		CLog::Write("Shader compilation error: %s\n", pLog);
+		FW_TRACE("Shader compilation error: %s\n", pLog);
 		FW_SAFEARRAYDELETE(pLog);
 	}
 
@@ -426,7 +425,7 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 
 			if (!FileStream.Open(NewPath))
 			{
-				CLog::Write("  error: include file '%s' not found.\n", Filename.GetPointer());
+				FW_TRACE("  error: include file '%s' not found.\n", Filename.GetPointer());
 				FW_ASSERT(false);
 				continue;
 			}

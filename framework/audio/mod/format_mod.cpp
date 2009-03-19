@@ -6,7 +6,6 @@
 
 #ifdef MODULE_MOD
 
-#include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
@@ -212,7 +211,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 					if (NoteNumber == -1)
 					{
 						// FIXME: no note found
-						CLog::Write("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+						FW_TRACE("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
 						return false;
 					}
 					else

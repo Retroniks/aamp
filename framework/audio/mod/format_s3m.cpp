@@ -6,7 +6,6 @@
 
 #ifdef MODULE_S3M
 
-#include <framework/base/log.h>
 #include <framework/base/stream.h>
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
@@ -94,7 +93,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		if (Sample.Pack != 0)
 		{
-			CLog::Write("DEBUG: sample packing not implemented");
+			FW_TRACE("DEBUG: sample packing not implemented");
 			return false;
 		}
 
@@ -116,7 +115,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
-			CLog::Write("DEBUG: sample length > 64000, non-standard S3M\n");
+			FW_TRACE("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
 		if (Sample.Flags & SAMPLEFLAG_LOOP)
@@ -129,7 +128,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		if (Sample.Flags & SAMPLEFLAG_STEREO)
 		{
-			CLog::Write("DEBUG: stereo samples not implemented\n");
+			FW_TRACE("DEBUG: stereo samples not implemented\n");
 			return false;
 		}
 
@@ -302,15 +301,15 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_FormatFlags |= FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & FLAG_ST2_VIBRATO)
-		CLog::Write("DEBUG: \"st2vibrato\" not implemented\n");
+		FW_TRACE("DEBUG: \"st2vibrato\" not implemented\n");
 	if (Flags & FLAG_ST2_TEMPO)
-		CLog::Write("DEBUG: \"st2tempo\" not implemented\n");
+		FW_TRACE("DEBUG: \"st2tempo\" not implemented\n");
 	if (Flags & FLAG_AMIGA_SLIDES)
-		CLog::Write("DEBUG: \"amigaslides\" not implemented\n");
+		FW_TRACE("DEBUG: \"amigaslides\" not implemented\n");
 	if (Flags & FLAG_AMIGA_LIMITS)
-		CLog::Write("DEBUG: \"amiga limits\" not implemented\n");
+		FW_TRACE("DEBUG: \"amiga limits\" not implemented\n");
 	if (Flags & FLAG_SB_FILTER)
-		CLog::Write("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
+		FW_TRACE("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
@@ -330,7 +329,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	{
 		if (aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
 		{
-			CLog::Write("DEBUG: adlib instruments not implemented\n");
+			FW_TRACE("DEBUG: adlib instruments not implemented\n");
 			return false;
 		}
 
@@ -406,7 +405,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			return false;
 	}
 
-//	CLog::Write("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
+//	FW_TRACE("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
 
 	// Pan positions
 	for (int i = 0; i < NumChannels; i++)

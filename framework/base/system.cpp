@@ -4,11 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifdef COMPILER_CL
-#include <intrin.h>
-#endif
 #include <glfw/include/GL/glfw.h>
-
 #include "system.h"
 
 // ----------------------------------------------------------------

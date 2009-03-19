@@ -31,9 +31,12 @@ typedef unsigned int							size_t;
 //
 // Global constants
 //
-const fp32 		FW_PI							= 3.1415926536f;
-const fp32 		FW_PI2							= 2.0f * FW_PI;
-const fp32 		FW_PIHALF						= 0.5f * FW_PI;
+const fp32 		FP32_PI							= 3.1415926535897932384626433832795f;
+const fp32 		FP32_PI2						= 6.2831853071795864769252867665590f;
+const fp32 		FP32_PIHALF						= 1.5707963267948966192313216916398f;
+const fp64 		FP64_PI							= 3.1415926535897932384626433832795;
+const fp64		FP64_PI2						= 6.2831853071795864769252867665590;
+const fp64 		FP64_PIHALF						= 1.5707963267948966192313216916398;
 
 const fp32 		FP32_MIN						= FLT_MIN;
 const fp32 		FP32_MAX						= FLT_MAX;
@@ -56,18 +59,25 @@ const uint16	UINT16_MAX						= 0xFFFF;
 const uint32	UINT32_MAX						= 0xFFFFFFFF;
 const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
+namespace NFramework
+{
+	void TraceMessage(const char *pFmt, ...);
+}
 
 //
 // Macros and defines
 //
 #define pure									= 0
 #define FW_BIT(i)								(1 << (i))
+#define FW_TRACE								NFramework::TraceMessage
+#define FW_TRACEALWAYS							NFramework::TraceMessage
 #define FW_SAFEDELETE(p)						{ delete p; p = 0x0; }
 #define FW_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
 #define FW_PROTOTYPE_CLASS0(Class)				class Class;
 #define FW_PROTOTYPE_CLASS1(N0, Class)			namespace N0 { class Class; }
 #define FW_PROTOTYPE_CLASS2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
 #define FW_PROTOTYPE_CLASS3(N0, N1, N2, Class)	namespace N0 { namespace N1 { namespace N2 { class Class; } } }
+
 
 // Compiler specifics
 #ifdef CONF_DEBUG

@@ -6,7 +6,6 @@
 
 #ifdef MODULE_XM
 
-#include <framework/base/log.h>
 #include <framework/base/stream.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiodevice.h>
@@ -175,7 +174,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 
 			if (Instrument >= 0x80)
 			{
-				CLog::Write("DEBUG: bad instrument number\n");
+				FW_TRACE("DEBUG: bad instrument number\n");
 				Instrument = -1;
 			}
 
@@ -263,7 +262,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 
 		if (rInstrument.m_VibType > 3)
 		{
-			CLog::Write("DEBUG: invalid instrument vibrato type\n");
+			FW_TRACE("DEBUG: invalid instrument vibrato type\n");
 			rInstrument.m_VibType = 0;
 		}
 
@@ -272,7 +271,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
-				CLog::Write("Invalid .xm-file: Too many envelope points\n");
+				FW_TRACE("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -290,7 +289,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
-				CLog::Write("Invalid .xm-file: Too many envelope points\n");
+				FW_TRACE("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -430,7 +429,7 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 
 	if (Version != 0x0104)
 	{
-		CLog::Write("DEBUG: old unsupported xm format (0x%X)\n", Version);
+		FW_TRACE("DEBUG: old unsupported xm format (0x%X)\n", Version);
 		return false;
 	}
 

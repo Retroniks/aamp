@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
@@ -49,13 +48,13 @@ void CModule::CSample::Prepare()
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
-			CLog::Write("DEBUG: invalid loop\n");
+			FW_TRACE("DEBUG: invalid loop\n");
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_nSamples)
 		{
-			CLog::Write("DEBUG: 'loop end' out of range\n");
+			FW_TRACE("DEBUG: 'loop end' out of range\n");
 			m_LoopEnd = m_nSamples;
 		}
 	}

@@ -6,7 +6,6 @@
 
 #include <framework/base/base.h>
 #include <framework/base/system.h>
-#include <framework/base/log.h>
 #include <framework/base/file.h>
 #include "propertyfile.h"
 
@@ -41,7 +40,7 @@ void CPropertyFile::ReportError(const CString &Msg)
 	
 	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
 
-	CLog::Write(ErrorString);
+	FW_TRACE(ErrorString.GetPointer());
 }
 
 // ----------------------------------------------------------------

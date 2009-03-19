@@ -10,9 +10,10 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include <framework/base/signal.h>
+#include <framework/base/system.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
-#include <framework/base/signal.h>
 
 // Feel the pain of including windows.h, ARGH
 #define WIN32_LEAN_AND_MEAN
@@ -119,13 +120,18 @@ bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
 }
 
 // ----------------------------------------------------------------
-// Name:		DebugOutput
+// Name:		TraceMessage
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::DebugOutput(const char *pStr)
+void NFramework::TraceMessage(const char *pFmt, ...)
 {
-	printf(pStr);
-	OutputDebugStringA(pStr);
+	const int BufferSize = 4096;
+	static char pBuffer[BufferSize];
+
+	StringFormatPtr(pBuffer, BufferSize, &pFmt);
+
+	printf(pBuffer);
+	OutputDebugStringA(pBuffer);
 }
 
 // ----------------------------------------------------------------

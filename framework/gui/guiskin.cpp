@@ -1,10 +1,9 @@
 // ----------------------------------------------------------------
-// File: guipSkin->cpp
+// File: guiskin.cpp
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/log.h>
 #include <framework/base/file.h>
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>

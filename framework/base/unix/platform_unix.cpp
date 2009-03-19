@@ -14,6 +14,7 @@
 #include <sys/signal.h>
 
 #include <framework/base/signal.h>
+#include <framework/base/system.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
 
@@ -132,12 +133,17 @@ bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
 }
 
 // ----------------------------------------------------------------
-// Name:		DebugOutput
+// Name:		TraceMessage
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::DebugOutput(const char *pStr)
+void NFramework::TraceMessage(const char *pFmt, ...)
 {
-	printf(pStr);
+	static int BufferSize = 4096;
+	static char pBuffer[BufferSize];
+
+	StringFormatPtr(pBuffer, BufferSize, &pFmt);
+
+	printf(pBuffer);
 }
 
 #endif

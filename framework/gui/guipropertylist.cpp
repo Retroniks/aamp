@@ -6,7 +6,6 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
-#include <framework/base/log.h>
 #include "guirenderadapter.h"
 #include "guipropertylist.h"
 #include "guiscrollbar.h"
@@ -294,7 +293,7 @@ void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &Templat
 					m_PropertyContainer.SetVariant(Key, pVariant);
 
 					if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
-						CLog::Write("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+						FW_TRACE("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
 
 					// Create list item
 					CListViewItemSPtr Item = CreateVariantItem(Key, pVariant);

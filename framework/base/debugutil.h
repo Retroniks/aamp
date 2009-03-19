@@ -10,9 +10,9 @@
 
 // Breakpoint
 #if defined COMPILER_CL
-	#define FW_BREAKPOINT() __debugbreak()
+	#define FW_BREAKPOINT()			__debugbreak()
 #else
-	#define FW_BREAKPOINT() *((int*)0x0) = 0
+	#define FW_BREAKPOINT()			*((int*)0x0) = 0
 #endif
 
 // Assert
@@ -27,8 +27,3 @@
 	#define FW_ASSERT(s)			;
 	#define FW_ASSERT_MSG(s, m)		;
 #endif
-
-namespace NFramework
-{
-	void DebugOutput(const char *); // Function to write output to the debugger (if not stdout)
-}

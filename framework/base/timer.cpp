@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include "system.h"
-#include "log.h"
 #include "timer.h"
 
 using namespace NFramework;
@@ -61,5 +60,5 @@ CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
 // ----------------------------------------------------------------
 CScopeTimer::~CScopeTimer()
 {
-	CLog::Write("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
+	FW_TRACE("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
 }

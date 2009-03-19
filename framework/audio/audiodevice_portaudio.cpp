@@ -6,7 +6,6 @@
 
 #ifdef AUDIO_USE_PORTAUDIO
 
-#include <framework/base/log.h>
 #include <framework/base/fixedarray.h>
 #include <framework/base/basicfunctors.h>
 #include <framework/external/portaudio/portaudio.h>
@@ -70,7 +69,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
 	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
 
-	CLog::Write("Initializing audio device: ");
+	FW_TRACE("Initializing audio device: ");
 
 	m_Format = Format;
 	m_SampleRate = SampleRate;
@@ -85,7 +84,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		CLog::Write("Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		FW_TRACE("Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -105,7 +104,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		CLog::Write("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		FW_TRACE("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -113,7 +112,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pImplData->m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-	CLog::Write("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
+	FW_TRACE("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
 
 	// Initialize Mixer
 	m_MixVolumeReduction = 2;

@@ -6,7 +6,6 @@
 
 #ifdef MODULE_MTM
 
-#include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/base/stream.h>
 #include <framework/base/string.h>

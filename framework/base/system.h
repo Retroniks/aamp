@@ -60,6 +60,7 @@ namespace NFramework
 		bool	m_bOwner;
 	};
 
+	// Mutex scope locker
 	class CScopeMutex
 	{
 	public:
@@ -69,8 +70,9 @@ namespace NFramework
 	private:
 		CMutex m_Mutex;
 	};
-
-	#define FW_SCOPEMUTEX(x) CScopeMutex ScopeMutex(x)
 }
+
+// Macros
+#define FW_SCOPEMUTEX(x)	CScopeMutex ScopeMutex(x)
 
 #endif

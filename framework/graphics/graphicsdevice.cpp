@@ -7,7 +7,6 @@
 #include <glew/glew.h>
 #include <glfw/include/GL/glfw.h>
 
-#include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/math/mat4.h>
 #include "graphicsdevice.h"
@@ -99,7 +98,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 	else
 		m_Vendor = VENDOR_OTHER;
 
-	CLog::Write("Initializing graphics device: %s by %s\n", pDevice, pVendor);
+	FW_TRACE("Initializing graphics device: %s by %s\n", pDevice, pVendor);
 
 	// Init OpenGL States
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -209,22 +208,22 @@ bool NGraphicsKit::CheckErrorImpl(const char *pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		CLog::Write("%s", pFile);
-		CLog::Write(" (%i) : OpenGL error ", Line);
+		FW_TRACE("%s", pFile);
+		FW_TRACE(" (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{
-			case GL_INVALID_ENUM:							CLog::Write("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:							CLog::Write("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:						CLog::Write("'GL_INVALID_OPERATION'"); break;
-			case GL_STACK_OVERFLOW:							CLog::Write("'GL_STACK_OVERFLOW'"); break;
-			case GL_STACK_UNDERFLOW:						CLog::Write("'GL_STACK_UNDERFLOW'"); break;
-			case GL_OUT_OF_MEMORY:							CLog::Write("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		CLog::Write("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
-			default:										CLog::Write("UNKNOWN ERROR (FIXME)"); break;
+			case GL_INVALID_ENUM:							FW_TRACE("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							FW_TRACE("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						FW_TRACE("'GL_INVALID_OPERATION'"); break;
+			case GL_STACK_OVERFLOW:							FW_TRACE("'GL_STACK_OVERFLOW'"); break;
+			case GL_STACK_UNDERFLOW:						FW_TRACE("'GL_STACK_UNDERFLOW'"); break;
+			case GL_OUT_OF_MEMORY:							FW_TRACE("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		FW_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
+			default:										FW_TRACE("UNKNOWN ERROR (FIXME)"); break;
 		};
 
-		CLog::Write(" catched\n");
+		FW_TRACE(" catched\n");
 	}
 
 	return true;
@@ -291,12 +290,12 @@ void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 // ----------------------------------------------------------------
 void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
-	fp32 f = 1.0f / Tan(FOV * FW_PI / (180 * 2));
+	fp32 f = 1.0f / Tan(FOV * FP32_PI / (180 * 2));
 
 	fp32 InfProjectionMatrix[4][4] =
 	{
-		(1.0f / Tan(FW_PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
-		0, 1.0f / Tan(FW_PI / 4.0f), 0, 0,
+		(1.0f / Tan(FP32_PI / 4.0f)) / (4.0f / 3.0f), 0, 0, 0,
+		0, 1.0f / Tan(FP32_PI / 4.0f), 0, 0,
 		0, 0, -1, -1,
 		0, 0, -2, 0
 	};

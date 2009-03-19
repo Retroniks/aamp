@@ -120,7 +120,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	if (pPtr == 0x0)
 	{
-		DebugOutput("MemoryManager: Out of memory!");
+		TraceMessage("MemoryManager: Out of memory!");
 		FW_BREAKPOINT();
 		return 0x0;
 	}
@@ -261,7 +261,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		DebugOutput(Buffer);
+		TraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -270,7 +270,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		DebugOutput(Buffer);
+		TraceMessage(Buffer);
 	}
 
 	return TotalLeakedBytes;
