@@ -12,6 +12,7 @@
 
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
+#include <framework/base/tracelog.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
 
@@ -132,6 +133,8 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 
 	printf(pBuffer);
 	OutputDebugStringA(pBuffer);
+
+	CTraceLog::OnTrace(pBuffer);
 }
 
 // ----------------------------------------------------------------

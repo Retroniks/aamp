@@ -27,7 +27,7 @@ namespace NFramework
 		typedef TArray<TVec4> TVec4Array;
 
 	public:
-		static void ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
+		static void ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
 		static void ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices);
 
 	private:
@@ -39,7 +39,7 @@ namespace NFramework
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, const TVec3& PolygonNormal, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
+	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
 		FW_ASSERT_MSG(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
