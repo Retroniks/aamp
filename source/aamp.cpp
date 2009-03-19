@@ -1,5 +1,4 @@
 #include <cstdio>
-#include <framework/base/log.h>
 #include <framework/base/libc.h>
 #include <framework/base/file.h>
 #include <framework/base/system.h>
@@ -132,11 +131,11 @@ public:
 
 			NAudioKit::CMixerBoard* pMixer = Player.GetMixerBoard();
 
-			for (int i = 0; i < 0*nMaxVoices; i++)
+			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
 				int Sample = pMixer->GetVoice(i).GetOutputLevel();
-
+ 
 				if (Sample > AverageOutput[i])
 					AverageOutput[i] = Sample;
 				else if (AverageOutput[i] > 0)
@@ -162,7 +161,7 @@ public:
 					printf(j < CurrentVisualLevel ? pChar : " ");
 			}
 
-//			CTerminalUtil::Flush();
+			CTerminalUtil::Flush();
 
 			Sleep(1.0f / 15.0f);
 		}
