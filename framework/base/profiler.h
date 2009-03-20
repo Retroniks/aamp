@@ -49,8 +49,6 @@ namespace NFramework
 	class CProfiler
 	{
 	public:
-		static void				Initialize();
-		static void				Finalize();
 		static void				Reset();
 
 		static void				PushScope(SScope *);

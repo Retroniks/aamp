@@ -36,6 +36,39 @@ namespace NFramework
 		}
 	};
 
+	// Run-time class factory
+	class CRuntimeClassFactory
+	{
+		enum 
+		{
+			MAX_CLASSES = 1024
+		};
+
+	public:
+		typedef CRuntimeClass* (*CreateClassFunc)();
+
+		struct SClassProxy
+		{
+			int32 m_Tag;
+			CreateClassFunc m_pfnFunc;
+		};
+
+	public:
+		CRuntimeClassFactory();
+		~CRuntimeClassFactory();
+
+		static CRuntimeClass*	Create(int32 Tag);
+		static CRuntimeClass*	Create(const char *pClassName);
+		static CRuntimeClass*	Create(const CString &ClassName);
+		static void				Register(int32 Tag, CreateClassFunc pfnCreateFunc);
+		static void				Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
+		static int32			GetClassTag(const char *pClassName);
+
+	private:
+		static int32			m_nCreators;
+		static SClassProxy		m_pClasses[MAX_CLASSES];
+	};
+
 	// Functions
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClass *pRTC)
@@ -60,45 +93,9 @@ namespace NFramework
 
 		return 0x0;
 	}
-
-	// Run-time class factory
-	class CRuntimeClassFactory
-	{
-		enum 
-		{
-			MAX_CREATORS = 1024
-		};
-
-	public:
-		typedef CRuntimeClass* (*CreateClassFunc)();
-
-		struct SCreator
-		{
-			int32 m_Tag;
-			CreateClassFunc m_pfnFunc;
-		};
-
-	public:
-		CRuntimeClassFactory();
-		~CRuntimeClassFactory();
-
-		static CRuntimeClass*	Create(int32 Tag);
-		static CRuntimeClass*	Create(const char *pClassName);
-		static CRuntimeClass*	Create(const CString &ClassName);
-		static void				Register(int32 Tag, CreateClassFunc pfnCreateFunc);
-		static void				Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
-		static int32			GetClassTag(const char *pClassName);
-
-	private:
-		static int32			m_nCreators;
-		static SCreator			m_pCreators[MAX_CREATORS];
-	};
 }
 
 // Macros
-#define FW_RTC_DECLARE(Class)														\
-		typedef Class ThisClass;
-
 #define FW_RTC_REGISTER(Class)														\
 	CRuntimeClass* CreateClass_##Class() { return new Class; }						\
 	struct SClassRegister_##Class													\

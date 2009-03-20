@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 int CRuntimeClassFactory::m_nCreators = 0;
-CRuntimeClassFactory::SCreator CRuntimeClassFactory::m_pCreators[MAX_CREATORS];
+CRuntimeClassFactory::SClassProxy CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
 
 // ----------------------------------------------------------------
 // Name:		CRuntimeClassFactory
@@ -37,8 +37,8 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Tag)
 {
 	for (int i = 0; i < m_nCreators; i++)
 	{
-		if (m_pCreators[i].m_Tag == Tag)
-			return m_pCreators[i].m_pfnFunc();
+		if (m_pClasses[i].m_Tag == Tag)
+			return m_pClasses[i].m_pfnFunc();
 	}
 
 	return 0x0;
@@ -68,15 +68,15 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName
 // ----------------------------------------------------------------
 void NFramework::CRuntimeClassFactory::Register(int32 Tag, CreateClassFunc pfnCreateFunc)
 {
-	FW_ASSERT(m_nCreators < MAX_CREATORS);
+	FW_ASSERT(m_nCreators < MAX_CLASSES);
 	for (int i = 0; i < m_nCreators; i++)
-		FW_ASSERT(m_pCreators[i].m_Tag != Tag);
+		FW_ASSERT(m_pClasses[i].m_Tag != Tag);
 
-	SCreator Creator;
+	SClassProxy Creator;
 	Creator.m_Tag = Tag;
 	Creator.m_pfnFunc = pfnCreateFunc;
 
-	m_pCreators[m_nCreators++] = Creator;
+	m_pClasses[m_nCreators++] = Creator;
 }
 
 // ----------------------------------------------------------------

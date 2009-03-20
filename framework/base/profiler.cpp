@@ -14,28 +14,10 @@ using namespace NFramework;
 
 bool CProfiler::ms_bDumpToLog = false;
 SScope CProfiler::ms_RootScope("Root", 0);
-SScope* CProfiler::ms_pScope = 0x0;
+SScope* CProfiler::ms_pScope = &CProfiler::ms_RootScope;
 TPodArray<SScopeInfo> CProfiler::ms_TopList;
 
 //////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Name:		Initialize
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CProfiler::Initialize()
-{
-	ms_pScope = &ms_RootScope;
-}
-
-// ----------------------------------------------------------------
-// Name:		Finalize
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CProfiler::Finalize()
-{
-	Reset();
-}
 
 // ----------------------------------------------------------------
 // Name:		Reset

@@ -27,10 +27,9 @@
 #undef CopyFile
 #undef CreateDirectory
 
-extern int main(int argc, char **argv);
-
 using namespace NFramework;
 
+int SystemMain(int nArgs, char **pArgs);
 
 namespace NFramework
 {
@@ -143,7 +142,7 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 // ----------------------------------------------------------------
 int WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
 {
-	main(0, 0x0);
+	SystemMain(0, 0x0);
 }
 
 #endif
