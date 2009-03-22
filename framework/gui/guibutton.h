@@ -57,7 +57,7 @@ namespace NFramework
 		// Button class
 		class CButton : public CElement
 		{
-			FW_RTC_INHERIT1(CButton, CElement);
+			FW_RTC_DECLARE(CButton, CElement);
 
 		public:
 			enum EType

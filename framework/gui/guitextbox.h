@@ -33,7 +33,7 @@ namespace NFramework
 		//
 		class CTextBox : public CElement
 		{
-			FW_RTC_INHERIT1(CTextBox, CElement);
+			FW_RTC_DECLARE(CTextBox, CElement);
 
 		public:
 			CTextBox();

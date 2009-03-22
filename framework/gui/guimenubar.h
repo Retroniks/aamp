@@ -17,7 +17,7 @@ namespace NFramework
 	{
 		class CMenu : public CElement
 		{
-			FW_RTC_INHERIT1(CMenu, CElement);
+			FW_RTC_DECLARE(CMenu, CElement);
 
 		public:
 			void SetCaption(const CString &Caption) { m_Caption = Caption; }
@@ -29,7 +29,7 @@ namespace NFramework
 
 		class CMenuBar : public CElement
 		{
-			FW_RTC_INHERIT1(CMenuBar, CElement);
+			FW_RTC_DECLARE(CMenuBar, CElement);
 
 		public:
 			CMenuBar();

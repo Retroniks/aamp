@@ -28,7 +28,7 @@ namespace NFramework
 		{
 			typedef TSharedPtr<CListView> CListViewSPtr;
 
-			FW_RTC_INHERIT1(CPropertyList, CElement);
+			FW_RTC_DECLARE(CPropertyList, CElement);
 
 		public:
 			void						Initialize();

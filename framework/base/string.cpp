@@ -476,17 +476,17 @@ CString CString::GetUpperCase() const
 // Name:		GetSubString
 // Description: None
 // ----------------------------------------------------------------
-CString CString::GetSubString(int Pos, int Len) const
+CString CString::GetSubString(int iStart, int iEnd) const
 {
 	CString SubString;
 
-	for (int i = Pos; i < Pos + Len; i++)
-	{
-		if (i >= GetLength())
-			break;
+	int Length = GetLength();
 
+	if (iEnd < 0 || iEnd > Length)
+		iEnd = Length;
+
+	for (int i = iStart; i < iEnd; i++)
 		SubString += m_Array[i];
-	}
 
 	return SubString;
 }

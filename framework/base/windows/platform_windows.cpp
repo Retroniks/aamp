@@ -60,7 +60,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 	if (!Directory.IsPathOnly())
 		return false;
 
-	CString Path = Directory.GetPath() + "*.*";
+	CString Path = Directory.GetString() + "*.*";
 
 	WIN32_FIND_DATA File;
 	HANDLE Handle = FindFirstFileA(Path.GetPointer(), &File);

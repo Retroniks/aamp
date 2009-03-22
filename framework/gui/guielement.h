@@ -43,6 +43,8 @@ namespace NFramework
 		// Element
 		class CElement : public CRuntimeClass
 		{
+			FW_RTC_DECLARE(CElement, CRuntimeClass);
+
 			friend class CGuiSystem;
 			typedef TArray<CElementSPtr> CElementArray;
 

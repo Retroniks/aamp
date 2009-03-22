@@ -7,6 +7,7 @@
 #ifndef FRAMEWORK_RESOURCE
 #define FRAMEWORK_RESOURCE
 
+#include <framework/base/rtc.h>
 #include <framework/base/hash.h>
 #include <framework/base/shared_ptr.h>
 
@@ -17,8 +18,10 @@
 namespace NFramework
 {
 	// Resource
-	class CResource
+	class CResource : public CRuntimeClass
 	{
+		FW_RTC_DECLARE(CResource, CRuntimeClass);
+
 	public:
 		CResource() { }
 		virtual ~CResource() { }
@@ -43,10 +46,10 @@ namespace NFramework
 	typedef TSharedPtr<CResource> CResourceSPtr;
 }
 
-#define FW_DECLARE_RESOURCE_CLASS(Class, Path) \
-	public: \
-	static int GetResourceClassId() { return GetHash(#Class); } \
-	static const char* GetResourcePath() { return Path; } \
-	static TSharedPtr<Class> GetDummyResource();
+#define FW_RESOURCE_DECLARE(Class, Path)						\
+	public:														\
+		static const char* GetResourcePath() { return Path; }	\
+		static TSharedPtr<Class> GetDummyResource();			\
+	private:
 
 #endif

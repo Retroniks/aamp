@@ -33,11 +33,11 @@ NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 // Name:		Create
 // Description: None
 // ----------------------------------------------------------------
-CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Tag)
+CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
 {
 	for (int i = 0; i < m_nCreators; i++)
 	{
-		if (m_pClasses[i].m_Tag == Tag)
+		if (m_pClasses[i].m_Hash == Hash)
 			return m_pClasses[i].m_pfnFunc();
 	}
 
@@ -50,7 +50,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Tag)
 // ----------------------------------------------------------------
 CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 {
-	return Create(GetClassTag(pClassName));
+	return Create(GetClassHash(pClassName));
 }
 
 // ----------------------------------------------------------------
@@ -59,21 +59,21 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 // ----------------------------------------------------------------
 CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
 {
-	return Create(GetClassTag(ClassName.GetPointer()));
+	return Create(GetClassHash(ClassName.GetPointer()));
 }
 
 // ----------------------------------------------------------------
 // Name:		Register
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CRuntimeClassFactory::Register(int32 Tag, CreateClassFunc pfnCreateFunc)
+void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
 	FW_ASSERT(m_nCreators < MAX_CLASSES);
 	for (int i = 0; i < m_nCreators; i++)
-		FW_ASSERT(m_pClasses[i].m_Tag != Tag);
+		FW_ASSERT(m_pClasses[i].m_Hash != Hash);
 
 	SClassProxy Creator;
-	Creator.m_Tag = Tag;
+	Creator.m_Hash = Hash;
 	Creator.m_pfnFunc = pfnCreateFunc;
 
 	m_pClasses[m_nCreators++] = Creator;
@@ -85,14 +85,14 @@ void NFramework::CRuntimeClassFactory::Register(int32 Tag, CreateClassFunc pfnCr
 // ----------------------------------------------------------------
 void NFramework::CRuntimeClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
 {
-	Register(GetClassTag(pClassName), pfnCreateFunc);
+	Register(GetClassHash(pClassName), pfnCreateFunc);
 }
 
 // ----------------------------------------------------------------
-// Name:		GetClassTag
+// Name:		GetClassHash
 // Description: None
 // ----------------------------------------------------------------
-int32 NFramework::CRuntimeClassFactory::GetClassTag(const char *pClassName)
+int32 NFramework::CRuntimeClassFactory::GetClassHash(const char *pClassName)
 {
 	return GetHash(pClassName);
 }

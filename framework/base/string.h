@@ -14,6 +14,8 @@ namespace NFramework
 {
 	class CStaticString;
 
+	// TODO: Need cleanup
+
 	// String class
 	class CString
 	{
@@ -70,7 +72,7 @@ namespace NFramework
 		void			RemoveAll(char Char);
 
 		void			Split(TArray<CString> &SubStrings, char Seperator = ' ')			const;
-		CString			GetSubString(int Pos, int Len)										const;
+		CString			GetSubString(int iStart, int iEnd = -1)								const;
 		CString 		GetFirstSubString(char Seperator)									const;
 		CString 		GetLastSubString(char Seperator)									const;
 

@@ -6,9 +6,8 @@
 
 #ifdef FW_PROFILE
 
-#include "podarray.h"
-#include "map.h"
-#include "log.h"
+#include <framework/base/map.h>
+#include <framework/base/podarray.h>
 
 using namespace NFramework;
 

@@ -26,7 +26,7 @@ namespace NFramework
 		// List item
 		class CListViewItem : public CElement
 		{
-			FW_RTC_INHERIT1(CListViewItem, CElement);
+			FW_RTC_DECLARE(CListViewItem, CElement);
 
 		public:
 			CListViewItem() : m_bSelected(false), m_bTryDragAndDrop(false) { }
@@ -75,7 +75,7 @@ namespace NFramework
 		// List view
 		class CListView : public CElement
 		{
-			FW_RTC_INHERIT1(CListView, CElement);
+			FW_RTC_DECLARE(CListView, CElement);
 
 		public:
 			CListView();

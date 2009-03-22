@@ -19,20 +19,19 @@ namespace NFramework
 	{
 	public:
 		virtual ~CRuntimeClass() { }
+		static int32 GetClassHash()
+		{
+			static int32 Hash = GetHash("CRuntimeClass");
+			return Hash;
+		}
 
 		template <typename T>
 		friend bool RTC_IsClass(const CRuntimeClass *pRtti);
 
-		static int32 GetClassId()
-		{
-			static const int32 Id = GetHash("CRuntimeClass");
-			return Id;
-		}
-
 	protected:
-		virtual bool IsClass(int32 Id) const
+		virtual bool IsClass(int32 Hash) const
 		{
-			return Id == CRuntimeClass::GetClassId();
+			return Hash == CRuntimeClass::GetClassHash();
 		}
 	};
 
@@ -49,20 +48,20 @@ namespace NFramework
 
 		struct SClassProxy
 		{
-			int32 m_Tag;
-			CreateClassFunc m_pfnFunc;
+			int32				m_Hash;
+			CreateClassFunc		m_pfnFunc;
 		};
 
 	public:
 		CRuntimeClassFactory();
 		~CRuntimeClassFactory();
 
-		static CRuntimeClass*	Create(int32 Tag);
+		static CRuntimeClass*	Create(int32 Hash);
 		static CRuntimeClass*	Create(const char *pClassName);
 		static CRuntimeClass*	Create(const CString &ClassName);
-		static void				Register(int32 Tag, CreateClassFunc pfnCreateFunc);
+		static void				Register(int32 Hash, CreateClassFunc pfnCreateFunc);
 		static void				Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
-		static int32			GetClassTag(const char *pClassName);
+		static int32			GetClassHash(const char *pClassName);
 
 	private:
 		static int32			m_nCreators;
@@ -73,7 +72,7 @@ namespace NFramework
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClass *pRTC)
 	{
-		return pRTC && pRTC->IsClass(T::GetClassId());
+		return pRTC && pRTC->IsClass(T::GetClassHash());
 	}
 
 	template <typename T>
@@ -96,8 +95,44 @@ namespace NFramework
 }
 
 // Macros
+#define FW_RTC_DECLARE(Class, BaseClass)											\
+	public:																			\
+		typedef Class ThisClass;													\
+		static int32 GetClassHash()													\
+		{																			\
+			static int32 Hash = GetHash(#Class);									\
+			return Hash;															\
+		}																			\
+	protected:																		\
+		virtual bool IsClass(int32 Hash) const										\
+		{																			\
+			if (Hash == ThisClass::GetClassHash())									\
+				return true;														\
+			return BaseClass::IsClass(Hash);										\
+		}																			\
+	private:
+
+#define FW_RTC_DECLARE_MUTIPLE(Class, BaseClass1, BaseClass2)						\
+	public:																			\
+		typedef Class ThisClass;													\
+		static int32 GetClassHash()													\
+		{																			\
+			static int32 Hash = GetHash(#Class);									\
+			return Hash;															\
+		}																			\
+	protected:																		\
+		virtual bool IsClass(int32 Hash) const										\
+		{																			\
+			if (Hash == ThisClass::GetClassHash())									\
+				return true;														\
+			if (BaseClass1::IsClass(Hash) || BaseClass2::IsClass(Hash))				\
+				return true;														\
+			return false;															\
+		}																			\
+	private:
+
 #define FW_RTC_REGISTER(Class)														\
-	CRuntimeClass* CreateClass_##Class() { return new Class; }						\
+	CRuntimeClass* CreateClass_##Class() { return new Class::ThisClass; }			\
 	struct SClassRegister_##Class													\
 	{																				\
 		SClassRegister_##Class()													\
@@ -106,38 +141,6 @@ namespace NFramework
 			CRuntimeClassFactory::Register(#Class, CreateClass_##Class);			\
 		}																			\
 	} g_ClassRegister_##Class;
-
-#define FW_RTC_INHERIT1(ThisClass, BaseClass)										\
-	public:																			\
-		static int32 GetClassId()													\
-		{																			\
-			static const int32 Id = GetHash(#ThisClass);							\
-			return Id;																\
-		}																			\
-	protected:																		\
-		virtual bool IsClass(int32 Id) const										\
-		{																			\
-			if (Id == ThisClass::GetClassId())										\
-				return true;														\
-			return BaseClass::IsClass(Id);											\
-		}																			\
-
-#define FW_RTC_INHERIT2(ThisClass, BaseClass1, BaseClass2)							\
-	public:																			\
-		static int32 GetClassId()													\
-		{																			\
-			static const int32 Id = GetHash(#ThisClass);							\
-			return Id;																\
-		}																			\
-	protected:																		\
-		virtual bool IsClass(int32 Id) const										\
-		{																			\
-			if (Id == ThisClass::GetClassId())										\
-				return true;														\
-			if (BaseClass1::IsClass(Id) || BaseClass2::IsClass(Id))					\
-				return true;														\
-			return false;															\
-		}																			\
 
 #define FW_RTC_REFERENCE(Class)														\
 	extern void Reference_##Class();												\

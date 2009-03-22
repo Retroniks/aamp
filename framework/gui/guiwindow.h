@@ -29,7 +29,7 @@ namespace NFramework
 				STATE_RESIZING
 			};
 
-			FW_RTC_INHERIT1(CWindow, CElement);
+			FW_RTC_DECLARE(CWindow, CElement);
 
 		public:
 			CWindow();

@@ -28,10 +28,9 @@ namespace NFramework
 
 	public:
 		static void ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
-		static void ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices);
 
 	private:
-		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon = 1e-8);
+		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex);
 	};
 
 	// ----------------------------------------------------------------
@@ -103,31 +102,15 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ProjectPlanar
-	// Description: None
-	// ----------------------------------------------------------------
-	template <typename T>
-	void NFramework::TGeometryUtil<T>::ProjectPlanar(const TVec4 &Plane, TVec3 *pVertices, int nVertices)
-	{
-		TVec3 Normal(Plane.x, Plane.y, Plane.z);
-
-		for (int i = 0; i < nVertices; i++)
-		{
-			TVec3 &rVertex = pVertices[i];
-			rVertex -= Normal * Dot(Normal, rVertex) - Normal*Plane.w;
-		}
-	}
-
-	// ----------------------------------------------------------------
 	// Name:		PolygonAddVertex
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
-	void NFramework::TGeometryUtil<T>::PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex, T Epsilon)
+	void NFramework::TGeometryUtil<T>::PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex)
 	{
 		for (int i = rPolygon.GetSize(); i--;)
 		{
-			if (rPolygon[i].GetSquareDistanceTo(Vertex) <= Epsilon)
+			if (rPolygon[i] == Vertex)
 				return;
 		}
 

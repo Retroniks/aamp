@@ -7,19 +7,19 @@
 #include <framework/base/hash.h>
 #include "resourcefactory.h"
 
-int NFramework::CResourceFactory::ms_NumCreators = 0;
-NFramework::CResourceFactory::SCreator NFramework::CResourceFactory::ms_Creators[NFramework::CResourceFactory::MAX_RESOURCE_CREATORS];
+int NFramework::CResourceFactory::ms_NumLoaders = 0;
+NFramework::CResourceFactory::SLoader NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
 
 // ----------------------------------------------------------------
-// Name:		AddCreator
+// Name:		AddLoader
 // Description: None
 // ----------------------------------------------------------------
-void NFramework::CResourceFactory::AddCreator(const char *pFormat, IResourceCreator *pCreator)
+void NFramework::CResourceFactory::AddLoader(const char *pFormat, IResourceLoader *pLoader)
 {
-	FW_ASSERT(ms_NumCreators < MAX_RESOURCE_CREATORS);
-	ms_Creators[ms_NumCreators].m_Format = GetHash(pFormat);
-	ms_Creators[ms_NumCreators].m_Creator.Reset(pCreator);
-	ms_NumCreators++;
+	FW_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
+	ms_Loaders[ms_NumLoaders].m_FormatHash = GetHash(pFormat);
+	ms_Loaders[ms_NumLoaders].m_Loader.Reset(pLoader);
+	ms_NumLoaders++;
 }
 
 // ----------------------------------------------------------------
@@ -30,10 +30,10 @@ NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Str
 {
 	int Format = GetHash(Stream.GetFormat());
 
-	for (int i = 0; i < ms_NumCreators; i++)
+	for (int i = 0; i < ms_NumLoaders; i++)
 	{
-		if (ms_Creators[i].m_Format == Format)
-			return ms_Creators[i].m_Creator->Create(Stream);
+		if (ms_Loaders[i].m_FormatHash == Format)
+			return ms_Loaders[i].m_Loader->Create(Stream);
 	}
 
 	return CResourceSPtr();

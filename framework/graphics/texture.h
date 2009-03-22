@@ -26,6 +26,8 @@ namespace NFramework
 	//
 	class CTextureBase : public CResource
 	{
+		FW_RTC_DECLARE(CTextureBase, CResource);
+
 	public:
 		virtual ~CTextureBase() { }
 		virtual void Bind(int Unit) const pure;
@@ -48,7 +50,8 @@ namespace NFramework
 		typedef NGraphicsKit::ETextureFilter ETextureFilter;
 		typedef NGraphicsKit::EColorFormat EColorFormat;
 
-		FW_DECLARE_RESOURCE_CLASS(CTexture, "textures/");
+		FW_RTC_DECLARE(CTexture, CTextureBase);
+		FW_RESOURCE_DECLARE(CTexture, "textures/");
 
 	public:
 		enum

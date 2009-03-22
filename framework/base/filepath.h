@@ -34,13 +34,16 @@ namespace NFramework
 		CString 		GetPath() 			const;
 		CString 		GetFilename()		const;
 		CString 		GetExtension()		const;
+		const CString&	GetString()			const	{ return m_Path; }
 
 		bool			IsEmpty()			const	{ return m_Path.IsEmpty(); }
 		bool			IsPathOnly()		const;
+
+		operator const CString& ()			const	{ return GetString(); }
+
+	private:
 		bool			BeginsWithSlash()	const;
 		bool			EndsWithSlash()		const;
-
-		operator const CString& ()			const	{ return m_Path; }
 
 	private:
 		CString			m_Path;

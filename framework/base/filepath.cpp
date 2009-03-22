@@ -176,12 +176,7 @@ CString NFramework::CFilePath::GetFilename() const
 	int i0 = m_Path.FindReverse('/');
 	int i1 = m_Path.FindReverse('.');
 
-	if (i0 == -1)
-		i0 = 0;
-	if (i1 == -1)
-		i1 = m_Path.GetLength();
-
-	return m_Path.GetSubString(i0, i1);
+	return m_Path.GetSubString(i0+1, i1);
 }
 
 // ----------------------------------------------------------------
