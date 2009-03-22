@@ -22,8 +22,12 @@ namespace NFramework
 	// Resource factory
 	class CResourceFactory
 	{
-	public:
-		// Resource loader
+		enum
+		{
+			MAX_RESOURCE_LOADERS = 64
+		};
+
+		// Resource loader interface
 		class IResourceLoader
 		{
 		public:
@@ -31,37 +35,35 @@ namespace NFramework
 			virtual int32 GetResourceClassHash() pure;
 		};
 
-		template <typename TRESOURCE, typename TLOADER>
+		// Resource loader implementation
+		template <typename TLOADER>
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
 			CResourceSPtr Create(CInputStream &Stream);
-			int32 GetResourceClassHash() { return TRESOURCE::GetClassHash(); }
+			int32 GetResourceClassHash() { return TLOADER::CResourceClass::GetClassHash(); }
 		};
 
-	public:
-		template <typename TRESOURCE> 
-		static TSharedPtr<TRESOURCE>	Create(CInputStream &); // Creates a resource from a stream
-		static CResourceSPtr			Create(CInputStream &); // Creates a resource from a stream
-
-		static void						AddLoader(const char *pFormat, IResourceLoader *pLoader);
-
-	private:
-		enum
+		// Loader proxy
+		struct SLoaderProxy
 		{
-			MAX_RESOURCE_LOADERS = 64
-		};
-
-		struct SLoader
-		{
-			SLoader() : m_FormatHash(0) { }
+			SLoaderProxy() : m_FormatHash(0) { }
 
 			int32 m_FormatHash;
 			TScopedPtr<IResourceLoader> m_Loader;
 		};
 
+	public:
+		// Creates a resource
+		static CResourceSPtr Create(CInputStream &);
+		// Creates a resource of the specified type
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(CInputStream &);
+		// Register new resource loader
+		template <typename TLOADER> static void RegisterLoader();
+
+	private:
 		static int ms_NumLoaders;
-		static SLoader ms_Loaders[MAX_RESOURCE_LOADERS];
+		static SLoaderProxy ms_Loaders[MAX_RESOURCE_LOADERS];
 	};
 
 	// Contains weak references to all created resources of a specific type
@@ -92,7 +94,7 @@ namespace NFramework
 		int32 ResourceHash = TRESOURCE::GetClassHash();
 
 		// Make sure that the formats are the same
-		for (int i = 0; i < ms_NumLoaders; i++)
+		for (int i = ms_NumLoaders; i--;)
 		{
 			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceHash)
 			{
@@ -107,13 +109,15 @@ namespace NFramework
 	// Name:		Create
 	// Description: None
 	// ----------------------------------------------------------------
-	template <typename TRESOURCE, typename TLOADER>
-	CResourceSPtr CResourceFactory::TResourceLoader<TRESOURCE, TLOADER>::Create(CInputStream &Stream)
+	template <typename TLOADER>
+	CResourceSPtr CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &Stream)
 	{
+		typedef TLOADER::CResourceClass CResourceClass;
+
 		int32 Hash = Stream.GetHash();
 
 		// Check if this resource already is created
-		TSharedPtr<TRESOURCE> Resource = TResourceCollection<TRESOURCE>::Get(Hash);
+		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(Hash);
 
 		if (!Resource)
 		{
@@ -121,18 +125,33 @@ namespace NFramework
 
 			if (Resource)
 			{
-				TResourceCollection<TRESOURCE>::Add(Hash, Resource);
+				TResourceCollection<TLOADER::CResourceClass>::Add(Hash, Resource);
 				Resource->SetDebugFilename(Stream.GetDebugName());
 			}
 			else
 			{
 				FW_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
-				Resource = TRESOURCE::GetDummyResource();
+				Resource = CResourceClass::GetDummyResource();
 			}
 		}
 
 		return Resource.template StaticCast<CResource>();
 	}
+
+	// ----------------------------------------------------------------
+	// Name:		RegisterLoader
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TLOADER>
+	void CResourceFactory::RegisterLoader()
+	{
+		FW_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
+		ms_Loaders[ms_NumLoaders].m_FormatHash = GetHash(TLOADER::GetResourceFormat());
+		ms_Loaders[ms_NumLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
+		ms_NumLoaders++;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
 
 	// ----------------------------------------------------------------
 	// Name:		Clear
@@ -194,19 +213,17 @@ namespace NFramework
 
 #define FW_RESOURCE_LOADER_DECLARE(ResourceClass, Format)						\
 	public:																		\
-		typedef ResourceClass ResourceType;										\
+		typedef ResourceClass CResourceClass;									\
 		static const char* GetResourceFormat() { return Format; }				\
 		static TSharedPtr<ResourceClass> CreateResource(CInputStream &);		\
 	private:
 
-#define FW_RESOURCE_LOADER_REGISTER(Loader)										\
+#define FW_RESOURCE_LOADER_DEFINE(Loader)										\
 	struct SResourceLoader_##Loader {											\
 		SResourceLoader_##Loader() {											\
-			CResourceFactory::AddLoader(Loader::GetResourceFormat(),			\
-				new CResourceFactory::TResourceLoader<Loader::ResourceType,		\
-				Loader>());														\
+			CResourceFactory::RegisterLoader<Loader>();							\
 		}																		\
-	} ResourceLoader_##Loader;													\
-	void Reference_##Loader() { Loader *pTouched = 0x0; }
+	} g_ResourceLoader_##Loader;												\
+	void RTC_Reference_##Loader() { Loader *pTouched = 0x0; }
 
 #endif

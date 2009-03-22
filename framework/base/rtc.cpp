@@ -38,7 +38,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
 	for (int i = 0; i < m_nCreators; i++)
 	{
 		if (m_pClasses[i].m_Hash == Hash)
-			return m_pClasses[i].m_pfnFunc();
+			return m_pClasses[i].m_pfnCreate();
 	}
 
 	return 0x0;
@@ -74,7 +74,7 @@ void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnC
 
 	SClassProxy Creator;
 	Creator.m_Hash = Hash;
-	Creator.m_pfnFunc = pfnCreateFunc;
+	Creator.m_pfnCreate = pfnCreateFunc;
 
 	m_pClasses[m_nCreators++] = Creator;
 }

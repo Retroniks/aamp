@@ -8,19 +8,7 @@
 #include "resourcefactory.h"
 
 int NFramework::CResourceFactory::ms_NumLoaders = 0;
-NFramework::CResourceFactory::SLoader NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
-
-// ----------------------------------------------------------------
-// Name:		AddLoader
-// Description: None
-// ----------------------------------------------------------------
-void NFramework::CResourceFactory::AddLoader(const char *pFormat, IResourceLoader *pLoader)
-{
-	FW_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
-	ms_Loaders[ms_NumLoaders].m_FormatHash = GetHash(pFormat);
-	ms_Loaders[ms_NumLoaders].m_Loader.Reset(pLoader);
-	ms_NumLoaders++;
-}
+NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
 
 // ----------------------------------------------------------------
 // Name:		Create

@@ -40,16 +40,16 @@ namespace NFramework
 	{
 		enum 
 		{
-			MAX_CLASSES = 1024
+			MAX_CLASSES			= 1024
 		};
 
 	public:
-		typedef CRuntimeClass* (*CreateClassFunc)();
+		typedef CRuntimeClass*	(*CreateClassFunc)();
 
 		struct SClassProxy
 		{
 			int32				m_Hash;
-			CreateClassFunc		m_pfnFunc;
+			CreateClassFunc		m_pfnCreate;
 		};
 
 	public:
@@ -97,7 +97,7 @@ namespace NFramework
 // Macros
 #define FW_RTC_DECLARE(Class, BaseClass)											\
 	public:																			\
-		typedef Class ThisClass;													\
+		typedef Class CThisClass;													\
 		static int32 GetClassHash()													\
 		{																			\
 			static int32 Hash = GetHash(#Class);									\
@@ -106,7 +106,7 @@ namespace NFramework
 	protected:																		\
 		virtual bool IsClass(int32 Hash) const										\
 		{																			\
-			if (Hash == ThisClass::GetClassHash())									\
+			if (Hash == CThisClass::GetClassHash())									\
 				return true;														\
 			return BaseClass::IsClass(Hash);										\
 		}																			\
@@ -114,7 +114,7 @@ namespace NFramework
 
 #define FW_RTC_DECLARE_MUTIPLE(Class, BaseClass1, BaseClass2)						\
 	public:																			\
-		typedef Class ThisClass;													\
+		typedef Class CThisClass;													\
 		static int32 GetClassHash()													\
 		{																			\
 			static int32 Hash = GetHash(#Class);									\
@@ -123,7 +123,7 @@ namespace NFramework
 	protected:																		\
 		virtual bool IsClass(int32 Hash) const										\
 		{																			\
-			if (Hash == ThisClass::GetClassHash())									\
+			if (Hash == CThisClass::GetClassHash())									\
 				return true;														\
 			if (BaseClass1::IsClass(Hash) || BaseClass2::IsClass(Hash))				\
 				return true;														\
@@ -132,24 +132,24 @@ namespace NFramework
 	private:
 
 #define FW_RTC_REGISTER(Class)														\
-	CRuntimeClass* CreateClass_##Class() { return new Class::ThisClass; }			\
-	struct SClassRegister_##Class													\
+	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
+	struct SRTC_Register_##Class													\
 	{																				\
-		SClassRegister_##Class()													\
+		SRTC_Register_##Class()														\
 		{																			\
 			using namespace NFramework;												\
-			CRuntimeClassFactory::Register(#Class, CreateClass_##Class);			\
+			CRuntimeClassFactory::Register(#Class, RTC_Create_##Class);				\
 		}																			\
-	} g_ClassRegister_##Class;
+	} g_RTC_Register_##Class;
 
 #define FW_RTC_REFERENCE(Class)														\
-	extern void Reference_##Class();												\
-	struct SReference_##Class														\
+	extern void RTC_Reference_##Class();											\
+	struct SRTC_Reference_##Class													\
 	{																				\
-		SReference_##Class()														\
+		SRTC_Reference_##Class()													\
 		{																			\
-			Reference_##Class();													\
+			RTC_Reference_##Class();												\
 		}																			\
-	} g_Reference_##Class;
+	} g_RTC_Reference_##Class;
 
 #endif
