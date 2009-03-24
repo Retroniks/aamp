@@ -6,7 +6,7 @@
 #include <framework/cli/terminalutil.h>
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include <framework/audio/mixer/effects/chorus.h>
+#include <framework/audio/mixer/dsp/chorus.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/modplayer.h>
 
@@ -66,18 +66,18 @@ public:
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_DWHITE);
 	}
 
-	void Execute(int argc, char **argv)
+	void Execute(int nArgs, char **pArgs)
 	{
 		// Parse command line
 		int SampleRate = 44100;
 		bool bChorus = false;
 
-		for (int i = 1; i < argc - 1; i++)
+		for (int i = 1; i < nArgs - 1; i++)
 		{
-			if (StringFind(argv[i], OPTION_CHORUS))
+			if (StringFind(pArgs[i], OPTION_CHORUS))
 				bChorus = true;
-			else if (StringFind(argv[i], OPTION_SAMPLE_RATE))
-				SampleRate = StringGetInt(argv[i] + StringLength(OPTION_SAMPLE_RATE) + 1);
+			else if (StringFind(pArgs[i], OPTION_SAMPLE_RATE))
+				SampleRate = StringGetInt(pArgs[i] + StringLength(OPTION_SAMPLE_RATE) + 1);
 		}
 
 		// Initialize Audio Kit
@@ -92,7 +92,7 @@ public:
 		NAudioKit::CModuleInfo Info;
 		NAudioKit::CModulePlayer Player(&m_AudioDevice);
 
-		CBufferedFileReader ModFile(argv[argc-1]);
+		CBufferedFileReader ModFile(pArgs[nArgs-1]);
 
 		if (!ModFile.IsReady())
 		{
@@ -171,9 +171,14 @@ private:
 	NAudioKit::CAudioDevice m_AudioDevice;
 };
 
-int main(int argc, char **argv)
+bool SystemMain(int, char **)
 {
-	if (argc < 2)
+	return true;
+}
+
+int main(int nArgs, char **pArgs)
+{
+	if (nArgs < 2)
 	{
 		printf("An Accurate Module Player (aamp) by Markus Buretorp\n");
 		printf("Formats supported: mod, mtm, s3m, xm\n\n");
@@ -187,7 +192,7 @@ int main(int argc, char **argv)
 	CApplication App;
 
 	App.Initialize();
-	App.Execute(argc, argv);
+	App.Execute(nArgs, pArgs);
 	App.Finalize();
 
 	return 0;
