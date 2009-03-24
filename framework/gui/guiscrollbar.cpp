@@ -50,12 +50,12 @@ void CScrollBar::SetProperties(const CPropertyContainer &p)
 // Name:		Scroll
 // Description: None
 // ----------------------------------------------------------------
-void CScrollBar::Scroll(int Steps)
+void CScrollBar::Scroll(int nSteps)
 {
 	if (m_ScrollUnit == UNIT_VALUE)
-		SetValue(m_Value + Steps * m_ScrollChange);
+		SetValue(m_Value + nSteps * m_ScrollChange);
 	else if (m_ScrollUnit == UNIT_PERCENT)
-		SetValue(m_Value + Steps * m_MaxValue * m_ScrollChange / 100);
+		SetValue(m_Value + nSteps * m_MaxValue * m_ScrollChange / 100);
 }
 
 //////////////////////////////////////////////////////////////////////////

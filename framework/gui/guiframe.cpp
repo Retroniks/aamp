@@ -126,7 +126,10 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		TSharedPtr<CButton> Button(new CButton);
 		TFunctor1<CButtonEvent> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent>(this, &CFrame::OnClickTabButton);
 
+		bool bFolded = false;
+
 		p.GetValue("Title", Title);
+		p.GetValue("bFolded", bFolded);
 		p.GetValue("FoldedHeight", m_FoldedHeight);
 		p.GetValue("UnfoldedHeight", m_UnfoldedHeight);
 
@@ -140,6 +143,12 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 		AddElement(Button.StaticCast<CElement>());
 		SetSizeY(m_FoldedHeight);
+
+		if (!bFolded)
+		{
+			SetSizeY(m_UnfoldedHeight);
+			Button->SetDown(true);
+		}
 	}
 }
 
