@@ -8,7 +8,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
-#include "mixereffect.h"
+#include "mixerdsp.h"
 #include "mixer.h"
 
 using namespace NFramework;

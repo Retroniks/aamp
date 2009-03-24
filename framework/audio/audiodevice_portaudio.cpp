@@ -9,8 +9,8 @@
 #include <framework/base/fixedarray.h>
 #include <framework/base/basicfunctors.h>
 #include <framework/external/portaudio/portaudio.h>
+#include "mixer/mixerdsp.h"
 #include "mixer/mixer.h"
-#include "mixer/mixereffect.h"
 #include "audiodevice.h"
 
 using namespace NFramework;

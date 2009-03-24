@@ -13,7 +13,7 @@
 #define MIXER_INTERPOLATION
 #define MIXER_VOLUME_RAMPING
 #define MIXER_ZEROVOL_OPT
-//#define MIXER_DSP
+#define MIXER_DSP
 #define MIXER_STATISTICS
 
 namespace NFramework

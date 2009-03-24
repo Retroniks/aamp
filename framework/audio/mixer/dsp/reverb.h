@@ -9,7 +9,7 @@
 //
 //#ifdef FIXME
 //
-//#include "../mixereffect.h"
+//#include <framework/audio/mixer/mixerdsp.h>
 //#include "freeverb/revmodel.h"
 //
 //namespace NFramework

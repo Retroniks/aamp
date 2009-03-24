@@ -20,7 +20,7 @@
 
 using namespace NFramework;
 
-int SystemMain(int nArgs, char **pArgs);
+bool SystemMain(int nArgs, char **pArgs);
 
 namespace NFramework
 {
@@ -154,7 +154,7 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 // ----------------------------------------------------------------
 int main(int nArgs, char **pArgs)
 {
-	SystemMain(nArgs, pArgs);
+	return SystemMain(nArgs, pArgs) ? 0 : 1;
 }
 
 #endif

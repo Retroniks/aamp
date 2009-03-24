@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_DELAY
 #define FRAMEWORK_AUDIO_DELAY
 
-#include "../mixereffect.h"
+#include <framework/audio/mixer/mixerdsp.h>
 
 namespace NFramework
 {	

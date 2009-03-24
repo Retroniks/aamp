@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_CHORUS
 #define FRAMEWORK_AUDIO_CHORUS
 
-#include "../mixereffect.h"
+#include <framework/audio/mixer/mixerdsp.h>
 
 namespace NFramework
 {	

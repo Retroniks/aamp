@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_STATEFILTER
 #define FRAMEWORK_AUDIO_STATEFILTER
 
-#include "../mixereffect.h"
+#include <framework/audio/mixer/mixerdsp.h>
 
 namespace NFramework
 {

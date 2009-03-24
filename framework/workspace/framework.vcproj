@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9.00"
+	Version="9,00"
 	Name="framework"
 	ProjectGUID="{2CCD9B53-0F5F-49D8-879C-D33B5889370B}"
 	RootNamespace="uncreation"
@@ -844,74 +844,74 @@
 					>
 				</File>
 				<File
-					RelativePath="..\audio\mixer\mixereffect.h"
+					RelativePath="..\audio\mixer\mixerdsp.h"
 					>
 				</File>
 				<Filter
-					Name="effects"
+					Name="dsp"
 					>
 					<File
-						RelativePath="..\audio\mixer\effects\allpassfilter.cpp"
+						RelativePath="..\audio\mixer\dsp\allpassfilter.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\chaineffect.cpp"
+						RelativePath="..\audio\mixer\dsp\chaineffect.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\chaineffect.h"
+						RelativePath="..\audio\mixer\dsp\chaineffect.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\chorus.cpp"
+						RelativePath="..\audio\mixer\dsp\chorus.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\chorus.h"
+						RelativePath="..\audio\mixer\dsp\chorus.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\combfilter.cpp"
+						RelativePath="..\audio\mixer\dsp\combfilter.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\delay.cpp"
+						RelativePath="..\audio\mixer\dsp\delay.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\delay.h"
+						RelativePath="..\audio\mixer\dsp\delay.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\equalizer.cpp"
+						RelativePath="..\audio\mixer\dsp\equalizer.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\equalizer.h"
+						RelativePath="..\audio\mixer\dsp\equalizer.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\foldbackdistortion.cpp"
+						RelativePath="..\audio\mixer\dsp\foldbackdistortion.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\foldbackdistortion.h"
+						RelativePath="..\audio\mixer\dsp\foldbackdistortion.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\reverb.cpp"
+						RelativePath="..\audio\mixer\dsp\reverb.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\reverb.h"
+						RelativePath="..\audio\mixer\dsp\reverb.h"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\statefilter.cpp"
+						RelativePath="..\audio\mixer\dsp\statefilter.cpp"
 						>
 					</File>
 					<File
-						RelativePath="..\audio\mixer\effects\statefilter.h"
+						RelativePath="..\audio\mixer\dsp\statefilter.h"
 						>
 					</File>
 				</Filter>

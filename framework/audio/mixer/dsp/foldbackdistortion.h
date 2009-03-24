@@ -1,34 +1,33 @@
 // ----------------------------------------------------------------
-// File: chaineffect.h
+// File: foldbackdistortion.h
 //
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef FRAMEWORK_AUDIO_CHAINEFFECT
-#define FRAMEWORK_AUDIO_CHAINEFFECT
+#ifndef FRAMEWORK_AUDIO_FOLDBACKDISTORTION
+#define FRAMEWORK_AUDIO_FOLDBACKDISTORTION
 
-#include <framework/base/array.h>
-#include "../mixereffect.h"
+#include <framework/audio/mixer/mixerdsp.h>
 
 namespace NFramework
-{
+{	
 	namespace NAudioKit
 	{
 		//
-		// Chain Effect
+		// Simple Distortion
 		//
-		class CChainEffect : public CMixerDSP
+		class CFoldBackDistortion : public CMixerDSP
 		{
 		public:
-			void	Reset();
+			CFoldBackDistortion(CAudioDevice *, int Threshold);
+
+			void	Reset() { }
 			void	Process(int32 Input, int32 &rOutput);
 			void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
-			bool	IsDone(int Position, int Length);
-
-			void	AddEffect(CMixerDSP *);
+			bool	IsDone(int Position, int Length) { return true; }
 
 		private:
-			TArray<CMixerDSP*> m_Effects;
+			int32	m_Threshold;
 		};
 	}
 }
