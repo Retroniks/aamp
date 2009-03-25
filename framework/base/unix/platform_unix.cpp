@@ -20,8 +20,6 @@
 
 using namespace NFramework;
 
-bool SystemMain(int nArgs, char **pArgs);
-
 namespace NFramework
 {
 	TSignal0 g_AbortSignal;
@@ -146,15 +144,6 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 	StringFormatPtr(pBuffer, BufferSize, &pFmt);
 
 	printf(pBuffer);
-}
-
-// ----------------------------------------------------------------
-// Name:		main
-// Description: None
-// ----------------------------------------------------------------
-int main(int nArgs, char **pArgs)
-{
-	return SystemMain(nArgs, pArgs) ? 0 : 1;
 }
 
 #endif

@@ -29,7 +29,7 @@
 
 using namespace NFramework;
 
-bool SystemMain(int nArgs, char **pArgs);
+int main(int nArgs, char **pArgs);
 
 namespace NFramework
 {
@@ -142,7 +142,7 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 // ----------------------------------------------------------------
 int WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
 {
-	return SystemMain(0, 0x0) ? 0 : 1;
+	return main(0, 0x0);
 }
 
 #endif
