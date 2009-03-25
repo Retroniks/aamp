@@ -356,7 +356,7 @@ bool NFramework::CFileWriter::Open(const CString &Filename)
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
 {
-	FW_ASSERT(IsReady());
+ 	FW_ASSERT(IsReady());
 	return fwrite(pSrc, 1, NumBytes, (FILE*)m_pHandle);
 }
 

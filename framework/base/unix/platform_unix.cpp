@@ -103,10 +103,10 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 }
 
 // ----------------------------------------------------------------
-// Name:		CopyFile
+// Name:		FileCopy
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NFileUtil::CopyFile(const CString &SourceFile, const CString &DestFile)
+bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	CString cmd = "cp ";
 	cmd += SourceFile;
@@ -119,14 +119,28 @@ bool NFramework::NFileUtil::CopyFile(const CString &SourceFile, const CString &D
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateDirectory
+// Name:		DirectoryCreate
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
+bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 {
 	CString cmd = "mkdir ";
 	cmd += Directory;
 	
+	system(cmd.GetPointer());
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Name:		DirectorySetCurrent
+// Description: None
+// ----------------------------------------------------------------
+bool NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
+{
+	CString cmd = "chdir ";
+	cmd += Directory;
+
 	system(cmd.GetPointer());
 
 	return true;

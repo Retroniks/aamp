@@ -24,8 +24,8 @@
 #undef FW_BREAKPOINT
 #include <signal.h>
 #include <windows.h>
-#undef CopyFile
-#undef CreateDirectory
+#undef FileCopy
+#undef DirectoryCreate
 
 using namespace NFramework;
 
@@ -102,21 +102,30 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 }
 
 // ----------------------------------------------------------------
-// Name:		CopyFile
+// Name:		FileCopy
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NFileUtil::CopyFile(const CString &SourceFile, const CString &DestFile)
+bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	return CopyFileA(SourceFile.GetPointer(), DestFile.GetPointer(), false);
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateDirectory
+// Name:		DirectoryCreate
 // Description: None
 // ----------------------------------------------------------------
-bool NFramework::NFileUtil::CreateDirectory(const CString &Directory)
+bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 {
 	return CreateDirectoryA(Directory.GetPointer(), 0x0);
+}
+
+// ----------------------------------------------------------------
+// Name:		DirectorySetCurrent
+// Description: None
+// ----------------------------------------------------------------
+void NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
+{
+	SetCurrentDirectoryA(Path.GetPointer());
 }
 
 // ----------------------------------------------------------------
