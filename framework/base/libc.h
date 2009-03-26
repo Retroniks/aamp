@@ -43,6 +43,9 @@ namespace NFramework
 	void	MemCopy(void *pDest, const void *pSrc, int Size);
 
 	bool	IsNumeric(char Char);
+
+	int64	GetLocalTime();
+	int64	GenerateGuid();
 }
 
 #endif

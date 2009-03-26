@@ -4,10 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+#include <ctime>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "random.h"
 #include "libc.h"
 
 #ifdef COMPILER_CL
@@ -275,4 +277,24 @@ void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 bool NFramework::IsNumeric(char Char)
 {
 	return Char >= '0' && Char <= '9';
+}
+
+// ----------------------------------------------------------------
+// Name:		GetLocalTime
+// Description: None
+// ----------------------------------------------------------------
+int64 NFramework::GetLocalTime()
+{
+	return (int64)time(0x0);
+}
+
+// ----------------------------------------------------------------
+// Name:		GenerateGuid
+// Description: None
+// ----------------------------------------------------------------
+int64 NFramework::GenerateGuid()
+{
+	uint32 a = (uint32)GetLocalTime();
+	uint32 b = Randomizer.RandomInt32();
+	return (uint64)(a << 32) | (uint64)b;
 }

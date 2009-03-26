@@ -116,7 +116,7 @@ namespace NFramework
 			CElementLook*			GetLook()															{ return m_pLook; }
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
 			CElementArray&			GetElements()														{ return m_Elements; }
-			pint					GetUserData()														{ return m_UserData; }
+			int64					GetUserData()														{ return m_UserData; }
 			const pint				GetUserData()												const	{ return m_UserData; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
@@ -141,7 +141,7 @@ namespace NFramework
 
 		protected:
 			int16					m_Flags;
-			pint					m_UserData;
+			int64					m_UserData;
 
 			ivec2					m_Size;
 			ivec2					m_Margin;
