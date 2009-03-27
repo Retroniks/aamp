@@ -107,7 +107,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 // ----------------------------------------------------------------
 bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
-	return CopyFileA(SourceFile.GetPointer(), DestFile.GetPointer(), false);
+	return CopyFileA(SourceFile.GetPointer(), DestFile.GetPointer(), false) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -116,7 +116,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 // ----------------------------------------------------------------
 bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 {
-	return CreateDirectoryA(Directory.GetPointer(), 0x0);
+	return CreateDirectoryA(Directory.GetPointer(), 0x0) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -149,7 +149,7 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 // Name:		WinMain
 // Description: None
 // ----------------------------------------------------------------
-int WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
+int __stdcall WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
 {
 	return main(0, 0x0);
 }

@@ -12,40 +12,43 @@
 
 namespace NFramework
 {
-	int		Abs(int);
-	fp32	Abs(fp32);
-	fp64	Abs(fp64);
-	fp32	Sin(fp32);
-	fp32	Cos(fp32);
-	fp32	Tan(fp32);
-	fp32	ArcSin(fp32);
-	fp32	ArcCos(fp32);
-	fp32	ArcTan(fp32);
-	fp32	ArcTan2(fp32, fp32);
-	fp32	Sqrt(fp32);
-	fp32	Log2(fp32);
-	fp32	Log10(fp32);
+	class CString;
 
-	void	StringCopy(char *pDest, const char *pSrc, int BufferSize);
-	void	StringConcat(char *pDest, const char *pSrc, int BufferSize);
-	bool	StringFind(const char *pStr, const char *pToFind);
-	int		StringLength(const char *pSrc);
-	int		StringCompare(const char *pStr0, const char *pStr1);
-	int		StringCompare(const char *pStr0, const char *pStr1, int Max);
-	int		StringGetInt(const char *pStr);
-	fp32	StringGetFloat(const char *pStr);
-	void	StringSetInt(char *pDest, int BufferSize, int v);
-	void	StringSetFloat(char *pDest, int BufferSize, fp32 v);
-	char*	StringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
-	char*	StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */);
+	int			Abs(int);
+	fp32		Abs(fp32);
+	fp64		Abs(fp64);
+	fp32		Sin(fp32);
+	fp32		Cos(fp32);
+	fp32		Tan(fp32);
+	fp32		ArcSin(fp32);
+	fp32		ArcCos(fp32);
+	fp32		ArcTan(fp32);
+	fp32		ArcTan2(fp32, fp32);
+	fp32		Sqrt(fp32);
+	fp32		Log2(fp32);
+	fp32		Log10(fp32);
 
-	void	MemFill(void *pDest, uint8 Pattern, int Size);
-	void	MemCopy(void *pDest, const void *pSrc, int Size);
+	void		StringCopy(char *pDest, const char *pSrc, int BufferSize);
+	void		StringConcat(char *pDest, const char *pSrc, int BufferSize);
+	bool		StringFind(const char *pStr, const char *pToFind);
+	int			StringLength(const char *pSrc);
+	int			StringCompare(const char *pStr0, const char *pStr1);
+	int			StringCompare(const char *pStr0, const char *pStr1, int Max);
+	int			StringGetInt(const char *pStr);
+	fp32		StringGetFloat(const char *pStr);
+	void		StringSetInt(char *pDest, int BufferSize, int v);
+	void		StringSetFloat(char *pDest, int BufferSize, fp32 v);
+	char*		StringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
+	char*		StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */);
 
-	bool	IsNumeric(char Char);
+	void		MemFill(void *pDest, uint8 Pattern, int Size);
+	void		MemCopy(void *pDest, const void *pSrc, int Size);
 
-	int64	GetLocalTime();
-	int64	GenerateGuid();
+	bool		IsNumeric(char Char);
+
+	int64		GetLocalTime();
+	uint64		GenerateGuid();
+	CString		GetStringFromGuid(uint64 Guid);
 }
 
 #endif

@@ -117,7 +117,7 @@ namespace NFramework
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
 			CElementArray&			GetElements()														{ return m_Elements; }
 			int64					GetUserData()														{ return m_UserData; }
-			const pint				GetUserData()												const	{ return m_UserData; }
+			const int64				GetUserData()												const	{ return m_UserData; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;

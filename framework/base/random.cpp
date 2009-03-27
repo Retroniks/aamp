@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-#include <ctime>
+#include "libc.h"
 #include "system.h"
 #include "random.h"
 
@@ -169,7 +169,7 @@ void CRandom::Seed(uint32 OneSeed)
 // ----------------------------------------------------------------
 void CRandom::Seed()
 {
-	Seed(time(0x0));
+	Seed((int32)GetLocalTime());
 }
 
 // ----------------------------------------------------------------

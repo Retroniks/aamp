@@ -131,7 +131,7 @@ bool CMemorySample::LoadWAV(CInputStream &rStream)
 
 		if (m_pData[1]) // If Stereo
 		{
-			for (int i = 0; i < m_DataLength; i++)
+			for (uint i = 0; i < m_DataLength; i++)
 			{
 				m_pData[0][i] = (pData[2*i] - 0x80) << 8;
 				m_pData[1][i] = (pData[2*i + 1] - 0x80) << 8;
@@ -139,7 +139,7 @@ bool CMemorySample::LoadWAV(CInputStream &rStream)
 		}
 		else
 		{
-			for (int i = 0; i < Header.DataLength; i++)
+			for (uint i = 0; i < Header.DataLength; i++)
 				m_pData[0][i] = (pData[i] - 0x80) << 8;
 		}
 
@@ -153,7 +153,7 @@ bool CMemorySample::LoadWAV(CInputStream &rStream)
 
 		if (m_pData[1]) // If Stereo
 		{
-			for (int i = 0; i < m_DataLength; i++)
+			for (uint i = 0; i < m_DataLength; i++)
 			{
 				m_pData[0][i] = pData[2*i];
 				m_pData[1][i] = pData[2*i + 1];

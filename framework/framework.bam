@@ -180,6 +180,7 @@ function CreateBasicConf()
 	conf.cc.defines:Add(platform_define)
 
 	if family == "windows" then
+		conf.cc.flags:Add("/W2")
 		conf.link.libs:Add("ole32")
 		conf.link.libs:Add("gdi32")
 		conf.link.libs:Add("user32")
@@ -213,7 +214,7 @@ function CreateProfileConf()
 	profile_conf.cc.defines:Add("FW_MEMORYMANAGER")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/W2 /Zi")
+		profile_conf.cc.flags:Add("/Zi")
 		profile_conf.link.flags:Add("/DEBUG")
 	end
 

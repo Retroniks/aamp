@@ -136,7 +136,7 @@ bool NFramework::CImage::Save(const char *pFilename)
 
 	if (Filename.GetLowerCase().Find(".tga"))
 	{
-		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FORMAT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData);
+		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FORMAT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData) != 0;
 	}
 
 	return false;

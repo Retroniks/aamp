@@ -292,9 +292,20 @@ int64 NFramework::GetLocalTime()
 // Name:		GenerateGuid
 // Description: None
 // ----------------------------------------------------------------
-int64 NFramework::GenerateGuid()
+uint64 NFramework::GenerateGuid()
 {
-	uint32 a = (uint32)GetLocalTime();
-	uint32 b = Randomizer.RandomInt32();
-	return (uint64)(a << 32) | (uint64)b;
+	uint32 a = Randomizer.RandomInt32();
+	uint32 b = (uint32)GetLocalTime();
+	return ((uint64)a << (uint64)32) | (uint64)b;
+}
+
+// ----------------------------------------------------------------
+// Name:		GetStringFromGuid
+// Description: None
+// ----------------------------------------------------------------
+CString NFramework::GetStringFromGuid(uint64 Guid)
+{
+	CString Str;
+	Str.Format("%.8x%.8x", uint32(Guid >> 32), uint32(Guid & 0xFFFFFFFF));
+	return Str;
 }

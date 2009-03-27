@@ -392,7 +392,7 @@ bool CShaderFactory::CompileShader(int hShader)
 
 	NGraphicsKit::CheckError();
 
-	return Status;
+	return Status != 0;
 }
 
 // ----------------------------------------------------------------
