@@ -71,7 +71,7 @@ void CTextBox::Draw()
 			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
 			CursorPixelPos.y = -1;
 
-			m_pRenderAdapter->DrawText(Font, CursorPixelPos, "\xB3");
+			m_pRenderAdapter->DrawText(Font, CursorPixelPos, "|");
 		}
 	}
 	else

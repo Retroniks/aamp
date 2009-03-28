@@ -27,28 +27,29 @@ namespace NFramework
 		class CPropertyList : public CElement
 		{
 			typedef TSharedPtr<CListView> CListViewSPtr;
+			typedef CStringPropertyContainer CContainer;
 
 			FW_RTC_DECLARE(CPropertyList, CElement);
 
 		public:
-			void						Initialize();
-			void						SetProperties(const CPropertyContainer &);
-			void						SetTemplateContainer(const CStringPropertyContainer &);
-			void						SetSize(const ivec2 &Size);
+			void				Initialize();
+			void				SetProperties(const CPropertyContainer &);
+			void				SetTemplateContainer(const CStringPropertyContainer &);
+			void				SetSize(const ivec2 &Size);
 
-			CSkin::CImage&				GetCellImage()					{ return m_CellImage; }
-			CListViewSPtr&				GetListView()					{ return m_ListView; }
-			const CPropertyContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
-
-		private:
-			CListViewItemSPtr			CreateVariantItem(const CString &Key, CVariant *);
-			ivec2						GetItemPosition(int Index);
-			ivec2						GetItemAbsolutePosition(int Index);
+			CSkin::CImage&		GetCellImage()					{ return m_CellImage; }
+			CListViewSPtr&		GetListView()					{ return m_ListView; }
+			const CContainer&	GetPropertyContainer()	const	{ return m_PropertyContainer; }
 
 		private:
-			CListViewSPtr				m_ListView;
-			CPropertyContainer			m_PropertyContainer;
-			CSkin::CImage				m_CellImage;
+			CListViewItemSPtr	CreateVariantItem(const CString &Key, CVariant *);
+			ivec2				GetItemPosition(int Index);
+			ivec2				GetItemAbsolutePosition(int Index);
+
+		private:
+			CListViewSPtr		m_ListView;
+			CSkin::CImage		m_CellImage;
+			CContainer			m_PropertyContainer;
 		};
 	}
 }

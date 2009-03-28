@@ -24,6 +24,8 @@ namespace NFramework
 		class CRenderAdapter;
 		class CVerticalScrollBar;
 
+		typedef TWeakPtr<CTreeView> CTreeViewWPtr;
+		typedef TSharedPtr<CTreeView> CTreeViewSPtr;
 		typedef TWeakPtr<CTreeViewItem> CTreeViewItemWPtr;
 		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSPtr;
 
@@ -37,31 +39,30 @@ namespace NFramework
 		public:
 			CTreeViewItem(const CString &Text, int IconIndex);
 
-			void				Initialize();
-			void				Draw();
+			void						Initialize();
+			void						Draw();
 
-			bool				OnMouseDown(const NInputKit::CMouseController &, int Button);
-			void				SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
+			bool						OnMouseDown(const NInputKit::CMouseController &, int Button);
 
-			bool				IsUnfolded()	const	{ return m_bUnfolded; }
-			const CString&		GetText()		const	{ return m_Text; }
-			ivec2				GetIconOffset()	const;
-			ivec2				GetTextOffset()	const;
-
-		private:
-			void				RebuildItemList();
+			void						SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
+			const CString&				GetText()			const	{ return m_Text; }
+			ivec2						GetIconOffset()		const;
+			ivec2						GetTextOffset()		const;
+			bool						IsUnfolded()		const	{ return m_bUnfolded; }
 
 		private:
-			bool				m_bUnfolded;
+			void						RebuildItemList();
 
-			int					m_IconIndex;
-			int					m_Indentation;
+		private:
+			bool						m_bUnfolded;
+			int							m_IconIndex;
+			int							m_Indentation;
 
-			CString				m_Text;
-			CSkin::CImage		m_ExpandImage;
-			CSkin::CImage		m_ContractImage;
-			TWeakPtr<CTreeView> m_Owner;
-			TArray<CTreeViewItemSPtr> m_Items;
+			CString						m_Text;
+			CSkin::CImage				m_ExpandImage;
+			CSkin::CImage				m_ContractImage;
+			TWeakPtr<CTreeView> 		m_Owner;
+			TArray<CTreeViewItemSPtr>	m_Items;
 		};
 
 		// Tree View
@@ -75,26 +76,27 @@ namespace NFramework
 			CTreeView();
 			~CTreeView();
 
-			void				Initialize();
-			void				SetProperties(const CPropertyContainer &);
+			void						Initialize();
+			void						SetProperties(const CPropertyContainer &);
 
-			void				Clear();
-			void				RebuildItemList();
+			void						Clear();
+			void						RebuildItemList();
 
-			void				AddItem(const CTreeViewItemSPtr &Item);
-			void				AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr &Item);
-			void				RemoveItem(int Index);
-			void				RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
+			void						AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent = CTreeViewItemSPtr());
+			void						RemoveItem(int Index);
+			void						RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
 
-			void				SetSize(const ivec2 &Size);
-			CTreeViewItemWPtr	GetSelectedItem();
+			void						SetSize(const ivec2 &Size);
+			CTreeViewItemWPtr			GetSelectedItem();
 
-		private:
-			void				RebuildItemList(const CTreeViewItemSPtr &, int Indentation);
+			TSignal1<CSelectEvent>		SelectSignal;
 
 		private:
-			CListViewSPtr		m_ListView;
-			TArray<CTreeViewItemSPtr> m_Items;
+			void						RebuildItemList(const CTreeViewItemSPtr &, int Indentation);
+
+		private:
+			CListViewSPtr				m_ListView;
+			TArray<CTreeViewItemSPtr>	m_Items;
 		};
 	}
 }

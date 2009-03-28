@@ -35,6 +35,7 @@ namespace NFramework
 		TPodArray<T*> m_Connections;
 	};
 
+	// 0 argument signal
 	class TSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>
 	{
 	public:
@@ -45,6 +46,7 @@ namespace NFramework
 		}
 	};
 
+	// 1 argument signal
 	template <typename TArg0>
 	class TSignal1 : public TSignalBase< TFunctor1<TArg0> >, public TFunctor1<TArg0>
 	{
@@ -56,6 +58,7 @@ namespace NFramework
 		}
 	};
 
+	// 2 argument signal
 	template <typename TArg0, typename TArg1>
 	class TSignal2 : public TSignalBase< TFunctor2<TArg0, TArg1> >, public TFunctor2<TArg0, TArg1>
 	{
@@ -65,6 +68,24 @@ namespace NFramework
 			for (int i = 0; i < TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
 				(*TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
 		}
+	};
+
+	// Used to connect a signal to another signal
+	template <typename TArg0>
+	class TSignalFunctor1 : public TFunctor1<TArg0>
+	{
+	public:
+		TSignalFunctor1(TSignal1<TArg0> &Signal) : m_pSignal(&Signal)
+		{
+		}
+
+		void operator() (TArg0 Arg0)
+		{
+			(*m_pSignal)(Arg0);
+		}
+
+	private:
+		TSignal1<TArg0>* m_pSignal;
 	};
 }
 

@@ -130,7 +130,7 @@ ivec2 CTreeViewItem::GetIconOffset() const
 // ----------------------------------------------------------------
 ivec2 CTreeViewItem::GetTextOffset() const
 {
-	return ivec2(GetIconOffset().x + 18, 3);
+	return ivec2(GetIconOffset().x + 18, 1);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -174,6 +174,7 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
+	m_ListView->SelectSignal.Connect(new TSignalFunctor1<CSelectEvent>(SelectSignal));
 }
 
 // ----------------------------------------------------------------
@@ -182,6 +183,7 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 // ----------------------------------------------------------------
 void CTreeView::Clear()
 {
+	m_Items.Clear();
 	m_ListView->Clear();
 }
 
@@ -189,23 +191,15 @@ void CTreeView::Clear()
 // Name:		AddItem
 // Description: None
 // ----------------------------------------------------------------
-void CTreeView::AddItem(const CTreeViewItemSPtr &Item)
+void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 {
 	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
-	m_Items.PushBack(Item);
-	RebuildItemList();
-}
+	if (Parent)
+		Parent->m_Items.PushBack(Item);
+	else
+		m_Items.PushBack(Item);
 
-// ----------------------------------------------------------------
-// Name:		AddItem
-// Description: None
-// ----------------------------------------------------------------
-void CTreeView::AddItem(const CTreeViewItemSPtr &Parent, const CTreeViewItemSPtr &Item)
-{
-	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
-
-	Parent->m_Items.PushBack(Item);
 	RebuildItemList();
 }
 
@@ -247,7 +241,7 @@ void CTreeView::RebuildItemList()
 // ----------------------------------------------------------------
 void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 {
-	Item->m_Indentation = Indentation * 16;
+	Item->m_Indentation = Indentation * 8;
 	m_ListView->AddItem(Item.StaticCast<CListViewItem>());
 
 	if (Item->m_bUnfolded)

@@ -48,35 +48,35 @@ namespace NFramework { namespace NPropertyList
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 
-			m_pRenderAdapter->DrawText(Font, ivec2(2, 2), m_Key);
+			m_pRenderAdapter->DrawText(Font, ivec2(2, 0), m_Key);
 		}
 
 	protected:
 		CString GetValueAsString()
 		{
 			const int BufferSize = 512;
-			char buf[BufferSize];
+			char pBuf[BufferSize];
 
 			switch (m_pVariant->GetType())
 			{
 				case CVariant::T_BOOL:
-					StringFormat(buf, BufferSize, "%i", m_pVariant->m_BoolValue);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%i", m_pVariant->m_BoolValue);
+					return pBuf;
 				case CVariant::T_INT32:
-					StringFormat(buf, BufferSize, "%i", m_pVariant->m_IntValue);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%i", m_pVariant->m_IntValue);
+					return pBuf;
 				case CVariant::T_FLOAT32:
-					StringFormat(buf, BufferSize, "%.02f", m_pVariant->m_FloatValue);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%.02f", m_pVariant->m_FloatValue);
+					return pBuf;
 				case CVariant::T_VEC2:
-					StringFormat(buf, BufferSize, "%.02f, %.02f", m_pVariant->m_Vec2Value[0], m_pVariant->m_Vec2Value[1]);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%.02f, %.02f", m_pVariant->m_Vec2Value[0], m_pVariant->m_Vec2Value[1]);
+					return pBuf;
 				case CVariant::T_VEC3:
-					StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f", m_pVariant->m_Vec3Value[0], m_pVariant->m_Vec3Value[1], m_pVariant->m_Vec3Value[2]);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%.02f, %.02f, %.02f", m_pVariant->m_Vec3Value[0], m_pVariant->m_Vec3Value[1], m_pVariant->m_Vec3Value[2]);
+					return pBuf;
 				case CVariant::T_VEC4:
-					StringFormat(buf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
-					return buf;
+					StringFormat(pBuf, BufferSize, "%.02f, %.02f, %.02f, %.02f", m_pVariant->m_Vec4Value[0], m_pVariant->m_Vec4Value[1], m_pVariant->m_Vec4Value[2], m_pVariant->m_Vec4Value[3]);
+					return pBuf;
 				case CVariant::T_STRING:
 					FW_ASSERT(m_pVariant->m_pStringValue != 0x0);
 					return m_pVariant->m_pStringValue;
@@ -266,20 +266,20 @@ void CPropertyList::SetTemplateContainer(const CStringPropertyContainer &Templat
 	CStringPropertyContainer::CConstContainerIterator It = TemplateContainer.GetContainerIterator();
 
 	CString Type;
-	CString Text;
-	CString Key;
 	CString Value;
 
 	while (It.IsValid())
 	{
+		const CString &Key = It.GetKey();
+
 		if ((*It)->GetValue("Type", Type))
 		{
-			if (Type == "category" && (*It)->GetValue("Text", Text))
+			if (Type == "category")
 			{
-				CListViewItemSPtr Item(new NPropertyList::CCategoryItem(Text, this));
+				CListViewItemSPtr Item(new NPropertyList::CCategoryItem(Key, this));
 				m_ListView->AddItem(Item);
 			}
-			else if ((*It)->GetValue("Key", Key) && (*It)->GetValue("Value", Value))
+			else if ((*It)->GetValue("Value", Value))
 			{
 				CVariant::EType VariantType = CVariant::GetTypeFromString(Type);
 

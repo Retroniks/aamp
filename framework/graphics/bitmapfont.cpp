@@ -53,8 +53,6 @@ bool CBitmapFont::Load(const CString &Filename)
 
 	// Read properties
 	pc.GetValue("Texture", TextureFilename);
-	pc.GetValue("Width", m_CharWidth);
-	pc.GetValue("Height", m_CharHeight);
 	pc.GetValue("Spacing", m_Spacing);
 	pc.GetValue("Offset", m_Offset);
 
@@ -65,11 +63,13 @@ bool CBitmapFont::Load(const CString &Filename)
 	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
 	m_Texture->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
 
-	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
-		return false;
+//	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
+//		return false;
 
-	m_CharCountX = m_Texture->GetWidth() / m_CharWidth;
-	m_CharCountY = m_Texture->GetHeight() / m_CharHeight;
+	m_CharWidth = m_Texture->GetWidth() / 16;
+	m_CharHeight = m_Texture->GetHeight() / 16;
+	m_CharCountX = 16;
+	m_CharCountY = 16;
 
 	m_Ready = true;
 

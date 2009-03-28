@@ -96,9 +96,6 @@ bool CString::operator != (const CString &String) const
 // ----------------------------------------------------------------
 bool CString::operator < (const CString &s) const
 {
-	if (GetLength() < s.GetLength())
-		return true;
-
 	return StringCompare(GetPointer(), s.GetPointer()) < 0;
 }
 

@@ -58,7 +58,7 @@ namespace NFramework
 		Function m_pfnFn;
 	};
 
-	// 0 arguments member function
+	// 0 argument member function
 	template <typename TClass, typename TReturnType = void>
 	class TMemberFunctor0 : public TFunctor0<TReturnType>
 	{
@@ -100,7 +100,7 @@ namespace NFramework
 		MemberFn m_pfnFn;
 	};
 
-	// 2 arguments member function
+	// 2 argument member function
 	template <typename TClass, typename TArg0, typename TArg1, typename TReturnType = void>
 	class TMemberFunctor2 : public TFunctor2<TArg0, TArg1, TReturnType>
 	{
@@ -120,11 +120,11 @@ namespace NFramework
 		TClass* m_pObject;
 		MemberFn m_pfnFn;
 	};
-
-	// Macros
-	#define FW_MEMBER_FUNCTION0(MemberFn) new TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
-	#define FW_MEMBER_FUNCTION1(MemberFn, Arg0) new TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
-	#define FW_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1) new TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
 }
+
+// Macros
+#define FW_MEMBER_FUNCTION0(MemberFn)				new NFramework::TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
+#define FW_MEMBER_FUNCTION1(MemberFn, Arg0)			new NFramework::TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
+#define FW_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
 
 #endif

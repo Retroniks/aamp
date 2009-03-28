@@ -263,23 +263,23 @@ namespace NFramework
 		bool BinarySearch(const TKey &Key, int &rIndex) const
 		{
 			int Size = m_Elements.GetSize();
-			int High = Size;
-			int Low = 0;
-			int Mid;
+			int iHigh = Size;
+			int iLow = 0;
+			int iMid;
 
-			while (Low < High)
+			while (iLow < iHigh)
 			{
-				Mid = (Low + High) / 2;
+				iMid = (iLow + iHigh) / 2;
 				
-				if (m_Elements[Mid].m_Key < Key)
-					Low = Mid + 1;
+				if (m_Elements[iMid].m_Key < Key)
+					iLow = iMid + 1;
 				else
-					High = Mid;
+					iHigh = iMid;
 			}
 
-			rIndex = Low;
+			rIndex = iLow;
 
-			return Low < Size && m_Elements[Low].m_Key == Key;
+			return iLow < Size && m_Elements[iLow].m_Key == Key;
 		}
 
 	private:
