@@ -10,7 +10,7 @@
 #if defined MODULE_XM || defined MODULE_MOD
 
 #include <framework/math/math.h>
-#include "tables.h"
+#include "modtables.h"
 #include "period.h"
 #include "track.h"
 

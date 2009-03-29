@@ -7,7 +7,7 @@
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include "modplayer.h"
-#include "tables.h"
+#include "modtables.h"
 #include "track.h"
 
 using namespace NFramework;

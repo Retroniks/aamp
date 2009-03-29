@@ -10,7 +10,7 @@
 #ifdef MODULE_S3M
 
 #include <framework/base/random.h>
-#include "tables.h"
+#include "modtables.h"
 #include "period.h"
 #include "track.h"
 

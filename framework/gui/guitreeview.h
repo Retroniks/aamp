@@ -89,7 +89,7 @@ namespace NFramework
 			void						SetSize(const ivec2 &Size);
 			CTreeViewItemWPtr			GetSelectedItem();
 
-			TSignal1<CSelectEvent>		SelectSignal;
+			TSignal1<CSelectEvent>		OnSelectSignal;
 
 		private:
 			void						RebuildItemList(const CTreeViewItemSPtr &, int Indentation);

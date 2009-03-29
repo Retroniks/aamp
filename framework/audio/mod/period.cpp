@@ -5,8 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/libc.h>
+#include "modtables.h"
 #include "period.h"
-#include "tables.h"
 
 using namespace NFramework;
 

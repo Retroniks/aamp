@@ -19,6 +19,7 @@ FW_RTC_REGISTER(CTextBox);
 // ----------------------------------------------------------------
 CTextBox::CTextBox()
 {
+	m_bReadOnly = false;
 	m_bMultiLine = false;
 	m_bEmbeddedMode = false;
 	m_CursorPosition = 0;
@@ -65,11 +66,11 @@ void CTextBox::Draw()
 	{
 		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
 
-		if (HasFocus())
+		if (!m_bReadOnly && HasFocus())
 		{
 			ivec2 CursorPixelPos;
 			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
-			CursorPixelPos.y = -1;
+			CursorPixelPos.y = 0;
 
 			m_pRenderAdapter->DrawText(Font, CursorPixelPos, "|");
 		}
@@ -87,6 +88,9 @@ void CTextBox::Draw()
 // ----------------------------------------------------------------
 void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 {
+	if (m_bReadOnly)
+		return;
+
 	FW_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
 	if (Event.m_Flags & NInputKit::FLAG_PRESSED)
@@ -117,7 +121,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 			m_CursorPosition++;
 		}
 
-		TypeSignal(CTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
+		OnTypeSignal(CTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
 	}
 }
 

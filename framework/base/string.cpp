@@ -327,7 +327,7 @@ int CString::FindReverse(char Char, int Start) const
 
 	if (IsValidIndex(Start))
 	{
-		for (int i = Start; i--;)
+		for (int i = Start+1; i--;)
 			if (m_Array[i] == Char)
 				return i;
 	}

@@ -80,7 +80,7 @@ namespace NFramework
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDown(bool bDown)				{ m_bDown = bDown; }
 
-			TSignal1<CButtonEvent> ClickSignal;
+			TSignal1<CButtonEvent> OnClickSignal;
 
 		protected:
 			void			CreateLook();

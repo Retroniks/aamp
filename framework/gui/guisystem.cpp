@@ -293,7 +293,7 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 			HandleMouseDown(Parent, Button);
 	}
 
-	Element->ClickSignal(CGuiEvent(Element));
+	Element->OnClickSignal(CGuiEvent(Element));
 }
 
 // ----------------------------------------------------------------

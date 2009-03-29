@@ -91,10 +91,10 @@ namespace NFramework
 			virtual void			OnGotFocus();
 			virtual void			OnLostFocus();
 
-			void					AddElement(const CElementSPtr &Element);
-			void					RemoveElement(const CElementSPtr &);
-			void					RemoveAllElements();
-			bool					IsTopElement() const;
+			virtual void			AddElement(const CElementSPtr &Element, int iTab = -1);
+			virtual void			RemoveElement(const CElementSPtr &);
+			virtual void			RemoveAllElements();
+			virtual bool			IsTopElement() const;
 
 			void					SetId(const CString &Id)											{ m_Id = Id; }
 			void					SetLook(CElementLook *pLook)										{ m_pLook = pLook; }
@@ -118,6 +118,7 @@ namespace NFramework
 			CElementArray&			GetElements()														{ return m_Elements; }
 			int64					GetUserData()														{ return m_UserData; }
 			const int64				GetUserData()												const	{ return m_UserData; }
+			CElementWPtr			GetWeakThis()												const	{ return m_WeakThis; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;
@@ -131,9 +132,9 @@ namespace NFramework
 			TSharedPtr<T>			FindElement(const CString &Id);
 
 		public:
-			TSignal1<CGuiEvent>		ClickSignal;
-			TSignal1<CGuiEvent>		DoubleClickSignal;
-			TSignal1<CFocusEvent>	FocusChangedSignal;
+			TSignal1<CGuiEvent>		OnClickSignal;
+			TSignal1<CGuiEvent>		OnDoubleClickSignal;
+			TSignal1<CFocusEvent>	OnFocusChangedSignal;
 
 		private:
 			void					NotifyVisibilityChanged(bool bVisible);

@@ -1,6 +1,5 @@
 #include <cstdio>
 #include <glew/glew.h>
-#include <framework/base/log.h>
 #include <framework/base/array.h>
 #include <framework/base/random.h>
 #include <framework/base/file.h>

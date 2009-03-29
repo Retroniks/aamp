@@ -9,7 +9,7 @@
 
 #if defined MODULE_MOD || defined MODULE_MTM
 
-#include "tables.h"
+#include "modtables.h"
 #include "period.h"
 #include "track.h"
 

@@ -27,8 +27,8 @@ namespace NFramework
 		bool				Load(const CString &Filename);
 
 		void				Bind()									const;
-		int					GetStringWidth(const char *)			const;
-		int					GetStringWidth(const CString &)			const;
+		int					GetTextWidth(const char *)			const;
+		int					GetTextWidth(const CString &)			const;
 		int					GetCharWidth()							const	{ return m_CharWidth; }
 		int					GetCharHeight()							const	{ return m_CharHeight; }
 		int					GetSpacing()							const	{ return m_Spacing;	}

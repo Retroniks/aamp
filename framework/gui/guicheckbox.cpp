@@ -81,7 +81,7 @@ bool CCheckBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button
 	{
 		m_bChecked = !m_bChecked;
 
-		ChangeSignal(m_bChecked);
+		OnChangeSignal(m_bChecked);
 	}
 
 	return true;

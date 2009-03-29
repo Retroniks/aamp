@@ -12,7 +12,7 @@
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
 #include "protracker.h"
-#include "tables.h"
+#include "modtables.h"
 #include "mod.h"
 
 using namespace NFramework;

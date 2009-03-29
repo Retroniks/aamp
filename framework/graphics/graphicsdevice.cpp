@@ -27,7 +27,7 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
 	g_Context.m_Height = h;
-	g_Context.ResizeSignal(g_Context);
+	g_Context.OnResizeSignal(g_Context);
 }
 
 // ----------------------------------------------------------------
@@ -476,10 +476,7 @@ void NGraphicsKit::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOff
 void NGraphicsKit::DisablePolygonOffset()								{ glDisable(GL_POLYGON_OFFSET_FILL); }
 
 void NGraphicsKit::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, GetDisplayContext().GetHeight()-y1, x1-x0, y1-y0); }
-void NGraphicsKit::DisableScissorTest()								{ glDisable(GL_SCISSOR_TEST); }
-
-void NGraphicsKit::EnableLineStipple(int Factor, uint16 Pattern)		{ glEnable(GL_LINE_STIPPLE); glLineStipple(Factor, Pattern); }
-void NGraphicsKit::DisableLineStipple()								{ glDisable(GL_LINE_STIPPLE); }
+void NGraphicsKit::DisableScissorTest()									{ glDisable(GL_SCISSOR_TEST); }
 
 void NGraphicsKit::BeginSelection(uint BufferSize, uint *pBuffer)		{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
 int  NGraphicsKit::EndSelection()										{ glPopName(); return glRenderMode(GL_RENDER); }

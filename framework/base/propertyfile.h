@@ -251,14 +251,19 @@ namespace NFramework
 
 		while (VariantIt.IsValid())
 		{
+			CString ValueStr;
 			const CVariant* pVariant = *VariantIt;
+			const char *pTypeStr = pVariant->GetTypeAsString();
+			bool bValueOk = pVariant->GetValueAsString(ValueStr);
+
+			FW_ASSERT(bValueOk);
 
 			WriteNewLine(rStream);
-			WriteString(rStream, pVariant->GetTypeAsString());
+			WriteString(rStream, pTypeStr);
 			WriteString(rStream, " ");
 			WriteString(rStream, VariantIt.GetKey());
 			WriteString(rStream, " = \"");
-			WriteString(rStream, pVariant->GetValueAsString());
+			WriteString(rStream, ValueStr);
 			WriteString(rStream, "\""); 
 
 			++VariantIt;

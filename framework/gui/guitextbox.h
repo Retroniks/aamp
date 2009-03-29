@@ -48,13 +48,15 @@ namespace NFramework
 			bool			OnMouseMove(const NInputKit::CMouseController &);
 
 			void			SetText(const CString &Text);
+			void			SetReadOnly(bool b)				{ m_bReadOnly = b; }
 			void			SetMultiLine(bool b)			{ m_bMultiLine = b; }
 			void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
 			const CString&	GetText()				const	{ return m_Text; }
 
-			TSignal1<CTypeEvent> TypeSignal;
+			TSignal1<CTypeEvent> OnTypeSignal;
 
 		private:
+			bool			m_bReadOnly;
 			bool			m_bMultiLine;
 			bool			m_bEmbeddedMode;
 

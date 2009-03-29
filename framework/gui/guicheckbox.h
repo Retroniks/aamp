@@ -30,7 +30,7 @@ namespace NFramework
 			void			SetChecked(bool b)			{ m_bChecked = b;}
 			bool			IsChecked()			const	{ return m_bChecked; }
 
-			TSignal1<bool>	ChangeSignal;
+			TSignal1<bool>	OnChangeSignal;
 
 		private:
 			bool			OnMouseDown(const NInputKit::CMouseController &, int Button);

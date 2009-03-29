@@ -221,7 +221,7 @@ namespace NFramework
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();
 
-			TSignal1<CDisplayContext&> ResizeSignal;
+			TSignal1<CDisplayContext&> OnResizeSignal;
 
 		private:
 			bool		m_bAlive;
@@ -350,9 +350,6 @@ namespace NFramework
 
 		void		EnableScissorTest(int x0, int y0, int x1, int y1);
 		void		DisableScissorTest();
-
-		void		EnableLineStipple(int Factor, uint16 Pattern);
-		void		DisableLineStipple();
 
 		// Selection
 		void		BeginSelection(uint BufferSize, uint *pBuffer);

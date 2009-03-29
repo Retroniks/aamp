@@ -41,6 +41,27 @@
 			/>
 		</Configuration>
 		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -63,49 +84,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Profile|Win32"
-			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			WholeProgramOptimization="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine=""
-				ReBuildCommandLine=""
-				CleanCommandLine=""
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|x64"
 			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
 			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
@@ -118,6 +96,28 @@
 				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
 				ReBuildCommandLine=""
 				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Profile|Win32"
+			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
+			IntermediateDirectory="$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			WholeProgramOptimization="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine=""
+				ReBuildCommandLine=""
+				CleanCommandLine=""
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -960,6 +960,14 @@
 					>
 				</File>
 				<File
+					RelativePath="..\audio\mod\modtables.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\audio\mod\modtables.h"
+					>
+				</File>
+				<File
 					RelativePath="..\audio\mod\period.cpp"
 					>
 				</File>
@@ -973,14 +981,6 @@
 				</File>
 				<File
 					RelativePath="..\audio\mod\screamtracker3.h"
-					>
-				</File>
-				<File
-					RelativePath="..\audio\mod\tables.cpp"
-					>
-				</File>
-				<File
-					RelativePath="..\audio\mod\tables.h"
 					>
 				</File>
 				<File

@@ -104,7 +104,7 @@ namespace NFramework
 
 			void							OnSelect(const CListViewItemSPtr &);
 
-			TSignal1<CSelectEvent>			SelectSignal;
+			TSignal1<CSelectEvent>			OnSelectSignal;
 
 		private:
 			bool							OnMouseDown(const NInputKit::CMouseController &, int);

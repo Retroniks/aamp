@@ -20,7 +20,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 {
 	CString Class;
 
-	if (Container.GetValue("class", Class))
+	if (Container.GetValue("ClassName", Class))
 	{
 		CRuntimeClass* pRTC = CRuntimeClassFactory::Create(Class);
 
@@ -29,7 +29,13 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 			CElement *pElement = RTC_Cast<CElement>(pRTC);
 			CElementSPtr Element(pElement);
 
-			pRoot->AddElement(Element);
+			// Add element
+			int iTab = -1;
+			Container.GetValue("TabIndex", iTab);
+
+			pRoot->AddElement(Element, iTab);
+
+			// Init
 			Element->SetProperties(Container);
 
 			// Recursively

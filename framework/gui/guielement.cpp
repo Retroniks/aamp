@@ -52,7 +52,7 @@ void CElement::SetProperties(const CPropertyContainer &p)
 	p.GetValue("PercentualSize", m_PercentualSize);
 	p.GetValue("PercentualPosition", m_PercentualPosition);
 
-	if (p.GetValue("Visible", bVisible))
+	if (p.GetValue("bVisible", bVisible))
 	{
 		if (bVisible)
 			SetFlag(FLAG_VISIBLE);
@@ -60,7 +60,7 @@ void CElement::SetProperties(const CPropertyContainer &p)
 			ClearFlag(FLAG_VISIBLE);
 	}
 
-	if (p.GetValue("Clipping", bClipping))
+	if (p.GetValue("bClipping", bClipping))
 	{
 		if (bClipping)
 			SetFlag(FLAG_CLIPPING);
@@ -68,7 +68,7 @@ void CElement::SetProperties(const CPropertyContainer &p)
 			ClearFlag(FLAG_CLIPPING);
 	}
 
-	if (p.GetValue("SkipDraw", bSkipDraw))
+	if (p.GetValue("bSkipDraw", bSkipDraw))
 	{
 		if (bSkipDraw)
 			SetFlag(FLAG_SKIP_DRAW);
@@ -80,15 +80,15 @@ void CElement::SetProperties(const CPropertyContainer &p)
 		SetPosition(Position);
 	if (p.GetValue("Size", Size))
 		SetSize(Size);
-	if (p.GetValue("AnchorTop", bAnchor) && bAnchor)
+	if (p.GetValue("bAnchorTop", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_TOP);
-	if (p.GetValue("AnchorLeft", bAnchor) && bAnchor)
+	if (p.GetValue("bAnchorLeft", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_LEFT);
-	if (p.GetValue("AnchorRight", bAnchor) && bAnchor)
+	if (p.GetValue("bAnchorRight", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_RIGHT);
-	if (p.GetValue("AnchorBottom", bAnchor) && bAnchor)
+	if (p.GetValue("bAnchorBottom", bAnchor) && bAnchor)
 		SetFlag(FLAG_ANCHOR_BOTTOM);
-	if (p.GetValue("AnchorAll", bAnchor) && bAnchor)
+	if (p.GetValue("bAnchorAll", bAnchor) && bAnchor)
 	{
 		SetFlag(FLAG_ANCHOR_TOP);
 		SetFlag(FLAG_ANCHOR_LEFT);
@@ -112,7 +112,7 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
-void CElement::AddElement(const CElementSPtr &Element)
+void CElement::AddElement(const CElementSPtr &Element, int iTab)
 {
 	if (m_pSystem && Element)
 	{
@@ -193,14 +193,17 @@ void CElement::SetSize(const ivec2 &Size)
 	m_Size = Size;
 
 	// Handle percentual size
-	if (m_PercentualSize.x >= 0)
-		m_Size.x = (Parent->GetSize().x * m_PercentualSize.x + 50) / 100;
-	if (m_PercentualSize.y >= 0)
-		m_Size.y = (Parent->GetSize().y * m_PercentualSize.y + 50) / 100;
-	if (m_PercentualPosition.x >= 0)
-		m_Position.x = (Parent->GetSize().x * m_PercentualPosition.x + 50) / 100;
-	if (m_PercentualPosition.y >= 0)
-		m_Position.y = (Parent->GetSize().y * m_PercentualPosition.y + 50) / 100;
+	if (Parent)
+	{
+		if (m_PercentualSize.x >= 0)
+			m_Size.x = (Parent->GetSize().x * m_PercentualSize.x + 50) / 100;
+		if (m_PercentualSize.y >= 0)
+			m_Size.y = (Parent->GetSize().y * m_PercentualSize.y + 50) / 100;
+		if (m_PercentualPosition.x >= 0)
+			m_Position.x = (Parent->GetSize().x * m_PercentualPosition.x + 50) / 100;
+		if (m_PercentualPosition.y >= 0)
+			m_Position.y = (Parent->GetSize().y * m_PercentualPosition.y + 50) / 100;
+	}
 
 	// Resize anchored children
 	for (int i = 0; i < m_Elements.GetSize(); i++)
@@ -249,7 +252,7 @@ bool CElement::IsTopElement() const
 // ----------------------------------------------------------------
 void CElement::OnGotFocus()
 {
-	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), true));
+	OnFocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), true));
 }
 
 // ----------------------------------------------------------------
@@ -258,7 +261,7 @@ void CElement::OnGotFocus()
 // ----------------------------------------------------------------
 void CElement::OnLostFocus()
 {
-	FocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), false));
+	OnFocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), false));
 }
 
 // ----------------------------------------------------------------

@@ -179,7 +179,7 @@ void CButton::Draw()
 	// Draw text
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	ivec2 TextPosition(m_Size.x / 2 - Font.GetStringWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
+	ivec2 TextPosition(m_Size.x / 2 - Font.GetTextWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 
 	if (m_bDown)
 		m_pRenderAdapter->DrawText(Font, TextPosition + m_ClickTextOffset, m_Text);
@@ -202,12 +202,12 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 
@@ -225,7 +225,7 @@ bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			ClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 

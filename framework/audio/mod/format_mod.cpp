@@ -12,7 +12,7 @@
 #include <framework/audio/audiodevice.h>
 #include "fasttracker2.h"
 #include "protracker.h"
-#include "tables.h"
+#include "modtables.h"
 #include "period.h"
 #include "mod.h"
 

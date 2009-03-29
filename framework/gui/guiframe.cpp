@@ -94,6 +94,7 @@ void CFoldFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 void CFrame::Initialize()
 {
 	m_Type = TYPE_TAB;
+	m_TabLocation = TL_INSIDE;
 	m_ActiveTab = 0;
 
 	CreateLook();
@@ -120,6 +121,10 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		}
 	}
 
+	bool bTabsOutside;
+	if (p.GetValue("bTabsOutside", bTabsOutside) && bTabsOutside)
+		m_TabLocation = TL_OUTSIDE;
+
 	if (m_Type == TYPE_FOLD)
 	{
 		CString Title;
@@ -137,7 +142,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		Button->SetText(Title);
 		Button->SetSize(ivec2(0, m_FoldedHeight));
 		Button->SetProcentualSize(ivec2(100, -1));
-		Button->ClickSignal.Connect(pClickFunctor);
+		Button->OnClickSignal.Connect(pClickFunctor);
 
 		m_Buttons.PushBack(Button);
 
@@ -148,6 +153,22 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		{
 			SetSizeY(m_UnfoldedHeight);
 			Button->SetDown(true);
+		}
+	}
+
+	// Read tabs
+	{
+		CString TabKey;
+		CString TabName;
+
+		for (int iTab = 0; ; iTab++)
+		{
+			TabKey.Format("Tab%i", iTab);
+
+			if (p.GetValue(TabKey, TabName))
+				AddTab(TabName);
+			else
+				break;
 		}
 	}
 }
@@ -185,7 +206,7 @@ void CFrame::AddTab(const CString &Text)
 	Button->SetText(Text);
 	Button->SetSizeX(m_TabSize);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
-	Button->ClickSignal.Connect(pClickFunctor);
+	Button->OnClickSignal.Connect(pClickFunctor);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
@@ -196,14 +217,15 @@ void CFrame::AddTab(const CString &Text)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddElementToTab
+// Name:		AddElement
 // Description: None
 // ----------------------------------------------------------------
-void CFrame::AddElementToTab(int TabIndex, const CElementSPtr &Element)
+void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 {
-	FW_ASSERT(m_Type == TYPE_TAB);
-
-	m_TabFrames[TabIndex]->AddElement(Element);
+	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
+		m_TabFrames[iTab]->AddElement(Element);
+	else
+		CElement::AddElement(Element);
 }
 
 // ----------------------------------------------------------------
@@ -278,4 +300,16 @@ void CFrame::CreateLook()
 		m_pLook = CDefaultFrameLook::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
 		m_pLook = CFoldFrameLook::Create(m_pSkin);
+}
+
+// ----------------------------------------------------------------
+// Name:		SetSize
+// Description: None
+// ----------------------------------------------------------------
+void CFrame::SetSize(const ivec2 &Size)
+{
+	CElement::SetSize(Size);
+
+//	for (int i = m_TabFrames.GetSize(); i--;)
+//		m_TabFrames[i]->SetSize(Size);
 }

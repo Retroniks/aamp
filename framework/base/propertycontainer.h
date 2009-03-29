@@ -15,6 +15,8 @@
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 
+FW_PROTOTYPE_CLASS0(mat4);
+
 namespace NFramework
 {
 	// Integer wrapper class
@@ -67,6 +69,7 @@ namespace NFramework
 		void				SetValue(const vec2 &Value);
 		void				SetValue(const vec3 &Value);
 		void				SetValue(const vec4 &Value);
+		void				SetValue(const mat4 &Value);
 		void				SetValue(const ivec2 &Value);
 		void				SetValue(const ivec3 &Value);
 		void				SetValue(const ivec4 &Value);
@@ -80,14 +83,15 @@ namespace NFramework
 		bool				GetValue(vec2 &rValue) const;
 		bool				GetValue(vec3 &rValue) const;
 		bool				GetValue(vec4 &rValue) const;
+		bool				GetValue(mat4 &rValue) const;
 		bool				GetValue(ivec2 &rValue) const;
 		bool				GetValue(ivec3 &rValue) const;
 		bool				GetValue(ivec4 &rValue) const;
 		bool 				GetValue(const char *&rValue) const;
-		bool				GetValue(CString &Value) const;
+		bool				GetValue(CString &rValue) const;
 
-		CString				GetValueAsString() const;
 		const char*			GetTypeAsString() const;
+		bool				GetValueAsString(CString &rValue) const;
 		static EType		GetTypeFromString(const CString &);
 
 		bool				IsType(EType Type)	const	{ return m_Type == Type; }
@@ -153,6 +157,7 @@ namespace NFramework
 
 		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
 		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue) const;
+		bool							GetValueAsString(const TKey &Key, CString &rValue) const;
 
 		void operator = (const TPropertyContainer &);
 
@@ -407,6 +412,19 @@ namespace NFramework
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
 			return (*It)->GetValue(rValue);
+		return false;
+	}
+
+	// ----------------------------------------------------------------
+	// Name:		GetValueAsString
+	// Description: None
+	// ----------------------------------------------------------------
+	template <typename TKey>
+	bool TPropertyContainer<TKey>::GetValueAsString(const TKey &Key, CString &rValue) const
+	{
+		CConstVariantIterator It = m_Variants.Find(Key);
+		if (It.IsValid())
+			return (*It)->GetValueAsString(rValue);
 		return false;
 	}
 

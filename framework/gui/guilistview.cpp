@@ -199,7 +199,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 
 	m_ScrollElement->SetProperties(p.GetContainer("ScrollBar"));
 
-	p.GetValue("Tiled", m_bHorizontalTiling);
+	p.GetValue("bTiled", m_bHorizontalTiling);
 	p.GetValue("TileSize", m_TileSize);
 
 	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
@@ -475,7 +475,7 @@ ivec2 CListView::GetItemPosition(int Index)
 void CListView::OnSelect(const CListViewItemSPtr &Item)
 {
 	m_SelectedItem = Item;
-	SelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
+	OnSelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
 }
 
 // ----------------------------------------------------------------

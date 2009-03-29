@@ -94,7 +94,7 @@ bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 	ivec2 p = GetRelativePosition(MousePosition);
 
-	//if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
+	if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
 	{
 		m_bUnfolded = !m_bUnfolded;
 		RebuildItemList();
@@ -174,7 +174,7 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
-	m_ListView->SelectSignal.Connect(new TSignalFunctor1<CSelectEvent>(SelectSignal));
+	m_ListView->OnSelectSignal.Connect(new TSignalFunctor1<CSelectEvent>(OnSelectSignal));
 }
 
 // ----------------------------------------------------------------

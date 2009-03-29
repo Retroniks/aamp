@@ -10,7 +10,7 @@
 #include <framework/math/math.h>
 #include <framework/audio/audiodevice.h>
 #include "fasttracker2.h"
-#include "tables.h"
+#include "modtables.h"
 #include "mod.h"
 
 using namespace NFramework;

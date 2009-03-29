@@ -123,8 +123,8 @@ namespace NFramework
 }
 
 // Macros
-#define FW_MEMBER_FUNCTION0(MemberFn)				new NFramework::TMemberFunctor0< ThisClass >(this, &ThisClass::MemberFn)
-#define FW_MEMBER_FUNCTION1(MemberFn, Arg0)			new NFramework::TMemberFunctor1< ThisClass, Arg0 >(this, &ThisClass::MemberFn)
-#define FW_MEMBER_FUNCTION2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctor2< ThisClass, Arg0, Arg1 >(this, &ThisClass::MemberFn)
+#define FW_MEMBER_FUNCTOR0(MemberFn)				new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
+#define FW_MEMBER_FUNCTOR1(MemberFn, Arg0)			new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
+#define FW_MEMBER_FUNCTOR2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
 #endif

@@ -24,7 +24,7 @@ CWindow::CWindow()
 {
 	m_Caption		= "";
 	m_bMovable		= true;
-	m_bResizable		= true;
+	m_bResizable	= true;
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
 	m_DrawBuffer	= -1;
@@ -69,11 +69,11 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 	bool bCentered = false;
 
 	p.GetValue("Caption", m_Caption);
-	p.GetValue("Movable", m_bMovable);
-	p.GetValue("Resizable", m_bResizable);
 	p.GetValue("Margin", m_Margin);
-	p.GetValue("Centered", bCentered);
 	p.GetValue("MinSize", m_MinSize);
+	p.GetValue("bMovable", m_bMovable);
+	p.GetValue("bCentered", bCentered);
+	p.GetValue("bResizable", m_bResizable);
 
 	if (bCentered)
 	{
@@ -132,7 +132,7 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 
 	if (Button == NInputKit::MB_LEFT)
 	{
-		ivec2 ResizeBorder = m_Position + m_Size - m_Margin;
+		ivec2 ResizeBorder = m_Position + m_Size - ivec2(16, 16);
 
 		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
 		{
@@ -202,7 +202,7 @@ bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // ----------------------------------------------------------------
 void CWindow::Close()
 {
-	CloseSignal(CGuiEvent(m_WeakThis.Lock()));
+	OnCloseSignal(CGuiEvent(m_WeakThis.Lock()));
 }
 
 // ----------------------------------------------------------------

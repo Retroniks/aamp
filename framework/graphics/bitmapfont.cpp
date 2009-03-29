@@ -87,19 +87,19 @@ void CBitmapFont::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetStringWidth
+// Name:		GetTextWidth
 // Description: None
 // ----------------------------------------------------------------
-int CBitmapFont::GetStringWidth(const char *pString) const
+int CBitmapFont::GetTextWidth(const char *pString) const
 {
 	return m_Spacing * StringLength(pString) + (m_CharWidth - m_Spacing);
 }
 
 // ----------------------------------------------------------------
-// Name:		GetStringWidth
+// Name:		GetTextWidth
 // Description: None
 // ----------------------------------------------------------------
-int CBitmapFont::GetStringWidth(const CString &String) const
+int CBitmapFont::GetTextWidth(const CString &String) const
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }
