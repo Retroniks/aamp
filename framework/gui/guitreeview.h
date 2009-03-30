@@ -44,11 +44,13 @@ namespace NFramework
 
 			bool						OnMouseDown(const NInputKit::CMouseController &, int Button);
 
-			void						SetOwner(const TWeakPtr<CTreeView> &Owner) { m_Owner = Owner; }
-			const CString&				GetText()			const	{ return m_Text; }
-			ivec2						GetIconOffset()		const;
-			ivec2						GetTextOffset()		const;
-			bool						IsUnfolded()		const	{ return m_bUnfolded; }
+			void						SetText(const CString &Text)				{ m_Text = Text; }
+			void						SetOwner(const TWeakPtr<CTreeView> &Owner)	{ m_Owner = Owner; }
+
+			const CString&				GetText() const								{ return m_Text; }
+			ivec2						GetIconOffset() const;
+			ivec2						GetTextOffset() const;
+			bool						IsUnfolded() const							{ return m_bUnfolded; }
 
 		private:
 			void						RebuildItemList();
