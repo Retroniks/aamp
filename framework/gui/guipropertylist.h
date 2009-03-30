@@ -36,15 +36,13 @@ namespace NFramework
 			const CStringPropertyContainer* m_pContainer;
 		};
 
-		//
-		// A property list is like a visualized property container
-		//
+		// An editable property container
 		class CPropertyList : public CElement
 		{
+			FW_RTC_DECLARE(CPropertyList, CElement);
+
 			typedef TSharedPtr<CListView> CListViewSPtr;
 			typedef CStringPropertyContainer CContainer;
-
-			FW_RTC_DECLARE(CPropertyList, CElement);
 
 		public:
 			void				Initialize();

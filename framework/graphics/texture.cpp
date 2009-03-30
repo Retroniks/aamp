@@ -263,9 +263,9 @@ void CTexture::Destroy()
 // Name:		Bind
 // Description: None
 // ----------------------------------------------------------------
-void CTexture::Bind(int Unit) const
+void CTexture::Bind(int iUnit) const
 {
-	glActiveTextureARB(GL_TEXTURE0 + Unit);
+	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(m_Target, m_hTexture);
 }
 
