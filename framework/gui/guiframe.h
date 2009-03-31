@@ -21,7 +21,7 @@ namespace NFramework
 		class CButtonEvent;
 
 		// Default frame look
-		class CDefaultFrameLook : public CElementLook
+		class CFrameLookDefault : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
@@ -32,7 +32,7 @@ namespace NFramework
 		};
 
 		// Fold frame look
-		class CFoldFrameLook : public CElementLook
+		class CFrameLookFold : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);

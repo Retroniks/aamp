@@ -19,9 +19,9 @@ FW_RTC_REGISTER(CFrame);
 // Function:	Create
 // Description: None
 // ----------------------------------------------------------------
-CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
+CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CDefaultFrameLook> Look;
+	static TScopedPtr<CFrameLookDefault> Look;
 
 	if (!Look)
 	{
@@ -33,7 +33,7 @@ CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CDefaultFrameLook);
+		Look.Reset(new CFrameLookDefault);
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
@@ -44,7 +44,7 @@ CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
-void CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
 }
@@ -55,9 +55,9 @@ void CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 // Function:	Create
 // Description: None
 // ----------------------------------------------------------------
-CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
+CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFoldFrameLook> Look;
+	static TScopedPtr<CFrameLookFold> Look;
 
 	if (!Look)
 	{
@@ -69,7 +69,7 @@ CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CFoldFrameLook);
+		Look.Reset(new CFrameLookFold);
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
@@ -80,7 +80,7 @@ CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
-void CFoldFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
 }
@@ -108,22 +108,20 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
 
-	// Type
+	int Type = -1;
+	bool bTabsOutside = false;
+
+	// Read properties
+	p.GetValue("Type", Type);
+	p.GetValue("bTabsOutside", bTabsOutside);
+
+	if (Type >= 0 && Type < MAX_TYPES)
 	{
-		int Type = -1;
-
-		p.GetValue("Type", Type);
-
-		if (Type >= 0 && Type < MAX_TYPES)
-		{
-			m_Type = EType(Type);
-			CreateLook();
-		}
+		m_Type = EType(Type);
+		CreateLook();
 	}
 
-	bool bTabsOutside;
-	if (p.GetValue("bTabsOutside", bTabsOutside) && bTabsOutside)
-		m_TabLocation = TL_OUTSIDE;
+	m_TabLocation = bTabsOutside ? TL_OUTSIDE : TL_INSIDE;
 
 	if (m_Type == TYPE_FOLD)
 	{
@@ -158,6 +156,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 	// Read tabs
 	{
+		int iActiveTab;
 		CString TabKey;
 		CString TabName;
 
@@ -169,6 +168,11 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 				AddTab(TabName);
 			else
 				break;
+		}
+
+		if (p.GetValue("ActiveTabIndex", iActiveTab))
+		{
+			SetActiveTab(iActiveTab);
 		}
 	}
 }
@@ -236,6 +240,9 @@ void CFrame::SetActiveTab(int TabIndex)
 {
 	FW_ASSERT(m_Type == TYPE_TAB);
 
+	if (!m_TabFrames.IsValidIndex(TabIndex))
+		return;
+
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		m_TabFrames[i]->ClearFlag(FLAG_VISIBLE);
@@ -297,9 +304,9 @@ ivec2 CFrame::GetInnerSize() const
 void CFrame::CreateLook()
 {
 	if (m_Type == TYPE_TAB)
-		m_pLook = CDefaultFrameLook::Create(m_pSkin);
+		m_pLook = CFrameLookDefault::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
-		m_pLook = CFoldFrameLook::Create(m_pSkin);
+		m_pLook = CFrameLookFold::Create(m_pSkin);
 }
 
 // ----------------------------------------------------------------
