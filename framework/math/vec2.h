@@ -71,7 +71,7 @@ namespace NFramework
 }
 
 // ----------------------------------------------------------------
-// Name:		Normalize
+// Function:	Normalize
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -83,7 +83,7 @@ FW_FORCEINLINE NFramework::TVector2<T> Normalize(const NFramework::TVector2<T> &
 }
 
 // ----------------------------------------------------------------
-// Name:		Dot
+// Function:	Dot
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -93,7 +93,7 @@ FW_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector
 }
 
 // ----------------------------------------------------------------
-// Name:		Clamp
+// Function:	Clamp
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>

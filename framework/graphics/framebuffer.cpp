@@ -16,7 +16,7 @@ using namespace NFramework;
 int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CFramebuffer::CFramebuffer()
@@ -25,7 +25,7 @@ CFramebuffer::CFramebuffer()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CFramebuffer::~CFramebuffer()
@@ -34,7 +34,7 @@ CFramebuffer::~CFramebuffer()
 }
 
 // ----------------------------------------------------------------
-// Name:		CheckStatus
+// Function:	CheckStatus
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::CheckStatus()
@@ -55,7 +55,7 @@ bool CFramebuffer::CheckStatus()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::Create(int Width, int Height)
@@ -71,7 +71,7 @@ bool CFramebuffer::Create(int Width, int Height)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddColorTexture
+// Function:	AddColorTexture
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap)
@@ -109,7 +109,7 @@ bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter
 }
 
 // ----------------------------------------------------------------
-// Name:		AddDepthTexture
+// Function:	AddDepthTexture
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap)
@@ -170,7 +170,7 @@ bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter
 }
 
 // ----------------------------------------------------------------
-// Name:		AddDepthBuffer
+// Function:	AddDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
@@ -201,7 +201,7 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 }
 
 // ----------------------------------------------------------------
-// Name:		ShareDepthBuffer
+// Function:	ShareDepthBuffer
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
@@ -234,7 +234,7 @@ void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddStencilBuffer
+// Function:	AddStencilBuffer
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFramebuffer::AddStencilBuffer()
@@ -262,7 +262,7 @@ bool NFramework::CFramebuffer::AddStencilBuffer()
 }
 
 // ----------------------------------------------------------------
-// Name:		GenerateMipmaps
+// Function:	GenerateMipmaps
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFramebuffer::GenerateMipmaps()
@@ -275,7 +275,7 @@ void NFramework::CFramebuffer::GenerateMipmaps()
 }
 
 // ----------------------------------------------------------------
-// Name:		Destroy
+// Function:	Destroy
 // Description: None
 // ----------------------------------------------------------------
 bool CFramebuffer::Destroy()
@@ -302,7 +302,7 @@ bool CFramebuffer::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Name:		BindColorTexture
+// Function:	BindColorTexture
 // Description: None
 // ----------------------------------------------------------------
 void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
@@ -313,7 +313,7 @@ void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
 }
 
 // ----------------------------------------------------------------
-// Name:		BindDepthTexture
+// Function:	BindDepthTexture
 // Description: None
 // ----------------------------------------------------------------
 void CFramebuffer::BindDepthTexture(int iUnit)
@@ -324,7 +324,7 @@ void CFramebuffer::BindDepthTexture(int iUnit)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetBytesPerPixel
+// Function:	GetBytesPerPixel
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
@@ -345,7 +345,7 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetBytesPerPixel
+// Function:	GetBytesPerPixel
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
@@ -361,7 +361,7 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTotalMemoryUsage
+// Function:	GetTotalMemoryUsage
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFramebuffer::GetTotalMemoryUsage()
@@ -370,7 +370,7 @@ int NFramework::CFramebuffer::GetTotalMemoryUsage()
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFramebuffer::Reset()

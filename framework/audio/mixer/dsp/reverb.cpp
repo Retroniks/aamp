@@ -18,7 +18,7 @@ CFreeverb::CFreeverb()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsDone
+// Function:	IsDone
 // Description: None
 // ----------------------------------------------------------------
 bool CFreeverb::IsDone(int Position, int Length)
@@ -27,7 +27,7 @@ bool CFreeverb::IsDone(int Position, int Length)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CFreeverb::Reset()
@@ -35,7 +35,7 @@ void CFreeverb::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CFreeverb::Process(int32 Input, int32 &rOutput)
@@ -43,7 +43,7 @@ void CFreeverb::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
@@ -62,7 +62,7 @@ void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOut
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CReverb::CReverb()
@@ -91,7 +91,7 @@ CReverb::CReverb()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CReverb::~CReverb()
@@ -99,7 +99,7 @@ CReverb::~CReverb()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsDone
+// Function:	IsDone
 // Description: None
 // ----------------------------------------------------------------
 bool CReverb::IsDone(int Position, int Length)
@@ -108,7 +108,7 @@ bool CReverb::IsDone(int Position, int Length)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::Reset()
@@ -121,7 +121,7 @@ void CReverb::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Update
+// Function:	Update
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::Update()
@@ -131,7 +131,7 @@ void CReverb::Update()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetDry
+// Function:	SetDry
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::SetDry(fp32 Dry)
@@ -140,7 +140,7 @@ void CReverb::SetDry(fp32 Dry)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetWet
+// Function:	SetWet
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::SetWet(fp32 Wet)
@@ -149,7 +149,7 @@ void CReverb::SetWet(fp32 Wet)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetDamp
+// Function:	SetDamp
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::SetDamp(fp32 Damp)
@@ -158,7 +158,7 @@ void CReverb::SetDamp(fp32 Damp)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetWidth
+// Function:	SetWidth
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::SetWidth(fp32 Width)
@@ -168,7 +168,7 @@ void CReverb::SetWidth(fp32 Width)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetRoomSize
+// Function:	SetRoomSize
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::SetRoomSize(fp32 RoomSize)
@@ -177,7 +177,7 @@ void CReverb::SetRoomSize(fp32 RoomSize)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::Process(int32 Input, int32 &rOutput)
@@ -185,7 +185,7 @@ void CReverb::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CReverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

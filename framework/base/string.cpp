@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CString
+// Function:	CString
 // Description: None
 // ----------------------------------------------------------------
 CString::CString()
@@ -20,7 +20,7 @@ CString::CString()
 }
 
 // ----------------------------------------------------------------
-// Name:		CString
+// Function:	CString
 // Description: None
 // ----------------------------------------------------------------
 CString::CString(const char *pString) : m_Array(pString, StringLength(pString)+1)
@@ -28,7 +28,7 @@ CString::CString(const char *pString) : m_Array(pString, StringLength(pString)+1
 }
 
 // ----------------------------------------------------------------
-// Name:		CString
+// Function:	CString
 // Description: None
 // ----------------------------------------------------------------
 CString::CString(const CString &String) : m_Array(String.m_Array)
@@ -36,7 +36,7 @@ CString::CString(const CString &String) : m_Array(String.m_Array)
 }
 
 // ----------------------------------------------------------------
-// Name:		CString
+// Function:	CString
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CString::CString(const CStaticString &String) : m_Array(String.GetPointer(), String.GetLength()+1)
@@ -44,7 +44,7 @@ NFramework::CString::CString(const CStaticString &String) : m_Array(String.GetPo
 }
 
 // ----------------------------------------------------------------
-// Name:		~CString
+// Function:	~CString
 // Description: None
 // ----------------------------------------------------------------
 CString::~CString()
@@ -52,7 +52,7 @@ CString::~CString()
 }
 
 // ----------------------------------------------------------------
-// Name:		operator =
+// Function:	operator =
 // Description: None
 // ----------------------------------------------------------------
 void CString::operator = (const CString &String)
@@ -61,7 +61,7 @@ void CString::operator = (const CString &String)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator ==
+// Function:	operator ==
 // Description: None
 // ----------------------------------------------------------------
 bool CString::operator == (const char *s) const
@@ -70,7 +70,7 @@ bool CString::operator == (const char *s) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator ==
+// Function:	operator ==
 // Description: None
 // ----------------------------------------------------------------
 bool CString::operator == (const CString &s) const
@@ -82,7 +82,7 @@ bool CString::operator == (const CString &s) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator !=
+// Function:	operator !=
 // Description: None
 // ----------------------------------------------------------------
 bool CString::operator != (const CString &String) const
@@ -91,7 +91,7 @@ bool CString::operator != (const CString &String) const
 }
 
 // ----------------------------------------------------------------
-// Name:		~CString
+// Function:	~CString
 // Description: None
 // ----------------------------------------------------------------
 bool CString::operator < (const CString &s) const
@@ -100,7 +100,7 @@ bool CString::operator < (const CString &s) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator +
+// Function:	operator +
 // Description: None
 // ----------------------------------------------------------------
 CString CString::operator + (char Char) const
@@ -115,7 +115,7 @@ CString CString::operator + (char Char) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator +
+// Function:	operator +
 // Description: None
 // ----------------------------------------------------------------
 CString CString::operator + (const CString &String) const
@@ -129,7 +129,7 @@ CString CString::operator + (const CString &String) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator +=
+// Function:	operator +=
 // Description: None
 // ----------------------------------------------------------------
 void CString::operator += (char Char)
@@ -140,7 +140,7 @@ void CString::operator += (char Char)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator +=
+// Function:	operator +=
 // Description: None
 // ----------------------------------------------------------------
 void CString::operator += (const CString &String)
@@ -150,7 +150,7 @@ void CString::operator += (const CString &String)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator []
+// Function:	operator []
 // Description: None
 // ----------------------------------------------------------------
 char& CString::operator [] (int i)
@@ -161,7 +161,7 @@ char& CString::operator [] (int i)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator []
+// Function:	operator []
 // Description: None
 // ----------------------------------------------------------------
 char CString::operator [] (int i) const
@@ -172,7 +172,7 @@ char CString::operator [] (int i) const
 }
 
 // ----------------------------------------------------------------
-// Name:		BeginsWith
+// Function:	BeginsWith
 // Description: None
 // ----------------------------------------------------------------
 bool CString::BeginsWith(const CString &String) const
@@ -188,7 +188,7 @@ bool CString::BeginsWith(const CString &String) const
 }
 
 // ----------------------------------------------------------------
-// Name:		InsertAt
+// Function:	InsertAt
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CString::InsertAt(int Index, int Char)
@@ -197,7 +197,7 @@ void NFramework::CString::InsertAt(int Index, int Char)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveAt
+// Function:	RemoveAt
 // Description: None
 // ----------------------------------------------------------------
 void CString::RemoveAt(int i)
@@ -208,7 +208,7 @@ void CString::RemoveAt(int i)
 }
 
 // ----------------------------------------------------------------
-// Name:		PopBack
+// Function:	PopBack
 // Description: None
 // ----------------------------------------------------------------
 void CString::PopBack()
@@ -222,7 +222,7 @@ void CString::PopBack()
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CString::Clear()
@@ -232,7 +232,7 @@ void CString::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetLength
+// Function:	SetLength
 // Description: None
 // ----------------------------------------------------------------
 void CString::SetLength(int Size)
@@ -243,7 +243,7 @@ void CString::SetLength(int Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsEmpty
+// Function:	IsEmpty
 // Description: None
 // ----------------------------------------------------------------
 bool CString::IsEmpty() const
@@ -252,7 +252,7 @@ bool CString::IsEmpty() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsNotEmpty
+// Function:	IsNotEmpty
 // Description: None
 // ----------------------------------------------------------------
 bool CString::IsNotEmpty() const
@@ -261,7 +261,7 @@ bool CString::IsNotEmpty() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsValidIndex
+// Function:	IsValidIndex
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CString::IsValidIndex(int Index) const
@@ -270,7 +270,7 @@ bool NFramework::CString::IsValidIndex(int Index) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Format
+// Function:	Format
 // Description: None
 // ----------------------------------------------------------------
 const CString& CString::Format(const char *pFormat,...)
@@ -288,7 +288,7 @@ const CString& CString::Format(const char *pFormat,...)
 }
 
 // ----------------------------------------------------------------
-// Name:		Trim
+// Function:	Trim
 // Description: None
 // ----------------------------------------------------------------
 void CString::Trim()
@@ -301,7 +301,7 @@ void CString::Trim()
 }
 
 // ----------------------------------------------------------------
-// Name:		Find
+// Function:	Find
 // Description: None
 // ----------------------------------------------------------------
 int CString::Find(char Char, int Start) const
@@ -317,7 +317,7 @@ int CString::Find(char Char, int Start) const
 }
 
 // ----------------------------------------------------------------
-// Name:		FindReverse
+// Function:	FindReverse
 // Description: None
 // ----------------------------------------------------------------
 int CString::FindReverse(char Char, int Start) const
@@ -336,7 +336,7 @@ int CString::FindReverse(char Char, int Start) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Find
+// Function:	Find
 // Description: None
 // ----------------------------------------------------------------
 int CString::Find(const CString &String, int Start) const
@@ -360,7 +360,7 @@ int CString::Find(const CString &String, int Start) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Replace
+// Function:	Replace
 // Description: None
 // ----------------------------------------------------------------
 bool CString::Replace(const CString &Replace, const CString &With)
@@ -391,7 +391,7 @@ bool CString::Replace(const CString &Replace, const CString &With)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveAll
+// Function:	RemoveAll
 // Description: None
 // ----------------------------------------------------------------
 void CString::RemoveAll(char Char)
@@ -402,7 +402,7 @@ void CString::RemoveAll(char Char)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetInt
+// Function:	GetInt
 // Description: None
 // ----------------------------------------------------------------
 int CString::GetInt() const
@@ -414,7 +414,7 @@ int CString::GetInt() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFloat
+// Function:	GetFloat
 // Description: None
 // ----------------------------------------------------------------
 fp32 CString::GetFloat() const
@@ -426,7 +426,7 @@ fp32 CString::GetFloat() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetBool
+// Function:	GetBool
 // Description: None
 // ----------------------------------------------------------------
 bool CString::GetBool() const
@@ -440,7 +440,7 @@ bool CString::GetBool() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetLowerCase
+// Function:	GetLowerCase
 // Description: None
 // ----------------------------------------------------------------
 CString CString::GetLowerCase() const
@@ -455,7 +455,7 @@ CString CString::GetLowerCase() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetUpperCase
+// Function:	GetUpperCase
 // Description: None
 // ----------------------------------------------------------------
 CString CString::GetUpperCase() const
@@ -470,7 +470,7 @@ CString CString::GetUpperCase() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetSubString
+// Function:	GetSubString
 // Description: None
 // ----------------------------------------------------------------
 CString CString::GetSubString(int iStart, int iEnd) const
@@ -489,7 +489,7 @@ CString CString::GetSubString(int iStart, int iEnd) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Split
+// Function:	Split
 // Description: None
 // ----------------------------------------------------------------
 void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
@@ -512,7 +512,7 @@ void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFirstSubString
+// Function:	GetFirstSubString
 // Description: None
 // ----------------------------------------------------------------
 CString CString::GetFirstSubString(char Seperator) const
@@ -531,7 +531,7 @@ CString CString::GetFirstSubString(char Seperator) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetLastSubString
+// Function:	GetLastSubString
 // Description: None
 // ----------------------------------------------------------------
 CString CString::GetLastSubString(char Seperator) const

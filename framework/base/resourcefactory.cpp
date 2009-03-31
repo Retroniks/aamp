@@ -11,7 +11,7 @@ int NFramework::CResourceFactory::ms_NumLoaders = 0;
 NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Stream)

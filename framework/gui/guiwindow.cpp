@@ -17,7 +17,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CWindow);
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CWindow::CWindow()
@@ -31,7 +31,7 @@ CWindow::CWindow()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::Initialize()
@@ -59,7 +59,7 @@ void CWindow::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::SetProperties(const CPropertyContainer &p)
@@ -83,7 +83,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::Draw()
@@ -114,7 +114,7 @@ void CWindow::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
@@ -123,7 +123,7 @@ void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -154,7 +154,7 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -168,7 +168,7 @@ bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
@@ -197,7 +197,7 @@ bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		Close
+// Function:	Close
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::Close()
@@ -206,7 +206,7 @@ void CWindow::Close()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::SetSize(const ivec2 &Size)
@@ -218,7 +218,7 @@ void CWindow::SetSize(const ivec2 &Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateDrawBuffer
+// Function:	CreateDrawBuffer
 // Description: None
 // ----------------------------------------------------------------
 void CWindow::CreateDrawBuffer()

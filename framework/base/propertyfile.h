@@ -65,7 +65,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Read
+	// Function:	Read
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -231,7 +231,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Write
+	// Function:	Write
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -300,7 +300,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoJoin
+	// Function:	DoJoin
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>

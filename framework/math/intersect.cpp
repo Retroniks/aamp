@@ -12,7 +12,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		QueryIntersection
+// Function:	QueryIntersection
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane, SRayIntersection &rIntersect)
@@ -36,7 +36,7 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane
 }
 
 // ----------------------------------------------------------------
-// Name:		QueryIntersection
+// Function:	QueryIntersection
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::QueryIntersection(const CLineSegment &Line, const CSphere &Sphere, SRayIntersection &rIntersect)

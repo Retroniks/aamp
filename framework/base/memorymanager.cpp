@@ -43,7 +43,7 @@ namespace
 }
 
 // ----------------------------------------------------------------
-// Name:		AddBlock
+// Function:	AddBlock
 // Description: None
 // ----------------------------------------------------------------
 static void AddBlock(SMemoryBlock *pBlock)
@@ -53,7 +53,7 @@ static void AddBlock(SMemoryBlock *pBlock)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveBlock
+// Function:	RemoveBlock
 // Description: None
 // ----------------------------------------------------------------
 static bool RemoveBlock(SMemoryBlock *pBlock)
@@ -81,7 +81,7 @@ static bool RemoveBlock(SMemoryBlock *pBlock)
 }
 
 // ----------------------------------------------------------------
-// Name:		ValidateBlock
+// Function:	ValidateBlock
 // Description: Check guard bytes of a memory block
 // ----------------------------------------------------------------
 static bool ValidateBlock(SMemoryBlock *pBlock)
@@ -107,7 +107,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 }
 
 // ----------------------------------------------------------------
-// Name:		DebugAlloc
+// Function:	DebugAlloc
 // Description: None
 // ----------------------------------------------------------------
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
@@ -152,7 +152,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 }
 
 // ----------------------------------------------------------------
-// Name:		DebugFree
+// Function:	DebugFree
 // Description: None
 // ----------------------------------------------------------------
 static void DebugFree(void *pPtr)
@@ -182,7 +182,7 @@ static void DebugFree(void *pPtr)
 }
 
 // ----------------------------------------------------------------
-// Name:		new
+// Function:	new
 // Description: None
 // ----------------------------------------------------------------
 void *operator new (size_t Size, const char *pFile, int Line)
@@ -191,7 +191,7 @@ void *operator new (size_t Size, const char *pFile, int Line)
 }
 
 // ----------------------------------------------------------------
-// Name:		new []
+// Function:	new []
 // Description: None
 // ----------------------------------------------------------------
 void *operator new [] (size_t Size, const char *pFile, int Line)
@@ -200,7 +200,7 @@ void *operator new [] (size_t Size, const char *pFile, int Line)
 }
 
 // ----------------------------------------------------------------
-// Name:		delete
+// Function:	delete
 // Description: None
 // ----------------------------------------------------------------
 void operator delete (void *pPtr)
@@ -209,7 +209,7 @@ void operator delete (void *pPtr)
 }
 
 // ----------------------------------------------------------------
-// Name:		delete []
+// Function:	delete []
 // Description: None
 // ----------------------------------------------------------------
 void operator delete []	(void *pPtr)
@@ -218,7 +218,7 @@ void operator delete []	(void *pPtr)
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::Initialize()
@@ -227,7 +227,7 @@ void NFramework::NMemoryManager::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Function:	Finalize
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::Finalize()
@@ -236,7 +236,7 @@ void NFramework::NMemoryManager::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetMemoryStats
+// Function:	GetMemoryStats
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
@@ -245,7 +245,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 }
 
 // ----------------------------------------------------------------
-// Name:		DumpAllocations
+// Function:	DumpAllocations
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::NMemoryManager::DumpAllocations()
@@ -277,7 +277,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 }
 
 // ----------------------------------------------------------------
-// Name:		ValidateMemory
+// Function:	ValidateMemory
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NMemoryManager::ValidateMemory()

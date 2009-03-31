@@ -18,7 +18,7 @@ using namespace NFramework;
 using namespace NGraphicsKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CTexture::CTexture()
@@ -30,7 +30,7 @@ CTexture::CTexture()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CTexture::~CTexture()
@@ -39,7 +39,7 @@ CTexture::~CTexture()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::SetTarget(uint Target)
@@ -48,7 +48,7 @@ void CTexture::SetTarget(uint Target)
 }
 
 // ----------------------------------------------------------------
-// Name:		ChooseInternalFormat
+// Function:	ChooseInternalFormat
 // Description: None
 // ----------------------------------------------------------------
 EColorFormat CTexture::ChooseInternalFormat(const CImage &Image)
@@ -66,7 +66,7 @@ EColorFormat CTexture::ChooseInternalFormat(const CImage &Image)
 }
 
 // ----------------------------------------------------------------
-// Name:		ChooseFormat
+// Function:	ChooseFormat
 // Description: None
 // ----------------------------------------------------------------
 uint CTexture::ChooseFormat(int InternalFormat)
@@ -94,7 +94,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 }
 
 // ----------------------------------------------------------------
-// Name:		ChooseType
+// Function:	ChooseType
 // Description: None
 // ----------------------------------------------------------------
 uint CTexture::ChooseType(int InternalFormat)
@@ -114,7 +114,7 @@ uint CTexture::ChooseType(int InternalFormat)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetBytesPerPixelFromFormat
+// Function:	GetBytesPerPixelFromFormat
 // Description: None
 // ----------------------------------------------------------------
 int CTexture::GetBytesPerPixelFromFormat(int Format)
@@ -140,7 +140,7 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::Create()
@@ -156,7 +156,7 @@ void CTexture::Create()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: Creates an empty 2D texture
 // ----------------------------------------------------------------
 bool CTexture::Create(int Width, int Height, EColorFormat Format)
@@ -176,7 +176,7 @@ bool CTexture::Create(int Width, int Height, EColorFormat Format)
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
@@ -208,7 +208,7 @@ bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::Create(const CImage &Image, bool GenMipmaps)
@@ -236,7 +236,7 @@ bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::Create(const CString &Filename, bool GenMipmaps)
@@ -247,7 +247,7 @@ bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 }
 
 // ----------------------------------------------------------------
-// Name:		Release
+// Function:	Release
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::Destroy()
@@ -260,7 +260,7 @@ void CTexture::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Name:		Bind
+// Function:	Bind
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::Bind(int iUnit) const
@@ -270,7 +270,7 @@ void CTexture::Bind(int iUnit) const
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFilter
+// Function:	SetFilter
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnification)
@@ -317,7 +317,7 @@ void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnificati
 }
 
 // ----------------------------------------------------------------
-// Name:		SetWrap
+// Function:	SetWrap
 // Description: None
 // ----------------------------------------------------------------
 void CTexture::SetWrap(int Wrap)
@@ -355,7 +355,7 @@ void CTexture::SetWrap(int Wrap)
 }
 
 // ----------------------------------------------------------------
-// Name:		SendImage2D
+// Function:	SendImage2D
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
@@ -364,7 +364,7 @@ bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
 }
 
 // ----------------------------------------------------------------
-// Name:		SendImage2D
+// Function:	SendImage2D
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat InternalFormat, bool GenMipmaps)
@@ -385,7 +385,7 @@ bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height
 }
 
 // ----------------------------------------------------------------
-// Name:		SendImage3D
+// Function:	SendImage3D
 // Description: None
 // ----------------------------------------------------------------
 bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat InternalFormat)
@@ -403,7 +403,7 @@ bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height
 }
 
 // ----------------------------------------------------------------
-// Name:		GetDummyResource
+// Function:	GetDummyResource
 // Description: None
 // ----------------------------------------------------------------
 TSharedPtr<CTexture> CTexture::GetDummyResource()

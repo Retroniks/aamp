@@ -11,7 +11,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CModule()
@@ -23,7 +23,7 @@ CModule::CModule()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::~CModule()
@@ -32,7 +32,7 @@ CModule::~CModule()
 }
 
 // ----------------------------------------------------------------
-// Name:		CleanUp
+// Function:	CleanUp
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CleanUp()
@@ -50,7 +50,7 @@ void CModule::CleanUp()
 }
 
 // ----------------------------------------------------------------
-// Name:		PrepareForPlaying
+// Function:	PrepareForPlaying
 // Description: None
 // ----------------------------------------------------------------
 void CModule::Prepare()
@@ -60,7 +60,7 @@ void CModule::Prepare()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsValidNote
+// Function:	IsValidNote
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::IsValidNote(int iInst, int Note) const
@@ -71,7 +71,7 @@ bool CModule::IsValidNote(int iInst, int Note) const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsValidInstrument
+// Function:	IsValidInstrument
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::IsValidInstrument(int iInst) const
@@ -83,7 +83,7 @@ bool CModule::IsValidInstrument(int iInst) const
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
@@ -91,7 +91,7 @@ CModule::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CPattern::~CPattern()
@@ -100,7 +100,7 @@ CModule::CPattern::~CPattern()
 }
 
 // ----------------------------------------------------------------
-// Name:		Allocate
+// Function:	Allocate
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CPattern::Allocate(int nNotes)
@@ -110,7 +110,7 @@ void CModule::CPattern::Allocate(int nNotes)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsEmpty
+// Function:	IsEmpty
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::CNote::IsEmpty() const
@@ -119,7 +119,7 @@ bool CModule::CNote::IsEmpty() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetNote
+// Function:	GetNote
 // Description: None
 // ----------------------------------------------------------------
 const CModule::CNote& CModule::CPattern::GetNote(int Index)
@@ -152,7 +152,7 @@ const CModule::CNote& CModule::CPattern::GetNote(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocatePatternSlots
+// Function:	AllocatePatternSlots
 // Description: None
 // ----------------------------------------------------------------
 void CModule::AllocatePatterns(int n)
@@ -165,7 +165,7 @@ void CModule::AllocatePatterns(int n)
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateInstrumentSlots
+// Function:	AllocateInstrumentSlots
 // Description: None
 // ----------------------------------------------------------------
 void CModule::AllocateInstruments(int n)
@@ -178,7 +178,7 @@ void CModule::AllocateInstruments(int n)
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Function:	Load
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::Load(CInputStream &rStream, CModuleInfo *pModuleInfo)

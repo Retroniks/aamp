@@ -12,7 +12,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::Reset()
@@ -23,7 +23,7 @@ void CTerminalUtil::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::Clear()
@@ -33,7 +33,7 @@ void CTerminalUtil::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		Flush
+// Function:	Flush
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::Flush()
@@ -42,7 +42,7 @@ void CTerminalUtil::Flush()
 }
 
 // ----------------------------------------------------------------
-// Name:		ShowCursor
+// Function:	ShowCursor
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::ShowCursor()
@@ -51,7 +51,7 @@ void CTerminalUtil::ShowCursor()
 }
 
 // ----------------------------------------------------------------
-// Name:		HideCursor
+// Function:	HideCursor
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::HideCursor()
@@ -60,7 +60,7 @@ void CTerminalUtil::HideCursor()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetCursorColumn
+// Function:	SetCursorColumn
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::SetCursorColumn(int x)
@@ -69,7 +69,7 @@ void CTerminalUtil::SetCursorColumn(int x)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetCursorPosition
+// Function:	SetCursorPosition
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::SetCursorPosition(int x, int y)
@@ -78,7 +78,7 @@ void CTerminalUtil::SetCursorPosition(int x, int y)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetColor
+// Function:	SetColor
 // Description: None
 // ----------------------------------------------------------------
 void CTerminalUtil::SetColor(EColor Fore, EColor Back)

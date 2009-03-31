@@ -13,7 +13,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CToolBar);
 
 // ----------------------------------------------------------------
-// Name:		CToolBar
+// Function:	CToolBar
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NGui::CToolBar::CToolBar()
@@ -23,7 +23,7 @@ NFramework::NGui::CToolBar::CToolBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CToolBar
+// Function:	~CToolBar
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NGui::CToolBar::~CToolBar()
@@ -31,7 +31,7 @@ NFramework::NGui::CToolBar::~CToolBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::Initialize()
@@ -49,7 +49,7 @@ void NFramework::NGui::CToolBar::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
@@ -57,7 +57,7 @@ void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::Draw()
@@ -78,7 +78,7 @@ void NFramework::NGui::CToolBar::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddButton
+// Function:	AddButton
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::AddButton(const SButton &Button)
@@ -87,7 +87,7 @@ void NFramework::NGui::CToolBar::AddButton(const SButton &Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NGui::CToolBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -100,7 +100,7 @@ bool NFramework::NGui::CToolBar::OnMouseDown(const NInputKit::CMouseController &
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NGui::CToolBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -111,7 +111,7 @@ bool NFramework::NGui::CToolBar::OnMouseUp(const NInputKit::CMouseController &, 
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CToolBar::OnMouseLeave(const NInputKit::CMouseController &)
@@ -120,7 +120,7 @@ void NFramework::NGui::CToolBar::OnMouseLeave(const NInputKit::CMouseController 
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHotButton
+// Function:	GetHotButton
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::NGui::CToolBar::GetHotButton(const ivec2 &Position)

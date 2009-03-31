@@ -10,7 +10,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CFilePath
+// Function:	CFilePath
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFilePath::CFilePath(const CString &Path, bool bForcePath)
@@ -28,7 +28,7 @@ NFramework::CFilePath::CFilePath(const CString &Path, bool bForcePath)
 }
 
 // ----------------------------------------------------------------
-// Name:		CFilePath
+// Function:	CFilePath
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFilePath::CFilePath(const char *pPath, bool bForcePath)
@@ -46,7 +46,7 @@ NFramework::CFilePath::CFilePath(const char *pPath, bool bForcePath)
 }
 
 // ----------------------------------------------------------------
-// Name:		~CFilePath
+// Function:	~CFilePath
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFilePath::~CFilePath()
@@ -54,7 +54,7 @@ NFramework::CFilePath::~CFilePath()
 }
 
 // ----------------------------------------------------------------
-// Name:		Concat
+// Function:	Concat
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::Concat(const CFilePath &Path)
@@ -68,7 +68,7 @@ void NFramework::CFilePath::Concat(const CFilePath &Path)
 }
 
 // ----------------------------------------------------------------
-// Name:		StripPath
+// Function:	StripPath
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripPath()
@@ -80,7 +80,7 @@ void NFramework::CFilePath::StripPath()
 }
 
 // ----------------------------------------------------------------
-// Name:		StripFilename
+// Function:	StripFilename
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripFilename()
@@ -99,7 +99,7 @@ void NFramework::CFilePath::StripFilename()
 }
 
 // ----------------------------------------------------------------
-// Name:		StripExtension
+// Function:	StripExtension
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripExtension()
@@ -117,7 +117,7 @@ void NFramework::CFilePath::StripExtension()
 }
 
 // ----------------------------------------------------------------
-// Name:		StripLastDirectory
+// Function:	StripLastDirectory
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::StripLastDirectory()
@@ -135,7 +135,7 @@ void NFramework::CFilePath::StripLastDirectory()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFilename
+// Function:	SetFilename
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::SetFilename(const CString &Filename)
@@ -149,7 +149,7 @@ void NFramework::CFilePath::SetFilename(const CString &Filename)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetExtension
+// Function:	SetExtension
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFilePath::SetExtension(const CString &Ext)
@@ -165,7 +165,7 @@ void NFramework::CFilePath::SetExtension(const CString &Ext)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFilename
+// Function:	GetFilename
 // Description: None
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetFilename() const
@@ -180,7 +180,7 @@ CString NFramework::CFilePath::GetFilename() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetExtension
+// Function:	GetExtension
 // Description: None
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetExtension() const
@@ -197,7 +197,7 @@ CString NFramework::CFilePath::GetExtension() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPath
+// Function:	GetPath
 // Description: None
 // ----------------------------------------------------------------
 CString NFramework::CFilePath::GetPath() const
@@ -211,7 +211,7 @@ CString NFramework::CFilePath::GetPath() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsPathOnly
+// Function:	IsPathOnly
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFilePath::IsPathOnly() const
@@ -220,7 +220,7 @@ bool NFramework::CFilePath::IsPathOnly() const
 }
 
 // ----------------------------------------------------------------
-// Name:		BeginsWithSlash
+// Function:	BeginsWithSlash
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFilePath::BeginsWithSlash() const
@@ -229,7 +229,7 @@ bool NFramework::CFilePath::BeginsWithSlash() const
 }
 
 // ----------------------------------------------------------------
-// Name:		EndsWithSlash
+// Function:	EndsWithSlash
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFilePath::EndsWithSlash() const

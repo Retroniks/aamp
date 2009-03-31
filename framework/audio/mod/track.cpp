@@ -14,7 +14,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pChannel, int DefaultPan)
@@ -28,7 +28,7 @@ void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pChann
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::Reset()
@@ -53,7 +53,7 @@ void CTrack::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPlayerGlobalVolume
+// Function:	SetPlayerGlobalVolume
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetPlayerGlobalVolume(int v)
@@ -65,7 +65,7 @@ void CTrack::SetPlayerGlobalVolume(int v)
 }
 
 // ----------------------------------------------------------------
-// Name:		StopSample
+// Function:	StopSample
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::StopSample()
@@ -77,7 +77,7 @@ void CTrack::StopSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPeriod
+// Function:	SetPeriod
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetPeriod(int Period)
@@ -87,7 +87,7 @@ void CTrack::SetPeriod(int Period)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPeriodAdd
+// Function:	SetPeriodAdd
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetPeriodAdd(int Add)
@@ -97,7 +97,7 @@ void CTrack::SetPeriodAdd(int Add)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetVolume
+// Function:	SetVolume
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetVolume(int Volume)
@@ -108,7 +108,7 @@ void CTrack::SetVolume(int Volume)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetVolumeAdd
+// Function:	SetVolumeAdd
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetVolumeAdd(int Add)
@@ -118,7 +118,7 @@ void CTrack::SetVolumeAdd(int Add)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPan
+// Function:	SetPan
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::SetPan(int Pan)
@@ -128,7 +128,7 @@ void CTrack::SetPan(int Pan)
 }
 
 // ----------------------------------------------------------------
-// Name:		ApplyMixerChanges
+// Function:	ApplyMixerChanges
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::ApplyMixerChanges()
@@ -182,7 +182,7 @@ void CTrack::ApplyMixerChanges()
 }			
 
 // ----------------------------------------------------------------
-// Name:		ResetPatternRepeat
+// Function:	ResetPatternRepeat
 // Description: None
 // ----------------------------------------------------------------
 void CTrack::ResetPatternRepeat()
@@ -192,7 +192,7 @@ void CTrack::ResetPatternRepeat()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsPlaying
+// Function:	IsPlaying
 // Description: None
 // ----------------------------------------------------------------
 bool CTrack::IsPlaying() const
@@ -201,7 +201,7 @@ bool CTrack::IsPlaying() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetMixerVoice
+// Function:	GetMixerVoice
 // Description: None
 // ----------------------------------------------------------------
 CVoice* CTrack::GetMixerVoice() const

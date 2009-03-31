@@ -238,7 +238,7 @@ namespace NFramework { namespace NPropertyList
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyList::Initialize()
@@ -259,7 +259,7 @@ void CPropertyList::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyList::SetProperties(const CPropertyContainer &p)
@@ -274,7 +274,7 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetContainer
+// Function:	SetContainer
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyList::SetContainer(const CContainer &Template, const CContainer &Properties)
@@ -345,7 +345,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyList::SetSize(const ivec2 &Size)
@@ -362,7 +362,7 @@ void CPropertyList::SetSize(const ivec2 &Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateVariantItem
+// Function:	CreateVariantItem
 // Description: None
 // ----------------------------------------------------------------
 CListViewItemSPtr CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)

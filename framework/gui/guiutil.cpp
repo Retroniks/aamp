@@ -13,7 +13,7 @@ using namespace NFramework;
 using namespace NGui;
 
 // ----------------------------------------------------------------
-// Name:		CreateElementsFromFile
+// Function:	CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
 static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
@@ -51,7 +51,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateElementsFromFile
+// Function:	CreateElementsFromFile
 // Description: None
 // ----------------------------------------------------------------
 bool NGui::CreateElementsFromFile(CElement* pRoot, const CString &Filename)

@@ -39,7 +39,7 @@ static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStr
 static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 0, 1, 2, 2, 3, 4 };
 
 // ----------------------------------------------------------------
-// Name:		CImage
+// Function:	CImage
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CImage::CImage()
@@ -51,7 +51,7 @@ NFramework::CImage::CImage()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CImage
+// Function:	~CImage
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CImage::~CImage()
@@ -60,7 +60,7 @@ NFramework::CImage::~CImage()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
@@ -80,7 +80,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Function:	Load
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CImage::Load(CInputStream &Stream)
@@ -124,7 +124,7 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 }
 
 // ----------------------------------------------------------------
-// Name:		Save
+// Function:	Save
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CImage::Save(const char *pFilename)
@@ -143,7 +143,7 @@ bool NFramework::CImage::Save(const char *pFilename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Destroy
+// Function:	Destroy
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CImage::Destroy()
@@ -155,7 +155,7 @@ void NFramework::CImage::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Name:		ClearToBlack
+// Function:	ClearToBlack
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CImage::ClearToBlack()
@@ -164,7 +164,7 @@ void NFramework::CImage::ClearToBlack()
 }
 
 // ----------------------------------------------------------------
-// Name:		ClearToColor
+// Function:	ClearToColor
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CImage::ClearToColor(color_t Color)
@@ -175,7 +175,7 @@ void NFramework::CImage::ClearToColor(color_t Color)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPixel
+// Function:	SetPixel
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CImage::SetPixel(int x, int y, color_t Color)
@@ -192,7 +192,7 @@ void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 }
 
 // ----------------------------------------------------------------
-// Name:		MakeColor
+// Function:	MakeColor
 // Description: Construct a color with this image color format
 //				Input is always 8-bit (0 - 255)
 // ----------------------------------------------------------------
@@ -217,7 +217,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 }
 
 // ----------------------------------------------------------------
-// Name:		IsOk
+// Function:	IsOk
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CImage::IsOk() const
@@ -226,7 +226,7 @@ bool NFramework::CImage::IsOk() const
 }
 
 // ----------------------------------------------------------------
-// Name:		SetRawData
+// Function:	SetRawData
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CImage::SetRawData(uint8 *pData)

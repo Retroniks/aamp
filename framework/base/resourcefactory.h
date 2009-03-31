@@ -84,7 +84,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Create
+	// Function:	Create
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TRESOURCE>
@@ -106,7 +106,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Create
+	// Function:	Create
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TLOADER>
@@ -139,7 +139,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RegisterLoader
+	// Function:	RegisterLoader
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TLOADER>
@@ -154,7 +154,7 @@ namespace NFramework
 	//////////////////////////////////////////////////////////////////////////
 
 	// ----------------------------------------------------------------
-	// Name:		Clear
+	// Function:	Clear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -164,7 +164,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Add
+	// Function:	Add
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -174,7 +174,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Get
+	// Function:	Get
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -189,7 +189,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Get
+	// Function:	Get
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -199,7 +199,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Get
+	// Function:	Get
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>

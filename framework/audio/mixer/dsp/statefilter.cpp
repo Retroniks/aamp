@@ -17,7 +17,7 @@ const int32 PrecisionBits = 10;
 #define DOUBLE_SAMPLED
 
 // ----------------------------------------------------------------
-// Name:		CStateFilter
+// Function:	CStateFilter
 // Description: None
 // ----------------------------------------------------------------
 CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
@@ -29,7 +29,7 @@ CStateFilter::CStateFilter(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 }
 
 // ----------------------------------------------------------------
-// Name:		CStateFilter
+// Function:	CStateFilter
 // Description: None
 // ----------------------------------------------------------------
 CStateFilter::CStateFilter(CAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : CMixerDSP(pAudioDevice)
@@ -41,7 +41,7 @@ CStateFilter::CStateFilter(CAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFi
 }
 
 // ----------------------------------------------------------------
-// Name:		~CStateFilter
+// Function:	~CStateFilter
 // Description: None
 // ----------------------------------------------------------------
 CStateFilter::~CStateFilter()
@@ -49,7 +49,7 @@ CStateFilter::~CStateFilter()
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::Reset()
@@ -58,7 +58,7 @@ void CStateFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFilter
+// Function:	SetFilter
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::SetFilter(EFilter Filter)
@@ -67,7 +67,7 @@ void CStateFilter::SetFilter(EFilter Filter)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetCutOffFrequency
+// Function:	SetCutOffFrequency
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::SetCutOffFrequency(fp32 CutOff)
@@ -82,7 +82,7 @@ void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetResonance
+// Function:	SetResonance
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::SetResonance(fp32 q)
@@ -91,7 +91,7 @@ void CStateFilter::SetResonance(fp32 q)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::Process(int32 Input, int32 &rOutput)
@@ -112,7 +112,7 @@ void CStateFilter::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CStateFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

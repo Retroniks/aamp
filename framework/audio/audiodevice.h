@@ -27,7 +27,10 @@ namespace NFramework
 			FMT_SURROUND_5_1		= 5
 		};
 
-		// Callback for music playback
+		// ----------------------------------------------------------------
+		// Class:		CMusicCallback
+		// Description: Callback for music playback
+		// ----------------------------------------------------------------
 		class CMusicCallback
 		{
 		public:
@@ -36,7 +39,10 @@ namespace NFramework
 			virtual int				GetBPM() 	const   pure;
 		};
 
-		// Audio device
+		// ----------------------------------------------------------------
+		// Class:		CAudioDevice
+		// Description: None
+		// ----------------------------------------------------------------
 		class CAudioDevice
 		{
 		public:

@@ -9,7 +9,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		AddFrame
+// Function:	AddFrame
 // Description: None
 // ----------------------------------------------------------------
 CAnimatedTexture::CAnimatedTexture()
@@ -19,7 +19,7 @@ CAnimatedTexture::CAnimatedTexture()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFramerate
+// Function:	SetFramerate
 // Description: None
 // ----------------------------------------------------------------
 void CAnimatedTexture::SetFramerate(fp32 Framerate)
@@ -28,7 +28,7 @@ void CAnimatedTexture::SetFramerate(fp32 Framerate)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddFrame
+// Function:	AddFrame
 // Description: None
 // ----------------------------------------------------------------
 void CAnimatedTexture::AddFrame(const CTextureBase *pFrame)
@@ -37,7 +37,7 @@ void CAnimatedTexture::AddFrame(const CTextureBase *pFrame)
 }
 
 // ----------------------------------------------------------------
-// Name:		Animate
+// Function:	Animate
 // Description: None
 // ----------------------------------------------------------------
 void CAnimatedTexture::Animate(fp32 ElapsedTime)
@@ -49,7 +49,7 @@ void CAnimatedTexture::Animate(fp32 ElapsedTime)
 }
 
 // ----------------------------------------------------------------
-// Name:		Bind
+// Function:	Bind
 // Description: None
 // ----------------------------------------------------------------
 void CAnimatedTexture::Bind(int Unit) const

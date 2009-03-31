@@ -12,7 +12,7 @@ using namespace NFramework;
 using namespace NGui;
 
 // ----------------------------------------------------------------
-// Name:		CElement
+// Function:	CElement
 // Description: None
 // ----------------------------------------------------------------
 CElement::CElement()
@@ -28,7 +28,7 @@ CElement::CElement()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CElement
+// Function:	~CElement
 // Description: None
 // ----------------------------------------------------------------
 CElement::~CElement()
@@ -36,7 +36,7 @@ CElement::~CElement()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CElement::SetProperties(const CPropertyContainer &p)
@@ -98,7 +98,7 @@ void CElement::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetGuiSystem
+// Function:	SetGuiSystem
 // Description: None
 // ----------------------------------------------------------------
 void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
@@ -109,7 +109,7 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddElement
+// Function:	AddElement
 // Description: None
 // ----------------------------------------------------------------
 void CElement::AddElement(const CElementSPtr &Element, int iTab)
@@ -134,7 +134,7 @@ void CElement::AddElement(const CElementSPtr &Element, int iTab)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveElement
+// Function:	RemoveElement
 // Description: None
 // ----------------------------------------------------------------
 void CElement::RemoveElement(const CElementSPtr &Element)
@@ -143,7 +143,7 @@ void CElement::RemoveElement(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveAllElements
+// Function:	RemoveAllElements
 // Description: None
 // ----------------------------------------------------------------
 void CElement::RemoveAllElements()
@@ -152,7 +152,7 @@ void CElement::RemoveAllElements()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetAbsolutePosition
+// Function:	GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CElement::GetAbsolutePosition() const
@@ -164,7 +164,7 @@ ivec2 CElement::GetAbsolutePosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetAbsolutePosition
+// Function:	GetAbsolutePosition
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
@@ -173,7 +173,7 @@ ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetRelativePosition
+// Function:	GetRelativePosition
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
@@ -182,7 +182,7 @@ ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CElement::SetSize(const ivec2 &Size)
@@ -232,7 +232,7 @@ void CElement::SetSize(const ivec2 &Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsTopElement
+// Function:	IsTopElement
 // Description: None
 // ----------------------------------------------------------------
 bool CElement::IsTopElement() const
@@ -247,7 +247,7 @@ bool CElement::IsTopElement() const
 }
 
 // ----------------------------------------------------------------
-// Name:		OnGotFocus
+// Function:	OnGotFocus
 // Description: None
 // ----------------------------------------------------------------
 void CElement::OnGotFocus()
@@ -256,7 +256,7 @@ void CElement::OnGotFocus()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnLostFocus
+// Function:	OnLostFocus
 // Description: None
 // ----------------------------------------------------------------
 void CElement::OnLostFocus()
@@ -265,7 +265,7 @@ void CElement::OnLostFocus()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFocusedElement
+// Function:	GetFocusedElement
 // Description: None
 // ----------------------------------------------------------------
 CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
@@ -287,7 +287,7 @@ CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absol
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CElement::Draw()
@@ -297,7 +297,7 @@ void NFramework::NGui::CElement::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawHierarchy
+// Function:	DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
 void CElement::DrawHierarchy(ivec2 AbsolutePosition)
@@ -346,7 +346,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsHot
+// Function:	IsHot
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NGui::CElement::IsHot() const
@@ -355,7 +355,7 @@ bool NFramework::NGui::CElement::IsHot() const
 }
 
 // ----------------------------------------------------------------
-// Name:		HasFocus
+// Function:	HasFocus
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NGui::CElement::HasFocus() const

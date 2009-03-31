@@ -9,7 +9,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CPropertyBlock
+// Function:	CPropertyBlock
 // Description: None
 // ----------------------------------------------------------------
 CPropertyBlock::CPropertyBlock()
@@ -20,7 +20,7 @@ CPropertyBlock::CPropertyBlock()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CPropertyBlock
+// Function:	~CPropertyBlock
 // Description: None
 // ----------------------------------------------------------------
 CPropertyBlock::~CPropertyBlock()
@@ -29,7 +29,7 @@ CPropertyBlock::~CPropertyBlock()
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyBlock::Clear()
@@ -43,7 +43,7 @@ void CPropertyBlock::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyBlock::Create(void *pData, int32 DataSize)
@@ -54,7 +54,7 @@ void CPropertyBlock::Create(void *pData, int32 DataSize)
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyBlock::Create(const CPropertyContainer &pc)

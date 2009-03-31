@@ -7,7 +7,7 @@
 #include "resourcecontainer.h"
 
 // ----------------------------------------------------------------
-// Name:		CResourceContainer
+// Function:	CResourceContainer
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CResourceContainer::CResourceContainer()
@@ -15,7 +15,7 @@ NFramework::CResourceContainer::CResourceContainer()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CResourceContainer
+// Function:	~CResourceContainer
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CResourceContainer::~CResourceContainer()
@@ -24,7 +24,7 @@ NFramework::CResourceContainer::~CResourceContainer()
 }
 
 // ----------------------------------------------------------------
-// Name:		Add
+// Function:	Add
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CResourceContainer::Add(const CResourceSPtr &Resource)
@@ -33,7 +33,7 @@ void NFramework::CResourceContainer::Add(const CResourceSPtr &Resource)
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseAll
+// Function:	ReleaseAll
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CResourceContainer::ReleaseAll()

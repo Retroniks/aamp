@@ -10,7 +10,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Threshold) : CMixerDSP(pAudioDevice)
@@ -19,7 +19,7 @@ CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Thresho
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CFoldBackDistortion::Process(int32 Input, int32 &rOutput)
@@ -49,7 +49,7 @@ int32 DoCubicAmp(int32 Input)
 }
 */
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CFoldBackDistortion::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

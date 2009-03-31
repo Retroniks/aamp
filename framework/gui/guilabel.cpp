@@ -14,7 +14,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CLabel);
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CLabel::SetProperties(const CPropertyContainer &p)
@@ -25,7 +25,7 @@ void NFramework::NGui::CLabel::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CLabel::Draw()

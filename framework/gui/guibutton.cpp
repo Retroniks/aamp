@@ -15,7 +15,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CButton);
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
@@ -43,7 +43,7 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
@@ -57,7 +57,7 @@ void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
@@ -87,7 +87,7 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
@@ -115,7 +115,7 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
@@ -129,7 +129,7 @@ void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CButton::CButton()
@@ -140,7 +140,7 @@ CButton::CButton()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CButton::Initialize()
@@ -149,7 +149,7 @@ void CButton::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CButton::SetProperties(const CPropertyContainer &p)
@@ -169,7 +169,7 @@ void CButton::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CButton::Draw()
@@ -188,7 +188,7 @@ void CButton::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -215,7 +215,7 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -233,7 +233,7 @@ bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseEnter
+// Function:	OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
 void CButton::OnMouseEnter(const NInputKit::CMouseController &)
@@ -241,7 +241,7 @@ void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void CButton::OnMouseLeave(const NInputKit::CMouseController &)
@@ -251,7 +251,7 @@ void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateLook
+// Function:	CreateLook
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CButton::CreateLook()

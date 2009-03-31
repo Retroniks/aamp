@@ -16,7 +16,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
@@ -32,7 +32,7 @@ CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModulePlayer::~CModulePlayer()
@@ -43,7 +43,7 @@ CModulePlayer::~CModulePlayer()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateTracks
+// Function:	AllocateTracks
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::AllocateTracks()
@@ -72,7 +72,7 @@ void CModulePlayer::AllocateTracks()
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseTracks
+// Function:	ReleaseTracks
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::ReleaseTracks()
@@ -84,7 +84,7 @@ void CModulePlayer::ReleaseTracks()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateInternalChannels
+// Function:	AllocateInternalChannels
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::AllocateInternalChannels()
@@ -94,7 +94,7 @@ void CModulePlayer::AllocateInternalChannels()
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseInternalChannels
+// Function:	ReleaseInternalChannels
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::ReleaseInternalChannels()
@@ -107,7 +107,7 @@ void CModulePlayer::ReleaseInternalChannels()
 }
 
 // ----------------------------------------------------------------
-// Name:		StartPlayback
+// Function:	StartPlayback
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
@@ -148,7 +148,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 }
 
 // ----------------------------------------------------------------
-// Name:		StopPlayback
+// Function:	StopPlayback
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::StopPlayback()
@@ -168,7 +168,7 @@ void CModulePlayer::StopPlayback()
 }
 
 // ----------------------------------------------------------------
-// Name:		PausePlayback
+// Function:	PausePlayback
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::PausePlayback()
@@ -178,7 +178,7 @@ void CModulePlayer::PausePlayback()
 }
 
 // ----------------------------------------------------------------
-// Name:		JumpToNextPattern
+// Function:	JumpToNextPattern
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::JumpToNextPattern()
@@ -205,7 +205,7 @@ void CModulePlayer::JumpToNextPattern()
 }
 
 // ----------------------------------------------------------------
-// Name:		PlayTick
+// Function:	PlayTick
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::PlayTick()
@@ -228,7 +228,7 @@ void CModulePlayer::PlayTick()
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessRow
+// Function:	ProcessRow
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::ProcessRow()
@@ -291,7 +291,7 @@ void CModulePlayer::ProcessRow()
 }
 
 // ----------------------------------------------------------------
-// Name:		ProcessEffects
+// Function:	ProcessEffects
 // Description: None
 // ----------------------------------------------------------------
 void CModulePlayer::ProcessEffects()
@@ -305,7 +305,7 @@ void CModulePlayer::ProcessEffects()
 
 
 // ----------------------------------------------------------------
-// Name:		IsLastPattern
+// Function:	IsLastPattern
 // Description: None
 // ----------------------------------------------------------------
 bool CModulePlayer::IsLastPattern() const

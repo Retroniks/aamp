@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 COcclusionQuery::COcclusionQuery()
@@ -20,7 +20,7 @@ COcclusionQuery::COcclusionQuery()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 COcclusionQuery::~COcclusionQuery()
@@ -29,7 +29,7 @@ COcclusionQuery::~COcclusionQuery()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 void COcclusionQuery::Create()
@@ -38,7 +38,7 @@ void COcclusionQuery::Create()
 }
 
 // ----------------------------------------------------------------
-// Name:		Release
+// Function:	Release
 // Description: None
 // ----------------------------------------------------------------
 void COcclusionQuery::Release()
@@ -47,7 +47,7 @@ void COcclusionQuery::Release()
 }
 
 // ----------------------------------------------------------------
-// Name:		Begin
+// Function:	Begin
 // Description: None
 // ----------------------------------------------------------------
 void COcclusionQuery::Begin()
@@ -56,7 +56,7 @@ void COcclusionQuery::Begin()
 }
 
 // ----------------------------------------------------------------
-// Name:		End
+// Function:	End
 // Description: None
 // ----------------------------------------------------------------
 void COcclusionQuery::End()
@@ -65,7 +65,7 @@ void COcclusionQuery::End()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsDone
+// Function:	IsDone
 // Description: None
 // ----------------------------------------------------------------
 bool COcclusionQuery::IsDone()
@@ -78,7 +78,7 @@ bool COcclusionQuery::IsDone()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetResult
+// Function:	GetResult
 // Description: None
 // ----------------------------------------------------------------
 int32 COcclusionQuery::GetResult()

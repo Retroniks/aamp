@@ -25,7 +25,7 @@ namespace NFramework { namespace NAudioKit
 } }
 
 // ----------------------------------------------------------------
-// Name:		PortAudioCallback
+// Function:	PortAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
 static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
@@ -38,7 +38,7 @@ static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsi
 
 
 // ----------------------------------------------------------------
-// Name:		CAudioDevice
+// Function:	CAudioDevice
 // Description: None
 // ----------------------------------------------------------------
 CAudioDevice::CAudioDevice()
@@ -50,7 +50,7 @@ CAudioDevice::CAudioDevice()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CAudioDevice
+// Function:	~CAudioDevice
 // Description: None
 // ----------------------------------------------------------------
 CAudioDevice::~CAudioDevice()
@@ -62,7 +62,7 @@ CAudioDevice::~CAudioDevice()
 }
 
 // ----------------------------------------------------------------
-// Name:		StartStream
+// Function:	StartStream
 // Description: None
 // ----------------------------------------------------------------
 bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
@@ -125,7 +125,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 }
 
 // ----------------------------------------------------------------
-// Name:		StopStream
+// Function:	StopStream
 // Description: None
 // ----------------------------------------------------------------
 bool CAudioDevice::StopStream()

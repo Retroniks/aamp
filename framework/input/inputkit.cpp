@@ -305,7 +305,7 @@ void NFramework::NInputKit::CKeyboardController::SetKeyRepeatDelay(fp32 t)
 
 
 // ----------------------------------------------------------------
-// Name:		CController
+// Function:	CController
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NInputKit::CController::CController()
@@ -313,7 +313,7 @@ NFramework::NInputKit::CController::CController()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CController
+// Function:	~CController
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NInputKit::CController::~CController()
@@ -322,7 +322,7 @@ NFramework::NInputKit::CController::~CController()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddEvent
+// Function:	AddEvent
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, int Value)
@@ -338,7 +338,7 @@ void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, 
 }
 
 // ----------------------------------------------------------------
-// Name:		GetEvent
+// Function:	GetEvent
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
@@ -355,7 +355,7 @@ bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 bool NInputKit::Initialize()
@@ -370,7 +370,7 @@ bool NInputKit::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Function:	Finalize
 // Description: None
 // ----------------------------------------------------------------
 bool NInputKit::Finalize()
@@ -381,7 +381,7 @@ bool NInputKit::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Update
+// Function:	Update
 // Description: None
 // ----------------------------------------------------------------
 void NInputKit::Update(const CStepInfo &StepInfo)
@@ -413,7 +413,7 @@ void NInputKit::Update(const CStepInfo &StepInfo)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddController
+// Function:	AddController
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NInputKit::AddController(CController *pController)
@@ -423,7 +423,7 @@ void NFramework::NInputKit::AddController(CController *pController)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveController
+// Function:	RemoveController
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NInputKit::RemoveController(CController *pController)
@@ -433,7 +433,7 @@ void NFramework::NInputKit::RemoveController(CController *pController)
 }
 
 // ----------------------------------------------------------------
-// Name:		ShowMouseCursor
+// Function:	ShowMouseCursor
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NInputKit::ShowSystemCursor()
@@ -442,7 +442,7 @@ void NFramework::NInputKit::ShowSystemCursor()
 }
 
 // ----------------------------------------------------------------
-// Name:		HideMouseCursor
+// Function:	HideMouseCursor
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NInputKit::HideSystemCursor()

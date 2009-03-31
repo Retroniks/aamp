@@ -180,7 +180,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Slerp
+	// Function:	Slerp
 	// Description: None
 	// ----------------------------------------------------------------
 	inline CQuaternion Slerp(const CQuaternion &q0, CQuaternion q1, fp32 t)

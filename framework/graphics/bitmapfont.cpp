@@ -16,7 +16,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CBitmapFont::CBitmapFont()
@@ -26,7 +26,7 @@ CBitmapFont::CBitmapFont()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CBitmapFont::~CBitmapFont()
@@ -35,7 +35,7 @@ CBitmapFont::~CBitmapFont()
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Function:	Load
 // Description: None
 // ----------------------------------------------------------------
 bool CBitmapFont::Load(const CString &Filename)
@@ -77,7 +77,7 @@ bool CBitmapFont::Load(const CString &Filename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CBitmapFont::Clear()
@@ -87,7 +87,7 @@ void CBitmapFont::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTextWidth
+// Function:	GetTextWidth
 // Description: None
 // ----------------------------------------------------------------
 int CBitmapFont::GetTextWidth(const char *pString) const
@@ -96,7 +96,7 @@ int CBitmapFont::GetTextWidth(const char *pString) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTextWidth
+// Function:	GetTextWidth
 // Description: None
 // ----------------------------------------------------------------
 int CBitmapFont::GetTextWidth(const CString &String) const
@@ -105,7 +105,7 @@ int CBitmapFont::GetTextWidth(const CString &String) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Bind
+// Function:	Bind
 // Description: None
 // ----------------------------------------------------------------
 void CBitmapFont::Bind() const
@@ -114,7 +114,7 @@ void CBitmapFont::Bind() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetCharUv
+// Function:	GetCharUv
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CBitmapFont::GetCharUv(uint8 c, int &u, int &v) const

@@ -163,7 +163,7 @@ namespace NFramework
 		};
 
 		// ----------------------------------------------------------------
-		// Name:		FindElement
+		// Function:	FindElement
 		// Description: None
 		// ----------------------------------------------------------------
 		template <typename T>

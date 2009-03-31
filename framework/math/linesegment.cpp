@@ -9,7 +9,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
@@ -21,7 +21,7 @@ CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPointAt
+// Function:	GetPointAt
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::CLineSegment::GetPointAt(fp32 t) const
@@ -30,7 +30,7 @@ vec3 NFramework::CLineSegment::GetPointAt(fp32 t) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetClosestApproach
+// Function:	GetClosestApproach
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const

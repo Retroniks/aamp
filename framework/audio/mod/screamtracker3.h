@@ -59,7 +59,7 @@ public:
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		OnReset
+	// Function:	OnReset
 	// Description: None
 	// ----------------------------------------------------------------
 	void OnReset()
@@ -91,7 +91,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsTonePortamento
+	// Function:	IsTonePortamento
 	// Description: None
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
@@ -102,7 +102,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsNoteDelay
+	// Function:	IsNoteDelay
 	// Description: None
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
@@ -111,7 +111,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsKeyOff
+	// Function:	IsKeyOff
 	// Description: None
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
@@ -120,7 +120,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetFineTune
+	// Function:	GetFineTune
 	// Description: None
 	// ----------------------------------------------------------------
 	int32 GetFineTune() const
@@ -133,7 +133,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ResetPeriodAdd
+	// Function:	ResetPeriodAdd
 	// Description: None
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
@@ -162,7 +162,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputePeriod
+	// Function:	ComputePeriod
 	// Description: None
 	// ----------------------------------------------------------------
 	int ComputePeriod(int Note, int FineTune)
@@ -171,7 +171,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeFrequency
+	// Function:	ComputeFrequency
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeFrequency(int Period)
@@ -180,7 +180,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeChannelVolume
+	// Function:	ComputeChannelVolume
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeChannelVolume()
@@ -189,7 +189,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeChannelPan
+	// Function:	ComputeChannelPan
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeChannelPan()
@@ -198,7 +198,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ResetInstrument
+	// Function:	ResetInstrument
 	// Description: None
 	// ----------------------------------------------------------------
 	void ResetInstrument()
@@ -215,7 +215,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleKeyOff
+	// Function:	HandleKeyOff
 	// Description: None
 	// ----------------------------------------------------------------
 	void HandleKeyOff()
@@ -224,7 +224,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNewInstrument
+	// Function:	HandleNewInstrument
 	// Description: None
 	// ----------------------------------------------------------------
 	void HandleNewInstrument()
@@ -240,7 +240,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNewNote
+	// Function:	HandleNewNote
 	// Description: None
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
@@ -276,7 +276,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNote
+	// Function:	HandleNote
 	// Description: None
 	// ----------------------------------------------------------------
 	void HandleNote(const CModule::CNote &Note)
@@ -311,7 +311,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitEffects
+	// Function:	InitEffects
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitEffects(int Period)
@@ -464,7 +464,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		UpdateEffects
+	// Function:	UpdateEffects
 	// Description: None
 	// ----------------------------------------------------------------
 	void UpdateEffects(int Tick)
@@ -551,7 +551,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitArpeggio
+	// Function:	InitArpeggio
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitArpeggio(int Notes)
@@ -563,7 +563,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoArpeggio
+	// Function:	DoArpeggio
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
@@ -591,7 +591,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitVolumeSlide
+	// Function:	InitVolumeSlide
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitVolumeSlide(uint8 EffectParam)
@@ -629,7 +629,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoVolumeSlide
+	// Function:	DoVolumeSlide
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoVolumeSlide()
@@ -648,7 +648,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitPortaUp
+	// Function:	InitPortaUp
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitPortaUp(uint8 EffectParam)
@@ -666,7 +666,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPortaUp
+	// Function:	DoPortaUp
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoPortaUp()
@@ -681,7 +681,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitPortaDown
+	// Function:	InitPortaDown
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitPortaDown(uint8 EffectParam)
@@ -699,7 +699,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPortaDown
+	// Function:	DoPortaDown
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoPortaDown()
@@ -714,7 +714,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoFinePorta
+	// Function:	DoFinePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoFinePorta(int Speed)
@@ -724,7 +724,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoExtraFinePorta
+	// Function:	DoExtraFinePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoExtraFinePorta(int Speed)
@@ -734,7 +734,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitTonePorta
+	// Function:	InitTonePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitTonePorta(int Period, uint8 Speed)
@@ -747,7 +747,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoTonePorta
+	// Function:	DoTonePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoTonePorta()
@@ -771,7 +771,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitVibrato
+	// Function:	InitVibrato
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitVibrato(int Speed, int Depth)
@@ -790,7 +790,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoVibrato
+	// Function:	DoVibrato
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoVibrato()
@@ -818,7 +818,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoFineVibrato
+	// Function:	DoFineVibrato
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoFineVibrato()
@@ -845,7 +845,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitTremolo
+	// Function:	InitTremolo
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitTremolo(int Speed, int Depth)
@@ -858,7 +858,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoTremolo
+	// Function:	DoTremolo
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoTremolo()
@@ -888,7 +888,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitTremor
+	// Function:	InitTremor
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitTremor(int OnTime, int OffTime)
@@ -901,7 +901,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoTremor
+	// Function:	DoTremor
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoTremor()
@@ -922,7 +922,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoSampleOffset
+	// Function:	DoSampleOffset
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
@@ -951,7 +951,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitRetrig
+	// Function:	InitRetrig
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitRetrig(int Vol, int Rate)
@@ -966,7 +966,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoRetrig
+	// Function:	DoRetrig
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoRetrig()
@@ -1034,7 +1034,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoNoteCut
+	// Function:	DoNoteCut
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoNoteCut(int Delay, int CurrentTick)
@@ -1044,7 +1044,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoNoteDelay
+	// Function:	DoNoteDelay
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoNoteDelay(int Delay, int CurrentTick)
@@ -1058,7 +1058,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPatternRepeat
+	// Function:	DoPatternRepeat
 	// Description: None
 	// ----------------------------------------------------------------
 	int DoPatternRepeat(int Count)

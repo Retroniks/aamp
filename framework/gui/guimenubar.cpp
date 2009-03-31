@@ -15,7 +15,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CMenuBar);
 
 // ----------------------------------------------------------------
-// Name:		CMenuBar
+// Function:	CMenuBar
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NGui::CMenuBar::CMenuBar()
@@ -24,7 +24,7 @@ NFramework::NGui::CMenuBar::CMenuBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CMenuBar
+// Function:	~CMenuBar
 // Description: None
 // ----------------------------------------------------------------
 NFramework::NGui::CMenuBar::~CMenuBar()
@@ -34,7 +34,7 @@ NFramework::NGui::CMenuBar::~CMenuBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CMenuBar::Initialize()
@@ -52,7 +52,7 @@ void CMenuBar::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CMenuBar::SetProperties(const CPropertyContainer &p)
@@ -62,7 +62,7 @@ void CMenuBar::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CMenuBar::Draw()
@@ -91,7 +91,7 @@ void CMenuBar::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NGui::CMenuBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
@@ -104,7 +104,7 @@ bool NFramework::NGui::CMenuBar::OnMouseMove(const NInputKit::CMouseController &
 }
 
 // ----------------------------------------------------------------
-// Name:		AddMenu
+// Function:	AddMenu
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CMenuBar::AddMenu(CMenu *pMenu)

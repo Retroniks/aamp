@@ -52,7 +52,7 @@ struct MTMTrack
 };
 
 // ----------------------------------------------------------------
-// Name:		LoadMTMSample
+// Function:	LoadMTMSample
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
@@ -105,7 +105,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMTMPattern
+// Function:	LoadMTMPattern
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
@@ -151,7 +151,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMTM
+// Function:	LoadMTM
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)

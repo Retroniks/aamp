@@ -52,7 +52,7 @@ namespace NFramework
 }
 
 // ----------------------------------------------------------------
-// Name:		Traverse
+// Function:	Traverse
 // Description: None
 // ----------------------------------------------------------------
 bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
@@ -102,7 +102,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 }
 
 // ----------------------------------------------------------------
-// Name:		FileCopy
+// Function:	FileCopy
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
@@ -111,7 +111,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 }
 
 // ----------------------------------------------------------------
-// Name:		DirectoryCreate
+// Function:	DirectoryCreate
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
@@ -120,7 +120,7 @@ bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 }
 
 // ----------------------------------------------------------------
-// Name:		DirectorySetCurrent
+// Function:	DirectorySetCurrent
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
@@ -129,7 +129,7 @@ void NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
 }
 
 // ----------------------------------------------------------------
-// Name:		TraceMessage
+// Function:	TraceMessage
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::TraceMessage(const char *pFmt, ...)
@@ -146,7 +146,7 @@ void NFramework::TraceMessage(const char *pFmt, ...)
 }
 
 // ----------------------------------------------------------------
-// Name:		WinMain
+// Function:	WinMain
 // Description: None
 // ----------------------------------------------------------------
 int __stdcall WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )

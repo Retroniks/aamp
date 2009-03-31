@@ -12,7 +12,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		ReadLine
+// Function:	ReadLine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
@@ -43,7 +43,7 @@ void NFramework::NStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadStream
+// Function:	ReadStream
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString)
@@ -55,7 +55,7 @@ void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadStreamAsText
+// Function:	ReadStreamAsText
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &rString)
@@ -72,7 +72,7 @@ void NFramework::NStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &r
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteString
+// Function:	WriteString
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pString)
@@ -81,7 +81,7 @@ void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pS
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteString
+// Function:	WriteString
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString &String)
@@ -90,7 +90,7 @@ void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString 
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteNewLine
+// Function:	WriteNewLine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NStreamUtil::WriteNewLine(COutputStream &rStream)

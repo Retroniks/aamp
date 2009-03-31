@@ -38,7 +38,7 @@ CSoftwareMixer::MixFunction CSoftwareMixer::ms_pfnMixFunction = 0x0;
 TFixedArray<int32>			CSoftwareMixer::ms_MixBuffer;
 
 // ----------------------------------------------------------------
-// Name:		SampleMonoData
+// Function:	SampleMonoData
 // Description: Sample from a mono signal. Supports interpolation
 // ----------------------------------------------------------------
 inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
@@ -56,7 +56,7 @@ inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const vo
 }
 
 // ----------------------------------------------------------------
-// Name:		SampleStereoData
+// Function:	SampleStereoData
 // Description: Sample from a stereo signal. Supports interpolation
 // ----------------------------------------------------------------
 inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
@@ -84,7 +84,7 @@ inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile in
 #ifdef MIXER_VOLUME_RAMPING
 
 // ----------------------------------------------------------------
-// Name:		EnableRamping
+// Function:	EnableRamping
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::EnableRamping()
@@ -94,7 +94,7 @@ void CVoice::EnableRamping()
 }
 
 // ----------------------------------------------------------------
-// Name:		EnableRetrigRamping
+// Function:	EnableRetrigRamping
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::EnableRetrigRamping()
@@ -132,7 +132,7 @@ void CVoice::EnableRetrigRamping()
 #endif
 
 // ----------------------------------------------------------------
-// Name:		CVoice
+// Function:	CVoice
 // Description: None
 // ----------------------------------------------------------------
 CVoice::CVoice()
@@ -168,7 +168,7 @@ CVoice::CVoice()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CVoice
+// Function:	~CVoice
 // Description: None
 // ----------------------------------------------------------------
 CVoice::~CVoice()
@@ -179,7 +179,7 @@ CVoice::~CVoice()
 }
 
 // ----------------------------------------------------------------
-// Name:		Enable
+// Function:	Enable
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::Enable()
@@ -196,7 +196,7 @@ void CVoice::Enable()
 }
 
 // ----------------------------------------------------------------
-// Name:		Disable
+// Function:	Disable
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::Disable()
@@ -220,7 +220,7 @@ void CVoice::Disable()
 }
 
 // ----------------------------------------------------------------
-// Name:		ForceDisable
+// Function:	ForceDisable
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::ForceDisable()
@@ -239,7 +239,7 @@ void CVoice::ForceDisable()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPosition
+// Function:	GetPosition
 // Description: None
 // ----------------------------------------------------------------
 int32 CVoice::GetPosition() const
@@ -248,7 +248,7 @@ int32 CVoice::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetOutputLevel
+// Function:	GetOutputLevel
 // Description: None
 // ----------------------------------------------------------------
 int32 CVoice::GetOutputLevel()
@@ -274,7 +274,7 @@ int32 CVoice::GetOutputLevel()
 }
 
 // ----------------------------------------------------------------
-// Name:		ResetPosition
+// Function:	ResetPosition
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::ResetPosition()
@@ -287,7 +287,7 @@ void CVoice::ResetPosition()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetVolume
+// Function:	SetVolume
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetVolume(int Volume)
@@ -303,7 +303,7 @@ void CVoice::SetVolume(int Volume)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPan
+// Function:	SetPan
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetPan(int Pan)
@@ -319,7 +319,7 @@ void CVoice::SetPan(int Pan)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetEffect
+// Function:	SetEffect
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetEffect(CMixerDSP *pEffect)
@@ -330,7 +330,7 @@ void CVoice::SetEffect(CMixerDSP *pEffect)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetData
+// Function:	SetData
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetData(const int16 *pData0, const int16 *pData1, int Length)
@@ -342,7 +342,7 @@ void CVoice::SetData(const int16 *pData0, const int16 *pData1, int Length)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetLoopParams
+// Function:	SetLoopParams
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetLoopParams(int Start, int End)
@@ -354,7 +354,7 @@ void CVoice::SetLoopParams(int Start, int End)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPosition
+// Function:	SetPosition
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetPosition(uint32 Position)
@@ -370,7 +370,7 @@ void CVoice::SetPosition(uint32 Position)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSampleRate
+// Function:	SetSampleRate
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::SetSampleRate(uint32 SampleRate)
@@ -380,7 +380,7 @@ void CVoice::SetSampleRate(uint32 SampleRate)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetMonoData
+// Function:	GetMonoData
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::GetMonoData(int32 &Output)
@@ -456,7 +456,7 @@ void CVoice::GetMonoData(int32 &Output)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetStereoData
+// Function:	GetStereoData
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
@@ -545,7 +545,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Step
+// Function:	Step
 // Description: None
 // ----------------------------------------------------------------
 void CVoice::Step()
@@ -595,7 +595,7 @@ void CVoice::Step()
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CMixerBoard::CMixerBoard(int NumVoices)
@@ -608,7 +608,7 @@ CMixerBoard::CMixerBoard(int NumVoices)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CMixerBoard::~CMixerBoard()
@@ -617,7 +617,7 @@ CMixerBoard::~CMixerBoard()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFreeVoiceIndex
+// Function:	GetFreeVoiceIndex
 // Description: None
 // ----------------------------------------------------------------
 int CMixerBoard::GetFreeVoiceIndex()
@@ -632,7 +632,7 @@ int CMixerBoard::GetFreeVoiceIndex()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		MixStereo
+// Function:	MixStereo
 // Description: Stereo mixing
 // ----------------------------------------------------------------
 void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
@@ -672,7 +672,7 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 }
 
 // ----------------------------------------------------------------
-// Name:		Setup
+// Function:	Setup
 // Description: None
 // ----------------------------------------------------------------
 void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
@@ -693,7 +693,7 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
 }
 
 // ----------------------------------------------------------------
-// Name:		MixerCallback
+// Function:	MixerCallback
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)

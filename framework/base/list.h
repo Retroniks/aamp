@@ -23,7 +23,7 @@ namespace NFramework
 		{
 		public:
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			CNode(CNode *pPrevNode, CNode *pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
@@ -36,7 +36,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			CNode(const T &Item, CNode *pPrevNode, CNode *pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
@@ -49,7 +49,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			~CNode()
@@ -75,7 +75,7 @@ namespace NFramework
 
 		public:
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			CIterator() : m_pCurrentNode(0x0)
@@ -83,7 +83,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			CIterator(CNode *pNode) : m_pCurrentNode(pNode)
@@ -91,7 +91,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		None
+			// Function:	None
 			// Description: None
 			// ----------------------------------------------------------------
 			~CIterator()
@@ -99,7 +99,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator =
+			// Function:	operator =
 			// Description: Assign
 			// ----------------------------------------------------------------
 			void operator =(const CIterator &Iterator)
@@ -108,7 +108,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator ==
+			// Function:	operator ==
 			// Description: Compare
 			// ----------------------------------------------------------------
 			bool operator ==(const CIterator &Iterator) const
@@ -117,7 +117,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator ++
+			// Function:	operator ++
 			// Description: Prefix version
 			// ----------------------------------------------------------------
 			CIterator& operator ++()
@@ -128,7 +128,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator --
+			// Function:	operator --
 			// Description: Prefix version
 			// ----------------------------------------------------------------
 			CIterator& operator --()
@@ -139,7 +139,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator ++
+			// Function:	operator ++
 			// Description: Postfix version
 			// ----------------------------------------------------------------
 			CIterator operator ++(int)
@@ -152,7 +152,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator --
+			// Function:	operator --
 			// Description: Postfix version
 			// ----------------------------------------------------------------
 			CIterator operator --(int)
@@ -165,7 +165,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator +
+			// Function:	operator +
 			// Description: None
 			// ----------------------------------------------------------------
 			CIterator operator +(int _N)
@@ -187,7 +187,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator -
+			// Function:	operator -
 			// Description: None
 			// ----------------------------------------------------------------
 			CIterator operator -(int n)
@@ -209,7 +209,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator ->
+			// Function:	operator ->
 			// Description: None
 			// ----------------------------------------------------------------
 			T* operator ->()
@@ -218,7 +218,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator *
+			// Function:	operator *
 			// Description: None
 			// ----------------------------------------------------------------
 			T& operator *()
@@ -227,7 +227,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator !=
+			// Function:	operator !=
 			// Description: None
 			// ----------------------------------------------------------------
 			bool operator !=(const void *pPtr)
@@ -236,7 +236,7 @@ namespace NFramework
 			}
 
 			// ----------------------------------------------------------------
-			// Name:		operator !=
+			// Function:	operator !=
 			// Description: None
 			// ----------------------------------------------------------------
 			bool operator !=(const CIterator &Iterator)
@@ -252,7 +252,7 @@ namespace NFramework
 		typedef CIterator Iterator;
 
 		// ----------------------------------------------------------------
-		// Name:		None
+		// Function:	None
 		// Description: None
 		// ----------------------------------------------------------------
 		TList()
@@ -263,7 +263,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		None
+		// Function:	None
 		// Description: None
 		// ----------------------------------------------------------------
 		TList(const Iterator &Iterator)
@@ -277,7 +277,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		None
+		// Function:	None
 		// Description: None
 		// ----------------------------------------------------------------
 		TList(const TList<T> &List)
@@ -291,7 +291,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		None
+		// Function:	None
 		// Description: None
 		// ----------------------------------------------------------------
 		virtual ~TList()
@@ -303,7 +303,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Insert
+		// Function:	Insert
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator Insert(const Iterator &Iterator, const T &Item)
@@ -319,7 +319,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		InsertFirst
+		// Function:	InsertFirst
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator InsertFirst(const T &Item)
@@ -328,7 +328,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		PushBack
+		// Function:	PushBack
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator PushBack(const T &Item)
@@ -337,7 +337,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Remove
+		// Function:	Remove
 		// Description: None
 		// ----------------------------------------------------------------
 		bool Remove(const Iterator &Iterator)
@@ -356,7 +356,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		RemoveFirst
+		// Function:	RemoveFirst
 		// Description: None
 		// ----------------------------------------------------------------
 		bool RemoveFirst()
@@ -365,7 +365,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		PopBack
+		// Function:	PopBack
 		// Description: None
 		// ----------------------------------------------------------------
 		bool PopBack()
@@ -374,7 +374,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Clear
+		// Function:	Clear
 		// Description: Release memory for all nodes
 		//				except the trailing node
 		// ----------------------------------------------------------------
@@ -395,7 +395,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetFirst
+		// Function:	GetFirst
 		// Description: Returns the first element
 		// ----------------------------------------------------------------
 		T GetFirst() const
@@ -404,7 +404,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetLast
+		// Function:	GetLast
 		// Description: Returns the last element
 		// ----------------------------------------------------------------
 		T GetLast()
@@ -413,7 +413,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetBegin
+		// Function:	GetBegin
 		// Description: Returns an iterator to the last element
 		// ----------------------------------------------------------------
 		CIterator GetBegin()
@@ -422,7 +422,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetEnd
+		// Function:	GetEnd
 		// Description: Returns an iterator to the first element
 		// ----------------------------------------------------------------
 		CIterator GetEnd()
@@ -431,7 +431,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		IsEmpty
+		// Function:	IsEmpty
 		// Description: None
 		// ----------------------------------------------------------------
 		bool IsEmpty() const
@@ -440,7 +440,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetLength
+		// Function:	GetLength
 		// Description: None
 		// ----------------------------------------------------------------
 		int GetLength() const
@@ -449,7 +449,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Sort
+		// Function:	Sort
 		// Description: None
 		// ----------------------------------------------------------------
 		void Sort(bool (*pfnCmp)(T, T))

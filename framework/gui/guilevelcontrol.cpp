@@ -13,7 +13,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CLevelControl);
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CLevelControl::CLevelControl()
@@ -21,7 +21,7 @@ CLevelControl::CLevelControl()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CLevelControl::Initialize()
@@ -40,7 +40,7 @@ void CLevelControl::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CLevelControl::Draw()
@@ -72,7 +72,7 @@ void CLevelControl::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CLevelControl::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -87,7 +87,7 @@ bool CLevelControl::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CLevelControl::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -101,7 +101,7 @@ bool CLevelControl::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CLevelControl::OnMouseMove(const NInputKit::CMouseController &Mouse)

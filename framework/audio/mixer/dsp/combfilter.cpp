@@ -14,7 +14,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CCombFilter::CCombFilter()
@@ -28,7 +28,7 @@ CCombFilter::CCombFilter()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CCombFilter::~CCombFilter()
@@ -38,7 +38,7 @@ CCombFilter::~CCombFilter()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateBuffers
+// Function:	AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
 void CCombFilter::AllocateBuffers(fp32 ms)
@@ -58,7 +58,7 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CCombFilter::Reset()
@@ -73,7 +73,7 @@ void CCombFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CCombFilter::Process(int32 Input, int32 &rOutput)
@@ -87,7 +87,7 @@ void CCombFilter::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CCombFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

@@ -22,7 +22,7 @@ TArray<CString>			CShaderFactory::m_GlobalDefines;
 TArray<SShaderDesc*>	CShaderFactory::m_ShaderDescs;
 
 // ----------------------------------------------------------------
-// Name:		AddDefine
+// Function:	AddDefine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
@@ -33,7 +33,7 @@ void NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddDefine
+// Function:	AddDefine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
@@ -44,7 +44,7 @@ void NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddDefine
+// Function:	AddDefine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*= 0x0*/)
@@ -59,7 +59,7 @@ void NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*=
 }
 
 // ----------------------------------------------------------------
-// Name:		operator ==
+// Function:	operator ==
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
@@ -79,7 +79,7 @@ bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CShaderFactory::Initialize(const CString &RootDirectory)
@@ -88,7 +88,7 @@ void NFramework::CShaderFactory::Initialize(const CString &RootDirectory)
 }
 
 // ----------------------------------------------------------------
-// Name:		Finalize
+// Function:	Finalize
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CShaderFactory::Finalize()
@@ -103,7 +103,7 @@ void NFramework::CShaderFactory::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CShader* NFramework::CShaderFactory::Create(const SShaderDesc &Desc)
@@ -121,7 +121,7 @@ CShader* NFramework::CShaderFactory::Create(const SShaderDesc &Desc)
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileShaderDesc
+// Function:	CompileShaderDesc
 // Description: None
 // ----------------------------------------------------------------
 CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
@@ -156,7 +156,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddShaderDesc
+// Function:	AddShaderDesc
 // Description: None
 // ----------------------------------------------------------------
 SShaderDesc* NFramework::CShaderFactory::AddShaderDesc(const SShaderDesc *pDesc)
@@ -166,7 +166,7 @@ SShaderDesc* NFramework::CShaderFactory::AddShaderDesc(const SShaderDesc *pDesc)
 }
 
 // ----------------------------------------------------------------
-// Name:		FindMatchingShaderDesc
+// Function:	FindMatchingShaderDesc
 // Description: None
 // ----------------------------------------------------------------
 SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const SShaderDesc *pDesc)
@@ -181,7 +181,7 @@ SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const SShaderDes
 }
 
 // ----------------------------------------------------------------
-// Name:		FindMatchingShaderDesc
+// Function:	FindMatchingShaderDesc
 // Description: None
 // ----------------------------------------------------------------
 SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const CString &Filename)
@@ -196,7 +196,7 @@ SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const CString &F
 }
 
 // ----------------------------------------------------------------
-// Name:		RecompileAll
+// Function:	RecompileAll
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CShaderFactory::RecompileAll()
@@ -208,7 +208,7 @@ void NFramework::CShaderFactory::RecompileAll()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddGlobalDefine
+// Function:	AddGlobalDefine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CShaderFactory::AddGlobalDefine(const CString &Define)
@@ -217,7 +217,7 @@ void NFramework::CShaderFactory::AddGlobalDefine(const CString &Define)
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileShader
+// Function:	CompileShader
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArray<int> &VertexShaderDeps, const TPodArray<int> &FragmentShaderDeps)
@@ -366,7 +366,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileShader
+// Function:	CompileShader
 // Description: None
 // ----------------------------------------------------------------
 bool CShaderFactory::CompileShader(int hShader)
@@ -396,7 +396,7 @@ bool CShaderFactory::CompileShader(int hShader)
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadFile
+// Function:	ReadFile
 // Description: None
 // ----------------------------------------------------------------
 void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexShader, CString &rFragmentShader, ESection InitialSection)

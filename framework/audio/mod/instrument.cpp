@@ -12,7 +12,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CSample::CSample()
@@ -23,7 +23,7 @@ CModule::CSample::CSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CSample::~CSample()
@@ -32,7 +32,7 @@ CModule::CSample::~CSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Function:	Prepare
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CSample::Prepare()
@@ -69,7 +69,7 @@ void CModule::CSample::Prepare()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateData
+// Function:	AllocateData
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::CSample::AllocateData()
@@ -90,7 +90,7 @@ bool CModule::CSample::AllocateData()
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CInstrument::CInstrument()
@@ -115,7 +115,7 @@ CModule::CInstrument::CInstrument()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CModule::CInstrument::~CInstrument()
@@ -126,7 +126,7 @@ CModule::CInstrument::~CInstrument()
 }
 
 // ----------------------------------------------------------------
-// Name:		Prepare
+// Function:	Prepare
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CInstrument::Prepare()
@@ -141,7 +141,7 @@ void CModule::CInstrument::Prepare()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateSamples
+// Function:	AllocateSamples
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CInstrument::AllocateSamples(int n)
@@ -154,7 +154,7 @@ void CModule::CInstrument::AllocateSamples(int n)
 }
 
 // ----------------------------------------------------------------
-// Name:		DestroySamples
+// Function:	DestroySamples
 // Description: None
 // ----------------------------------------------------------------
 void CModule::CInstrument::DestroySamples()

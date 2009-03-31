@@ -10,7 +10,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		mat4
+// Function:	mat4
 // Description: None
 // ----------------------------------------------------------------
 mat4::mat4()
@@ -18,7 +18,7 @@ mat4::mat4()
 }
 
 // ----------------------------------------------------------------
-// Name:		mat4
+// Function:	mat4
 // Description: None
 // ----------------------------------------------------------------
 mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
@@ -28,7 +28,7 @@ mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 
 
 // ----------------------------------------------------------------
-// Name:		mat4
+// Function:	mat4
 // Description: None
 // ----------------------------------------------------------------
 mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
@@ -39,7 +39,7 @@ mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 }
 
 // ----------------------------------------------------------------
-// Name:		mat4
+// Function:	mat4
 // Description: None
 // ----------------------------------------------------------------
 mat4::mat4(const fp32 *pMatrix)
@@ -52,7 +52,7 @@ mat4::mat4(const fp32 *pMatrix)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *
+// Function:	operator *
 // Description: None
 // ----------------------------------------------------------------
 vec3 mat4::operator * (const vec3 &v) const
@@ -63,7 +63,7 @@ vec3 mat4::operator * (const vec3 &v) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *
+// Function:	operator *
 // Description: None
 // ----------------------------------------------------------------
 vec4 mat4::operator * (const vec4 &v) const
@@ -75,7 +75,7 @@ vec4 mat4::operator * (const vec4 &v) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *
+// Function:	operator *
 // Description: None
 // ----------------------------------------------------------------
 vec3 operator * (const vec3 &v, const mat4 &m)
@@ -86,7 +86,7 @@ vec3 operator * (const vec3 &v, const mat4 &m)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *
+// Function:	operator *
 // Description: None
 // ----------------------------------------------------------------
 vec4 operator * (const vec4 &v, const mat4 &m)
@@ -98,7 +98,7 @@ vec4 operator * (const vec4 &v, const mat4 &m)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *
+// Function:	operator *
 // Description: None
 // ----------------------------------------------------------------
 mat4 mat4::operator * (const mat4 &m) const
@@ -118,7 +118,7 @@ mat4 mat4::operator * (const mat4 &m) const
 }
 
 // ----------------------------------------------------------------
-// Name:		operator *=
+// Function:	operator *=
 // Description: None
 // ----------------------------------------------------------------
 void mat4::operator *= (const mat4 &m)
@@ -127,7 +127,7 @@ void mat4::operator *= (const mat4 &m)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator []
+// Function:	operator []
 // Description: None
 // ----------------------------------------------------------------
 fp32* mat4::operator [] (int i)
@@ -136,7 +136,7 @@ fp32* mat4::operator [] (int i)
 }
 
 // ----------------------------------------------------------------
-// Name:		operator []
+// Function:	operator []
 // Description: None
 // ----------------------------------------------------------------
 const fp32* mat4::operator [] (int i) const
@@ -145,7 +145,7 @@ const fp32* mat4::operator [] (int i) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Multiply3x3
+// Function:	Multiply3x3
 // Description: None
 // ----------------------------------------------------------------
 vec3 mat4::Multiply3x3(const vec3 &v) const
@@ -157,7 +157,7 @@ vec3 mat4::Multiply3x3(const vec3 &v) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Multiply3x3Transpose
+// Function:	Multiply3x3Transpose
 // Description: None
 // ----------------------------------------------------------------
 vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
@@ -168,7 +168,7 @@ vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadZero
+// Function:	LoadZero
 // Description: None
 // ----------------------------------------------------------------
 const mat4& mat4::LoadZero()
@@ -178,7 +178,7 @@ const mat4& mat4::LoadZero()
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadIdentity
+// Function:	LoadIdentity
 // Description: None
 // ----------------------------------------------------------------
 const mat4& mat4::LoadIdentity()
@@ -193,7 +193,7 @@ const mat4& mat4::LoadIdentity()
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadEulerRotation
+// Function:	LoadEulerRotation
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
@@ -204,7 +204,7 @@ void mat4::LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadTranslate
+// Function:	LoadTranslate
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadTranslation(fp32 x, fp32 y, fp32 z)
@@ -214,7 +214,7 @@ void mat4::LoadTranslation(fp32 x, fp32 y, fp32 z)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadTranslate
+// Function:	LoadTranslate
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadTranslation(const vec3 &v)
@@ -224,7 +224,7 @@ void mat4::LoadTranslation(const vec3 &v)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadScale
+// Function:	LoadScale
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
@@ -237,7 +237,7 @@ void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadRotateX
+// Function:	LoadRotateX
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadRotateX(fp32 Angle)
@@ -252,7 +252,7 @@ void mat4::LoadRotateX(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadRotateY
+// Function:	LoadRotateY
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadRotateY(fp32 Angle)
@@ -267,7 +267,7 @@ void mat4::LoadRotateY(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadRotateZ
+// Function:	LoadRotateZ
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadRotateZ(fp32 Angle)
@@ -282,7 +282,7 @@ void mat4::LoadRotateZ(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		Translate
+// Function:	Translate
 // Description: None
 // ----------------------------------------------------------------
 void mat4::Translate(fp32 x, fp32 y, fp32 z)
@@ -294,7 +294,7 @@ void mat4::Translate(fp32 x, fp32 y, fp32 z)
 }
 
 // ----------------------------------------------------------------
-// Name:		Translate
+// Function:	Translate
 // Description: None
 // ----------------------------------------------------------------
 void mat4::Translate(const vec3 &v)
@@ -306,7 +306,7 @@ void mat4::Translate(const vec3 &v)
 }
 
 // ----------------------------------------------------------------
-// Name:		Scale
+// Function:	Scale
 // Description: None
 // ----------------------------------------------------------------
 void mat4::Scale(fp32 x, fp32 y, fp32 z)
@@ -318,7 +318,7 @@ void mat4::Scale(fp32 x, fp32 y, fp32 z)
 }
 
 // ----------------------------------------------------------------
-// Name:		RotateX
+// Function:	RotateX
 // Description: None
 // ----------------------------------------------------------------
 void mat4::RotateX(fp32 Angle)
@@ -330,7 +330,7 @@ void mat4::RotateX(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		RotateY
+// Function:	RotateY
 // Description: None
 // ----------------------------------------------------------------
 void mat4::RotateY(fp32 Angle)
@@ -342,7 +342,7 @@ void mat4::RotateY(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		RotateZ
+// Function:	RotateZ
 // Description: None
 // ----------------------------------------------------------------
 void mat4::RotateZ(fp32 Angle)
@@ -354,7 +354,7 @@ void mat4::RotateZ(fp32 Angle)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTranspose
+// Function:	GetTranspose
 // Description: None
 // ----------------------------------------------------------------
 mat4 mat4::GetTranspose() const
@@ -369,7 +369,7 @@ mat4 mat4::GetTranspose() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetOrthogonalInverse
+// Function:	GetOrthogonalInverse
 // Description: None
 // ----------------------------------------------------------------
 mat4 mat4::GetOrthogonalInverse() const
@@ -388,7 +388,7 @@ mat4 mat4::GetOrthogonalInverse() const
 }
 
 // ----------------------------------------------------------------
-// Name:		LookAt
+// Function:	LookAt
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LookAt(const vec3 &View, const vec3 &Up)
@@ -404,7 +404,7 @@ void mat4::LookAt(const vec3 &View, const vec3 &Up)
 }
 
 // ----------------------------------------------------------------
-// Name:		LookAt
+// Function:	LookAt
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
@@ -414,7 +414,7 @@ void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadOrthoProjection
+// Function:	LoadOrthoProjection
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
@@ -435,7 +435,7 @@ void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadPerspectiveProjection
+// Function:	LoadPerspectiveProjection
 // Description: None
 // ----------------------------------------------------------------
 void mat4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)

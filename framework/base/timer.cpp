@@ -10,7 +10,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CTimer::CTimer()
@@ -19,7 +19,7 @@ CTimer::CTimer()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CTimer::~CTimer()
@@ -27,7 +27,7 @@ CTimer::~CTimer()
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CTimer::Reset()
@@ -36,7 +36,7 @@ void CTimer::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetElapsedTime
+// Function:	GetElapsedTime
 // Description: None
 // ----------------------------------------------------------------
 fp32 CTimer::GetElapsedTime()
@@ -47,7 +47,7 @@ fp32 CTimer::GetElapsedTime()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
@@ -55,7 +55,7 @@ CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CScopeTimer::~CScopeTimer()

@@ -27,7 +27,7 @@ namespace NFramework
 	bool	LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1);
 
 	// ----------------------------------------------------------------
-	// Name:		GetAngle
+	// Function:	GetAngle
 	// Description: Return the angle between two 2-dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -37,7 +37,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetAngle
+	// Function:	GetAngle
 	// Description: Return the angle between two 3-dimensional vectors
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -47,7 +47,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Sign
+	// Function:	Sign
 	// Description: Return the sign of a scalar
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -57,7 +57,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DegToRad
+	// Function:	DegToRad
 	// Description: None
 	// ----------------------------------------------------------------
 	inline fp32 DegToRad(fp32 Deg)
@@ -66,7 +66,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RadToDeg
+	// Function:	RadToDeg
 	// Description: None
 	// ----------------------------------------------------------------
 	inline fp32 RadToDeg(fp32 Rad)
@@ -75,7 +75,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Lerp
+	// Function:	Lerp
 	// Description: Linear Interpolation
 	// ----------------------------------------------------------------
 	template <typename T>

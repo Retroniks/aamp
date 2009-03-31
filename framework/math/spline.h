@@ -76,7 +76,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		AddControlPoint
+	// Function:	AddControlPoint
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>
@@ -86,7 +86,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		AddControlPoint
+	// Function:	AddControlPoint
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>
@@ -96,7 +96,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		EvaluateArc
+	// Function:	EvaluateArc
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>
@@ -112,7 +112,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Evaluate
+	// Function:	Evaluate
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TSPLINE, typename T>

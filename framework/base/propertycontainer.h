@@ -154,6 +154,7 @@ namespace NFramework
 
 		int							GetNumVariants()					const	{ return m_Variants.GetSize(); }
 		int							GetNumContainers()					const	{ return m_Containers.GetSize(); }
+		bool						IsEmpty()							const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
 
 		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
 		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue) const;
@@ -172,7 +173,7 @@ namespace NFramework
 
 	// Function definitions
 	// ----------------------------------------------------------------
-	// Name:		TPropertyContainer
+	// Function:	TPropertyContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -181,7 +182,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		TPropertyContainer
+	// Function:	TPropertyContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -191,7 +192,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		~TPropertyContainer
+	// Function:	~TPropertyContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -201,7 +202,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Clear
+	// Function:	Clear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -212,7 +213,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		SetVariant
+	// Function:	SetVariant
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -230,7 +231,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		SetContainer
+	// Function:	SetContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -248,7 +249,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RemoveVariant
+	// Function:	RemoveVariant
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -261,7 +262,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RemoveContainer
+	// Function:	RemoveContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -274,7 +275,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsVariantKeyUsed
+	// Function:	IsVariantKeyUsed
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -285,7 +286,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsContainerKeyUsed
+	// Function:	IsContainerKeyUsed
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -296,7 +297,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetVariant
+	// Function:	GetVariant
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -312,7 +313,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetVariant
+	// Function:	GetVariant
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -328,7 +329,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetContainer
+	// Function:	GetContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -344,7 +345,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetContainer
+	// Function:	GetContainer
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -359,7 +360,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		operator =
+	// Function:	operator =
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -389,7 +390,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		SetValue
+	// Function:	SetValue
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -402,7 +403,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetValue
+	// Function:	GetValue
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -416,7 +417,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetValueAsString
+	// Function:	GetValueAsString
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>
@@ -429,7 +430,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Join
+	// Function:	Join
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename TKey>

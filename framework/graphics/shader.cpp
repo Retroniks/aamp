@@ -10,7 +10,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CShader
+// Function:	CShader
 // Description: None
 // ----------------------------------------------------------------
 CShader::CShader()
@@ -21,7 +21,7 @@ CShader::CShader()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CShader
+// Function:	~CShader
 // Description: None
 // ----------------------------------------------------------------
 CShader::~CShader()

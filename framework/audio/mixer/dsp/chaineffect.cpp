@@ -10,7 +10,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		IsDone
+// Function:	IsDone
 // Description: None
 // ----------------------------------------------------------------
 bool CChainEffect::IsDone(int Position, int Length)
@@ -23,7 +23,7 @@ bool CChainEffect::IsDone(int Position, int Length)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CChainEffect::Reset()
@@ -33,7 +33,7 @@ void CChainEffect::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddEffect
+// Function:	AddEffect
 // Description: None
 // ----------------------------------------------------------------
 void CChainEffect::AddEffect(CMixerDSP *pEffect)
@@ -42,7 +42,7 @@ void CChainEffect::AddEffect(CMixerDSP *pEffect)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CChainEffect::Process(int32 Input, int32 &rOutput)
@@ -56,7 +56,7 @@ void CChainEffect::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CChainEffect::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

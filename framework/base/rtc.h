@@ -14,7 +14,10 @@ namespace NFramework
 {
 	class CString;
 
-	// Run-time class
+	// ----------------------------------------------------------------
+	// Class:		CRuntimeClass
+	// Description: Run-time class
+	// ----------------------------------------------------------------
 	class CRuntimeClass
 	{
 	public:
@@ -35,7 +38,10 @@ namespace NFramework
 		}
 	};
 
-	// Run-time class factory
+	// ----------------------------------------------------------------
+	// Class:		CRuntimeClassFactory
+	// Description: Run-time class factory
+	// ----------------------------------------------------------------
 	class CRuntimeClassFactory
 	{
 		enum 

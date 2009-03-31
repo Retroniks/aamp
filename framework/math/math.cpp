@@ -13,7 +13,7 @@ const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ----------------------------------------------------------------
-// Name:		ComputeFaceNormal
+// Function:	ComputeFaceNormal
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
@@ -31,7 +31,7 @@ vec3 NFramework::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v
 }
 
 // ----------------------------------------------------------------
-// Name:		ComputeBarycentricCoordinates
+// Function:	ComputeBarycentricCoordinates
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2, fp32 eps)
@@ -57,7 +57,7 @@ bool NFramework::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, c
 }
 
 // ----------------------------------------------------------------
-// Name:		ComputeSphericalCoordinate
+// Function:	ComputeSphericalCoordinate
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
@@ -69,7 +69,7 @@ vec3 NFramework::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 
 /*
 // ----------------------------------------------------------------
-// Name:		RandomSphereCoords
+// Function:	RandomSphereCoords
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::RandomSphereCoords(fp32 Radius)
@@ -84,7 +84,7 @@ vec3 NFramework::RandomSphereCoords(fp32 Radius)
 */
 
 // ----------------------------------------------------------------
-// Name:		ClosestPointOnLine
+// Function:	ClosestPointOnLine
 // Description: None
 // ----------------------------------------------------------------
 vec2 NFramework::ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint)
@@ -108,7 +108,7 @@ vec2 NFramework::ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoin
 }
 
 // ----------------------------------------------------------------
-// Name:		ClosestPointOnLine
+// Function:	ClosestPointOnLine
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, const vec3 &LineEndPoint)
@@ -132,7 +132,7 @@ vec3 NFramework::ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoin
 }
 
 // ----------------------------------------------------------------
-// Name:		ClosestPointOnPlane
+// Function:	ClosestPointOnPlane
 // Description: None
 // ----------------------------------------------------------------
 vec3 NFramework::ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal)
@@ -143,7 +143,7 @@ vec3 NFramework::ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin,
 }
 /*
 // ----------------------------------------------------------------
-// Name:		PointOnLine
+// Function:	PointOnLine
 // Description: Check if a point lies on a line
 // ----------------------------------------------------------------
 bool NFramework::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint)
@@ -170,7 +170,7 @@ bool NFramework::PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, co
 */
 
 // ----------------------------------------------------------------
-// Name:		IsPointInsideTriangle
+// Function:	IsPointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool NFramework::IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon)
@@ -202,7 +202,7 @@ bool NFramework::IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2
 }
 
 // ----------------------------------------------------------------
-// Name:		PointInsideTriangle
+// Function:	PointInsideTriangle
 // Description: Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool NFramework::IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon)
@@ -231,7 +231,7 @@ bool NFramework::IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3
 }
 
 // ----------------------------------------------------------------
-// Name:		LineSegmentIntersectionTest
+// Function:	LineSegmentIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1)
@@ -262,7 +262,7 @@ bool NFramework::LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, con
 
 #ifdef FOOBAR
 // ----------------------------------------------------------------
-// Name:		PointInsidePolygon
+// Function:	PointInsidePolygon
 // Description: Check if a point lies inside a polygon
 // ----------------------------------------------------------------
 bool NFramework::PointInsidePolygon(const vec3 &_Point, int32 _NumVertices, const vec3 _aVertices[], const vec3 &_Normal)
@@ -289,7 +289,7 @@ bool NFramework::PointInsidePolygon(const vec3 &_Point, int32 _NumVertices, cons
 }
 
 // ----------------------------------------------------------------
-// Name:		PointBoxIntersectionTest
+// Function:	PointBoxIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::PointBoxIntersectionTest(const vec3 &_Point, const vec3 &_BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
@@ -303,7 +303,7 @@ bool NFramework::PointBoxIntersectionTest(const vec3 &_Point, const vec3 &_BoxCe
 }
 
 // ----------------------------------------------------------------
-// Name:		LinePlaneIntersectionTest
+// Function:	LinePlaneIntersectionTest
 // Description: Check if a line intersects a plane
 // ----------------------------------------------------------------
 bool NFramework::LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal, vec3 &_rIntersectionPoint)
@@ -323,7 +323,7 @@ bool NFramework::LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const ve
 }
 
 // ----------------------------------------------------------------
-// Name:		LinePlaneIntersectionTest
+// Function:	LinePlaneIntersectionTest
 // Description: Check if a line intersects a plane
 // ----------------------------------------------------------------
 bool NFramework::LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal, vec3 &_rIntersectionPoint, fp32 &_rWeight)
@@ -356,7 +356,7 @@ bool NFramework::LinePlaneIntersectionTest(const vec3 &_LineStartPoint, const ve
 }
 
 // ----------------------------------------------------------------
-// Name:		LineTriIntersectionTest
+// Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle
 // ----------------------------------------------------------------
 bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2, const vec3 &_Normal)
@@ -379,7 +379,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 }
 
 // ----------------------------------------------------------------
-// Name:		LineTriIntersectionTest
+// Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle
 // ----------------------------------------------------------------
 bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_LightDirection, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2, const vec3 &_Normal)
@@ -402,7 +402,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 }
 
 // ----------------------------------------------------------------
-// Name:		LineTriIntersectionTest
+// Function:	LineTriIntersectionTest
 // Description: Check if a line intersects a triangle and
 //				returns the intersection point
 // ----------------------------------------------------------------
@@ -426,7 +426,7 @@ bool NFramework::LineTriIntersectionTest(const vec3 &_LineStartPoint, const vec3
 }
 
 // ----------------------------------------------------------------
-// Name:		LineCubeInsersectionTest
+// Function:	LineCubeInsersectionTest
 // Description: Check if a line intersects a cube
 // ----------------------------------------------------------------
 bool NFramework::LineCubeInsersectionTest(const vec3 &_LineStartPoint, const vec3 &_LineEndPoint, const vec3 &_CubeCenter, fp32 _CubeSize)
@@ -528,7 +528,7 @@ public bool Intersects(Ray ray,  fp32 maxT)
 */
 
 // ----------------------------------------------------------------
-// Name:		SphereTriEdgesIntersectionTest
+// Function:	SphereTriEdgesIntersectionTest
 // Description: Check if a sphere collides with triangle edge
 // ----------------------------------------------------------------
 bool NFramework::SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRadius, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2, vec3 &_IntersectionNormal, fp32 &_Distance)
@@ -597,7 +597,7 @@ bool NFramework::SphereTriEdgesIntersectionTest(const vec3 &_SphereCenter, fp32 
 }
 
 // ----------------------------------------------------------------
-// Name:		SphereTriIntersectionTest
+// Function:	SphereTriIntersectionTest
 // Description: Check if a sphere collides with a triangle
 // ----------------------------------------------------------------
 bool NFramework::SphereTriIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRadius, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2, const vec3 &_Normal, vec3 &_IntersectionNormal, fp32 &_Distance)
@@ -632,7 +632,7 @@ bool NFramework::SphereTriIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 }
 
 // ----------------------------------------------------------------
-// Name:		SphereBoxIntersectionTest
+// Function:	SphereBoxIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::SphereBoxIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRadius, const vec3 &_BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
@@ -701,7 +701,7 @@ bool NFramework::SphereBoxIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 }
 
 // ----------------------------------------------------------------
-// Name:		SphereCubeIntersectionTest
+// Function:	SphereCubeIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::SphereCubeIntersectionTest(const vec3 &_SphereCenter, fp32 _SphereRadius, const vec3 &_CubeCenter, fp32 _CubeSize)
@@ -710,7 +710,7 @@ bool NFramework::SphereCubeIntersectionTest(const vec3 &_SphereCenter, fp32 _Sph
 }
 
 // ----------------------------------------------------------------
-// Name:		SphereSphereIntersectionTest
+// Function:	SphereSphereIntersectionTest
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::SphereSphereIntersectionTest(const vec3 &_Sphere1Center, fp32 _Sphere1Radius, const vec3 &_Sphere2Center, fp32 _Sphere2Radius)
@@ -722,7 +722,7 @@ bool NFramework::SphereSphereIntersectionTest(const vec3 &_Sphere1Center, fp32 _
 }
 
 // ----------------------------------------------------------------
-// Name:		BoxFaceIntersectionTest
+// Function:	BoxFaceIntersectionTest
 // Description: Check if a box collides with a triangle
 // ----------------------------------------------------------------
 bool NFramework::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32 _BoxYSize, fp32 _BoxZSize, const vec3 &_Vertex0, const vec3 &_Vertex1, const vec3 &_Vertex2)

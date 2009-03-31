@@ -12,6 +12,10 @@
 
 namespace NFramework
 {
+	// ----------------------------------------------------------------
+	// Class:		TArray
+	// Description: General array, handles C++ objects correctly.
+	// ----------------------------------------------------------------
 	template <typename T>
 	class TArray
 	{
@@ -48,7 +52,7 @@ namespace NFramework
 		// Clear the array and deallocate memory
 		void ClearAndDeallocate();
 
-		// Find the specified elemeny using linear search
+		// Find the specified element using linear search
 		int Find(const T &v);
 		// Apply a functor to each element
 		void ApplyFunctor(TFunctor1<T&> &);
@@ -102,7 +106,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Function:	None
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -114,7 +118,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Function:	None
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -133,7 +137,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Function:	None
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -147,7 +151,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		None
+	// Function:	None
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -157,7 +161,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InsertAt
+	// Function:	InsertAt
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -180,7 +184,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		PushBack
+	// Function:	PushBack
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -191,7 +195,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Concat
+	// Function:	Concat
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -204,7 +208,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Concat
+	// Function:	Concat
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -214,7 +218,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RemoveAt
+	// Function:	RemoveAt
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -230,7 +234,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		RemoveAtSwap
+	// Function:	RemoveAtSwap
 	// Description: O(1) erase. Does not preserve order!
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -249,7 +253,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Remove
+	// Function:	Remove
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -266,7 +270,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		PopBack
+	// Function:	PopBack
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -278,7 +282,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Clear
+	// Function:	Clear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -289,7 +293,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ClearAndDeallocate
+	// Function:	ClearAndDeallocate
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -302,7 +306,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ApplyFunctor
+	// Function:	ApplyFunctor
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -313,7 +317,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		OptimizeCapacity
+	// Function:	OptimizeCapacity
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -326,7 +330,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		SetSize
+	// Function:	SetSize
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -341,7 +345,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Expand
+	// Function:	Expand
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -353,7 +357,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Shrink
+	// Function:	Shrink
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -365,7 +369,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Reserve
+	// Function:	Reserve
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -375,7 +379,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetFirst
+	// Function:	GetFirst
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -386,7 +390,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetFirst
+	// Function:	GetFirst
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -397,7 +401,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetLast
+	// Function:	GetLast
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -408,7 +412,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetLast
+	// Function:	GetLast
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -419,7 +423,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Find
+	// Function:	Find
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -433,7 +437,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		operator []
+	// Function:	operator []
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -444,7 +448,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		operator []
+	// Function:	operator []
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -455,7 +459,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		operator =
+	// Function:	operator =
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -471,7 +475,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		operator ==
+	// Function:	operator ==
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -490,7 +494,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InternalExpand
+	// Function:	InternalExpand
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -510,7 +514,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InternalShrink
+	// Function:	InternalShrink
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -525,7 +529,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InternalAllocate
+	// Function:	InternalAllocate
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -553,7 +557,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetNewCapacity
+	// Function:	GetNewCapacity
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -568,7 +572,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Construct
+	// Function:	Construct
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -584,7 +588,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Construct
+	// Function:	Construct
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -595,7 +599,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Destruct
+	// Function:	Destruct
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -605,7 +609,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Destruct
+	// Function:	Destruct
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>

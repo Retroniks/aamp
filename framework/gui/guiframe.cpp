@@ -16,7 +16,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CFrame);
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
@@ -41,7 +41,7 @@ CElementLook* CDefaultFrameLook::Create(const CSkin *pSkin)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
@@ -52,7 +52,7 @@ void CDefaultFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Create
+// Function:	Create
 // Description: None
 // ----------------------------------------------------------------
 CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
@@ -77,7 +77,7 @@ CElementLook* CFoldFrameLook::Create(const CSkin *pSkin)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CFoldFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
@@ -88,7 +88,7 @@ void CFoldFrameLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::Initialize()
@@ -101,7 +101,7 @@ void CFrame::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::SetProperties(const CPropertyContainer &p)
@@ -174,7 +174,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddTab
+// Function:	AddTab
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::AddTab(const CString &Text)
@@ -217,7 +217,7 @@ void CFrame::AddTab(const CString &Text)
 }
 
 // ----------------------------------------------------------------
-// Name:		AddElement
+// Function:	AddElement
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::AddElement(const CElementSPtr &Element, int iTab)
@@ -229,7 +229,7 @@ void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetActiveTab
+// Function:	SetActiveTab
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::SetActiveTab(int TabIndex)
@@ -248,7 +248,7 @@ void CFrame::SetActiveTab(int TabIndex)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnClickTabButton
+// Function:	OnClickTabButton
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::OnClickTabButton(CButtonEvent Event)
@@ -279,7 +279,7 @@ void CFrame::OnClickTabButton(CButtonEvent Event)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetInnerSize
+// Function:	GetInnerSize
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CFrame::GetInnerSize() const
@@ -291,7 +291,7 @@ ivec2 CFrame::GetInnerSize() const
 }
 
 // ----------------------------------------------------------------
-// Name:		CreateLook
+// Function:	CreateLook
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::CreateLook()
@@ -303,7 +303,7 @@ void CFrame::CreateLook()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CFrame::SetSize(const ivec2 &Size)

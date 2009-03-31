@@ -15,7 +15,7 @@ using namespace NFramework;
 using namespace NGui;
 
 // ----------------------------------------------------------------
-// Name:		CImage
+// Function:	CImage
 // Description: None
 // ----------------------------------------------------------------
 CSkin::CImage::CImage() : m_bValid(false)
@@ -23,7 +23,7 @@ CSkin::CImage::CImage() : m_bValid(false)
 }
 
 // ----------------------------------------------------------------
-// Name:		CImage
+// Function:	CImage
 // Description: None
 // ----------------------------------------------------------------
 CSkin::CImage::CImage(const ivec4 &Rect) : m_bValid(true)
@@ -35,7 +35,7 @@ CSkin::CImage::CImage(const ivec4 &Rect) : m_bValid(true)
 }
 
 // ----------------------------------------------------------------
-// Name:		CImage
+// Function:	CImage
 // Description: None
 // ----------------------------------------------------------------
 CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_bValid(true)
@@ -48,7 +48,7 @@ CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_bValid(tru
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, int x, int y) const
@@ -57,7 +57,7 @@ void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, int x, int y) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position) const
@@ -72,7 +72,7 @@ void CSkin::CImage::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position) 
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawTiledH
+// Function:	DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, int x, int y, int w) const
@@ -81,7 +81,7 @@ void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, int x, int y, int
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawTiledH
+// Function:	DrawTiledH
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int w) const
@@ -118,7 +118,7 @@ void CSkin::CImage::DrawTiledH(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawTiledV
+// Function:	DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, int x, int y, int h) const
@@ -127,7 +127,7 @@ void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, int x, int y, int
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawTiledV
+// Function:	DrawTiledV
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int h) const
@@ -164,7 +164,7 @@ void CSkin::CImage::DrawTiledV(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawTiled
+// Function:	DrawTiled
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::CImage::DrawTiled(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size) const
@@ -236,7 +236,7 @@ void CSkin::CImage::DrawTiled(CRenderAdapter *pRenderAdapter, const ivec2 &Posit
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CSkin::CSkin()
@@ -245,7 +245,7 @@ CSkin::CSkin()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CSkin::~CSkin()
@@ -253,7 +253,7 @@ CSkin::~CSkin()
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Function:	Load
 // Description: None
 // ----------------------------------------------------------------
 bool CSkin::Load(CInputStream &Stream)
@@ -350,7 +350,7 @@ bool CSkin::Load(CInputStream &Stream)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFont
+// Function:	GetFont
 // Description: None
 // ----------------------------------------------------------------
 const CBitmapFont& CSkin::GetFont(EFont Font) const
@@ -359,7 +359,7 @@ const CBitmapFont& CSkin::GetFont(EFont Font) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetBlackTexture
+// Function:	GetBlackTexture
 // Description: None
 // ----------------------------------------------------------------
 const CTextureSPtr& CSkin::GetBlackTexture() const
@@ -368,7 +368,7 @@ const CTextureSPtr& CSkin::GetBlackTexture() const
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw16x16Icon
+// Function:	Draw16x16Icon
 // Description: None
 // ----------------------------------------------------------------
 void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
@@ -383,7 +383,7 @@ void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw32x32Icon
+// Function:	Draw32x32Icon
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CSkin::Draw32x32Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const

@@ -8,7 +8,7 @@
 #include "stream.h"
 
 // ----------------------------------------------------------------
-// Name:		CBufferedInputStream
+// Function:	CBufferedInputStream
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CBufferedInputStream::CBufferedInputStream(CInputStream &rStream, int BufferSize /*= 1024*/) :
@@ -19,7 +19,7 @@ NFramework::CBufferedInputStream::CBufferedInputStream(CInputStream &rStream, in
 }
 
 // ----------------------------------------------------------------
-// Name:		~CBufferedInputStream
+// Function:	~CBufferedInputStream
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CBufferedInputStream::~CBufferedInputStream()
@@ -28,7 +28,7 @@ NFramework::CBufferedInputStream::~CBufferedInputStream()
 }
 
 // ----------------------------------------------------------------
-// Name:		Read
+// Function:	Read
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CBufferedInputStream::Read(void *pDest, int NumBytes)
@@ -68,7 +68,7 @@ int NFramework::CBufferedInputStream::Read(void *pDest, int NumBytes)
 }
 
 // ----------------------------------------------------------------
-// Name:		Seek
+// Function:	Seek
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CBufferedInputStream::Seek(ESeekOrigin Origin, int Offset)
@@ -83,7 +83,7 @@ void NFramework::CBufferedInputStream::Seek(ESeekOrigin Origin, int Offset)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsReady
+// Function:	IsReady
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CBufferedInputStream::IsReady() const
@@ -92,7 +92,7 @@ bool NFramework::CBufferedInputStream::IsReady() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsEOF
+// Function:	IsEOF
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CBufferedInputStream::IsEOF() const
@@ -101,7 +101,7 @@ bool NFramework::CBufferedInputStream::IsEOF() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHash
+// Function:	GetHash
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CBufferedInputStream::GetHash() const
@@ -110,7 +110,7 @@ int NFramework::CBufferedInputStream::GetHash() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetSize
+// Function:	GetSize
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CBufferedInputStream::GetSize() const
@@ -119,7 +119,7 @@ int NFramework::CBufferedInputStream::GetSize() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPosition
+// Function:	GetPosition
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CBufferedInputStream::GetPosition() const
@@ -128,7 +128,7 @@ int NFramework::CBufferedInputStream::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFormat
+// Function:	GetFormat
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CBufferedInputStream::GetFormat() const
@@ -137,7 +137,7 @@ NFramework::CStaticString NFramework::CBufferedInputStream::GetFormat() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetDebugName
+// Function:	GetDebugName
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CBufferedInputStream::GetDebugName() const

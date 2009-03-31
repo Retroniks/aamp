@@ -14,7 +14,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CCheckBox);
 
 // ----------------------------------------------------------------
-// Name:		CCheckBox
+// Function:	CCheckBox
 // Description: None
 // ----------------------------------------------------------------
 CCheckBox::CCheckBox()
@@ -23,7 +23,7 @@ CCheckBox::CCheckBox()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CCheckBox::Initialize()
@@ -43,7 +43,7 @@ void CCheckBox::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CCheckBox::SetProperties(const CPropertyContainer &p)
@@ -54,7 +54,7 @@ void CCheckBox::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CCheckBox::Draw()
@@ -72,7 +72,7 @@ void CCheckBox::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CCheckBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)

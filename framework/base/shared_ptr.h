@@ -31,7 +31,7 @@ namespace NFramework
 
 	public:
 		// ----------------------------------------------------------------
-		// Name:		TSharedPtr
+		// Function:	TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		TSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
@@ -39,7 +39,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TSharedPtr
+		// Function:	TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CRefCount)
@@ -48,7 +48,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TSharedPtr
+		// Function:	TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
@@ -59,7 +59,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TSharedPtr
+		// Function:	TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
@@ -70,7 +70,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TSharedPtr
+		// Function:	TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
@@ -83,7 +83,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		~TSharedPtr
+		// Function:	~TSharedPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		~TSharedPtr()
@@ -92,7 +92,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Reset
+		// Function:	Reset
 		// Description: None
 		// ----------------------------------------------------------------
 		void Reset(T *pPtr = 0x0)
@@ -120,7 +120,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		operator =
+		// Function:	operator =
 		// Description: None
 		// ----------------------------------------------------------------
 		TSharedPtr<T>& operator = (const TSharedPtr<T> &p)
@@ -140,7 +140,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetUseCount
+		// Function:	GetUseCount
 		// Description: None
 		// ----------------------------------------------------------------
 		int GetUseCount() const
@@ -150,7 +150,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		StaticCast
+		// Function:	StaticCast
 		// Description: None
 		// ----------------------------------------------------------------
 		template <typename T2>
@@ -186,7 +186,7 @@ namespace NFramework
 
 	public:
 		// ----------------------------------------------------------------
-		// Name:		TWeakPtr
+		// Function:	TWeakPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		TWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
@@ -194,7 +194,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TWeakPtr
+		// Function:	TWeakPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
@@ -209,7 +209,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		TWeakPtr
+		// Function:	TWeakPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
@@ -224,7 +224,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		~TWeakPtr
+		// Function:	~TWeakPtr
 		// Description: None
 		// ----------------------------------------------------------------
 		~TWeakPtr()
@@ -233,7 +233,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Reset
+		// Function:	Reset
 		// Description: None
 		// ----------------------------------------------------------------
 		void Reset()
@@ -251,7 +251,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Lock
+		// Function:	Lock
 		// Description: None
 		// ----------------------------------------------------------------
 		TSharedPtr<T> Lock() const
@@ -263,7 +263,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Expired
+		// Function:	Expired
 		// Description: None
 		// ----------------------------------------------------------------
 		bool Expired() const
@@ -275,7 +275,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		StaticCast
+		// Function:	StaticCast
 		// Description: None
 		// ----------------------------------------------------------------
 		template <typename T2>
@@ -285,7 +285,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		operator =
+		// Function:	operator =
 		// Description: None
 		// ----------------------------------------------------------------
 		TWeakPtr<T>& operator = (const TWeakPtr<T> &w)

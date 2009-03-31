@@ -17,7 +17,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CListView);
 
 // ----------------------------------------------------------------
-// Name:		AcquireSelection
+// Function:	AcquireSelection
 // Description: None
 // ----------------------------------------------------------------
 bool CListViewItem::AcquireSelection()
@@ -27,7 +27,7 @@ bool CListViewItem::AcquireSelection()
 }
 
 // ----------------------------------------------------------------
-// Name:		ReleaseSelection
+// Function:	ReleaseSelection
 // Description: None
 // ----------------------------------------------------------------
 void CListViewItem::ReleaseSelection()
@@ -36,7 +36,7 @@ void CListViewItem::ReleaseSelection()
 }
 
 // ----------------------------------------------------------------
-// Name:		ConfirmSelection
+// Function:	ConfirmSelection
 // Description: None
 // ----------------------------------------------------------------
 void CListViewItem::ConfirmSelection()
@@ -53,7 +53,7 @@ void CListViewItem::ConfirmSelection()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
@@ -76,7 +76,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -86,7 +86,7 @@ bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CListViewItem::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -99,7 +99,7 @@ bool CListViewItem::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnGotFocus
+// Function:	OnGotFocus
 // Description: None
 // ----------------------------------------------------------------
 void CListViewItem::OnGotFocus()
@@ -108,7 +108,7 @@ void CListViewItem::OnGotFocus()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnLostFocus
+// Function:	OnLostFocus
 // Description: None
 // ----------------------------------------------------------------
 void CListViewItem::OnLostFocus()
@@ -119,7 +119,7 @@ void CListViewItem::OnLostFocus()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CListViewStringItem::Draw()
@@ -147,7 +147,7 @@ void CListViewStringItem::Draw()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CListView::CListView()
@@ -158,7 +158,7 @@ CListView::CListView()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CListView::~CListView()
@@ -166,7 +166,7 @@ CListView::~CListView()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CListView::Initialize()
@@ -190,7 +190,7 @@ void CListView::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CListView::SetProperties(const CPropertyContainer &p)
@@ -208,7 +208,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CListView::Draw()
@@ -223,7 +223,7 @@ void CListView::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		DrawHierarchy
+// Function:	DrawHierarchy
 // Description: None
 // ----------------------------------------------------------------
 void CListView::DrawHierarchy(ivec2 AbsolutePosition)
@@ -262,7 +262,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CListView::Clear()
@@ -274,7 +274,7 @@ void CListView::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddItem
+// Function:	AddItem
 // Description: None
 // ----------------------------------------------------------------
 void CListView::AddItem(const CListViewItemSPtr &Item)
@@ -291,7 +291,7 @@ void CListView::AddItem(const CListViewItemSPtr &Item)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveItem
+// Function:	RemoveItem
 // Description: None
 // ----------------------------------------------------------------
 void CListView::RemoveItem(const CListViewItemSPtr &Item)
@@ -306,7 +306,7 @@ void CListView::RemoveItem(const CListViewItemSPtr &Item)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveItem
+// Function:	RemoveItem
 // Description: None
 // ----------------------------------------------------------------
 void CListView::RemoveItem(int Index)
@@ -321,7 +321,7 @@ void CListView::RemoveItem(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CListView::SetSize(const ivec2 &Size)
@@ -331,7 +331,7 @@ void CListView::SetSize(const ivec2 &Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetTileSize
+// Function:	SetTileSize
 // Description: None
 // ----------------------------------------------------------------
 void CListView::SetTileSize(const ivec2 &TileSize)
@@ -342,7 +342,7 @@ void CListView::SetTileSize(const ivec2 &TileSize)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -354,7 +354,7 @@ bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -366,7 +366,7 @@ bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseWheel
+// Function:	OnMouseWheel
 // Description: None
 // ----------------------------------------------------------------
 bool CListView::OnMouseWheel(const ivec2 &, int Delta)
@@ -376,7 +376,7 @@ bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void CListView::OnMouseLeave(const NInputKit::CMouseController &)
@@ -385,7 +385,7 @@ void CListView::OnMouseLeave(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnChanged
+// Function:	OnChanged
 // Description: None
 // ----------------------------------------------------------------
 void CListView::OnChanged()
@@ -451,7 +451,7 @@ void CListView::OnChanged()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetItemPosition
+// Function:	GetItemPosition
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CListView::GetItemPosition(int Index)
@@ -469,7 +469,7 @@ ivec2 CListView::GetItemPosition(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnSelect
+// Function:	OnSelect
 // Description: None
 // ----------------------------------------------------------------
 void CListView::OnSelect(const CListViewItemSPtr &Item)
@@ -479,7 +479,7 @@ void CListView::OnSelect(const CListViewItemSPtr &Item)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetScrollBar
+// Function:	GetScrollBar
 // Description: None
 // ----------------------------------------------------------------
 TSharedPtr<CScrollBar> CListView::GetScrollBar()

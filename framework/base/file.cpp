@@ -16,7 +16,7 @@
 namespace
 {
 	// ----------------------------------------------------------------
-	// Name:		GetFormatFromFilename
+	// Function:	GetFormatFromFilename
 	// Description: None
 	// ----------------------------------------------------------------
 	void GetFormatFromFilename(const char *pFilename, char *pFormat, int MaxLength)
@@ -46,7 +46,7 @@ namespace
 }
 
 // ----------------------------------------------------------------
-// Name:		CFileReader
+// Function:	CFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
@@ -55,7 +55,7 @@ NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
 }
 
 // ----------------------------------------------------------------
-// Name:		CFileReader
+// Function:	CFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileReader::CFileReader(const char *pFilename) : m_Size(0), m_Hash(0), m_pHandle(0x0)
@@ -66,7 +66,7 @@ NFramework::CFileReader::CFileReader(const char *pFilename) : m_Size(0), m_Hash(
 }
 
 // ----------------------------------------------------------------
-// Name:		CFileReader
+// Function:	CFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileReader::CFileReader(const CString &Filename) : m_Size(0), m_Hash(0), m_pHandle(0x0)
@@ -77,7 +77,7 @@ NFramework::CFileReader::CFileReader(const CString &Filename) : m_Size(0), m_Has
 }
 
 // ----------------------------------------------------------------
-// Name:		~CFileReader
+// Function:	~CFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileReader::~CFileReader()
@@ -86,7 +86,7 @@ NFramework::CFileReader::~CFileReader()
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::Open(const char *pFilename)
@@ -112,7 +112,7 @@ return true;
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::Open(const CString &Filename)
@@ -121,7 +121,7 @@ bool NFramework::CFileReader::Open(const CString &Filename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Close
+// Function:	Close
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFileReader::Close()
@@ -138,7 +138,7 @@ void NFramework::CFileReader::Close()
 }
 
 // ----------------------------------------------------------------
-// Name:		Read
+// Function:	Read
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileReader::Read(void *pDest, int NumBytes)
@@ -148,7 +148,7 @@ int NFramework::CFileReader::Read(void *pDest, int NumBytes)
 }
 
 // ----------------------------------------------------------------
-// Name:		Seek
+// Function:	Seek
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
@@ -162,7 +162,7 @@ void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
 }
 
 // ----------------------------------------------------------------
-// Name:		IsReady
+// Function:	IsReady
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::IsReady() const
@@ -171,7 +171,7 @@ bool NFramework::CFileReader::IsReady() const
 }
 
 // ----------------------------------------------------------------
-// Name:		IsEOF
+// Function:	IsEOF
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileReader::IsEOF() const
@@ -182,7 +182,7 @@ bool NFramework::CFileReader::IsEOF() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHash
+// Function:	GetHash
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileReader::GetHash() const
@@ -191,7 +191,7 @@ int NFramework::CFileReader::GetHash() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetSize
+// Function:	GetSize
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileReader::GetSize() const
@@ -200,7 +200,7 @@ int NFramework::CFileReader::GetSize() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPosition
+// Function:	GetPosition
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileReader::GetPosition() const
@@ -210,7 +210,7 @@ int NFramework::CFileReader::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFormat
+// Function:	GetFormat
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CFileReader::GetFormat() const
@@ -219,7 +219,7 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetDebugName
+// Function:	GetDebugName
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
@@ -234,7 +234,7 @@ NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		CBufferedFileReader
+// Function:	CBufferedFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CBufferedFileReader::CBufferedFileReader() : CBufferedInputStream(m_File)
@@ -242,7 +242,7 @@ NFramework::CBufferedFileReader::CBufferedFileReader() : CBufferedInputStream(m_
 }
 
 // ----------------------------------------------------------------
-// Name:		CBufferedFileReader
+// Function:	CBufferedFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CBufferedFileReader::CBufferedFileReader(const char *pFilename) : CBufferedInputStream(m_File)
@@ -251,7 +251,7 @@ NFramework::CBufferedFileReader::CBufferedFileReader(const char *pFilename) : CB
 }
 
 // ----------------------------------------------------------------
-// Name:		CBufferedFileReader
+// Function:	CBufferedFileReader
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CBufferedFileReader::CBufferedFileReader(const CString &Filename) : CBufferedInputStream(m_File)
@@ -260,7 +260,7 @@ NFramework::CBufferedFileReader::CBufferedFileReader(const CString &Filename) : 
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CBufferedFileReader::Open(const char *pFilename)
@@ -269,7 +269,7 @@ bool NFramework::CBufferedFileReader::Open(const char *pFilename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CBufferedFileReader::Open(const CString &Filename)
@@ -278,7 +278,7 @@ bool NFramework::CBufferedFileReader::Open(const CString &Filename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Close
+// Function:	Close
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CBufferedFileReader::Close()
@@ -289,7 +289,7 @@ void NFramework::CBufferedFileReader::Close()
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		CFileWriter
+// Function:	CFileWriter
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
@@ -298,7 +298,7 @@ NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
 }
 
 // ----------------------------------------------------------------
-// Name:		CFileWriter
+// Function:	CFileWriter
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
@@ -309,7 +309,7 @@ NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
 }
 
 // ----------------------------------------------------------------
-// Name:		CFileWriter
+// Function:	CFileWriter
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileWriter::CFileWriter(const CString &Filename) : m_pHandle(0x0)
@@ -320,7 +320,7 @@ NFramework::CFileWriter::CFileWriter(const CString &Filename) : m_pHandle(0x0)
 }
 
 // ----------------------------------------------------------------
-// Name:		~CFileWriter
+// Function:	~CFileWriter
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CFileWriter::~CFileWriter()
@@ -329,7 +329,7 @@ NFramework::CFileWriter::~CFileWriter()
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileWriter::Open(const char *pFilename)
@@ -342,7 +342,7 @@ bool NFramework::CFileWriter::Open(const char *pFilename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Open
+// Function:	Open
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileWriter::Open(const CString &Filename)
@@ -351,7 +351,7 @@ bool NFramework::CFileWriter::Open(const CString &Filename)
 }
 
 // ----------------------------------------------------------------
-// Name:		Write
+// Function:	Write
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
@@ -361,7 +361,7 @@ int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
 }
 
 // ----------------------------------------------------------------
-// Name:		Write
+// Function:	Write
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::Write(const char *pString, bool WriteNullTermination)
@@ -371,7 +371,7 @@ int NFramework::CFileWriter::Write(const char *pString, bool WriteNullTerminatio
 }
 
 // ----------------------------------------------------------------
-// Name:		Close
+// Function:	Close
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFileWriter::Close()
@@ -381,7 +381,7 @@ void NFramework::CFileWriter::Close()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsReady
+// Function:	IsReady
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CFileWriter::IsReady() const
@@ -390,7 +390,7 @@ bool NFramework::CFileWriter::IsReady() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetPosition
+// Function:	GetPosition
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CFileWriter::GetPosition() const
@@ -400,7 +400,7 @@ int NFramework::CFileWriter::GetPosition() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFormat
+// Function:	GetFormat
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CStaticString NFramework::CFileWriter::GetFormat() const

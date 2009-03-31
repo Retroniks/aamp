@@ -14,7 +14,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CTextBox);
 
 // ----------------------------------------------------------------
-// Name:		CTextBox
+// Function:	CTextBox
 // Description: None
 // ----------------------------------------------------------------
 CTextBox::CTextBox()
@@ -27,7 +27,7 @@ CTextBox::CTextBox()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CTextBox::Initialize()
@@ -44,7 +44,7 @@ void CTextBox::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CTextBox::SetProperties(const CPropertyContainer &p)
@@ -55,7 +55,7 @@ void CTextBox::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CTextBox::Draw()
@@ -83,7 +83,7 @@ void CTextBox::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnKeyEvent
+// Function:	OnKeyEvent
 // Description: None
 // ----------------------------------------------------------------
 void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
@@ -126,7 +126,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CTextBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -135,7 +135,7 @@ bool CTextBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CTextBox::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -144,7 +144,7 @@ bool CTextBox::OnMouseUp(const NInputKit::CMouseController &, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CTextBox::OnMouseMove(const NInputKit::CMouseController &)
@@ -153,7 +153,7 @@ bool CTextBox::OnMouseMove(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetText
+// Function:	SetText
 // Description: None
 // ----------------------------------------------------------------
 void CTextBox::SetText(const CString &Text)

@@ -22,7 +22,10 @@ namespace NFramework
 		class CGuiSystem;
 		class CRenderAdapter;
 
-		// Graphical User Interface
+		// ----------------------------------------------------------------
+		// Class:		CGuiSystem
+		// Description: Graphical User Interface
+		// ----------------------------------------------------------------
 		class CGuiSystem
 		{
 			friend class CElement;

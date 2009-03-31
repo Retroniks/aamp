@@ -14,7 +14,7 @@ FW_RTC_REGISTER(CVerticalScrollBar);
 FW_RTC_REGISTER(CHorizontalScrollBar);
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CScrollBar::CScrollBar()
@@ -26,7 +26,7 @@ CScrollBar::CScrollBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CScrollBar::SetProperties(const CPropertyContainer &p)
@@ -47,7 +47,7 @@ void CScrollBar::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Scroll
+// Function:	Scroll
 // Description: None
 // ----------------------------------------------------------------
 void CScrollBar::Scroll(int nSteps)
@@ -61,7 +61,7 @@ void CScrollBar::Scroll(int nSteps)
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CHorizontalScrollBar::CHorizontalScrollBar()
@@ -70,7 +70,7 @@ CHorizontalScrollBar::CHorizontalScrollBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CHorizontalScrollBar::Initialize()
@@ -103,7 +103,7 @@ void CHorizontalScrollBar::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CHorizontalScrollBar::SetProperties(const CPropertyContainer &p)
@@ -114,7 +114,7 @@ void CHorizontalScrollBar::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValueFromPoint
+// Function:	GetValueFromPoint
 // Description: None
 // ----------------------------------------------------------------
 int CHorizontalScrollBar::GetValueFromPoint(int p)
@@ -134,7 +134,7 @@ int CHorizontalScrollBar::GetValueFromPoint(int p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CHorizontalScrollBar::Draw()
@@ -186,7 +186,7 @@ void CHorizontalScrollBar::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CHorizontalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -243,7 +243,7 @@ bool CHorizontalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse,
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
@@ -259,7 +259,7 @@ bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CHorizontalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -276,7 +276,7 @@ bool CHorizontalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Bu
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseEnter
+// Function:	OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
 void CHorizontalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
@@ -284,7 +284,7 @@ void CHorizontalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void CHorizontalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
@@ -296,7 +296,7 @@ void CHorizontalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CVerticalScrollBar::CVerticalScrollBar()
@@ -305,7 +305,7 @@ CVerticalScrollBar::CVerticalScrollBar()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CVerticalScrollBar::Initialize()
@@ -340,7 +340,7 @@ void CVerticalScrollBar::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CVerticalScrollBar::SetProperties(const CPropertyContainer &p)
@@ -351,7 +351,7 @@ void CVerticalScrollBar::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValueFromPoint
+// Function:	GetValueFromPoint
 // Description: None
 // ----------------------------------------------------------------
 int CVerticalScrollBar::GetValueFromPoint(int p)
@@ -371,7 +371,7 @@ int CVerticalScrollBar::GetValueFromPoint(int p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CVerticalScrollBar::Draw()
@@ -423,7 +423,7 @@ void CVerticalScrollBar::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CVerticalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -482,7 +482,7 @@ bool CVerticalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, i
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseUp
+// Function:	OnMouseUp
 // Description: None
 // ----------------------------------------------------------------
 bool CVerticalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
@@ -499,7 +499,7 @@ bool CVerticalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Butt
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseMove
+// Function:	OnMouseMove
 // Description: None
 // ----------------------------------------------------------------
 bool CVerticalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
@@ -516,7 +516,7 @@ bool CVerticalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseEnter
+// Function:	OnMouseEnter
 // Description: None
 // ----------------------------------------------------------------
 void CVerticalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
@@ -524,7 +524,7 @@ void CVerticalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseLeave
+// Function:	OnMouseLeave
 // Description: None
 // ----------------------------------------------------------------
 void CVerticalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
@@ -534,7 +534,7 @@ void CVerticalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CScrollBar::SetValue(int Value)
@@ -543,7 +543,7 @@ void NFramework::NGui::CScrollBar::SetValue(int Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetMaxValue
+// Function:	SetMaxValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::NGui::CScrollBar::SetMaxValue(int MaxValue)

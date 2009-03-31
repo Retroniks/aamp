@@ -55,7 +55,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Normalize
+	// Function:	Normalize
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -72,7 +72,7 @@ namespace NFramework
 }
 
 // ----------------------------------------------------------------
-// Name:		Normalize
+// Function:	Normalize
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -84,7 +84,7 @@ FW_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &
 }
 
 // ----------------------------------------------------------------
-// Name:		Dot
+// Function:	Dot
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -94,7 +94,7 @@ FW_FORCEINLINE T Dot(const NFramework::TVector3<T> &a, const NFramework::TVector
 }
 
 // ----------------------------------------------------------------
-// Name:		Cross
+// Function:	Cross
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -111,7 +111,7 @@ FW_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, c
 //	}
 
 // ----------------------------------------------------------------
-// Name:		ProjectVector
+// Function:	ProjectVector
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -122,7 +122,7 @@ NFramework::TVector3<T> ProjectVector(const NFramework::TVector3<T> &a, const NF
 }
 
 // ----------------------------------------------------------------
-// Name:		ProjectPlane
+// Function:	ProjectPlane
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -132,7 +132,7 @@ void ProjectPlane(const NFramework::TVector3<T> &v, const NFramework::TVector3<T
 }
 
 // ----------------------------------------------------------------
-// Name:		Reflect
+// Function:	Reflect
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -142,7 +142,7 @@ void Reflect(const NFramework::TVector3<T> &v, const NFramework::TVector3<T> &n)
 }
 
 // ----------------------------------------------------------------
-// Name:		Clamp
+// Function:	Clamp
 // Description: None
 // ----------------------------------------------------------------
 template <typename T0, typename T1, typename T2>

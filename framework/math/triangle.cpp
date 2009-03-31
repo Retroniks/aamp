@@ -14,7 +14,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CTriangle::CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
@@ -27,7 +27,7 @@ CTriangle::CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 }
 
 // ----------------------------------------------------------------
-// Name:		Rebuild
+// Function:	Rebuild
 // Description: None
 // ----------------------------------------------------------------
 void CTriangle::Rebuild()
@@ -45,7 +45,7 @@ void CTriangle::Rebuild()
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsPoint
+// Function:	OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::OverlapsPoint(const vec3 &Point) const
@@ -69,7 +69,7 @@ bool CTriangle::OverlapsPoint(const vec3 &Point) const
 }
 /*
 // ----------------------------------------------------------------
-// Name:		OverlapsRay
+// Function:	OverlapsRay
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::OverlapsRay(const CLineSegment &Ray) const
@@ -91,7 +91,7 @@ bool CTriangle::OverlapsRay(const CLineSegment &Ray) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsRay
+// Function:	OverlapsRay
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) const
@@ -112,7 +112,7 @@ bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) c
 */
 
 // ----------------------------------------------------------------
-// Name:		OverlapsSphere
+// Function:	OverlapsSphere
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
@@ -139,7 +139,7 @@ bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
 
 
 // ----------------------------------------------------------------
-// Name:		EdgesOverlapsSphere
+// Function:	EdgesOverlapsSphere
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
@@ -162,7 +162,7 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Split
+// Function:	Split
 // Description: None
 // ----------------------------------------------------------------
 void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const
@@ -252,7 +252,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 }
 
 // ----------------------------------------------------------------
-// Name:		InsertUnique
+// Function:	InsertUnique
 // Description: None
 // ----------------------------------------------------------------
 bool CTriangle::InsertUnique(TArray<vec3> &v, const vec3& e) const

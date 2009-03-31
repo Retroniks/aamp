@@ -19,7 +19,7 @@ TPodArray<SScopeInfo> CProfiler::ms_TopList;
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::Reset()
@@ -40,7 +40,7 @@ void NFramework::CProfiler::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		PushScope
+// Function:	PushScope
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::PushScope(SScope *pScope)
@@ -65,7 +65,7 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 }
 
 // ----------------------------------------------------------------
-// Name:		PopScope
+// Function:	PopScope
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::PopScope(fp64 TimeSec)
@@ -78,7 +78,7 @@ void NFramework::CProfiler::PopScope(fp64 TimeSec)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetRootScope
+// Function:	GetRootScope
 // Description: None
 // ----------------------------------------------------------------
 SScope* NFramework::CProfiler::GetRootScope()
@@ -87,7 +87,7 @@ SScope* NFramework::CProfiler::GetRootScope()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetLeafTopList
+// Function:	GetLeafTopList
 // Description: None
 // ----------------------------------------------------------------
 int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
@@ -101,7 +101,7 @@ int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
 }
 
 // ----------------------------------------------------------------
-// Name:		DumpToLog
+// Function:	DumpToLog
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
@@ -126,7 +126,7 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 
 
 // ----------------------------------------------------------------
-// Name:		DumpToLogOnReset
+// Function:	DumpToLogOnReset
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::DumpToLogOnReset()
@@ -135,7 +135,7 @@ void NFramework::CProfiler::DumpToLogOnReset()
 }
 
 // ----------------------------------------------------------------
-// Name:		CollectScopeInfo
+// Function:	CollectScopeInfo
 // Description: None
 // ----------------------------------------------------------------
 static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
@@ -162,7 +162,7 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateTopList
+// Function:	UpdateTopList
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CProfiler::UpdateTopList(int MaxSize)

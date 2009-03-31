@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		GetNoteFromAmigaPeriod
+// Function:	GetNoteFromAmigaPeriod
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::NAudioKit::GetNoteFromAmigaPeriod(int Period)
@@ -20,7 +20,7 @@ int NFramework::NAudioKit::GetNoteFromAmigaPeriod(int Period)
 }
 
 // ----------------------------------------------------------------
-// Name:		RaiseAmigaPeriod
+// Function:	RaiseAmigaPeriod
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::NAudioKit::RaiseAmigaPeriod(int Period, int HalfNotes)

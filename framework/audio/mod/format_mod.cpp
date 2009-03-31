@@ -29,7 +29,7 @@ enum
 const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
 // ----------------------------------------------------------------
-// Name:		CheckType
+// Function:	CheckType
 // Description: None
 // ----------------------------------------------------------------
 static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
@@ -117,7 +117,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMODSample
+// Function:	LoadMODSample
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
@@ -167,7 +167,7 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMODPattern
+// Function:	LoadMODPattern
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
@@ -245,7 +245,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadMOD
+// Function:	LoadMOD
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)

@@ -34,7 +34,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		ClipPolygon
+	// Function:	ClipPolygon
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -102,7 +102,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		PolygonAddVertex
+	// Function:	PolygonAddVertex
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>

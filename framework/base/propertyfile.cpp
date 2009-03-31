@@ -12,7 +12,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		CPropertyFile
+// Function:	CPropertyFile
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CPropertyFile::CPropertyFile()
@@ -23,7 +23,7 @@ NFramework::CPropertyFile::CPropertyFile()
 }
 
 // ----------------------------------------------------------------
-// Name:		~CPropertyFile
+// Function:	~CPropertyFile
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CPropertyFile::~CPropertyFile()
@@ -31,7 +31,7 @@ NFramework::CPropertyFile::~CPropertyFile()
 }
 
 // ----------------------------------------------------------------
-// Name:		ReportError
+// Function:	ReportError
 // Description: None
 // ----------------------------------------------------------------
 void CPropertyFile::ReportError(const CString &Msg)
@@ -44,7 +44,7 @@ void CPropertyFile::ReportError(const CString &Msg)
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteNewLine
+// Function:	WriteNewLine
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CPropertyFile::WriteNewLine(COutputStream &rStream)
@@ -56,7 +56,7 @@ void NFramework::CPropertyFile::WriteNewLine(COutputStream &rStream)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetToken
+// Function:	GetToken
 // Description: None
 // ----------------------------------------------------------------
 CPropertyFile::EToken CPropertyFile::GetToken(CInputStream &rStream, CString &rString)

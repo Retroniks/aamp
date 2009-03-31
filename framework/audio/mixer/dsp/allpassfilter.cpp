@@ -14,7 +14,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CAllPassFilter::CAllPassFilter()
@@ -27,7 +27,7 @@ CAllPassFilter::CAllPassFilter()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: Nones
 // ----------------------------------------------------------------
 CAllPassFilter::~CAllPassFilter()
@@ -37,7 +37,7 @@ CAllPassFilter::~CAllPassFilter()
 }
 
 // ----------------------------------------------------------------
-// Name:		AllocateBuffers
+// Function:	AllocateBuffers
 // Description: None
 // ----------------------------------------------------------------
 void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
@@ -62,7 +62,7 @@ void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CAllPassFilter::Reset()
@@ -77,7 +77,7 @@ void CAllPassFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CAllPassFilter::Process(int32 Input, int32 &rOutput)
@@ -93,7 +93,7 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CAllPassFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)

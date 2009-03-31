@@ -59,7 +59,7 @@ struct S3MSample
 };
 
 // ----------------------------------------------------------------
-// Name:		LoadS3MInstrument
+// Function:	LoadS3MInstrument
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
@@ -152,7 +152,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadS3MPattern
+// Function:	LoadS3MPattern
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
@@ -257,7 +257,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadS3M
+// Function:	LoadS3M
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)

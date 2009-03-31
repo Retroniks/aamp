@@ -36,7 +36,7 @@ struct EnvelopePoint
 };
 
 // ----------------------------------------------------------------
-// Name:		ConvertDPCMToPCM
+// Function:	ConvertDPCMToPCM
 // Description: None
 // ----------------------------------------------------------------
 static void ConvertDPCMToPCM(CModule::CSample &rSample)
@@ -51,18 +51,18 @@ static void ConvertDPCMToPCM(CModule::CSample &rSample)
 }
 
 // ----------------------------------------------------------------
-// Name:		ComputeEnvelopeTable
+// Function:	ComputeEnvelopeTable
 // Description: None
 // ----------------------------------------------------------------
-static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint16 &rTableSize, uint8 *&pTable)
+static void ComputeEnvelopeTable(int nPoints, EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
 {
 	int Size = -1;
 
 	// Find x max
-	for (int i = 0; i < NumPoints; i++)
+	for (int i = 0; i < nPoints; i++)
 	{
-		if (aPoints[i].x > Size)
-			Size = aPoints[i].x;
+		if (pPoints[i].x > Size)
+			Size = pPoints[i].x;
 	}
 
 	++Size;
@@ -74,7 +74,7 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 	int Point0 = -1;
 	int Point1 = 0;
 	int DeltaX = 1;
-	int StartX = aPoints[0].x;
+	int StartX = pPoints[0].x;
 
 	// This shouldn't be needed but just to be safe
 	for (int i = 0; i < StartX; i++)
@@ -82,32 +82,32 @@ static void ComputeEnvelopeTable(int NumPoints, EnvelopePoint aPoints[12], uint1
 
 	for (int i = StartX; i < Size; i++)
 	{
-		Point1 = Min(Point0 + 1, NumPoints - 1);
+		Point1 = Min(Point0 + 1, nPoints - 1);
 
-		if (i >= aPoints[Point1].x)
+		if (i >= pPoints[Point1].x)
 		{
-			if (++Point0 == NumPoints - 1)
+			if (++Point0 == nPoints - 1)
 			{
-				pTable[i] = (uint8)aPoints[Point0].y;
+				pTable[i] = (uint8)pPoints[Point0].y;
 				break;
 			}
 
 			Point1 = Point0 + 1;
-			DeltaX = aPoints[Point1].x - aPoints[Point0].x;
+			DeltaX = pPoints[Point1].x - pPoints[Point0].x;
 
 			if (DeltaX == 0)
 				continue;
 		}
 
-		int y0 = aPoints[Point0].y;
-		int y1 = aPoints[Point1].y;
+		int y0 = pPoints[Point0].y;
+		int y1 = pPoints[Point1].y;
 
-		pTable[i] = y0 + (y1-y0) * (i-aPoints[Point0].x) / DeltaX;
+		pTable[i] = y0 + (y1-y0) * (i-pPoints[Point0].x) / DeltaX;
 	}
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadXMPattern
+// Function:	LoadXMPattern
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
@@ -201,7 +201,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadXMInstrument
+// Function:	LoadXMInstrument
 // Description: None
 // ----------------------------------------------------------------
 static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
@@ -397,7 +397,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 }
 
 // ----------------------------------------------------------------
-// Name:		LoadXM
+// Function:	LoadXM
 // Description: None
 // ----------------------------------------------------------------
 bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)

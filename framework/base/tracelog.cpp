@@ -17,7 +17,7 @@ namespace
 }
 
 // ----------------------------------------------------------------
-// Name:		Attach
+// Function:	Attach
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
@@ -27,7 +27,7 @@ void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
 }
 
 // ----------------------------------------------------------------
-// Name:		Detach
+// Function:	Detach
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
@@ -37,7 +37,7 @@ void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
 }
 
 // ----------------------------------------------------------------
-// Name:		OnTrace
+// Function:	OnTrace
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CTraceLog::OnTrace(const char *pMsg)

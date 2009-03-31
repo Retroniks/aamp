@@ -12,7 +12,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CAABB::CAABB()
@@ -20,7 +20,7 @@ CAABB::CAABB()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CAABB::CAABB(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
@@ -30,7 +30,7 @@ CAABB::CAABB(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
@@ -40,7 +40,7 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 }
 
 // ----------------------------------------------------------------
-// Name:		Union
+// Function:	Union
 // Description: None
 // ----------------------------------------------------------------
 void CAABB::Union(const vec3 &Point)
@@ -64,7 +64,7 @@ void CAABB::Union(const vec3 &Point)
 }
 
 // ----------------------------------------------------------------
-// Name:		Union
+// Function:	Union
 // Description: None
 // ----------------------------------------------------------------
 void CAABB::Union(const CAABB &a)
@@ -88,7 +88,7 @@ void CAABB::Union(const CAABB &a)
 }
 
 // ----------------------------------------------------------------
-// Name:		Displace
+// Function:	Displace
 // Description: None
 // ----------------------------------------------------------------
 void CAABB::Displace(const vec3 &d)
@@ -99,7 +99,7 @@ void CAABB::Displace(const vec3 &d)
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsPoint
+// Function:	OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------
 bool CAABB::OverlapsPoint(const vec3 &Point) const
@@ -110,7 +110,7 @@ bool CAABB::OverlapsPoint(const vec3 &Point) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsTriangle
+// Function:	OverlapsTriangle
 // Description: None
 // ----------------------------------------------------------------
 bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
@@ -268,7 +268,7 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsAABB
+// Function:	OverlapsAABB
 // Description: None
 // ----------------------------------------------------------------
 bool CAABB::OverlapsAABB(const CAABB &AABB) const
@@ -281,7 +281,7 @@ bool CAABB::OverlapsAABB(const CAABB &AABB) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsSphere
+// Function:	OverlapsSphere
 // Description: Arvo's Algorithm
 // ----------------------------------------------------------------
 bool CAABB::OverlapsSphere(const CSphere &Sphere) const
@@ -330,7 +330,7 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 }
 
 // ----------------------------------------------------------------
-// Name:		Render
+// Function:	Render
 // Description: None
 // ----------------------------------------------------------------
 void CAABB::Render() const
@@ -356,7 +356,7 @@ void CAABB::Render() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetCornerPoints
+// Function:	GetCornerPoints
 // Description: None
 // ----------------------------------------------------------------
 void CAABB::GetCornerPoints(vec3 pPoints[8]) const

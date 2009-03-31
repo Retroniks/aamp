@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CFrustum::CFrustum()
@@ -20,7 +20,7 @@ CFrustum::CFrustum()
 }
 
 // ----------------------------------------------------------------
-// Name:		Extract
+// Function:	Extract
 // Description: None
 // ----------------------------------------------------------------
 void CFrustum::Extract(const mat4 &MVP, bool bFar, bool bNear)
@@ -41,7 +41,7 @@ void CFrustum::Extract(const mat4 &MVP, bool bFar, bool bNear)
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsPoint
+// Function:	OverlapsPoint
 // Description: None
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsPoint(const vec3 &Point) const
@@ -56,7 +56,7 @@ bool CFrustum::OverlapsPoint(const vec3 &Point) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsPointSet
+// Function:	OverlapsPointSet
 // Description: None
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int NumPoints) const
@@ -82,7 +82,7 @@ bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int NumPoints) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsSphere
+// Function:	OverlapsSphere
 // Description: None
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
@@ -97,7 +97,7 @@ bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 }
 
 // ----------------------------------------------------------------
-// Name:		OverlapsAABB
+// Function:	OverlapsAABB
 // Description: None
 // ----------------------------------------------------------------
 bool CFrustum::OverlapsAABB(const CAABB &AABB) const
@@ -122,7 +122,7 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 }
 
 // ----------------------------------------------------------------
-// Name:		AddPlane
+// Function:	AddPlane
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFrustum::AddPlane(const CPlane &Plane)
@@ -132,7 +132,7 @@ void NFramework::CFrustum::AddPlane(const CPlane &Plane)
 }
 
 // ----------------------------------------------------------------
-// Name:		ClearPlanes
+// Function:	ClearPlanes
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CFrustum::ClearPlanes()

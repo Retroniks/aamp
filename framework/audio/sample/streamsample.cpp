@@ -13,7 +13,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CStreamSample::CStreamSample()
@@ -25,7 +25,7 @@ CStreamSample::CStreamSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CStreamSample::~CStreamSample()
@@ -36,7 +36,7 @@ CStreamSample::~CStreamSample()
 }
 
 // ----------------------------------------------------------------
-// Name:		Load
+// Function:	Load
 // Description: None
 // ----------------------------------------------------------------
 bool CStreamSample::Load(CInputStream &rStream)
@@ -74,7 +74,7 @@ bool CStreamSample::Load(CInputStream &rStream)
 }
 
 // ----------------------------------------------------------------
-// Name:		Play
+// Function:	Play
 // Description: None
 // ----------------------------------------------------------------
 void CStreamSample::Play(CMixerBoard *pMixer, int Channel, uint8 Volume, int8 Pan)
@@ -104,7 +104,7 @@ void CStreamSample::Play(CMixerBoard *pMixer, int Channel, uint8 Volume, int8 Pa
 }
 
 // ----------------------------------------------------------------
-// Name:		FillFirstHalf
+// Function:	FillFirstHalf
 // Description: None
 // ----------------------------------------------------------------
 void CStreamSample::FillFirstHalf()
@@ -142,7 +142,7 @@ void CStreamSample::FillFirstHalf()
 }
 
 // ----------------------------------------------------------------
-// Name:		FillSecondHalf
+// Function:	FillSecondHalf
 // Description: None
 // ----------------------------------------------------------------
 void CStreamSample::FillSecondHalf()
@@ -182,7 +182,7 @@ void CStreamSample::FillSecondHalf()
 }
 
 // ----------------------------------------------------------------
-// Name:		Poll
+// Function:	Poll
 // Description: None
 // ----------------------------------------------------------------
 void CStreamSample::Poll()

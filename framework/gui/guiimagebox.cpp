@@ -16,7 +16,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CImageBox);
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CImageBox::Initialize()
@@ -24,7 +24,7 @@ void CImageBox::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CImageBox::SetProperties(const CPropertyContainer &p)
@@ -43,7 +43,7 @@ void CImageBox::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CImageBox::Draw()

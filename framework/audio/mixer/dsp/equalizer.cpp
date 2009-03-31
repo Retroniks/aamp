@@ -10,7 +10,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ----------------------------------------------------------------
-// Name:		CEqualizer
+// Function:	CEqualizer
 // Description: None
 // ----------------------------------------------------------------
 CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
@@ -28,7 +28,7 @@ CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 }
 
 // ----------------------------------------------------------------
-// Name:		~CEqualizer
+// Function:	~CEqualizer
 // Description: None
 // ----------------------------------------------------------------
 CEqualizer::~CEqualizer()
@@ -38,7 +38,7 @@ CEqualizer::~CEqualizer()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetBandLevel
+// Function:	SetBandLevel
 // Description: None
 // ----------------------------------------------------------------
 void CEqualizer::SetBandGain(int Index, int Level)
@@ -49,7 +49,7 @@ void CEqualizer::SetBandGain(int Index, int Level)
 }
 
 // ----------------------------------------------------------------
-// Name:		Reset
+// Function:	Reset
 // Description: None
 // ----------------------------------------------------------------
 void CEqualizer::Reset()
@@ -59,7 +59,7 @@ void CEqualizer::Reset()
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CEqualizer::Process(int32 Input, int32 &rOutput)
@@ -76,7 +76,7 @@ void CEqualizer::Process(int32 Input, int32 &rOutput)
 }
 
 // ----------------------------------------------------------------
-// Name:		Process
+// Function:	Process
 // Description: None
 // ----------------------------------------------------------------
 void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
@@ -96,7 +96,7 @@ void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOu
 
 /*
 // ----------------------------------------------------------------
-// Name:		ProcessStereoBuffer
+// Function:	ProcessStereoBuffer
 // Description: None
 // ----------------------------------------------------------------
 void CEqualizer::ProcessStereoBuffer(int32 *pBuffer, int32 Length)

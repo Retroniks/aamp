@@ -15,7 +15,7 @@ using namespace NFramework;
 using namespace NGui;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CGuiSystem::CGuiSystem()
@@ -27,7 +27,7 @@ CGuiSystem::CGuiSystem()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CGuiSystem::~CGuiSystem()
@@ -38,7 +38,7 @@ CGuiSystem::~CGuiSystem()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
@@ -68,7 +68,7 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 }
 
 // ----------------------------------------------------------------
-// Name:		Enable
+// Function:	Enable
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::Enable()
@@ -82,7 +82,7 @@ void CGuiSystem::Enable()
 }
 
 // ----------------------------------------------------------------
-// Name:		Disable
+// Function:	Disable
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::Disable()
@@ -96,7 +96,7 @@ void CGuiSystem::Disable()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddElement
+// Function:	AddElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::AddElement(const CElementSPtr &Element)
@@ -105,7 +105,7 @@ void CGuiSystem::AddElement(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveElement
+// Function:	RemoveElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::RemoveElement(const CElementSPtr &Element)
@@ -114,7 +114,7 @@ void CGuiSystem::RemoveElement(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		MakeElementOnTop
+// Function:	MakeElementOnTop
 // Description: None
 // ----------------------------------------------------------------
 bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootElement)
@@ -147,7 +147,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 }
 
 // ----------------------------------------------------------------
-// Name:		LockElement
+// Function:	LockElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::LockElement(const CElementSPtr &Element)
@@ -156,7 +156,7 @@ void CGuiSystem::LockElement(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		UnlockElement
+// Function:	UnlockElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::UnlockElement()
@@ -165,7 +165,7 @@ void CGuiSystem::UnlockElement()
 }
 
 // ----------------------------------------------------------------
-// Name:		Update
+// Function:	Update
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::Update(const CStepInfo &)
@@ -190,7 +190,7 @@ void CGuiSystem::Update(const CStepInfo &)
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateAllElements
+// Function:	UpdateAllElements
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::UpdateAllElements()
@@ -248,7 +248,7 @@ void CGuiSystem::UpdateAllElements()
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateLockedElement
+// Function:	UpdateLockedElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::UpdateLockedElement()
@@ -267,7 +267,7 @@ void CGuiSystem::UpdateLockedElement()
 }
 
 // ----------------------------------------------------------------
-// Name:		HandleMouseMove
+// Function:	HandleMouseMove
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
@@ -281,7 +281,7 @@ void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		HandleMouseDown
+// Function:	HandleMouseDown
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
@@ -297,7 +297,7 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		HandleMouseUp
+// Function:	HandleMouseUp
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
@@ -311,7 +311,7 @@ void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
 }
 
 // ----------------------------------------------------------------
-// Name:		HandleMouseWheel
+// Function:	HandleMouseWheel
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::HandleMouseWheel(const CElementSPtr &Element, int Value)
@@ -325,7 +325,7 @@ void CGuiSystem::HandleMouseWheel(const CElementSPtr &Element, int Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		HandleDragAndDrop
+// Function:	HandleDragAndDrop
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::HandleDragAndDrop()
@@ -346,7 +346,7 @@ void CGuiSystem::HandleDragAndDrop()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetFocusElement
+// Function:	SetFocusElement
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
@@ -361,7 +361,7 @@ void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CGuiSystem::Draw()
@@ -382,7 +382,7 @@ void CGuiSystem::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		IsPointInside
+// Function:	IsPointInside
 // Description: None
 // ----------------------------------------------------------------
 bool CElement::IsPointInside(const ivec2 &p) const

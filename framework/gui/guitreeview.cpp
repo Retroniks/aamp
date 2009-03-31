@@ -14,7 +14,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CTreeView);
 
 // ----------------------------------------------------------------
-// Name:		CTreeViewItem
+// Function:	CTreeViewItem
 // Description: None
 // ----------------------------------------------------------------
 CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
@@ -25,7 +25,7 @@ CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text),
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CTreeViewItem::Initialize()
@@ -43,7 +43,7 @@ void CTreeViewItem::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		Draw
+// Function:	Draw
 // Description: None
 // ----------------------------------------------------------------
 void CTreeViewItem::Draw()
@@ -82,7 +82,7 @@ void CTreeViewItem::Draw()
 }
 
 // ----------------------------------------------------------------
-// Name:		OnMouseDown
+// Function:	OnMouseDown
 // Description: None
 // ----------------------------------------------------------------
 bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
@@ -104,7 +104,7 @@ bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 }
 
 // ----------------------------------------------------------------
-// Name:		RebuildItemList
+// Function:	RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
 void CTreeViewItem::RebuildItemList()
@@ -116,7 +116,7 @@ void CTreeViewItem::RebuildItemList()
 }
 
 // ----------------------------------------------------------------
-// Name:		GetIconOffset
+// Function:	GetIconOffset
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CTreeViewItem::GetIconOffset() const
@@ -125,7 +125,7 @@ ivec2 CTreeViewItem::GetIconOffset() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTextOffset
+// Function:	GetTextOffset
 // Description: None
 // ----------------------------------------------------------------
 ivec2 CTreeViewItem::GetTextOffset() const
@@ -136,7 +136,7 @@ ivec2 CTreeViewItem::GetTextOffset() const
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Name:		CTreeView
+// Function:	CTreeView
 // Description: None
 // ----------------------------------------------------------------
 CTreeView::CTreeView()
@@ -144,7 +144,7 @@ CTreeView::CTreeView()
 }
 
 // ----------------------------------------------------------------
-// Name:		CTreeView
+// Function:	CTreeView
 // Description: None
 // ----------------------------------------------------------------
 CTreeView::~CTreeView()
@@ -152,7 +152,7 @@ CTreeView::~CTreeView()
 }
 
 // ----------------------------------------------------------------
-// Name:		Initialize
+// Function:	Initialize
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::Initialize()
@@ -163,7 +163,7 @@ void CTreeView::Initialize()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProperties
+// Function:	SetProperties
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::SetProperties(const CPropertyContainer &p)
@@ -178,7 +178,7 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::Clear()
@@ -188,7 +188,7 @@ void CTreeView::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		AddItem
+// Function:	AddItem
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
@@ -204,7 +204,7 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveItem
+// Function:	RemoveItem
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::RemoveItem(int Index)
@@ -214,7 +214,7 @@ void CTreeView::RemoveItem(int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		RemoveItem
+// Function:	RemoveItem
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
@@ -224,7 +224,7 @@ void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
 }
 
 // ----------------------------------------------------------------
-// Name:		RebuildItemList
+// Function:	RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::RebuildItemList()
@@ -236,7 +236,7 @@ void CTreeView::RebuildItemList()
 }
 
 // ----------------------------------------------------------------
-// Name:		RebuildItemList
+// Function:	RebuildItemList
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
@@ -252,7 +252,7 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetSize
+// Function:	SetSize
 // Description: None
 // ----------------------------------------------------------------
 void CTreeView::SetSize(const ivec2 &Size)
@@ -262,7 +262,7 @@ void CTreeView::SetSize(const ivec2 &Size)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetSelectedItem
+// Function:	GetSelectedItem
 // Description: None
 // ----------------------------------------------------------------
 CTreeViewItemWPtr CTreeView::GetSelectedItem()

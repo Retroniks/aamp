@@ -9,7 +9,7 @@
 #ifdef FW_ASSERTS
 
 // ----------------------------------------------------------------
-// Name:		AssertMessage
+// Function:	AssertMessage
 // Description: None
 // ----------------------------------------------------------------
 void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line)

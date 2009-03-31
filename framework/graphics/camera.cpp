@@ -13,7 +13,7 @@
 using namespace NFramework;
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CCamera::CCamera()
@@ -27,7 +27,7 @@ CCamera::CCamera()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CCamera::~CCamera()
@@ -35,7 +35,7 @@ CCamera::~CCamera()
 }
 
 // ----------------------------------------------------------------
-// Name:		ApplyTransform
+// Function:	ApplyTransform
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::ApplyTransform() const
@@ -44,7 +44,7 @@ void CCamera::ApplyTransform() const
 }
 
 // ----------------------------------------------------------------
-// Name:		ApplyProjection
+// Function:	ApplyProjection
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::ApplyProjection() const
@@ -53,7 +53,7 @@ void CCamera::ApplyProjection() const
 }
 
 // ----------------------------------------------------------------
-// Name:		SetPosition
+// Function:	SetPosition
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::SetPosition(const vec3 &Position)
@@ -64,7 +64,7 @@ void CCamera::SetPosition(const vec3 &Position)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetUpVector
+// Function:	SetUpVector
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CCamera::SetUpVector(const vec3 &v)
@@ -75,7 +75,7 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetProjectionProperties
+// Function:	SetProjectionProperties
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
@@ -89,7 +89,7 @@ void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, 
 }
 
 // ----------------------------------------------------------------
-// Name:		LookAt
+// Function:	LookAt
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::LookAt(const vec3 &Point)
@@ -115,7 +115,7 @@ void CCamera::LookAt(const vec3 &Point)
 }
 
 // ----------------------------------------------------------------
-// Name:		LookAlong
+// Function:	LookAlong
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::LookAlong(const vec3 &View)
@@ -141,7 +141,7 @@ void CCamera::LookAlong(const vec3 &View)
 }
 
 // ----------------------------------------------------------------
-// Name:		Displace
+// Function:	Displace
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::Displace(const vec3 &Velocity)
@@ -152,7 +152,7 @@ void CCamera::Displace(const vec3 &Velocity)
 }
 
 // ----------------------------------------------------------------
-// Name:		Update
+// Function:	Update
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::Update(const NInputKit::CMouseController &Mouse)
@@ -185,7 +185,7 @@ void CCamera::Update(const NInputKit::CMouseController &Mouse)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFrustumPoints
+// Function:	GetFrustumPoints
 // Description: None
 // ----------------------------------------------------------------
 void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
@@ -217,7 +217,7 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateViewMatrix
+// Function:	UpdateViewMatrix
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CCamera::UpdateViewMatrix()
@@ -227,7 +227,7 @@ void NFramework::CCamera::UpdateViewMatrix()
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateProjectionMatrix
+// Function:	UpdateProjectionMatrix
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CCamera::UpdateProjectionMatrix()
@@ -236,7 +236,7 @@ void NFramework::CCamera::UpdateProjectionMatrix()
 }
 
 // ----------------------------------------------------------------
-// Name:		UpdateFrustum
+// Function:	UpdateFrustum
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CCamera::UpdateFrustum()

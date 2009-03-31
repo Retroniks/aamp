@@ -8,7 +8,7 @@
 #include "ramstream.h"
 
 // ----------------------------------------------------------------
-// Name:		CRAMInputStream
+// Function:	CRAMInputStream
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CRAMInputStream::CRAMInputStream(const void *pData, int Size, const char *pFilename)
@@ -20,7 +20,7 @@ NFramework::CRAMInputStream::CRAMInputStream(const void *pData, int Size, const 
 }
 
 // ----------------------------------------------------------------
-// Name:		~CRAMInputStream
+// Function:	~CRAMInputStream
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CRAMInputStream::~CRAMInputStream()
@@ -28,7 +28,7 @@ NFramework::CRAMInputStream::~CRAMInputStream()
 }
 
 // ----------------------------------------------------------------
-// Name:		Read
+// Function:	Read
 // Description: None
 // ----------------------------------------------------------------
 int NFramework::CRAMInputStream::Read(void *pDest, int NumBytes)
@@ -45,7 +45,7 @@ int NFramework::CRAMInputStream::Read(void *pDest, int NumBytes)
 }
 
 // ----------------------------------------------------------------
-// Name:		Seek
+// Function:	Seek
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CRAMInputStream::Seek(ESeekOrigin Origin, int Offset)

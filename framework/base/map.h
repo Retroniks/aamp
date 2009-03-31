@@ -102,7 +102,7 @@ namespace NFramework
 
 	public:
 		// ----------------------------------------------------------------
-		// Name:		FreeMemory
+		// Function:	FreeMemory
 		// Description: None
 		// ----------------------------------------------------------------
 		void FreeMemory()
@@ -111,7 +111,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Clear
+		// Function:	Clear
 		// Description: None
 		// ----------------------------------------------------------------
 		void Clear()
@@ -120,7 +120,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		DeleteClear
+		// Function:	DeleteClear
 		// Description: None
 		// ----------------------------------------------------------------
 		void DeleteClear()
@@ -132,7 +132,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Reserve
+		// Function:	Reserve
 		// Description: None
 		// ----------------------------------------------------------------
 		void Reserve(int Size)
@@ -141,7 +141,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetIterator
+		// Function:	GetIterator
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator GetIterator()
@@ -153,7 +153,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetIterator
+		// Function:	GetIterator
 		// Description: None
 		// ----------------------------------------------------------------
 		CConstIterator GetIterator() const
@@ -165,7 +165,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Find
+		// Function:	Find
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator Find(const TKey &Key)
@@ -179,7 +179,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Find
+		// Function:	Find
 		// Description: None
 		// ----------------------------------------------------------------
 		CConstIterator Find(const TKey &Key) const
@@ -193,7 +193,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		Remove
+		// Function:	Remove
 		// Description: None
 		// ----------------------------------------------------------------
 		CIterator Remove(const CIterator &It)
@@ -208,7 +208,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		operator []
+		// Function:	operator []
 		// Description: None
 		// ----------------------------------------------------------------
 		TValue& operator [] (const TKey &Key)
@@ -222,7 +222,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		operator []
+		// Function:	operator []
 		// Description: None
 		// ----------------------------------------------------------------
 		const TValue& operator [] (const TKey &Key) const
@@ -237,7 +237,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		GetSize
+		// Function:	GetSize
 		// Description: None
 		// ----------------------------------------------------------------
 		int GetSize() const
@@ -245,9 +245,18 @@ namespace NFramework
 			return m_Elements.GetSize();
 		}
 
+		// ----------------------------------------------------------------
+		// Function:	IsEmpty
+		// Description: None
+		// ----------------------------------------------------------------
+		bool IsEmpty() const
+		{
+			return m_Elements.IsEmpty();
+		}
+
 	private:
 		// ----------------------------------------------------------------
-		// Name:		InsertAt
+		// Function:	InsertAt
 		// Description: None
 		// ----------------------------------------------------------------
 		TValue& InsertAt(int Index, const CKeyValue &KeyValue)
@@ -257,7 +266,7 @@ namespace NFramework
 		}
 
 		// ----------------------------------------------------------------
-		// Name:		BinarySearch
+		// Function:	BinarySearch
 		// Description: None
 		// ----------------------------------------------------------------
 		bool BinarySearch(const TKey &Key, int &rIndex) const

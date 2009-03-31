@@ -25,7 +25,7 @@ namespace
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CRandom::CRandom(uint32 OneSeed)
@@ -34,7 +34,7 @@ CRandom::CRandom(uint32 OneSeed)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 CRandom::CRandom()
@@ -43,7 +43,7 @@ CRandom::CRandom()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32()
@@ -52,7 +52,7 @@ fp32 CRandom::RandomFP32()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32(fp32 n)
@@ -61,7 +61,7 @@ fp32 CRandom::RandomFP32(fp32 n)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32Exc()
@@ -70,7 +70,7 @@ fp32 CRandom::RandomFP32Exc()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32Exc(fp32 n)
@@ -79,7 +79,7 @@ fp32 CRandom::RandomFP32Exc(fp32 n)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32DblExc()
@@ -88,7 +88,7 @@ fp32 CRandom::RandomFP32DblExc()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp32 CRandom::RandomFP32DblExc(fp32 n)
@@ -97,7 +97,7 @@ fp32 CRandom::RandomFP32DblExc(fp32 n)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 fp64 CRandom::RandomFP53()
@@ -107,7 +107,7 @@ fp64 CRandom::RandomFP53()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 uint32 CRandom::RandomInt32()
@@ -129,7 +129,7 @@ uint32 CRandom::RandomInt32()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 uint32 CRandom::RandomInt32(uint32 n)
@@ -153,7 +153,7 @@ uint32 CRandom::RandomInt32(uint32 n)
 
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 void CRandom::Seed(uint32 OneSeed)
@@ -164,7 +164,7 @@ void CRandom::Seed(uint32 OneSeed)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 void CRandom::Seed()
@@ -173,7 +173,7 @@ void CRandom::Seed()
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 void CRandom::Initialize(uint32 seed)
@@ -194,7 +194,7 @@ void CRandom::Initialize(uint32 seed)
 }
 
 // ----------------------------------------------------------------
-// Name:		None
+// Function:	None
 // Description: None
 // ----------------------------------------------------------------
 void CRandom::Reload()

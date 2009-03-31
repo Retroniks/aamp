@@ -15,7 +15,7 @@ using namespace NGui;
 FW_RTC_REGISTER(CElementContainer);
 
 // ----------------------------------------------------------------
-// Name:		IsPointInside
+// Function:	IsPointInside
 // Description: None
 // ----------------------------------------------------------------
 bool CElementContainer::IsPointInside(const ivec2 &p) const

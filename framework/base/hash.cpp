@@ -701,7 +701,7 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHash
+// Function:	GetHash
 // Description: None
 // ----------------------------------------------------------------
 int32 NFramework::GetHash(const char *pString)
@@ -710,7 +710,7 @@ int32 NFramework::GetHash(const char *pString)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHash
+// Function:	GetHash
 // Description: None
 // ----------------------------------------------------------------
 int32 NFramework::GetHash(const NFramework::CString &String)
@@ -719,7 +719,7 @@ int32 NFramework::GetHash(const NFramework::CString &String)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetHash
+// Function:	GetHash
 // Description: None
 // ----------------------------------------------------------------
 int32 NFramework::GetHash(const class CStaticString &String)

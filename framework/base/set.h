@@ -35,7 +35,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Clear
+	// Function:	Clear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -45,7 +45,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Insert
+	// Function:	Insert
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -71,7 +71,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		Remove
+	// Function:	Remove
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -81,7 +81,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DeleteClear
+	// Function:	DeleteClear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -91,7 +91,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ArrayDeleteClear
+	// Function:	ArrayDeleteClear
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>

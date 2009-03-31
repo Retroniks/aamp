@@ -55,7 +55,7 @@ public:
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		OnReset
+	// Function:	OnReset
 	// Description: None
 	// ----------------------------------------------------------------
 	void OnReset()
@@ -77,7 +77,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsTonePortamento
+	// Function:	IsTonePortamento
 	// Description: None
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
@@ -88,7 +88,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		IsNoteDelay
+	// Function:	IsNoteDelay
 	// Description: None
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
@@ -97,7 +97,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		GetFineTune
+	// Function:	GetFineTune
 	// Description: None
 	// ----------------------------------------------------------------
 	int32 GetFineTune() const
@@ -112,7 +112,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputePeriod
+	// Function:	ComputePeriod
 	// Description: None
 	// ----------------------------------------------------------------
 	int ComputePeriod(int Note, int FineTune)
@@ -121,7 +121,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeFrequency
+	// Function:	ComputeFrequency
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeFrequency(int Period)
@@ -130,7 +130,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeChannelVolume
+	// Function:	ComputeChannelVolume
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeChannelVolume()
@@ -139,7 +139,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ComputeChannelPan
+	// Function:	ComputeChannelPan
 	// Description: None 
 	// ----------------------------------------------------------------
 	int ComputeChannelPan()
@@ -148,7 +148,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ResetPeriodAdd
+	// Function:	ResetPeriodAdd
 	// Description: None
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
@@ -165,7 +165,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		ResetInstrument
+	// Function:	ResetInstrument
 	// Description: None
 	// ----------------------------------------------------------------
 	void ResetInstrument()
@@ -191,7 +191,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNewInstrument
+	// Function:	HandleNewInstrument
 	// Description: None
 	// ----------------------------------------------------------------
 	void HandleNewInstrument()
@@ -211,7 +211,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNewNote
+	// Function:	HandleNewNote
 	// Description: None
 	// ----------------------------------------------------------------
 	int16 HandleNewNote()
@@ -245,7 +245,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HandleNote
+	// Function:	HandleNote
 	// Description: None
 	// ----------------------------------------------------------------
 	void HandleNote(const CModule::CNote &Note)
@@ -278,7 +278,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitEffects
+	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
 	void InitEffects(int Period)
@@ -406,7 +406,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		UpdateEffects
+	// Function:	UpdateEffects
 	// Description: Only on tick > 0
 	// ----------------------------------------------------------------
 	void UpdateEffects(int Tick)
@@ -480,7 +480,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoVolumeSlide
+	// Function:	DoVolumeSlide
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoVolumeSlide(int UpSpeed, int DownSpeed)
@@ -492,7 +492,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPortaUp
+	// Function:	DoPortaUp
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoPortaUp(int Speed)
@@ -509,7 +509,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPortaDown
+	// Function:	DoPortaDown
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoPortaDown(int Speed)
@@ -522,7 +522,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitTonePorta
+	// Function:	InitTonePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitTonePorta(int Period, int Speed)
@@ -535,7 +535,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoTonePorta
+	// Function:	DoTonePorta
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoTonePorta()
@@ -565,7 +565,7 @@ public:
 	}
 	
 	// ----------------------------------------------------------------
-	// Name:		DoNoteCut
+	// Function:	DoNoteCut
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoNoteCut(int Delay, int CurrentTick)
@@ -575,7 +575,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoNoteDelay
+	// Function:	DoNoteDelay
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoNoteDelay(int Delay, int CurrentTick)
@@ -589,7 +589,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoArpeggio
+	// Function:	DoArpeggio
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
@@ -618,7 +618,7 @@ public:
 
 
 	// ----------------------------------------------------------------
-	// Name:		InitVibrato
+	// Function:	InitVibrato
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitVibrato(int Speed, int Depth)
@@ -631,7 +631,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoVibrato
+	// Function:	DoVibrato
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoVibrato()
@@ -656,7 +656,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		InitTremolo
+	// Function:	InitTremolo
 	// Description: None
 	// ----------------------------------------------------------------
 	void InitTremolo(int Speed, int Depth)
@@ -669,7 +669,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoTremolo
+	// Function:	DoTremolo
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoTremolo()
@@ -694,7 +694,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoSampleOffset
+	// Function:	DoSampleOffset
 	// Description: None
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
@@ -726,7 +726,7 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		DoPatternRepeat
+	// Function:	DoPatternRepeat
 	// Description: None
 	// ----------------------------------------------------------------
 	int DoPatternRepeat(int Count)

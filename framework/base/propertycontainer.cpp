@@ -24,7 +24,7 @@ static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
 };
 
 // ----------------------------------------------------------------
-// Name:		CVariant
+// Function:	CVariant
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CVariant::CVariant() : m_Type(T_UNASSIGNED), m_pStringValue(0x0)
@@ -32,7 +32,7 @@ NFramework::CVariant::CVariant() : m_Type(T_UNASSIGNED), m_pStringValue(0x0)
 }
 
 // ----------------------------------------------------------------
-// Name:		CVariant
+// Function:	CVariant
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CVariant::CVariant(const CVariant &Other) : m_Type(T_UNASSIGNED), m_pStringValue(0x0)
@@ -41,7 +41,7 @@ NFramework::CVariant::CVariant(const CVariant &Other) : m_Type(T_UNASSIGNED), m_
 }
 
 // ----------------------------------------------------------------
-// Name:		~CVariant
+// Function:	~CVariant
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CVariant::~CVariant()
@@ -50,7 +50,7 @@ NFramework::CVariant::~CVariant()
 }
 
 // ----------------------------------------------------------------
-// Name:		Clear
+// Function:	Clear
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::Clear()
@@ -77,7 +77,7 @@ void NFramework::CVariant::Clear()
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(bool bValue)
@@ -89,7 +89,7 @@ void NFramework::CVariant::SetValue(bool bValue)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(int32 Value)
@@ -101,7 +101,7 @@ void NFramework::CVariant::SetValue(int32 Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(fp32 Value)
@@ -113,7 +113,7 @@ void NFramework::CVariant::SetValue(fp32 Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const vec2 &Value)
@@ -126,7 +126,7 @@ void NFramework::CVariant::SetValue(const vec2 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const vec3 &Value)
@@ -140,7 +140,7 @@ void NFramework::CVariant::SetValue(const vec3 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const vec4 &Value)
@@ -155,7 +155,7 @@ void NFramework::CVariant::SetValue(const vec4 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const ivec2 &Value)
@@ -168,7 +168,7 @@ void NFramework::CVariant::SetValue(const ivec2 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const ivec3 &Value)
@@ -182,7 +182,7 @@ void NFramework::CVariant::SetValue(const ivec3 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const ivec4 &Value)
@@ -197,7 +197,7 @@ void NFramework::CVariant::SetValue(const ivec4 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const mat4 &Value)
@@ -209,7 +209,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const char *pValue)
@@ -227,7 +227,7 @@ void NFramework::CVariant::SetValue(const char *pValue)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::SetValue(const CString &Value)
@@ -236,7 +236,7 @@ void NFramework::CVariant::SetValue(const CString &Value)
 }
 
 // ----------------------------------------------------------------
-// Name:		SetValue
+// Function:	SetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::SetValue(EType Type, const CString &String)
@@ -303,7 +303,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(bool &rValue) const
@@ -313,7 +313,7 @@ bool NFramework::CVariant::GetValue(bool &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(int32 &rValue) const
@@ -323,7 +323,7 @@ bool NFramework::CVariant::GetValue(int32 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(fp32 &rValue) const
@@ -333,7 +333,7 @@ bool NFramework::CVariant::GetValue(fp32 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(vec2 &rValue) const
@@ -344,7 +344,7 @@ bool NFramework::CVariant::GetValue(vec2 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(vec3 &rValue) const
@@ -356,7 +356,7 @@ bool NFramework::CVariant::GetValue(vec3 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(vec4 &rValue) const
@@ -369,7 +369,7 @@ bool NFramework::CVariant::GetValue(vec4 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(ivec2 &rValue) const
@@ -380,7 +380,7 @@ bool NFramework::CVariant::GetValue(ivec2 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(ivec3 &rValue) const
@@ -392,7 +392,7 @@ bool NFramework::CVariant::GetValue(ivec3 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(ivec4 &rValue) const
@@ -405,7 +405,7 @@ bool NFramework::CVariant::GetValue(ivec4 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(mat4 &rValue) const
@@ -415,7 +415,7 @@ bool NFramework::CVariant::GetValue(mat4 &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(const char *&rValue) const
@@ -426,7 +426,7 @@ bool NFramework::CVariant::GetValue(const char *&rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValue
+// Function:	GetValue
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValue(CString &rValue) const
@@ -441,7 +441,7 @@ bool NFramework::CVariant::GetValue(CString &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetValueAsString
+// Function:	GetValueAsString
 // Description: None
 // ----------------------------------------------------------------
 bool NFramework::CVariant::GetValueAsString(CString &rValue) const
@@ -498,7 +498,7 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTypeAsString
+// Function:	GetTypeAsString
 // Description: None
 // ----------------------------------------------------------------
 const char* NFramework::CVariant::GetTypeAsString() const
@@ -507,7 +507,7 @@ const char* NFramework::CVariant::GetTypeAsString() const
 }
 
 // ----------------------------------------------------------------
-// Name:		GetTypeFromString
+// Function:	GetTypeFromString
 // Description: None
 // ----------------------------------------------------------------
 NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CString &TypeName)
@@ -520,7 +520,7 @@ NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CStrin
 }
 
 // ----------------------------------------------------------------
-// Name:		operator =
+// Function:	operator =
 // Description: None
 // ----------------------------------------------------------------
 void NFramework::CVariant::operator = (const CVariant &Other)

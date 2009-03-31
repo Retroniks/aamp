@@ -59,7 +59,7 @@ namespace NFramework
 	};
 
 	// ----------------------------------------------------------------
-	// Name:		Normalize
+	// Function:	Normalize
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -75,7 +75,7 @@ namespace NFramework
 	}
 
 	// ----------------------------------------------------------------
-	// Name:		HomogenousNormalize
+	// Function:	HomogenousNormalize
 	// Description: None
 	// ----------------------------------------------------------------
 	template <typename T>
@@ -92,7 +92,7 @@ namespace NFramework
 }
 
 // ----------------------------------------------------------------
-// Name:		Normalize
+// Function:	Normalize
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
@@ -104,7 +104,7 @@ FW_FORCEINLINE NFramework::TVector4<T> Normalize(const NFramework::TVector4<T> &
 }
 
 // ----------------------------------------------------------------
-// Name:		Dot
+// Function:	Dot
 // Description: None
 // ----------------------------------------------------------------
 template <typename T>
