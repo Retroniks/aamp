@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: format_s3m.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef MODULE_S3M
 
@@ -58,10 +58,10 @@ struct S3MSample
 	uint32	ID;
 };
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadS3MInstrument
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	// Read sample type
@@ -151,10 +151,10 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadS3MPattern
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
@@ -256,10 +256,10 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadS3M
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();

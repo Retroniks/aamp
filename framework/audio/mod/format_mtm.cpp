@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: format_mtm.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef MODULE_MTM
 
@@ -51,10 +51,10 @@ struct MTMTrack
 	uint8	aByte[64][3];
 };
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMTMSample
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	MTMSample s;
@@ -104,10 +104,10 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMTMPattern
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
@@ -150,10 +150,10 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMTM
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();

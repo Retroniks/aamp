@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: guibutton.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
 #include <framework/base/scoped_ptr.h>
@@ -14,10 +14,10 @@ using namespace NGui;
 
 FW_RTC_REGISTER(CButton);
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
@@ -42,10 +42,10 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 	return Look.Get();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
@@ -56,10 +56,10 @@ void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
@@ -86,10 +86,10 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
@@ -114,10 +114,10 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 	return Look.Get();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
@@ -128,10 +128,10 @@ void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	None
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CButton::CButton()
 {
 	m_Type = TYPE_STANDARD;
@@ -139,19 +139,19 @@ CButton::CButton()
 	m_ClickTextOffset = ivec2(1, 1);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::Initialize()
 {
 	CreateLook();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
@@ -168,10 +168,10 @@ void CButton::SetProperties(const CPropertyContainer &p)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::Draw()
 {
 	m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size, m_bDown);
@@ -187,10 +187,10 @@ void CButton::Draw()
 		m_pRenderAdapter->DrawText(Font, TextPosition, m_Text);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseDown
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
@@ -214,10 +214,10 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseUp
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (Button == NInputKit::MB_LEFT && m_bDown)
@@ -232,28 +232,28 @@ bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseEnter
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 {
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseLeave
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CButton::CreateLook()
 {
 	if (m_Type == TYPE_STANDARD)

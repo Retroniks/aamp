@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: guiwindow.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
@@ -16,10 +16,10 @@ using namespace NGui;
 
 FW_RTC_REGISTER(CWindow);
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	None
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CWindow::CWindow()
 {
 	m_Caption		= "";
@@ -30,10 +30,10 @@ CWindow::CWindow()
 	m_DrawBuffer	= -1;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Window");
@@ -58,10 +58,10 @@ void CWindow::Initialize()
 	SetMargin( FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight()) );
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
@@ -82,10 +82,10 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Draw()
 {
 	if (!CheckFlag(FLAG_SKIP_DRAW))
@@ -113,19 +113,19 @@ void CWindow::Draw()
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseLeave
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 {
 	m_State = STATE_DEFAULT;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseDown
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
@@ -153,10 +153,10 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseUp
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
 	if (m_State == STATE_RESIZING)
@@ -167,10 +167,10 @@ bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseMove
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
@@ -196,19 +196,19 @@ bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Close
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Close()
 {
 	OnCloseSignal(CGuiEvent(m_WeakThis.Lock()));
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
@@ -217,10 +217,10 @@ void CWindow::SetSize(const ivec2 &Size)
 		CreateDrawBuffer();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateDrawBuffer
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::CreateDrawBuffer()
 {
 	//if (m_DrawBuffer != -1)

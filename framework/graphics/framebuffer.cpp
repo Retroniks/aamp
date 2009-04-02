@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: framebuffer.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <glew/glew.h>
 
@@ -15,28 +15,28 @@ using namespace NFramework;
 
 int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	None
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFramebuffer::CFramebuffer()
 {
 	Reset();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	None
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFramebuffer::~CFramebuffer()
 {
 	Destroy();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CheckStatus
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::CheckStatus()
 {
 	NGraphicsKit::CheckError();
@@ -54,10 +54,10 @@ bool CFramebuffer::CheckStatus()
 	return false;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::Create(int Width, int Height)
 {
 	m_Width = Width;
@@ -70,10 +70,10 @@ bool CFramebuffer::Create(int Width, int Height)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddColorTexture
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap)
 {
 	if (m_hFrameBuffer == 0 || m_NumColorTextures >= MAX_COLOR_TEXTURES)
@@ -108,10 +108,10 @@ bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDepthTexture
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap)
 {
 	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
@@ -169,10 +169,10 @@ bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDepthBuffer
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 {
 	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
@@ -200,10 +200,10 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ShareDepthBuffer
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 {
 	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
@@ -233,10 +233,10 @@ void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddStencilBuffer
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CFramebuffer::AddStencilBuffer()
 {
 	if (m_hFrameBuffer == 0)
@@ -261,10 +261,10 @@ bool NFramework::CFramebuffer::AddStencilBuffer()
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GenerateMipmaps
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFramebuffer::GenerateMipmaps()
 {
 	for (int i = 0; i < m_NumColorTextures; i++)
@@ -274,10 +274,10 @@ void NFramework::CFramebuffer::GenerateMipmaps()
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Destroy
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::Destroy()
 {
 	if (m_bReady)
@@ -301,10 +301,10 @@ bool CFramebuffer::Destroy()
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BindColorTexture
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
@@ -312,10 +312,10 @@ void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
 	NGraphicsKit::CheckError();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BindDepthTexture
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFramebuffer::BindDepthTexture(int iUnit)
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
@@ -323,10 +323,10 @@ void CFramebuffer::BindDepthTexture(int iUnit)
 	NGraphicsKit::CheckError();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetBytesPerPixel
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
 {
 	switch (f)
@@ -344,10 +344,10 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetBytesPerPixel
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 {
 	switch (f)
@@ -360,19 +360,19 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetTotalMemoryUsage
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CFramebuffer::GetTotalMemoryUsage()
 {
 	return ms_TotalMemoryUsage;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFramebuffer::Reset()
 {
 	m_bReady = false;

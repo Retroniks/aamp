@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: guitreeview.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
 #include "guirenderadapter.h"
@@ -13,10 +13,10 @@ using namespace NGui;
 
 FW_RTC_REGISTER(CTreeView);
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTreeViewItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
 	m_bUnfolded = false;
@@ -24,10 +24,10 @@ CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text),
 	m_Indentation = 0;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TreeView");
@@ -42,10 +42,10 @@ void CTreeViewItem::Initialize()
 	m_ContractImage = CSkin::CImage(ContractRect);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
@@ -81,10 +81,10 @@ void CTreeViewItem::Draw()
 	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseDown
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
 	CListViewItem::OnMouseDown(Mouse, Button);
@@ -103,10 +103,10 @@ bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RebuildItemList
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::RebuildItemList()
 {
 	TSharedPtr<CTreeView> Owner = m_Owner.Lock();
@@ -115,19 +115,19 @@ void CTreeViewItem::RebuildItemList()
 		Owner->RebuildItemList();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetIconOffset
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CTreeViewItem::GetIconOffset() const
 {
 	return ivec2(m_Indentation + m_ExpandImage.GetWidth() + 2, 0);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetTextOffset
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CTreeViewItem::GetTextOffset() const
 {
 	return ivec2(GetIconOffset().x + 18, 1);
@@ -135,26 +135,26 @@ ivec2 CTreeViewItem::GetTextOffset() const
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTreeView
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTreeView::CTreeView()
 {
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTreeView
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTreeView::~CTreeView()
 {
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::Initialize()
 {
 	// Create listview
@@ -162,10 +162,10 @@ void CTreeView::Initialize()
 	AddElement(m_ListView.StaticCast<CElement>());
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
@@ -177,20 +177,20 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->OnSelectSignal.Connect(new TSignalFunctor1<CSelectEvent>(OnSelectSignal));
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Clear
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::Clear()
 {
 	m_Items.Clear();
 	m_ListView->Clear();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 {
 	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
@@ -203,30 +203,30 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 	RebuildItemList();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::RemoveItem(int Index)
 {
 	m_Items.RemoveAt(Index);
 	RebuildItemList();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
 {
 	Parent->m_Items.RemoveAt(Index);
 	RebuildItemList();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RebuildItemList
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::RebuildItemList()
 {
 	m_ListView->Clear();
@@ -235,10 +235,10 @@ void CTreeView::RebuildItemList()
 		RebuildItemList(m_Items[i], 0);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RebuildItemList
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 8;
@@ -251,20 +251,20 @@ void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
 	m_ListView->SetSize(m_Size);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetSelectedItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTreeViewItemWPtr CTreeView::GetSelectedItem()
 {
 	return m_ListView->GetSelectedItem().StaticCast<CTreeViewItem>();

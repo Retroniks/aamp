@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: guiframe.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
 #include <framework/base/scoped_ptr.h>
@@ -15,10 +15,10 @@ using namespace NGui;
 
 FW_RTC_REGISTER(CFrame);
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CFrameLookDefault> Look;
@@ -40,10 +40,10 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 	return Look.Get();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
@@ -51,10 +51,10 @@ void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CFrameLookFold> Look;
@@ -76,10 +76,10 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 	return Look.Get();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
@@ -87,10 +87,10 @@ void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::Initialize()
 {
 	m_Type = TYPE_TAB;
@@ -100,10 +100,10 @@ void CFrame::Initialize()
 	CreateLook();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
@@ -177,10 +177,10 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddTab
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::AddTab(const CString &Text)
 {
 	FW_ASSERT(m_Type == TYPE_TAB);
@@ -220,10 +220,10 @@ void CFrame::AddTab(const CString &Text)
 	SetActiveTab(m_Buttons.GetSize() - 1);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddElement
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
@@ -232,10 +232,10 @@ void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 		CElement::AddElement(Element);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetActiveTab
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetActiveTab(int TabIndex)
 {
 	FW_ASSERT(m_Type == TYPE_TAB);
@@ -254,10 +254,10 @@ void CFrame::SetActiveTab(int TabIndex)
 	m_ActiveTab = TabIndex;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnClickTabButton
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::OnClickTabButton(CButtonEvent Event)
 {
 	if (m_Type == TYPE_TAB)
@@ -285,10 +285,10 @@ void CFrame::OnClickTabButton(CButtonEvent Event)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetInnerSize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CFrame::GetInnerSize() const
 {
 	if (m_Type == TYPE_TAB && m_TabLocation == TL_INSIDE && m_Buttons.IsNotEmpty())
@@ -297,10 +297,10 @@ ivec2 CFrame::GetInnerSize() const
 	return CElement::GetInnerSize();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::CreateLook()
 {
 	if (m_Type == TYPE_TAB)
@@ -309,10 +309,10 @@ void CFrame::CreateLook()
 		m_pLook = CFrameLookFold::Create(m_pSkin);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);

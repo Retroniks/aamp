@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: stream.h
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
@@ -13,7 +13,10 @@
 
 namespace NFramework
 {
-	// Input Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CInputStream
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CInputStream : CNoCopy
 	{
 	public:
@@ -45,7 +48,10 @@ namespace NFramework
 		template <typename T> void 	ReadBE(T &v) 					{ Read(v); ByteSwapBEtoCPU(v); }
 	};
 
-	// Buffered Input Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CBufferedInputStream
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CBufferedInputStream : public CInputStream
 	{
 	public:
@@ -71,7 +77,10 @@ namespace NFramework
 		int8*			m_pBufferEnd;
 	};
 
-	// Output Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		COutputStream
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class COutputStream : CNoCopy
 	{
 	public:

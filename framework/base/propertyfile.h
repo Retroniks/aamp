@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: propertyfile.h
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_PROPERTYFILE
 #define FRAMEWORK_PROPERTYFILE
@@ -64,10 +64,10 @@ namespace NFramework
 		CInputStream* m_pStream;
 	};
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Read
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	bool CPropertyFile::Load(CInputStream &rStream, TPropertyContainer<T> &rContainer)
 	{
@@ -230,10 +230,10 @@ namespace NFramework
 		return true;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Write
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	bool NFramework::CPropertyFile::Save(COutputStream &rStream, const TPropertyContainer<T> &Container)
 	{
@@ -299,10 +299,10 @@ namespace NFramework
 		return true;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	DoJoin
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	void NFramework::CPropertyFile::DoJoin(TPropertyContainer<T> &rContainer, const TArray<CString> &JoinList)
 	{

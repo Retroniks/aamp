@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: format_xm.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef MODULE_XM
 
@@ -35,10 +35,10 @@ struct EnvelopePoint
 	uint16	y;
 };
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ConvertDPCMToPCM
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void ConvertDPCMToPCM(CModule::CSample &rSample)
 {
 	int16 PCM = 0;
@@ -50,10 +50,10 @@ static void ConvertDPCMToPCM(CModule::CSample &rSample)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ComputeEnvelopeTable
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void ComputeEnvelopeTable(int nPoints, EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
 {
 	int Size = -1;
@@ -106,10 +106,10 @@ static void ComputeEnvelopeTable(int nPoints, EnvelopePoint pPoints[12], uint16 
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadXMPattern
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
@@ -200,10 +200,10 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadXMInstrument
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
@@ -396,10 +396,10 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadXM
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();

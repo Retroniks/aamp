@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: profiler.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef FW_PROFILE
 
@@ -18,10 +18,10 @@ TPodArray<SScopeInfo> CProfiler::ms_TopList;
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::Reset()
 {
 	FW_ASSERT_MSG(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
@@ -39,10 +39,10 @@ void NFramework::CProfiler::Reset()
 	ms_pScope = &ms_RootScope;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PushScope
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
 	FW_ASSERT_MSG(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
@@ -64,10 +64,10 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PopScope
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::PopScope(fp64 TimeSec)
 {
 	if (ms_pScope->m_CurrentRecursiveCall-- == 0)
@@ -77,19 +77,19 @@ void NFramework::CProfiler::PopScope(fp64 TimeSec)
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetRootScope
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 SScope* NFramework::CProfiler::GetRootScope()
 {
 	return &ms_RootScope;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetLeafTopList
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
 {
 	int32 NumScopes = Min(NumberOf, ms_TopList.GetSize());
@@ -100,10 +100,10 @@ int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
 	return NumScopes;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DumpToLog
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
@@ -125,19 +125,19 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 }
 
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DumpToLogOnReset
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::DumpToLogOnReset()
 {
 	ms_bDumpToLog = true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CollectScopeInfo
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
 {
 	bool bLeaf = pScope->m_nScopes == 0;
@@ -161,10 +161,10 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 		CollectScopeInfo(rScopeInfos, pScope->m_pScopes[i]);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateTopList
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::UpdateTopList(int MaxSize)
 {
 	// Collect info

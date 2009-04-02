@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: guipropertylist.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
@@ -237,10 +237,10 @@ namespace NFramework { namespace NPropertyList
 
 //////////////////////////////////////////////////////////////////////////
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::Initialize()
 {
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("PropertyFile");
@@ -258,10 +258,10 @@ void CPropertyList::Initialize()
 	AddElement(m_ListView.StaticCast<CElement>());
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetProperties(const CPropertyContainer &p)
 {
 	CElement::SetProperties(p);
@@ -273,10 +273,10 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 	m_ListView->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetContainer
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetContainer(const CContainer &Template, const CContainer &Properties)
 {
 	m_ListView->Clear();
@@ -344,10 +344,10 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 	}
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
@@ -361,10 +361,10 @@ void CPropertyList::SetSize(const ivec2 &Size)
 		m_ListView->GetItem(i)->SetSize(ivec2(m_Size.x, ItemHeight));
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateVariantItem
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListViewItemSPtr CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)
 {
 	CVariant::EType Type = pVariant->GetType();

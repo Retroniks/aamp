@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: format_mod.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef MODULE_MOD
 
@@ -28,10 +28,10 @@ enum
 
 const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CheckType
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
 {
 	/*
@@ -116,10 +116,10 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMODSample
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
 {
 	uint16	Length;
@@ -166,10 +166,10 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMODPattern
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
@@ -244,10 +244,10 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadMOD
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 {
 	CleanUp();

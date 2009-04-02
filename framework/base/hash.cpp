@@ -47,7 +47,7 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 	#define HASH_BIG_ENDIAN 1
 #endif
 
-// -------------------------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---------------
 
 #define hashsize(n) ((uint32)1<<(n))
 #define hashmask(n) (hashsize(n)-1)
@@ -700,28 +700,28 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 	return c;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetHash
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::GetHash(const char *pString)
 {
 	return (int32)hashlittle(pString, NFramework::StringLength(pString), 0);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetHash
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::GetHash(const NFramework::CString &String)
 {
 	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetHash
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::GetHash(const class CStaticString &String)
 {
 	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);

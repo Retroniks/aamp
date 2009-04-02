@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: profiler.h
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_BASE_INCLUDE
 #error "Included via base.h"
@@ -19,7 +19,10 @@ namespace NFramework
 
 	const int PROF_MAX_SUBSCOPES = 256;
 
-	// Profile scope
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		SScope
+	// Description: Profiler scope
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	struct SScope
 	{
 		SScope(const char *pName, int32 Hash) : 
@@ -35,7 +38,10 @@ namespace NFramework
 		const char*				m_pName;						// Name of scope
 	};
 
-	// Profile scope info
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		SScopeInfo
+	// Description: Collected information about a scope
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	struct SScopeInfo
 	{
 		SScopeInfo() : m_pName(0x0) { }
@@ -45,7 +51,10 @@ namespace NFramework
 		int32					m_TimesExecuted;				// Number of times executed
 	};
 
-	// Profiler class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CProfiler
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CProfiler
 	{
 	public:
@@ -69,7 +78,11 @@ namespace NFramework
 		static TPodArray<SScopeInfo> ms_TopList;
 	};
 
-	// Profiler utility class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CProfilerMeassureScope
+	// Description: Utility class that meassure the execution
+	//				time of a given scope
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CProfilerMeassureScope
 	{
 	public:

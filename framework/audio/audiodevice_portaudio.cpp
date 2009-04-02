@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: audiokit_portaudio.cpp
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifdef AUDIO_USE_PORTAUDIO
 
@@ -24,10 +24,10 @@ namespace NFramework { namespace NAudioKit
 	};
 } }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PortAudioCallback
 // Description: Heart
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
 	NAudioKit::MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
@@ -37,10 +37,10 @@ static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsi
 
 
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CAudioDevice
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::CAudioDevice()
 {
 	m_Format = FMT_INVALID;
@@ -49,10 +49,10 @@ CAudioDevice::CAudioDevice()
 	m_pImplData = new SAudioDeviceImplData;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~CAudioDevice
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::~CAudioDevice()
 {
 	FW_SAFEDELETE(m_pImplData);
@@ -61,10 +61,10 @@ CAudioDevice::~CAudioDevice()
 	m_Mixers.Clear();
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StartStream
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
 	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
@@ -124,10 +124,10 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	return true;
 }
 
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StopStream
 // Description: None
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CAudioDevice::StopStream()
 {
 	Pa_StopStream(m_pImplData->m_pStream);

@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: propertycontainer.h
 //
 // Copyright (C) Markus Buretorp
-// ----------------------------------------------------------------
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_PROPERTYCONTAINER
 #define FRAMEWORK_PROPERTYCONTAINER
@@ -172,39 +172,39 @@ namespace NFramework
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
 
 	// Function definitions
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	TPropertyContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	TPropertyContainer<TKey>::TPropertyContainer()
 	{
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	TPropertyContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	TPropertyContainer<TKey>::TPropertyContainer(const TPropertyContainer &Other)
 	{
 		*this = Other;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	~TPropertyContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	TPropertyContainer<TKey>::~TPropertyContainer()
 	{
 		Clear();
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Clear
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::Clear()
 	{
@@ -212,10 +212,10 @@ namespace NFramework
 		m_Containers.DeleteClear();
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	SetVariant
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::SetVariant(const TKey &Key, CVariant *pVariant)
 	{
@@ -230,10 +230,10 @@ namespace NFramework
 			m_Variants[Key] = pVariant;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	SetContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::SetContainer(const TKey &Key, TPropertyContainer *pContainer)
 	{
@@ -248,10 +248,10 @@ namespace NFramework
 			m_Containers[Key] = pContainer;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	RemoveVariant
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::RemoveVariant(const TKey &Key)
 	{
@@ -261,10 +261,10 @@ namespace NFramework
 			m_Variants.Remove(It);
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	RemoveContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::RemoveContainer(const TKey &Key)
 	{
@@ -274,10 +274,10 @@ namespace NFramework
 			m_Containers.Remove(It);
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	IsVariantKeyUsed
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	bool NFramework::TPropertyContainer<TKey>::IsVariantKeyUsed(const TKey &Key) const
 	{
@@ -285,10 +285,10 @@ namespace NFramework
 		return It.IsValid();
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	IsContainerKeyUsed
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	bool NFramework::TPropertyContainer<TKey>::IsContainerKeyUsed(const TKey &Key) const
 	{
@@ -296,10 +296,10 @@ namespace NFramework
 		return It.IsValid();
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetVariant
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	CVariant& TPropertyContainer<TKey>::GetVariant(const TKey &Key)
 	{
@@ -312,10 +312,10 @@ namespace NFramework
 		return EmptyVariant;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetVariant
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	const CVariant& TPropertyContainer<TKey>::GetVariant(const TKey &Key) const
 	{
@@ -328,10 +328,10 @@ namespace NFramework
 		return *pEmptyVariant;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(const TKey &Key)
 	{
@@ -344,10 +344,10 @@ namespace NFramework
 		return *pEmptyContainer;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetContainer
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	const TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(const TKey &Key) const
 	{
@@ -359,10 +359,10 @@ namespace NFramework
 		return EmptyContainer;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	operator =
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::operator = (const TPropertyContainer<TKey> &Other)
 	{
@@ -389,10 +389,10 @@ namespace NFramework
 		}
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	SetValue
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
 	void TPropertyContainer<TKey>::SetValue(const TKey &Key, const TValue &rValue)
@@ -402,10 +402,10 @@ namespace NFramework
 		SetVariant(Key, pVariant);
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetValue
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
 	bool TPropertyContainer<TKey>::GetValue(const TKey &Key, TValue &rValue) const
@@ -416,10 +416,10 @@ namespace NFramework
 		return false;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetValueAsString
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	bool TPropertyContainer<TKey>::GetValueAsString(const TKey &Key, CString &rValue) const
 	{
@@ -429,10 +429,10 @@ namespace NFramework
 		return false;
 	}
 
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Join
 	// Description: None
-	// ----------------------------------------------------------------
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	void TPropertyContainer<TKey>::Join(const TPropertyContainer<TKey> &Other)
 	{
