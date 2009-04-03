@@ -14,67 +14,98 @@ namespace NFramework
 {
 	class CStaticString;
 
-	// TODO: Need cleanup
-
-	// String class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CString
+	// Description: String class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CString
 	{
 	public:
+		// Creates a zero-length string
 		CString();
+		// Creates a string from a null terminated char array
 		CString(const char *pString);
+		// Creates a copy of another string
 		CString(const CString &String);
+		// Creates a copy of another string
 		CString(const CStaticString &String);
+		// Deallocates memory
 		~CString();
 
+		// Remove heading and trailing spaces/tabs
+		void Trim();
+		// Set zero-length string
+		void Clear();
+		// Inserts a char at the specified index
+		void InsertAt(int Index, int Char);
+		// Removes the char at the specified index
+		void RemoveAt(int Index);
+		// Removes the last char
+		void PopBack();
+		// Format string using printf syntax
+		const CString& Format(const char *pFormat, ...);
+
+		// Find the specified char, returns -1 if not found
+		int Find(char Char, int Start = 0) const;
+		// Find the specified substring, returns -1 if not found
+		int Find(const CString &String, int Start = 0) const;
+		// Find the specified char beginning from the end, returns -1 if not found
+		int FindReverse(char Char, int Start = -1) const;
+		// Replace the specified substring with a new one
+		bool Replace(const CString &Replace, const CString &With);
+		// Split string into multiple substrings separated by a char
+		void Split(TArray<CString> &SubStrings, char Seperator = ' ') const;
+		// Removes all occurrences of a specified char
+		void RemoveAll(char Char);
+
+		// Ensures no reallocation occurs for any size less than the specified
+		void Reserve(int Size);
+		// Set string length
+		void SetLength(int Size);
+
+		// Parse string as an integer
+		int GetInt() const;
+		// Parse string as a float
+		fp32 GetFloat() const;
+		// Parse string as a boolean
+		bool GetBool() const;
+		// Returns a lowercase copy of the string
+		CString GetLowerCase() const;
+		// Returns a uppercase copy of the string
+		CString GetUpperCase() const;
+		// Returns the substring [iStart, iEnd)
+		CString GetSubString(int iStart, int iEnd = -1) const;
+
+		// Returns true if this string begins with the specified substring 
+		bool BeginsWith(const CString &String) const;
+		// Returns true if the string is empty otherwise false
+		bool IsEmpty() const;
+		// Returns false if the string is empty otherwise true
+		bool IsNotEmpty() const;
+		// Return true if the specified index is valid
+		bool IsValidIndex(int Index) const;
+
+		// Operators
 		void			operator = (const CString &);
 		bool			operator == (const char *) 											const;
 		bool			operator == (const CString &) 										const;
 		bool			operator != (const CString &) 										const;
 		bool			operator < (const CString &) 										const;
-		CString			operator + (char)													const;
-		CString			operator + (const CString &)										const;
-		friend CString	operator + (const char *pString1, const CString &String2)					{ return CString(pString1) + String2; }
+		char			operator [] (int)													const;
 		void 			operator += (char);
 		void 			operator += (const CString &);
 		char&			operator [] (int);
-		char			operator [] (int)													const;
+		CString			operator + (char)													const;
+		CString			operator + (const CString &)										const;
+		friend CString	operator + (const char *pString1, const CString &String2)					{ return CString(pString1) + String2; }
 
-		int				GetLength()															const	{ return m_Array.GetSize()-1; }
-		char&			GetFirst()																	{ return m_Array.GetFirst(); }
-		char&			GetLast()																	{ return m_Array[GetLength()-1]; }
-		const char&		GetFirst()															const	{ return m_Array.GetFirst(); }
-		const char&		GetLast()															const	{ return m_Array[GetLength()-1]; }
-		const char*		GetPointer()														const	{ return m_Array.GetPointer(); }
-		char*			GetPointer()																{ return m_Array.GetPointer(); }
-		int				GetInt()															const;
-		fp32			GetFloat()															const;
-		bool			GetBool()															const;
-		CString			GetLowerCase()														const;
-		CString			GetUpperCase()														const;
-
-		void			InsertAt(int Index, int Char);
-		void 			RemoveAt(int Index);
-		void 			PopBack();
-
-		void			Trim();
-		void 			Clear();
-		void 			SetLength(int Size);
-		const CString&	Format(const char *pFormat, ...);
-		bool 			BeginsWith(const CString &String) 									const;
-		bool			IsEmpty()															const;
-		bool			IsNotEmpty()														const;
-		bool			IsValidIndex(int Index)												const;
-
-		int				Find(char Char, int Start = 0)										const;
-		int				Find(const CString &String, int Start = 0)							const;
-		int				FindReverse(char Char, int Start = -1)								const;
-		bool			Replace(const CString &Replace, const CString &With);
-		void			RemoveAll(char Char);
-
-		void			Split(TArray<CString> &SubStrings, char Seperator = ' ')			const;
-		CString			GetSubString(int iStart, int iEnd = -1)								const;
-		CString 		GetFirstSubString(char Seperator)									const;
-		CString 		GetLastSubString(char Seperator)									const;
+		FW_FORCEINLINE char&		GetFirst()														{ return m_Array.GetFirst(); }
+		FW_FORCEINLINE char&		GetLast()														{ return m_Array[GetLength()-1]; }
+		FW_FORCEINLINE const char&	GetFirst()												const	{ return m_Array.GetFirst(); }
+		FW_FORCEINLINE const char&	GetLast()												const	{ return m_Array[GetLength()-1]; }
+		FW_FORCEINLINE int			GetLength()												const	{ return m_Array.GetSize()-1; }
+		FW_FORCEINLINE const char*	GetPointer()											const	{ return m_Array.GetPointer(); }
+		FW_FORCEINLINE char*		GetPointer()													{ return m_Array.GetPointer(); }
 
 	protected:
 		TPodArray<char>	m_Array;

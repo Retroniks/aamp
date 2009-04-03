@@ -270,6 +270,15 @@ bool NFramework::CString::IsValidIndex(int Index) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Reserve
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CString::Reserve(int Size)
+{
+	m_Array.Reserve(Size);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Format
 // Description: None
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -509,47 +518,4 @@ void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
 
 		rSubStrings.PushBack(SubString);
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFirstSubString
-// Description: None
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::GetFirstSubString(char Seperator) const
-{
-	CString SubString;
-	int Index = 0;			
-
-	while (m_Array[Index] == Seperator)
-		if (++Index >= GetLength())
-			return SubString;
-
-	while (Index < GetLength() && m_Array[Index] != Seperator)
-		SubString += m_Array[Index++];
-
-	return SubString;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLastSubString
-// Description: None
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::GetLastSubString(char Seperator) const
-{
-	CString SubString;
-	int Index = 0;			
-
-	while (Index < GetLength())
-	{
-		SubString = "";
-
-		while (m_Array[Index] == Seperator)
-			if (++Index >= GetLength())
-				return SubString;
-
-		while (Index < GetLength() && m_Array[Index] != Seperator)
-			SubString += m_Array[Index++];
-	}
-
-	return SubString;
 }

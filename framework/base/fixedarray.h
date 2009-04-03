@@ -53,15 +53,6 @@ namespace NFramework
 			m_Size = 0;
 		}
 
-		void DeleteClear()
-		{
-			for (int i = 0; i < m_Size; i++)
-				delete m_pData[i];
-
-			FW_SAFEARRAYDELETE(m_pData);
-			m_Size = 0;
-		}
-
 		void SetSize(int _Size)
 		{
 			Resize(_Size);
