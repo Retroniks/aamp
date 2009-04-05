@@ -12,8 +12,8 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 {
@@ -40,8 +40,8 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CDelay::~CDelay()
 {
@@ -51,7 +51,7 @@ CDelay::~CDelay()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsDone
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CDelay::IsDone(int Position, int Length)
 {
@@ -60,7 +60,7 @@ bool CDelay::IsDone(int Position, int Length)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CDelay::Reset()
 {
@@ -73,7 +73,7 @@ void CDelay::Reset()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Process
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CDelay::Process(int32 Input, int32 &rOutput)
 {
@@ -87,7 +87,7 @@ void CDelay::Process(int32 Input, int32 &rOutput)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Process
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CDelay::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {

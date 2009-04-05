@@ -9,7 +9,7 @@
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetNumLogicalProcessors
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::GetNumLogicalProcessors()
 {
@@ -25,7 +25,7 @@ int NFramework::GetNumLogicalProcessors()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Sleep
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::Sleep(fp32 Seconds)
 {
@@ -34,7 +34,7 @@ void NFramework::Sleep(fp32 Seconds)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetTime32
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::GetTime32()
 {
@@ -43,7 +43,7 @@ fp32 NFramework::GetTime32()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetTime64
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp64 NFramework::GetTime64()
 {
@@ -52,7 +52,7 @@ fp64 NFramework::GetTime64()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateThread
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CreateThread(ThreadFunc pfnFunc, void *pData)
 {
@@ -61,7 +61,7 @@ int NFramework::CreateThread(ThreadFunc pfnFunc, void *pData)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DestroyThread
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::DestroyThread(int hThread)
 {
@@ -70,7 +70,7 @@ void NFramework::DestroyThread(int hThread)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WaitThread
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::WaitThread(int hThread)
 {
@@ -79,7 +79,7 @@ void NFramework::WaitThread(int hThread)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsThreadRunning
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::IsThreadRunning(int hThread)
 {
@@ -88,7 +88,7 @@ bool NFramework::IsThreadRunning(int hThread)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetThread
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::GetThread()
 {
@@ -97,7 +97,7 @@ int NFramework::GetThread()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CreateMutex()
 {
@@ -108,7 +108,7 @@ int NFramework::CreateMutex()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DestroyMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::DestroyMutex(int Mutex)
 {
@@ -118,7 +118,7 @@ void NFramework::DestroyMutex(int Mutex)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LockMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::LockMutex(int Mutex)
 {
@@ -128,7 +128,7 @@ void NFramework::LockMutex(int Mutex)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UnlockMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::UnlockMutex(int Mutex)
 {
@@ -138,7 +138,7 @@ void NFramework::UnlockMutex(int Mutex)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMutex::CMutex()
 {
@@ -148,7 +148,7 @@ NFramework::CMutex::CMutex()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMutex::CMutex(int Mutex)
 {
@@ -158,7 +158,7 @@ NFramework::CMutex::CMutex(int Mutex)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMutex::CMutex(const CMutex &Mutex)
 {
@@ -168,7 +168,7 @@ NFramework::CMutex::CMutex(const CMutex &Mutex)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~CMutex
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMutex::~CMutex()
 {
@@ -178,7 +178,7 @@ NFramework::CMutex::~CMutex()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Lock
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CMutex::Lock()
 {
@@ -187,7 +187,7 @@ void NFramework::CMutex::Lock()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Unlock
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CMutex::Unlock()
 {

@@ -16,8 +16,8 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 {
@@ -32,8 +32,8 @@ CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CModulePlayer::~CModulePlayer()
 {
@@ -44,7 +44,7 @@ CModulePlayer::~CModulePlayer()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AllocateTracks
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::AllocateTracks()
 {
@@ -73,7 +73,7 @@ void CModulePlayer::AllocateTracks()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReleaseTracks
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::ReleaseTracks()
 {
@@ -85,7 +85,7 @@ void CModulePlayer::ReleaseTracks()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AllocateInternalChannels
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::AllocateInternalChannels()
 {
@@ -95,7 +95,7 @@ void CModulePlayer::AllocateInternalChannels()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReleaseInternalChannels
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::ReleaseInternalChannels()
 {
@@ -108,7 +108,7 @@ void CModulePlayer::ReleaseInternalChannels()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StartPlayback
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 {
@@ -149,7 +149,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StopPlayback
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::StopPlayback()
 {
@@ -169,7 +169,7 @@ void CModulePlayer::StopPlayback()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PausePlayback
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::PausePlayback()
 {
@@ -179,7 +179,7 @@ void CModulePlayer::PausePlayback()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	JumpToNextPattern
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::JumpToNextPattern()
 {
@@ -206,7 +206,7 @@ void CModulePlayer::JumpToNextPattern()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PlayTick
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::PlayTick()
 {
@@ -229,7 +229,7 @@ void CModulePlayer::PlayTick()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ProcessRow
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::ProcessRow()
 {
@@ -292,7 +292,7 @@ void CModulePlayer::ProcessRow()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ProcessEffects
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::ProcessEffects()
 {
@@ -306,7 +306,7 @@ void CModulePlayer::ProcessEffects()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsLastPattern
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModulePlayer::IsLastPattern() const
 {

@@ -19,7 +19,7 @@
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Abs
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::Abs(int v)
 {
@@ -28,7 +28,7 @@ int NFramework::Abs(int v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Abs
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Abs(fp32 v)
 {
@@ -37,7 +37,7 @@ fp32 NFramework::Abs(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Abs
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp64 NFramework::Abs(fp64 v)
 {
@@ -46,7 +46,7 @@ fp64 NFramework::Abs(fp64 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Sin
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Sin(fp32 v)
 {
@@ -55,7 +55,7 @@ fp32 NFramework::Sin(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Cos
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Cos(fp32 v)
 {
@@ -64,7 +64,7 @@ fp32 NFramework::Cos(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Tan
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Tan(fp32 v)
 {
@@ -73,7 +73,7 @@ fp32 NFramework::Tan(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArcSin
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::ArcSin(fp32 v)
 {
@@ -82,7 +82,7 @@ fp32 NFramework::ArcSin(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArcCos
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::ArcCos(fp32 v)
 {
@@ -91,7 +91,7 @@ fp32 NFramework::ArcCos(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArcTan
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::ArcTan(fp32 v)
 {
@@ -100,7 +100,7 @@ fp32 NFramework::ArcTan(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ArcTan2
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::ArcTan2(fp32 y, fp32 x)
 {
@@ -109,7 +109,7 @@ fp32 NFramework::ArcTan2(fp32 y, fp32 x)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Sqrt
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Sqrt(fp32 v)
 {
@@ -118,7 +118,7 @@ fp32 NFramework::Sqrt(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Log2
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Log2(fp32 v)
 {
@@ -127,7 +127,7 @@ fp32 NFramework::Log2(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Log10
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Log10(fp32 v)
 {
@@ -136,7 +136,7 @@ fp32 NFramework::Log10(fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringCopy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::StringCopy(char *pDest, const char *pSrc, int BufferSize)
 {
@@ -145,7 +145,7 @@ void NFramework::StringCopy(char *pDest, const char *pSrc, int BufferSize)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringConcat
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::StringConcat(char *pDest, const char *pSrc, int BufferSize)
 {
@@ -154,7 +154,7 @@ void NFramework::StringConcat(char *pDest, const char *pSrc, int BufferSize)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringFind
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::StringFind(const char *pStr, const char *pToFind)
 {
@@ -163,7 +163,7 @@ bool NFramework::StringFind(const char *pStr, const char *pToFind)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringLength
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringLength(const char *pSrc)
 {
@@ -172,7 +172,7 @@ int NFramework::StringLength(const char *pSrc)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringCompare
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringCompare(const char *pStr0, const char *pStr1)
 {
@@ -181,7 +181,7 @@ int NFramework::StringCompare(const char *pStr0, const char *pStr1)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringCompare
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringCompare(const char *pStr0, const char *pStr1, int Max)
 {
@@ -190,7 +190,7 @@ int NFramework::StringCompare(const char *pStr0, const char *pStr1, int Max)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringGetInt
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringGetInt(const char *pStr)
 {
@@ -199,7 +199,7 @@ int NFramework::StringGetInt(const char *pStr)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringGetFloat
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::StringGetFloat(const char *pStr)
 {
@@ -208,7 +208,7 @@ fp32 NFramework::StringGetFloat(const char *pStr)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringSetInt
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::StringSetInt(char *pDest, int BufferSize, int v)
 {
@@ -217,7 +217,7 @@ void NFramework::StringSetInt(char *pDest, int BufferSize, int v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringSetFloat
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::StringSetFloat(char *pDest, int BufferSize, fp32 v)
 {
@@ -226,7 +226,7 @@ void NFramework::StringSetFloat(char *pDest, int BufferSize, fp32 v)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringFormat
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
@@ -240,7 +240,7 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringFormatPtr
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */)
 {
@@ -254,7 +254,7 @@ char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **pFor
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MemFill
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::MemFill(void *pDest, uint8 Pattern, int Size)
 {
@@ -263,7 +263,7 @@ void NFramework::MemFill(void *pDest, uint8 Pattern, int Size)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MemCopy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 {
@@ -272,7 +272,7 @@ void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsNumeric
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::IsNumeric(char Char)
 {
@@ -281,7 +281,7 @@ bool NFramework::IsNumeric(char Char)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetLocalTime
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int64 NFramework::GetLocalTime()
 {
@@ -290,7 +290,7 @@ int64 NFramework::GetLocalTime()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GenerateGuid
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint64 NFramework::GenerateGuid()
 {
@@ -301,7 +301,7 @@ uint64 NFramework::GenerateGuid()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetStringFromGuid
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CString NFramework::GetStringFromGuid(uint64 Guid)
 {

@@ -85,7 +85,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Create
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
 	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &Stream)
@@ -107,7 +107,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Create
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
 	CResourceSPtr CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &Stream)
@@ -119,11 +119,11 @@ namespace NFramework
 		// Check if this resource already is created
 		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(Hash);
 
-		if (!Resource)
+		if (Resource.IsNullPtr())
 		{
 			Resource = TLOADER::CreateResource(Stream);
 
-			if (Resource)
+			if (Resource.IsValidPtr())
 			{
 				TResourceCollection<TLOADER::CResourceClass>::Add(Hash, Resource);
 				Resource->SetDebugFilename(Stream.GetDebugName());
@@ -140,7 +140,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	RegisterLoader
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
 	void CResourceFactory::RegisterLoader()
@@ -155,7 +155,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Clear
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	void TResourceCollection<T>::Clear()
@@ -165,7 +165,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Add
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	void TResourceCollection<T>::Add(int32 Hash, const TWeakPtr<T> &Resource)
@@ -175,7 +175,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Get
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(int32 Hash)
@@ -190,7 +190,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Get
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(const char *pFilename)
@@ -200,7 +200,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Get
-	// Description: None
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(const CString &Filename)

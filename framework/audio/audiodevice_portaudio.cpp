@@ -39,7 +39,7 @@ static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsi
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CAudioDevice
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::CAudioDevice()
 {
@@ -51,7 +51,7 @@ CAudioDevice::CAudioDevice()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~CAudioDevice
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::~CAudioDevice()
 {
@@ -63,7 +63,7 @@ CAudioDevice::~CAudioDevice()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StartStream
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
@@ -126,7 +126,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StopStream
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CAudioDevice::StopStream()
 {

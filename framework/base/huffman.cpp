@@ -164,8 +164,8 @@ namespace NFramework
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHuffmanEncoder::CNode::CNode()
 {
@@ -176,8 +176,8 @@ CHuffmanEncoder::CNode::CNode()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHuffmanEncoder::CNode::CNode(int8 Char, uint32 Count)
 {
@@ -188,8 +188,8 @@ CHuffmanEncoder::CNode::CNode(int8 Char, uint32 Count)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHuffmanEncoder::CNode::~CNode()
 {
@@ -199,7 +199,7 @@ CHuffmanEncoder::CNode::~CNode()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ComputeBitStrings
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString &rCurrentBitString)
 {
@@ -224,16 +224,16 @@ void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHuffmanEncoder::CHuffmanEncoder()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHuffmanEncoder::~CHuffmanEncoder()
 {
@@ -245,7 +245,7 @@ CHuffmanEncoder::~CHuffmanEncoder()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BuildTree
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CHuffmanEncoder::BuildTree()
 {
@@ -273,7 +273,7 @@ void CHuffmanEncoder::BuildTree()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BuildHeader
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CString CHuffmanEncoder::BuildHeader(CString aBitStrings[256], uint8 JunkBits)
 {
@@ -399,7 +399,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	EncodeHuffmanString
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CString NFramework::EncodeHuffmanString(const CString &String)
 {
@@ -410,7 +410,7 @@ CString NFramework::EncodeHuffmanString(const CString &String)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DecodeHuffmanString
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CString NFramework::DecodeHuffmanString(const CString &String)
 {

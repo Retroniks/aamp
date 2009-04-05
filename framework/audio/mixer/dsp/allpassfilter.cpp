@@ -14,8 +14,8 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAllPassFilter::CAllPassFilter()
 {
@@ -27,7 +27,7 @@ CAllPassFilter::CAllPassFilter()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
+// Function:	N/A
 // Description: Nones
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAllPassFilter::~CAllPassFilter()
@@ -38,7 +38,7 @@ CAllPassFilter::~CAllPassFilter()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AllocateBuffers
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
 {
@@ -63,7 +63,7 @@ void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CAllPassFilter::Reset()
 {
@@ -78,7 +78,7 @@ void CAllPassFilter::Reset()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Process
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 {
@@ -94,7 +94,7 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Process
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CAllPassFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {

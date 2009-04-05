@@ -15,8 +15,8 @@ using namespace NFramework;
 using namespace NGui;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGuiSystem::CGuiSystem()
 {
@@ -27,8 +27,8 @@ CGuiSystem::CGuiSystem()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGuiSystem::~CGuiSystem()
 {
@@ -39,7 +39,7 @@ CGuiSystem::~CGuiSystem()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
 {
@@ -69,7 +69,7 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Enable
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Enable()
 {
@@ -83,7 +83,7 @@ void CGuiSystem::Enable()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Disable
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Disable()
 {
@@ -97,7 +97,7 @@ void CGuiSystem::Disable()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::AddElement(const CElementSPtr &Element)
 {
@@ -106,7 +106,7 @@ void CGuiSystem::AddElement(const CElementSPtr &Element)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::RemoveElement(const CElementSPtr &Element)
 {
@@ -115,7 +115,7 @@ void CGuiSystem::RemoveElement(const CElementSPtr &Element)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MakeElementOnTop
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootElement)
 {
@@ -148,7 +148,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LockElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::LockElement(const CElementSPtr &Element)
 {
@@ -157,7 +157,7 @@ void CGuiSystem::LockElement(const CElementSPtr &Element)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UnlockElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::UnlockElement()
 {
@@ -166,7 +166,7 @@ void CGuiSystem::UnlockElement()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Update
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Update(const CStepInfo &)
 {
@@ -191,7 +191,7 @@ void CGuiSystem::Update(const CStepInfo &)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateAllElements
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::UpdateAllElements()
 {
@@ -202,13 +202,13 @@ void CGuiSystem::UpdateAllElements()
 	{
 		m_HotElement = CurHotElement;
 
-		if (PrevHotElement)
+		if (PrevHotElement.IsValidPtr())
 			PrevHotElement->OnMouseLeave(m_MouseController);
-		if (CurHotElement)
+		if (CurHotElement.IsValidPtr())
 			CurHotElement->OnMouseEnter(m_MouseController);
 	}
 
-	if (CurHotElement)
+	if (CurHotElement.IsValidPtr())
 	{
 		// Handle Mouse Input
 		{
@@ -237,7 +237,7 @@ void CGuiSystem::UpdateAllElements()
 		}
 
 		// Handle keyboard input
-		if (m_FocusElement)
+		if (m_FocusElement.IsValidPtr())
 		{
 			NInputKit::CKeyboardController::SEvent Event;
 
@@ -249,13 +249,13 @@ void CGuiSystem::UpdateAllElements()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateLockedElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::UpdateLockedElement()
 {
 	if (m_MouseController.HasMoved())
 	{
-		if (m_LockedElement)
+		if (m_LockedElement.IsValidPtr())
 			m_LockedElement.Lock()->OnMouseMove(m_MouseController);
 	}
 
@@ -268,28 +268,28 @@ void CGuiSystem::UpdateLockedElement()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleMouseMove
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 {
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
-		if (Parent)
+		if (Parent.IsValidPtr())
 			HandleMouseMove(Parent);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleMouseDown
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 {
 	if (Element->OnMouseDown(m_MouseController, Button) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
-		if (Parent)
+		if (Parent.IsValidPtr())
 			HandleMouseDown(Parent, Button);
 	}
 
@@ -298,46 +298,46 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleMouseUp
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
 {
 	if (Element->OnMouseUp(m_MouseController, Button) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
-		if (Parent)
+		if (Parent.IsValidPtr())
 			HandleMouseUp(Parent, Button);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleMouseWheel
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseWheel(const CElementSPtr &Element, int Value)
 {
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
-		if (Parent)
+		if (Parent.IsValidPtr())
 			HandleMouseWheel(Parent, Value);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HandleDragAndDrop
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleDragAndDrop()
 {
-	if (m_DragAndDrop)
+	if (m_DragAndDrop.IsValidPtr())
 	{
 		m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 		m_DragAndDrop->Draw(m_pRenderAdapter, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
 
 		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
 		{
-			if (m_HotElement)
+			if (m_HotElement.IsValidPtr())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
 
 			m_DragAndDrop.Reset();
@@ -347,22 +347,22 @@ void CGuiSystem::HandleDragAndDrop()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetFocusElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
 {
-	if (m_FocusElement)
+	if (m_FocusElement.IsValidPtr())
 		m_FocusElement.Lock()->OnLostFocus();
 
 	m_FocusElement = Element;
 
-	if (m_FocusElement)
+	if (m_FocusElement.IsValidPtr())
 		m_FocusElement.Lock()->OnGotFocus();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Draw()
 {
@@ -383,7 +383,7 @@ void CGuiSystem::Draw()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CElement::IsPointInside(const ivec2 &p) const
 {

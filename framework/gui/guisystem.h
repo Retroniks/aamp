@@ -64,7 +64,7 @@ namespace NFramework
 			CSkin*						GetSkin()														{ return m_pSkin; }
 			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
 			bool						IsEnabled()												const	{ return m_bEnabled; }
-			bool						IsDragAndDropping()										const	{ return m_DragAndDrop; }
+			bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
 		private:
 			void						Draw();

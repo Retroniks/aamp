@@ -74,7 +74,9 @@ namespace NFramework
 		static SClassProxy		m_pClasses[MAX_CLASSES];
 	};
 
+	//
 	// Functions
+	//
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClass *pRTC)
 	{
@@ -100,7 +102,9 @@ namespace NFramework
 	}
 }
 
+//
 // Macros
+//
 #define FW_RTC_DECLARE(Class, BaseClass)											\
 	public:																			\
 		typedef Class CThisClass;													\

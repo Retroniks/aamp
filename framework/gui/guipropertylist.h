@@ -21,7 +21,10 @@ namespace NFramework
 		class CListView;
 		class CRenderAdapter;
 
-		// Events
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CPropertyListChangeEvent
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CPropertyListChangeEvent : public CGuiEvent
 		{
 		public:
@@ -36,7 +39,10 @@ namespace NFramework
 			const CStringPropertyContainer* m_pContainer;
 		};
 
-		// An editable property container
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CPropertyList
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CPropertyList : public CElement
 		{
 			FW_RTC_DECLARE(CPropertyList, CElement);

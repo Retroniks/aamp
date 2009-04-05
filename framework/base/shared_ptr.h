@@ -32,7 +32,7 @@ namespace NFramework
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 		{
@@ -40,7 +40,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CRefCount)
 		{
@@ -49,7 +49,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
@@ -60,7 +60,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
 		{
@@ -71,7 +71,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
@@ -84,7 +84,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	~TSharedPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		~TSharedPtr()
 		{
@@ -93,7 +93,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	Reset
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void Reset(T *pPtr = 0x0)
 		{
@@ -121,7 +121,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	operator =
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TSharedPtr<T>& operator = (const TSharedPtr<T> &p)
 		{
@@ -141,17 +141,20 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	GetUseCount
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		int GetUseCount() const
 		{
-			FW_ASSERT(m_pRefCount && m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
+			if (m_pPtr == 0x0 || m_pRefCount == 0x0)
+				return 0;
+
+			FW_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
 			return m_pRefCount->m_UseCount;
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	StaticCast
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
 		TSharedPtr<T2> StaticCast() const
@@ -163,15 +166,16 @@ namespace NFramework
 		}
 
 		T* 			Get()									const 	{ return m_pPtr; }
+		bool		IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
+		bool		IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
 		T&			operator * ()							const	{ return *m_pPtr; }
 		T* 			operator -> ()							const 	{ return m_pPtr; }
 		bool 		operator <  (const TWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
-		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr; }
-		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr; }
+		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 		bool 		operator <  (const TSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
-		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
-		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-		operator	bool ()									const	{ return m_pPtr != 0x0; }
+		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 
 	private:
 		T* m_pPtr;
@@ -187,7 +191,7 @@ namespace NFramework
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TWeakPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 		{
@@ -195,7 +199,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TWeakPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
@@ -210,7 +214,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TWeakPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 		{
@@ -225,7 +229,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	~TWeakPtr
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		~TWeakPtr()
 		{
@@ -234,7 +238,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	Reset
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void Reset()
 		{
@@ -252,7 +256,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	Lock
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TSharedPtr<T> Lock() const
 		{
@@ -264,7 +268,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	Expired
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		bool Expired() const
 		{
@@ -276,7 +280,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	StaticCast
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
 		TWeakPtr<T2> StaticCast() const
@@ -286,7 +290,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	operator =
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TWeakPtr<T>& operator = (const TWeakPtr<T> &w)
 		{
@@ -304,11 +308,12 @@ namespace NFramework
 			return *this;
 		}
 
-		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr; }
-		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr; }
-		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr; }
-		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr; }
-		operator	bool ()									const	{ return m_pPtr != 0x0 && !Expired(); }
+		bool		IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
+		bool		IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
+		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
 
 	private:
 		T* m_pPtr;

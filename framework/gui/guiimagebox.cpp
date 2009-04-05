@@ -17,7 +17,7 @@ FW_RTC_REGISTER(CImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CImageBox::Initialize()
 {
@@ -25,7 +25,7 @@ void CImageBox::Initialize()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CImageBox::SetProperties(const CPropertyContainer &p)
 {
@@ -44,11 +44,11 @@ void CImageBox::SetProperties(const CPropertyContainer &p)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CImageBox::Draw()
 {
-	if (m_Image)
+	if (m_Image.IsValidPtr())
 	{
 		int w = m_Image->GetWidth();
 		int h = m_Image->GetHeight();

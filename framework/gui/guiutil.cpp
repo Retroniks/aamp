@@ -14,7 +14,7 @@ using namespace NGui;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateElementsFromFile
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 {
@@ -52,7 +52,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateElementsFromFile
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGui::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 {

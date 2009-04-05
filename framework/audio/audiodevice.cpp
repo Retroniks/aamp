@@ -14,7 +14,7 @@ using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateMixerBoard
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixerBoard(int Channels)
 {
@@ -27,7 +27,7 @@ NAudioKit::CMixerBoard* NAudioKit::CAudioDevice::CreateMixerBoard(int Channels)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DestroyMixerBoard
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NAudioKit::CAudioDevice::DestroyMixerBoard(CMixerBoard *pMixer)
 {
@@ -46,7 +46,7 @@ bool NAudioKit::CAudioDevice::DestroyMixerBoard(CMixerBoard *pMixer)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetMusicCallback
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NAudioKit::CAudioDevice::SetMusicCallback(NAudioKit::CMusicCallback *pCallback)
 {
@@ -58,7 +58,7 @@ void NAudioKit::CAudioDevice::SetMusicCallback(NAudioKit::CMusicCallback *pCallb
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFramesFromTime
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NAudioKit::CAudioDevice::GetFramesFromTime(int ms) const
 {
@@ -67,7 +67,7 @@ int32 NAudioKit::CAudioDevice::GetFramesFromTime(int ms) const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFramesFromTime
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NAudioKit::CAudioDevice::GetFramesFromTime(fp32 ms) const
 {
@@ -76,7 +76,7 @@ int32 NAudioKit::CAudioDevice::GetFramesFromTime(fp32 ms) const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetNumberOfChannels
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::NAudioKit::CAudioDevice::GetNumberOfChannels() const
 {
@@ -85,7 +85,7 @@ int32 NFramework::NAudioKit::CAudioDevice::GetNumberOfChannels() const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetNumberOfPlayingVoices
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NAudioKit::CAudioDevice::GetNumberOfPlayingVoices() const
 {

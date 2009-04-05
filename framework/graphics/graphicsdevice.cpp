@@ -21,7 +21,7 @@ static CDisplayContext	g_Context;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 {
@@ -32,7 +32,7 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextDestroy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NGraphicsKit::OnContextDestroy()
 {
@@ -42,7 +42,7 @@ int NFramework::NGraphicsKit::OnContextDestroy()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateContext
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGraphicsKit::CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags /*= 0*/)
 {
@@ -51,7 +51,7 @@ bool NGraphicsKit::CreateContext(const char *pName, int Width, int Height, int C
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetDisplayContext
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CDisplayContext& NGraphicsKit::GetDisplayContext()
 {
@@ -60,7 +60,7 @@ CDisplayContext& NGraphicsKit::GetDisplayContext()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags)
 {
@@ -145,7 +145,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Destroy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGraphicsKit::CDisplayContext::Destroy()
 {
@@ -155,7 +155,7 @@ bool NGraphicsKit::CDisplayContext::Destroy()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SwapBuffers
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
@@ -168,7 +168,7 @@ void NGraphicsKit::CDisplayContext::SwapBuffers()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Capture
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 {
@@ -181,7 +181,7 @@ void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Finish
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::Finish()
 {
@@ -190,7 +190,7 @@ void NGraphicsKit::Finish()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Flush
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::Flush()
 {
@@ -200,7 +200,7 @@ void NGraphicsKit::Flush()
 #ifndef CONF_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CheckErrorImpl
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGraphicsKit::CheckErrorImpl(const char *pFile, int Line)
 {
@@ -232,7 +232,7 @@ bool NGraphicsKit::CheckErrorImpl(const char *pFile, int Line)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsVendor
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGraphicsKit::IsVendor(EVendor Vendor)
 {
@@ -241,7 +241,7 @@ bool NGraphicsKit::IsVendor(EVendor Vendor)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetModelviewMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::GetModelviewMatrix(fp32 *pMatrix)
 {
@@ -250,7 +250,7 @@ void NGraphicsKit::GetModelviewMatrix(fp32 *pMatrix)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetProjectionMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::GetProjectionMatrix(fp32 *pMatrix)
 {
@@ -259,7 +259,7 @@ void NGraphicsKit::GetProjectionMatrix(fp32 *pMatrix)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
@@ -268,7 +268,7 @@ void NGraphicsKit::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarCl
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
 {
@@ -277,7 +277,7 @@ void NGraphicsKit::MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarCl
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultInfPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
@@ -286,7 +286,7 @@ void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultInfPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
 {
@@ -309,7 +309,7 @@ void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 In
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultOrthoProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
 {
@@ -319,7 +319,7 @@ void NGraphicsKit::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
@@ -331,7 +331,7 @@ void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
 {
@@ -343,7 +343,7 @@ void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadInfPerspectiveProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
@@ -355,7 +355,7 @@ void NGraphicsKit::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadOrthoProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadOrthoProjection(fp32 near, fp32 far)
 {
@@ -367,7 +367,7 @@ void NGraphicsKit::QuickLoadOrthoProjection(fp32 near, fp32 far)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadOrthoProjection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
 {
@@ -379,7 +379,7 @@ void NGraphicsKit::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QuickLoadPickMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::QuickLoadPickMatrix(int x, int y, int w, int h)
 {
@@ -399,7 +399,7 @@ void NGraphicsKit::QuickLoadPickMatrix(int x, int y, int w, int h)
 /*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawBillboard
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphics::DrawBillboard(const vec3 &Position, fp32 Size)
 {
@@ -484,7 +484,7 @@ void NGraphicsKit::LoadName(int n)										{ glLoadName(n); }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShader
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShader(CShader &Shader)
 {
@@ -493,7 +493,7 @@ void NFramework::NGraphicsKit::SetShader(CShader &Shader)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShader
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 {
@@ -507,7 +507,7 @@ void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, int Count)
 {
@@ -518,7 +518,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, i
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, int Count)
 {
@@ -529,7 +529,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &Value, int Count)
 {
@@ -540,7 +540,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &Value, int Count)
 {
@@ -551,7 +551,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &Value, int Count)
 {
@@ -562,7 +562,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 &Value, int Count)
 {
@@ -573,7 +573,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 &Value, int Count)
 {
@@ -584,7 +584,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 &Value, int Count)
 {
@@ -595,7 +595,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShaderConstant
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
 {
@@ -606,7 +606,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawVertexArray
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EType Type)
 {
@@ -618,7 +618,7 @@ void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawIndexedVertexArray
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EType Type)
 {
@@ -630,7 +630,7 @@ void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, cons
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetVertexAttributeHandle
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 {
@@ -639,7 +639,7 @@ int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	EnableVertexAttribArray
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::EnableVertexAttribArray(int Id)
 {
@@ -651,7 +651,7 @@ void NFramework::NGraphicsKit::EnableVertexAttribArray(int Id)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DisableVertexAttribArray
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::DisableVertexAttribArray(int Id)
 {
@@ -663,7 +663,7 @@ void NFramework::NGraphicsKit::DisableVertexAttribArray(int Id)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetVertexAttribArray
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride, EType Type)
 {
@@ -673,7 +673,7 @@ void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribA
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetFramebuffer
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 {
@@ -706,7 +706,7 @@ void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetMainFramebuffer
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetMainFramebuffer()
 {
@@ -723,7 +723,7 @@ void NFramework::NGraphicsKit::SetMainFramebuffer()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetCullFace
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetCullFace(ECullFace Cull)
 {
@@ -745,7 +745,7 @@ void NFramework::NGraphicsKit::SetCullFace(ECullFace Cull)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadModelViewMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 {
@@ -754,7 +754,7 @@ void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MultModelViewMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 {
@@ -763,7 +763,7 @@ void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadProjectionMatrix
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 {

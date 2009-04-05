@@ -15,7 +15,7 @@ CRuntimeClassFactory::SClassProxy CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CRuntimeClassFactory
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CRuntimeClassFactory::CRuntimeClassFactory()
 {
@@ -23,7 +23,7 @@ NFramework::CRuntimeClassFactory::CRuntimeClassFactory()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CRuntimeClassFactory
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 {
@@ -31,7 +31,7 @@ NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
 {
@@ -46,7 +46,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 {
@@ -55,7 +55,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
 {
@@ -64,7 +64,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Register
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
@@ -81,7 +81,7 @@ void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnC
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Register
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRuntimeClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
 {
@@ -90,7 +90,7 @@ void NFramework::CRuntimeClassFactory::Register(const char *pClassName, CreateCl
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetClassHash
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::CRuntimeClassFactory::GetClassHash(const char *pClassName)
 {

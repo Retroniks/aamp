@@ -17,7 +17,7 @@ FW_RTC_REGISTER(CFrame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 {
@@ -42,7 +42,7 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
@@ -53,7 +53,7 @@ void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 {
@@ -78,7 +78,7 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
@@ -89,7 +89,7 @@ void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::Initialize()
 {
@@ -102,7 +102,7 @@ void CFrame::Initialize()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetProperties(const CPropertyContainer &p)
 {
@@ -113,6 +113,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 	// Read properties
 	p.GetValue("Type", Type);
+	p.GetValue("TabPosition", m_TabPosition);
 	p.GetValue("bTabsOutside", bTabsOutside);
 
 	if (Type >= 0 && Type < MAX_TYPES)
@@ -179,7 +180,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddTab
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::AddTab(const CString &Text)
 {
@@ -217,12 +218,13 @@ void CFrame::AddTab(const CString &Text)
 
 	m_TabPosition.x += Button->GetSize().x;
 
+	Frame->SetFlag(FLAG_VISIBLE, false);
 	SetActiveTab(m_Buttons.GetSize() - 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 {
@@ -234,7 +236,7 @@ void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetActiveTab
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetActiveTab(int TabIndex)
 {
@@ -245,18 +247,18 @@ void CFrame::SetActiveTab(int TabIndex)
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
-		m_TabFrames[i]->ClearFlag(FLAG_VISIBLE);
+		m_TabFrames[i]->SetFlag(FLAG_VISIBLE, false);
 		m_Buttons[i]->SetDown(false);
 	}
 
-	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE);
+	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE, true);
 	m_Buttons[TabIndex]->SetDown(true);
 	m_ActiveTab = TabIndex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnClickTabButton
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::OnClickTabButton(CButtonEvent Event)
 {
@@ -287,7 +289,7 @@ void CFrame::OnClickTabButton(CButtonEvent Event)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetInnerSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CFrame::GetInnerSize() const
 {
@@ -299,7 +301,7 @@ ivec2 CFrame::GetInnerSize() const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::CreateLook()
 {
@@ -311,7 +313,7 @@ void CFrame::CreateLook()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetSize(const ivec2 &Size)
 {

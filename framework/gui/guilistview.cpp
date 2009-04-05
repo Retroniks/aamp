@@ -18,48 +18,49 @@ FW_RTC_REGISTER(CListView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AcquireSelection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::AcquireSelection()
 {
-	m_bSelected = true;
+	CListViewItemSPtr Null;
+	GetListView()->OnSelect(Null);
+
+	m_bSelectionAquired = true;
 	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReleaseSelection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem::ReleaseSelection()
 {
-	m_bSelected = false;
+	m_bSelectionAquired = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ConfirmSelection
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem::ConfirmSelection()
 {
-	if (m_bSelected)
+	if (m_bSelectionAquired)
 	{
-		CElement *pLayer = m_Parent.Lock().Get();
-		FW_ASSERT(pLayer != 0x0);
-		CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
-		FW_ASSERT(pListView!= 0x0);
-
+		CListView *pListView = GetListView();
 		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CListViewItem>());
+
+		m_bSelectionAquired = false;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseMove
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	// Handle drag and drop
-	if (m_bTryDragAndDrop && m_bSelected && !m_pSystem->IsDragAndDropping())
+	if (m_bTryDragAndDrop && m_bSelectionAquired && !m_pSystem->IsDragAndDropping())
 	{
 		CDragAndDropSPtr DragAndDrop;
 
@@ -77,7 +78,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseDown
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
@@ -87,7 +88,7 @@ bool CListViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseUp
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
@@ -100,7 +101,7 @@ bool CListViewItem::OnMouseUp(const NInputKit::CMouseController &, int Button)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnGotFocus
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem::OnGotFocus()
 {
@@ -109,27 +110,78 @@ void CListViewItem::OnGotFocus()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnLostFocus
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem::OnLostFocus()
 {
 	ReleaseSelection();
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetListView
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CListView* NFramework::NGui::CListViewItem::GetListView()
+{
+	CElement *pLayer = m_Parent.Lock().Get();
+	FW_ASSERT(pLayer != 0x0);
+	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
+	FW_ASSERT(pListView!= 0x0);
+
+	return pListView;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetListView
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const CListView* NFramework::NGui::CListViewItem::GetListView() const
+{
+	CElement *pLayer = m_Parent.Lock().Get();
+	FW_ASSERT(pLayer != 0x0);
+	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
+	FW_ASSERT(pListView!= 0x0);
+
+	return pListView;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		IsSelected
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CListViewItem::IsSelected() const
+{
+	return HasFocus() || GetListView()->GetSelectedItem().Lock().Get() == this;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetSelectionColor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ivec4 CListViewItem::GetSelectionColor() const
+{
+	FW_ASSERT(IsSelected());
+
+	if (HasFocus())
+		return m_pSkin->GetPaletteColor(COLOR_SELECTED);
+	else
+		return m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewStringItem::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	if (m_bSelected)
+	if (IsSelected())
 	{
 		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-		m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetSelectionColor());
+		m_pRenderAdapter->SetAdditiveColor(GetSelectionColor());
 		m_pRenderAdapter->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
 		m_pRenderAdapter->SetAdditiveColor(ivec4(0));
 		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
@@ -147,8 +199,8 @@ void CListViewStringItem::Draw()
 //////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListView::CListView()
 {
@@ -158,8 +210,8 @@ CListView::CListView()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	None
-// Description: None
+// Function:	N/A
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListView::~CListView()
 {
@@ -167,7 +219,7 @@ CListView::~CListView()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Initialize()
 {
@@ -191,7 +243,7 @@ void CListView::Initialize()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::SetProperties(const CPropertyContainer &p)
 {
@@ -209,7 +261,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Draw()
 {
@@ -224,7 +276,7 @@ void CListView::Draw()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawHierarchy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 {
@@ -243,14 +295,14 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 		m_pRenderAdapter->SetTranslation(Translation);
-		m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+		//m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
 
 		// Find out first and last visible item to draw
-		int FirstItem = m_NumHorizontalItems * (-ItemLayerPosition.y / m_TileSize.y);
-		int LastItem = FirstItem + m_NumHorizontalItems * (1 + m_DisplayArea.w / m_TileSize.y);
+		int FirstItem = m_nHorizontalItems * (-ItemLayerPosition.y / m_TileSize.y);
+		int LastItem = FirstItem + m_nHorizontalItems * (1 + m_DisplayArea.w / m_TileSize.y);
 
 		LastItem = Min(LastItem, m_Items.GetSize());
 
@@ -263,7 +315,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Clear
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Clear()
 {
@@ -275,7 +327,7 @@ void CListView::Clear()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddItem
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::AddItem(const CListViewItemSPtr &Item)
 {
@@ -292,7 +344,7 @@ void CListView::AddItem(const CListViewItemSPtr &Item)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveItem
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::RemoveItem(const CListViewItemSPtr &Item)
 {
@@ -307,7 +359,7 @@ void CListView::RemoveItem(const CListViewItemSPtr &Item)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveItem
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::RemoveItem(int Index)
 {
@@ -322,7 +374,7 @@ void CListView::RemoveItem(int Index)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::SetSize(const ivec2 &Size)
 {
@@ -332,7 +384,7 @@ void CListView::SetSize(const ivec2 &Size)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetTileSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::SetTileSize(const ivec2 &TileSize)
 {
@@ -343,7 +395,7 @@ void CListView::SetTileSize(const ivec2 &TileSize)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseDown
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 {
@@ -355,7 +407,7 @@ bool CListView::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseUp
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
 {
@@ -367,7 +419,7 @@ bool CListView::OnMouseUp(const NInputKit::CMouseController &, int Button)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseWheel
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 {
@@ -377,7 +429,7 @@ bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseLeave
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::OnMouseLeave(const NInputKit::CMouseController &)
 {
@@ -386,38 +438,38 @@ void CListView::OnMouseLeave(const NInputKit::CMouseController &)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnChanged
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::OnChanged()
 {
 	int BorderSize = 2;
-	int NumItems = m_Items.GetSize();
+	int nItems = m_Items.GetSize();
 
 	m_DisplayArea.x = 2 + BorderSize;
 	m_DisplayArea.y = 2 + BorderSize;
 	m_DisplayArea.z = Max(m_Size.x - m_DisplayArea.x - BorderSize - m_ScrollElement->GetSize().x, 0);
 	m_DisplayArea.w = Max(m_Size.y - m_DisplayArea.y - BorderSize, 0);
 
-	if (NumItems > 0)
+	if (nItems > 0)
 	{
 		if (m_bHorizontalTiling)
 		{
-			m_NumHorizontalItems = Max(m_DisplayArea.z / m_TileSize.x, 1);
-			m_NumHorizontalItems = Min(m_NumHorizontalItems, NumItems);
+			m_nHorizontalItems = Max(m_DisplayArea.z / m_TileSize.x, 1);
+			m_nHorizontalItems = Min(m_nHorizontalItems, nItems);
 		}
 		else
-			m_NumHorizontalItems = 1;
+			m_nHorizontalItems = 1;
 
-		m_NumVerticalItems = NumItems / m_NumHorizontalItems + (NumItems % m_NumHorizontalItems > 0);
+		m_nVerticalItems = nItems / m_nHorizontalItems + (nItems % m_nHorizontalItems > 0);
 	}
 	else
 	{
-		m_NumHorizontalItems = 0;
-		m_NumVerticalItems = 0;
+		m_nHorizontalItems = 0;
+		m_nVerticalItems = 0;
 	}
 
 	// Update scrollbar
-	int ScrollSize = Max(m_TileSize.y * m_NumVerticalItems - m_DisplayArea.w, 0);
+	int ScrollSize = Max(m_TileSize.y * m_nVerticalItems - m_DisplayArea.w, 0);
 
 	m_ScrollElement->SetSize(ivec2(m_ScrollElement->GetSize().x, m_Size.y - 2));
 	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x, 1));
@@ -425,7 +477,7 @@ void CListView::OnChanged()
 
 	// Update slider
 	m_ItemLayer->SetPosition(ivec2(m_DisplayArea.x, m_DisplayArea.y));
-	m_ItemLayer->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_NumVerticalItems));
+	m_ItemLayer->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y * m_nVerticalItems));
 
 	// Update item positions
 	if (m_Items.IsNotEmpty())
@@ -437,7 +489,7 @@ void CListView::OnChanged()
 		{
 			m_Items[i]->SetPosition(ivec2(m_DisplayArea.x + ItemPos.x, m_DisplayArea.y + ItemPos.y));
 
-			if ((i + 1) % m_NumHorizontalItems)
+			if ((i + 1) % m_nHorizontalItems)
 			{
 				ItemPos.x += m_TileSize.x;
 			}
@@ -452,35 +504,37 @@ void CListView::OnChanged()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetItemPosition
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CListView::GetItemPosition(int Index)
 {
 	int x = 0;
 	int y = 0;
 
-	if (m_bHorizontalTiling && m_Items.GetSize() > m_NumHorizontalItems)
+	if (m_bHorizontalTiling && m_Items.GetSize() > m_nHorizontalItems)
 		x = m_DisplayArea.z % m_TileSize.x / 2;
 
-	x += m_TileSize.x * (Index % m_NumHorizontalItems);
-	y += m_TileSize.y * (Index / m_NumHorizontalItems);
+	x += m_TileSize.x * (Index % m_nHorizontalItems);
+	y += m_TileSize.y * (Index / m_nHorizontalItems);
 
 	return ivec2(m_DisplayArea.x + x, m_DisplayArea.y + y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnSelect
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::OnSelect(const CListViewItemSPtr &Item)
 {
 	m_SelectedItem = Item;
-	OnSelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
+
+	if (Item.IsValidPtr())
+		OnSelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetScrollBar
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 TSharedPtr<CScrollBar> CListView::GetScrollBar()
 {

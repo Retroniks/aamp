@@ -32,6 +32,14 @@ namespace NFramework
 			MAX_FONTS
 		};
 
+		// Color palette
+		enum EColor
+		{
+			COLOR_SELECTED,
+			COLOR_SELECTED_OUT_OF_FOCUS,
+			MAX_COLORS,
+		};
+
 		// Skin
 		class CSkin
 		{
@@ -59,7 +67,7 @@ namespace NFramework
 				bool					m_bValid;
 				ivec2					m_BorderSize;
 
-				int						u0, v0, u1, v1;
+				int16					u0, v0, u1, v1;
 			};
 
 			CSkin();
@@ -74,13 +82,13 @@ namespace NFramework
 			const CTextureSPtr&			GetBlackTexture()							const;
 			const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
-			const ivec4&				GetSelectionColor()							const	{ return m_SelectionColor; }
+			const ivec4&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
 			bool						IsLoaded()									const	{ return m_bLoaded; }
 
 		protected:
 			bool						m_bLoaded;
 
-			ivec4						m_SelectionColor;
+			ivec4						m_ColorPalette[MAX_COLORS];
 
 			CBitmapFont					m_Fonts[MAX_FONTS];
 			CTextureSPtr				m_Icons16;

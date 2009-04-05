@@ -19,11 +19,11 @@ namespace NFramework
 		bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
 
 		// Macros
-		#define FW_GUI_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)					\
-		{																						\
+		#define FW_GUI_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)		\
+		{																							\
 			TSharedPtr<SourceClass> Element = RefereceObject->FindElement<SourceClass>(SourceId);	\
-			if (Element)																		\
-				Element->Signal.Connect(Function);												\
+			if (Element.IsValidPtr())																\
+				Element->Signal.Connect(Function);													\
 		}
 	}
 }

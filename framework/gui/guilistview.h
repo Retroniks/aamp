@@ -16,6 +16,7 @@ namespace NFramework
 {
 	namespace NGui
 	{
+		class CListView;
 		class CScrollBar;
 		class CListViewItem;
 		class CVerticalScrollBar;
@@ -29,22 +30,29 @@ namespace NFramework
 			FW_RTC_DECLARE(CListViewItem, CElement);
 
 		public:
-			CListViewItem() : m_bSelected(false), m_bTryDragAndDrop(false) { }
+			CListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
 
-			virtual bool	AcquireSelection();
-			virtual void	ReleaseSelection();
-			virtual void 	ConfirmSelection();
-			virtual bool 	TryDragAndDrop(CDragAndDropSPtr &) { return false; }
+			virtual bool		AcquireSelection();
+			virtual void		ReleaseSelection();
+			virtual void 		ConfirmSelection();
+			virtual bool 		TryDragAndDrop(CDragAndDropSPtr &) { return false; }
 
-			bool			OnMouseMove(const NInputKit::CMouseController &);
-			bool			OnMouseDown(const NInputKit::CMouseController &, int Button);
-			bool			OnMouseUp(const NInputKit::CMouseController &, int Button);
-			void			OnGotFocus();
-			void			OnLostFocus();
+			bool				OnMouseMove(const NInputKit::CMouseController &);
+			bool				OnMouseDown(const NInputKit::CMouseController &, int Button);
+			bool				OnMouseUp(const NInputKit::CMouseController &, int Button);
+			void				OnGotFocus();
+			void				OnLostFocus();
+
+			bool				IsSelected() const;
+			ivec4				GetSelectionColor() const;
 
 		protected:
-			bool			m_bSelected;
-			bool			m_bTryDragAndDrop;
+			CListView*			GetListView();
+			const CListView*	GetListView() const;
+
+		protected:
+			bool				m_bTryDragAndDrop;
+			bool				m_bSelectionAquired;
 		};
 
 		// String item
@@ -99,6 +107,7 @@ namespace NFramework
 			int								GetNumItems()							const	{ return m_Items.GetSize(); }
 			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
 			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
+			const CListViewItemWPtr			GetSelectedItem()						const	{ return m_SelectedItem; }
 			CListViewItemWPtr				GetSelectedItem()								{ return m_SelectedItem; }
 			TSharedPtr<CScrollBar>			GetScrollBar();
 
@@ -119,8 +128,8 @@ namespace NFramework
 			bool							m_bButtonPressed;
 			bool							m_bHorizontalTiling;
 
-			int								m_NumVerticalItems;
-			int								m_NumHorizontalItems;
+			int								m_nVerticalItems;
+			int								m_nHorizontalItems;
 			ivec2							m_TileSize;
 			ivec4							m_DisplayArea;
 

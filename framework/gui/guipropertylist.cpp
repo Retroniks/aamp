@@ -21,7 +21,10 @@ FW_RTC_REGISTER(CPropertyList);
 
 namespace NFramework { namespace NPropertyList
 {
-	// Variant list item
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVariantItem
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem : public CListViewItem
 	{
 		FW_RTC_DECLARE(CVariantItem, CListViewItem);
@@ -42,7 +45,7 @@ namespace NFramework { namespace NPropertyList
 			{
 				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 12);
 			}
-			if (!m_bReadOnly && m_bSelected)
+			if (!m_bReadOnly && IsSelected())
 			{
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
@@ -96,7 +99,10 @@ namespace NFramework { namespace NPropertyList
 		CPropertyList* m_pOwner;
 	};
 
-	// Category
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CCategoryItem
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCategoryItem : public CListViewItem
 	{
 		FW_RTC_DECLARE(CCategoryItem, CListViewItem);
@@ -114,7 +120,7 @@ namespace NFramework { namespace NPropertyList
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
 			m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-			m_pRenderAdapter->SetAdditiveColor(ivec4(232, 228, 224, 255));
+			m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
 			m_pRenderAdapter->DrawRect(0, 0, m_Size.x-1, m_Size.y-1, 0, 0, 0, 0);
 			m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 			m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
@@ -128,7 +134,10 @@ namespace NFramework { namespace NPropertyList
 		CPropertyList* m_pOwner;
 	};
 
-	// Checkbox variant item
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CCheckBoxVariantItem
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCheckBoxVariantItem : public CVariantItem
 	{
 		FW_RTC_DECLARE(CCheckBoxVariantItem, CVariantItem);
@@ -176,7 +185,10 @@ namespace NFramework { namespace NPropertyList
 		TSharedPtr<CCheckBox> m_CheckBox;
 	};
 
-	// Textbox variant item
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTextBoxVariantItem
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTextBoxVariantItem : public CVariantItem
 	{
 	public:
@@ -239,7 +251,7 @@ namespace NFramework { namespace NPropertyList
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::Initialize()
 {
@@ -260,7 +272,7 @@ void CPropertyList::Initialize()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetProperties(const CPropertyContainer &p)
 {
@@ -275,7 +287,7 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetContainer
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetContainer(const CContainer &Template, const CContainer &Properties)
 {
@@ -346,7 +358,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::SetSize(const ivec2 &Size)
 {
@@ -363,7 +375,7 @@ void CPropertyList::SetSize(const ivec2 &Size)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateVariantItem
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListViewItemSPtr CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)
 {

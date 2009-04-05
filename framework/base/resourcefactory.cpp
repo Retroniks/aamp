@@ -12,7 +12,7 @@ NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Load
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Stream)
 {

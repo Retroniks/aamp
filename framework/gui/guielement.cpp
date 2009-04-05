@@ -13,7 +13,7 @@ using namespace NGui;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElement::CElement()
 {
@@ -29,7 +29,7 @@ CElement::CElement()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~CElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElement::~CElement()
 {
@@ -37,7 +37,7 @@ CElement::~CElement()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::SetProperties(const CPropertyContainer &p)
 {
@@ -55,25 +55,25 @@ void CElement::SetProperties(const CPropertyContainer &p)
 	if (p.GetValue("bVisible", bVisible))
 	{
 		if (bVisible)
-			SetFlag(FLAG_VISIBLE);
+			SetFlag(FLAG_VISIBLE, true);
 		else
-			ClearFlag(FLAG_VISIBLE);
+			SetFlag(FLAG_VISIBLE, false);
 	}
 
 	if (p.GetValue("bClipping", bClipping))
 	{
 		if (bClipping)
-			SetFlag(FLAG_CLIPPING);
+			SetFlag(FLAG_CLIPPING, true);
 		else
-			ClearFlag(FLAG_CLIPPING);
+			SetFlag(FLAG_CLIPPING, false);
 	}
 
 	if (p.GetValue("bSkipDraw", bSkipDraw))
 	{
 		if (bSkipDraw)
-			SetFlag(FLAG_SKIP_DRAW);
+			SetFlag(FLAG_SKIP_DRAW, true);
 		else
-			ClearFlag(FLAG_SKIP_DRAW);
+			SetFlag(FLAG_SKIP_DRAW, false);
 	}
 
 	if (p.GetValue("Position", Position))
@@ -81,25 +81,25 @@ void CElement::SetProperties(const CPropertyContainer &p)
 	if (p.GetValue("Size", Size))
 		SetSize(Size);
 	if (p.GetValue("bAnchorTop", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_TOP);
+		SetFlag(FLAG_ANCHOR_TOP, true);
 	if (p.GetValue("bAnchorLeft", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_LEFT);
+		SetFlag(FLAG_ANCHOR_LEFT, true);
 	if (p.GetValue("bAnchorRight", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_RIGHT);
+		SetFlag(FLAG_ANCHOR_RIGHT, true);
 	if (p.GetValue("bAnchorBottom", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_BOTTOM);
+		SetFlag(FLAG_ANCHOR_BOTTOM, true);
 	if (p.GetValue("bAnchorAll", bAnchor) && bAnchor)
 	{
-		SetFlag(FLAG_ANCHOR_TOP);
-		SetFlag(FLAG_ANCHOR_LEFT);
-		SetFlag(FLAG_ANCHOR_RIGHT);
-		SetFlag(FLAG_ANCHOR_BOTTOM);
+		SetFlag(FLAG_ANCHOR_TOP, true);
+		SetFlag(FLAG_ANCHOR_LEFT, true);
+		SetFlag(FLAG_ANCHOR_RIGHT, true);
+		SetFlag(FLAG_ANCHOR_BOTTOM, true);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetGuiSystem
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 {
@@ -110,11 +110,11 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::AddElement(const CElementSPtr &Element, int iTab)
 {
-	if (m_pSystem && Element)
+	if (m_pSystem && Element.IsValidPtr())
 	{
 		Element->m_pSkin = m_pSkin;
 		Element->m_pSystem = m_pSystem;
@@ -130,12 +130,17 @@ void CElement::AddElement(const CElementSPtr &Element, int iTab)
 
 		// Update attached children
 		SetSize(m_Size);
+
+		if (CheckFlag(FLAG_VISIBLE))
+			Element->OnShow();
+		else
+			Element->OnHide();
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::RemoveElement(const CElementSPtr &Element)
 {
@@ -144,7 +149,7 @@ void CElement::RemoveElement(const CElementSPtr &Element)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RemoveAllElements
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::RemoveAllElements()
 {
@@ -153,11 +158,11 @@ void CElement::RemoveAllElements()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetAbsolutePosition
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CElement::GetAbsolutePosition() const
 {
-	if (m_Parent)
+	if (m_Parent.IsValidPtr())
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
 	else
 		return m_Position + m_Margin;
@@ -165,7 +170,7 @@ ivec2 CElement::GetAbsolutePosition() const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetAbsolutePosition
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
 {
@@ -174,7 +179,7 @@ ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetRelativePosition
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 {
@@ -183,7 +188,7 @@ ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::SetSize(const ivec2 &Size)
 {
@@ -193,7 +198,7 @@ void CElement::SetSize(const ivec2 &Size)
 	m_Size = Size;
 
 	// Handle percentual size
-	if (Parent)
+	if (Parent.IsValidPtr())
 	{
 		if (m_PercentualSize.x >= 0)
 			m_Size.x = (Parent->GetSize().x * m_PercentualSize.x + 50) / 100;
@@ -233,11 +238,11 @@ void CElement::SetSize(const ivec2 &Size)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsTopElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CElement::IsTopElement() const
 {
-	if (m_Parent)
+	if (m_Parent.IsValidPtr())
 	{
 		CElementSPtr Parent = m_Parent.Lock();
 		return Parent->m_Elements.GetLast().Get() == this && Parent->IsTopElement();
@@ -248,7 +253,7 @@ bool CElement::IsTopElement() const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnGotFocus
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnGotFocus()
 {
@@ -257,7 +262,7 @@ void CElement::OnGotFocus()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnLostFocus
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnLostFocus()
 {
@@ -266,7 +271,7 @@ void CElement::OnLostFocus()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFocusedElement
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
@@ -279,7 +284,7 @@ CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absol
 	{
 		CElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
-		if (Element)
+		if (Element.IsValidPtr())
 			return Element;
 	}
 
@@ -288,9 +293,9 @@ CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absol
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CElement::Draw()
+void CElement::Draw()
 {
 	if (m_pLook && CheckFlag(FLAG_VISIBLE) && !CheckFlag(FLAG_SKIP_DRAW))
 		m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size);
@@ -298,7 +303,7 @@ void NFramework::NGui::CElement::Draw()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawHierarchy
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 {
@@ -347,18 +352,79 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsHot
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CElement::IsHot() const
+bool CElement::IsHot() const
 {
 	return m_pSystem->GetHotElement() == m_WeakThis;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	HasFocus
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CElement::HasFocus() const
+bool CElement::HasFocus() const
 {
 	return m_pSystem->GetFocusElement() == m_WeakThis;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetFlag
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CElement::SetFlag(EFlag Flag, bool bOn)
+{
+	bool bSet = m_Flags & Flag;
+
+	if (bOn && !bSet)
+	{
+		m_Flags |= Flag;
+		OnFlagChanged(Flag, bOn);
+	}
+	else if (bSet)
+	{
+		m_Flags &= ~Flag;
+		OnFlagChanged(Flag, bOn);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		OnFlagChanged
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CElement::OnFlagChanged(EFlag Flag, bool bOn)
+{
+	if (Flag == FLAG_VISIBLE)
+	{
+		if (bOn)
+			OnShow();
+		else
+			OnHide();
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		OnHide
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CElement::OnHide()
+{
+	for (int i = m_Elements.GetSize(); i--;)
+	{
+		if (m_Elements[i]->CheckFlag(FLAG_VISIBLE))
+			m_Elements[i]->OnHide();
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		OnShow
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CElement::OnShow()
+{
+	for (int i = m_Elements.GetSize(); i--;)
+	{
+		if (m_Elements[i]->CheckFlag(FLAG_VISIBLE))
+			m_Elements[i]->OnShow();
+	}
 }

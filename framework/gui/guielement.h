@@ -88,8 +88,11 @@ namespace NFramework
 			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return false;  }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)								{ return false; }
+			virtual void			OnFlagChanged(EFlag Flag, bool bOn);
 			virtual void			OnGotFocus();
 			virtual void			OnLostFocus();
+			virtual void			OnHide();
+			virtual void			OnShow();
 
 			virtual void			AddElement(const CElementSPtr &Element, int iTab = -1);
 			virtual void			RemoveElement(const CElementSPtr &);
@@ -107,8 +110,7 @@ namespace NFramework
 			void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
-			void					SetFlag(EFlag Flag)													{ m_Flags |= Flag; }
-			void					ClearFlag(EFlag Flag)												{ m_Flags &= ~Flag; }
+			void					SetFlag(EFlag Flag, bool bOn);
 			bool					CheckFlag(EFlag Flag)										const	{ return (m_Flags & Flag) > 0; }
 
 			const CString&			GetId()														const	{ return m_Id; }
@@ -164,7 +166,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	FindElement
-		// Description: None
+		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T>
 		TSharedPtr<T> CElement::FindElement(const CString &Id)
@@ -176,7 +178,7 @@ namespace NFramework
 
 				TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);
 
-				if (Element)
+				if (Element.IsValidPtr())
 					return Element;
 			}
 
