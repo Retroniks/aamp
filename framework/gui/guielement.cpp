@@ -131,7 +131,7 @@ void CElement::AddElement(const CElementSPtr &Element, int iTab)
 		// Update attached children
 		SetSize(m_Size);
 
-		if (CheckFlag(FLAG_VISIBLE))
+		if (Element->IsVisible())
 			Element->OnShow();
 		else
 			Element->OnHide();
@@ -396,7 +396,7 @@ void CElement::OnFlagChanged(EFlag Flag, bool bOn)
 {
 	if (Flag == FLAG_VISIBLE)
 	{
-		if (bOn)
+		if (IsVisible())
 			OnShow();
 		else
 			OnHide();
@@ -427,4 +427,21 @@ void CElement::OnShow()
 		if (m_Elements[i]->CheckFlag(FLAG_VISIBLE))
 			m_Elements[i]->OnShow();
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		IsVisible
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CElement::IsVisible() const
+{
+	if (CheckFlag(FLAG_VISIBLE))
+	{
+		if (m_Parent.IsValidPtr())
+			return m_Parent.Lock()->IsVisible();
+
+		return true;
+	}
+
+	return false;
 }

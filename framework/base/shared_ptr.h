@@ -272,7 +272,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		bool Expired() const
 		{
-			if (m_pRefCount == 0x0)
+			if (m_pPtr == 0x0 || m_pRefCount == 0x0)
 				return true;
 
 			return m_pRefCount->m_UseCount == 0;

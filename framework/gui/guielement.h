@@ -128,6 +128,7 @@ namespace NFramework
 			ivec2					GetRelativePosition(const ivec2 &AbsolutePosition)			const;
 
 			bool					IsHot()														const;
+			bool					IsVisible()													const;
 			bool					HasFocus()													const;
 
 			template <typename T>
