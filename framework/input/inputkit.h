@@ -69,11 +69,12 @@ namespace NFramework
 			MB_MAX
 		};
 
-		enum EFlag
+		enum EEventFlag
 		{
 			FLAG_DOWN		= 0x1,
 			FLAG_PRESSED	= 0x2,
-			FLAG_RELEASED	= 0x4
+			FLAG_RELEASED	= 0x4,
+			FLAG_REPEATED	= 0X8
 		};
 
 		// Abstract controller
@@ -82,10 +83,10 @@ namespace NFramework
 		public:
 			struct SEvent
 			{
-				int			m_Key;			// Key code
-				int			m_Char;			// ASCII character (can be -1)
-				int			m_Value;		// Analog value (mouse wheel)
-				int			m_Flags;		// Flags
+				int16		m_Key;			// Key code
+				int16		m_Char;			// ASCII character (can be -1)
+				int16		m_Value;		// Analog value (mouse wheel)
+				int16		m_Flags;		// Flags
 			};
 
 		public:

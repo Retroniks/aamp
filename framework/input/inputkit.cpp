@@ -246,7 +246,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 			if (m_TimeLeft <= 0.0f)
 			{
 				m_TimeLeft = m_KeyRepeatRate;
-				AddEvent(m_LastPressedKey, m_LastPressedChar, FLAG_PRESSED);
+				AddEvent(m_LastPressedKey, m_LastPressedChar, FLAG_PRESSED | FLAG_REPEATED);
 			}
 		}
 		else
