@@ -16,8 +16,6 @@
 #endif
 
 // Assert
-#define FW_VERIFY(s)				if(s) {} else FW_BREAKPOINT()
-
 #ifdef FW_ASSERTS
 	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line);
 
