@@ -19,7 +19,10 @@ namespace NFramework
 {
 	class CInputStream;
 
-	// Resource factory
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CResourceFactory
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CResourceFactory
 	{
 		enum
@@ -64,23 +67,6 @@ namespace NFramework
 	private:
 		static int ms_NumLoaders;
 		static SLoaderProxy ms_Loaders[MAX_RESOURCE_LOADERS];
-	};
-
-	// Contains weak references to all created resources of a specific type
-	template <typename T>
-	class TResourceCollection
-	{
-		typedef TMap< int, TWeakPtr<T> > ContainerType;	
-
-	public:
-		static void Clear();
-		static void Add(int32 Hash, const TWeakPtr<T> &);
-		static TSharedPtr<T> Get(int32 Hash);
-		static TSharedPtr<T> Get(const char *pFilename);
-		static TSharedPtr<T> Get(const CString &Filename);
-
-	private:
-		static ContainerType ms_Resources;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -152,6 +138,27 @@ namespace NFramework
 	}
 
 	//////////////////////////////////////////////////////////////////////////
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TResourceCollection
+	// Description: Contains weak references to all created
+	//				resources of a specific type
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	class TResourceCollection
+	{
+		typedef TMap< int, TWeakPtr<T> > ContainerType;	
+
+	public:
+		static void Clear();
+		static void Add(int32 Hash, const TWeakPtr<T> &);
+		static TSharedPtr<T> Get(int32 Hash);
+		static TSharedPtr<T> Get(const char *pFilename);
+		static TSharedPtr<T> Get(const CString &Filename);
+
+	private:
+		static ContainerType ms_Resources;
+	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Clear
