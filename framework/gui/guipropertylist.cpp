@@ -155,8 +155,8 @@ namespace NFramework { namespace NPropertyList
 			m_pVariant->GetValue(bChecked);
 
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
-			m_CheckBox->OnChangeSignal.Connect(FW_MEMBER_FUNCTOR1(OnCheckBoxChange, bool));
-			m_CheckBox->OnFocusChangedSignal.Connect(FW_MEMBER_FUNCTOR1(OnChildFocusChanged, CFocusEvent));
+			m_CheckBox->OnChangeSignal.Connect(FW_FUNCTOR_MEMBER_1(OnCheckBoxChange, bool));
+			m_CheckBox->OnFocusChangedSignal.Connect(FW_FUNCTOR_MEMBER_1(OnChildFocusChanged, CFocusEvent));
 			m_CheckBox->SetChecked(bChecked);
 
 			AddElement(m_CheckBox.StaticCast<CElement>());

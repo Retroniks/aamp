@@ -132,33 +132,33 @@ namespace NFramework
 		TPropertyContainer(const TPropertyContainer &);
 		~TPropertyContainer();
 
-		void Clear();
-		void SetVariant(const TKey &Key, CVariant*);
-		void SetContainer(const TKey &Key, TPropertyContainer*);
-		void RemoveVariant(const TKey &Key);
-		void RemoveContainer(const TKey &Key);
-		void Join(const TPropertyContainer<TKey> &);
+		void 							Clear();
+		void 							SetVariant(const TKey &Key, CVariant*);
+		void 							SetContainer(const TKey &Key, TPropertyContainer*);
+		void 							RemoveVariant(const TKey &Key);
+		void 							RemoveContainer(const TKey &Key);
+		void 							Join(const TPropertyContainer<TKey> &);
 
-		bool IsVariantKeyUsed(const TKey &Key) const;
-		bool IsContainerKeyUsed(const TKey &Key) const;
+		bool 							IsVariantKeyUsed(const TKey &Key)					const;
+		bool 							IsContainerKeyUsed(const TKey &Key) 				const;
 
-		CVariant&					GetVariant(const TKey &Key);
-		const CVariant&				GetVariant(const TKey &Key)			const;
-		TPropertyContainer&			GetContainer(const TKey &Key);
-		const TPropertyContainer&	GetContainer(const TKey &Key)		const;
+		CVariant&						GetVariant(const TKey &Key);
+		const CVariant&					GetVariant(const TKey &Key)							const;
+		TPropertyContainer&				GetContainer(const TKey &Key);
+		const TPropertyContainer&		GetContainer(const TKey &Key)						const;
 
-		CVariantIterator			GetVariantIterator()						{ return m_Variants.GetIterator(); }
-		CConstVariantIterator		GetVariantIterator()				const	{ return m_Variants.GetIterator(); }
-		CContainerIterator			GetContainerIterator()						{ return m_Containers.GetIterator(); }
-		CConstContainerIterator 	GetContainerIterator()				const	{ return m_Containers.GetIterator(); }
+		CVariantIterator				GetVariantIterator()										{ return m_Variants.GetIterator(); }
+		CConstVariantIterator			GetVariantIterator()								const	{ return m_Variants.GetIterator(); }
+		CContainerIterator				GetContainerIterator()										{ return m_Containers.GetIterator(); }
+		CConstContainerIterator 		GetContainerIterator()								const	{ return m_Containers.GetIterator(); }
 
-		int							GetNumVariants()					const	{ return m_Variants.GetSize(); }
-		int							GetNumContainers()					const	{ return m_Containers.GetSize(); }
-		bool						IsEmpty()							const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
+		int								GetNumVariants()									const	{ return m_Variants.GetSize(); }
+		int								GetNumContainers()									const	{ return m_Containers.GetSize(); }
+		bool							IsEmpty()											const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
 
 		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
-		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue) const;
-		bool							GetValueAsString(const TKey &Key, CString &rValue) const;
+		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue)			const;
+		bool							GetValueAsString(const TKey &Key, CString &rValue)	const;
 
 		void operator = (const TPropertyContainer &);
 
