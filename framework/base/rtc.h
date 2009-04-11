@@ -162,4 +162,7 @@ namespace NFramework
 		}																			\
 	} g_RTC_Reference_##Class;
 
+#define FW_RTC_TYPEHASH(Type)														\
+	NFramework::GetHash(#Type)
+
 #endif

@@ -1,6 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: entrypoint.cpp
-// Note: Initializes the framework base
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -13,6 +12,10 @@
 
 using namespace NFramework;
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		SGlobalInitializer
+// Description: Initializes the framework core
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct SGlobalInitializer
 {
 	SGlobalInitializer()
@@ -29,7 +32,6 @@ struct SGlobalInitializer
 		FW_ASSERT(sizeof(uint32) == 4);
 		FW_ASSERT(sizeof(uint64) == 8);
 		FW_ASSERT(sizeof(pint) == sizeof(void*));
-		FW_ASSERT(sizeof(puint) == sizeof(void*));
 
 		// Initialize glfw
 		glfwInit();

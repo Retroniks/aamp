@@ -21,11 +21,10 @@ typedef unsigned char           				uint8;
 typedef unsigned short int      				uint16;
 typedef unsigned int            				uint32;
 typedef unsigned long long int  				uint64;
-typedef unsigned int 							pint;
-typedef unsigned int 							puint;
-typedef float									fp32;
-typedef double									fp64;
-typedef unsigned int							size_t;
+typedef unsigned int 							pint;		// Pointer-sized integer
+typedef float									fp32;		// 32-bit floating point
+typedef double									fp64;		// 64-bit floating point
+typedef unsigned int							size_t;		// STD C++ type
 
 
 //
