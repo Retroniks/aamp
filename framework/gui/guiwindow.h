@@ -46,7 +46,7 @@ namespace NFramework
 			void			SetResizable(bool b) { m_bResizable = b; }
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
 
-			TSignal1<CGuiEvent> OnCloseSignal;
+			TSignal1<CButtonEvent> OnCloseSignal;
 
 		protected:
 			void			OnMouseLeave(const NInputKit::CMouseController &);

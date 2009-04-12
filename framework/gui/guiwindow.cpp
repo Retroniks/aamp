@@ -8,6 +8,7 @@
 #include <framework/base/string.h>
 #include <framework/graphics/graphicsdevice.h>
 #include "guirenderadapter.h"
+#include "guibutton.h"
 #include "guiwindow.h"
 #include "guiskin.h"
 
@@ -146,7 +147,7 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 	}
 	else if (Button == NInputKit::MB_MIDDLE)
 	{
-		if (MousePosition.y < m_Position.y + m_Margin.y)
+		if (MousePosition.y < m_Position.y + 10)
 			Close();
 	}
 
@@ -202,7 +203,7 @@ bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Close()
 {
-	OnCloseSignal(CGuiEvent(m_WeakThis.Lock()));
+	OnCloseSignal(CButtonEvent(m_WeakThis.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

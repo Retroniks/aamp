@@ -31,7 +31,10 @@ namespace NFramework
 		typedef TSharedPtr<CElement> CElementSPtr;
 		typedef TSharedPtr<CDragAndDrop> CDragAndDropSPtr;
 
-		// Element Look
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CElementLook
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CElementLook
 		{
 		public:
@@ -40,7 +43,10 @@ namespace NFramework
 			virtual ivec2 GetSize() const { return ivec2(0, 0); }
 		};
 
-		// Element
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CElement
+		// Description: GUI base class
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CElement : public CRuntimeClass
 		{
 			FW_RTC_DECLARE(CElement, CRuntimeClass);

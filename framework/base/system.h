@@ -14,7 +14,11 @@ namespace NFramework
 {
 	typedef void (*ThreadFunc)(void *);
 
-	const int THREAD_INVALID = -1;
+	enum
+	{
+		MUTEX_INVALID = 0,
+		THREAD_INVALID = -1
+	};
 
 	// Machine
 	int		GetNumLogicalProcessors();
@@ -73,6 +77,6 @@ namespace NFramework
 }
 
 // Macros
-#define FW_SCOPEMUTEX(x)	CScopeMutex ScopeMutex(x)
+#define FW_SCOPEMUTEX(x) CScopeMutex ScopeMutex(x)
 
 #endif

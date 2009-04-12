@@ -102,7 +102,7 @@ int NFramework::GetThread()
 int NFramework::CreateMutex()
 {
 	int Mutex = (int)glfwCreateMutex();
-	FW_ASSERT(Mutex != 0);
+	FW_ASSERT(Mutex != MUTEX_INVALID);
 	return Mutex;
 }
 
@@ -112,7 +112,7 @@ int NFramework::CreateMutex()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::DestroyMutex(int Mutex)
 {
-	FW_ASSERT(Mutex != 0);
+	FW_ASSERT(Mutex != MUTEX_INVALID);
 	glfwDestroyMutex((GLFWmutex)Mutex);
 }
 
@@ -122,7 +122,7 @@ void NFramework::DestroyMutex(int Mutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::LockMutex(int Mutex)
 {
-	FW_ASSERT(Mutex != 0);
+	FW_ASSERT(Mutex != MUTEX_INVALID);
 	glfwLockMutex((GLFWmutex)Mutex);
 }
 
@@ -132,9 +132,11 @@ void NFramework::LockMutex(int Mutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::UnlockMutex(int Mutex)
 {
-	FW_ASSERT(Mutex != 0);
+	FW_ASSERT(Mutex != MUTEX_INVALID);
 	glfwUnlockMutex((GLFWmutex)Mutex);
 }
+
+//////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMutex
@@ -174,6 +176,8 @@ NFramework::CMutex::~CMutex()
 {
 	if (m_bOwner)
 		DestroyMutex(m_Mutex);
+
+	m_Mutex = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -182,7 +186,8 @@ NFramework::CMutex::~CMutex()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CMutex::Lock()
 {
-	LockMutex(m_Mutex);
+	if (m_Mutex != MUTEX_INVALID)
+		LockMutex(m_Mutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -191,5 +196,6 @@ void NFramework::CMutex::Lock()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CMutex::Unlock()
 {
-	UnlockMutex(m_Mutex);
+	if (m_Mutex != MUTEX_INVALID)
+		UnlockMutex(m_Mutex);
 }

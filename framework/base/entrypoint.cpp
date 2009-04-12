@@ -9,6 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/system.h>
+#include <framework/base/tracelog.h>
 
 using namespace NFramework;
 

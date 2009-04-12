@@ -27,6 +27,7 @@ namespace NFramework
 
 		static void Attach(const TSharedPtr<CTraceCallback> &);
 		static void Detach(const TSharedPtr<CTraceCallback> &);
+		static void DetachAll();
 		static void OnTrace(const char *);
 	};
 }

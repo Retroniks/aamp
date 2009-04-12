@@ -79,6 +79,15 @@ void CTextBox::Draw()
 	{
 		m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
 		m_pRenderAdapter->DrawText(Font, ivec2(4, 4), m_Text);
+
+		if (!m_bReadOnly && HasFocus())
+		{
+			ivec2 CursorPixelPos;
+			CursorPixelPos.x = 4 + m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
+			CursorPixelPos.y = 4;
+
+			m_pRenderAdapter->DrawText(Font, CursorPixelPos, "|");
+		}
 	}
 }
 
