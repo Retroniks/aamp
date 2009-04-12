@@ -82,12 +82,12 @@ void CTreeViewItem::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CTreeViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
-	CListViewItem::OnMouseDown(Mouse, Button);
+	CListViewItem::OnMouseClick(Mouse, Button);
 
 	int x = m_Indentation;
 

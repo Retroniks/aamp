@@ -38,8 +38,8 @@ namespace NFramework
 			virtual bool 		TryDragAndDrop(CDragAndDropSPtr &) { return false; }
 
 			bool				OnMouseMove(const NInputKit::CMouseController &);
-			bool				OnMouseDown(const NInputKit::CMouseController &, int Button);
-			bool				OnMouseUp(const NInputKit::CMouseController &, int Button);
+			bool				OnMouseClick(const NInputKit::CMouseController &, int Button);
+			bool				OnMouseRelease(const NInputKit::CMouseController &, int Button);
 			void				OnGotFocus();
 			void				OnLostFocus();
 
@@ -116,8 +116,8 @@ namespace NFramework
 			TSignal1<CSelectEvent>			OnSelectSignal;
 
 		private:
-			bool							OnMouseDown(const NInputKit::CMouseController &, int);
-			bool							OnMouseUp(const NInputKit::CMouseController &, int);
+			bool							OnMouseClick(const NInputKit::CMouseController &, int);
+			bool							OnMouseRelease(const NInputKit::CMouseController &, int);
 			bool							OnMouseWheel(const ivec2 &, int Delta);
 			void							OnMouseLeave(const NInputKit::CMouseController &);
 			void							OnChanged();

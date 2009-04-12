@@ -85,8 +85,8 @@ namespace NFramework
 		protected:
 			void			CreateLook();
 
-			bool			OnMouseDown(const NInputKit::CMouseController &, int);
-			bool			OnMouseUp(const NInputKit::CMouseController &, int);
+			bool			OnMouseClick(const NInputKit::CMouseController &, int);
+			bool			OnMouseRelease(const NInputKit::CMouseController &, int);
 			void			OnMouseEnter(const NInputKit::CMouseController &);
 			void			OnMouseLeave(const NInputKit::CMouseController &);
 

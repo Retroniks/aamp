@@ -261,9 +261,9 @@ void CGuiSystem::UpdateLockedElement()
 
 	// Mouse Up
 	if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
-		m_LockedElement.Lock()->OnMouseUp(m_MouseController, 0);
+		m_LockedElement.Lock()->OnMouseRelease(m_MouseController, 0);
 	else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
-		m_LockedElement.Lock()->OnMouseUp(m_MouseController, 1);
+		m_LockedElement.Lock()->OnMouseRelease(m_MouseController, 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -286,7 +286,7 @@ void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 {
-	if (Element->OnMouseDown(m_MouseController, Button) == false)
+	if (Element->OnMouseClick(m_MouseController, Button) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
@@ -302,7 +302,7 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
 {
-	if (Element->OnMouseUp(m_MouseController, Button) == false)
+	if (Element->OnMouseRelease(m_MouseController, Button) == false)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())

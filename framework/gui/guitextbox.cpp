@@ -135,19 +135,19 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CTextBox::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CTextBox::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	return true;
 }

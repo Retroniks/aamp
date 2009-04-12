@@ -36,8 +36,8 @@ namespace NFramework
 			void AddButton(const SButton &);
 			void Draw();
 
-			bool OnMouseDown(const NInputKit::CMouseController &, int Button);
-			bool OnMouseUp(const NInputKit::CMouseController &, int Button);
+			bool OnMouseClick(const NInputKit::CMouseController &, int Button);
+			bool OnMouseRelease(const NInputKit::CMouseController &, int Button);
 			void OnMouseLeave(const NInputKit::CMouseController &);
 
 		private:

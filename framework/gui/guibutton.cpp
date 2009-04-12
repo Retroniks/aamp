@@ -188,10 +188,10 @@ void CButton::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CButton::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -215,10 +215,10 @@ bool CButton::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CButton::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	if (Button == NInputKit::MB_LEFT && m_bDown)
 	{

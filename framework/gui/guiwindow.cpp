@@ -124,10 +124,10 @@ void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
@@ -155,10 +155,10 @@ bool CWindow::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CWindow::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();

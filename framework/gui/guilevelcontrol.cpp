@@ -72,10 +72,10 @@ void CLevelControl::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CLevelControl::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
@@ -87,10 +87,10 @@ bool CLevelControl::OnMouseDown(const NInputKit::CMouseController &Mouse, int Bu
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CLevelControl::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	m_pSystem->UnlockElement();
 

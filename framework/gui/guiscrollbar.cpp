@@ -186,10 +186,10 @@ void CHorizontalScrollBar::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CHorizontalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CHorizontalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button != NInputKit::MB_LEFT)
 		return true;
@@ -259,10 +259,10 @@ bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CHorizontalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CHorizontalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	if (Button != NInputKit::MB_LEFT)
 		return true;
@@ -423,10 +423,10 @@ void CVerticalScrollBar::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseDown
+// Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CVerticalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, int Button)
+bool CVerticalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -482,10 +482,10 @@ bool CVerticalScrollBar::OnMouseDown(const NInputKit::CMouseController &Mouse, i
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnMouseUp
+// Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CVerticalScrollBar::OnMouseUp(const NInputKit::CMouseController &, int Button)
+bool CVerticalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	if (Button != 0)
 		return true;

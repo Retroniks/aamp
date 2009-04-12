@@ -42,7 +42,7 @@ namespace NFramework
 			void						Initialize();
 			void						Draw();
 
-			bool						OnMouseDown(const NInputKit::CMouseController &, int Button);
+			bool						OnMouseClick(const NInputKit::CMouseController &, int Button);
 
 			void						SetText(const CString &Text)				{ m_Text = Text; }
 			void						SetOwner(const TWeakPtr<CTreeView> &Owner)	{ m_Owner = Owner; }
