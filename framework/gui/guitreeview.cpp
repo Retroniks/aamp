@@ -104,6 +104,20 @@ bool CTreeViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnMouseDblClick
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CTreeViewItem::OnMouseDblClick(const NInputKit::CMouseController &Mouse, int Button)
+{
+	CListViewItem::OnMouseDblClick(Mouse, Button);
+
+	m_bUnfolded = !m_bUnfolded;
+	RebuildItemList();
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

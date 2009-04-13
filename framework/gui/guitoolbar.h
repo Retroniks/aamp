@@ -15,6 +15,12 @@ namespace NFramework
 {
 	namespace NGui
 	{
+		class CToolBarEvent : public CGuiEvent
+		{
+		public:
+			CToolBarEvent(CElementSPtr Source) : CGuiEvent(Source) { }
+		};
+
 		class CToolBar : public CElement
 		{
 			FW_RTC_DECLARE(CToolBar, CElement);
@@ -39,6 +45,8 @@ namespace NFramework
 			bool OnMouseClick(const NInputKit::CMouseController &, int Button);
 			bool OnMouseRelease(const NInputKit::CMouseController &, int Button);
 			void OnMouseLeave(const NInputKit::CMouseController &);
+
+			TSignal1<CToolBarEvent> OnClickSignal;
 
 		private:
 			int GetHotButton(const ivec2 &Position);

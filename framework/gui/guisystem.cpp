@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/timer.h>
+#include <framework/base/stepinfo.h>
 #include <framework/input/inputkit.h>
 #include "guirenderadapter.h"
 #include "guidraganddrop.h"
@@ -15,7 +16,7 @@ using namespace NFramework;
 using namespace NGui;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CGuiSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGuiSystem::CGuiSystem()
@@ -23,11 +24,13 @@ CGuiSystem::CGuiSystem()
 	m_Flags = 0;
 	m_pSkin = 0x0;
 	m_bEnabled = false;
+	m_DblClickSpeed = 0.25f;
+	m_DblClickTimer = 0.0f;
 	m_pRenderAdapter = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	~CGuiSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGuiSystem::~CGuiSystem()
@@ -168,7 +171,7 @@ void CGuiSystem::UnlockElement()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::Update(const CStepInfo &)
+void CGuiSystem::Update(const CStepInfo &StepInfo)
 {
 	FW_SCOPE(CGuiSystem::Update);
 
@@ -176,6 +179,7 @@ void CGuiSystem::Update(const CStepInfo &)
 		return;
 
 	m_MouseDelta = m_MouseController.GetMovement();
+	m_DblClickTimer += StepInfo.GetDeltaTime();
 
 	if (m_LockedElement.Expired())
 		UpdateAllElements();
@@ -286,14 +290,26 @@ void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 {
-	if (Element->OnMouseClick(m_MouseController, Button) == false)
+	bool bHandled = false;
+	bool bDoubleClick = m_DblClickTimer < m_DblClickSpeed;
+
+	if (bDoubleClick)
+		bHandled = Element->OnMouseDblClick(m_MouseController, Button);
+	else
+		bHandled = Element->OnMouseClick(m_MouseController, Button);
+
+	if (!bHandled)
 	{
 		CElementSPtr Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseDown(Parent, Button);
 	}
 
-	Element->OnClickSignal(CGuiEvent(Element));
+	// Issue signal
+//	Element->OnClickSignal(CGuiEvent(Element));
+
+	// Reset double-click timer
+	m_DblClickTimer = 0.0f;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

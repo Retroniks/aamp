@@ -79,6 +79,8 @@ namespace NFramework
 		private:
 			int							m_Flags;
 			bool						m_bEnabled;
+			fp32						m_DblClickTimer;
+			fp32						m_DblClickSpeed;
 
 			CSkin*						m_pSkin;
 
