@@ -17,7 +17,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CPropertyList);
+F_RTC_REGISTER(CPropertyList);
 
 namespace NFramework { namespace NPropertyList
 {
@@ -27,7 +27,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem : public CListViewItem
 	{
-		FW_RTC_DECLARE(CVariantItem, CListViewItem);
+		F_RTC_DECLARE(CVariantItem, CListViewItem);
 
 	public:
 		CVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner, bool bReadOnly = false)
@@ -66,7 +66,7 @@ namespace NFramework { namespace NPropertyList
 		{
 			CString Value;
 			bool bValueOk = m_pVariant->GetValueAsString(Value);
-			FW_ASSERT(bValueOk);
+			F_ASSERT(bValueOk);
 			return Value;
 		}
 
@@ -105,7 +105,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCategoryItem : public CListViewItem
 	{
-		FW_RTC_DECLARE(CCategoryItem, CListViewItem);
+		F_RTC_DECLARE(CCategoryItem, CListViewItem);
 
 	public:
 		CCategoryItem(const CString &Text, CPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
@@ -140,7 +140,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCheckBoxVariantItem : public CVariantItem
 	{
-		FW_RTC_DECLARE(CCheckBoxVariantItem, CVariantItem);
+		F_RTC_DECLARE(CCheckBoxVariantItem, CVariantItem);
 
 	public:
 		CCheckBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner)
@@ -155,8 +155,8 @@ namespace NFramework { namespace NPropertyList
 			m_pVariant->GetValue(bChecked);
 
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
-			m_CheckBox->OnChangeSignal.Connect(FW_FUNCTOR_MEMBER_1(OnCheckBoxChange, bool));
-			m_CheckBox->OnFocusChangedSignal.Connect(FW_FUNCTOR_MEMBER_1(OnChildFocusChanged, CFocusEvent));
+			m_CheckBox->OnChangeSignal.Connect(F_FUNCTOR_MEMBER_1(OnCheckBoxChange, bool));
+			m_CheckBox->OnFocusChangedSignal.Connect(F_FUNCTOR_MEMBER_1(OnChildFocusChanged, CFocusEvent));
 			m_CheckBox->SetChecked(bChecked);
 
 			AddElement(m_CheckBox.StaticCast<CElement>());
@@ -325,7 +325,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 			if (VariantType != CVariant::T_UNASSIGNED)
 			{
-				FW_ASSERT(!m_PropertyContainer.IsVariantKeyUsed(Key));
+				F_ASSERT(!m_PropertyContainer.IsVariantKeyUsed(Key));
 
 				// Read properties
 				bool bHidden = false;
@@ -340,7 +340,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 				if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
 				{
-					FW_TRACE("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+					F_TRACE("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
 				}
 
 				// Create list item

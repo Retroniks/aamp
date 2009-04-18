@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef FW_PROFILE
+#ifdef F_PROFILE
 
 #include <framework/base/map.h>
 #include <framework/base/podarray.h>
@@ -24,7 +24,7 @@ TPodArray<SScopeInfo> CProfiler::ms_TopList;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::Reset()
 {
-	FW_ASSERT_MSG(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
+	F_ASSERT2(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
 
 	if (ms_bDumpToLog)
 	{
@@ -45,7 +45,7 @@ void NFramework::CProfiler::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
-	FW_ASSERT_MSG(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
+	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
 
 	if (pScope != ms_pScope)
 	{
@@ -111,9 +111,9 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 	if (pScope != 0x0)
 	{
 		for (int i = 0; i < CurrentIndent; i++)
-			FW_TRACE(" ");
+			F_TRACE(" ");
 
-		FW_TRACE("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
+		F_TRACE("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
 
 		NewIndent += 2;
 	}

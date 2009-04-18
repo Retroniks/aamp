@@ -39,8 +39,8 @@ namespace NFramework
 		TVector2		operator * (const TVector2 &a)										const	{ return TVector2(x * a.x, y * a.y); }
 		TVector2		operator / (const TVector2 &a)										const	{ return TVector2(x / a.x, y / a.y); }
 
-		T&				operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
-		const T&		operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+		T&				operator [] (int i)															{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+		const T&		operator [] (int i)													const	{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
 
 		// Friends
 		friend TVector2 operator *(const TVector2 &a, const T &b)									{ return TVector2(a.x * b, a.y * b); }
@@ -61,7 +61,7 @@ namespace NFramework
 		void Normalize()
 		{
 			T Length = (T)Sqrt(x * x + y * y);
-			FW_ASSERT(Length > 0.0f);
+			F_ASSERT(Length > 0.0f);
 			T InvLength = 1 / Length;
 
 			x *= InvLength;
@@ -75,7 +75,7 @@ namespace NFramework
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE NFramework::TVector2<T> Normalize(const NFramework::TVector2<T> &v)
+F_FORCEINLINE NFramework::TVector2<T> Normalize(const NFramework::TVector2<T> &v)
 {
 	NFramework::TVector2<T> Copy(v);
 	Copy.Normalize();
@@ -87,7 +87,7 @@ FW_FORCEINLINE NFramework::TVector2<T> Normalize(const NFramework::TVector2<T> &
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector2<T> &b)
+F_FORCEINLINE T Dot(const NFramework::TVector2<T> &a, const NFramework::TVector2<T> &b)
 {
 	return a.x*b.x + a.y*b.y;
 }

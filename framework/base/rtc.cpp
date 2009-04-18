@@ -68,9 +68,9 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
-	FW_ASSERT(m_nCreators < MAX_CLASSES);
+	F_ASSERT(m_nCreators < MAX_CLASSES);
 	for (int i = 0; i < m_nCreators; i++)
-		FW_ASSERT(m_pClasses[i].m_Hash != Hash);
+		F_ASSERT(m_pClasses[i].m_Hash != Hash);
 
 	SClassProxy Creator;
 	Creator.m_Hash = Hash;

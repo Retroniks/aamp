@@ -50,7 +50,7 @@ void CModulePlayer::AllocateTracks()
 {
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		FW_ASSERT(m_Tracks[i] == 0x0);
+		F_ASSERT(m_Tracks[i] == 0x0);
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_PT)
@@ -67,7 +67,7 @@ void CModulePlayer::AllocateTracks()
 			m_Tracks[i] = new CFastTracker2Track;
 #endif
 
-		FW_ASSERT(m_Tracks[i] != 0x0);
+		F_ASSERT(m_Tracks[i] != 0x0);
 	}
 }
 
@@ -78,7 +78,7 @@ void CModulePlayer::AllocateTracks()
 void CModulePlayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
-		FW_SAFEDELETE(m_Tracks[i]);
+		F_SAFEDELETE(m_Tracks[i]);
 
 	m_nTracks = 0;
 }
@@ -89,7 +89,7 @@ void CModulePlayer::ReleaseTracks()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModulePlayer::AllocateInternalChannels()
 {
-	FW_ASSERT(m_pMixer == 0x0);
+	F_ASSERT(m_pMixer == 0x0);
 	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_nTracks);
 }
 

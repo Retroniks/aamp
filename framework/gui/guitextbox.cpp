@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CTextBox);
+F_RTC_REGISTER(CTextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTextBox
@@ -100,7 +100,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 	if (m_bReadOnly)
 		return;
 
-	FW_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
+	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
 	if (Event.m_Flags & NInputKit::FLAG_PRESSED)
 	{

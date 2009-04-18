@@ -41,8 +41,8 @@ namespace NFramework
 		TVector4			operator * (const TVector4 &a)										const	{ return TVector4(x * a.x, y - a.y, z * a.z, w * a.w); }
 		TVector4			operator / (const TVector4 &a)										const	{ return TVector4(x / a.x, y / a.y, z / a.z, w / a.w); }
 
-		T&					operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
-		const T&			operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+		T&					operator [] (int i)															{ F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+		const T&			operator [] (int i)													const	{ F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
 
 		friend TVector4 	operator * (const TVector4 &a, const T &b)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
 		friend TVector4 	operator * (const T &b, const TVector4 &a)									{ return TVector4(a.x * b, a.y * b, a.z * b, a.w * b); }
@@ -66,7 +66,7 @@ namespace NFramework
 	void NFramework::TVector4<T>::Normalize()
 	{
 		T Length = (T)Sqrt(x * x + y * y + z * z);
-		FW_ASSERT(Length > 0);
+		F_ASSERT(Length > 0);
 
 		T InvLength = 1 / Length;
 		x *= InvLength;
@@ -81,7 +81,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TVector4<T>::HomogenousNormalize()
 	{
-		FW_ASSERT(w != 0);
+		F_ASSERT(w != 0);
 
 		T InvW = 1 / w;
 		x *= InvW;
@@ -96,7 +96,7 @@ namespace NFramework
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE NFramework::TVector4<T> Normalize(const NFramework::TVector4<T> &v)
+F_FORCEINLINE NFramework::TVector4<T> Normalize(const NFramework::TVector4<T> &v)
 {
 	NFramework::TVector4<T> Copy(v);
 	Copy.Normalize();
@@ -108,7 +108,7 @@ FW_FORCEINLINE NFramework::TVector4<T> Normalize(const NFramework::TVector4<T> &
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE T Dot(const NFramework::TVector4<T> &a, const NFramework::TVector4<T> &b)
+F_FORCEINLINE T Dot(const NFramework::TVector4<T> &a, const NFramework::TVector4<T> &b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
 }

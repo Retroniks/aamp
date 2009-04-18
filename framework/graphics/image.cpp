@@ -28,7 +28,7 @@ static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStr
 {
 	if (output == 0x0)
 	{
-		FW_ASSERT(false);
+		F_ASSERT(false);
 		//((NFramework::COutputStream*)pStream)->Seek(NFramework::CInputStream::S_CURRENT, size * numel);
 		return 0;
 	}
@@ -67,7 +67,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 {
 	Destroy();
 
-	FW_ASSERT(Format >= 0 && Format < MAX_FORMATS);
+	F_ASSERT(Format >= 0 && Format < MAX_FORMATS);
 
 	m_Width = Width;
 	m_Height = Height;
@@ -151,7 +151,7 @@ void NFramework::CImage::Destroy()
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
 	m_Format = FORMAT_UNASSIGNED;
-	FW_SAFEARRAYDELETE(m_pData);
+	F_SAFEARRAYDELETE(m_pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +180,7 @@ void NFramework::CImage::ClearToColor(color_t Color)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 {
-	FW_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	int Index = m_BytesPerPixel * (y * m_Width + x);
 
@@ -203,7 +203,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 
 	if (m_Format == FORMAT_R5G6B5)
 	{
-		FW_BREAKPOINT(); // Implement me
+		F_BREAKPOINT(); // Implement me
 		r >>= 3;
 		g >>= 2;
 		b >>= 2;
@@ -211,7 +211,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 	}
 
 	if (m_Format == FORMAT_R5G5B5A1)
-		FW_BREAKPOINT(); // Implement me
+		F_BREAKPOINT(); // Implement me
 
 	return r;
 }
@@ -231,6 +231,6 @@ bool NFramework::CImage::IsOk() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CImage::SetRawData(uint8 *pData)
 {
-	FW_ASSERT(m_pData != 0x0 && pData != 0x0);
+	F_ASSERT(m_pData != 0x0 && pData != 0x0);
 	MemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
 }

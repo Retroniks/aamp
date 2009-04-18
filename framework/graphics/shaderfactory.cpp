@@ -70,7 +70,7 @@ bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 
 	if (Equal)
 	{
-		FW_ASSERT(m_bLink == Other.m_bLink);
+		F_ASSERT(m_bLink == Other.m_bLink);
 	}
 
 	return Equal;
@@ -135,12 +135,12 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		const CString &Dependency = pDesc->m_Dependencies[i];
 
 		SShaderDesc *pDepDesc = FindMatchingShaderDesc(Dependency);
-		FW_ASSERT_MSG(pDepDesc != 0x0, "Dependency descriptor not found");
+		F_ASSERT2(pDepDesc != 0x0, "Dependency descriptor not found");
 
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
-		FW_ASSERT_MSG(pDepDesc->m_pShader->GetProgramHandle() == 0, "You can not have a dependency on another program");
+		F_ASSERT2(pDepDesc->m_pShader->GetProgramHandle() == 0, "You can not have a dependency on another program");
 
 		if (pDepDesc->m_pShader->m_hVertexShader != 0)
 			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
@@ -150,7 +150,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 
 	// Complie
 	bool bCompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
-	FW_ASSERT_MSG(bCompileOK, "Shader compilation failed");
+	F_ASSERT2(bCompileOK, "Shader compilation failed");
 
 	return pDesc->m_pShader;
 }
@@ -227,7 +227,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	if (!File.IsReady())
 	{
-		FW_TRACE("CShaderFactory: '%s' not found\n", Filename.GetPointer());
+		F_TRACE("CShaderFactory: '%s' not found\n", Filename.GetPointer());
 		return false;
 	}
 
@@ -347,15 +347,15 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
 			glDeleteObjectARB(hProgram);
 
-			FW_TRACE("Shader link error: %s\n", pLog);
+			F_TRACE("Shader link error: %s\n", pLog);
 
-			FW_SAFEARRAYDELETE(pLog);
+			F_SAFEARRAYDELETE(pLog);
 
 			return false;
 		}
 
-		FW_ASSERT(pDesc->m_pShader->m_hVertexShader == 0);
-		FW_ASSERT(pDesc->m_pShader->m_hFragmentShader == 0);
+		F_ASSERT(pDesc->m_pShader->m_hVertexShader == 0);
+		F_ASSERT(pDesc->m_pShader->m_hFragmentShader == 0);
 
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
@@ -386,8 +386,8 @@ bool CShaderFactory::CompileShader(int hShader)
 
 		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
 
-		FW_TRACE("Shader compilation error: %s\n", pLog);
-		FW_SAFEARRAYDELETE(pLog);
+		F_TRACE("Shader compilation error: %s\n", pLog);
+		F_SAFEARRAYDELETE(pLog);
 	}
 
 	NGraphicsKit::CheckError();
@@ -425,8 +425,8 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 
 			if (!FileStream.Open(NewPath))
 			{
-				FW_TRACE("  error: include file '%s' not found.\n", Filename.GetPointer());
-				FW_ASSERT(false);
+				F_TRACE("  error: include file '%s' not found.\n", Filename.GetPointer());
+				F_ASSERT(false);
 				continue;
 			}
 

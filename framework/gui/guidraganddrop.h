@@ -21,7 +21,7 @@ namespace NFramework
 		// Drag and drop
 		class CDragAndDrop : public CRuntimeClass
 		{
-			FW_RTC_DECLARE(CDragAndDrop, CRuntimeClass);
+			F_RTC_DECLARE(CDragAndDrop, CRuntimeClass);
 
 		public:
 			virtual void Draw(CRenderAdapter *, const CSkin *, const ivec2 &Position) pure;

@@ -10,18 +10,18 @@
 
 // Breakpoint
 #if defined COMPILER_CL
-	#define FW_BREAKPOINT()			__debugbreak()
+	#define F_BREAKPOINT()			__debugbreak()
 #else
-	#define FW_BREAKPOINT()			*((int*)0x0) = 0
+	#define F_BREAKPOINT()			*((int*)0x0) = 0
 #endif
 
 // Assert
-#ifdef FW_ASSERTS
-	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, int Line);
+#ifdef F_ASSERTS
+	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line);
 
-	#define FW_ASSERT(s)			if(s) {} else { AssertMessage(#s, "No message", __FILE__, __LINE__); FW_BREAKPOINT(); }
-	#define FW_ASSERT_MSG(s, m)		if(s) {} else { AssertMessage(#s, m, __FILE__, __LINE__); FW_BREAKPOINT(); }
+	#define F_ASSERT(s)			if(s) {} else { AssertMessage(#s, "No message", __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT(); }
+	#define F_ASSERT2(s, m)		if(s) {} else { AssertMessage(#s, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT(); }
 #else
-	#define FW_ASSERT(s)			;
-	#define FW_ASSERT_MSG(s, m)		;
+	#define F_ASSERT(s)			;
+	#define F_ASSERT2(s, m)		;
 #endif

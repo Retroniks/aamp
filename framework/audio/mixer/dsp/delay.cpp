@@ -36,7 +36,7 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
 	else
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -45,8 +45,8 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CDelay::~CDelay()
 {
-	FW_SAFEARRAYDELETE(m_pBuffers[0]);
-	FW_SAFEARRAYDELETE(m_pBuffers[1]);
+	F_SAFEARRAYDELETE(m_pBuffers[0]);
+	F_SAFEARRAYDELETE(m_pBuffers[1]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

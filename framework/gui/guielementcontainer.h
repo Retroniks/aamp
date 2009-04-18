@@ -19,7 +19,7 @@ namespace NFramework
 		// Frame
 		class CElementContainer : public CElement
 		{
-			FW_RTC_DECLARE(CElementContainer, CElement);
+			F_RTC_DECLARE(CElementContainer, CElement);
 
 		public:
 			bool IsPointInside(const ivec2 &p) const;

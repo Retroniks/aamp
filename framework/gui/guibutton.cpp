@@ -12,7 +12,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CButton);
+F_RTC_REGISTER(CButton);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create

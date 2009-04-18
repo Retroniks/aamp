@@ -22,7 +22,7 @@ vec3 NFramework::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v
 
 	if (c.x == 0.0f && c.y == 0.0f && c.z == 0.0f)
 	{
-		FW_TRACE("Error: Zero-length face normal detected\n");
+		F_TRACE("Error: Zero-length face normal detected\n");
 		return c;
 	}
 

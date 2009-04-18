@@ -32,7 +32,7 @@ namespace NFramework
 		// Tree view item
 		class CTreeViewItem : public CListViewItem
 		{
-			FW_RTC_DECLARE(CTreeViewItem, CListViewItem);
+			F_RTC_DECLARE(CTreeViewItem, CListViewItem);
 
 			friend class CTreeView;
 
@@ -73,7 +73,7 @@ namespace NFramework
 		{
 			typedef TSharedPtr<CListView> CListViewSPtr;
 
-			FW_RTC_DECLARE(CTreeView, CElement);
+			F_RTC_DECLARE(CTreeView, CElement);
 
 		public:
 			CTreeView();

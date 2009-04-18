@@ -98,7 +98,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 	else
 		m_Vendor = VENDOR_OTHER;
 
-	FW_TRACE("Initializing graphics device: %s by %s\n", pDevice, pVendor);
+	F_TRACE("Initializing graphics device: %s by %s\n", pDevice, pVendor);
 
 	// Init OpenGL States
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -159,7 +159,7 @@ bool NGraphicsKit::CDisplayContext::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::CDisplayContext::SwapBuffers()
 {
-	FW_SCOPE(CDisplayContext::SwapBuffers);
+	F_SCOPE(CDisplayContext::SwapBuffers);
 
 	glfwSwapBuffers();
 
@@ -208,22 +208,22 @@ bool NGraphicsKit::CheckErrorImpl(const char *pFile, int Line)
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		FW_TRACE("%s", pFile);
-		FW_TRACE(" (%i) : OpenGL error ", Line);
+		F_TRACE("%s", pFile);
+		F_TRACE(" (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{
-			case GL_INVALID_ENUM:							FW_TRACE("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:							FW_TRACE("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:						FW_TRACE("'GL_INVALID_OPERATION'"); break;
-			case GL_STACK_OVERFLOW:							FW_TRACE("'GL_STACK_OVERFLOW'"); break;
-			case GL_STACK_UNDERFLOW:						FW_TRACE("'GL_STACK_UNDERFLOW'"); break;
-			case GL_OUT_OF_MEMORY:							FW_TRACE("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		FW_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
-			default:										FW_TRACE("UNKNOWN ERROR (FIXME)"); break;
+			case GL_INVALID_ENUM:							F_TRACE("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							F_TRACE("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						F_TRACE("'GL_INVALID_OPERATION'"); break;
+			case GL_STACK_OVERFLOW:							F_TRACE("'GL_STACK_OVERFLOW'"); break;
+			case GL_STACK_UNDERFLOW:						F_TRACE("'GL_STACK_UNDERFLOW'"); break;
+			case GL_OUT_OF_MEMORY:							F_TRACE("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
+			default:										F_TRACE("UNKNOWN ERROR (FIXME)"); break;
 		};
 
-		FW_TRACE(" catched\n");
+		F_TRACE(" catched\n");
 	}
 
 	return true;
@@ -497,7 +497,7 @@ void NFramework::NGraphicsKit::SetShader(CShader &Shader)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 {
-	FW_SCOPE(NGraphicsKit::SetShader);
+	F_SCOPE(NGraphicsKit::SetShader);
 
 	int Handle = pShader != 0x0 ? pShader->GetProgramHandle() : 0;
 
@@ -677,7 +677,7 @@ void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribA
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 {
-	FW_SCOPE(NGraphicsKit::SetFramebuffer);
+	F_SCOPE(NGraphicsKit::SetFramebuffer);
 
 	const uint DrawBuffersConstants[] =
 	{
@@ -710,7 +710,7 @@ void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetMainFramebuffer()
 {
-	FW_SCOPE(NGraphicsKit::SetMainFramebuffer);
+	F_SCOPE(NGraphicsKit::SetMainFramebuffer);
 
 	glViewport(0, 0, GetDisplayContext().GetWidth(), GetDisplayContext().GetHeight());
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);

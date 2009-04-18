@@ -32,8 +32,8 @@ CAllPassFilter::CAllPassFilter()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAllPassFilter::~CAllPassFilter()
 {
-	FW_SAFEARRAYDELETE(m_pBuffers[0]);
-	FW_SAFEARRAYDELETE(m_pBuffers[1]);
+	F_SAFEARRAYDELETE(m_pBuffers[0]);
+	F_SAFEARRAYDELETE(m_pBuffers[1]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

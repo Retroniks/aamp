@@ -201,12 +201,12 @@ namespace NFramework
 }
 
 // Macros
-#define FW_FUNCTOR_MEMBER_0(MemberFn)					new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
-#define FW_FUNCTOR_MEMBER_1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
-#define FW_FUNCTOR_MEMBER_2(MemberFn, Arg0, Arg1)		new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_0(MemberFn)					new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_2(MemberFn, Arg0, Arg1)		new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
-#define FW_FUNCTOR_MEMBER_SAFE_0(MemberFn)				new NFramework::TMemberFunctorSafe0< CThisClass >(m_WeakThis, &CThisClass::MemberFn)
-#define FW_FUNCTOR_MEMBER_SAFE_1(MemberFn, Arg0)		new NFramework::TMemberFunctorSafe1< CThisClass, Arg0 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
-#define FW_FUNCTOR_MEMBER_SAFE_2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctorSafe2< CThisClass, Arg0, Arg1 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_SAFE_0(MemberFn)				new NFramework::TMemberFunctorSafe0< CThisClass >(m_WeakThis, &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_SAFE_1(MemberFn, Arg0)		new NFramework::TMemberFunctorSafe1< CThisClass, Arg0 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
+#define F_FUNCTOR_MEMBER_SAFE_2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctorSafe2< CThisClass, Arg0, Arg1 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
 
 #endif

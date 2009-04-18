@@ -259,19 +259,19 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 
 bool NInputKit::CKeyboardController::IsKeyDown(int Key) const
 {
-	FW_ASSERT(Key < GLFW_KEY_LAST);
+	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_DOWN) != 0;
 }
 
 bool NInputKit::CKeyboardController::IsKeyPressed(int Key) const
 {
-	FW_ASSERT(Key < GLFW_KEY_LAST);
+	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_PRESSED) != 0;
 }
 
 bool NInputKit::CKeyboardController::IsKeyReleased(int Key) const
 {
-	FW_ASSERT(Key < GLFW_KEY_LAST);
+	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & FLAG_RELEASED) != 0;
 }
 

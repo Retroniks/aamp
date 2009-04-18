@@ -33,8 +33,8 @@ CCombFilter::CCombFilter()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CCombFilter::~CCombFilter()
 {
-	FW_SAFEARRAYDELETE(m_pBuffers[0]);
-	FW_SAFEARRAYDELETE(m_pBuffers[1]);
+	F_SAFEARRAYDELETE(m_pBuffers[0]);
+	F_SAFEARRAYDELETE(m_pBuffers[1]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,7 +54,7 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
 	else
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -93,7 +93,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		if (Sample.Pack != 0)
 		{
-			FW_TRACE("DEBUG: sample packing not implemented");
+			F_TRACE("DEBUG: sample packing not implemented");
 			return false;
 		}
 
@@ -115,7 +115,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
-			FW_TRACE("DEBUG: sample length > 64000, non-standard S3M\n");
+			F_TRACE("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
 		if (Sample.Flags & SAMPLEFLAG_LOOP)
@@ -128,7 +128,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 
 		if (Sample.Flags & SAMPLEFLAG_STEREO)
 		{
-			FW_TRACE("DEBUG: stereo samples not implemented\n");
+			F_TRACE("DEBUG: stereo samples not implemented\n");
 			return false;
 		}
 
@@ -301,15 +301,15 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 		m_FormatFlags |= FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & FLAG_ST2_VIBRATO)
-		FW_TRACE("DEBUG: \"st2vibrato\" not implemented\n");
+		F_TRACE("DEBUG: \"st2vibrato\" not implemented\n");
 	if (Flags & FLAG_ST2_TEMPO)
-		FW_TRACE("DEBUG: \"st2tempo\" not implemented\n");
+		F_TRACE("DEBUG: \"st2tempo\" not implemented\n");
 	if (Flags & FLAG_AMIGA_SLIDES)
-		FW_TRACE("DEBUG: \"amigaslides\" not implemented\n");
+		F_TRACE("DEBUG: \"amigaslides\" not implemented\n");
 	if (Flags & FLAG_AMIGA_LIMITS)
-		FW_TRACE("DEBUG: \"amiga limits\" not implemented\n");
+		F_TRACE("DEBUG: \"amiga limits\" not implemented\n");
 	if (Flags & FLAG_SB_FILTER)
-		FW_TRACE("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
+		F_TRACE("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
@@ -329,7 +329,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	{
 		if (aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
 		{
-			FW_TRACE("DEBUG: adlib instruments not implemented\n");
+			F_TRACE("DEBUG: adlib instruments not implemented\n");
 			return false;
 		}
 
@@ -362,7 +362,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			m_PatternOrders[j++] = pOrders[i];
 	}
 
-	FW_SAFEARRAYDELETE(pOrders);
+	F_SAFEARRAYDELETE(pOrders);
 
 	// Read parapointers
 	TFixedArray<uint16> InstrumentPointers;
@@ -405,7 +405,7 @@ bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
 			return false;
 	}
 
-//	FW_TRACE("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
+//	F_TRACE("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
 
 	// Pan positions
 	for (int i = 0; i < NumChannels; i++)

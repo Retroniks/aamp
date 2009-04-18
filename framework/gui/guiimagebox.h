@@ -19,7 +19,7 @@ namespace NFramework
 		//
 		class CImageBox : public CElement
 		{
-			FW_RTC_DECLARE(CImageBox, CElement);
+			F_RTC_DECLARE(CImageBox, CElement);
 
 		public:
 			void			Initialize();

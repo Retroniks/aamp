@@ -10,8 +10,8 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CVerticalScrollBar);
-FW_RTC_REGISTER(CHorizontalScrollBar);
+F_RTC_REGISTER(CVerticalScrollBar);
+F_RTC_REGISTER(CHorizontalScrollBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	N/A

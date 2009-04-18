@@ -29,8 +29,8 @@ CMemorySample::CMemorySample()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMemorySample::~CMemorySample()
 {
-	FW_SAFEARRAYDELETE(m_pData[0]);
-	FW_SAFEARRAYDELETE(m_pData[1]);
+	F_SAFEARRAYDELETE(m_pData[0]);
+	F_SAFEARRAYDELETE(m_pData[1]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -143,7 +143,7 @@ bool CMemorySample::LoadWAV(CInputStream &rStream)
 				m_pData[0][i] = (pData[i] - 0x80) << 8;
 		}
 
-		FW_SAFEARRAYDELETE(pData);
+		F_SAFEARRAYDELETE(pData);
 	}
 	else if (Header.FmtSpecific == 16)
 	{
@@ -164,7 +164,7 @@ bool CMemorySample::LoadWAV(CInputStream &rStream)
 			MemCopy(m_pData[0], pData, Header.DataLength);
 		}
 
-		FW_SAFEARRAYDELETE(pData);
+		F_SAFEARRAYDELETE(pData);
 	}
 	else
 		return false;
@@ -248,7 +248,7 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 	else
 		MemoryCopy(m_pData[0], pTempData, NumBytes);
 
-	FW_SAFEARRAYDELETE(pTempData);
+	F_SAFEARRAYDELETE(pTempData);
 
     ov_clear(&vf);
     fclose(pFile);

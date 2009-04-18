@@ -155,7 +155,7 @@ void CString::operator += (const CString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char& CString::operator [] (int i)
 {
-	FW_ASSERT(i >= 0 && i < GetLength());
+	F_ASSERT(i >= 0 && i < GetLength());
 
 	return m_Array[i];
 }
@@ -166,7 +166,7 @@ char& CString::operator [] (int i)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char CString::operator [] (int i) const
 {
-	FW_ASSERT(i >= 0 && i < GetLength());
+	F_ASSERT(i >= 0 && i < GetLength());
 
 	return m_Array[i];
 }
@@ -202,7 +202,7 @@ void NFramework::CString::InsertAt(int Index, int Char)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CString::RemoveAt(int i)
 {
-	FW_ASSERT(i >= 0 && i < GetLength());
+	F_ASSERT(i >= 0 && i < GetLength());
 
 	m_Array.RemoveAt(i);
 }

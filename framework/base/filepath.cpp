@@ -59,7 +59,7 @@ NFramework::CFilePath::~CFilePath()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFilePath::Concat(const CFilePath &Path)
 {
-	FW_ASSERT(IsPathOnly());
+	F_ASSERT(IsPathOnly());
 
 	if (Path.BeginsWithSlash())
 		m_Path.PopBack();
@@ -140,7 +140,7 @@ void NFramework::CFilePath::StripLastDirectory()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFilePath::SetFilename(const CString &Filename)
 {
-	FW_ASSERT(Filename.GetLength() > 0);
+	F_ASSERT(Filename.GetLength() > 0);
 
 	if (!IsPathOnly())
 		StripFilename();
@@ -154,7 +154,7 @@ void NFramework::CFilePath::SetFilename(const CString &Filename)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFilePath::SetExtension(const CString &Ext)
 {
-	FW_ASSERT(Ext.GetLength() > 0 && Ext[0] == '.');
+	F_ASSERT(Ext.GetLength() > 0 && Ext[0] == '.');
 
 	if (IsPathOnly())
 		return;

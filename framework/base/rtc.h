@@ -20,16 +20,18 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRuntimeClass
 	{
+		template <typename T>
+		friend bool RTC_IsClass(const CRuntimeClass *pRtti);
+
 	public:
 		virtual ~CRuntimeClass() { }
+		virtual const char* GetClassName() const { return "CRuntimeClass"; }
+		
 		static int32 GetClassHash()
 		{
 			static int32 Hash = GetHash("CRuntimeClass");
 			return Hash;
 		}
-
-		template <typename T>
-		friend bool RTC_IsClass(const CRuntimeClass *pRtti);
 
 	protected:
 		virtual bool IsClass(int32 Hash) const
@@ -105,9 +107,10 @@ namespace NFramework
 //
 // Macros
 //
-#define FW_RTC_DECLARE(Class, BaseClass)											\
+#define F_RTC_DECLARE(Class, BaseClass)												\
 	public:																			\
 		typedef Class CThisClass;													\
+		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
 			static int32 Hash = GetHash(#Class);									\
@@ -122,9 +125,10 @@ namespace NFramework
 		}																			\
 	private:
 
-#define FW_RTC_DECLARE_MUTIPLE(Class, BaseClass1, BaseClass2)						\
+#define F_RTC_DECLARE_MUTIPLE(Class, BaseClass1, BaseClass2)						\
 	public:																			\
 		typedef Class CThisClass;													\
+		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
 			static int32 Hash = GetHash(#Class);									\
@@ -141,7 +145,10 @@ namespace NFramework
 		}																			\
 	private:
 
-#define FW_RTC_REGISTER(Class)														\
+#define F_RTC_CREATE(Class)															\
+	NFramework::CRuntimeClassFactory::Create(Class);
+
+#define F_RTC_REGISTER(Class)														\
 	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
 	struct SRTC_Register_##Class													\
 	{																				\
@@ -152,7 +159,7 @@ namespace NFramework
 		}																			\
 	} g_RTC_Register_##Class;
 
-#define FW_RTC_REFERENCE(Class)														\
+#define F_RTC_REFERENCE(Class)														\
 	extern void RTC_Reference_##Class();											\
 	struct SRTC_Reference_##Class													\
 	{																				\
@@ -162,7 +169,7 @@ namespace NFramework
 		}																			\
 	} g_RTC_Reference_##Class;
 
-#define FW_RTC_TYPEHASH(Type)														\
+#define F_RTC_TYPEHASH(Type)														\
 	NFramework::GetHash(#Type)
 
 #endif

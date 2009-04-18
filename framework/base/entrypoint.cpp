@@ -22,17 +22,17 @@ struct SGlobalInitializer
 	SGlobalInitializer()
 	{
 		// Safe checks		
-		FW_ASSERT(sizeof(fp32) == 4);
-		FW_ASSERT(sizeof(fp64) == 8);
-		FW_ASSERT(sizeof(int8) == 1);
-		FW_ASSERT(sizeof(int16) == 2);
-		FW_ASSERT(sizeof(int32) == 4);
-		FW_ASSERT(sizeof(int64) == 8);
-		FW_ASSERT(sizeof(uint8) == 1);
-		FW_ASSERT(sizeof(uint16) == 2);
-		FW_ASSERT(sizeof(uint32) == 4);
-		FW_ASSERT(sizeof(uint64) == 8);
-		FW_ASSERT(sizeof(pint) == sizeof(void*));
+		F_ASSERT(sizeof(fp32) == 4);
+		F_ASSERT(sizeof(fp64) == 8);
+		F_ASSERT(sizeof(int8) == 1);
+		F_ASSERT(sizeof(int16) == 2);
+		F_ASSERT(sizeof(int32) == 4);
+		F_ASSERT(sizeof(int64) == 8);
+		F_ASSERT(sizeof(uint8) == 1);
+		F_ASSERT(sizeof(uint16) == 2);
+		F_ASSERT(sizeof(uint32) == 4);
+		F_ASSERT(sizeof(uint64) == 8);
+		F_ASSERT(sizeof(pint) == sizeof(void*));
 
 		// Initialize glfw
 		glfwInit();

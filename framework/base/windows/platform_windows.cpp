@@ -20,8 +20,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
 #define VC_EXTRA_LEAN
-#undef FW_ASSERT
-#undef FW_BREAKPOINT
+#undef F_ASSERT
+#undef F_BREAKPOINT
 #include <signal.h>
 #include <windows.h>
 #undef FileCopy

@@ -61,7 +61,7 @@ EColorFormat CTexture::ChooseInternalFormat(const CImage &Image)
 		case 32: return FORMAT_RGBA8;
 	}
 
-	FW_BREAKPOINT();
+	F_BREAKPOINT();
 	return FORMAT_UNDEFINED;
 }
 
@@ -89,7 +89,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 			return GL_RGBA;
 	}
 
-	FW_BREAKPOINT();
+	F_BREAKPOINT();
 	return 0;
 }
 
@@ -109,7 +109,7 @@ uint CTexture::ChooseType(int InternalFormat)
 			return GL_UNSIGNED_BYTE;
 	}
 
-	FW_BREAKPOINT();
+	F_BREAKPOINT();
 	return 0;
 }
 
@@ -135,7 +135,7 @@ int CTexture::GetBytesPerPixelFromFormat(int Format)
 			return 4;
 	}
 
-	FW_BREAKPOINT();
+	F_BREAKPOINT();
 	return 0;
 }
 
@@ -296,7 +296,7 @@ void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnificati
 			break;
 
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	switch (Magnification)
@@ -310,7 +310,7 @@ void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnificati
 			break;
 
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	CheckError();
@@ -348,7 +348,7 @@ void CTexture::SetWrap(int Wrap)
 			break;
 
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	CheckError();

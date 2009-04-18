@@ -44,12 +44,12 @@ namespace NFramework
 
 		virtual ~TFixedArray()
 		{
-			FW_SAFEARRAYDELETE(m_pData);
+			F_SAFEARRAYDELETE(m_pData);
 		}
 
 		void Clear()
 		{
-			FW_SAFEARRAYDELETE(m_pData);
+			F_SAFEARRAYDELETE(m_pData);
 			m_Size = 0;
 		}
 
@@ -140,14 +140,14 @@ namespace NFramework
 
 		T& operator [](int i)
 		{
-			FW_ASSERT(IsValidIndex(i));
+			F_ASSERT(IsValidIndex(i));
 
 			return m_pData[i];
 		}
 
 		const T& operator [](int i) const
 		{
-			FW_ASSERT(IsValidIndex(i));
+			F_ASSERT(IsValidIndex(i));
 
 			return m_pData[i];
 		}

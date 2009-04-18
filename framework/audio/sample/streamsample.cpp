@@ -30,9 +30,9 @@ CStreamSample::CStreamSample()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CStreamSample::~CStreamSample()
 {
-	FW_SAFEARRAYDELETE(m_pData[0]);
-	FW_SAFEARRAYDELETE(m_pData[1]);
-	FW_SAFEARRAYDELETE(m_pTempBuffer);
+	F_SAFEARRAYDELETE(m_pData[0]);
+	F_SAFEARRAYDELETE(m_pData[1]);
+	F_SAFEARRAYDELETE(m_pTempBuffer);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,9 +44,9 @@ bool CStreamSample::Load(CInputStream &rStream)
 	if (!rStream.IsReady())
 		return false;
 
-	FW_SAFEARRAYDELETE(m_pData[0]);
-	FW_SAFEARRAYDELETE(m_pData[1]);
-	FW_SAFEARRAYDELETE(m_pTempBuffer);
+	F_SAFEARRAYDELETE(m_pData[0]);
+	F_SAFEARRAYDELETE(m_pData[1]);
+	F_SAFEARRAYDELETE(m_pTempBuffer);
 
 	SWavHeader Header;
 

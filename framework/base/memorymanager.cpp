@@ -9,7 +9,7 @@
 #include "libc.h"
 #include "base.h"
 
-#ifdef FW_MEMORYMANAGER
+#ifdef F_MEMORYMANAGER
 
 #undef new
 #undef delete
@@ -89,7 +89,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 		return false;
 	}
 
@@ -99,7 +99,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 		return false;
 	}
 
@@ -112,7 +112,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
-	FW_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEX(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -121,7 +121,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	if (pPtr == 0x0)
 	{
 		TraceMessage("MemoryManager: Out of memory!");
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 		return 0x0;
 	}
 
@@ -160,14 +160,14 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	FW_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEX(g_MemMutex);
 
 	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
 	if (!RemoveBlock(pBlock))
 	{
 		// Dual delete or just a bad pointer
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 		return;
 	}
 
@@ -250,7 +250,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NMemoryManager::DumpAllocations()
 {
-	FW_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEX(g_MemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -282,8 +282,8 @@ int NFramework::NMemoryManager::DumpAllocations()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::NMemoryManager::ValidateMemory()
 {
-	FW_SCOPE(NMemoryManager::ValidateMemory);
-	FW_SCOPEMUTEX(g_MemMutex);
+	F_SCOPE(NMemoryManager::ValidateMemory);
+	F_SCOPEMUTEX(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 

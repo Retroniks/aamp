@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CFrame);
+F_RTC_REGISTER(CFrame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
@@ -184,7 +184,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::AddTab(const CString &Text)
 {
-	FW_ASSERT(m_Type == TYPE_TAB);
+	F_ASSERT(m_Type == TYPE_TAB);
 
 	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
@@ -240,7 +240,7 @@ void CFrame::AddElement(const CElementSPtr &Element, int iTab)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetActiveTab(int TabIndex)
 {
-	FW_ASSERT(m_Type == TYPE_TAB);
+	F_ASSERT(m_Type == TYPE_TAB);
 
 	if (!m_TabFrames.IsValidIndex(TabIndex))
 		return;

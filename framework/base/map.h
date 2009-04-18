@@ -41,23 +41,23 @@ namespace NFramework
 
 			void operator ++ ()
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
 			TValue& operator * ()
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
 			TValue* operator -> ()
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				return &m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 
 		private:
@@ -76,23 +76,23 @@ namespace NFramework
 
 			void operator ++ ()
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
 			const TValue& operator * () const
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
 			const TValue* operator -> () const
 			{
-				FW_ASSERT(IsValid());
+				F_ASSERT(IsValid());
 				return &m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { FW_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
 
 		private:
@@ -126,7 +126,7 @@ namespace NFramework
 		void DeleteClear()
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
-				FW_SAFEDELETE(m_Elements[i].m_Value);
+				F_SAFEDELETE(m_Elements[i].m_Value);
 
 			m_Elements.Clear();
 		}

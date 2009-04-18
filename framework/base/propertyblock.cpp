@@ -35,7 +35,7 @@ CPropertyBlock::~CPropertyBlock()
 void CPropertyBlock::Clear()
 {
 	if (m_bUserAllocated == false)
-		FW_SAFEARRAYDELETE(m_pData);
+		F_SAFEARRAYDELETE(m_pData);
 
 	m_pData = 0x0;
 	m_DataSize = 0;

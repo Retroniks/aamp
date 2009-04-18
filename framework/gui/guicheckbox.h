@@ -18,7 +18,7 @@ namespace NFramework
 	{
 		class CCheckBox : public CElement
 		{
-			FW_RTC_DECLARE(CCheckBox, CElement);
+			F_RTC_DECLARE(CCheckBox, CElement);
 
 		public:
 			CCheckBox();

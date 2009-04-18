@@ -67,27 +67,27 @@ namespace NFramework
 // Macros and defines
 //
 #define pure									= 0
-#define FW_BIT(i)								(1 << (i))
-#define FW_TRACE								NFramework::TraceMessage
-#define FW_TRACEALWAYS							NFramework::TraceMessage
-#define FW_SAFEDELETE(p)						{ delete p; p = 0x0; }
-#define FW_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
-#define FW_PROTOTYPE_CLASS0(Class)				class Class;
-#define FW_PROTOTYPE_CLASS1(N0, Class)			namespace N0 { class Class; }
-#define FW_PROTOTYPE_CLASS2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
-#define FW_PROTOTYPE_CLASS3(N0, N1, N2, Class)	namespace N0 { namespace N1 { namespace N2 { class Class; } } }
+#define F_BIT(i)								(1 << (i))
+#define F_TRACE								NFramework::TraceMessage
+#define F_TRACEALWAYS							NFramework::TraceMessage
+#define F_SAFEDELETE(p)						{ delete p; p = 0x0; }
+#define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
+#define F_PROTOTYPE_CLASS0(Class)				class Class;
+#define F_PROTOTYPE_CLASS1(N0, Class)			namespace N0 { class Class; }
+#define F_PROTOTYPE_CLASS2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
+#define F_PROTOTYPE_CLASS3(N0, N1, N2, Class)	namespace N0 { namespace N1 { namespace N2 { class Class; } } }
 
 
 // Compiler specifics
 #ifdef CONF_DEBUG
-	#define FW_FORCEINLINE
+	#define F_FORCEINLINE
 #else
 	#if defined COMPILER_GCC
-		#define FW_FORCEINLINE					__attribute__((always_inline))
+		#define F_FORCEINLINE					__attribute__((always_inline))
 	#elif defined COMPILER_CL
-		#define FW_FORCEINLINE					__forceinline
+		#define F_FORCEINLINE					__forceinline
 	#else
-		#define FW_FORCEINLINE					inline
+		#define F_FORCEINLINE					inline
 	#endif
 #endif
 
@@ -95,25 +95,25 @@ namespace NFramework
 //
 // Common functions
 //
-template <typename T0, typename T1> FW_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
+template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
 { return (rValue1 < rValue2 ? rValue1 : rValue2); }
 
-template <typename T0, typename T1> FW_FORCEINLINE T0 Max(const T0& rValue1, const T1& rValue2)
+template <typename T0, typename T1> F_FORCEINLINE T0 Max(const T0& rValue1, const T1& rValue2)
 { return (rValue1 > rValue2 ? rValue1 : rValue2); }
 
-template <typename T0, typename T1, typename T2> FW_FORCEINLINE T0 Clamp(T0 Value, T1 Min, T2 Max)
+template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 Clamp(T0 Value, T1 Min, T2 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
 
-template <typename T> FW_FORCEINLINE T Saturate(T Value)
+template <typename T> F_FORCEINLINE T Saturate(T Value)
 { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
 
-template <typename T> FW_FORCEINLINE bool IsBitSet(T Value, int BitNumber)
+template <typename T> F_FORCEINLINE bool IsBitSet(T Value, int BitNumber)
 { return (Value & (1l << BitNumber)) != 0; }
 
-template <typename T> FW_FORCEINLINE void SetBit(T &Value, int BitNumber)
+template <typename T> F_FORCEINLINE void SetBit(T &Value, int BitNumber)
 { Value |= (1l << BitNumber); }
 
-template <typename T> FW_FORCEINLINE void ClearBit(T &Value, int BitNumber)
+template <typename T> F_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 { Value &= ~(1l << BitNumber); }
 
 

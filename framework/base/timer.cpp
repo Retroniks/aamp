@@ -60,5 +60,5 @@ CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CScopeTimer::~CScopeTimer()
 {
-	FW_TRACE("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
+	F_TRACE("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
 }

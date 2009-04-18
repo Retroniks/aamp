@@ -43,7 +43,7 @@ CEqualizer::~CEqualizer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CEqualizer::SetBandGain(int Index, int Level)
 {
-	FW_ASSERT(Index >= 0 && Index < 10);
+	F_ASSERT(Index >= 0 && Index < 10);
 
 	m_aBandGain[Index] = Level;
 }

@@ -67,10 +67,10 @@ void NFramework::CVariant::Clear()
 		case T_MAT4:
 			break;
 		case T_STRING:
-			FW_SAFEARRAYDELETE(m_pStringValue);
+			F_SAFEARRAYDELETE(m_pStringValue);
 			break;
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	m_Type = T_UNASSIGNED;
@@ -214,7 +214,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CVariant::SetValue(const char *pValue)
 {
-	FW_ASSERT(pValue != 0x0);
+	F_ASSERT(pValue != 0x0);
 
 	Clear();
 
@@ -294,7 +294,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 			SetValue(String);
 			break;
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	m_Type = Type;
@@ -420,7 +420,7 @@ bool NFramework::CVariant::GetValue(mat4 &rValue) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CVariant::GetValue(const char *&rValue) const
 {
-	FW_ASSERT(m_pStringValue != 0x0);
+	F_ASSERT(m_pStringValue != 0x0);
 	rValue = m_pStringValue;
 	return m_Type == T_STRING;
 }
@@ -487,11 +487,11 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 			rValue = pBuf;
 			break;
 		case T_STRING:
-			FW_ASSERT(m_pStringValue != 0x0);
+			F_ASSERT(m_pStringValue != 0x0);
 			rValue = m_pStringValue;
 			break;
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 
 	return true;
@@ -554,6 +554,6 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			SetValue(Other.m_pStringValue);
 			break;
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 }

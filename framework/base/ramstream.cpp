@@ -60,5 +60,5 @@ void NFramework::CRAMInputStream::Seek(ESeekOrigin Origin, int Offset)
 			break;
 	}
 
-	FW_ASSERT(m_Position >= 0 && m_Position < m_Size);
+	F_ASSERT(m_Position >= 0 && m_Position < m_Size);
 }

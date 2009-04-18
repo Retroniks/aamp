@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CListView);
+F_RTC_REGISTER(CListView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AcquireSelection
@@ -124,9 +124,9 @@ void CListViewItem::OnLostFocus()
 CListView* NFramework::NGui::CListViewItem::GetListView()
 {
 	CElement *pLayer = m_Parent.Lock().Get();
-	FW_ASSERT(pLayer != 0x0);
+	F_ASSERT(pLayer != 0x0);
 	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
-	FW_ASSERT(pListView!= 0x0);
+	F_ASSERT(pListView!= 0x0);
 
 	return pListView;
 }
@@ -138,9 +138,9 @@ CListView* NFramework::NGui::CListViewItem::GetListView()
 const CListView* NFramework::NGui::CListViewItem::GetListView() const
 {
 	CElement *pLayer = m_Parent.Lock().Get();
-	FW_ASSERT(pLayer != 0x0);
+	F_ASSERT(pLayer != 0x0);
 	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
-	FW_ASSERT(pListView!= 0x0);
+	F_ASSERT(pListView!= 0x0);
 
 	return pListView;
 }
@@ -160,7 +160,7 @@ bool CListViewItem::IsSelected() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec4 CListViewItem::GetSelectionColor() const
 {
-	FW_ASSERT(IsSelected());
+	F_ASSERT(IsSelected());
 
 	if (HasFocus())
 		return m_pSkin->GetPaletteColor(COLOR_SELECTED);
@@ -254,7 +254,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 	p.GetValue("bTiled", m_bHorizontalTiling);
 	p.GetValue("TileSize", m_TileSize);
 
-	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
+	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 
 	OnChanged();
 }
@@ -389,7 +389,7 @@ void CListView::SetSize(const ivec2 &Size)
 void CListView::SetTileSize(const ivec2 &TileSize)
 {
 	m_TileSize = TileSize;
-	FW_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
+	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 	OnChanged();
 }
 

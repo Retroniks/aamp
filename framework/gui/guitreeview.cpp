@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CTreeView);
+F_RTC_REGISTER(CTreeView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTreeViewItem

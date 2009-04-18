@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CImageBox);
+F_RTC_REGISTER(CImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize

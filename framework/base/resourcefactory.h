@@ -116,7 +116,7 @@ namespace NFramework
 			}
 			else
 			{
-				FW_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
+				F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
 				Resource = CResourceClass::GetDummyResource();
 			}
 		}
@@ -131,7 +131,7 @@ namespace NFramework
 	template <typename TLOADER>
 	void CResourceFactory::RegisterLoader()
 	{
-		FW_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
+		F_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
 		ms_Loaders[ms_NumLoaders].m_FormatHash = GetHash(TLOADER::GetResourceFormat());
 		ms_Loaders[ms_NumLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
 		ms_NumLoaders++;
@@ -218,14 +218,14 @@ namespace NFramework
 	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
 }
 
-#define FW_RESOURCE_LOADER_DECLARE(ResourceClass, Format)						\
+#define F_RESOURCE_LOADER_DECLARE(ResourceClass, Format)						\
 	public:																		\
 		typedef ResourceClass CResourceClass;									\
 		static const char* GetResourceFormat() { return Format; }				\
 		static TSharedPtr<ResourceClass> CreateResource(CInputStream &);		\
 	private:
 
-#define FW_RESOURCE_LOADER_DEFINE(Loader)										\
+#define F_RESOURCE_LOADER_DEFINE(Loader)										\
 	struct SResourceLoader_##Loader {											\
 		SResourceLoader_##Loader() {											\
 			CResourceFactory::RegisterLoader<Loader>();							\

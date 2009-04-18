@@ -11,7 +11,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CCheckBox);
+F_RTC_REGISTER(CCheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CCheckBox

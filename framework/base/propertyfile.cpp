@@ -40,7 +40,7 @@ void CPropertyFile::ReportError(const CString &Msg)
 	
 	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
 
-	FW_TRACE(ErrorString.GetPointer());
+	F_TRACE(ErrorString.GetPointer());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

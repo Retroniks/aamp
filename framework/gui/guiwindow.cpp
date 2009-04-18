@@ -15,7 +15,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CWindow);
+F_RTC_REGISTER(CWindow);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	N/A

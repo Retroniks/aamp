@@ -10,7 +10,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CToolBar);
+F_RTC_REGISTER(CToolBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CToolBar

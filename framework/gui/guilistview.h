@@ -27,7 +27,7 @@ namespace NFramework
 		// List item
 		class CListViewItem : public CElement
 		{
-			FW_RTC_DECLARE(CListViewItem, CElement);
+			F_RTC_DECLARE(CListViewItem, CElement);
 
 		public:
 			CListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
@@ -83,7 +83,7 @@ namespace NFramework
 		// List view
 		class CListView : public CElement
 		{
-			FW_RTC_DECLARE(CListView, CElement);
+			F_RTC_DECLARE(CListView, CElement);
 
 		public:
 			CListView();

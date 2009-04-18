@@ -28,7 +28,7 @@ CModule::CSample::CSample()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CModule::CSample::~CSample()
 {
-	FW_SAFEARRAYDELETE(m_pData);
+	F_SAFEARRAYDELETE(m_pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,13 +48,13 @@ void CModule::CSample::Prepare()
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
-			FW_TRACE("DEBUG: invalid loop\n");
+			F_TRACE("DEBUG: invalid loop\n");
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_nSamples)
 		{
-			FW_TRACE("DEBUG: 'loop end' out of range\n");
+			F_TRACE("DEBUG: 'loop end' out of range\n");
 			m_LoopEnd = m_nSamples;
 		}
 	}
@@ -74,7 +74,7 @@ void CModule::CSample::Prepare()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModule::CSample::AllocateData()
 {
-	FW_ASSERT(m_pData == 0x0);
+	F_ASSERT(m_pData == 0x0);
 
 	if (m_nSamples == 0)
 		return true;
@@ -120,9 +120,9 @@ CModule::CInstrument::CInstrument()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CModule::CInstrument::~CInstrument()
 {
-	FW_SAFEARRAYDELETE(m_pSamples);
-	FW_SAFEARRAYDELETE(m_pVolEnvelopeTable);
-	FW_SAFEARRAYDELETE(m_pPanEnvelopeTable);
+	F_SAFEARRAYDELETE(m_pSamples);
+	F_SAFEARRAYDELETE(m_pVolEnvelopeTable);
+	F_SAFEARRAYDELETE(m_pPanEnvelopeTable);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -146,8 +146,8 @@ void CModule::CInstrument::Prepare()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModule::CInstrument::AllocateSamples(int n)
 {
-	FW_ASSERT(m_pSamples == 0x0);
-	FW_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
+	F_ASSERT(m_pSamples == 0x0);
+	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_nSamples = n;
 	m_pSamples = new CSample [n];
@@ -160,5 +160,5 @@ void CModule::CInstrument::AllocateSamples(int n)
 void CModule::CInstrument::DestroySamples()
 {
 	m_nSamples = 0;
-	FW_SAFEARRAYDELETE(m_pSamples);
+	F_SAFEARRAYDELETE(m_pSamples);
 }

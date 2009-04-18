@@ -16,7 +16,7 @@ namespace NFramework
 		// Text label
 		class CLabel : public CElement
 		{
-			FW_RTC_DECLARE(CLabel, CElement);
+			F_RTC_DECLARE(CLabel, CElement);
 
 		public:
 			void			SetProperties(const CPropertyContainer &);

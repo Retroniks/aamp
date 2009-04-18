@@ -211,7 +211,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 					if (NoteNumber == -1)
 					{
 						// FIXME: no note found
-						FW_TRACE("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+						F_TRACE("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
 						return false;
 					}
 					else

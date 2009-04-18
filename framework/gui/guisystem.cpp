@@ -173,7 +173,7 @@ void CGuiSystem::UnlockElement()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Update(const CStepInfo &StepInfo)
 {
-	FW_SCOPE(CGuiSystem::Update);
+	F_SCOPE(CGuiSystem::Update);
 
 	if (!m_bEnabled)
 		return;
@@ -382,7 +382,7 @@ void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Draw()
 {
-	FW_SCOPE(CGuiSystem::Draw);
+	F_SCOPE(CGuiSystem::Draw);
 
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;

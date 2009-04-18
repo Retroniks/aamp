@@ -55,7 +55,7 @@ CAudioDevice::CAudioDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::~CAudioDevice()
 {
-	FW_SAFEDELETE(m_pImplData);
+	F_SAFEDELETE(m_pImplData);
 
 	m_Mixers.ApplyFunctor(TDeleteFunctor<CMixerBoard*>::Get());
 	m_Mixers.Clear();
@@ -67,9 +67,9 @@ CAudioDevice::~CAudioDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 {
-	FW_ASSERT_MSG(Format == FMT_STEREO, "Only stereo format are supported.");
+	F_ASSERT2(Format == FMT_STEREO, "Only stereo format are supported.");
 
-	FW_TRACE("Initializing audio device: ");
+	F_TRACE("Initializing audio device: ");
 
 	m_Format = Format;
 	m_SampleRate = SampleRate;
@@ -84,7 +84,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		FW_TRACE("Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		F_TRACE("Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -104,7 +104,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		FW_TRACE("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		F_TRACE("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -112,7 +112,7 @@ bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pImplData->m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-	FW_TRACE("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
+	F_TRACE("%s (%s), %i Hz, 16-bit %s, %i ms latency\n", pHostAPI->name, pDeviceInfo->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
 
 	// Initialize Mixer
 	m_MixVolumeReduction = 2;

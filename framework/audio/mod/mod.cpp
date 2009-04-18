@@ -45,8 +45,8 @@ void CModule::CleanUp()
 	m_nPatterns = 0;
 	m_nInstruments = 0;
 
-	FW_SAFEARRAYDELETE(m_pPatterns);
-	FW_SAFEARRAYDELETE(m_pInstruments);
+	F_SAFEARRAYDELETE(m_pPatterns);
+	F_SAFEARRAYDELETE(m_pInstruments);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,7 +96,7 @@ CModule::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CModule::CPattern::~CPattern()
 {
-	FW_SAFEARRAYDELETE(m_pNotes);
+	F_SAFEARRAYDELETE(m_pNotes);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,8 +157,8 @@ const CModule::CNote& CModule::CPattern::GetNote(int Index)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModule::AllocatePatterns(int n)
 {
-	FW_ASSERT(m_pPatterns == 0x0);
-	FW_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
+	F_ASSERT(m_pPatterns == 0x0);
+	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
 	m_pPatterns = new CPattern [n];
@@ -170,8 +170,8 @@ void CModule::AllocatePatterns(int n)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModule::AllocateInstruments(int n)
 {
-	FW_ASSERT(m_pInstruments == 0x0);
-	FW_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
+	F_ASSERT(m_pInstruments == 0x0);
+	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
 	m_pInstruments = new CInstrument [n];

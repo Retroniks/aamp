@@ -29,7 +29,7 @@ namespace NFramework
 				STATE_RESIZING
 			};
 
-			FW_RTC_DECLARE(CWindow, CElement);
+			F_RTC_DECLARE(CWindow, CElement);
 
 		public:
 			CWindow();

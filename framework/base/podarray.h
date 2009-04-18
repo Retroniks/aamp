@@ -76,23 +76,23 @@ namespace NFramework
 		// Compares this array with the other array
 		bool operator == (const TPodArray<T> &);
 		// Returns a reference to the i'th element
-		FW_FORCEINLINE T& operator [] (int i);
+		F_FORCEINLINE T& operator [] (int i);
 		// Returns a const reference to the i'th element
-		FW_FORCEINLINE const T& operator [] (int i) const;
+		F_FORCEINLINE const T& operator [] (int i) const;
 
-		FW_FORCEINLINE T&		GetFirst();
-		FW_FORCEINLINE T&		GetLast();
-		FW_FORCEINLINE const T&	GetFirst()				const;
-		FW_FORCEINLINE const T&	GetLast()				const;
-		FW_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
-		FW_FORCEINLINE T*		GetPointer()					{ return m_pData; }
-		FW_FORCEINLINE int		GetSize()				const	{ return m_Size; }
-		FW_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
-		FW_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
-		FW_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
+		F_FORCEINLINE T&		GetFirst();
+		F_FORCEINLINE T&		GetLast();
+		F_FORCEINLINE const T&	GetFirst()				const;
+		F_FORCEINLINE const T&	GetLast()				const;
+		F_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
+		F_FORCEINLINE T*		GetPointer()					{ return m_pData; }
+		F_FORCEINLINE int		GetSize()				const	{ return m_Size; }
+		F_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
+		F_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
+		F_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
 
 	private:
-		FW_FORCEINLINE int		GetNewCapacity(int Size);
+		F_FORCEINLINE int		GetNewCapacity(int Size);
 
 		void InternalExpand(int Size);
 		void InternalShrink(int Size);
@@ -168,7 +168,7 @@ namespace NFramework
 	{
 		InternalExpand(1);
 
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 
 		for (int i = m_Size - 2; i >= Index; i--)
 			m_pData[i + 1] = m_pData[i];
@@ -215,7 +215,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::RemoveAt(int32 Index)
 	{
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 
 		for (int i = Index; i < m_Size - 1; i++)
 			m_pData[i] = m_pData[i + 1];
@@ -230,7 +230,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::RemoveAtSwap(int32 Index)
 	{
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 
 		m_pData[Index] = m_pData[m_Size-1];
 
@@ -261,7 +261,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::PopBack()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		InternalShrink(1);
 	}
 
@@ -319,7 +319,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::SetSize(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		if (Size > m_Size)
 			Expand(Size - m_Size);
@@ -334,7 +334,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::Expand(int Size)
 	{
-		FW_ASSERT(Size > 0);
+		F_ASSERT(Size > 0);
 		InternalExpand(Size);
 	}
 
@@ -345,7 +345,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::Shrink(int Size)
 	{
-		FW_ASSERT(Size > 0);
+		F_ASSERT(Size > 0);
 		InternalShrink(Size);
 	}
 
@@ -366,7 +366,7 @@ namespace NFramework
 	template <typename T>
 	T& TPodArray<T>::GetFirst()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -377,7 +377,7 @@ namespace NFramework
 	template <typename T>
 	const T& TPodArray<T>::GetFirst() const
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -388,7 +388,7 @@ namespace NFramework
 	template <typename T>
 	T& TPodArray<T>::GetLast()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -399,7 +399,7 @@ namespace NFramework
 	template <typename T>
 	const T& TPodArray<T>::GetLast() const
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -424,7 +424,7 @@ namespace NFramework
 	template <typename T>
 	T& TPodArray<T>::operator [] (int i)
 	{
-		FW_ASSERT(IsValidIndex(i));
+		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -435,7 +435,7 @@ namespace NFramework
 	template <typename T>
 	const T& TPodArray<T>::operator [] (int i) const
 	{
-		FW_ASSERT(IsValidIndex(i));
+		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -477,7 +477,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::InternalExpand(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		int NewNumElements = m_Size + Size;
 
@@ -497,7 +497,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::InternalShrink(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		m_Size -= Size;
 

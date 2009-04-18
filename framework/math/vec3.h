@@ -37,8 +37,8 @@ namespace NFramework
 		TVector3			operator * (const TVector3 &a)										const	{ return TVector3(x * a.x, y - a.y, z * a.z); }
 		TVector3			operator / (const TVector3 &a)										const	{ return TVector3(x / a.x, y / a.y, z / a.z); }
 
-		T&					operator [] (int i)															{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
-		const T&			operator [] (int i)													const	{ FW_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+		T&					operator [] (int i)															{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
+		const T&			operator [] (int i)													const	{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 
 		friend TVector3 	operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
 		friend TVector3 	operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
@@ -62,7 +62,7 @@ namespace NFramework
 	void NFramework::TVector3<T>::Normalize()
 	{
 		T Length = (T)Sqrt(x * x + y * y + z * z);
-		FW_ASSERT(Length > 0);
+		F_ASSERT(Length > 0);
 
 		T InvLength = 1 / Length;
 		x *= InvLength;
@@ -76,7 +76,7 @@ namespace NFramework
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &v)
+F_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &v)
 {
 	NFramework::TVector3<T> Copy(v);
 	Copy.Normalize();
@@ -88,7 +88,7 @@ FW_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE T Dot(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
+F_FORCEINLINE T Dot(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z;
 }
@@ -98,7 +98,7 @@ FW_FORCEINLINE T Dot(const NFramework::TVector3<T> &a, const NFramework::TVector
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FW_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
+F_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
 {
 	return NFramework::TVector3<T>(a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x);
 }
@@ -117,7 +117,7 @@ FW_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, c
 template <typename T>
 NFramework::TVector3<T> ProjectVector(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
 {
-	FW_ASSERT_MSG(Abs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
+	F_ASSERT2(Abs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
 	return a * Dot(a, b);
 }
 

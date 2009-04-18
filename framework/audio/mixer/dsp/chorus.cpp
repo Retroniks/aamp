@@ -17,7 +17,7 @@ using namespace NAudioKit;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDevice)
 {
-	FW_ASSERT(Depth < Delay);
+	F_ASSERT(Depth < Delay);
 
 	m_BufferIndex = 0;
 	m_pBuffers[0] = 0x0;
@@ -47,7 +47,7 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
 	}
 	else
-		FW_BREAKPOINT();
+		F_BREAKPOINT();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,9 +56,9 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CChorus::~CChorus()
 {
-	FW_SAFEARRAYDELETE(m_pBuffers[0]);
-	FW_SAFEARRAYDELETE(m_pBuffers[1]);
-	FW_SAFEARRAYDELETE(m_pSinTable);
+	F_SAFEARRAYDELETE(m_pBuffers[0]);
+	F_SAFEARRAYDELETE(m_pBuffers[1]);
+	F_SAFEARRAYDELETE(m_pSinTable);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

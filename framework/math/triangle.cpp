@@ -41,7 +41,7 @@ void CTriangle::Rebuild()
 	m_EdgeNormals[1].Normalize();
 	m_EdgeNormals[2].Normalize();
 
-	FW_ASSERT_MSG(m_Plane.Classify(*this) == CPlane::CLASS_INFRONT, "Floating point precision issues");
+	F_ASSERT2(m_Plane.Classify(*this) == CPlane::CLASS_INFRONT, "Floating point precision issues");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -211,7 +211,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		// Edge Cuts
 		else
 		{
-			FW_ASSERT(pVertexClass[i0] != pVertexClass[i1]);
+			F_ASSERT(pVertexClass[i0] != pVertexClass[i1]);
 
 			if (pVertexClass[i0] == CPlane::CLASS_INFRONT)
 				InsertUnique(rPosConvexPoly, m_Vertices[i0]);
@@ -246,7 +246,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				}
 			}
 			else
-				FW_BREAKPOINT();
+				F_BREAKPOINT();
 		}
 	}
 }

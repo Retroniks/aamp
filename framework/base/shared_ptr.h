@@ -44,7 +44,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CRefCount)
 		{
-			FW_ASSERT(p != 0x0);
+			F_ASSERT(p != 0x0);
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,8 +53,8 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
-			FW_ASSERT(m_pPtr && m_pRefCount);
-			FW_ASSERT(m_pRefCount->m_UseCount > 0);
+			F_ASSERT(m_pPtr && m_pRefCount);
+			F_ASSERT(m_pRefCount->m_UseCount > 0);
 			m_pRefCount->m_UseCount++;
 		}
 
@@ -64,8 +64,8 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
 		{
-			FW_ASSERT(m_pPtr && m_pRefCount);
-			FW_ASSERT(m_pRefCount->m_UseCount > 0);
+			F_ASSERT(m_pPtr && m_pRefCount);
+			F_ASSERT(m_pRefCount->m_UseCount > 0);
 			m_pRefCount->m_UseCount++;
 		}
 
@@ -77,7 +77,7 @@ namespace NFramework
 		{
 			if (m_pRefCount)
 			{
-				FW_ASSERT(m_pPtr != 0x0);
+				F_ASSERT(m_pPtr != 0x0);
 				m_pRefCount->m_UseCount++;
 			}
 		}
@@ -99,17 +99,17 @@ namespace NFramework
 		{
 			if (m_pRefCount)
 			{
-				FW_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
+				F_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
 
 				if (--m_pRefCount->m_UseCount == 0)
 				{
 					m_pRefCount->m_UseCount = 1;
-					FW_SAFEDELETE(m_pPtr);
+					F_SAFEDELETE(m_pPtr);
 					m_pRefCount->m_UseCount = 0;
 				}
 
 				if (m_pRefCount->m_UseCount == 0 && m_pRefCount->m_WeakCount == 0)
-					FW_SAFEDELETE(m_pRefCount);
+					F_SAFEDELETE(m_pRefCount);
 			}
 
 			m_pPtr = 0x0;
@@ -132,7 +132,7 @@ namespace NFramework
 
 			if (m_pRefCount)
 			{
-				FW_ASSERT(m_pRefCount->m_UseCount > 0);
+				F_ASSERT(m_pRefCount->m_UseCount > 0);
 				m_pRefCount->m_UseCount++;
 			}
 
@@ -148,7 +148,7 @@ namespace NFramework
 			if (m_pPtr == 0x0 || m_pRefCount == 0x0)
 				return 0;
 
-			FW_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
+			F_ASSERT(m_pRefCount->m_UseCount > 0 && m_pRefCount->m_WeakCount >= 0);
 			return m_pRefCount->m_UseCount;
 		}
 
@@ -244,10 +244,10 @@ namespace NFramework
 		{
 			if (m_pRefCount)
 			{
-				FW_ASSERT(m_pRefCount->m_UseCount >= 0 && m_pRefCount->m_WeakCount > 0);
+				F_ASSERT(m_pRefCount->m_UseCount >= 0 && m_pRefCount->m_WeakCount > 0);
 
 				if (--m_pRefCount->m_WeakCount == 0 && m_pRefCount->m_UseCount == 0)
-					FW_SAFEDELETE(m_pRefCount);
+					F_SAFEDELETE(m_pRefCount);
 			}
 
 			m_pPtr = 0x0;
@@ -301,7 +301,7 @@ namespace NFramework
 				m_pPtr = w.m_pPtr;
 				m_pRefCount = w.m_pRefCount;
 
-				FW_ASSERT(m_pRefCount->m_UseCount > 0);
+				F_ASSERT(m_pRefCount->m_UseCount > 0);
 				m_pRefCount->m_WeakCount++;
 			}
 

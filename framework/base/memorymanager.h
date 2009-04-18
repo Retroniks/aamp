@@ -18,7 +18,7 @@ namespace NFramework
 			uint32		m_NumAllocations;
 		};
 
-#ifdef FW_MEMORYMANAGER
+#ifdef F_MEMORYMANAGER
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryStats(SMemoryStats &rStats);
@@ -38,7 +38,7 @@ namespace NFramework
 inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
 inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
 
-#ifdef FW_MEMORYMANAGER
+#ifdef F_MEMORYMANAGER
 	void* operator new		(size_t Size, const char *pFile, int Line);
 	void* operator new []	(size_t Size, const char *pFile, int Line);
 

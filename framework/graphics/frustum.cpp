@@ -127,7 +127,7 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFrustum::AddPlane(const CPlane &Plane)
 {
-	FW_ASSERT(m_NumPlanes < MAX_PLANES);
+	F_ASSERT(m_NumPlanes < MAX_PLANES);
 	m_Planes[m_NumPlanes++] = Plane;
 }
 

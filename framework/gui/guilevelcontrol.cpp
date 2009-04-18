@@ -10,7 +10,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CLevelControl);
+F_RTC_REGISTER(CLevelControl);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	N/A

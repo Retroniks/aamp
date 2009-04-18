@@ -77,6 +77,6 @@ namespace NFramework
 }
 
 // Macros
-#define FW_SCOPEMUTEX(x) CScopeMutex ScopeMutex(x)
+#define F_SCOPEMUTEX(x) CScopeMutex ScopeMutex(x)
 
 #endif

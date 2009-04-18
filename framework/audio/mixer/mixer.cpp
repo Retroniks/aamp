@@ -174,7 +174,7 @@ CVoice::CVoice()
 CVoice::~CVoice()
 {
 #ifdef MIXER_DSP
-	FW_SAFEDELETE(m_pDSP);
+	F_SAFEDELETE(m_pDSP);
 #endif
 }
 
@@ -600,7 +600,7 @@ void CVoice::Step()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMixerBoard::CMixerBoard(int NumVoices)
 {
-	FW_ASSERT(NumVoices > 0);
+	F_ASSERT(NumVoices > 0);
 
 	m_pVoices = new CVoice [NumVoices];
 	m_Gain = 0;
@@ -613,7 +613,7 @@ CMixerBoard::CMixerBoard(int NumVoices)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMixerBoard::~CMixerBoard()
 {
-	FW_SAFEARRAYDELETE(m_pVoices);
+	F_SAFEARRAYDELETE(m_pVoices);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -688,7 +688,7 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
 			break;
 		case FMT_SURROUND_5_1:
 		default:
-			FW_BREAKPOINT();
+			F_BREAKPOINT();
 	}
 }
 
@@ -719,7 +719,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	// Number of samples
 	int nSamples = nFrames * pAudioDevice->GetNumberOfChannels();
 
-	FW_ASSERT(nSamples <= CSoftwareMixer::ms_MixBuffer.GetSize());
+	F_ASSERT(nSamples <= CSoftwareMixer::ms_MixBuffer.GetSize());
 
 	int32 *pMixBuffer		= CSoftwareMixer::ms_MixBuffer.GetPointer();
 	int32 VolumeReduction	= pAudioDevice->m_MixVolumeReduction;

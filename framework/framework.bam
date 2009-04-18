@@ -120,7 +120,8 @@ function BuildFramework(conf, projects)
 		end
 
 		conf.cc.defines:Merge(subproj[2])
-		conf.link.libs:Merge(subproj[3])	end
+		conf.link.libs:Merge(subproj[3])
+	end
 
 	source:Merge( Batch(batchable_source, "framework_batch") )
 
@@ -196,8 +197,8 @@ function CreateDebugConf()
 	debug_conf.debug = 1
 	debug_conf.optimize = 0
 	debug_conf.cc.defines:Add("CONF_DEBUG")
-	debug_conf.cc.defines:Add("FW_ASSERTS")
-	debug_conf.cc.defines:Add("FW_MEMORYMANAGER")
+	debug_conf.cc.defines:Add("F_ASSERTS")
+	debug_conf.cc.defines:Add("F_MEMORYMANAGER")
 
 	return debug_conf
 end
@@ -209,9 +210,9 @@ function CreateProfileConf()
 	profile_conf.debug = 0
 	profile_conf.optimize = 1
 	profile_conf.cc.defines:Add("CONF_PROFILE")
-	profile_conf.cc.defines:Add("FW_ASSERTS")
-	profile_conf.cc.defines:Add("FW_PROFILE")
-	profile_conf.cc.defines:Add("FW_MEMORYMANAGER")
+	profile_conf.cc.defines:Add("F_ASSERTS")
+	profile_conf.cc.defines:Add("F_PROFILE")
+	profile_conf.cc.defines:Add("F_MEMORYMANAGER")
 
 	if family == "windows" then
 		profile_conf.cc.flags:Add("/Zi")

@@ -73,27 +73,27 @@ namespace NFramework
 		// Compares this array with the other array
 		bool operator == (const TArray<T> &);
 		// Returns a reference to the i'th element
-		FW_FORCEINLINE T& operator [] (int i);
+		F_FORCEINLINE T& operator [] (int i);
 		// Returns a const reference to the i'th element
-		FW_FORCEINLINE const T& operator [] (int i) const;
+		F_FORCEINLINE const T& operator [] (int i) const;
 
-		FW_FORCEINLINE T&		GetFirst();
-		FW_FORCEINLINE T&		GetLast();
-		FW_FORCEINLINE const T&	GetFirst()				const;
-		FW_FORCEINLINE const T&	GetLast()				const;
-		FW_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
-		FW_FORCEINLINE T*		GetPointer()					{ return m_pData; }
-		FW_FORCEINLINE int		GetSize()				const	{ return m_Size; }
-		FW_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
-		FW_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
-		FW_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
+		F_FORCEINLINE T&		GetFirst();
+		F_FORCEINLINE T&		GetLast();
+		F_FORCEINLINE const T&	GetFirst()				const;
+		F_FORCEINLINE const T&	GetLast()				const;
+		F_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
+		F_FORCEINLINE T*		GetPointer()					{ return m_pData; }
+		F_FORCEINLINE int		GetSize()				const	{ return m_Size; }
+		F_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
+		F_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
+		F_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
 
 	private:
-		FW_FORCEINLINE int		GetNewCapacity(int Size);
-		FW_FORCEINLINE void 	Construct(T *pPtr, int Index, const T &Value);
-		FW_FORCEINLINE void 	Construct(T *pPtr, int Start, int End, const T &Value);
-		FW_FORCEINLINE void 	Destruct(T *pPtr, int Index);
-		FW_FORCEINLINE void 	Destruct(T *pPtr, int Start, int End);
+		F_FORCEINLINE int		GetNewCapacity(int Size);
+		F_FORCEINLINE void 	Construct(T *pPtr, int Index, const T &Value);
+		F_FORCEINLINE void 	Construct(T *pPtr, int Start, int End, const T &Value);
+		F_FORCEINLINE void 	Destruct(T *pPtr, int Index);
+		F_FORCEINLINE void 	Destruct(T *pPtr, int Start, int End);
 
 		void InternalExpand(int Size);
 		void InternalShrink(int Size);
@@ -168,7 +168,7 @@ namespace NFramework
 	void TArray<T>::InsertAt(int Index, const T &Element)
 	{
 		InternalExpand(1);
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 
 		if (m_Size > 1)
 		{
@@ -224,7 +224,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::RemoveAt(int32 Index)
 	{
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 
 		for (int i = Index; i < m_Size - 1; i++)
 			m_pData[i] = m_pData[i+1];
@@ -240,7 +240,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::RemoveAtSwap(int32 Index)
 	{
-		FW_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(Index));
 		Destruct(m_pData, Index);
 
 		if (Index != m_Size-1)
@@ -276,7 +276,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::PopBack()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		Destruct(m_pData, m_Size-1);
 		InternalShrink(1);
 	}
@@ -336,7 +336,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::SetSize(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		if (Size > m_Size)
 			Expand(Size - m_Size);
@@ -351,7 +351,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Expand(int Size)
 	{
-		FW_ASSERT(Size > 0);
+		F_ASSERT(Size > 0);
 		InternalExpand(Size);
 		Construct(m_pData, m_Size - Size, m_Size, T());
 	}
@@ -363,7 +363,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Shrink(int Size)
 	{
-		FW_ASSERT(Size > 0);
+		F_ASSERT(Size > 0);
 		Destruct(m_pData, m_Size - Size, m_Size);
 		InternalShrink(Size);
 	}
@@ -385,7 +385,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::GetFirst()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -396,7 +396,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::GetFirst() const
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[0];
 	}
 
@@ -407,7 +407,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::GetLast()
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -418,7 +418,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::GetLast() const
 	{
-		FW_ASSERT(m_Size > 0);
+		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
 	}
 
@@ -443,7 +443,7 @@ namespace NFramework
 	template <typename T>
 	T& TArray<T>::operator [] (int i)
 	{
-		FW_ASSERT(IsValidIndex(i));
+		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -454,7 +454,7 @@ namespace NFramework
 	template <typename T>
 	const T& TArray<T>::operator [] (int i) const
 	{
-		FW_ASSERT(IsValidIndex(i));
+		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
 	}
 
@@ -500,7 +500,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::InternalExpand(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		int NewNumElements = m_Size + Size;
 
@@ -520,7 +520,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::InternalShrink(int Size)
 	{
-		FW_ASSERT(Size >= 0);
+		F_ASSERT(Size >= 0);
 
 		m_Size -= Size;
 
@@ -578,7 +578,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Construct(T *pPtr, int Index, const T &Value)
 	{
-#ifdef FW_MEMORYMANAGER
+#ifdef F_MEMORYMANAGER
 #undef new
 		new (pPtr+Index) T(Value);
 #define new new(__FILE__, __LINE__)

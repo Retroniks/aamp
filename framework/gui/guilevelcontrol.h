@@ -19,7 +19,7 @@ namespace NFramework
 		//
 		class CLevelControl : public CElement
 		{
-			FW_RTC_DECLARE(CLevelControl, CElement);
+			F_RTC_DECLARE(CLevelControl, CElement);
 
 		public:
 			CLevelControl();

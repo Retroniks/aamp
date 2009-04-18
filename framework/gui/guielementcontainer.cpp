@@ -12,7 +12,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-FW_RTC_REGISTER(CElementContainer);
+F_RTC_REGISTER(CElementContainer);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside

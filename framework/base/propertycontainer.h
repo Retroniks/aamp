@@ -15,7 +15,7 @@
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 
-FW_PROTOTYPE_CLASS0(mat4);
+F_PROTOTYPE_CLASS0(mat4);
 
 namespace NFramework
 {
@@ -137,6 +137,7 @@ namespace NFramework
 		void 							SetContainer(const TKey &Key, TPropertyContainer*);
 		void 							RemoveVariant(const TKey &Key);
 		void 							RemoveContainer(const TKey &Key);
+		void 							RemoveAllContainers();
 		void 							Join(const TPropertyContainer<TKey> &);
 
 		bool 							IsVariantKeyUsed(const TKey &Key)					const;
@@ -272,6 +273,16 @@ namespace NFramework
 
 		if (It.IsValid())
 			m_Containers.Remove(It);
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		RemoveAllContainers
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TKey>
+	void TPropertyContainer<TKey>::RemoveAllContainers()
+	{
+		m_Containers.ClearAndDeallocate();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

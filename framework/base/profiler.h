@@ -8,7 +8,7 @@
 #error "Included via base.h"
 #endif
 
-#ifdef FW_PROFILE
+#ifdef F_PROFILE
 
 namespace NFramework
 {
@@ -86,13 +86,13 @@ namespace NFramework
 	class CProfilerMeassureScope
 	{
 	public:
-		FW_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
+		F_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
 		{
 			CProfiler::PushScope(pScope);
 			m_StartTime = GetTime64();
 		}
 
-		FW_FORCEINLINE ~CProfilerMeassureScope()
+		F_FORCEINLINE ~CProfilerMeassureScope()
 		{
 			CProfiler::PopScope(GetTime64() - m_StartTime);
 		}
@@ -103,12 +103,12 @@ namespace NFramework
 }
 
 // Profiler macros
-#define FW_SCOPE(ScopeSym)														\
+#define F_SCOPE(ScopeSym)														\
 	static SScope __Scope(#ScopeSym, NFramework::GetHash(#ScopeSym));			\
 	NFramework::CProfilerMeassureScope ProfilerMeassureScope(&__Scope);
 
 #else
 	
-#define FW_SCOPE(Scope)
+#define F_SCOPE(Scope)
 
 #endif

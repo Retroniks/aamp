@@ -40,7 +40,7 @@ namespace NFramework
 	template <typename T>
 	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
-		FW_ASSERT_MSG(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
+		F_ASSERT2(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
 		T pVertexDist[GEOMUTIL_MAXVERTICES];
 		TVec3 ClipPlaneNormal(ClipPlane.x, ClipPlane.y, ClipPlane.z);
@@ -91,13 +91,13 @@ namespace NFramework
 		//	rPolygonNeg.Clear();
 
 #ifndef CONF_RELEASE
-		FW_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
-		FW_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
+		F_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
+		F_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
 
 		for (int i = rPolygonPos.GetSize(); i--;)
-			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);
+			F_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);
 		for (int i = rPolygonNeg.GetSize(); i--;)
-			FW_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
+			F_ASSERT(Dot(ClipPlane, TVec4(rPolygonNeg[i])) < 0);
 #endif
 	}
 

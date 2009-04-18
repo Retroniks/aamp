@@ -20,7 +20,7 @@ namespace NFramework
 	// Resource
 	class CResource : public CRuntimeClass
 	{
-		FW_RTC_DECLARE(CResource, CRuntimeClass);
+		F_RTC_DECLARE(CResource, CRuntimeClass);
 
 	public:
 		CResource() { }
@@ -46,7 +46,7 @@ namespace NFramework
 	typedef TSharedPtr<CResource> CResourceSPtr;
 }
 
-#define FW_RESOURCE_DECLARE(Class, Path)						\
+#define F_RESOURCE_DECLARE(Class, Path)						\
 	public:														\
 		static const char* GetResourcePath() { return Path; }	\
 		static TSharedPtr<Class> GetDummyResource();			\

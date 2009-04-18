@@ -151,7 +151,7 @@ namespace NFramework
 					}
 					else if (LastToken == T_JOIN_FILE)
 					{
-						FW_ASSERT_MSG(0, "join_file not yet implemented");
+						F_ASSERT2(0, "join_file not yet implemented");
 					}
 					else if (LastToken == T_JOIN)
 					{
@@ -215,7 +215,7 @@ namespace NFramework
 				}
 
 				default:
-					FW_BREAKPOINT();
+					F_BREAKPOINT();
 			}
 
 			LastToken = Token;
@@ -256,7 +256,7 @@ namespace NFramework
 			const char *pTypeStr = pVariant->GetTypeAsString();
 			bool bValueOk = pVariant->GetValueAsString(ValueStr);
 
-			FW_ASSERT(bValueOk);
+			F_ASSERT(bValueOk);
 
 			WriteNewLine(rStream);
 			WriteString(rStream, pTypeStr);

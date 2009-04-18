@@ -45,7 +45,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CPropertyList : public CElement
 		{
-			FW_RTC_DECLARE(CPropertyList, CElement);
+			F_RTC_DECLARE(CPropertyList, CElement);
 
 			typedef TSharedPtr<CListView> CListViewSPtr;
 			typedef CStringPropertyContainer CContainer;
