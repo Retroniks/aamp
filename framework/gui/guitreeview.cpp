@@ -197,7 +197,8 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::Clear()
 {
-	m_Items.Clear();
+	m_AllItems.ClearAndDeallocate();
+	m_RootItems.ClearAndDeallocate();
 	m_ListView->Clear();
 }
 
@@ -212,7 +213,9 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 	if (Parent.IsValidPtr())
 		Parent->m_Items.PushBack(Item);
 	else
-		m_Items.PushBack(Item);
+		m_RootItems.PushBack(Item);
+
+	m_AllItems.PushBack(Item);
 
 	RebuildItemList();
 }
@@ -223,7 +226,7 @@ void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::RemoveItem(int Index)
 {
-	m_Items.RemoveAt(Index);
+	m_RootItems.RemoveAt(Index);
 	RebuildItemList();
 }
 
@@ -245,8 +248,15 @@ void CTreeView::RebuildItemList()
 {
 	m_ListView->Clear();
 
-	for (int i = 0; i < m_Items.GetSize(); i++)
-		RebuildItemList(m_Items[i], 0);
+	for (int i = 0; i < m_RootItems.GetSize(); i++)
+		RebuildItemList(m_RootItems[i], 0);
+
+	// Remove expired items
+	for (int i = m_AllItems.GetSize(); i--;)
+	{
+		if (m_AllItems[i].Expired())
+			m_AllItems.RemoveAt(i);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

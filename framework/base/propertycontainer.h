@@ -168,11 +168,20 @@ namespace NFramework
 		TMap<TKey, TPropertyContainer*> m_Containers;
 	};
 
+	//
 	// Type definitions
+	//
 	typedef TPropertyContainer<CHashKey>	CPropertyContainer;
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
 
+	//
+	// Function declarations
+	//
+	void ConvertStrContainerToHashContainer(const CStringPropertyContainer &In, CPropertyContainer &rOut);
+
+	//
 	// Function definitions
+	//
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	TPropertyContainer
 	// Description: N/A

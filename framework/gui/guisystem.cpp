@@ -291,7 +291,7 @@ void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 {
 	bool bHandled = false;
-	bool bDoubleClick = m_DblClickTimer < m_DblClickSpeed;
+	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
 
 	if (bDoubleClick)
 		bHandled = Element->OnMouseDblClick(m_MouseController, Button);
@@ -309,7 +309,7 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 //	Element->OnClickSignal(CGuiEvent(Element));
 
 	// Reset double-click timer
-	m_DblClickTimer = 0.0f;
+	m_DblClickTimer = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

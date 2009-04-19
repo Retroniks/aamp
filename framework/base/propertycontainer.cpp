@@ -557,3 +557,32 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			F_BREAKPOINT();
 	}
 }
+
+//////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertStrContainerToHashContainer
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::ConvertStrContainerToHashContainer(const CStringPropertyContainer &In, CPropertyContainer &rOut)
+{
+	rOut.Clear();
+
+	CStringPropertyContainer::CConstVariantIterator VariantIt = In.GetVariantIterator();
+	while (VariantIt.IsValid())
+	{
+		rOut.SetValue(VariantIt.GetKey(), *VariantIt);
+		++VariantIt;
+	}
+
+	CStringPropertyContainer::CConstContainerIterator ContainerIt = In.GetContainerIterator();
+	while (ContainerIt.IsValid())
+	{
+		CPropertyContainer *pPC = new CPropertyContainer;
+		rOut.SetContainer(ContainerIt.GetKey(), pPC);
+
+		ConvertStrContainerToHashContainer(**ContainerIt, *pPC);
+
+		++ContainerIt;
+	}
+}

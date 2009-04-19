@@ -47,6 +47,7 @@ namespace NFramework
 
 			void						SetText(const CString &Text)				{ m_Text = Text; }
 			void						SetOwner(const TWeakPtr<CTreeView> &Owner)	{ m_Owner = Owner; }
+			void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
 
 			const CString&				GetText() const								{ return m_Text; }
 			ivec2						GetIconOffset() const;
@@ -90,7 +91,9 @@ namespace NFramework
 			void						RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
 
 			void						SetSize(const ivec2 &Size);
+			
 			CTreeViewItemWPtr			GetSelectedItem();
+			const TArray<CTreeViewItemWPtr>& GetItemArray() const { return m_AllItems; }
 
 			TSignal1<CSelectEvent>		OnSelectSignal;
 
@@ -99,7 +102,8 @@ namespace NFramework
 
 		private:
 			CListViewSPtr				m_ListView;
-			TArray<CTreeViewItemSPtr>	m_Items;
+			TArray<CTreeViewItemSPtr>	m_RootItems;
+			TArray<CTreeViewItemWPtr>	m_AllItems;
 		};
 	}
 }
