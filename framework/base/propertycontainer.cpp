@@ -561,10 +561,10 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 //////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertStrContainerToHashContainer
+// Name:		ConvertStringPCToHashPC
 // Description: None
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::ConvertStrContainerToHashContainer(const CStringPropertyContainer &In, CPropertyContainer &rOut)
+void NFramework::ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut)
 {
 	rOut.Clear();
 
@@ -581,7 +581,7 @@ void NFramework::ConvertStrContainerToHashContainer(const CStringPropertyContain
 		CPropertyContainer *pPC = new CPropertyContainer;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
-		ConvertStrContainerToHashContainer(**ContainerIt, *pPC);
+		ConvertStringPCToHashPC(**ContainerIt, *pPC);
 
 		++ContainerIt;
 	}

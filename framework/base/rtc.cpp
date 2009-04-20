@@ -30,12 +30,12 @@ NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Create
+// Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
+CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(int32 Hash)
 {
-	for (int i = 0; i < m_nCreators; i++)
+	for (int i = m_nCreators; i--;)
 	{
 		if (m_pClasses[i].m_Hash == Hash)
 			return m_pClasses[i].m_pfnCreate();
@@ -45,10 +45,40 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(int32 Hash)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CreateRaw
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const char *pClassName)
+{
+	return CreateRaw(GetClassHash(pClassName));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CreateRaw
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const CString &ClassName)
+{
+	return CreateRaw(GetClassHash(ClassName.GetPointer()));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
+CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(int32 Hash)
+{
+	CRuntimeClass *pRTC = CreateRaw(Hash);
+	CRuntimeClassSPtr RTC(pRTC);
+	pRTC->m_WeakThis = RTC;
+	return RTC;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 {
 	return Create(GetClassHash(pClassName));
 }
@@ -57,7 +87,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
+CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
 {
 	return Create(GetClassHash(ClassName.GetPointer()));
 }

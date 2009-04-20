@@ -22,13 +22,11 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 
 	if (Container.GetValue("ClassName", Class))
 	{
-		CRuntimeClass* pRTC = CRuntimeClassFactory::Create(Class);
+		CRuntimeClassSPtr RTC = F_RTC_CREATE(Class);
+		CElementSPtr Element = RTC_Cast<CElement>(RTC);
 
-		if (pRTC)
+		if (Element.IsValidPtr())
 		{
-			CElement *pElement = RTC_Cast<CElement>(pRTC);
-			CElementSPtr Element(pElement);
-
 			// Add element
 			int iTab = -1;
 			Container.GetValue("TabIndex", iTab);

@@ -177,7 +177,7 @@ namespace NFramework
 	//
 	// Function declarations
 	//
-	void ConvertStrContainerToHashContainer(const CStringPropertyContainer &In, CPropertyContainer &rOut);
+	void ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut);
 
 	//
 	// Function definitions

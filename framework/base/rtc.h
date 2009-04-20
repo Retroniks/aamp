@@ -4,15 +4,20 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CLASSFACTORY
-#define FRAMEWORK_CLASSFACTORY
+#ifndef FRAMEWORK_RTC
+#define FRAMEWORK_RTC
 
 #include <framework/base/base.h>
 #include <framework/base/hash.h>
+#include <framework/base/shared_ptr.h>
 
 namespace NFramework
 {
 	class CString;
+	class CRuntimeClass;
+
+	typedef TWeakPtr<CRuntimeClass> CRuntimeClassWPtr;
+	typedef TSharedPtr<CRuntimeClass> CRuntimeClassSPtr;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRuntimeClass
@@ -20,8 +25,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRuntimeClass
 	{
-		template <typename T>
-		friend bool RTC_IsClass(const CRuntimeClass *pRtti);
+		template <typename T> friend bool RTC_IsClass(const CRuntimeClass *);
+		template <typename T> friend bool RTC_IsClass(const CRuntimeClassSPtr &);
 
 	public:
 		virtual ~CRuntimeClass() { }
@@ -32,6 +37,8 @@ namespace NFramework
 			static int32 Hash = GetHash("CRuntimeClass");
 			return Hash;
 		}
+
+		CRuntimeClassWPtr m_WeakThis;
 
 	protected:
 		virtual bool IsClass(int32 Hash) const
@@ -48,32 +55,35 @@ namespace NFramework
 	{
 		enum 
 		{
-			MAX_CLASSES			= 1024
+			MAX_CLASSES				= 1024
 		};
 
 	public:
-		typedef CRuntimeClass*	(*CreateClassFunc)();
+		typedef CRuntimeClass*		(*CreateClassFunc)();
 
 		struct SClassProxy
 		{
-			int32				m_Hash;
-			CreateClassFunc		m_pfnCreate;
+			int32					m_Hash;
+			CreateClassFunc			m_pfnCreate;
 		};
 
 	public:
 		CRuntimeClassFactory();
 		~CRuntimeClassFactory();
 
-		static CRuntimeClass*	Create(int32 Hash);
-		static CRuntimeClass*	Create(const char *pClassName);
-		static CRuntimeClass*	Create(const CString &ClassName);
-		static void				Register(int32 Hash, CreateClassFunc pfnCreateFunc);
-		static void				Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
-		static int32			GetClassHash(const char *pClassName);
+		static CRuntimeClass*		CreateRaw(int32 Hash);
+		static CRuntimeClass*		CreateRaw(const char *pClassName);
+		static CRuntimeClass*		CreateRaw(const CString &ClassName);
+		static CRuntimeClassSPtr	Create(int32 Hash);
+		static CRuntimeClassSPtr	Create(const char *pClassName);
+		static CRuntimeClassSPtr	Create(const CString &ClassName);
+		static void					Register(int32 Hash, CreateClassFunc pfnCreateFunc);
+		static void					Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
+		static int32				GetClassHash(const char *pClassName);
 
 	private:
-		static int32			m_nCreators;
-		static SClassProxy		m_pClasses[MAX_CLASSES];
+		static int32				m_nCreators;
+		static SClassProxy			m_pClasses[MAX_CLASSES];
 	};
 
 	//
@@ -86,10 +96,16 @@ namespace NFramework
 	}
 
 	template <typename T>
+	bool RTC_IsClass(const CRuntimeClassSPtr &RTC)
+	{
+		return RTC.IsValidPtr() && RTC->IsClass(T::GetClassHash());
+	}
+
+	template <typename T>
 	T* RTC_Cast(CRuntimeClass *pRTC)
 	{
 		if (pRTC && RTC_IsClass<T>(pRTC))
-			return (T*)pRTC;
+			return static_cast<T*>(pRTC);
 
 		return 0x0;
 	}
@@ -98,9 +114,18 @@ namespace NFramework
 	const T* RTC_Cast(const CRuntimeClass *pRTC)
 	{
 		if (pRTC && RTC_IsClass<T>(pRTC))
-			return (const T*)pRTC;
+			return static_cast<const T*>(pRTC);
 
 		return 0x0;
+	}
+
+	template <typename T>
+	TSharedPtr<T> RTC_Cast(const CRuntimeClassSPtr &RTC)
+	{
+		if (RTC.IsValidPtr() && RTC_IsClass<T>(RTC))
+			return RTC.StaticCast<T>();
+
+		return TSharedPtr<T>();
 	}
 }
 
@@ -147,6 +172,9 @@ namespace NFramework
 
 #define F_RTC_CREATE(Class)															\
 	NFramework::CRuntimeClassFactory::Create(Class);
+
+#define F_RTC_CREATERAW(Class)														\
+	NFramework::CRuntimeClassFactory::CreateRaw(Class);
 
 #define F_RTC_REGISTER(Class)														\
 	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
