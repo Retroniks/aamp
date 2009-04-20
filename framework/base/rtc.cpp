@@ -69,8 +69,14 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const CString &ClassN
 CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(int32 Hash)
 {
 	CRuntimeClass *pRTC = CreateRaw(Hash);
-	CRuntimeClassSPtr RTC(pRTC);
-	pRTC->m_WeakThis = RTC;
+	CRuntimeClassSPtr RTC;
+
+	if (pRTC)
+	{
+		RTC.Reset(pRTC);
+		RTC->m_WeakThis = RTC;
+	}
+
 	return RTC;
 }
 
