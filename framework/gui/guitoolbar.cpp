@@ -62,7 +62,7 @@ void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CToolBar::Draw()
 {
-	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+//	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
 
 	int x = m_Margin.x;
 
