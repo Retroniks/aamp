@@ -457,14 +457,6 @@
 			Name="graphics"
 			>
 			<File
-				RelativePath="..\graphics\animatedtexture.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\animatedtexture.h"
-				>
-			</File>
-			<File
 				RelativePath="..\graphics\bitmapfont.cpp"
 				>
 			</File>
@@ -510,14 +502,6 @@
 			</File>
 			<File
 				RelativePath="..\graphics\image.h"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\occlusionquery.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\occlusionquery.h"
 				>
 			</File>
 			<File
