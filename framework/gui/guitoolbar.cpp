@@ -18,7 +18,7 @@ F_RTC_REGISTER(CToolBar);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::NGui::CToolBar::CToolBar()
 {
-	m_Spacing = 26;
+	m_Spacing = 38;
 	m_PushedButton = -1;
 }
 
@@ -36,16 +36,7 @@ NFramework::NGui::CToolBar::~CToolBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CToolBar::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("ToolBar");
-
-	ivec4 Coords;
-	ivec2 BorderSize;
-
-	Container.GetValue("Coords", Coords);
-	Container.GetValue("BorderSize", BorderSize);
-
-	m_Image = CSkin::CImage(Coords, BorderSize);
-	m_Size.y = m_Image.GetHeight();
+	m_Size.y = 32;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,16 +53,14 @@ void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CToolBar::Draw()
 {
-//	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
-
 	int x = m_Margin.x;
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		if (i == m_PushedButton)
-			m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_IconIndex);
+			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_IconIndex);
 		else
-			m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_IconIndex);
+			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_IconIndex);
 
 		x += m_Spacing;
 	}

@@ -395,7 +395,7 @@ void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CSkin::Draw32x32Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position, int Index) const
 {
-	int w = m_Icons16->GetWidth() / 32;
+	int w = m_Icons32->GetWidth() / 32;
 	int u = 32 * (Index % w);
 	int v = 32 * (Index / w);
 

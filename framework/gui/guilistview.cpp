@@ -320,9 +320,15 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 void CListView::Clear()
 {
 	m_Items.Clear();
-	m_ItemLayer->RemoveAllElements();
-	m_ScrollElement->SetValue(0);
-	m_ScrollElement->SetMaxValue(0);
+
+	if (m_ItemLayer.IsValidPtr())
+		m_ItemLayer->RemoveAllElements();
+
+	if (m_ScrollElement.IsValidPtr())
+	{
+		m_ScrollElement->SetValue(0);
+		m_ScrollElement->SetMaxValue(0);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
