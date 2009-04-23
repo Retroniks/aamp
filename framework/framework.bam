@@ -181,7 +181,7 @@ function CreateBasicConf()
 	conf.cc.defines:Add(platform_define)
 
 	if family == "windows" then
-		conf.cc.flags:Add("/W2")
+		conf.cc.flags:Add("/W2 /GF /GA /GR- /EHs-c- /fp:fast")
 		conf.link.libs:Add("ole32")
 		conf.link.libs:Add("gdi32")
 		conf.link.libs:Add("user32")
@@ -215,7 +215,7 @@ function CreateProfileConf()
 	profile_conf.cc.defines:Add("F_MEMORYMANAGER")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/Zi")
+		profile_conf.cc.flags:Add("/Zi /Oi /Ot")
 		profile_conf.link.flags:Add("/DEBUG")
 	end
 
@@ -229,6 +229,10 @@ function CreateReleaseConf()
 	release_conf.debug = 0
 	release_conf.optimize = 1
 	release_conf.cc.defines:Add("CONF_RELEASE")
+
+	if family == "windows" then
+		release_conf.cc.flags:Add("/Oi /Ot")
+	end
 
 	return release_conf
 end
