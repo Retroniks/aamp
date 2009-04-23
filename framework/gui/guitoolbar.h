@@ -18,7 +18,9 @@ namespace NFramework
 		class CToolBarEvent : public CGuiEvent
 		{
 		public:
-			CToolBarEvent(CElementSPtr Source) : CGuiEvent(Source) { }
+			CToolBarEvent(CElementSPtr Source, int iButton) : CGuiEvent(Source), m_iButton(iButton) { }
+
+			int m_iButton;
 		};
 
 		class CToolBar : public CElement
@@ -53,7 +55,7 @@ namespace NFramework
 
 		private:
 			int m_Spacing;
-			int m_PushedButton;
+			int m_iPushedButton;
 
 			CSkin::CImage m_Image;
 			TArray<SButton> m_Buttons;

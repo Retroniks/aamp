@@ -172,16 +172,21 @@ function CreateBasicConf()
 	end
 
 	-- compiler specific flags
-	if family == "unix" then
-		conf.cc.flags:Add("-Wstrict-aliasing -g")
-	end
-
 	conf.cc.defines:Add(endian_define)
 	conf.cc.defines:Add(compiler_define)
 	conf.cc.defines:Add(platform_define)
 
+	if family == "unix" then
+		conf.cc.flags:Add("-Wstrict-aliasing -g")
+	end
+
 	if family == "windows" then
-		conf.cc.flags:Add("/W2 /GF /GA /GR- /EHs-c- /fp:fast")
+		conf.cc.flags:Add("/W2")					-- set warning level
+		conf.cc.flags:Add("/GF")					-- enable string pooling
+		conf.cc.flags:Add("/GA")					-- optimize for windows
+		conf.cc.flags:Add("/GR-")					-- disable rtti
+		conf.cc.flags:Add("/EHs-c-")				-- disable exceptions
+		conf.cc.flags:Add("/fp:fast")				-- fast floating point
 		conf.link.libs:Add("ole32")
 		conf.link.libs:Add("gdi32")
 		conf.link.libs:Add("user32")
@@ -200,6 +205,10 @@ function CreateDebugConf()
 	debug_conf.cc.defines:Add("F_ASSERTS")
 	debug_conf.cc.defines:Add("F_MEMORYMANAGER")
 
+	if family == "windows" then
+		debug_conf.cc.flags:Add("/RTC1")			-- enable run-time checks
+	end
+
 	return debug_conf
 end
 
@@ -215,7 +224,9 @@ function CreateProfileConf()
 	profile_conf.cc.defines:Add("F_MEMORYMANAGER")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/Zi /Oi /Ot")
+		profile_conf.cc.flags:Add("/Zi")			-- enable debug info
+		profile_conf.cc.flags:Add("/Oi")			-- enable intrinsic
+		profile_conf.cc.flags:Add("/Ot")			-- favor code speed
 		profile_conf.link.flags:Add("/DEBUG")
 	end
 
@@ -231,7 +242,8 @@ function CreateReleaseConf()
 	release_conf.cc.defines:Add("CONF_RELEASE")
 
 	if family == "windows" then
-		release_conf.cc.flags:Add("/Oi /Ot")
+		release_conf.cc.flags:Add("/Oi")			-- enable intrinsic
+		release_conf.cc.flags:Add("/Ot")			-- favor code speed
 	end
 
 	return release_conf

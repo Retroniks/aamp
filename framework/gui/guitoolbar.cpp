@@ -19,7 +19,7 @@ F_RTC_REGISTER(CToolBar);
 NFramework::NGui::CToolBar::CToolBar()
 {
 	m_Spacing = 38;
-	m_PushedButton = -1;
+	m_iPushedButton = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,7 +57,7 @@ void NFramework::NGui::CToolBar::Draw()
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
-		if (i == m_PushedButton)
+		if (i == m_iPushedButton)
 			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_IconIndex);
 		else
 			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_IconIndex);
@@ -81,9 +81,9 @@ void NFramework::NGui::CToolBar::AddButton(const SButton &Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::NGui::CToolBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
-	int HotButton = GetHotButton(Mouse.GetCursorPosition());
+	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
 
-	m_PushedButton = HotButton;
+	m_iPushedButton = iHotButton;
 
 	return true;
 }
@@ -94,10 +94,10 @@ bool NFramework::NGui::CToolBar::OnMouseClick(const NInputKit::CMouseController 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::NGui::CToolBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
-	if (m_PushedButton >= 0)
-		OnClickSignal(CToolBarEvent(m_WeakThis.Lock()));
+	if (m_iPushedButton >= 0)
+		OnClickSignal(CToolBarEvent(m_WeakThis.Lock(), m_iPushedButton));
 
-	m_PushedButton = -1;
+	m_iPushedButton = -1;
 
 	return true;
 }
@@ -108,7 +108,7 @@ bool NFramework::NGui::CToolBar::OnMouseRelease(const NInputKit::CMouseControlle
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CToolBar::OnMouseLeave(const NInputKit::CMouseController &)
 {
-	m_PushedButton = -1;
+	m_iPushedButton = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
