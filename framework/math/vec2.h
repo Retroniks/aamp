@@ -12,7 +12,10 @@
 
 namespace NFramework
 {
-	// 2-component vector
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TVector2
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	class TVector2
 	{

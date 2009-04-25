@@ -14,8 +14,7 @@
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
-
-F_PROTOTYPE_CLASS0(mat4);
+#include <framework/math/mat4.h>
 
 namespace NFramework
 {
@@ -98,7 +97,6 @@ namespace NFramework
 		EType				GetType()			const	{ return m_Type; }
 
 		void				operator = (const CVariant &);
-
 
 	public:
 		EType				m_Type : 8;

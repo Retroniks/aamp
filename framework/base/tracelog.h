@@ -14,7 +14,10 @@ namespace NFramework
 {
 	class CString;
 
-	// Trace logger
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTraceLog
+	// Description: For logging trace output
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTraceLog
 	{
 	public:

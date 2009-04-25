@@ -7,15 +7,7 @@
 #ifndef FRAMEWORK_SHADER
 #define FRAMEWORK_SHADER
 
-#include <framework/base/map.h>
-#include <framework/base/array.h>
-#include <framework/base/string.h>
-#include <framework/base/staticstring.h>
-#include <framework/math/vec2.h>
-#include <framework/math/vec3.h>
-
-class mat3;
-class mat4;
+#include <framework/base/base.h>
 
 namespace NFramework
 {

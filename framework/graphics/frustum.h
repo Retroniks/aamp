@@ -8,9 +8,8 @@
 #define FRAMEWORK_MATH_FRUSTUM
 
 #include <framework/math/vec3.h>
+#include <framework/math/mat4.h>
 #include <framework/math/plane.h>
-
-class mat4;
 
 namespace NFramework
 {

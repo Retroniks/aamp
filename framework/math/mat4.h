@@ -11,26 +11,27 @@
 #include "vec3.h"
 #include "vec4.h"
 
-//namespace NMath
-//{
-	//
-	// 4x4 matrix
-	//
-	class mat4
+namespace NFramework
+{
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CMatrix4
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CMatrix4
 	{
 	public:
-		mat4();
-		mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
-		mat4(const vec3 &X, const vec3 &Y, const vec3 &Z);
-		explicit mat4(const fp32 *pMatrix); // explicit for performance reasons
+		CMatrix4();
+		CMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+		CMatrix4(const vec3 &X, const vec3 &Y, const vec3 &Z);
+		explicit CMatrix4(const fp32 *pMatrix); // explicit for performance reasons
 
 		// Operators
 		vec3		operator * (const vec3 &v) const;
 		vec4		operator * (const vec4 &v) const;
-		friend vec3 operator * (const vec3 &v, const mat4 &m);
-		friend vec4 operator * (const vec4 &v, const mat4 &m);
-		mat4		operator * (const mat4 &m) const;
-		void		operator *= (const mat4 &m);
+		friend vec3 operator * (const vec3 &v, const CMatrix4 &m);
+		friend vec4 operator * (const vec4 &v, const CMatrix4 &m);
+		CMatrix4	operator * (const CMatrix4 &m) const;
+		void		operator *= (const CMatrix4 &m);
 		fp32*		operator [] (int i);
 		const fp32* operator [] (int i) const;
 
@@ -38,8 +39,8 @@
 		vec3		Multiply3x3(const vec3 &v) const;
 		vec3		Multiply3x3Transpose(const vec3 &v) const;
 
-		const mat4&	LoadZero();
-		const mat4&	LoadIdentity();
+		const CMatrix4&	LoadZero();
+		const CMatrix4&	LoadIdentity();
 		void 		LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
 		void 		LoadTranslation(fp32 x, fp32 y, fp32 z);
 		void 		LoadTranslation(const vec3 &v);
@@ -60,8 +61,8 @@
 		void		LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
 		void		LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
-		mat4 		GetTranspose()							const;
-		mat4		GetOrthogonalInverse()					const; 
+		CMatrix4 	GetTranspose()							const;
+		CMatrix4	GetOrthogonalInverse()					const; 
 
 		// Inlined functions
 		void		SetRow(int i, const vec3 &v)					{ k[0][i] = v.x; k[1][i] = v.y; k[2][i] = v.z; }
@@ -82,6 +83,8 @@
 	private:
 		fp32		k[4][4];
 	};
-//}
+}
+
+typedef NFramework::CMatrix4 mat4;
 
 #endif

@@ -68,14 +68,14 @@ namespace NFramework
 //
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE								NFramework::TraceMessage
+#define F_TRACE									NFramework::TraceMessage
 #define F_TRACEALWAYS							NFramework::TraceMessage
-#define F_SAFEDELETE(p)						{ delete p; p = 0x0; }
+#define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
-#define F_PROTOTYPE_CLASS0(Class)				class Class;
-#define F_PROTOTYPE_CLASS1(N0, Class)			namespace N0 { class Class; }
-#define F_PROTOTYPE_CLASS2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
-#define F_PROTOTYPE_CLASS3(N0, N1, N2, Class)	namespace N0 { namespace N1 { namespace N2 { class Class; } } }
+#define F_DECLARE_CLASS0(Class)					class Class;
+#define F_DECLARE_CLASS1(N0, Class)				namespace N0 { class Class; }
+#define F_DECLARE_CLASS2(N0, N1, Class)			namespace N0 { namespace N1 { class Class; } }
+#define F_DECLARE_CLASS3(N0, N1, N2, Class)		namespace N0 { namespace N1 { namespace N2 { class Class; } } }
 
 
 // Compiler specifics

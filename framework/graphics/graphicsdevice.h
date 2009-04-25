@@ -12,8 +12,7 @@
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
-
-class mat4;
+#include <framework/math/mat4.h>
 
 namespace NFramework
 {
