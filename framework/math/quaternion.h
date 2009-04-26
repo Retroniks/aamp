@@ -11,6 +11,8 @@
 #include "vec3.h"
 #include "mat4.h"
 
+// TODO:: Needs refactoring
+
 namespace NFramework
 {
 	// Quaternion
@@ -34,12 +36,9 @@ namespace NFramework
 		}
 
 		//
-		CQuaternion(const vec3 &v, fp32 w)
+		CQuaternion(const vec3 &Axis, fp32 Angle)
 		{
-			x = v.x;
-			y = v.y;
-			z = v.z;
-			this->w = w;
+			Build(Axis, Angle);
 		}
 
 		//

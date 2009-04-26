@@ -309,7 +309,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->DrawHierarchy(Translation);
 
-		m_pRenderAdapter->ResetClipBounds();
+		//m_pRenderAdapter->ResetClipBounds();
 	}
 }
 

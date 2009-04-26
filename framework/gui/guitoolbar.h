@@ -27,12 +27,12 @@ namespace NFramework
 		{
 			F_RTC_DECLARE(CToolBar, CElement);
 
-		public:
 			struct SButton
 			{
-				SButton(int IconIndex) : m_IconIndex(IconIndex) { }
+				SButton(int iIcon, int Width) : m_iIcon(iIcon), m_Width(Width) { }
 
-				int m_IconIndex;
+				int m_iIcon;
+				int m_Width;
 			};
 
 		public:
@@ -41,7 +41,7 @@ namespace NFramework
 
 			void Initialize();
 			void SetProperties(const CPropertyContainer &);
-			void AddButton(const SButton &);
+			void AddButton(int iIcon, int Width = 32);
 			void Draw();
 
 			bool OnMouseClick(const NInputKit::CMouseController &, int Button);

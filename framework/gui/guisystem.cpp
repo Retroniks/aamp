@@ -382,8 +382,6 @@ void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::Draw()
 {
-	F_SCOPE(CGuiSystem::Draw);
-
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 

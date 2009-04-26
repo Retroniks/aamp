@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
+#include "quaternion.h"
 #include "mat4.h"
 
 using namespace NFramework;
@@ -23,7 +24,7 @@ CMatrix4::CMatrix4()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMatrix4::CMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
-	LoadEulerRotation(AngleX, AngleY, AngleZ);
+	LoadEuler(AngleX, AngleY, AngleZ);
 }
 
 
@@ -193,10 +194,10 @@ const CMatrix4& CMatrix4::LoadIdentity()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadEulerRotation
+// Function:	LoadEuler
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CMatrix4::LoadEulerRotation(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
+void CMatrix4::LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 {
 	LoadRotateX(AngleX);
 	RotateY(AngleY);
@@ -351,6 +352,22 @@ void CMatrix4::RotateZ(fp32 Angle)
 	m.LoadRotateZ(Angle);
 
 	*this = *this * m;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Rotate
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CMatrix4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
+{
+	quat Q(Axis, Angle);
+
+	mat4 R = Q.GetMatrix();
+	vec3 t = GetTranslation();
+
+	SetTranslation(t - Origin);
+	*this = R * *this;
+	SetTranslation(t);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

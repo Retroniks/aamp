@@ -385,7 +385,9 @@ void CSkin::Draw16x16Icon(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 	int v = 16 * (Index / w);
 
 	pRenderAdapter->SetTexture(m_Icons16);
+	pRenderAdapter->SetAlphaBlend(true);
 	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, v, u+16, v+16);
+	pRenderAdapter->SetAlphaBlend(false);
 	pRenderAdapter->SetTexture(m_Texture);
 }
 
@@ -400,6 +402,8 @@ void NFramework::NGui::CSkin::Draw32x32Icon(CRenderAdapter *pRenderAdapter, cons
 	int v = 32 * (Index / w);
 
 	pRenderAdapter->SetTexture(m_Icons32);
+	pRenderAdapter->SetAlphaBlend(true);
 	pRenderAdapter->DrawRect(Position.x, Position.y, Position.x+32, Position.y+32, u, v, u+32, v+32);
+	pRenderAdapter->SetAlphaBlend(false);
 	pRenderAdapter->SetTexture(m_Texture);
 }

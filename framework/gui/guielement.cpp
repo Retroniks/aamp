@@ -53,28 +53,11 @@ void CElement::SetProperties(const CPropertyContainer &p)
 	p.GetValue("PercentualPosition", m_PercentualPosition);
 
 	if (p.GetValue("bVisible", bVisible))
-	{
-		if (bVisible)
-			SetFlag(FLAG_VISIBLE, true);
-		else
-			SetFlag(FLAG_VISIBLE, false);
-	}
-
+		SetFlag(FLAG_VISIBLE, bVisible);
 	if (p.GetValue("bClipping", bClipping))
-	{
-		if (bClipping)
-			SetFlag(FLAG_CLIPPING, true);
-		else
-			SetFlag(FLAG_CLIPPING, false);
-	}
-
+		SetFlag(FLAG_CLIPPING, bClipping);
 	if (p.GetValue("bSkipDraw", bSkipDraw))
-	{
-		if (bSkipDraw)
-			SetFlag(FLAG_SKIP_DRAW, true);
-		else
-			SetFlag(FLAG_SKIP_DRAW, false);
-	}
+		SetFlag(FLAG_SKIP_DRAW, bSkipDraw);
 
 	if (p.GetValue("Position", Position))
 		SetPosition(Position);
@@ -337,7 +320,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			ivec2 ClipMax = m_Size - m_Margin;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+				m_pRenderAdapter->PushClipBounds(ClipMin, ClipMax);
 		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -346,7 +329,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 
 		if (CheckFlag(FLAG_CLIPPING))
-			m_pRenderAdapter->ResetClipBounds();
+			m_pRenderAdapter->PopClipBounds();
 	}
 }
 

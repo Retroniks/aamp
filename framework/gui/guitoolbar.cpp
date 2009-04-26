@@ -18,7 +18,7 @@ F_RTC_REGISTER(CToolBar);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::NGui::CToolBar::CToolBar()
 {
-	m_Spacing = 38;
+	m_Spacing = 2;
 	m_iPushedButton = -1;
 }
 
@@ -58,11 +58,11 @@ void NFramework::NGui::CToolBar::Draw()
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		if (i == m_iPushedButton)
-			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_IconIndex);
+			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
 		else
-			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_IconIndex);
+			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_iIcon);
 
-		x += m_Spacing;
+		x += m_Buttons[i].m_Width + m_Spacing;
 	}
 }
 
@@ -70,9 +70,9 @@ void NFramework::NGui::CToolBar::Draw()
 // Function:	AddButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::AddButton(const SButton &Button)
+void NFramework::NGui::CToolBar::AddButton(int iIcon, int Spacing)
 {
-	m_Buttons.PushBack(Button);
+	m_Buttons.PushBack(SButton(iIcon, Spacing));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -120,7 +120,15 @@ int NFramework::NGui::CToolBar::GetHotButton(const ivec2 &Position)
 	if (Position.x < m_Margin.x)
 		return -1;
 
-	int Index = (Position.x - m_Margin.x) / m_Spacing;
+	int x = m_Margin.x;
 
-	return Index < m_Buttons.GetSize() ? Index : -1;
+	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	{
+		if (Position.x >= x && Position.x < x + m_Buttons[i].m_Width)
+			return i;
+
+		x += m_Buttons[i].m_Width + m_Spacing;
+	}
+
+	return -1;
 }

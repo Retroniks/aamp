@@ -25,13 +25,13 @@ namespace NFramework
 			virtual ~CRenderAdapter() { }
 
 			virtual void Reset() pure;
-			virtual void ResetClipBounds() pure;
+
+			virtual void PushClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
+			virtual void PopClipBounds() pure;
 
 			virtual void SetTexture(const CTextureSPtr &) pure;
 			virtual void SetAdditiveColor(const ivec4 &Color) pure;
 			virtual void SetAlphaBlend(bool bAlphaBlend) pure;
-
-			virtual void SetClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;
 
 			virtual void DrawText(const CBitmapFont &, const ivec2 &Position, const char *pText) pure;
