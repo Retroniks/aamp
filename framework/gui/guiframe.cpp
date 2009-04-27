@@ -23,7 +23,7 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CFrameLookDefault> Look;
 
-	if (!Look)
+	if (Look.IsNullPtr())
 	{
 		const CPropertyContainer &Container = pSkin->GetElementContainer("Frame");
 
@@ -59,7 +59,7 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CFrameLookFold> Look;
 
-	if (!Look)
+	if (Look.IsNullPtr())
 	{
 		const CPropertyContainer &Container = pSkin->GetElementContainer("ExpandFrame");
 

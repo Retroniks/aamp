@@ -22,7 +22,7 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
 
-	if (!Look)
+	if (Look.IsNullPtr())
 	{
 		const CPropertyContainer &Container = pSkin->GetElementContainer("Button");
 
@@ -64,7 +64,7 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
 
-	if (!Look)
+	if (Look.IsNullPtr())
 	{
 		const CPropertyContainer &Container = pSkin->GetElementContainer("ToggleButton");
 
@@ -94,7 +94,7 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 {
 	static TScopedPtr<CStandardButtonLook> Look;
 
-	if (!Look)
+	if (Look.IsNullPtr())
 	{
 		const CPropertyContainer &Container = pSkin->GetElementContainer("TabButton");
 
