@@ -144,17 +144,17 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctorSafe0
+	// Class:		TMemberFunctor0_Safe
 	// Description: Member function with 0 arguments
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunctorSafe0 : public TFunctor0<TReturnType>
+	class TMemberFunctor0_Safe : public TFunctor0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
 	public:
-		TMemberFunctorSafe0(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+		TMemberFunctor0_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -172,17 +172,17 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctorSafe1
+	// Class:		TMemberFunctor1_Safe
 	// Description: Member function with 1 arguments
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunctorSafe1 : public TFunctor1<TArg0, TReturnType>
+	class TMemberFunctor1_Safe : public TFunctor1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 	public:
-		TMemberFunctorSafe1(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+		TMemberFunctor1_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -201,12 +201,11 @@ namespace NFramework
 }
 
 // Macros
-#define F_FUNCTOR_MEMBER_0(MemberFn)					new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
-#define F_FUNCTOR_MEMBER_1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
-#define F_FUNCTOR_MEMBER_2(MemberFn, Arg0, Arg1)		new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0(MemberFn)						new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
-#define F_FUNCTOR_MEMBER_SAFE_0(MemberFn)				new NFramework::TMemberFunctorSafe0< CThisClass >(m_WeakThis, &CThisClass::MemberFn)
-#define F_FUNCTOR_MEMBER_SAFE_1(MemberFn, Arg0)			new NFramework::TMemberFunctorSafe1< CThisClass, Arg0 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
-#define F_FUNCTOR_MEMBER_SAFE_2(MemberFn, Arg0, Arg1)	new NFramework::TMemberFunctorSafe2< CThisClass, Arg0, Arg1 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunctor0_Safe< CThisClass >(m_WeakThis, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunctor1_Safe< CThisClass, Arg0 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
 
 #endif
