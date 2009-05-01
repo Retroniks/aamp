@@ -34,7 +34,7 @@ namespace NFramework
 		
 		static int32 GetClassHash()
 		{
-			static int32 Hash = GetHash("CRuntimeClass");
+			static int32 Hash = Hash32("CRuntimeClass");
 			return Hash;
 		}
 
@@ -138,7 +138,7 @@ namespace NFramework
 		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
-			static int32 Hash = GetHash(#Class);									\
+			static int32 Hash = Hash32(#Class);									\
 			return Hash;															\
 		}																			\
 	protected:																		\
@@ -156,7 +156,7 @@ namespace NFramework
 		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
-			static int32 Hash = GetHash(#Class);									\
+			static int32 Hash = Hash32(#Class);									\
 			return Hash;															\
 		}																			\
 	protected:																		\
@@ -198,6 +198,6 @@ namespace NFramework
 	} g_RTC_Reference_##Class;
 
 #define F_RTC_TYPEHASH(Type)														\
-	NFramework::GetHash(#Type)
+	NFramework::Hash32(#Type)
 
 #endif

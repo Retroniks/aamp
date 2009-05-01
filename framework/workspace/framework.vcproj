@@ -177,10 +177,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\endian.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\entrypoint.cpp"
 				>
 			</File>
@@ -258,10 +254,6 @@
 			</File>
 			<File
 				RelativePath="..\base\memorymanager.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\nocopy.h"
 				>
 			</File>
 			<File
@@ -366,14 +358,6 @@
 			</File>
 			<File
 				RelativePath="..\base\signal.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\singleton.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\singleton.h"
 				>
 			</File>
 			<File

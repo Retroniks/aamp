@@ -76,7 +76,7 @@ namespace NFramework
 	template <typename TRESOURCE>
 	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &Stream)
 	{
-		int32 FormatHash = GetHash(Stream.GetFormat());
+		int32 FormatHash = Hash32(Stream.GetFormat());
 		int32 ResourceHash = TRESOURCE::GetClassHash();
 
 		// Make sure that the formats are the same
@@ -132,7 +132,7 @@ namespace NFramework
 	void CResourceFactory::RegisterLoader()
 	{
 		F_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
-		ms_Loaders[ms_NumLoaders].m_FormatHash = GetHash(TLOADER::GetResourceFormat());
+		ms_Loaders[ms_NumLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
 		ms_Loaders[ms_NumLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
 		ms_NumLoaders++;
 	}
@@ -202,7 +202,7 @@ namespace NFramework
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(const char *pFilename)
 	{
-		return Get(GetHash(pFilename));
+		return Get(Hash32(pFilename));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -212,7 +212,7 @@ namespace NFramework
 	template <typename T>
 	TSharedPtr<T> TResourceCollection<T>::Get(const CString &Filename)
 	{
-		return Get(GetHash(Filename));
+		return Get(Hash32(Filename));
 	}
 	
 	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;

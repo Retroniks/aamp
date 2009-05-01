@@ -130,5 +130,5 @@ void NFramework::CRuntimeClassFactory::Register(const char *pClassName, CreateCl
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::CRuntimeClassFactory::GetClassHash(const char *pClassName)
 {
-	return GetHash(pClassName);
+	return Hash32(pClassName);
 }

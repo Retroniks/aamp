@@ -98,7 +98,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	m_Filename = pFilename;
 #endif
 
-	m_Hash = NFramework::GetHash(pFilename); // Should be in lower case!
+	m_Hash = NFramework::Hash32(pFilename); // Should be in lower case!
 	m_pHandle = fopen(pFilename, "rb");
 
 	if (m_pHandle == 0x0)

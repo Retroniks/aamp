@@ -24,8 +24,8 @@ namespace NFramework
 	public:
 		CHashKey() { }
 		CHashKey(int Key) : m_Key(Key) { }
-		CHashKey(const char *pStr) { m_Key = GetHash(pStr); }
-		CHashKey(const CString &Str) { m_Key = GetHash(Str); }
+		CHashKey(const char *pStr) { m_Key = Hash32(pStr); }
+		CHashKey(const CString &Str) { m_Key = Hash32(Str); }
 
 		operator int ()										{ return m_Key; }
 		operator int ()	const								{ return m_Key; }

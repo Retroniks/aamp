@@ -10,11 +10,6 @@
 
 using namespace NFramework;
 
-namespace NFramework
-{
-	CRandom Randomizer;
-}
-
 namespace
 {
 	uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
@@ -24,17 +19,10 @@ namespace
 	uint32 	twist(uint32 m, uint32 s0, uint32 s1)	{ return m ^ (mixBits(s0,s1)>>1) ^ (uint32(-int32(loBit(s1))) & 0x9908b0dfUL); }
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRandom::CRandom(uint32 OneSeed)
-{
-	Seed(OneSeed);
-}
+CRandom CRandom::ms_Global;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CRandom
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRandom::CRandom()
@@ -43,7 +31,16 @@ CRandom::CRandom()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CRandom
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRandom::CRandom(uint32 OneSeed)
+{
+	Seed(OneSeed);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RandomFP32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32()
@@ -52,7 +49,7 @@ fp32 CRandom::RandomFP32()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32(fp32 n)
@@ -61,7 +58,7 @@ fp32 CRandom::RandomFP32(fp32 n)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP32Exc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32Exc()
@@ -70,7 +67,7 @@ fp32 CRandom::RandomFP32Exc()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP32Exc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32Exc(fp32 n)
@@ -79,7 +76,7 @@ fp32 CRandom::RandomFP32Exc(fp32 n)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP32DblExc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32DblExc()
@@ -88,7 +85,7 @@ fp32 CRandom::RandomFP32DblExc()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP32DblExc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 CRandom::RandomFP32DblExc(fp32 n)
@@ -97,7 +94,7 @@ fp32 CRandom::RandomFP32DblExc(fp32 n)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomFP53
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp64 CRandom::RandomFP53()
@@ -107,7 +104,7 @@ fp64 CRandom::RandomFP53()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomInt32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint32 CRandom::RandomInt32()
@@ -129,7 +126,7 @@ uint32 CRandom::RandomInt32()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	RandomInt32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint32 CRandom::RandomInt32(uint32 n)
@@ -151,9 +148,8 @@ uint32 CRandom::RandomInt32(uint32 n)
 	return i;
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	Seed
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRandom::Seed(uint32 OneSeed)
@@ -164,7 +160,7 @@ void CRandom::Seed(uint32 OneSeed)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	Seed
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRandom::Seed()
@@ -173,7 +169,7 @@ void CRandom::Seed()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRandom::Initialize(uint32 seed)
@@ -194,7 +190,7 @@ void CRandom::Initialize(uint32 seed)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	Reload
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRandom::Reload()

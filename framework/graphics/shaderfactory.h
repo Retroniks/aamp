@@ -17,7 +17,10 @@ namespace NFramework
 	class CFilePath;
 	class CInputStream;
 
-	// Shader Descriptor
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		SShaderDesc
+	// Description: Shader Descriptor
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	struct SShaderDesc
 	{
 		SShaderDesc() : m_bLink(true), m_pShader(0x0) { }
@@ -38,7 +41,10 @@ namespace NFramework
 		CShader*					m_pShader;
 	};
 
-	// Shader Factory
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CShaderFactory
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CShaderFactory
 	{
 		enum ESection

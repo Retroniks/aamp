@@ -14,7 +14,10 @@ namespace NFramework
 	class CInputStream;
 	class COutputStream;
 
-	// Graphical Image
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CImage
+	// Description: Graphical image representation
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CImage
 	{
 	public:
@@ -27,8 +30,8 @@ namespace NFramework
 			CFilter();
 			CFilter(fp32);
 
-			fp32* operator [] (int32 y) { return m_aFilter[y]; }
-			const fp32* operator [] (int32 y) const { return m_aFilter[y]; }
+			fp32* operator [] (int32 y) { return m_pKernel[y]; }
+			const fp32* operator [] (int32 y) const { return m_pKernel[y]; }
 
 			void 	SetWrap(bool bWrap); 
 			void 	SetScale(fp32 Scale);
@@ -40,9 +43,9 @@ namespace NFramework
 
 		private:
 			bool 	m_bWrap;
-			fp32 	m_aFilter[3][3];	// YxX
 			fp32 	m_Scale;			// Sum / Scale
 			fp32 	m_Offset;
+			fp32 	m_pKernel[3][3];	// YxX
 		};
 
 		enum EFormat

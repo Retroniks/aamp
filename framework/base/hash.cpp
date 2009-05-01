@@ -701,28 +701,28 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetHash
+// Function:	Hash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::GetHash(const char *pString)
+int32 NFramework::Hash32(const char *pString)
 {
 	return (int32)hashlittle(pString, NFramework::StringLength(pString), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetHash
+// Function:	Hash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::GetHash(const NFramework::CString &String)
+int32 NFramework::Hash32(const NFramework::CString &String)
 {
 	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetHash
+// Function:	Hash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::GetHash(const class CStaticString &String)
+int32 NFramework::Hash32(const class CStaticString &String)
 {
 	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);
 }

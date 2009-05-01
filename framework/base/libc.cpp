@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "random.h"
+#include "string.h"
 #include "libc.h"
 
 #ifdef COMPILER_CL
@@ -294,7 +295,7 @@ int64 NFramework::GetLocalTime()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint64 NFramework::GenerateGuid()
 {
-	uint32 a = Randomizer.RandomInt32();
+	uint32 a = CRandom::ms_Global.RandomInt32();
 	uint32 b = (uint32)GetLocalTime();
 	return ((uint64)a << (uint64)32) | (uint64)b;
 }
@@ -303,7 +304,7 @@ uint64 NFramework::GenerateGuid()
 // Function:	GetStringFromGuid
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::GetStringFromGuid(uint64 Guid)
+NFramework::CString NFramework::GetStringFromGuid(uint64 Guid)
 {
 	CString Str;
 	Str.Format("%.8x%.8x", uint32(Guid >> 32), uint32(Guid & 0xFFFFFFFF));

@@ -16,7 +16,7 @@ NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Load
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Stream)
 {
-	int Format = GetHash(Stream.GetFormat());
+	int Format = Hash32(Stream.GetFormat());
 
 	for (int i = 0; i < ms_NumLoaders; i++)
 	{

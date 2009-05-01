@@ -12,9 +12,9 @@
 namespace NFramework
 {
 	// Hash functions
-	int32 GetHash(const char *pString);
-	int32 GetHash(const class CString &String);
-	int32 GetHash(const class CStaticString &String);
+	int32 Hash32(const char *pString);
+	int32 Hash32(const class CString &String);
+	int32 Hash32(const class CStaticString &String);
 }
 
 #endif

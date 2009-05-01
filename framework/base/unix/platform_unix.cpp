@@ -147,10 +147,10 @@ bool NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TraceMessage
+// Function:	OS_TraceMessage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::TraceMessage(const char *pFmt, ...)
+void NFramework::OS_TraceMessage(const char *pFmt, ...)
 {
 	static int BufferSize = 4096;
 	static char pBuffer[BufferSize];

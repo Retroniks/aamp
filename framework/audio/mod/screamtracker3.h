@@ -810,7 +810,7 @@ public:
 				break;
 
 			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * Randomizer.RandomInt32(8));
+				SetPeriodAdd(m_VibratoDepth * CRandom::ms_Global.RandomInt32(8));
 				break;
 		}
 
@@ -837,7 +837,7 @@ public:
 				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? 2 : 0));
 
 			case 3: // Random
-				SetPeriodAdd(m_VibratoDepth * Randomizer.RandomInt32(2));
+				SetPeriodAdd(m_VibratoDepth * CRandom::ms_Global.RandomInt32(2));
 				break;
 		}
 
@@ -880,7 +880,7 @@ public:
 				break;
 
 			case 3: // Random
-				SetVolumeAdd(-m_TremoloDepth * Randomizer.RandomInt32(2));
+				SetVolumeAdd(-m_TremoloDepth * CRandom::ms_Global.RandomInt32(2));
 				break;
 		}
 

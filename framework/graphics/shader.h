@@ -14,8 +14,11 @@ namespace NFramework
 	class CFilePath;
 	class CInputStream;
 
-	// Shader
-	class CShader
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CShader
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CShader //: CCopyProtect
 	{
 		friend class CShaderFactory;
 
@@ -26,6 +29,7 @@ namespace NFramework
 		int GetProgramHandle() const { return m_hProgram; }
 
 	private:
+		void operator = (const CShader &) { }
 		int m_hProgram;
 		int m_hVertexShader;
 		int m_hFragmentShader;

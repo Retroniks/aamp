@@ -7,8 +7,7 @@
 #ifndef FRAMEWORK_STREAM
 #define FRAMEWORK_STREAM
 
-#include <framework/base/endian.h>
-#include <framework/base/nocopy.h>
+#include <framework/base/system.h>
 #include <framework/base/staticstring.h>
 
 namespace NFramework
@@ -17,7 +16,7 @@ namespace NFramework
 	// Class:		CInputStream
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CInputStream : CNoCopy
+	class CInputStream : CCopyProtect
 	{
 	public:
 		enum ESeekOrigin
@@ -44,8 +43,8 @@ namespace NFramework
 		template <typename T> T 	ReadBE() 						{ T v; ReadBE(v); return v; }
 
 		template <typename T> void 	Read(T &v)						{ Read(&v, sizeof(T)); }
-		template <typename T> void 	ReadLE(T &v) 					{ Read(v); ByteSwapLEtoCPU(v); }
-		template <typename T> void 	ReadBE(T &v) 					{ Read(v); ByteSwapBEtoCPU(v); }
+		template <typename T> void 	ReadLE(T &v) 					{ Read(v); CPU_ByteSwapLEtoCPU(v); }
+		template <typename T> void 	ReadBE(T &v) 					{ Read(v); CPU_ByteSwapBEtoCPU(v); }
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,7 +80,7 @@ namespace NFramework
 	// Class:		COutputStream
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class COutputStream : CNoCopy
+	class COutputStream : CCopyProtect
 	{
 	public:
 		virtual ~COutputStream() { }
@@ -92,8 +91,8 @@ namespace NFramework
 		virtual CStaticString		GetFormat()						const	pure;	// Extension of the source file or similar
 
 		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
-		template <typename T> void	WriteLE(const T &v)						{ T c=v; ByteSwapCPUtoLE(c); Write(c); }
-		template <typename T> void	WriteBE(const T &v)						{ T c=v; ByteSwapCPUtoBE(c); Write(c); }
+		template <typename T> void	WriteLE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoLE(c); Write(c); }
+		template <typename T> void	WriteBE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoBE(c); Write(c); }
 	};
 }
 

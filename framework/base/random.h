@@ -11,7 +11,10 @@
 
 namespace NFramework
 {
-	// Mersenne-Twister Randomizer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRandom
+	// Description: Mersenne-Twister Randomizer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRandom
 	{
 		enum
@@ -42,6 +45,8 @@ namespace NFramework
 		void	Seed(uint32);
 		void	Seed();
 
+		static CRandom ms_Global;
+
 	private:
 		void 	Initialize(uint32 oneSeed);
 		void 	Reload();
@@ -50,8 +55,6 @@ namespace NFramework
 		uint32*	m_pNext;						// next value to get from state
 		int		m_Left;							// number of values left before reload needed
 	};
-
-	extern CRandom Randomizer;
 }
 
 #endif

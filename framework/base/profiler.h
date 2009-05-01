@@ -12,12 +12,17 @@
 
 namespace NFramework
 {
-	fp64 GetTime64();
-	int32 GetHash(const char *);
+	// We cannot include other headers here so we have to declare all needed symbols
+	fp64 OS_GetTime64();
+	int32 Hash32(const char *);
 
 	template <typename T> class TPodArray;
 
-	const int PROF_MAX_SUBSCOPES = 256;
+	// Constants
+	enum
+	{
+		PROF_MAX_SUBSCOPES = 256
+	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		SScope
@@ -89,12 +94,12 @@ namespace NFramework
 		F_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
 		{
 			CProfiler::PushScope(pScope);
-			m_StartTime = GetTime64();
+			m_StartTime = OS_GetTime64();
 		}
 
 		F_FORCEINLINE ~CProfilerMeassureScope()
 		{
-			CProfiler::PopScope(GetTime64() - m_StartTime);
+			CProfiler::PopScope(OS_GetTime64() - m_StartTime);
 		}
 
 	private:
@@ -104,7 +109,7 @@ namespace NFramework
 
 // Profiler macros
 #define F_SCOPE(ScopeSym)														\
-	static SScope __Scope(#ScopeSym, NFramework::GetHash(#ScopeSym));			\
+	static SScope __Scope(#ScopeSym, NFramework::Hash32(#ScopeSym));			\
 	NFramework::CProfilerMeassureScope ProfilerMeassureScope(&__Scope);
 
 #else

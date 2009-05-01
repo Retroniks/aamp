@@ -16,7 +16,7 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFrustum::CFrustum()
 {
-	m_NumPlanes = 0;
+	m_nPlanes = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,7 +46,7 @@ void CFrustum::Extract(const mat4 &MVP, bool bFar, bool bNear)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFrustum::OverlapsPoint(const vec3 &Point) const
 {
-	for (int i = 0; i < m_NumPlanes; i++)
+	for (int i = 0; i < m_nPlanes; i++)
 	{
 		if (m_Planes[i].GetDistance(Point) < 0)
 			return false;
@@ -59,13 +59,13 @@ bool CFrustum::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsPointSet
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int NumPoints) const
+bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int nPoints) const
 {
-	for (int i = 0; i < m_NumPlanes; i++)
+	for (int i = 0; i < m_nPlanes; i++)
 	{
 		bool bOutside = true;
 
-		for (int j = 0; j < NumPoints; j++)
+		for (int j = 0; j < nPoints; j++)
 		{
 			if (m_Planes[i].GetDistance(pPoints[j]) >= 0)
 			{
@@ -87,7 +87,7 @@ bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int NumPoints) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
-	for (int i = 0; i < m_NumPlanes; i++)
+	for (int i = 0; i < m_nPlanes; i++)
 	{
 		if (m_Planes[i].GetDistance(Center) < -Radius)
 			return false;
@@ -105,7 +105,7 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 	vec3 v[8];
 	AABB.GetCornerPoints(v);
 
-	for (int i = 0; i < m_NumPlanes; i++)
+	for (int i = 0; i < m_nPlanes; i++)
 	{
 		if (m_Planes[i].GetDistance(v[0]) >= 0) continue;
 		if (m_Planes[i].GetDistance(v[1]) >= 0) continue;
@@ -127,8 +127,8 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFrustum::AddPlane(const CPlane &Plane)
 {
-	F_ASSERT(m_NumPlanes < MAX_PLANES);
-	m_Planes[m_NumPlanes++] = Plane;
+	F_ASSERT(m_nPlanes < MAX_PLANES);
+	m_Planes[m_nPlanes++] = Plane;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,5 +137,5 @@ void NFramework::CFrustum::AddPlane(const CPlane &Plane)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFrustum::ClearPlanes()
 {
-	m_NumPlanes = 0;
+	m_nPlanes = 0;
 }

@@ -112,7 +112,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
-	F_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEXLOCK(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -120,7 +120,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	if (pPtr == 0x0)
 	{
-		TraceMessage("MemoryManager: Out of memory!");
+		OS_TraceMessage("MemoryManager: Out of memory!");
 		F_BREAKPOINT();
 		return 0x0;
 	}
@@ -160,7 +160,7 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	F_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEXLOCK(g_MemMutex);
 
 	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -223,7 +223,7 @@ void operator delete []	(void *pPtr)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Initialize()
 {
-	g_MemMutex = NFramework::CreateMutex();
+	g_MemMutex = NFramework::Mutex_Create();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -232,7 +232,7 @@ void NFramework::NMemoryManager::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Finalize()
 {
-	NFramework::DestroyMutex(g_MemMutex);
+	NFramework::Mutex_Destroy(g_MemMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -250,7 +250,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NMemoryManager::DumpAllocations()
 {
-	F_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEXLOCK(g_MemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -261,7 +261,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		TraceMessage(Buffer);
+		OS_TraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -270,7 +270,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		TraceMessage(Buffer);
+		OS_TraceMessage(Buffer);
 	}
 
 	return TotalLeakedBytes;
@@ -283,7 +283,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 bool NFramework::NMemoryManager::ValidateMemory()
 {
 	F_SCOPE(NMemoryManager::ValidateMemory);
-	F_SCOPEMUTEX(g_MemMutex);
+	F_SCOPEMUTEXLOCK(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 

@@ -13,7 +13,10 @@
 
 namespace NFramework
 {
-	// View frustum
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFrustum
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CFrustum
 	{
 		enum
@@ -30,15 +33,15 @@ namespace NFramework
 		void ClearPlanes();
 
 		bool OverlapsPoint(const vec3 &Point) const;
-		bool OverlapsPointSet(const vec3 *pPoints, int NumPoints) const;
+		bool OverlapsPointSet(const vec3 *pPoints, int nPoints) const;
 		bool OverlapsSphere(const vec3 &Center, fp32 Radius) const;
 		bool OverlapsAABB(const class CAABB &AABB) const;
 
-		int GetNumPlanes()				const { return m_NumPlanes; }
+		int GetNumPlanes()				const { return m_nPlanes; }
 		const CPlane& GetPlane(int i)	const { return m_Planes[i]; }
 
 	private:
-		uint8 m_NumPlanes;
+		uint8 m_nPlanes;
 		CPlane m_Planes[MAX_PLANES];
 	};
 }

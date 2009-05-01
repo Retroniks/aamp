@@ -27,7 +27,7 @@ namespace NFramework
 			virtual bool IsDone(int Position, int Length) pure;
 
 			// New interface goes here:
-			virtual void Process(int32 *pSamples, int32 nSamples);
+			//virtual void Process(int32 *pSamples, int32 nSamples) pure;
 
 		protected:
 			CAudioDevice* m_pAudioDevice;

@@ -58,25 +58,20 @@ const uint16	UINT16_MAX						= 0xFFFF;
 const uint32	UINT32_MAX						= 0xFFFFFFFF;
 const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
-namespace NFramework
-{
-	void TraceMessage(const char *pFmt, ...);
-}
 
 //
 // Macros and defines
 //
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE									NFramework::TraceMessage
-#define F_TRACEALWAYS							NFramework::TraceMessage
+#define F_TRACE									NFramework::OS_TraceMessage
+#define F_TRACEALWAYS							NFramework::OS_TraceMessage
 #define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
 #define F_DECLARE_CLASS0(Class)					class Class;
 #define F_DECLARE_CLASS1(N0, Class)				namespace N0 { class Class; }
 #define F_DECLARE_CLASS2(N0, N1, Class)			namespace N0 { namespace N1 { class Class; } }
 #define F_DECLARE_CLASS3(N0, N1, N2, Class)		namespace N0 { namespace N1 { namespace N2 { class Class; } } }
-
 
 // Compiler specifics
 #ifdef CONF_DEBUG
@@ -115,6 +110,24 @@ template <typename T> F_FORCEINLINE void SetBit(T &Value, int BitNumber)
 
 template <typename T> F_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 { Value &= ~(1l << BitNumber); }
+
+namespace NFramework
+{
+	void OS_TraceMessage(const char *pFmt, ...);
+}
+
+//
+// Classes
+//
+class CCopyProtect
+{
+public:
+	CCopyProtect() { } // gcc whine
+
+private:
+	CCopyProtect(const CCopyProtect &) { }
+	void operator = (const CCopyProtect &) { }
+};
 
 
 //
