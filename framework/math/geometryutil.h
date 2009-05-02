@@ -90,7 +90,7 @@ namespace NFramework
 		//if (rPolygonNeg.GetSize() < 3)
 		//	rPolygonNeg.Clear();
 
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 		F_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
 		F_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
 

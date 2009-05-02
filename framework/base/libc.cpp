@@ -13,7 +13,7 @@
 #include "string.h"
 #include "libc.h"
 
-#ifdef COMPILER_CL
+#ifdef D_COMPILER_CL
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s
 #endif

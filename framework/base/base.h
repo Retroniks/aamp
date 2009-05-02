@@ -74,12 +74,12 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #define F_DECLARE_CLASS3(N0, N1, N2, Class)		namespace N0 { namespace N1 { namespace N2 { class Class; } } }
 
 // Compiler specifics
-#ifdef CONF_DEBUG
+#ifdef D_CONF_DEBUG
 	#define F_FORCEINLINE
 #else
-	#if defined COMPILER_GCC
+	#if defined D_COMPILER_GCC
 		#define F_FORCEINLINE					__attribute__((always_inline))
-	#elif defined COMPILER_CL
+	#elif defined D_COMPILER_CL
 		#define F_FORCEINLINE					__forceinline
 	#else
 		#define F_FORCEINLINE					inline

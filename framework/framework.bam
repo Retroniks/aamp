@@ -58,6 +58,10 @@ subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), 
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
 subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, portaudio_libs(), false )
 
+if os.getenv("F_AUTOBUILDER") == "1" then
+	files_per_batch = 100
+end
+
 ---- global functions -----------------
 function Batch(input, batch_filename)
 	if files_per_batch <= 1 then
@@ -154,21 +158,21 @@ function CreateBasicConf()
 
 	-- defines
 	if arch == "ppc" then
-		endian_define = "CPU_BIG_ENDIAN"
+		endian_define = "D_CPU_ENDIAN_BIG"
 	else
-		endian_define = "CPU_LITTLE_ENDIAN"
+		endian_define = "D_CPU_ENDIAN_LITTLE"
 	end
 
 	if family == "windows" then
-		compiler_define = "COMPILER_CL"
+		compiler_define = "D_COMPILER_CL"
 	else
-		compiler_define = "COMPILER_GCC"
+		compiler_define = "D_COMPILER_GCC"
 	end
 
 	if family == "windows" then
-		platform_define = "PLATFORM_WINDOWS"
+		platform_define = "D_PLATFORM_WINDOWS"
 	elseif family == "unix" then
-		platform_define = "PLATFORM_UNIX"
+		platform_define = "D_PLATFORM_UNIX"
 	end
 
 	-- compiler specific flags
@@ -201,9 +205,9 @@ function CreateDebugConf()
 	debug_conf.config_ext = "_d"
 	debug_conf.debug = 1
 	debug_conf.optimize = 0
-	debug_conf.cc.defines:Add("CONF_DEBUG")
-	debug_conf.cc.defines:Add("F_ASSERTS")
-	debug_conf.cc.defines:Add("F_MEMORYMANAGER")
+	debug_conf.cc.defines:Add("D_ASSERT")
+	debug_conf.cc.defines:Add("D_CONF_DEBUG")
+	debug_conf.cc.defines:Add("D_MEMORYMANAGER")
 
 	if family == "windows" then
 		debug_conf.cc.flags:Add("/RTC1")			-- enable run-time checks
@@ -218,10 +222,9 @@ function CreateProfileConf()
 	profile_conf.config_ext = "_p"
 	profile_conf.debug = 0
 	profile_conf.optimize = 1
-	profile_conf.cc.defines:Add("CONF_PROFILE")
-	profile_conf.cc.defines:Add("F_ASSERTS")
-	profile_conf.cc.defines:Add("F_PROFILE")
-	profile_conf.cc.defines:Add("F_MEMORYMANAGER")
+	profile_conf.cc.defines:Add("D_ASSERT")
+	profile_conf.cc.defines:Add("D_CONF_PROFILE")
+	profile_conf.cc.defines:Add("D_MEMORYMANAGER")
 
 	if family == "windows" then
 		profile_conf.cc.flags:Add("/Zi")			-- enable debug info
@@ -239,7 +242,7 @@ function CreateReleaseConf()
 	release_conf.config_ext = ""
 	release_conf.debug = 0
 	release_conf.optimize = 1
-	release_conf.cc.defines:Add("CONF_RELEASE")
+	release_conf.cc.defines:Add("D_CONF_RELEASE")
 
 	if family == "windows" then
 		release_conf.cc.flags:Add("/Oi")			-- enable intrinsic

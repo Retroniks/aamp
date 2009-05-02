@@ -51,7 +51,7 @@ struct SGlobalInitializer
 	}
 };
 
-#ifdef COMPILER_CL
+#ifdef D_COMPILER_CL
 	#pragma init_seg(lib)
 	SGlobalInitializer GlobalInitializer;
 #else

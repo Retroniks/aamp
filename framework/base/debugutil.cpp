@@ -6,7 +6,7 @@
 
 #include <framework/base/base.h>
 
-#ifdef F_ASSERTS
+#ifdef D_ASSERT
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AssertMessage

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef F_PROFILE
+#ifdef D_CONF_PROFILE
 
 #include <framework/base/map.h>
 #include <framework/base/podarray.h>

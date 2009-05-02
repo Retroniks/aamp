@@ -197,7 +197,7 @@ void NGraphicsKit::Flush()
 	glFlush();
 }
 
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CheckErrorImpl
 // Description: N/A

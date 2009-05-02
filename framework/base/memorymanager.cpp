@@ -9,7 +9,7 @@
 #include "libc.h"
 #include "base.h"
 
-#ifdef F_MEMORYMANAGER
+#ifdef D_MEMORYMANAGER
 
 #undef new
 #undef delete

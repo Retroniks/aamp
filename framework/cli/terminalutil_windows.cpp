@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef PLATFORM_WINDOWS
+#ifdef D_PLATFORM_WINDOWS
 
 #define WIN32_LEAN_AND_MEAN
 #include <cstdio>

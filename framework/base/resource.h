@@ -11,7 +11,7 @@
 #include <framework/base/hash.h>
 #include <framework/base/shared_ptr.h>
 
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 #include <framework/base/string.h>
 #endif
 
@@ -28,7 +28,7 @@ namespace NFramework
 
 		void SetDebugFilename(const CString &Filename)
 		{
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 			m_Filename = Filename;
 #endif
 		}
@@ -37,7 +37,7 @@ namespace NFramework
 		CResource(const CResource &) { }
 		void operator = (const CResource &) { }
 
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 		CString m_Filename;
 #endif
 	};

@@ -15,7 +15,7 @@ NFramework::TSignal0 NFramework::CSignalContext::ms_AbortSignal;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CPU_GetNumProcessors()
 {
-//#ifdef COMPILER_CL
+//#ifdef D_COMPILER_CL
 //	int CPUInfo[4];
 //	__cpuid(CPUInfo, 1);
 //	return (CPUInfo[1] >> 16) & 0x7F;
@@ -103,39 +103,39 @@ int NFramework::Thread_GetId()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::Mutex_Create()
 {
-	int Mutex = (int)glfwCreateMutex();
-	F_ASSERT(Mutex != SYS_MUTEX_INVALID);
-	return Mutex;
+	int hMutex = (int)glfwCreateMutex();
+	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
+	return hMutex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Mutex_Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Destroy(int Mutex)
+void NFramework::Mutex_Destroy(int hMutex)
 {
-	F_ASSERT(Mutex != SYS_MUTEX_INVALID);
-	glfwDestroyMutex((GLFWmutex)Mutex);
+	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
+	glfwDestroyMutex((GLFWmutex)hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Mutex_Lock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Lock(int Mutex)
+void NFramework::Mutex_Lock(int hMutex)
 {
-	F_ASSERT(Mutex != SYS_MUTEX_INVALID);
-	glfwLockMutex((GLFWmutex)Mutex);
+	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
+	glfwLockMutex((GLFWmutex)hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Mutex_Unlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Unlock(int Mutex)
+void NFramework::Mutex_Unlock(int hMutex)
 {
-	F_ASSERT(Mutex != SYS_MUTEX_INVALID);
-	glfwUnlockMutex((GLFWmutex)Mutex);
+	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
+	glfwUnlockMutex((GLFWmutex)hMutex);
 }
 
 //////////////////////////////////////////////////////////////////////////

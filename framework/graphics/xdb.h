@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef F_PROFILE
+#ifdef D_CONF_PROFILE
 
 #ifndef FRAMEWORK_XDB
 #define FRAMEWORK_XDB

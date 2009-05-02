@@ -35,9 +35,9 @@ namespace NFramework
 
 	//		--- Mutex ---
 	int		Mutex_Create();
-	void	Mutex_Destroy(int Mutex);
-	void	Mutex_Lock(int Mutex);
-	void	Mutex_Unlock(int Mutex);
+	void	Mutex_Destroy(int hMutex);
+	void	Mutex_Lock(int hMutex);
+	void	Mutex_Unlock(int hMutex);
 
 	//		--- CPU ---
 	int						CPU_GetNumProcessors();
@@ -161,20 +161,16 @@ namespace NFramework
 		static void Swap(uint32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
 	};
 
-#if defined CPU_LITTLE_ENDIAN
-
+#if defined D_CPU_ENDIAN_LITTLE
 	template<class T> void CPU_ByteSwapLEtoCPU(T &v) { }
 	template<class T> void CPU_ByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void CPU_ByteSwapCPUtoLE(T &v) { }
 	template<class T> void CPU_ByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-
-#elif defined CPU_BIG_ENDIAN
-
+#elif defined D_CPU_ENDIAN_BIG
 	template<class T> void CPU_ByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void CPU_ByteSwapBEtoCPU(T &v) { }
 	template<class T> void CPU_ByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void CPU_ByteSwapCPUtoBE(T &v) { }
-
 #else
 	#error "CPU endian not defined"
 #endif
