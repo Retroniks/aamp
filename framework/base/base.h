@@ -63,7 +63,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 // Macros and defines
 //
 #define pure									= 0
-#define F_BIT(i)								(1 << (i))
+#define F_BIT(iChar)								(1 << (iChar))
 #define F_TRACE									NFramework::OS_TraceMessage
 #define F_TRACEALWAYS							NFramework::OS_TraceMessage
 #define F_SAFEDELETE(p)							{ delete p; p = 0x0; }

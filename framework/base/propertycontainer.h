@@ -119,7 +119,7 @@ namespace NFramework
 	class TPropertyContainer
 	{
 	public:
-		typedef const TKey &KeyType;
+		typedef const TKey& KeyCRef;
 		typedef typename TMap<TKey, CVariant*>::CIterator CVariantIterator;
 		typedef typename TMap<TKey, CVariant*>::CConstIterator CConstVariantIterator;
 		typedef typename TMap<TKey, TPropertyContainer*>::CIterator CContainerIterator;
@@ -131,33 +131,34 @@ namespace NFramework
 		~TPropertyContainer();
 
 		void 							Clear();
-		void 							SetVariant(const TKey &Key, CVariant*);
-		void 							SetContainer(const TKey &Key, TPropertyContainer*);
-		void 							RemoveVariant(const TKey &Key);
-		void 							RemoveContainer(const TKey &Key);
+		void 							SetVariant(KeyCRef Key, CVariant*);
+		void 							SetContainer(KeyCRef Key, TPropertyContainer*);
+		void 							RemoveVariant(KeyCRef Key);
+		void 							RemoveContainer(KeyCRef Key);
 		void 							RemoveAllContainers();
 		void 							Join(const TPropertyContainer<TKey> &);
 
-		bool 							IsVariantKeyUsed(const TKey &Key)					const;
-		bool 							IsContainerKeyUsed(const TKey &Key) 				const;
+		bool 							IsVariantKeyUsed(KeyCRef Key)								const;
+		bool 							IsContainerKeyUsed(KeyCRef Key) 							const;
 
-		CVariant&						GetVariant(const TKey &Key);
-		const CVariant&					GetVariant(const TKey &Key)							const;
-		TPropertyContainer&				GetContainer(const TKey &Key);
-		const TPropertyContainer&		GetContainer(const TKey &Key)						const;
+		CVariant&						GetVariant(KeyCRef Key);
+		const CVariant&					GetVariant(KeyCRef Key)										const;
+		TPropertyContainer&				GetContainer(KeyCRef Key);
+		const TPropertyContainer&		GetContainer(KeyCRef Key)									const;
 
-		CVariantIterator				GetVariantIterator()										{ return m_Variants.GetIterator(); }
-		CConstVariantIterator			GetVariantIterator()								const	{ return m_Variants.GetIterator(); }
-		CContainerIterator				GetContainerIterator()										{ return m_Containers.GetIterator(); }
-		CConstContainerIterator 		GetContainerIterator()								const	{ return m_Containers.GetIterator(); }
+		CVariantIterator				GetVariantIterator()												{ return m_Variants.GetIterator(); }
+		CConstVariantIterator			GetVariantIterator()										const	{ return m_Variants.GetIterator(); }
+		CContainerIterator				GetContainerIterator()												{ return m_Containers.GetIterator(); }
+		CConstContainerIterator 		GetContainerIterator()										const	{ return m_Containers.GetIterator(); }
 
-		int								GetNumVariants()									const	{ return m_Variants.GetSize(); }
-		int								GetNumContainers()									const	{ return m_Containers.GetSize(); }
-		bool							IsEmpty()											const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
+		int								GetNumVariants()											const	{ return m_Variants.GetSize(); }
+		int								GetNumContainers()											const	{ return m_Containers.GetSize(); }
+		bool							IsEmpty()													const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
 
-		template <typename TValue> void SetValue(const TKey &Key, const TValue &rValue);
-		template <typename TValue> bool GetValue(const TKey &Key, TValue &rValue)			const;
-		bool							GetValueAsString(const TKey &Key, CString &rValue)	const;
+		template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
+		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue)						const;
+		template <typename TValue> bool GetFlags(KeyCRef Key, const char **pTbl, TValue &rValue)	const;
+		bool							GetValueAsString(KeyCRef Key, CString &rValue)				const;
 
 		void operator = (const TPropertyContainer &);
 
@@ -225,7 +226,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::SetVariant(const TKey &Key, CVariant *pVariant)
+	void TPropertyContainer<TKey>::SetVariant(KeyCRef Key, CVariant *pVariant)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
@@ -243,7 +244,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::SetContainer(const TKey &Key, TPropertyContainer *pContainer)
+	void TPropertyContainer<TKey>::SetContainer(KeyCRef Key, TPropertyContainer *pContainer)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
@@ -261,7 +262,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::RemoveVariant(const TKey &Key)
+	void TPropertyContainer<TKey>::RemoveVariant(KeyCRef Key)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
@@ -274,7 +275,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::RemoveContainer(const TKey &Key)
+	void TPropertyContainer<TKey>::RemoveContainer(KeyCRef Key)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
@@ -297,7 +298,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool NFramework::TPropertyContainer<TKey>::IsVariantKeyUsed(const TKey &Key) const
+	bool NFramework::TPropertyContainer<TKey>::IsVariantKeyUsed(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		return It.IsValid();
@@ -308,7 +309,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool NFramework::TPropertyContainer<TKey>::IsContainerKeyUsed(const TKey &Key) const
+	bool NFramework::TPropertyContainer<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
 		return It.IsValid();
@@ -319,7 +320,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	CVariant& TPropertyContainer<TKey>::GetVariant(const TKey &Key)
+	CVariant& TPropertyContainer<TKey>::GetVariant(KeyCRef Key)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -335,7 +336,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	const CVariant& TPropertyContainer<TKey>::GetVariant(const TKey &Key) const
+	const CVariant& TPropertyContainer<TKey>::GetVariant(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -351,7 +352,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(const TKey &Key)
+	TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(KeyCRef Key)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 		if (It.IsValid())
@@ -367,7 +368,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	const TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(const TKey &Key) const
+	const TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
 		if (It.IsValid())
@@ -413,7 +414,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	void TPropertyContainer<TKey>::SetValue(const TKey &Key, const TValue &rValue)
+	void TPropertyContainer<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
 	{
 		CVariant *pVariant = new CVariant;
 		pVariant->SetValue(rValue);
@@ -426,7 +427,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	bool TPropertyContainer<TKey>::GetValue(const TKey &Key, TValue &rValue) const
+	bool TPropertyContainer<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -435,11 +436,62 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		GetFlags
+	// Description: None
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TKey>
+	template <typename TValue>
+	bool TPropertyContainer<TKey>::GetFlags(KeyCRef Key, const char **pTbl, TValue &rValue) const
+	{
+		CString Str;
+		CString FlagStr;
+
+		if (!GetValue(Key, Str))
+			return false;
+
+		for (int iChar = 0; iChar < Str.GetLength();)
+		{
+			// Get flag sign
+			char Sign = Str[iChar++];
+			if (Sign != '-' && Sign != '+')
+				return false;
+
+			// Get flag string
+			FlagStr.Clear();
+			while (Str[iChar] != '-' && Str[iChar] != '+')
+				FlagStr += Str[iChar++];
+
+			// Find flag string in lookup table
+			bool bFlagFound = false;
+			for (int iTbl = 0; pTbl[iTbl] != 0x0; iTbl++)
+			{
+				if (FlagStr == pTbl[iTbl])
+				{
+					if (Sign == '+')
+						rValue |= 1 << iTbl;
+					else
+						rValue &= ~(1 << iTbl);
+
+					bFlagFound = true;
+					break;
+				}
+			}
+
+			if (!bFlagFound)
+			{
+				F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag", FlagStr.GetPointer());
+			}
+		}
+
+		return true;
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetValueAsString
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool TPropertyContainer<TKey>::GetValueAsString(const TKey &Key, CString &rValue) const
+	bool TPropertyContainer<TKey>::GetValueAsString(KeyCRef Key, CString &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -473,7 +525,7 @@ namespace NFramework
 
 			while (It.IsValid())
 			{
-				const TKey &Key = It.GetKey();
+				KeyCRef Key = It.GetKey();
 
 				if (IsContainerKeyUsed(Key))
 					GetContainer(Key).Join(**It);

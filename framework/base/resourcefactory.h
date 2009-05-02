@@ -218,14 +218,14 @@ namespace NFramework
 	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
 }
 
-#define F_RESOURCE_LOADER_DECLARE(ResourceClass, Format)						\
+#define F_RESOURCELOADER_DECLARE(ResourceClass, Format)							\
 	public:																		\
 		typedef ResourceClass CResourceClass;									\
 		static const char* GetResourceFormat() { return Format; }				\
 		static TSharedPtr<ResourceClass> CreateResource(CInputStream &);		\
 	private:
 
-#define F_RESOURCE_LOADER_DEFINE(Loader)										\
+#define F_RESOURCELOADER_DEFINE(Loader)											\
 	struct SResourceLoader_##Loader {											\
 		SResourceLoader_##Loader() {											\
 			CResourceFactory::RegisterLoader<Loader>();							\
