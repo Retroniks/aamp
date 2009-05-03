@@ -140,7 +140,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		Button->SetType(CButton::TYPE_TOGGLE);
 		Button->SetText(Title);
 		Button->SetSize(ivec2(0, m_FoldedHeight));
-		Button->SetProcentualSize(ivec2(100, -1));
+		Button->SetPercentualSize(ivec2(100, -1));
 		Button->OnClickSignal.Connect(pClickFunctor);
 
 		m_Buttons.PushBack(Button);

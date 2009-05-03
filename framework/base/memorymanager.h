@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_BASE_INCLUDE
-#error "Included via base.h"
+#error "Included from base.h only"
 #endif
 
 namespace NFramework

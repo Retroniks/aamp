@@ -17,7 +17,7 @@
 using namespace NFramework;
 using namespace NGraphicsKit;
 
-static CDisplayContext	g_Context;
+static CDisplayContext g_Context;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize

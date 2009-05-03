@@ -29,6 +29,7 @@ namespace NFramework
 		class CGuiSystem
 		{
 			friend class CElement;
+			typedef CGuiSystem CThisClass;
 
 		public:
 			enum EFlag
@@ -75,6 +76,7 @@ namespace NFramework
 			void						HandleMouseDown(const CElementSPtr &, int Button);
 			void						HandleMouseUp(const CElementSPtr &, int Button);
 			void						HandleMouseWheel(const CElementSPtr &, int Value);
+			void						OnResize(NGraphicsKit::CDisplayContext &);
 
 		private:
 			int							m_Flags;
