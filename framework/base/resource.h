@@ -17,7 +17,10 @@
 
 namespace NFramework
 {
-	// Resource
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CResource
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CResource : public CRuntimeClass
 	{
 		F_RTC_DECLARE(CResource, CRuntimeClass);
@@ -42,10 +45,12 @@ namespace NFramework
 #endif
 	};
 
+	// Types
 	typedef TWeakPtr<CResource> CResourceWPtr;
 	typedef TSharedPtr<CResource> CResourceSPtr;
 }
 
+// Macros
 #define F_RESOURCE_DECLARE(Class, Path)							\
 	public:														\
 		static const char* GetResourcePath() { return Path; }	\

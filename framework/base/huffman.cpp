@@ -398,10 +398,10 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	EncodeHuffmanString
+// Function:	HuffmanEncode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::EncodeHuffmanString(const CString &String)
+CString NFramework::HuffmanEncode(const CString &String)
 {
 	CHuffmanEncoder Encoder;
 
@@ -409,10 +409,10 @@ CString NFramework::EncodeHuffmanString(const CString &String)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DecodeHuffmanString
+// Function:	HuffmanDecode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::DecodeHuffmanString(const CString &String)
+CString NFramework::HuffmanDecode(const CString &String)
 {
 	CHuffmanDecoder Decoder;
 

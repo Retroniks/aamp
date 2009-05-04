@@ -138,7 +138,7 @@ namespace NFramework
 		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
-			static int32 Hash = Hash32(#Class);									\
+			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
 	protected:																		\
@@ -156,7 +156,7 @@ namespace NFramework
 		const char* GetClassName() const { return #Class; }							\
 		static int32 GetClassHash()													\
 		{																			\
-			static int32 Hash = Hash32(#Class);									\
+			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
 	protected:																		\

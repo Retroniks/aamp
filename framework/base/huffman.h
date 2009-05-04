@@ -12,8 +12,8 @@
 namespace NFramework
 {
 
-	CString EncodeHuffmanString(const CString &);
-	CString DecodeHuffmanString(const CString &);
+	CString HuffmanEncode(const CString &);
+	CString HuffmanDecode(const CString &);
 
 }
 

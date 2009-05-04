@@ -17,7 +17,10 @@ namespace NFramework
 {
 	class CString;
 
-	// File Input Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFileReader
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CFileReader : public CInputStream
 	{
 	public:
@@ -51,7 +54,10 @@ namespace NFramework
 #endif
 	};
 
-	// Buffered File Input Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CBufferedFileReader
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CBufferedFileReader : public CBufferedInputStream
 	{
 	public:
@@ -67,7 +73,10 @@ namespace NFramework
 		CFileReader 	m_File;
 	};
 
-	// File Output Stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFileWriter
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CFileWriter : public COutputStream
 	{
 	public:

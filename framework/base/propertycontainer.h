@@ -18,7 +18,10 @@
 
 namespace NFramework
 {
-	// Integer wrapper class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CHashKey
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CHashKey
 	{
 	public:
@@ -37,7 +40,10 @@ namespace NFramework
 		int32 m_Key;
 	};
 
-	// Key and value
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVariant
+	// Description: Variant value container
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariant
 	{
 	public:
@@ -114,7 +120,10 @@ namespace NFramework
 		};
 	};
 
-	// Contains variants and child containers
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TPropertyContainer
+	// Description: Container with keys and values
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	class TPropertyContainer
 	{
@@ -167,20 +176,14 @@ namespace NFramework
 		TMap<TKey, TPropertyContainer*> m_Containers;
 	};
 
-	//
 	// Type definitions
-	//
 	typedef TPropertyContainer<CHashKey>	CPropertyContainer;
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
 
-	//
 	// Function declarations
-	//
 	void ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut);
 
-	//
 	// Function definitions
-	//
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	TPropertyContainer
 	// Description: N/A

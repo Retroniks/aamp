@@ -99,13 +99,13 @@ namespace NFramework
 		CString			operator + (const CString &)										const;
 		friend CString	operator + (const char *pString1, const CString &String2)					{ return CString(pString1) + String2; }
 
-		F_FORCEINLINE char&		GetFirst()														{ return m_Array.GetFirst(); }
-		F_FORCEINLINE char&		GetLast()														{ return m_Array[GetLength()-1]; }
+		F_FORCEINLINE char&			GetFirst()														{ return m_Array.GetFirst(); }
+		F_FORCEINLINE char&			GetLast()														{ return m_Array[GetLength()-1]; }
 		F_FORCEINLINE const char&	GetFirst()												const	{ return m_Array.GetFirst(); }
 		F_FORCEINLINE const char&	GetLast()												const	{ return m_Array[GetLength()-1]; }
 		F_FORCEINLINE int			GetLength()												const	{ return m_Array.GetSize()-1; }
 		F_FORCEINLINE const char*	GetPointer()											const	{ return m_Array.GetPointer(); }
-		F_FORCEINLINE char*		GetPointer()													{ return m_Array.GetPointer(); }
+		F_FORCEINLINE char*			GetPointer()													{ return m_Array.GetPointer(); }
 
 	protected:
 		TPodArray<char>	m_Array;
