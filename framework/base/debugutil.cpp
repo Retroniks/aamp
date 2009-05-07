@@ -14,7 +14,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line)
 {
-	F_TRACE("%s(%d) : Assert '%s' in function '%s'\n", pFile, Line, pStatement, pFunc);
+	F_TRACE("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
 
 #endif
