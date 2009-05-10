@@ -26,10 +26,10 @@ namespace NFramework
 		SShaderDesc() : m_bLink(true), m_pShader(0x0) { }
 		SShaderDesc(const CString &Filename, bool bLink = true) : m_Filename(Filename), m_bLink(bLink), m_pShader(0x0) { }
 
-		void						AddDefine(const CString &s, int Value);
-		void						AddDefine(const CString &s, fp32 Value);
-		void						AddDefine(const CString &s, const char *pValue = 0x0);
-		void						AddDependency(const CString &s) { m_Dependencies.PushBack(s); }
+		SShaderDesc&				AddDefine(const CString &s, int Value);
+		SShaderDesc&				AddDefine(const CString &s, fp32 Value);
+		SShaderDesc&				AddDefine(const CString &s, const char *pValue = 0x0);
+		SShaderDesc&				AddDependency(const CString &s) { m_Dependencies.PushBack(s); return *this; }
 
 		bool						operator == (const SShaderDesc &);
 
@@ -55,11 +55,11 @@ namespace NFramework
 		};
 
 	public:
-		static void 				Initialize(const CString &RootDirectory);
-		static void 				Finalize();
+		static void 				Clear();
 		static void 				RecompileAll();
 
 		static void					AddGlobalDefine(const CString &);
+		static void					AddSearchDirectory(const CString &);
 		static CShader*				Create(const SShaderDesc &);
 
 	private:
@@ -73,9 +73,9 @@ namespace NFramework
 		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, ESection = SECTION_SHARED);
 
 	private:
-		static CString				m_RootDirectory;
-		static TArray<CString>		m_GlobalDefines;
 		static TArray<SShaderDesc*>	m_ShaderDescs;
+		static TArray<CString>		m_GlobalDefines;
+		static TArray<CString>		m_SearchDirectories;
 	};
 }
 

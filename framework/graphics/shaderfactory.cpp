@@ -17,37 +17,41 @@
 
 using namespace NFramework;
 
-CString					CShaderFactory::m_RootDirectory;
-TArray<CString>			CShaderFactory::m_GlobalDefines;
 TArray<SShaderDesc*>	CShaderFactory::m_ShaderDescs;
+TArray<CString>			CShaderFactory::m_GlobalDefines;
+TArray<CString>			CShaderFactory::m_SearchDirectories;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
+SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
 {
 	char Str[32];
 	StringSetInt(Str, 32, Value);
 	AddDefine(s, Str);
+
+	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
+SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
 {
 	char Str[32];
 	StringSetFloat(Str, 32, Value);
 	AddDefine(s, Str);
+
+	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*= 0x0*/)
+SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*= 0x0*/)
 {
 	m_Defines.PushBack(s);
 
@@ -56,6 +60,8 @@ void NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*=
 		m_Defines.GetLast() += " ";	
 		m_Defines.GetLast() += pValue;	
 	}
+
+	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,19 +85,10 @@ bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 //////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Initialize
+// Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CShaderFactory::Initialize(const CString &RootDirectory)
-{
-	m_RootDirectory = RootDirectory;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Finalize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CShaderFactory::Finalize()
+void NFramework::CShaderFactory::Clear()
 {
 	for (int i = 0; i < m_ShaderDescs.GetSize(); i++)
 	{
@@ -100,6 +97,8 @@ void NFramework::CShaderFactory::Finalize()
 	}
 
 	m_ShaderDescs.ClearAndDeallocate();
+	m_GlobalDefines.ClearAndDeallocate();
+	m_SearchDirectories.ClearAndDeallocate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -222,18 +221,26 @@ void NFramework::CShaderFactory::AddGlobalDefine(const CString &Define)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArray<int> &VertexShaderDeps, const TPodArray<int> &FragmentShaderDeps)
 {
-	CString Filename = m_RootDirectory + pDesc->m_Filename;
-	CFileReader File(Filename.GetPointer());
+	CFileReader File;
+	CString CompleteFilename;
+
+	for (int i = m_SearchDirectories.GetSize(); i--;)
+	{
+		CompleteFilename = m_SearchDirectories[i] + pDesc->m_Filename;
+
+		if (File.Open(CompleteFilename.GetPointer()))
+			break;
+	}
 
 	if (!File.IsReady())
 	{
-		F_TRACE("CShaderFactory: '%s' not found\n", Filename.GetPointer());
+		F_TRACE("CShaderFactory: '%s' not found\n", pDesc->m_Filename.GetPointer());
 		return false;
 	}
 
 	CString VertexShaderData;
 	CString FragmentShaderData;
-	CFilePath Path = Filename;
+	CFilePath Path = CompleteFilename;
 	Path.StripFilename();
 
 	ReadFile(File, Path, VertexShaderData, FragmentShaderData);
@@ -363,6 +370,15 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	NGraphicsKit::CheckError();
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		AddSearchDirectory
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CShaderFactory::AddSearchDirectory(const CString &Path)
+{
+	m_SearchDirectories.PushBack(Path);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
