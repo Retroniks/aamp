@@ -178,6 +178,7 @@ namespace NFramework
 
 #define F_RTC_REGISTER(Class)														\
 	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
+	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
 	struct SRTC_Register_##Class													\
 	{																				\
 		SRTC_Register_##Class()														\

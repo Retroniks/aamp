@@ -231,6 +231,6 @@ namespace NFramework
 			CResourceFactory::RegisterLoader<Loader>();							\
 		}																		\
 	} g_ResourceLoader_##Loader;												\
-	void RTC_Reference_##Loader() { Loader *pTouched = 0x0; }
+	void RTC_Reference_##Loader() { Loader *pInstance = 0x0; }
 
 #endif
