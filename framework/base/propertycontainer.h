@@ -293,6 +293,7 @@ namespace NFramework
 	template <typename TKey>
 	void TPropertyContainer<TKey>::RemoveAllContainers()
 	{
+		m_Containers.DeleteClear();
 		m_Containers.ClearAndDeallocate();
 	}
 
