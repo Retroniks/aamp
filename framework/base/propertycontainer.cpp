@@ -204,7 +204,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 {
 	Clear();
 
-	MemCopy(m_Mat4Value, Value.GetPointer(), sizeof (m_Mat4Value));
+	MemCopy(m_Mat4Value, Value.GetPtr(), sizeof (m_Mat4Value));
 	m_Type = T_MAT4;
 }
 
@@ -232,7 +232,7 @@ void NFramework::CVariant::SetValue(const char *pValue)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CVariant::SetValue(const CString &Value)
 {
-	SetValue(Value.GetPointer());
+	SetValue(Value.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -244,7 +244,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 	Clear();
 
 	bool bSuccess = true;
-	const char *pStr = String.GetPointer();
+	const char *pStr = String.GetPtr();
 
 	switch (Type)
 	{

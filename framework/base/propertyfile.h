@@ -98,7 +98,7 @@ namespace NFramework
 			if (!(ExpectedTokens & Token))
 			{
 				CString Error;
-				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPointer(), ExpectedTokens, Token);
+				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPtr(), ExpectedTokens, Token);
 				ReportError(Error);
 				return false;
 			}
@@ -126,7 +126,7 @@ namespace NFramework
 					if (LastType == CVariant::T_UNASSIGNED)
 					{
 						CString Error;
-						Error.Format("unknown type '%s' used", TokenString.GetPointer());
+						Error.Format("unknown type '%s' used", TokenString.GetPtr());
 						ReportError(Error);
 						return false;
 					}
@@ -145,7 +145,7 @@ namespace NFramework
 						if (!pVariant->SetValue(LastType, TokenString))
 						{
 							CString Error;
-							Error.Format("property value '%s' is not nice", TokenString.GetPointer());
+							Error.Format("property value '%s' is not nice", TokenString.GetPtr());
 							ReportError(Error);
 						}
 					}
@@ -184,7 +184,7 @@ namespace NFramework
 					if (ContainerStack.GetSize() <= 1)
 					{
 						CString Error;
-						Error.Format("too many '}'?", TokenString.GetPointer());
+						Error.Format("too many '}'?", TokenString.GetPtr());
 						ReportError(Error);
 						return false;
 					}

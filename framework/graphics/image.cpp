@@ -96,9 +96,9 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 		int Size = Stream.GetSize() - Stream.GetPosition();
 		TFixedArray<uint8> Data(Size);
 
-		Stream.Read(Data.GetPointer(), Size);
+		Stream.Read(Data.GetPtr(), Size);
 
-		uint8 *pImageData = stbi_load_from_memory(Data.GetPointer(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
+		uint8 *pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
 
 		if (pImageData)
 		{

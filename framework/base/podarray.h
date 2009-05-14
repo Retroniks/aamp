@@ -84,8 +84,8 @@ namespace NFramework
 		F_FORCEINLINE T&		GetLast();
 		F_FORCEINLINE const T&	GetFirst()				const;
 		F_FORCEINLINE const T&	GetLast()				const;
-		F_FORCEINLINE const T*	GetPointer()			const	{ return m_pData; }
-		F_FORCEINLINE T*		GetPointer()					{ return m_pData; }
+		F_FORCEINLINE const T*	GetPtr()			const	{ return m_pData; }
+		F_FORCEINLINE T*		GetPtr()					{ return m_pData; }
 		F_FORCEINLINE int		GetSize()				const	{ return m_Size; }
 		F_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
 		F_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
@@ -205,7 +205,7 @@ namespace NFramework
 	template <typename T>
 	void TPodArray<T>::Concat(const TPodArray<T> &v)
 	{
-		Concat(v.GetPointer(), v.GetSize());
+		Concat(v.GetPtr(), v.GetSize());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -116,7 +116,7 @@ namespace NFramework
 			}
 			else
 			{
-				F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPointer());
+				F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPtr());
 				Resource = CResourceClass::GetDummyResource();
 			}
 		}

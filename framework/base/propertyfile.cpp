@@ -38,9 +38,9 @@ void CPropertyFile::ReportError(const CString &Msg)
 {
 	CString ErrorString;
 	
-	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPointer(), m_CurrentLine + 1, Msg.GetPointer());
+	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPtr(), m_CurrentLine + 1, Msg.GetPtr());
 
-	F_TRACE(ErrorString.GetPointer());
+	F_TRACE(ErrorString.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

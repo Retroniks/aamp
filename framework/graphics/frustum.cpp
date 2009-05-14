@@ -25,7 +25,7 @@ CFrustum::CFrustum()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrustum::Extract(const mat4 &MVP, bool bFar, bool bNear)
 {
-	const fp32 *mvp = MVP.GetPointer();
+	const fp32 *mvp = MVP.GetPtr();
 
 	ClearPlanes();
 

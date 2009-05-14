@@ -104,8 +104,8 @@ namespace NFramework
 		F_FORCEINLINE const char&	GetFirst()												const	{ return m_Array.GetFirst(); }
 		F_FORCEINLINE const char&	GetLast()												const	{ return m_Array[GetLength()-1]; }
 		F_FORCEINLINE int			GetLength()												const	{ return m_Array.GetSize()-1; }
-		F_FORCEINLINE const char*	GetPointer()											const	{ return m_Array.GetPointer(); }
-		F_FORCEINLINE char*			GetPointer()													{ return m_Array.GetPointer(); }
+		F_FORCEINLINE const char*	GetPtr()											const	{ return m_Array.GetPtr(); }
+		F_FORCEINLINE char*			GetPtr()													{ return m_Array.GetPtr(); }
 
 	protected:
 		TPodArray<char>	m_Array;

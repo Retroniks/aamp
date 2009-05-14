@@ -76,7 +76,7 @@ void NFramework::CFilePath::StripPath()
 	int i = m_Path.FindReverse('/');
 
 	if (i != -1)
-		m_Path = CString(m_Path.GetPointer() + i + 1);
+		m_Path = CString(m_Path.GetPtr() + i + 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -193,7 +193,7 @@ CString NFramework::CFilePath::GetExtension() const
 	if (i == -1)
 		return "";
 
-	return CString(m_Path.GetPointer() + i);
+	return CString(m_Path.GetPtr() + i);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

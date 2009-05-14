@@ -22,7 +22,7 @@ CStaticString::CStaticString(const char *pString)
 
 CStaticString::CStaticString(const CStaticString &String)
 {
-	m_pString = String.GetPointer();
+	m_pString = String.GetPtr();
 	F_ASSERT(m_pString != 0x0);
 }
 
@@ -34,7 +34,7 @@ void CStaticString::operator = (const char *pString)
 
 void CStaticString::operator = (const CStaticString &String)
 {
-	m_pString = String.GetPointer();
+	m_pString = String.GetPtr();
 	F_ASSERT(m_pString != 0x0);
 }
 

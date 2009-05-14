@@ -23,7 +23,7 @@ namespace NFramework
 		bool IsNullPtr()		const	{ return m_pPtr == 0x0; }
 		bool IsValidPtr()		const	{ return m_pPtr != 0x0; }
 
-		T* Get()		 				{ return m_pPtr; }
+		T* GetPtr()		 				{ return m_pPtr; }
 		T& operator * ()				{ return *m_pPtr; }
 		T* operator -> ()				{ return m_pPtr; }
 		const T* Get()		 	const 	{ return m_pPtr; }

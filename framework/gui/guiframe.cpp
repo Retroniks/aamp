@@ -37,7 +37,7 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
-	return Look.Get();
+	return Look.GetPtr();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,7 +73,7 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
-	return Look.Get();
+	return Look.GetPtr();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -268,7 +268,7 @@ void CFrame::OnClickTabButton(CButtonEvent Event)
 
 		for (int i = 0 ; i < m_Buttons.GetSize(); i++)
 		{
-			if (m_Buttons[i].Get() == Event.GetSource().Get())
+			if (m_Buttons[i].GetPtr() == Event.GetSource().GetPtr())
 			{
 				Index = i;
 				break;

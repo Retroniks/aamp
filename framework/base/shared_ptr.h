@@ -165,7 +165,7 @@ namespace NFramework
 				return TSharedPtr<T2>();
 		}
 
-		T* 			Get()									const 	{ return m_pPtr; }
+		T* 			GetPtr()								const 	{ return m_pPtr; }
 		bool		IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
 		bool		IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
 		T&			operator * ()							const	{ return *m_pPtr; }

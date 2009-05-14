@@ -39,7 +39,7 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 	}
 
-	return Look.Get();
+	return Look.GetPtr();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,7 +81,7 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 	}
 
-	return Look.Get();
+	return Look.GetPtr();
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -111,7 +111,7 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 		Look->m_ButtonDownImage = CSkin::CImage(ActiveRect, BorderSize);
 	}
 
-	return Look.Get();
+	return Look.GetPtr();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

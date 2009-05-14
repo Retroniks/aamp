@@ -104,12 +104,12 @@ namespace NFramework
 			return true;
 		}
 
-		T* GetPointer()
+		T* GetPtr()
 		{
 			return m_pData;
 		}
 
-		const T* GetPointer() const
+		const T* GetPtr() const
 		{
 			return m_pData;
 		}

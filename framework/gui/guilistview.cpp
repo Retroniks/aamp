@@ -123,9 +123,9 @@ void CListViewItem::OnLostFocus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListView* NFramework::NGui::CListViewItem::GetListView()
 {
-	CElement *pLayer = m_Parent.Lock().Get();
+	CElement *pLayer = m_Parent.Lock().GetPtr();
 	F_ASSERT(pLayer != 0x0);
-	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
+	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().GetPtr());
 	F_ASSERT(pListView!= 0x0);
 
 	return pListView;
@@ -137,9 +137,9 @@ CListView* NFramework::NGui::CListViewItem::GetListView()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const CListView* NFramework::NGui::CListViewItem::GetListView() const
 {
-	CElement *pLayer = m_Parent.Lock().Get();
+	CElement *pLayer = m_Parent.Lock().GetPtr();
 	F_ASSERT(pLayer != 0x0);
-	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().Get());
+	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().GetPtr());
 	F_ASSERT(pListView!= 0x0);
 
 	return pListView;
@@ -151,7 +151,7 @@ const CListView* NFramework::NGui::CListViewItem::GetListView() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::IsSelected() const
 {
-	return HasFocus() || GetListView()->GetSelectedItem().Lock().Get() == this;
+	return HasFocus() || GetListView()->GetSelectedItem().Lock().GetPtr() == this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

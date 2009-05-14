@@ -63,7 +63,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 	CString Path = Directory.GetString() + "*.*";
 
 	WIN32_FIND_DATA File;
-	HANDLE Handle = FindFirstFileA(Path.GetPointer(), &File);
+	HANDLE Handle = FindFirstFileA(Path.GetPtr(), &File);
 
 	if (Handle != INVALID_HANDLE_VALUE)
 	{
@@ -107,7 +107,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
-	return CopyFileA(SourceFile.GetPointer(), DestFile.GetPointer(), false) != 0;
+	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -116,7 +116,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 {
-	return CreateDirectoryA(Directory.GetPointer(), 0x0) != 0;
+	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,7 +125,7 @@ bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
 {
-	SetCurrentDirectoryA(Path.GetPointer());
+	SetCurrentDirectoryA(Path.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

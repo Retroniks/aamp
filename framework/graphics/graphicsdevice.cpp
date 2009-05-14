@@ -132,8 +132,6 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 
 	glColor4ub(255, 255, 255, 255);
 	glLoadIdentity();
-	glActiveTexture(GL_TEXTURE0);
-	glClientActiveTexture(GL_TEXTURE0);
 	glEnableClientState(GL_VERTEX_ARRAY);
 
 	glViewport(0, 0, Width, Height);
@@ -174,19 +172,10 @@ void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 {
 	Image.Create(CImage::FORMAT_RGB8, m_Width, m_Height);
 
-	glReadPixels(0, 0, m_Width, m_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.GetPointer());
+	glReadPixels(0, 0, m_Width, m_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.GetPtr());
 }
 
 ///////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Finish
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::Finish()
-{
-	glFinish();
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Flush
@@ -460,16 +449,12 @@ void NGraphicsKit::SetStencilOpFront(EStencilOp Fail, EStencilOp ZFail, EStencil
 void NGraphicsKit::SetStencilFunc(EStencilFunc Func, int Ref, int Mask)			{ glStencilFunc(Func, Ref, Mask); }
 void NGraphicsKit::SetStencilFunc(EStencilFunc FrontFunc, EStencilFunc BackFunc, int Ref, int Mask) { glStencilFuncSeparate(FrontFunc, BackFunc, Ref, Mask); }
 
-void NGraphicsKit::SetTextureUnit(int i)								{ glActiveTextureARB(GL_TEXTURE0 + i); }
-
 void NGraphicsKit::PushStates()											{ glPushAttrib(GL_ALL_ATTRIB_BITS); }
 void NGraphicsKit::PopStates()											{ glPopAttrib(); }
 
 void NGraphicsKit::EnableBlend(EBlendFunc s, EBlendFunc d)				{ glEnable(GL_BLEND); glBlendFunc(s, d); }
 void NGraphicsKit::DisableBlend()										{ glDisable(GL_BLEND); }
 
-void NGraphicsKit::SetPointSize(fp32 Size)								{ glPointSize(Size); }
-void NGraphicsKit::SetLineWidth(fp32 Size)								{ glLineWidth(Size); }
 void NGraphicsKit::SetPolygonMode(EPolygonMode Mode)					{ glPolygonMode(GL_FRONT_AND_BACK, Mode); }
 
 void NGraphicsKit::EnablePolygonOffset(float Factor, float Unit)		{ glPolygonOffset(Factor, Unit); glEnable(GL_POLYGON_OFFSET_FILL); }
@@ -477,10 +462,6 @@ void NGraphicsKit::DisablePolygonOffset()								{ glDisable(GL_POLYGON_OFFSET_F
 
 void NGraphicsKit::EnableScissorTest(int x0, int y0, int x1, int y1)	{ glEnable(GL_SCISSOR_TEST); glScissor(x0, GetDisplayContext().GetHeight()-y1, x1-x0, y1-y0); }
 void NGraphicsKit::DisableScissorTest()									{ glDisable(GL_SCISSOR_TEST); }
-
-void NGraphicsKit::BeginSelection(uint BufferSize, uint *pBuffer)		{ glSelectBuffer(BufferSize, pBuffer); glRenderMode(GL_SELECT); glPushName(0); }
-int  NGraphicsKit::EndSelection()										{ glPopName(); return glRenderMode(GL_RENDER); }
-void NGraphicsKit::LoadName(int n)										{ glLoadName(n); }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShader
@@ -601,7 +582,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
 	//Assert(Location != -1);
-	glUniformMatrix4fvARB(Location, Count, false, Value.GetPointer());
+	glUniformMatrix4fvARB(Location, Count, false, Value.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -749,7 +730,7 @@ void NFramework::NGraphicsKit::SetCullFace(ECullFace Cull)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 {
-	glLoadMatrixf(m.GetPointer());
+	glLoadMatrixf(m.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -758,7 +739,7 @@ void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 {
-	glMultMatrixf(m.GetPointer());
+	glMultMatrixf(m.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -768,6 +749,6 @@ void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 {
 	glMatrixMode(GL_PROJECTION);
-	glLoadMatrixf(m.GetPointer());
+	glLoadMatrixf(m.GetPtr());
 	glMatrixMode(GL_MODELVIEW);
 }

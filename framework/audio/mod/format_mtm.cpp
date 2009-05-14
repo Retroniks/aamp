@@ -225,7 +225,7 @@ bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Comment.SetLength(h.CommentSize);
-		rStream.Read(pModuleInfo->m_Comment.GetPointer(), h.CommentSize);
+		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.CommentSize);
 	}
 	else
 		rStream.Seek(CInputStream::S_CURRENT, h.CommentSize);

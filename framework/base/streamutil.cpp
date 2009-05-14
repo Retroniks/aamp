@@ -51,7 +51,7 @@ void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString
 	int Size = rStream.GetSize() - rStream.GetPosition();
 
 	rString.SetLength(Size);
-	rStream.Read(rString.GetPointer(), Size);
+	rStream.Read(rString.GetPtr(), Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,7 +86,7 @@ void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pS
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString &String)
 {
-	rStream.Write(String.GetPointer(), String.GetLength());
+	rStream.Write(String.GetPtr(), String.GetLength());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

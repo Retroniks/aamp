@@ -715,7 +715,7 @@ int32 NFramework::Hash32(const char *pString)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::Hash32(const NFramework::CString &String)
 {
-	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);
+	return (int32)hashlittle(String.GetPtr(), String.GetLength(), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -724,5 +724,5 @@ int32 NFramework::Hash32(const NFramework::CString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::Hash32(const class CStaticString &String)
 {
-	return (int32)hashlittle(String.GetPointer(), String.GetLength(), 0);
+	return (int32)hashlittle(String.GetPtr(), String.GetLength(), 0);
 }

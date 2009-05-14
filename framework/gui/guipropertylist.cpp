@@ -340,7 +340,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 				if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
 				{
-					F_TRACE("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPointer(), Type.GetPointer(), Value.GetPointer());
+					F_TRACE("CPropertyList: An error occured when creating variant '%s' with type '%s' and value '%s'\n", It.GetKey().GetPtr(), Type.GetPtr(), Value.GetPtr());
 				}
 
 				// Create list item

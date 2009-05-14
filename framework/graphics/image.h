@@ -91,8 +91,8 @@ namespace NFramework
 		int				GetBytesPerPixel()	const	{ return m_BytesPerPixel; }
 		int				GetDataSize()		const	{ return m_Width * m_Height * m_BytesPerPixel; }
 		EFormat			GetFormat()			const	{ return m_Format; }
-		const uint8*	GetPointer()		const	{ return m_pData; }
-		uint8*			GetPointer()				{ return m_pData; }
+		const uint8*	GetPtr()		const	{ return m_pData; }
+		uint8*			GetPtr()				{ return m_pData; }
 
 	private:
 		EFormat			m_Format : 8;

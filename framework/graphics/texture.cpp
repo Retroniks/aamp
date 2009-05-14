@@ -221,7 +221,7 @@ bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 	m_Width = Image.GetWidth();
 	m_Height = Image.GetHeight();
 
-	if (!SendImage2D(m_Target, Image.GetPointer(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
+	if (!SendImage2D(m_Target, Image.GetPtr(), m_Width, m_Height, ChooseInternalFormat(Image), GenMipmaps))
 	{
 		Destroy();
 		return false;
@@ -241,7 +241,7 @@ bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture::Create(const CString &Filename, bool GenMipmaps)
 {
-	CFileReader File(Filename.GetPointer());
+	CFileReader File(Filename.GetPtr());
 
 	return Create(File, GenMipmaps);
 }
@@ -360,7 +360,7 @@ void CTexture::SetWrap(int Wrap)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
 {
-	return SendImage2D(Target, Image.GetPointer(), Image.GetWidth(), Image.GetHeight(), ChooseInternalFormat(Image), GenMipmaps);
+	return SendImage2D(Target, Image.GetPtr(), Image.GetWidth(), Image.GetHeight(), ChooseInternalFormat(Image), GenMipmaps);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

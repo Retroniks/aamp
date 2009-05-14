@@ -240,7 +240,7 @@ bool CElement::IsTopElement() const
 	if (m_Parent.IsValidPtr())
 	{
 		CElementSPtr Parent = m_Parent.Lock();
-		return Parent->m_Elements.GetLast().Get() == this && Parent->IsTopElement();
+		return Parent->m_Elements.GetLast().GetPtr() == this && Parent->IsTopElement();
 	}
 
 	return true;

@@ -59,7 +59,7 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const char *pClassNam
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const CString &ClassName)
 {
-	return CreateRaw(GetClassHash(ClassName.GetPointer()));
+	return CreateRaw(GetClassHash(ClassName.GetPtr()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,7 +95,7 @@ CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const char *pClassNam
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
 {
-	return Create(GetClassHash(ClassName.GetPointer()));
+	return Create(GetClassHash(ClassName.GetPtr()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

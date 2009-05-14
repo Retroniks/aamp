@@ -41,7 +41,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 
 			while (ContainerIt.IsValid())
 			{
-				CreateElements(Element.Get(), **ContainerIt);
+				CreateElements(Element.GetPtr(), **ContainerIt);
 				++ContainerIt;
 			}
 		}

@@ -25,7 +25,7 @@ namespace NFramework
 		char		operator [] (int) const;
 					operator bool ()		{ return m_pString != 0x0; }
 
-		const char*	GetPointer()	const	{ return m_pString; }
+		const char*	GetPtr()	const	{ return m_pString; }
 		int			GetLength()		const;
 		int			GetInt()		const;
 		bool		GetBool()		const;

@@ -59,7 +59,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 	else
 		Path = Directory.GetPath();
 
-	pDir = opendir(Path.GetPointer());
+	pDir = opendir(Path.GetPtr());
 
 	if (pDir == 0x0)
 		return false;
@@ -73,7 +73,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 		StatPath += Path;
 		StatPath += pEntry->d_name;
 	
-		stat(StatPath.GetPointer(), &Info);
+		stat(StatPath.GetPtr(), &Info);
 
 		if (S_ISDIR(Info.st_mode))
 		{
@@ -113,7 +113,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 	cmd += " ";
 	cmd += DestFile;
 	
-	system(cmd.GetPointer());
+	system(cmd.GetPtr());
 
 	return true;
 }
@@ -127,7 +127,7 @@ bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 	CString cmd = "mkdir ";
 	cmd += Directory;
 	
-	system(cmd.GetPointer());
+	system(cmd.GetPtr());
 
 	return true;
 }
@@ -141,7 +141,7 @@ bool NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
 	CString cmd = "chdir ";
 	cmd += Directory;
 
-	system(cmd.GetPointer());
+	system(cmd.GetPtr());
 
 	return true;
 }

@@ -39,7 +39,7 @@ CString::CString(const CString &String) : m_Array(String.m_Array)
 // Function:	CString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CString::CString(const CStaticString &String) : m_Array(String.GetPointer(), String.GetLength()+1)
+NFramework::CString::CString(const CStaticString &String) : m_Array(String.GetPtr(), String.GetLength()+1)
 {
 }
 
@@ -66,7 +66,7 @@ void CString::operator = (const CString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::operator == (const char *s) const
 {
-	return StringCompare(GetPointer(), s) == 0;
+	return StringCompare(GetPtr(), s) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,7 +78,7 @@ bool CString::operator == (const CString &s) const
 	if (GetLength() != s.GetLength())
 		return false;
 
-	return StringCompare(GetPointer(), s.GetPointer()) == 0;
+	return StringCompare(GetPtr(), s.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,7 +96,7 @@ bool CString::operator != (const CString &String) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::operator < (const CString &s) const
 {
-	return StringCompare(GetPointer(), s.GetPointer()) < 0;
+	return StringCompare(GetPtr(), s.GetPtr()) < 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -419,7 +419,7 @@ int CString::GetInt() const
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
 
-	return StringGetInt(GetPointer());
+	return StringGetInt(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -431,7 +431,7 @@ fp32 CString::GetFloat() const
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
 
-	return StringGetFloat(GetPointer());
+	return StringGetFloat(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

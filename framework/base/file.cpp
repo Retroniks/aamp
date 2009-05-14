@@ -117,7 +117,7 @@ return true;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CFileReader::Open(const CString &Filename)
 {
-	return Open(Filename.GetPointer());
+	return Open(Filename.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -225,7 +225,7 @@ NFramework::CStaticString NFramework::CFileReader::GetFormat() const
 NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 {
 #ifndef D_CONF_RELEASE
-	return m_Filename.GetPointer();
+	return m_Filename.GetPtr();
 #else
 	return "";
 #endif
@@ -274,7 +274,7 @@ bool NFramework::CBufferedFileReader::Open(const char *pFilename)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CBufferedFileReader::Open(const CString &Filename)
 {
-	return Open(Filename.GetPointer());
+	return Open(Filename.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -347,7 +347,7 @@ bool NFramework::CFileWriter::Open(const char *pFilename)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CFileWriter::Open(const CString &Filename)
 {
-	return Open(Filename.GetPointer());
+	return Open(Filename.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

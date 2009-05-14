@@ -370,7 +370,7 @@ CString CHuffmanDecoder::Decode(const CString &Stream)
 			ByteString[j] = Stream[CurrentByte++];
 
 		CString BitString = ByteStringToBitString(ByteString, BitStringLength);
-		m_Tree.Insert(BitString.GetPointer(), Char);
+		m_Tree.Insert(BitString.GetPtr(), Char);
 	}
 
 	uint32 NumBits = 8 * (Stream.GetLength() - CurrentByte) - JunkBits;

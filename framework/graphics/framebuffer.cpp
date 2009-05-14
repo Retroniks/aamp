@@ -114,7 +114,7 @@ bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap)
 {
-	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
+	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
@@ -175,7 +175,7 @@ bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 {
-	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
+	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
@@ -206,7 +206,7 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 {
-	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == NGraphicsKit::FORMAT_UNDEFINED_DEPTH)
+	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hFrameBuffer);
@@ -385,7 +385,7 @@ void NFramework::CFramebuffer::Reset()
 	m_hDepthBuffer = 0;
 	m_hDepthTexture = 0;
 	m_hStencilBuffer = 0;
-	m_DepthFormat = NGraphicsKit::FORMAT_UNDEFINED_DEPTH;
+	m_DepthFormat = NGraphicsKit::FORMAT_DEPTH_UNDEFINED;
 
 	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
 }

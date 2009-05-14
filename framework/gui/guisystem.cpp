@@ -129,14 +129,14 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 		return false;
 
 	if (pRootElement == 0x0)
-		pRootElement = m_RootElement.Get();
+		pRootElement = m_RootElement.GetPtr();
 
 	TArray<CElementSPtr>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)
 	{
-		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].Get()))
+		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].GetPtr()))
 		{
 			if (rChildElements[i]->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
 				return false;

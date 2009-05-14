@@ -75,7 +75,7 @@ namespace NFramework
 		// Depth formats
 		enum EDepthFormat
 		{
-			FORMAT_UNDEFINED_DEPTH				= 0,
+			FORMAT_DEPTH_UNDEFINED				= 0,
 			FORMAT_DEPTH16						= 0x81A5,						// GL_DEPTH_COMPONENT16
 			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
 			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
@@ -94,13 +94,11 @@ namespace NFramework
 		// Primtivies
 		enum EPrimitive
 		{
-			PRIMITIVE_POINTS						= 0x0000,
 			PRIMITIVE_LINES							= 0x0001,
 			PRIMITIVE_LINELOOP						= 0x0002,
 			PRIMITIVE_LINESTRIP						= 0x0003,
 			PRIMITIVE_TRIANGLES						= 0x0004,
 			PRIMITIVE_TRIANGLESTRIP					= 0x0005,
-			PRIMITIVE_TRIANGLEFAN					= 0x0006,
 			PRIMITIVE_QUADS							= 0x0007,
 			PRIMITIVE_QUADSTRIP						= 0x0008
 		};
@@ -108,7 +106,6 @@ namespace NFramework
 		// Polygon mode
 		enum EPolygonMode
 		{
-			POLYGONMODE_POINT						= 0x1B00,
 			POLYGONMODE_LINE						= 0x1B01,
 			POLYGONMODE_FILL						= 0x1B02
 		};
@@ -193,6 +190,10 @@ namespace NFramework
 			TYPE_FLOAT								= 0x1406
 		};
 
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CDisplayContext
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CDisplayContext
 		{
 		public:
@@ -243,7 +244,6 @@ namespace NFramework
 		bool		IsVendor(EVendor);
 		bool		CheckExtension(const char *pName);
 		void		Clear(int);
-		void		Finish();
 		void		Flush();
 
 		// Framebuffers
@@ -253,15 +253,15 @@ namespace NFramework
 		// Shaders
 		void		SetShader(CShader &Shader);
 		void		SetShader(CShader *pShader);
-		void		SetShaderConstant(int Handle, int Value, int Count = 1);
-		void		SetShaderConstant(int Handle, fp32 Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const vec2 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const vec3 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const vec4 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const ivec2 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const ivec3 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const ivec4 &Value, int Count = 1);
-		void		SetShaderConstant(int Handle, const mat4 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, int Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, fp32 Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const vec2 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const vec3 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const vec4 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const ivec2 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const ivec3 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const ivec4 &Value, int Count = 1);
+		void		SetShaderConstant(int hHandle, const mat4 &Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, int Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, fp32 Value, int Count = 1);
 		void		SetShaderConstant(const char *pName, const vec2 &Value, int Count = 1);
@@ -332,14 +332,10 @@ namespace NFramework
 		void		EnableBlend(EBlendFunc Src, EBlendFunc Dst);
 		void		DisableBlend();
 
-		void		SetTextureUnit(int);
-
 		void		PushStates();
 		void		PopStates();
 
 		// Misc
-		void		SetPointSize(fp32 Size);
-		void		SetLineWidth(fp32 Size);
 		void		SetPolygonMode(EPolygonMode Mode);
 		void		SetViewport(int x, int y, int w, int h);
 		void		RestoreViewport();
@@ -349,11 +345,6 @@ namespace NFramework
 
 		void		EnableScissorTest(int x0, int y0, int x1, int y1);
 		void		DisableScissorTest();
-
-		// Selection
-		void		BeginSelection(uint BufferSize, uint *pBuffer);
-		int			EndSelection();
-		void		LoadName(int);
 
 #define CheckError() CheckErrorImpl(__FILE__, __LINE__)
 

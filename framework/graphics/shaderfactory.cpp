@@ -228,13 +228,13 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	{
 		CompleteFilename = m_SearchDirectories[i] + pDesc->m_Filename;
 
-		if (File.Open(CompleteFilename.GetPointer()))
+		if (File.Open(CompleteFilename.GetPtr()))
 			break;
 	}
 
 	if (!File.IsReady())
 	{
-		F_TRACE("CShaderFactory: '%s' not found\n", pDesc->m_Filename.GetPointer());
+		F_TRACE("CShaderFactory: '%s' not found\n", pDesc->m_Filename.GetPtr());
 		return false;
 	}
 
@@ -282,7 +282,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	if (VertexShaderData.GetLength() > 0)
 	{
-		const char *pSource = VertexShaderData.GetPointer();
+		const char *pSource = VertexShaderData.GetPtr();
 		const int Length = VertexShaderData.GetLength();
 
 		hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
@@ -303,7 +303,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	if (FragmentShaderData.GetLength() > 0)
 	{
-		const char *pSource = FragmentShaderData.GetPointer();
+		const char *pSource = FragmentShaderData.GetPtr();
 		const int Length = FragmentShaderData.GetLength();
 
 		hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
@@ -441,7 +441,7 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 
 			if (!FileStream.Open(NewPath))
 			{
-				F_TRACE("  error: include file '%s' not found.\n", Filename.GetPointer());
+				F_TRACE("  error: include file '%s' not found.\n", Filename.GetPtr());
 				F_ASSERT(false);
 				continue;
 			}

@@ -44,7 +44,7 @@ namespace NFramework
 			virtual void SetMainDrawBuffer() pure;
 
 			// Helper functions
-			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPointer()); }
+			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPtr()); }
 		};
 	}
 }
