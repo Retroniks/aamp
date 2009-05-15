@@ -20,7 +20,7 @@ class CApplication
 public:
 	void Initialize()
 	{
-		g_AbortSignal.Connect(new TMemberFunctor0<CApplication>(this, &CApplication::Finalize));
+		CSignalContext::ms_AbortSignal.Connect(new TMemberFunctor0<CApplication>(this, &CApplication::Finalize));
 	}
 
 	void Finalize()
@@ -51,7 +51,7 @@ public:
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
 		printf("  Name: ");
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
-		printf("%s\n", Info.m_Name.GetPointer());
+		printf("%s\n", Info.m_Name.GetPtr());
 
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
 		printf("  Format: ");
@@ -61,7 +61,7 @@ public:
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
 		printf("  Tracker: ");
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
-		printf("%s\n", Info.m_TrackerName.GetPointer());
+		printf("%s\n", Info.m_TrackerName.GetPtr());
 
 		CTerminalUtil::SetColor(CTerminalUtil::COLOR_DWHITE);
 	}
@@ -163,7 +163,7 @@ public:
 
 			CTerminalUtil::Flush();
 
-			Sleep(1.0f / 15.0f);
+			OS_Sleep(1.0f / 15.0f);
 		}
 	}
 
