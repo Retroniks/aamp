@@ -21,7 +21,8 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRuntimeClass
-	// Description: Run-time class
+	// Description: Provides run-time type information and dynamic
+	//				creation through a class factory
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRuntimeClass
 	{
@@ -86,7 +87,7 @@ namespace NFramework
 		static SClassProxy			m_pClasses[MAX_CLASSES];
 	};
 
-	//
+	// ----------------------------------------------------------------
 	// Functions
 	//
 	template <typename T>
@@ -129,7 +130,7 @@ namespace NFramework
 	}
 }
 
-//
+// ----------------------------------------------------------------
 // Macros
 //
 #define F_RTC_DECLARE(Class, BaseClass)												\
@@ -188,7 +189,7 @@ namespace NFramework
 		}																			\
 	} g_RTC_Register_##Class;
 
-#define F_RTC_REFERENCE(Class)														\
+#define F_RTC_LINK(Class)															\
 	extern void RTC_Reference_##Class();											\
 	struct SRTC_Reference_##Class													\
 	{																				\

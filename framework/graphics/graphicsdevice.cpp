@@ -307,10 +307,10 @@ void NGraphicsKit::MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadPerspectiveProjection
+// Function:	LoadPerspectiveProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
+void NGraphicsKit::LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -319,10 +319,10 @@ void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadPerspectiveProjection
+// Function:	LoadPerspectiveProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
+void NGraphicsKit::LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -331,10 +331,10 @@ void NGraphicsKit::QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadInfPerspectiveProjection
+// Function:	LoadInfPerspectiveProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
+void NGraphicsKit::LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -343,10 +343,10 @@ void NGraphicsKit::QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadOrthoProjection
+// Function:	LoadOrthoProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadOrthoProjection(fp32 near, fp32 far)
+void NGraphicsKit::LoadOrthoProjection(fp32 near, fp32 far)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -355,33 +355,14 @@ void NGraphicsKit::QuickLoadOrthoProjection(fp32 near, fp32 far)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadOrthoProjection
+// Function:	LoadOrthoProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
+void NGraphicsKit::LoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near, fp32 far)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	MultOrthoProjection(left, right, bottom, top, near, far);
-	glMatrixMode(GL_MODELVIEW);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	QuickLoadPickMatrix
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::QuickLoadPickMatrix(int x, int y, int w, int h)
-{
-	fp32 ProjMatrix[16];
-	int Viewport[4];
-
-	glGetFloatv(GL_PROJECTION_MATRIX, ProjMatrix);
-	glGetIntegerv(GL_VIEWPORT, Viewport);
-
-	glMatrixMode(GL_PROJECTION);	
-	glLoadIdentity();
-	gluPickMatrix(x, Viewport[3] - y, w, h, Viewport);
-	glMultMatrixf(ProjMatrix);
 	glMatrixMode(GL_MODELVIEW);
 }
 
@@ -492,7 +473,7 @@ void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform1iv(Location, Count, &Value);
 }
@@ -503,7 +484,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, i
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform1fv(Location, Count, &Value);
 }
@@ -514,7 +495,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform2fv(Location, Count, &Value.x);
 }
@@ -525,7 +506,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform3fvARB(Location, Count, &Value.x);
 }
@@ -536,7 +517,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform4fvARB(Location, Count, &Value.x);
 }
@@ -547,7 +528,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform2ivARB(Location, Count, &Value.x);
 }
@@ -558,7 +539,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform3ivARB(Location, Count, &Value.x);
 }
@@ -569,7 +550,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniform4ivARB(Location, Count, &Value.x);
 }
@@ -580,16 +561,25 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
 {
-	int Location = glGetUniformLocationARB(GetDisplayContext().GetShader(), pName);
+	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
 	glUniformMatrix4fvARB(Location, Count, false, Value.GetPtr());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetShaderConstantHandle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::NGraphicsKit::GetShaderConstantHandle(const char *pName)
+{
+	return glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawVertexArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EType Type)
+void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EDataType Type)
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawArrays(Primitive, 0, Count);
@@ -601,7 +591,7 @@ void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void 
 // Function:	DrawIndexedVertexArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EType Type)
+void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EDataType Type)
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
@@ -615,7 +605,7 @@ void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, cons
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 {
-	return glGetAttribLocation(GetDisplayContext().GetShader(), pName);
+	return glGetAttribLocation(GetDisplayContext().GetBoundShader(), pName);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -646,7 +636,7 @@ void NFramework::NGraphicsKit::DisableVertexAttribArray(int Id)
 // Function:	SetVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride, EType Type)
+void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride, EDataType Type)
 {
 	if (Id != -1)
 		glVertexAttribPointer(Id, Size, Type, GL_FALSE, Stride, pAttribArray);

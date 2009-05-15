@@ -20,33 +20,41 @@ namespace NFramework
 		SYS_THREAD_INVALID	= -1
 	};
 
-	//		---	OS ---
+	// ----------------------------------------------------------------
+	// Operating System abstraction
+	//
 	void	OS_Sleep(fp32 Seconds);
 	fp32	OS_GetTime32();
 	fp64	OS_GetTime64();
 	void	OS_TraceMessage(const char *pFmt, ...);
 
-	//		--- Thread ---
+	// ----------------------------------------------------------------
+	// Thread abstraction
+	//
 	int		Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
 	void	Thread_Destroy(int hThread);
 	void	Thread_Wait(int hThread);
 	bool	Thread_IsActive(int hThread);
 	int		Thread_GetId();
 
-	//		--- Mutex ---
+	// ----------------------------------------------------------------
+	// Mutex abstraction
+	//
 	int		Mutex_Create();
 	void	Mutex_Destroy(int hMutex);
 	void	Mutex_Lock(int hMutex);
 	void	Mutex_Unlock(int hMutex);
 
-	//		--- CPU ---
+	// ----------------------------------------------------------------
+	// CPU abstraction
+	//
 	int						CPU_GetNumProcessors();
 	template<class T> void	CPU_ByteSwapLEtoCPU(T &v);
 	template<class T> void	CPU_ByteSwapBEtoCPU(T &v);
 	template<class T> void	CPU_ByteSwapCPUtoLE(T &v);
 	template<class T> void	CPU_ByteSwapCPUtoBE(T &v);
 
-	//////////////////////////////////////////////////////////////////////////	
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CSignalContext

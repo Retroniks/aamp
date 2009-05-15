@@ -9,7 +9,7 @@
 
 #include <cfloat>
 
-//
+// ----------------------------------------------------------------
 // Types
 //
 typedef signed char             				int8;
@@ -27,7 +27,7 @@ typedef double									fp64;		// 64-bit floating point
 typedef unsigned int							size_t;		// STD C++ type
 
 
-//
+// ----------------------------------------------------------------
 // Global constants
 //
 const fp32 		FP32_PI							= 3.1415926535897932384626433832795f;
@@ -59,7 +59,7 @@ const uint32	UINT32_MAX						= 0xFFFFFFFF;
 const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
 
-//
+// ----------------------------------------------------------------
 // Macros and defines
 //
 #define pure									= 0
@@ -87,7 +87,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #endif
 
 
-//
+// ----------------------------------------------------------------
 // Common functions
 //
 template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
@@ -116,7 +116,7 @@ namespace NFramework
 	void OS_TraceMessage(const char *pFmt, ...);
 }
 
-//
+// ----------------------------------------------------------------
 // Classes
 //
 class CCopyProtect
@@ -130,13 +130,13 @@ private:
 };
 
 
+// ----------------------------------------------------------------
+// Standard includes
 //
-// Dependencies
-//
-#define FRAMEWORK_BASE_INCLUDE
+#define FRAMEWORK_BASEINCLUDE
 #include "memorymanager.h"
 #include "debugutil.h"
 #include "profiler.h"
-#undef FRAMEWORK_BASE_INCLUDE
+#undef FRAMEWORK_BASEINCLUDE
 
 #endif

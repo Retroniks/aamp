@@ -25,7 +25,7 @@ namespace NFramework
 		// Flags
 		enum EFlag
 		{
-			FLAG_FULLSCREEN							= 1,
+			FLAG_FULLSCREEN						= 1,
 		};
 
 		// Known vendors
@@ -39,9 +39,9 @@ namespace NFramework
 		// Clear
 		enum EClear
 		{
-			CLEAR_COLOR								= 0x4000,
-			CLEAR_DEPTH								= 0x0100,
-			CLEAR_STENCIL							= 0x0400
+			CLEAR_COLOR							= 0x4000,
+			CLEAR_DEPTH							= 0x0100,
+			CLEAR_STENCIL						= 0x0400
 		};
 
 		// Face culling
@@ -82,7 +82,7 @@ namespace NFramework
 			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
 		};
 
-		// Texture filter
+		// Texture filters
 		enum ETextureFilter
 		{
 			FILTER_NEAREST						= 0x2600,
@@ -94,100 +94,100 @@ namespace NFramework
 		// Primtivies
 		enum EPrimitive
 		{
-			PRIMITIVE_LINES							= 0x0001,
-			PRIMITIVE_LINELOOP						= 0x0002,
-			PRIMITIVE_LINESTRIP						= 0x0003,
-			PRIMITIVE_TRIANGLES						= 0x0004,
-			PRIMITIVE_TRIANGLESTRIP					= 0x0005,
-			PRIMITIVE_QUADS							= 0x0007,
-			PRIMITIVE_QUADSTRIP						= 0x0008
+			PRIMITIVE_LINES						= 0x0001,
+			PRIMITIVE_LINELOOP					= 0x0002,
+			PRIMITIVE_LINESTRIP					= 0x0003,
+			PRIMITIVE_TRIANGLES					= 0x0004,
+			PRIMITIVE_TRIANGLESTRIP				= 0x0005,
+			PRIMITIVE_QUADS						= 0x0007,
+			PRIMITIVE_QUADSTRIP					= 0x0008
 		};
 
-		// Polygon mode
+		// Polygon modes
 		enum EPolygonMode
 		{
-			POLYGONMODE_LINE						= 0x1B01,
-			POLYGONMODE_FILL						= 0x1B02
+			POLYGONMODE_LINE					= 0x1B01,
+			POLYGONMODE_FILL					= 0x1B02
 		};
 
-		// Alpha function
+		// Alpha functions
 		enum EAlphaFunc
 		{
-			ALPHAFUNC_NEVER							= 0x0200,
-			ALPHAFUNC_LESS							= 0x0201,
-			ALPHAFUNC_EQUAL							= 0x0202,
-			ALPHAFUNC_LEQUAL						= 0x0203,
-			ALPHAFUNC_GREATER						= 0x0204,
-			ALPHAFUNC_NOT_EQUAL						= 0x0205,
-			ALPHAFUNC_GEQUAL						= 0x0206,
-			ALPHAFUNC_ALWAYS						= 0x0207
+			ALPHAFUNC_NEVER						= 0x0200,
+			ALPHAFUNC_LESS						= 0x0201,
+			ALPHAFUNC_EQUAL						= 0x0202,
+			ALPHAFUNC_LEQUAL					= 0x0203,
+			ALPHAFUNC_GREATER					= 0x0204,
+			ALPHAFUNC_NOT_EQUAL					= 0x0205,
+			ALPHAFUNC_GEQUAL					= 0x0206,
+			ALPHAFUNC_ALWAYS					= 0x0207
 		};
 
-		// Depth function
+		// Depth functions
 		enum EDepthFunc
 		{
-			DEPTHFUNC_NEVER							= 0x0200,
-			DEPTHFUNC_LESS							= 0x0201,
-			DEPTHFUNC_EQUAL							= 0x0202,
-			DEPTHFUNC_LESS_EQUAL					= 0x0203,
-			DEPTHFUNC_GREATER						= 0x0204,
-			DEPTHFUNC_NOT_EQUAL						= 0x0205,
-			DEPTHFUNC_GREATER_EQUAL					= 0x0206,
-			DEPTHFUNC_ALWAYS						= 0x0207
+			DEPTHFUNC_NEVER						= 0x0200,
+			DEPTHFUNC_LESS						= 0x0201,
+			DEPTHFUNC_EQUAL						= 0x0202,
+			DEPTHFUNC_LESS_EQUAL				= 0x0203,
+			DEPTHFUNC_GREATER					= 0x0204,
+			DEPTHFUNC_NOT_EQUAL					= 0x0205,
+			DEPTHFUNC_GREATER_EQUAL				= 0x0206,
+			DEPTHFUNC_ALWAYS					= 0x0207
 		};
 
-		// Stencil function
+		// Stencil functions
 		enum EStencilFunc
 		{
-			STENCILFUNC_NEVER						= 0x0200,
-			STENCILFUNC_LESS						= 0x0201,
-			STENCILFUNC_EQUAL						= 0x0202,
-			STENCILFUNC_LESS_EQUAL					= 0x0203,
-			STENCILFUNC_GREATER						= 0x0204,
-			STENCILFUNC_NOT_EQUAL					= 0x0205,
-			STENCILFUNC_GREATER_EQUAL				= 0x0206,
-			STENCILFUNC_ALWAYS						= 0x0207
+			STENCILFUNC_NEVER					= 0x0200,
+			STENCILFUNC_LESS					= 0x0201,
+			STENCILFUNC_EQUAL					= 0x0202,
+			STENCILFUNC_LESS_EQUAL				= 0x0203,
+			STENCILFUNC_GREATER					= 0x0204,
+			STENCILFUNC_NOT_EQUAL				= 0x0205,
+			STENCILFUNC_GREATER_EQUAL			= 0x0206,
+			STENCILFUNC_ALWAYS					= 0x0207
 		};
 
-		// Stencil operation
+		// Stencil operations
 		enum EStencilOp
 		{
-			STENCILOP_ZERO							= 0x0,
-			STENCILOP_KEEP							= 0x1E00,
-			STENCILOP_REPLACE						= 0x1E01,
-			STENCILOP_INCREASE						= 0x1E02,
-			STENCILOP_DECREASE						= 0x1E03,
-			STENCILOP_INCREASE_WRAP					= 0x8507,
-			STENCILOP_DECREASE_WRAP					= 0x8508,
-			STENCILOP_INVERT						= 0x150A
+			STENCILOP_ZERO						= 0x0,
+			STENCILOP_KEEP						= 0x1E00,
+			STENCILOP_REPLACE					= 0x1E01,
+			STENCILOP_INCREASE					= 0x1E02,
+			STENCILOP_DECREASE					= 0x1E03,
+			STENCILOP_INCREASE_WRAP				= 0x8507,
+			STENCILOP_DECREASE_WRAP				= 0x8508,
+			STENCILOP_INVERT					= 0x150A
 		};
 
-		// Blend function
+		// Blend functions
 		enum EBlendFunc
 		{
-			BLENDFUNC_ZERO							= 0x0,
-			BLENDFUNC_ONE							= 0x1,
-			BLENDFUNC_SRC_COLOR						= 0x0300,
-			BLENDFUNC_ONE_MINUS_SRC_COLOR			= 0x0301,
-			BLENDFUNC_SRC_ALPHA						= 0x0302,
-			BLENDFUNC_ONE_MINUS_SRC_ALPHA			= 0x0303,
-			BLENDFUNC_DST_ALPHA						= 0x0304,
-			BLENDFUNC_ONE_MINUS_DST_ALPHA			= 0x0305,
-			BLENDFUNC_DST_COLOR						= 0x0306,
-			BLENDFUNC_ONE_MINUS_DST_COLOR			= 0x0307,
-			BLENDFUNC_SRC_ALPHA_SATURATE			= 0x0308,
+			BLENDFUNC_ZERO						= 0x0,
+			BLENDFUNC_ONE						= 0x1,
+			BLENDFUNC_SRC_COLOR					= 0x0300,
+			BLENDFUNC_ONE_MINUS_SRC_COLOR		= 0x0301,
+			BLENDFUNC_SRC_ALPHA					= 0x0302,
+			BLENDFUNC_ONE_MINUS_SRC_ALPHA		= 0x0303,
+			BLENDFUNC_DST_ALPHA					= 0x0304,
+			BLENDFUNC_ONE_MINUS_DST_ALPHA		= 0x0305,
+			BLENDFUNC_DST_COLOR					= 0x0306,
+			BLENDFUNC_ONE_MINUS_DST_COLOR		= 0x0307,
+			BLENDFUNC_SRC_ALPHA_SATURATE		= 0x0308,
 		};
 
-		// Data type
-		enum EType
+		// Data types
+		enum EDataType
 		{
-			TYPE_INT8								= 0x1400,
-			TYPE_INT16								= 0x1402,
-			TYPE_INT32								= 0x1404,
-			TYPE_UINT8								= 0x1401,
-			TYPE_UINT16								= 0x1403,
-			TYPE_UINT32								= 0x1405,
-			TYPE_FLOAT								= 0x1406
+			DATATYPE_INT8						= 0x1400,
+			DATATYPE_INT16						= 0x1402,
+			DATATYPE_INT32						= 0x1404,
+			DATATYPE_UINT8						= 0x1401,
+			DATATYPE_UINT16						= 0x1403,
+			DATATYPE_UINT32						= 0x1405,
+			DATATYPE_FLOAT						= 0x1406
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -213,7 +213,7 @@ namespace NFramework
 			uint8		GetStencilBufferBits()	const	{ return m_StencilBufferBits; } 
 			fp32		GetAspectRatio()		const	{ return fp32(m_Width) / fp32(m_Height); }
 			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
-			int			GetShader()				const	{ return m_Shader; }
+			int			GetBoundShader()				const	{ return m_Shader; }
 			EVendor		GetVendor()				const	{ return m_Vendor; }
 			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
 			bool		IsAlive()				const	{ return m_bAlive; }
@@ -237,9 +237,9 @@ namespace NFramework
 		};
 
 		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		CDisplayContext& GetDisplayContext();
 		void		OnContextResize(int, int);
 		int			OnContextDestroy();
+		CDisplayContext& GetDisplayContext();
 
 		bool		IsVendor(EVendor);
 		bool		CheckExtension(const char *pName);
@@ -276,11 +276,11 @@ namespace NFramework
 		int			GetVertexAttributeHandle(const char *pName);
 		void		EnableVertexAttribArray(int Id);
 		void		DisableVertexAttribArray(int Id);
-		void		SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride = 0, EType Type = TYPE_FLOAT);
+		void		SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
 
 		// Vertex Arrays
-		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EType Type = TYPE_FLOAT);
-		void		DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride = 0, EType Type = TYPE_FLOAT);
+		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
+		void		DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
 
 		// Matrices
 		void		LoadModelViewMatrix(const mat4 &);
@@ -302,12 +302,11 @@ namespace NFramework
 		void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
 		void		MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 
-		void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-		void		QuickLoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-		void		QuickLoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-		void		QuickLoadOrthoProjection(fp32 near = -1, fp32 far = 1);
-		void		QuickLoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
-		void		QuickLoadPickMatrix(int x, int y, int w, int h);
+		void		LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
+		void		LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
+		void		LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
+		void		LoadOrthoProjection(fp32 near = -1, fp32 far = 1);
+		void		LoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
 
 		// States
 		void		SetClearColor(fp32, fp32, fp32, fp32);
