@@ -71,7 +71,7 @@ bool NGraphicsKit::CDisplayContext::Create(const char *pName, int Width, int Hei
 	m_DepthBufferBits = DepthBits;
 	m_StencilBufferBits = StencilBits;
 	m_bFullscreen = (Flags & FLAG_FULLSCREEN) > 0;
-	m_Shader = 0;
+	m_hShader = 0;
 
 	//glfwOpenWindowHint(GLFW_WINDOW_NO_RESIZE, true);
 

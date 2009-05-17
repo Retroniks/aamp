@@ -203,7 +203,7 @@ namespace NFramework
 			void		SwapBuffers();
 			void		Capture(CImage &);
 
-			void		SetShader(int Shader)			{ m_Shader = Shader; }
+			void		SetShader(int Shader)			{ m_hShader = Shader; }
 
 			bool		IsFullscreen()			const	{ return m_bFullscreen; }
 			uint16		GetWidth()				const	{ return m_Width; } 
@@ -213,7 +213,7 @@ namespace NFramework
 			uint8		GetStencilBufferBits()	const	{ return m_StencilBufferBits; } 
 			fp32		GetAspectRatio()		const	{ return fp32(m_Width) / fp32(m_Height); }
 			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
-			int			GetBoundShader()				const	{ return m_Shader; }
+			int			GetBoundShader()		const	{ return m_hShader; }
 			EVendor		GetVendor()				const	{ return m_Vendor; }
 			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
 			bool		IsAlive()				const	{ return m_bAlive; }
@@ -232,7 +232,7 @@ namespace NFramework
 			uint8		m_DepthBufferBits;
 			uint8		m_StencilBufferBits;
 
-			int			m_Shader;
+			int			m_hShader;
 			EVendor		m_Vendor;
 		};
 

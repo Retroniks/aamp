@@ -64,7 +64,7 @@ namespace NFramework
 			};
 
 		public:
-			CFrame() : m_TabSize(100), m_TabLocation(TL_INSIDE) { }
+			CFrame();
 			~CFrame() { }
 
 			void			Initialize();

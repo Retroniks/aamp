@@ -88,15 +88,23 @@ void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position,
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CFrame
+// Description: None
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CFrame::CFrame()
+{
+	m_Type = TYPE_TAB;
+	m_TabLocation = TL_INSIDE;
+	m_TabSize = 100;
+	m_ActiveTab = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::Initialize()
 {
-	m_Type = TYPE_TAB;
-	m_TabLocation = TL_INSIDE;
-	m_ActiveTab = 0;
-
 	CreateLook();
 }
 

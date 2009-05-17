@@ -16,7 +16,10 @@ namespace NFramework
 
 	namespace NGui
 	{
-		// Frame
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CElementContainer
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CElementContainer : public CElement
 		{
 			F_RTC_DECLARE(CElementContainer, CElement);

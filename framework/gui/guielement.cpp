@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include "guirenderadapter.h"
+#include "guielementcontainer.h"
 #include "guielement.h"
 #include "guisystem.h"
 
@@ -180,6 +181,9 @@ void CElement::SetSize(const ivec2 &Size)
 
 	m_Size = Size;
 
+	while (Parent.IsValidPtr() && RTC_IsClass<CElementContainer>(Parent.GetPtr()))
+		Parent = Parent->GetParent().Lock();
+
 	if (Parent.IsValidPtr())
 	{
 		if (m_PercentualSize.x >= 0)
@@ -192,28 +196,39 @@ void CElement::SetSize(const ivec2 &Size)
 			m_Position.y = (Parent->GetSize().y * m_PercentualPosition.y + 50) / 100;
 	}
 
-	// Resize anchored children
-	for (int i = m_Elements.GetSize(); i--;)
+	CElementArray Elements = m_Elements;
+
+	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		ivec2 ChildSize = m_Elements[i]->GetSize();
-		ivec2 ChildPosition = m_Elements[i]->GetRelativePosition();
-		ivec2 PercentualSize = m_Elements[i]->m_PercentualSize;
-		ivec2 PercentualPos = m_Elements[i]->m_PercentualPosition;
+		if (RTC_IsClass<CElementContainer>(Elements[i].GetPtr()))
+		{
+			Elements.Concat(Elements[i]->m_Elements);
+			Elements.RemoveAt(i--);
+		}
+	}
+
+	// Resize anchored children
+	for (int i = Elements.GetSize(); i--;)
+	{
+		ivec2 ChildSize = Elements[i]->GetSize();
+		ivec2 ChildPosition = Elements[i]->GetRelativePosition();
+		ivec2 PercentualSize = Elements[i]->m_PercentualSize;
+		ivec2 PercentualPos = Elements[i]->m_PercentualPosition;
 
 		// Handle anchors
-		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
+		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_TOP))
+		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
+		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (m_Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
+		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -226,8 +241,8 @@ void CElement::SetSize(const ivec2 &Size)
 		if (PercentualPos.y >= 0)
 			ChildPosition.y = (m_Size.y * PercentualPos.y + 50) / 100;
 
-		m_Elements[i]->SetPosition(ChildPosition);
-		m_Elements[i]->SetSize(ChildSize);
+		Elements[i]->SetPosition(ChildPosition);
+		Elements[i]->SetSize(ChildSize);
 	}
 }
 
@@ -324,6 +339,15 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 	{
 		m_pRenderAdapter->SetTranslation(AbsolutePosition + m_Position);
 
+		//if (1)
+		//{
+		//	ivec4 Color(255, 255, 0, 255);
+		//	m_pRenderAdapter->DrawLine(0, 0, m_Size.x, 0, Color);
+		//	m_pRenderAdapter->DrawLine(0, m_Size.y, m_Size.x, m_Size.y, Color);
+		//	m_pRenderAdapter->DrawLine(0, 0, 0, m_Size.y, Color);
+		//	m_pRenderAdapter->DrawLine(m_Size.x, 0, m_Size.x, m_Size.y, Color);
+		//}
+
 		Draw();
 
 		if (CheckFlag(FLAG_CLIPPING))
@@ -376,7 +400,7 @@ void CElement::SetFlag(EFlag Flag, bool bOn)
 		m_Flags |= Flag;
 		OnFlagChanged(Flag, bOn);
 	}
-	else if (bSet)
+	else if (!bOn && bSet)
 	{
 		m_Flags &= ~Flag;
 		OnFlagChanged(Flag, bOn);
