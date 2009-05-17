@@ -210,25 +210,27 @@ void CElement::SetSize(const ivec2 &Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		ivec2 ChildSize = Elements[i]->GetSize();
-		ivec2 ChildPosition = Elements[i]->GetRelativePosition();
-		ivec2 PercentualSize = Elements[i]->m_PercentualSize;
-		ivec2 PercentualPos = Elements[i]->m_PercentualPosition;
+		CElement *pElement = Elements[i].GetPtr();
+
+		ivec2 ChildSize = pElement->GetSize();
+		ivec2 ChildPosition = pElement->GetRelativePosition();
+		ivec2 PercentualSize = pElement->m_PercentualSize;
+		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
+		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_TOP))
+		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
+		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (Elements[i]->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
+		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -241,8 +243,8 @@ void CElement::SetSize(const ivec2 &Size)
 		if (PercentualPos.y >= 0)
 			ChildPosition.y = (m_Size.y * PercentualPos.y + 50) / 100;
 
-		Elements[i]->SetPosition(ChildPosition);
-		Elements[i]->SetSize(ChildSize);
+		pElement->SetPosition(ChildPosition);
+		pElement->SetSize(ChildSize);
 	}
 }
 

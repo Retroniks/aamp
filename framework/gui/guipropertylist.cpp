@@ -129,6 +129,11 @@ namespace NFramework { namespace NPropertyList
 			m_pRenderAdapter->DrawText(Font, ivec2(TextPos, 1), m_Text);
 		}
 
+		void SetSize(const ivec2 &Size)
+		{
+			CElement::SetSize(Size);
+		}
+
 	private:
 		CString m_Text;
 		CPropertyList* m_pOwner;

@@ -165,17 +165,17 @@ namespace NFramework
 				return TSharedPtr<T2>();
 		}
 
-		T* 			GetPtr()								const 	{ return m_pPtr; }
-		bool		IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
-		bool		IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
-		T&			operator * ()							const	{ return *m_pPtr; }
-		T* 			operator -> ()							const 	{ return m_pPtr; }
-		bool 		operator <  (const TWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
-		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
-		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-		bool 		operator <  (const TSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
-		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
-		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
+		F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
+		F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
+		F_FORCEINLINE T* 	GetPtr()								const 	{ return m_pPtr; }
+		F_FORCEINLINE T&	operator * ()							const	{ return *m_pPtr; }
+		F_FORCEINLINE T* 	operator -> ()							const 	{ return m_pPtr; }
+		F_FORCEINLINE bool 	operator <  (const TWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
+		F_FORCEINLINE bool 	operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+		F_FORCEINLINE bool 	operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
+		F_FORCEINLINE bool 	operator <  (const TSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
+		F_FORCEINLINE bool 	operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+		F_FORCEINLINE bool 	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 
 	private:
 		T* m_pPtr;
@@ -308,12 +308,12 @@ namespace NFramework
 			return *this;
 		}
 
-		bool		IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
-		bool		IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
-		bool 		operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-		bool 		operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
-		bool 		operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-		bool 		operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+		F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
+		F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
+		F_FORCEINLINE bool 	operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		F_FORCEINLINE bool 	operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+		F_FORCEINLINE bool 	operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		F_FORCEINLINE bool 	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
 
 	private:
 		T* m_pPtr;

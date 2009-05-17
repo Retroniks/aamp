@@ -73,7 +73,6 @@ namespace NFramework
 			void 			AddTab(const CString &);
 			void 			AddElement(const CElementSPtr &, int iTab = -1);
 
-			void			SetSize(const ivec2 &Size);
 			void			SetTabSize(int Size)				{ m_TabSize = Size; }
 			void 			SetActiveTab(int TabIndex);
 			void			SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }

@@ -318,15 +318,3 @@ void CFrame::CreateLook()
 	else if (m_Type == TYPE_FOLD)
 		m_pLook = CFrameLookFold::Create(m_pSkin);
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetSize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::SetSize(const ivec2 &Size)
-{
-	CElement::SetSize(Size);
-
-//	for (int i = m_TabFrames.GetSize(); i--;)
-//		m_TabFrames[i]->SetSize(Size);
-}
