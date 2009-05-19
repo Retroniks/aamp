@@ -24,7 +24,10 @@ namespace NFramework
 		typedef TWeakPtr<CListViewItem> CListViewItemWPtr;
 		typedef TSharedPtr<CListViewItem> CListViewItemSPtr;
 
-		// List item
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CListViewItem
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CListViewItem : public CElement
 		{
 			F_RTC_DECLARE(CListViewItem, CElement);
@@ -55,7 +58,10 @@ namespace NFramework
 			bool				m_bSelectionAquired;
 		};
 
-		// String item
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CListViewStringItem
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CListViewStringItem : public CListViewItem
 		{
 		public:
@@ -68,7 +74,10 @@ namespace NFramework
 			CString m_Text;
 		};
 
-		// Select event
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CSelectEvent
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CSelectEvent : public CGuiEvent
 		{
 		public:
@@ -80,7 +89,10 @@ namespace NFramework
 			CListViewItemSPtr m_SelectedItem;
 		};
 
-		// List view
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CListView
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CListView : public CElement
 		{
 			F_RTC_DECLARE(CListView, CElement);

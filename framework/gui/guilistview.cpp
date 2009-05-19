@@ -295,7 +295,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 		m_pRenderAdapter->SetTranslation(Translation);
-		//m_pRenderAdapter->SetClipBounds(ClipMin, ClipMax);
+		m_pRenderAdapter->PushClipBounds(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -309,7 +309,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->DrawHierarchy(Translation);
 
-		//m_pRenderAdapter->ResetClipBounds();
+		m_pRenderAdapter->PopClipBounds();
 	}
 }
 
@@ -339,11 +339,6 @@ void CListView::AddItem(const CListViewItemSPtr &Item)
 {
 	m_ItemLayer->AddElement(Item.StaticCast<CElement>());
 	m_Items.PushBack(Item);
-
-	if (m_bHorizontalTiling)
-		Item->SetSize(m_TileSize);
-	else
-		Item->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y));
 
 	OnChanged();
 }
@@ -448,13 +443,12 @@ void CListView::OnMouseLeave(const NInputKit::CMouseController &)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::OnChanged()
 {
-	int BorderSize = 2;
 	int nItems = m_Items.GetSize();
 
-	m_DisplayArea.x = 2 + BorderSize;
-	m_DisplayArea.y = 2 + BorderSize;
-	m_DisplayArea.z = Max(m_Size.x - m_DisplayArea.x - BorderSize - m_ScrollElement->GetSize().x, 0);
-	m_DisplayArea.w = Max(m_Size.y - m_DisplayArea.y - BorderSize, 0);
+ 	m_DisplayArea.x = 2+2;
+ 	m_DisplayArea.y = 2+2;
+ 	m_DisplayArea.z = Max(2+m_Size.x - m_DisplayArea.x*2 - m_ScrollElement->GetSize().x, 0);
+ 	m_DisplayArea.w = Max(2+m_Size.y - m_DisplayArea.y*2, 0);
 
 	if (nItems > 0)
 	{
@@ -477,7 +471,7 @@ void CListView::OnChanged()
 	// Update scrollbar
 	int ScrollSize = Max(m_TileSize.y * m_nVerticalItems - m_DisplayArea.w, 0);
 
-	m_ScrollElement->SetSize(ivec2(m_ScrollElement->GetSize().x, m_Size.y - 2));
+	m_ScrollElement->SetSizeY(m_Size.y - 2);
 	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x, 1));
 	m_ScrollElement->SetMaxValue(ScrollSize);
 
@@ -494,6 +488,11 @@ void CListView::OnChanged()
 		for (int i = 0; i < m_Items.GetSize(); i++)
 		{
 			m_Items[i]->SetPosition(ivec2(m_DisplayArea.x + ItemPos.x, m_DisplayArea.y + ItemPos.y));
+
+			if (m_bHorizontalTiling)
+				m_Items[i]->SetSize(m_TileSize);
+			else
+				m_Items[i]->SetSize(ivec2(m_DisplayArea.z, m_TileSize.y));
 
 			if ((i + 1) % m_nHorizontalItems)
 			{

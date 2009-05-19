@@ -49,6 +49,7 @@ namespace NFramework
 
 			typedef TSharedPtr<CListView> CListViewSPtr;
 			typedef CStringPropertyContainer CContainer;
+			typedef TSignal1<CPropertyListChangeEvent> CSignalChange;
 
 		public:
 			void				Initialize();
@@ -60,8 +61,7 @@ namespace NFramework
 			CListViewSPtr&		GetListView()					{ return m_ListView; }
 			const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
 
-			// Signals
-			TSignal1<CPropertyListChangeEvent> OnChangeSignal;
+			CSignalChange		OnChangeSignal;
 
 		private:
 			CListViewItemSPtr	CreateVariantItem(const CString &Key, CVariant *, bool bReadOnly);

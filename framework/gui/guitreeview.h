@@ -29,7 +29,10 @@ namespace NFramework
 		typedef TWeakPtr<CTreeViewItem> CTreeViewItemWPtr;
 		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSPtr;
 
-		// Tree view item
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CTreeViewItem
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTreeViewItem : public CListViewItem
 		{
 			F_RTC_DECLARE(CTreeViewItem, CListViewItem);
@@ -69,10 +72,14 @@ namespace NFramework
 			TArray<CTreeViewItemSPtr>	m_Items;
 		};
 
-		// Tree View
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CTreeView
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTreeView : public CElement
 		{
 			typedef TSharedPtr<CListView> CListViewSPtr;
+			typedef const TArray<CTreeViewItemWPtr> CTreeViewItemConstArray;
 
 			F_RTC_DECLARE(CTreeView, CElement);
 
@@ -93,7 +100,7 @@ namespace NFramework
 			void						SetSize(const ivec2 &Size);
 			
 			CTreeViewItemWPtr			GetSelectedItem();
-			const TArray<CTreeViewItemWPtr>& GetItemArray() const { return m_AllItems; }
+			CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
 			TSignal1<CSelectEvent>		OnSelectSignal;
 

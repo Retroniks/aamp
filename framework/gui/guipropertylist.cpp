@@ -368,14 +368,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 void CPropertyList::SetSize(const ivec2 &Size)
 {
 	CElement::SetSize(Size);
-
 	m_ListView->SetSize(m_Size);
-
-	// Resize variant items
-	int ItemHeight = m_CellImage.GetHeight();
-
-	for (int i = m_ListView->GetNumItems(); i--;)
-		m_ListView->GetItem(i)->SetSize(ivec2(m_Size.x, ItemHeight));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
