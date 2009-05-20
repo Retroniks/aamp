@@ -42,13 +42,12 @@ namespace NFramework { namespace NPropertyList
 			const int Width = m_Size.x;
 
 			if (m_bReadOnly)
-			{
 				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 12);
-			}
+
 			if (!m_bReadOnly && IsSelected())
 			{
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
 			}
@@ -196,6 +195,8 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTextBoxVariantItem : public CVariantItem
 	{
+		F_RTC_DECLARE(CTextBoxVariantItem, CVariantItem);
+
 	public:
 		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner, bool bReadOnly)
 			: CVariantItem(Key, pVariant, pOwner, bReadOnly)
@@ -208,8 +209,8 @@ namespace NFramework { namespace NPropertyList
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetReadOnly(m_bReadOnly);
 			m_TextBox->SetEmbeddedMode(true);
-			m_TextBox->Signal_OnType.Connect(new TMemberFunctor1<CTextBoxVariantItem, CTypeEvent>(this, &CTextBoxVariantItem::OnType));
-			m_TextBox->Signal_OnFocusChanged.Connect(new TMemberFunctor1<CTextBoxVariantItem, CFocusEvent>(this, &CTextBoxVariantItem::OnChildFocusChanged));
+			m_TextBox->Signal_OnType.Connect(F_MEMBERFUNCTOR1(OnType, CTypeEvent));
+			m_TextBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CFocusEvent));
 
 			AddElement(m_TextBox.StaticCast<CElement>());
 		}
@@ -236,6 +237,12 @@ namespace NFramework { namespace NPropertyList
 				m_TextBox->SetText(GetValueAsString());
 				OnVariantChanged();
 			}
+		}
+
+		void OnGotFocus()
+		{
+			AcquireSelection();
+			ConfirmSelection();
 		}
 
 		void OnLostFocus()
