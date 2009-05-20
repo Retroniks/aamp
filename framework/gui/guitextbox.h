@@ -18,7 +18,7 @@ namespace NFramework
 		class CTypeEvent : public CGuiEvent
 		{
 		public:
-			CTypeEvent(CElementSPtr Source, int Key, char Char) : CGuiEvent(Source), m_Key(Key), m_Char(Char) { }
+			CTypeEvent(CElementSP Source, int Key, char Char) : CGuiEvent(Source), m_Key(Key), m_Char(Char) { }
 
 			int GetKey() const { return m_Key; }
 			char GetChar() const { return m_Char; }
@@ -34,6 +34,8 @@ namespace NFramework
 		class CTextBox : public CElement
 		{
 			F_RTC_DECLARE(CTextBox, CElement);
+
+			typedef TSignal1<CTypeEvent> CSignalType;
 
 		public:
 			CTextBox();
@@ -53,7 +55,7 @@ namespace NFramework
 			void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
 			const CString&	GetText()				const	{ return m_Text; }
 
-			TSignal1<CTypeEvent> OnTypeSignal;
+			CSignalType		Signal_OnType;
 
 		private:
 			bool			m_bReadOnly;

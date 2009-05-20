@@ -23,11 +23,11 @@ namespace NFramework
 		CResourceContainer();
 		~CResourceContainer();
 
-		void	Add(const CResourceSPtr &);
+		void	Add(const CResourceSP &);
 		void	ReleaseAll();
 
 	private:
-		TArray<CResourceSPtr> m_Resources;
+		TArray<CResourceSP> m_Resources;
 	};
 }
 

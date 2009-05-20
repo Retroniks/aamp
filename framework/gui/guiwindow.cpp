@@ -203,7 +203,7 @@ bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Close()
 {
-	OnCloseSignal(CButtonEvent(m_WeakThis.Lock(), true));
+	Signal_OnClose(CButtonEvent_Click(m_WeakThis.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

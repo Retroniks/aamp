@@ -4,9 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <glew/glew.h>
-#include <glfw/include/GL/glfw.h>
-
+#include <sdk/glew/glew.h>
+#include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/base.h>
 #include <framework/base/system.h>
 #include <framework/base/tracelog.h>

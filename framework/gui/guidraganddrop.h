@@ -27,7 +27,7 @@ namespace NFramework
 			virtual void Draw(CRenderAdapter *, const CSkin *, const ivec2 &Position) pure;
 		};
 
-		typedef TSharedPtr<CDragAndDrop> CDragAndDropSPtr;
+		typedef TSharedPtr<CDragAndDrop> CDragAndDropSP;
 	}
 }
 

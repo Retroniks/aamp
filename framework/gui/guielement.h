@@ -27,9 +27,9 @@ namespace NFramework
 		class CDragAndDrop;
 		class CRenderAdapter;
 
-		typedef TWeakPtr<CElement> CElementWPtr;
-		typedef TSharedPtr<CElement> CElementSPtr;
-		typedef TSharedPtr<CDragAndDrop> CDragAndDropSPtr;
+		typedef TWeakPtr<CElement> CElementWP;
+		typedef TSharedPtr<CElement> CElementSP;
+		typedef TSharedPtr<CDragAndDrop> CDragAndDropSP;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CElementLook
@@ -52,7 +52,7 @@ namespace NFramework
 			F_RTC_DECLARE(CElement, CRuntimeClass);
 
 			friend class CGuiSystem;
-			typedef TArray<CElementSPtr> CElementArray;
+			typedef TArray<CElementSP> CElementArray;
 
 		public:
 			enum EFlag
@@ -94,15 +94,15 @@ namespace NFramework
 			virtual bool			OnMouseRelease(const NInputKit::CMouseController &, int Button)		{ return false; }
 			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return false; }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
-			virtual bool			OnDragAndDrop(const CDragAndDropSPtr &)								{ return false; }
+			virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
 			virtual void			OnFlagChanged(EFlag Flag, bool bOn);
 			virtual void			OnGotFocus();
 			virtual void			OnLostFocus();
 			virtual void			OnHide();
 			virtual void			OnShow();
 
-			virtual void			AddElement(const CElementSPtr &Element, int iTab = -1);
-			virtual void			RemoveElement(const CElementSPtr &);
+			virtual void			AddElement(const CElementSP &Element, int iTab = -1);
+			virtual void			RemoveElement(const CElementSP &);
 			virtual void			RemoveAllElements();
 			virtual bool			IsTopElement() const;
 
@@ -121,13 +121,13 @@ namespace NFramework
 			bool					CheckFlag(EFlag Flag)										const	{ return (m_Flags & Flag) > 0; }
 
 			const CString&			GetId()														const	{ return m_Id; }
-			const CElementWPtr&		GetParent()													const	{ return m_Parent; }
+			const CElementWP&		GetParent()													const	{ return m_Parent; }
 			CElementLook*			GetLook()															{ return m_pLook; }
 			CGuiSystem*				GetSystem()															{ return m_pSystem; }
 			CElementArray&			GetElements()														{ return m_Elements; }
 			int64					GetUserData()														{ return m_UserData; }
 			const int64				GetUserData()												const	{ return m_UserData; }
-			CElementWPtr			GetWeakThis()												const	{ return m_WeakThis; }
+			CElementWP				GetWeakThis()												const	{ return m_WeakThis; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;
@@ -141,12 +141,10 @@ namespace NFramework
 			template <typename T>
 			TSharedPtr<T>			FindElement(const CString &Id);
 
-		public:
-			TSignal1<CFocusEvent>	OnFocusChangedSignal;
+			TSignal1<CFocusEvent>	Signal_OnFocusChanged;
 
 		private:
-			void					NotifyVisibilityChanged(bool bVisible);
-			CElementSPtr			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
+			CElementSP				GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
 			int16					m_Flags;
@@ -160,8 +158,8 @@ namespace NFramework
 
 			CString					m_Id;
 
-			CElementWPtr			m_Parent;
-			CElementWPtr			m_WeakThis;
+			CElementWP				m_Parent;
+			CElementWP				m_WeakThis;
 			CElementArray			m_Elements;
 
 			CSkin*					m_pSkin;

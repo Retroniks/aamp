@@ -130,7 +130,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 			m_CursorPosition++;
 		}
 
-		OnTypeSignal(CTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
+		Signal_OnType(CTypeEvent(m_WeakThis.Lock(), Event.m_Key, Event.m_Char));
 	}
 }
 

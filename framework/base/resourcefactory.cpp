@@ -14,7 +14,7 @@ NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Load
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Stream)
+NFramework::CResourceSP NFramework::CResourceFactory::Create(CInputStream &Stream)
 {
 	int Format = Hash32(Stream.GetFormat());
 
@@ -24,5 +24,5 @@ NFramework::CResourceSPtr NFramework::CResourceFactory::Create(CInputStream &Str
 			return ms_Loaders[i].m_Loader->Create(Stream);
 	}
 
-	return CResourceSPtr();
+	return CResourceSP();
 }

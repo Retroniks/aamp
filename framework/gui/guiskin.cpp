@@ -369,7 +369,7 @@ const CBitmapFont& CSkin::GetFont(EFont Font) const
 // Function:	GetBlackTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CTextureSPtr& CSkin::GetBlackTexture() const
+const CTextureSP& CSkin::GetBlackTexture() const
 {
 	return m_BlackTexture;
 }

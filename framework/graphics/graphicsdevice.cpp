@@ -4,9 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <glew/glew.h>
-#include <glfw/include/GL/glfw.h>
-
+#include <sdk/glew/glew.h>
+#include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/math/mat4.h>
 #include "graphicsdevice.h"
@@ -27,7 +26,7 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
 	g_Context.m_Height = h;
-	g_Context.OnResizeSignal(g_Context);
+	g_Context.Signal_OnResize(g_Context);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

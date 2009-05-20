@@ -221,7 +221,7 @@ namespace NFramework
 			friend void	OnContextResize(int, int);
 			friend int	OnContextDestroy();
 
-			TSignal1<CDisplayContext&> OnResizeSignal;
+			TSignal1<CDisplayContext&> Signal_OnResize;
 
 		private:
 			bool		m_bAlive;

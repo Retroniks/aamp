@@ -68,7 +68,7 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 	Enable();
 
 	// Resize signal
-	NGraphicsKit::GetDisplayContext().OnResizeSignal.Connect(F_MEMBERFUNCTOR1(OnResize, NGraphicsKit::CDisplayContext&));
+	NGraphicsKit::GetDisplayContext().Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, NGraphicsKit::CDisplayContext&));
 
 	return true;
 }
@@ -105,7 +105,7 @@ void CGuiSystem::Disable()
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::AddElement(const CElementSPtr &Element)
+void CGuiSystem::AddElement(const CElementSP &Element)
 {
 	m_RootElement->AddElement(Element);
 }
@@ -114,7 +114,7 @@ void CGuiSystem::AddElement(const CElementSPtr &Element)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::RemoveElement(const CElementSPtr &Element)
+void CGuiSystem::RemoveElement(const CElementSP &Element)
 {
 	m_RootElement->RemoveElement(Element);
 }
@@ -123,7 +123,7 @@ void CGuiSystem::RemoveElement(const CElementSPtr &Element)
 // Function:	MakeElementOnTop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootElement)
+bool CGuiSystem::MakeElementOnTop(const CElementSP &Element, CElement *pRootElement)
 {
 	if (Element->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
 		return false;
@@ -131,7 +131,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 	if (pRootElement == 0x0)
 		pRootElement = m_RootElement.GetPtr();
 
-	TArray<CElementSPtr>& rChildElements = pRootElement->GetElements();
+	TArray<CElementSP>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)
@@ -141,7 +141,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 			if (rChildElements[i]->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
 				return false;
 
-			CElementSPtr Temp = rChildElements[i];
+			CElementSP Temp = rChildElements[i];
 			rChildElements.PushBack(Temp);
 			rChildElements.RemoveAt(i);
 
@@ -156,7 +156,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSPtr &Element, CElement *pRootEl
 // Function:	LockElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::LockElement(const CElementSPtr &Element)
+void CGuiSystem::LockElement(const CElementSP &Element)
 {
 	m_LockedElement = Element;
 }
@@ -202,8 +202,8 @@ void CGuiSystem::Update(const CStepInfo &StepInfo)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::UpdateAllElements()
 {
-	CElementSPtr CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
-	CElementSPtr PrevHotElement = m_HotElement.Lock();
+	CElementSP CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
+	CElementSP PrevHotElement = m_HotElement.Lock();
 
 	if (CurHotElement != PrevHotElement)
 	{
@@ -277,11 +277,11 @@ void CGuiSystem::UpdateLockedElement()
 // Function:	HandleMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
+void CGuiSystem::HandleMouseMove(const CElementSP &Element)
 {
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
-		CElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseMove(Parent);
 	}
@@ -291,7 +291,7 @@ void CGuiSystem::HandleMouseMove(const CElementSPtr &Element)
 // Function:	HandleMouseDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
+void CGuiSystem::HandleMouseDown(const CElementSP &Element, int Button)
 {
 	bool bHandled = false;
 	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
@@ -303,7 +303,7 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 
 	if (!bHandled)
 	{
-		CElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseDown(Parent, Button);
 	}
@@ -319,11 +319,11 @@ void CGuiSystem::HandleMouseDown(const CElementSPtr &Element, int Button)
 // Function:	HandleMouseUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
+void CGuiSystem::HandleMouseUp(const CElementSP &Element, int Button)
 {
 	if (Element->OnMouseRelease(m_MouseController, Button) == false)
 	{
-		CElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseUp(Parent, Button);
 	}
@@ -333,11 +333,11 @@ void CGuiSystem::HandleMouseUp(const CElementSPtr &Element, int Button)
 // Function:	HandleMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseWheel(const CElementSPtr &Element, int Value)
+void CGuiSystem::HandleMouseWheel(const CElementSP &Element, int Value)
 {
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
-		CElementSPtr Parent = Element->m_Parent.Lock();
+		CElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseWheel(Parent, Value);
 	}
@@ -368,7 +368,7 @@ void CGuiSystem::HandleDragAndDrop()
 // Function:	SetFocusElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::SetFocusElement(const CElementSPtr &Element)
+void CGuiSystem::SetFocusElement(const CElementSP &Element)
 {
 	if (m_FocusElement.IsValidPtr())
 		m_FocusElement.Lock()->OnLostFocus();

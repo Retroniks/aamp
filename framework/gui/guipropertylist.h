@@ -28,7 +28,7 @@ namespace NFramework
 		class CPropertyListChangeEvent : public CGuiEvent
 		{
 		public:
-			CPropertyListChangeEvent(CElementSPtr Source, const CStringPropertyContainer *pContainer, const CString &Key)
+			CPropertyListChangeEvent(CElementSP Source, const CStringPropertyContainer *pContainer, const CString &Key)
 				: CGuiEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 			const CString& GetKey() const { return m_Key; }
@@ -47,7 +47,7 @@ namespace NFramework
 		{
 			F_RTC_DECLARE(CPropertyList, CElement);
 
-			typedef TSharedPtr<CListView> CListViewSPtr;
+			typedef TSharedPtr<CListView> CListViewSP;
 			typedef CStringPropertyContainer CContainer;
 			typedef TSignal1<CPropertyListChangeEvent> CSignalChange;
 
@@ -58,18 +58,18 @@ namespace NFramework
 			void				SetSize(const ivec2 &Size);
 
 			CSkin::CImage&		GetCellImage()					{ return m_CellImage; }
-			CListViewSPtr&		GetListView()					{ return m_ListView; }
+			CListViewSP&		GetListView()					{ return m_ListView; }
 			const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
 
-			CSignalChange		OnChangeSignal;
+			CSignalChange		Signal_OnChange;
 
 		private:
-			CListViewItemSPtr	CreateVariantItem(const CString &Key, CVariant *, bool bReadOnly);
+			CListViewItemSP		CreateVariantItem(const CString &Key, CVariant *, bool bReadOnly);
 			ivec2				GetItemPosition(int Index);
 			ivec2				GetItemAbsolutePosition(int Index);
 
 		private:
-			CListViewSPtr		m_ListView;
+			CListViewSP			m_ListView;
 			CSkin::CImage		m_CellImage;
 			CContainer			m_PropertyContainer;
 		};

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <glfw/include/GL/glfw.h>
+#include <sdk/glfw/include/GL/glfw.h>
 #include "system.h"
 
 NFramework::TSignal0 NFramework::CSignalContext::ms_AbortSignal;

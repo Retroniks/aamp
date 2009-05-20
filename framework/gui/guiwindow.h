@@ -15,13 +15,15 @@ namespace NFramework
 	namespace NGui
 	{
 		class CGuiEvent;
-		class CButtonEvent;
+		class CButtonEvent_Click;
 
 		//
 		// Window
 		//
 		class CWindow : public CElement
 		{
+			F_RTC_DECLARE(CWindow, CElement);
+
 			enum EState
 			{
 				STATE_DEFAULT,
@@ -29,7 +31,7 @@ namespace NFramework
 				STATE_RESIZING
 			};
 
-			F_RTC_DECLARE(CWindow, CElement);
+			typedef TSignal1<CButtonEvent_Click> CSignalClick;
 
 		public:
 			CWindow();
@@ -46,7 +48,7 @@ namespace NFramework
 			void			SetResizable(bool b) { m_bResizable = b; }
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
 
-			TSignal1<CButtonEvent> OnCloseSignal;
+			CSignalClick	Signal_OnClose;
 
 		protected:
 			void			OnMouseLeave(const NInputKit::CMouseController &);

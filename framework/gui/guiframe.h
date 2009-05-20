@@ -18,10 +18,13 @@ namespace NFramework
 	namespace NGui
 	{
 		class CButton;
-		class CButtonEvent;
+		class CButtonEvent_Click;
 
-		// Default frame look
-		class CFrameLookDefault : public CElementLook
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFrameLook_Default
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CFrameLook_Default : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
@@ -31,8 +34,11 @@ namespace NFramework
 			CSkin::CImage m_Image;
 		};
 
-		// Fold frame look
-		class CFrameLookFold : public CElementLook
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFrameLook_Fold
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CFrameLook_Fold : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
@@ -42,10 +48,13 @@ namespace NFramework
 			CSkin::CImage m_Image;
 		};
 
-		// Frame class
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFrame
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CFrame : public CElement
 		{
-			typedef TSharedPtr<CButton> CButtonSPtr;
+			typedef TSharedPtr<CButton> CButtonSP;
 
 			F_RTC_DECLARE(CFrame, CElement);
 
@@ -71,7 +80,7 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 
 			void 			AddTab(const CString &);
-			void 			AddElement(const CElementSPtr &, int iTab = -1);
+			void 			AddElement(const CElementSP &, int iTab = -1);
 
 			void			SetTabSize(int Size)				{ m_TabSize = Size; }
 			void 			SetActiveTab(int TabIndex);
@@ -82,7 +91,7 @@ namespace NFramework
 
 		private:
 			void			CreateLook();
-			void 			OnClickTabButton(CButtonEvent);
+			void 			OnClickTabButton(CButtonEvent_Click);
 
 		private:
 			int				m_TabSize;
@@ -94,8 +103,8 @@ namespace NFramework
 			EType			m_Type;
 			ETabLocation	m_TabLocation;
 
-			TArray<CButtonSPtr> m_Buttons;
-			TArray<CElementSPtr> m_TabFrames;
+			TArray<CButtonSP> m_Buttons;
+			TArray<CElementSP> m_TabFrames;
 		};
 	}
 }

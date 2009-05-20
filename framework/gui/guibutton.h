@@ -15,8 +15,11 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		// Standard button look
-		class CStandardButtonLook : public CElementLook
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CButtonLook_Standard
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CButtonLook_Standard : public CElementLook
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
@@ -27,26 +30,35 @@ namespace NFramework
 			CSkin::CImage m_ButtonDownImage;
 		};
 
-		// Toggle button look
-		class CToggleButtonLook : public CStandardButtonLook
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CButtonLook_Toggle
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CButtonLook_Toggle : public CButtonLook_Standard
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
 		};
 
-		// Tab button look
-		class CTabButtonLook : public CStandardButtonLook
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CButtonLook_Tab
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CButtonLook_Tab : public CButtonLook_Standard
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
 			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
 		};
 
-		// Click event
-		class CButtonEvent : public CGuiEvent
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CButtonEvent_Click
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CButtonEvent_Click : public CGuiEvent
 		{
 		public:
-			CButtonEvent(CElementSPtr Source, bool bDown) : CGuiEvent(Source), m_bDown(bDown) { }
+			CButtonEvent_Click(CElementSP Source, bool bDown) : CGuiEvent(Source), m_bDown(bDown) { }
 
 			bool IsDown() const { return m_bDown; }
 
@@ -54,10 +66,15 @@ namespace NFramework
 			bool m_bDown;
 		};
 
-		// Button class
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CButton
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CButton : public CElement
 		{
 			F_RTC_DECLARE(CButton, CElement);
+
+			typedef TSignal1<CButtonEvent_Click> CSignalClick;
 
 		public:
 			enum EType
@@ -80,7 +97,7 @@ namespace NFramework
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDown(bool bDown)				{ m_bDown = bDown; }
 
-			TSignal1<CButtonEvent> OnClickSignal;
+			CSignalClick	Signal_OnClick;
 
 		protected:
 			void			CreateLook();

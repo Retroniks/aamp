@@ -21,8 +21,8 @@ namespace NFramework
 		class CListViewItem;
 		class CVerticalScrollBar;
 
-		typedef TWeakPtr<CListViewItem> CListViewItemWPtr;
-		typedef TSharedPtr<CListViewItem> CListViewItemSPtr;
+		typedef TWeakPtr<CListViewItem> CListViewItemWP;
+		typedef TSharedPtr<CListViewItem> CListViewItemSP;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CListViewItem
@@ -38,7 +38,7 @@ namespace NFramework
 			virtual bool		AcquireSelection();
 			virtual void		ReleaseSelection();
 			virtual void 		ConfirmSelection();
-			virtual bool 		TryDragAndDrop(CDragAndDropSPtr &) { return false; }
+			virtual bool 		TryDragAndDrop(CDragAndDropSP &) { return false; }
 
 			bool				OnMouseMove(const NInputKit::CMouseController &);
 			bool				OnMouseClick(const NInputKit::CMouseController &, int Button);
@@ -59,13 +59,13 @@ namespace NFramework
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CListViewStringItem
+		// Class:		CListViewItem_String
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CListViewStringItem : public CListViewItem
+		class CListViewItem_String : public CListViewItem
 		{
 		public:
-			CListViewStringItem(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
+			CListViewItem_String(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
 			void Draw();
 
@@ -81,12 +81,12 @@ namespace NFramework
 		class CSelectEvent : public CGuiEvent
 		{
 		public:
-			CSelectEvent(CElementSPtr Source, CListViewItemSPtr SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
+			CSelectEvent(CElementSP Source, CListViewItemSP SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
 
-			CListViewItemSPtr GetSelectedItem() const { return m_SelectedItem; }
+			CListViewItemSP GetSelectedItem() const { return m_SelectedItem; }
 
 		private:
-			CListViewItemSPtr m_SelectedItem;
+			CListViewItemSP m_SelectedItem;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,6 +96,8 @@ namespace NFramework
 		class CListView : public CElement
 		{
 			F_RTC_DECLARE(CListView, CElement);
+
+			typedef TSignal1<CSelectEvent> CSignalSelect;
 
 		public:
 			CListView();
@@ -108,8 +110,8 @@ namespace NFramework
 			void							DrawHierarchy(ivec2);
 
 			void							Clear();
-			void							AddItem(const CListViewItemSPtr &);
-			void							RemoveItem(const CListViewItemSPtr &);
+			void							AddItem(const CListViewItemSP &);
+			void							RemoveItem(const CListViewItemSP &);
 			void							RemoveItem(int Index);
 
 			void							SetSize(const ivec2 &);
@@ -117,15 +119,15 @@ namespace NFramework
 			void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 			int								GetNumItems()							const	{ return m_Items.GetSize(); }
-			const CListViewItemSPtr&		GetItem(int i)							const	{ return m_Items[i]; }
+			const CListViewItemSP&			GetItem(int i)							const	{ return m_Items[i]; }
 			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
-			const CListViewItemWPtr			GetSelectedItem()						const	{ return m_SelectedItem; }
-			CListViewItemWPtr				GetSelectedItem()								{ return m_SelectedItem; }
+			const CListViewItemWP			GetSelectedItem()						const	{ return m_SelectedItem; }
+			CListViewItemWP					GetSelectedItem()								{ return m_SelectedItem; }
 			TSharedPtr<CScrollBar>			GetScrollBar();
 
-			void							OnSelect(const CListViewItemSPtr &);
+			void							OnSelect(const CListViewItemSP &);
 
-			TSignal1<CSelectEvent>			OnSelectSignal;
+			CSignalSelect					Signal_OnSelect;
 
 		private:
 			bool							OnMouseClick(const NInputKit::CMouseController &, int);
@@ -146,7 +148,7 @@ namespace NFramework
 			ivec4							m_DisplayArea;
 
 			CSkin::CImage					m_Image;
-			TArray<CListViewItemSPtr>		m_Items;
+			TArray<CListViewItemSP>			m_Items;
 			TSharedPtr<CElement>			m_ItemLayer;
 			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;
 			TWeakPtr<CListViewItem>			m_SelectedItem;

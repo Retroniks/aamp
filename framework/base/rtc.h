@@ -16,8 +16,8 @@ namespace NFramework
 	class CString;
 	class CRuntimeClass;
 
-	typedef TWeakPtr<CRuntimeClass> CRuntimeClassWPtr;
-	typedef TSharedPtr<CRuntimeClass> CRuntimeClassSPtr;
+	typedef TWeakPtr<CRuntimeClass> CRuntimeClassWP;
+	typedef TSharedPtr<CRuntimeClass> CRuntimeClassSP;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRuntimeClass
@@ -27,7 +27,7 @@ namespace NFramework
 	class CRuntimeClass
 	{
 		template <typename T> friend bool RTC_IsClass(const CRuntimeClass *);
-		template <typename T> friend bool RTC_IsClass(const CRuntimeClassSPtr &);
+		template <typename T> friend bool RTC_IsClass(const CRuntimeClassSP &);
 
 	public:
 		virtual ~CRuntimeClass() { }
@@ -39,7 +39,7 @@ namespace NFramework
 			return Hash;
 		}
 
-		CRuntimeClassWPtr m_WeakThis;
+		CRuntimeClassWP m_WeakThis;
 
 	protected:
 		virtual bool IsClass(int32 Hash) const
@@ -75,9 +75,9 @@ namespace NFramework
 		static CRuntimeClass*		CreateRaw(int32 Hash);
 		static CRuntimeClass*		CreateRaw(const char *pClassName);
 		static CRuntimeClass*		CreateRaw(const CString &ClassName);
-		static CRuntimeClassSPtr	Create(int32 Hash);
-		static CRuntimeClassSPtr	Create(const char *pClassName);
-		static CRuntimeClassSPtr	Create(const CString &ClassName);
+		static CRuntimeClassSP		Create(int32 Hash);
+		static CRuntimeClassSP		Create(const char *pClassName);
+		static CRuntimeClassSP		Create(const CString &ClassName);
 		static void					Register(int32 Hash, CreateClassFunc pfnCreateFunc);
 		static void					Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 		static int32				GetClassHash(const char *pClassName);
@@ -97,7 +97,7 @@ namespace NFramework
 	}
 
 	template <typename T>
-	bool RTC_IsClass(const CRuntimeClassSPtr &RTC)
+	bool RTC_IsClass(const CRuntimeClassSP &RTC)
 	{
 		return RTC.IsValidPtr() && RTC->IsClass(T::GetClassHash());
 	}
@@ -121,7 +121,7 @@ namespace NFramework
 	}
 
 	template <typename T>
-	TSharedPtr<T> RTC_Cast(const CRuntimeClassSPtr &RTC)
+	TSharedPtr<T> RTC_Cast(const CRuntimeClassSP &RTC)
 	{
 		if (RTC.IsValidPtr() && RTC_IsClass<T>(RTC))
 			return RTC.StaticCast<T>();

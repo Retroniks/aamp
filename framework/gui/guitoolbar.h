@@ -18,7 +18,7 @@ namespace NFramework
 		class CToolBarEvent : public CGuiEvent
 		{
 		public:
-			CToolBarEvent(CElementSPtr Source, int iButton) : CGuiEvent(Source), m_iButton(iButton) { }
+			CToolBarEvent(CElementSP Source, int iButton) : CGuiEvent(Source), m_iButton(iButton) { }
 
 			int m_iButton;
 		};
@@ -35,6 +35,8 @@ namespace NFramework
 				int m_Width;
 			};
 
+			typedef TSignal1<CToolBarEvent> CSignalClick;
+
 		public:
 			CToolBar();
 			~CToolBar();
@@ -48,7 +50,7 @@ namespace NFramework
 			bool OnMouseRelease(const NInputKit::CMouseController &, int Button);
 			void OnMouseLeave(const NInputKit::CMouseController &);
 
-			TSignal1<CToolBarEvent> OnClickSignal;
+			CSignalClick Signal_OnClick;
 
 		private:
 			int GetHotButton(const ivec2 &Position);

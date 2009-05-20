@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <glew/glew.h>
-#include <glfw/include/GL/glfw.h>
+#include <sdk/glew/glew.h>
+#include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/set.h>
 #include <framework/base/libc.h>
 #include <framework/base/stepinfo.h>

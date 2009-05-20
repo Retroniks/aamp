@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <stb_image/stb_image.c>
-
+#include <sdk/stb_image/stb_image.c>
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
 #include <framework/base/system.h>

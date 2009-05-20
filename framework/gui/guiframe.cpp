@@ -19,9 +19,9 @@ F_RTC_REGISTER(CFrame);
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
+CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFrameLookDefault> Look;
+	static TScopedPtr<CFrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -33,7 +33,7 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CFrameLookDefault);
+		Look.Reset(new CFrameLook_Default);
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
@@ -44,7 +44,7 @@ CElementLook* CFrameLookDefault::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLook_Default::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
 }
@@ -55,9 +55,9 @@ void CFrameLookDefault::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Positi
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
+CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFrameLookFold> Look;
+	static TScopedPtr<CFrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -69,7 +69,7 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CFrameLookFold);
+		Look.Reset(new CFrameLook_Fold);
 		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
 	}
 
@@ -80,7 +80,7 @@ CElementLook* CFrameLookFold::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLookFold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	m_Image.DrawTiled(pRenderAdapter, Position, Size);
 }
@@ -136,7 +136,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 	{
 		CString Title;
 		TSharedPtr<CButton> Button(new CButton);
-		TFunctor1<CButtonEvent> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent>(this, &CFrame::OnClickTabButton);
+		TFunctor1<CButtonEvent_Click> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -149,7 +149,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		Button->SetText(Title);
 		Button->SetSize(ivec2(0, m_FoldedHeight));
 		Button->SetPercentualSize(ivec2(100, -1));
-		Button->OnClickSignal.Connect(pClickFunctor);
+		Button->Signal_OnClick.Connect(pClickFunctor);
 
 		m_Buttons.PushBack(Button);
 
@@ -196,7 +196,7 @@ void CFrame::AddTab(const CString &Text)
 
 	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunctor1<CButtonEvent> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent>(this, &CFrame::OnClickTabButton);
+	TFunctor1<CButtonEvent_Click> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
 
 	Button->SetType(CButton::TYPE_TAB);
 
@@ -219,7 +219,7 @@ void CFrame::AddTab(const CString &Text)
 	Button->SetText(Text);
 	Button->SetSizeX(m_TabSize);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
-	Button->OnClickSignal.Connect(pClickFunctor);
+	Button->Signal_OnClick.Connect(pClickFunctor);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
@@ -234,7 +234,7 @@ void CFrame::AddTab(const CString &Text)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::AddElement(const CElementSPtr &Element, int iTab)
+void CFrame::AddElement(const CElementSP &Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddElement(Element);
@@ -268,7 +268,7 @@ void CFrame::SetActiveTab(int TabIndex)
 // Function:	OnClickTabButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::OnClickTabButton(CButtonEvent Event)
+void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 {
 	if (m_Type == TYPE_TAB)
 	{
@@ -314,7 +314,7 @@ ivec2 CFrame::GetInnerSize() const
 void CFrame::CreateLook()
 {
 	if (m_Type == TYPE_TAB)
-		m_pLook = CFrameLookDefault::Create(m_pSkin);
+		m_pLook = CFrameLook_Default::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
-		m_pLook = CFrameLookFold::Create(m_pSkin);
+		m_pLook = CFrameLook_Fold::Create(m_pSkin);
 }

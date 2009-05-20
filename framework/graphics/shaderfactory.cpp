@@ -4,8 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <glew/glew.h>
-
+#include <sdk/glew/glew.h>
 #include <framework/base/hash.h>
 #include <framework/base/file.h>
 #include <framework/base/filepath.h>

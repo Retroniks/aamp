@@ -45,23 +45,23 @@ namespace NFramework
 			void						Disable();
 			void						Update(const CStepInfo &);
 
-			void						AddElement(const CElementSPtr &);
-			void						RemoveElement(const CElementSPtr &);
-			void						LockElement(const CElementSPtr &);
+			void						AddElement(const CElementSP &);
+			void						RemoveElement(const CElementSP &);
+			void						LockElement(const CElementSP &);
 			void						UnlockElement();
-			bool						MakeElementOnTop(const CElementSPtr &, CElement* = 0x0);
+			bool						MakeElementOnTop(const CElementSP &, CElement* = 0x0);
 
 			void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 			void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-			void						SetDragAndDrop(const CDragAndDropSPtr &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
+			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
 			void						SetMouseCursorImage(const CSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
-			void						SetFocusElement(const CElementSPtr &Element);
+			void						SetFocusElement(const CElementSP &Element);
 
 			const ivec2&				GetMousePosition()												{ return m_MousePosition; }
-			const CElementWPtr&			GetHotElement()											const	{ return m_HotElement; }
-			const CElementWPtr&			GetFocusElement()										const	{ return m_FocusElement; }
-			const CElementSPtr&			GetRootElement()										const	{ return m_RootElement; }
+			const CElementWP&			GetHotElement()											const	{ return m_HotElement; }
+			const CElementWP&			GetFocusElement()										const	{ return m_FocusElement; }
+			const CElementSP&			GetRootElement()										const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
 			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
 			bool						IsEnabled()												const	{ return m_bEnabled; }
@@ -72,10 +72,10 @@ namespace NFramework
 			void						UpdateAllElements();
 			void						UpdateLockedElement();
 			void						HandleDragAndDrop();
-			void						HandleMouseMove(const CElementSPtr &);
-			void						HandleMouseDown(const CElementSPtr &, int Button);
-			void						HandleMouseUp(const CElementSPtr &, int Button);
-			void						HandleMouseWheel(const CElementSPtr &, int Value);
+			void						HandleMouseMove(const CElementSP &);
+			void						HandleMouseDown(const CElementSP &, int Button);
+			void						HandleMouseUp(const CElementSP &, int Button);
+			void						HandleMouseWheel(const CElementSP &, int Value);
 			void						OnResize(NGraphicsKit::CDisplayContext &);
 
 		private:
@@ -87,13 +87,13 @@ namespace NFramework
 			CSkin*						m_pSkin;
 
 			// Elements
-			CElementSPtr				m_RootElement;
-			CElementWPtr				m_LockedElement;
-			CElementWPtr				m_HotElement;
-			CElementWPtr				m_FocusElement;
+			CElementSP					m_RootElement;
+			CElementWP					m_LockedElement;
+			CElementWP					m_HotElement;
+			CElementWP					m_FocusElement;
 
 			// Drag and drop
-			CDragAndDropSPtr			m_DragAndDrop;
+			CDragAndDropSP				m_DragAndDrop;
 			ivec2						m_DragAndDropDrawOffset;
 
 			// Rendering

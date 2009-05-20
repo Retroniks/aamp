@@ -23,12 +23,12 @@ namespace NFramework
 
 		public:
 			void			Initialize();
-			void			SetImage(const CTextureSPtr &Image) { m_Image = Image; }
+			void			SetImage(const CTextureSP &Image) { m_Image = Image; }
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
 		private:
-			CTextureSPtr	m_Image;
+			CTextureSP		m_Image;
 		};
 	} 
 }

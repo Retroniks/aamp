@@ -27,7 +27,7 @@ NFramework::CResourceContainer::~CResourceContainer()
 // Function:	Add
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CResourceContainer::Add(const CResourceSPtr &Resource)
+void NFramework::CResourceContainer::Add(const CResourceSP &Resource)
 {
 	m_Resources.PushBack(Resource);
 }

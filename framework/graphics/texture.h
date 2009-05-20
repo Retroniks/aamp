@@ -18,8 +18,8 @@ namespace NFramework
 	class CTexture;
 	class CInputStream;
 
-	typedef TWeakPtr<CTexture> CTextureWPtr;
-	typedef TSharedPtr<CTexture> CTextureSPtr;
+	typedef TWeakPtr<CTexture> CTextureWP;
+	typedef TSharedPtr<CTexture> CTextureSP;
 
 	//
 	// Texture Interface

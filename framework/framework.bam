@@ -38,12 +38,12 @@ build_path				= ""
 
 local libpaths			= { _bam_path }
 local includepaths 		= {	path .. "..",
-							path .. "external/glfw/lib",
-							path .. "external/",
-							path .. "external/glfw/lib/" .. glfw_platform(),
-							path .. "external/portaudio",
-							path .. "external/portaudio/common",
-							path .. "external/portaudio/os/unix" }
+							path .. ".",
+							path .. "sdk/glfw/lib",
+							path .. "sdk/glfw/lib/" .. glfw_platform(),
+							path .. "sdk/portaudio",
+							path .. "sdk/portaudio/common",
+							path .. "sdk/portaudio/os/unix" }
 
 local subprojects = {}
 subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
@@ -53,10 +53,10 @@ subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp
 subprojects["gui"		] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
 subprojects["cli"		] = CreateSubproject( CollectRecursive(path .. "cli/*.cpp"), {}, {}, true )
 subprojects["graphics"	] = CreateSubproject( CollectRecursive(path .. "graphics/*.cpp"), {}, {}, true )
-subprojects["zlib"		] = CreateSubproject( Collect(path .. "external/zlib/*.c"), {}, {}, false )
-subprojects["glew"		] = CreateSubproject( Collect(path .. "external/glew/*.c"), {}, {}, false )
-subprojects["glfw"		] = CreateSubproject( Collect(path .. "external/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
-subprojects["portaudio"	] = CreateSubproject( Collect(path .. "external/portaudio/*.c"), {}, portaudio_libs(), false )
+subprojects["zlib"		] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {}, {}, false )
+subprojects["glew"		] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
+subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {"_GLFW_HAS_PTHREAD"},  opengl_libs(), false )
+subprojects["portaudio"	] = CreateSubproject( Collect(path .. "sdk/portaudio/*.c"), {}, portaudio_libs(), false )
 
 if os.getenv("F_AUTOBUILDER") == "1" then
 	files_per_batch = 100

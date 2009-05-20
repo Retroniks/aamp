@@ -22,7 +22,7 @@ F_RTC_REGISTER(CListView);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::AcquireSelection()
 {
-	CListViewItemSPtr Null;
+	CListViewItemSP Null;
 	GetListView()->OnSelect(Null);
 
 	m_bSelectionAquired = true;
@@ -62,7 +62,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 	// Handle drag and drop
 	if (m_bTryDragAndDrop && m_bSelectionAquired && !m_pSystem->IsDragAndDropping())
 	{
-		CDragAndDropSPtr DragAndDrop;
+		CDragAndDropSP DragAndDrop;
 
 		if (TryDragAndDrop(DragAndDrop))
 		{
@@ -174,7 +174,7 @@ ivec4 CListViewItem::GetSelectionColor() const
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListViewStringItem::Draw()
+void CListViewItem_String::Draw()
 {
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
@@ -335,7 +335,7 @@ void CListView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::AddItem(const CListViewItemSPtr &Item)
+void CListView::AddItem(const CListViewItemSP &Item)
 {
 	m_ItemLayer->AddElement(Item.StaticCast<CElement>());
 	m_Items.PushBack(Item);
@@ -347,7 +347,7 @@ void CListView::AddItem(const CListViewItemSPtr &Item)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::RemoveItem(const CListViewItemSPtr &Item)
+void CListView::RemoveItem(const CListViewItemSP &Item)
 {
 	m_ItemLayer->RemoveElement(Item.StaticCast<CElement>());
 	m_Items.Remove(Item);
@@ -529,12 +529,12 @@ ivec2 CListView::GetItemPosition(int Index)
 // Function:	OnSelect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::OnSelect(const CListViewItemSPtr &Item)
+void CListView::OnSelect(const CListViewItemSP &Item)
 {
 	m_SelectedItem = Item;
 
 	if (Item.IsValidPtr())
-		OnSelectSignal(CSelectEvent(m_WeakThis.Lock(), Item));
+		Signal_OnSelect(CSelectEvent(m_WeakThis.Lock(), Item));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

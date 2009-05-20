@@ -79,8 +79,8 @@ namespace NFramework
 			void						Draw32x32Icon(CRenderAdapter *, const ivec2 &Position, int Index) const;
 
 			const CBitmapFont&			GetFont(EFont Font)							const;
-			const CTextureSPtr&			GetBlackTexture()							const;
-			const CTextureSPtr&			GetTexture()								const	{ return m_Texture; }
+			const CTextureSP&			GetBlackTexture()							const;
+			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 			const ivec4&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
 			bool						IsLoaded()									const	{ return m_bLoaded; }
@@ -91,10 +91,10 @@ namespace NFramework
 			ivec4						m_ColorPalette[MAX_COLORS];
 
 			CBitmapFont					m_Fonts[MAX_FONTS];
-			CTextureSPtr				m_Icons16;
-			CTextureSPtr				m_Icons32;
-			CTextureSPtr				m_Texture;
-			CTextureSPtr				m_BlackTexture;
+			CTextureSP					m_Icons16;
+			CTextureSP					m_Icons32;
+			CTextureSP					m_Texture;
+			CTextureSP					m_BlackTexture;
 			CPropertyContainer			m_Container;
 		};
 	}

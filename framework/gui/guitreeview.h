@@ -24,10 +24,10 @@ namespace NFramework
 		class CRenderAdapter;
 		class CVerticalScrollBar;
 
-		typedef TWeakPtr<CTreeView> CTreeViewWPtr;
-		typedef TSharedPtr<CTreeView> CTreeViewSPtr;
-		typedef TWeakPtr<CTreeViewItem> CTreeViewItemWPtr;
-		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSPtr;
+		typedef TWeakPtr<CTreeView> CTreeViewWP;
+		typedef TSharedPtr<CTreeView> CTreeViewSP;
+		typedef TWeakPtr<CTreeViewItem> CTreeViewItemWP;
+		typedef TSharedPtr<CTreeViewItem> CTreeViewItemSP;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CTreeViewItem
@@ -69,7 +69,7 @@ namespace NFramework
 			CSkin::CImage				m_ExpandImage;
 			CSkin::CImage				m_ContractImage;
 			TWeakPtr<CTreeView> 		m_Owner;
-			TArray<CTreeViewItemSPtr>	m_Items;
+			TArray<CTreeViewItemSP>		m_Items;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,10 +78,11 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTreeView : public CElement
 		{
-			typedef TSharedPtr<CListView> CListViewSPtr;
-			typedef const TArray<CTreeViewItemWPtr> CTreeViewItemConstArray;
-
 			F_RTC_DECLARE(CTreeView, CElement);
+
+			typedef TSharedPtr<CListView> CListViewSP;
+			typedef TSignal1<CSelectEvent> CSignalSelect;
+			typedef const TArray<CTreeViewItemWP> CTreeViewItemConstArray;
 
 		public:
 			CTreeView();
@@ -93,24 +94,24 @@ namespace NFramework
 			void						Clear();
 			void						RebuildItemList();
 
-			void						AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent = CTreeViewItemSPtr());
+			void						AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent = CTreeViewItemSP());
 			void						RemoveItem(int Index);
-			void						RemoveItem(const CTreeViewItemSPtr &Parent, int Index);
+			void						RemoveItem(const CTreeViewItemSP &Parent, int Index);
 
 			void						SetSize(const ivec2 &Size);
 			
-			CTreeViewItemWPtr			GetSelectedItem();
+			CTreeViewItemWP				GetSelectedItem();
 			CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
-			TSignal1<CSelectEvent>		OnSelectSignal;
+			CSignalSelect				Signal_OnSelect;
 
 		private:
-			void						RebuildItemList(const CTreeViewItemSPtr &, int Indentation);
+			void						RebuildItemList(const CTreeViewItemSP &, int Indentation);
 
 		private:
-			CListViewSPtr				m_ListView;
-			TArray<CTreeViewItemSPtr>	m_RootItems;
-			TArray<CTreeViewItemWPtr>	m_AllItems;
+			CListViewSP					m_ListView;
+			TArray<CTreeViewItemSP>		m_RootItems;
+			TArray<CTreeViewItemWP>		m_AllItems;
 		};
 	}
 }

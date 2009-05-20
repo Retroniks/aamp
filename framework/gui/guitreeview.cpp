@@ -188,7 +188,7 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
-	m_ListView->OnSelectSignal.Connect(new TSignalFunctor1<CSelectEvent>(OnSelectSignal));
+	m_ListView->Signal_OnSelect.Connect(new TSignalFunctor1<CSelectEvent>(Signal_OnSelect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -206,7 +206,7 @@ void CTreeView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::AddItem(const CTreeViewItemSPtr &Item, CTreeViewItemSPtr Parent)
+void CTreeView::AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent)
 {
 	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
 
@@ -234,7 +234,7 @@ void CTreeView::RemoveItem(int Index)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RemoveItem(const CTreeViewItemSPtr &Parent, int Index)
+void CTreeView::RemoveItem(const CTreeViewItemSP &Parent, int Index)
 {
 	Parent->m_Items.RemoveAt(Index);
 	RebuildItemList();
@@ -263,7 +263,7 @@ void CTreeView::RebuildItemList()
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RebuildItemList(const CTreeViewItemSPtr &Item, int Indentation)
+void CTreeView::RebuildItemList(const CTreeViewItemSP &Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 8;
 	m_ListView->AddItem(Item.StaticCast<CListViewItem>());
@@ -289,7 +289,7 @@ void CTreeView::SetSize(const ivec2 &Size)
 // Function:	GetSelectedItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTreeViewItemWPtr CTreeView::GetSelectedItem()
+CTreeViewItemWP CTreeView::GetSelectedItem()
 {
 	return m_ListView->GetSelectedItem().StaticCast<CTreeViewItem>();
 }

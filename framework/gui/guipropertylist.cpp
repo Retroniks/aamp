@@ -72,11 +72,11 @@ namespace NFramework { namespace NPropertyList
 
 		void OnVariantChanged()
 		{
-			CElementSPtr Owner = m_pOwner->GetWeakThis().Lock();
+			CElementSP Owner = m_pOwner->GetWeakThis().Lock();
 			const CStringPropertyContainer &Container = m_pOwner->GetContainer();
 
 			CPropertyListChangeEvent Event(Owner, &Container, "");
-			m_pOwner->OnChangeSignal(Event);
+			m_pOwner->Signal_OnChange(Event);
 		}
 
 		void OnChildFocusChanged(CFocusEvent Event)
@@ -160,8 +160,8 @@ namespace NFramework { namespace NPropertyList
 			m_pVariant->GetValue(bChecked);
 
 			m_CheckBox = TSharedPtr<CCheckBox>(new CCheckBox);
-			m_CheckBox->OnChangeSignal.Connect(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-			m_CheckBox->OnFocusChangedSignal.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CFocusEvent));
+			m_CheckBox->Signal_OnChange.Connect(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
+			m_CheckBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CFocusEvent));
 			m_CheckBox->SetChecked(bChecked);
 
 			AddElement(m_CheckBox.StaticCast<CElement>());
@@ -208,8 +208,8 @@ namespace NFramework { namespace NPropertyList
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetReadOnly(m_bReadOnly);
 			m_TextBox->SetEmbeddedMode(true);
-			m_TextBox->OnTypeSignal.Connect(new TMemberFunctor1<CTextBoxVariantItem, CTypeEvent>(this, &CTextBoxVariantItem::OnType));
-			m_TextBox->OnFocusChangedSignal.Connect(new TMemberFunctor1<CTextBoxVariantItem, CFocusEvent>(this, &CTextBoxVariantItem::OnChildFocusChanged));
+			m_TextBox->Signal_OnType.Connect(new TMemberFunctor1<CTextBoxVariantItem, CTypeEvent>(this, &CTextBoxVariantItem::OnType));
+			m_TextBox->Signal_OnFocusChanged.Connect(new TMemberFunctor1<CTextBoxVariantItem, CFocusEvent>(this, &CTextBoxVariantItem::OnChildFocusChanged));
 
 			AddElement(m_TextBox.StaticCast<CElement>());
 		}
@@ -321,7 +321,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 		if (Type == "category")
 		{
-			CListViewItemSPtr Item(new NPropertyList::CCategoryItem(Key, this));
+			CListViewItemSP Item(new NPropertyList::CCategoryItem(Key, this));
 			m_ListView->AddItem(Item);
 		}
 		else
@@ -351,7 +351,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 				// Create list item
 				if (!bHidden)
 				{
-					CListViewItemSPtr Item = CreateVariantItem(Key, pVariant, bReadOnly);
+					CListViewItemSP Item = CreateVariantItem(Key, pVariant, bReadOnly);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -375,15 +375,15 @@ void CPropertyList::SetSize(const ivec2 &Size)
 // Function:	CreateVariantItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CListViewItemSPtr CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)
+CListViewItemSP CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)
 {
 	CVariant::EType Type = pVariant->GetType();
 
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CListViewItemSPtr(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
+			return CListViewItemSP(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
 		default:
-			return CListViewItemSPtr(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this, bReadOnly));
+			return CListViewItemSP(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this, bReadOnly));
 	}
 }

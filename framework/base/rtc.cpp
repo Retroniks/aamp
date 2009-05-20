@@ -66,10 +66,10 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const CString &ClassN
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(int32 Hash)
+CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(int32 Hash)
 {
 	CRuntimeClass *pRTC = CreateRaw(Hash);
-	CRuntimeClassSPtr RTC;
+	CRuntimeClassSP RTC;
 
 	if (pRTC)
 	{
@@ -84,7 +84,7 @@ CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(int32 Hash)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const char *pClassName)
+CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(const char *pClassName)
 {
 	return Create(GetClassHash(pClassName));
 }
@@ -93,7 +93,7 @@ CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const char *pClassNam
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSPtr NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
+CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
 {
 	return Create(GetClassHash(ClassName.GetPtr()));
 }

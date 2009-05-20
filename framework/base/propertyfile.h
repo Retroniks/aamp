@@ -44,8 +44,8 @@ namespace NFramework
 		// Writes a text property file
 		template <typename T> bool Save(COutputStream &, const TPropertyContainer<T> &);
 
-		// Print error log to logger
-		void PrintErrorLog();
+		// Trace error log
+		void TraceErrorLog();
 
 	private:
 		void ClearErrorLog();

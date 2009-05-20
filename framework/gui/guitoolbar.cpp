@@ -95,7 +95,7 @@ bool NFramework::NGui::CToolBar::OnMouseClick(const NInputKit::CMouseController 
 bool NFramework::NGui::CToolBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	if (m_iPushedButton >= 0)
-		OnClickSignal(CToolBarEvent(m_WeakThis.Lock(), m_iPushedButton));
+		Signal_OnClick(CToolBarEvent(m_WeakThis.Lock(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 

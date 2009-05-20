@@ -96,7 +96,7 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::AddElement(const CElementSPtr &Element, int iTab)
+void CElement::AddElement(const CElementSP &Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
@@ -126,7 +126,7 @@ void CElement::AddElement(const CElementSPtr &Element, int iTab)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::RemoveElement(const CElementSPtr &Element)
+void CElement::RemoveElement(const CElementSP &Element)
 {
 	m_Elements.Remove(Element);
 }
@@ -176,7 +176,7 @@ ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::SetSize(const ivec2 &Size)
 {
-	CElementSPtr Parent = m_Parent.Lock();
+	CElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
@@ -256,7 +256,7 @@ bool CElement::IsTopElement() const
 {
 	if (m_Parent.IsValidPtr())
 	{
-		CElementSPtr Parent = m_Parent.Lock();
+		CElementSP Parent = m_Parent.Lock();
 		return Parent->m_Elements.GetLast().GetPtr() == this && Parent->IsTopElement();
 	}
 
@@ -269,7 +269,7 @@ bool CElement::IsTopElement() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnGotFocus()
 {
-	OnFocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), true));
+	Signal_OnFocusChanged(CFocusEvent(m_WeakThis.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -278,23 +278,23 @@ void CElement::OnGotFocus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnLostFocus()
 {
-	OnFocusChangedSignal(CFocusEvent(m_WeakThis.Lock(), false));
+	Signal_OnFocusChanged(CFocusEvent(m_WeakThis.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFocusedElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementSPtr CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
+CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
 	if (!CheckFlag(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
-		return CElementSPtr();
+		return CElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		CElementSPtr Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		CElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element.IsValidPtr())
 			return Element;

@@ -34,7 +34,7 @@ namespace NFramework
 		class IResourceLoader
 		{
 		public:
-			virtual CResourceSPtr Create(CInputStream &) pure;
+			virtual CResourceSP Create(CInputStream &) pure;
 			virtual int32 GetResourceClassHash() pure;
 		};
 
@@ -43,7 +43,7 @@ namespace NFramework
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
-			CResourceSPtr Create(CInputStream &Stream);
+			CResourceSP Create(CInputStream &Stream);
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::GetClassHash(); }
 		};
 
@@ -58,7 +58,7 @@ namespace NFramework
 
 	public:
 		// Creates a resource
-		static CResourceSPtr Create(CInputStream &);
+		static CResourceSP Create(CInputStream &);
 		// Creates a resource of the specified type
 		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(CInputStream &);
 		// Register new resource loader
@@ -96,7 +96,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
-	CResourceSPtr CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &Stream)
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &Stream)
 	{
 		typedef TLOADER::CResourceClass CResourceClass;
 

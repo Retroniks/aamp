@@ -18,9 +18,9 @@ F_RTC_REGISTER(CButton);
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
+CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look;
+	static TScopedPtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -34,7 +34,7 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CStandardButtonLook);
+		Look.Reset(new CButtonLook_Standard);
 		Look->m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
 		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 	}
@@ -46,7 +46,7 @@ CElementLook* CStandardButtonLook::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CButtonLook_Standard::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
 		m_ButtonDownImage.DrawTiled(pRenderAdapter, Position, Size);
@@ -60,9 +60,9 @@ void CStandardButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Posi
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
+CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look;
+	static TScopedPtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -76,7 +76,7 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CStandardButtonLook);
+		Look.Reset(new CButtonLook_Standard);
 		Look->m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
 		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
 	}
@@ -90,9 +90,9 @@ CElementLook* CToggleButtonLook::Create(const CSkin *pSkin)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
+CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CStandardButtonLook> Look;
+	static TScopedPtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -106,7 +106,7 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 		Container.GetValue("Inactive", InactiveRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CStandardButtonLook);
+		Look.Reset(new CButtonLook_Standard);
 		Look->m_ButtonUpImage = CSkin::CImage(InactiveRect, BorderSize);
 		Look->m_ButtonDownImage = CSkin::CImage(ActiveRect, BorderSize);
 	}
@@ -118,7 +118,7 @@ CElementLook* CTabButtonLook::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTabButtonLook::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CButtonLook_Tab::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
 		m_ButtonDownImage.DrawTiledH(pRenderAdapter, Position, Size.x);
@@ -202,12 +202,12 @@ bool CButton::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 
@@ -225,7 +225,7 @@ bool CButton::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			OnClickSignal( CButtonEvent(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
 		}
 	}
 
@@ -257,11 +257,11 @@ void CButton::OnMouseLeave(const NInputKit::CMouseController &)
 void NFramework::NGui::CButton::CreateLook()
 {
 	if (m_Type == TYPE_STANDARD)
-		m_pLook = CStandardButtonLook::Create(m_pSkin);
+		m_pLook = CButtonLook_Standard::Create(m_pSkin);
 	else if (m_Type == TYPE_TOGGLE)
-		m_pLook = CToggleButtonLook::Create(m_pSkin);
+		m_pLook = CButtonLook_Toggle::Create(m_pSkin);
 	else if (m_Type == TYPE_TAB)
-		m_pLook = CTabButtonLook::Create(m_pSkin);
+		m_pLook = CButtonLook_Tab::Create(m_pSkin);
 	else
 		m_pLook = 0x0;
 }
