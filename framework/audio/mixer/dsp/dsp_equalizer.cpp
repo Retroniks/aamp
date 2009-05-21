@@ -1,10 +1,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: equalizer.cpp
+// File: dsp_equalizer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "equalizer.h"
+#include "dsp_equalizer.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

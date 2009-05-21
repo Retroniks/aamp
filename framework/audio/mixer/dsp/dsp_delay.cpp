@@ -1,12 +1,12 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: chorus.cpp
+// File: dsp_delay.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
-#include "chorus.h"
+#include "dsp_delay.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
@@ -15,28 +15,17 @@ using namespace NAudioKit;
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDevice)
+CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 {
-	F_ASSERT(Depth < Delay);
-
 	m_BufferIndex = 0;
+	m_DelayMix = 96;
+	m_Feedback = 64;
+
 	m_pBuffers[0] = 0x0;
 	m_pBuffers[1] = 0x0;
 
-	int MaxDelay = Delay + Depth;
-
-	// Create Sin Table
-	m_SinTableIndex = 0;
-	m_SinTableLength = m_pAudioDevice->GetFramesFromTime(Rate);
-	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
-	m_pSinTable = new uint8 [m_SinTableLength];
-
-	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * Abs(Sin(FP32_PI2 * i / m_SinTableLength)));
-
 	// Allocate
-	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);
-	m_BufferDepth = m_pAudioDevice->GetFramesFromTime(Depth);
+	m_BufferSize = m_pAudioDevice->GetFramesFromTime(ms);
 
 	if (m_pAudioDevice->GetFormat() == FMT_STEREO)
 	{
@@ -54,18 +43,26 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CChorus::~CChorus()
+CDelay::~CDelay()
 {
 	F_SAFEARRAYDELETE(m_pBuffers[0]);
 	F_SAFEARRAYDELETE(m_pBuffers[1]);
-	F_SAFEARRAYDELETE(m_pSinTable);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsDone
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CDelay::IsDone(int Position, int Length)
+{
+	return false;//Position - m_Delay >= Length;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChorus::Reset()
+void CDelay::Reset()
 {
 	m_BufferIndex = 0;
 	MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
@@ -78,13 +75,13 @@ void CChorus::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChorus::Process(int32 Input, int32 &rOutput)
+void CDelay::Process(int32 Input, int32 &rOutput)
 {
 	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
 
 	rOutput = Input + BufferOutput;
 
-	m_pBuffers[0][m_BufferIndex] = Input;
+	m_pBuffers[0][m_BufferIndex] = (Input*m_DelayMix >> 8) + (BufferOutput*m_Feedback >> 8);
 	m_BufferIndex = (m_BufferIndex + 1) % m_BufferSize;
 }
 
@@ -92,25 +89,15 @@ void CChorus::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChorus::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CDelay::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
 {
-	int i = m_BufferIndex + (m_pSinTable[m_SinTableIndex] * m_BufferDepth >> 8);
-	int j = m_BufferIndex + (m_pSinTable[(m_SinTableIndex + m_SinStereoSeparation) % m_SinTableLength] * m_BufferDepth >> 8);
+	int32 LBufferOutput = m_pBuffers[0][m_BufferIndex];
+	int32 RBufferOutput = m_pBuffers[1][m_BufferIndex];
 
-	if (i >= m_BufferSize)
-		i -= m_BufferSize;
-	if (j >= m_BufferSize)
-		j -= m_BufferSize;
+	rOutputL = InputL + LBufferOutput;
+	rOutputR = InputR + RBufferOutput;
 
-	rOutputL = InputL + m_pBuffers[0][i];
-	rOutputR = InputR + m_pBuffers[1][j];
-
-	m_pBuffers[0][m_BufferIndex] = InputL;
-	m_pBuffers[1][m_BufferIndex] = InputR;
-
-	if (++m_BufferIndex >= m_BufferSize)
-		m_BufferIndex = 0;
-
-	if (++m_SinTableIndex >= m_SinTableLength)
-		m_SinTableIndex = 0;
+	m_pBuffers[0][m_BufferIndex] = (InputL*m_DelayMix >> 8) + (LBufferOutput*m_Feedback >> 8);
+	m_pBuffers[1][m_BufferIndex] = (InputR*m_DelayMix >> 8) + (RBufferOutput*m_Feedback >> 8);
+	m_BufferIndex = (m_BufferIndex + 1) % m_BufferSize;
 }

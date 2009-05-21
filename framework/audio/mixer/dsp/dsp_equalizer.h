@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: equalizer.h
+// File: dsp_equalizer.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_AUDIO_EQUALIZER
 #define FRAMEWORK_AUDIO_EQUALIZER
 
-#include "statefilter.h"
+#include "dsp_statefilter.h"
 
 namespace NFramework
 {

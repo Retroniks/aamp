@@ -1,10 +1,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: chaineffect.cpp
+// File: dsp_chaineffect.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include "chaineffect.h"
+#include "dsp_chaineffect.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

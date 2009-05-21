@@ -14,7 +14,7 @@ using namespace NAudioKit;
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CModule()
+CMod::CMod()
 {
 	m_pPatterns = 0x0;
 	m_pInstruments = 0x0;
@@ -26,7 +26,7 @@ CModule::CModule()
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::~CModule()
+CMod::~CMod()
 {
 	CleanUp();
 }
@@ -35,7 +35,7 @@ CModule::~CModule()
 // Function:	CleanUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CleanUp()
+void CMod::CleanUp()
 {
 	m_bReady	= false;
 	m_FormatFlags = 0;
@@ -53,7 +53,7 @@ void CModule::CleanUp()
 // Function:	PrepareForPlaying
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::Prepare()
+void CMod::Prepare()
 {
 	for (int i = 0; i < m_nInstruments; i++)
 		m_pInstruments[i].Prepare();
@@ -63,7 +63,7 @@ void CModule::Prepare()
 // Function:	IsValidNote
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::IsValidNote(int iInst, int Note) const
+bool CMod::IsValidNote(int iInst, int Note) const
 {
 	return IsValidInstrument(iInst) && 
            m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
@@ -74,7 +74,7 @@ bool CModule::IsValidNote(int iInst, int Note) const
 // Function:	IsValidInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::IsValidInstrument(int iInst) const
+bool CMod::IsValidInstrument(int iInst) const
 {
 	return iInst >= 0 && iInst < m_nInstruments && m_pInstruments[iInst].m_bValid && m_pInstruments[iInst].GetNumSamples() > 0;
 }
@@ -86,7 +86,7 @@ bool CModule::IsValidInstrument(int iInst) const
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
+CMod::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
 {
 }
 
@@ -94,7 +94,7 @@ CModule::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CPattern::~CPattern()
+CMod::CPattern::~CPattern()
 {
 	F_SAFEARRAYDELETE(m_pNotes);
 }
@@ -103,7 +103,7 @@ CModule::CPattern::~CPattern()
 // Function:	Allocate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CPattern::Allocate(int nNotes)
+void CMod::CPattern::Allocate(int nNotes)
 {
 	m_pNotes = new CNote [nNotes];
 	m_nNotes = nNotes;
@@ -113,7 +113,7 @@ void CModule::CPattern::Allocate(int nNotes)
 // Function:	IsEmpty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::CNote::IsEmpty() const
+bool CMod::CNote::IsEmpty() const
 {
 	return m_Note == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
 }
@@ -122,7 +122,7 @@ bool CModule::CNote::IsEmpty() const
 // Function:	GetNote
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CModule::CNote& CModule::CPattern::GetNote(int Index)
+const CMod::CNote& CMod::CPattern::GetNote(int Index)
 {
 	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when a jump happens)
 	static CNote EmptyNote;
@@ -155,7 +155,7 @@ const CModule::CNote& CModule::CPattern::GetNote(int Index)
 // Function:	AllocatePatternSlots
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::AllocatePatterns(int n)
+void CMod::AllocatePatterns(int n)
 {
 	F_ASSERT(m_pPatterns == 0x0);
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
@@ -168,7 +168,7 @@ void CModule::AllocatePatterns(int n)
 // Function:	AllocateInstrumentSlots
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::AllocateInstruments(int n)
+void CMod::AllocateInstruments(int n)
 {
 	F_ASSERT(m_pInstruments == 0x0);
 	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
@@ -181,7 +181,7 @@ void CModule::AllocateInstruments(int n)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::Load(CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CMod::Load(CInputStream &rStream, CModInfo *pModuleInfo)
 {
 #ifdef MODULE_MOD
 	if (rStream.GetFormat() == "mod")

@@ -1,23 +1,25 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: protracker.h
+// File: mod_protracker.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef MODULE_PROTRACKER
-#define MODULE_PROTRACKER
+#ifndef FRAMEWORK_MOD_PROTRACKER
+#define FRAMEWORK_MOD_PROTRACKER
 
 #if defined MODULE_MOD || defined MODULE_MTM
 
-#include "modtables.h"
-#include "period.h"
-#include "track.h"
+#include "mod_tables.h"
+#include "mod_track.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
 
-// ProTracker
-class CProTrackerTrack : public CTrack
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CModTrack_ProTracker
+// Description: Pro Tracker emulation
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CModTrack_ProTracker : public CModTrack
 {
 public:
 	enum
@@ -117,7 +119,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputePeriod(int Note, int FineTune)
 	{
-		return AmigaPeriodTable[FineTune][Note];
+		return g_ModTable_AmigaPeriod[FineTune][Note];
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,7 +128,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeFrequency(int Period)
 	{
-		return PAL_RATE / Period;
+		return MOD_RATE_PAL / Period;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -248,7 +250,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const CModule::CNote &Note)
+	void HandleNote(const CMod::CNote &Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -607,11 +609,11 @@ public:
 				break;
 
 			case 1:
-				SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note0) - m_Period );
+				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note0) - m_Period );
 				break;
 
 			case 2:
-				SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note1) - m_Period );
+				SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note1) - m_Period );
 				break;
 		}
 	}
@@ -639,7 +641,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -SinVibratoTable[m_VibratoPosition] >> 7);
+				SetPeriodAdd(m_VibratoDepth * -g_ModTable_SinVibrato[m_VibratoPosition] >> 7);
 				break;
 
 			case 1: // Ramp down
@@ -677,7 +679,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -SinVibratoTable[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -g_ModTable_SinVibrato[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down

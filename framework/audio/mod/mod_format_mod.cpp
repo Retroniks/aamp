@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: format_mod.cpp
+// File: mod_format_mod.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -10,10 +10,9 @@
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
 #include <framework/audio/audiodevice.h>
-#include "fasttracker2.h"
-#include "protracker.h"
-#include "modtables.h"
-#include "period.h"
+#include "mod_fasttracker2.h"
+#include "mod_protracker.h"
+#include "mod_tables.h"
 #include "mod.h"
 
 using namespace NFramework;
@@ -120,7 +119,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 // Function:	LoadMODSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -131,7 +130,7 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	CModule::CSample &rSample = rInstrument.GetSampleRef(0);
+	CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read
 	rStream.Seek(CInputStream::S_CURRENT, 22); // Name
@@ -170,14 +169,14 @@ static bool LoadMODSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 // Function:	LoadMODPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool LoadMODPattern(CInputStream &rStream, CMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
 	int NumNotes = rPattern.m_Length * NumChannels;
 
-	CModule::CNote Note;
-	TArray<CModule::CNote> Notes;
+	CMod::CNote Note;
+	TArray<CMod::CNote> Notes;
 
 	for (int i = 0; i < NumNotes; i++)
 	{
@@ -202,7 +201,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 
 				// Reverse-search in the lookup table
 				for (int k = 0; k < 60; k++)
-					if (Period >= AmigaPeriodTable[0][k] - 1 && Period <= AmigaPeriodTable[0][k] + 1)
+					if (Period >= g_ModTable_AmigaPeriod[0][k] - 1 && Period <= g_ModTable_AmigaPeriod[0][k] + 1)
 					{
 						NoteNumber = k;
 						break;
@@ -224,7 +223,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 		{
 			// FastTracker
 			if (Period > 0)
-				Note.m_Note = GetNoteFromAmigaPeriod(Period) - 2*12;
+				Note.m_Note = Mod_GetNoteFromAmigaPeriod(Period) - 2*12;
 			else
 				Note.m_Note = -1;
 		}
@@ -248,7 +247,7 @@ static bool LoadMODPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 // Function:	LoadMOD
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CMod::LoadMOD(CInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -368,7 +367,7 @@ bool CModule::LoadMOD(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
-	m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA | CFastTracker2Track::FLAG_NO_PAN_POSITION_RESET;
+	m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | CModTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
 	m_bReady = true;
 
 	// Module info

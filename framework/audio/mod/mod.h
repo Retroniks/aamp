@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_MODULE
-#define FRAMEWORK_AUDIO_MODULE
+#ifndef FRAMEWORK_MOD
+#define FRAMEWORK_MOD
 
 #include <framework/base/string.h>
 
@@ -16,34 +16,42 @@ namespace NFramework
 
 	namespace NAudioKit
 	{
-		// Limits
-		const int	MOD_MAX_TRACKS				= 32;
-		const int	MOD_MAX_ORDERS				= 256;
-		const int	MOD_MAX_PATTERNS			= 256;
-		const int	MOD_MAX_INSTRUMENTS			= 128;
-		const int	MOD_MAX_SAMPLES				= 16;
+		enum
+		{
+			// Limits
+			MOD_MAX_TRACKS				= 32,
+			MOD_MAX_ORDERS				= 256,
+			MOD_MAX_PATTERNS			= 256,
+			MOD_MAX_INSTRUMENTS			= 128,
+			MOD_MAX_SAMPLES				= 16,
 
-		// Tracker emulation
-		const int	MOD_EMULATION_PT			= 0;		// ProTracker
-		const int	MOD_EMULATION_ST3			= 1;		// ScreamTracker 3
-		const int	MOD_EMULATION_FT2			= 2;		// FastTracker 2
+			// Tracker emulation
+			MOD_EMULATION_PT			= 0,		// ProTracker
+			MOD_EMULATION_ST3			= 1,		// ScreamTracker 3
+			MOD_EMULATION_FT2			= 2,		// FastTracker 2
 
-		// Instrument envelopes
-		const int	MOD_ENVELOPE_ON				= 0x1;
-		const int	MOD_ENVELOPE_SUSTAIN		= 0x2;
-		const int	MOD_ENVELOPE_LOOP			= 0x4;
+			// Instrument envelopes
+			MOD_ENVELOPE_ON				= 0x1,
+			MOD_ENVELOPE_SUSTAIN		= 0x2,
+			MOD_ENVELOPE_LOOP			= 0x4,
 
-		// Misc
-		const int	MOD_NOTE_KEYOFF				= 0x7F;
-		const int	MOD_PLAYMODE_NORMAL			= 0;
-		const int	MOD_PLAYMODE_LOOP			= 1;
-		const int	MOD_PLAYMODE_PINGPONG		= 2;
-		const int	MOD_PATTERNEFFECT_JUMP		= 0;
-		const int	MOD_PATTERNEFFECT_LOOP		= 1;
-		const int	MOD_PATTERNEFFECT_BREAK		= 2;
+			// Misc
+			MOD_NOTE_KEYOFF				= 0x7F,
+			MOD_PLAYMODE_NORMAL			= 0,
+			MOD_PLAYMODE_LOOP			= 1,
+			MOD_PLAYMODE_PINGPONG		= 2,
+			MOD_PATTERNEFFECT_JUMP		= 0,
+			MOD_PATTERNEFFECT_LOOP		= 1,
+			MOD_PATTERNEFFECT_BREAK		= 2,
+			MOD_RATE_PAL				= 3546894,
+			MOD_RATE_NTSC				= 3579545,
+		};
 
-		// Optional Module Information
-		class CModuleInfo
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CModInfo
+		// Description: Optional Module Information
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CModInfo
 		{
 		public:
 			CString						m_Name;
@@ -52,10 +60,13 @@ namespace NFramework
 			const char*					m_pFormat;
 		};
 
-		// Module File
-		class CModule
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CMod
+		// Description: Mod container object
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CMod
 		{
-			friend class CModulePlayer;
+			friend class CModReplayer;
 
 		public:
 			// Note
@@ -167,14 +178,14 @@ namespace NFramework
 				CSample*				m_pSamples;
 			};
 
-			friend class				CTrack;
+			friend class				CModTrack;
 
 		public:
-			CModule();
-			~CModule();
+			CMod();
+			~CMod();
 
 			void						CleanUp();
-			bool						Load(CInputStream &, CModuleInfo * = 0x0);	// Loads any supported format
+			bool						Load(CInputStream &, CModInfo * = 0x0);	// Loads any supported format
 
 			// Access 
 			bool						IsReady()											const	{ return m_bReady; }
@@ -191,10 +202,10 @@ namespace NFramework
 			void						AllocatePatterns(int n);
 			void						AllocateInstruments(int n);
 
-			bool						LoadMOD(CInputStream &, CModuleInfo * = 0x0);	// Loads a .mod module
-			bool						LoadMTM(CInputStream &, CModuleInfo * = 0x0);	// Loads a .mtm module
-			bool						LoadS3M(CInputStream &, CModuleInfo * = 0x0);	// Loads a .s3m module
-			bool						LoadXM (CInputStream &, CModuleInfo * = 0x0);	// Loads a .xm module
+			bool						LoadMOD(CInputStream &, CModInfo * = 0x0);	// Loads a .mod module
+			bool						LoadMTM(CInputStream &, CModInfo * = 0x0);	// Loads a .mtm module
+			bool						LoadS3M(CInputStream &, CModInfo * = 0x0);	// Loads a .s3m module
+			bool						LoadXM (CInputStream &, CModInfo * = 0x0);	// Loads a .xm module
 
 		private:
 			bool						m_bReady;							// If loaded

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: format_mtm.cpp
+// File: mod_format_mtm.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,8 +11,8 @@
 #include <framework/base/string.h>
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
-#include "protracker.h"
-#include "modtables.h"
+#include "mod_protracker.h"
+#include "mod_tables.h"
 #include "mod.h"
 
 using namespace NFramework;
@@ -55,7 +55,7 @@ struct MTMTrack
 // Function:	LoadMTMSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrument, bool &rIs16Bit)
+static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	MTMSample s;
 	MemFill(&s, 0, sizeof s);
@@ -63,7 +63,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	CModule::CSample &rSample = rInstrument.GetSampleRef(0);
+	CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read sample
 	rStream.Read(s.aSampleName, 22);
@@ -108,7 +108,7 @@ static bool LoadMTMSample(CInputStream &rStream, CModule::CInstrument &rInstrume
 // Function:	LoadMTMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
+static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -116,8 +116,8 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 	for (int j = 0; j < 32; j++)
 		rStream.ReadLE(aTracks[j]);
 
-	CModule::CNote Note;
-	TArray<CModule::CNote> Notes;
+	CMod::CNote Note;
+	TArray<CMod::CNote> Notes;
 
 	for (int j = 0; j < 64; j++)
 	{
@@ -154,7 +154,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CModule::CPattern &rPattern, c
 // Function:	LoadMTM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::LoadMTM(CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 

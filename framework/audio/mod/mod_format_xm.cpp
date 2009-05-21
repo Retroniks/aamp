@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: format_xm.cpp
+// File: mod_format_xm.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -9,8 +9,8 @@
 #include <framework/base/stream.h>
 #include <framework/math/math.h>
 #include <framework/audio/audiodevice.h>
-#include "fasttracker2.h"
-#include "modtables.h"
+#include "mod_fasttracker2.h"
+#include "mod_tables.h"
 #include "mod.h"
 
 using namespace NFramework;
@@ -39,7 +39,7 @@ struct EnvelopePoint
 // Function:	ConvertDPCMToPCM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ConvertDPCMToPCM(CModule::CSample &rSample)
+static void ConvertDPCMToPCM(CMod::CSample &rSample)
 {
 	int16 PCM = 0;
 
@@ -110,7 +110,7 @@ static void ComputeEnvelopeTable(int nPoints, EnvelopePoint pPoints[12], uint16 
 // Function:	LoadXMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, int NumChannels)
+static bool LoadXMPattern(CInputStream &rStream, CMod::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -131,8 +131,8 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 	{
 		int NumNotes = PatternLength * NumChannels;
 
-		CModule::CNote Note;
-		TArray<CModule::CNote> Notes;
+		CMod::CNote Note;
+		TArray<CMod::CNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -204,7 +204,7 @@ static bool LoadXMPattern(CInputStream &rStream, CModule::CPattern &rPattern, in
 // Function:	LoadXMInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -324,7 +324,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 			rStream.ReadLE(pXMSamples[j].RelativeNote);
 			rStream.Seek(CInputStream::S_CURRENT, 23);
 
-			CModule::CSample &rSample = rInstrument.GetSampleRef(j);
+			CMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
 			if (pXMSamples[j].DataLength > 0)
 			{
@@ -355,7 +355,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 			{
 				int Bits = pXMSamples[j].Flags & 16 ? 16 : 8;
 
-				CModule::CSample &rSample = rInstrument.GetSampleRef(j);
+				CMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
@@ -400,7 +400,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CModule::CInstrument &rInstr
 // Function:	LoadXM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -513,9 +513,9 @@ bool CModule::LoadXM(CInputStream &rStream, CModuleInfo *pModuleInfo)
 	m_bReady = true;
 
 	if (Flags & 1)
-		m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_LINEAR;
+		m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
 	else
-		m_FormatFlags = CFastTracker2Track::FLAG_PERIOD_SCALE_AMIGA;
+		m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
 
 	// Module info
 	if (pModuleInfo)

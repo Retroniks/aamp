@@ -1,14 +1,14 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: track.cpp
+// File: mod_track.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include "modplayer.h"
-#include "modtables.h"
-#include "track.h"
+#include "mod_replayer.h"
+#include "mod_tables.h"
+#include "mod_track.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
@@ -17,7 +17,7 @@ using namespace NAudioKit;
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pChannel, int DefaultPan)
+void CModTrack::Initialize(CMod *pModule, CModReplayer *pPlayer, CVoice *pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;
@@ -31,7 +31,7 @@ void CTrack::Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pChann
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::Reset()
+void CModTrack::Reset()
 {
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
@@ -56,7 +56,7 @@ void CTrack::Reset()
 // Function:	SetPlayerGlobalVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetPlayerGlobalVolume(int v)
+void CModTrack::SetPlayerGlobalVolume(int v)
 {
 	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
 		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
@@ -68,7 +68,7 @@ void CTrack::SetPlayerGlobalVolume(int v)
 // Function:	StopSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::StopSample()
+void CModTrack::StopSample()
 {
 	if (m_pMixerVoice)
 		m_pMixerVoice->Disable();
@@ -80,7 +80,7 @@ void CTrack::StopSample()
 // Function:	SetPeriod
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetPeriod(int Period)
+void CModTrack::SetPeriod(int Period)
 {
 	m_Period = Period;
 	m_Changes |= CHANGE_PERIOD;
@@ -90,7 +90,7 @@ void CTrack::SetPeriod(int Period)
 // Function:	SetPeriodAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetPeriodAdd(int Add)
+void CModTrack::SetPeriodAdd(int Add)
 {
 	m_PeriodAdd = Add;
 	m_Changes |= CHANGE_PERIOD;
@@ -100,7 +100,7 @@ void CTrack::SetPeriodAdd(int Add)
 // Function:	SetVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetVolume(int Volume)
+void CModTrack::SetVolume(int Volume)
 {
 	m_bMuted = false;
 	m_Volume = Clamp(Volume, 0, 64);
@@ -111,7 +111,7 @@ void CTrack::SetVolume(int Volume)
 // Function:	SetVolumeAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetVolumeAdd(int Add)
+void CModTrack::SetVolumeAdd(int Add)
 {
 	m_VolumeAdd = Add;
 	m_Changes |= CHANGE_VOLUME;
@@ -121,7 +121,7 @@ void CTrack::SetVolumeAdd(int Add)
 // Function:	SetPan
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::SetPan(int Pan)
+void CModTrack::SetPan(int Pan)
 {
 	m_Pan = Clamp(Pan, 0, 255);
 	m_Changes |= CHANGE_PAN;
@@ -131,7 +131,7 @@ void CTrack::SetPan(int Pan)
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::ApplyMixerChanges()
+void CModTrack::ApplyMixerChanges()
 {
 	// Period
 	if (m_Changes & CHANGE_PERIOD && m_Period > 0)
@@ -185,7 +185,7 @@ void CTrack::ApplyMixerChanges()
 // Function:	ResetPatternRepeat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTrack::ResetPatternRepeat()
+void CModTrack::ResetPatternRepeat()
 {
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
@@ -195,7 +195,7 @@ void CTrack::ResetPatternRepeat()
 // Function:	IsPlaying
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTrack::IsPlaying() const
+bool CModTrack::IsPlaying() const
 {
 	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
 }
@@ -204,7 +204,7 @@ bool CTrack::IsPlaying() const
 // Function:	GetMixerVoice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVoice* CTrack::GetMixerVoice() const
+CVoice* CModTrack::GetMixerVoice() const
 {
 	return m_pMixerVoice;
 }

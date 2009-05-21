@@ -1,16 +1,16 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: modplayer.cpp
+// File: mod_replayer.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include "screamtracker3.h"
-#include "fasttracker2.h"
-#include "protracker.h"
-#include "modplayer.h"
-#include "track.h"
+#include "mod_screamtracker3.h"
+#include "mod_fasttracker2.h"
+#include "mod_protracker.h"
+#include "mod_replayer.h"
+#include "mod_track.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
@@ -19,11 +19,11 @@ using namespace NAudioKit;
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
+CModReplayer::CModReplayer(CAudioDevice *pAudioDevice)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
-	m_pModule = 0x0;
+	m_pMod = 0x0;
 	m_pMixer = 0x0;
 	m_pAudioDevice = pAudioDevice;
 
@@ -35,7 +35,7 @@ CModulePlayer::CModulePlayer(CAudioDevice *pAudioDevice)
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModulePlayer::~CModulePlayer()
+CModReplayer::~CModReplayer()
 {
 	StopPlayback();
 	ReleaseTracks();
@@ -46,25 +46,25 @@ CModulePlayer::~CModulePlayer()
 // Function:	AllocateTracks
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::AllocateTracks()
+void CModReplayer::AllocateTracks()
 {
 	for (int i = 0; i < m_nTracks; i++)
 	{
 		F_ASSERT(m_Tracks[i] == 0x0);
 
 #if defined MODULE_MOD || defined MODULE_MTM
-		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_PT)
-			m_Tracks[i] = new CProTrackerTrack;
+		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_PT)
+			m_Tracks[i] = new CModTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
-		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = new CScreamTracker3Track;
+		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_ST3)
+			m_Tracks[i] = new CModTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
-		if (m_pModule->m_PlayerEmulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = new CFastTracker2Track;
+		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_FT2)
+			m_Tracks[i] = new CModTrack_FastTracker2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != 0x0);
@@ -75,7 +75,7 @@ void CModulePlayer::AllocateTracks()
 // Function:	ReleaseTracks
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::ReleaseTracks()
+void CModReplayer::ReleaseTracks()
 {
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
 		F_SAFEDELETE(m_Tracks[i]);
@@ -87,7 +87,7 @@ void CModulePlayer::ReleaseTracks()
 // Function:	AllocateInternalChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::AllocateInternalChannels()
+void CModReplayer::AllocateInternalChannels()
 {
 	F_ASSERT(m_pMixer == 0x0);
 	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_nTracks);
@@ -97,7 +97,7 @@ void CModulePlayer::AllocateInternalChannels()
 // Function:	ReleaseInternalChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::ReleaseInternalChannels()
+void CModReplayer::ReleaseInternalChannels()
 {
 	if (m_pMixer)
 	{
@@ -110,26 +110,26 @@ void CModulePlayer::ReleaseInternalChannels()
 // Function:	StartPlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
+void CModReplayer::StartPlayback(CMod *pModule, bool bLooped)
 {
 	StopPlayback();
 	ReleaseTracks();
 	ReleaseInternalChannels();
 
-	m_pModule = pModule;
+	m_pMod = pModule;
 	m_bLooped = bLooped;
 
 	if (IsReady())
 	{
-		m_BPM = m_pModule->m_InitialBPM;
-		m_Speed = m_pModule->m_InitialSpeed;
-		m_nTracks = m_pModule->GetNumTracks();
+		m_BPM = m_pMod->m_InitialBPM;
+		m_Speed = m_pMod->m_InitialSpeed;
+		m_nTracks = m_pMod->GetNumTracks();
 		m_GlobalVolume = 64;
 		m_MasterVolume = 64;
 
 		m_Tick = 0;
 		m_CurrentRow = 0;
-		m_CurrentPattern = m_pModule->m_PatternOrders[0];
+		m_CurrentPattern = m_pMod->m_PatternOrders[0];
 		m_CurrentPosition = 0;
 		m_PatternDelay = 0;
 
@@ -138,7 +138,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 
 		for (int i = 0; i < m_nTracks; i++)
 		{
-			m_Tracks[i]->Initialize(m_pModule, this, &m_pMixer->GetVoice(i), m_pModule->m_InitialPan[i]);
+			m_Tracks[i]->Initialize(m_pMod, this, &m_pMixer->GetVoice(i), m_pMod->m_InitialPan[i]);
 		}
 
 		m_bPlaying = true;
@@ -151,7 +151,7 @@ void CModulePlayer::StartPlayback(CModule *pModule, bool bLooped)
 // Function:	StopPlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::StopPlayback()
+void CModReplayer::StopPlayback()
 {
 	m_bPlaying = false;
 	
@@ -171,7 +171,7 @@ void CModulePlayer::StopPlayback()
 // Function:	PausePlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::PausePlayback()
+void CModReplayer::PausePlayback()
 {
 	if (IsReady())
 		m_bPlaying = !m_bPlaying;
@@ -181,23 +181,23 @@ void CModulePlayer::PausePlayback()
 // Function:	JumpToNextPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::JumpToNextPattern()
+void CModReplayer::JumpToNextPattern()
 {
 	// End of song?
-	int LastPosition = m_pModule->m_nOrders;
+	int LastPosition = m_pMod->m_nOrders;
 
 	if (++m_CurrentPosition >= LastPosition)
 	{
-		m_CurrentPosition = m_pModule->m_RestartPosition;
+		m_CurrentPosition = m_pMod->m_RestartPosition;
 
 		if (!m_bLooped)
 			StopPlayback();
 	}
 
-	m_CurrentPattern = m_pModule->m_PatternOrders[m_CurrentPosition];
+	m_CurrentPattern = m_pMod->m_PatternOrders[m_CurrentPosition];
 	m_CurrentRow = 0;
 
-	if (m_CurrentPattern >= m_pModule->m_nPatterns)
+	if (m_CurrentPattern >= m_pMod->m_nPatterns)
 		StopPlayback();
 
 	for (int i = 0; i < m_nTracks; i++)
@@ -208,7 +208,7 @@ void CModulePlayer::JumpToNextPattern()
 // Function:	PlayTick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::PlayTick()
+void CModReplayer::PlayTick()
 {
 	if (m_bPlaying)
 	{
@@ -231,12 +231,12 @@ void CModulePlayer::PlayTick()
 // Function:	ProcessRow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::ProcessRow()
+void CModReplayer::ProcessRow()
 {
 	m_PatternEffect = -1;
 
 	// End of pattern?
-	if (m_CurrentRow >= m_pModule->m_pPatterns[m_CurrentPattern].m_Length)
+	if (m_CurrentRow >= m_pMod->m_pPatterns[m_CurrentPattern].m_Length)
 		JumpToNextPattern();
 
 	if (!m_bPlaying)
@@ -247,7 +247,7 @@ void CModulePlayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const CModule::CNote &Note = m_pModule->m_pPatterns[m_CurrentPattern].GetNote(CurrentNote++);
+		const CMod::CNote &Note = m_pMod->m_pPatterns[m_CurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 
@@ -264,11 +264,11 @@ void CModulePlayer::ProcessRow()
 			break;
 
 		case MOD_PATTERNEFFECT_JUMP:
-			if (m_PatternEffectParam < m_pModule->m_nOrders)
+			if (m_PatternEffectParam < m_pMod->m_nOrders)
 			{
 				m_CurrentRow = 0;
 				m_CurrentPosition = m_PatternEffectParam;
-				m_CurrentPattern = m_pModule->m_PatternOrders[m_CurrentPosition];
+				m_CurrentPattern = m_pMod->m_PatternOrders[m_CurrentPosition];
 			}
 			break;
 
@@ -276,7 +276,7 @@ void CModulePlayer::ProcessRow()
 			if (IsLastPattern())
 			{
 				m_CurrentPosition = 0;
-				m_CurrentPattern = m_pModule->m_PatternOrders[0];
+				m_CurrentPattern = m_pMod->m_PatternOrders[0];
 			}
 			else
 				JumpToNextPattern();
@@ -294,7 +294,7 @@ void CModulePlayer::ProcessRow()
 // Function:	ProcessEffects
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModulePlayer::ProcessEffects()
+void CModReplayer::ProcessEffects()
 {
 	for (int i = 0; i < m_nTracks; i++)
 		m_Tracks[i]->UpdateEffects(m_Tick);
@@ -308,7 +308,7 @@ void CModulePlayer::ProcessEffects()
 // Function:	IsLastPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModulePlayer::IsLastPattern() const
+bool CModReplayer::IsLastPattern() const
 {
-	return m_CurrentPosition == m_pModule->m_nOrders - 1;
+	return m_CurrentPosition == m_pMod->m_nOrders - 1;
 }

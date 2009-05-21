@@ -11,12 +11,10 @@
 
 using namespace NFramework;
 
-bool CProfiler::ms_bDumpToLog = false;
-SScope CProfiler::ms_RootScope("Root", 0);
-SScope* CProfiler::ms_pScope = &CProfiler::ms_RootScope;
-TPodArray<SScopeInfo> CProfiler::ms_TopList;
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+bool					CProfiler::ms_bDumpToLog = false;
+SScope					CProfiler::ms_RootScope("Root", 0);
+SScope*					CProfiler::ms_pScope = &CProfiler::ms_RootScope;
+TPodArray<SScopeInfo>	CProfiler::ms_TopList;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
@@ -45,7 +43,7 @@ void NFramework::CProfiler::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::PushScope(SScope *pScope)
 {
-	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes to low");
+	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes reached");
 
 	if (pScope != ms_pScope)
 	{

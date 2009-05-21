@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: statefilter.cpp
+// File: dsp_statefilter.cpp
 // Reference: http://musicdsp.org/showone.php?id=23
 //
 // Copyright (C) Markus Buretorp
@@ -7,7 +7,7 @@
 
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
-#include "statefilter.h"
+#include "dsp_statefilter.h"
 
 using namespace NFramework;
 using namespace NAudioKit;

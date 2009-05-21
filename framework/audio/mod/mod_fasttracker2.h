@@ -1,24 +1,26 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: fasttracker2.h
+// File: mod_fasttracker2.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef MODULE_FASTTRACKER2
-#define MODULE_FASTTRACKER2
+#ifndef FRAMEWORK_MOD_FASTTRACKER2
+#define FRAMEWORK_MOD_FASTTRACKER2
 
 #if defined MODULE_XM || defined MODULE_MOD
 
 #include <framework/math/math.h>
-#include "modtables.h"
-#include "period.h"
-#include "track.h"
+#include "mod_tables.h"
+#include "mod_track.h"
 
 using namespace NFramework;
 using namespace NAudioKit;
 
-// FastTracker 2
-class CFastTracker2Track : public CTrack
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CModTrack_FastTracker2
+// Description: Fast Tracker II emulation
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CModTrack_FastTracker2 : public CModTrack
 {
 public:
 	enum
@@ -181,8 +183,8 @@ public:
 			int Index1	= Index0 + 1;
 
 			// Period Values
-			int Period0	= XMAmigaPeriodTable[Index0] << 4;
-			int Period1	= XMAmigaPeriodTable[Index1] << 4;
+			int Period0	= g_ModTable_XMAmigaPeriod[Index0] << 4;
+			int Period1	= g_ModTable_XMAmigaPeriod[Index1] << 4;
 
 			// Interpolate for finer tuning
 			int Period = Period0 + ((Period1 - Period0) * (FineTune & 0xF) >> 4);
@@ -207,7 +209,7 @@ public:
 		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 			return 8363*1712 / Period;
 		else
-			return XMLinearFreqTable[Period % 768] >> (Period / 768);
+			return g_ModTable_XMLinearFreq[Period % 768] >> (Period / 768);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -365,7 +367,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const CModule::CNote &Note)
+	void HandleNote(const CMod::CNote &Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -850,7 +852,7 @@ public:
 		{
 			// Sine
 			case 0:
-				Depth = XMInstSinVibratoTable[m_InstVibPosition];
+				Depth = g_ModTable_XMInstSinVibrato[m_InstVibPosition];
 				break;
 
 			// Square
@@ -1244,11 +1246,11 @@ public:
 					break;
 
 				case 1:
-					SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note0) - m_Period );
+					SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note0) - m_Period );
 					break;
 
 				case 2:
-					SetPeriodAdd( RaiseAmigaPeriod(m_Period, Note1) - m_Period );
+					SetPeriodAdd( Mod_RaiseAmigaPeriod(m_Period, Note1) - m_Period );
 					break;
 			}
 		}
@@ -1279,7 +1281,7 @@ public:
 		switch (m_WaveControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -SinVibratoTable[m_VibratoPosition] >> 5);
+				SetPeriodAdd(m_VibratoDepth * -g_ModTable_SinVibrato[m_VibratoPosition] >> 5);
 				break;
 
 			case 1: // Ramp down
@@ -1320,7 +1322,7 @@ public:
 		switch ((m_WaveControl >> 4) & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -SinVibratoTable[m_TremoloPosition] >> 6);
+				SetVolumeAdd(m_TremoloDepth * -g_ModTable_SinVibrato[m_TremoloPosition] >> 6);
 				break;
 
 			case 1: // Ramp down

@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: modplayer.h
+// File: mod_replayer.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_PLAYER
-#define FRAMEWORK_AUDIO_PLAYER
+#ifndef FRAMEWORK_MOD_REPLAYER
+#define FRAMEWORK_MOD_REPLAYER
 
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
@@ -14,20 +14,23 @@ namespace NFramework
 {
 	namespace NAudioKit
 	{
-		class CTrack;
+		class CModTrack;
 
-		// Module Player
-		class CModulePlayer : public CMusicCallback
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CModReplayer
+		// Description: Module replayer main class
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CModReplayer : public CMusicCallback
 		{
 		public:
-			friend class CTrack;
+			friend class CModTrack;
 
 		public:
-			CModulePlayer(CAudioDevice *);
-			~CModulePlayer();
+			CModReplayer(CAudioDevice *);
+			~CModReplayer();
 
 			// Play control
-			void			StartPlayback(CModule *, bool bLooped);				// Start playing
+			void			StartPlayback(CMod *, bool bLooped);				// Start playing
 			void			StopPlayback();										// Stop playing
 			void			PausePlayback();									// Toggle pause on/off
 			void			JumpToNextPattern();								// Jump to next pattern
@@ -39,12 +42,12 @@ namespace NFramework
 			void			SetBPM(int BPM)												{ m_BPM = BPM; }
 			void			SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
 
-			bool			IsReady()											const	{ return m_pModule && m_pModule->IsReady(); }
+			bool			IsReady()											const	{ return m_pMod && m_pMod->IsReady(); }
 			bool			IsPlaying()											const	{ return m_bPlaying; }
 			int				GetBPM()											const	{ return m_BPM; }
 			int				GetCurrentRow()										const	{ return m_CurrentRow; }
 			int				GetCurrentPosition()								const	{ return m_CurrentPosition; }
-			int				GetCurrentPatternLength()							const	{ return m_pModule->m_pPatterns[m_CurrentPattern].m_Length; }
+			int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_CurrentPattern].m_Length; }
 			CMixerBoard*	GetMixerBoard()												{ return m_pMixer; }
 
 		private:
@@ -78,8 +81,8 @@ namespace NFramework
 			uint16			m_PatternEffectParam;
 			uint8			m_PatternDelay;				// Current Pattern Delay        
 
-			CModule*		m_pModule;					// Current module
-			CTrack*			m_Tracks[MOD_MAX_TRACKS];	// All tracks
+			CMod*			m_pMod;						// Current module
+			CModTrack*			m_Tracks[MOD_MAX_TRACKS];	// All tracks
 			uint8			m_nTracks;					// Number of tracks allocated
 
 			// Internal

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: format_s3m.cpp
+// File: mod_format_s3m.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -9,7 +9,7 @@
 #include <framework/base/stream.h>
 #include <framework/base/fixedarray.h>
 #include <framework/audio/audiodevice.h>
-#include "screamtracker3.h"
+#include "mod_screamtracker3.h"
 #include "mod.h"
 
 using namespace NFramework;
@@ -62,7 +62,7 @@ struct S3MSample
 // Function:	LoadS3MInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInstrument)
+static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -100,7 +100,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		CModule::CSample &rSample = rInstrument.GetSampleRef(0);
+		CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_bValid			= true;
@@ -155,14 +155,14 @@ static bool LoadS3MInstrument(CInputStream &rStream, CModule::CInstrument &rInst
 // Function:	LoadS3MPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
 	uint8 Row = 0;
 	uint8 Data;
 
-	TArray<CModule::CNote> Notes;
+	TArray<CMod::CNote> Notes;
 
 	while (Row < 64)
 	{
@@ -179,7 +179,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 				if ((Data & (32 | 64 | 128)) && Channel+1 > rNumUsedChannels)
 					rNumUsedChannels = Channel+1;
 
-				CModule::CNote Note;
+				CMod::CNote Note;
 				Note.m_Index = Row * NumChannels + Channel;
 
 				// Has note
@@ -260,7 +260,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CModule::CPattern &rPattern, i
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::LoadS3M(CInputStream &rStream, CModuleInfo *pModuleInfo)
+bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 

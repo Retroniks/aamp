@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: module_instrument.cpp
+// File: mod_instrument.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -15,7 +15,7 @@ using namespace NAudioKit;
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CSample::CSample()
+CMod::CSample::CSample()
 {
 	m_bValid = false;
 	m_pData = 0x0;
@@ -26,7 +26,7 @@ CModule::CSample::CSample()
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CSample::~CSample()
+CMod::CSample::~CSample()
 {
 	F_SAFEARRAYDELETE(m_pData);
 }
@@ -35,7 +35,7 @@ CModule::CSample::~CSample()
 // Function:	Prepare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CSample::Prepare()
+void CMod::CSample::Prepare()
 {
 	if (!m_bValid || !m_pData || m_nSamples == 0)
 	{
@@ -72,7 +72,7 @@ void CModule::CSample::Prepare()
 // Function:	AllocateData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModule::CSample::AllocateData()
+bool CMod::CSample::AllocateData()
 {
 	F_ASSERT(m_pData == 0x0);
 
@@ -93,7 +93,7 @@ bool CModule::CSample::AllocateData()
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CInstrument::CInstrument()
+CMod::CInstrument::CInstrument()
 {
 	m_bValid				= false;
 	m_VolEnvelopeFlags	= 0;
@@ -118,7 +118,7 @@ CModule::CInstrument::CInstrument()
 // Function:	N/A
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CModule::CInstrument::~CInstrument()
+CMod::CInstrument::~CInstrument()
 {
 	F_SAFEARRAYDELETE(m_pSamples);
 	F_SAFEARRAYDELETE(m_pVolEnvelopeTable);
@@ -129,7 +129,7 @@ CModule::CInstrument::~CInstrument()
 // Function:	Prepare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CInstrument::Prepare()
+void CMod::CInstrument::Prepare()
 {
 	if (m_bValid)
 	{
@@ -144,7 +144,7 @@ void CModule::CInstrument::Prepare()
 // Function:	AllocateSamples
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CInstrument::AllocateSamples(int n)
+void CMod::CInstrument::AllocateSamples(int n)
 {
 	F_ASSERT(m_pSamples == 0x0);
 	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
@@ -157,7 +157,7 @@ void CModule::CInstrument::AllocateSamples(int n)
 // Function:	DestroySamples
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModule::CInstrument::DestroySamples()
+void CMod::CInstrument::DestroySamples()
 {
 	m_nSamples = 0;
 	F_SAFEARRAYDELETE(m_pSamples);

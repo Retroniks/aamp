@@ -1,31 +1,34 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: track.h
+// File: mod_track.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_AUDIO_TRACK
-#define FRAMEWORK_AUDIO_TRACK
+#ifndef FRAMEWORK_MOD_TRACK
+#define FRAMEWORK_MOD_TRACK
 
 #include "mod.h"
-#include "modplayer.h"
+#include "mod_replayer.h"
 
 namespace NFramework
 {
 	namespace NAudioKit
 	{
 		class CVoice;
-		class CModulePlayer;
+		class CModReplayer;
 
-		// A track in the player
-		class CTrack
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CModTrack
+		// Description: Mod replayer track
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CModTrack
 		{
 		public:
 			// Abstract functions that should be implemented by a tracker emulation layer
-			virtual ~CTrack() { }
+			virtual ~CModTrack() { }
 
 			virtual void				OnReset()									pure;
-			virtual void				HandleNote(const CModule::CNote &)			pure;
+			virtual void				HandleNote(const CMod::CNote &)			pure;
 			virtual void				UpdateEffects(int Tick)						pure;
 
 			virtual int					ComputePeriod(int Note, int FineTune)		pure;
@@ -34,7 +37,7 @@ namespace NFramework
 			virtual int					ComputeChannelPan()							pure;
 
 			// Non-abstract functions
-			void						Initialize(CModule *pModule, CModulePlayer *pPlayer, CVoice *pVoice, int DefaultPan);
+			void						Initialize(CMod *pModule, CModReplayer *pPlayer, CVoice *pVoice, int DefaultPan);
 			void						ResetPatternRepeat();
 			void						ApplyMixerChanges();
 			void						StopSample();
@@ -79,13 +82,13 @@ namespace NFramework
 			// Flags
 			bool						m_bMuted;
 
-			CModule*					m_pModule;					// Pointer to module
-			CModulePlayer*				m_pPlayer;					// Pointer to player
+			CMod*					m_pModule;					// Pointer to module
+			CModReplayer*				m_pPlayer;					// Pointer to player
 			uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
 
-			CModule::CNote				m_Note;						// Current note
-			CModule::CSample*			m_pSample;					// Active sample
-			CModule::CInstrument*		m_pInstrument;				// Active instrument
+			CMod::CNote				m_Note;						// Current note
+			CMod::CSample*			m_pSample;					// Active sample
+			CMod::CInstrument*		m_pInstrument;				// Active instrument
 			uint8						m_PrevEffect;
 			uint8						m_PrevEffectParam;
 			int16						m_iInstrument;				// Last instrument number
