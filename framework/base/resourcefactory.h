@@ -65,7 +65,7 @@ namespace NFramework
 		template <typename TLOADER> static void RegisterLoader();
 
 	private:
-		static int ms_NumLoaders;
+		static int ms_nLoaders;
 		static SLoaderProxy ms_Loaders[MAX_RESOURCE_LOADERS];
 	};
 
@@ -80,7 +80,7 @@ namespace NFramework
 		int32 ResourceHash = TRESOURCE::GetClassHash();
 
 		// Make sure that the formats are the same
-		for (int i = ms_NumLoaders; i--;)
+		for (int i = ms_nLoaders; i--;)
 		{
 			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceHash)
 			{
@@ -116,7 +116,7 @@ namespace NFramework
 			}
 			else
 			{
-				F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPtr());
+				//F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPtr());
 				Resource = CResourceClass::GetDummyResource();
 			}
 		}
@@ -131,10 +131,10 @@ namespace NFramework
 	template <typename TLOADER>
 	void CResourceFactory::RegisterLoader()
 	{
-		F_ASSERT(ms_NumLoaders < MAX_RESOURCE_LOADERS);
-		ms_Loaders[ms_NumLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
-		ms_Loaders[ms_NumLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
-		ms_NumLoaders++;
+		F_ASSERT(ms_nLoaders < MAX_RESOURCE_LOADERS);
+		ms_Loaders[ms_nLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
+		ms_Loaders[ms_nLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
+		ms_nLoaders++;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

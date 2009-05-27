@@ -1,5 +1,5 @@
 #include <cstdio>
-#include <glew/glew.h>
+#include <sdk/glew/glew.h>
 #include <framework/base/array.h>
 #include <framework/base/random.h>
 #include <framework/base/file.h>
@@ -18,6 +18,8 @@ const int MAX_PRECACHE = 8;
 
 struct SImagePrecache
 {
+	SImagePrecache() : m_pFilename(0x0) { }
+
 	CImage m_Image;
 	CMutex m_Mutex;
 	const char* m_pFilename;
@@ -33,7 +35,7 @@ static void LoadImageAsync(void *pData)
 	pPrecache->m_Image.Destroy();
 	pPrecache->m_Image.Load(Stream);
 	pPrecache->m_Mutex.Unlock();
-	*pPrecache->m_pThreadHandle = THREAD_INVALID;
+	*pPrecache->m_pThreadHandle = SYS_THREAD_INVALID;
 }
 
 class CApplication : public NFileUtil::CTraverseCallback
@@ -48,11 +50,12 @@ public:
 		if (NGraphicsKit::GetDisplayContext().IsFullscreen() == false)
 			NInputKit::ShowSystemCursor();
 
-		m_hThread = THREAD_INVALID;
+		m_hThread = SYS_THREAD_INVALID;
 		m_iLoadImage = 0;
 		m_iDisplayImage = 0;
+		m_iDisplayImageNext = 0;
 		m_DisplayImageId = 0;
-		m_Files.Reserve(50000);
+		m_Files.Reserve(100000);
 
 		// Collect files
 		NFileUtil::Traverse(CFilePath(pPath, true), true, this);
@@ -63,7 +66,7 @@ public:
 
 	~CApplication()
 	{
-		WaitThread(m_hThread);
+		Thread_Wait(m_hThread);
 
 		m_DisplayTexture.Destroy();
 
@@ -74,11 +77,11 @@ public:
 
 	void InitializeDisplay()
 	{
-		const int Width = 1280;
-		const int Height = 1024;
+		const int Width = 640;//1280;
+		const int Height = 480;//1024;
 
-		NGraphicsKit::CreateContext("ImageView", Width, Height, 32, 0, 0, 1);
-		NGraphicsKit::QuickLoadOrthoProjection(-Width/2, Width/2, Height/2, -Height/2);
+		NGraphicsKit::CreateContext("ImageView", Width, Height, 32, 0, 0, 0);
+		NGraphicsKit::LoadOrthoProjection(-Width/2, Width/2, Height/2, -Height/2);
 
 		glColor3f(1.0f, 1.0f, 1.0f);
 		glEnable(GL_TEXTURE_2D);
@@ -96,7 +99,8 @@ public:
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;
 
-		m_Files.PushBack(CompletePath);
+		if (CompletePath.Find("pictures/P") != -1)
+			m_Files.PushBack(CompletePath);
 	}
 
 	void DoSlideShow()
@@ -108,6 +112,7 @@ public:
 		NInputKit::AddController(&Keyboard);
 
 		CStepInfo StepInfo;
+		CString DisplayFilename;
 
 		while (!Keyboard.IsKeyPressed(NInputKit::KEY_ESC))
 		{
@@ -131,7 +136,7 @@ public:
 
 			// Precache images
 			{
-				bool bIsThreadIdle = !IsThreadRunning(m_hThread);
+				bool bIsThreadIdle = !Thread_IsActive(m_hThread);
 
 				if (bIsThreadIdle)
 				{
@@ -142,15 +147,19 @@ public:
 
 					if (bLoadImageInvalid)
 					{
-						int iRand = Randomizer.RandomInt32(m_Order.GetSize() - 1);
+						int iRand = CRandom::ms_Global.RandomInt32(m_Order.GetSize() - 1);
 						int iFile = m_Order[iRand];
 
-						m_hThread = THREAD_INVALID;
+						m_hThread = SYS_THREAD_INVALID;
 
 						m_Order.RemoveAt(iRand);
 						m_Precache[m_iLoadImage].m_pThreadHandle = &m_hThread;
-						m_Precache[m_iLoadImage].m_pFilename = m_Files[iFile].GetPointer();
-						m_hThread = CreateThread(LoadImageAsync, &m_Precache[m_iLoadImage]);
+						m_Precache[m_iLoadImage].m_pFilename = m_Files[iFile].GetPtr();
+						m_hThread = Thread_Create(LoadImageAsync, &m_Precache[m_iLoadImage]);
+
+						Thread_Wait(m_hThread);
+
+						F_TRACE("Loading '%s'...", m_Precache[m_iLoadImage].m_pFilename);
 					}
 
 					m_iLoadImage = (m_iLoadImage+1) % MAX_PRECACHE;
@@ -159,33 +168,40 @@ public:
 
 			// Update display image
 			{
-				m_Precache[m_iDisplayImage].m_Mutex.Lock();
+				//m_Precache[m_iDisplayImage].m_Mutex.Lock();
 
+				bool bTimeIsUp = true;//m_Timer.GetElapsedTime() > 1.3f;
 				bool bSpacePressed = Keyboard.IsKeyPressed(NInputKit::KEY_SPACE);
 				bool bDisplayImageValid = m_Precache[m_iDisplayImage].m_Image.IsOk();
 				bool bDisplayTextureInvalid = !m_DisplayTexture.IsOk();
 
-				if (bDisplayImageValid && bDisplayTextureInvalid || bSpacePressed)
+				if (DisplayFilename.Find("55d9d47c-62b5-41d8-b8d6-f4254ebdb19d") != -1)
+					bTimeIsUp = false;
+
+				if (bDisplayImageValid && bDisplayTextureInvalid || bTimeIsUp || bSpacePressed)
 				{
+					m_iDisplayImage = m_iDisplayImageNext;
+					DisplayFilename = m_Precache[m_iDisplayImage].m_pFilename;
+
 					m_DisplayTexture.Create(m_Precache[m_iDisplayImage].m_Image, false);
-					//m_Precache[m_iDisplayImage].m_Image.Save("d:/foo.tga");
 					m_Precache[m_iDisplayImage].m_Image.Destroy();
-					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
-					m_iDisplayImage = (m_iDisplayImage+1) % MAX_PRECACHE;
+					//m_Precache[m_iDisplayImage].m_Mutex.Unlock();
+					m_iDisplayImageNext = (m_iDisplayImage+1) % MAX_PRECACHE;
 					m_DisplayImageId++;
 
+					m_Timer.Reset();
 					m_Zoom = 1.0f;
-					m_Translation = vec2();
+					m_Translation = vec2(0, 0);
 				}
-				else
-					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
+//				else
+//					m_Precache[m_iDisplayImage].m_Mutex.Unlock();
 			}
 
 			// Draw
 			if (m_DisplayTexture.IsOk())
 				DrawTexture(m_DisplayTexture);
 
-			NFramework::Sleep(0.01f);
+//			NFramework::OS_Sleep(0.01f);
 			NInputKit::Update(StepInfo);
 
 			StepInfo.Step();
@@ -276,10 +292,13 @@ public:
 private:
 	int m_iLoadImage;
 	int m_iDisplayImage;
+	int m_iDisplayImageNext;
 	int m_DisplayImageId;
 	int m_hThread;
 	fp32 m_Zoom;
 	vec2 m_Translation;
+
+	CTimer m_Timer;
 
 	CTexture m_DisplayTexture;
 	SImagePrecache m_Precache[MAX_PRECACHE];

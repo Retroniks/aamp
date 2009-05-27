@@ -22,7 +22,7 @@ CScrollBar::CScrollBar()
 	m_Value = 0;
 	m_MaxValue = 0;
 	m_ScrollUnit = UNIT_VALUE;
-	m_ScrollChange = 1;
+	m_ScrollChange = 16;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
