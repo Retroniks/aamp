@@ -13,7 +13,10 @@ namespace NFramework
 {
 	template <class T> class TWeakPtr;
 
-	// Reference counter
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRefCount
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRefCount
 	{
 	public:
@@ -23,7 +26,10 @@ namespace NFramework
 		int m_WeakCount;
 	};
 
-	// Reference counted pointer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TSharedPtr
+	// Description: Reference counted pointer with ownership
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <class T>
 	class TSharedPtr
 	{
@@ -182,7 +188,10 @@ namespace NFramework
 		CRefCount* m_pRefCount;
 	};
 
-	// Weak reference counted pointer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TWeakPtr
+	// Description: Reference counted pointer without ownership
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <class T>
 	class TWeakPtr
 	{
