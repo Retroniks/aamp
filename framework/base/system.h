@@ -108,20 +108,19 @@ namespace NFramework
 	// Class:		TByteSwapper
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, int S>
+	template <typename T, int TSIZE>
 	class TByteSwapper
 	{
 	public:
 		static void Swap(T &v)
 		{
-			T Res;
-			int8 *pSrc = (int8*)&v + S - 1;
-			int8 *pDst = (int8*)&Res;
+			T Copy = v;
 
-			for (int i = 0; i < S; i++)
+			int8 *pSrc = (int8*)&Copy + TSIZE - 1;
+			int8 *pDst = (int8*)&v;
+
+			for (int i = 0; i < TSIZE; i++)
 				*pDst++ = *pSrc--;
-
-			v = Res;
 		}
 	};
 

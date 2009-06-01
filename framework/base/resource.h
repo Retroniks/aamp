@@ -45,7 +45,7 @@ namespace NFramework
 #endif
 	};
 
-	// Types
+	// Type definitions
 	typedef TWeakPtr<CResource> CResourceWP;
 	typedef TSharedPtr<CResource> CResourceSP;
 }

@@ -103,6 +103,8 @@ int NFramework::Thread_GetId()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::Mutex_Create()
 {
+	// Will create a critical secion on Win32 last time I checked
+
 	int hMutex = (int)glfwCreateMutex();
 	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
 	return hMutex;
