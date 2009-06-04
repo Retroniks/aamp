@@ -45,7 +45,7 @@ namespace NFramework
 // Function:	Traverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	DIR *pDir;
 	struct stat Info;
@@ -106,7 +106,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 // Function:	FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	CString cmd = "cp ";
 	cmd += SourceFile;
@@ -122,7 +122,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 // Function:	DirectoryCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
+bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
 {
 	CString cmd = "mkdir ";
 	cmd += Directory;
@@ -136,7 +136,7 @@ bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 // Function:	DirectorySetCurrent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
+bool NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
 {
 	CString cmd = "chdir ";
 	cmd += Directory;

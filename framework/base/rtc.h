@@ -165,9 +165,7 @@ namespace NFramework
 		{																			\
 			if (Hash == CThisClass::GetClassHash())									\
 				return true;														\
-			if (BaseClass1::IsClass(Hash) || BaseClass2::IsClass(Hash))				\
-				return true;														\
-			return false;															\
+			return BaseClass1::IsClass(Hash) || BaseClass2::IsClass(Hash);			\
 		}																			\
 	private:
 

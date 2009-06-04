@@ -55,7 +55,7 @@ namespace NFramework
 // Function:	Traverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsPathOnly())
 		return false;
@@ -105,7 +105,7 @@ bool NFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 // Function:	FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
@@ -114,7 +114,7 @@ bool NFramework::NFileUtil::FileCopy(const CString &SourceFile, const CString &D
 // Function:	DirectoryCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
+bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
@@ -123,7 +123,7 @@ bool NFramework::NFileUtil::DirectoryCreate(const CString &Directory)
 // Function:	DirectorySetCurrent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NFileUtil::DirectorySetCurrent(const CString &Path)
+void NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }

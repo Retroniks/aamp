@@ -15,9 +15,15 @@
 namespace NFramework
 {
 	// Constants
-	const int32 GEOMUTIL_MAXVERTICES = 32;
+	enum
+	{
+		GEOMUTIL_MAXVERTICES = 32
+	};
 
-	// Geometry Utility Functions
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TGeometryUtil
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	class TGeometryUtil
 	{

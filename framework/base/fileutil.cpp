@@ -11,7 +11,7 @@
 // Name:		FileExist
 // Description: None
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NFileUtil::FileExist(const CString &Filename)
+bool NFramework::CFileUtil::FileExist(const CString &Filename)
 {
 	CFileReader FileReader;
 	return FileReader.Open(Filename);

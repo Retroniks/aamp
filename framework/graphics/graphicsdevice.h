@@ -274,9 +274,9 @@ namespace NFramework
 		int			GetShaderConstantHandle(const char *pName);
 
 		int			GetVertexAttributeHandle(const char *pName);
-		void		EnableVertexAttribArray(int Id);
-		void		DisableVertexAttribArray(int Id);
-		void		SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
+		void		EnableVertexAttribArray(int hHandle);
+		void		DisableVertexAttribArray(int hHandle);
+		void		SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
 
 		// Vertex Arrays
 		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EDataType Type = DATATYPE_FLOAT);

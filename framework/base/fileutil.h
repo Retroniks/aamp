@@ -14,8 +14,17 @@ namespace NFramework
 	class CString;
 	class CFilePath;
 
-	namespace NFileUtil
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFileUtil
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CFileUtil
 	{
+	public:
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CTraverseCallback
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTraverseCallback
 		{
 		public:
@@ -25,13 +34,13 @@ namespace NFramework
 		};
 
 		// Functions
-		bool Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *);
-		bool FileCopy(const CString &SourceFile, const CString &DestFile);
-		bool FileExist(const CString &Filename);
+		static bool Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *);
+		static bool FileCopy(const CString &SourceFile, const CString &DestFile);
+		static bool FileExist(const CString &Filename);
 
-		bool DirectoryCreate(const CString &Directory);
-		void DirectorySetCurrent(const CString &Path);
-	}
+		static bool DirectoryCreate(const CString &Directory);
+		static void DirectorySetCurrent(const CString &Path);
+	};
 }
 
 #endif

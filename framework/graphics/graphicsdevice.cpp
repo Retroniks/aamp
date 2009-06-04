@@ -276,9 +276,9 @@ void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip)
 // Function:	MultInfPerspectiveProjection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio)
+void NGraphicsKit::MultInfPerspectiveProjection(fp32 Fov, fp32 NearClip, fp32 InvAspectRatio)
 {
-	fp32 f = 1.0f / Tan(FOV * FP32_PI / (180 * 2));
+	fp32 f = 1.0f / Tan(Fov * FP32_PI / (180 * 2));
 
 	fp32 InfProjectionMatrix[4][4] =
 	{
@@ -611,34 +611,30 @@ int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 // Function:	EnableVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::EnableVertexAttribArray(int Id)
+void NFramework::NGraphicsKit::EnableVertexAttribArray(int hHandle)
 {
-	if (Id == -1)
-		return;
-
-	glEnableVertexAttribArray(Id);
+	if (hHandle != -1)
+		glEnableVertexAttribArray(hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DisableVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DisableVertexAttribArray(int Id)
+void NFramework::NGraphicsKit::DisableVertexAttribArray(int hHandle)
 {
-	if (Id == -1)
-		return;
-
-	glDisableVertexAttribArray(Id);
+	if (hHandle != -1)
+		glDisableVertexAttribArray(hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetVertexAttribArray(int Id, const void *pAttribArray, int Size, int Stride, EDataType Type)
+void NFramework::NGraphicsKit::SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride, EDataType Type)
 {
-	if (Id != -1)
-		glVertexAttribPointer(Id, Size, Type, GL_FALSE, Stride, pAttribArray);
+	if (hHandle != -1)
+		glVertexAttribPointer(hHandle, Size, Type, GL_FALSE, Stride, pAttribArray);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
