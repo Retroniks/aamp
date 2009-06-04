@@ -74,9 +74,9 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &Stream)
+	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &rStream)
 	{
-		int32 FormatHash = Hash32(Stream.GetFormat());
+		int32 FormatHash = Hash32(rStream.GetFormat());
 		int32 ResourceHash = TRESOURCE::GetClassHash();
 
 		// Make sure that the formats are the same
@@ -84,7 +84,7 @@ namespace NFramework
 		{
 			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceHash)
 			{
-				return ms_Loaders[i].m_Loader->Create(Stream).template StaticCast<TRESOURCE>();
+				return ms_Loaders[i].m_Loader->Create(rStream).template StaticCast<TRESOURCE>();
 			}
 		}
 
@@ -96,27 +96,27 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
-	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &Stream)
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream)
 	{
 		typedef TLOADER::CResourceClass CResourceClass;
 
-		int32 Hash = Stream.GetHash();
+		int32 Hash = rStream.GetHash();
 
 		// Check if this resource already is created
 		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(Hash);
 
 		if (Resource.IsNullPtr())
 		{
-			Resource = TLOADER::CreateResource(Stream);
+			Resource = TLOADER::CreateResource(rStream);
 
 			if (Resource.IsValidPtr())
 			{
 				TResourceCollection<TLOADER::CResourceClass>::Add(Hash, Resource);
-				Resource->SetDebugFilename(Stream.GetDebugName());
+				Resource->SetDebugFilename(rStream.GetDebugName());
 			}
 			else
 			{
-				//F_TRACE("CResourceFactory: Could not create resource '%s'\n", Stream.GetDebugName().GetPtr());
+				//F_TRACE("CResourceFactory: Could not create resource '%s'\n", rStream.GetDebugName().GetPtr());
 				Resource = CResourceClass::GetDummyResource();
 			}
 		}
