@@ -29,7 +29,7 @@
 
 using namespace NFramework;
 
-int main(int nArgs, char **pArgs);
+int main(int nArgs, char **ppArgs);
 
 namespace NFramework
 {

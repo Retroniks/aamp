@@ -166,7 +166,7 @@ namespace NFramework
 
 		template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
 		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue)						const;
-		template <typename TValue> bool GetFlags(KeyCRef Key, const char **pTbl, TValue &rValue)	const;
+		template <typename TValue> bool GetFlags(KeyCRef Key, const char **ppTbl, TValue &rValue)	const;
 		bool							GetValueAsString(KeyCRef Key, CString &rValue)				const;
 
 		void operator = (const TPropertyContainer &);
@@ -445,7 +445,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	bool TPropertyContainer<TKey>::GetFlags(KeyCRef Key, const char **pTbl, TValue &rValue) const
+	bool TPropertyContainer<TKey>::GetFlags(KeyCRef Key, const char **ppTbl, TValue &rValue) const
 	{
 		CString Str;
 		CString FlagStr;
@@ -467,9 +467,9 @@ namespace NFramework
 
 			// Find flag string in lookup table
 			bool bFlagFound = false;
-			for (int iTbl = 0; pTbl[iTbl] != 0x0; iTbl++)
+			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
 			{
-				if (FlagStr == pTbl[iTbl])
+				if (FlagStr == ppTbl[iTbl])
 				{
 					if (Sign == '+')
 						rValue |= 1 << iTbl;

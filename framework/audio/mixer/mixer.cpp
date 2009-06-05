@@ -723,14 +723,14 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 
 	int32 *pMixBuffer		= CSoftwareMixer::ms_MixBuffer.GetPtr();
 	int32 VolumeReduction	= pAudioDevice->m_MixVolumeReduction;
-	CMixerBoard **pMixers	= pAudioDevice->m_Mixers.GetPtr();
+	CMixerBoard **ppMixers	= pAudioDevice->m_Mixers.GetPtr();
 
 	// Make silence
 	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
 	for (int i = pAudioDevice->m_Mixers.GetSize(); i--;)
-		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, nSamples, pMixers[i]->GetVoiceArray(), pMixers[i]->GetNumberOfVoices());
+		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, nSamples, ppMixers[i]->GetVoiceArray(), ppMixers[i]->GetNumberOfVoices());
 
 	// Fill output buffer
 #ifdef MIXER_DSP

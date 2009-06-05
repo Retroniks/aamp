@@ -39,7 +39,7 @@ namespace NFramework
 	void		StringSetInt(char *pDest, int BufferSize, int v);
 	void		StringSetFloat(char *pDest, int BufferSize, fp32 v);
 	char*		StringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
-	char*		StringFormatPtr(char *pDest, int BufferSize, const char **pFormatsAndArgs, ... /* just for gcc wine */);
+	char*		StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */);
 
 	void		MemFill(void *pDest, uint8 Pattern, int Size);
 	void		MemCopy(void *pDest, const void *pSrc, int Size);
