@@ -396,6 +396,8 @@ void CGuiSystem::Draw()
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
 		m_MouseCursorImage.Draw(m_pRenderAdapter, m_MousePosition);
+
+	m_pRenderAdapter->SetTranslation(ivec2(0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -410,7 +412,7 @@ bool CElement::IsPointInside(const ivec2 &p) const
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		OnResize
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::OnResize(NGraphicsKit::CDisplayContext &rDisplayContext)
 {

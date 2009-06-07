@@ -13,24 +13,6 @@ const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ComputeFaceNormal
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 NFramework::ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2)
-{
-	vec3 c = Cross(v1 - v0, v2 - v0);
-
-	if (c.x == 0.0f && c.y == 0.0f && c.z == 0.0f)
-	{
-		F_TRACE("Error: Zero-length face normal detected\n");
-		return c;
-	}
-
-	c.Normalize();
-	return c;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ComputeBarycentricCoordinates
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

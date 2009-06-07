@@ -46,10 +46,10 @@ namespace NFramework { namespace NPropertyList
 
 			if (!m_bReadOnly && IsSelected())
 			{
-				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 255));
+				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 255));
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
-				m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
 			{
@@ -119,10 +119,10 @@ namespace NFramework { namespace NPropertyList
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
 			m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-			m_pRenderAdapter->SetAdditiveColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
+			m_pRenderAdapter->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
 			m_pRenderAdapter->DrawRect(0, 0, m_Size.x-1, m_Size.y-1, 0, 0, 0, 0);
 			m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
-			m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 
 			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
 			m_pRenderAdapter->DrawText(Font, ivec2(TextPos, 1), m_Text);

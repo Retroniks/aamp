@@ -14,7 +14,6 @@
 
 namespace NFramework
 {
-	vec3	ComputeFaceNormal(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 	bool	ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2, fp32 eps = 0);
 	vec3	ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);
 

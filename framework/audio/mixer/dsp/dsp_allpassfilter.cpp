@@ -28,7 +28,7 @@ CAllPassFilter::CAllPassFilter()
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	N/A
-// Description: Nones
+// Description: N/As
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAllPassFilter::~CAllPassFilter()
 {

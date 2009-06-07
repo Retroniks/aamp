@@ -25,6 +25,7 @@ namespace NFramework
 		{
 			FNT_DEFAULT,
 			FNT_DEFAULT_BOLD,
+			FNT_DEBUG,
 			FNT_CUSTOM0,
 			FNT_CUSTOM1,
 			FNT_CUSTOM2,

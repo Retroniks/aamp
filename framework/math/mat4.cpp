@@ -356,7 +356,7 @@ void CMatrix4::RotateZ(fp32 Angle)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		Rotate
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CMatrix4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
 {

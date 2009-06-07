@@ -78,14 +78,34 @@ namespace NFramework
 		static CRuntimeClassSP		Create(int32 Hash);
 		static CRuntimeClassSP		Create(const char *pClassName);
 		static CRuntimeClassSP		Create(const CString &ClassName);
+
+		template <typename T>
+		static TSharedPtr<T>		Create();
+
+
 		static void					Register(int32 Hash, CreateClassFunc pfnCreateFunc);
 		static void					Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
+
 		static int32				GetClassHash(const char *pClassName);
 
 	private:
 		static int32				m_nCreators;
 		static SClassProxy			m_pClasses[MAX_CLASSES];
 	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		Create
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	TSharedPtr<T> CRuntimeClassFactory::Create()
+	{
+		CRuntimeClass *pRTC = new T;
+		CRuntimeClassSP RTC(pRTC);
+
+		RTC->m_WeakThis = RTC;
+		return RTC.StaticCast<T>();
+	}
 
 	// ----------------------------------------------------------------
 	// Functions

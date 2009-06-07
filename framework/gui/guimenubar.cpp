@@ -80,14 +80,14 @@ void CMenuBar::Draw()
 		const CString &Caption = pMenu->GetCaption();
 
 		if (bHot && m_SelectedMenu == i)
-			m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 		else
-			m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 
 		m_pRenderAdapter->DrawText(Font, m_Position + TextOffset, Caption);
 	}
 
-	m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+	m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

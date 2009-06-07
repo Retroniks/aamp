@@ -34,7 +34,8 @@ namespace NFramework
 			virtual void PopClipBounds() pure;
 
 			virtual void SetTexture(const CTextureSP &) pure;
-			virtual void SetAdditiveColor(const ivec4 &Color) pure;
+			virtual void SetAddColor(const ivec4 &Color) pure;
+			virtual void SetMulColor(const ivec4 &Color) pure;
 			virtual void SetAlphaBlend(bool bAlphaBlend) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;
 

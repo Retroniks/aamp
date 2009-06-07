@@ -89,7 +89,7 @@ void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		CFrame
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFrame::CFrame()
 {

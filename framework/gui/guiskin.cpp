@@ -320,8 +320,8 @@ bool CSkin::Load(CInputStream &Stream)
 				iFont = FNT_DEFAULT;
 			else if (It.GetKey() == "DefaultBold")
 				iFont = FNT_DEFAULT_BOLD;
-			else if (It.GetKey() == "Custom0")
-				iFont = FNT_CUSTOM0;
+			else if (It.GetKey() == "Debug")
+				iFont = FNT_DEBUG;
 			else if (It.GetKey() == "Custom1")
 				iFont = FNT_CUSTOM1;
 			else if (It.GetKey() == "Custom2")

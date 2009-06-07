@@ -181,9 +181,9 @@ void CListViewItem_String::Draw()
 	if (IsSelected())
 	{
 		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-		m_pRenderAdapter->SetAdditiveColor(GetSelectionColor());
+		m_pRenderAdapter->SetAddColor(GetSelectionColor());
 		m_pRenderAdapter->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pRenderAdapter->SetAdditiveColor(ivec4(0));
+		m_pRenderAdapter->SetAddColor(ivec4(0));
 		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
 	}
 

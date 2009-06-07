@@ -7,8 +7,8 @@
 #ifndef FRAMEWORK_GEOMETRYUTIL
 #define FRAMEWORK_GEOMETRYUTIL
 
-#include <framework/base/base.h>
 #include <framework/base/array.h>
+#include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 
@@ -33,18 +33,52 @@ namespace NFramework
 		typedef TArray<TVec4> TVec4Array;
 
 	public:
-		static void ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
+		// Polygon
+		static void Polygon_Clip(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
+		static vec3 Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, const TVec3 &v2);
+
+		// Tangent-Space
+		static void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents);
 
 	private:
-		static void PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex);
+		static void Polygon_AddVertex(TVec3Array &rPolygon, const TVec3 &Vertex);
+		friend void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents);
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	ClipPolygon
+	// Name:		TangentSpace_Compute
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TGeometryUtil<T>::ClipPolygon(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
+	void NFramework::TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents)
+	{
+		NFramework::TangentSpace_Compute(nIndices, nVertices, pIndices, pVertices, pNormals, pUVs, pTangents);
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		Polygon_ComputeNormal
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	vec3 NFramework::TGeometryUtil<T>::Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, const TVec3 &v2)
+	{
+		TVec3 c = Cross(v1 - v0, v2 - v0);
+
+		if (c.x == 0 && c.y == 0 && c.z == 0)
+		{
+			F_TRACE("Error: Zero-length face normal detected\n");
+			return c;
+		}
+
+		return Normalize(c);
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Polygon_Clip
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	void TGeometryUtil<T>::Polygon_Clip(const TVec4 &ClipPlane, const TVec3 *pVertices, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
 	{
 		F_ASSERT2(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
@@ -64,30 +98,30 @@ namespace NFramework
 			// Edge In Front
 			if (pVertexDist[i0] >= 0 && pVertexDist[i1] >= 0)
 			{
-				PolygonAddVertex(rPolygonPos, pVertices[i0]);
-				PolygonAddVertex(rPolygonPos, pVertices[i1]);
+				Polygon_AddVertex(rPolygonPos, pVertices[i0]);
+				Polygon_AddVertex(rPolygonPos, pVertices[i1]);
 			}
 			// Edge Behind
 			else if (pVertexDist[i0] < 0 && pVertexDist[i1] < 0)
 			{
-				PolygonAddVertex(rPolygonNeg, pVertices[i0]);
-				PolygonAddVertex(rPolygonNeg, pVertices[i1]);
+				Polygon_AddVertex(rPolygonNeg, pVertices[i0]);
+				Polygon_AddVertex(rPolygonNeg, pVertices[i1]);
 			}
 			// Edge Cuts
 			else
 			{
 				if (pVertexDist[i0] >= 0)
-					PolygonAddVertex(rPolygonPos, pVertices[i0]);
+					Polygon_AddVertex(rPolygonPos, pVertices[i0]);
 				else
-					PolygonAddVertex(rPolygonNeg, pVertices[i0]);
+					Polygon_AddVertex(rPolygonNeg, pVertices[i0]);
 
 				TVec3 Edge = pVertices[i1] - pVertices[i0];
 				T Numerator = -Dot(ClipPlane, TVec4(pVertices[i0]));
 				T Denominator =  Dot(ClipPlane, TVec4(Edge, 0));
 				TVec3 p = pVertices[i0] + Edge * Numerator / Denominator;
 
-				PolygonAddVertex(rPolygonPos, p + EpsilonClip);
-				PolygonAddVertex(rPolygonNeg, p - EpsilonClip);
+				Polygon_AddVertex(rPolygonPos, p + EpsilonClip);
+				Polygon_AddVertex(rPolygonNeg, p - EpsilonClip);
 			}
 		}
 
@@ -108,11 +142,11 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	PolygonAddVertex
+	// Function:	Polygon_AddVertex
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void NFramework::TGeometryUtil<T>::PolygonAddVertex(TVec3Array &rPolygon, const TVec3 &Vertex)
+	void NFramework::TGeometryUtil<T>::Polygon_AddVertex(TVec3Array &rPolygon, const TVec3 &Vertex)
 	{
 		for (int i = rPolygon.GetSize(); i--;)
 		{

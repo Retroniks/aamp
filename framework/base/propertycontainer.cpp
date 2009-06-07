@@ -617,7 +617,7 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ConvertStringPCToHashPC
-// Description: None
+// Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut)
 {

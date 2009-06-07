@@ -67,9 +67,9 @@ void CTreeViewItem::Draw()
 	if (IsSelected())
 	{
 		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-		m_pRenderAdapter->SetAdditiveColor(GetSelectionColor());
+		m_pRenderAdapter->SetAddColor(GetSelectionColor());
 		m_pRenderAdapter->DrawRect(Position.x, Position.y, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pRenderAdapter->SetAdditiveColor(ivec4(0, 0, 0, 0));
+		m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 	}
 
 	m_pSkin->Draw16x16Icon(m_pRenderAdapter, Position, m_IconIndex);
