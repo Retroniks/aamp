@@ -189,11 +189,17 @@ namespace NFramework
 		}																			\
 	private:
 
+// Returns a smart ptr to a new runtime class created from hash/string
 #define F_RTC_CREATE(Class)															\
 	NFramework::CRuntimeClassFactory::Create(Class);
 
+// Returns a raw ptr to a new runtime class created from hash/string
 #define F_RTC_CREATERAW(Class)														\
 	NFramework::CRuntimeClassFactory::CreateRaw(Class);
+
+// Returns a smart ptr to a new runtime class created from class type
+#define F_RTC_CREATE2(Class)														\
+	NFramework::CRuntimeClassFactory::Create<Class>();
 
 #define F_RTC_REGISTER(Class)														\
 	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
