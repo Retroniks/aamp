@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/rtc.h>
 #include "guirenderadapter.h"
 #include "guielementcontainer.h"
 #include "guielement.h"
@@ -103,8 +104,8 @@ void CElement::AddElement(const CElementSP &Element, int iTab)
 		Element->m_pSkin = m_pSkin;
 		Element->m_pSystem = m_pSystem;
 		Element->m_pRenderAdapter = m_pRenderAdapter;
-		Element->m_Parent = m_WeakThis;
-		Element->m_WeakThis = Element;
+		Element->m_Parent = m_This;
+		Element->m_This = Element;
 		Element->Initialize();
 
 		if (Element->CheckFlag(FLAG_ALWAYS_ON_BOTTOM))
@@ -269,7 +270,7 @@ bool CElement::IsTopElement() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnGotFocus()
 {
-	Signal_OnFocusChanged(CFocusEvent(m_WeakThis.Lock(), true));
+	Signal_OnFocusChanged(CFocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -278,7 +279,7 @@ void CElement::OnGotFocus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::OnLostFocus()
 {
-	Signal_OnFocusChanged(CFocusEvent(m_WeakThis.Lock(), false));
+	Signal_OnFocusChanged(CFocusEvent(m_This.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,7 +301,7 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 			return Element;
 	}
 
-	return m_WeakThis.Lock();
+	return m_This.Lock();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -377,7 +378,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CElement::IsHot() const
 {
-	return m_pSystem->GetHotElement() == m_WeakThis;
+	return m_pSystem->GetHotElement() == m_This;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -386,7 +387,7 @@ bool CElement::IsHot() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CElement::HasFocus() const
 {
-	return m_pSystem->GetFocusElement() == m_WeakThis;
+	return m_pSystem->GetFocusElement() == m_This;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

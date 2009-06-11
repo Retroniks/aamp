@@ -4,7 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/base.h>
+#include <framework/base/libc.h>
+#include "mod_tables.h"
 
 namespace NFramework
 {

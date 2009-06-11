@@ -208,7 +208,7 @@ void CTreeView::Clear()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent)
 {
-	Item->SetOwner(m_WeakThis.StaticCast<CTreeView>());
+	Item->SetOwner(m_This.StaticCast<CTreeView>());
 
 	if (Parent.IsValidPtr())
 		Parent->m_Items.PushBack(Item);

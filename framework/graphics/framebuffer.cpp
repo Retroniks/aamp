@@ -305,7 +305,7 @@ bool CFramebuffer::Destroy()
 // Function:	BindColorTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
+void CFramebuffer::BindColorTexture(int iUnit, int iTexture) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[iTexture]);
@@ -316,7 +316,7 @@ void CFramebuffer::BindColorTexture(int iUnit, int iTexture)
 // Function:	BindDepthTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFramebuffer::BindDepthTexture(int iUnit)
+void CFramebuffer::BindDepthTexture(int iUnit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);

@@ -213,7 +213,7 @@ namespace NFramework
 #define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
 #define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
-#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunctor0_Safe< CThisClass >(m_WeakThis, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunctor1_Safe< CThisClass, Arg0 >(m_WeakThis.StaticCast<CThisClass>(), &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunctor0_Safe< CThisClass >(m_This, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunctor1_Safe< CThisClass, Arg0 >(m_This.StaticCast<CThisClass>(), &CThisClass::MemberFn)
 
 #endif

@@ -79,7 +79,7 @@ bool CLevelControl::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 {
 	if (Button == NInputKit::MB_LEFT)
 	{
-		m_pSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_This.Lock());
 		m_ButtonStatus = 1;
 	}
 

@@ -57,7 +57,7 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 	m_RootElement->Initialize();
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
-	m_RootElement->m_WeakThis = m_RootElement;
+	m_RootElement->m_This = m_RootElement;
 
 	// Initialize controllers
 	m_MouseController.SetButtonEvents(true);

@@ -74,7 +74,7 @@ CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(int32 Hash)
 	if (pRTC)
 	{
 		RTC.Reset(pRTC);
-		RTC->m_WeakThis = RTC;
+		RTC->m_This = RTC;
 	}
 
 	return RTC;

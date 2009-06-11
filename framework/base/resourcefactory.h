@@ -44,7 +44,7 @@ namespace NFramework
 		{
 		public:
 			CResourceSP Create(CInputStream &Stream);
-			int32 GetResourceClassHash() { return TLOADER::CResourceClass::GetClassHash(); }
+			int32 GetResourceClassHash() { return TLOADER::CResourceClass::RTC_GetClassHash(); }
 		};
 
 		// Loader proxy
@@ -77,7 +77,7 @@ namespace NFramework
 	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &rStream)
 	{
 		int32 FormatHash = Hash32(rStream.GetFormat());
-		int32 ResourceHash = TRESOURCE::GetClassHash();
+		int32 ResourceHash = TRESOURCE::RTC_GetClassHash();
 
 		// Make sure that the formats are the same
 		for (int i = ms_nLoaders; i--;)

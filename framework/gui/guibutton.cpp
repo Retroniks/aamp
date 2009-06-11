@@ -202,12 +202,12 @@ bool CButton::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 
@@ -225,7 +225,7 @@ bool CButton::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			Signal_OnClick( CButtonEvent_Click(m_WeakThis.Lock(), m_bDown) );
+			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 

@@ -221,7 +221,7 @@ bool CHorizontalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.x - AbsolutePosition.x);
 
-		m_pSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, true);
 	}
 	else if (x < m_Size.x - RightButtonWidth)
@@ -458,7 +458,7 @@ bool CVerticalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, 
 		m_PressedButton = BUTTON_SLIDER;
 		m_Value = GetValueFromPoint(MousePosition.y - AbsolutePosition.y);
 
-		m_pSystem->LockElement(m_WeakThis.Lock());
+		m_pSystem->LockElement(m_This.Lock());
 		//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, true);
 	}
 	else if (y < m_Size.y - DownButtonHeight)

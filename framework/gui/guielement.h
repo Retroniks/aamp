@@ -127,7 +127,7 @@ namespace NFramework
 			CElementArray&			GetElements()														{ return m_Elements; }
 			int64					GetUserData()														{ return m_UserData; }
 			const int64				GetUserData()												const	{ return m_UserData; }
-			CElementWP				GetWeakThis()												const	{ return m_WeakThis; }
+			CElementWP				GetWeakThis()												const	{ return m_This; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;
@@ -159,7 +159,7 @@ namespace NFramework
 			CString					m_Id;
 
 			CElementWP				m_Parent;
-			CElementWP				m_WeakThis;
+			CElementWP				m_This;
 			CElementArray			m_Elements;
 
 			CSkin*					m_pSkin;

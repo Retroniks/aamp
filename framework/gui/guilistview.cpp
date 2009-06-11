@@ -47,7 +47,7 @@ void CListViewItem::ConfirmSelection()
 	if (m_bSelectionAquired)
 	{
 		CListView *pListView = GetListView();
-		pListView->OnSelect(m_WeakThis.Lock().StaticCast<CListViewItem>());
+		pListView->OnSelect(m_This.Lock().StaticCast<CListViewItem>());
 
 		m_bSelectionAquired = false;
 	}
@@ -534,7 +534,7 @@ void CListView::OnSelect(const CListViewItemSP &Item)
 	m_SelectedItem = Item;
 
 	if (Item.IsValidPtr())
-		Signal_OnSelect(CSelectEvent(m_WeakThis.Lock(), Item));
+		Signal_OnSelect(CSelectEvent(m_This.Lock(), Item));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
