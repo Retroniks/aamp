@@ -9,7 +9,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/system.h>
 #include "framebuffer.h"
-#include "graphicsdevice.h"
+#include "graphicskit.h"
 
 using namespace NFramework;
 

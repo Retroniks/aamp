@@ -10,7 +10,7 @@
 #include <framework/base/filepath.h>
 #include <framework/base/streamutil.h>
 #include <framework/base/basicfunctors.h>
-#include <framework/graphics/graphicsdevice.h>
+#include <framework/graphics/graphicskit.h>
 #include "shaderfactory.h"
 #include "shader.h"
 

@@ -11,7 +11,7 @@
 using namespace NFramework;
 
 int CRuntimeClassFactory::m_nCreators = 0;
-CRuntimeClassFactory::SClassProxy CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
+CRuntimeClassFactory::SClass CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CRuntimeClassFactory
@@ -108,7 +108,7 @@ void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnC
 	for (int i = 0; i < m_nCreators; i++)
 		F_ASSERT(m_pClasses[i].m_Hash != Hash);
 
-	SClassProxy Creator;
+	SClass Creator;
 	Creator.m_Hash = Hash;
 	Creator.m_pfnCreate = pfnCreateFunc;
 

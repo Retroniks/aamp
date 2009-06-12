@@ -7,7 +7,7 @@
 #include <framework/base/libc.h>
 #include <framework/math/math.h>
 #include <framework/input/inputkit.h>
-#include "graphicsdevice.h"
+#include "graphicskit.h"
 #include "camera.h"
 
 using namespace NFramework;

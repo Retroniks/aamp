@@ -8,7 +8,7 @@
 #define FRAMEWORK_FRAMEBUFFER
 
 #include <framework/base/base.h>
-#include <framework/graphics/graphicsdevice.h>
+#include <framework/graphics/graphicskit.h>
 
 namespace NFramework
 {

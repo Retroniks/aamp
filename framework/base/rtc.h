@@ -58,7 +58,7 @@ namespace NFramework
 	public:
 		typedef CRuntimeClass*		(*CreateClassFunc)();
 
-		struct SClassProxy
+		struct SClass
 		{
 			int32					m_Hash;
 			CreateClassFunc			m_pfnCreate;
@@ -86,7 +86,7 @@ namespace NFramework
 
 	private:
 		static int32				m_nCreators;
-		static SClassProxy			m_pClasses[MAX_CLASSES];
+		static SClass				m_pClasses[MAX_CLASSES];
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

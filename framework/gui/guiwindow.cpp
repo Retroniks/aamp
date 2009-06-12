@@ -6,7 +6,7 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
-#include <framework/graphics/graphicsdevice.h>
+#include <framework/graphics/graphicskit.h>
 #include "guirenderadapter.h"
 #include "guibutton.h"
 #include "guiwindow.h"

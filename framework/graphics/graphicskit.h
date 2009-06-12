@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: graphicsdevice.h
+// File: graphicskit.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GRAPHICSDEVICE
-#define FRAMEWORK_GRAPHICSDEVICE
+#ifndef FRAMEWORK_GRAPHICSKIT
+#define FRAMEWORK_GRAPHICSKIT
 
 #include <framework/base/base.h>
 #include <framework/base/signal.h>

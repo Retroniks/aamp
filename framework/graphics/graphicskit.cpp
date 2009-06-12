@@ -8,7 +8,7 @@
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/math/mat4.h>
-#include "graphicsdevice.h"
+#include "graphicskit.h"
 #include "framebuffer.h"
 #include "shader.h"
 #include "image.h"
