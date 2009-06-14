@@ -190,6 +190,21 @@ namespace NFramework
 			DATATYPE_FLOAT						= 0x1406
 		};
 
+		// Vertex buffer access mode
+		enum EVertexBufferAccess
+		{
+			VBACCESS_READ						= 0x88B8,
+			VBACCESS_WRITE						= 0x88B9,
+			VBACCESS_READ_WRITE					= 0x88BA
+		};
+
+		// Vertex buffer type
+		enum EVertexBufferType
+		{
+			VBTYPE_STATIC						= 0x88E4,
+			VBTYPE_DYNAMIC						= 0x88E8,
+		};
+
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CDisplayContext
 		// Description: N/A
@@ -244,7 +259,7 @@ namespace NFramework
 		bool		IsVendor(EVendor);
 		bool		CheckExtension(const char *pName);
 		void		Clear(int);
-		void		Flush();
+		void		WaitForGPU();
 
 		// Framebuffers
 		void		SetFramebuffer(const CFramebuffer &);
@@ -277,6 +292,14 @@ namespace NFramework
 		void		EnableVertexAttribArray(int hHandle);
 		void		DisableVertexAttribArray(int hHandle);
 		void		SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
+
+		// Vertex Buffers
+		int			VertexBuffer_Create(EVertexBufferType, int nBytes, void *pData);
+		void		VertexBuffer_Update(EVertexBufferType, int nBytes, void *pData);
+		void*		VertexBuffer_Lock(EVertexBufferAccess);
+		void		VertexBuffer_Unlock();
+		void		VertexBuffer_Bind(int hVB);
+		void		VertexBuffer_Destroy(int hVB);
 
 		// Vertex Arrays
 		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EDataType Type = DATATYPE_FLOAT);

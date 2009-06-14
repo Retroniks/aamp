@@ -90,10 +90,10 @@ namespace NFramework
 
 	private:
 		F_FORCEINLINE int		GetNewCapacity(int Size);
-		F_FORCEINLINE void 	Construct(T *pPtr, int Index, const T &Value);
-		F_FORCEINLINE void 	Construct(T *pPtr, int Start, int End, const T &Value);
-		F_FORCEINLINE void 	Destruct(T *pPtr, int Index);
-		F_FORCEINLINE void 	Destruct(T *pPtr, int Start, int End);
+		F_FORCEINLINE void 		Construct(T *pPtr, int Index, const T &Value);
+		F_FORCEINLINE void 		Construct(T *pPtr, int Start, int End, const T &Value);
+		F_FORCEINLINE void 		Destruct(T *pPtr, int Index);
+		F_FORCEINLINE void 		Destruct(T *pPtr, int Start, int End);
 
 		void InternalExpand(int Size);
 		void InternalShrink(int Size);
@@ -106,7 +106,7 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	N/A
+	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
@@ -118,7 +118,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	N/A
+	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
@@ -137,7 +137,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	N/A
+	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
@@ -151,7 +151,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	N/A
+	// Function:	~TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>

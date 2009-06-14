@@ -177,12 +177,13 @@ void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 ///////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Flush
+// Function:	WaitForGPU
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NGraphicsKit::Flush()
+void NGraphicsKit::WaitForGPU()
 {
 	glFlush();
+	glFinish();
 }
 
 #ifndef D_CONF_RELEASE
@@ -736,4 +737,63 @@ void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 	glMatrixMode(GL_PROJECTION);
 	glLoadMatrixf(m.GetPtr());
 	glMatrixMode(GL_MODELVIEW);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nBytes, void *pData)
+{
+	uint hVB;
+
+	glGenBuffers(1, &hVB);
+	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, Type);
+
+	return hVB;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGraphicsKit::VertexBuffer_Update(EVertexBufferType Type, int nBytes, void *pData)
+{
+	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, Type);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Lock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void* NFramework::NGraphicsKit::VertexBuffer_Lock(EVertexBufferAccess Mode)
+{
+	return glMapBuffer(GL_ARRAY_BUFFER, Mode);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Unlock
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGraphicsKit::VertexBuffer_Unlock()
+{
+	glUnmapBuffer(GL_ARRAY_BUFFER);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Bind
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGraphicsKit::VertexBuffer_Bind(int hVB)
+{
+	glBindBuffer(GL_ARRAY_BUFFER, hVB);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		VertexBuffer_Destroy
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGraphicsKit::VertexBuffer_Destroy(int hVB)
+{
+	glDeleteBuffers(1, (uint*)&hVB);
 }
