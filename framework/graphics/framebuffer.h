@@ -7,11 +7,14 @@
 #ifndef FRAMEWORK_FRAMEBUFFER
 #define FRAMEWORK_FRAMEBUFFER
 
-#include <framework/base/base.h>
 #include <framework/graphics/graphicskit.h>
 
 namespace NFramework
 {
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFramebuffer
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CFramebuffer
 	{
 		typedef NGraphicsKit::ETextureFilter ETextureFilter;
