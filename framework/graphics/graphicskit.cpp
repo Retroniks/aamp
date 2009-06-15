@@ -743,12 +743,12 @@ void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 // Name:		VertexBuffer_Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nBytes, void *pData)
+int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nBytes)
 {
 	uint hVB;
 
 	glGenBuffers(1, &hVB);
-	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, Type);
+	glBufferData(GL_ARRAY_BUFFER, nBytes, 0x0, Type);
 
 	return hVB;
 }

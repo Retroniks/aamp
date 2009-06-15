@@ -294,7 +294,7 @@ namespace NFramework
 		void		SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
 
 		// Vertex Buffers
-		int			VertexBuffer_Create(EVertexBufferType, int nBytes, void *pData);
+		int			VertexBuffer_Create(EVertexBufferType, int nBytes);
 		void		VertexBuffer_Update(EVertexBufferType, int nBytes, void *pData);
 		void*		VertexBuffer_Lock(EVertexBufferAccess);
 		void		VertexBuffer_Unlock();

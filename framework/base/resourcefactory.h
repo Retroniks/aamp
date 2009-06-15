@@ -218,10 +218,10 @@ namespace NFramework
 	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
 }
 
-#define F_RESOURCELOADER_DECLARE(ResourceClass, Format)							\
+#define F_RESOURCELOADER_DECLARE(ResourceClass, m_Format)						\
 	public:																		\
 		typedef ResourceClass CResourceClass;									\
-		static const char* GetResourceFormat() { return Format; }				\
+		static const char* GetResourceFormat() { return m_Format; }				\
 		static TSharedPtr<ResourceClass> CreateResource(CInputStream &);		\
 	private:
 
