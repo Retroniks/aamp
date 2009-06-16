@@ -96,7 +96,7 @@ CFrame::CFrame()
 	m_Type = TYPE_TAB;
 	m_TabLocation = TL_INSIDE;
 	m_TabSize = 100;
-	m_ActiveTab = 0;
+	m_iActiveTab = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -190,7 +190,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::AddTab(const CString &Text)
+int CFrame::AddTab(const CString &Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
@@ -228,6 +228,8 @@ void CFrame::AddTab(const CString &Text)
 
 	Frame->SetFlag(FLAG_VISIBLE, false);
 	SetActiveTab(m_Buttons.GetSize() - 1);
+
+	return m_TabFrames.GetSize() - 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,11 +248,11 @@ void CFrame::AddElement(const CElementSP &Element, int iTab)
 // Function:	SetActiveTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::SetActiveTab(int TabIndex)
+void CFrame::SetActiveTab(int iTab)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	if (!m_TabFrames.IsValidIndex(TabIndex))
+	if (!m_TabFrames.IsValidIndex(iTab))
 		return;
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
@@ -259,9 +261,11 @@ void CFrame::SetActiveTab(int TabIndex)
 		m_Buttons[i]->SetDown(false);
 	}
 
-	m_TabFrames[TabIndex]->SetFlag(FLAG_VISIBLE, true);
-	m_Buttons[TabIndex]->SetDown(true);
-	m_ActiveTab = TabIndex;
+	m_TabFrames[iTab]->SetFlag(FLAG_VISIBLE, true);
+	m_Buttons[iTab]->SetDown(true);
+	m_iActiveTab = iTab;
+
+	Signal_OnChangeTab(CFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

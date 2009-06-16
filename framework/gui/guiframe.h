@@ -24,6 +24,18 @@ namespace NFramework
 		// Class:		CFrameLook_Default
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CFrameEvent_ChangeTab : public CGuiEvent
+		{
+		public:
+			CFrameEvent_ChangeTab(CElementSP Source, int iTab) : CGuiEvent(Source), m_iTab(iTab) { }
+
+			int m_iTab;
+		};
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFrameLook_Default
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CFrameLook_Default : public CElementLook
 		{
 		public:
@@ -55,6 +67,7 @@ namespace NFramework
 		class CFrame : public CElement
 		{
 			typedef TSharedPtr<CButton> CButtonSP;
+			typedef TSignal1<CFrameEvent_ChangeTab> CSignalOnChangeTab;
 
 			F_RTC_DECLARE(CFrame, CElement);
 
@@ -76,35 +89,37 @@ namespace NFramework
 			CFrame();
 			~CFrame() { }
 
-			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void				Initialize();
+			void				SetProperties(const CPropertyContainer &);
 
-			void 			AddTab(const CString &);
-			void 			AddElement(const CElementSP &, int iTab = -1);
+			int 				AddTab(const CString &);
+			void 				AddElement(const CElementSP &, int iTab = -1);
 
-			void			SetTabSize(int Size)				{ m_TabSize = Size; }
-			void 			SetActiveTab(int TabIndex);
-			void			SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
-			void 			SetTabPosition(const ivec2 &p)		{ m_TabPosition = p; }
-			int				GetActiveTab() const				{ return m_ActiveTab; }
-			ivec2			GetInnerSize() const;
+			void				SetTabSize(int Size)				{ m_TabSize = Size; }
+			void 				SetActiveTab(int TabIndex);
+			void				SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
+			void 				SetTabPosition(const ivec2 &p)		{ m_TabPosition = p; }
+			int					GetActiveTab() const				{ return m_iActiveTab; }
+			ivec2				GetInnerSize() const;
 
-		private:
-			void			CreateLook();
-			void 			OnClickTabButton(CButtonEvent_Click);
+			CSignalOnChangeTab	Signal_OnChangeTab;
 
 		private:
-			int				m_TabSize;
-			int				m_ActiveTab;
-			int				m_FoldedHeight;
-			int				m_UnfoldedHeight;
-			ivec2			m_TabPosition;
+			void				CreateLook();
+			void 				OnClickTabButton(CButtonEvent_Click);
 
-			EType			m_Type;
-			ETabLocation	m_TabLocation;
+		private:
+			int					m_TabSize;
+			int					m_iActiveTab;
+			int					m_FoldedHeight;
+			int					m_UnfoldedHeight;
+			ivec2				m_TabPosition;
 
-			TArray<CButtonSP> m_Buttons;
-			TArray<CElementSP> m_TabFrames;
+			EType				m_Type;
+			ETabLocation		m_TabLocation;
+
+			TArray<CButtonSP>	m_Buttons;
+			TArray<CElementSP>	m_TabFrames;
 		};
 	}
 }
