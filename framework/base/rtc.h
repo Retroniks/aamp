@@ -105,7 +105,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Functions
-	//
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClass *pRTC)
 	{
@@ -148,7 +147,6 @@ namespace NFramework
 
 // ----------------------------------------------------------------
 // Macros
-//
 
 // Declare runtime class with single inheritance
 #define F_RTC_DECLARE(Class, BaseClass)												\

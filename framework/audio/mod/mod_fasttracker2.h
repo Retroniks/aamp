@@ -59,7 +59,7 @@ public:
 		EFFECT_SET_GLOBAL_VOLUME			= 0x10,
 		EFFECT_GLOBAL_VOLUME_SLIDE			= 0x11,
 		EFFECT_KEY_OFF						= 0x14,
-		EFFECT_SET_MOD_ENVELOPE_POSITION		= 0x15,
+		EFFECT_SET_ENVELOPE_POSITION		= 0x15,
 		EFFECT_PANNING_SLIDE				= 0x19,
 		EFFECT_MULTI_RETRIG					= 0x1B,
 		EFFECT_TREMOR						= 0x1D,
@@ -159,7 +159,6 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int32 GetFineTune() const
 	{
-		// Set Finetune Command
 		if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParam0() == EFFECT_E_SET_FINETUNE)
 			return m_Note.GetEffectParam1() * 256/16 - 128;
 		else
@@ -628,7 +627,7 @@ public:
 					break;
 				}
 
-				case EFFECT_SET_MOD_ENVELOPE_POSITION:
+				case EFFECT_SET_ENVELOPE_POSITION:
 					if (m_pInstrument)
 						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTableSize - 1);
 					break;

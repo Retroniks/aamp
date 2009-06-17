@@ -22,7 +22,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Operating System abstraction
-	//
 	void	OS_Sleep(fp32 Seconds);
 	fp32	OS_GetTime32();
 	fp64	OS_GetTime64();
@@ -30,7 +29,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Thread abstraction
-	//
 	int		Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
 	void	Thread_Destroy(int hThread);
 	void	Thread_Wait(int hThread);
@@ -39,7 +37,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Mutex abstraction
-	//
 	int		Mutex_Create();
 	void	Mutex_Destroy(int hMutex);
 	void	Mutex_Lock(int hMutex);
@@ -47,7 +44,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// CPU abstraction
-	//
 	int						CPU_GetNumProcessors();
 	template<class T> void	CPU_ByteSwapLEtoCPU(T &v);
 	template<class T> void	CPU_ByteSwapBEtoCPU(T &v);
@@ -183,6 +179,7 @@ namespace NFramework
 #endif
 }
 
+// ----------------------------------------------------------------
 // Macros
 #define F_SCOPEMUTEXLOCK(x) CScopeMutexLock ScopeMutexLock(x)
 

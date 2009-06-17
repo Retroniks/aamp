@@ -71,10 +71,10 @@ namespace NFramework
 
 		enum EEventFlag
 		{
-			FLAG_DOWN		= 0x1,
-			FLAG_PRESSED	= 0x2,
-			FLAG_RELEASED	= 0x4,
-			FLAG_REPEATED	= 0X8
+			FLAG_DOWN		= 0x01,
+			FLAG_PRESSED	= 0x02,
+			FLAG_RELEASED	= 0x04,
+			FLAG_REPEATED	= 0x08
 		};
 
 		// Abstract controller

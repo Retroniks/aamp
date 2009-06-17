@@ -11,7 +11,6 @@
 
 // ----------------------------------------------------------------
 // Types
-//
 typedef signed char             				int8;
 typedef signed short int        				int16;
 typedef signed int              				int32;
@@ -29,7 +28,6 @@ typedef unsigned int							size_t;		// STD C++ type
 
 // ----------------------------------------------------------------
 // Global constants
-//
 const fp32 		FP32_PI							= 3.1415926535897932384626433832795f;
 const fp32 		FP32_PI2						= 6.2831853071795864769252867665590f;
 const fp32 		FP32_PIHALF						= 1.5707963267948966192313216916398f;
@@ -61,7 +59,6 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
 // ----------------------------------------------------------------
 // Macros and defines
-//
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
 #define F_TRACE									NFramework::OS_TraceMessage
@@ -89,7 +86,6 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
 // ----------------------------------------------------------------
 // Common functions
-//
 template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
 { return (rValue1 < rValue2 ? rValue1 : rValue2); }
 
@@ -118,7 +114,6 @@ namespace NFramework
 
 // ----------------------------------------------------------------
 // Classes
-//
 class CCopyProtect
 {
 public:
@@ -132,7 +127,6 @@ private:
 
 // ----------------------------------------------------------------
 // Standard includes
-//
 #define FRAMEWORK_BASEINCLUDE
 #include "memorymanager.h"
 #include "debugutil.h"

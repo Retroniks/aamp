@@ -208,7 +208,6 @@ namespace NFramework
 
 // ----------------------------------------------------------------
 // Macros
-//
 #define F_MEMBERFUNCTOR0(MemberFn)						new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
 #define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
 #define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)

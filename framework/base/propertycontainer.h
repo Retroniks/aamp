@@ -26,7 +26,7 @@ namespace NFramework
 	{
 	public:
 		CHashKey() { }
-		CHashKey(int Key) : m_Key(Key) { }
+		CHashKey(int32 Key) : m_Key(Key) { }
 		CHashKey(const char *pStr) { m_Key = Hash32(pStr); }
 		CHashKey(const CString &Str) { m_Key = Hash32(Str); }
 
@@ -176,14 +176,18 @@ namespace NFramework
 		TMap<TKey, TPropertyContainer*> m_Containers;
 	};
 
+	// ----------------------------------------------------------------
 	// Type definitions
 	typedef TPropertyContainer<CHashKey>	CPropertyContainer;
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
 
+	// ----------------------------------------------------------------
 	// Function declarations
 	void ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut);
 
+	// ----------------------------------------------------------------
 	// Function definitions
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	TPropertyContainer
 	// Description: N/A
