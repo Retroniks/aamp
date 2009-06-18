@@ -10,7 +10,7 @@
 
 using namespace NFramework;
 
-int CRuntimeClassFactory::m_nCreators = 0;
+int CRuntimeClassFactory::m_nClasses = 0;
 CRuntimeClassFactory::SClass CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,7 +35,7 @@ NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(int32 Hash)
 {
-	for (int i = m_nCreators; i--;)
+	for (int i = m_nClasses; i--;)
 	{
 		if (m_pClasses[i].m_Hash == Hash)
 			return m_pClasses[i].m_pfnCreate();
@@ -104,15 +104,15 @@ CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(const CString &ClassNam
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
-	F_ASSERT(m_nCreators < MAX_CLASSES);
-	for (int i = 0; i < m_nCreators; i++)
+	F_ASSERT(m_nClasses < MAX_CLASSES);
+	for (int i = 0; i < m_nClasses; i++)
 		F_ASSERT(m_pClasses[i].m_Hash != Hash);
 
 	SClass Creator;
 	Creator.m_Hash = Hash;
 	Creator.m_pfnCreate = pfnCreateFunc;
 
-	m_pClasses[m_nCreators++] = Creator;
+	m_pClasses[m_nClasses++] = Creator;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

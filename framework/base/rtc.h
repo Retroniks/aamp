@@ -28,19 +28,27 @@ namespace NFramework
 	{
 	public:
 		virtual ~CRuntimeClass() { }
-		virtual const char* RTC_GetClassName() const { return "CRuntimeClass"; }
-		
+
+		// Returns the class name
+		virtual const char* RTC_GetClassName() const
+		{
+			return "CRuntimeClass";
+		}
+
+		// Returns the hash value of the class name
+		virtual bool RTC_IsClassHash(int32 Hash) const
+		{
+			return Hash == CRuntimeClass::RTC_GetClassHash();
+		}
+
+		// Returns the hash value of the class name
 		static int32 RTC_GetClassHash()
 		{
 			static int32 Hash = Hash32("CRuntimeClass");
 			return Hash;
 		}
 
-		virtual bool RTC_IsClassHash(int32 Hash) const
-		{
-			return Hash == CRuntimeClass::RTC_GetClassHash();
-		}
-
+		// Smart pointer to 'this'
 		CRuntimeClassWP m_This;
 	};
 
@@ -52,41 +60,49 @@ namespace NFramework
 	{
 		enum 
 		{
-			MAX_CLASSES				= 1024
+			// Maximum number of registred classes
+			MAX_CLASSES = 512
 		};
 
 	public:
-		typedef CRuntimeClass*		(*CreateClassFunc)();
+		typedef CRuntimeClass* (*CreateClassFunc)();
 
 		struct SClass
 		{
-			int32					m_Hash;
-			CreateClassFunc			m_pfnCreate;
+			int32 m_Hash;
+			CreateClassFunc m_pfnCreate;
 		};
 
 	public:
 		CRuntimeClassFactory();
 		~CRuntimeClassFactory();
 
-		static CRuntimeClass*		CreateRaw(int32 Hash);
-		static CRuntimeClass*		CreateRaw(const char *pClassName);
-		static CRuntimeClass*		CreateRaw(const CString &ClassName);
-		static CRuntimeClassSP		Create(int32 Hash);
-		static CRuntimeClassSP		Create(const char *pClassName);
-		static CRuntimeClassSP		Create(const CString &ClassName);
+		// Returns a raw pointer to a runtime class created from from hash
+		static CRuntimeClass* CreateRaw(int32 Hash);
+		// Returns a raw pointer to a runtime class created from from class name
+		static CRuntimeClass* CreateRaw(const char *pClassName);
+		// Returns a raw pointer to a runtime class created from from class name
+		static CRuntimeClass* CreateRaw(const CString &ClassName);
+		// Returns a smart pointer to a runtime class created from from hash
+		static CRuntimeClassSP Create(int32 Hash);
+		// Returns a smart pointer to a runtime class created from from class name
+		static CRuntimeClassSP Create(const char *pClassName);
+		// Returns a smart pointer to a runtime class created from from class name
+		static CRuntimeClassSP Create(const CString &ClassName);
+		// Returns a smart pointer to a runtime class created from C++ class type
+		template <typename T> static TSharedPtr<T> Create();
 
-		template <typename T>
-		static TSharedPtr<T>		Create();
+		// Register a runtime class to the class factory
+		static void Register(int32 Hash, CreateClassFunc pfnCreateFunc);
+		// Register a runtime class to the class factory
+		static void Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 
-
-		static void					Register(int32 Hash, CreateClassFunc pfnCreateFunc);
-		static void					Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
-
-		static int32				GetClassHash(const char *pClassName);
+		// Returns the hash value of a class name
+		static int32 GetClassHash(const char *pClassName);
 
 	private:
-		static int32				m_nCreators;
-		static SClass				m_pClasses[MAX_CLASSES];
+		static int32 m_nClasses;
+		static SClass m_pClasses[MAX_CLASSES];
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -113,6 +129,12 @@ namespace NFramework
 
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClassSP &RTC)
+	{
+		return RTC.IsValidPtr() && RTC->RTC_IsClassHash(T::RTC_GetClassHash());
+	}
+
+	template <typename T, typename TRTC>
+	bool RTC_IsClass(const TSharedPtr<TRTC> &RTC)
 	{
 		return RTC.IsValidPtr() && RTC->RTC_IsClassHash(T::RTC_GetClassHash());
 	}
@@ -158,7 +180,6 @@ namespace NFramework
 			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
-	protected:																		\
 		virtual bool RTC_IsClassHash(int32 Hash) const								\
 		{																			\
 			if (Hash == CThisClass::RTC_GetClassHash())								\
@@ -177,7 +198,6 @@ namespace NFramework
 			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
-	protected:																		\
 		virtual bool RTC_IsClassHash(int32 Hash) const								\
 		{																			\
 			if (Hash == CThisClass::RTC_GetClassHash())								\
