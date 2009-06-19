@@ -97,6 +97,9 @@ namespace NFramework
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDown(bool bDown)				{ m_bDown = bDown; }
 
+			EType			GetType()				const	{ return m_Type; }
+			const CString&	GetText()				const	{ return m_Text; }
+
 			CSignalClick	Signal_OnClick;
 
 		protected:
@@ -109,7 +112,6 @@ namespace NFramework
 
 		protected:
 			bool			m_bDown;
-			ivec2			m_ClickTextOffset;
 			EType			m_Type;
 			CString			m_Text;
 

@@ -46,8 +46,8 @@ void CListViewItem::ConfirmSelection()
 {
 	if (m_bSelectionAquired)
 	{
-		CListView *pListView = GetListView();
-		pListView->OnSelect(m_This.Lock().StaticCast<CListViewItem>());
+		CListViewSP ListView = GetListView();
+		ListView->OnSelect(m_This.Lock());
 
 		m_bSelectionAquired = false;
 	}
@@ -121,28 +121,14 @@ void CListViewItem::OnLostFocus()
 // Name:		GetListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CListView* NFramework::NGui::CListViewItem::GetListView()
+CListViewSP NFramework::NGui::CListViewItem::GetListView() const
 {
-	CElement *pLayer = m_Parent.Lock().GetPtr();
-	F_ASSERT(pLayer != 0x0);
-	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().GetPtr());
-	F_ASSERT(pListView!= 0x0);
+	CElementSP Layer = m_Parent.Lock();
+	F_ASSERT(Layer.IsValidPtr());
+	CListViewSP ListView = RTC_Cast<CListView>(Layer->GetParent().Lock());
+	F_ASSERT(ListView.IsValidPtr());
 
-	return pListView;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetListView
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CListView* NFramework::NGui::CListViewItem::GetListView() const
-{
-	CElement *pLayer = m_Parent.Lock().GetPtr();
-	F_ASSERT(pLayer != 0x0);
-	CListView *pListView = RTC_Cast<CListView>(pLayer->GetParent().Lock().GetPtr());
-	F_ASSERT(pListView!= 0x0);
-
-	return pListView;
+	return ListView;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -237,8 +223,8 @@ void CListView::Initialize()
 	m_ItemLayer.Reset(new CElement);
 	m_ScrollElement.Reset(new CVerticalScrollBar);
 
-	AddElement(m_ItemLayer.StaticCast<CElement>());
-	AddElement(m_ScrollElement.StaticCast<CElement>());
+	AddElement(m_ItemLayer);
+	AddElement(m_ScrollElement);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -337,7 +323,7 @@ void CListView::Clear()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::AddItem(const CListViewItemSP &Item)
 {
-	m_ItemLayer->AddElement(Item.StaticCast<CElement>());
+	m_ItemLayer->AddElement(Item);
 	m_Items.PushBack(Item);
 
 	OnChanged();
@@ -349,7 +335,7 @@ void CListView::AddItem(const CListViewItemSP &Item)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::RemoveItem(const CListViewItemSP &Item)
 {
-	m_ItemLayer->RemoveElement(Item.StaticCast<CElement>());
+	m_ItemLayer->RemoveElement(Item);
 	m_Items.Remove(Item);
 
 	if (Item == m_SelectedItem)
@@ -366,7 +352,7 @@ void CListView::RemoveItem(int Index)
 {
 	if (m_Items.IsValidIndex(Index))
 	{
-		m_ItemLayer->RemoveElement(m_Items[Index].StaticCast<CElement>());
+		m_ItemLayer->RemoveElement(m_Items[Index]);
 		m_Items.RemoveAt(Index);
 
 		OnChanged();
@@ -543,5 +529,5 @@ void CListView::OnSelect(const CListViewItemSP &Item)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 TSharedPtr<CScrollBar> CListView::GetScrollBar()
 {
-	return m_ScrollElement.StaticCast<CScrollBar>();
+	return m_ScrollElement;
 }

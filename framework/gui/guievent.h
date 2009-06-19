@@ -14,13 +14,18 @@ namespace NFramework
 	namespace NGui
 	{
 		class CElement;
+
 		typedef TSharedPtr<CElement> CElementSP;
 
-		// Event
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CGuiEvent
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CGuiEvent
 		{
 		public:
 			CGuiEvent(CElementSP Source) : m_Source(Source) { }
+			virtual ~CGuiEvent() { }
 
 			CElementSP GetSource() { return m_Source; }
 
@@ -28,7 +33,10 @@ namespace NFramework
 			CElementSP m_Source;
 		};
 
-		// Focus event
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFocusEvent
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CFocusEvent : public CGuiEvent
 		{
 		public:

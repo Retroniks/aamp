@@ -94,8 +94,6 @@ void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position
 CFrame::CFrame()
 {
 	m_Type = TYPE_TAB;
-	m_TabLocation = TL_INSIDE;
-	m_TabSize = 100;
 	m_iActiveTab = 0;
 }
 
@@ -106,6 +104,8 @@ CFrame::CFrame()
 void CFrame::Initialize()
 {
 	CreateLook();
+
+//	SetFlag(FLAG_ALIGN_RIGHT, true);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,7 +121,6 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 	// Read properties
 	p.GetValue("Type", Type);
-	p.GetValue("TabPosition", m_TabPosition);
 	p.GetValue("bTabsOutside", bTabsOutside);
 
 	if (Type >= 0 && Type < MAX_TYPES)
@@ -129,8 +128,6 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		m_Type = EType(Type);
 		CreateLook();
 	}
-
-	m_TabLocation = bTabsOutside ? TL_OUTSIDE : TL_INSIDE;
 
 	if (m_Type == TYPE_FOLD)
 	{
@@ -153,7 +150,7 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 		m_Buttons.PushBack(Button);
 
-		AddElement(Button.StaticCast<CElement>());
+		AddElement(Button);
 		SetSizeY(m_FoldedHeight);
 
 		if (!bFolded)
@@ -196,35 +193,32 @@ int CFrame::AddTab(const CString &Text)
 
 	TSharedPtr<CButton> Button(new CButton);
 	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunctor1<CButtonEvent_Click> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
+	TFunctor1<CButtonEvent_Click> *pClickFunctor = F_MEMBERFUNCTOR1(OnClickTabButton, CButtonEvent_Click);
 
 	Button->SetType(CButton::TYPE_TAB);
 
-	if (m_TabLocation == TL_INSIDE)
+	if (CheckFlag(FLAG_PARENT_TABS))
 	{
 		AddElement(Frame);
-		AddElement(Button.StaticCast<CElement>());
+		m_Parent.Lock()->AddElement(Button);
 
-		Frame->SetPosition(ivec2(0, Button->GetLook()->GetSize().y + m_TabPosition.y));
-		Button->SetPosition(m_TabPosition);
+		Button->SetPositionY(m_Position.y - Button->GetLook()->GetSize().y);
 	}
 	else
 	{
 		AddElement(Frame);
-		m_Parent.Lock()->AddElement(Button.StaticCast<CElement>());
+		AddElement(Button);
 
-		Button->SetPosition(m_Position + ivec2(m_TabPosition.x, -Button->GetLook()->GetSize().y));
+		Frame->SetPositionY(Button->GetLook()->GetSize().y + m_TabOffset.y);
+		Button->SetPositionY(m_TabOffset.y);
 	}
 
 	Button->SetText(Text);
-	Button->SetSizeX(m_TabSize);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
 	Button->Signal_OnClick.Connect(pClickFunctor);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
-
-	m_TabPosition.x += Button->GetSize().x;
 
 	Frame->SetFlag(FLAG_VISIBLE, false);
 	SetActiveTab(m_Buttons.GetSize() - 1);
@@ -305,8 +299,8 @@ void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CFrame::GetInnerSize() const
 {
-	if (m_Type == TYPE_TAB && m_TabLocation == TL_INSIDE && m_Buttons.IsNotEmpty())
-		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabPosition.y);
+	if (m_Type == TYPE_TAB && !CheckFlag(FLAG_PARENT_TABS) && m_Buttons.IsNotEmpty())
+		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return CElement::GetInnerSize();
 }
@@ -321,4 +315,44 @@ void CFrame::CreateLook()
 		m_pLook = CFrameLook_Default::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
 		m_pLook = CFrameLook_Fold::Create(m_pSkin);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Draw
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGui::CFrame::Draw()
+{
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+
+	// Update tab size
+	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	{
+		int SizeX = Font.GetTextWidth(m_Buttons[i]->GetText()) + 36;
+		m_Buttons[i]->SetSizeX(SizeX);
+	}
+
+	// Update tab position
+	if (CheckFlag(FLAG_ALIGN_RIGHT))
+	{
+		int PosX = m_TabOffset.x + m_Size.x - 2;
+
+		for (int i = 0; i < m_Buttons.GetSize(); i++)
+		{
+			PosX -= m_Buttons[i]->GetSize().x;
+			m_Buttons[i]->SetPositionX(PosX);
+		}
+	}
+	else
+	{
+		int PosX = m_TabOffset.x + 2;
+
+		for (int i = 0; i < m_Buttons.GetSize(); i++)
+		{
+			m_Buttons[i]->SetPositionX(PosX);
+			PosX += m_Buttons[i]->GetSize().x;
+		}
+	}
+
+	CElement::Draw();
 }

@@ -21,6 +21,9 @@ namespace NFramework
 		class CListViewItem;
 		class CVerticalScrollBar;
 
+		typedef TWeakPtr<CListView> CListViewWP;
+		typedef TSharedPtr<CListView> CListViewSP;
+
 		typedef TWeakPtr<CListViewItem> CListViewItemWP;
 		typedef TSharedPtr<CListViewItem> CListViewItemSP;
 
@@ -50,8 +53,7 @@ namespace NFramework
 			ivec4				GetSelectionColor() const;
 
 		protected:
-			CListView*			GetListView();
-			const CListView*	GetListView() const;
+			CListViewSP			GetListView() const;
 
 		protected:
 			bool				m_bTryDragAndDrop;

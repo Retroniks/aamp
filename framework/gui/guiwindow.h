@@ -9,21 +9,25 @@
 
 #include <framework/base/propertycontainer.h>
 #include "guisystem.h"
+#include "guibutton.h"
 
 namespace NFramework
 {
 	namespace NGui
 	{
 		class CGuiEvent;
-		class CButtonEvent_Click;
 
-		//
-		// Window
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CWindow
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CWindow : public CElement
 		{
 			F_RTC_DECLARE(CWindow, CElement);
 
+			typedef TSignal1<CButtonEvent_Click> CSignalClick;
+
+		public:
 			enum EState
 			{
 				STATE_DEFAULT,
@@ -31,8 +35,11 @@ namespace NFramework
 				STATE_RESIZING
 			};
 
-			typedef TSignal1<CButtonEvent_Click> CSignalClick;
-
+			enum EFlag
+			{
+				FLAG_CENTERED = F_BIT(USERFLAGS_BIT+0)
+			};
+			
 		public:
 			CWindow();
 			virtual ~CWindow() { }
@@ -46,6 +53,7 @@ namespace NFramework
 			void			SetSize(const ivec2 &);
 			void			SetMovable(bool b) { m_bMovable = b; }
 			void			SetResizable(bool b) { m_bResizable = b; }
+			void			SetCaption(const CString &s) { m_Caption = s;}
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
 
 			CSignalClick	Signal_OnClose;
@@ -69,9 +77,9 @@ namespace NFramework
 			ivec2			m_CaptionOffset;
 			CString			m_Caption;
 
-			CSkin::CImage m_FormImage;
-			CSkin::CImage m_TitleBarImage;
-			CSkin::CImage m_TitleBarActiveImage;
+			CSkin::CImage 	m_FormImage;
+			CSkin::CImage 	m_TitleBarImage;
+			CSkin::CImage 	m_TitleBarActiveImage;
 		};
 	}
 }

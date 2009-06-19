@@ -62,9 +62,9 @@ namespace NFramework
 		// Set the size of the array
 		void SetSize(int Size);
 		// Increment the size of the array
-		void Expand(int Size);
+		void Expand(int n);
 		// Decrement the size of the array
-		void Shrink(int Size);
+		void Shrink(int n);
 		// Ensures no reallocation occurs for any size less than the specified
 		void Reserve(int Size);
 
@@ -95,8 +95,8 @@ namespace NFramework
 		F_FORCEINLINE void 		Destruct(T *pPtr, int Index);
 		F_FORCEINLINE void 		Destruct(T *pPtr, int Start, int End);
 
-		void InternalExpand(int Size);
-		void InternalShrink(int Size);
+		void InternalExpand(int n);
+		void InternalShrink(int n);
 		void InternalAllocate(int Size);
 
 	private:
@@ -349,11 +349,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Expand(int Size)
+	void TArray<T>::Expand(int n)
 	{
-		F_ASSERT(Size > 0);
-		InternalExpand(Size);
-		Construct(m_pData, m_Size - Size, m_Size, T());
+		F_ASSERT(n > 0);
+		InternalExpand(n);
+		Construct(m_pData, m_Size - n, m_Size, T());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -361,11 +361,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Shrink(int Size)
+	void TArray<T>::Shrink(int n)
 	{
-		F_ASSERT(Size > 0);
-		Destruct(m_pData, m_Size - Size, m_Size);
-		InternalShrink(Size);
+		F_ASSERT(n > 0);
+		Destruct(m_pData, m_Size - n, m_Size);
+		InternalShrink(n);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -498,11 +498,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::InternalExpand(int Size)
+	void TArray<T>::InternalExpand(int n)
 	{
-		F_ASSERT(Size >= 0);
+		F_ASSERT(n >= 0);
 
-		int NewNumElements = m_Size + Size;
+		int NewNumElements = m_Size + n;
 
 		if (NewNumElements > m_Capacity)
 		{
@@ -518,11 +518,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::InternalShrink(int Size)
+	void TArray<T>::InternalShrink(int n)
 	{
-		F_ASSERT(Size >= 0);
+		F_ASSERT(n >= 0);
 
-		m_Size -= Size;
+		m_Size -= n;
 
 		if (m_Size <= 0)
 			m_Size = 0;

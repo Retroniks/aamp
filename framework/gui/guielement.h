@@ -65,7 +65,8 @@ namespace NFramework
 				FLAG_ANCHOR_BOTTOM		= 0x0020,
 				FLAG_VISIBLE			= 0x0040,
 				FLAG_SKIP_DRAW			= 0x0080,
-				FLAG_CLIPPING			= 0x0100
+				FLAG_CLIPPING			= 0x0100,
+				USERFLAGS_BIT			= 16,
 			};
 
 		public:
@@ -95,7 +96,7 @@ namespace NFramework
 			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return false; }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
-			virtual void			OnFlagChanged(EFlag Flag, bool bOn);
+			virtual void			OnFlagChanged(int32 Flag, bool bOn);
 			virtual void			OnGotFocus();
 			virtual void			OnLostFocus();
 			virtual void			OnHide();
@@ -117,8 +118,8 @@ namespace NFramework
 			void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
-			void					SetFlag(EFlag Flag, bool bOn);
-			bool					CheckFlag(EFlag Flag)										const	{ return (m_Flags & Flag) > 0; }
+			void					SetFlag(int32 Flag, bool bOn);
+			bool					CheckFlag(int32 Flag)										const	{ return (m_Flags & Flag) != 0; }
 
 			const CString&			GetId()														const	{ return m_Id; }
 			const CElementWP&		GetParent()													const	{ return m_Parent; }
@@ -147,7 +148,7 @@ namespace NFramework
 			CElementSP				GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
-			int16					m_Flags;
+			int32					m_Flags;
 			int64					m_UserData;
 
 			ivec2					m_Size;
@@ -177,8 +178,8 @@ namespace NFramework
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
 			{
-				if (m_Elements[i]->GetId() == Id && RTC_IsClass<T>(m_Elements[i].GetPtr()))
-					return m_Elements[i].StaticCast<T>();
+				if (m_Elements[i]->GetId() == Id && RTC_IsClass<T>(m_Elements[i]))
+					return m_Elements[i];
 
 				TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);
 

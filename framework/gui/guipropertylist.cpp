@@ -163,7 +163,7 @@ namespace NFramework { namespace NPropertyList
 			m_CheckBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CFocusEvent));
 			m_CheckBox->SetChecked(bChecked);
 
-			AddElement(m_CheckBox.StaticCast<CElement>());
+			AddElement(m_CheckBox);
 		}
 
 		void Draw()
@@ -212,7 +212,7 @@ namespace NFramework { namespace NPropertyList
 			m_TextBox->Signal_OnType.Connect(F_MEMBERFUNCTOR1(OnType, CTypeEvent));
 			m_TextBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CFocusEvent));
 
-			AddElement(m_TextBox.StaticCast<CElement>());
+			AddElement(m_TextBox);
 		}
 
 		void Draw()
@@ -279,7 +279,7 @@ void CPropertyList::Initialize()
 
 	// Create listview
 	m_ListView.Reset(new CListView);
-	AddElement(m_ListView.StaticCast<CElement>());
+	AddElement(m_ListView);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

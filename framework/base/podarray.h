@@ -65,9 +65,9 @@ namespace NFramework
 		// Set the size of the array
 		void SetSize(int Size);
 		// Increment the size of the array
-		void Expand(int Size);
+		void Expand(int n);
 		// Decrement the size of the array
-		void Shrink(int Size);
+		void Shrink(int n);
 		// Ensures no reallocation occurs for any size less than the specified
 		void Reserve(int Size);
 
@@ -332,10 +332,10 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::Expand(int Size)
+	void TPodArray<T>::Expand(int n)
 	{
-		F_ASSERT(Size > 0);
-		InternalExpand(Size);
+		F_ASSERT(n > 0);
+		InternalExpand(n);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -343,10 +343,10 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::Shrink(int Size)
+	void TPodArray<T>::Shrink(int n)
 	{
-		F_ASSERT(Size > 0);
-		InternalShrink(Size);
+		F_ASSERT(n > 0);
+		InternalShrink(n);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -475,11 +475,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::InternalExpand(int Size)
+	void TPodArray<T>::InternalExpand(int n)
 	{
-		F_ASSERT(Size >= 0);
+		F_ASSERT(n >= 0);
 
-		int NewNumElements = m_Size + Size;
+		int NewNumElements = m_Size + n;
 
 		if (NewNumElements > m_Capacity)
 		{
@@ -495,11 +495,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::InternalShrink(int Size)
+	void TPodArray<T>::InternalShrink(int n)
 	{
-		F_ASSERT(Size >= 0);
+		F_ASSERT(n >= 0);
 
-		m_Size -= Size;
+		m_Size -= n;
 
 		if (m_Size <= 0)
 			m_Size = 0;

@@ -127,12 +127,6 @@ namespace NFramework
 		return pRTC && pRTC->RTC_IsClassHash(T::RTC_GetClassHash());
 	}
 
-	template <typename T>
-	bool RTC_IsClass(const CRuntimeClassSP &RTC)
-	{
-		return RTC.IsValidPtr() && RTC->RTC_IsClassHash(T::RTC_GetClassHash());
-	}
-
 	template <typename T, typename TRTC>
 	bool RTC_IsClass(const TSharedPtr<TRTC> &RTC)
 	{
@@ -157,8 +151,8 @@ namespace NFramework
 		return 0x0;
 	}
 
-	template <typename T>
-	TSharedPtr<T> RTC_Cast(const CRuntimeClassSP &RTC)
+	template <typename T, typename TRTC>
+	TSharedPtr<T> RTC_Cast(const TSharedPtr<TRTC> &RTC)
 	{
 		if (RTC.IsValidPtr() && RTC_IsClass<T>(RTC))
 			return RTC.StaticCast<T>();

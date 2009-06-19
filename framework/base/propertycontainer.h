@@ -83,6 +83,8 @@ namespace NFramework
 		bool				SetValue(EType, const CString &);
 
 		bool				GetValue(bool &rValue) const;
+		bool 				GetValue(int8 &rValue) const;
+		bool 				GetValue(int16 &rValue) const;
 		bool 				GetValue(int32 &rValue) const;
 		bool 				GetValue(fp32 &rValue) const;
 		bool				GetValue(vec2 &rValue) const;
@@ -470,24 +472,32 @@ namespace NFramework
 				FlagStr += Str[iChar++];
 
 			// Find flag string in lookup table
-			bool bFlagFound = false;
-			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
+			if (FlagStr == "All")
 			{
-				if (FlagStr == ppTbl[iTbl])
-				{
-					if (Sign == '+')
-						rValue |= 1 << iTbl;
-					else
-						rValue &= ~(1 << iTbl);
-
-					bFlagFound = true;
-					break;
-				}
+				if (Sign == '+')
+					rValue = ~0;
+				else
+					rValue = 0;
 			}
-
-			if (!bFlagFound)
+			else
 			{
-				F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag", FlagStr.GetPtr());
+				bool bFlagFound = false;
+				for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
+				{
+					if (FlagStr == ppTbl[iTbl])
+					{
+						if (Sign == '+')
+							rValue |= 1 << iTbl;
+						else
+							rValue &= ~(1 << iTbl);
+
+						bFlagFound = true;
+						break;
+					}
+				}
+
+				if (!bFlagFound)
+					F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag", FlagStr.GetPtr());
 			}
 		}
 

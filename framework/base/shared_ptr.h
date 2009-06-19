@@ -22,8 +22,8 @@ namespace NFramework
 	public:
 		CRefCount() : m_UseCount(1), m_WeakCount(0) { }
 
-		int m_UseCount;
-		int m_WeakCount;
+		int16 m_UseCount;
+		int16 m_WeakCount;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,6 +34,7 @@ namespace NFramework
 	class TSharedPtr
 	{
 		friend class TWeakPtr<T>;
+		friend class TSharedPtr;
 
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,11 +80,28 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
+		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
-			if (m_pRefCount)
+			if (p.IsValidPtr())
 			{
-				F_ASSERT(m_pPtr != 0x0);
+				m_pPtr = p.m_pPtr;
+				m_pRefCount = p.m_pRefCount;
+				m_pRefCount->m_UseCount++;
+			}
+		}
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Function:	TSharedPtr
+		// Description: Copy-construct with RTC checks
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		template <typename T2>
+		TSharedPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		{
+			if (p.m_pPtr && p.m_pRefCount)
+			{
+				F_ASSERT2(RTC_IsClass<T>(p.m_pPtr), "Illegal pointer cast");
+				m_pPtr = static_cast<T*>(p.m_pPtr);
+				m_pRefCount = p.m_pRefCount;
 				m_pRefCount->m_UseCount++;
 			}
 		}
@@ -165,7 +183,7 @@ namespace NFramework
 		template <typename T2>
 		TSharedPtr<T2> StaticCast() const
 		{
-			if (m_pPtr != 0x0 && m_pRefCount && m_pRefCount->m_UseCount > 0)
+			if (m_pPtr && m_pRefCount && m_pRefCount->m_UseCount > 0)
 				return TSharedPtr<T2>(static_cast<T2*>(m_pPtr), m_pRefCount);
 			else
 				return TSharedPtr<T2>();
@@ -195,6 +213,7 @@ namespace NFramework
 	template <class T>
 	class TWeakPtr
 	{
+		friend class TWeakPtr;
 		friend class TSharedPtr<T>;
 
 	public:
@@ -210,30 +229,62 @@ namespace NFramework
 		// Function:	TWeakPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
+		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
-			if (m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount <= 0)
+			if (p.IsValidPtr())
 			{
-				m_pPtr = 0x0;
-				m_pRefCount = 0x0;
-			}
-			else
+				m_pPtr = p.m_pPtr;
+				m_pRefCount = p.m_pRefCount;
 				m_pRefCount->m_WeakCount++;
+			}
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TWeakPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
+		template <typename T2>
+		TWeakPtr(const TWeakPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
-			if (m_pPtr == 0x0 || m_pRefCount == 0x0 || m_pRefCount->m_UseCount <= 0)
+			TSharedPtr<T> p2 = p.Lock();
+
+			if (p2.IsValidPtr())
 			{
-				m_pPtr = 0x0;
-				m_pRefCount = 0x0;
-			}
-			else
+				m_pPtr = p2.m_pPtr;
+				m_pRefCount = p2.m_pRefCount;
 				m_pRefCount->m_WeakCount++;
+			}
+		}
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Function:	TWeakPtr
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		{
+			if (p.IsValidPtr())
+			{
+				m_pPtr = p.m_pPtr;
+				m_pRefCount = p.m_pRefCount;
+				m_pRefCount->m_WeakCount++;
+			}
+		}
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Function:	TWeakPtr
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		template <typename T2>
+		TWeakPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		{
+			TSharedPtr<T> p2 = p;
+
+			if (p2.IsValidPtr())
+			{
+				m_pPtr = p2.m_pPtr;
+				m_pRefCount = p2.m_pRefCount;
+				m_pRefCount->m_WeakCount++;
+			}
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

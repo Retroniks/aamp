@@ -57,6 +57,12 @@ void CWindow::Initialize()
 	m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
 
 	SetMargin( FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight()) );
+
+	if (CheckFlag(FLAG_CENTERED))
+	{
+		CElementSP Parent = m_Parent.Lock();
+		SetPosition(Parent->GetRelativePosition() + (Parent->GetSize() - m_Size) / 2);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

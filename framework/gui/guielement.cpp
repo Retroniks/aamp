@@ -182,7 +182,7 @@ void CElement::SetSize(const ivec2 &Size)
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && RTC_IsClass<CElementContainer>(Parent.GetPtr()))
+	while (Parent.IsValidPtr() && RTC_IsClass<CElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent.IsValidPtr())
@@ -394,7 +394,7 @@ bool CElement::HasFocus() const
 // Name:		SetFlag
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetFlag(EFlag Flag, bool bOn)
+void CElement::SetFlag(int32 Flag, bool bOn)
 {
 	bool bSet = m_Flags & Flag;
 
@@ -414,7 +414,7 @@ void CElement::SetFlag(EFlag Flag, bool bOn)
 // Name:		OnFlagChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnFlagChanged(EFlag Flag, bool bOn)
+void CElement::OnFlagChanged(int32 Flag, bool bOn)
 {
 	if (Flag == FLAG_VISIBLE)
 	{

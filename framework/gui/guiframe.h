@@ -79,10 +79,10 @@ namespace NFramework
 				MAX_TYPES
 			};
 
-			enum ETabLocation
+			enum EFlag
 			{
-				TL_OUTSIDE,
-				TL_INSIDE,
+				FLAG_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
+				FLAG_PARENT_TABS	= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
 			};
 
 		public:
@@ -91,16 +91,15 @@ namespace NFramework
 
 			void				Initialize();
 			void				SetProperties(const CPropertyContainer &);
+			void				Draw();
 
 			int 				AddTab(const CString &);
 			void 				AddElement(const CElementSP &, int iTab = -1);
 
-			void				SetTabSize(int Size)				{ m_TabSize = Size; }
 			void 				SetActiveTab(int TabIndex);
-			void				SetTabLocation(ETabLocation loc)	{ m_TabLocation = loc; }
-			void 				SetTabPosition(const ivec2 &p)		{ m_TabPosition = p; }
-			int					GetActiveTab() const				{ return m_iActiveTab; }
+			void 				SetTabOffset(const ivec2 &p)		{ m_TabOffset = p; }
 			ivec2				GetInnerSize() const;
+			CButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
 
 			CSignalOnChangeTab	Signal_OnChangeTab;
 
@@ -109,14 +108,12 @@ namespace NFramework
 			void 				OnClickTabButton(CButtonEvent_Click);
 
 		private:
-			int					m_TabSize;
-			int					m_iActiveTab;
-			int					m_FoldedHeight;
-			int					m_UnfoldedHeight;
-			ivec2				m_TabPosition;
+			int16				m_iActiveTab;
+			int16				m_FoldedHeight;
+			int16				m_UnfoldedHeight;
+			ivec2				m_TabOffset;
 
 			EType				m_Type;
-			ETabLocation		m_TabLocation;
 
 			TArray<CButtonSP>	m_Buttons;
 			TArray<CElementSP>	m_TabFrames;

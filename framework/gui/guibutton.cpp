@@ -136,7 +136,6 @@ CButton::CButton()
 {
 	m_Type = TYPE_STANDARD;
 	m_bDown = false;
-	m_ClickTextOffset = ivec2(1, 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -182,7 +181,7 @@ void CButton::Draw()
 	ivec2 TextPosition(m_Size.x / 2 - Font.GetTextWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 
 	if (m_bDown)
-		m_pRenderAdapter->DrawText(Font, TextPosition + m_ClickTextOffset, m_Text);
+		m_pRenderAdapter->DrawText(Font, TextPosition + ivec2(1, 1), m_Text);
 	else
 		m_pRenderAdapter->DrawText(Font, TextPosition, m_Text);
 }

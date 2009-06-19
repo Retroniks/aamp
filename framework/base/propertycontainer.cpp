@@ -321,6 +321,38 @@ bool NFramework::CVariant::GetValue(bool &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CVariant::GetValue(int8 &rValue) const
+{
+	if (m_Type == T_INT32)
+	{
+		F_ASSERT(m_IntValue >= -0x80 && m_IntValue < 0x80);
+		rValue = m_IntValue;
+		return true;
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CVariant::GetValue(int16 &rValue) const
+{
+	if (m_Type == T_INT32)
+	{
+		F_ASSERT(m_IntValue >= -0x8000 && m_IntValue < 0x8000);
+		rValue = m_IntValue;
+		return true;
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CVariant::GetValue(int32 &rValue) const
 {
 	if (m_Type == T_INT32)

@@ -173,7 +173,7 @@ void CTreeView::Initialize()
 {
 	// Create listview
 	m_ListView.Reset(new CListView);
-	AddElement(m_ListView.StaticCast<CElement>());
+	AddElement(m_ListView);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -208,7 +208,7 @@ void CTreeView::Clear()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeView::AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent)
 {
-	Item->SetOwner(m_This.StaticCast<CTreeView>());
+	Item->SetOwner(m_This.Lock());
 
 	if (Parent.IsValidPtr())
 		Parent->m_Items.PushBack(Item);
@@ -266,7 +266,7 @@ void CTreeView::RebuildItemList()
 void CTreeView::RebuildItemList(const CTreeViewItemSP &Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 8;
-	m_ListView->AddItem(Item.StaticCast<CListViewItem>());
+	m_ListView->AddItem(Item);
 
 	if (Item->m_bUnfolded)
 	{
@@ -291,5 +291,5 @@ void CTreeView::SetSize(const ivec2 &Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTreeViewItemWP CTreeView::GetSelectedItem()
 {
-	return m_ListView->GetSelectedItem().StaticCast<CTreeViewItem>();
+	return m_ListView->GetSelectedItem();
 }
