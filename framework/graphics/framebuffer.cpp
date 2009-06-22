@@ -16,7 +16,7 @@ using namespace NFramework;
 int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CFramebuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFramebuffer::CFramebuffer()
@@ -25,7 +25,7 @@ CFramebuffer::CFramebuffer()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	~CFramebuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFramebuffer::~CFramebuffer()

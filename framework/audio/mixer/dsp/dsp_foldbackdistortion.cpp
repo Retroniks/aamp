@@ -10,7 +10,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CFoldBackDistortion
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Threshold) : CMixerDSP(pAudioDevice)

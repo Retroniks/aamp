@@ -14,7 +14,7 @@ F_RTC_REGISTER(CVerticalScrollBar);
 F_RTC_REGISTER(CHorizontalScrollBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CScrollBar::CScrollBar()
@@ -61,7 +61,7 @@ void CScrollBar::Scroll(int nSteps)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CHorizontalScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CHorizontalScrollBar::CHorizontalScrollBar()
@@ -296,7 +296,7 @@ void CHorizontalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CVerticalScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CVerticalScrollBar::CVerticalScrollBar()
