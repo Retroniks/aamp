@@ -48,8 +48,8 @@ namespace NFramework { namespace NPropertyList
 			{
 				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 255));
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 			else
 			{

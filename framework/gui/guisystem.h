@@ -61,7 +61,7 @@ namespace NFramework
 			const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 			const CElementWP&			GetHotElement()											const	{ return m_HotElement; }
 			const CElementWP&			GetFocusElement()										const	{ return m_FocusElement; }
-			const CElementSP&			GetRootElement()										const	{ return m_RootElement; }
+			const CElementSP&			GetRoot()										const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
 			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
 			bool						IsEnabled()												const	{ return m_bEnabled; }

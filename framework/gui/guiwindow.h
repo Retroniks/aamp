@@ -54,7 +54,9 @@ namespace NFramework
 
 			enum EFlag
 			{
-				FLAG_CENTERED = F_BIT(USERFLAGS_BIT+0)
+				FLAG_CENTERED	= F_BIT(USERFLAGS_BIT+0),
+				FLAG_MOVABLE	= F_BIT(USERFLAGS_BIT+1),
+				FLAG_RESIZABLE	= F_BIT(USERFLAGS_BIT+2)
 			};
 			
 		public:
@@ -68,8 +70,6 @@ namespace NFramework
 			void			Close();
 
 			void			SetSize(const ivec2 &);
-			void			SetMovable(bool b) { m_bMovable = b; }
-			void			SetResizable(bool b) { m_bResizable = b; }
 			void			SetCaption(const CString &s) { m_Caption = s;}
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
 			const CString&	GetCaption() const { return m_Caption; }
@@ -85,9 +85,6 @@ namespace NFramework
 			void			CreateDrawBuffer();
 
 		private:
-			bool			m_bMovable;
-			bool			m_bResizable;
-
 			int				m_DrawBuffer;
 
 			EState			m_State;

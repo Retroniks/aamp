@@ -95,11 +95,10 @@ void CWindowLook_Standard::Draw(CRenderAdapter *pRenderAdapter, CSkin *pSkin, CE
 CWindow::CWindow()
 {
 	m_Caption		= "";
-	m_bMovable		= true;
-	m_bResizable	= true;
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
 	m_DrawBuffer	= -1;
+	m_Flags			|= FLAG_MOVABLE | FLAG_RESIZABLE;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -115,9 +114,7 @@ void CWindow::Initialize()
 
 	if (CheckFlag(FLAG_CENTERED))
 	{
-		CElementSP Parent = m_Parent.Lock();
-		const ivec2 &ParentSize = Parent->GetSize();
-
+		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
@@ -128,15 +125,20 @@ void CWindow::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::SetProperties(const CPropertyContainer &p)
 {
-	CElement::SetProperties(p);
+	const char *ppFlagTbl[] = { "Centered", "Movable", "Resizable", 0x0 };
 
-	bool bCentered = false;
+	CElement::SetProperties(p);
 
 	p.GetValue("Caption", m_Caption);
 	p.GetValue("Margin", m_Margin);
 	p.GetValue("MinSize", m_MinSize);
-	p.GetValue("bMovable", m_bMovable);
-	p.GetValue("bResizable", m_bResizable);
+	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
+
+	if (CheckFlag(FLAG_CENTERED))
+	{
+		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
+		m_Position = ParentSize / 2 - m_Size / 2;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -174,10 +176,10 @@ bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 
 		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
 		{
-			if (m_bResizable)
+			if (CheckFlag(FLAG_RESIZABLE))
 				m_State = STATE_RESIZING;
 		}
-		else if (m_bMovable)
+		else if (CheckFlag(FLAG_MOVABLE))
 		{
 			m_State = STATE_MOVING;
 		}

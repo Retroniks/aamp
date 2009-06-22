@@ -43,43 +43,26 @@ CElement::~CElement()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::SetProperties(const CPropertyContainer &p)
 {
-	bool bAnchor;
-	bool bVisible;
-	bool bClipping;
-	bool bSkipDraw;
+	const char *ppFlagTbl[] = {
+		"AlwaysOnTop", "AlwaysOnBottom",
+		"AnchorTop", "AnchorLeft",
+		"AnchorRight", "AnchorBottom",
+		"Visible", "SkipDraw",
+		"Clip", 0x0
+	};
+
 	ivec2 Position, Size;
 
 	p.GetValue("Id", m_Id);
 	p.GetValue("Margin", m_Margin);
 	p.GetValue("PercentualSize", m_PercentualSize);
 	p.GetValue("PercentualPosition", m_PercentualPosition);
-
-	if (p.GetValue("bVisible", bVisible))
-		SetFlag(FLAG_VISIBLE, bVisible);
-	if (p.GetValue("bClipping", bClipping))
-		SetFlag(FLAG_CLIPPING, bClipping);
-	if (p.GetValue("bSkipDraw", bSkipDraw))
-		SetFlag(FLAG_SKIP_DRAW, bSkipDraw);
+	p.ParseFlags("Flags", m_Flags, ppFlagTbl);
 
 	if (p.GetValue("Position", Position))
 		SetPosition(Position);
 	if (p.GetValue("Size", Size))
 		SetSize(Size);
-	if (p.GetValue("bAnchorTop", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_TOP, true);
-	if (p.GetValue("bAnchorLeft", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_LEFT, true);
-	if (p.GetValue("bAnchorRight", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_RIGHT, true);
-	if (p.GetValue("bAnchorBottom", bAnchor) && bAnchor)
-		SetFlag(FLAG_ANCHOR_BOTTOM, true);
-	if (p.GetValue("bAnchorAll", bAnchor) && bAnchor)
-	{
-		SetFlag(FLAG_ANCHOR_TOP, true);
-		SetFlag(FLAG_ANCHOR_LEFT, true);
-		SetFlag(FLAG_ANCHOR_RIGHT, true);
-		SetFlag(FLAG_ANCHOR_BOTTOM, true);
-	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -353,7 +336,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 
 		Draw();
 
-		if (CheckFlag(FLAG_CLIPPING))
+		if (CheckFlag(FLAG_CLIP))
 		{
 			ivec2 ClipMin = m_Margin;
 			ivec2 ClipMax = m_Size - m_Margin;
@@ -367,7 +350,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = 0; i < m_Elements.GetSize(); i++)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 
-		if (CheckFlag(FLAG_CLIPPING))
+		if (CheckFlag(FLAG_CLIP))
 			m_pRenderAdapter->PopClipBounds();
 	}
 }

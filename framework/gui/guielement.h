@@ -65,7 +65,7 @@ namespace NFramework
 				FLAG_ANCHOR_BOTTOM		= 0x0020,
 				FLAG_VISIBLE			= 0x0040,
 				FLAG_SKIP_DRAW			= 0x0080,
-				FLAG_CLIPPING			= 0x0100,
+				FLAG_CLIP				= 0x0100,
 				USERFLAGS_BIT			= 16,
 			};
 
