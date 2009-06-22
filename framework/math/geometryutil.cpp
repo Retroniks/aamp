@@ -8,14 +8,14 @@
 
 namespace NFramework
 {
-	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents);
+	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		TangentSpace_Compute
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents)
+void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents)
 {
 	int nTriangles = nIndices / 3;
 
@@ -43,8 +43,8 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 		const vec3 &v2 = pVertices[i2];
 
 		const vec2 &uv0 = pUVs[i0];
-		const vec2 &uv1 = pUVs[i0];
-		const vec2 &uv2 = pUVs[i0];
+		const vec2 &uv1 = pUVs[i1];
+		const vec2 &uv2 = pUVs[i2];
 
 		fp64 x0 = v1.x - v0.x;
 		fp64 x1 = v2.x - v0.x;
@@ -113,7 +113,7 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 		}
 		else
 		{
-			//pNormals[i] = vec3(0, 1, 0);
+			pNormals[i] = vec3(0, 0, 0);
 			pTangents[i] = vec4(1, 0, 0, 1);
 
 			//F_TRACE("Warning: Invalid tangent space computed for vertex\n");

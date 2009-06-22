@@ -44,9 +44,9 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Default::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLook_Default::Draw(CRenderAdapter *pRenderAdapter, CSkin *, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pRenderAdapter, Position, Size);
+	m_Image.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -80,9 +80,9 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, CSkin *, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pRenderAdapter, Position, Size);
+	m_Image.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,8 +104,6 @@ CFrame::CFrame()
 void CFrame::Initialize()
 {
 	CreateLook();
-
-//	SetFlag(FLAG_ALIGN_RIGHT, true);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,14 +112,15 @@ void CFrame::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetProperties(const CPropertyContainer &p)
 {
+	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", 0x0 };
+
 	CElement::SetProperties(p);
 
 	int Type = -1;
-	bool bTabsOutside = false;
 
 	// Read properties
 	p.GetValue("Type", Type);
-	p.GetValue("bTabsOutside", bTabsOutside);
+	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
 	if (Type >= 0 && Type < MAX_TYPES)
 	{
@@ -197,7 +196,7 @@ int CFrame::AddTab(const CString &Text)
 
 	Button->SetType(CButton::TYPE_TAB);
 
-	if (CheckFlag(FLAG_PARENT_TABS))
+	if (CheckFlag(FLAG_TAB_OUTSIDE))
 	{
 		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button);
@@ -299,7 +298,7 @@ void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CFrame::GetInnerSize() const
 {
-	if (m_Type == TYPE_TAB && !CheckFlag(FLAG_PARENT_TABS) && m_Buttons.IsNotEmpty())
+	if (m_Type == TYPE_TAB && !CheckFlag(FLAG_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return CElement::GetInnerSize();
@@ -333,7 +332,7 @@ void NFramework::NGui::CFrame::Draw()
 	}
 
 	// Update tab position
-	if (CheckFlag(FLAG_ALIGN_RIGHT))
+	if (CheckFlag(FLAG_TAB_ALIGN_RIGHT))
 	{
 		int PosX = m_TabOffset.x + m_Size.x - 2;
 

@@ -38,11 +38,11 @@ namespace NFramework
 		static vec3 Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, const TVec3 &v2);
 
 		// Tangent-Space
-		static void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents);
+		static void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents);
 
 	private:
 		static void Polygon_AddVertex(TVec3Array &rPolygon, const TVec3 &Vertex);
-		friend void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents);
+		friend void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents);
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,9 +50,9 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void NFramework::TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec3 *pNormals, const vec2 *pUVs, vec4 *pTangents)
+	void NFramework::TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents)
 	{
-		NFramework::TangentSpace_Compute(nIndices, nVertices, pIndices, pVertices, pNormals, pUVs, pTangents);
+		NFramework::TangentSpace_Compute(nIndices, nVertices, pIndices, pVertices, pUVs, pNormals, pTangents);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

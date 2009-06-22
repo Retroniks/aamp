@@ -39,7 +39,7 @@ namespace NFramework
 		{
 		public:
 			virtual ~CElementLook() { }
-			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data = 0) pure;
+			virtual void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data = 0) pure;
 			virtual ivec2 GetSize() const { return ivec2(0, 0); }
 		};
 
@@ -128,7 +128,6 @@ namespace NFramework
 			CElementArray&			GetElements()														{ return m_Elements; }
 			int64					GetUserData()														{ return m_UserData; }
 			const int64				GetUserData()												const	{ return m_UserData; }
-			CElementWP				GetWeakThis()												const	{ return m_This; }
 
 			const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 			ivec2					GetAbsolutePosition()										const;
@@ -160,7 +159,6 @@ namespace NFramework
 			CString					m_Id;
 
 			CElementWP				m_Parent;
-			CElementWP				m_This;
 			CElementArray			m_Elements;
 
 			CSkin*					m_pSkin;

@@ -18,6 +18,23 @@ namespace NFramework
 		class CGuiEvent;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CWindowLook_Standard
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CWindowLook_Standard : public CElementLook
+		{
+		public:
+			static CElementLook* Create(const CSkin *);
+			void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
+
+			ivec2 m_CaptionOffset;
+
+			CSkin::CImage m_FormImage;
+			CSkin::CImage m_TitleBarImage;
+			CSkin::CImage m_TitleBarActiveImage;
+		};
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CWindow
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,6 +72,7 @@ namespace NFramework
 			void			SetResizable(bool b) { m_bResizable = b; }
 			void			SetCaption(const CString &s) { m_Caption = s;}
 			int				GetDrawBuffer() const { return m_DrawBuffer; }
+			const CString&	GetCaption() const { return m_Caption; }
 
 			CSignalClick	Signal_OnClose;
 
@@ -74,12 +92,7 @@ namespace NFramework
 
 			EState			m_State;
 			ivec2			m_MinSize;
-			ivec2			m_CaptionOffset;
 			CString			m_Caption;
-
-			CSkin::CImage 	m_FormImage;
-			CSkin::CImage 	m_TitleBarImage;
-			CSkin::CImage 	m_TitleBarActiveImage;
 		};
 	}
 }

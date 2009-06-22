@@ -6,6 +6,7 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
+#include <framework/base/scoped_ptr.h>
 #include <framework/graphics/graphicskit.h>
 #include "guirenderadapter.h"
 #include "guibutton.h"
@@ -16,6 +17,76 @@ using namespace NFramework;
 using namespace NGui;
 
 F_RTC_REGISTER(CWindow);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
+{
+	static TScopedPtr<CWindowLook_Standard> Look;
+
+	if (Look.IsNullPtr())
+	{
+		Look.Reset(new CWindowLook_Standard);
+
+		const CPropertyContainer &Container = pSkin->GetElementContainer("Window");
+
+		ivec4 Form;
+		ivec4 TitleBar;
+		ivec4 TitleBarActive;
+		ivec2 TitleBarBorder;
+		ivec2 FormBorderSize;
+
+		Container.GetValue("Form", Form);
+		Container.GetValue("TitleBar", TitleBar);
+		Container.GetValue("TitleBarActive", TitleBarActive);
+		Container.GetValue("TitleBarBorder", TitleBarBorder);
+		Container.GetValue("FormBorderSize", FormBorderSize);
+		Container.GetValue("CaptionOffset", Look->m_CaptionOffset);
+
+		Look->m_FormImage = CSkin::CImage(Form, FormBorderSize);
+		Look->m_TitleBarImage = CSkin::CImage(TitleBar, TitleBarBorder);
+		Look->m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
+	}
+
+	return Look.GetPtr();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Draw
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CWindowLook_Standard::Draw(CRenderAdapter *pRenderAdapter, CSkin *pSkin, CElement *pElement, uint32 Data)
+{
+	CWindow *pWnd = static_cast<CWindow*>(pElement);
+
+	ivec2 Size = pWnd->GetSize();
+	const CString &Caption = pWnd->GetCaption();
+
+	// Draw title bar
+	{
+		const CBitmapFont &CaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
+		int TitleBarWidth = Min(CaptionFont.GetTextWidth(Caption) + 48, Size.x);
+
+		if (Data)
+			m_TitleBarActiveImage.DrawTiledH(pRenderAdapter, ivec2(0, 0), TitleBarWidth);
+		else
+			m_TitleBarImage.DrawTiledH(pRenderAdapter, ivec2(0, 0), TitleBarWidth);
+
+		// Draw text
+		ivec2 TextPosition = m_CaptionOffset;
+		pRenderAdapter->DrawText(CaptionFont, TextPosition, Caption);
+	}
+
+	// Draw form
+	{
+		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
+		m_FormImage.DrawTiled(pRenderAdapter, FormOffset, Size - FormOffset);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	N/A
@@ -37,31 +108,17 @@ CWindow::CWindow()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("Window");
+	m_pLook = CWindowLook_Standard::Create(m_pSkin);
+	CWindowLook_Standard *pLook = static_cast<CWindowLook_Standard*>(m_pLook);
 
-	ivec4 Form;
-	ivec4 TitleBar;
-	ivec4 TitleBarActive;
-	ivec2 TitleBarBorder;
-	ivec2 FormBorderSize;
-
-	Container.GetValue("Form", Form);
-	Container.GetValue("TitleBar", TitleBar);
-	Container.GetValue("TitleBarActive", TitleBarActive);
-	Container.GetValue("TitleBarBorder", TitleBarBorder);
-	Container.GetValue("FormBorderSize", FormBorderSize);
-	Container.GetValue("CaptionOffset", m_CaptionOffset);
-
-	m_FormImage = CSkin::CImage(Form, FormBorderSize);
-	m_TitleBarImage = CSkin::CImage(TitleBar, TitleBarBorder);
-	m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
-
-	SetMargin( FormBorderSize + ivec2(0, m_TitleBarImage.GetHeight()) );
+	SetMargin(pLook->m_FormImage.GetBorderSize() + ivec2(0, pLook->m_TitleBarImage.GetHeight()));
 
 	if (CheckFlag(FLAG_CENTERED))
 	{
 		CElementSP Parent = m_Parent.Lock();
-		SetPosition(Parent->GetRelativePosition() + (Parent->GetSize() - m_Size) / 2);
+		const ivec2 &ParentSize = Parent->GetSize();
+
+		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
 
@@ -79,14 +136,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 	p.GetValue("Margin", m_Margin);
 	p.GetValue("MinSize", m_MinSize);
 	p.GetValue("bMovable", m_bMovable);
-	p.GetValue("bCentered", bCentered);
 	p.GetValue("bResizable", m_bResizable);
-
-	if (bCentered)
-	{
-		const ivec2 &RootSize = m_pSystem->GetRootElement()->GetSize();
-		m_Position = RootSize / 2 - m_Size / 2;
-	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,26 +147,7 @@ void CWindow::Draw()
 {
 	if (!CheckFlag(FLAG_SKIP_DRAW))
 	{
-		// Draw title bar
-		{
-			const CBitmapFont &CaptionFont = m_pSkin->GetFont(FNT_DEFAULT);
-			int TitleBarWidth = m_Size.x;//Min(CaptionFont.GetStringWidth(m_Caption) + 48, m_Size.x);
-
-			if (IsTopElement())
-				m_TitleBarActiveImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), TitleBarWidth);
-			else
-				m_TitleBarImage.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), TitleBarWidth);
-
-			// Draw text
-			ivec2 TextPosition = m_CaptionOffset;
-			m_pRenderAdapter->DrawText(CaptionFont, TextPosition, m_Caption);
-		}
-
-		// Draw form
-		{
-			ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
-			m_FormImage.DrawTiled(m_pRenderAdapter, FormOffset, m_Size - FormOffset);
-		}
+		m_pLook->Draw(m_pRenderAdapter, m_pSkin, this, IsTopElement());
 	}
 }
 

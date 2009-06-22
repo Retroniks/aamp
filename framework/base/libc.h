@@ -27,6 +27,9 @@ namespace NFramework
 	fp32		Sqrt(fp32);
 	fp32		Log2(fp32);
 	fp32		Log10(fp32);
+	fp32		Ceil(fp32);
+	fp32		Floor(fp32);
+	fp32		Round(fp32);
 
 	void		StringCopy(char *pDest, const char *pSrc, int BufferSize);
 	void		StringConcat(char *pDest, const char *pSrc, int BufferSize);

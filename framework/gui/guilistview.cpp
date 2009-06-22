@@ -125,7 +125,7 @@ CListViewSP NFramework::NGui::CListViewItem::GetListView() const
 {
 	CElementSP Layer = m_Parent.Lock();
 	F_ASSERT(Layer.IsValidPtr());
-	CListViewSP ListView = RTC_Cast<CListView>(Layer->GetParent().Lock());
+	CListViewSP ListView = Layer->GetParent().Lock();
 	F_ASSERT(ListView.IsValidPtr());
 
 	return ListView;

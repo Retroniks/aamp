@@ -15,6 +15,11 @@ namespace NFramework
 {
 	namespace NGui
 	{
+		class CButton;
+
+		typedef TWeakPtr<CButton> CButtonWP;
+		typedef TSharedPtr<CButton> CButtonSP;
+
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CButtonLook_Standard
 		// Description: N/A
@@ -23,8 +28,8 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
-			virtual ivec2 GetSize() const { return m_ButtonUpImage.GetSize(); }
+			void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
+			ivec2 GetSize() const { return m_ButtonUpImage.GetSize(); }
 
 			CSkin::CImage m_ButtonUpImage;
 			CSkin::CImage m_ButtonDownImage;
@@ -48,7 +53,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+			void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

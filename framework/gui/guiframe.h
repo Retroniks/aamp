@@ -40,7 +40,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+			virtual void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
 
 		private:
 			CSkin::CImage m_Image;
@@ -54,7 +54,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+			virtual void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
 
 		private:
 			CSkin::CImage m_Image;
@@ -81,8 +81,8 @@ namespace NFramework
 
 			enum EFlag
 			{
-				FLAG_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
-				FLAG_PARENT_TABS	= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
+				FLAG_TAB_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
+				FLAG_TAB_OUTSIDE		= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
 			};
 
 		public:

@@ -71,7 +71,7 @@ namespace NFramework { namespace NPropertyList
 
 		void OnVariantChanged()
 		{
-			CElementSP Owner = m_pOwner->GetWeakThis().Lock();
+			CElementSP Owner = m_pOwner->m_This.Lock();
 			const CStringPropertyContainer &Container = m_pOwner->GetContainer();
 
 			CPropertyListChangeEvent Event(Owner, &Container, "");

@@ -46,12 +46,12 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Standard::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CButtonLook_Standard::Draw(CRenderAdapter *pRenderAdapter, CSkin *, CElement *pElement, uint32 Data)
 {
 	if (Data)
-		m_ButtonDownImage.DrawTiled(pRenderAdapter, Position, Size);
+		m_ButtonDownImage.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
 	else
-		m_ButtonUpImage.DrawTiled(pRenderAdapter, Position, Size);
+		m_ButtonUpImage.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -129,7 +129,7 @@ void CButtonLook_Tab::Draw(CRenderAdapter *pRenderAdapter, const ivec2 &Position
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	N/A
+// Function:	CButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CButton::CButton()
@@ -173,7 +173,7 @@ void CButton::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::Draw()
 {
-	m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size, m_bDown);
+	m_pLook->Draw(m_pRenderAdapter, m_pSkin, this, m_bDown);
 
 	// Draw text
 	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);

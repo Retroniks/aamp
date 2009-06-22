@@ -310,8 +310,8 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::Draw()
 {
-	if (m_pLook && CheckFlag(FLAG_VISIBLE) && !CheckFlag(FLAG_SKIP_DRAW))
-		m_pLook->Draw(m_pRenderAdapter, ivec2(0, 0), m_Size);
+	if (m_pLook && !CheckFlag(FLAG_SKIP_DRAW))
+		m_pLook->Draw(m_pRenderAdapter, m_pSkin, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

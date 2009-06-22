@@ -149,27 +149,27 @@ namespace NFramework
 		void 							RemoveAllContainers();
 		void 							Join(const TPropertyContainer<TKey> &);
 
-		bool 							IsVariantKeyUsed(KeyCRef Key)								const;
-		bool 							IsContainerKeyUsed(KeyCRef Key) 							const;
+		bool 							IsVariantKeyUsed(KeyCRef Key)					const;
+		bool 							IsContainerKeyUsed(KeyCRef Key) 				const;
 
 		CVariant&						GetVariant(KeyCRef Key);
-		const CVariant&					GetVariant(KeyCRef Key)										const;
+		const CVariant&					GetVariant(KeyCRef Key)							const;
 		TPropertyContainer&				GetContainer(KeyCRef Key);
-		const TPropertyContainer&		GetContainer(KeyCRef Key)									const;
+		const TPropertyContainer&		GetContainer(KeyCRef Key)						const;
 
-		CVariantIterator				GetVariantIterator()												{ return m_Variants.GetIterator(); }
-		CConstVariantIterator			GetVariantIterator()										const	{ return m_Variants.GetIterator(); }
-		CContainerIterator				GetContainerIterator()												{ return m_Containers.GetIterator(); }
-		CConstContainerIterator 		GetContainerIterator()										const	{ return m_Containers.GetIterator(); }
+		CVariantIterator				GetVariantIterator()									{ return m_Variants.GetIterator(); }
+		CConstVariantIterator			GetVariantIterator()							const	{ return m_Variants.GetIterator(); }
+		CContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
+		CConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
 
-		int								GetNumVariants()											const	{ return m_Variants.GetSize(); }
-		int								GetNumContainers()											const	{ return m_Containers.GetSize(); }
-		bool							IsEmpty()													const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
+		int								GetNumVariants()								const	{ return m_Variants.GetSize(); }
+		int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
+		bool							IsEmpty()										const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
 
 		template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
-		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue)						const;
-		template <typename TValue> bool GetFlags(KeyCRef Key, const char **ppTbl, TValue &rValue)	const;
-		bool							GetValueAsString(KeyCRef Key, CString &rValue)				const;
+		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue)			const;
+		template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
+		bool							GetValueAsString(KeyCRef Key, CString &rValue)	const;
 
 		void operator = (const TPropertyContainer &);
 
@@ -446,12 +446,12 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		GetFlags
+	// Name:		ParseFlags
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	bool TPropertyContainer<TKey>::GetFlags(KeyCRef Key, const char **ppTbl, TValue &rValue) const
+	bool TPropertyContainer<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
 	{
 		CString Str;
 		CString FlagStr;
@@ -468,7 +468,7 @@ namespace NFramework
 
 			// Get flag string
 			FlagStr.Clear();
-			while (Str[iChar] != '-' && Str[iChar] != '+')
+			while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
 				FlagStr += Str[iChar++];
 
 			// Find flag string in lookup table
@@ -484,12 +484,14 @@ namespace NFramework
 				bool bFlagFound = false;
 				for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
 				{
+					int BitValue = 1 << (BaseBit + iTbl);
+
 					if (FlagStr == ppTbl[iTbl])
 					{
 						if (Sign == '+')
-							rValue |= 1 << iTbl;
+							rValue |= BitValue;
 						else
-							rValue &= ~(1 << iTbl);
+							rValue &= ~BitValue;
 
 						bFlagFound = true;
 						break;
