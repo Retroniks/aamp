@@ -171,13 +171,13 @@ void CElement::SetSize(const ivec2 &Size)
 	if (Parent.IsValidPtr())
 	{
 		if (m_PercentualSize.x >= 0)
-			m_Size.x = (Parent->GetSize().x * m_PercentualSize.x + 50) / 100;
+			m_Size.x = (Parent->GetInnerSize().x * m_PercentualSize.x + 50) / 100;
 		if (m_PercentualSize.y >= 0)
-			m_Size.y = (Parent->GetSize().y * m_PercentualSize.y + 50) / 100;
+			m_Size.y = (Parent->GetInnerSize().y * m_PercentualSize.y + 50) / 100;
 		if (m_PercentualPosition.x >= 0)
-			m_Position.x = (Parent->GetSize().x * m_PercentualPosition.x + 50) / 100;
+			m_Position.x = (Parent->GetInnerSize().x * m_PercentualPosition.x + 50) / 100;
 		if (m_PercentualPosition.y >= 0)
-			m_Position.y = (Parent->GetSize().y * m_PercentualPosition.y + 50) / 100;
+			m_Position.y = (Parent->GetInnerSize().y * m_PercentualPosition.y + 50) / 100;
 	}
 
 	CElementArray Elements = m_Elements;
@@ -219,13 +219,13 @@ void CElement::SetSize(const ivec2 &Size)
 
 		// Handle percentual size
 		if (PercentualSize.x >= 0)
-			ChildSize.x = (m_Size.x * PercentualSize.x + 50) / 100;
+			ChildSize.x = (GetInnerSize().x * PercentualSize.x + 50) / 100;
 		if (PercentualSize.y >= 0)
-			ChildSize.y = (m_Size.y * PercentualSize.y + 50) / 100;
+			ChildSize.y = (GetInnerSize().y * PercentualSize.y + 50) / 100;
 		if (PercentualPos.x >= 0)
-			ChildPosition.x = (m_Size.x * PercentualPos.x + 50) / 100;
+			ChildPosition.x = (GetInnerSize().x * PercentualPos.x + 50) / 100;
 		if (PercentualPos.y >= 0)
-			ChildPosition.y = (m_Size.y * PercentualPos.y + 50) / 100;
+			ChildPosition.y = (GetInnerSize().y * PercentualPos.y + 50) / 100;
 
 		pElement->SetPosition(ChildPosition);
 		pElement->SetSize(ChildSize);

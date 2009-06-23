@@ -112,20 +112,23 @@ void CFrame::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CFrame::SetProperties(const CPropertyContainer &p)
 {
-	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", 0x0 };
-
 	CElement::SetProperties(p);
 
-	int Type = -1;
-
-	// Read properties
-	p.GetValue("Type", Type);
+	// Parse flags
+	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", "TabInvisible", 0x0 };
 	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
-	if (Type >= 0 && Type < MAX_TYPES)
+	// Frame type
 	{
-		m_Type = EType(Type);
-		CreateLook();
+		int Type = -1;
+
+		if (p.GetValue("Type", Type))
+		{
+			F_ASSERT(Type >= 0 && Type < MAX_TYPES);
+			m_Type = EType(Type);
+
+			CreateLook();
+		}
 	}
 
 	if (m_Type == TYPE_FOLD)
