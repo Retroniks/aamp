@@ -43,11 +43,6 @@ namespace NFramework
 			virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;
 			virtual void DrawLine(int x0, int y0, int x1, int y1, const ivec4 &Color) pure;
 
-			virtual int  CreateDrawBuffer(const ivec2 &Size) pure;
-			virtual void DestroyDrawBuffer(int Handle) pure;
-			virtual void SetDrawBuffer(int Handle) pure;
-			virtual void SetMainDrawBuffer() pure;
-
 			// Helper functions
 			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPtr()); }
 		};

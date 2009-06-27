@@ -183,7 +183,7 @@ namespace NFramework
 	private:
 
 // Declare runtime class with double inheritance
-#define F_RTC_DECLARE_MUTIPLE(Class, BaseClass1, BaseClass2)						\
+#define F_RTC_DECLARE2(Class, BaseClass1, BaseClass2)								\
 	public:																			\
 		typedef Class CThisClass;													\
 		const char* RTC_GetClassName() const { return #Class; }						\
