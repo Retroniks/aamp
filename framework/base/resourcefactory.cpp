@@ -8,7 +8,7 @@
 #include "resourcefactory.h"
 
 int NFramework::CResourceFactory::ms_nLoaders = 0;
-NFramework::CResourceFactory::SLoaderProxy NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
+NFramework::CResourceFactory::SLoader NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create

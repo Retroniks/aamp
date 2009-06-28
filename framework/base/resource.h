@@ -9,7 +9,7 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/hash.h>
-#include <framework/base/shared_ptr.h>
+#include <framework/base/smartptr.h>
 
 #ifndef D_CONF_RELEASE
 #include <framework/base/string.h>

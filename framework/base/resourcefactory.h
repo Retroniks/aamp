@@ -12,8 +12,7 @@
 #include <framework/base/stream.h>
 #include <framework/base/string.h>
 #include <framework/base/resource.h>
-#include <framework/base/shared_ptr.h>
-#include <framework/base/scoped_ptr.h>
+#include <framework/base/smartptr.h>
 
 namespace NFramework
 {
@@ -47,10 +46,10 @@ namespace NFramework
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::RTC_GetClassHash(); }
 		};
 
-		// Loader proxy
-		struct SLoaderProxy
+		// Loader
+		struct SLoader
 		{
-			SLoaderProxy() : m_FormatHash(0) { }
+			SLoader() : m_FormatHash(0) { }
 
 			int32 m_FormatHash;
 			TScopedPtr<IResourceLoader> m_Loader;
@@ -66,7 +65,7 @@ namespace NFramework
 
 	private:
 		static int ms_nLoaders;
-		static SLoaderProxy ms_Loaders[MAX_RESOURCE_LOADERS];
+		static SLoader ms_Loaders[MAX_RESOURCE_LOADERS];
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

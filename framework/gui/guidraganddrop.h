@@ -8,7 +8,7 @@
 #define FRAMEWORK_GUI_DRAGANDDROP
 
 #include <framework/base/rtc.h>
-#include <framework/base/shared_ptr.h>
+#include <framework/base/smartptr.h>
 #include <framework/graphics/texture.h>
 
 namespace NFramework

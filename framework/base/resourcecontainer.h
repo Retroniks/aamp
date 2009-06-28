@@ -9,7 +9,7 @@
 
 #include <framework/base/hash.h>
 #include <framework/base/array.h>
-#include <framework/base/shared_ptr.h>
+#include <framework/base/smartptr.h>
 #include <framework/base/resource.h>
 
 namespace NFramework

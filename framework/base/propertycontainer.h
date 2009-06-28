@@ -498,8 +498,8 @@ namespace NFramework
 					}
 				}
 
-				if (!bFlagFound)
-					F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag", FlagStr.GetPtr());
+//				if (!bFlagFound)
+//					F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
 			}
 		}
 

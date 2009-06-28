@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
-#include <framework/base/scoped_ptr.h>
 #include "guielementcontainer.h"
 #include "guibutton.h"
 #include "guiframe.h"

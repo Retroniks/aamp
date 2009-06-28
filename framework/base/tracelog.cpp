@@ -6,7 +6,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/system.h>
-#include <framework/base/shared_ptr.h>
+#include <framework/base/smartptr.h>
 #include "tracelog.h"
 
 using namespace NFramework;

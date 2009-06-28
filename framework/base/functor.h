@@ -8,7 +8,7 @@
 #define FRAMEWORK_FUNCTOR
 
 #include <framework/base/base.h>
-#include <framework/base/shared_ptr.h>
+#include <framework/base/smartptr.h>
 
 namespace NFramework
 {

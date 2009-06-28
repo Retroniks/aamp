@@ -6,7 +6,6 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
-#include <framework/base/scoped_ptr.h>
 #include <framework/graphics/graphicskit.h>
 #include "guirenderadapter.h"
 #include "guibutton.h"

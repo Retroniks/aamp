@@ -254,9 +254,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		pDesc->m_pShader = new CShader;
 
 	// Defines
-	for (int i = 0; i < pDesc->m_Defines.GetSize(); i++)
+	TArray<CString> Defines = m_GlobalDefines;
+	Defines.Concat(pDesc->m_Defines);
+
+	for (int i = Defines.GetSize(); i--;)
 	{
-		CString Define = "#define " + pDesc->m_Defines[i] + "\n";
+		CString Define = "#define " + Defines[i] + "\n";
 
 		if (!VertexShaderData.IsEmpty())
 			VertexShaderData = Define + VertexShaderData;

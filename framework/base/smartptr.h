@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: shared_ptr.h
+// File: smartptr.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SHARED_PTR
-#define FRAMEWORK_SHARED_PTR
+#ifndef FRAMEWORK_SMARTPTR
+#define FRAMEWORK_SMARTPTR
 
 #include "base.h"
 
@@ -14,15 +14,17 @@ namespace NFramework
 	template <class T> class TWeakPtr;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CRefCount
+	// Class:		CReferenceCount
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CRefCount
+	class CReferenceCount
 	{
 	public:
-		CRefCount() : m_UseCount(1), m_WeakCount(0) { }
+		CReferenceCount() : m_UseCount(1), m_WeakCount(0) { }
 
+		// Hard reference count
 		int16 m_UseCount;
+		// Weak reference count
 		int16 m_WeakCount;
 	};
 
@@ -49,7 +51,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CRefCount)
+		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CReferenceCount)
 		{
 			F_ASSERT(p != 0x0);
 		}
@@ -58,7 +60,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		explicit TSharedPtr(T *p, CRefCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+		explicit TSharedPtr(T *p, CReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
 			F_ASSERT(m_pPtr && m_pRefCount);
 			F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -203,7 +205,7 @@ namespace NFramework
 
 	private:
 		T* m_pPtr;
-		CRefCount* m_pRefCount;
+		CReferenceCount* m_pRefCount;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -377,7 +379,37 @@ namespace NFramework
 
 	private:
 		T* m_pPtr;
-		CRefCount* m_pRefCount;
+		CReferenceCount* m_pRefCount;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TScopedPtr
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	class TScopedPtr
+	{
+	public:
+		TScopedPtr() : m_pPtr(0x0)		{ }
+		TScopedPtr(T *p) : m_pPtr(p)	{ }
+		~TScopedPtr() 					{ delete m_pPtr; }
+
+		void Reset(T *p = 0x0)			{ delete m_pPtr; m_pPtr = p; }
+		bool IsNullPtr()		const	{ return m_pPtr == 0x0; }
+		bool IsValidPtr()		const	{ return m_pPtr != 0x0; }
+
+		T* GetPtr()		 				{ return m_pPtr; }
+		T& operator * ()				{ return *m_pPtr; }
+		T* operator -> ()				{ return m_pPtr; }
+		const T* Get()		 	const 	{ return m_pPtr; }
+		const T& operator * ()	const 	{ return *m_pPtr; }
+		const T* operator -> ()	const 	{ return m_pPtr; }
+
+	private:
+		TScopedPtr(const TScopedPtr<T> &) { }
+		TScopedPtr<T>& operator = (const TScopedPtr<T> &w) { return *this; }
+
+		T* m_pPtr;
 	};
 }
 

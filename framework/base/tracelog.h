@@ -8,7 +8,7 @@
 #define FRAMEWORK_TRACELOG
 
 #include "base.h"
-#include "shared_ptr.h"
+#include "smartptr.h"
 
 namespace NFramework
 {
