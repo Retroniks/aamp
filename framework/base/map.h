@@ -12,7 +12,10 @@
 
 namespace NFramework
 {
-	// Map container
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TMap
+	// Description: Map container
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey, typename TValue>
 	class TMap
 	{
@@ -107,7 +110,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void Clear()
 		{
-			m_Elements.Clear();
+			m_Array.Clear();
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -116,7 +119,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void ClearAndDeallocate()
 		{
-			m_Elements.ClearAndDeallocate();
+			m_Array.ClearAndDeallocate();
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,10 +128,10 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void DeleteClear()
 		{
-			for (int i = 0; i < m_Elements.GetSize(); i++)
-				F_SAFEDELETE(m_Elements[i].m_Value);
+			for (int i = 0; i < m_Array.GetSize(); i++)
+				F_SAFEDELETE(m_Array[i].m_Value);
 
-			m_Elements.Clear();
+			m_Array.Clear();
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,7 +140,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		void Reserve(int Size)
 		{
-			m_Elements.Reserve(Size);
+			m_Array.Reserve(Size);
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -146,10 +149,10 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		CIterator GetIterator()
 		{
-			if (m_Elements.IsEmpty())
+			if (m_Array.IsEmpty())
 				return CIterator();
 			else
-				return CIterator(&m_Elements.GetFirst(), &m_Elements.GetLast());
+				return CIterator(&m_Array.GetFirst(), &m_Array.GetLast());
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -158,10 +161,10 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		CConstIterator GetIterator() const
 		{
-			if (m_Elements.IsEmpty())
+			if (m_Array.IsEmpty())
 				return CConstIterator();
 			else
-				return CConstIterator(&m_Elements.GetFirst(), &m_Elements.GetLast());
+				return CConstIterator(&m_Array.GetFirst(), &m_Array.GetLast());
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,7 +176,7 @@ namespace NFramework
 			int i;
 
 			if (BinarySearch(Key, i))
-				return CIterator(&m_Elements[i], &m_Elements.GetLast());
+				return CIterator(&m_Array[i], &m_Array.GetLast());
 
 			return CIterator();
 		}
@@ -187,7 +190,7 @@ namespace NFramework
 			int i;
 
 			if (BinarySearch(Key, i))
-				return CConstIterator(&m_Elements[i], &m_Elements.GetLast());
+				return CConstIterator(&m_Array[i], &m_Array.GetLast());
 
 			return CConstIterator();
 		}
@@ -198,11 +201,11 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		CIterator Remove(const CIterator &It)
 		{
-			int i = m_Elements.Find(*It.m_pCurrent);
-			m_Elements.RemoveAt(i);
+			int i = m_Array.Find(*It.m_pCurrent);
+			m_Array.RemoveAt(i);
 
-			if (m_Elements.IsValidIndex(i))
-				return CIterator(&m_Elements[i], &m_Elements.GetLast());
+			if (m_Array.IsValidIndex(i))
+				return CIterator(&m_Array[i], &m_Array.GetLast());
 
 			return CIterator();
 		}
@@ -216,7 +219,7 @@ namespace NFramework
 			int i;
 
 			if (BinarySearch(Key, i))
-				return m_Elements[i].m_Value;
+				return m_Array[i].m_Value;
 
 			return InsertAt(i, CKeyValue(Key, TValue()));
 		}
@@ -230,7 +233,7 @@ namespace NFramework
 			int i;
 
 			if (BinarySearch(Key, i))
-				return m_Elements[i].m_Value;
+				return m_Array[i].m_Value;
 
 			static TValue DummyValue;
 			return DummyValue;
@@ -242,7 +245,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		int GetSize() const
 		{
-			return m_Elements.GetSize();
+			return m_Array.GetSize();
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,7 +254,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		bool IsEmpty() const
 		{
-			return m_Elements.IsEmpty();
+			return m_Array.IsEmpty();
 		}
 
 	private:
@@ -261,8 +264,8 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TValue& InsertAt(int Index, const CKeyValue &KeyValue)
 		{
-			m_Elements.InsertAt(Index, KeyValue);
-			return m_Elements[Index].m_Value;
+			m_Array.InsertAt(Index, KeyValue);
+			return m_Array[Index].m_Value;
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -271,8 +274,8 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		bool BinarySearch(const TKey &Key, int &rIndex) const
 		{
-			int Size = m_Elements.GetSize();
-			int iHigh = Size;
+			int nSize = m_Array.GetSize();
+			int iHigh = nSize;
 			int iLow = 0;
 			int iMid;
 
@@ -280,7 +283,7 @@ namespace NFramework
 			{
 				iMid = (iLow + iHigh) / 2;
 				
-				if (m_Elements[iMid].m_Key < Key)
+				if (m_Array[iMid].m_Key < Key)
 					iLow = iMid + 1;
 				else
 					iHigh = iMid;
@@ -288,11 +291,11 @@ namespace NFramework
 
 			rIndex = iLow;
 
-			return iLow < Size && m_Elements[iLow].m_Key == Key;
+			return iLow < nSize && m_Array[iLow].m_Key == Key;
 		}
 
 	private:
-		TArray<CKeyValue> m_Elements;
+		TArray<CKeyValue> m_Array;
 	};
 }
 
