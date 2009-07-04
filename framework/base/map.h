@@ -282,7 +282,7 @@ namespace NFramework
 			while (iLow < iHigh)
 			{
 				iMid = (iLow + iHigh) / 2;
-				
+
 				if (m_Array[iMid].m_Key < Key)
 					iLow = iMid + 1;
 				else

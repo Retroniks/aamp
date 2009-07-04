@@ -200,54 +200,54 @@ function CreateBasicConf()
 end
 
 function CreateDebugConf()
-	local debug_conf = CreateBasicConf()
-	debug_conf.config_name = "debug"
-	debug_conf.config_ext = "_d"
-	debug_conf.debug = 1
-	debug_conf.optimize = 0
-	debug_conf.cc.defines:Add("D_ASSERT")
-	debug_conf.cc.defines:Add("D_CONF_DEBUG")
-	debug_conf.cc.defines:Add("D_MEMORYMANAGER")
+	local conf = CreateBasicConf()
+	conf.config_name = "debug"
+	conf.config_ext = "_d"
+	conf.debug = 1
+	conf.optimize = 0
+	conf.cc.defines:Add("D_ASSERT")
+	conf.cc.defines:Add("D_CONF_DEBUG")
+	conf.cc.defines:Add("D_MEMORYMANAGER")
 
 	if family == "windows" then
-		debug_conf.cc.flags:Add("/RTC1")			-- enable run-time checks
+		conf.cc.flags:Add("/RTC1")			-- enable run-time checks
 	end
 
-	return debug_conf
+	return conf
 end
 
 function CreateProfileConf()
-	local profile_conf = CreateBasicConf()
-	profile_conf.config_name = "profile"
-	profile_conf.config_ext = "_p"
-	profile_conf.debug = 0
-	profile_conf.optimize = 1
-	profile_conf.cc.defines:Add("D_ASSERT")
-	profile_conf.cc.defines:Add("D_CONF_PROFILE")
-	profile_conf.cc.defines:Add("D_MEMORYMANAGER")
+	local conf = CreateBasicConf()
+	conf.config_name = "profile"
+	conf.config_ext = "_p"
+	conf.debug = 0
+	conf.optimize = 1
+	conf.cc.defines:Add("D_ASSERT")
+	conf.cc.defines:Add("D_CONF_PROFILE")
+	conf.cc.defines:Add("D_MEMORYMANAGER")
 
 	if family == "windows" then
-		profile_conf.cc.flags:Add("/Zi")			-- enable debug info
-		profile_conf.cc.flags:Add("/Oi")			-- enable intrinsic
-		profile_conf.cc.flags:Add("/Ot")			-- favor code speed
-		profile_conf.link.flags:Add("/DEBUG")
+		conf.cc.flags:Add("/Zi")			-- enable debug info
+		conf.cc.flags:Add("/Oi")			-- enable intrinsic
+		conf.cc.flags:Add("/Ot")			-- favor code speed
+		conf.link.flags:Add("/DEBUG")
 	end
 
-	return profile_conf
+	return conf
 end
 
 function CreateReleaseConf()
-	local release_conf = CreateBasicConf()
-	release_conf.config_name = "release"
-	release_conf.config_ext = ""
-	release_conf.debug = 0
-	release_conf.optimize = 1
-	release_conf.cc.defines:Add("D_CONF_RELEASE")
+	local conf = CreateBasicConf()
+	conf.config_name = "release"
+	conf.config_ext = ""
+	conf.debug = 0
+	conf.optimize = 1
+	conf.cc.defines:Add("D_CONF_RELEASE")
 
 	if family == "windows" then
-		release_conf.cc.flags:Add("/Oi")			-- enable intrinsic
-		release_conf.cc.flags:Add("/Ot")			-- favor code speed
+		conf.cc.flags:Add("/Oi")			-- enable intrinsic
+		conf.cc.flags:Add("/Ot")			-- favor code speed
 	end
 
-	return release_conf
+	return conf
 end
