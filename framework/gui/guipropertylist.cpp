@@ -44,6 +44,8 @@ namespace NFramework { namespace NPropertyList
 
 			if (m_bReadOnly)
 				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 12);
+			else if (m_bChanged)
+				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 13);
 
 			if (!m_bReadOnly && IsSelected())
 			{
