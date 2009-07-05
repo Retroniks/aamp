@@ -202,7 +202,14 @@ namespace NFramework
 		enum EVertexBufferType
 		{
 			VBTYPE_STATIC						= 0x88E4,
-			VBTYPE_DYNAMIC						= 0x88E8,
+			VBTYPE_DYNAMIC						= 0x88E8
+		};
+
+		// Misc
+		enum
+		{
+			INVALID_TEXTURE						= 0,
+			INVALID_VERTEXBUFFER				= 0
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

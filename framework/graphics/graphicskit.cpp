@@ -748,7 +748,11 @@ int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nB
 	uint hVB;
 
 	glGenBuffers(1, &hVB);
+	glBindBuffer(GL_ARRAY_BUFFER, hVB);
 	glBufferData(GL_ARRAY_BUFFER, nBytes, 0x0, Type);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	CheckError();
 
 	return hVB;
 }
