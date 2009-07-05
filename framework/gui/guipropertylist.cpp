@@ -30,9 +30,10 @@ namespace NFramework { namespace NPropertyList
 		F_RTC_DECLARE(CVariantItem, CListViewItem);
 
 	public:
-		CVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner, bool bReadOnly = false)
-			: m_Key(Key), m_pVariant(pVariant), m_pOwner(pOwner), m_bReadOnly(bReadOnly)
+		CVariantItem(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly = false)
+			: m_pOwner(pOwner), m_Key(Key), m_pVariant(pVariant), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
 		{
+			UpdateChangedFlag();
 		}
 
 		void Draw()
@@ -46,22 +47,27 @@ namespace NFramework { namespace NPropertyList
 
 			if (!m_bReadOnly && IsSelected())
 			{
-				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 255));
+				m_pRenderAdapter->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
 				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 			}
 			else
-			{
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
+
+			if (m_bChanged)
+			{
+				m_pRenderAdapter->SetAddColor(ivec4(230, 255, 212, 255));
 				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
 			}
+			else
+				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
 
 			m_pRenderAdapter->DrawText(Font, ivec2(2, 1), m_Key);
 		}
 
 	protected:
-		CString GetValueAsString()
+		CString GetValueAsString() const
 		{
 			CString Value;
 			bool bValueOk = m_pVariant->GetValueAsString(Value);
@@ -76,6 +82,8 @@ namespace NFramework { namespace NPropertyList
 
 			CPropertyListChangeEvent Event(Owner, &Container, "");
 			m_pOwner->Signal_OnChange(Event);
+
+			UpdateChangedFlag();
 		}
 
 		void OnChildFocusChanged(CFocusEvent Event)
@@ -86,14 +94,23 @@ namespace NFramework { namespace NPropertyList
 				OnLostFocus();
 		}
 
-		int GetSeparatorPosition()
+		int GetSeparatorPosition() const
 		{
 			return m_Size.x / 2;
 		}
 
+		void UpdateChangedFlag()
+		{
+			CVariant TemplateVariant;
+			TemplateVariant.SetValue(m_pVariant->GetType(), m_TemplateValue);
+			m_bChanged = *m_pVariant != TemplateVariant;
+		}
+
 	protected:
+		bool m_bChanged;
 		bool m_bReadOnly;
 		CString m_Key;
+		CString m_TemplateValue;
 		CVariant* m_pVariant;
 		CPropertyList* m_pOwner;
 	};
@@ -107,7 +124,7 @@ namespace NFramework { namespace NPropertyList
 		F_RTC_DECLARE(CCategoryItem, CListViewItem);
 
 	public:
-		CCategoryItem(const CString &Text, CPropertyList *pOwner) : m_Text(Text), m_pOwner(pOwner)
+		CCategoryItem(CPropertyList *pOwner, const CString &Text) : m_Text(Text), m_pOwner(pOwner)
 		{
 		}
 
@@ -139,16 +156,16 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCheckBoxVariantItem
+	// Class:		CVariantItem_CheckBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCheckBoxVariantItem : public CVariantItem
+	class CVariantItem_CheckBox : public CVariantItem
 	{
-		F_RTC_DECLARE(CCheckBoxVariantItem, CVariantItem);
+		F_RTC_DECLARE(CVariantItem_CheckBox, CVariantItem);
 
 	public:
-		CCheckBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner)
-			: CVariantItem(Key, pVariant, pOwner)
+		CVariantItem_CheckBox(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
+			: CVariantItem(pOwner, Key, pVariant, TemplateValue)
 		{
 		}
 
@@ -190,16 +207,16 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CTextBoxVariantItem
+	// Class:		CVariantItem_TextBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CTextBoxVariantItem : public CVariantItem
+	class CVariantItem_TextBox : public CVariantItem
 	{
-		F_RTC_DECLARE(CTextBoxVariantItem, CVariantItem);
+		F_RTC_DECLARE(CVariantItem_TextBox, CVariantItem);
 
 	public:
-		CTextBoxVariantItem(const CString &Key, CVariant *pVariant, CPropertyList *pOwner, bool bReadOnly)
-			: CVariantItem(Key, pVariant, pOwner, bReadOnly)
+		CVariantItem_TextBox(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly)
+			: CVariantItem(pOwner, Key, pVariant, TemplateValue, bReadOnly)
 		{
 		}
 
@@ -311,6 +328,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 	CString Key;
 	CString Type;
 	CString Value;
+	CString TemplateValue;
 
 	while (It.IsValid())
 	{
@@ -318,17 +336,18 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 
 		bValid |= (*It)->GetValue("Key", Key);
 		bValid |= (*It)->GetValue("Type", Type);
-		bValid |= (*It)->GetValue("Value", Value);
+		bValid |= (*It)->GetValue("Value", TemplateValue);
 
 		if (!bValid)
 			continue;
 
-		// Override default value
+		// Set value to template value then attempt to override it
+		Value = TemplateValue;
 		Properties.GetValueAsString(Key, Value);
 
 		if (Type == "category")
 		{
-			CListViewItemSP Item(new NPropertyList::CCategoryItem(Key, this));
+			CListViewItemSP Item(new NPropertyList::CCategoryItem(this, Key));
 			m_ListView->AddItem(Item);
 		}
 		else
@@ -358,7 +377,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 				// Create list item
 				if (!bHidden)
 				{
-					CListViewItemSP Item = CreateVariantItem(Key, pVariant, bReadOnly);
+					CListViewItemSP Item = CreateVariantItem(Key, pVariant, TemplateValue, bReadOnly);
 					m_ListView->AddItem(Item);
 				}
 			}
@@ -382,15 +401,15 @@ void CPropertyList::SetSize(const ivec2 &Size)
 // Function:	CreateVariantItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CListViewItemSP CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, bool bReadOnly)
+CListViewItemSP CPropertyList::CreateVariantItem(const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly)
 {
 	CVariant::EType Type = pVariant->GetType();
 
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CListViewItemSP(new NPropertyList::CCheckBoxVariantItem(Key, pVariant, this));
+			return CListViewItemSP(new NPropertyList::CVariantItem_CheckBox(this, Key, pVariant, TemplateValue));
 		default:
-			return CListViewItemSP(new NPropertyList::CTextBoxVariantItem(Key, pVariant, this, bReadOnly));
+			return CListViewItemSP(new NPropertyList::CVariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
 	}
 }

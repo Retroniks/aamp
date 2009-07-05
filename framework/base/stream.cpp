@@ -31,40 +31,40 @@ NFramework::CBufferedInputStream::~CBufferedInputStream()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBufferedInputStream::Read(void *pDest, int NumBytes)
+int NFramework::CBufferedInputStream::Read(void *pDest, int nBytes)
 {
-	if (m_BufferLeft >= NumBytes)
+	if (m_BufferLeft >= nBytes)
 	{
-		memcpy(pDest, m_pBufferEnd - m_BufferLeft, NumBytes);
-		m_BufferLeft -= NumBytes;
-		return NumBytes;
+		memcpy(pDest, m_pBufferEnd - m_BufferLeft, nBytes);
+		m_BufferLeft -= nBytes;
+		return nBytes;
 	}
 
 	if (m_BufferLeft > 0)
 	{
 		// Copy remaining bytes
 		memcpy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
-		NumBytes -= m_BufferLeft;
+		nBytes -= m_BufferLeft;
 	}
 
-	int NumBytesRead = m_BufferLeft;
+	int nBytesRead = m_BufferLeft;
 
-	while (NumBytes > 0 && !m_rStream.IsEOF())
+	while (nBytes > 0 && !m_rStream.IsEOF())
 	{
 		// Fill buffer
 		m_BufferLeft = m_rStream.Read(m_pBuffer, m_BufferSize);
 		m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 		// Copy
-		int NumBytesToCopy = Min(NumBytes, m_BufferLeft);
-		memcpy((int8*)pDest + NumBytesRead, m_pBuffer, NumBytesToCopy);
+		int nBytesToCopy = Min(nBytes, m_BufferLeft);
+		memcpy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
-		NumBytes -= NumBytesToCopy;
-		NumBytesRead += NumBytesToCopy;
-		m_BufferLeft -= NumBytesToCopy;
+		nBytes -= nBytesToCopy;
+		nBytesRead += nBytesToCopy;
+		m_BufferLeft -= nBytesToCopy;
 	}
 
-	return NumBytesRead;
+	return nBytesRead;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

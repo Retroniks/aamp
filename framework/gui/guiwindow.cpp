@@ -185,7 +185,7 @@ bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 	}
 	else if (Button == NInputKit::MB_MIDDLE)
 	{
-		if (MousePosition.y < m_Position.y + 10)
+		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();
 	}
 

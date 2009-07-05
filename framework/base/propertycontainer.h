@@ -105,6 +105,8 @@ namespace NFramework
 		EType				GetType()			const	{ return m_Type; }
 
 		void				operator = (const CVariant &);
+		bool				operator == (const CVariant &) const;
+		bool				operator != (const CVariant &) const;
 
 	public:
 		EType				m_Type : 8;
@@ -532,9 +534,7 @@ namespace NFramework
 
 			while (It.IsValid())
 			{
-				if (!IsVariantKeyUsed(It.GetKey()))
-					SetVariant(It.GetKey(), new CVariant(**It));
-
+				SetVariant(It.GetKey(), new CVariant(**It));
 				++It;
 			}
 		}

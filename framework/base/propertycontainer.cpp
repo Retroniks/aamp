@@ -645,6 +645,58 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 	}
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		operator ==
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CVariant::operator == (const CVariant &Other) const
+{
+	switch (m_Type)
+	{
+		case T_BOOL:
+			return	m_BoolValue == Other.m_BoolValue;
+		case T_INT32:
+			return	m_IntValue == Other.m_IntValue;
+		case T_FLOAT32:
+			return	m_FloatValue == Other.m_FloatValue;
+		case T_VEC2:
+			return	m_Vec2Value[0] == Other.m_Vec2Value[0] &&
+					m_Vec2Value[1] == Other.m_Vec2Value[1];
+		case T_VEC3:
+			return	m_Vec3Value[0] == Other.m_Vec3Value[0] &&
+					m_Vec3Value[1] == Other.m_Vec3Value[1] &&
+					m_Vec3Value[2] == Other.m_Vec3Value[2];
+		case T_VEC4:
+			return	m_Vec4Value[0] == Other.m_Vec4Value[0] &&
+					m_Vec4Value[1] == Other.m_Vec4Value[1] &&
+					m_Vec4Value[2] == Other.m_Vec4Value[2] &&
+					m_Vec4Value[3] == Other.m_Vec4Value[3];
+		case T_MAT4:
+			for (int i = 16; i--;)
+			{
+				if (m_Mat4Value[i] != Other.m_Mat4Value[i])
+					return false;
+			}
+			return true;
+		case T_STRING:
+			return StringCompare(m_pStringValue, Other.m_pStringValue) == 0;
+			break;
+		default:
+			F_BREAKPOINT();
+	}
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		operator !=
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CVariant::operator != (const CVariant &Other) const
+{
+	return !(*this == Other);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

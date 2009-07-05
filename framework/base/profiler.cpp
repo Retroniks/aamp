@@ -47,9 +47,23 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 
 	if (pScope != ms_pScope)
 	{
+		for (int i = ms_pScope->m_nScopes; i--;)
+		{
+			if (ms_pScope->m_pScopes[i]->m_Hash == pScope->m_Hash)
+			{
+				pScope->m_nScopes = 0;
+				pScope->m_nCalls++;
+				pScope->m_CurrentCall++;
+				pScope->m_pParentScope = ms_pScope;
+				ms_pScope = pScope;
+				return;
+			}
+		}
+
+		pScope->m_Time = 0.0f;
 		pScope->m_nScopes = 0;
-		pScope->m_nRecursiveCalls = 0;
-		pScope->m_CurrentRecursiveCall = 0;
+		pScope->m_nCalls = 1;
+		pScope->m_CurrentCall = 1;
 		pScope->m_pParentScope = ms_pScope;
 
 		ms_pScope->m_pScopes[ms_pScope->m_nScopes++] = pScope;
@@ -57,8 +71,8 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 	}
 	else
 	{
-		pScope->m_nRecursiveCalls++;
-		pScope->m_CurrentRecursiveCall++;
+		pScope->m_nCalls++;
+		pScope->m_CurrentCall++;
 	}
 }
 
@@ -68,9 +82,9 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CProfiler::PopScope(fp64 TimeSec)
 {
-	if (ms_pScope->m_CurrentRecursiveCall-- == 0)
+	if (ms_pScope->m_CurrentCall-- == 1)
 	{
-		ms_pScope->m_TimeSec = TimeSec;
+		ms_pScope->m_Time += TimeSec;
 		ms_pScope = ms_pScope->m_pParentScope;
 	}
 }
@@ -88,14 +102,14 @@ SScope* NFramework::CProfiler::GetRootScope()
 // Function:	GetLeafTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int NumberOf)
+int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
 {
-	int32 NumScopes = Min(NumberOf, ms_TopList.GetSize());
+	int32 nScopes = Min(MaxScopes, ms_TopList.GetSize());
 
-	for (int i = 0; i < NumScopes; i++)
+	for (int i = 0; i < nScopes; i++)
 		pTopList[i] = ms_TopList[i];
 
-	return NumScopes;
+	return nScopes;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -111,7 +125,7 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 		for (int i = 0; i < CurrentIndent; i++)
 			F_TRACE(" ");
 
-		F_TRACE("%s : %f msec\n", pScope->m_pName, pScope->m_TimeSec * 1000);
+		F_TRACE("%s : x%i : %f ms\n", pScope->m_pName, pScope->m_nCalls, pScope->m_Time * 1000);
 
 		NewIndent += 2;
 	}
@@ -145,14 +159,10 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 		SScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
 
 		if (rScopeInfo.m_pName == 0x0)
-		{
 			rScopeInfo.m_pName = pScope->m_pName;
-			rScopeInfo.m_TimeSec = 0.0f;
-			rScopeInfo.m_TimesExecuted = pScope->m_nRecursiveCalls;
-		}
 
-		rScopeInfo.m_TimeSec += pScope->m_TimeSec;
-		rScopeInfo.m_TimesExecuted++;
+		rScopeInfo.m_Time += pScope->m_Time;
+		rScopeInfo.m_nCalls += pScope->m_nCalls;
 	}
 
 	for (int i = 0; i < pScope->m_nScopes; i++)
@@ -183,8 +193,8 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 
 		for (int i = 0; i < SortedArray.GetSize(); i++)
 		{
-			if (It->m_TimeSec > SortedArray[i]->m_TimeSec)
-			//if (It->m_TimesExecuted > SortedArray[i]->m_TimesExecuted)
+			if (It->m_Time > SortedArray[i]->m_Time)
+			//if (It->m_nCalls > SortedArray[i]->m_nCalls)
 			{
 				InsertionIndex = i;
 				break;
@@ -200,10 +210,10 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 	}
 
 	// Copy info
-	int NumScopesToCopy = Min(MaxSize, SortedArray.GetSize());
-	ms_TopList.SetSize(NumScopesToCopy);
+	int nScopesToCopy = Min(MaxSize, SortedArray.GetSize());
+	ms_TopList.SetSize(nScopesToCopy);
 
-	for (int i = 0; i < NumScopesToCopy; i++)
+	for (int i = 0; i < nScopesToCopy; i++)
 		ms_TopList[i] = *SortedArray[i];
 }
 

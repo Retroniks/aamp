@@ -21,7 +21,7 @@ namespace NFramework
 	// Constants
 	enum
 	{
-		PROF_MAX_SUBSCOPES = 256
+		PROF_MAX_SUBSCOPES = 32
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,13 +31,13 @@ namespace NFramework
 	struct SScope
 	{
 		SScope(const char *pName, int32 Hash) : 
-			m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nRecursiveCalls(0), m_CurrentRecursiveCall(0) { }
+			m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nCalls(0), m_CurrentCall(0) { }
 
 		int32					m_Hash;							// Hash value of name
 		int16					m_nScopes;						// Number of subscopes
-		int16					m_nRecursiveCalls;				// Number of recursive calls
-		int16					m_CurrentRecursiveCall;			// Current recursive call
-		fp64					m_TimeSec;						// Execution time in seconds
+		int16					m_nCalls;						// Number of calls
+		int16					m_CurrentCall;					// Current call
+		fp64					m_Time;							// Execution time in seconds
 		SScope*					m_pParentScope;					// Pointer to parent scope
 		SScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
 		const char*				m_pName;						// Name of scope
@@ -49,11 +49,11 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	struct SScopeInfo
 	{
-		SScopeInfo() : m_pName(0x0) { }
+		SScopeInfo() : m_pName(0x0), m_Time(0.0f), m_nCalls(0) { }
 
 		const char*				m_pName;						// Name of scope
-		fp64					m_TimeSec;						// Total execution time
-		int32					m_TimesExecuted;				// Number of times executed
+		fp64					m_Time;							// Total execution time
+		int32					m_nCalls;						// Number of times executed
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

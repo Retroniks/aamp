@@ -27,7 +27,7 @@ namespace NFramework
 
 		virtual ~CInputStream() { }
 
-		virtual int					Read(void *pDest, int NumBytes)	pure;
+		virtual int					Read(void *pDest, int nBytes)	pure;
 		virtual void				Seek(ESeekOrigin, int Offset)	pure;
 
 		virtual bool				IsReady()				const	pure;			// Ready to use
@@ -57,7 +57,7 @@ namespace NFramework
 		explicit CBufferedInputStream(CInputStream &rStream, int BufferSize = 4*1024);
 		virtual ~CBufferedInputStream();
 
-		int				Read(void *pDest, int NumBytes);
+		int				Read(void *pDest, int nBytes);
 		void			Seek(ESeekOrigin, int Offset);
 
 		bool			IsReady()		const;
@@ -85,7 +85,7 @@ namespace NFramework
 	public:
 		virtual ~COutputStream() { }
 
-		virtual int					Write(const void *pSrc, int NumBytes)	pure;
+		virtual int					Write(const void *pSrc, int nBytes)		pure;
 		virtual bool				IsReady()						const	pure;
 		virtual int					GetPosition()					const	pure;
 		virtual CStaticString		GetFormat()						const	pure;	// Extension of the source file or similar

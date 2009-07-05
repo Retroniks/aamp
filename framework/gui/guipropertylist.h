@@ -64,7 +64,7 @@ namespace NFramework
 			CSignalChange		Signal_OnChange;
 
 		private:
-			CListViewItemSP		CreateVariantItem(const CString &Key, CVariant *, bool bReadOnly);
+			CListViewItemSP		CreateVariantItem(const CString &Key, CVariant *, const CString &TemplateValue, bool bReadOnly);
 			ivec2				GetItemPosition(int Index);
 			ivec2				GetItemAbsolutePosition(int Index);
 

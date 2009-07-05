@@ -141,10 +141,10 @@ void NFramework::CFileReader::Close()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileReader::Read(void *pDest, int NumBytes)
+int NFramework::CFileReader::Read(void *pDest, int nBytes)
 {
 	F_ASSERT(IsReady());
-	return fread(pDest, 1, NumBytes, (FILE*)m_pHandle);
+	return fread(pDest, 1, nBytes, (FILE*)m_pHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -354,19 +354,19 @@ bool NFramework::CFileWriter::Open(const CString &Filename)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileWriter::Write(const void *pSrc, int NumBytes)
+int NFramework::CFileWriter::Write(const void *pSrc, int nBytes)
 {
  	F_ASSERT(IsReady());
-	return fwrite(pSrc, 1, NumBytes, (FILE*)m_pHandle);
+	return fwrite(pSrc, 1, nBytes, (FILE*)m_pHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileWriter::Write(const char *pString, bool WriteNullTermination)
+int NFramework::CFileWriter::Write(const char *pString, bool bNullTerminate)
 {
-	int Length = StringLength(pString) + (int)WriteNullTermination;
+	int Length = StringLength(pString) + (int)bNullTerminate;
 	return Write((const void*)pString, Length);
 }
 

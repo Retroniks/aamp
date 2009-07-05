@@ -31,7 +31,7 @@ namespace NFramework
 
 		bool			Open(const char *pFilename);
 		bool			Open(const CString &Filename);
-		int				Read(void *pDest, int NumBytes);
+		int				Read(void *pDest, int nBytes);
 		void			Seek(ESeekOrigin, int Offset);
 		void			Close();
 
@@ -87,8 +87,8 @@ namespace NFramework
 
 		bool			Open(const char *pFilename);
 		bool			Open(const CString &Filename);
-		int				Write(const void *pSrc, int NumBytes);
-		int				Write(const char *pString, bool bNullTerminate);
+		int				Write(const void *pSrc, int nBytes);
+		int				Write(const char *pString, bool bNullTerminate = false);
 		void			Close();
 
 		bool			IsReady()		const;
