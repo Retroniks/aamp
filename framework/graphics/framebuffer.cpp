@@ -332,15 +332,15 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
 	switch (f)
 	{
 		case NGraphicsKit::FORMAT_LUMINANCE8:		return 1;
-		case NGraphicsKit::FORMAT_RGB8:			return 3;
+		case NGraphicsKit::FORMAT_RGB8:				return 4;
 		case NGraphicsKit::FORMAT_RGBA8:			return 4;
-		case NGraphicsKit::FORMAT_LUMINANCE16F:	return 2;
-		case NGraphicsKit::FORMAT_LUMINANCE32F:	return 4;
-		case NGraphicsKit::FORMAT_RGB16F:			return 3*2;
-		case NGraphicsKit::FORMAT_RGB32F:			return 3*4;
+		case NGraphicsKit::FORMAT_LUMINANCE16F:		return 2;
+		case NGraphicsKit::FORMAT_LUMINANCE32F:		return 4;
+		case NGraphicsKit::FORMAT_RGB16F:			return 4*2;
+		case NGraphicsKit::FORMAT_RGB32F:			return 4*4;
 		case NGraphicsKit::FORMAT_RGBA16F:			return 4*2;
 		case NGraphicsKit::FORMAT_RGBA32F:			return 4*4;
-		default:								return 0;
+		default:									return 0;
 	}
 }
 
@@ -353,7 +353,7 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 	switch (f)
 	{
 		case NGraphicsKit::FORMAT_DEPTH16: 			return 2;
-		case NGraphicsKit::FORMAT_DEPTH24: 			return 3;
+		case NGraphicsKit::FORMAT_DEPTH24: 			return 4;
 		case NGraphicsKit::FORMAT_DEPTH32: 			return 4;
 		case NGraphicsKit::FORMAT_DEPTH24_STENCIL8:	return 4;
 		default:									return 0;
