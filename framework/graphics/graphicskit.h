@@ -20,6 +20,211 @@ namespace NFramework
 	class CShader;
 	class CFramebuffer;
 
+	// Render capabilities
+	enum ERenderDeviceCaps
+	{
+		RD_CAPS_SHADERMODEL_2_0				= F_BIT(0),
+		RD_CAPS_SHADERMODEL_3_0				= F_BIT(1),
+		RD_CAPS_SHADERMODEL_4_0				= F_BIT(2),
+	};
+
+	// Device vendor
+	enum ERenderDeviceVendor
+	{
+		RD_VENDOR_ATI,
+		RD_VENDOR_NVIDIA,
+		RD_VENDOR_OTHER,
+	};
+
+	// Clear flags
+	enum ERenderDeviceClearFlag
+	{
+		RD_CLEARFLAG_COLOR					= 0x4000,
+		RD_CLEARFLAG_DEPTH					= 0x0100,
+		RD_CLEARFLAG_STENCIL				= 0x0400,
+	};
+
+	// Cull mode
+	enum ERenderDeviceCullMode
+	{
+		RD_CULLMODE_NEVER,
+		RD_CULLMODE_BACKFACE,
+		RD_CULLMODE_FRONTFACE,
+	};
+
+	// Color formats
+	enum ERenderDeviceFmtColor
+	{
+		RD_FMT_UNDEFINED					= 0,
+		RD_FMT_LUMINANCE8					= 0x8040,	// Integer format
+		RD_FMT_RGBA8						= 0x8058,	// Integer format
+		RD_FMT_RGB10_A2						= 0x8059,	// Integer format
+		RD_FMT_LUMINANCE16F					= 0x881E,	// Float format
+		RD_FMT_LUMINANCE32F					= 0x8818,	// Float format
+		RD_FMT_RGBA16F						= 0x881A,	// Float format
+		RD_FMT_RGBA32F						= 0x8814,	// Float format
+	};
+
+	// Depth formats
+	enum ERenderDeviceFmtDepth
+	{
+		RD_ZFMT_UNDEFINED					= 0,		// Undefined
+		RD_ZFMT_Z16							= 0x81A5,	// 16-bit
+		RD_ZFMT_Z24							= 0x81A6,	// 24-bit
+		RD_ZFMT_Z32							= 0x81A7,	// 32-bit
+		RD_ZFMT_Z24_S8						= 0x88F0,	// Interleaved depth (24-bit) and stencil (8-bit)
+	};
+
+	// Texture filters
+	enum ERenderDeviceTexFilter
+	{
+		RD_TEXFILTER_NEAREST				= 0x2600,
+		RD_TEXFILTER_NEAREST_MIPMAP			= 0x2700,
+		RD_TEXFILTER_LINEAR					= 0x2601,
+		RD_TEXFILTER_LINEAR_MIPMAP			= 0x2703,
+	};
+
+	// Primitives
+	enum ERenderDevicePrim
+	{
+		RD_PRIM_LINE						= 0x0001,
+		RD_PRIM_LINELOOP					= 0x0002,
+		RD_PRIM_LINESTRIP					= 0x0003,
+		RD_PRIM_TRIANGLE					= 0x0004,
+		RD_PRIM_TRIANGLE_STRIP				= 0x0005,
+	};
+
+	// Raster modes
+	enum ERenderDeviceRasterMode
+	{
+		RD_RASTERMODE_WIRE					= 0x1B01,
+		RD_RASTERMODE_SOLID					= 0x1B02,
+	};
+
+	// Z-test
+	enum ERenderDeviceZTest
+	{
+		RD_ZTEST_LESS						= 0x0201,
+		RD_ZTEST_EQUAL						= 0x0202,
+		RD_ZTEST_LESS_EQUAL					= 0x0203,
+		RD_ZTEST_GREATER					= 0x0204,
+		RD_ZTEST_NOT_EQUAL					= 0x0205,
+		RD_ZTEST_GREATER_EQUAL				= 0x0206,
+		RD_ZTEST_ALWAYS						= 0x0207,
+	};
+
+	// Stencil functions
+	enum ERenderDeviceStencilTest
+	{
+		RD_STENCILTEST_LESS					= 0x0201,
+		RD_STENCILTEST_EQUAL				= 0x0202,
+		RD_STENCILTEST_LESS_EQUAL			= 0x0203,
+		RD_STENCILTEST_GREATER				= 0x0204,
+		RD_STENCILTEST_NOT_EQUAL			= 0x0205,
+		RD_STENCILTEST_GREATER_EQUAL		= 0x0206,
+		RD_STENCILTEST_ALWAYS				= 0x0207,
+	};
+
+	// Stencil operations
+	enum ERenderDeviceStencilOp
+	{
+		RD_STENCILOP_ZERO					= 0x0,
+		RD_STENCILOP_KEEP					= 0x1E00,
+		RD_STENCILOP_REPLACE				= 0x1E01,
+		RD_STENCILOP_INCREASE				= 0x1E02,
+		RD_STENCILOP_DECREASE				= 0x1E03,
+		RD_STENCILOP_INCREASE_WRAP			= 0x8507,
+		RD_STENCILOP_DECREASE_WRAP			= 0x8508,
+		RD_STENCILOP_INVERT					= 0x150A,
+	};
+
+	// Blend functions
+	enum ERenderDeviceBlendMode
+	{
+		RD_BLENDMODE_REPLACE,							// Replaces dst pixel
+		RD_BLENDMODE_ADD,								// Additive blending [src+dst]
+		RD_BLENDMODE_MODULATE,							// Modulate blending [src*dst]
+		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending [src*alpha+dst)]
+		RD_BLENDMODE_ALPHABLEND,						// Alpha blending [src*alpha+dst*(1-alpha)]
+	};
+
+	// Data types
+	enum ERenderDeviceDataType
+	{
+		RD_TYPE_INT8						= 0x1400,
+		RD_TYPE_INT16						= 0x1402,
+		RD_TYPE_INT32						= 0x1404,
+		RD_TYPE_UINT8						= 0x1401,
+		RD_TYPE_UINT16						= 0x1403,
+		RD_TYPE_UINT32						= 0x1405,
+		RD_TYPE_FLOAT						= 0x1406,
+	};
+
+	// Vertex buffer access mode
+	enum ERenderDeviceAccessMode
+	{
+		RD_ACCESSMODE_READ					= 0x88B8,
+		RD_ACCESSMODE_WRITE					= 0x88B9,
+		RD_ACCESSMODE_READ_WRITE			= 0x88BA,
+	};
+
+	// Vertex buffer type
+	enum ERenderDeviceBufferType
+	{
+		RD_VBTYPE_STATIC					= 0x88E4,
+		RD_VBTYPE_DYNAMIC					= 0x88E8,
+	};
+
+	// Misc
+	enum
+	{
+		RD_INVALID_TEXTURE					= 0,
+		RD_INVALID_VERTEXBUFFER				= 0,
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRenderAttrib
+	// Description: Render attrib state
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CRenderAttrib
+	{
+	public:
+		void SetZTest(ERenderDeviceZTest);
+		void SetCullFace(ERenderDeviceCullMode);
+		void SetBlendMode(ERenderDeviceBlendMode);
+		void SetRasterMode(ERenderDeviceRasterMode);
+
+		void SetModelViewMatrix(const mat4 &);
+		void SetProjectionMatrix(const mat4 &);
+
+	private:
+		mat4 m_MatrixModelView;
+		mat4 m_MatrixProjection;
+
+		int8 m_ZTest;
+		int8 m_CullMode;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRenderDevice
+	// Description: Render device abstraction layer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CRenderDevice
+	{
+	public:
+		CRenderDevice();
+		~CRenderDevice();
+
+		// Initializes the render device
+		bool Initialize(int Caps, int Width, int Height, bool bFullscreen);
+		// Wait for GPU to finish (only for debugging purposes)
+		void WaitForGPU();
+	};
+
+	//////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////
+
 	namespace NGraphicsKit
 	{
 		// Flags

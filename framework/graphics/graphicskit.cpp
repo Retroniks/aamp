@@ -14,6 +14,36 @@
 #include "image.h"
 
 using namespace NFramework;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CRenderDevice
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CRenderDevice::CRenderDevice()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		~CRenderDevice
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CRenderDevice::~CRenderDevice()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Initialize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CRenderDevice::Initialize(int Caps, int Width, int Height, bool bFullscreen)
+{
+	if (Caps & RD_CAPS_SHADERMODEL_4_0)
+		return false;
+
+	return true;
+}
+
+//////////////////////////////////////////////////////////////////////////
 using namespace NGraphicsKit;
 
 static CDisplayContext g_Context;
