@@ -254,7 +254,6 @@ void CListView::Draw()
 	if (CheckFlag(FLAG_SKIP_DRAW))
 		return;
 
-	// TODO: Move to OnScroll
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
 	m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
@@ -323,10 +322,15 @@ void CListView::Clear()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::AddItem(const CListViewItemSP &Item)
 {
+	bool bAtEnd = m_ScrollElement->GetValue() == m_ScrollElement->GetMaxValue();
+
 	m_ItemLayer->AddElement(Item);
 	m_Items.PushBack(Item);
 
 	OnChanged();
+
+	if (bAtEnd)
+		m_ScrollElement->SetValue(m_ScrollElement->GetMaxValue());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

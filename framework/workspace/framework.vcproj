@@ -453,14 +453,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\framebuffer.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\framebuffer.h"
-				>
-			</File>
-			<File
 				RelativePath="..\graphics\frustum.cpp"
 				>
 			</File>
@@ -469,19 +461,27 @@
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\graphicskit.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\graphicskit.h"
-				>
-			</File>
-			<File
 				RelativePath="..\graphics\image.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\graphics\image.h"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\renderdevice.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\renderdevice.h"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\rendertarget.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\rendertarget.h"
 				>
 			</File>
 			<File

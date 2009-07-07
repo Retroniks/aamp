@@ -1,25 +1,25 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: framebuffer.h
+// File: rendertarget.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FRAMEBUFFER
-#define FRAMEWORK_FRAMEBUFFER
+#ifndef FRAMEWORK_RENDERTARGET
+#define FRAMEWORK_RENDERTARGET
 
-#include <framework/graphics/graphicskit.h>
+#include <framework/graphics/renderdevice.h>
 
 namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CFramebuffer
+	// Class:		CRenderTarget
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFramebuffer
+	class CRenderTarget
 	{
+		typedef NGraphicsKit::EColorFormat EColorFormat;
+		typedef NGraphicsKit::EDepthFormat EDepthFormat;
 		typedef NGraphicsKit::ETextureFilter ETextureFilter;
-		typedef NGraphicsKit::EColorFormat	EColorFormat;
-		typedef NGraphicsKit::EDepthFormat	EDepthFormat;
 
 		enum
 		{
@@ -53,14 +53,14 @@ namespace NFramework
 			FACE_CUBE_MAP_NEG_Z					= 0x851A						// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
 		};
 
-		CFramebuffer();
-		~CFramebuffer();
+		CRenderTarget();
+		~CRenderTarget();
 
 		bool			Create(int Width, int Height);
 		bool			AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap);
 		bool			AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap);
 		bool			AddDepthBuffer(EDepthFormat Format);
-		void			AddSharedDepthBuffer(CFramebuffer &);
+		void			AddSharedDepthBuffer(CRenderTarget &);
 		bool			AddStencilBuffer();
 		void			GenerateMipmaps();
 		bool			Destroy();
@@ -77,7 +77,7 @@ namespace NFramework
 		int				GetNumColorTextures()		const	{ return m_NumColorTextures; }
 		uint			GetHandle()					const	{ return m_hFrameBuffer; }
 		int				GetMemoryUsage()			const	{ return m_MemoryUsage; }
-		EDepthFormat	GetDepthFormat()	const	{ return m_DepthFormat; }
+		EDepthFormat	GetDepthFormat()			const	{ return m_DepthFormat; }
 		static int		GetTotalMemoryUsage();
 
 	private:

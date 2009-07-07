@@ -9,7 +9,7 @@
 #include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
 #include <framework/base/resourcefactory.h>
-#include <framework/graphics/graphicskit.h>
+#include <framework/graphics/renderdevice.h>
 #include <framework/graphics/texture.h>
 #include "bitmapfont.h"
 

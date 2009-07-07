@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: graphicsdevice.cpp
+// File: renderdevice.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -8,12 +8,42 @@
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/libc.h>
 #include <framework/math/mat4.h>
-#include "graphicskit.h"
-#include "framebuffer.h"
+#include "renderdevice.h"
+#include "rendertarget.h"
 #include "shader.h"
 #include "image.h"
 
 using namespace NFramework;
+
+#ifdef CONF_RELEASE
+	#define RD_CHECKERRORS()
+#else
+	#define RD_CHECKERRORS() CheckErrors(__FILE__, __LINE__)
+#endif
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CRenderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CRenderAttrib::CRenderAttrib()
+{
+	m_ZTest = RD_ZTEST_LESS;
+	m_CullMode = RD_CULLMODE_BACKFACE;
+	m_BlendMode = RD_BLENDMODE_REPLACE;
+	m_RasterMode = RD_RASTERMODE_FILL;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		~CRenderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CRenderAttrib::~CRenderAttrib()
+{
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+CRenderDevice CRenderDevice::ms_PrimaryDeivce;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		CRenderDevice
@@ -35,15 +65,297 @@ NFramework::CRenderDevice::~CRenderDevice()
 // Name:		Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CRenderDevice::Initialize(int Caps, int Width, int Height, bool bFullscreen)
+bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int Height, const char *pName)
 {
 	if (Caps & RD_CAPS_SHADERMODEL_4_0)
 		return false;
 
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 0, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
+		return false;
+
+	glfwSetWindowTitle(pName);
+//	glfwSetWindowSizeCallback(OnContextResize);
+//	glfwSetWindowCloseCallback(OnContextDestroy);
+
+	if (glewInit() != GLEW_OK)
+		return false;
+
+	RD_CHECKERRORS();
+
+	// Check vendor
+	const char *pDevice = (const char *)glGetString(GL_RENDERER);
+	const char *pVendor = (const char *)glGetString(GL_VENDOR);
+
+	if (StringFind(pVendor, "ATI"))
+		m_Vendor = RD_VENDOR_ATI;
+	else if (StringFind(pVendor, "Intel"))
+		m_Vendor = RD_VENDOR_INTEL;
+	else if (StringFind(pVendor, "NVIDIA"))
+		m_Vendor = RD_VENDOR_NVIDIA;
+	else
+		m_Vendor = RD_VENDOR_OTHER;
+
+	F_TRACE("Initializing render device: %s by %s\n", pDevice, pVendor);
+
+	// Initialize OpenGL
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClearDepth(1);
+	glClearStencil(0);
+
+	glColorMask(1,1,1,1);
+	glDepthMask(1);
+	glStencilMask(~0);
+
+	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+	glDepthFunc(GL_LESS);
+	glCullFace(GL_BACK);
+	glFrontFace(GL_CCW);
+
+	glDisable(GL_FOG);
+	glDisable(GL_BLEND);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_STENCIL_TEST);
+	glDisable(GL_ALPHA_TEST);
+	glDisable(GL_TEXTURE_2D);
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+
+	glReadBuffer(GL_BACK);
+	glDrawBuffer(GL_BACK);
+
+	glColor4ub(255, 255, 255, 255);
+	glLoadIdentity();
+	glEnableClientState(GL_VERTEX_ARRAY);
+
+	glViewport(0, 0, Width, Height);
+
+	ReflectAttrib(m_Attrib);
+
+	RD_CHECKERRORS();
+
 	return true;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		WaitDevice
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::WaitDevice()
+{
+	glFlush();
+	glFinish();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetPrimary
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRenderDevice* NFramework::CRenderDevice::GetPrimary()
+{
+	return &ms_PrimaryDeivce;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		RenderVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::RenderVertexBuffer(CRenderAttrib *pAttrib, const mat4 &MVP)
+{
+	ReflectAttrib(pAttrib);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReflectAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReflectAttrib(CRenderAttrib *pAttrib)
+{
+	// Z-Test
+	if (m_Attrib.m_ZTest != pAttrib->m_ZTest)
+	{
+		m_Attrib.m_ZTest = pAttrib->m_ZTest;
+		ReflectZTest(m_Attrib.m_ZTest);
+	}
+	// Cull mode
+	if (m_Attrib.m_CullMode != pAttrib->m_CullMode)
+	{
+		m_Attrib.m_CullMode = pAttrib->m_CullMode;
+		ReflectCullMode(m_Attrib.m_CullMode);
+	}
+	// Blend mode
+	if (m_Attrib.m_BlendMode != pAttrib->m_BlendMode)
+	{
+		m_Attrib.m_BlendMode = pAttrib->m_BlendMode;
+		ReflectBlendMode(m_Attrib.m_BlendMode);
+	}
+	// Raster mode
+	if (m_Attrib.m_RasterMode != pAttrib->m_RasterMode)
+	{
+		m_Attrib.m_RasterMode = pAttrib->m_RasterMode;
+		ReflectRasterMode(m_Attrib.m_RasterMode);
+	}
+	// Z-Write
+	if (m_Attrib.m_bWriteZ != pAttrib->m_bWriteZ)
+	{
+		m_Attrib.m_bWriteZ = pAttrib->m_bWriteZ;
+		if (m_Attrib.m_bWriteZ)
+			glDepthMask(1);
+		else
+			glDepthMask(0);
+	}
+	// Color write
+	if (m_Attrib.m_bWriteColor != pAttrib->m_bWriteColor)
+	{
+		m_Attrib.m_bWriteColor = pAttrib->m_bWriteColor;
+		if (m_Attrib.m_bWriteColor)
+			glColorMask(1, 1, 1, 1);
+		else
+			glColorMask(0, 0, 0, 0);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReflectZTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReflectZTest(int8 ZTest)
+{
+	switch (ZTest)
+	{
+	case RD_ZTEST_LESS:
+		glDepthFunc(GL_LESS);
+		break;
+	case RD_ZTEST_LESS_EQUAL:
+		glDepthFunc(GL_LEQUAL);
+		break;
+	case RD_ZTEST_EQUAL:
+		glDepthFunc(GL_EQUAL);
+		break;
+	case RD_ZTEST_NOT_EQUAL:
+		glDepthFunc(GL_NOTEQUAL);
+		break;
+	case RD_ZTEST_GREATER:
+		glDepthFunc(GL_GREATER);
+		break;
+	case RD_ZTEST_GREATER_EQUAL:
+		glDepthFunc(GL_GEQUAL);
+		break;
+	case RD_ZTEST_ALWAYS:
+		glDepthFunc(GL_ALWAYS);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReflectCullMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReflectCullMode(int8 CullMode)
+{
+	switch (CullMode)
+	{
+	case RD_CULLMODE_NEVER:
+		glDisable(GL_CULL_FACE);
+		break;
+	case RD_CULLMODE_BACKFACE:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_BACK);
+		break;
+	case RD_CULLMODE_FRONTFACE:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_FRONT);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReflectBlendMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReflectBlendMode(int8 BlendMode)
+{
+	switch (BlendMode)
+	{
+	case RD_BLENDMODE_REPLACE:
+		glDisable(GL_BLEND);
+		break;
+	case RD_BLENDMODE_ADD:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE);
+		break;
+	case RD_BLENDMODE_MODULATE:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ZERO, GL_SRC_COLOR);
+		break;
+	case RD_BLENDMODE_ALPHAADD:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		break;
+	case RD_BLENDMODE_ALPHABLEND:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	case RD_BLENDMODE_ALPHABLEND_PREMULT:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReflectRasterMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReflectRasterMode(int8 RasterMode)
+{
+	switch (RasterMode)
+	{
+	case RD_RASTERMODE_WIRE:
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		break;
+	case RD_RASTERMODE_FILL:
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CheckErrors
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::CheckErrors(const char *pFile, int Line)
+{
+#ifndef CONF_RELEASE
+	int Error;
+
+	while ((Error = glGetError()) != GL_NO_ERROR)
+	{
+		F_TRACE("%s", pFile);
+		F_TRACE(" (%i) : OpenGL error ", Line);
+
+		switch (Error)
+		{
+			case GL_INVALID_ENUM:							F_TRACE("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							F_TRACE("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						F_TRACE("'GL_INVALID_OPERATION'"); break;
+			case GL_STACK_OVERFLOW:							F_TRACE("'GL_STACK_OVERFLOW'"); break;
+			case GL_STACK_UNDERFLOW:						F_TRACE("'GL_STACK_UNDERFLOW'"); break;
+			case GL_OUT_OF_MEMORY:							F_TRACE("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
+			default:										F_TRACE("UNKNOWN ERROR (FIXME)"); break;
+		};
+
+		F_TRACE(" catched\n");
+	}
+#endif
+}
+
 //////////////////////////////////////////////////////////////////////////
+
 using namespace NGraphicsKit;
 
 static CDisplayContext g_Context;
@@ -669,12 +981,12 @@ void NFramework::NGraphicsKit::SetVertexAttribArray(int hHandle, const void *pAt
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFramebuffer
+// Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
+void NFramework::NGraphicsKit::SetRenderTarget(const CRenderTarget &f)
 {
-	F_SCOPE(NGraphicsKit::SetFramebuffer);
+	F_SCOPE(NGraphicsKit::SetRenderTarget);
 
 	const uint DrawBuffersConstants[] =
 	{
@@ -702,12 +1014,12 @@ void NFramework::NGraphicsKit::SetFramebuffer(const CFramebuffer &f)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetMainFramebuffer
+// Function:	SetMainRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetMainFramebuffer()
+void NFramework::NGraphicsKit::SetMainRenderTarget()
 {
-	F_SCOPE(NGraphicsKit::SetMainFramebuffer);
+	F_SCOPE(NGraphicsKit::SetMainRenderTarget);
 
 	glViewport(0, 0, GetDisplayContext().GetWidth(), GetDisplayContext().GetHeight());
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);

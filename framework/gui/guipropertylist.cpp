@@ -68,16 +68,26 @@ namespace NFramework { namespace NPropertyList
 			m_pRenderAdapter->DrawText(Font, ivec2(2, 1), m_Key);
 		}
 
-	protected:
-		CString GetValueAsString() const
+		bool OnMouseDblClick(const NInputKit::CMouseController &Mouse, int Button)
 		{
-			CString Value;
-			bool bValueOk = m_pVariant->GetValueAsString(Value);
-			F_ASSERT(bValueOk);
-			return Value;
+			if (Button == NInputKit::MB_LEFT && m_bChanged)
+			{
+				ivec2 AbsPosition = Mouse.GetCursorPosition();
+				ivec2 RelPosition = GetRelativePosition(AbsPosition);
+				int SepPosition = GetSeparatorPosition();
+
+				if (RelPosition.x >= SepPosition - 16 && RelPosition.x < SepPosition)
+				{
+					m_pVariant->SetValue(m_pVariant->GetType(), m_TemplateValue);
+					OnVariantChanged();
+				}
+			}
+
+			return true;
 		}
 
-		void OnVariantChanged()
+	protected:
+		virtual void OnVariantChanged()
 		{
 			CElementSP Owner = m_pOwner->m_This.Lock();
 			const CStringPropertyContainer &Container = m_pOwner->GetContainer();
@@ -86,6 +96,14 @@ namespace NFramework { namespace NPropertyList
 			m_pOwner->Signal_OnChange(Event);
 
 			UpdateChangedFlag();
+		}
+
+		CString GetValueAsString() const
+		{
+			CString Value;
+			bool bValueOk = m_pVariant->GetValueAsString(Value);
+			F_ASSERT(bValueOk);
+			return Value;
 		}
 
 		void OnChildFocusChanged(CFocusEvent Event)
@@ -269,8 +287,14 @@ namespace NFramework { namespace NPropertyList
 			CVariantItem::OnLostFocus();
 
 			m_pVariant->SetValue(m_pVariant->GetType(), m_TextBox->GetText());
-			m_TextBox->SetText(GetValueAsString());
+
 			OnVariantChanged();
+		}
+
+		void OnVariantChanged()
+		{
+			CVariantItem::OnVariantChanged();
+			m_TextBox->SetText(GetValueAsString());
 		}
 
 	private:

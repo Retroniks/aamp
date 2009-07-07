@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: graphicskit.h
+// File: renderdevice.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GRAPHICSKIT
-#define FRAMEWORK_GRAPHICSKIT
+#ifndef FRAMEWORK_RENDERDEVICE
+#define FRAMEWORK_RENDERDEVICE
 
 #include <framework/base/base.h>
 #include <framework/base/signal.h>
@@ -18,7 +18,13 @@ namespace NFramework
 {
 	class CImage;
 	class CShader;
-	class CFramebuffer;
+	class CRenderTarget;
+
+	// Flags
+	enum ERenderDeviceFlag
+	{
+		RD_FLAG_FULLSCREEN					= F_BIT(0),
+	};
 
 	// Render capabilities
 	enum ERenderDeviceCaps
@@ -32,6 +38,7 @@ namespace NFramework
 	enum ERenderDeviceVendor
 	{
 		RD_VENDOR_ATI,
+		RD_VENDOR_INTEL,
 		RD_VENDOR_NVIDIA,
 		RD_VENDOR_OTHER,
 	};
@@ -39,9 +46,9 @@ namespace NFramework
 	// Clear flags
 	enum ERenderDeviceClearFlag
 	{
-		RD_CLEARFLAG_COLOR					= 0x4000,
-		RD_CLEARFLAG_DEPTH					= 0x0100,
-		RD_CLEARFLAG_STENCIL				= 0x0400,
+		RD_CLEARFLAG_COLOR,
+		RD_CLEARFLAG_DEPTH,
+		RD_CLEARFLAG_STENCIL,
 	};
 
 	// Cull mode
@@ -78,75 +85,74 @@ namespace NFramework
 	// Texture filters
 	enum ERenderDeviceTexFilter
 	{
-		RD_TEXFILTER_NEAREST				= 0x2600,
-		RD_TEXFILTER_NEAREST_MIPMAP			= 0x2700,
-		RD_TEXFILTER_LINEAR					= 0x2601,
-		RD_TEXFILTER_LINEAR_MIPMAP			= 0x2703,
+		RD_TEXFILTER_NEAREST,
+		RD_TEXFILTER_NEAREST_MIPMAP,
+		RD_TEXFILTER_LINEAR,
+		RD_TEXFILTER_LINEAR_MIPMAP,
 	};
 
 	// Primitives
 	enum ERenderDevicePrim
 	{
-		RD_PRIM_LINE						= 0x0001,
-		RD_PRIM_LINELOOP					= 0x0002,
-		RD_PRIM_LINESTRIP					= 0x0003,
-		RD_PRIM_TRIANGLE					= 0x0004,
-		RD_PRIM_TRIANGLE_STRIP				= 0x0005,
+		RD_PRIM_LINE,
+		RD_PRIM_TRIANGLE,
+		RD_PRIM_TRIANGLE_STRIP,
 	};
 
 	// Raster modes
 	enum ERenderDeviceRasterMode
 	{
-		RD_RASTERMODE_WIRE					= 0x1B01,
-		RD_RASTERMODE_SOLID					= 0x1B02,
+		RD_RASTERMODE_WIRE,
+		RD_RASTERMODE_FILL,
 	};
 
 	// Z-test
 	enum ERenderDeviceZTest
 	{
-		RD_ZTEST_LESS						= 0x0201,
-		RD_ZTEST_EQUAL						= 0x0202,
-		RD_ZTEST_LESS_EQUAL					= 0x0203,
-		RD_ZTEST_GREATER					= 0x0204,
-		RD_ZTEST_NOT_EQUAL					= 0x0205,
-		RD_ZTEST_GREATER_EQUAL				= 0x0206,
-		RD_ZTEST_ALWAYS						= 0x0207,
+		RD_ZTEST_LESS,
+		RD_ZTEST_LESS_EQUAL,
+		RD_ZTEST_EQUAL,
+		RD_ZTEST_NOT_EQUAL,
+		RD_ZTEST_GREATER,
+		RD_ZTEST_GREATER_EQUAL,
+		RD_ZTEST_ALWAYS,
 	};
 
 	// Stencil functions
 	enum ERenderDeviceStencilTest
 	{
-		RD_STENCILTEST_LESS					= 0x0201,
-		RD_STENCILTEST_EQUAL				= 0x0202,
-		RD_STENCILTEST_LESS_EQUAL			= 0x0203,
-		RD_STENCILTEST_GREATER				= 0x0204,
-		RD_STENCILTEST_NOT_EQUAL			= 0x0205,
-		RD_STENCILTEST_GREATER_EQUAL		= 0x0206,
-		RD_STENCILTEST_ALWAYS				= 0x0207,
+		RD_STENCILTEST_LESS,
+		RD_STENCILTEST_EQUAL,
+		RD_STENCILTEST_LESS_EQUAL,
+		RD_STENCILTEST_GREATER,
+		RD_STENCILTEST_NOT_EQUAL,
+		RD_STENCILTEST_GREATER_EQUAL,
+		RD_STENCILTEST_ALWAYS,
 	};
 
 	// Stencil operations
 	enum ERenderDeviceStencilOp
 	{
-		RD_STENCILOP_ZERO					= 0x0,
-		RD_STENCILOP_KEEP					= 0x1E00,
-		RD_STENCILOP_REPLACE				= 0x1E01,
-		RD_STENCILOP_INCREASE				= 0x1E02,
-		RD_STENCILOP_DECREASE				= 0x1E03,
-		RD_STENCILOP_INCREASE_WRAP			= 0x8507,
-		RD_STENCILOP_DECREASE_WRAP			= 0x8508,
-		RD_STENCILOP_INVERT					= 0x150A,
+		RD_STENCILOP_ZERO,
+		RD_STENCILOP_KEEP,
+		RD_STENCILOP_REPLACE,
+		RD_STENCILOP_INCREASE,
+		RD_STENCILOP_DECREASE,
+		RD_STENCILOP_INCREASE_WRAP,
+		RD_STENCILOP_DECREASE_WRAP,
+		RD_STENCILOP_INVERT,
 	};
 
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
-		RD_BLENDMODE_REPLACE,							// Replaces dst pixel
-		RD_BLENDMODE_ADD,								// Additive blending [src+dst]
-		RD_BLENDMODE_MODULATE,							// Modulate blending [src*dst]
-		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending [src*alpha+dst)]
-		RD_BLENDMODE_ALPHABLEND,						// Alpha blending [src*alpha+dst*(1-alpha)]
-	};
+		RD_BLENDMODE_REPLACE,							// Replaces dc pixel				[sc]
+		RD_BLENDMODE_ADD,								// Additive blending				[sc + dc]
+		RD_BLENDMODE_MODULATE,							// Modulate blending				[sc * dc]
+		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending			[sc*sa + dc)]
+		RD_BLENDMODE_ALPHABLEND,						// Alpha blending					[sc*sa + dc*(1-sa)]
+		RD_BLENDMODE_ALPHABLEND_PREMULT,				// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
+	};													// ...where sc = Source Color, dc = Dest Color, sa = Source Alpha
 
 	// Data types
 	enum ERenderDeviceDataType
@@ -163,16 +169,16 @@ namespace NFramework
 	// Vertex buffer access mode
 	enum ERenderDeviceAccessMode
 	{
-		RD_ACCESSMODE_READ					= 0x88B8,
-		RD_ACCESSMODE_WRITE					= 0x88B9,
-		RD_ACCESSMODE_READ_WRITE			= 0x88BA,
+		RD_ACCESSMODE_READ,
+		RD_ACCESSMODE_WRITE,
+		RD_ACCESSMODE_READ_WRITE,
 	};
 
 	// Vertex buffer type
 	enum ERenderDeviceBufferType
 	{
-		RD_VBTYPE_STATIC					= 0x88E4,
-		RD_VBTYPE_DYNAMIC					= 0x88E8,
+		RD_VBTYPE_STATIC,
+		RD_VBTYPE_DYNAMIC
 	};
 
 	// Misc
@@ -188,21 +194,29 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
-	public:
-		void SetZTest(ERenderDeviceZTest);
-		void SetCullFace(ERenderDeviceCullMode);
-		void SetBlendMode(ERenderDeviceBlendMode);
-		void SetRasterMode(ERenderDeviceRasterMode);
+		friend class CRenderDevice;
 
-		void SetModelViewMatrix(const mat4 &);
-		void SetProjectionMatrix(const mat4 &);
+	public:
+		CRenderAttrib();
+		~CRenderAttrib();
+
+		void SetZTest(ERenderDeviceZTest ZTest)						{ m_ZTest = ZTest; }
+		void SetCullFace(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
+		void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
+		void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+		void SetWriteZ(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
+		void SetWriteColor(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
+
+		void SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+		void SetStencilTest(ERenderDeviceStencilTest FrontFunc, ERenderDeviceStencilTest BackFunc, int Ref, int Mask);
 
 	private:
-		mat4 m_MatrixModelView;
-		mat4 m_MatrixProjection;
-
 		int8 m_ZTest;
 		int8 m_CullMode;
+		int8 m_BlendMode;
+		int8 m_RasterMode;
+		int8 m_bWriteZ;
+		int8 m_bWriteColor;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -215,10 +229,30 @@ namespace NFramework
 		CRenderDevice();
 		~CRenderDevice();
 
-		// Initializes the render device
-		bool Initialize(int Caps, int Width, int Height, bool bFullscreen);
-		// Wait for GPU to finish (only for debugging purposes)
-		void WaitForGPU();
+		bool Initialize(int Caps, int Flags, int Width, int Height, const char *pName);
+		void WaitDevice();
+
+		void RenderVertexBuffer(CRenderAttrib *, const mat4 &MVP);
+
+		void SetRenderTarget(const CRenderTarget &);
+		void SetMainRenderTarget();
+
+		static CRenderDevice* GetPrimary();
+
+	private:
+		void ReflectAttrib(CRenderAttrib *);
+		void ReflectZTest(int8);
+		void ReflectCullMode(int8);
+		void ReflectBlendMode(int8);
+		void ReflectRasterMode(int8);
+
+		void CheckErrors(const char *pFile, int Line);
+
+	private:
+		int8 m_Vendor;
+		CRenderAttrib m_Attrib;
+
+		static CRenderDevice ms_PrimaryDeivce;
 	};
 
 	//////////////////////////////////////////////////////////////////////////
@@ -296,7 +330,7 @@ namespace NFramework
 			FILTER_LINEAR_MIPMAP				= 0x2703
 		};
 
-		// Primtivies
+		// Primitives
 		enum EPrimitive
 		{
 			PRIMITIVE_LINES						= 0x0001,
@@ -473,9 +507,9 @@ namespace NFramework
 		void		Clear(int);
 		void		WaitForGPU();
 
-		// Framebuffers
-		void		SetFramebuffer(const CFramebuffer &);
-		void		SetMainFramebuffer();
+		// RenderTargets
+		void		SetRenderTarget(const CRenderTarget &);
+		void		SetMainRenderTarget();
 
 		// Shaders
 		void		SetShader(CShader &Shader);

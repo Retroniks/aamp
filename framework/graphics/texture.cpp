@@ -10,7 +10,7 @@
 #include <framework/base/system.h>
 #include <framework/base/string.h>
 #include <framework/base/resourcefactory.h>
-#include "graphicskit.h"
+#include "renderdevice.h"
 #include "texture.h"
 #include "image.h"
 

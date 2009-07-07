@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: framebuffer.cpp
+// File: rendertarget.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -8,27 +8,27 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/system.h>
-#include "framebuffer.h"
-#include "graphicskit.h"
+#include "rendertarget.h"
+#include "renderdevice.h"
 
 using namespace NFramework;
 
-int NFramework::CFramebuffer::ms_TotalMemoryUsage = 0;
+int NFramework::CRenderTarget::ms_TotalMemoryUsage = 0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFramebuffer
+// Function:	CRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFramebuffer::CFramebuffer()
+CRenderTarget::CRenderTarget()
 {
 	Reset();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CFramebuffer
+// Function:	~CRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFramebuffer::~CFramebuffer()
+CRenderTarget::~CRenderTarget()
 {
 	Destroy();
 }
@@ -37,7 +37,7 @@ CFramebuffer::~CFramebuffer()
 // Function:	CheckStatus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::CheckStatus()
+bool CRenderTarget::CheckStatus()
 {
 	NGraphicsKit::CheckError();
 
@@ -58,7 +58,7 @@ bool CFramebuffer::CheckStatus()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::Create(int Width, int Height)
+bool CRenderTarget::Create(int Width, int Height)
 {
 	m_Width = Width;
 	m_Height = Height;
@@ -74,7 +74,7 @@ bool CFramebuffer::Create(int Width, int Height)
 // Function:	AddColorTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap)
+bool CRenderTarget::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap)
 {
 	if (m_hFrameBuffer == 0 || m_NumColorTextures >= MAX_COLOR_TEXTURES)
 		return false;
@@ -112,7 +112,7 @@ bool CFramebuffer::AddColorTexture(EColorFormat Format, ETextureFilter MinFilter
 // Function:	AddDepthTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap)
+bool CRenderTarget::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter, ETextureFilter MagFilter, EWrapMode Wrap, bool bShadowMap)
 {
 	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return false;
@@ -173,7 +173,7 @@ bool CFramebuffer::AddDepthTexture(EDepthFormat Format, ETextureFilter MinFilter
 // Function:	AddDepthBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
+bool CRenderTarget::AddDepthBuffer(EDepthFormat Format)
 {
 	if (m_hFrameBuffer == 0 || Format == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return false;
@@ -204,7 +204,7 @@ bool CFramebuffer::AddDepthBuffer(EDepthFormat Format)
 // Function:	ShareDepthBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
+void NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &f)
 {
 	if (m_hFrameBuffer == 0 || f.GetDepthFormat() == NGraphicsKit::FORMAT_DEPTH_UNDEFINED)
 		return;
@@ -237,7 +237,7 @@ void NFramework::CFramebuffer::AddSharedDepthBuffer(CFramebuffer &f)
 // Function:	AddStencilBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFramebuffer::AddStencilBuffer()
+bool NFramework::CRenderTarget::AddStencilBuffer()
 {
 	if (m_hFrameBuffer == 0)
 		return false;
@@ -265,7 +265,7 @@ bool NFramework::CFramebuffer::AddStencilBuffer()
 // Function:	GenerateMipmaps
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFramebuffer::GenerateMipmaps()
+void NFramework::CRenderTarget::GenerateMipmaps()
 {
 	for (int i = 0; i < m_NumColorTextures; i++)
 	{
@@ -278,7 +278,7 @@ void NFramework::CFramebuffer::GenerateMipmaps()
 // Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFramebuffer::Destroy()
+bool CRenderTarget::Destroy()
 {
 	if (m_bReady)
 	{
@@ -305,7 +305,7 @@ bool CFramebuffer::Destroy()
 // Function:	BindColorTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFramebuffer::BindColorTexture(int iUnit, int iTexture) const
+void CRenderTarget::BindColorTexture(int iUnit, int iTexture) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[iTexture]);
@@ -316,7 +316,7 @@ void CFramebuffer::BindColorTexture(int iUnit, int iTexture) const
 // Function:	BindDepthTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFramebuffer::BindDepthTexture(int iUnit) const
+void CRenderTarget::BindDepthTexture(int iUnit) const
 {
 	glActiveTextureARB(GL_TEXTURE0 + iUnit);
 	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
@@ -327,7 +327,7 @@ void CFramebuffer::BindDepthTexture(int iUnit) const
 // Function:	GetBytesPerPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
+int NFramework::CRenderTarget::GetBytesPerPixel(EColorFormat f)
 {
 	switch (f)
 	{
@@ -348,7 +348,7 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EColorFormat f)
 // Function:	GetBytesPerPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
+int NFramework::CRenderTarget::GetBytesPerPixel(EDepthFormat f)
 {
 	switch (f)
 	{
@@ -364,7 +364,7 @@ int NFramework::CFramebuffer::GetBytesPerPixel(EDepthFormat f)
 // Function:	GetTotalMemoryUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFramebuffer::GetTotalMemoryUsage()
+int NFramework::CRenderTarget::GetTotalMemoryUsage()
 {
 	return ms_TotalMemoryUsage;
 }
@@ -373,7 +373,7 @@ int NFramework::CFramebuffer::GetTotalMemoryUsage()
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFramebuffer::Reset()
+void NFramework::CRenderTarget::Reset()
 {
 	m_bReady = false;
 	m_Width = 0;
