@@ -309,9 +309,9 @@ namespace NFramework
 		template <typename T> int Alloc(int n)
 		{
 			int Size = sizeof(T)*n + (ALIGN-1);
-			int Offset = m_nAllocBytes;
+			int Offset = m_nBytes;
 
-			m_nAllocBytes += Size;
+			m_nBytes += Size;
 
 			return (Offset + (ALIGN-1)) & ~(ALIGN-1);
 		}

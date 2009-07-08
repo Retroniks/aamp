@@ -99,34 +99,6 @@ void NFramework::CRenderAttrib::SetShader(const CShader *pShader)
 	m_hShader = pShader->GetHandle();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 CRenderDevice CRenderDevice::ms_PrimaryDeivce;
@@ -491,6 +463,35 @@ void NFramework::CRenderDevice::CheckErrors(const char *pFile, int Line)
 	}
 #endif
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CommitAlloc
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TSharedPtr<CVertexBuffer> NFramework::CVertexBufferAllocator::CommitAlloc()
+{
+	return TSharedPtr<CVertexBuffer>();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 //////////////////////////////////////////////////////////////////////////
 
