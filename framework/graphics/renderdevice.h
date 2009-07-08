@@ -18,6 +18,8 @@ namespace NFramework
 {
 	class CImage;
 	class CShader;
+	class CTexture;
+	class CVertexBuffer;
 	class CRenderTarget;
 
 	// Flags
@@ -146,7 +148,7 @@ namespace NFramework
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
-		RD_BLENDMODE_REPLACE,							// Replaces dc pixel				[sc]
+		RD_BLENDMODE_REPLACE,							// Replaces dc with sc				[sc]
 		RD_BLENDMODE_ADD,								// Additive blending				[sc + dc]
 		RD_BLENDMODE_MODULATE,							// Modulate blending				[sc * dc]
 		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending			[sc*sa + dc)]
@@ -190,7 +192,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRenderAttrib
-	// Description: Render attrib state
+	// Description: Render attribute state
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
@@ -200,15 +202,32 @@ namespace NFramework
 		CRenderAttrib();
 		~CRenderAttrib();
 
+		// Sets depth-test mode
 		void SetZTest(ERenderDeviceZTest ZTest)						{ m_ZTest = ZTest; }
+		// Sets face culling mode
 		void SetCullFace(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
+		// Sets blend mode
 		void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
+		// Sets raster mode
 		void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+		// Enables or disables writes to the depth buffer
 		void SetWriteZ(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
+		// Enables or disables writes to the color buffer
 		void SetWriteColor(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
-
+		// Enables or disables the stencil buffer
+		void SetStencil(bool bStencil)								{ m_bStencil = bStencil; }
+		// Sets stencil test mode for both back and front faces
+		void SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask);
+		// Sets stencil test mode for both back and front faces
+		void SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask);
+		// Sets stencil operation for both back and front faces
 		void SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
-		void SetStencilTest(ERenderDeviceStencilTest FrontFunc, ERenderDeviceStencilTest BackFunc, int Ref, int Mask);
+		// Sets stencil operator for back faces
+		void SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+		// Sets stencil operator for front faces
+		void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
+		// Set shader
+		void SetShader(const CShader *);
 
 	private:
 		int8 m_ZTest;
@@ -217,6 +236,11 @@ namespace NFramework
 		int8 m_RasterMode;
 		int8 m_bWriteZ;
 		int8 m_bWriteColor;
+		int8 m_bStencil;
+		int32 m_StencilTest;		// Front | Back  | Ref   | Mask		(8-bits each)
+		int32 m_StencilOpBack;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
+		int32 m_StencilOpFront;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
+		int32 m_hShader;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -229,14 +253,19 @@ namespace NFramework
 		CRenderDevice();
 		~CRenderDevice();
 
+		// Initializes the render device
 		bool Initialize(int Caps, int Flags, int Width, int Height, const char *pName);
+		// Wait for device operations to be completed (for debugging purposes only)
 		void WaitDevice();
 
-		void RenderVertexBuffer(CRenderAttrib *, const mat4 &MVP);
+		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib *, const mat4 &MVP);
 
+		// Set active render target
 		void SetRenderTarget(const CRenderTarget &);
+		// Set backbuffer as active render target
 		void SetMainRenderTarget();
 
+		// Returns the primary render device
 		static CRenderDevice* GetPrimary();
 
 	private:
@@ -249,10 +278,48 @@ namespace NFramework
 		void CheckErrors(const char *pFile, int Line);
 
 	private:
-		int8 m_Vendor;
 		CRenderAttrib m_Attrib;
+		int8 m_Vendor;
 
 		static CRenderDevice ms_PrimaryDeivce;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVertexBuffer
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CVertexBuffer
+	{
+	public:
+	private:
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVertexBufferAllocator
+	// Description: Utility class
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CVertexBufferAllocator
+	{
+		enum
+		{
+			ALIGN = 4
+		};
+
+	public:
+		template <typename T> int Alloc(int n)
+		{
+			int Size = sizeof(T)*n + (ALIGN-1);
+			int Offset = m_nAllocBytes;
+
+			m_nAllocBytes += Size;
+
+			return (Offset + (ALIGN-1)) & ~(ALIGN-1);
+		}
+	
+		TSharedPtr<CVertexBuffer> CommitAlloc();
+
+	private:
+		int32 m_nBytes;
 	};
 
 	//////////////////////////////////////////////////////////////////////////

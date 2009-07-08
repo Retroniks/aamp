@@ -26,13 +26,13 @@ namespace NFramework
 		CShader();
 		~CShader();
 
-		int GetProgramHandle() const { return m_hProgram; }
+		int32 GetHandle() const { return m_hProgram; }
 
 	private:
 		void operator = (const CShader &) { }
-		int m_hProgram;
-		int m_hVertexShader;
-		int m_hFragmentShader;
+		int32 m_hProgram;
+		int32 m_hVertexShader;
+		int32 m_hFragmentShader;
 	};
 }
 

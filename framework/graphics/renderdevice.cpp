@@ -31,6 +31,10 @@ NFramework::CRenderAttrib::CRenderAttrib()
 	m_CullMode = RD_CULLMODE_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
+	m_bWriteZ = true;
+	m_bWriteColor = true;
+	m_bStencil = false;
+	m_hShader = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +44,88 @@ NFramework::CRenderAttrib::CRenderAttrib()
 NFramework::CRenderAttrib::~CRenderAttrib()
 {
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
+{
+	m_StencilTest = (Test) | (Test << 8) | (Ref << 16) | (Mask << 24);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask)
+{
+	m_StencilTest = (FrontTest) | (BackTest << 8) | (Ref << 16) | (Mask << 24);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilOp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+{
+	m_StencilOpFront = m_StencilOpBack = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilOpBack
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+{
+	m_StencilOpBack = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilOpFront
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+{
+	m_StencilOpFront = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetShader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetShader(const CShader *pShader)
+{
+	m_hShader = pShader->GetHandle();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -133,7 +219,7 @@ bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int H
 
 	glViewport(0, 0, Width, Height);
 
-	ReflectAttrib(m_Attrib);
+	ReflectAttrib(&m_Attrib);
 
 	RD_CHECKERRORS();
 
@@ -163,7 +249,7 @@ CRenderDevice* NFramework::CRenderDevice::GetPrimary()
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::RenderVertexBuffer(CRenderAttrib *pAttrib, const mat4 &MVP)
+void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAttrib *pAttrib, const mat4 &MVP)
 {
 	ReflectAttrib(pAttrib);
 }
@@ -215,6 +301,58 @@ void NFramework::CRenderDevice::ReflectAttrib(CRenderAttrib *pAttrib)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
+	}
+	// Stencil
+	if (m_Attrib.m_bStencil != pAttrib->m_bStencil)
+	{
+		m_Attrib.m_bStencil = pAttrib->m_bStencil;
+		if (m_Attrib.m_bStencil)
+			glEnable(GL_STENCIL_TEST);
+		else
+			glDisable(GL_STENCIL_TEST);
+	}
+	if (m_Attrib.m_bStencil)
+	{
+		// Stencil test
+		if (m_Attrib.m_StencilTest != pAttrib->m_StencilTest)
+		{
+			m_Attrib.m_StencilTest = pAttrib->m_StencilTest;
+
+			int FrontTest = (m_Attrib.m_StencilTest) & 0xFF;
+			int BackTest = (m_Attrib.m_StencilTest >> 8) & 0xFF;
+			int Ref = (m_Attrib.m_StencilTest >> 16) & 0xFF;
+			int Mask = (m_Attrib.m_StencilTest >> 24) & 0xFF;
+
+			glStencilFuncSeparate(FrontTest, BackTest, Ref, Mask);
+		}
+		// Stencil operation for back faces
+		if (m_Attrib.m_StencilOpBack != pAttrib->m_StencilOpBack)
+		{
+			m_Attrib.m_StencilOpBack = pAttrib->m_StencilOpBack;
+
+			int StencilFail	= (m_Attrib.m_StencilOpBack) & 0xFF;
+			int ZFail = (m_Attrib.m_StencilOpBack >>  8) & 0xFF;
+			int ZPass = (m_Attrib.m_StencilOpBack >> 16) & 0xFF;
+
+			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
+		}
+		// Stencil operation for front faces
+		if (m_Attrib.m_StencilOpFront != pAttrib->m_StencilOpFront)
+		{
+			m_Attrib.m_StencilOpFront = pAttrib->m_StencilOpFront;
+
+			int StencilFail	= (m_Attrib.m_StencilOpFront) & 0xFF;
+			int ZFail = (m_Attrib.m_StencilOpFront >>  8) & 0xFF;
+			int ZPass = (m_Attrib.m_StencilOpFront >> 16) & 0xFF;
+
+			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
+		}
+	}
+	// Shader
+	if (m_Attrib.m_hShader != pAttrib->m_hShader)
+	{
+		m_Attrib.m_hShader = pAttrib->m_hShader;
+		glUseProgramObjectARB(m_Attrib.m_hShader);
 	}
 }
 
@@ -803,7 +941,7 @@ void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 {
 	F_SCOPE(NGraphicsKit::SetShader);
 
-	int Handle = pShader != 0x0 ? pShader->GetProgramHandle() : 0;
+	int Handle = pShader != 0x0 ? pShader->GetHandle() : 0;
 
 	GetDisplayContext().SetShader(Handle);
 	glUseProgramObjectARB(Handle);

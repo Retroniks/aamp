@@ -138,7 +138,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
-		F_ASSERT2(pDepDesc->m_pShader->GetProgramHandle() == 0, "You can not have a dependency on another program");
+		F_ASSERT2(pDepDesc->m_pShader->GetHandle() == 0, "You can not have a dependency on another program");
 
 		if (pDepDesc->m_pShader->m_hVertexShader != 0)
 			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
