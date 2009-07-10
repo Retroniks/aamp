@@ -41,27 +41,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -84,28 +63,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Release|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			WholeProgramOptimization="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Profile|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -118,6 +75,49 @@
 				BuildCommandLine=""
 				ReBuildCommandLine=""
 				CleanCommandLine=""
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Release|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			WholeProgramOptimization="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -437,19 +437,19 @@
 			Name="graphics"
 			>
 			<File
-				RelativePath="..\graphics\bitmapfont.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\graphics\bitmapfont.h"
-				>
-			</File>
-			<File
 				RelativePath="..\graphics\camera.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\graphics\camera.h"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\font.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\font.h"
 				>
 			</File>
 			<File
@@ -469,11 +469,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\renderdevice.cpp"
+				RelativePath="..\graphics\renderdevice.h"
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\renderdevice.h"
+				RelativePath="..\graphics\renderdevice_gl.cpp"
 				>
 			</File>
 			<File
@@ -485,11 +485,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\shader.cpp"
+				RelativePath="..\graphics\shader.h"
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\shader.h"
+				RelativePath="..\graphics\shader_gl.cpp"
 				>
 			</File>
 			<File
@@ -501,15 +501,15 @@
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\texture.cpp"
-				>
-			</File>
-			<File
 				RelativePath="..\graphics\texture.h"
 				>
 			</File>
 			<File
-				RelativePath="..\graphics\xdb.h"
+				RelativePath="..\graphics\texture_gl.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\graphics\vertexbuffer.h"
 				>
 			</File>
 		</Filter>

@@ -60,7 +60,7 @@ void CTextBox::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTextBox::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (m_bEmbeddedMode)
 	{

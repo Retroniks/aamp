@@ -48,9 +48,9 @@ namespace NFramework
 	// Clear flags
 	enum ERenderDeviceClearFlag
 	{
-		RD_CLEARFLAG_COLOR,
-		RD_CLEARFLAG_DEPTH,
-		RD_CLEARFLAG_STENCIL,
+		RD_CLEARFLAG_COLOR					= F_BIT(0),
+		RD_CLEARFLAG_DEPTH					= F_BIT(1),
+		RD_CLEARFLAG_STENCIL				= F_BIT(2),
 	};
 
 	// Cull mode
@@ -64,33 +64,53 @@ namespace NFramework
 	// Color formats
 	enum ERenderDeviceFmtColor
 	{
-		RD_FMT_UNDEFINED					= 0,
-		RD_FMT_LUMINANCE8					= 0x8040,	// Integer format
-		RD_FMT_RGBA8						= 0x8058,	// Integer format
-		RD_FMT_RGB10_A2						= 0x8059,	// Integer format
-		RD_FMT_LUMINANCE16F					= 0x881E,	// Float format
-		RD_FMT_LUMINANCE32F					= 0x8818,	// Float format
-		RD_FMT_RGBA16F						= 0x881A,	// Float format
-		RD_FMT_RGBA32F						= 0x8814,	// Float format
+		RD_FMT_LUMINANCE8,								// Integer format
+		RD_FMT_RGBA8,									// Integer format
+		RD_FMT_RGB10_A2,								// Integer format
+		RD_FMT_LUMINANCE16F,							// Float format
+		RD_FMT_LUMINANCE32F,							// Float format
+		RD_FMT_RGBA16F,									// Float format
+		RD_FMT_RGBA32F,									// Float format
 	};
 
 	// Depth formats
 	enum ERenderDeviceFmtDepth
 	{
-		RD_ZFMT_UNDEFINED					= 0,		// Undefined
-		RD_ZFMT_Z16							= 0x81A5,	// 16-bit
-		RD_ZFMT_Z24							= 0x81A6,	// 24-bit
-		RD_ZFMT_Z32							= 0x81A7,	// 32-bit
-		RD_ZFMT_Z24_S8						= 0x88F0,	// Interleaved depth (24-bit) and stencil (8-bit)
+		RD_ZFMT_Z16,									// 16-bit
+		RD_ZFMT_Z24,									// 24-bit
+		RD_ZFMT_Z32,									// 32-bit
+		RD_ZFMT_Z24_S8,									// Interleaved depth (24-bit) and stencil (8-bit)
+	};
+
+	// Texture types
+	enum ERenderDeviceTexture
+	{
+		RD_TEXTURE_2D,
+		RD_TEXTURE_3D,
+		RD_TEXTURE_CUBEMAP,
+	};
+
+	// Texture clamp
+	enum ERenderDeviceTexClamp
+	{
+		RD_TEXCLAMP_NOCLAMP,
+		RD_TEXCLAMP_CLAMPEDGE,
 	};
 
 	// Texture filters
 	enum ERenderDeviceTexFilter
 	{
 		RD_TEXFILTER_NEAREST,
-		RD_TEXFILTER_NEAREST_MIPMAP,
-		RD_TEXFILTER_LINEAR,
-		RD_TEXFILTER_LINEAR_MIPMAP,
+		RD_TEXFILTER_BILINEAR,
+		RD_TEXFILTER_TRILINEAR,
+	};
+
+	// Texture compression
+	enum ERenderDeviceTexCompres
+	{
+		RD_TEXCOMPRES_NONE,
+		RD_TEXCOMPRES_DXT1,
+		RD_TEXCOMPRES_DXT5,
 	};
 
 	// Primitives
@@ -148,24 +168,13 @@ namespace NFramework
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
+		// sc = Source Color, dc = Dest Color, sa = Source Alpha
 		RD_BLENDMODE_REPLACE,							// Replaces dc with sc				[sc]
 		RD_BLENDMODE_ADD,								// Additive blending				[sc + dc]
 		RD_BLENDMODE_MODULATE,							// Modulate blending				[sc * dc]
 		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending			[sc*sa + dc)]
 		RD_BLENDMODE_ALPHABLEND,						// Alpha blending					[sc*sa + dc*(1-sa)]
-		RD_BLENDMODE_ALPHABLEND_PREMULT,				// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
-	};													// ...where sc = Source Color, dc = Dest Color, sa = Source Alpha
-
-	// Data types
-	enum ERenderDeviceDataType
-	{
-		RD_TYPE_INT8						= 0x1400,
-		RD_TYPE_INT16						= 0x1402,
-		RD_TYPE_INT32						= 0x1404,
-		RD_TYPE_UINT8						= 0x1401,
-		RD_TYPE_UINT16						= 0x1403,
-		RD_TYPE_UINT32						= 0x1405,
-		RD_TYPE_FLOAT						= 0x1406,
+		RD_BLENDMODE_PREMULT_ALPHABLEND,				// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
 	};
 
 	// Vertex buffer access mode
@@ -183,11 +192,10 @@ namespace NFramework
 		RD_VBTYPE_DYNAMIC
 	};
 
-	// Misc
+	// Limits
 	enum
 	{
-		RD_INVALID_TEXTURE					= 0,
-		RD_INVALID_VERTEXBUFFER				= 0,
+		RD_MAX_TEXTURES						= 8,
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -227,20 +235,25 @@ namespace NFramework
 		// Sets stencil operator for front faces
 		void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 		// Set shader
-		void SetShader(const CShader *);
+		void SetShader(CShader *);
+		// Set texture
+		void SetTexture(int iSlot, CTexture *);
+		// Clear all texture slots
+		void ClearTextures();
 
 	private:
-		int8 m_ZTest;
-		int8 m_CullMode;
-		int8 m_BlendMode;
-		int8 m_RasterMode;
-		int8 m_bWriteZ;
-		int8 m_bWriteColor;
-		int8 m_bStencil;
-		int32 m_StencilTest;		// Front | Back  | Ref   | Mask		(8-bits each)
-		int32 m_StencilOpBack;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
-		int32 m_StencilOpFront;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
-		int32 m_hShader;
+		CShader*	m_pShader;
+		CTexture*	m_Textures[RD_MAX_TEXTURES];
+		uint32 		m_StencilTest;			// Front | Back  | Ref   | Mask		(8-bits each)
+		uint32 		m_StencilOpBack;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
+		uint32 		m_StencilOpFront;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
+		int8 		m_ZTest;
+		int8 		m_CullMode;
+		int8 		m_BlendMode;
+		int8 		m_RasterMode;
+		int8 		m_bWriteZ : 1;
+		int8 		m_bWriteColor : 1;
+		int8 		m_bStencil : 1;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -258,7 +271,13 @@ namespace NFramework
 		// Wait for device operations to be completed (for debugging purposes only)
 		void WaitDevice();
 
+		// Clear buffers
+		void ClearBuffers(int ClearFlags);
+
+		// Render a vertex buffer where MVP = Model View Projection matrix
 		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib *, const mat4 &MVP);
+		// Render a vertex buffer where MV = Model View and P = Projection matrix
+		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib *, const mat4 &MV, const mat4 &P);
 
 		// Set active render target
 		void SetRenderTarget(const CRenderTarget &);
@@ -269,11 +288,11 @@ namespace NFramework
 		static CRenderDevice* GetPrimary();
 
 	private:
-		void ReflectAttrib(CRenderAttrib *);
-		void ReflectZTest(int8);
-		void ReflectCullMode(int8);
-		void ReflectBlendMode(int8);
-		void ReflectRasterMode(int8);
+		void ReplicateAttrib(CRenderAttrib *, bool bForce = false);
+		void ReplicateZTest(int8);
+		void ReplicateCullMode(int8);
+		void ReplicateBlendMode(int8);
+		void ReplicateRasterMode(int8);
 
 		void CheckErrors(const char *pFile, int Line);
 
@@ -282,44 +301,6 @@ namespace NFramework
 		int8 m_Vendor;
 
 		static CRenderDevice ms_PrimaryDeivce;
-	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVertexBuffer
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVertexBuffer
-	{
-	public:
-	private:
-	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVertexBufferAllocator
-	// Description: Utility class
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVertexBufferAllocator
-	{
-		enum
-		{
-			ALIGN = 4
-		};
-
-	public:
-		template <typename T> int Alloc(int n)
-		{
-			int Size = sizeof(T)*n + (ALIGN-1);
-			int Offset = m_nBytes;
-
-			m_nBytes += Size;
-
-			return (Offset + (ALIGN-1)) & ~(ALIGN-1);
-		}
-	
-		TSharedPtr<CVertexBuffer> CommitAlloc();
-
-	private:
-		int32 m_nBytes;
 	};
 
 	//////////////////////////////////////////////////////////////////////////

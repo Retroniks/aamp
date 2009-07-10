@@ -162,7 +162,7 @@ ivec4 CListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem_String::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (IsSelected())
 	{

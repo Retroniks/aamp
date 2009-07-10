@@ -360,7 +360,7 @@ bool CSkin::Load(CInputStream &Stream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CBitmapFont& CSkin::GetFont(EFont Font) const
+const CFont& CSkin::GetFont(EFont Font) const
 {
 	return m_Fonts[(int)Font];
 }

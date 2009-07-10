@@ -175,7 +175,7 @@ void CButton::Draw()
 	m_pLook->Draw(m_pRenderAdapter, m_pSkin, this, m_bDown);
 
 	// Draw text
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	ivec2 TextPosition(m_Size.x / 2 - Font.GetTextWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 

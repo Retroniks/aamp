@@ -23,6 +23,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTexture : public CResource
 	{
+		friend class CRenderDevice;
+
 		typedef NGraphicsKit::EColorFormat EColorFormat;
 		typedef NGraphicsKit::ETextureFilter ETextureFilter;
 

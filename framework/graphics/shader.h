@@ -18,8 +18,9 @@ namespace NFramework
 	// Class:		CShader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CShader //: CCopyProtect
+	class CShader
 	{
+		friend class CRenderDevice;
 		friend class CShaderFactory;
 
 	public:
@@ -29,7 +30,9 @@ namespace NFramework
 		int32 GetHandle() const { return m_hProgram; }
 
 	private:
+		CShader(const CShader &) { }
 		void operator = (const CShader &) { }
+
 		int32 m_hProgram;
 		int32 m_hVertexShader;
 		int32 m_hFragmentShader;

@@ -13,7 +13,7 @@
 
 namespace NFramework
 { 
-	class CBitmapFont;
+	class CFont;
 
 	namespace NGui
 	{
@@ -39,12 +39,12 @@ namespace NFramework
 			virtual void SetAlphaBlend(bool bAlphaBlend) pure;
 			virtual void SetTranslation(const ivec2 &Translation) pure;
 
-			virtual void DrawText(const CBitmapFont &, const ivec2 &Position, const char *pText) pure;
+			virtual void DrawText(const CFont &, const ivec2 &Position, const char *pText) pure;
 			virtual void DrawRect(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1) pure;
 			virtual void DrawLine(int x0, int y0, int x1, int y1, const ivec4 &Color) pure;
 
 			// Helper functions
-			void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPtr()); }
+			void DrawText(const CFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, Text.GetPtr()); }
 		};
 	}
 }

@@ -324,7 +324,7 @@ void CFrame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CFrame::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	// Update tab size
 	for (int i = 0; i < m_Buttons.GetSize(); i++)

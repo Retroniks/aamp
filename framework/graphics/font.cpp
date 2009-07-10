@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: bitmapfont.cpp
+// File: font.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,25 +11,25 @@
 #include <framework/base/resourcefactory.h>
 #include <framework/graphics/renderdevice.h>
 #include <framework/graphics/texture.h>
-#include "bitmapfont.h"
+#include "font.h"
 
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBitmapFont
+// Function:	CFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CBitmapFont::CBitmapFont()
+CFont::CFont()
 {
 	m_CharWidth = m_CharHeight = 0;
 	m_Ready = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CBitmapFont
+// Function:	~CFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CBitmapFont::~CBitmapFont()
+CFont::~CFont()
 {
 	Clear();
 }
@@ -38,7 +38,7 @@ CBitmapFont::~CBitmapFont()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CBitmapFont::Load(const CString &Filename)
+bool CFont::Load(const CString &Filename)
 {
 	Clear();
 
@@ -80,7 +80,7 @@ bool CBitmapFont::Load(const CString &Filename)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CBitmapFont::Clear()
+void CFont::Clear()
 {
 	m_Texture.Reset();
 	m_Ready = false;
@@ -90,7 +90,7 @@ void CBitmapFont::Clear()
 // Function:	GetTextWidth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CBitmapFont::GetTextWidth(const char *pString) const
+int CFont::GetTextWidth(const char *pString) const
 {
 	return m_Spacing * StringLength(pString) + (m_CharWidth - m_Spacing);
 }
@@ -99,7 +99,7 @@ int CBitmapFont::GetTextWidth(const char *pString) const
 // Function:	GetTextWidth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CBitmapFont::GetTextWidth(const CString &String) const
+int CFont::GetTextWidth(const CString &String) const
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }
@@ -108,7 +108,7 @@ int CBitmapFont::GetTextWidth(const CString &String) const
 // Function:	Bind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CBitmapFont::Bind() const
+void CFont::Bind() const
 {
 	m_Texture->Bind(0);
 }
@@ -117,7 +117,7 @@ void CBitmapFont::Bind() const
 // Function:	GetCharUv
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBitmapFont::GetCharUv(uint8 c, int &u, int &v) const
+void NFramework::CFont::GetCharUv(uint8 c, int &u, int &v) const
 {
 	u = m_CharWidth * (c % m_CharCountX);
 	v = m_CharHeight * (c / m_CharCountY);

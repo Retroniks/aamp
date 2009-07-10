@@ -9,8 +9,8 @@
 
 #include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
+#include <framework/graphics/font.h>
 #include <framework/graphics/texture.h>
-#include <framework/graphics/bitmapfont.h>
 
 namespace NFramework
 {
@@ -80,7 +80,7 @@ namespace NFramework
 			void						Draw16x16Icon(CRenderAdapter *, const ivec2 &Position, int Index) const;
 			void						Draw32x32Icon(CRenderAdapter *, const ivec2 &Position, int Index) const;
 
-			const CBitmapFont&			GetFont(EFont Font)							const;
+			const CFont&				GetFont(EFont Font)							const;
 			const CTextureSP&			GetBlackTexture()							const;
 			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
@@ -92,7 +92,7 @@ namespace NFramework
 
 			ivec4						m_ColorPalette[MAX_COLORS];
 
-			CBitmapFont					m_Fonts[MAX_FONTS];
+			CFont						m_Fonts[MAX_FONTS];
 			CTextureSP					m_Icons16;
 			CTextureSP					m_Icons32;
 			CTextureSP					m_Texture;

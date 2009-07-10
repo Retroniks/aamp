@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: bitmapfont.h
+// File: font.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BITMAPFONT
-#define FRAMEWORK_BITMAPFONT
+#ifndef FRAMEWORK_FONT
+#define FRAMEWORK_FONT
 
 #include <framework/base/base.h>
 #include <framework/base/string.h>
@@ -14,20 +14,21 @@
 namespace NFramework
 {
 
-	//
-	// Bitmap Font
-	//
-	class CBitmapFont
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFont
+	// Description: Basic bitmap font
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CFont
 	{
 	public:
-		CBitmapFont();
-		~CBitmapFont();
+		CFont();
+		~CFont();
 
 		void				Clear();
 		bool				Load(const CString &Filename);
 
 		void				Bind()									const;
-		int					GetTextWidth(const char *)			const;
+		int					GetTextWidth(const char *)				const;
 		int					GetTextWidth(const CString &)			const;
 		int					GetCharWidth()							const	{ return m_CharWidth; }
 		int					GetCharHeight()							const	{ return m_CharHeight; }

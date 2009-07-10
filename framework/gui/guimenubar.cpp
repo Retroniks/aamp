@@ -68,7 +68,7 @@ void CMenuBar::SetProperties(const CPropertyContainer &p)
 void CMenuBar::Draw()
 {
 	const bool bHot = IsHot();
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
 

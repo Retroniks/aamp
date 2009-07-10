@@ -84,9 +84,9 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #endif
 
 #if defined D_COMPILER_GCC
-	#define F_ALIGN(Align)					__declspec(align(Align))
+	#define F_ALIGN(Align)						__declspec(align(Align))
 #elif defined D_COMPILER_CL
-	#define F_ALIGN(Align)					__declspec(align(Align))
+	#define F_ALIGN(Align)						__declspec(align(Align))
 #else
 	#error "Unsupported compiler"
 #endif

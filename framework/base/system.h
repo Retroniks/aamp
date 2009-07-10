@@ -12,8 +12,6 @@
 
 namespace NFramework
 {
-	typedef void (*ThreadFunc)(void *);
-
 	enum
 	{
 		SYS_MUTEX_INVALID	= 0,
@@ -29,6 +27,8 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Thread abstraction
+	typedef void (*ThreadFunc)(void *);
+
 	int		Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
 	void	Thread_Destroy(int hThread);
 	void	Thread_Wait(int hThread);
@@ -41,6 +41,13 @@ namespace NFramework
 	void	Mutex_Destroy(int hMutex);
 	void	Mutex_Lock(int hMutex);
 	void	Mutex_Unlock(int hMutex);
+
+	// ----------------------------------------------------------------
+	// Atomics
+	typedef int Atomic;
+
+	void Atomic_Increment(Atomic &);
+	void Atomic_Decrement(Atomic &);
 
 	// ----------------------------------------------------------------
 	// CPU abstraction
