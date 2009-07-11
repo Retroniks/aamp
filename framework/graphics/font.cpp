@@ -60,8 +60,8 @@ bool CFont::Load(const CString &Filename)
 	CBufferedFileReader TextureStream(TextureFilename);
 
 	m_Texture = CResourceFactory::Create<CTexture>(TextureStream);
-	m_Texture->SetWrap(CTexture::WRAP_REPEAT);
-	m_Texture->SetFilter(NGraphicsKit::FILTER_NEAREST, NGraphicsKit::FILTER_NEAREST);
+	m_Texture->SetClamp(RD_TEXCLAMP_NOCLAMP);
+	m_Texture->SetFilter(RD_TEXFILTER_NEAREST);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
 //		return false;

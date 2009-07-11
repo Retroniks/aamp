@@ -26,7 +26,7 @@ CTexture::CTexture()
 	m_Width = m_Height = 0;
 	m_hTexture = 0;
 
-	SetTarget(TARGET_TEXTURE_2D);
+	SetTarget(RD_TEXTURE_2D);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,27 +42,26 @@ CTexture::~CTexture()
 // Function:	SetTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::SetTarget(uint Target)
+void CTexture::SetTarget(ERenderDeviceTexture Target)
 {
-	m_Target = Target;
+	m_Target = CRenderDevice::ConvertTexture(Target);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ChooseInternalFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-EColorFormat CTexture::ChooseInternalFormat(const CImage &Image)
+ERenderDeviceFmtColor CTexture::ChooseInternalFormat(const CImage &Image)
 {
 	switch (Image.GetBitsPerPixel())
 	{
-		case 8: return FORMAT_LUMINANCE8;
-		case 16: return FORMAT_RGB8;
-		case 24: return FORMAT_RGB8;
-		case 32: return FORMAT_RGBA8;
+		case 8: return RD_FMT_LUMINANCE8;
+		case 24: return RD_FMT_RGB8;
+		case 32: return RD_FMT_RGBA8;
 	}
 
 	F_BREAKPOINT();
-	return FORMAT_UNDEFINED;
+	return EFmtColor(0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,19 +72,17 @@ uint CTexture::ChooseFormat(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case FORMAT_LUMINANCE8:
-		case FORMAT_LUMINANCE16F:
-		case FORMAT_LUMINANCE32F:
+		case RD_FMT_LUMINANCE8:
+		case RD_FMT_LUMINANCE16F:
+		case RD_FMT_LUMINANCE32F:
 			return GL_LUMINANCE;
 
-		case FORMAT_RGB8:
-		case FORMAT_RGB16F:
-		case FORMAT_RGB32F:
+		case RD_FMT_RGB8:
 			return GL_RGB;
 
-		case FORMAT_RGBA8:
-		case FORMAT_RGBA16F:
-		case FORMAT_RGBA32F:
+		case RD_FMT_RGBA8:
+		case RD_FMT_RGBA16F:
+		case RD_FMT_RGBA32F:
 			return GL_RGBA;
 	}
 
@@ -101,38 +98,12 @@ uint CTexture::ChooseType(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case FORMAT_LUMINANCE16F:
-		case FORMAT_LUMINANCE32F:
+		case RD_FMT_LUMINANCE16F:
+		case RD_FMT_LUMINANCE32F:
 			return GL_FLOAT;
 
 		default:
 			return GL_UNSIGNED_BYTE;
-	}
-
-	F_BREAKPOINT();
-	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetBytesPerPixelFromFormat
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CTexture::GetBytesPerPixelFromFormat(int Format)
-{
-	switch (Format)
-	{
-		case FORMAT_LUMINANCE8:
-			return 1;
-
-		case FORMAT_LUMINANCE16F:
-		case FORMAT_LUMINANCE32F:
-			return 4;
-
-		case FORMAT_RGB8:
-			return 3;
-
-		case FORMAT_RGBA8:
-			return 4;
 	}
 
 	F_BREAKPOINT();
@@ -149,17 +120,17 @@ void CTexture::Create()
 	glGenTextures(1, &m_hTexture);
 	Bind(0);
 
-	SetWrap(WRAP_REPEAT);
-	SetFilter(FILTER_NEAREST, FILTER_NEAREST);
+	SetClamp(RD_TEXCLAMP_NOCLAMP);
+	SetFilter(RD_TEXFILTER_NEAREST);
 
-	CheckError();
+	RD_CHECKERRORS();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: Creates an empty 2D texture
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture::Create(int Width, int Height, EColorFormat Format)
+bool CTexture::Create(int Width, int Height, EFmtColor Format)
 {
 	Create();
 
@@ -197,9 +168,9 @@ bool CTexture::Create(CInputStream &rStream, bool GenMipmaps)
 		}
 
 		if (GenMipmaps)
-			SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
+			SetFilter(RD_TEXFILTER_TRILINEAR);
 		else
-			SetFilter(FILTER_LINEAR, FILTER_LINEAR);
+			SetFilter(RD_TEXFILTER_BILINEAR);
 	}
 	else
 		return false;
@@ -228,9 +199,9 @@ bool CTexture::Create(const CImage &Image, bool GenMipmaps)
 	}
 
 	if (GenMipmaps)
-		SetFilter(FILTER_LINEAR_MIPMAP, FILTER_LINEAR);
+		SetFilter(RD_TEXFILTER_TRILINEAR);
 	else
-		SetFilter(FILTER_LINEAR, FILTER_LINEAR);
+		SetFilter(RD_TEXFILTER_BILINEAR);
 
 	return true;
 }
@@ -273,85 +244,56 @@ void CTexture::Bind(int iUnit) const
 // Function:	SetFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::SetFilter(ETextureFilter Minification, ETextureFilter Magnification)
+void CTexture::SetFilter(ETexFilter Filter)
 {
 	Bind(0);
 
-	switch (Minification)
+	switch (Filter)
 	{
-		case FILTER_NEAREST:
+		case RD_TEXFILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-			break;
-
-		case FILTER_NEAREST_MIPMAP:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
-			break;
-
-		case FILTER_LINEAR:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-			break;
-
-		case FILTER_LINEAR_MIPMAP:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-			break;
-
-		default:
-			F_BREAKPOINT();
-	}
-
-	switch (Magnification)
-	{
-		case FILTER_NEAREST:
 			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
-
-		case FILTER_LINEAR:
+		case RD_TEXFILTER_BILINEAR:
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
-
+		case RD_TEXFILTER_TRILINEAR:
+			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			break;
 		default:
 			F_BREAKPOINT();
 	}
 
-	CheckError();
+	RD_CHECKERRORS();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetWrap
+// Function:	SetClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::SetWrap(int Wrap)
+void CTexture::SetClamp(ETexClamp Clamp)
 {
-	if (m_Target == CTexture::TARGET_TEXTURE_RECT)
-		return;
-
 	Bind(0);
 
-	switch (Wrap)
+	switch (Clamp)
 	{
-		case WRAP_REPEAT:
+		case RD_TEXCLAMP_NOCLAMP:
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_REPEAT);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_REPEAT);
 			break;
-
-		case WRAP_CLAMP:
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP);
-			break;
-
-		case WRAP_CLAMP_TO_EDGE:
+		case RD_TEXCLAMP_CLAMPEDGE:
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
-
 		default:
 			F_BREAKPOINT();
 	}
 
-	CheckError();
+	RD_CHECKERRORS();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -367,19 +309,20 @@ bool CTexture::SendImage2D(uint Target, const CImage &Image, bool GenMipmaps)
 // Function:	SendImage2D
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat InternalFormat, bool GenMipmaps)
+bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height, EFmtColor InternalFormat, bool GenMipmaps)
 {
 	Bind(0);
 
 	uint Format = ChooseFormat(InternalFormat);
 	uint Type = ChooseType(InternalFormat);
+	uint glInternalFormat = CRenderDevice::ConvertFmtColor(InternalFormat);
 
 	if (GenMipmaps)
-		gluBuild2DMipmaps(Target, InternalFormat, Width, Height, Format, Type, pData);
+		gluBuild2DMipmaps(m_Target, glInternalFormat, Width, Height, Format, Type, pData);
 	else
-		glTexImage2D(Target, 0, InternalFormat, Width, Height, 0, Format, Type, pData);
+		glTexImage2D(m_Target, 0, glInternalFormat, Width, Height, 0, Format, Type, pData);
 
-	CheckError();
+	RD_CHECKERRORS();
 
 	return true;
 }
@@ -388,7 +331,7 @@ bool CTexture::SendImage2D(uint Target, const void *pData, int Width, int Height
 // Function:	SendImage3D
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat InternalFormat)
+bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EFmtColor InternalFormat)
 {
 	Bind(0);
 
@@ -397,7 +340,7 @@ bool CTexture::SendImage3D(uint Target, const void *pData, int Width, int Height
 
 	glTexImage3DEXT(Target, 0, InternalFormat, Width, Height, Depth, 0, Format, Type, pData);
 
-	CheckError();
+	RD_CHECKERRORS();
 
 	return true;
 }
@@ -417,7 +360,7 @@ TSharedPtr<CTexture> CTexture::GetDummyResource()
 
 		Texture = TSharedPtr<CTexture>(new CTexture);
 		Texture->Create();
-		Texture->SendImage2D(CTexture::TARGET_TEXTURE_2D, Data, 2, 2, NGraphicsKit::FORMAT_RGBA8);
+		Texture->SendImage2D(RD_TEXTURE_2D, Data, 2, 2, RD_FMT_RGBA8);
 	}
 
 	return Texture;

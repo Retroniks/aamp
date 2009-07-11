@@ -287,12 +287,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		const char *pSource = VertexShaderData.GetPtr();
 		const int Length = VertexShaderData.GetLength();
 
-		hVertexShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-		glShaderSourceARB(hVertexShader, 1, &pSource, &Length);
+		hVertexShader = glCreateShader(GL_VERTEX_SHADER);
+		glShaderSource(hVertexShader, 1, &pSource, &Length);
 
 		if (!CompileShader(hVertexShader))
 		{
-			glDeleteObjectARB(hVertexShader);
+			glDeleteShader(hVertexShader);
 			return false;
 		}
 
@@ -308,12 +308,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		const char *pSource = FragmentShaderData.GetPtr();
 		const int Length = FragmentShaderData.GetLength();
 
-		hFragmentShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-		glShaderSourceARB(hFragmentShader, 1, &pSource, &Length);
+		hFragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+		glShaderSource(hFragmentShader, 1, &pSource, &Length);
 
 		if (!CompileShader(hFragmentShader))
 		{
-			glDeleteObjectARB(hFragmentShader);
+			glDeleteShader(hFragmentShader);
 			return false;
 		}
 
@@ -326,35 +326,35 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	{
 		int Status;
 		int LogLength;
-		int hProgram = glCreateProgramObjectARB();
+		int hProgram = glCreateProgram();
 
 		// Attach shaders
 		if (hVertexShader != 0)
-			glAttachObjectARB(hProgram, hVertexShader);
+			glAttachShader(hProgram, hVertexShader);
 		if (hFragmentShader != 0)
-			glAttachObjectARB(hProgram, hFragmentShader);
+			glAttachShader(hProgram, hFragmentShader);
 		for (int i = 0; i < VertexShaderDeps.GetSize(); i++)
-			glAttachObjectARB(hProgram, VertexShaderDeps[i]);
+			glAttachShader(hProgram, VertexShaderDeps[i]);
 		for (int i = 0; i < FragmentShaderDeps.GetSize(); i++)
-			glAttachObjectARB(hProgram, FragmentShaderDeps[i]);
+			glAttachShader(hProgram, FragmentShaderDeps[i]);
 
 		// Delete unused objects
-		glDeleteObjectARB(hVertexShader);
-		glDeleteObjectARB(hFragmentShader);
+		glDeleteShader(hVertexShader);
+		glDeleteShader(hFragmentShader);
 
 		// Link
-		glLinkProgramARB(hProgram);
+		glLinkProgram(hProgram);
 
 		// Query link status
-		glGetObjectParameterivARB(hProgram, GL_OBJECT_LINK_STATUS_ARB, &Status);
-		glGetObjectParameterivARB(hProgram, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
+		glGetProgramiv(hProgram, GL_LINK_STATUS, &Status);
+		glGetProgramiv(hProgram, GL_INFO_LOG_LENGTH, &LogLength);
 
 		if (!Status && LogLength > 0)
 		{
 			char *pLog = new char [LogLength + 1];
 
-			glGetInfoLogARB(hProgram, LogLength, 0x0, pLog);
-			glDeleteObjectARB(hProgram);
+			glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
+			glDeleteProgram(hProgram);
 
 			F_TRACE("Shader link error: %s\n", pLog);
 
@@ -369,7 +369,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
 
-	NGraphicsKit::CheckError();
+	RD_CHECKERRORS();
 
 	return true;
 }
@@ -392,23 +392,23 @@ bool CShaderFactory::CompileShader(int hShader)
 	int Status;
 	int LogLength;
 
-	glCompileShaderARB(hShader);
-	glGetObjectParameterivARB(hShader, GL_OBJECT_COMPILE_STATUS_ARB, &Status);
-	glGetObjectParameterivARB(hShader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
+	glCompileShader(hShader);
+	glGetShaderiv(hShader, GL_COMPILE_STATUS, &Status);
+	glGetShaderiv(hShader, GL_INFO_LOG_LENGTH, &LogLength);
 
-	NGraphicsKit::CheckError();
+	RD_CHECKERRORS();
 
 	if (!Status && LogLength > 0)
 	{
 		char *pLog = new char [LogLength + 1];
 
-		glGetInfoLogARB(hShader, LogLength, 0x0, pLog);
+		glGetShaderInfoLog(hShader, LogLength, 0x0, pLog);
 
 		F_TRACE("Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
 	}
 
-	NGraphicsKit::CheckError();
+	RD_CHECKERRORS();
 
 	return Status != 0;
 }

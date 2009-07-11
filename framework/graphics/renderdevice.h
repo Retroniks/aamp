@@ -19,6 +19,7 @@ namespace NFramework
 	class CImage;
 	class CShader;
 	class CTexture;
+	class CIndexBuffer;
 	class CVertexBuffer;
 	class CRenderTarget;
 
@@ -65,6 +66,7 @@ namespace NFramework
 	enum ERenderDeviceFmtColor
 	{
 		RD_FMT_LUMINANCE8,								// Integer format
+		RD_FMT_RGB8,									// Integer format
 		RD_FMT_RGBA8,									// Integer format
 		RD_FMT_RGB10_A2,								// Integer format
 		RD_FMT_LUMINANCE16F,							// Float format
@@ -144,10 +146,10 @@ namespace NFramework
 	enum ERenderDeviceStencilTest
 	{
 		RD_STENCILTEST_LESS,
-		RD_STENCILTEST_EQUAL,
 		RD_STENCILTEST_LESS_EQUAL,
-		RD_STENCILTEST_GREATER,
+		RD_STENCILTEST_EQUAL,
 		RD_STENCILTEST_NOT_EQUAL,
+		RD_STENCILTEST_GREATER,
 		RD_STENCILTEST_GREATER_EQUAL,
 		RD_STENCILTEST_ALWAYS,
 	};
@@ -158,23 +160,34 @@ namespace NFramework
 		RD_STENCILOP_ZERO,
 		RD_STENCILOP_KEEP,
 		RD_STENCILOP_REPLACE,
-		RD_STENCILOP_INCREASE,
-		RD_STENCILOP_DECREASE,
-		RD_STENCILOP_INCREASE_WRAP,
-		RD_STENCILOP_DECREASE_WRAP,
+		RD_STENCILOP_INCR,
+		RD_STENCILOP_DECR,
+		RD_STENCILOP_INCR_WRAP,
+		RD_STENCILOP_DECR_WRAP,
 		RD_STENCILOP_INVERT,
 	};
 
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
-		// sc = Source Color, dc = Dest Color, sa = Source Alpha
 		RD_BLENDMODE_REPLACE,							// Replaces dc with sc				[sc]
 		RD_BLENDMODE_ADD,								// Additive blending				[sc + dc]
 		RD_BLENDMODE_MODULATE,							// Modulate blending				[sc * dc]
 		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending			[sc*sa + dc)]
 		RD_BLENDMODE_ALPHABLEND,						// Alpha blending					[sc*sa + dc*(1-sa)]
 		RD_BLENDMODE_PREMULT_ALPHABLEND,				// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
+	};
+
+	// Data types
+	enum ERenderDeviceDataType
+	{
+		RD_DATATYPE_INT8,
+		RD_DATATYPE_INT16,
+		RD_DATATYPE_INT32,
+		RD_DATATYPE_UINT8,
+		RD_DATATYPE_UINT16,
+		RD_DATATYPE_UINT32,
+		RD_DATATYPE_FLOAT32,
 	};
 
 	// Vertex buffer access mode
@@ -196,6 +209,7 @@ namespace NFramework
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,
+		RD_MAX_SHADERATTRIBS				= 8,
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -213,7 +227,7 @@ namespace NFramework
 		// Sets depth-test mode
 		void SetZTest(ERenderDeviceZTest ZTest)						{ m_ZTest = ZTest; }
 		// Sets face culling mode
-		void SetCullFace(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
+		void SetCullMode(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
 		// Sets blend mode
 		void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 		// Sets raster mode
@@ -236,24 +250,29 @@ namespace NFramework
 		void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 		// Set shader
 		void SetShader(CShader *);
+		// Set shader attrib
+		void SetShaderAttrib(int iAttrib, int ByteOffset, int Stride, int nComp, ERenderDeviceDataType);
 		// Set texture
 		void SetTexture(int iSlot, CTexture *);
 		// Clear all texture slots
 		void ClearTextures();
+		// Clear all shader attribs
+		void ClearShaderAttribs();
 
 	private:
 		CShader*	m_pShader;
-		CTexture*	m_Textures[RD_MAX_TEXTURES];
-		uint32 		m_StencilTest;			// Front | Back  | Ref   | Mask		(8-bits each)
-		uint32 		m_StencilOpBack;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
-		uint32 		m_StencilOpFront;		// SFail | ZFail | ZPass | UNUSED	(8-bits each)
-		int8 		m_ZTest;
-		int8 		m_CullMode;
-		int8 		m_BlendMode;
-		int8 		m_RasterMode;
-		int8 		m_bWriteZ : 1;
-		int8 		m_bWriteColor : 1;
-		int8 		m_bStencil : 1;
+		CTexture*	m_Textures[RD_MAX_TEXTURES];			// Should be indices instead to save space
+		uint64		m_ShaderAttribs[RD_MAX_SHADERATTRIBS];
+		uint32 		m_StencilTest			: 24;			// Front | (Back<<4) | (Ref<<8) | (Mask<<12)
+		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+		uint16 		m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+		uint8 		m_BlendMode				: 4;
+		uint8 		m_ZTest					: 3;
+		uint8 		m_CullMode				: 2;
+		uint8 		m_RasterMode			: 2;
+		uint8 		m_bWriteZ				: 1;
+		uint8 		m_bWriteColor			: 1;
+		uint8 		m_bStencil				: 1;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -270,14 +289,18 @@ namespace NFramework
 		bool Initialize(int Caps, int Flags, int Width, int Height, const char *pName);
 		// Wait for device operations to be completed (for debugging purposes only)
 		void WaitDevice();
+		// Page flip for double buffering
+		void PageFlip();
 
+		// Set clear color
+		void SetClearColor(const vec4 &ClearColor);
 		// Clear buffers
 		void ClearBuffers(int ClearFlags);
 
-		// Render a vertex buffer where MVP = Model View Projection matrix
-		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib *, const mat4 &MVP);
-		// Render a vertex buffer where MV = Model View and P = Projection matrix
-		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib *, const mat4 &MV, const mat4 &P);
+		// Renders a vertex buffer
+		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib &);
+		// Renders a vertex buffer
+		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, CRenderAttrib &, int iStart, int nCount);
 
 		// Set active render target
 		void SetRenderTarget(const CRenderTarget &);
@@ -287,21 +310,44 @@ namespace NFramework
 		// Returns the primary render device
 		static CRenderDevice* GetPrimary();
 
-	private:
-		void ReplicateAttrib(CRenderAttrib *, bool bForce = false);
-		void ReplicateZTest(int8);
-		void ReplicateCullMode(int8);
-		void ReplicateBlendMode(int8);
-		void ReplicateRasterMode(int8);
+		// Internal functions only
+		static int ConvertVBType(ERenderDeviceBufferType);
+		static int ConvertDataType(ERenderDeviceDataType);
+		static int ConvertClearFlags(int);
+		static int ConvertStencilOp(ERenderDeviceStencilOp);
+		static int ConvertStencilTest(ERenderDeviceStencilTest);
+		static int ConvertAccessMode(ERenderDeviceAccessMode);
+		static int ConvertFmtColor(ERenderDeviceFmtColor);
+		static int ConvertFmtDepth(ERenderDeviceFmtDepth);
+		static int ConvertTexClamp(ERenderDeviceTexClamp);
+		static int ConvertTexFilter(ERenderDeviceTexFilter);
+		static int ConvertTexture(ERenderDeviceTexture);
 
-		void CheckErrors(const char *pFile, int Line);
+	private:
+		void ReplicateAttrib(CRenderAttrib &, bool bForce = false);
+		void ReplicateZTest(int);
+		void ReplicateCullMode(int);
+		void ReplicateBlendMode(int);
+		void ReplicateRasterMode(int);
 
 	private:
 		CRenderAttrib m_Attrib;
+		
 		int8 m_Vendor;
+		int16 m_Width;
+		int16 m_Height;
 
 		static CRenderDevice ms_PrimaryDeivce;
 	};
+
+	// ----------------------------------------------------------------
+	// Debugging
+#ifdef CONF_RELEASE
+	#define RD_CHECKERRORS()
+#else
+	void RD_CheckErrors(const char *pFile, int Line);
+	#define RD_CHECKERRORS() RD_CheckErrors(__FILE__, __LINE__)
+#endif
 
 	//////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////
@@ -337,45 +383,6 @@ namespace NFramework
 			CULLFACE_NONE,
 			CULLFACE_BACK,
 			CULLFACE_FRONT
-		};
-
-		// Color formats
-		enum EColorFormat
-		{
-			FORMAT_UNDEFINED					= 0,
-
-			// Color Integer Formats
-			FORMAT_LUMINANCE8					= 0x8040,						// GL_LUMINANCE8
-			FORMAT_RGB8							= 0x8051,						// GL_RGB8
-			FORMAT_RGBA8						= 0x8058,						// GL_RGBA8
-			FORMAT_RGB10_A2						= 0x8059,						// GL_RGB10_A2
-
-			// Color Float Formats
-			FORMAT_LUMINANCE16F					= 0x881E,						// GL_LUMINANCE16F_ARB
-			FORMAT_LUMINANCE32F					= 0x8818,						// GL_LUMINANCE32F_ARB
-			FORMAT_RGB16F						= 0x881B,						// GL_RGB16F_ARB
-			FORMAT_RGB32F						= 0x8815,						// GL_RGB32F_ARB
-			FORMAT_RGBA16F						= 0x881A,						// GL_RGBA16F_ARB
-			FORMAT_RGBA32F						= 0x8814						// GL_RGBA32F_ARB
-		};
-
-		// Depth formats
-		enum EDepthFormat
-		{
-			FORMAT_DEPTH_UNDEFINED				= 0,
-			FORMAT_DEPTH16						= 0x81A5,						// GL_DEPTH_COMPONENT16
-			FORMAT_DEPTH24						= 0x81A6,						// GL_DEPTH_COMPONENT24
-			FORMAT_DEPTH32						= 0x81A7,						// GL_DEPTH_COMPONENT32
-			FORMAT_DEPTH24_STENCIL8				= 0x88F0						// GL_DEPTH24_STENCIL8_EXT
-		};
-
-		// Texture filters
-		enum ETextureFilter
-		{
-			FILTER_NEAREST						= 0x2600,
-			FILTER_NEAREST_MIPMAP				= 0x2700,
-			FILTER_LINEAR						= 0x2601,
-			FILTER_LINEAR_MIPMAP				= 0x2703
 		};
 
 		// Primitives

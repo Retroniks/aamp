@@ -10,16 +10,11 @@
 #include <framework/math/mat4.h>
 #include "renderdevice.h"
 #include "rendertarget.h"
+#include "vertexbuffer.h"
 #include "shader.h"
 #include "image.h"
 
 using namespace NFramework;
-
-#ifdef CONF_RELEASE
-	#define RD_CHECKERRORS()
-#else
-	#define RD_CHECKERRORS() CheckErrors(__FILE__, __LINE__)
-#endif
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		CRenderAttrib
@@ -37,6 +32,7 @@ NFramework::CRenderAttrib::CRenderAttrib()
 	m_pShader = 0x0;
 
 	MemFill(m_Textures, 0, sizeof(m_Textures));
+	MemFill(m_ShaderAttribs, 0, sizeof(m_ShaderAttribs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,7 +49,7 @@ NFramework::CRenderAttrib::~CRenderAttrib()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
-	m_StencilTest = (Test) | (Test << 8) | (Ref << 16) | (Mask << 24);
+	m_StencilTest = (Test) | (Test << 4) | (Ref << 8) | (Mask << 16);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,7 +58,7 @@ void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, in
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask)
 {
-	m_StencilTest = (FrontTest) | (BackTest << 8) | (Ref << 16) | (Mask << 24);
+	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,7 +67,7 @@ void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTes
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
-	m_StencilOpFront = m_StencilOpBack = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+	m_StencilOpFront = m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,7 +76,7 @@ void NFramework::CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail,
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
-	m_StencilOpBack = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,7 +85,7 @@ void NFramework::CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilF
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
-	m_StencilOpFront = (StencilFail) | (ZFail << 8) | (ZPass << 16);
+	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,6 +95,22 @@ void NFramework::CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp Stencil
 void NFramework::CRenderAttrib::SetShader(CShader *pShader)
 {
 	m_pShader = pShader;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetShaderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetShaderAttrib(int iAttrib, int ByteOffset, int Stride, int nComp, ERenderDeviceDataType Type)
+{
+	F_ASSERT(iAttrib >= 0 && iAttrib < RD_MAX_SHADERATTRIBS);
+	uint64 rAttrib = m_ShaderAttribs[iAttrib];
+	rAttrib |= uint64(ByteOffset);
+	rAttrib |= uint64(Stride) << 32;
+	rAttrib |= uint64(nComp) << 40;
+	rAttrib |= uint64(Type) << 48;
+
+	m_ShaderAttribs[iAttrib] = rAttrib;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -119,6 +131,16 @@ void NFramework::CRenderAttrib::ClearTextures()
 {
 	for (int i = RD_MAX_TEXTURES; i--;)
 		m_Textures[i] = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ClearShaderAttribs
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::ClearShaderAttribs()
+{
+	for (int i = RD_MAX_SHADERATTRIBS; i--;)
+		m_ShaderAttribs[i] = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -150,8 +172,11 @@ bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int H
 	if (Caps & RD_CAPS_SHADERMODEL_4_0)
 		return false;
 
-	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 0, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
+	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
+
+	m_Width = Width;
+	m_Height = Height;
 
 	glfwSetWindowTitle(pName);
 //	glfwSetWindowSizeCallback(OnContextResize);
@@ -209,11 +234,9 @@ bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int H
 
 	glColor4ub(255, 255, 255, 255);
 	glLoadIdentity();
-	glEnableClientState(GL_VERTEX_ARRAY);
-
 	glViewport(0, 0, Width, Height);
 
-	ReplicateAttrib(&m_Attrib, true);
+	ReplicateAttrib(m_Attrib, true);
 
 	RD_CHECKERRORS();
 
@@ -231,6 +254,17 @@ void NFramework::CRenderDevice::WaitDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		PageFlip
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::PageFlip()
+{
+	RD_CHECKERRORS();
+
+	glfwSwapBuffers();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -239,149 +273,216 @@ CRenderDevice* NFramework::CRenderDevice::GetPrimary()
 	return &ms_PrimaryDeivce;
 }
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetClearColor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::SetClearColor(const vec4 &ClearColor)
+{
+	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ClearBuffers
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::ClearBuffers(int ClearFlags)
 {
-	int ClearFlagsGL = 0;
+	ClearFlags = ConvertClearFlags(ClearFlags);
 
-	if (ClearFlags & RD_CLEARFLAG_COLOR)
-		ClearFlagsGL |= GL_COLOR_BUFFER_BIT;
-	if (ClearFlags & RD_CLEARFLAG_DEPTH)
-		ClearFlagsGL |= GL_DEPTH_BUFFER_BIT;
-	if (ClearFlags & RD_CLEARFLAG_STENCIL)
-		ClearFlagsGL |= GL_STENCIL_BUFFER_BIT;
-
-	glClear(ClearFlagsGL);
+	glClear(ClearFlags);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAttrib *pAttrib, const mat4 &MVP)
+void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAttrib &rAttrib)
 {
-	ReplicateAttrib(pAttrib);
+	ReplicateAttrib(rAttrib);
+
+	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
+	glDrawArrays(GL_QUADS, 0, 4);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		RenderVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CIndexBuffer *pIB, CRenderAttrib &rAttrib, int iStart, int nCount)
+{
+	ReplicateAttrib(rAttrib);
+
+	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_hIB);
+	glDrawElements(GL_TRIANGLES, nCount, GL_UNSIGNED_SHORT, (void*)(iStart*2));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib *pAttrib, bool bForce)
+void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bForce)
 {
 	// Z-Test
-	if (m_Attrib.m_ZTest != pAttrib->m_ZTest || bForce)
+	if (m_Attrib.m_ZTest != rAttrib.m_ZTest || bForce)
 	{
-		m_Attrib.m_ZTest = pAttrib->m_ZTest;
+		m_Attrib.m_ZTest = rAttrib.m_ZTest;
 		ReplicateZTest(m_Attrib.m_ZTest);
 	}
 	// Cull mode
-	if (m_Attrib.m_CullMode != pAttrib->m_CullMode || bForce)
+	if (m_Attrib.m_CullMode != rAttrib.m_CullMode || bForce)
 	{
-		m_Attrib.m_CullMode = pAttrib->m_CullMode;
+		m_Attrib.m_CullMode = rAttrib.m_CullMode;
 		ReplicateCullMode(m_Attrib.m_CullMode);
 	}
 	// Blend mode
-	if (m_Attrib.m_BlendMode != pAttrib->m_BlendMode || bForce)
+	if (m_Attrib.m_BlendMode != rAttrib.m_BlendMode || bForce)
 	{
-		m_Attrib.m_BlendMode = pAttrib->m_BlendMode;
+		m_Attrib.m_BlendMode = rAttrib.m_BlendMode;
 		ReplicateBlendMode(m_Attrib.m_BlendMode);
 	}
 	// Raster mode
-	if (m_Attrib.m_RasterMode != pAttrib->m_RasterMode || bForce)
+	if (m_Attrib.m_RasterMode != rAttrib.m_RasterMode || bForce)
 	{
-		m_Attrib.m_RasterMode = pAttrib->m_RasterMode;
+		m_Attrib.m_RasterMode = rAttrib.m_RasterMode;
 		ReplicateRasterMode(m_Attrib.m_RasterMode);
 	}
 	// Z-Write
-	if (m_Attrib.m_bWriteZ != pAttrib->m_bWriteZ || bForce)
+	if (m_Attrib.m_bWriteZ != rAttrib.m_bWriteZ || bForce)
 	{
-		m_Attrib.m_bWriteZ = pAttrib->m_bWriteZ;
+		m_Attrib.m_bWriteZ = rAttrib.m_bWriteZ;
 		if (m_Attrib.m_bWriteZ)
 			glDepthMask(1);
 		else
 			glDepthMask(0);
 	}
 	// Color write
-	if (m_Attrib.m_bWriteColor != pAttrib->m_bWriteColor || bForce)
+	if (m_Attrib.m_bWriteColor != rAttrib.m_bWriteColor || bForce)
 	{
-		m_Attrib.m_bWriteColor = pAttrib->m_bWriteColor;
+		m_Attrib.m_bWriteColor = rAttrib.m_bWriteColor;
 		if (m_Attrib.m_bWriteColor)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
 	}
 	// Stencil
-	if (m_Attrib.m_bStencil != pAttrib->m_bStencil || bForce)
+	if (m_Attrib.m_bStencil != rAttrib.m_bStencil || bForce)
 	{
-		m_Attrib.m_bStencil = pAttrib->m_bStencil;
+		m_Attrib.m_bStencil = rAttrib.m_bStencil;
 		if (m_Attrib.m_bStencil)
 			glEnable(GL_STENCIL_TEST);
 		else
 			glDisable(GL_STENCIL_TEST);
 	}
-	if (m_Attrib.m_bStencil || bForce)
+	if (m_Attrib.m_bStencil)
 	{
 		// Stencil test
-		if (m_Attrib.m_StencilTest != pAttrib->m_StencilTest || bForce)
+		if (m_Attrib.m_StencilTest != rAttrib.m_StencilTest)
 		{
-			m_Attrib.m_StencilTest = pAttrib->m_StencilTest;
+			m_Attrib.m_StencilTest = rAttrib.m_StencilTest;
 
-			int FrontTest = (m_Attrib.m_StencilTest) & 0xFF;
-			int BackTest = (m_Attrib.m_StencilTest >> 8) & 0xFF;
-			int Ref = (m_Attrib.m_StencilTest >> 16) & 0xFF;
-			int Mask = (m_Attrib.m_StencilTest >> 24) & 0xFF;
+			int FrontTest = (m_Attrib.m_StencilTest)      & 0x0F;
+			int BackTest = (m_Attrib.m_StencilTest >>  4) & 0x0F;
+			int Ref = (m_Attrib.m_StencilTest      >>  8) & 0xFF;
+			int Mask = (m_Attrib.m_StencilTest     >> 16) & 0xFF;
+
+			FrontTest = ConvertStencilTest(ERenderDeviceStencilTest(FrontTest));
+			BackTest = ConvertStencilTest(ERenderDeviceStencilTest(BackTest));
 
 			glStencilFuncSeparate(FrontTest, BackTest, Ref, Mask);
 		}
 		// Stencil operation for back faces
-		if (m_Attrib.m_StencilOpBack != pAttrib->m_StencilOpBack || bForce)
+		if (m_Attrib.m_StencilOpBack != rAttrib.m_StencilOpBack)
 		{
-			m_Attrib.m_StencilOpBack = pAttrib->m_StencilOpBack;
+			m_Attrib.m_StencilOpBack = rAttrib.m_StencilOpBack;
 
-			int StencilFail	= (m_Attrib.m_StencilOpBack) & 0xFF;
-			int ZFail = (m_Attrib.m_StencilOpBack >>  8) & 0xFF;
-			int ZPass = (m_Attrib.m_StencilOpBack >> 16) & 0xFF;
+			int StencilFail	= (m_Attrib.m_StencilOpBack) & 0xF;
+			int ZFail = (m_Attrib.m_StencilOpBack >> 4)  & 0xF;
+			int ZPass = (m_Attrib.m_StencilOpBack >> 8)  & 0xF;
+
+			StencilFail = ConvertStencilOp(ERenderDeviceStencilOp(StencilFail));
+			ZFail = ConvertStencilOp(ERenderDeviceStencilOp(ZFail));
+			ZPass = ConvertStencilOp(ERenderDeviceStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
 		// Stencil operation for front faces
-		if (m_Attrib.m_StencilOpFront != pAttrib->m_StencilOpFront || bForce)
+		if (m_Attrib.m_StencilOpFront != rAttrib.m_StencilOpFront)
 		{
-			m_Attrib.m_StencilOpFront = pAttrib->m_StencilOpFront;
+			m_Attrib.m_StencilOpFront = rAttrib.m_StencilOpFront;
 
-			int StencilFail	= (m_Attrib.m_StencilOpFront) & 0xFF;
-			int ZFail = (m_Attrib.m_StencilOpFront >>  8) & 0xFF;
-			int ZPass = (m_Attrib.m_StencilOpFront >> 16) & 0xFF;
+			int StencilFail	= (m_Attrib.m_StencilOpFront) & 0xF;
+			int ZFail = (m_Attrib.m_StencilOpFront >> 4)  & 0xF;
+			int ZPass = (m_Attrib.m_StencilOpFront >> 8)  & 0xF;
+
+			StencilFail = ConvertStencilOp(ERenderDeviceStencilOp(StencilFail));
+			ZFail = ConvertStencilOp(ERenderDeviceStencilOp(ZFail));
+			ZPass = ConvertStencilOp(ERenderDeviceStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
 	}
 	// Shader
-	if (m_Attrib.m_pShader != pAttrib->m_pShader || bForce)
+	if (m_Attrib.m_pShader != rAttrib.m_pShader || bForce)
 	{
-		m_Attrib.m_pShader = pAttrib->m_pShader;
-		glUseProgramObjectARB(m_Attrib.m_pShader->m_hProgram);
+		m_Attrib.m_pShader = rAttrib.m_pShader;
+
+		if (m_Attrib.m_pShader)
+			glUseProgramObjectARB(m_Attrib.m_pShader->m_hProgram);
+		else
+			glUseProgramObjectARB(0);
+	}
+	// Shader attribs
+	for (int i = 0; i < RD_MAX_SHADERATTRIBS; i++)
+	{
+		if (m_Attrib.m_ShaderAttribs[i] != rAttrib.m_ShaderAttribs[i] || bForce)
+		{
+			m_Attrib.m_ShaderAttribs[i] = rAttrib.m_ShaderAttribs[i];
+
+			if (m_Attrib.m_ShaderAttribs[i] > 0)
+			{
+				uint64 ShaderAttrib = m_Attrib.m_ShaderAttribs[i];
+
+				int Offset = (ShaderAttrib) & 0xFFFFFFFF;
+				int Stride = (ShaderAttrib >> 32) & 0xFF;
+				int nComp = (ShaderAttrib >> 40) & 0xFF;
+				int Type = (ShaderAttrib >> 48) & 0xFF;
+
+				Type = ConvertDataType((ERenderDeviceDataType)Type);
+
+				glEnableVertexAttribArray(i);
+				glVertexAttribPointer(i, nComp, Type, GL_FALSE, Stride, (void*)Offset);
+			}
+			else
+				glDisableVertexAttribArray(i);
+		}
 	}
 	// Textures
 	for (int i = 0; i < RD_MAX_TEXTURES; i++)
 	{
-		if (m_Attrib.m_Textures[i] != pAttrib->m_Textures[i] || bForce)
+		if (m_Attrib.m_Textures[i] != rAttrib.m_Textures[i] || bForce)
 		{
-			m_Attrib.m_Textures[i] = pAttrib->m_Textures[i];
-			glBindTexture(m_Attrib.m_Textures[i]->m_Target, m_Attrib.m_Textures[i]->m_hTexture);
+			m_Attrib.m_Textures[i] = rAttrib.m_Textures[i];
+
+			glActiveTexture(GL_TEXTURE0 + i);
+
+			if (m_Attrib.m_Textures[i])
+				glBindTexture(m_Attrib.m_Textures[i]->m_Target, m_Attrib.m_Textures[i]->m_hTexture);
+			else
+				glBindTexture(GL_TEXTURE_2D, 0);
 		}
 	}
+
+	RD_CHECKERRORS();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ReplicateZTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateZTest(int8 ZTest)
+void NFramework::CRenderDevice::ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
@@ -413,7 +514,7 @@ void NFramework::CRenderDevice::ReplicateZTest(int8 ZTest)
 // Name:		ReplicateCullMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateCullMode(int8 CullMode)
+void NFramework::CRenderDevice::ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
@@ -435,7 +536,7 @@ void NFramework::CRenderDevice::ReplicateCullMode(int8 CullMode)
 // Name:		ReplicateBlendMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateBlendMode(int8 BlendMode)
+void NFramework::CRenderDevice::ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
@@ -469,7 +570,7 @@ void NFramework::CRenderDevice::ReplicateBlendMode(int8 BlendMode)
 // Name:		ReplicateRasterMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateRasterMode(int8 RasterMode)
+void NFramework::CRenderDevice::ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{
@@ -483,10 +584,60 @@ void NFramework::CRenderDevice::ReplicateRasterMode(int8 RasterMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CheckErrors
+// Name:		SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::CheckErrors(const char *pFile, int Line)
+void NFramework::CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
+{
+	F_SCOPE(CRenderDevice::SetRenderTarget);
+
+	const uint DrawBuffersConstants[] =
+	{
+		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
+		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
+		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
+		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
+	};
+
+ 	glViewport(0, 0, Rt.GetWidth(), Rt.GetHeight());
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, Rt.m_hRenderTarget);
+
+	if (Rt.HasColorTexture())
+	{
+		glDrawBuffers(Rt.GetNumColorTextures(), DrawBuffersConstants);
+		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
+	}
+	else
+	{
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+	}
+
+	RD_CHECKERRORS();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetMainRenderTarget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::SetMainRenderTarget()
+{
+	F_SCOPE(CRenderDevice::SetMainRenderTarget);
+
+	glViewport(0, 0, m_Width, m_Height);
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	glDrawBuffer(GL_BACK);
+	glReadBuffer(GL_BACK);
+
+	RD_CHECKERRORS();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		RD_CheckErrors
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::RD_CheckErrors(const char *pFile, int Line)
 {
 #ifndef CONF_RELEASE
 	int Error;
@@ -513,9 +664,210 @@ void NFramework::CRenderDevice::CheckErrors(const char *pFile, int Line)
 #endif
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertVBType
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertVBType(ERenderDeviceBufferType VBType)
+{
+	switch (VBType)
+	{
+		case RD_VBTYPE_STATIC: return GL_STATIC_DRAW;
+		case RD_VBTYPE_DYNAMIC: return GL_DYNAMIC_DRAW;
+	}
 
+	F_BREAKPOINT();
+	return 0;
+}
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertDataType
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertDataType(ERenderDeviceDataType DataType)
+{
+	switch (DataType)
+	{
+		case RD_DATATYPE_INT8:		return GL_BYTE;
+		case RD_DATATYPE_INT16:		return GL_SHORT;
+		case RD_DATATYPE_INT32:		return GL_INT;
+		case RD_DATATYPE_UINT8:		return GL_UNSIGNED_BYTE;
+		case RD_DATATYPE_UINT16:	return GL_UNSIGNED_SHORT;
+		case RD_DATATYPE_UINT32:	return GL_UNSIGNED_INT;
+		case RD_DATATYPE_FLOAT32:	return GL_FLOAT;
+	}
 
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertClearFlags
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertClearFlags(int ClearFlags)
+{
+	int glClearFlags = 0;
+
+	if (ClearFlags & RD_CLEARFLAG_COLOR)
+		glClearFlags |= GL_COLOR_BUFFER_BIT;
+	if (ClearFlags & RD_CLEARFLAG_DEPTH)
+		glClearFlags |= GL_DEPTH_BUFFER_BIT;
+	if (ClearFlags & RD_CLEARFLAG_STENCIL)
+		glClearFlags |= GL_STENCIL_BUFFER_BIT;
+
+	return glClearFlags;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertStencilOp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertStencilOp(ERenderDeviceStencilOp StencilOp)
+{
+	switch (StencilOp)
+	{
+		case RD_STENCILOP_ZERO:			return GL_ZERO;
+		case RD_STENCILOP_KEEP:			return GL_KEEP;
+		case RD_STENCILOP_REPLACE:		return GL_REPLACE;
+		case RD_STENCILOP_INCR:			return GL_INCR;
+		case RD_STENCILOP_DECR:			return GL_DECR;
+		case RD_STENCILOP_INCR_WRAP:	return GL_INCR_WRAP;
+		case RD_STENCILOP_DECR_WRAP:	return GL_DECR_WRAP;
+		case RD_STENCILOP_INVERT:		return GL_INVERT;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertStencilTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertStencilTest(ERenderDeviceStencilTest StencilTest)
+{
+	switch (StencilTest)
+	{
+		case RD_STENCILTEST_LESS:			return GL_LESS;
+		case RD_STENCILTEST_LESS_EQUAL:		return GL_LEQUAL;
+		case RD_STENCILTEST_EQUAL:			return GL_EQUAL;
+		case RD_STENCILTEST_NOT_EQUAL:		return GL_NOTEQUAL;
+		case RD_STENCILTEST_GREATER:		return GL_GREATER;
+		case RD_STENCILTEST_GREATER_EQUAL:	return GL_GEQUAL;
+		case RD_STENCILTEST_ALWAYS:			return GL_ALWAYS;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertAccessMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertAccessMode(ERenderDeviceAccessMode AccessMode)
+{
+	switch (AccessMode)
+	{
+		case RD_ACCESSMODE_READ: return GL_READ_ONLY;
+		case RD_ACCESSMODE_WRITE: return GL_WRITE_ONLY;
+		case RD_ACCESSMODE_READ_WRITE: return GL_READ_WRITE;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertFmtColor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertFmtColor(ERenderDeviceFmtColor FmtColor)
+{
+	switch (FmtColor)
+	{
+		case RD_FMT_LUMINANCE8:		return GL_LUMINANCE8;
+		case RD_FMT_RGB8:			return GL_RGB8;
+		case RD_FMT_RGBA8:			return GL_RGBA8;
+		case RD_FMT_RGB10_A2:		return GL_RGB10_A2;
+		case RD_FMT_LUMINANCE16F:	return GL_LUMINANCE16F_ARB;
+		case RD_FMT_LUMINANCE32F:	return GL_LUMINANCE32F_ARB;
+		case RD_FMT_RGBA16F:		return GL_RGBA16F;
+		case RD_FMT_RGBA32F:		return GL_RGBA32F;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertFmtDepth
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CRenderDevice::ConvertFmtDepth(ERenderDeviceFmtDepth FmtDepth)
+{
+	switch (FmtDepth)
+	{
+		case RD_ZFMT_Z16:		return GL_DEPTH_COMPONENT16;
+		case RD_ZFMT_Z24:		return GL_DEPTH_COMPONENT24;
+		case RD_ZFMT_Z32:		return GL_DEPTH_COMPONENT32;
+		case RD_ZFMT_Z24_S8:	return GL_DEPTH24_STENCIL8;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertTexClamp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CRenderDevice::ConvertTexClamp(ERenderDeviceTexClamp TexClamp)
+{
+	switch (TexClamp)
+	{
+		case RD_TEXCLAMP_NOCLAMP:	return GL_REPEAT;
+		case RD_TEXCLAMP_CLAMPEDGE:	return GL_CLAMP_TO_EDGE;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertTexFilter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CRenderDevice::ConvertTexFilter(ERenderDeviceTexFilter TexFilter)
+{
+	switch (TexFilter)
+	{
+		case RD_TEXFILTER_NEAREST:		return GL_NEAREST;
+		case RD_TEXFILTER_BILINEAR:		return GL_LINEAR;
+		case RD_TEXFILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConvertTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CRenderDevice::ConvertTexture(ERenderDeviceTexture Tex)
+{
+	switch (Tex)
+	{
+		case RD_TEXTURE_2D:			return GL_TEXTURE_2D;
+		case RD_TEXTURE_3D:			return GL_TEXTURE_3D;
+		case RD_TEXTURE_CUBEMAP:	return GL_TEXTURE_CUBE_MAP;
+	}
+
+	F_BREAKPOINT();
+	return 0;
+}
 
 
 

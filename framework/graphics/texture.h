@@ -25,52 +25,31 @@ namespace NFramework
 	{
 		friend class CRenderDevice;
 
-		typedef NGraphicsKit::EColorFormat EColorFormat;
-		typedef NGraphicsKit::ETextureFilter ETextureFilter;
+		typedef ERenderDeviceFmtColor EFmtColor;
+		typedef ERenderDeviceTexClamp ETexClamp;
+		typedef ERenderDeviceTexFilter ETexFilter;
 
 		F_RTC_DECLARE(CTexture, CResource);
 		F_RESOURCE_DECLARE(CTexture, "textures/");
 
 	public:
-		enum
-		{
-			// Wrap
-			WRAP_REPEAT,
-			WRAP_CLAMP,
-			WRAP_CLAMP_TO_EDGE,
-
-			// Texture Targets
-			TARGET_TEXTURE_1D					= 0x0DE0,	// GL_TEXTURE_1D
-			TARGET_TEXTURE_2D					= 0x0DE1,	// GL_TEXTURE_2D
-			TARGET_TEXTURE_3D					= 0x806F,	// GL_TEXTURE_3D
-			TARGET_TEXTURE_RECT					= 0x84F5,	// GL_TEXTURE_RECTANGLE_ARB
-			TARGET_TEXTURE_CUBE_MAP				= 0x8513,	// GL_TEXTURE_CUBE_MAP
-
-			FACE_CUBE_MAP_POS_X					= 0x8515,	// GL_TEXTURE_CUBE_MAP_POSITIVE_X
-			FACE_CUBE_MAP_NEG_X					= 0x8516,	// GL_TEXTURE_CUBE_MAP_NEGATIVE_X
-			FACE_CUBE_MAP_POS_Y					= 0x8517,	// GL_TEXTURE_CUBE_MAP_POSITIVE_Y
-			FACE_CUBE_MAP_NEG_Y					= 0x8518,	// GL_TEXTURE_CUBE_MAP_NEGATIVE_Y
-			FACE_CUBE_MAP_POS_Z					= 0x8519,	// GL_TEXTURE_CUBE_MAP_POSITIVE_Z
-			FACE_CUBE_MAP_NEG_Z					= 0x851A,	// GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
-		};
-
 		CTexture();
 		~CTexture();
 
-		void			SetTarget(uint);
+		void			SetTarget(ERenderDeviceTexture);
 		void			Create();
-		bool			Create(int Width, int Height, EColorFormat Format);
+		bool			Create(int Width, int Height, EFmtColor Format);
 		bool			Create(CInputStream &, bool bGenMipmaps = false);
 		bool			Create(const CImage &Image, bool bGenMipmaps = false);
 		bool			Create(const class CString &Filename, bool bGenMipmaps = false);
 		void			Destroy();
 
-		void			SetWrap(int);
-		void			SetFilter(ETextureFilter Minification, ETextureFilter Magnification);
+		void			SetClamp(ETexClamp Clamp);
+		void			SetFilter(ETexFilter Minification);
 
 		bool			SendImage2D(uint Target, const CImage &Image, bool bGenMipmaps = false);
-		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EColorFormat Format, bool bGenMipmaps = false);
-		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EColorFormat Format);
+		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EFmtColor Format, bool bGenMipmaps = false);
+		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EFmtColor Format);
 
 		void			Bind(int Unit)		const;
 
@@ -82,8 +61,7 @@ namespace NFramework
 	private:
 		uint			ChooseFormat(int InternalFormat);	
 		uint			ChooseType(int InternalFormat);	
-		int				GetBytesPerPixelFromFormat(int InternalFormat);
-		EColorFormat	ChooseInternalFormat(const CImage &);
+		EFmtColor		ChooseInternalFormat(const CImage &);
 
 	private:
 		uint16			m_Width;
