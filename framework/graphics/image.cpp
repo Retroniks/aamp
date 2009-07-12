@@ -45,7 +45,7 @@ NFramework::CImage::CImage()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
-	m_Format = FORMAT_UNASSIGNED;
+	m_Format = FMT_UNASSIGNED;
 	m_pData = 0x0;
 }
 
@@ -104,9 +104,9 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 			bool bSuccess = true;
 
 			if (BytesPerPixel == 3)
-				Create(FORMAT_RGB8, Width, Height);
+				Create(FMT_RGB8, Width, Height);
 			else if (BytesPerPixel == 4)
-				Create(FORMAT_RGBA8, Width, Height);
+				Create(FMT_RGBA8, Width, Height);
 			else
 				bSuccess = false;
 
@@ -128,14 +128,14 @@ bool NFramework::CImage::Load(CInputStream &Stream)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CImage::Save(const char *pFilename)
 {
-	if (m_Format != FORMAT_RGB8 && m_Format != FORMAT_RGBA8)
+	if (m_Format != FMT_RGB8 && m_Format != FMT_RGBA8)
 		return false;
 
 	CString Filename = pFilename;
 
 	if (Filename.GetLowerCase().Find(".tga"))
 	{
-		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FORMAT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData) != 0;
+		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FMT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData) != 0;
 	}
 
 	return false;
@@ -149,7 +149,7 @@ void NFramework::CImage::Destroy()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
-	m_Format = FORMAT_UNASSIGNED;
+	m_Format = FMT_UNASSIGNED;
 	F_SAFEARRAYDELETE(m_pData);
 }
 
@@ -197,10 +197,10 @@ void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, int a)
 {
-	if (m_Format == FORMAT_RGB8 || m_Format == FORMAT_RGBA8)
+	if (m_Format == FMT_RGB8 || m_Format == FMT_RGBA8)
 		return (a<<24) | (b<<16) | (g<<8) | r;
 
-	if (m_Format == FORMAT_R5G6B5)
+	if (m_Format == FMT_R5G6B5)
 	{
 		F_BREAKPOINT(); // Implement me
 		r >>= 3;
@@ -209,7 +209,7 @@ NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, i
 		return (b<<11) | (g<<5) | r;
 	}
 
-	if (m_Format == FORMAT_R5G5B5A1)
+	if (m_Format == FMT_R5G5B5A1)
 		F_BREAKPOINT(); // Implement me
 
 	return r;

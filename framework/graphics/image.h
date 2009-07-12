@@ -37,8 +37,8 @@ namespace NFramework
 			void 	SetScale(fp32 Scale);
 			void 	SetOffset(fp32 Offset);
 
-			bool 	GetWrap()		const { return m_bWrap;   }
-			fp32 	GetScale()		const { return m_Scale;	 }
+			bool 	GetWrap()		const { return m_bWrap; }
+			fp32 	GetScale()		const { return m_Scale; }
 			fp32 	GetOffset()		const { return m_Offset; }
 
 		private:
@@ -50,12 +50,12 @@ namespace NFramework
 
 		enum EFormat
 		{
-			FORMAT_UNASSIGNED,
-			FORMAT_I8,			// 8-bit
-			FORMAT_R5G6B5,		// 16-bit
-			FORMAT_R5G5B5A1,	// 16-bit
-			FORMAT_RGB8,		// 24-bit
-			FORMAT_RGBA8,		// 32-bit
+			FMT_UNASSIGNED,
+			FMT_I8,				// 8-bit
+			FMT_R5G6B5,			// 16-bit
+			FMT_R5G5B5A1,		// 16-bit
+			FMT_RGB8,			// 24-bit
+			FMT_RGBA8,			// 32-bit
 			MAX_FORMATS
 		};
 

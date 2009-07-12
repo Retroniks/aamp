@@ -285,23 +285,17 @@ bool CSkin::Load(CInputStream &Stream)
 	{
 		CBufferedFileReader Stream(Icons16Filename);
 		m_Icons16 = CResourceFactory::Create<CTexture>(Stream);
-		m_Icons16->SetClamp(RD_TEXCLAMP_NOCLAMP);
-		m_Icons16->SetFilter(RD_TEXFILTER_NEAREST);
 	}
 	if (Icons32Filename.IsNotEmpty())
 	{
 		CBufferedFileReader Stream(Icons32Filename);
 		m_Icons32 = CResourceFactory::Create<CTexture>(Stream);
-		m_Icons32->SetClamp(RD_TEXCLAMP_NOCLAMP);
-		m_Icons32->SetFilter(RD_TEXFILTER_NEAREST);
 	}
 
 	// Create skin texture
 	{
 		CBufferedFileReader Stream(TextureFilename);
 		m_Texture = CResourceFactory::Create<CTexture>(Stream);
-		m_Texture->SetClamp(RD_TEXCLAMP_NOCLAMP);
-		m_Texture->SetFilter(RD_TEXFILTER_NEAREST);
 	}
 
 	// Create fonts
@@ -343,11 +337,10 @@ bool CSkin::Load(CInputStream &Stream)
 	// Create black texture
 	{
 		int Pixel = 0x00000000;
-		int Data[4] = { Pixel, Pixel, Pixel, Pixel };
+		int pData[4] = { Pixel, Pixel, Pixel, Pixel };
 
 		m_BlackTexture.Reset(new CTexture);
-		m_BlackTexture->Create();
-		m_BlackTexture->SendImage2D(RD_TEXTURE_2D, Data, 2, 2, RD_FMT_RGBA8);
+		m_BlackTexture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NOCLAMP);
 	}
 
 	m_Container = Container.GetContainer("Elements");

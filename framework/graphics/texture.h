@@ -18,7 +18,7 @@ namespace NFramework
 	class CInputStream;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CResource
+	// Class:		CTexture
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTexture : public CResource
@@ -36,39 +36,37 @@ namespace NFramework
 		CTexture();
 		~CTexture();
 
-		void			SetTarget(ERenderDeviceTexture);
-		void			Create();
-		bool			Create(int Width, int Height, EFmtColor Format);
-		bool			Create(CInputStream &, bool bGenMipmaps = false);
-		bool			Create(const CImage &Image, bool bGenMipmaps = false);
-		bool			Create(const class CString &Filename, bool bGenMipmaps = false);
-		void			Destroy();
+		// Creates a texture from an image
+		bool Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp);
+		// Creates a texture from raw data
+		bool Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp);
+		// Destroys the texture
+		void Destroy();
 
-		void			SetClamp(ETexClamp Clamp);
-		void			SetFilter(ETexFilter Minification);
+		// Returns the width of the texture
+		int GetWidth()	const { return m_Width; }
+		// Returns the height of the texture
+		int	GetHeight()	const { return m_Height; }
+		// Returns the dimensions of the texture
+		ivec2 GetSize()	const { return ivec2(m_Width, m_Height); }
 
-		bool			SendImage2D(uint Target, const CImage &Image, bool bGenMipmaps = false);
-		bool			SendImage2D(uint Target, const void *pData, int Width, int Height, EFmtColor Format, bool bGenMipmaps = false);
-		bool			SendImage3D(uint Target, const void *pData, int Width, int Height, int Depth, EFmtColor Format);
-
-		void			Bind(int Unit)		const;
-
-		int				GetWidth()			const	{ return m_Width; }
-		int				GetHeight()			const	{ return m_Height; }
-		ivec2			GetSize()			const	{ return ivec2(m_Width, m_Height); }
-		bool			IsOk()				const	{ return m_hTexture > 0; }
+		// !!! REMOVE !!!
+		void Bind(int Unit) const;
 
 	private:
-		uint			ChooseFormat(int InternalFormat);	
-		uint			ChooseType(int InternalFormat);	
-		EFmtColor		ChooseInternalFormat(const CImage &);
+		void SetClamp(ETexClamp Clamp);
+		void SetFilter(ETexFilter Minification);
+
+		uint ChooseFormat(int InternalFormat);	
+		uint ChooseType(int InternalFormat);	
+		EFmtColor ChooseInternalFormat(const CImage &);
 
 	private:
-		uint16			m_Width;
-		uint16			m_Height;
+		uint m_Target;
+		uint m_hTexture;
+		uint16 m_Width;
+		uint16 m_Height;
 
-		uint			m_Target;
-		uint			m_hTexture;
 	};
 
 	typedef TWeakPtr<CTexture> CTextureWP;

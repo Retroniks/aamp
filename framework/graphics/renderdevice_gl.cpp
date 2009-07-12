@@ -289,7 +289,7 @@ void NFramework::CRenderDevice::SetClearColor(const vec4 &ClearColor)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::ClearBuffers(int ClearFlags)
 {
-	ClearFlags = ConvertClearFlags(ClearFlags);
+	ClearFlags = TranslateClearFlags(ClearFlags);
 
 	glClear(ClearFlags);
 }
@@ -388,8 +388,8 @@ void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bFo
 			int Ref = (m_Attrib.m_StencilTest      >>  8) & 0xFF;
 			int Mask = (m_Attrib.m_StencilTest     >> 16) & 0xFF;
 
-			FrontTest = ConvertStencilTest(ERenderDeviceStencilTest(FrontTest));
-			BackTest = ConvertStencilTest(ERenderDeviceStencilTest(BackTest));
+			FrontTest = TranslateStencilTest(ERenderDeviceStencilTest(FrontTest));
+			BackTest = TranslateStencilTest(ERenderDeviceStencilTest(BackTest));
 
 			glStencilFuncSeparate(FrontTest, BackTest, Ref, Mask);
 		}
@@ -402,9 +402,9 @@ void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bFo
 			int ZFail = (m_Attrib.m_StencilOpBack >> 4)  & 0xF;
 			int ZPass = (m_Attrib.m_StencilOpBack >> 8)  & 0xF;
 
-			StencilFail = ConvertStencilOp(ERenderDeviceStencilOp(StencilFail));
-			ZFail = ConvertStencilOp(ERenderDeviceStencilOp(ZFail));
-			ZPass = ConvertStencilOp(ERenderDeviceStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
+			ZPass = TranslateStencilOp(ERenderDeviceStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
@@ -417,9 +417,9 @@ void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bFo
 			int ZFail = (m_Attrib.m_StencilOpFront >> 4)  & 0xF;
 			int ZPass = (m_Attrib.m_StencilOpFront >> 8)  & 0xF;
 
-			StencilFail = ConvertStencilOp(ERenderDeviceStencilOp(StencilFail));
-			ZFail = ConvertStencilOp(ERenderDeviceStencilOp(ZFail));
-			ZPass = ConvertStencilOp(ERenderDeviceStencilOp(ZPass));
+			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
+			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
+			ZPass = TranslateStencilOp(ERenderDeviceStencilOp(ZPass));
 
 			glStencilOpSeparate(GL_FRONT, StencilFail, ZFail, ZPass);
 		}
@@ -450,7 +450,7 @@ void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bFo
 				int nComp = (ShaderAttrib >> 40) & 0xFF;
 				int Type = (ShaderAttrib >> 48) & 0xFF;
 
-				Type = ConvertDataType((ERenderDeviceDataType)Type);
+				Type = TranslateDataType((ERenderDeviceDataType)Type);
 
 				glEnableVertexAttribArray(i);
 				glVertexAttribPointer(i, nComp, Type, GL_FALSE, Stride, (void*)Offset);
@@ -665,10 +665,10 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertVBType
+// Name:		TranslateVBType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertVBType(ERenderDeviceBufferType VBType)
+int CRenderDevice::TranslateVBType(ERenderDeviceBufferType VBType)
 {
 	switch (VBType)
 	{
@@ -681,10 +681,10 @@ int CRenderDevice::ConvertVBType(ERenderDeviceBufferType VBType)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertDataType
+// Name:		TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertDataType(ERenderDeviceDataType DataType)
+int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
 {
 	switch (DataType)
 	{
@@ -702,10 +702,10 @@ int CRenderDevice::ConvertDataType(ERenderDeviceDataType DataType)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertClearFlags
+// Name:		TranslateClearFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertClearFlags(int ClearFlags)
+int CRenderDevice::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
 
@@ -720,10 +720,10 @@ int CRenderDevice::ConvertClearFlags(int ClearFlags)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertStencilOp
+// Name:		TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertStencilOp(ERenderDeviceStencilOp StencilOp)
+int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -742,10 +742,10 @@ int CRenderDevice::ConvertStencilOp(ERenderDeviceStencilOp StencilOp)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertStencilTest
+// Name:		TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertStencilTest(ERenderDeviceStencilTest StencilTest)
+int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 {
 	switch (StencilTest)
 	{
@@ -763,10 +763,10 @@ int CRenderDevice::ConvertStencilTest(ERenderDeviceStencilTest StencilTest)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertAccessMode
+// Name:		TranslateAccessMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertAccessMode(ERenderDeviceAccessMode AccessMode)
+int CRenderDevice::TranslateAccessMode(ERenderDeviceAccessMode AccessMode)
 {
 	switch (AccessMode)
 	{
@@ -780,10 +780,10 @@ int CRenderDevice::ConvertAccessMode(ERenderDeviceAccessMode AccessMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertFmtColor
+// Name:		TranslateFmtColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertFmtColor(ERenderDeviceFmtColor FmtColor)
+int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 {
 	switch (FmtColor)
 	{
@@ -802,10 +802,10 @@ int CRenderDevice::ConvertFmtColor(ERenderDeviceFmtColor FmtColor)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertFmtDepth
+// Name:		TranslateFmtDepth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::ConvertFmtDepth(ERenderDeviceFmtDepth FmtDepth)
+int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 {
 	switch (FmtDepth)
 	{
@@ -820,15 +820,15 @@ int CRenderDevice::ConvertFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertTexClamp
+// Name:		TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::ConvertTexClamp(ERenderDeviceTexClamp TexClamp)
+int NFramework::CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case RD_TEXCLAMP_NOCLAMP:	return GL_REPEAT;
-		case RD_TEXCLAMP_CLAMPEDGE:	return GL_CLAMP_TO_EDGE;
+		case RD_CLAMP_NOCLAMP:	return GL_REPEAT;
+		case RD_CLAMP_CLAMPEDGE:	return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT();
@@ -836,16 +836,16 @@ int NFramework::CRenderDevice::ConvertTexClamp(ERenderDeviceTexClamp TexClamp)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertTexFilter
+// Name:		TranslateTexFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::ConvertTexFilter(ERenderDeviceTexFilter TexFilter)
+int NFramework::CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
-		case RD_TEXFILTER_NEAREST:		return GL_NEAREST;
-		case RD_TEXFILTER_BILINEAR:		return GL_LINEAR;
-		case RD_TEXFILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
+		case RD_FILTER_NEAREST:		return GL_NEAREST;
+		case RD_FILTER_BILINEAR:		return GL_LINEAR;
+		case RD_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 
 	F_BREAKPOINT();
@@ -853,10 +853,10 @@ int NFramework::CRenderDevice::ConvertTexFilter(ERenderDeviceTexFilter TexFilter
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertTexture
+// Name:		TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::ConvertTexture(ERenderDeviceTexture Tex)
+int NFramework::CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
 {
 	switch (Tex)
 	{
@@ -1037,7 +1037,7 @@ void NGraphicsKit::CDisplayContext::SwapBuffers()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NGraphicsKit::CDisplayContext::Capture(CImage &Image)
 {
-	Image.Create(CImage::FORMAT_RGB8, m_Width, m_Height);
+	Image.Create(CImage::FMT_RGB8, m_Width, m_Height);
 
 	glReadPixels(0, 0, m_Width, m_Height, GL_RGB, GL_UNSIGNED_BYTE, Image.GetPtr());
 }

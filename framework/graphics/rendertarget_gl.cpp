@@ -76,13 +76,13 @@ bool CRenderTarget::Create(int Width, int Height)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp Clamp)
 {
-	if (m_hRenderTarget == 0 || m_NumColorTextures >= MAX_COLOR_TEXTURES)
+	if (m_hRenderTarget == 0 || m_nColorTextures >= MAX_COLOR_TEXTURES)
 		return false;
 
-	int glFmt = CRenderDevice::ConvertFmtColor(Fmt);
-	int glClamp = CRenderDevice::ConvertTexClamp(Clamp);
+	int glFmt = CRenderDevice::TranslateFmtColor(Fmt);
+	int glClamp = CRenderDevice::TranslateTexClamp(Clamp);
 
-	int i = m_NumColorTextures++;
+	int i = m_nColorTextures++;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hRenderTarget);
 
@@ -94,15 +94,15 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 
 	switch (Filter)
 	{
-		case RD_TEXFILTER_NEAREST:
+		case RD_FILTER_NEAREST:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
-		case RD_TEXFILTER_BILINEAR:
+		case RD_FILTER_BILINEAR:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
-		case RD_TEXFILTER_TRILINEAR:
+		case RD_FILTER_TRILINEAR:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
@@ -110,7 +110,7 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 			F_BREAKPOINT();
 	}
 
-//	if (MinFilter == RD_TEXFILTER_TRILINEAR || MaxFilter == RD_TEXFILTER_TRILINEAR)
+//	if (MinFilter == RD_FILTER_TRILINEAR || MaxFilter == RD_FILTER_TRILINEAR)
 //		glGenerateMipmapEXT(GL_TEXTURE_2D);
 
 	glBindTexture(GL_TEXTURE_2D, 0);
@@ -136,8 +136,8 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 	if (m_hRenderTarget == 0 || Fmt == -1)
 		return false;
 
-	int glFmt = CRenderDevice::ConvertFmtDepth(Fmt);
-	int glClamp = CRenderDevice::ConvertTexClamp(Clamp);
+	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
+	int glClamp = CRenderDevice::TranslateTexClamp(Clamp);
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hRenderTarget);
 
@@ -155,15 +155,15 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 
 	switch (Filter)
 	{
-		case RD_TEXFILTER_NEAREST:
+		case RD_FILTER_NEAREST:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
-		case RD_TEXFILTER_BILINEAR:
+		case RD_FILTER_BILINEAR:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
-		case RD_TEXFILTER_TRILINEAR:
+		case RD_FILTER_TRILINEAR:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
@@ -216,7 +216,7 @@ bool CRenderTarget::AddDepthBuffer(EFmtDepth Fmt)
 	if (m_hRenderTarget == 0 || Fmt == -1)
 		return false;
 
-	int glFmt = CRenderDevice::ConvertFmtDepth(Fmt);
+	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hRenderTarget);
 
@@ -244,10 +244,10 @@ bool CRenderTarget::AddDepthBuffer(EFmtDepth Fmt)
 // Function:	ShareDepthBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
+bool NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
 {
 	if (m_hRenderTarget == 0 || Rt.m_FmtDepth == -1)
-		return;
+		return false;
 
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_hRenderTarget);
 
@@ -270,7 +270,12 @@ void NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
 			glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, Rt.m_hDepthTexture, 0);
 	}
 
+	if (!CheckStatus())
+		return false;
+
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -307,7 +312,7 @@ bool NFramework::CRenderTarget::AddStencilBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderTarget::GenerateMipmaps()
 {
-	for (int i = 0; i < m_NumColorTextures; i++)
+	for (int i = 0; i < m_nColorTextures; i++)
 	{
 		glBindTexture(GL_TEXTURE_2D, m_hColorTextures[i]);
 		glGenerateMipmapEXT(GL_TEXTURE_2D);
@@ -324,7 +329,7 @@ bool CRenderTarget::Destroy()
 	{
 		m_bReady = false;
 
-		for (int i = 0; i < m_NumColorTextures; i++)
+		for (int i = 0; i < m_nColorTextures; i++)
 			glDeleteTextures(1, &m_hColorTextures[i]);
 
 		glDeleteTextures(1, &m_hDepthTexture);
@@ -415,7 +420,7 @@ void NFramework::CRenderTarget::Reset()
 	m_Width = 0;
 	m_Height = 0;
 	m_MemoryUsage = 0;
-	m_NumColorTextures = 0;
+	m_nColorTextures = 0;
 
 	m_hRenderTarget = 0;
 	m_hDepthBuffer = 0;

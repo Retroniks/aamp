@@ -95,24 +95,24 @@ namespace NFramework
 	// Texture clamp
 	enum ERenderDeviceTexClamp
 	{
-		RD_TEXCLAMP_NOCLAMP,
-		RD_TEXCLAMP_CLAMPEDGE,
+		RD_CLAMP_NOCLAMP,
+		RD_CLAMP_CLAMPEDGE,
 	};
 
 	// Texture filters
 	enum ERenderDeviceTexFilter
 	{
-		RD_TEXFILTER_NEAREST,
-		RD_TEXFILTER_BILINEAR,
-		RD_TEXFILTER_TRILINEAR,
+		RD_FILTER_NEAREST,
+		RD_FILTER_BILINEAR,
+		RD_FILTER_TRILINEAR,
 	};
 
 	// Texture compression
 	enum ERenderDeviceTexCompres
 	{
-		RD_TEXCOMPRES_NONE,
-		RD_TEXCOMPRES_DXT1,
-		RD_TEXCOMPRES_DXT5,
+		RD_COMPRES_NONE,
+		RD_COMPRES_DXT1,
+		RD_COMPRES_DXT5,
 	};
 
 	// Primitives
@@ -310,18 +310,19 @@ namespace NFramework
 		// Returns the primary render device
 		static CRenderDevice* GetPrimary();
 
+	public:
 		// Internal functions only
-		static int ConvertVBType(ERenderDeviceBufferType);
-		static int ConvertDataType(ERenderDeviceDataType);
-		static int ConvertClearFlags(int);
-		static int ConvertStencilOp(ERenderDeviceStencilOp);
-		static int ConvertStencilTest(ERenderDeviceStencilTest);
-		static int ConvertAccessMode(ERenderDeviceAccessMode);
-		static int ConvertFmtColor(ERenderDeviceFmtColor);
-		static int ConvertFmtDepth(ERenderDeviceFmtDepth);
-		static int ConvertTexClamp(ERenderDeviceTexClamp);
-		static int ConvertTexFilter(ERenderDeviceTexFilter);
-		static int ConvertTexture(ERenderDeviceTexture);
+		static int TranslateVBType(ERenderDeviceBufferType);
+		static int TranslateDataType(ERenderDeviceDataType);
+		static int TranslateClearFlags(int);
+		static int TranslateStencilOp(ERenderDeviceStencilOp);
+		static int TranslateStencilTest(ERenderDeviceStencilTest);
+		static int TranslateAccessMode(ERenderDeviceAccessMode);
+		static int TranslateFmtColor(ERenderDeviceFmtColor);
+		static int TranslateFmtDepth(ERenderDeviceFmtDepth);
+		static int TranslateTexClamp(ERenderDeviceTexClamp);
+		static int TranslateTexFilter(ERenderDeviceTexFilter);
+		static int TranslateTexture(ERenderDeviceTexture);
 
 	private:
 		void ReplicateAttrib(CRenderAttrib &, bool bForce = false);
