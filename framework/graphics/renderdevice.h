@@ -302,6 +302,8 @@ namespace NFramework
 		// Renders a vertex buffer
 		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, CRenderAttrib &, int iStart, int nCount);
 
+		// Set viewport size
+		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
 		// Set active render target
 		void SetRenderTarget(const CRenderTarget &);
 		// Set backbuffer as active render target
@@ -349,6 +351,21 @@ namespace NFramework
 	void RD_CheckErrors(const char *pFile, int Line);
 	#define RD_CHECKERRORS() RD_CheckErrors(__FILE__, __LINE__)
 #endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	//////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////

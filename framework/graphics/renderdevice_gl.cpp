@@ -20,7 +20,7 @@ using namespace NFramework;
 // Name:		CRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRenderAttrib::CRenderAttrib()
+CRenderAttrib::CRenderAttrib()
 {
 	m_ZTest = RD_ZTEST_LESS;
 	m_CullMode = RD_CULLMODE_BACKFACE;
@@ -39,7 +39,7 @@ NFramework::CRenderAttrib::CRenderAttrib()
 // Name:		~CRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRenderAttrib::~CRenderAttrib()
+CRenderAttrib::~CRenderAttrib()
 {
 }
 
@@ -47,7 +47,7 @@ NFramework::CRenderAttrib::~CRenderAttrib()
 // Name:		SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
+void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
 	m_StencilTest = (Test) | (Test << 4) | (Ref << 8) | (Mask << 16);
 }
@@ -56,7 +56,7 @@ void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, in
 // Name:		SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask)
+void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask)
 {
 	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
 }
@@ -65,7 +65,7 @@ void NFramework::CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTes
 // Name:		SetStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	m_StencilOpFront = m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -74,7 +74,7 @@ void NFramework::CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail,
 // Name:		SetStencilOpBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -83,7 +83,7 @@ void NFramework::CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilF
 // Name:		SetStencilOpFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -92,7 +92,7 @@ void NFramework::CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp Stencil
 // Name:		SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShader(CShader *pShader)
+void CRenderAttrib::SetShader(CShader *pShader)
 {
 	m_pShader = pShader;
 }
@@ -101,7 +101,7 @@ void NFramework::CRenderAttrib::SetShader(CShader *pShader)
 // Name:		SetShaderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShaderAttrib(int iAttrib, int ByteOffset, int Stride, int nComp, ERenderDeviceDataType Type)
+void CRenderAttrib::SetShaderAttrib(int iAttrib, int ByteOffset, int Stride, int nComp, ERenderDeviceDataType Type)
 {
 	F_ASSERT(iAttrib >= 0 && iAttrib < RD_MAX_SHADERATTRIBS);
 	uint64 rAttrib = m_ShaderAttribs[iAttrib];
@@ -117,7 +117,7 @@ void NFramework::CRenderAttrib::SetShaderAttrib(int iAttrib, int ByteOffset, int
 // Name:		SetTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
+void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 {
 	F_ASSERT(iSlot >= 0 && iSlot < RD_MAX_TEXTURES);
 	m_Textures[iSlot] = pTexture;
@@ -127,7 +127,7 @@ void NFramework::CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 // Name:		ClearTextures
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::ClearTextures()
+void CRenderAttrib::ClearTextures()
 {
 	for (int i = RD_MAX_TEXTURES; i--;)
 		m_Textures[i] = 0;
@@ -137,7 +137,7 @@ void NFramework::CRenderAttrib::ClearTextures()
 // Name:		ClearShaderAttribs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::ClearShaderAttribs()
+void CRenderAttrib::ClearShaderAttribs()
 {
 	for (int i = RD_MAX_SHADERATTRIBS; i--;)
 		m_ShaderAttribs[i] = 0;
@@ -151,7 +151,7 @@ CRenderDevice CRenderDevice::ms_PrimaryDeivce;
 // Name:		CRenderDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRenderDevice::CRenderDevice()
+CRenderDevice::CRenderDevice()
 {
 }
 
@@ -159,7 +159,7 @@ NFramework::CRenderDevice::CRenderDevice()
 // Name:		~CRenderDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRenderDevice::~CRenderDevice()
+CRenderDevice::~CRenderDevice()
 {
 }
 
@@ -167,7 +167,7 @@ NFramework::CRenderDevice::~CRenderDevice()
 // Name:		Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int Height, const char *pName)
+bool CRenderDevice::Initialize(int Caps, int Flags, int Width, int Height, const char *pName)
 {
 	if (Caps & RD_CAPS_SHADERMODEL_4_0)
 		return false;
@@ -247,7 +247,7 @@ bool NFramework::CRenderDevice::Initialize(int Caps, int Flags, int Width, int H
 // Name:		WaitDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::WaitDevice()
+void CRenderDevice::WaitDevice()
 {
 	glFlush();
 	glFinish();
@@ -257,7 +257,7 @@ void NFramework::CRenderDevice::WaitDevice()
 // Name:		PageFlip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::PageFlip()
+void CRenderDevice::PageFlip()
 {
 	RD_CHECKERRORS();
 
@@ -268,7 +268,7 @@ void NFramework::CRenderDevice::PageFlip()
 // Name:		GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice* NFramework::CRenderDevice::GetPrimary()
+CRenderDevice* CRenderDevice::GetPrimary()
 {
 	return &ms_PrimaryDeivce;
 }
@@ -278,7 +278,7 @@ CRenderDevice* NFramework::CRenderDevice::GetPrimary()
 // Name:		SetClearColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::SetClearColor(const vec4 &ClearColor)
+void CRenderDevice::SetClearColor(const vec4 &ClearColor)
 {
 	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
 }
@@ -287,7 +287,7 @@ void NFramework::CRenderDevice::SetClearColor(const vec4 &ClearColor)
 // Name:		ClearBuffers
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ClearBuffers(int ClearFlags)
+void CRenderDevice::ClearBuffers(int ClearFlags)
 {
 	ClearFlags = TranslateClearFlags(ClearFlags);
 
@@ -298,7 +298,7 @@ void NFramework::CRenderDevice::ClearBuffers(int ClearFlags)
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAttrib &rAttrib)
+void CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAttrib &rAttrib)
 {
 	ReplicateAttrib(rAttrib);
 
@@ -310,7 +310,7 @@ void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CRenderAt
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CIndexBuffer *pIB, CRenderAttrib &rAttrib, int iStart, int nCount)
+void CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CIndexBuffer *pIB, CRenderAttrib &rAttrib, int iStart, int nCount)
 {
 	ReplicateAttrib(rAttrib);
 
@@ -323,7 +323,7 @@ void NFramework::CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CIndexBuf
 // Name:		ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bForce)
+void CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bForce)
 {
 	// Z-Test
 	if (m_Attrib.m_ZTest != rAttrib.m_ZTest || bForce)
@@ -482,7 +482,7 @@ void NFramework::CRenderDevice::ReplicateAttrib(CRenderAttrib &rAttrib, bool bFo
 // Name:		ReplicateZTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateZTest(int ZTest)
+void CRenderDevice::ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
@@ -514,7 +514,7 @@ void NFramework::CRenderDevice::ReplicateZTest(int ZTest)
 // Name:		ReplicateCullMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateCullMode(int CullMode)
+void CRenderDevice::ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
@@ -536,7 +536,7 @@ void NFramework::CRenderDevice::ReplicateCullMode(int CullMode)
 // Name:		ReplicateBlendMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateBlendMode(int BlendMode)
+void CRenderDevice::ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
@@ -570,7 +570,7 @@ void NFramework::CRenderDevice::ReplicateBlendMode(int BlendMode)
 // Name:		ReplicateRasterMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReplicateRasterMode(int RasterMode)
+void CRenderDevice::ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{
@@ -583,11 +583,21 @@ void NFramework::CRenderDevice::ReplicateRasterMode(int RasterMode)
 	}
 }
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetViewport
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderDevice::SetViewport(const ivec2 &Pos, const ivec2 &Size)
+{
+	glViewport(Pos.x, Pos.y, Size.x, Size.y);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
+void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 {
 	F_SCOPE(CRenderDevice::SetRenderTarget);
 
@@ -620,7 +630,7 @@ void NFramework::CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 // Name:		SetMainRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::SetMainRenderTarget()
+void CRenderDevice::SetMainRenderTarget()
 {
 	F_SCOPE(CRenderDevice::SetMainRenderTarget);
 
@@ -823,7 +833,7 @@ int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 // Name:		TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
+int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -839,7 +849,7 @@ int NFramework::CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 // Name:		TranslateTexFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
+int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
@@ -856,7 +866,7 @@ int NFramework::CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilt
 // Name:		TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
+int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
 {
 	switch (Tex)
 	{
@@ -890,7 +900,7 @@ static CDisplayContext g_Context;
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::OnContextResize(int w, int h)
+void NGraphicsKit::OnContextResize(int w, int h)
 {
 	g_Context.m_Width = w;
 	g_Context.m_Height = h;
@@ -901,7 +911,7 @@ void NFramework::NGraphicsKit::OnContextResize(int w, int h)
 // Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGraphicsKit::OnContextDestroy()
+int NGraphicsKit::OnContextDestroy()
 {
 	g_Context.m_bAlive = false;
 	return 0;
@@ -1316,7 +1326,7 @@ void NGraphicsKit::DisableScissorTest()									{ glDisable(GL_SCISSOR_TEST); }
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShader(CShader &Shader)
+void NGraphicsKit::SetShader(CShader &Shader)
 {
 	SetShader(&Shader);
 }
@@ -1325,7 +1335,7 @@ void NFramework::NGraphicsKit::SetShader(CShader &Shader)
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShader(CShader *pShader)
+void NGraphicsKit::SetShader(CShader *pShader)
 {
 	F_SCOPE(NGraphicsKit::SetShader);
 
@@ -1339,7 +1349,7 @@ void NFramework::NGraphicsKit::SetShader(CShader *pShader)
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, int Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1350,7 +1360,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, int Value, i
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1361,7 +1371,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, fp32 Value, 
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1372,7 +1382,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec2 &
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1383,7 +1393,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec3 &
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1394,7 +1404,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const vec4 &
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1405,7 +1415,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec2 
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1416,7 +1426,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec3 
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1427,7 +1437,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const ivec4 
 // Function:	SetShaderConstant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
+void NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &Value, int Count)
 {
 	int Location = glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 	//Assert(Location != -1);
@@ -1438,7 +1448,7 @@ void NFramework::NGraphicsKit::SetShaderConstant(const char *pName, const mat4 &
 // Function:	GetShaderConstantHandle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGraphicsKit::GetShaderConstantHandle(const char *pName)
+int NGraphicsKit::GetShaderConstantHandle(const char *pName)
 {
 	return glGetUniformLocationARB(GetDisplayContext().GetBoundShader(), pName);
 }
@@ -1447,7 +1457,7 @@ int NFramework::NGraphicsKit::GetShaderConstantHandle(const char *pName)
 // Function:	DrawVertexArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EDataType Type)
+void NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride, EDataType Type)
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawArrays(Primitive, 0, Count);
@@ -1459,7 +1469,7 @@ void NFramework::NGraphicsKit::DrawVertexArray(EPrimitive Primitive, const void 
 // Function:	DrawIndexedVertexArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EDataType Type)
+void NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride, EDataType Type)
 {
 	glVertexPointer(VertexSize, Type, Stride, pVertexArray);
 	glDrawElements(Primitive, IndexCount, GL_UNSIGNED_SHORT, pIndexBuffer);
@@ -1471,7 +1481,7 @@ void NFramework::NGraphicsKit::DrawIndexedVertexArray(EPrimitive Primitive, cons
 // Function:	GetVertexAttributeHandle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
+int NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 {
 	return glGetAttribLocation(GetDisplayContext().GetBoundShader(), pName);
 }
@@ -1480,7 +1490,7 @@ int NFramework::NGraphicsKit::GetVertexAttributeHandle(const char *pName)
 // Function:	EnableVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::EnableVertexAttribArray(int hHandle)
+void NGraphicsKit::EnableVertexAttribArray(int hHandle)
 {
 	if (hHandle != -1)
 		glEnableVertexAttribArray(hHandle);
@@ -1490,7 +1500,7 @@ void NFramework::NGraphicsKit::EnableVertexAttribArray(int hHandle)
 // Function:	DisableVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::DisableVertexAttribArray(int hHandle)
+void NGraphicsKit::DisableVertexAttribArray(int hHandle)
 {
 	if (hHandle != -1)
 		glDisableVertexAttribArray(hHandle);
@@ -1500,7 +1510,7 @@ void NFramework::NGraphicsKit::DisableVertexAttribArray(int hHandle)
 // Function:	SetVertexAttribArray
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride, EDataType Type)
+void NGraphicsKit::SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride, EDataType Type)
 {
 	if (hHandle != -1)
 		glVertexAttribPointer(hHandle, Size, Type, GL_FALSE, Stride, pAttribArray);
@@ -1510,7 +1520,7 @@ void NFramework::NGraphicsKit::SetVertexAttribArray(int hHandle, const void *pAt
 // Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetRenderTarget(const CRenderTarget &f)
+void NGraphicsKit::SetRenderTarget(const CRenderTarget &Rt)
 {
 	F_SCOPE(NGraphicsKit::SetRenderTarget);
 
@@ -1522,12 +1532,12 @@ void NFramework::NGraphicsKit::SetRenderTarget(const CRenderTarget &f)
 		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
 	};
 
-	glViewport(0, 0, f.GetWidth(), f.GetHeight());
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, f.GetHandle());
+	glViewport(0, 0, Rt.GetWidth(), Rt.GetHeight());
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, Rt.GetHandle());
 
-	if (f.HasColorTexture())
+	if (Rt.HasColorTexture())
 	{
-		glDrawBuffers(f.GetNumColorTextures(), DrawBuffersConstants);
+		glDrawBuffers(Rt.GetNumColorTextures(), DrawBuffersConstants);
 		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
 	}
 	else
@@ -1543,7 +1553,7 @@ void NFramework::NGraphicsKit::SetRenderTarget(const CRenderTarget &f)
 // Function:	SetMainRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetMainRenderTarget()
+void NGraphicsKit::SetMainRenderTarget()
 {
 	F_SCOPE(NGraphicsKit::SetMainRenderTarget);
 
@@ -1560,7 +1570,7 @@ void NFramework::NGraphicsKit::SetMainRenderTarget()
 // Function:	SetCullFace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::SetCullFace(ECullFace Cull)
+void NGraphicsKit::SetCullFace(ECullFace Cull)
 {
 	switch (Cull)
 	{
@@ -1582,7 +1592,7 @@ void NFramework::NGraphicsKit::SetCullFace(ECullFace Cull)
 // Function:	LoadModelViewMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
+void NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 {
 	glLoadMatrixf(m.GetPtr());
 }
@@ -1591,7 +1601,7 @@ void NFramework::NGraphicsKit::LoadModelViewMatrix(const mat4 &m)
 // Function:	MultModelViewMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
+void NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 {
 	glMultMatrixf(m.GetPtr());
 }
@@ -1600,7 +1610,7 @@ void NFramework::NGraphicsKit::MultModelViewMatrix(const mat4 &m)
 // Function:	LoadProjectionMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
+void NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 {
 	glMatrixMode(GL_PROJECTION);
 	glLoadMatrixf(m.GetPtr());
@@ -1611,7 +1621,7 @@ void NFramework::NGraphicsKit::LoadProjectionMatrix(const mat4 &m)
 // Name:		VertexBuffer_Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nBytes)
+int NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nBytes)
 {
 	uint hVB;
 
@@ -1629,7 +1639,7 @@ int NFramework::NGraphicsKit::VertexBuffer_Create(EVertexBufferType Type, int nB
 // Name:		VertexBuffer_Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::VertexBuffer_Update(EVertexBufferType Type, int nBytes, void *pData)
+void NGraphicsKit::VertexBuffer_Update(EVertexBufferType Type, int nBytes, void *pData)
 {
 	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, Type);
 }
@@ -1638,7 +1648,7 @@ void NFramework::NGraphicsKit::VertexBuffer_Update(EVertexBufferType Type, int n
 // Name:		VertexBuffer_Lock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void* NFramework::NGraphicsKit::VertexBuffer_Lock(EVertexBufferAccess Mode)
+void* NGraphicsKit::VertexBuffer_Lock(EVertexBufferAccess Mode)
 {
 	return glMapBuffer(GL_ARRAY_BUFFER, Mode);
 }
@@ -1647,7 +1657,7 @@ void* NFramework::NGraphicsKit::VertexBuffer_Lock(EVertexBufferAccess Mode)
 // Name:		VertexBuffer_Unlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::VertexBuffer_Unlock()
+void NGraphicsKit::VertexBuffer_Unlock()
 {
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 }
@@ -1656,7 +1666,7 @@ void NFramework::NGraphicsKit::VertexBuffer_Unlock()
 // Name:		VertexBuffer_Bind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::VertexBuffer_Bind(int hVB)
+void NGraphicsKit::VertexBuffer_Bind(int hVB)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, hVB);
 }
@@ -1665,7 +1675,7 @@ void NFramework::NGraphicsKit::VertexBuffer_Bind(int hVB)
 // Name:		VertexBuffer_Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGraphicsKit::VertexBuffer_Destroy(int hVB)
+void NGraphicsKit::VertexBuffer_Destroy(int hVB)
 {
 	glDeleteBuffers(1, (uint*)&hVB);
 }
