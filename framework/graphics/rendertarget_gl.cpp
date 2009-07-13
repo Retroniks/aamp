@@ -347,26 +347,6 @@ bool CRenderTarget::Destroy()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BindColorTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderTarget::BindColorTexture(int iUnit, int iTexture) const
-{
-	glActiveTextureARB(GL_TEXTURE0 + iUnit);
-	glBindTexture(GL_TEXTURE_2D, m_hColorTextures[iTexture]);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	BindDepthTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderTarget::BindDepthTexture(int iUnit) const
-{
-	glActiveTextureARB(GL_TEXTURE0 + iUnit);
-	glBindTexture(GL_TEXTURE_2D, m_hDepthTexture);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetBytesPerPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -429,4 +409,40 @@ void NFramework::CRenderTarget::Reset()
 	m_FmtDepth = (EFmtDepth)-1;
 
 	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetColorTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CTexture* NFramework::CRenderTarget::GetColorTexture(int iIndex)
+{
+	if (iIndex >= m_nColorTextures)
+		return 0x0;
+
+	m_ColorTextures[iIndex] = CTexture();
+	m_ColorTextures[iIndex].m_Width = m_Width;
+	m_ColorTextures[iIndex].m_Height = m_Height;
+	m_ColorTextures[iIndex].m_bOwner = false;
+	m_ColorTextures[iIndex].m_hTexture = m_hColorTextures[iIndex];
+
+	return &m_ColorTextures[iIndex];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetDepthTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CTexture* NFramework::CRenderTarget::GetDepthTexture()
+{
+	if (m_hDepthTexture == 0)
+		return 0x0;
+
+	m_DepthTexture = CTexture();
+	m_DepthTexture.m_Width = m_Width;
+	m_DepthTexture.m_Height = m_Height;
+	m_DepthTexture.m_bOwner = false;
+	m_DepthTexture.m_hTexture = m_hDepthTexture;
+
+	return &m_DepthTexture;
 }

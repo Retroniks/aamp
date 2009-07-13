@@ -15,7 +15,6 @@
 #include "image.h"
 
 using namespace NFramework;
-using namespace NGraphicsKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTexture
@@ -23,9 +22,10 @@ using namespace NGraphicsKit;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTexture::CTexture()
 {
-	m_Width = m_Height = 0;
-	m_Target = GL_TEXTURE_2D;
+	m_bOwner = true;
 	m_hTexture = 0;
+	m_Target = GL_TEXTURE_2D;
+	m_Width = m_Height = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -58,7 +58,7 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 	m_Height = Height;
 
 	glGenTextures(1, &m_hTexture);
-	glBindTexture(GL_TEXTURE_2D, m_hTexture);
+	glBindTexture(m_Target, m_hTexture);
 
 	SetClamp(Clamp);
 	SetFilter(Filter);
@@ -83,21 +83,11 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::Destroy()
 {
-	if (m_hTexture)
+	if (m_bOwner && m_hTexture)
 		glDeleteTextures(1, &m_hTexture);
 
 	m_Width = m_Height = 0;
 	m_hTexture = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Bind
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::Bind(int iUnit) const
-{
-	glActiveTextureARB(GL_TEXTURE0 + iUnit);
-	glBindTexture(m_Target, m_hTexture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,7 +96,7 @@ void CTexture::Bind(int iUnit) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::SetFilter(ETexFilter Filter)
 {
-	glActiveTextureARB(GL_TEXTURE0 + 0);
+	glActiveTextureARB(GL_TEXTURE0);
 	glBindTexture(m_Target, m_hTexture);
 
 	switch (Filter)
@@ -136,7 +126,8 @@ void CTexture::SetFilter(ETexFilter Filter)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::SetClamp(ETexClamp Clamp)
 {
-	Bind(0);
+	glActiveTextureARB(GL_TEXTURE0);
+	glBindTexture(m_Target, m_hTexture);
 
 	switch (Clamp)
 	{

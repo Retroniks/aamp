@@ -50,11 +50,7 @@ namespace NFramework
 		void	SetConstant(const char *pName, const ivec4 &Value, int nValues = 1);
 		void	SetConstant(const char *pName, const mat4 &Value, int nValues = 1);
 
-		int		GetAttribHandle(const char *pName);
 		int		GetConstantHandle(const char *pName);
-
-		// REMOVE
-		int32	GetHandle() const { return m_hProgram; }
 
 	private:
 		CShader(const CShader &) { }

@@ -24,7 +24,7 @@ namespace NFramework
 		~CIndexBuffer();
 
 		// Creates the vertex buffer
-		void Create(ERenderDeviceBufferType, int nIndices);
+		void Create(ERenderDeviceBufferType, ERenderDevicePrim, int nIndices);
 		// Destroys the vertex buffer
 		void Destroy();
 		// Lock vertex buffer and returns a pointer to it's content
@@ -42,6 +42,7 @@ namespace NFramework
 	private:
 		uint m_hIB;
 		uint m_nIndices;
+		uint m_Primitive;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,6 +72,9 @@ namespace NFramework
 
 	private:
 		uint m_hVB;
+#ifdef D_MEMORYDEBUG
+		uint m_nBytes;
+#endif
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

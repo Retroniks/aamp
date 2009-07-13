@@ -76,7 +76,7 @@ namespace NFramework
 			void						HandleMouseDown(const CElementSP &, int Button);
 			void						HandleMouseUp(const CElementSP &, int Button);
 			void						HandleMouseWheel(const CElementSP &, int Value);
-			void						OnResize(NGraphicsKit::CDisplayContext &);
+			void						OnResize(CRenderDevice *);
 
 		private:
 			int							m_Flags;

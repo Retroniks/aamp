@@ -33,8 +33,8 @@ namespace NFramework
 		int					GetCharWidth()							const	{ return m_CharWidth; }
 		int					GetCharHeight()							const	{ return m_CharHeight; }
 		int					GetSpacing()							const	{ return m_Spacing;	}
-		const CTextureSP&	GetTexture()							const	{ return m_Texture; }
 		const ivec2&		GetOffset()								const	{ return m_Offset; }
+		const CTextureSP&	GetTexture()							const	{ return m_Texture; }
 		void				GetCharUv(uint8, int &u, int &v)		const;
 
 	private:

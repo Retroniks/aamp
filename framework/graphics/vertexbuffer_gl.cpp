@@ -32,18 +32,28 @@ NFramework::CIndexBuffer::~CIndexBuffer()
 // Name:		Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, int nIndices)
+void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, ERenderDevicePrim Primitive, int nIndices)
 {
 	F_ASSERT(m_hIB == 0);
 
 	int nBytes = nIndices * 2;
-	int glType = CRenderDevice::TranslateVBType(Type);
-
+	
 	m_nIndices = nIndices;
+	m_Primitive = CRenderDevice::TranslatePrimitive(Primitive);
+
+#ifdef D_MEMORYDEBUG
+	nBytes += 2;
+#endif
 
 	glGenBuffers(1, &m_hIB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_hIB);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, 0x0, glType);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, 0x0, CRenderDevice::TranslateVBType(Type));
+
+#ifdef D_MEMORYDEBUG
+	uint16 *pGuard = Lock(RD_ACCESSMODE_WRITE) + m_nIndices;
+	*pGuard = 0xBABE;
+	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+#endif
 
 	RD_CHECKERRORS();
 }
@@ -69,10 +79,10 @@ void NFramework::CIndexBuffer::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint16* NFramework::CIndexBuffer::Lock(ERenderDeviceAccessMode Mode)
 {
-	int glMode = CRenderDevice::TranslateAccessMode(Mode);
+	F_ASSERT(m_hIB != 0);
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_hIB);
-	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, glMode);
+	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
 
 	RD_CHECKERRORS();
 
@@ -86,6 +96,18 @@ uint16* NFramework::CIndexBuffer::Lock(ERenderDeviceAccessMode Mode)
 void NFramework::CIndexBuffer::Unlock()
 {
 	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+
+#ifdef D_MEMORYDEBUG
+	uint16 *pGuard = Lock(RD_ACCESSMODE_READ) + m_nIndices;
+	if (*pGuard != 0xBABE)
+	{
+		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+		F_BREAKPOINT();
+	}
+	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+#endif
+
+	RD_CHECKERRORS();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -116,11 +138,20 @@ void CVertexBuffer::Create(ERenderDeviceBufferType Type, int nBytes)
 {
 	F_ASSERT(m_hVB == 0);
 
-	int glType = CRenderDevice::TranslateVBType(Type);
+#ifdef D_MEMORYDEBUG
+	m_nBytes = nBytes;
+	nBytes += 2;
+#endif
 
 	glGenBuffers(1, &m_hVB);
 	glBindBuffer(GL_ARRAY_BUFFER, m_hVB);
-	glBufferData(GL_ARRAY_BUFFER, nBytes, 0x0, glType);
+	glBufferData(GL_ARRAY_BUFFER, nBytes, 0x0, CRenderDevice::TranslateVBType(Type));
+
+#ifdef D_MEMORYDEBUG
+	uint16 *pGuard = (uint16*)((uint8*)Lock(RD_ACCESSMODE_WRITE) + m_nBytes);
+	*pGuard = 0xBABE;
+	glUnmapBuffer(GL_ARRAY_BUFFER);
+#endif
 
 	RD_CHECKERRORS();
 }
@@ -145,10 +176,10 @@ void CVertexBuffer::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void* CVertexBuffer::Lock(ERenderDeviceAccessMode Mode)
 {
-	int glMode = CRenderDevice::TranslateAccessMode(Mode);
+	F_ASSERT(m_hVB != 0);
 
 	glBindBuffer(GL_ARRAY_BUFFER, m_hVB);
-	void *pPtr = glMapBuffer(GL_ARRAY_BUFFER, glMode);
+	void *pPtr = glMapBuffer(GL_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
 
 	RD_CHECKERRORS();
 
@@ -162,6 +193,18 @@ void* CVertexBuffer::Lock(ERenderDeviceAccessMode Mode)
 void CVertexBuffer::Unlock()
 {
 	glUnmapBuffer(GL_ARRAY_BUFFER);
+
+#ifdef D_MEMORYDEBUG
+	uint16 *pGuard = (uint16*)((uint8*)Lock(RD_ACCESSMODE_READ) + m_nBytes);
+	if (*pGuard != 0xBABE)
+	{
+		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+		F_BREAKPOINT();
+	}
+	glUnmapBuffer(GL_ARRAY_BUFFER);
+#endif
+
+	RD_CHECKERRORS();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

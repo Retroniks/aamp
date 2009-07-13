@@ -7,7 +7,6 @@
 #include <framework/base/libc.h>
 #include <framework/math/math.h>
 #include <framework/input/inputkit.h>
-#include "renderdevice.h"
 #include "camera.h"
 
 using namespace NFramework;
@@ -32,24 +31,6 @@ CCamera::CCamera()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CCamera::~CCamera()
 {
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ApplyTransform
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::ApplyTransform() const
-{
-	NGraphicsKit::LoadModelViewMatrix(m_ViewMatrix);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ApplyProjection
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::ApplyProjection() const
-{
-	NGraphicsKit::LoadProjectionMatrix(m_ProjectionMatrix);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -224,6 +205,7 @@ void NFramework::CCamera::UpdateViewMatrix()
 {
 	m_ViewMatrix.LookAt(m_Position, m_View, m_Up);
 	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
+	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -233,6 +215,7 @@ void NFramework::CCamera::UpdateViewMatrix()
 void NFramework::CCamera::UpdateProjectionMatrix()
 {
 	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_AspectRatio, m_NearClip, m_FarClip);
+	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

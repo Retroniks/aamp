@@ -9,7 +9,7 @@
 #include "libc.h"
 #include "base.h"
 
-#ifdef D_MEMORYMANAGER
+#ifdef D_MEMORYDEBUG
 
 #undef new
 #undef delete
@@ -89,6 +89,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
+		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT();
 		return false;
 	}
@@ -99,6 +100,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
+		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT();
 		return false;
 	}
@@ -120,7 +122,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	if (pPtr == 0x0)
 	{
-		OS_TraceMessage("MemoryManager: Out of memory!");
+		F_TRACEALWAYS("OUT OF MEMORY. HALTING!\n");
 		F_BREAKPOINT();
 		return 0x0;
 	}

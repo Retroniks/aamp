@@ -373,10 +373,10 @@ namespace NFramework
 
 		F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
 		F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
-		F_FORCEINLINE bool 	operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-		F_FORCEINLINE bool 	operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
-		F_FORCEINLINE bool 	operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-		F_FORCEINLINE bool 	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+		F_FORCEINLINE bool	operator == (const TWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		F_FORCEINLINE bool	operator != (const TWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+		F_FORCEINLINE bool	operator == (const TSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+		F_FORCEINLINE bool	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
 
 	private:
 		T* m_pPtr;

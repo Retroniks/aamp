@@ -28,9 +28,6 @@ namespace NFramework
 		void			Update(const NInputKit::CMouseController &Mouse);
 		void			UpdateFrustum();
 
-		void			ApplyTransform() const;
-		void			ApplyProjection() const;
-
 		void			LookAt(const vec3 &);
 		void			LookAlong(const vec3 &);
 		void			Displace(const vec3 &);
@@ -51,6 +48,8 @@ namespace NFramework
 		const vec3&		GetPosition()									const	{ return m_Position; }
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
+		const mat4&		GetProjectionMatrix()							const	{ return m_ProjectionMatrix; }
+		const mat4&		GetViewProjectionMatrix()						const	{ return m_ViewProjectionMatrix; }
 		const CFrustum&	GetFrustum()									const	{ return m_Frustum; }
 
 	private:
@@ -74,6 +73,7 @@ namespace NFramework
 		mat4			m_ViewMatrix;
 		mat4			m_ViewMatrixInverse;
 		mat4			m_ProjectionMatrix;
+		mat4			m_ViewProjectionMatrix;
 
 		// Frustum
 		CFrustum		m_Frustum;

@@ -7,7 +7,8 @@
 #ifndef FRAMEWORK_RENDERTARGET
 #define FRAMEWORK_RENDERTARGET
 
-#include <framework/graphics/renderdevice.h>
+#include "renderdevice.h"
+#include "texture.h"
 
 namespace NFramework
 {
@@ -26,7 +27,7 @@ namespace NFramework
 
 		enum
 		{
-			MAX_COLOR_TEXTURES					= 4
+			MAX_COLOR_TEXTURES = 4
 		};
 
 	public:
@@ -50,6 +51,11 @@ namespace NFramework
 		// Destroys the render target
 		bool Destroy();
 
+		// Returns a color texture 
+		CTexture* GetColorTexture(int iIndex);
+		// Returns the depth texture 
+		CTexture* GetDepthTexture();
+
 		// Inlined functions
 		bool		IsReady()					const	{ return m_bReady; }
 		bool		HasColorTexture()			const	{ return m_hColorTextures[0] != 0; }
@@ -61,10 +67,6 @@ namespace NFramework
 		uint		GetHandle()					const	{ return m_hRenderTarget; }
 		int			GetMemoryUsage()			const	{ return m_MemoryUsage; }
 		static int	GetTotalMemoryUsage();
-
-		// !!! REMOVE !!!
-		void BindColorTexture(int iUnit, int iTexture = 0) const;
-		void BindDepthTexture(int iUnit) const;
 
 	private:
 		void		Reset();
@@ -85,6 +87,9 @@ namespace NFramework
 		uint		m_hDepthBuffer;
 		uint		m_hStencilBuffer;
 		EFmtDepth	m_FmtDepth;
+
+		CTexture	m_ColorTextures[MAX_COLOR_TEXTURES];
+		CTexture	m_DepthTexture;
 
 		int			m_MemoryUsage;
 		static int	ms_TotalMemoryUsage;

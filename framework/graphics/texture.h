@@ -24,6 +24,7 @@ namespace NFramework
 	class CTexture : public CResource
 	{
 		friend class CRenderDevice;
+		friend class CRenderTarget;
 
 		typedef ERenderDeviceFmtColor EFmtColor;
 		typedef ERenderDeviceTexClamp ETexClamp;
@@ -50,9 +51,6 @@ namespace NFramework
 		// Returns the dimensions of the texture
 		ivec2 GetSize()	const { return ivec2(m_Width, m_Height); }
 
-		// !!! REMOVE !!!
-		void Bind(int Unit) const;
-
 	private:
 		void SetClamp(ETexClamp Clamp);
 		void SetFilter(ETexFilter Minification);
@@ -61,12 +59,14 @@ namespace NFramework
 		uint ChooseType(int InternalFormat);	
 		EFmtColor ChooseInternalFormat(const CImage &);
 
+		void operator = (const CTexture &) { }
+
 	private:
+		bool m_bOwner;
 		uint m_Target;
 		uint m_hTexture;
 		uint16 m_Width;
 		uint16 m_Height;
-
 	};
 
 	typedef TWeakPtr<CTexture> CTextureWP;

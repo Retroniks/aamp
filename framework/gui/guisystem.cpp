@@ -68,7 +68,8 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 	Enable();
 
 	// Resize signal
-	NGraphicsKit::GetDisplayContext().Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, NGraphicsKit::CDisplayContext&));
+	// !!! TEMP !!!
+//	NGraphicsKit::GetDisplayContext().Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, NGraphicsKit::CDisplayContext&));
 
 	return true;
 }
@@ -414,7 +415,7 @@ bool CElement::IsPointInside(const ivec2 &p) const
 // Name:		OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::OnResize(NGraphicsKit::CDisplayContext &rDisplayContext)
+void CGuiSystem::OnResize(CRenderDevice *pRenderDevice)
 {
-	m_RootElement->SetSize(rDisplayContext.GetSize());
+	m_RootElement->SetSize(pRenderDevice->GetMainRenderTargetSize());
 }

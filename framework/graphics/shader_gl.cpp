@@ -40,7 +40,10 @@ CShader::~CShader()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CShader::SetConstant(const char *pName, int Value, int nValues)
 {
-	glUseProgram(m_hProgram);
+//	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+//	if (pDevice->m_Attrib.m_pShader == 0x0 || pDevice->m_Attrib.m_pShader != this)
+		glUseProgram(m_hProgram);
+
 	int Location = glGetUniformLocation(m_hProgram, pName);
 	//Assert(Location != -1);
 	glUniform1iv(Location, nValues, &Value);
@@ -112,6 +115,7 @@ void CShader::SetConstant(const char *pName, const ivec2 &Value, int nValues)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CShader::SetConstant(const char *pName, const ivec3 &Value, int nValues)
 {
+	glUseProgram(m_hProgram);
 	int Location = glGetUniformLocation(m_hProgram, pName);
 	//Assert(Location != -1);
 	glUniform3iv(Location, nValues, &Value.x);
@@ -139,15 +143,6 @@ void CShader::SetConstant(const char *pName, const mat4 &Value, int nValues)
 	int Location = glGetUniformLocation(m_hProgram, pName);
 	//Assert(Location != -1);
 	glUniformMatrix4fv(Location, nValues, false, Value.GetPtr());
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetAttribHandle
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CShader::GetAttribHandle(const char *pName)
-{
-	return glGetAttribLocation(m_hProgram, pName);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

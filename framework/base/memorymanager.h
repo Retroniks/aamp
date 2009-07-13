@@ -18,7 +18,7 @@ namespace NFramework
 			uint32		m_NumAllocations;
 		};
 
-#ifdef D_MEMORYMANAGER
+#ifdef D_MEMORYDEBUG
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryStats(SMemoryStats &rStats);
@@ -38,7 +38,7 @@ namespace NFramework
 inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
 inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
 
-#ifdef D_MEMORYMANAGER
+#ifdef D_MEMORYDEBUG
 	void* operator new		(size_t Size, const char *pFile, int Line);
 	void* operator new []	(size_t Size, const char *pFile, int Line);
 

@@ -205,6 +205,17 @@ namespace NFramework
 		RD_VBTYPE_DYNAMIC
 	};
 
+	// Builtin vertex attribs
+	enum ERenderDeviceVertexAttrib
+	{
+		RD_VERTEXATTRIB_POSITION,						// "VPosition"
+		RD_VERTEXATTRIB_NORMAL,							// "VNormal"
+		RD_VERTEXATTRIB_TANGENT,						// "VTangent"
+		RD_VERTEXATTRIB_TEXCOORD0,						// "VTexCoord0"
+		RD_VERTEXATTRIB_TEXCOORD1,						// "VTexCoord1"
+		RD_VERTEXATTRIB_COLOR,							// "VColor"
+	};
+
 	// Limits
 	enum
 	{
@@ -233,11 +244,13 @@ namespace NFramework
 		// Sets raster mode
 		void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
 		// Enables or disables writes to the depth buffer
-		void SetWriteZ(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
+		void SetZWrite(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
 		// Enables or disables writes to the color buffer
-		void SetWriteColor(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
+		void SetColorWrite(bool bWriteColor)						{ m_bWriteColor = bWriteColor; }
 		// Enables or disables the stencil buffer
 		void SetStencil(bool bStencil)								{ m_bStencil = bStencil; }
+		// Sets stencil mask to	enable and disable writing of individual bits
+		void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
 		// Sets stencil test mode for both back and front faces
 		void SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask);
 		// Sets stencil test mode for both back and front faces
@@ -250,8 +263,10 @@ namespace NFramework
 		void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 		// Set shader
 		void SetShader(CShader *);
+		// Set shader attrib stride
+		void SetVertexStride(int Stride);
 		// Set shader attrib
-		void SetShaderAttrib(int iAttrib, int ByteOffset, int Stride, int nComp, ERenderDeviceDataType);
+		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 		// Set texture
 		void SetTexture(int iSlot, CTexture *);
 		// Clear all texture slots
@@ -262,10 +277,12 @@ namespace NFramework
 	private:
 		CShader*	m_pShader;
 		CTexture*	m_Textures[RD_MAX_TEXTURES];			// Should be indices instead to save space
-		uint64		m_ShaderAttribs[RD_MAX_SHADERATTRIBS];
+		uint32		m_VertexAttribs[RD_MAX_SHADERATTRIBS];
+		uint16		m_VertexStride			: 12;
 		uint32 		m_StencilTest			: 24;			// Front | (Back<<4) | (Ref<<8) | (Mask<<12)
 		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 		uint16 		m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+		uint8		m_StencilMask			: 8;
 		uint8 		m_BlendMode				: 4;
 		uint8 		m_ZTest					: 3;
 		uint8 		m_CullMode				: 2;
@@ -285,22 +302,26 @@ namespace NFramework
 		CRenderDevice();
 		~CRenderDevice();
 
-		// Initializes the render device
-		bool Initialize(int Caps, int Flags, int Width, int Height, const char *pName);
+		// Creates the render device
+		bool Create(int Caps, int Flags, int Width, int Height, const char *pName);
+		// Destroys the render device
+		void Destroy();
 		// Wait for device operations to be completed (for debugging purposes only)
 		void WaitDevice();
 		// Page flip for double buffering
 		void PageFlip();
 
-		// Set clear color
-		void SetClearColor(const vec4 &ClearColor);
+		// Sets the color clear value
+		void SetColorClear(const vec4 &ClearColor);
+		// Sets the stencil clear value
+		void SetStencilClear(int Value);
 		// Clear buffers
-		void ClearBuffers(int ClearFlags);
+		void Clear(int ClearFlags);
 
 		// Renders a vertex buffer
-		void RenderVertexBuffer(CVertexBuffer *, CRenderAttrib &);
+		void RenderVertexBuffer(ERenderDevicePrim, CVertexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
 		// Renders a vertex buffer
-		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, CRenderAttrib &, int iStart, int nCount);
+		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
 
 		// Set viewport size
 		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
@@ -309,8 +330,23 @@ namespace NFramework
 		// Set backbuffer as active render target
 		void SetMainRenderTarget();
 
+		// Returns the dimensions of the main rendertarget
+		ivec2 GetMainRenderTargetSize() const { return ivec2(m_Width, m_Height); }
+
+		// Returns true if the device is alive
+		bool IsAlive() const { return m_bAlive; }
+		// Returns the vendor enum
+		ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
 		// Returns the primary render device
 		static CRenderDevice* GetPrimary();
+
+		// Called when the rendering context is resized
+		void OnContextResize(const ivec2 &Size);
+		// Called when the rendering context is destroyed
+		void OnContextDestroy();
+
+		// Resize signal
+		TSignal1<CRenderDevice*> Signal_OnResize;
 
 	public:
 		// Internal functions only
@@ -325,9 +361,10 @@ namespace NFramework
 		static int TranslateTexClamp(ERenderDeviceTexClamp);
 		static int TranslateTexFilter(ERenderDeviceTexFilter);
 		static int TranslateTexture(ERenderDeviceTexture);
+		static int TranslatePrimitive(ERenderDevicePrim);
 
 	private:
-		void ReplicateAttrib(CRenderAttrib &, bool bForce = false);
+		void ReplicateAttrib(const CRenderAttrib &, bool bForce = false);
 		void ReplicateZTest(int);
 		void ReplicateCullMode(int);
 		void ReplicateBlendMode(int);
@@ -335,12 +372,14 @@ namespace NFramework
 
 	private:
 		CRenderAttrib m_Attrib;
-		
-		int8 m_Vendor;
+
 		int16 m_Width;
 		int16 m_Height;
+		int8 m_Vendor;
 
-		static CRenderDevice ms_PrimaryDeivce;
+		bool m_bAlive;
+
+		static CRenderDevice* ms_pPrimaryDeivce;
 	};
 
 	// ----------------------------------------------------------------
@@ -351,350 +390,6 @@ namespace NFramework
 	void RD_CheckErrors(const char *pFile, int Line);
 	#define RD_CHECKERRORS() RD_CheckErrors(__FILE__, __LINE__)
 #endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	//////////////////////////////////////////////////////////////////////////
-	//////////////////////////////////////////////////////////////////////////
-	//////////////////////////////////////////////////////////////////////////
-
-	namespace NGraphicsKit
-	{
-		// Flags
-		enum EFlag
-		{
-			FLAG_FULLSCREEN						= 1,
-		};
-
-		// Known vendors
-		enum EVendor
-		{
-			VENDOR_ATI,
-			VENDOR_NVIDIA,
-			VENDOR_OTHER
-		};
-
-		// Clear
-		enum EClear
-		{
-			CLEAR_COLOR							= 0x4000,
-			CLEAR_DEPTH							= 0x0100,
-			CLEAR_STENCIL						= 0x0400
-		};
-
-		// Face culling
-		enum ECullFace
-		{
-			CULLFACE_NONE,
-			CULLFACE_BACK,
-			CULLFACE_FRONT
-		};
-
-		// Primitives
-		enum EPrimitive
-		{
-			PRIMITIVE_LINES						= 0x0001,
-			PRIMITIVE_LINELOOP					= 0x0002,
-			PRIMITIVE_LINESTRIP					= 0x0003,
-			PRIMITIVE_TRIANGLES					= 0x0004,
-			PRIMITIVE_TRIANGLESTRIP				= 0x0005,
-			PRIMITIVE_QUADS						= 0x0007,
-			PRIMITIVE_QUADSTRIP					= 0x0008
-		};
-
-		// Polygon modes
-		enum EPolygonMode
-		{
-			POLYGONMODE_LINE					= 0x1B01,
-			POLYGONMODE_FILL					= 0x1B02
-		};
-
-		// Alpha functions
-		enum EAlphaFunc
-		{
-			ALPHAFUNC_NEVER						= 0x0200,
-			ALPHAFUNC_LESS						= 0x0201,
-			ALPHAFUNC_EQUAL						= 0x0202,
-			ALPHAFUNC_LEQUAL					= 0x0203,
-			ALPHAFUNC_GREATER					= 0x0204,
-			ALPHAFUNC_NOT_EQUAL					= 0x0205,
-			ALPHAFUNC_GEQUAL					= 0x0206,
-			ALPHAFUNC_ALWAYS					= 0x0207
-		};
-
-		// Depth functions
-		enum EDepthFunc
-		{
-			DEPTHFUNC_NEVER						= 0x0200,
-			DEPTHFUNC_LESS						= 0x0201,
-			DEPTHFUNC_EQUAL						= 0x0202,
-			DEPTHFUNC_LESS_EQUAL				= 0x0203,
-			DEPTHFUNC_GREATER					= 0x0204,
-			DEPTHFUNC_NOT_EQUAL					= 0x0205,
-			DEPTHFUNC_GREATER_EQUAL				= 0x0206,
-			DEPTHFUNC_ALWAYS					= 0x0207
-		};
-
-		// Stencil functions
-		enum EStencilFunc
-		{
-			STENCILFUNC_NEVER					= 0x0200,
-			STENCILFUNC_LESS					= 0x0201,
-			STENCILFUNC_EQUAL					= 0x0202,
-			STENCILFUNC_LESS_EQUAL				= 0x0203,
-			STENCILFUNC_GREATER					= 0x0204,
-			STENCILFUNC_NOT_EQUAL				= 0x0205,
-			STENCILFUNC_GREATER_EQUAL			= 0x0206,
-			STENCILFUNC_ALWAYS					= 0x0207
-		};
-
-		// Stencil operations
-		enum EStencilOp
-		{
-			STENCILOP_ZERO						= 0x0,
-			STENCILOP_KEEP						= 0x1E00,
-			STENCILOP_REPLACE					= 0x1E01,
-			STENCILOP_INCREASE					= 0x1E02,
-			STENCILOP_DECREASE					= 0x1E03,
-			STENCILOP_INCREASE_WRAP				= 0x8507,
-			STENCILOP_DECREASE_WRAP				= 0x8508,
-			STENCILOP_INVERT					= 0x150A
-		};
-
-		// Blend functions
-		enum EBlendFunc
-		{
-			BLENDFUNC_ZERO						= 0x0,
-			BLENDFUNC_ONE						= 0x1,
-			BLENDFUNC_SRC_COLOR					= 0x0300,
-			BLENDFUNC_ONE_MINUS_SRC_COLOR		= 0x0301,
-			BLENDFUNC_SRC_ALPHA					= 0x0302,
-			BLENDFUNC_ONE_MINUS_SRC_ALPHA		= 0x0303,
-			BLENDFUNC_DST_ALPHA					= 0x0304,
-			BLENDFUNC_ONE_MINUS_DST_ALPHA		= 0x0305,
-			BLENDFUNC_DST_COLOR					= 0x0306,
-			BLENDFUNC_ONE_MINUS_DST_COLOR		= 0x0307,
-			BLENDFUNC_SRC_ALPHA_SATURATE		= 0x0308,
-		};
-
-		// Data types
-		enum EDataType
-		{
-			DATATYPE_INT8						= 0x1400,
-			DATATYPE_INT16						= 0x1402,
-			DATATYPE_INT32						= 0x1404,
-			DATATYPE_UINT8						= 0x1401,
-			DATATYPE_UINT16						= 0x1403,
-			DATATYPE_UINT32						= 0x1405,
-			DATATYPE_FLOAT						= 0x1406
-		};
-
-		// Vertex buffer access mode
-		enum EVertexBufferAccess
-		{
-			VBACCESS_READ						= 0x88B8,
-			VBACCESS_WRITE						= 0x88B9,
-			VBACCESS_READ_WRITE					= 0x88BA
-		};
-
-		// Vertex buffer type
-		enum EVertexBufferType
-		{
-			VBTYPE_STATIC						= 0x88E4,
-			VBTYPE_DYNAMIC						= 0x88E8
-		};
-
-		// Misc
-		enum
-		{
-			INVALID_TEXTURE						= 0,
-			INVALID_VERTEXBUFFER				= 0
-		};
-
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CDisplayContext
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CDisplayContext
-		{
-		public:
-			bool		Create(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-			bool		Destroy();
-			void		DumpStates();
-			void		SwapBuffers();
-			void		Capture(CImage &);
-
-			void		SetShader(int Shader)			{ m_hShader = Shader; }
-
-			bool		IsFullscreen()			const	{ return m_bFullscreen; }
-			uint16		GetWidth()				const	{ return m_Width; } 
-			uint16		GetHeight()				const	{ return m_Height; }
-			uint8		GetColorBufferBits()	const	{ return m_ColorBufferBits; } 
-			uint8		GetDepthBufferBits()	const	{ return m_DepthBufferBits; } 
-			uint8		GetStencilBufferBits()	const	{ return m_StencilBufferBits; } 
-			fp32		GetAspectRatio()		const	{ return fp32(m_Width) / fp32(m_Height); }
-			fp32		GetInvAspectRatio()		const	{ return fp32(m_Height) / fp32(m_Width); }
-			int			GetBoundShader()		const	{ return m_hShader; }
-			EVendor		GetVendor()				const	{ return m_Vendor; }
-			ivec2		GetSize()				const	{ return ivec2(m_Width, m_Height); }
-			bool		IsAlive()				const	{ return m_bAlive; }
-
-			friend void	OnContextResize(int, int);
-			friend int	OnContextDestroy();
-
-			TSignal1<CDisplayContext&> Signal_OnResize;
-
-		private:
-			bool		m_bAlive;
-			bool		m_bFullscreen;
-			uint16		m_Width;
-			uint16		m_Height;
-			uint8		m_ColorBufferBits;
-			uint8		m_DepthBufferBits;
-			uint8		m_StencilBufferBits;
-
-			int			m_hShader;
-			EVendor		m_Vendor;
-		};
-
-		bool		CreateContext(const char *pName, int Width, int Height, int ColorBits, int DepthBits, int StencilBits, int Flags = 0);
-		void		OnContextResize(int, int);
-		int			OnContextDestroy();
-		CDisplayContext& GetDisplayContext();
-
-		bool		IsVendor(EVendor);
-		bool		CheckExtension(const char *pName);
-		void		Clear(int);
-		void		WaitForGPU();
-
-		// RenderTargets
-		void		SetRenderTarget(const CRenderTarget &);
-		void		SetMainRenderTarget();
-
-		// Shaders
-		void		SetShader(CShader &Shader);
-		void		SetShader(CShader *pShader);
-		void		SetShaderConstant(int hHandle, int Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, fp32 Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const vec2 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const vec3 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const vec4 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const ivec2 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const ivec3 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const ivec4 &Value, int Count = 1);
-		void		SetShaderConstant(int hHandle, const mat4 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, int Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, fp32 Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const vec2 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const vec3 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const vec4 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const ivec2 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const ivec3 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const ivec4 &Value, int Count = 1);
-		void		SetShaderConstant(const char *pName, const mat4 &Value, int Count = 1);
-		int			GetShaderConstantHandle(const char *pName);
-
-		int			GetVertexAttributeHandle(const char *pName);
-		void		EnableVertexAttribArray(int hHandle);
-		void		DisableVertexAttribArray(int hHandle);
-		void		SetVertexAttribArray(int hHandle, const void *pAttribArray, int Size, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
-
-		// Vertex Buffers
-		int			VertexBuffer_Create(EVertexBufferType, int nBytes);
-		void		VertexBuffer_Update(EVertexBufferType, int nBytes, void *pData);
-		void*		VertexBuffer_Lock(EVertexBufferAccess);
-		void		VertexBuffer_Unlock();
-		void		VertexBuffer_Bind(int hVB);
-		void		VertexBuffer_Destroy(int hVB);
-
-		// Vertex Arrays
-		void		DrawVertexArray(EPrimitive Primitive, const void *pVertexArray, int VertexSize, int Count, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
-		void		DrawIndexedVertexArray(EPrimitive Primitive, const uint16 *pIndexBuffer, uint16 IndexCount, const void *pVertexArray, int VertexSize, int Stride = 0, EDataType Type = DATATYPE_FLOAT);
-
-		// Matrices
-		void		LoadModelViewMatrix(const mat4 &);
-		void		MultModelViewMatrix(const mat4 &);
-		void		LoadProjectionMatrix(const mat4 &);
-
-		void		GetModelviewMatrix(fp32 [16]);
-		void		GetProjectionMatrix(fp32 [16]);
-
-		void		PushTransform();
-		void		PushProjection();
-		void		PopTransform();
-		void		PopProjection();
-
-		void		ResetModelViewMatrix();
-		void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-		void		MultPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-		void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-		void		MultInfPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 InvAspectRatio);
-		void		MultOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
-
-		void		LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip, fp32 AspectRatio);
-		void		LoadPerspectiveProjection(fp32 FOV, fp32 NearClip, fp32 FarClip);
-		void		LoadInfPerspectiveProjection(fp32 FOV, fp32 NearClip);
-		void		LoadOrthoProjection(fp32 near = -1, fp32 far = 1);
-		void		LoadOrthoProjection(fp32 left, fp32 right, fp32 bottom, fp32 top, fp32 near = -1, fp32 far = 1);
-
-		// States
-		void		SetClearColor(fp32, fp32, fp32, fp32);
-		void		SetColorWrite(bool);
-
-		void		SetAlphaTest(bool);
-		void		SetAlphaFunc(EAlphaFunc, fp32 Ref);
-		void		SetCullFace(ECullFace);
-		void		SetDepthTest(bool);
-		void		SetDepthWrite(bool);
-		void		SetDepthFunc(EDepthFunc);
-
-		void		SetClearStencil(int);
-		void		SetStencilTest(bool);
-		void		SetStencilMask(int);
-		void		SetStencilOp(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
-		void		SetStencilOpBack(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
-		void		SetStencilOpFront(EStencilOp Fail, EStencilOp ZFail, EStencilOp ZPass);
-		void		SetStencilFunc(EStencilFunc Func, int Ref, int Mask);
-		void		SetStencilFunc(EStencilFunc FrontFunc, EStencilFunc BackFunc, int Ref, int Mask);
-
-		void		EnableBlend(EBlendFunc Src, EBlendFunc Dst);
-		void		DisableBlend();
-
-		void		PushStates();
-		void		PopStates();
-
-		// Misc
-		void		SetPolygonMode(EPolygonMode Mode);
-		void		SetViewport(int x, int y, int w, int h);
-		void		RestoreViewport();
-
-		void		EnablePolygonOffset(float Factor, float Unit);
-		void		DisablePolygonOffset();
-
-		void		EnableScissorTest(int x0, int y0, int x1, int y1);
-		void		DisableScissorTest();
-
-#define CheckError() CheckErrorImpl(__FILE__, __LINE__)
-
-#ifndef D_CONF_RELEASE
-		bool CheckErrorImpl(const char *pFile, int Line);
-#else
-		inline bool	CheckErrorImpl(const char *pFile, int Line) { return true; }
-#endif
-	}
 }
 
 #endif

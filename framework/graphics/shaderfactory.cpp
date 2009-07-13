@@ -138,7 +138,7 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
-		F_ASSERT2(pDepDesc->m_pShader->GetHandle() == 0, "You can not have a dependency on another program");
+		F_ASSERT2(pDepDesc->m_pShader->m_hProgram == 0, "You can not have a dependency on another program");
 
 		if (pDepDesc->m_pShader->m_hVertexShader != 0)
 			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
@@ -199,8 +199,6 @@ SShaderDesc* NFramework::CShaderFactory::FindMatchingShaderDesc(const CString &F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CShaderFactory::RecompileAll()
 {
-	NGraphicsKit::SetShader(0);
-
 	for (int i = 0; i < m_ShaderDescs.GetSize(); i++)
 		CompileShaderDesc(m_ShaderDescs[i]);
 }
@@ -341,6 +339,14 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		// Delete unused objects
 		glDeleteShader(hVertexShader);
 		glDeleteShader(hFragmentShader);
+
+		// Bind attrib indices
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_POSITION,	"VPosition");
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_NORMAL,		"VNormal");
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TANGENT,		"VTangent");
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD0,	"VTexCoord0");
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD1,	"VTexCoord1");
+		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_COLOR,		"VColor");
 
 		// Link
 		glLinkProgram(hProgram);

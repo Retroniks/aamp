@@ -578,7 +578,7 @@ namespace NFramework
 	template <typename T>
 	void TArray<T>::Construct(T *pPtr, int Index, const T &Value)
 	{
-#ifdef D_MEMORYMANAGER
+#ifdef D_MEMORYDEBUG
 #undef new
 		new (pPtr+Index) T(Value);
 #define new new(__FILE__, __LINE__)
