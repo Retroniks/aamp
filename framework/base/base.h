@@ -72,23 +72,25 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 
 // Compiler specifics
 #ifdef D_CONF_DEBUG
-	#define F_FORCEINLINE
+#	define F_FORCEINLINE
 #else
-	#if defined D_COMPILER_GCC
-		#define F_FORCEINLINE					__attribute__((always_inline))
-	#elif defined D_COMPILER_CL
-		#define F_FORCEINLINE					__forceinline
-	#else
-		#define F_FORCEINLINE					inline
-	#endif
+#	if defined D_COMPILER_GCC
+#		define F_FORCEINLINE					__attribute__((always_inline))
+#	elif defined D_COMPILER_CL
+#		define F_FORCEINLINE					__forceinline
+#	else
+#		define F_FORCEINLINE					inline
+#	endif
 #endif
 
 #if defined D_COMPILER_GCC
-	#define F_ALIGN(Align)						__declspec(align(Align))
+#	define F_ALIGN(Align)						__attribute__ ((aligned (_Align)))
+#	define F_RESTRICT							__restrict__
 #elif defined D_COMPILER_CL
-	#define F_ALIGN(Align)						__declspec(align(Align))
+#	define F_ALIGN(Align)						__declspec(align(Align))
+#	define F_RESTRICT							__restrict
 #else
-	#error "Unsupported compiler"
+#	error "Unsupported compiler"
 #endif
 
 // ----------------------------------------------------------------

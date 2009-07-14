@@ -276,7 +276,7 @@ namespace NFramework
 
 	private:
 		CShader*	m_pShader;
-		CTexture*	m_Textures[RD_MAX_TEXTURES];			// Should be indices instead to save space
+		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		uint32		m_VertexAttribs[RD_MAX_SHADERATTRIBS];
 		uint16		m_VertexStride			: 12;
 		uint32 		m_StencilTest			: 24;			// Front | (Back<<4) | (Ref<<8) | (Mask<<12)
@@ -318,9 +318,9 @@ namespace NFramework
 		// Clear buffers
 		void Clear(int ClearFlags);
 
-		// Renders a vertex buffer
+		// Render a vertex buffer
 		void RenderVertexBuffer(ERenderDevicePrim, CVertexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
-		// Renders a vertex buffer
+		// Render a vertex buffer using a index buffer
 		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
 
 		// Set viewport size
