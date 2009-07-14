@@ -215,6 +215,7 @@ void NFramework::CCamera::UpdateViewMatrix()
 void NFramework::CCamera::UpdateProjectionMatrix()
 {
 	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_AspectRatio, m_NearClip, m_FarClip);
+	m_ProjectionMatrixInverse = m_ProjectionMatrix.GetInverse();
 	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 }
 

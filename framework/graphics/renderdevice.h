@@ -253,8 +253,10 @@ namespace NFramework
 		void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
 		// Sets stencil test mode for both back and front faces
 		void SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask);
-		// Sets stencil test mode for both back and front faces
-		void SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask);
+		// Sets stencil test mode for back faces
+		void SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask);
+		// Sets stencil test mode for front faces
+		void SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask);
 		// Sets stencil operation for both back and front faces
 		void SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 		// Sets stencil operator for back faces

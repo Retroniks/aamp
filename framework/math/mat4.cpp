@@ -373,7 +373,7 @@ void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool mat4::Invert()
 {
-	fp64 det, invDet;
+	fp32 det, invDet;
 
 	// 2x2 sub-determinants required to calculate 4x4 determinant
 	fp32 det2_01_01 = k[0][0] * k[1][1] - k[0][1] * k[1][0];
@@ -428,7 +428,7 @@ bool mat4::Invert()
 	fp32 det3_301_023 = k[3][0] * det2_01_23 - k[3][2] * det2_01_03 + k[3][3] * det2_01_02;
 	fp32 det3_301_123 = k[3][1] * det2_01_23 - k[3][2] * det2_01_13 + k[3][3] * det2_01_12;
 
-	k[0][0] =	- det3_213_123 * invDet;
+	k[0][0] = - det3_213_123 * invDet;
 	k[1][0] = + det3_213_023 * invDet;
 	k[2][0] = - det3_213_013 * invDet;
 	k[3][0] = + det3_213_012 * invDet;

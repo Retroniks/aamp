@@ -48,8 +48,9 @@ namespace NFramework
 		const vec3&		GetPosition()									const	{ return m_Position; }
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
 		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
-		const mat4&		GetProjectionMatrix()							const	{ return m_ProjectionMatrix; }
 		const mat4&		GetViewProjectionMatrix()						const	{ return m_ViewProjectionMatrix; }
+		const mat4&		GetProjectionMatrix()							const	{ return m_ProjectionMatrix; }
+		const mat4&		GetProjectionMatrixInverse()					const	{ return m_ProjectionMatrixInverse; }
 		const CFrustum&	GetFrustum()									const	{ return m_Frustum; }
 
 	private:
@@ -72,8 +73,9 @@ namespace NFramework
 
 		mat4			m_ViewMatrix;
 		mat4			m_ViewMatrixInverse;
-		mat4			m_ProjectionMatrix;
 		mat4			m_ViewProjectionMatrix;
+		mat4			m_ProjectionMatrix;
+		mat4			m_ProjectionMatrixInverse;
 
 		// Frustum
 		CFrustum		m_Frustum;

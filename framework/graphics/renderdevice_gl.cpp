@@ -75,14 +75,24 @@ CRenderAttrib::~CRenderAttrib()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
-	m_StencilTest = (Test) | (Test << 4) | (Ref << 8) | (Mask << 16);
+	SetStencilTestBack(Test, Ref, Mask);
+	SetStencilTestFront(Test, Ref, Mask);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilTest
+// Name:		SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDeviceStencilTest BackTest, int Ref, int Mask)
+void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask)
+{
+	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetStencilTestFront
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderAttrib::SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
 	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
 }
@@ -93,7 +103,8 @@ void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest FrontTest, ERenderDe
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
-	m_StencilOpFront = m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
+	SetStencilOpBack(StencilFail, ZFail, ZPass);
+	SetStencilOpFront(StencilFail, ZFail, ZPass);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -478,7 +489,8 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			FrontTest = TranslateStencilTest(ERenderDeviceStencilTest(FrontTest));
 			BackTest = TranslateStencilTest(ERenderDeviceStencilTest(BackTest));
 
-			glStencilFuncSeparate(FrontTest, BackTest, Ref, Mask);
+			glStencilFuncSeparate(GL_BACK, BackTest, Ref, Mask);
+			glStencilFuncSeparate(GL_FRONT, FrontTest, Ref, Mask);
 		}
 		// Stencil operation for back faces
 		if (m_Attrib.m_StencilOpBack != Attrib.m_StencilOpBack)

@@ -353,6 +353,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\simd.h"
+				>
+			</File>
+			<File
+				RelativePath="..\base\simd_impl.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\smartptr.h"
 				>
 			</File>
