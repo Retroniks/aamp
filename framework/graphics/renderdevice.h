@@ -281,7 +281,8 @@ namespace NFramework
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		uint32		m_VertexAttribs[RD_MAX_SHADERATTRIBS];
 		uint16		m_VertexStride			: 12;
-		uint32 		m_StencilTest			: 24;			// Front | (Back<<4) | (Ref<<8) | (Mask<<12)
+		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+		uint32 		m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 		uint16 		m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 		uint8		m_StencilMask			: 8;

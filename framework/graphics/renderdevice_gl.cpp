@@ -51,6 +51,10 @@ CRenderAttrib::CRenderAttrib()
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
 	m_StencilMask = 0xFF;
+	m_StencilOpBack = 0;
+	m_StencilOpFront = 0;
+	m_StencilTestBack = 0;
+	m_StencilTestFront = 0;
 	m_bWriteZ = true;
 	m_bWriteColor = true;
 	m_bStencil = false;
@@ -85,7 +89,7 @@ void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int M
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
-	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
+	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,7 +98,7 @@ void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, i
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask)
 {
-	m_StencilTest = (FrontTest) | (BackTest << 4) | (Ref << 8) | (Mask << 12);
+	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -476,23 +480,33 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			m_Attrib.m_StencilMask = Attrib.m_StencilMask;
 			glStencilMask(m_Attrib.m_StencilMask);
 		}
-		// Stencil test
-		if (m_Attrib.m_StencilTest != Attrib.m_StencilTest)
+		// Stencil test back
+		if (m_Attrib.m_StencilTestBack != Attrib.m_StencilTestBack)
 		{
-			m_Attrib.m_StencilTest = Attrib.m_StencilTest;
+			m_Attrib.m_StencilTestBack = Attrib.m_StencilTestBack;
 
-			int FrontTest = (m_Attrib.m_StencilTest)      & 0x0F;
-			int BackTest = (m_Attrib.m_StencilTest >>  4) & 0x0F;
-			int Ref = (m_Attrib.m_StencilTest      >>  8) & 0xFF;
-			int Mask = (m_Attrib.m_StencilTest     >> 16) & 0xFF;
+			int Test = (m_Attrib.m_StencilTestBack) & 0x0F;
+			int Ref = (m_Attrib.m_StencilTestBack >> 4) & 0xFF;
+			int Mask = (m_Attrib.m_StencilTestBack >> 12) & 0xFF;
 
-			FrontTest = TranslateStencilTest(ERenderDeviceStencilTest(FrontTest));
-			BackTest = TranslateStencilTest(ERenderDeviceStencilTest(BackTest));
+			Test = TranslateStencilTest(ERenderDeviceStencilTest(Test));
 
-			glStencilFuncSeparate(GL_BACK, BackTest, Ref, Mask);
-			glStencilFuncSeparate(GL_FRONT, FrontTest, Ref, Mask);
+			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
-		// Stencil operation for back faces
+		// Stencil test front
+		if (m_Attrib.m_StencilTestFront != Attrib.m_StencilTestFront)
+		{
+			m_Attrib.m_StencilTestFront = Attrib.m_StencilTestFront;
+
+			int Test = (m_Attrib.m_StencilTestFront) & 0x0F;
+			int Ref = (m_Attrib.m_StencilTestFront >> 4) & 0xFF;
+			int Mask = (m_Attrib.m_StencilTestFront >> 12) & 0xFF;
+
+			Test = TranslateStencilTest(ERenderDeviceStencilTest(Test));
+
+			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
+		}
+		// Stencil operation back
 		if (m_Attrib.m_StencilOpBack != Attrib.m_StencilOpBack)
 		{
 			m_Attrib.m_StencilOpBack = Attrib.m_StencilOpBack;
@@ -507,7 +521,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
-		// Stencil operation for front faces
+		// Stencil operation front
 		if (m_Attrib.m_StencilOpFront != Attrib.m_StencilOpFront)
 		{
 			m_Attrib.m_StencilOpFront = Attrib.m_StencilOpFront;
