@@ -229,6 +229,9 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
+		friend class CShader;
+		friend class CTexture;
+		friend class CRenderTarget;
 		friend class CRenderDevice;
 
 	public:
@@ -301,12 +304,16 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderDevice
 	{
+		friend class CShader;
+		friend class CTexture;
+		friend class CRenderTarget;
+
 	public:
 		CRenderDevice();
 		~CRenderDevice();
 
 		// Creates the render device
-		bool Create(int Caps, int Flags, int Width, int Height, const char *pName);
+		bool Create(int Flags, int Width, int Height, const char *pName);
 		// Destroys the render device
 		void Destroy();
 		// Wait for device operations to be completed (for debugging purposes only)
@@ -322,9 +329,9 @@ namespace NFramework
 		void Clear(int ClearFlags);
 
 		// Render a vertex buffer
-		void RenderVertexBuffer(ERenderDevicePrim, CVertexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
+		void RenderVertexBuffer(ERenderDevicePrim, const CVertexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
 		// Render a vertex buffer using a index buffer
-		void RenderVertexBuffer(CVertexBuffer *, CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
+		void RenderVertexBuffer(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
 
 		// Set viewport size
 		void SetViewport(const ivec2 &Pos, const ivec2 &Size);

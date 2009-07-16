@@ -56,6 +56,9 @@ namespace NFramework
 		CShader(const CShader &) { }
 		void operator = (const CShader &) { }
 
+		void	GL_UseProgram();
+
+	private:
 		int32	m_hProgram;
 		int32	m_hVertexShader;
 		int32	m_hFragmentShader;

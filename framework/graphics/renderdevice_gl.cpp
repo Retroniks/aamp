@@ -224,11 +224,8 @@ CRenderDevice::~CRenderDevice()
 // Name:		Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CRenderDevice::Create(int Caps, int Flags, int Width, int Height, const char *pName)
+bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
-	if (Caps & RD_CAPS_SHADERMODEL_4_0)
-		return false;
-
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
 
@@ -387,7 +384,7 @@ void CRenderDevice::Clear(int ClearFlags)
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::RenderVertexBuffer(ERenderDevicePrim Primitive, CVertexBuffer *pVB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void CRenderDevice::RenderVertexBuffer(ERenderDevicePrim Primitive, const CVertexBuffer *pVB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
 
@@ -400,7 +397,7 @@ void CRenderDevice::RenderVertexBuffer(ERenderDevicePrim Primitive, CVertexBuffe
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::RenderVertexBuffer(CVertexBuffer *pVB, CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
 	if (nCount < 0)
 		nCount = pIB->GetSize();

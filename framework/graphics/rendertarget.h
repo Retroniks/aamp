@@ -64,7 +64,6 @@ namespace NFramework
 		int			GetWidth()					const	{ return m_Width; }
 		int			GetHeight()					const	{ return m_Height; }
 		int			GetNumColorTextures()		const	{ return m_nColorTextures; }
-		uint		GetHandle()					const	{ return m_hRenderTarget; }
 		int			GetMemoryUsage()			const	{ return m_MemoryUsage; }
 		static int	GetTotalMemoryUsage();
 

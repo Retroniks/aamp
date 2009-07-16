@@ -23,8 +23,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTexture : public CResource
 	{
-		friend class CRenderDevice;
 		friend class CRenderTarget;
+		friend class CRenderDevice;
 
 		typedef ERenderDeviceFmtColor EFmtColor;
 		typedef ERenderDeviceTexClamp ETexClamp;
