@@ -9,8 +9,8 @@
 
 #include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
-#include <framework/graphics/font.h>
-#include <framework/graphics/texture.h>
+#include <framework/render/font.h>
+#include <framework/render/texture.h>
 
 namespace NFramework
 {

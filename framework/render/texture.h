@@ -10,7 +10,7 @@
 #include <framework/base/array.h>
 #include <framework/base/resource.h>
 #include <framework/base/smartptr.h>
-#include <framework/graphics/renderdevice.h>
+#include <framework/render/renderdevice.h>
 
 namespace NFramework
 {

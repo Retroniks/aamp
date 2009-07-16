@@ -9,8 +9,8 @@
 #include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
 #include <framework/base/resourcefactory.h>
-#include <framework/graphics/renderdevice.h>
-#include <framework/graphics/texture.h>
+#include <framework/render/renderdevice.h>
+#include <framework/render/texture.h>
 #include "font.h"
 
 using namespace NFramework;
