@@ -44,7 +44,7 @@ CGuiSystem::~CGuiSystem()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const ivec2 &GuiSize)
+bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CRenderAdapter *pRenderAdapter, CSkin *pSkin, const ivec2 &GuiSize)
 {
 	if (!pSkin->IsLoaded())
 		return false;
@@ -68,8 +68,7 @@ bool CGuiSystem::Initialize(CSkin *pSkin, CRenderAdapter *pRenderAdapter, const 
 	Enable();
 
 	// Resize signal
-	// !!! TEMP !!!
-//	NGraphicsKit::GetDisplayContext().Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, NGraphicsKit::CDisplayContext&));
+	pRenderDevice->Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, CRenderDevice*));
 
 	return true;
 }

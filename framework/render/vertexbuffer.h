@@ -12,7 +12,7 @@
 namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVertexBuffer
+	// Class:		CIndexBuffer
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CIndexBuffer
@@ -65,6 +65,8 @@ namespace NFramework
 		void* Lock(ERenderDeviceAccessMode);
 		// Unlock the buffer and invalidate the pointer returned by Lock
 		void Unlock();
+		// Returns the number of bytes allocated
+		int GetSize() const { return m_nBytes; }
 
 	private:
 		CVertexBuffer(const CVertexBuffer &) { }
@@ -72,9 +74,7 @@ namespace NFramework
 
 	private:
 		uint m_hVB;
-#ifdef D_MEMORYDEBUG
 		uint m_nBytes;
-#endif
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

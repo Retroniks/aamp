@@ -119,6 +119,7 @@ void NFramework::CIndexBuffer::Unlock()
 CVertexBuffer::CVertexBuffer()
 {
 	m_hVB = 0;
+	m_nBytes = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,8 +139,9 @@ void CVertexBuffer::Create(ERenderDeviceBufferType Type, int nBytes)
 {
 	F_ASSERT(m_hVB == 0);
 
-#ifdef D_MEMORYDEBUG
 	m_nBytes = nBytes;
+
+#ifdef D_MEMORYDEBUG
 	nBytes += 2;
 #endif
 
@@ -167,6 +169,7 @@ void CVertexBuffer::Destroy()
 		glDeleteBuffers(1, &m_hVB);
 		RD_CHECKERRORS();
 		m_hVB = 0;
+		m_nBytes = 0;
 	}
 }
 

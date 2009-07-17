@@ -108,17 +108,18 @@ namespace NFramework
 	};
 
 	// Texture compression
-	enum ERenderDeviceTexCompres
+	enum ERenderDeviceTexCompress
 	{
-		RD_COMPRES_NONE,
-		RD_COMPRES_DXT1,
-		RD_COMPRES_DXT5,
+		RD_COMPRESS_NONE,
+		RD_COMPRESS_DXT1,
+		RD_COMPRESS_DXT5,
 	};
 
 	// Primitives
 	enum ERenderDevicePrim
 	{
 		RD_PRIM_LINE,
+		RD_PRIM_QUAD,
 		RD_PRIM_TRIANGLE,
 		RD_PRIM_TRIANGLE_STRIP,
 	};
@@ -274,6 +275,10 @@ namespace NFramework
 		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 		// Set texture
 		void SetTexture(int iSlot, CTexture *);
+		// Set scissor box
+		void SetScissor(const ivec2 &Min, const ivec2 &Max);
+		// Disables scissor box
+		void SetScissorDisabled();
 		// Clear all texture slots
 		void ClearTextures();
 		// Clear all shader attribs
@@ -284,6 +289,7 @@ namespace NFramework
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		uint32		m_VertexAttribs[RD_MAX_SHADERATTRIBS];
 		uint16		m_VertexStride			: 12;
+		uint64		m_Scissor			: 48;
 		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 		uint32 		m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
@@ -329,7 +335,7 @@ namespace NFramework
 		void Clear(int ClearFlags);
 
 		// Render a vertex buffer
-		void RenderVertexBuffer(ERenderDevicePrim, const CVertexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
+		void RenderVertexBuffer(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
 		// Render a vertex buffer using a index buffer
 		void RenderVertexBuffer(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
 

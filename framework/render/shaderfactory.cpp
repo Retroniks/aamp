@@ -148,7 +148,12 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 
 	// Complie
 	bool bCompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
-	F_ASSERT2(bCompileOK, "Shader compilation failed");
+
+	if (!bCompileOK)
+	{
+		F_TRACE("'%s' failed with the above errors.\n", pDesc->m_Filename.GetPtr());
+		F_BREAKPOINT();
+	}
 
 	return pDesc->m_pShader;
 }
@@ -269,12 +274,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	if (!VertexShaderData.IsEmpty())
 	{
 		VertexShaderData = "#define VERTEX_SHADER\n" + VertexShaderData;
-		VertexShaderData = "#version 120\n" + VertexShaderData;
+		VertexShaderData = "#version 130\n" + VertexShaderData;
 	}
 	if (!FragmentShaderData.IsEmpty())
 	{
 		FragmentShaderData = "#define FRAGMENT_SHADER\n" + FragmentShaderData;
-		FragmentShaderData = "#version 120\n" + FragmentShaderData;
+		FragmentShaderData = "#version 130\n" + FragmentShaderData;
 	}
 
 	// Compile Vertex Shader

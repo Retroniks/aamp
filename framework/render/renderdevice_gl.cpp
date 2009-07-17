@@ -50,6 +50,7 @@ CRenderAttrib::CRenderAttrib()
 	m_CullMode = RD_CULLMODE_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
+	m_Scissor = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
 	m_StencilOpFront = 0;
@@ -174,6 +175,33 @@ void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 {
 	F_ASSERT(iSlot >= 0 && iSlot < RD_MAX_TEXTURES);
 	m_Textures[iSlot] = pTexture;
+}
+
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetScissor
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderAttrib::SetScissor(const ivec2 &Min, const ivec2 &Max)
+{
+	F_ASSERT(Min.x < Max.x && Min.y < Max.y);
+
+	m_Scissor |= Max.y;
+	m_Scissor <<= 12;
+	m_Scissor |= Max.x;
+	m_Scissor <<= 12;
+	m_Scissor |= Min.y;
+	m_Scissor <<= 12;
+	m_Scissor |= Min.x;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SetScissorDisabled
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderAttrib::SetScissorDisabled()
+{
+	m_Scissor = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -364,9 +392,12 @@ void CRenderDevice::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
+	bool bScissorSet = m_Attrib.m_Scissor != 0;
 	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_Attrib.m_bWriteZ;
 	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_Attrib.m_bWriteColor;
 
+	if (bScissorSet)
+		glDisable(GL_SCISSOR_TEST);
 	if (bSetDepthMask)
 		glDepthMask(1);
 	if (bSetColorMask)
@@ -374,6 +405,8 @@ void CRenderDevice::Clear(int ClearFlags)
 
 	glClear(glClearFlags);
 
+	if (bScissorSet)
+		glEnable(GL_SCISSOR_TEST);
 	if (bSetDepthMask)
 		glDepthMask(0);
 	if (bSetColorMask)
@@ -384,13 +417,13 @@ void CRenderDevice::Clear(int ClearFlags)
 // Name:		RenderVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::RenderVertexBuffer(ERenderDevicePrim Primitive, const CVertexBuffer *pVB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
 
 	ReplicateAttrib(Attrib);
 
-	glDrawArrays(TranslatePrimitive(Primitive), iFirst, nCount);
+	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -459,6 +492,23 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
+	}
+	// Scissor
+	if (m_Attrib.m_Scissor != Attrib.m_Scissor || bForce)
+	{
+		m_Attrib.m_Scissor = Attrib.m_Scissor;
+		if (m_Attrib.m_Scissor)
+		{
+			int MinX = (m_Attrib.m_Scissor      ) & 0xFFF;
+			int MinY = (m_Attrib.m_Scissor >> 12) & 0xFFF;
+			int MaxX = (m_Attrib.m_Scissor >> 24) & 0xFFF;
+			int MaxY = (m_Attrib.m_Scissor >> 36) & 0xFFF;
+
+			glEnable(GL_SCISSOR_TEST);
+			glScissor(MinX, m_Height-MaxY, MaxX-MinX, MaxY-MinY);
+		}
+		else
+			glDisable(GL_SCISSOR_TEST);
 	}
 	// Stencil
 	if (m_Attrib.m_bStencil != Attrib.m_bStencil || bForce)
@@ -1000,6 +1050,7 @@ int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
 	switch (Prim)
 	{
 		case RD_PRIM_LINE:				return GL_LINES;
+		case RD_PRIM_QUAD:				return GL_QUADS;
 		case RD_PRIM_TRIANGLE:			return GL_TRIANGLES;
 		case RD_PRIM_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}
