@@ -156,7 +156,7 @@ void CRenderAttrib::SetVertexStride(int Stride)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
 {
-	F_ASSERT2(iAttrib >= 0 && iAttrib < RD_MAX_SHADERATTRIBS, "iAttrib out-of-range");
+	F_ASSERT2(iAttrib >= 0 && iAttrib < RD_MAX_VERTEXATTRIB, "iAttrib out-of-range");
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 
 	uint32 Attrib= 0;
@@ -215,13 +215,21 @@ void CRenderAttrib::ClearTextures()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ClearVertexAttribs
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderAttrib::ClearVertexAttribs()
+{
+	for (int i = RD_MAX_VERTEXATTRIB; i--;)
+		m_VertexAttribs[i] = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ClearShaderAttribs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::ClearShaderAttribs()
 {
-	for (int i = RD_MAX_SHADERATTRIBS; i--;)
-		m_VertexAttribs[i] = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -594,8 +602,18 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 		else
 			glUseProgramObjectARB(0);
 	}
-	// Vertex attribs
-	for (int i = 0; i < RD_MAX_SHADERATTRIBS; i++)
+	// Shader attributes
+	for (int i = 0; i < RD_MAX_SHADERATTRIB; i++)
+	{
+		if (Attrib.m_ShaderAttribs[i].GetType() != CVariant::T_UNASSIGNED)
+//		if (m_Attrib.m_ShaderAttribs[i] != Attrib.m_ShaderAttribs[i])
+		{
+			m_Attrib.m_ShaderAttribs[i] = Attrib.m_ShaderAttribs[i];
+			ReplicateShaderAttrib(i);
+		}
+	}
+	// Vertex attributes
+	for (int i = 0; i < RD_MAX_VERTEXATTRIB; i++)
 	{
 		m_Attrib.m_VertexAttribs[i] = Attrib.m_VertexAttribs[i];
 
@@ -739,6 +757,37 @@ void CRenderDevice::ReplicateRasterMode(int RasterMode)
 	}
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ReplicateShaderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
+{
+	const CVariant &Variant = m_Attrib.m_ShaderAttribs[iShaderAttrib];
+	int glAttrib = m_Attrib.m_pShader->m_AttribHandles[iShaderAttrib];
+
+	switch (Variant.GetType())
+	{
+		case CVariant::T_INT32:
+			glUniform1iv(glAttrib, 1, (int*)&Variant);
+			break;
+		case CVariant::T_FLOAT32:
+			glUniform1fv(glAttrib, 1, (fp32*)&Variant);
+			break;
+		case CVariant::T_VEC2:
+			glUniform2fv(glAttrib, 1, (fp32*)&Variant);
+			break;
+		case CVariant::T_VEC3:
+			glUniform3fv(glAttrib, 1, (fp32*)&Variant);
+			break;
+		case CVariant::T_VEC4:
+			glUniform4fv(glAttrib, 1, (fp32*)&Variant);
+			break;
+		case CVariant::T_MAT4:
+			glUniformMatrix4fv(glAttrib, 1, false, (fp32*)&Variant);
+			break;
+	}
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		SetViewport

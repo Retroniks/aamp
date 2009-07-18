@@ -8,6 +8,7 @@
 #define FRAMEWORK_RENDERDEVICE
 
 #include <framework/base/base.h>
+#include <framework/base/propertycontainer.h> // !!! TEMP !!!
 #include <framework/base/signal.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
@@ -221,7 +222,9 @@ namespace NFramework
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,
-		RD_MAX_SHADERATTRIBS				= 8,
+		RD_MAX_VERTEXATTRIB					= 8,
+		RD_MAX_SHADERATTRIB					= 8,
+		RD_MAX_SHADERATTRIB_STORAGE			= 1024,
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -239,6 +242,10 @@ namespace NFramework
 		CRenderAttrib();
 		~CRenderAttrib();
 
+		// Set shader
+		void SetShader(CShader *);
+		// Set texture
+		void SetTexture(int iSlot, CTexture *);
 		// Sets depth-test mode
 		void SetZTest(ERenderDeviceZTest ZTest)						{ m_ZTest = ZTest; }
 		// Sets face culling mode
@@ -267,29 +274,48 @@ namespace NFramework
 		void SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 		// Sets stencil operator for front faces
 		void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
-		// Set shader
-		void SetShader(CShader *);
-		// Set shader attrib stride
-		void SetVertexStride(int Stride);
-		// Set shader attrib
-		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
-		// Set texture
-		void SetTexture(int iSlot, CTexture *);
 		// Set scissor box
 		void SetScissor(const ivec2 &Min, const ivec2 &Max);
 		// Disables scissor box
 		void SetScissorDisabled();
+
+		// Set vertex attribute stride
+		void SetVertexStride(int Stride);
+		// Set vertex attribute
+		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, fp32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, int32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const vec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const vec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const vec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const ivec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const ivec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const ivec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		// Set shader attribute
+		void SetShaderAttrib(int iAttrib, const mat4 &Value)	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+
 		// Clear all texture slots
 		void ClearTextures();
-		// Clear all shader attribs
+		// Clear all vertex attributes
+		void ClearVertexAttribs();
+		// Clear all shader attributes
 		void ClearShaderAttribs();
 
 	private:
 		CShader*	m_pShader;
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
-		uint32		m_VertexAttribs[RD_MAX_SHADERATTRIBS];
+		CVariant	m_ShaderAttribs[RD_MAX_SHADERATTRIB];
+		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 		uint16		m_VertexStride			: 12;
-		uint64		m_Scissor			: 48;
+		uint64		m_Scissor				: 48;
 		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 		uint32 		m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
@@ -381,10 +407,11 @@ namespace NFramework
 
 	private:
 		void ReplicateAttrib(const CRenderAttrib &, bool bForce = false);
-		void ReplicateZTest(int);
-		void ReplicateCullMode(int);
-		void ReplicateBlendMode(int);
-		void ReplicateRasterMode(int);
+		void ReplicateZTest(int ZTest);
+		void ReplicateCullMode(int CullMode);
+		void ReplicateBlendMode(int BlendMode);
+		void ReplicateRasterMode(int RasterMode);
+		void ReplicateShaderAttrib(int iShaderAttrib);
 
 	private:
 		CRenderAttrib m_Attrib;

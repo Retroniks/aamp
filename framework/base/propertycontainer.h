@@ -102,26 +102,26 @@ namespace NFramework
 		static EType		GetTypeFromString(const CString &);
 
 		bool				IsType(EType Type)	const	{ return m_Type == Type; }
-		EType				GetType()			const	{ return m_Type; }
+		EType				GetType()			const	{ return EType(m_Type); }
 
 		void				operator = (const CVariant &);
 		bool				operator == (const CVariant &) const;
 		bool				operator != (const CVariant &) const;
 
 	public:
-		EType				m_Type : 8;
-
 		union
 		{
-			bool			m_BoolValue;
-			int32			m_IntValue;
-			fp32			m_FloatValue;
-			char*			m_pStringValue;
-			fp32			m_Vec2Value[2];
-			fp32			m_Vec3Value[3];
-			fp32			m_Vec4Value[4];
-			fp32			m_Mat4Value[16];
+			bool			m_Value_Bool;
+			int32			m_Value_Int;
+			fp32			m_Value_Float;
+			fp32			m_Value_Vec2[2];
+			fp32			m_Value_Vec3[3];
+			fp32			m_Value_Vec4[4];
+			fp32			m_Value_Mat4[16];
+			char*			m_Value_pString;
 		};
+
+		uint8				m_Type;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

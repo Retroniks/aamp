@@ -8,24 +8,17 @@
 #define FRAMEWORK_SHADER
 
 #include <framework/base/base.h>
+#include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 #include <framework/math/mat4.h>
+#include "renderdevice.h"
 
 namespace NFramework
 {
 	class CFilePath;
 	class CInputStream;
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CShaderAttrib
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CShaderAttrib
-	{
-	public:
-	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CShader
@@ -40,7 +33,7 @@ namespace NFramework
 		CShader();
 		~CShader();
 
-		CShaderAttrib CreateAttrib();
+		void RegisterAttrib(const char *pName);
 
 		void SetConstant(int hHandle, int Value, int nValues = 1);
 		void SetConstant(int hHandle, fp32 Value, int nValues = 1);
@@ -61,8 +54,6 @@ namespace NFramework
 		void SetConstant(const char *pName, const ivec4 &Value, int nValues = 1);
 		void SetConstant(const char *pName, const mat4 &Value, int nValues = 1);
 
-		int GetConstantHandle(const char *pName);
-
 	private:
 		CShader(const CShader &) { }
 		void operator = (const CShader &) { }
@@ -71,10 +62,12 @@ namespace NFramework
 
 	private:
 		int32 m_hProgram;
-		int32 m_hVertexShader;
-		int32 m_hFragmentShader;
+		int32 m_hVertexProgram;
+		int32 m_hFragmentProgram;
 
-		CShaderAttrib 
+		int8 m_nAttribs;
+		int8 m_AttribHandles[RD_MAX_SHADERATTRIB];
+		CVariant m_Attribs[RD_MAX_SHADERATTRIB];
 	};
 }
 

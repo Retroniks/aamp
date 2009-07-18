@@ -33,7 +33,7 @@ end
 
 ---- initialize -----------------------
 files_per_batch			= 10
-batch_exception			= "platform_windows.cpp terminalutil_windows.cpp"
+batch_exception			= "platform_windows.cpp terminalutil_windows.cpp vsscanf.cpp"
 build_path				= ""
 
 local libpaths			= { _bam_path }

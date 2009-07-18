@@ -49,9 +49,11 @@ namespace NFramework
 	{
 		enum ESection
 		{
-			SECTION_SHARED,
-			SECTION_VERTEXSHADER,
-			SECTION_FRAGMENTSHADER
+			SECTION_VOID,
+			SECTION_SETUP,
+			SECTION_HEADER,
+			SECTION_VERTEXPROGRAM,
+			SECTION_FRAGMENTPROGRAM
 		};
 
 	public:
@@ -70,7 +72,7 @@ namespace NFramework
 
 		static bool					CompileShader(int hShader);
 		static bool					CompileShader(SShaderDesc *, const TPodArray<int> &, const TPodArray<int> &);
-		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, ESection = SECTION_SHARED);
+		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, TArray<CString> &, ESection = SECTION_VOID);
 
 	private:
 		static TArray<SShaderDesc*>	m_ShaderDescs;

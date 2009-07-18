@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <cstdarg>
 #include <ctime>
 #include <cmath>
 #include <cstdio>
@@ -14,6 +15,7 @@
 #include "libc.h"
 
 #ifdef D_COMPILER_CL
+int vsscanf(const char* str, const unsigned char *format, va_list arglist);
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s
 #endif
@@ -163,6 +165,22 @@ fp32 NFramework::Round(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		RoundToGreaterPow2
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint32 NFramework::RoundToGreaterPow2(uint32 n)
+{
+	n--;
+	n |= n >> 1;
+	n |= n >> 2;
+	n |= n >> 4;
+	n |= n >> 8;
+	n |= n >> 16;
+	n++;
+	return n;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StringCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -260,7 +278,7 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 {
 	//va_list args;
 	//va_start(args, pFormat);
-	//vsnprintf(pDest, MaxBufferSize, pFormat, args);
+	//vsnprintf(pDest, BufferSize, pFormat, args);
 	//va_end(args);
 	vsnprintf(pDest, BufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
 	return pDest;
@@ -273,11 +291,20 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */)
 {
 	//va_list args;
-	//va_start(args, *pFormatsAndArgs);
-	//vsnprintf(pDest, MaxBufferSize, *pFormatsAndArgs, args);
+	//va_start(args, *ppFormatsAndArgs);
+	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, args);
 	//va_end(args);
 	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
 	return pDest;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		StringParse
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
+{
+	return vsscanf(pStr, (unsigned char*)pFormat, (char*)(&pFormat) + sizeof(char*));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

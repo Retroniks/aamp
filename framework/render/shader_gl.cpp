@@ -16,9 +16,10 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CShader::CShader()
 {
+	m_nAttribs = 0;
 	m_hProgram = 0;
-	m_hVertexShader = 0;
-	m_hFragmentShader = 0;
+	m_hVertexProgram = 0;
+	m_hFragmentProgram = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,10 +30,23 @@ CShader::~CShader()
 {
 	if (m_hProgram != 0)
 		glDeleteProgram(m_hProgram);
-	if (m_hVertexShader != 0)
-		glDeleteShader(m_hVertexShader);
-	if (m_hFragmentShader != 0)
-		glDeleteShader(m_hFragmentShader);
+	if (m_hVertexProgram != 0)
+		glDeleteShader(m_hVertexProgram);
+	if (m_hFragmentProgram != 0)
+		glDeleteShader(m_hFragmentProgram);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		RegisterAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CShader::RegisterAttrib(const char *pName)
+{
+	F_ASSERT(m_hProgram != 0);
+	F_ASSERT(m_nAttribs < RD_MAX_SHADERATTRIB);
+
+	int hAttrib = glGetUniformLocation(m_hProgram, pName);
+	m_AttribHandles[m_nAttribs++] = hAttrib;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -153,15 +167,6 @@ void CShader::SetConstant(const char *pName, const mat4 &Value, int nValues)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetConstantHandle
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CShader::GetConstantHandle(const char *pName)
-{
-	return glGetUniformLocation(m_hProgram, pName);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		GL_UseProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -169,14 +174,8 @@ void CShader::GL_UseProgram()
 {
 	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
 	if (pDevice->m_Attrib.m_pShader == 0x0 || pDevice->m_Attrib.m_pShader != this)
+	{
 		glUseProgram(m_hProgram);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CreateAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CShaderAttrib CShader::CreateAttrib()
-{
-	glGetUniformIndices(m_hProgram);
+		pDevice->m_Attrib.m_pShader = 0x0;
+	}
 }

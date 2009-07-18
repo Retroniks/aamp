@@ -115,6 +115,7 @@ CShader* NFramework::CShaderFactory::Create(const SShaderDesc &Desc)
 		return pMatchingDesc->m_pShader;
 
 	CompileShaderDesc(pMatchingDesc);
+
 	return pMatchingDesc->m_pShader;
 }
 
@@ -125,29 +126,29 @@ CShader* NFramework::CShaderFactory::Create(const SShaderDesc &Desc)
 CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 {
 	// Compile dependencies
-	TPodArray<int> VertexShaderDeps;
-	TPodArray<int> FragmentShaderDeps;
+	TPodArray<int> VertexProgramDeps;
+	TPodArray<int> FragmentProgramDeps;
 
 	for (int i = 0; i < pDesc->m_Dependencies.GetSize(); i++)
 	{
 		const CString &Dependency = pDesc->m_Dependencies[i];
 
 		SShaderDesc *pDepDesc = FindMatchingShaderDesc(Dependency);
-		F_ASSERT2(pDepDesc != 0x0, "Dependency descriptor not found");
+		F_ASSERT2(pDepDesc != 0x0, "Dependency not found");
 
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
 		F_ASSERT2(pDepDesc->m_pShader->m_hProgram == 0, "You can not have a dependency on another program");
 
-		if (pDepDesc->m_pShader->m_hVertexShader != 0)
-			VertexShaderDeps.PushBack(pDepDesc->m_pShader->m_hVertexShader);
-		if (pDepDesc->m_pShader->m_hFragmentShader != 0)
-			FragmentShaderDeps.PushBack(pDepDesc->m_pShader->m_hFragmentShader);
+		if (pDepDesc->m_pShader->m_hVertexProgram != 0)
+			VertexProgramDeps.PushBack(pDepDesc->m_pShader->m_hVertexProgram);
+		if (pDepDesc->m_pShader->m_hFragmentProgram != 0)
+			FragmentProgramDeps.PushBack(pDepDesc->m_pShader->m_hFragmentProgram);
 	}
 
-	// Complie
-	bool bCompileOK = CompileShader(pDesc, VertexShaderDeps, FragmentShaderDeps);
+	// Compile
+	bool bCompileOK = CompileShader(pDesc, VertexProgramDeps, FragmentProgramDeps);
 
 	if (!bCompileOK)
 	{
@@ -221,7 +222,7 @@ void NFramework::CShaderFactory::AddGlobalDefine(const CString &Define)
 // Function:	CompileShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArray<int> &VertexShaderDeps, const TPodArray<int> &FragmentShaderDeps)
+bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArray<int> &VertexProgramDeps, const TPodArray<int> &FragmentProgramDeps)
 {
 	CFileReader File;
 	CString CompleteFilename;
@@ -240,12 +241,14 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		return false;
 	}
 
-	CString VertexShaderData;
-	CString FragmentShaderData;
+	CString VertexProgramData;
+	CString FragmentProgramData;
+	TArray<CString> SetupData;
+
 	CFilePath Path = CompleteFilename;
 	Path.StripFilename();
 
-	ReadFile(File, Path, VertexShaderData, FragmentShaderData);
+	ReadFile(File, Path, VertexProgramData, FragmentProgramData, SetupData);
 
 	// Create shader
 	if (pDesc->m_pShader)
@@ -264,64 +267,64 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	{
 		CString Define = "#define " + Defines[i] + "\n";
 
-		if (!VertexShaderData.IsEmpty())
-			VertexShaderData = Define + VertexShaderData;
+		if (!VertexProgramData.IsEmpty())
+			VertexProgramData = Define + VertexProgramData;
 
-		if (!FragmentShaderData.IsEmpty())
-			FragmentShaderData = Define + FragmentShaderData;
+		if (!FragmentProgramData.IsEmpty())
+			FragmentProgramData = Define + FragmentProgramData;
 	}
 
-	if (!VertexShaderData.IsEmpty())
+	if (!VertexProgramData.IsEmpty())
 	{
-		VertexShaderData = "#define VERTEX_SHADER\n" + VertexShaderData;
-		VertexShaderData = "#version 130\n" + VertexShaderData;
+		VertexProgramData = "#define VERTEXPROGRAM\n" + VertexProgramData;
+		VertexProgramData = "#version 130\n" + VertexProgramData;
 	}
-	if (!FragmentShaderData.IsEmpty())
+	if (!FragmentProgramData.IsEmpty())
 	{
-		FragmentShaderData = "#define FRAGMENT_SHADER\n" + FragmentShaderData;
-		FragmentShaderData = "#version 130\n" + FragmentShaderData;
+		FragmentProgramData = "#define FRAGMENTPROGRAM\n" + FragmentProgramData;
+		FragmentProgramData = "#version 130\n" + FragmentProgramData;
 	}
 
-	// Compile Vertex Shader
-	int hVertexShader = 0;
+	// Compile vertex program
+	int hVertexProgram = 0;
 
-	if (VertexShaderData.GetLength() > 0)
+	if (VertexProgramData.GetLength() > 0)
 	{
-		const char *pSource = VertexShaderData.GetPtr();
-		const int Length = VertexShaderData.GetLength();
+		const char *pSource = VertexProgramData.GetPtr();
+		const int Length = VertexProgramData.GetLength();
 
-		hVertexShader = glCreateShader(GL_VERTEX_SHADER);
-		glShaderSource(hVertexShader, 1, &pSource, &Length);
+		hVertexProgram = glCreateShader(GL_VERTEX_SHADER);
+		glShaderSource(hVertexProgram, 1, &pSource, &Length);
 
-		if (!CompileShader(hVertexShader))
+		if (!CompileShader(hVertexProgram))
 		{
-			glDeleteShader(hVertexShader);
+			glDeleteShader(hVertexProgram);
 			return false;
 		}
 
 		if (pDesc->m_bLink == false)
-			pDesc->m_pShader->m_hVertexShader = hVertexShader;
+			pDesc->m_pShader->m_hVertexProgram = hVertexProgram;
 	}
 
-	// Compile Fragment Shader
-	int hFragmentShader = 0;
+	// Compile fragment program
+	int hFragmentProgram = 0;
 
-	if (FragmentShaderData.GetLength() > 0)
+	if (FragmentProgramData.GetLength() > 0)
 	{
-		const char *pSource = FragmentShaderData.GetPtr();
-		const int Length = FragmentShaderData.GetLength();
+		const char *pSource = FragmentProgramData.GetPtr();
+		const int Length = FragmentProgramData.GetLength();
 
-		hFragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-		glShaderSource(hFragmentShader, 1, &pSource, &Length);
+		hFragmentProgram = glCreateShader(GL_FRAGMENT_SHADER);
+		glShaderSource(hFragmentProgram, 1, &pSource, &Length);
 
-		if (!CompileShader(hFragmentShader))
+		if (!CompileShader(hFragmentProgram))
 		{
-			glDeleteShader(hFragmentShader);
+			glDeleteShader(hFragmentProgram);
 			return false;
 		}
 
 		if (pDesc->m_bLink == false)
-			pDesc->m_pShader->m_hFragmentShader = hFragmentShader;
+			pDesc->m_pShader->m_hFragmentProgram = hFragmentProgram;
 	}
 
 	// Link
@@ -331,19 +334,19 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		int LogLength;
 		int hProgram = glCreateProgram();
 
-		// Attach shaders
-		if (hVertexShader != 0)
-			glAttachShader(hProgram, hVertexShader);
-		if (hFragmentShader != 0)
-			glAttachShader(hProgram, hFragmentShader);
-		for (int i = 0; i < VertexShaderDeps.GetSize(); i++)
-			glAttachShader(hProgram, VertexShaderDeps[i]);
-		for (int i = 0; i < FragmentShaderDeps.GetSize(); i++)
-			glAttachShader(hProgram, FragmentShaderDeps[i]);
+		// Attach programs
+		if (hVertexProgram != 0)
+			glAttachShader(hProgram, hVertexProgram);
+		if (hFragmentProgram != 0)
+			glAttachShader(hProgram, hFragmentProgram);
+		for (int i = 0; i < VertexProgramDeps.GetSize(); i++)
+			glAttachShader(hProgram, VertexProgramDeps[i]);
+		for (int i = 0; i < FragmentProgramDeps.GetSize(); i++)
+			glAttachShader(hProgram, FragmentProgramDeps[i]);
 
 		// Delete unused objects
-		glDeleteShader(hVertexShader);
-		glDeleteShader(hFragmentShader);
+		glDeleteShader(hVertexProgram);
+		glDeleteShader(hFragmentProgram);
 
 		// Bind attrib indices
 		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_POSITION,	"VPosition");
@@ -374,10 +377,32 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			return false;
 		}
 
-		F_ASSERT(pDesc->m_pShader->m_hVertexShader == 0);
-		F_ASSERT(pDesc->m_pShader->m_hFragmentShader == 0);
+		F_ASSERT(pDesc->m_pShader->m_hVertexProgram == 0);
+		F_ASSERT(pDesc->m_pShader->m_hFragmentProgram == 0);
 
 		pDesc->m_pShader->m_hProgram = hProgram;
+	}
+
+	for (int i = 0; i < SetupData.GetSize(); i++)
+	{
+		if (SetupData[i].BeginsWith("bind_sampler"))
+		{
+			int Value;
+			char pName[64];
+			StringParse(SetupData[i].GetPtr(), "%*s %s %i", pName, &Value);
+			
+			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
+			glUseProgram(pDesc->m_pShader->m_hProgram);
+			glUniform1i(hUniform, Value);
+		}
+		else if (SetupData[i].BeginsWith("bind_uniform"))
+		{
+			char pName[64];
+			StringParse(SetupData[i].GetPtr(), "%*s %s", pName);
+
+			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
+			pDesc->m_pShader->m_AttribHandles[pDesc->m_pShader->m_nAttribs++] = hUniform;
+		}
 	}
 
 	RD_CHECKERRORS();
@@ -428,11 +453,10 @@ bool CShaderFactory::CompileShader(int hShader)
 // Function:	ReadFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexShader, CString &rFragmentShader, ESection InitialSection)
+void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexProgram, CString &rFragmentProgram, TArray<CString> &rSetupData, ESection InitialSection)
 {
 	CString Line;
-
-	ESection CurrentSection = InitialSection;
+	ESection Section = InitialSection;
 
 	// Read file
 	while (!Stream.IsEOF())
@@ -459,31 +483,47 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 				continue;
 			}
 
-			ReadFile(FileStream, Path, rVertexShader, rFragmentShader, CurrentSection);
+			TArray<CString> Dummy;
+
+			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, Dummy, Section);
+		}
+		// Setup
+		else if (Line == "#setup")
+		{
+			Section = SECTION_SETUP;
+		}	
+		// Shared
+		else if (Line == "#header")
+		{
+			Section = SECTION_HEADER;
 		}
 		// Vertex Shader
-		else if (Line == "#vertexshader")
+		else if (Line == "#vertexprogram")
 		{
-			CurrentSection = SECTION_VERTEXSHADER;
+			Section = SECTION_VERTEXPROGRAM;
 		}
 		// Fragment Shader
-		else if (Line == "#fragmentshader")
+		else if (Line == "#fragmentprogram")
 		{
-			CurrentSection = SECTION_FRAGMENTSHADER;
+			Section = SECTION_FRAGMENTPROGRAM;
+		}
+		else if (Section == SECTION_SETUP)
+		{
+			rSetupData.PushBack(Line);
 		}
 		else
 		{
 			Line += '\n';
 
-			if (CurrentSection == SECTION_SHARED)
+			if (Section == SECTION_HEADER)
 			{
-				rVertexShader += Line;
-				rFragmentShader += Line;
+				rVertexProgram += Line;
+				rFragmentProgram += Line;
 			}
-			else if (CurrentSection == SECTION_VERTEXSHADER)
-				rVertexShader += Line;
-			else if (CurrentSection == SECTION_FRAGMENTSHADER)
-				rFragmentShader += Line;
+			else if (Section == SECTION_VERTEXPROGRAM)
+				rVertexProgram += Line;
+			else if (Section == SECTION_FRAGMENTPROGRAM)
+				rFragmentProgram += Line;
 		}
 	}
 }

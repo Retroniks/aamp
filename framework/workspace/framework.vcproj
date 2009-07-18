@@ -431,6 +431,10 @@
 					RelativePath="..\base\windows\platform_windows.cpp"
 					>
 				</File>
+				<File
+					RelativePath="..\base\windows\vsscanf.cpp"
+					>
+				</File>
 			</Filter>
 			<Filter
 				Name="unix"
