@@ -392,8 +392,11 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			StringParse(SetupData[i].GetPtr(), "%*s %s %i", pName, &Value);
 			
 			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
-			glUseProgram(pDesc->m_pShader->m_hProgram);
-			glUniform1i(hUniform, Value);
+			if (hUniform != -1)
+			{
+				glUseProgram(pDesc->m_pShader->m_hProgram);
+				glUniform1i(hUniform, Value);
+			}
 		}
 		else if (SetupData[i].BeginsWith("bind_uniform"))
 		{
@@ -401,7 +404,8 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			StringParse(SetupData[i].GetPtr(), "%*s %s", pName);
 
 			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
-			pDesc->m_pShader->m_AttribHandles[pDesc->m_pShader->m_nAttribs++] = hUniform;
+			if (hUniform != -1)
+				pDesc->m_pShader->m_AttribHandles[pDesc->m_pShader->m_nAttribs++] = hUniform;
 		}
 	}
 
@@ -483,14 +487,12 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 				continue;
 			}
 
-			TArray<CString> Dummy;
-
-			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, Dummy, Section);
+			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, rSetupData, Section);
 		}
 		// Setup
-		else if (Line == "#setup")
+		else if (Line == "#def")
 		{
-			Section = SECTION_SETUP;
+			Section = SECTION_DEF;
 		}	
 		// Shared
 		else if (Line == "#header")
@@ -507,7 +509,7 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 		{
 			Section = SECTION_FRAGMENTPROGRAM;
 		}
-		else if (Section == SECTION_SETUP)
+		else if (Section == SECTION_DEF)
 		{
 			rSetupData.PushBack(Line);
 		}
