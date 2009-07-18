@@ -171,3 +171,12 @@ void CShader::GL_UseProgram()
 	if (pDevice->m_Attrib.m_pShader == 0x0 || pDevice->m_Attrib.m_pShader != this)
 		glUseProgram(m_hProgram);
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CreateAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CShaderAttrib CShader::CreateAttrib()
+{
+	glGetUniformIndices(m_hProgram);
+}
