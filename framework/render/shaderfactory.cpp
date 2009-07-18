@@ -24,33 +24,29 @@ TArray<CString>			CShaderFactory::m_SearchDirectories;
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
+void NFramework::SShaderDesc::AddDefine(const CString &s, int Value)
 {
 	char Str[32];
 	StringSetInt(Str, 32, Value);
 	AddDefine(s, Str);
-
-	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
+void NFramework::SShaderDesc::AddDefine(const CString &s, fp32 Value)
 {
 	char Str[32];
 	StringSetFloat(Str, 32, Value);
 	AddDefine(s, Str);
-
-	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddDefine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*= 0x0*/)
+void NFramework::SShaderDesc::AddDefine(const CString &s, const char *pValue /*= 0x0*/)
 {
 	m_Defines.PushBack(s);
 
@@ -59,8 +55,6 @@ SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, const char *pV
 		m_Defines.GetLast() += " ";	
 		m_Defines.GetLast() += pValue;	
 	}
-
-	return *this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -69,16 +63,16 @@ SShaderDesc& NFramework::SShaderDesc::AddDefine(const CString &s, const char *pV
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::SShaderDesc::operator == (const SShaderDesc &Other)
 {
-	bool Equal = m_Filename == Other.m_Filename &&
+	bool bEqual = m_Filename == Other.m_Filename &&
 		m_Defines == Other.m_Defines &&
 		m_Dependencies == Other.m_Dependencies;
 
-	if (Equal)
+	if (bEqual)
 	{
 		F_ASSERT(m_bLink == Other.m_bLink);
 	}
 
-	return Equal;
+	return bEqual;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -243,12 +237,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	CString VertexProgramData;
 	CString FragmentProgramData;
-	TArray<CString> SetupData;
+	TArray<CString> ConfigData;
 
 	CFilePath Path = CompleteFilename;
 	Path.StripFilename();
 
-	ReadFile(File, Path, VertexProgramData, FragmentProgramData, SetupData);
+	ReadFile(File, Path, VertexProgramData, FragmentProgramData, ConfigData);
 
 	// Create shader
 	if (pDesc->m_pShader)
@@ -383,35 +377,48 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
 
-	for (int i = 0; i < SetupData.GetSize(); i++)
-	{
-		if (SetupData[i].BeginsWith("bind_sampler"))
-		{
-			int Value;
-			char pName[64];
-			StringParse(SetupData[i].GetPtr(), "%*s %s %i", pName, &Value);
-			
-			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
-			if (hUniform != -1)
-			{
-				glUseProgram(pDesc->m_pShader->m_hProgram);
-				glUniform1i(hUniform, Value);
-			}
-		}
-		else if (SetupData[i].BeginsWith("bind_uniform"))
-		{
-			char pName[64];
-			StringParse(SetupData[i].GetPtr(), "%*s %s", pName);
-
-			int hUniform = glGetUniformLocation(pDesc->m_pShader->m_hProgram, pName);
-			if (hUniform != -1)
-				pDesc->m_pShader->m_AttribHandles[pDesc->m_pShader->m_nAttribs++] = hUniform;
-		}
-	}
+	// Configure
+	ConfigureShader(pDesc, ConfigData);
 
 	RD_CHECKERRORS();
 
 	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		ConfigureShader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CShaderFactory::ConfigureShader(SShaderDesc *pDesc, const TArray<CString> &Config)
+{
+	CShader *pShader = pDesc->m_pShader;
+
+	int hProgram = pShader->m_hProgram;
+	int iSamplerUnit = 0;
+	char pName[128];
+
+	for (int i = 0; i < Config.GetSize(); i++)
+	{
+		if (Config[i].BeginsWith("bind_sampler"))
+		{
+			StringParse(Config[i].GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
+
+			int hUniform = glGetUniformLocation(hProgram, pName);
+			if (hUniform != -1)
+			{
+				glUseProgram(hProgram);
+				glUniform1i(hUniform, iSamplerUnit);
+			}
+		}
+		else if (Config[i].BeginsWith("bind_uniform"))
+		{
+			StringParse(Config[i].GetPtr(), "%*s %s", pName);
+
+			int hUniform = glGetUniformLocation(hProgram, pName);
+			if (hUniform != -1)
+				pShader->m_AttribHandles[pShader->m_nAttribs++] = hUniform;
+		}
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -457,7 +464,7 @@ bool CShaderFactory::CompileShader(int hShader)
 // Function:	ReadFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexProgram, CString &rFragmentProgram, TArray<CString> &rSetupData, ESection InitialSection)
+void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexProgram, CString &rFragmentProgram, TArray<CString> &rConfig, ESection InitialSection)
 {
 	CString Line;
 	ESection Section = InitialSection;
@@ -487,17 +494,17 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 				continue;
 			}
 
-			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, rSetupData, Section);
+			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, rConfig, Section);
 		}
 		// Setup
-		else if (Line == "#def")
+		else if (Line == "#config")
 		{
-			Section = SECTION_DEF;
-		}	
+			Section = SECTION_CONFIG;
+		}
 		// Shared
-		else if (Line == "#header")
+		else if (Line == "#allprogram")
 		{
-			Section = SECTION_HEADER;
+			Section = SECTION_ALLPROGRAM;
 		}
 		// Vertex Shader
 		else if (Line == "#vertexprogram")
@@ -509,15 +516,15 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 		{
 			Section = SECTION_FRAGMENTPROGRAM;
 		}
-		else if (Section == SECTION_DEF)
+		else if (Section == SECTION_CONFIG)
 		{
-			rSetupData.PushBack(Line);
+			rConfig.PushBack(Line);
 		}
 		else
 		{
 			Line += '\n';
 
-			if (Section == SECTION_HEADER)
+			if (Section == SECTION_ALLPROGRAM)
 			{
 				rVertexProgram += Line;
 				rFragmentProgram += Line;

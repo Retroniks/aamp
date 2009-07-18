@@ -94,8 +94,8 @@ namespace NFramework
 	private:
 		F_FORCEINLINE int		GetNewCapacity(int Size);
 
-		void InternalExpand(int Size);
-		void InternalShrink(int Size);
+		void InternalExpand(int n);
+		void InternalShrink(int n);
 		void InternalAllocate(int Size);
 
 	private:

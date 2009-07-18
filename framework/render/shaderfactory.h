@@ -26,10 +26,10 @@ namespace NFramework
 		SShaderDesc() : m_bLink(true), m_pShader(0x0) { }
 		SShaderDesc(const CString &Filename, bool bLink = true) : m_Filename(Filename), m_bLink(bLink), m_pShader(0x0) { }
 
-		SShaderDesc&				AddDefine(const CString &s, int Value);
-		SShaderDesc&				AddDefine(const CString &s, fp32 Value);
-		SShaderDesc&				AddDefine(const CString &s, const char *pValue = 0x0);
-		SShaderDesc&				AddDependency(const CString &s) { m_Dependencies.PushBack(s); return *this; }
+		void						AddDefine(const CString &s, int Value);
+		void						AddDefine(const CString &s, fp32 Value);
+		void						AddDefine(const CString &s, const char *pValue = 0x0);
+		void						AddDependency(const CString &s) { m_Dependencies.PushBack(s); }
 
 		bool						operator == (const SShaderDesc &);
 
@@ -50,8 +50,8 @@ namespace NFramework
 		enum ESection
 		{
 			SECTION_VOID,
-			SECTION_DEF,
-			SECTION_HEADER,
+			SECTION_CONFIG,
+			SECTION_ALLPROGRAM,
 			SECTION_VERTEXPROGRAM,
 			SECTION_FRAGMENTPROGRAM
 		};
@@ -72,6 +72,7 @@ namespace NFramework
 
 		static bool					CompileShader(int hShader);
 		static bool					CompileShader(SShaderDesc *, const TPodArray<int> &, const TPodArray<int> &);
+		static void					ConfigureShader(SShaderDesc *, const TArray<CString> &Config);
 		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, TArray<CString> &, ESection = SECTION_VOID);
 
 	private:
