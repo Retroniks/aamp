@@ -79,10 +79,14 @@ namespace NFramework
 	//
 	int StringParse(const char *pStr, const char *pFormat, ...);
 
-	//
-	void MemFill(void *pDest, uint8 Pattern, int Size);
-	//
+	// Fill memory range with zeros
+	void MemZero(void *pDest, int Size);
+	// Fill memory range with the specified byte value
+	void MemFill(void *pDest, int Size, uint8 Pattern);
+	// Copy memory range from pSrc to pDest
 	void MemCopy(void *pDest, const void *pSrc, int Size);
+	// Compares two memory ranges
+	bool MemEqual(void *pPtr0, const void *pPtr1, int Size);
 
 	// Returns the local time in seconds since 1970
 	int64 GetLocalTime();

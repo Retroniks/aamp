@@ -726,7 +726,7 @@ void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOu
 	CMixerBoard **ppMixers	= pAudioDevice->m_Mixers.GetPtr();
 
 	// Make silence
-	MemFill(pMixBuffer, 0, sizeof(*pMixBuffer) * nSamples);
+	MemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
 	for (int i = pAudioDevice->m_Mixers.GetSize(); i--;)

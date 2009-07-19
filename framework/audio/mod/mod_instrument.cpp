@@ -103,7 +103,7 @@ CMod::CInstrument::CInstrument()
 	m_VibDepth			= 0;
 	m_VibSweep			= 0;
 	m_FadeOut			= 0;
-	m_nSamples		= 0;
+	m_nSamples			= 0;
 
 	m_pSamples = 0x0;
 	m_pVolEnvelopeTable = 0x0;
@@ -111,7 +111,7 @@ CMod::CInstrument::CInstrument()
 	m_VolEnvelopeTableSize = 0;
 	m_PanEnvelopeTableSize = 0;
 
-	MemFill(m_SampleTable, 0, 96);
+	MemZero(m_SampleTable, sizeof(m_SampleTable));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

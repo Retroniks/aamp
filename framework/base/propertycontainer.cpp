@@ -203,7 +203,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 {
 	Clear();
 
-	MemCopy(m_Value_Mat4, Value.GetPtr(), sizeof (m_Value_Mat4));
+	MemCopy(m_Value_Mat4, Value.GetPtr(), sizeof(m_Value_Mat4));
 	m_Type = T_MAT4;
 }
 

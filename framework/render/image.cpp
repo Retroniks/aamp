@@ -158,7 +158,7 @@ void NFramework::CImage::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CImage::ClearToBlack()
 {
-	MemFill(m_pData, 0, m_Width*m_Height*m_BytesPerPixel);
+	MemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

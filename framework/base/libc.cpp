@@ -308,10 +308,19 @@ int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		MemZero
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::MemZero(void *pDest, int Size)
+{
+	memset(pDest, 0, Size);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MemFill
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::MemFill(void *pDest, uint8 Pattern, int Size)
+void NFramework::MemFill(void *pDest, int Size, uint8 Pattern)
 {
 	memset(pDest, Pattern, Size);
 }
@@ -323,6 +332,15 @@ void NFramework::MemFill(void *pDest, uint8 Pattern, int Size)
 void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 {
 	memcpy(pDest, pSrc, Size);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		MemEqual
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::MemEqual(void *pPtr0, const void *pPtr1, int Size)
+{
+	return memcmp(pPtr0, pPtr1, Size) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

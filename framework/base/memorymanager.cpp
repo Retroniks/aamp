@@ -134,7 +134,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	pBlock->pFile = pFile;
 
 	// Initialize memory
-	MemFill(pPtr + BLOCK_SIZE, 0xCC, Size);
+	MemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
 
 	// Initialize guards
 	pBlock->HeadGuard = GUARD_PATTERN;
@@ -179,7 +179,7 @@ static void DebugFree(void *pPtr)
 	g_MemoryStats.m_HeapSize -= pBlock->Size;
 	g_MemoryStats.m_NumAllocations--;
 
-	MemFill(pPtr, 0xFE, pBlock->Size);
+	MemFill(pPtr, pBlock->Size, 0xFE);
 	free(pBlock);
 }
 

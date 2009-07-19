@@ -173,7 +173,7 @@ vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadZero()
 {
-	MemFill(k, 0, sizeof(k));
+	MemZero(k, sizeof(k));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -531,7 +531,7 @@ void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
-	MemFill(k, 0, sizeof(k));
+	MemZero(k, sizeof(k));
 
 	fp32 invxdelta = 1.0f / (xmax - xmin);
 	fp32 invydelta = 1.0f / (ymax - ymin);
@@ -552,7 +552,7 @@ void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	MemFill(k, 0, sizeof(k));
+	MemZero(k, sizeof(k));
 
 	fp32 f = 1.0f / Tan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);

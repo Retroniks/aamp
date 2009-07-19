@@ -350,7 +350,7 @@ void CAABB::Render() const
 	vb.SetMode(CVertexArray::MODE_INDEXED);
 	vb.SetPrimitive(CVertexArray::PRIMITIVE_LINES);
 	vb.SetVertexArray((const fp32 *)aVertices, 3);
-	vb.SetIndexArray(aIndices, sizeof aIndices / sizeof *aIndices);
+	vb.SetIndexArray(aIndices, sizeofaIndices / sizeof*aIndices);
 	vb.RenderNoAttributes();
 	*/
 }

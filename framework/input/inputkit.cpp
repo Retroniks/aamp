@@ -48,7 +48,7 @@ NFramework::NInputKit::CMouseController::CMouseController()
 	m_MovementY = 0;
 	m_bButtonEvents = false;
 
-	MemFill(m_ButtonFlags, 0, sizeof (m_ButtonFlags));
+	MemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
 void NFramework::NInputKit::CMouseController::OnAdded()
@@ -169,7 +169,7 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 	SetKeyRepeatRate(0.0175f);
 	SetKeyRepeatDelay(0.2f);
 
-	MemFill(g_KeyFlags, 0, sizeof (g_KeyFlags));
+	MemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
 void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInfo)

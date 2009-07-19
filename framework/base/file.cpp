@@ -92,7 +92,7 @@ NFramework::CFileReader::~CFileReader()
 bool NFramework::CFileReader::Open(const char *pFilename)
 {
 	Close();
-	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
+	GetFormatFromFilename(pFilename, m_Format, sizeof(m_Format));
 
 #ifndef D_CONF_RELEASE
 	m_Filename = pFilename;
@@ -335,7 +335,7 @@ NFramework::CFileWriter::~CFileWriter()
 bool NFramework::CFileWriter::Open(const char *pFilename)
 {
 	Close();
-	GetFormatFromFilename(pFilename, m_Format, sizeof (m_Format));
+	GetFormatFromFilename(pFilename, m_Format, sizeof(m_Format));
 
 	m_pHandle = fopen(pFilename, "wb");
 	return m_pHandle != 0x0;

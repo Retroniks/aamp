@@ -62,8 +62,8 @@ CRenderAttrib::CRenderAttrib()
 	m_pShader = 0x0;
 	m_VertexStride = 0;
 
-	MemFill(m_Textures, 0, sizeof(m_Textures));
-	MemFill(m_VertexAttribs, 0, sizeof(m_VertexAttribs));
+	MemZero(m_Textures, sizeof(m_Textures));
+	MemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

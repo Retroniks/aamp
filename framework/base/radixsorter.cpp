@@ -36,7 +36,7 @@ void RadixSort::Sort(float *input, int numvals, int *outputOrder)
 
 	for (int p=0;p<4;++p)
 	{
-		MemFill((void *)m_Counter, 0, sizeof(int)*256);
+		MemZero((void *)m_Counter, sizeof(int)*256);
 		
 		for (a=0;a<numvals;++a)
 		{

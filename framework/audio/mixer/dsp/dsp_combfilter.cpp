@@ -50,8 +50,8 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 		m_pBuffers[0] = new int32 [m_BufferSize];
 		m_pBuffers[1] = new int32 [m_BufferSize];
 
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
-		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemZero(m_pBuffers[0], 4 * m_BufferSize);
+		MemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 	else
 		F_BREAKPOINT();
@@ -66,10 +66,10 @@ void CCombFilter::Reset()
 	m_BufferIndex = 0;
 
 	if (m_pBuffers[0])
-		MemFill(m_pBuffers[0], 0, 4 * m_BufferSize);
+		MemZero(m_pBuffers[0], 4 * m_BufferSize);
 	
 	if (m_pBuffers[1])
-		MemFill(m_pBuffers[1], 0, 4 * m_BufferSize);
+		MemZero(m_pBuffers[1], 4 * m_BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

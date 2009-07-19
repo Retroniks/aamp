@@ -408,7 +408,7 @@ void NFramework::CRenderTarget::Reset()
 	m_hStencilBuffer = 0;
 	m_FmtDepth = (EFmtDepth)-1;
 
-	MemFill(m_hColorTextures, 0, sizeof m_hColorTextures);
+	MemZero(m_hColorTextures, sizeof(m_hColorTextures));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

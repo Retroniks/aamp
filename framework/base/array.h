@@ -14,7 +14,8 @@ namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		TArray
-	// Description: General array, handles C++ objects correctly.
+	// Description: General array class. bPOD specifies if memcpy
+	//				semantics should be used instead of constructors
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD = false>
 	class TArray
