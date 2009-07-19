@@ -27,8 +27,6 @@ namespace NFramework
 		TPodArray();
 		// Creates a copy of another array
 		TPodArray(const TPodArray<T> &v);
-		// Creates an array from a pointer and a length
-		TPodArray(const T *pValues, int Length);
 		// Deallocates array memory
 		~TPodArray();
 
@@ -36,10 +34,10 @@ namespace NFramework
 		void InsertAt(int Index, const T &Element);
 		// Insert at the end of the array
 		void PushBack(const T &Element);
-		// Insert another array the end of the array
-		void Concat(const T *pElements, int Length);
-		// Insert another array the end of the array
-		void Concat(const TPodArray<T> &v);
+		// Insert another array the end of this array
+		void Append(const T *pElements, int Length);
+		// Insert another array the end of this array
+		void Append(const TPodArray<T> &v);
 
 		// Removes the element at the specified index
 		void RemoveAt(int32 Index);
@@ -136,20 +134,6 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TPodArray
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T>
-	TPodArray<T>::TPodArray(const T *pValues, int Length)
-	{
-		m_Size		= 0;
-		m_Capacity	= 0;
-		m_pData		= 0x0;
-
-		Concat(pValues, Length);
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	~TPodArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -188,24 +172,24 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Concat
+	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::Concat(const T *pElements, int Length)
+	void TPodArray<T>::Append(const T *pElements, int Length)
 	{
 		InternalExpand(Length);
 		MemCopy(m_pData + m_Size - Length, pElements, Length * sizeof(T));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Concat
+	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TPodArray<T>::Concat(const TPodArray<T> &v)
+	void TPodArray<T>::Append(const TPodArray<T> &v)
 	{
-		Concat(v.GetPtr(), v.GetSize());
+		Append(v.GetPtr(), v.GetSize());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

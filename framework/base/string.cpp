@@ -23,8 +23,9 @@ CString::CString()
 // Function:	CString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString::CString(const char *pString) : m_Array(pString, StringLength(pString)+1)
+CString::CString(const char *pString)
 {
+	m_Array.Append(pString, StringLength(pString)+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,8 +40,9 @@ CString::CString(const CString &String) : m_Array(String.m_Array)
 // Function:	CString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CString::CString(const CStaticString &String) : m_Array(String.GetPtr(), String.GetLength()+1)
+NFramework::CString::CString(const CStaticString &String)
 {
+	m_Array.Append(String.GetPtr(), String.GetLength()+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -123,7 +125,7 @@ CString CString::operator + (const CString &String) const
 	CString Copy = *this;
 
 	Copy.m_Array.PopBack();
-	Copy.m_Array.Concat(String.m_Array);
+	Copy.m_Array.Append(String.m_Array);
 
 	return Copy;
 }
@@ -146,7 +148,7 @@ void CString::operator += (char Char)
 void CString::operator += (const CString &String)
 {
 	m_Array.PopBack(); // Remove traling zero
-	m_Array.Concat(String.m_Array);
+	m_Array.Append(String.m_Array);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -290,7 +292,7 @@ const CString& CString::Format(const char *pFormat,...)
 	StringFormatPtr(pBuffer, 1024, &pFormat);
 
 	m_Array.PopBack();
-	m_Array.Concat(pBuffer, StringLength(pBuffer));
+	m_Array.Append(pBuffer, StringLength(pBuffer));
 	m_Array.PushBack(0);
 
 	return *this;

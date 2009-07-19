@@ -255,7 +255,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	// Defines
 	TArray<CString> Defines = m_GlobalDefines;
-	Defines.Concat(pDesc->m_Defines);
+	Defines.Append(pDesc->m_Defines);
 
 	for (int i = Defines.GetSize(); i--;)
 	{

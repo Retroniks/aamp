@@ -24,24 +24,24 @@ namespace NFramework
 		TArray();
 		// Creates a copy of another array
 		TArray(const TArray<T> &v);
-		// Creates an array from a pointer and a length
-		TArray(const T *pValues, int Length);
+		// Creates a zero length array from user allocated memory. Growing is not possible
+		TArray(void *pMem, int nBytes);
 		// Deallocates array memory
 		~TArray();
 
 		// Insert an element at the specified index
-		void InsertAt(int Index, const T &Element);
+		void InsertAt(int iIndex, const T &Element);
 		// Insert at the end of the array
 		void PushBack(const T &Element);
-		// Insert another array the end of the array
-		void Concat(const T *pElements, int Length);
-		// Insert another array the end of the array
-		void Concat(const TArray<T> &v);
+		// Insert another array the end of this array
+		void Append(const T *pElements, int Length);
+		// Insert another array the end of this array
+		void Append(const TArray<T> &v);
 
 		// Removes the element at the specified index
-		void RemoveAt(int32 Index);
+		void RemoveAt(int32 iIndex);
 		// Removes the element at the specified index by swapping with the last element and decrementing size. This is fast but does not preserve order
-		void RemoveAtSwap(int32 Index);
+		void RemoveAtSwap(int32 iIndex);
 		// Remove the specified element by doing a linear search
 		bool Remove(const T &Elem);
 		// Removes the last element
@@ -66,7 +66,7 @@ namespace NFramework
 		// Decrement the size of the array
 		void Shrink(int n);
 		// Ensures no reallocation occurs for any size less than the specified
-		void Reserve(int Size);
+		void Reserve(int Capacity);
 
 		// Make a copy of another array
 		void operator = (const TArray<T> &);
@@ -86,23 +86,25 @@ namespace NFramework
 		F_FORCEINLINE int		GetSize()				const	{ return m_Size; }
 		F_FORCEINLINE bool		IsEmpty()				const	{ return m_Size == 0; }
 		F_FORCEINLINE bool		IsNotEmpty()			const	{ return m_Size > 0; }
-		F_FORCEINLINE bool		IsValidIndex(int Index) const	{ return Index >= 0 && Index < m_Size; }
+		F_FORCEINLINE bool		IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 	private:
-		F_FORCEINLINE int		GetNewCapacity(int Size);
-		F_FORCEINLINE void 		Construct(T *pPtr, int Index, const T &Value);
-		F_FORCEINLINE void 		Construct(T *pPtr, int Start, int End, const T &Value);
-		F_FORCEINLINE void 		Destruct(T *pPtr, int Index);
-		F_FORCEINLINE void 		Destruct(T *pPtr, int Start, int End);
+		F_FORCEINLINE int		GetCapacityFromSize(int Size);
+		F_FORCEINLINE void 		Construct(T *pPtr, int iIndex, const T &Value);
+		F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T &Value);
+		F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T *pValues);
+		F_FORCEINLINE void 		Destruct(T *pPtr, int iIndex);
+		F_FORCEINLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
 
 		void InternalExpand(int n);
 		void InternalShrink(int n);
-		void InternalAllocate(int Size);
+		void InternalAllocate(int Capacity, bool bAllowShrink = false);
 
 	private:
-		int32	m_Size;
-		int32	m_Capacity;
 		T*		m_pData;
+		int32	m_Capacity;
+		int32	m_Size : 31;
+		bool	m_bUserAllocated : 1;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,9 +114,10 @@ namespace NFramework
 	template <typename T>
 	TArray<T>::TArray()
 	{
-		m_Size		= 0;
-		m_Capacity	= 0;
-		m_pData		= 0x0;
+		m_Size = 0;
+		m_pData = 0x0;
+		m_Capacity = 0;
+		m_bUserAllocated = false;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,6 +129,7 @@ namespace NFramework
 	{
 		m_Size = v.m_Size;
 		m_Capacity = v.m_Size;
+		m_bUserAllocated = false;
 
 		if (m_Capacity > 0)
 			m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
@@ -137,17 +141,16 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TArray
+	// Name:		TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	TArray<T>::TArray(const T *pValues, int Length)
+	TArray<T>::TArray(void *pMem, int nBytes)
 	{
-		m_Size		= 0;
-		m_Capacity	= 0;
-		m_pData		= 0x0;
-
-		Concat(pValues, Length);
+		m_Size = 0;
+		m_Capacity = nBytes / sizeof(T);
+		m_pData = (T*)pMem;
+		m_bUserAllocated = true;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,19 +168,19 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::InsertAt(int Index, const T &Element)
+	void TArray<T>::InsertAt(int iIndex, const T &Element)
 	{
 		InternalExpand(1);
-		F_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(iIndex));
 
 		if (m_Size > 1)
 		{
 			Construct(m_pData, m_Size-1, m_pData[m_Size-2]);
 
-			for (int i = m_Size - 3; i >= Index; i--)
+			for (int i = m_Size - 3; i >= iIndex; i--)
 				m_pData[i+1] = m_pData[i];
 
-			m_pData[Index] = Element;
+			m_pData[iIndex] = Element;
 		}
 		else
 			Construct(m_pData, 0, Element);
@@ -195,11 +198,11 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Concat
+	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Concat(const T *pElements, int Length)
+	void TArray<T>::Append(const T *pElements, int Length)
 	{
 		InternalExpand(Length);
 
@@ -208,13 +211,13 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Concat
+	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Concat(const TArray<T> &v)
+	void TArray<T>::Append(const TArray<T> &v)
 	{
-		Concat(v.GetPtr(), v.GetSize());
+		Append(v.GetPtr(), v.GetSize());
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -222,11 +225,11 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::RemoveAt(int32 Index)
+	void TArray<T>::RemoveAt(int32 iIndex)
 	{
-		F_ASSERT(IsValidIndex(Index));
+		F_ASSERT(IsValidIndex(iIndex));
 
-		for (int i = Index; i < m_Size - 1; i++)
+		for (int i = iIndex; i < m_Size - 1; i++)
 			m_pData[i] = m_pData[i+1];
 
 		Destruct(m_pData, m_Size-1);
@@ -238,14 +241,14 @@ namespace NFramework
 	// Description: O(1) erase. Does not preserve order!
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::RemoveAtSwap(int32 Index)
+	void TArray<T>::RemoveAtSwap(int32 iIndex)
 	{
-		F_ASSERT(IsValidIndex(Index));
-		Destruct(m_pData, Index);
+		F_ASSERT(IsValidIndex(iIndex));
+		Destruct(m_pData, iIndex);
 
-		if (Index != m_Size-1)
+		if (iIndex != m_Size-1)
 		{
-			Construct(m_pData, Index, m_pData[m_Size-1]);
+			Construct(m_pData, iIndex, m_pData[m_Size-1]);
 			Destruct(m_pData, m_Size-1);
 		}
 
@@ -300,7 +303,11 @@ namespace NFramework
 	void TArray<T>::ClearAndDeallocate()
 	{
 		Clear();
-		delete [] (int8*)m_pData;
+
+		if (!m_bUserAllocated)
+			delete [] (int8*)m_pData;
+	
+		m_bUserAllocated = false;
 		m_Capacity = 0;
 		m_pData = 0x0;
 	}
@@ -324,7 +331,7 @@ namespace NFramework
 	void TArray<T>::OptimizeCapacity()
 	{
 		if (m_Size > 0)
-			InternalAllocate(m_Size);
+			InternalAllocate(m_Size, true);
 		else
 			ClearAndDeallocate();
 	}
@@ -373,9 +380,9 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Reserve(int Size)
+	void TArray<T>::Reserve(int Capacity)
 	{
-		InternalAllocate(Size);
+		InternalAllocate(Capacity);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -502,15 +509,14 @@ namespace NFramework
 	{
 		F_ASSERT(n >= 0);
 
-		int NewNumElements = m_Size + n;
-
-		if (NewNumElements > m_Capacity)
+		int NewSize = m_Size + n;
+		if (NewSize > m_Capacity)
 		{
-			int NewCapacity = GetNewCapacity(NewNumElements);
+			int NewCapacity = GetCapacityFromSize(NewSize);
 			InternalAllocate(NewCapacity);
 		}
 
-		m_Size = NewNumElements;
+		m_Size = NewSize;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -533,12 +539,20 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::InternalAllocate(int Size)
+	void TArray<T>::InternalAllocate(int Capacity, bool bAllocShrink)
 	{
-		if (Size < m_Size)
-			return;
+		if (Capacity <= m_Capacity)
+		{
+			if (m_bUserAllocated || !bAllocShrink || Capacity == m_Capacity)
+				return;
+		}
+		else if (m_bUserAllocated)
+		{
+			F_TRACEALWAYS("ARRAY OUT OF USER-MEMORY. HALTING!\n");
+			F_BREAKPOINT();
+		}
 
-		m_Capacity = Size;
+		m_Capacity = Capacity;
 
 		if (m_pData)
 		{
@@ -557,11 +571,11 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetNewCapacity
+	// Function:	GetCapacityFromSize
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	int TArray<T>::GetNewCapacity(int n)
+	int TArray<T>::GetCapacityFromSize(int n)
 	{	
 		const int MinSize = 1 << 3;
 
@@ -576,14 +590,14 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Construct(T *pPtr, int Index, const T &Value)
+	void TArray<T>::Construct(T *pPtr, int iIndex, const T &Value)
 	{
 #ifdef D_MEMORYDEBUG
 #undef new
-		new (pPtr+Index) T(Value);
+		new (pPtr+iIndex) T(Value);
 #define new new(__FILE__, __LINE__)
 #else
-		new (pPtr+Index) T(Value);
+		new (pPtr+iIndex) T(Value);
 #endif
 	}
 
@@ -592,20 +606,21 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Construct(T *pPtr, int Start, int End, const T &Value)
+	void TArray<T>::Construct(T *pPtr, int iStart, int iEnd, const T &Value)
 	{	
-		for (int i = Start; i < End; i++)
+		for (int i = iStart; i < iEnd; i++)
 			Construct(pPtr, i, Value);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Destruct
+	// Function:	Construct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Destruct(T *pPtr, int Index)
+	void TArray<T>::Construct(T *pPtr, int iStart, int iEnd, const T *pValues)
 	{	
-		pPtr[Index].~T();
+		for (int i = iStart; i < iEnd; i++)
+			Construct(pPtr, i, pValues[i]);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -613,11 +628,55 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	void TArray<T>::Destruct(T *pPtr, int Start, int End)
+	void TArray<T>::Destruct(T *pPtr, int iIndex)
 	{	
-		for (int i = Start; i < End; i++)
+		pPtr[iIndex].~T();
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Destruct
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	void TArray<T>::Destruct(T *pPtr, int iStart, int iEnd)
+	{	
+		for (int i = iStart; i < iEnd; i++)
 			Destruct(pPtr, i);
 	}
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TFixedArray
+	// Description: Array with fixed capacity
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	class TFixedArray : public TArray<T>
+	{
+	public:
+		TFixedArray(int Size) : m_pData(new T [Size]), TArray<T>(m_pData, sizeof(T)*Size) { }
+		~TFixedArray() { TArray<T>::ClearAndDeallocate(); delete [] m_pData; }
+
+	private:
+		T* m_pData;
+	};
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TInplaceArray
+	// Description: Array using stack memory
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, int TSIZE>
+	class TInplaceArray : public TArray<T>
+	{
+	public:
+		TInplaceArray() : TArray<T>(m_Data, sizeof(m_Data)) { }
+		~TInplaceArray() { TArray<T>::ClearAndDeallocate(); }
+
+	private:
+		T m_Data[TSIZE];
+	};
 }
 
 #endif

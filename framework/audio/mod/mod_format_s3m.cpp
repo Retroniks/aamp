@@ -365,11 +365,8 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	F_SAFEARRAYDELETE(pOrders);
 
 	// Read parapointers
-	TFixedArray<uint16> InstrumentPointers;
-	TFixedArray<uint16> PatternPointers;
-
-	InstrumentPointers.SetSize(NumInstruments);
-	PatternPointers.SetSize(NumPatterns);
+	TFixedArray<uint16> InstrumentPointers(NumInstruments);
+	TFixedArray<uint16> PatternPointers(NumPatterns);
 
 	for (int i = 0; i < NumInstruments; i++)
 		rStream.ReadLE(InstrumentPointers[i]);

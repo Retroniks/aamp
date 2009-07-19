@@ -35,7 +35,7 @@ const int32		RampVolumeThreshold	= 20;
 // Statics
 uint64						CSoftwareMixer::ms_SampleRateFactor = 0;
 CSoftwareMixer::MixFunction CSoftwareMixer::ms_pfnMixFunction = 0x0;
-TFixedArray<int32>			CSoftwareMixer::ms_MixBuffer;
+TArray<int32>				CSoftwareMixer::ms_MixBuffer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SampleMonoData
@@ -675,9 +675,9 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 // Function:	Setup
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int NumSamples)
+void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int nSamples)
 {
-	ms_MixBuffer.SetSize(NumSamples);
+	ms_MixBuffer.SetSize(nSamples);
 	ms_pfnMixFunction = 0x0;
 	ms_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / pAudioDevice->GetSampleRate();
 

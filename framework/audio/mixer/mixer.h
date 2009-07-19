@@ -8,6 +8,7 @@
 #define FRAMEWORK_AUDIO_MIXER
 
 #include <framework/base/base.h>
+#include <framework/base/array.h>
 #include <framework/audio/audiodevice.h>
 
 #define MIXER_INTERPOLATION
@@ -152,9 +153,9 @@ namespace NFramework
 			static void MixSurround51(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 
 		public:
-			static uint64				ms_SampleRateFactor;
-			static MixFunction			ms_pfnMixFunction;
-			static TFixedArray<int32>	ms_MixBuffer;
+			static uint64			ms_SampleRateFactor;
+			static MixFunction		ms_pfnMixFunction;
+			static TArray<int32>	ms_MixBuffer;
 		};
 	}
 }

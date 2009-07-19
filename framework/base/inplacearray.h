@@ -11,30 +11,6 @@
 
 namespace NFramework
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TInplaceArray
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, int TSIZE>
-	class TInplaceArray : public TArray<int>
-	{
-	public:
-		TInplaceArray();
-		~TInplaceArray() { }
-
-	private:
-		T m_Data[TSIZE];
-	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		TInplaceArray
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, int TSIZE>
-	TInplaceArray<T, TSIZE>::TInplaceArray()
-	{
-		TArray::SetUserAllocated(m_Data, TSIZE);
-	}
 }
 
 #endif

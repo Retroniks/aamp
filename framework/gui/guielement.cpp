@@ -186,7 +186,7 @@ void CElement::SetSize(const ivec2 &Size)
 	{
 		if (RTC_IsClass<CElementContainer>(Elements[i]))
 		{
-			Elements.Concat(Elements[i]->m_Elements);
+			Elements.Append(Elements[i]->m_Elements);
 			Elements.RemoveAt(i--);
 		}
 	}

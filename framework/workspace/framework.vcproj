@@ -229,10 +229,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\inplacearray.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\libc.cpp"
 				>
 			</File>
