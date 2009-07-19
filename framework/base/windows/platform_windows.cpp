@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include <framework/base/libc.h>
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
 #include <framework/base/tracelog.h>

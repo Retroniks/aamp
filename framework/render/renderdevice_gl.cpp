@@ -459,6 +459,8 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 {
 	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
 
+	RD_CHECKERRORS();
+
 	// Z-Test
 	if (m_Attrib.m_ZTest != Attrib.m_ZTest || bForce)
 	{
@@ -880,6 +882,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 		};
 
 		F_TRACE(" catched\n");
+		F_BREAKPOINT();
 	}
 #endif
 }

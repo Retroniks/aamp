@@ -67,10 +67,10 @@ namespace NFramework
 		T Length = (T)Sqrt(x * x + y * y + z * z);
 		F_ASSERT(Length > 0);
 
-		T InvLength = 1 / Length;
-		x *= InvLength;
-		y *= InvLength;
-		z *= InvLength;
+		T InverseLength = 1 / Length;
+		x *= InverseLength;
+		y *= InverseLength;
+		z *= InverseLength;
 	}
 }
 

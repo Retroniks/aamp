@@ -33,32 +33,9 @@ namespace NFramework
 		CShader();
 		~CShader();
 
-		void RegisterAttrib(const char *pName);
-
-		void SetConstant(int hHandle, int Value, int nValues = 1);
-		void SetConstant(int hHandle, fp32 Value, int nValues = 1);
-		void SetConstant(int hHandle, const vec2 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const vec3 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const vec4 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const ivec2 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const ivec3 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const ivec4 &Value, int nValues = 1);
-		void SetConstant(int hHandle, const mat4 &Value, int nValues = 1);
-		void SetConstant(const char *pName, int Value, int nValues = 1);
-		void SetConstant(const char *pName, fp32 Value, int nValues = 1);
-		void SetConstant(const char *pName, const vec2 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const vec3 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const vec4 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const ivec2 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const ivec3 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const ivec4 &Value, int nValues = 1);
-		void SetConstant(const char *pName, const mat4 &Value, int nValues = 1);
-
 	private:
 		CShader(const CShader &) { }
 		void operator = (const CShader &) { }
-
-		void GL_UseProgram();
 
 	private:
 		int32 m_hProgram;

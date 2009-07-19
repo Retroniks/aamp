@@ -235,14 +235,11 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		return false;
 	}
 
-	CString VertexProgramData;
-	CString FragmentProgramData;
-	TArray<CString> ConfigData;
-
+	SParserOutput ParserOutput;
 	CFilePath Path = CompleteFilename;
 	Path.StripFilename();
 
-	ReadFile(File, Path, VertexProgramData, FragmentProgramData, ConfigData);
+	ReadFile(File, Path, ParserOutput);
 
 	// Create shader
 	if (pDesc->m_pShader)
@@ -261,31 +258,30 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	{
 		CString Define = "#define " + Defines[i] + "\n";
 
-		if (!VertexProgramData.IsEmpty())
-			VertexProgramData = Define + VertexProgramData;
-
-		if (!FragmentProgramData.IsEmpty())
-			FragmentProgramData = Define + FragmentProgramData;
+		if (!ParserOutput.m_VertexProgram.IsEmpty())
+			ParserOutput.m_VertexProgram = Define + ParserOutput.m_VertexProgram;
+		if (!ParserOutput.m_FragmentProgram.IsEmpty())
+			ParserOutput.m_FragmentProgram = Define + ParserOutput.m_FragmentProgram;
 	}
 
-	if (!VertexProgramData.IsEmpty())
+	if (!ParserOutput.m_VertexProgram.IsEmpty())
 	{
-		VertexProgramData = "#define VERTEXPROGRAM\n" + VertexProgramData;
-		VertexProgramData = "#version 130\n" + VertexProgramData;
+		ParserOutput.m_VertexProgram = "#define VERTEXPROGRAM\n" + ParserOutput.m_VertexProgram;
+		ParserOutput.m_VertexProgram = "#version 130\n" + ParserOutput.m_VertexProgram;
 	}
-	if (!FragmentProgramData.IsEmpty())
+	if (!ParserOutput.m_FragmentProgram.IsEmpty())
 	{
-		FragmentProgramData = "#define FRAGMENTPROGRAM\n" + FragmentProgramData;
-		FragmentProgramData = "#version 130\n" + FragmentProgramData;
+		ParserOutput.m_FragmentProgram = "#define FRAGMENTPROGRAM\n" + ParserOutput.m_FragmentProgram;
+		ParserOutput.m_FragmentProgram = "#version 130\n" + ParserOutput.m_FragmentProgram;
 	}
 
 	// Compile vertex program
 	int hVertexProgram = 0;
 
-	if (VertexProgramData.GetLength() > 0)
+	if (ParserOutput.m_VertexProgram.GetLength() > 0)
 	{
-		const char *pSource = VertexProgramData.GetPtr();
-		const int Length = VertexProgramData.GetLength();
+		const char *pSource = ParserOutput.m_VertexProgram.GetPtr();
+		const int Length = ParserOutput.m_VertexProgram.GetLength();
 
 		hVertexProgram = glCreateShader(GL_VERTEX_SHADER);
 		glShaderSource(hVertexProgram, 1, &pSource, &Length);
@@ -303,10 +299,10 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 	// Compile fragment program
 	int hFragmentProgram = 0;
 
-	if (FragmentProgramData.GetLength() > 0)
+	if (ParserOutput.m_FragmentProgram.GetLength() > 0)
 	{
-		const char *pSource = FragmentProgramData.GetPtr();
-		const int Length = FragmentProgramData.GetLength();
+		const char *pSource = ParserOutput.m_FragmentProgram.GetPtr();
+		const int Length = ParserOutput.m_FragmentProgram.GetLength();
 
 		hFragmentProgram = glCreateShader(GL_FRAGMENT_SHADER);
 		glShaderSource(hFragmentProgram, 1, &pSource, &Length);
@@ -377,8 +373,8 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		pDesc->m_pShader->m_hProgram = hProgram;
 	}
 
-	// Configure
-	ConfigureShader(pDesc, ConfigData);
+	// Setup
+	SetupShader(pDesc, ParserOutput);
 
 	RD_CHECKERRORS();
 
@@ -386,10 +382,10 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConfigureShader
+// Name:		SetupShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderFactory::ConfigureShader(SShaderDesc *pDesc, const TArray<CString> &Config)
+void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &ParserOutput)
 {
 	CShader *pShader = pDesc->m_pShader;
 
@@ -397,11 +393,13 @@ void CShaderFactory::ConfigureShader(SShaderDesc *pDesc, const TArray<CString> &
 	int iSamplerUnit = 0;
 	char pName[128];
 
-	for (int i = 0; i < Config.GetSize(); i++)
+	for (int i = 0; i < ParserOutput.m_Setup.GetSize(); i++)
 	{
-		if (Config[i].BeginsWith("bind_sampler"))
+		const CString &Line = ParserOutput.m_Setup[i];
+
+		if (Line.BeginsWith("bind_sampler"))
 		{
-			StringParse(Config[i].GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
+			StringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
 
 			int hUniform = glGetUniformLocation(hProgram, pName);
 			if (hUniform != -1)
@@ -410,9 +408,9 @@ void CShaderFactory::ConfigureShader(SShaderDesc *pDesc, const TArray<CString> &
 				glUniform1i(hUniform, iSamplerUnit);
 			}
 		}
-		else if (Config[i].BeginsWith("bind_uniform"))
+		else if (Line.BeginsWith("bind_uniform"))
 		{
-			StringParse(Config[i].GetPtr(), "%*s %s", pName);
+			StringParse(Line.GetPtr(), "%*s %s", pName);
 
 			int hUniform = glGetUniformLocation(hProgram, pName);
 			if (hUniform != -1)
@@ -464,7 +462,7 @@ bool CShaderFactory::CompileShader(int hShader)
 // Function:	ReadFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CString &rVertexProgram, CString &rFragmentProgram, TArray<CString> &rConfig, ESection InitialSection)
+void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, SParserOutput &rData, ESection InitialSection)
 {
 	CString Line;
 	ESection Section = InitialSection;
@@ -494,12 +492,12 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 				continue;
 			}
 
-			ReadFile(FileStream, Path, rVertexProgram, rFragmentProgram, rConfig, Section);
+			ReadFile(FileStream, Path, rData, Section);
 		}
 		// Setup
-		else if (Line == "#config")
+		else if (Line == "#setup")
 		{
-			Section = SECTION_CONFIG;
+			Section = SECTION_SETUP;
 		}
 		// Shared
 		else if (Line == "#allprogram")
@@ -516,9 +514,9 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 		{
 			Section = SECTION_FRAGMENTPROGRAM;
 		}
-		else if (Section == SECTION_CONFIG)
+		else if (Section == SECTION_SETUP)
 		{
-			rConfig.PushBack(Line);
+			rData.m_Setup.PushBack(Line);
 		}
 		else
 		{
@@ -526,13 +524,13 @@ void CShaderFactory::ReadFile(CInputStream &Stream, const CFilePath &Path, CStri
 
 			if (Section == SECTION_ALLPROGRAM)
 			{
-				rVertexProgram += Line;
-				rFragmentProgram += Line;
+				rData.m_VertexProgram += Line;
+				rData.m_FragmentProgram += Line;
 			}
 			else if (Section == SECTION_VERTEXPROGRAM)
-				rVertexProgram += Line;
+				rData.m_VertexProgram += Line;
 			else if (Section == SECTION_FRAGMENTPROGRAM)
-				rFragmentProgram += Line;
+				rData.m_FragmentProgram += Line;
 		}
 	}
 }

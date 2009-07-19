@@ -8,7 +8,6 @@
 #define FRAMEWORK_SHADERFACTORY
 
 #include <framework/base/array.h>
-#include <framework/base/podarray.h>
 #include <framework/base/string.h>
 
 namespace NFramework
@@ -50,10 +49,17 @@ namespace NFramework
 		enum ESection
 		{
 			SECTION_VOID,
-			SECTION_CONFIG,
+			SECTION_SETUP,
 			SECTION_ALLPROGRAM,
 			SECTION_VERTEXPROGRAM,
 			SECTION_FRAGMENTPROGRAM
+		};
+
+		struct SParserOutput
+		{
+			CString m_VertexProgram;
+			CString m_FragmentProgram;
+			TArray<CString> m_Setup;
 		};
 
 	public:
@@ -72,8 +78,8 @@ namespace NFramework
 
 		static bool					CompileShader(int hShader);
 		static bool					CompileShader(SShaderDesc *, const TPodArray<int> &, const TPodArray<int> &);
-		static void					ConfigureShader(SShaderDesc *, const TArray<CString> &Config);
-		static void					ReadFile(CInputStream &, const CFilePath &, CString &, CString &, TArray<CString> &, ESection = SECTION_VOID);
+		static void					SetupShader(SShaderDesc *, const SParserOutput &);
+		static void					ReadFile(CInputStream &, const CFilePath &, SParserOutput &, ESection = SECTION_VOID);
 
 	private:
 		static TArray<SShaderDesc*>	m_ShaderDescs;

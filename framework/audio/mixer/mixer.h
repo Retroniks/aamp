@@ -155,7 +155,7 @@ namespace NFramework
 		public:
 			static uint64			ms_SampleRateFactor;
 			static MixFunction		ms_pfnMixFunction;
-			static TArray<int32>	ms_MixBuffer;
+			static TPodArray<int32>	ms_MixBuffer;
 		};
 	}
 }

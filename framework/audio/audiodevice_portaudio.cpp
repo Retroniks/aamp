@@ -7,7 +7,7 @@
 #ifdef AUDIO_USE_PORTAUDIO
 
 #include <sdk/portaudio/portaudio.h>
-#include <framework/base/fixedarray.h>
+#include <framework/base/array.h>
 #include <framework/base/basicfunctors.h>
 #include "mixer/mixerdsp.h"
 #include "mixer/mixer.h"

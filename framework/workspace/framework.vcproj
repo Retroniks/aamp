@@ -205,10 +205,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\fixedarray.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\functor.h"
 				>
 			</File>
@@ -250,10 +246,6 @@
 			</File>
 			<File
 				RelativePath="..\base\memorymanager.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\podarray.h"
 				>
 			</File>
 			<File

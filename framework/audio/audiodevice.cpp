@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/array.h>
-#include <framework/base/fixedarray.h>
 #include "mixer/mixerdsp.h"
 #include "mixer/mixer.h"
 #include "audiodevice.h"

@@ -8,7 +8,6 @@
 #define FRAMEWORK_STRING
 
 #include "array.h"
-#include "podarray.h"
 
 namespace NFramework
 {
@@ -108,7 +107,7 @@ namespace NFramework
 		F_FORCEINLINE char*			GetPtr()														{ return m_Array.GetPtr(); }
 
 	protected:
-		TPodArray<char>	m_Array;
+		TPodArray<char> m_Array;
 	};
 }
 

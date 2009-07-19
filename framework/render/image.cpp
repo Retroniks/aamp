@@ -9,7 +9,6 @@
 #include <framework/base/string.h>
 #include <framework/base/system.h>
 #include <framework/base/stream.h>
-#include <framework/base/fixedarray.h>
 #include "image.h"
 
 static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)

@@ -7,7 +7,7 @@
 #ifdef D_CONF_PROFILE
 
 #include <framework/base/map.h>
-#include <framework/base/podarray.h>
+#include <framework/base/array.h>
 
 using namespace NFramework;
 

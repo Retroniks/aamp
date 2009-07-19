@@ -8,7 +8,7 @@
 #define FRAMEWORK_SIGNAL
 
 #include <framework/base/base.h>
-#include <framework/base/podarray.h>
+#include <framework/base/array.h>
 #include <framework/base/functor.h>
 
 namespace NFramework

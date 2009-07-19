@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_MENUBAR
 #define FRAMEWORK_GUI_MENUBAR
 
-#include <framework/base/podarray.h>
+#include <framework/base/array.h>
 #include "guielement.h"
 #include "guiskin.h"
 
