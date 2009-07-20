@@ -6,11 +6,12 @@
 #include <framework/cli/terminalutil.h>
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include <framework/audio/mixer/dsp/chorus.h>
+#include <framework/audio/mixer/dsp/dsp_chorus.h>
 #include <framework/audio/mod/mod.h>
-#include <framework/audio/mod/modplayer.h>
+#include <framework/audio/mod/mod_replayer.h>
 
 using namespace NFramework;
+using namespace NAudioKit;
 
 const char *OPTION_CHORUS = "--chorus";
 const char *OPTION_SAMPLE_RATE = "--sample-rate";
@@ -30,7 +31,7 @@ public:
 		CTerminalUtil::Reset();
 	}
 
-	void PrintLayout(const NAudioKit::CModule &Module, const NAudioKit::CModuleInfo &Info)
+	void PrintLayout(const CMod &Module, const CModInfo &Info)
 	{
 		CTerminalUtil::Clear();
 		CTerminalUtil::HideCursor();
@@ -81,16 +82,16 @@ public:
 		}
 
 		// Initialize Audio Kit
-		if (!m_AudioDevice.StartStream(NAudioKit::FMT_STEREO, SampleRate))
+		if (!m_AudioDevice.StartStream(FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio stream\n");
 			return;
 		}
 
 		// Load module
-		NAudioKit::CModule Module;
-		NAudioKit::CModuleInfo Info;
-		NAudioKit::CModulePlayer Player(&m_AudioDevice);
+		CMod Module;
+		CModInfo Info;
+		CModReplayer Player(&m_AudioDevice);
 
 		CBufferedFileReader ModFile(pArgs[nArgs-1]);
 
@@ -108,7 +109,7 @@ public:
 
 		//if (bChorus)
 		{
-			//static NAudioKit::CChorus Chorus(&m_AudioDevice, 3, 5000);
+			//static CChorus Chorus(&m_AudioDevice, 3, 5000);
 			//Player.GetMixerBoard()->SetDSP(&Chorus);
 		}
 
@@ -129,7 +130,7 @@ public:
 			int nVoices		= m_AudioDevice.GetNumberOfPlayingVoices();
 			int nMaxVoices	= Module.GetNumTracks();
 
-			NAudioKit::CMixerBoard* pMixer = Player.GetMixerBoard();
+			CMixerBoard* pMixer = Player.GetMixerBoard();
 
 			for (int i = 0; i < nMaxVoices; i++)
 			{
@@ -168,7 +169,7 @@ public:
 	}
 
 private:
-	NAudioKit::CAudioDevice m_AudioDevice;
+	CAudioDevice m_AudioDevice;
 };
 
 bool SystemMain(int, char **)
