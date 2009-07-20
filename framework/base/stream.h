@@ -18,7 +18,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CInputStream
 	{
-		F_DECLARE_COPYPROTECT(CInputStream);
+		F_CLASS_COPYPROTECT(CInputStream);
 
 	public:
 		enum ESeekOrigin
@@ -85,7 +85,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class COutputStream
 	{
-		F_DECLARE_COPYPROTECT(COutputStream);
+		F_CLASS_COPYPROTECT(COutputStream);
 
 	public:
 		COutputStream() { }

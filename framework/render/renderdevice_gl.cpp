@@ -422,10 +422,10 @@ void CRenderDevice::Clear(int ClearFlags)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		RenderVertexBuffer
+// Name:		Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
+void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
@@ -435,10 +435,10 @@ void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CRenderAt
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		RenderVertexBuffer
+// Name:		Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
 	if (nCount < 0)
 		nCount = pIB->GetSize();
@@ -888,15 +888,15 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateVBType
+// Name:		TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateVBType(ERenderDeviceBufferType VBType)
+int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
 {
 	switch (VBType)
 	{
-		case RD_VBTYPE_STATIC: return GL_STATIC_DRAW;
-		case RD_VBTYPE_DYNAMIC: return GL_DYNAMIC_DRAW;
+		case RD_USAGE_STATIC: return GL_STATIC_DRAW;
+		case RD_USAGE_DYNAMIC: return GL_DYNAMIC_DRAW;
 	}
 
 	F_BREAKPOINT();
@@ -989,13 +989,13 @@ int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 // Name:		TranslateAccessMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateAccessMode(ERenderDeviceAccessMode AccessMode)
+int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
 {
 	switch (AccessMode)
 	{
-		case RD_ACCESSMODE_READ: return GL_READ_ONLY;
-		case RD_ACCESSMODE_WRITE: return GL_WRITE_ONLY;
-		case RD_ACCESSMODE_READ_WRITE: return GL_READ_WRITE;
+		case RD_MAP_READ: return GL_READ_ONLY;
+		case RD_MAP_WRITE: return GL_WRITE_ONLY;
+		case RD_MAP_READWRITE: return GL_READ_WRITE;
 	}
 
 	F_BREAKPOINT();

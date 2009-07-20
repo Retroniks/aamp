@@ -17,7 +17,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CIndexBuffer
 	{
-		F_DECLARE_COPYPROTECT(CIndexBuffer);
+		F_CLASS_COPYPROTECT(CIndexBuffer);
 
 		friend class CRenderDevice;
 
@@ -26,14 +26,13 @@ namespace NFramework
 		~CIndexBuffer();
 
 		// Creates the vertex buffer
-		void Create(ERenderDeviceBufferType, ERenderDevicePrim, int nIndices);
+		void Create(ERenderDeviceUsage, ERenderDevicePrim, int nIndices, const uint16 *pData);
 		// Destroys the vertex buffer
 		void Destroy();
-		// Lock vertex buffer and returns a pointer to it's content
-		uint16* Lock(ERenderDeviceAccessMode);
-		// Unlock the buffer and invalidate the pointer returned by Lock
-		void Unlock();
-
+		// Map the buffer to main memory
+		uint16* Map(ERenderDeviceMap);
+		// Unmap the buffer and invalidate the pointer returned by Map
+		void Unmap();
 		// Returns the number of indices allocated
 		int GetSize() const { return m_nIndices; }
 
@@ -41,6 +40,7 @@ namespace NFramework
 		uint m_glIB;
 		uint m_nIndices;
 		uint m_Primitive;
+		ERenderDeviceUsage m_Usage : 8;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,7 +49,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVertexBuffer
 	{
-		F_DECLARE_COPYPROTECT(CVertexBuffer);
+		F_CLASS_COPYPROTECT(CVertexBuffer);
 
 		friend class CRenderDevice;
 
@@ -58,19 +58,20 @@ namespace NFramework
 		~CVertexBuffer();
 
 		// Creates the vertex buffer
-		void Create(ERenderDeviceBufferType, int nBytes);
+		void Create(ERenderDeviceUsage, int nBytes, const void *pData);
 		// Destroys the vertex buffer
 		void Destroy();
-		// Lock vertex buffer and returns a pointer to it's content
-		void* Lock(ERenderDeviceAccessMode);
-		// Unlock the buffer and invalidate the pointer returned by Lock
-		void Unlock();
+		// Map the buffer to main memory
+		void* Map(ERenderDeviceMap);
+		// Unmap the buffer and invalidate the pointer returned by Map
+		void Unmap();
 		// Returns the number of bytes allocated
 		int GetSize() const { return m_nBytes; }
 
 	private:
 		uint m_glVB;
 		uint m_nBytes;
+		ERenderDeviceUsage m_Usage : 8;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,7 +80,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVertexBufferAllocator
 	{
-		F_DECLARE_COPYPROTECT(CVertexBufferAllocator);
+		F_CLASS_COPYPROTECT(CVertexBufferAllocator);
 
 		enum
 		{
@@ -93,7 +94,7 @@ namespace NFramework
 		// Allocate
 		template <typename T> int Alloc(int n);
 		// Perform the allocation
-		void CommitAlloc(CVertexBuffer *, ERenderDeviceBufferType);
+		void CommitAlloc(CVertexBuffer *, ERenderDeviceUsage);
 
 	private:
 		int32 m_nBytes;

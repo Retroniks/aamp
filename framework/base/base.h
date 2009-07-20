@@ -67,10 +67,10 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #define F_TRACEALWAYS							NFramework::OS_TraceMessage
 #define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
-#define F_CLASS_FORWARDDECLARE0(Class)			class Class;
-#define F_CLASS_FORWARDDECLARE1(N0, Class)		namespace N0 { class Class; }
-#define F_CLASS_FORWARDDECLARE2(N0, N1, Class)	namespace N0 { namespace N1 { class Class; } }
-#define F_DECLARE_COPYPROTECT(Class)			private: Class(const Class &) { } void operator = (const Class &) { }
+#define F_CLASS_DECLARE0(Class)					class Class;
+#define F_CLASS_DECLARE1(N0, Class)				namespace N0 { class Class; }
+#define F_CLASS_DECLARE2(N0, N1, Class)			namespace N0 { namespace N1 { class Class; } }
+#define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
 // Compiler specifics
 #ifdef D_CONF_DEBUG

@@ -24,7 +24,7 @@ namespace NFramework
 	class CResource : public CRuntimeClass
 	{
 		F_RTC_DECLARE(CResource, CRuntimeClass);
-		F_DECLARE_COPYPROTECT(CResource);
+		F_CLASS_COPYPROTECT(CResource);
 
 	public:
 		CResource() { }

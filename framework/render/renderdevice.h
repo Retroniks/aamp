@@ -193,21 +193,21 @@ namespace NFramework
 	};
 
 	// Vertex buffer access mode
-	enum ERenderDeviceAccessMode
+	enum ERenderDeviceMap
 	{
-		RD_ACCESSMODE_READ,
-		RD_ACCESSMODE_WRITE,
-		RD_ACCESSMODE_READ_WRITE,
+		RD_MAP_READ,
+		RD_MAP_WRITE,
+		RD_MAP_READWRITE,
 	};
 
 	// Vertex buffer type
-	enum ERenderDeviceBufferType
+	enum ERenderDeviceUsage
 	{
-		RD_VBTYPE_STATIC,
-		RD_VBTYPE_DYNAMIC
+		RD_USAGE_STATIC,
+		RD_USAGE_DYNAMIC
 	};
 
-	// Builtin vertex attribs
+	// vertex attributes
 	enum ERenderDeviceVertexAttrib
 	{
 		RD_VERTEXATTRIB_POSITION,						// "VPosition"
@@ -361,9 +361,9 @@ namespace NFramework
 		void Clear(int ClearFlags);
 
 		// Render a vertex buffer
-		void RenderVertexBuffer(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
+		void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
 		// Render a vertex buffer using a index buffer
-		void RenderVertexBuffer(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
+		void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
 
 		// Set viewport size
 		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
@@ -392,12 +392,12 @@ namespace NFramework
 
 	public:
 		// Internal functions only
-		static int TranslateVBType(ERenderDeviceBufferType);
+		static int TranslateUsage(ERenderDeviceUsage);
 		static int TranslateDataType(ERenderDeviceDataType);
 		static int TranslateClearFlags(int);
 		static int TranslateStencilOp(ERenderDeviceStencilOp);
 		static int TranslateStencilTest(ERenderDeviceStencilTest);
-		static int TranslateAccessMode(ERenderDeviceAccessMode);
+		static int TranslateAccessMode(ERenderDeviceMap);
 		static int TranslateFmtColor(ERenderDeviceFmtColor);
 		static int TranslateFmtDepth(ERenderDeviceFmtDepth);
 		static int TranslateTexClamp(ERenderDeviceTexClamp);

@@ -26,7 +26,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CShader
 	{
-		F_DECLARE_COPYPROTECT(CShader);
+		F_CLASS_COPYPROTECT(CShader);
 
 		friend class CRenderDevice;
 		friend class CShaderFactory;

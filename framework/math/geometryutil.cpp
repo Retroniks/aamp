@@ -6,16 +6,25 @@
 
 #include "geometryutil.h"
 
+// Local symbols
 namespace NFramework
 {
-	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents);
+	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+
+	template <typename T2>
+	T2& Fetch(T2 *pBuf, int iIndex, int Stride)
+	{
+		if (Stride == 0)
+			Stride = sizeof(T2);
+		return *(T2*)((int8*)pBuf + iIndex*Stride);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		TangentSpace_Compute
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pVertices, const vec2 *pUVs, vec3 *pNormals, vec4 *pTangents)
+void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride)
 {
 	int nTriangles = nIndices / 3;
 
@@ -38,13 +47,13 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 		int i1 = pIndices[i*3+1];
 		int i2 = pIndices[i*3+2];
 
-		const vec3 &v0 = pVertices[i0];
-		const vec3 &v1 = pVertices[i1];
-		const vec3 &v2 = pVertices[i2];
+		const vec3 &v0 = Fetch(pPos, i0, Stride);
+		const vec3 &v1 = Fetch(pPos, i1, Stride);
+		const vec3 &v2 = Fetch(pPos, i2, Stride);
 
-		const vec2 &uv0 = pUVs[i0];
-		const vec2 &uv1 = pUVs[i1];
-		const vec2 &uv2 = pUVs[i2];
+		const vec2 &uv0 = Fetch(pTexCoords, i0, Stride);
+		const vec2 &uv1 = Fetch(pTexCoords, i1, Stride);
+		const vec2 &uv2 = Fetch(pTexCoords, i2, Stride);
 
 		fp64 x0 = v1.x - v0.x;
 		fp64 x1 = v2.x - v0.x;
@@ -99,7 +108,7 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 	// Compute orthonormalized tangent vector
 	for (int i = 0; i < nVertices; i++)
 	{
-		const vec3 &Normal = pNormals[i];
+		const vec3 &Normal = Fetch(pNormals, i, Stride);
 		const vec3 &uTangent = TangentsU[i];
 
 		if (Normal.GetSquareLength() > 0 && uTangent.GetSquareLength() > 0)
@@ -109,12 +118,12 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 
 			F_ASSERT(Abs(Dot(Normal, Tangent)) < 0.001f);
 
-			pTangents[i] = vec4(Tangent.x, Tangent.y, Tangent.z, Handedness);
+			Fetch(pTangents, i, Stride) = vec4(Tangent.x, Tangent.y, Tangent.z, Handedness);
 		}
 		else
 		{
-			pNormals[i] = vec3(0, 0, 0);
-			pTangents[i] = vec4(1, 0, 0, 1);
+			Fetch(pNormals, i, Stride) = vec3(0, 0, 0);
+			Fetch(pTangents, i, Stride) = vec4(1, 0, 0, 1);
 
 			//F_TRACE("Warning: Invalid tangent space computed for vertex\n");
 		}

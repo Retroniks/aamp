@@ -18,7 +18,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderTarget
 	{
-		F_DECLARE_COPYPROTECT(CRenderTarget);
+		F_CLASS_COPYPROTECT(CRenderTarget);
 
 		friend class CRenderDevice;
 
