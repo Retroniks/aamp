@@ -23,8 +23,8 @@ using namespace NFramework;
 CTexture::CTexture()
 {
 	m_bOwner = true;
-	m_hTexture = 0;
-	m_Target = GL_TEXTURE_2D;
+	m_glTexture = 0;
+	m_glTarget = GL_TEXTURE_2D;
 	m_Width = m_Height = 0;
 }
 
@@ -52,13 +52,13 @@ bool CTexture::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp)
 {
-	F_ASSERT(m_hTexture == 0);
+	F_ASSERT(m_glTexture == 0);
 
 	m_Width = Width;
 	m_Height = Height;
 
-	glGenTextures(1, &m_hTexture);
-	glBindTexture(m_Target, m_hTexture);
+	glGenTextures(1, &m_glTexture);
+	glBindTexture(m_glTarget, m_glTexture);
 
 	SetClamp(Clamp);
 	SetFilter(Filter);
@@ -68,9 +68,9 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 	uint glInternalFormat = CRenderDevice::TranslateFmtColor(Format);
 
 	if (Filter == RD_FILTER_TRILINEAR)
-		gluBuild2DMipmaps(m_Target, glInternalFormat, Width, Height, glFormat, glType, pData);
+		gluBuild2DMipmaps(m_glTarget, glInternalFormat, Width, Height, glFormat, glType, pData);
 	else
-		glTexImage2D(m_Target, 0, glInternalFormat, Width, Height, 0, glFormat, glType, pData);
+		glTexImage2D(m_glTarget, 0, glInternalFormat, Width, Height, 0, glFormat, glType, pData);
 
 	RD_CHECKERRORS();
 
@@ -83,11 +83,11 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::Destroy()
 {
-	if (m_bOwner && m_hTexture)
-		glDeleteTextures(1, &m_hTexture);
+	if (m_bOwner && m_glTexture)
+		glDeleteTextures(1, &m_glTexture);
 
 	m_Width = m_Height = 0;
-	m_hTexture = 0;
+	m_glTexture = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,21 +97,21 @@ void CTexture::Destroy()
 void CTexture::SetFilter(ETexFilter Filter)
 {
 	glActiveTextureARB(GL_TEXTURE0);
-	glBindTexture(m_Target, m_hTexture);
+	glBindTexture(m_glTarget, m_glTexture);
 
 	switch (Filter)
 	{
 		case RD_FILTER_NEAREST:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
 		case RD_FILTER_BILINEAR:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 		case RD_FILTER_TRILINEAR:
-			glTexParameteri(m_Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-			glTexParameteri(m_Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(m_glTarget, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 		default:
 			F_BREAKPOINT();
@@ -127,19 +127,19 @@ void CTexture::SetFilter(ETexFilter Filter)
 void CTexture::SetClamp(ETexClamp Clamp)
 {
 	glActiveTextureARB(GL_TEXTURE0);
-	glBindTexture(m_Target, m_hTexture);
+	glBindTexture(m_glTarget, m_glTexture);
 
 	switch (Clamp)
 	{
 		case RD_CLAMP_NOCLAMP:
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_REPEAT);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_REPEAT);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_R, GL_REPEAT);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_T, GL_REPEAT);
 			break;
 		case RD_CLAMP_CLAMPEDGE:
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-			glTexParameteri(m_Target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
 		default:
 			F_BREAKPOINT();

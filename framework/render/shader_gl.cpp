@@ -16,10 +16,10 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CShader::CShader()
 {
-	m_nAttribs = 0;
-	m_hProgram = 0;
-	m_hVertexProgram = 0;
-	m_hFragmentProgram = 0;
+	m_nUniforms = 0;
+	m_glProgram = 0;
+	m_glVertexProgram = 0;
+	m_glFragmentProgram = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,10 +28,10 @@ CShader::CShader()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CShader::~CShader()
 {
-	if (m_hProgram != 0)
-		glDeleteProgram(m_hProgram);
-	if (m_hVertexProgram != 0)
-		glDeleteShader(m_hVertexProgram);
-	if (m_hFragmentProgram != 0)
-		glDeleteShader(m_hFragmentProgram);
+	if (m_glProgram != 0)
+		glDeleteProgram(m_glProgram);
+	if (m_glVertexProgram != 0)
+		glDeleteShader(m_glVertexProgram);
+	if (m_glFragmentProgram != 0)
+		glDeleteShader(m_glFragmentProgram);
 }

@@ -95,7 +95,7 @@ bool CMod::CSample::AllocateData()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMod::CInstrument::CInstrument()
 {
-	m_bValid				= false;
+	m_bValid			= false;
 	m_VolEnvelopeFlags	= 0;
 	m_PanEnvelopeFlags	= 0;
 	m_VibType			= 0;

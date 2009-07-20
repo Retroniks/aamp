@@ -26,6 +26,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CShader
 	{
+		F_DECLARE_COPYPROTECT(CShader);
+
 		friend class CRenderDevice;
 		friend class CShaderFactory;
 
@@ -34,17 +36,11 @@ namespace NFramework
 		~CShader();
 
 	private:
-		CShader(const CShader &) { }
-		void operator = (const CShader &) { }
-
-	private:
-		int32 m_hProgram;
-		int32 m_hVertexProgram;
-		int32 m_hFragmentProgram;
-
-		int8 m_nAttribs;
-		int8 m_AttribHandles[RD_MAX_SHADERATTRIB];
-		CVariant m_Attribs[RD_MAX_SHADERATTRIB];
+		int32 m_glProgram;
+		int32 m_glVertexProgram;
+		int32 m_glFragmentProgram;
+		int16 m_glUniforms[RD_MAX_SHADERATTRIB];
+		int8  m_nUniforms;
 	};
 }
 

@@ -24,6 +24,7 @@ namespace NFramework
 	class CResource : public CRuntimeClass
 	{
 		F_RTC_DECLARE(CResource, CRuntimeClass);
+		F_DECLARE_COPYPROTECT(CResource);
 
 	public:
 		CResource() { }
@@ -37,9 +38,6 @@ namespace NFramework
 		}
 
 	private:
-		CResource(const CResource &) { }
-		void operator = (const CResource &) { }
-
 #ifndef D_CONF_RELEASE
 		CString m_Filename;
 #endif

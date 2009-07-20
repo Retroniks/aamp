@@ -45,7 +45,7 @@ void CModTrack::Reset()
 	m_PeriodInstAdd	= 0;
 	m_TrigPosition	= 0;
 	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
-	m_bMuted			= false;
+	m_bMuted		= false;
 
 	m_pMixerVoice->SetVolume(0);
 

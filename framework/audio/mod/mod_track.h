@@ -82,13 +82,13 @@ namespace NFramework
 			// Flags
 			bool						m_bMuted;
 
-			CMod*					m_pModule;					// Pointer to module
+			CMod*						m_pModule;					// Pointer to module
 			CModReplayer*				m_pPlayer;					// Pointer to player
 			uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
 
-			CMod::CNote				m_Note;						// Current note
-			CMod::CSample*			m_pSample;					// Active sample
-			CMod::CInstrument*		m_pInstrument;				// Active instrument
+			CMod::CNote					m_Note;						// Current note
+			CMod::CSample*				m_pSample;					// Active sample
+			CMod::CInstrument*			m_pInstrument;				// Active instrument
 			uint8						m_PrevEffect;
 			uint8						m_PrevEffectParam;
 			int16						m_iInstrument;				// Last instrument number

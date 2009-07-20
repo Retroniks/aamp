@@ -19,7 +19,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // Structs
-struct MTMHeader
+struct SMTM_Header
 {
 	uint8	aID[3];				// MTM file marker
 	uint8	Version;			// upper major, lower nibble minor version number
@@ -35,7 +35,7 @@ struct MTMHeader
 	uint8	aPanPositions[32];	// voice pan positions
 };
 
-struct MTMSample
+struct SMTM_Sample
 {
 	char	aSampleName[23];
 	uint32	Length;
@@ -46,9 +46,9 @@ struct MTMSample
 	uint8	Attribute;
 };
 
-struct MTMTrack
+struct SMTM_Track
 {
-	uint8	aByte[64][3];
+	uint8	ppByte[64][3];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,7 +57,7 @@ struct MTMTrack
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument, bool &rIs16Bit)
 {
-	MTMSample s;
+	SMTM_Sample s;
 	MemZero(&s, sizeof(s));
 
 	// All mtm-instruments has one sample
@@ -108,7 +108,7 @@ static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument,
 // Function:	LoadMTMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, const TFixedArray<MTMTrack>& Tracks, int NumChannels)
+static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, const TFixedArray<SMTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -123,7 +123,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, cons
 	{
 		for (int k = 0; k < NumChannels; k++)
 		{
-			const uint8 *b = Tracks[aTracks[k]].aByte[j];
+			const uint8 *b = Tracks[aTracks[k]].ppByte[j];
 
 			Note.m_Note			= (b[0] >> 2) - 1;
 			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
@@ -161,7 +161,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 	if (rStream.IsReady() == false)
 		return false;
 
-	MTMHeader h;
+	SMTM_Header h;
 	MemZero(&h, sizeof(h));
 
 	// Read header
@@ -205,12 +205,12 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
-	TFixedArray<MTMTrack> Tracks(h.NumTracks + 1);
-	MemZero(&Tracks[0], sizeof(MTMTrack)); // Track 0 is the empty track
+	TFixedArray<SMTM_Track> Tracks(h.NumTracks + 1);
+	MemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetSize(); i++)
 		for (int j = 0; j < 64; j++)
-			rStream.Read(Tracks[i].aByte[j], 3);
+			rStream.Read(Tracks[i].ppByte[j], 3);
 
 	// Load patterns
 	AllocatePatterns(NumPatterns);

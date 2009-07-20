@@ -17,7 +17,7 @@ using namespace NFramework;
 using namespace NAudioKit;
 
 // Structs
-struct XMSample
+struct SXM_Sample
 {
 	uint32	DataLength;
 	int32	LoopStart;
@@ -29,7 +29,7 @@ struct XMSample
 	uint8	RelativeNote;
 };
 
-struct EnvelopePoint
+struct SXM_EnvelopePoint
 {
 	uint16	x;
 	uint16	y;
@@ -54,7 +54,7 @@ static void ConvertDPCMToPCM(CMod::CSample &rSample)
 // Function:	ComputeEnvelopeTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ComputeEnvelopeTable(int nPoints, EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
+static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
 {
 	int Size = -1;
 
@@ -226,7 +226,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 	{
 		uint32 SampleHeaderSize;
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
-		EnvelopePoint VolEnvelopePoints[12], PanEnvelopePoints[12];
+		SXM_EnvelopePoint VolEnvelopePoints[12], PanEnvelopePoints[12];
 
 		rStream.ReadLE(SampleHeaderSize);
 		rStream.Read(rInstrument.m_SampleTable, 96);
@@ -303,7 +303,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 			rInstrument.m_PanEnvelopeFlags = 0;
 
 		// Load samples
-		XMSample *pXMSamples = new XMSample [NumSamples];
+		SXM_Sample *pXMSamples = new SXM_Sample [NumSamples];
 
 		// Seek to sample data
 		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);

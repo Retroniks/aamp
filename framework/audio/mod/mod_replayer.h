@@ -82,7 +82,7 @@ namespace NFramework
 			uint8			m_PatternDelay;				// Current Pattern Delay        
 
 			CMod*			m_pMod;						// Current module
-			CModTrack*			m_Tracks[MOD_MAX_TRACKS];	// All tracks
+			CModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 			uint8			m_nTracks;					// Number of tracks allocated
 
 			// Internal

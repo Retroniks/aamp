@@ -18,6 +18,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderTarget
 	{
+		F_DECLARE_COPYPROTECT(CRenderTarget);
+
 		friend class CRenderDevice;
 
 		typedef ERenderDeviceFmtColor EFmtColor;
@@ -56,11 +58,11 @@ namespace NFramework
 		// Returns the depth texture 
 		CTexture* GetDepthTexture();
 
-		// Inlined functions
+		// Inline functions
 		bool		IsReady()					const	{ return m_bReady; }
-		bool		HasColorTexture()			const	{ return m_hColorTextures[0] != 0; }
-		bool		HasDepthTexture()			const	{ return m_hDepthTexture != 0; }
-		bool		HasDepthBuffer()			const	{ return m_hDepthBuffer != 0; }
+		bool		HasColorTexture()			const	{ return m_glColorTextures[0] != 0; }
+		bool		HasDepthTexture()			const	{ return m_glDepthTexture != 0; }
+		bool		HasDepthBuffer()			const	{ return m_glDepthBuffer != 0; }
 		int			GetWidth()					const	{ return m_Width; }
 		int			GetHeight()					const	{ return m_Height; }
 		int			GetNumColorTextures()		const	{ return m_nColorTextures; }
@@ -76,21 +78,21 @@ namespace NFramework
 	private:
 		bool		m_bReady;
 
-		int			m_Width;
-		int			m_Height;
-		int			m_nColorTextures;
+		uint		m_glRenderTarget;
+		uint		m_glColorTextures[MAX_COLOR_TEXTURES];
+		uint		m_glDepthTexture;
+		uint		m_glDepthBuffer;
+		uint		m_glStencilBuffer;
 
-		uint		m_hRenderTarget;
-		uint		m_hColorTextures[MAX_COLOR_TEXTURES];
-		uint		m_hDepthTexture;
-		uint		m_hDepthBuffer;
-		uint		m_hStencilBuffer;
-		EFmtDepth	m_FmtDepth;
+		int16		m_Width;
+		int16		m_Height;
+		int16		m_nColorTextures;
+		EFmtDepth	m_DepthFmt : 8;
 
 		CTexture	m_ColorTextures[MAX_COLOR_TEXTURES];
 		CTexture	m_DepthTexture;
 
-		int			m_MemoryUsage;
+		int32		m_MemoryUsage;
 		static int	ms_TotalMemoryUsage;
 	};
 }

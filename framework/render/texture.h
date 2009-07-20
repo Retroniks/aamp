@@ -59,14 +59,12 @@ namespace NFramework
 		uint ChooseType(int InternalFormat);	
 		EFmtColor ChooseInternalFormat(const CImage &);
 
-		void operator = (const CTexture &) { }
-
 	private:
-		bool m_bOwner;
-		uint m_Target;
-		uint m_hTexture;
+		uint m_glTarget;
+		uint m_glTexture;
 		uint16 m_Width;
 		uint16 m_Height;
+		bool m_bOwner : 1;
 	};
 
 	typedef TWeakPtr<CTexture> CTextureWP;

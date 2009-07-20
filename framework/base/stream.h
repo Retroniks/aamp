@@ -16,8 +16,10 @@ namespace NFramework
 	// Class:		CInputStream
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CInputStream : CCopyProtect
+	class CInputStream
 	{
+		F_DECLARE_COPYPROTECT(CInputStream);
+
 	public:
 		enum ESeekOrigin
 		{
@@ -25,6 +27,7 @@ namespace NFramework
 			S_CURRENT
 		};
 
+		CInputStream() { }
 		virtual ~CInputStream() { }
 
 		virtual int					Read(void *pDest, int nBytes)	pure;
@@ -80,9 +83,12 @@ namespace NFramework
 	// Class:		COutputStream
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class COutputStream : CCopyProtect
+	class COutputStream
 	{
+		F_DECLARE_COPYPROTECT(COutputStream);
+
 	public:
+		COutputStream() { }
 		virtual ~COutputStream() { }
 
 		virtual int					Write(const void *pSrc, int nBytes)		pure;

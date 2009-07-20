@@ -71,6 +71,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #define F_DECLARE_CLASS1(N0, Class)				namespace N0 { class Class; }
 #define F_DECLARE_CLASS2(N0, N1, Class)			namespace N0 { namespace N1 { class Class; } }
 #define F_DECLARE_CLASS3(N0, N1, N2, Class)		namespace N0 { namespace N1 { namespace N2 { class Class; } } }
+#define F_DECLARE_COPYPROTECT(Class)			private: Class(const Class &) { } void operator = (const Class &) { }
 
 // Compiler specifics
 #ifdef D_CONF_DEBUG
@@ -94,6 +95,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #else
 #	error "Unsupported compiler"
 #endif
+
 
 // ----------------------------------------------------------------
 // Common functions
@@ -122,18 +124,6 @@ namespace NFramework
 {
 	void OS_TraceMessage(const char *pFmt, ...);
 }
-
-// ----------------------------------------------------------------
-// Classes
-class CCopyProtect
-{
-public:
-	CCopyProtect() { } // gcc whine
-
-private:
-	CCopyProtect(const CCopyProtect &) { }
-	void operator = (const CCopyProtect &) { }
-};
 
 
 // ----------------------------------------------------------------

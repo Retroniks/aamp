@@ -15,7 +15,7 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CIndexBuffer::CIndexBuffer()
 {
-	m_hIB = 0;
+	m_glIB = 0;
 	m_nIndices = 0;
 }
 
@@ -34,7 +34,7 @@ NFramework::CIndexBuffer::~CIndexBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, ERenderDevicePrim Primitive, int nIndices)
 {
-	F_ASSERT(m_hIB == 0);
+	F_ASSERT(m_glIB == 0);
 
 	int nBytes = nIndices * 2;
 	
@@ -45,8 +45,8 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, ERenderDevic
 	nBytes += 2;
 #endif
 
-	glGenBuffers(1, &m_hIB);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_hIB);
+	glGenBuffers(1, &m_glIB);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, 0x0, CRenderDevice::TranslateVBType(Type));
 
 #ifdef D_MEMORYDEBUG
@@ -64,11 +64,11 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, ERenderDevic
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CIndexBuffer::Destroy()
 {
-	if (m_hIB)
+	if (m_glIB)
 	{
-		glDeleteBuffers(1, &m_hIB);
+		glDeleteBuffers(1, &m_glIB);
 		RD_CHECKERRORS();
-		m_hIB = 0;
+		m_glIB = 0;
 		m_nIndices = 0;
 	}
 }
@@ -79,9 +79,9 @@ void NFramework::CIndexBuffer::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint16* NFramework::CIndexBuffer::Lock(ERenderDeviceAccessMode Mode)
 {
-	F_ASSERT(m_hIB != 0);
+	F_ASSERT(m_glIB != 0);
 
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_hIB);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
 	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
 
 	RD_CHECKERRORS();
@@ -118,7 +118,7 @@ void NFramework::CIndexBuffer::Unlock()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CVertexBuffer::CVertexBuffer()
 {
-	m_hVB = 0;
+	m_glVB = 0;
 	m_nBytes = 0;
 }
 
@@ -137,7 +137,7 @@ CVertexBuffer::~CVertexBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Create(ERenderDeviceBufferType Type, int nBytes)
 {
-	F_ASSERT(m_hVB == 0);
+	F_ASSERT(m_glVB == 0);
 
 	m_nBytes = nBytes;
 
@@ -145,8 +145,8 @@ void CVertexBuffer::Create(ERenderDeviceBufferType Type, int nBytes)
 	nBytes += 2;
 #endif
 
-	glGenBuffers(1, &m_hVB);
-	glBindBuffer(GL_ARRAY_BUFFER, m_hVB);
+	glGenBuffers(1, &m_glVB);
+	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
 	glBufferData(GL_ARRAY_BUFFER, nBytes, 0x0, CRenderDevice::TranslateVBType(Type));
 
 #ifdef D_MEMORYDEBUG
@@ -164,11 +164,11 @@ void CVertexBuffer::Create(ERenderDeviceBufferType Type, int nBytes)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Destroy()
 {
-	if (m_hVB)
+	if (m_glVB)
 	{
-		glDeleteBuffers(1, &m_hVB);
+		glDeleteBuffers(1, &m_glVB);
 		RD_CHECKERRORS();
-		m_hVB = 0;
+		m_glVB = 0;
 		m_nBytes = 0;
 	}
 }
@@ -179,9 +179,9 @@ void CVertexBuffer::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void* CVertexBuffer::Lock(ERenderDeviceAccessMode Mode)
 {
-	F_ASSERT(m_hVB != 0);
+	F_ASSERT(m_glVB != 0);
 
-	glBindBuffer(GL_ARRAY_BUFFER, m_hVB);
+	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
 	void *pPtr = glMapBuffer(GL_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
 
 	RD_CHECKERRORS();

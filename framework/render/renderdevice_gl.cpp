@@ -427,7 +427,7 @@ void CRenderDevice::Clear(int ClearFlags)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
-	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
+	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
 	ReplicateAttrib(Attrib);
 
@@ -443,8 +443,8 @@ void CRenderDevice::RenderVertexBuffer(const CVertexBuffer *pVB, const CIndexBuf
 	if (nCount < 0)
 		nCount = pIB->GetSize();
 
-	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_hVB);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_hIB);
+	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
 
 	ReplicateAttrib(Attrib);
 
@@ -600,7 +600,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 		m_Attrib.m_pShader = Attrib.m_pShader;
 
 		if (m_Attrib.m_pShader)
-			glUseProgramObjectARB(m_Attrib.m_pShader->m_hProgram);
+			glUseProgramObjectARB(m_Attrib.m_pShader->m_glProgram);
 		else
 			glUseProgramObjectARB(0);
 	}
@@ -645,7 +645,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			glActiveTexture(GL_TEXTURE0 + i);
 
 			if (m_Attrib.m_Textures[i])
-				glBindTexture(m_Attrib.m_Textures[i]->m_Target, m_Attrib.m_Textures[i]->m_hTexture);
+				glBindTexture(m_Attrib.m_Textures[i]->m_glTarget, m_Attrib.m_Textures[i]->m_glTexture);
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
 		}
@@ -766,7 +766,7 @@ void CRenderDevice::ReplicateRasterMode(int RasterMode)
 void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 {
 	const CVariant &Variant = m_Attrib.m_ShaderAttribs[iShaderAttrib];
-	int glAttrib = m_Attrib.m_pShader->m_AttribHandles[iShaderAttrib];
+	int glAttrib = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
 
 	switch (Variant.GetType())
 	{
@@ -817,7 +817,7 @@ void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 	};
 
  	glViewport(0, 0, Rt.GetWidth(), Rt.GetHeight());
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, Rt.m_hRenderTarget);
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, Rt.m_glRenderTarget);
 	if (Rt.HasColorTexture())
 	{
 		glDrawBuffers(Rt.GetNumColorTextures(), DrawBuffersConstants);

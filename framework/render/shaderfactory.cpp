@@ -133,12 +133,12 @@ CShader* NFramework::CShaderFactory::CompileShaderDesc(SShaderDesc *pDesc)
 		if (pDepDesc->m_pShader == 0x0)
 			CompileShaderDesc(pDepDesc);
 
-		F_ASSERT2(pDepDesc->m_pShader->m_hProgram == 0, "You can not have a dependency on another program");
+		F_ASSERT2(pDepDesc->m_pShader->m_glProgram == 0, "You can not have a dependency on another program");
 
-		if (pDepDesc->m_pShader->m_hVertexProgram != 0)
-			VertexProgramDeps.PushBack(pDepDesc->m_pShader->m_hVertexProgram);
-		if (pDepDesc->m_pShader->m_hFragmentProgram != 0)
-			FragmentProgramDeps.PushBack(pDepDesc->m_pShader->m_hFragmentProgram);
+		if (pDepDesc->m_pShader->m_glVertexProgram != 0)
+			VertexProgramDeps.PushBack(pDepDesc->m_pShader->m_glVertexProgram);
+		if (pDepDesc->m_pShader->m_glFragmentProgram != 0)
+			FragmentProgramDeps.PushBack(pDepDesc->m_pShader->m_glFragmentProgram);
 	}
 
 	// Compile
@@ -293,7 +293,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		}
 
 		if (pDesc->m_bLink == false)
-			pDesc->m_pShader->m_hVertexProgram = hVertexProgram;
+			pDesc->m_pShader->m_glVertexProgram = hVertexProgram;
 	}
 
 	// Compile fragment program
@@ -314,7 +314,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		}
 
 		if (pDesc->m_bLink == false)
-			pDesc->m_pShader->m_hFragmentProgram = hFragmentProgram;
+			pDesc->m_pShader->m_glFragmentProgram = hFragmentProgram;
 	}
 
 	// Link
@@ -367,10 +367,10 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 			return false;
 		}
 
-		F_ASSERT(pDesc->m_pShader->m_hVertexProgram == 0);
-		F_ASSERT(pDesc->m_pShader->m_hFragmentProgram == 0);
+		F_ASSERT(pDesc->m_pShader->m_glVertexProgram == 0);
+		F_ASSERT(pDesc->m_pShader->m_glFragmentProgram == 0);
 
-		pDesc->m_pShader->m_hProgram = hProgram;
+		pDesc->m_pShader->m_glProgram = hProgram;
 	}
 
 	// Setup
@@ -389,7 +389,7 @@ void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &Parser
 {
 	CShader *pShader = pDesc->m_pShader;
 
-	int hProgram = pShader->m_hProgram;
+	int hProgram = pShader->m_glProgram;
 	int iSamplerUnit = 0;
 	char pName[128];
 
@@ -414,7 +414,7 @@ void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &Parser
 
 			int hUniform = glGetUniformLocation(hProgram, pName);
 			if (hUniform != -1)
-				pShader->m_AttribHandles[pShader->m_nAttribs++] = hUniform;
+				pShader->m_glUniforms[pShader->m_nUniforms++] = hUniform;
 		}
 	}
 }

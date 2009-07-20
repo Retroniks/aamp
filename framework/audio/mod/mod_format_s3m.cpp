@@ -42,7 +42,7 @@ enum
 	SAMPLEFLAG_16BIT		= 4,
 };
 
-struct S3MSample
+struct SS3M_Sample
 {
 	uint8  	aFilename[12];
 	uint8  	MemSegHigh;
@@ -70,7 +70,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 
 	if (Type == SAMPLETYPE_SAMPLE)
 	{
-		S3MSample Sample;
+		SS3M_Sample Sample;
 
 		// Read sample
 		rStream.Read(Sample.aFilename, 12);
@@ -103,13 +103,13 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 		CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
-		rSample.m_bValid			= true;
+		rSample.m_bValid		= true;
 		rSample.m_FineTune		= Sample.C4Freq & 0xFFFF;
 		rSample.m_Volume		= Sample.Volume;
 		rSample.m_Pan			= 128;
 		rSample.m_LoopStart		= Sample.LoopStart;
 		rSample.m_LoopEnd		= Sample.LoopEnd;
-		rSample.m_nSamples	= Sample.Length;
+		rSample.m_nSamples		= Sample.Length;
 		rSample.m_RelativeNote	= 0;
 
 		rSample.AllocateData();

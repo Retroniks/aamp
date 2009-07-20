@@ -37,7 +37,7 @@ CMod::~CMod()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CMod::CleanUp()
 {
-	m_bReady	= false;
+	m_bReady = false;
 	m_FormatFlags = 0;
 
 	m_nTracks = 0;

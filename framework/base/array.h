@@ -8,6 +8,7 @@
 #define FRAMEWORK_ARRAY
 
 #include "base.h"
+#include "libc.h"
 #include "functor.h"
 
 namespace NFramework

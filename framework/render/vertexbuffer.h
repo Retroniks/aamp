@@ -17,6 +17,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CIndexBuffer
 	{
+		F_DECLARE_COPYPROTECT(CIndexBuffer);
+
 		friend class CRenderDevice;
 
 	public:
@@ -36,11 +38,7 @@ namespace NFramework
 		int GetSize() const { return m_nIndices; }
 
 	private:
-		CIndexBuffer(const CIndexBuffer &) { }
-		void operator = (const CIndexBuffer &) { }
-
-	private:
-		uint m_hIB;
+		uint m_glIB;
 		uint m_nIndices;
 		uint m_Primitive;
 	};
@@ -51,6 +49,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVertexBuffer
 	{
+		F_DECLARE_COPYPROTECT(CVertexBuffer);
+
 		friend class CRenderDevice;
 
 	public:
@@ -69,11 +69,7 @@ namespace NFramework
 		int GetSize() const { return m_nBytes; }
 
 	private:
-		CVertexBuffer(const CVertexBuffer &) { }
-		void operator = (const CVertexBuffer &) { }
-
-	private:
-		uint m_hVB;
+		uint m_glVB;
 		uint m_nBytes;
 	};
 
@@ -83,6 +79,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVertexBufferAllocator
 	{
+		F_DECLARE_COPYPROTECT(CVertexBufferAllocator);
+
 		enum
 		{
 			ALIGNMENT = 4
