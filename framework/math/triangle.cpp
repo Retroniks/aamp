@@ -227,14 +227,14 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				//// Avoid creating too narrow polygons
 				//if (Weight < 1e-3f)
 				//{
-				//	if (aVertexClassification[i0] == CPlane::CLASS_INFRONT)
+				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
 				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);
 				//	else
 				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
 				//}
 				//else if (Weight > 1.0f - 1e-3f)
 				//{
-				//	if (aVertexClassification[i0] == CPlane::CLASS_INFRONT)
+				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
 				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
 				//	else
 				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);

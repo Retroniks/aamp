@@ -141,13 +141,13 @@ static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
 	rStream.ReadBE(LoopLength);
 
     // Assign
-	rSample.m_bValid			= true;
+	rSample.m_bValid		= true;
 	rSample.m_FineTune		= FineTune & 0xF;
 	rSample.m_Volume		= Volume;
 	rSample.m_Pan			= 128;
 	rSample.m_LoopStart		= LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + LoopLength * 2;
-	rSample.m_nSamples	= Length * 2;
+	rSample.m_nSamples		= Length * 2;
 	rSample.m_pData			= 0x0;
 	rSample.m_RelativeNote	= 0;
 
@@ -288,8 +288,8 @@ bool CMod::LoadMOD(CInputStream &rStream, CModInfo *pModuleInfo)
 	}
 
 	m_nOrders = rStream.ReadBE<uint8>();
-	/*m_RestartPosition =*/ rStream.ReadBE<uint8>();
-	m_RestartPosition = 0;
+	/*m_iRestartPosition =*/ rStream.ReadBE<uint8>();
+	m_iRestartPosition = 0;
 
 	if (m_nOrders > MOD_MAX_ORDERS)
 		return false;

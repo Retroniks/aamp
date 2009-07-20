@@ -220,7 +220,7 @@ namespace NFramework
 			uint8						m_nInstruments;						// Number of instruments
 			uint16						m_nOrders;							// Number of pattern orders (song length)
 			uint16						m_nPatterns;						// Number of patterns
-			uint16						m_RestartPosition;					// Restart position when looping
+			uint16						m_iRestartPosition;					// Restart position when looping
 
 			CPattern*					m_pPatterns;
 			CInstrument*				m_pInstruments;

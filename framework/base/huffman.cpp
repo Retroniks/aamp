@@ -30,7 +30,7 @@ namespace NFramework
 			CNode(int8, uint32);
 			~CNode();
 
-			void			ComputeBitStrings(CString aBitStrings[256], CString &rCurrentBitString);
+			void			ComputeBitStrings(CString BitStrings[256], CString &rCurrentBitString);
 			bool			operator < (const CNode &Node)	{ return m_Weight < Node.m_Weight; }
 
 			int8			m_Char;
@@ -47,7 +47,7 @@ namespace NFramework
 
 	private:
 		void				BuildTree();
-		CString				BuildHeader(CString aBitStrings[256], uint8 JunkBits);
+		CString				BuildHeader(CString BitStrings[256], uint8 JunkBits);
 
 	private:
 		TList<CNode*>		m_Forest;
@@ -201,25 +201,25 @@ CHuffmanEncoder::CNode::~CNode()
 // Function:	ComputeBitStrings
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CHuffmanEncoder::CNode::ComputeBitStrings(CString aBitStrings[256], CString &rCurrentBitString)
+void CHuffmanEncoder::CNode::ComputeBitStrings(CString BitStrings[256], CString &rCurrentBitString)
 {
 	if (m_pLeftChild == 0x0 && m_pRightChild == 0x0)
 	{
 		if (rCurrentBitString.IsEmpty())
-			aBitStrings[(uint8)m_Char] = "0"; // This happens only when there are one char in the string
+			BitStrings[(uint8)m_Char] = "0"; // This happens only when there are one char in the string
 		else
-			aBitStrings[(uint8)m_Char] = rCurrentBitString;
+			BitStrings[(uint8)m_Char] = rCurrentBitString;
 
 		return;
 	}
 
 	// Left Node
 	rCurrentBitString += '0';
-	m_pLeftChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
+	m_pLeftChild->ComputeBitStrings(BitStrings, rCurrentBitString);
 
 	// Right Node
 	rCurrentBitString.GetLast() = '1'; // Replace '0' with '1'
-	m_pRightChild->ComputeBitStrings(aBitStrings, rCurrentBitString);
+	m_pRightChild->ComputeBitStrings(BitStrings, rCurrentBitString);
 	rCurrentBitString.PopBack();
 }
 
@@ -275,7 +275,7 @@ void CHuffmanEncoder::BuildTree()
 // Function:	BuildHeader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CHuffmanEncoder::BuildHeader(CString aBitStrings[256], uint8 JunkBits)
+CString CHuffmanEncoder::BuildHeader(CString BitStrings[256], uint8 JunkBits)
 {
 	CString Header;
 	int NumChars = 0;
@@ -285,11 +285,11 @@ CString CHuffmanEncoder::BuildHeader(CString aBitStrings[256], uint8 JunkBits)
 
 	for (int i = 0; i < 256; i++)
 	{
-		if (aBitStrings[i].GetLength())
+		if (BitStrings[i].GetLength())
 		{
 			Header += i;
-			Header += (uint8)(aBitStrings[i].GetLength() - 1);
-			Header += BitStringToByteString(aBitStrings[i]);
+			Header += (uint8)(BitStrings[i].GetLength() - 1);
+			Header += BitStringToByteString(BitStrings[i]);
 			NumChars++;
 		}
 	}
@@ -311,32 +311,32 @@ CString CHuffmanEncoder::Encode(const CString &Stream)
 	CString BitString;
 	CString ByteString;
 	CString DummyEmptyString;
-	CString aBitStrings[256];
+	CString BitStrings[256];
 
 	// Count each byte in the string
-	uint32 aByteCounts[256] = { 0 };
+	uint32 ByteCounts[256] = { 0 };
 
 	for (int i = 0; i < Stream.GetLength(); i++)
-		aByteCounts[(uint8)Stream[i]]++;
+		ByteCounts[(uint8)Stream[i]]++;
 
 	for (int i = 0; i < 256; i++)
 	{
-		if (aByteCounts[i] > 0)
-			m_Forest.PushBack(new CNode(i, aByteCounts[i]));
+		if (ByteCounts[i] > 0)
+			m_Forest.PushBack(new CNode(i, ByteCounts[i]));
 	}
 
 	// Combine the forest into one tree
 	BuildTree();
 
 	// Compute bit strings
-	m_Forest.GetFirst()->ComputeBitStrings(aBitStrings, DummyEmptyString);
+	m_Forest.GetFirst()->ComputeBitStrings(BitStrings, DummyEmptyString);
 
 	for (int i = 0; i < Stream.GetLength(); i++)
-		BitString += aBitStrings[(uint8)Stream[i]];
+		BitString += BitStrings[(uint8)Stream[i]];
 
 	ByteString = BitStringToByteString(BitString);
 
-	return BuildHeader(aBitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
+	return BuildHeader(BitStrings, 8 * ByteString.GetLength() - BitString.GetLength()) + ByteString;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

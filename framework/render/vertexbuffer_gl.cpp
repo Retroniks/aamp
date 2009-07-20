@@ -37,7 +37,7 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceBufferType Type, ERenderDevic
 	F_ASSERT(m_glIB == 0);
 
 	int nBytes = nIndices * 2;
-	
+
 	m_nIndices = nIndices;
 	m_Primitive = CRenderDevice::TranslatePrimitive(Primitive);
 

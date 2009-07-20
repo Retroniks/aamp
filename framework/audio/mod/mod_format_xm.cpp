@@ -19,14 +19,14 @@ using namespace NAudioKit;
 // Structs
 struct SXM_Sample
 {
-	uint32	DataLength;
-	int32	LoopStart;
-	int32	LoopLength;
-	uint8	Volume;
-	int8	FineTune;
-	uint8	Flags;
-	uint8	Pan;
-	uint8	RelativeNote;
+	uint32	m_DataLength;
+	int32	m_LoopStart;
+	int32	m_LoopLength;
+	uint8	m_Volume;
+	int8	m_FineTune;
+	uint8	m_Flags;
+	uint8	m_Pan;
+	uint8	m_RelativeNote;
 };
 
 struct SXM_EnvelopePoint
@@ -248,7 +248,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		rInstrument.m_VibDepth			= rStream.ReadLE<uint8>();
 		rInstrument.m_VibRate			= rStream.ReadLE<uint8>();
 		rInstrument.m_FadeOut			= rStream.ReadLE<uint16>();
-		rInstrument.m_bValid				= true;
+		rInstrument.m_bValid			= true;
 
 		// Valid instrument?
 		for (int i = 0; i < 96; i++)
@@ -266,7 +266,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 			rInstrument.m_VibType = 0;
 		}
 
-		// Volume envelope
+		// m_Volume envelope
 		if ((rInstrument.m_VolEnvelopeFlags & MOD_ENVELOPE_ON) && NumVolEnvelopePoints >= 2)
 		{
 			if (NumVolEnvelopePoints > 12)
@@ -314,32 +314,32 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		for (int j = 0; j < NumSamples; j++)
 		{
 			// Read sample
-			rStream.ReadLE(pXMSamples[j].DataLength);
-			rStream.ReadLE(pXMSamples[j].LoopStart);
-			rStream.ReadLE(pXMSamples[j].LoopLength);
-			rStream.ReadLE(pXMSamples[j].Volume);
-			rStream.ReadLE(pXMSamples[j].FineTune);
-			rStream.ReadLE(pXMSamples[j].Flags);
-			rStream.ReadLE(pXMSamples[j].Pan);
-			rStream.ReadLE(pXMSamples[j].RelativeNote);
+			rStream.ReadLE(pXMSamples[j].m_DataLength);
+			rStream.ReadLE(pXMSamples[j].m_LoopStart);
+			rStream.ReadLE(pXMSamples[j].m_LoopLength);
+			rStream.ReadLE(pXMSamples[j].m_Volume);
+			rStream.ReadLE(pXMSamples[j].m_FineTune);
+			rStream.ReadLE(pXMSamples[j].m_Flags);
+			rStream.ReadLE(pXMSamples[j].m_Pan);
+			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(CInputStream::S_CURRENT, 23);
 
 			CMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
-			if (pXMSamples[j].DataLength > 0)
+			if (pXMSamples[j].m_DataLength > 0)
 			{
-				rSample.m_bValid			= true;
-				rSample.m_LoopStart		= pXMSamples[j].LoopStart;
-				rSample.m_LoopEnd		= pXMSamples[j].LoopStart + pXMSamples[j].LoopLength;
-				rSample.m_FineTune		= pXMSamples[j].FineTune;
-				rSample.m_Volume		= pXMSamples[j].Volume;
-				rSample.m_Pan			= pXMSamples[j].Pan;
-				rSample.m_RelativeNote	= pXMSamples[j].RelativeNote;
+				rSample.m_bValid		= true;
+				rSample.m_LoopStart		= pXMSamples[j].m_LoopStart;
+				rSample.m_LoopEnd		= pXMSamples[j].m_LoopStart + pXMSamples[j].m_LoopLength;
+				rSample.m_FineTune		= pXMSamples[j].m_FineTune;
+				rSample.m_Volume		= pXMSamples[j].m_Volume;
+				rSample.m_Pan			= pXMSamples[j].m_Pan;
+				rSample.m_RelativeNote	= pXMSamples[j].m_RelativeNote;
 
 				// Looping
-				if (pXMSamples[j].Flags & 1)
+				if (pXMSamples[j].m_Flags & 1)
 					rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
-				else if (pXMSamples[j].Flags & 2)
+				else if (pXMSamples[j].m_Flags & 2)
 					rSample.m_PlayMode = MOD_PLAYMODE_PINGPONG;
 				else
 					rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
@@ -351,16 +351,16 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		// Sample data
 		for (int j = 0; j < NumSamples; j++)
 		{
-			if (pXMSamples[j].DataLength > 0)
+			if (pXMSamples[j].m_DataLength > 0)
 			{
-				int Bits = pXMSamples[j].Flags & 16 ? 16 : 8;
+				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
 
 				CMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
 					// 8-bit sample data
-					rSample.m_nSamples = pXMSamples[j].DataLength;
+					rSample.m_nSamples = pXMSamples[j].m_DataLength;
 					rSample.AllocateData();
 
 					for (uint32 i = 0; i < rSample.m_nSamples; i++)
@@ -369,7 +369,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 				else
 				{
 					// 16-bit sample data
-					rSample.m_nSamples = pXMSamples[j].DataLength >> 1;
+					rSample.m_nSamples = pXMSamples[j].m_DataLength >> 1;
 					rSample.AllocateData();
 
 					for (uint32 i = 0; i < rSample.m_nSamples; i++)
@@ -497,7 +497,7 @@ bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
 		if (!LoadXMInstrument(rStream, m_pInstruments[i]))
 			return false;
 
-	// Pan positions (not really used)
+	// m_Pan positions (not really used)
 	for (int i = 0; i < MOD_MAX_TRACKS; i++)
         m_InitialPan[i] = 128;
 
@@ -509,7 +509,7 @@ bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
 	m_InitialSpeed = Speed;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = MOD_EMULATION_FT2;
-	m_RestartPosition = RestartPosition;
+	m_iRestartPosition = RestartPosition;
 	m_bReady = true;
 
 	if (Flags & 1)

@@ -12,10 +12,10 @@
 
 struct SWavHeader
 {
-	char		aRiffID[4];
+	char		RiffID[4];
 	int32		RiffLength;
-	char		aWaveID[4];
-	char		aFmtID[4];
+	char		WaveID[4];
+	char		FmtID[4];
 	int32		FmtLength;
 	int16   	FormatTag;
 	int16		Channels;
@@ -23,16 +23,16 @@ struct SWavHeader
 	int32		AvgBytesPerSec;
 	int16		BlockAlign;
 	int16		FmtSpecific;
-	char		aDataID[4];
+	char		DataID[4];
 	uint32		DataLength;
 };
 
 static bool ReadWavHeader(NFramework::CInputStream &rStream, SWavHeader &rHeader)
 {
-	rStream.Read(rHeader.aRiffID, 4);
+	rStream.Read(rHeader.RiffID, 4);
 	rStream.ReadLE(rHeader.RiffLength);
-	rStream.Read(rHeader.aWaveID, 4);
-	rStream.Read(rHeader.aFmtID, 4);
+	rStream.Read(rHeader.WaveID, 4);
+	rStream.Read(rHeader.FmtID, 4);
 	rStream.ReadLE(rHeader.FmtLength);
 	rStream.ReadLE(rHeader.FormatTag);
 	rStream.ReadLE(rHeader.Channels);
@@ -40,13 +40,13 @@ static bool ReadWavHeader(NFramework::CInputStream &rStream, SWavHeader &rHeader
 	rStream.ReadLE(rHeader.AvgBytesPerSec);
 	rStream.ReadLE(rHeader.BlockAlign);
 	rStream.ReadLE(rHeader.FmtSpecific);
-	rStream.Read(rHeader.aDataID, 4);
+	rStream.Read(rHeader.DataID, 4);
 	rStream.ReadLE(rHeader.DataLength);
 
-	if (NFramework::StringCompare(rHeader.aRiffID, "RIFF", 4) ||
-		NFramework::StringCompare(rHeader.aWaveID, "WAVE", 4) ||
-		NFramework::StringCompare(rHeader.aDataID, "data", 4) ||
-		!rHeader.aDataID || rHeader.FormatTag != 1)
+	if (NFramework::StringCompare(rHeader.RiffID, "RIFF", 4) ||
+		NFramework::StringCompare(rHeader.WaveID, "WAVE", 4) ||
+		NFramework::StringCompare(rHeader.DataID, "data", 4) ||
+		!rHeader.DataID || rHeader.FormatTag != 1)
 		return false;
 	
 	return true;

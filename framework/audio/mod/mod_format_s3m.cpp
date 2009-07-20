@@ -44,18 +44,18 @@ enum
 
 struct SS3M_Sample
 {
-	uint8  	aFilename[12];
-	uint8  	MemSegHigh;
-	uint16 	MemSegLow;
-	uint32 	Length;
-	uint32	LoopStart;
-	uint32	LoopEnd;
-	uint8  	Volume;
-	uint8	Pack;
-	uint8	Flags;
-	uint32 	C4Freq;
-	uint8	aSampleName[28];
-	uint32	ID;
+	uint8  	m_Filename[12];
+	uint8  	m_MemSegHigh;
+	uint16 	m_MemSegLow;
+	uint32 	m_Length;
+	uint32	m_LoopStart;
+	uint32	m_LoopEnd;
+	uint8  	m_Volume;
+	uint8	m_Pack;
+	uint8	m_Flags;
+	uint32 	m_C4Freq;
+	uint8	m_SampleName[28];
+	uint32	m_ID;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,25 +73,25 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 		SS3M_Sample Sample;
 
 		// Read sample
-		rStream.Read(Sample.aFilename, 12);
-		rStream.ReadLE(Sample.MemSegHigh);
-		rStream.ReadLE(Sample.MemSegLow);
-		rStream.ReadLE(Sample.Length);
-		rStream.ReadLE(Sample.LoopStart);
-		rStream.ReadLE(Sample.LoopEnd);
-		rStream.ReadLE(Sample.Volume);
+		rStream.Read(Sample.m_Filename, 12);
+		rStream.ReadLE(Sample.m_MemSegHigh);
+		rStream.ReadLE(Sample.m_MemSegLow);
+		rStream.ReadLE(Sample.m_Length);
+		rStream.ReadLE(Sample.m_LoopStart);
+		rStream.ReadLE(Sample.m_LoopEnd);
+		rStream.ReadLE(Sample.m_Volume);
 		rStream.Seek(CInputStream::S_CURRENT, 1);
-		rStream.ReadLE(Sample.Pack);
-		rStream.ReadLE(Sample.Flags);
-		rStream.ReadLE(Sample.C4Freq);
+		rStream.ReadLE(Sample.m_Pack);
+		rStream.ReadLE(Sample.m_Flags);
+		rStream.ReadLE(Sample.m_C4Freq);
 		rStream.Seek(CInputStream::S_CURRENT, 12);
-		rStream.Read(Sample.aSampleName, 28);
-		rStream.ReadLE(Sample.ID);
+		rStream.Read(Sample.m_SampleName, 28);
+		rStream.ReadLE(Sample.m_ID);
 
-		if (Sample.ID != ID_SCRS)
+		if (Sample.m_ID != ID_SCRS)
 			return false;
 
-		if (Sample.Pack != 0)
+		if (Sample.m_Pack != 0)
 		{
 			F_TRACE("DEBUG: sample packing not implemented");
 			return false;
@@ -104,12 +104,12 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 
 		// Assign
 		rSample.m_bValid		= true;
-		rSample.m_FineTune		= Sample.C4Freq & 0xFFFF;
-		rSample.m_Volume		= Sample.Volume;
+		rSample.m_FineTune		= Sample.m_C4Freq & 0xFFFF;
+		rSample.m_Volume		= Sample.m_Volume;
 		rSample.m_Pan			= 128;
-		rSample.m_LoopStart		= Sample.LoopStart;
-		rSample.m_LoopEnd		= Sample.LoopEnd;
-		rSample.m_nSamples		= Sample.Length;
+		rSample.m_LoopStart		= Sample.m_LoopStart;
+		rSample.m_LoopEnd		= Sample.m_LoopEnd;
+		rSample.m_nSamples		= Sample.m_Length;
 		rSample.m_RelativeNote	= 0;
 
 		rSample.AllocateData();
@@ -118,21 +118,21 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 			F_TRACE("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
-		if (Sample.Flags & SAMPLEFLAG_LOOP)
+		if (Sample.m_Flags & SAMPLEFLAG_LOOP)
 			rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
 		else
 			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 		// Read sample data
-		rStream.Seek(CInputStream::S_SET, (uint32(Sample.MemSegHigh) << 16 | Sample.MemSegLow) << 4);
+		rStream.Seek(CInputStream::S_SET, (uint32(Sample.m_MemSegHigh) << 16 | Sample.m_MemSegLow) << 4);
 
-		if (Sample.Flags & SAMPLEFLAG_STEREO)
+		if (Sample.m_Flags & SAMPLEFLAG_STEREO)
 		{
 			F_TRACE("DEBUG: stereo samples not implemented\n");
 			return false;
 		}
 
-		if (Sample.Flags & SAMPLEFLAG_16BIT)
+		if (Sample.m_Flags & SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
 			for (uint i = 0; i < rSample.m_nSamples; i++)
@@ -155,7 +155,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 // Function:	LoadS3MPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8 aChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -170,7 +170,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8
 
 		if (Data)
 		{
-			int Channel = aChannelMap[Data & 31];
+			int Channel = ChannelMap[Data & 31];
 
 			// Channel enabled?
 			if (Channel > -1)
@@ -313,30 +313,30 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
-	uint8 aChannelSettings[32];
-	int8  aChannelMap[32]; // Maps S3M channel index to internal channel index
+	uint8 ChannelSettings[32];
+	int8  ChannelMap[32]; // Maps S3M channel index to internal channel index
 
 	rStream.ReadLE(GlobalVolume);
 	rStream.ReadLE(InitialSpeed);
 	rStream.ReadLE(InitialBPM);
 	rStream.ReadLE(MasterVolume);
 	rStream.Seek(CInputStream::S_SET, 0x40);
-	rStream.Read(aChannelSettings, 32);
+	rStream.Read(ChannelSettings, 32);
 
 	int NumChannels = 0;
 
 	for (int i = 0; i < 32; i++)
 	{
-		if (aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
+		if (ChannelSettings[i] >= 16 && ChannelSettings[i] <= 31)
 		{
 			F_TRACE("DEBUG: adlib instruments not implemented\n");
 			return false;
 		}
 
-		if (aChannelSettings[i] < 16)
-			aChannelMap[i] = NumChannels++;
+		if (ChannelSettings[i] < 16)
+			ChannelMap[i] = NumChannels++;
 		else
-			aChannelMap[i] = -1;
+			ChannelMap[i] = -1;
 	}
 
 	if (NumChannels > MOD_MAX_TRACKS)
@@ -375,8 +375,8 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 		rStream.ReadLE(PatternPointers[i]);
 
 	// Default pan settings
-	uint8 aChannelPanSettings[32];
-	rStream.Read(aChannelPanSettings, 32);
+	uint8 ChannelPanSettings[32];
+	rStream.Read(ChannelPanSettings, 32);
 
 	// Read instruments
 	AllocateInstruments(NumInstruments);
@@ -398,7 +398,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	{
 		rStream.Seek(CInputStream::S_SET, PatternPointers[i] * 16 + 2);
 		
-		if (!LoadS3MPattern(rStream, m_pPatterns[i], aChannelMap, NumChannels, NumUsedChannels))
+		if (!LoadS3MPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;
 	}
 
@@ -407,15 +407,15 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	// Pan positions
 	for (int i = 0; i < NumChannels; i++)
 	{
-		if (aChannelPanSettings[i] & 0x20)
+		if (ChannelPanSettings[i] & 0x20)
 		{
-			m_InitialPan[i] = (aChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
+			m_InitialPan[i] = (ChannelPanSettings[i] & 0xF) * 0xFF / 0xF;
 		}
 		else
 		{
 			if (MasterVolume & 0x80) // Is Stereo?
 			{
-				if (aChannelSettings[i] < 8)
+				if (ChannelSettings[i] < 8)
 					m_InitialPan[i] = 0x3 * 0xFF / 0xF;
 				else
 					m_InitialPan[i] = 0xC * 0xFF / 0xF;
@@ -433,7 +433,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	m_InitialSpeed = InitialSpeed;
 	m_InitialGlobalVolume = GlobalVolume;
 	m_PlayerEmulation = MOD_EMULATION_ST3;
-	m_RestartPosition = 0;
+	m_iRestartPosition = 0;
 	m_bReady = true;
 
 	// Module info

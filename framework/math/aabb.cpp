@@ -336,21 +336,21 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 void CAABB::Render() const
 {
 	/*
-	vec3 aVertices[8];
-	const uint16 aIndices[] = {
+	vec3 Vertices[8];
+	const uint16 Indices[] = {
 		0,1, 1,2, 2,3, 3,0,
 		4,5, 5,6, 6,7, 7,4,
 		0,4, 1,5, 2,6, 3,7
 	};
 
-	GetCornerPoints(aVertices);
+	GetCornerPoints(Vertices);
 
 	CVertexArray vb;
 
 	vb.SetMode(CVertexArray::MODE_INDEXED);
 	vb.SetPrimitive(CVertexArray::PRIMITIVE_LINES);
-	vb.SetVertexArray((const fp32 *)aVertices, 3);
-	vb.SetIndexArray(aIndices, sizeofaIndices / sizeof*aIndices);
+	vb.SetVertexArray((const fp32 *)Vertices, 3);
+	vb.SetIndexArray(Indices, sizeofaIndices / sizeof*Indices);
 	vb.RenderNoAttributes();
 	*/
 }

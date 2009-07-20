@@ -21,34 +21,34 @@ using namespace NAudioKit;
 // Structs
 struct SMTM_Header
 {
-	uint8	aID[3];				// MTM file marker
-	uint8	Version;			// upper major, lower nibble minor version number
-	char	aSongName[21];		// ASCIIZ songname (20 bytes, 1 extra byte for termination)
-	uint16	NumTracks;			// number of tracks saved
-	uint8	LastPattern;		// last pattern number saved
-	uint8	LastOrder;			// last order number to play (songlength-1)
-	uint16	CommentSize;		// length of comment field
-	uint8	NumSamples;			// number of samples saved
-	uint8	Attribute;			// attribute byte (unused)
-	uint8	BeatsPerTrack;
-	uint8	NumChannels;		// number of channels used
-	uint8	aPanPositions[32];	// voice pan positions
+	uint8	m_ID[3];			// MTM file marker
+	uint8	m_Version;			// upper major, lower nibble minor version number
+	char	m_SongName[21];		// ASCIIZ songname (20 bytes, 1 extra byte for termination)
+	uint16	m_NumTracks;		// number of tracks saved
+	uint8	m_LastPattern;		// last pattern number saved
+	uint8	m_LastOrder;		// last order number to play (songlength-1)
+	uint16	m_CommentSize;		// length of comment field
+	uint8	m_NumSamples;		// number of samples saved
+	uint8	m_Attribute;		// attribute byte (unused)
+	uint8	m_BeatsPerTrack;
+	uint8	m_NumChannels;		// number of channels used
+	uint8	m_PanPositions[32];	// voice pan positions
 };
 
 struct SMTM_Sample
 {
-	char	aSampleName[23];
-	uint32	Length;
-	uint32	LoopStart;
-	uint32	LoopEnd;
-	uint8	FineTune;
-	uint8	Volume;
-	uint8	Attribute;
+	char	m_SampleName[23];
+	uint32	m_Length;
+	uint32	m_LoopStart;
+	uint32	m_LoopEnd;
+	uint8	m_FineTune;
+	uint8	m_Volume;
+	uint8	m_Attribute;
 };
 
 struct SMTM_Track
 {
-	uint8	ppByte[64][3];
+	uint8	m_Data[64][3];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,37 +66,37 @@ static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument,
 	CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read sample
-	rStream.Read(s.aSampleName, 22);
-	rStream.ReadLE(s.Length);
-	rStream.ReadLE(s.LoopStart);
-	rStream.ReadLE(s.LoopEnd);
-	rStream.ReadLE(s.FineTune);
-	rStream.ReadLE(s.Volume);
-	rStream.ReadLE(s.Attribute);
+	rStream.Read(s.m_SampleName, 22);
+	rStream.ReadLE(s.m_Length);
+	rStream.ReadLE(s.m_LoopStart);
+	rStream.ReadLE(s.m_LoopEnd);
+	rStream.ReadLE(s.m_FineTune);
+	rStream.ReadLE(s.m_Volume);
+	rStream.ReadLE(s.m_Attribute);
 
-	if (s.Attribute & 1)
+	if (s.m_Attribute & 1)
 	{
 		// Convert byte to samples
-		s.Length >>= 1;
-		s.LoopStart >>= 1;
-		s.LoopEnd >>= 1;
+		s.m_Length >>= 1;
+		s.m_LoopStart >>= 1;
+		s.m_LoopEnd >>= 1;
 		rIs16Bit = true;
 	}
 	else
 		rIs16Bit = false;
 
 	// Assign
-	rSample.m_bValid			= true;
-	rSample.m_nSamples	= s.Length;
-	rSample.m_LoopStart		= s.LoopStart;
-	rSample.m_LoopEnd		= s.LoopEnd;
-	rSample.m_FineTune		= s.FineTune & 0xF;
-	rSample.m_Volume		= s.Volume;
+	rSample.m_bValid		= true;
+	rSample.m_nSamples		= s.m_Length;
+	rSample.m_LoopStart		= s.m_LoopStart;
+	rSample.m_LoopEnd		= s.m_LoopEnd;
+	rSample.m_FineTune		= s.m_FineTune & 0xF;
+	rSample.m_Volume		= s.m_Volume;
 	rSample.m_Pan			= 128;
 	rSample.m_pData			= 0x0;
 	rSample.m_RelativeNote	= 0;
 
-	if (s.LoopEnd - s.LoopStart > 2)
+	if (s.m_LoopEnd - s.m_LoopStart > 2)
 		rSample.m_PlayMode	= MOD_PLAYMODE_LOOP;
 	else
 		rSample.m_PlayMode	= MOD_PLAYMODE_NORMAL;
@@ -112,9 +112,9 @@ static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, cons
 {
 	rPattern.m_Length = 64;
 
-	uint16 aTracks[32];
+	uint16 TrackSeqData[32];
 	for (int j = 0; j < 32; j++)
-		rStream.ReadLE(aTracks[j]);
+		rStream.ReadLE(TrackSeqData[j]);
 
 	CMod::CNote Note;
 	TArray<CMod::CNote> Notes;
@@ -123,7 +123,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, cons
 	{
 		for (int k = 0; k < NumChannels; k++)
 		{
-			const uint8 *b = Tracks[aTracks[k]].ppByte[j];
+			const uint8 *b = Tracks[TrackSeqData[k]].m_Data[j];
 
 			Note.m_Note			= (b[0] >> 2) - 1;
 			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
@@ -165,33 +165,33 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 	MemZero(&h, sizeof(h));
 
 	// Read header
-	rStream.Read(h.aID, 3);
-	rStream.ReadLE(h.Version);
-	rStream.Read(h.aSongName, 20);
-	rStream.ReadLE(h.NumTracks);
-	rStream.ReadLE(h.LastPattern);
-	rStream.ReadLE(h.LastOrder);
-	rStream.ReadLE(h.CommentSize);
-	rStream.ReadLE(h.NumSamples);
-	rStream.ReadLE(h.Attribute);
-	rStream.ReadLE(h.BeatsPerTrack);
-	rStream.ReadLE(h.NumChannels);
-	rStream.Read(h.aPanPositions, 32);
+	rStream.Read(h.m_ID, 3);
+	rStream.ReadLE(h.m_Version);
+	rStream.Read(h.m_SongName, 20);
+	rStream.ReadLE(h.m_NumTracks);
+	rStream.ReadLE(h.m_LastPattern);
+	rStream.ReadLE(h.m_LastOrder);
+	rStream.ReadLE(h.m_CommentSize);
+	rStream.ReadLE(h.m_NumSamples);
+	rStream.ReadLE(h.m_Attribute);
+	rStream.ReadLE(h.m_BeatsPerTrack);
+	rStream.ReadLE(h.m_NumChannels);
+	rStream.Read(h.m_PanPositions, 32);
 
-	m_nOrders = h.LastOrder + 1;
-	int NumPatterns = h.LastPattern + 1;
+	m_nOrders = h.m_LastOrder + 1;
+	int NumPatterns = h.m_LastPattern + 1;
 
-	if (h.NumChannels > MOD_MAX_TRACKS || h.NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
+	if (h.m_NumChannels > MOD_MAX_TRACKS || h.m_NumSamples > MOD_MAX_INSTRUMENTS || m_nOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	// Read samples
-	bool aSample16Bit[256] = { false };
+	bool Sample16Bit[256] = { false };
 
-	AllocateInstruments(h.NumSamples);
+	AllocateInstruments(h.m_NumSamples);
 
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		if (!LoadMTMSample(rStream, m_pInstruments[i], aSample16Bit[i]))
+		if (!LoadMTMSample(rStream, m_pInstruments[i], Sample16Bit[i]))
 			return false;
 
 		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
@@ -205,30 +205,30 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
-	TFixedArray<SMTM_Track> Tracks(h.NumTracks + 1);
+	TFixedArray<SMTM_Track> Tracks(h.m_NumTracks + 1);
 	MemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetSize(); i++)
 		for (int j = 0; j < 64; j++)
-			rStream.Read(Tracks[i].ppByte[j], 3);
+			rStream.Read(Tracks[i].m_Data[j], 3);
 
 	// Load patterns
 	AllocatePatterns(NumPatterns);
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadMTMPattern(rStream, m_pPatterns[i], Tracks, h.NumChannels))
+		if (!LoadMTMPattern(rStream, m_pPatterns[i], Tracks, h.m_NumChannels))
 			return false;
 	}
 
 	// Read comment
 	if (pModuleInfo)
 	{
-		pModuleInfo->m_Comment.SetLength(h.CommentSize);
-		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.CommentSize);
+		pModuleInfo->m_Comment.SetLength(h.m_CommentSize);
+		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.m_CommentSize);
 	}
 	else
-		rStream.Seek(CInputStream::S_CURRENT, h.CommentSize);
+		rStream.Seek(CInputStream::S_CURRENT, h.m_CommentSize);
 
 	// Load samples
 	for (int i = 0; i < m_nInstruments; i++)
@@ -241,7 +241,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		rSample.AllocateData();
 
         // Read
-		if (aSample16Bit[i])
+		if (Sample16Bit[i])
 		{
 			// 16-bit
 			uint16 Data;
@@ -266,25 +266,25 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 	}
 
 	// Set channel panning
-	for (int i = 0; i < h.NumChannels; i++)
-		m_InitialPan[i] = 255 * h.aPanPositions[i] / 0xF;
+	for (int i = 0; i < h.m_NumChannels; i++)
+		m_InitialPan[i] = 255 * h.m_PanPositions[i] / 0xF;
 
 	// Prepare
 	Prepare();
 
-	m_nTracks = h.NumChannels;
+	m_nTracks = h.m_NumChannels;
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = MOD_EMULATION_PT;
-	m_RestartPosition = 0;
+	m_iRestartPosition = 0;
 	m_bReady = true;
 
 	// Module info
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_pFormat = "MultiTracker Module (MTM)";
-		pModuleInfo->m_Name = h.aSongName;
+		pModuleInfo->m_Name = h.m_SongName;
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
 
 		pModuleInfo->m_Name.Trim();

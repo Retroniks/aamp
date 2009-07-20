@@ -129,8 +129,8 @@ void CModReplayer::StartPlayback(CMod *pModule, bool bLooped)
 
 		m_Tick = 0;
 		m_CurrentRow = 0;
-		m_CurrentPattern = m_pMod->m_PatternOrders[0];
-		m_CurrentPosition = 0;
+		m_iCurrentPattern = m_pMod->m_PatternOrders[0];
+		m_iCurrentPosition = 0;
 		m_PatternDelay = 0;
 
 		AllocateTracks();
@@ -186,18 +186,18 @@ void CModReplayer::JumpToNextPattern()
 	// End of song?
 	int LastPosition = m_pMod->m_nOrders;
 
-	if (++m_CurrentPosition >= LastPosition)
+	if (++m_iCurrentPosition >= LastPosition)
 	{
-		m_CurrentPosition = m_pMod->m_RestartPosition;
+		m_iCurrentPosition = m_pMod->m_iRestartPosition;
 
 		if (!m_bLooped)
 			StopPlayback();
 	}
 
-	m_CurrentPattern = m_pMod->m_PatternOrders[m_CurrentPosition];
+	m_iCurrentPattern = m_pMod->m_PatternOrders[m_iCurrentPosition];
 	m_CurrentRow = 0;
 
-	if (m_CurrentPattern >= m_pMod->m_nPatterns)
+	if (m_iCurrentPattern >= m_pMod->m_nPatterns)
 		StopPlayback();
 
 	for (int i = 0; i < m_nTracks; i++)
@@ -236,7 +236,7 @@ void CModReplayer::ProcessRow()
 	m_PatternEffect = -1;
 
 	// End of pattern?
-	if (m_CurrentRow >= m_pMod->m_pPatterns[m_CurrentPattern].m_Length)
+	if (m_CurrentRow >= m_pMod->m_pPatterns[m_iCurrentPattern].m_Length)
 		JumpToNextPattern();
 
 	if (!m_bPlaying)
@@ -247,7 +247,7 @@ void CModReplayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const CMod::CNote &Note = m_pMod->m_pPatterns[m_CurrentPattern].GetNote(CurrentNote++);
+		const CMod::CNote &Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 
@@ -267,16 +267,16 @@ void CModReplayer::ProcessRow()
 			if (m_PatternEffectParam < m_pMod->m_nOrders)
 			{
 				m_CurrentRow = 0;
-				m_CurrentPosition = m_PatternEffectParam;
-				m_CurrentPattern = m_pMod->m_PatternOrders[m_CurrentPosition];
+				m_iCurrentPosition = m_PatternEffectParam;
+				m_iCurrentPattern = m_pMod->m_PatternOrders[m_iCurrentPosition];
 			}
 			break;
 
 		case MOD_PATTERNEFFECT_BREAK:
 			if (IsLastPattern())
 			{
-				m_CurrentPosition = 0;
-				m_CurrentPattern = m_pMod->m_PatternOrders[0];
+				m_iCurrentPosition = 0;
+				m_iCurrentPattern = m_pMod->m_PatternOrders[0];
 			}
 			else
 				JumpToNextPattern();
@@ -310,5 +310,5 @@ void CModReplayer::ProcessEffects()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CModReplayer::IsLastPattern() const
 {
-	return m_CurrentPosition == m_pMod->m_nOrders - 1;
+	return m_iCurrentPosition == m_pMod->m_nOrders - 1;
 }

@@ -15,13 +15,13 @@ using namespace NAudioKit;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 {
-	int16 aBandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
+	int16 BandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 
 	for (int i = 0; i < 10; i++)
 	{
 		m_aBand[i] = new CStateFilter(pAudioDevice);
 		m_aBand[i]->SetFilter(CStateFilter::FILTER_BANDPASS);
-		m_aBand[i]->SetCutOffFrequency(aBandFreqs[i]);
+		m_aBand[i]->SetCutOffFrequency(BandFreqs[i]);
 
 		m_aBandGain[i] = 0;
 	}

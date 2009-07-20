@@ -46,8 +46,8 @@ namespace NFramework
 			bool			IsPlaying()											const	{ return m_bPlaying; }
 			int				GetBPM()											const	{ return m_BPM; }
 			int				GetCurrentRow()										const	{ return m_CurrentRow; }
-			int				GetCurrentPosition()								const	{ return m_CurrentPosition; }
-			int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_CurrentPattern].m_Length; }
+			int				GetCurrentPosition()								const	{ return m_iCurrentPosition; }
+			int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_iCurrentPattern].m_Length; }
 			CMixerBoard*	GetMixerBoard()												{ return m_pMixer; }
 
 		private:
@@ -73,8 +73,8 @@ namespace NFramework
 			uint8			m_MasterVolume;				// 0 - 64
 			uint8			m_GlobalVolume;				// 0 - 64
 			int16			m_CurrentRow;				// Pattern Row
-			int16			m_CurrentPattern;			// Current Pattern
-			int16			m_CurrentPosition;			// Current Position in m_PatternOrders
+			int16			m_iCurrentPattern;			// Current Pattern
+			int16			m_iCurrentPosition;			// Current Position in m_PatternOrders
 
 			// Pattern Effects
 			int8			m_PatternEffect;
