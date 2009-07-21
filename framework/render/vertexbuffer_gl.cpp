@@ -60,6 +60,8 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePri
 	}
 #endif
 
+//	F_TRACE("OpenGL backend: Allocating index buffer\n");
+
 	RD_CHECKERRORS();
 }
 
@@ -165,6 +167,8 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 		glUnmapBuffer(GL_ARRAY_BUFFER);
 	}
 #endif
+
+//	F_TRACE("OpenGL backend: Allocating vertex buffer\n");
 
 	RD_CHECKERRORS();
 }

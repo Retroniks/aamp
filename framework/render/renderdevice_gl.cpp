@@ -440,9 +440,6 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
-	if (nCount < 0)
-		nCount = pIB->GetSize();
-
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
 
@@ -765,6 +762,8 @@ void CRenderDevice::ReplicateRasterMode(int RasterMode)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 {
+	F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
+
 	const CVariant &Variant = m_Attrib.m_ShaderAttribs[iShaderAttrib];
 	int glAttrib = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
 
@@ -1102,7 +1101,6 @@ int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
 	switch (Prim)
 	{
 		case RD_PRIM_LINE:				return GL_LINES;
-		case RD_PRIM_QUAD:				return GL_QUADS;
 		case RD_PRIM_TRIANGLE:			return GL_TRIANGLES;
 		case RD_PRIM_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}

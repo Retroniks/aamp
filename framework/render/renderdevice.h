@@ -120,7 +120,6 @@ namespace NFramework
 	enum ERenderDevicePrim
 	{
 		RD_PRIM_LINE,
-		RD_PRIM_QUAD,
 		RD_PRIM_TRIANGLE,
 		RD_PRIM_TRIANGLE_STRIP,
 	};
@@ -284,23 +283,23 @@ namespace NFramework
 		// Set vertex attribute
 		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, fp32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, fp32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, int32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, int32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const vec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const vec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const vec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const ivec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const ivec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const ivec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderAttrib(int iAttrib, const mat4 &Value)	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const mat4 &Value)	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
 
 		// Clear all texture slots
 		void ClearTextures();
@@ -363,7 +362,7 @@ namespace NFramework
 		// Render a vertex buffer
 		void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
 		// Render a vertex buffer using a index buffer
-		void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst = 0, int nCount = -1);
+		void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
 
 		// Set viewport size
 		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
