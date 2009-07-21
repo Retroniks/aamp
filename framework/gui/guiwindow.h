@@ -25,7 +25,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
+			void Draw(CCanvas2D *, CSkin *, CElement *, uint32 Data);
 
 			ivec2 m_CaptionOffset;
 

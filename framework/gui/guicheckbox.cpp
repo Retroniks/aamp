@@ -60,14 +60,14 @@ void CCheckBox::SetProperties(const CPropertyContainer &p)
 void CCheckBox::Draw()
 {
 	if (m_bChecked)
-		m_CheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
+		m_CheckedImage.Draw(m_pCanvas2D, ivec2(0, 0));
 	else
-		m_UncheckedImage.Draw(m_pRenderAdapter, ivec2(0, 0));
+		m_UncheckedImage.Draw(m_pCanvas2D, ivec2(0, 0));
 
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pRenderAdapter->DrawText(m_pSkin->GetFont(FNT_DEFAULT), TextOffset, m_Text);
+		m_pCanvas2D->DrawText(m_pSkin->GetFont(FNT_DEFAULT), TextOffset, m_Text);
 	}
 }
 

@@ -58,9 +58,9 @@ void NFramework::NGui::CToolBar::Draw()
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		if (i == m_iPushedButton)
-			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
+			m_pSkin->Draw32x32Icon(m_pCanvas2D, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
 		else
-			m_pSkin->Draw32x32Icon(m_pRenderAdapter, ivec2(x, 0), m_Buttons[i].m_iIcon);
+			m_pSkin->Draw32x32Icon(m_pCanvas2D, ivec2(x, 0), m_Buttons[i].m_iIcon);
 
 		x += m_Buttons[i].m_Width + m_Spacing;
 	}

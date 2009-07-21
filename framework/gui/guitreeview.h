@@ -21,7 +21,7 @@ namespace NFramework
 		class CScrollBar;
 		class CTreeView;
 		class CTreeViewItem;
-		class CRenderAdapter;
+		class CCanvas2D;
 		class CVerticalScrollBar;
 
 		typedef TWeakPtr<CTreeView> CTreeViewWP;

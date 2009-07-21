@@ -43,9 +43,9 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Default::Draw(CRenderAdapter *pRenderAdapter, CSkin *, CElement *pElement, uint32 Data)
+void CFrameLook_Default::Draw(CCanvas2D *pCanvas2D, CSkin *, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
+	m_Image.DrawTiled(pCanvas2D, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -79,9 +79,9 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Fold::Draw(CRenderAdapter *pRenderAdapter, CSkin *, CElement *pElement, uint32 Data)
+void CFrameLook_Fold::Draw(CCanvas2D *pCanvas2D, CSkin *, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pRenderAdapter, ivec2(0, 0), pElement->GetSize());
+	m_Image.DrawTiled(pCanvas2D, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

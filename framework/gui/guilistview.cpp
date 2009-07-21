@@ -166,20 +166,20 @@ void CListViewItem_String::Draw()
 
 	if (IsSelected())
 	{
-		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-		m_pRenderAdapter->SetAddColor(GetSelectionColor());
-		m_pRenderAdapter->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pRenderAdapter->SetAddColor(ivec4(0));
-		m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
+		m_pCanvas2D->SetTexture(m_pSkin->GetBlackTexture());
+		m_pCanvas2D->SetAddColor(GetSelectionColor());
+		m_pCanvas2D->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
+		m_pCanvas2D->SetAddColor(ivec4(0));
+		m_pCanvas2D->SetTexture(m_pSkin->GetTexture());
 	}
 
 	if (m_iIcon >= 0)
 	{
-		m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(0, 0), m_iIcon);
-		m_pRenderAdapter->DrawText(Font, ivec2(20, 0), m_Text);
+		m_pSkin->Draw16x16Icon(m_pCanvas2D, ivec2(0, 0), m_iIcon);
+		m_pCanvas2D->DrawText(Font, ivec2(20, 0), m_Text);
 	}
 	else
-		m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
+		m_pCanvas2D->DrawText(Font, ivec2(0, 0), m_Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -256,7 +256,7 @@ void CListView::Draw()
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_Image.DrawTiled(m_pRenderAdapter, ivec2(0, 0), m_Size);
+	m_Image.DrawTiled(m_pCanvas2D, ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -267,7 +267,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
 
-	m_pRenderAdapter->SetTranslation(Translation);
+	m_pCanvas2D->SetTranslation(Translation);
 
 	Draw();
 
@@ -279,8 +279,8 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
-		m_pRenderAdapter->SetTranslation(Translation);
-		m_pRenderAdapter->PushClipBounds(ClipMin, ClipMax);
+		m_pCanvas2D->SetTranslation(Translation);
+		m_pCanvas2D->PushClipBounds(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -294,7 +294,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->DrawHierarchy(Translation);
 
-		m_pRenderAdapter->PopClipBounds();
+		m_pCanvas2D->PopClipBounds();
 	}
 }
 

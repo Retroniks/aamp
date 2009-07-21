@@ -19,7 +19,7 @@ namespace NFramework
 	{
 		class CSkin;
 		class CListView;
-		class CRenderAdapter;
+		class CCanvas2D;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CPropertyListChangeEvent

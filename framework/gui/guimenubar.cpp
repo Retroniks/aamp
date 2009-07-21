@@ -70,7 +70,7 @@ void CMenuBar::Draw()
 	const bool bHot = IsHot();
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	m_Image.DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
+	m_Image.DrawTiledH(m_pCanvas2D, ivec2(0, 0), m_Size.x);
 
 	ivec2 TextOffset(m_Margin.x, m_Margin.y + 4);
 
@@ -80,14 +80,14 @@ void CMenuBar::Draw()
 		const CString &Caption = pMenu->GetCaption();
 
 		if (bHot && m_SelectedMenu == i)
-			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+			m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 		else
-			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+			m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 
-		m_pRenderAdapter->DrawText(Font, m_Position + TextOffset, Caption);
+		m_pCanvas2D->DrawText(Font, m_Position + TextOffset, Caption);
 	}
 
-	m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+	m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

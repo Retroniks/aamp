@@ -25,7 +25,7 @@ namespace NFramework
 		class CElement;
 		class CGuiSystem;
 		class CDragAndDrop;
-		class CRenderAdapter;
+		class CCanvas2D;
 
 		typedef TWeakPtr<CElement> CElementWP;
 		typedef TSharedPtr<CElement> CElementSP;
@@ -39,7 +39,7 @@ namespace NFramework
 		{
 		public:
 			virtual ~CElementLook() { }
-			virtual void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data = 0) pure;
+			virtual void Draw(CCanvas2D *, CSkin *, CElement *, uint32 Data = 0) pure;
 			virtual ivec2 GetSize() const { return ivec2(0, 0); }
 		};
 
@@ -164,7 +164,7 @@ namespace NFramework
 			CSkin*					m_pSkin;
 			CElementLook*			m_pLook;
 			CGuiSystem*				m_pSystem;
-			CRenderAdapter*			m_pRenderAdapter;
+			CCanvas2D*				m_pCanvas2D;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

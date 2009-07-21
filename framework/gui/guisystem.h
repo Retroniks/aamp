@@ -21,7 +21,7 @@ namespace NFramework
 	namespace NGui
 	{
 		class CGuiSystem;
-		class CRenderAdapter;
+		class CCanvas2D;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CGuiSystem
@@ -41,7 +41,7 @@ namespace NFramework
 			CGuiSystem();
 			~CGuiSystem();
 
-			bool						Initialize(CRenderDevice *, CRenderAdapter *, CSkin *, const ivec2 &GuiSize);
+			bool						Initialize(CRenderDevice *, CCanvas2D *, CSkin *, const ivec2 &GuiSize);
 			void						Enable();
 			void						Disable();
 			void						Update(const CStepInfo &);
@@ -64,7 +64,7 @@ namespace NFramework
 			const CElementWP&			GetFocusElement()										const	{ return m_FocusElement; }
 			const CElementSP&			GetRoot()										const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
-			CRenderAdapter*				GetRenderAdapter()												{ return m_pRenderAdapter; }
+			CCanvas2D*				GetCanvas2D()												{ return m_pCanvas2D; }
 			bool						IsEnabled()												const	{ return m_bEnabled; }
 			bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
@@ -98,7 +98,7 @@ namespace NFramework
 			ivec2						m_DragAndDropDrawOffset;
 
 			// Rendering
-			CRenderAdapter*				m_pRenderAdapter;
+			CCanvas2D*				m_pCanvas2D;
 
 			// Mouse handling
 			ivec2						m_MouseDelta;

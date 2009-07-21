@@ -56,9 +56,9 @@ void CTreeViewItem::Draw()
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_bUnfolded)
-			m_ContractImage.Draw(m_pRenderAdapter, Position);
+			m_ContractImage.Draw(m_pCanvas2D, Position);
 		else
-			m_ExpandImage.Draw(m_pRenderAdapter, Position);
+			m_ExpandImage.Draw(m_pCanvas2D, Position);
 	}
 
 	// Draw icon
@@ -66,19 +66,19 @@ void CTreeViewItem::Draw()
 
 	if (IsSelected())
 	{
-		m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-		m_pRenderAdapter->SetAddColor(GetSelectionColor());
-		m_pRenderAdapter->DrawRect(Position.x, Position.y, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+		m_pCanvas2D->SetTexture(m_pSkin->GetBlackTexture());
+		m_pCanvas2D->SetAddColor(GetSelectionColor());
+		m_pCanvas2D->DrawRect(Position.x, Position.y, m_Size.x, m_Size.y, 0, 0, 0, 0);
+		m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 	}
 
-	m_pSkin->Draw16x16Icon(m_pRenderAdapter, Position, m_IconIndex);
+	m_pSkin->Draw16x16Icon(m_pCanvas2D, Position, m_IconIndex);
 
 	// Draw text
 	Position = GetTextOffset();
 
-	m_pRenderAdapter->DrawText(Font, Position, m_Text);
-	m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
+	m_pCanvas2D->DrawText(Font, Position, m_Text);
+	m_pCanvas2D->SetTexture(m_pSkin->GetTexture());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

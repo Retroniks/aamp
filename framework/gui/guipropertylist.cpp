@@ -43,29 +43,29 @@ namespace NFramework { namespace NPropertyList
 			const int Width = m_Size.x;
 
 			if (m_bReadOnly)
-				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 12);
+				m_pSkin->Draw16x16Icon(m_pCanvas2D, ivec2(SeparatorX-16, 0), 12);
 			else if (m_bChanged)
-				m_pSkin->Draw16x16Icon(m_pRenderAdapter, ivec2(SeparatorX-16, 0), 13);
+				m_pSkin->Draw16x16Icon(m_pCanvas2D, ivec2(SeparatorX-16, 0), 13);
 
 			if (!m_bReadOnly && IsSelected())
 			{
-				m_pRenderAdapter->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
-				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+				m_pCanvas2D->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
+				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas2D, ivec2(0, 0), SeparatorX);
+				m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas2D, ivec2(0, 0), SeparatorX);
 
 			if (m_bChanged)
 			{
-				m_pRenderAdapter->SetAddColor(ivec4(230, 255, 212, 255));
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
-				m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+				m_pCanvas2D->SetAddColor(ivec4(230, 255, 212, 255));
+				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas2D, ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas2D, ivec2(SeparatorX, 0), Width-SeparatorX);
 
-			m_pRenderAdapter->DrawText(Font, ivec2(2, 1), m_Key);
+			m_pCanvas2D->DrawText(Font, ivec2(2, 1), m_Key);
 		}
 
 		bool OnMouseDblClick(const NInputKit::CMouseController &Mouse, int Button)
@@ -155,14 +155,14 @@ namespace NFramework { namespace NPropertyList
 			int TextWidth = Font.GetTextWidth(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
-			m_pRenderAdapter->SetTexture(m_pSkin->GetBlackTexture());
-			m_pRenderAdapter->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
-			m_pRenderAdapter->DrawRect(0, 0, m_Size.x-1, m_Size.y-1, 0, 0, 0, 0);
-			m_pRenderAdapter->SetTexture(m_pSkin->GetTexture());
-			m_pRenderAdapter->SetAddColor(ivec4(0, 0, 0, 0));
+			m_pCanvas2D->SetTexture(m_pSkin->GetBlackTexture());
+			m_pCanvas2D->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
+			m_pCanvas2D->DrawRect(0, 0, m_Size.x-1, m_Size.y-1, 0, 0, 0, 0);
+			m_pCanvas2D->SetTexture(m_pSkin->GetTexture());
+			m_pCanvas2D->SetAddColor(ivec4(0, 0, 0, 0));
 
-			m_pOwner->GetCellImage().DrawTiledH(m_pRenderAdapter, ivec2(0, 0), m_Size.x);
-			m_pRenderAdapter->DrawText(Font, ivec2(TextPos, 1), m_Text);
+			m_pOwner->GetCellImage().DrawTiledH(m_pCanvas2D, ivec2(0, 0), m_Size.x);
+			m_pCanvas2D->DrawText(Font, ivec2(TextPos, 1), m_Text);
 		}
 
 		void SetSize(const ivec2 &Size)

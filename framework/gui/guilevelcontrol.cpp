@@ -45,7 +45,7 @@ void CLevelControl::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CLevelControl::Draw()
 {
-	m_Image.Draw(m_pRenderAdapter, m_Position);
+	m_Image.Draw(m_pCanvas2D, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;

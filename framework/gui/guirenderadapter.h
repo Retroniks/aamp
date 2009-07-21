@@ -20,13 +20,13 @@ namespace NFramework
 		class CSkin;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CRenderAdapter
+		// Class:		CCanvas2D
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CRenderAdapter
+		class CCanvas2D
 		{
 		public:
-			virtual ~CRenderAdapter() { }
+			virtual ~CCanvas2D() { }
 
 			virtual void Reset() pure;
 

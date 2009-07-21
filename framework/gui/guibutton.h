@@ -28,7 +28,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			void Draw(CRenderAdapter *, CSkin *, CElement *, uint32 Data);
+			void Draw(CCanvas2D *, CSkin *, CElement *, uint32 Data);
 			ivec2 GetSize() const { return m_ButtonUpImage.GetSize(); }
 
 			CSkin::CImage m_ButtonUpImage;
@@ -53,7 +53,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			void Draw(CRenderAdapter *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+			void Draw(CCanvas2D *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

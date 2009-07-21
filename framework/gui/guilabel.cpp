@@ -32,5 +32,5 @@ void CLabel::Draw()
 {
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	m_pRenderAdapter->DrawText(Font, ivec2(0, 0), m_Text);
+	m_pCanvas2D->DrawText(Font, ivec2(0, 0), m_Text);
 }

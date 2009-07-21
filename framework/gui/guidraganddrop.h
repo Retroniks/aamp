@@ -16,7 +16,7 @@ namespace NFramework
 	namespace NGui
 	{
 		class CSkin;
-		class CRenderAdapter;
+		class CCanvas2D;
 
 		// Drag and drop
 		class CDragAndDrop : public CRuntimeClass
@@ -24,7 +24,7 @@ namespace NFramework
 			F_RTC_DECLARE(CDragAndDrop, CRuntimeClass);
 
 		public:
-			virtual void Draw(CRenderAdapter *, const CSkin *, const ivec2 &Position) pure;
+			virtual void Draw(CCanvas2D *, const CSkin *, const ivec2 &Position) pure;
 		};
 
 		typedef TSharedPtr<CDragAndDrop> CDragAndDropSP;
