@@ -15,13 +15,14 @@
 
 namespace NFramework
 {
+	class CCanvas;
+
 	namespace NGui
 	{
 		class CSkin;
 		class CScrollBar;
 		class CTreeView;
 		class CTreeViewItem;
-		class CCanvas2D;
 		class CVerticalScrollBar;
 
 		typedef TWeakPtr<CTreeView> CTreeViewWP;

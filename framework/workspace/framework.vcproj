@@ -445,6 +445,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\render\canvas.h"
+				>
+			</File>
+			<File
 				RelativePath="..\render\font.cpp"
 				>
 			</File>
@@ -722,10 +726,6 @@
 			</File>
 			<File
 				RelativePath="..\gui\guipropertylist.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guirenderadapter.h"
 				>
 			</File>
 			<File

@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guielementcontainer.h"
 #include "guielement.h"
 #include "guisystem.h"
@@ -24,7 +24,7 @@ CElement::CElement()
 	m_pLook = 0x0;
 	m_pSystem = 0x0;
 	m_UserData = 0;
-	m_pCanvas2D = 0x0;
+	m_pCanvas = 0x0;
 	m_PercentualSize = ivec2(-1, -1);
 	m_PercentualPosition = ivec2(-1, -1);
 }
@@ -73,7 +73,7 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
-	m_pCanvas2D = pGuiSystem->m_pCanvas2D;
+	m_pCanvas = pGuiSystem->m_pCanvas;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,7 +86,7 @@ void CElement::AddElement(const CElementSP &Element, int iTab)
 	{
 		Element->m_pSkin = m_pSkin;
 		Element->m_pSystem = m_pSystem;
-		Element->m_pCanvas2D = m_pCanvas2D;
+		Element->m_pCanvas = m_pCanvas;
 		Element->m_Parent = m_This;
 		Element->m_This = Element;
 		Element->Initialize();
@@ -294,7 +294,7 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 void CElement::Draw()
 {
 	if (m_pLook && !CheckFlag(FLAG_SKIP_DRAW))
-		m_pLook->Draw(m_pCanvas2D, m_pSkin, this);
+		m_pLook->Draw(m_pCanvas, m_pSkin, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -312,26 +312,26 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 	{
 		//ivec2 ChildPosition = m_Margin;
 
-		//m_pCanvas2D->SetDrawBuffer(DrawBuffer);
+		//m_pCanvas->SetDrawBuffer(DrawBuffer);
 
 		//Draw();
 
 		//for (int i = 0; i < m_Elements.GetSize(); i++)
 		//	m_Elements[i]->DrawHierarchy(ChildPosition);
 
-		//m_pCanvas2D->SetMainDrawBuffer();
+		//m_pCanvas->SetMainDrawBuffer();
 	}
 	else
 	{
-		m_pCanvas2D->SetTranslation(AbsolutePosition + m_Position);
+		m_pCanvas->SetTranslation(AbsolutePosition + m_Position);
 
 		//if (1)
 		//{
 		//	ivec4 Color(255, 255, 0, 255);
-		//	m_pCanvas2D->DrawLine(0, 0, m_Size.x, 0, Color);
-		//	m_pCanvas2D->DrawLine(0, m_Size.y, m_Size.x, m_Size.y, Color);
-		//	m_pCanvas2D->DrawLine(0, 0, 0, m_Size.y, Color);
-		//	m_pCanvas2D->DrawLine(m_Size.x, 0, m_Size.x, m_Size.y, Color);
+		//	m_pCanvas->DrawLine(0, 0, m_Size.x, 0, Color);
+		//	m_pCanvas->DrawLine(0, m_Size.y, m_Size.x, m_Size.y, Color);
+		//	m_pCanvas->DrawLine(0, 0, 0, m_Size.y, Color);
+		//	m_pCanvas->DrawLine(m_Size.x, 0, m_Size.x, m_Size.y, Color);
 		//}
 
 		Draw();
@@ -342,7 +342,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			ivec2 ClipMax = m_Size - m_Margin;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				m_pCanvas2D->PushClipBounds(ClipMin, ClipMax);
+				m_pCanvas->PushClipBounds(ClipMin, ClipMax);
 		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -351,7 +351,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 
 		if (CheckFlag(FLAG_CLIP))
-			m_pCanvas2D->PopClipBounds();
+			m_pCanvas->PopClipBounds();
 	}
 }
 

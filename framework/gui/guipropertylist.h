@@ -13,13 +13,13 @@
 
 namespace NFramework
 {
+	class CCanvas;
 	class CVariant;
 
 	namespace NGui
 	{
 		class CSkin;
 		class CListView;
-		class CCanvas2D;
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CPropertyListChangeEvent

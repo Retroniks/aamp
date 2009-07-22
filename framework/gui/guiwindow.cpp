@@ -6,8 +6,7 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/string.h>
-#include <framework/render/renderdevice.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guibutton.h"
 #include "guiwindow.h"
 #include "guiskin.h"
@@ -56,7 +55,7 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 // Name:		Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindowLook_Standard::Draw(CCanvas2D *pCanvas2D, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
 {
 	CWindow *pWnd = static_cast<CWindow*>(pElement);
 
@@ -69,19 +68,19 @@ void CWindowLook_Standard::Draw(CCanvas2D *pCanvas2D, CSkin *pSkin, CElement *pE
 		int TitleBarWidth = Min(CaptionFont.GetTextWidth(Caption) + 48, Size.x);
 
 		if (Data)
-			m_TitleBarActiveImage.DrawTiledH(pCanvas2D, ivec2(0, 0), TitleBarWidth);
+			m_TitleBarActiveImage.DrawTiledH(pCanvas, ivec2(0, 0), TitleBarWidth);
 		else
-			m_TitleBarImage.DrawTiledH(pCanvas2D, ivec2(0, 0), TitleBarWidth);
+			m_TitleBarImage.DrawTiledH(pCanvas, ivec2(0, 0), TitleBarWidth);
 
 		// Draw text
 		ivec2 TextPosition = m_CaptionOffset;
-		pCanvas2D->DrawText(CaptionFont, TextPosition, Caption);
+		pCanvas->DrawText(CaptionFont, TextPosition, Caption);
 	}
 
 	// Draw form
 	{
 		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
-		m_FormImage.DrawTiled(pCanvas2D, FormOffset, Size - FormOffset);
+		m_FormImage.DrawTiled(pCanvas, FormOffset, Size - FormOffset);
 	}
 }
 
@@ -148,7 +147,7 @@ void CWindow::Draw()
 {
 	if (!CheckFlag(FLAG_SKIP_DRAW))
 	{
-		m_pLook->Draw(m_pCanvas2D, m_pSkin, this, IsTopElement());
+		m_pLook->Draw(m_pCanvas, m_pSkin, this, IsTopElement());
 	}
 }
 
@@ -263,7 +262,7 @@ void CWindow::SetSize(const ivec2 &Size)
 void CWindow::CreateDrawBuffer()
 {
 	//if (m_DrawBuffer != -1)
-	//	m_pCanvas2D->DestroyDrawBuffer(m_DrawBuffer);
+	//	m_pCanvas->DestroyDrawBuffer(m_DrawBuffer);
 
-	//m_DrawBuffer = m_pCanvas2D->CreateDrawBuffer(m_Size);
+	//m_DrawBuffer = m_pCanvas->CreateDrawBuffer(m_Size);
 }

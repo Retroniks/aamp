@@ -40,7 +40,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CCanvas2D *, CSkin *, CElement *, uint32 Data);
+			virtual void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
 
 		private:
 			CSkin::CImage m_Image;
@@ -54,7 +54,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
-			virtual void Draw(CCanvas2D *, CSkin *, CElement *, uint32 Data);
+			virtual void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
 
 		private:
 			CSkin::CImage m_Image;

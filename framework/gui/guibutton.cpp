@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guibutton.h"
 
 using namespace NFramework;
@@ -45,12 +45,12 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Standard::Draw(CCanvas2D *pCanvas2D, CSkin *, CElement *pElement, uint32 Data)
+void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, uint32 Data)
 {
 	if (Data)
-		m_ButtonDownImage.DrawTiled(pCanvas2D, ivec2(0, 0), pElement->GetSize());
+		m_ButtonDownImage.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
 	else
-		m_ButtonUpImage.DrawTiled(pCanvas2D, ivec2(0, 0), pElement->GetSize());
+		m_ButtonUpImage.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -117,12 +117,12 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Tab::Draw(CCanvas2D *pCanvas2D, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CButtonLook_Tab::Draw(CCanvas *pCanvas, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
-		m_ButtonDownImage.DrawTiledH(pCanvas2D, Position, Size.x);
+		m_ButtonDownImage.DrawTiledH(pCanvas, Position, Size.x);
 	else
-		m_ButtonUpImage.DrawTiledH(pCanvas2D, Position, Size.x);
+		m_ButtonUpImage.DrawTiledH(pCanvas, Position, Size.x);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -172,7 +172,7 @@ void CButton::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButton::Draw()
 {
-	m_pLook->Draw(m_pCanvas2D, m_pSkin, this, m_bDown);
+	m_pLook->Draw(m_pCanvas, m_pSkin, this, m_bDown);
 
 	// Draw text
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
@@ -180,9 +180,9 @@ void CButton::Draw()
 	ivec2 TextPosition(m_Size.x / 2 - Font.GetTextWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
 
 	if (m_bDown)
-		m_pCanvas2D->DrawText(Font, TextPosition + ivec2(1, 1), m_Text);
+		m_pCanvas->DrawText(Font, TextPosition + ivec2(1, 1), m_Text);
 	else
-		m_pCanvas2D->DrawText(Font, TextPosition, m_Text);
+		m_pCanvas->DrawText(Font, TextPosition, m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

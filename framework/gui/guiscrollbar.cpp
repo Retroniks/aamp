@@ -146,12 +146,12 @@ void CHorizontalScrollBar::Draw()
 	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
-	m_LeftButtonUpImage.Draw(m_pCanvas2D, ivec2(0, 0));
-	m_RightButtonUpImage.Draw(m_pCanvas2D, ivec2(LeftButtonWidth, 0));
-	m_LeftButtonUpImage.Draw(m_pCanvas2D, ivec2(m_Size.x - ButtonsWidth, 0));
-	m_RightButtonUpImage.Draw(m_pCanvas2D, ivec2(m_Size.x - RightButtonWidth, 0));
+	m_LeftButtonUpImage.Draw(m_pCanvas, ivec2(0, 0));
+	m_RightButtonUpImage.Draw(m_pCanvas, ivec2(LeftButtonWidth, 0));
+	m_LeftButtonUpImage.Draw(m_pCanvas, ivec2(m_Size.x - ButtonsWidth, 0));
+	m_RightButtonUpImage.Draw(m_pCanvas, ivec2(m_Size.x - RightButtonWidth, 0));
 
-	m_FillImage.DrawTiledH(m_pCanvas2D, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
+	m_FillImage.DrawTiledH(m_pCanvas, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
 
 	int x = ButtonsWidth;
 
@@ -161,26 +161,26 @@ void CHorizontalScrollBar::Draw()
 		x += w * m_Value / m_MaxValue;
 	}
 
-	m_SliderUpImage.Draw(m_pCanvas2D, ivec2(x, 0));
+	m_SliderUpImage.Draw(m_pCanvas, ivec2(x, 0));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_LEFT:
-			m_LeftButtonDownImage.Draw(m_pCanvas2D, ivec2(0, 0));
+			m_LeftButtonDownImage.Draw(m_pCanvas, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_RIGHT:
-			m_RightButtonDownImage.Draw(m_pCanvas2D, ivec2(LeftButtonWidth, 0));
+			m_RightButtonDownImage.Draw(m_pCanvas, ivec2(LeftButtonWidth, 0));
 			break;
 		case BUTTON_SECOND_LEFT:
-			m_LeftButtonDownImage.Draw(m_pCanvas2D, ivec2(m_Size.x - ButtonsWidth, 0));
+			m_LeftButtonDownImage.Draw(m_pCanvas, ivec2(m_Size.x - ButtonsWidth, 0));
 			break;
 		case BUTTON_SECOND_RIGHT:
-			m_RightButtonDownImage.Draw(m_pCanvas2D, ivec2(m_Size.x - RightButtonWidth, 0));
+			m_RightButtonDownImage.Draw(m_pCanvas, ivec2(m_Size.x - RightButtonWidth, 0));
 			break;
 		case BUTTON_SLIDER:
-			m_SliderDownImage.Draw(m_pCanvas2D, ivec2(x, 0));
+			m_SliderDownImage.Draw(m_pCanvas, ivec2(x, 0));
 			break;
 	}
 }
@@ -383,12 +383,12 @@ void CVerticalScrollBar::Draw()
 	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
-	m_UpButtonUpImage.Draw(m_pCanvas2D, ivec2(0, 0));
-	m_DownButtonUpImage.Draw(m_pCanvas2D, ivec2(0, UpButtonHeight));
-	m_UpButtonUpImage.Draw(m_pCanvas2D, ivec2(0, m_Size.y - ButtonsHeight));
-	m_DownButtonUpImage.Draw(m_pCanvas2D, ivec2(0, m_Size.y - DownButtonHeight));
+	m_UpButtonUpImage.Draw(m_pCanvas, ivec2(0, 0));
+	m_DownButtonUpImage.Draw(m_pCanvas, ivec2(0, UpButtonHeight));
+	m_UpButtonUpImage.Draw(m_pCanvas, ivec2(0, m_Size.y - ButtonsHeight));
+	m_DownButtonUpImage.Draw(m_pCanvas, ivec2(0, m_Size.y - DownButtonHeight));
 
-	m_FillImage.DrawTiledV(m_pCanvas2D, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
+	m_FillImage.DrawTiledV(m_pCanvas, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
 
 	int y = ButtonsHeight;
 
@@ -398,26 +398,26 @@ void CVerticalScrollBar::Draw()
 		y += h * m_Value / m_MaxValue;
 	}
 
-	m_SliderUpImage.Draw(m_pCanvas2D, ivec2(0, y));
+	m_SliderUpImage.Draw(m_pCanvas, ivec2(0, y));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_UP:
-			m_UpButtonDownImage.Draw(m_pCanvas2D, ivec2(0, 0));
+			m_UpButtonDownImage.Draw(m_pCanvas, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_DOWN:
-			m_DownButtonDownImage.Draw(m_pCanvas2D, ivec2(0, UpButtonHeight));
+			m_DownButtonDownImage.Draw(m_pCanvas, ivec2(0, UpButtonHeight));
 			break;
 		case BUTTON_SECOND_UP:
-			m_UpButtonDownImage.Draw(m_pCanvas2D, ivec2(0, m_Size.y - ButtonsHeight));
+			m_UpButtonDownImage.Draw(m_pCanvas, ivec2(0, m_Size.y - ButtonsHeight));
 			break;
 		case BUTTON_SECOND_DOWN:
-			m_DownButtonDownImage.Draw(m_pCanvas2D, ivec2(0, m_Size.y - DownButtonHeight));
+			m_DownButtonDownImage.Draw(m_pCanvas, ivec2(0, m_Size.y - DownButtonHeight));
 			break;
 		case BUTTON_SLIDER:
-			m_SliderDownImage.Draw(m_pCanvas2D, ivec2(0, y));
+			m_SliderDownImage.Draw(m_pCanvas, ivec2(0, y));
 			break;
 	}
 }

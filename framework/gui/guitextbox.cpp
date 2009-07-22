@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guitextbox.h"
 
 using namespace NFramework;
@@ -64,7 +64,7 @@ void CTextBox::Draw()
 
 	if (m_bEmbeddedMode)
 	{
-		m_pCanvas2D->DrawText(Font, ivec2(0, 0), m_Text);
+		m_pCanvas->DrawText(Font, ivec2(0, 0), m_Text);
 
 		if (!m_bReadOnly && HasFocus())
 		{
@@ -72,13 +72,13 @@ void CTextBox::Draw()
 			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
 			CursorPixelPos.y = 0;
 
-			m_pCanvas2D->DrawText(Font, CursorPixelPos, "|");
+			m_pCanvas->DrawText(Font, CursorPixelPos, "|");
 		}
 	}
 	else
 	{
-		m_Image.DrawTiled(m_pCanvas2D, ivec2(0, 0), m_Size);
-		m_pCanvas2D->DrawText(Font, ivec2(4, 4), m_Text);
+		m_Image.DrawTiled(m_pCanvas, ivec2(0, 0), m_Size);
+		m_pCanvas->DrawText(Font, ivec2(4, 4), m_Text);
 
 		if (!m_bReadOnly && HasFocus())
 		{
@@ -86,7 +86,7 @@ void CTextBox::Draw()
 			CursorPixelPos.x = 4 + m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
 			CursorPixelPos.y = 4;
 
-			m_pCanvas2D->DrawText(Font, CursorPixelPos, "|");
+			m_pCanvas->DrawText(Font, CursorPixelPos, "|");
 		}
 	}
 }

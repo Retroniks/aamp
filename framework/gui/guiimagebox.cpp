@@ -7,7 +7,7 @@
 #include <framework/base/rtc.h>
 #include <framework/base/file.h>
 #include <framework/base/resourcefactory.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guiimagebox.h"
 
 using namespace NFramework;
@@ -55,10 +55,10 @@ void CImageBox::Draw()
 		int x = m_Position.x;
 		int y = m_Position.y;
 
-		m_pCanvas2D->SetAlphaBlend(true);
-		m_pCanvas2D->SetTexture(m_Image);
-		m_pCanvas2D->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
-		m_pCanvas2D->SetTexture(m_pSkin->GetTexture());
-		m_pCanvas2D->SetAlphaBlend(false);
+		m_pCanvas->SetAlphaBlend(true);
+		m_pCanvas->SetTexture(m_Image);
+		m_pCanvas->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
+		m_pCanvas->SetTexture(m_pSkin->GetTexture());
+		m_pCanvas->SetAlphaBlend(false);
 	}
 }

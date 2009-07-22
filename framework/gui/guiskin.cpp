@@ -8,7 +8,7 @@
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/resourcefactory.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guiskin.h"
 
 using namespace NFramework;
@@ -51,16 +51,16 @@ CSkin::CImage::CImage(const ivec4 &Rect, const ivec2 &BorderSize) : m_bValid(tru
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::Draw(CCanvas2D *pCanvas2D, int x, int y) const
+void CSkin::CImage::Draw(CCanvas *pCanvas, int x, int y) const
 {
-	Draw(pCanvas2D, ivec2(x, y));
+	Draw(pCanvas, ivec2(x, y));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::Draw(CCanvas2D *pCanvas2D, const ivec2 &Position) const
+void CSkin::CImage::Draw(CCanvas *pCanvas, const ivec2 &Position) const
 {
 	if (!m_bValid)
 		return;
@@ -68,23 +68,23 @@ void CSkin::CImage::Draw(CCanvas2D *pCanvas2D, const ivec2 &Position) const
 	int w = GetWidth();
 	int h = GetHeight();
 
-	pCanvas2D->DrawRect(Position.x, Position.y, Position.x + w, Position.y + h, u0, v0, u1, v1);
+	pCanvas->DrawRect(Position.x, Position.y, Position.x + w, Position.y + h, u0, v0, u1, v1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawTiledH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::DrawTiledH(CCanvas2D *pCanvas2D, int x, int y, int w) const
+void CSkin::CImage::DrawTiledH(CCanvas *pCanvas, int x, int y, int w) const
 {
-	DrawTiledH(pCanvas2D, ivec2(x, y), w);
+	DrawTiledH(pCanvas, ivec2(x, y), w);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawTiledH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::DrawTiledH(CCanvas2D *pCanvas2D, const ivec2 &Position, int w) const
+void CSkin::CImage::DrawTiledH(CCanvas *pCanvas, const ivec2 &Position, int w) const
 {
 	if (!m_bValid)
 		return;
@@ -97,8 +97,8 @@ void CSkin::CImage::DrawTiledH(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 	// Start and end parts
 	if (cw)
 	{
-		pCanvas2D->DrawRect(x, y, x + cw, y + h, u0, v0, u0 + cw, v1);
-		pCanvas2D->DrawRect(x + w - cw, y, x + w, y + h, u1 - cw, v0, u1, v1);
+		pCanvas->DrawRect(x, y, x + cw, y + h, u0, v0, u0 + cw, v1);
+		pCanvas->DrawRect(x + w - cw, y, x + w, y + h, u1 - cw, v0, u1, v1);
 	}
 
 	// Draw the middle as tiled rects
@@ -110,7 +110,7 @@ void CSkin::CImage::DrawTiledH(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas2D->DrawRect(Start, y, Start + BlockSize, y + h, u0 + cw, v0, u0 + cw + BlockSize, v1);
+		pCanvas->DrawRect(Start, y, Start + BlockSize, y + h, u0 + cw, v0, u0 + cw + BlockSize, v1);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -121,16 +121,16 @@ void CSkin::CImage::DrawTiledH(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 // Function:	DrawTiledV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::DrawTiledV(CCanvas2D *pCanvas2D, int x, int y, int h) const
+void CSkin::CImage::DrawTiledV(CCanvas *pCanvas, int x, int y, int h) const
 {
-	DrawTiledV(pCanvas2D, ivec2(x, y), h);
+	DrawTiledV(pCanvas, ivec2(x, y), h);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DrawTiledV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::DrawTiledV(CCanvas2D *pCanvas2D, const ivec2 &Position, int h) const
+void CSkin::CImage::DrawTiledV(CCanvas *pCanvas, const ivec2 &Position, int h) const
 {
 	if (!m_bValid)
 		return;
@@ -143,8 +143,8 @@ void CSkin::CImage::DrawTiledV(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 	// Start and end parts
 	if (ch)
 	{
-		pCanvas2D->DrawRect(x, y, x + w, y + ch, u0, v0, u1, v0 + ch);
-		pCanvas2D->DrawRect(x, y + h - ch, x + w, y + h, u0, v1 - ch, u1, v1);
+		pCanvas->DrawRect(x, y, x + w, y + ch, u0, v0, u1, v0 + ch);
+		pCanvas->DrawRect(x, y + h - ch, x + w, y + h, u0, v1 - ch, u1, v1);
 	}
 
 	// Draw the middle as tiled rects
@@ -156,7 +156,7 @@ void CSkin::CImage::DrawTiledV(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas2D->DrawRect(x, Start, x + w, Start + BlockSize, u0, v0 + ch, u1, v0 + ch + BlockSize);
+		pCanvas->DrawRect(x, Start, x + w, Start + BlockSize, u0, v0 + ch, u1, v0 + ch + BlockSize);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -167,7 +167,7 @@ void CSkin::CImage::DrawTiledV(CCanvas2D *pCanvas2D, const ivec2 &Position, int 
 // Function:	DrawTiled
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::CImage::DrawTiled(CCanvas2D *pCanvas2D, const ivec2 &Position, const ivec2 &Size) const
+void CSkin::CImage::DrawTiled(CCanvas *pCanvas, const ivec2 &Position, const ivec2 &Size) const
 {
 	if (!m_bValid)
 		return;
@@ -182,11 +182,11 @@ void CSkin::CImage::DrawTiled(CCanvas2D *pCanvas2D, const ivec2 &Position, const
 	// Start and end parts
 	if (cw && ch)
 	{
-		pCanvas2D->DrawRect(x, y, x + cw, y + ch, u0, v0, u0 + cw, v0 + ch);
-		pCanvas2D->DrawRect(x + w - cw, y, x + w, y + ch, u1 - cw, v0, u1, v0 + ch);
+		pCanvas->DrawRect(x, y, x + cw, y + ch, u0, v0, u0 + cw, v0 + ch);
+		pCanvas->DrawRect(x + w - cw, y, x + w, y + ch, u1 - cw, v0, u1, v0 + ch);
 
-		pCanvas2D->DrawRect(x, y + h - ch, x + cw, y + h, u0, v1 - ch, u0 + cw, v1);
-		pCanvas2D->DrawRect(x + w - cw, y + h - ch, x + w, y + h, u1 - cw, v1 - ch, u1, v1);
+		pCanvas->DrawRect(x, y + h - ch, x + cw, y + h, u0, v1 - ch, u0 + cw, v1);
+		pCanvas->DrawRect(x + w - cw, y + h - ch, x + w, y + h, u1 - cw, v1 - ch, u1, v1);
 	}
 
 	// Horizontal tile
@@ -199,8 +199,8 @@ void CSkin::CImage::DrawTiled(CCanvas2D *pCanvas2D, const ivec2 &Position, const
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas2D->DrawRect(Start, y, Start + BlockSize, y + ch, u0 + cw, v0, u0 + cw + BlockSize, v0 + ch);
-			pCanvas2D->DrawRect(Start, y + h - ch, Start + BlockSize, y + h, u0 + cw, v1 - ch, u0 + cw + BlockSize, v1);
+			pCanvas->DrawRect(Start, y, Start + BlockSize, y + ch, u0 + cw, v0, u0 + cw + BlockSize, v0 + ch);
+			pCanvas->DrawRect(Start, y + h - ch, Start + BlockSize, y + h, u0 + cw, v1 - ch, u0 + cw + BlockSize, v1);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -217,8 +217,8 @@ void CSkin::CImage::DrawTiled(CCanvas2D *pCanvas2D, const ivec2 &Position, const
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas2D->DrawRect(x, Start, x + cw, Start + BlockSize, u0, v0 + ch, u0 + cw, v0 + ch + BlockSize);
-			pCanvas2D->DrawRect(x + w - cw, Start, x + w, Start + BlockSize, u1 - cw, v0 + ch, u1, v0 + ch + BlockSize);
+			pCanvas->DrawRect(x, Start, x + cw, Start + BlockSize, u0, v0 + ch, u0 + cw, v0 + ch + BlockSize);
+			pCanvas->DrawRect(x + w - cw, Start, x + w, Start + BlockSize, u1 - cw, v0 + ch, u1, v0 + ch + BlockSize);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -227,7 +227,7 @@ void CSkin::CImage::DrawTiled(CCanvas2D *pCanvas2D, const ivec2 &Position, const
 
 	// Central part
 	{
-		pCanvas2D->DrawRect(x + cw, y + ch, x + w - cw, y + h - ch, u0 + cw, v0 + ch, u1 - cw, v1 - ch);
+		pCanvas->DrawRect(x + cw, y + ch, x + w - cw, y + h - ch, u0 + cw, v0 + ch, u1 - cw, v1 - ch);
 	}
 }
 
@@ -371,32 +371,32 @@ const CTextureSP& CSkin::GetBlackTexture() const
 // Function:	Draw16x16Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw16x16Icon(CCanvas2D *pCanvas2D, const ivec2 &Position, int Index) const
+void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int Index) const
 {
 	int w = m_Icons16->GetWidth() / 16;
 	int u = 16 * (Index % w);
 	int v = 16 * (Index / w);
 
-	pCanvas2D->SetTexture(m_Icons16);
-	pCanvas2D->SetAlphaBlend(true);
-	pCanvas2D->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, v, u+16, v+16);
-	pCanvas2D->SetAlphaBlend(false);
-	pCanvas2D->SetTexture(m_Texture);
+	pCanvas->SetTexture(m_Icons16);
+	pCanvas->SetAlphaBlend(true);
+	pCanvas->DrawRect(Position.x, Position.y, Position.x+16, Position.y+16, u, v, u+16, v+16);
+	pCanvas->SetAlphaBlend(false);
+	pCanvas->SetTexture(m_Texture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw32x32Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CSkin::Draw32x32Icon(CCanvas2D *pCanvas2D, const ivec2 &Position, int Index) const
+void NFramework::NGui::CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int Index) const
 {
 	int w = m_Icons32->GetWidth() / 32;
 	int u = 32 * (Index % w);
 	int v = 32 * (Index / w);
 
-	pCanvas2D->SetTexture(m_Icons32);
-	pCanvas2D->SetAlphaBlend(true);
-	pCanvas2D->DrawRect(Position.x, Position.y, Position.x+32, Position.y+32, u, v, u+32, v+32);
-	pCanvas2D->SetAlphaBlend(false);
-	pCanvas2D->SetTexture(m_Texture);
+	pCanvas->SetTexture(m_Icons32);
+	pCanvas->SetAlphaBlend(true);
+	pCanvas->DrawRect(Position.x, Position.y, Position.x+32, Position.y+32, u, v, u+32, v+32);
+	pCanvas->SetAlphaBlend(false);
+	pCanvas->SetTexture(m_Texture);
 }

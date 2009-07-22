@@ -7,7 +7,7 @@
 #include <framework/base/timer.h>
 #include <framework/base/stepinfo.h>
 #include <framework/input/inputkit.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guidraganddrop.h"
 #include "guisystem.h"
 #include "guiskin.h"
@@ -26,7 +26,7 @@ CGuiSystem::CGuiSystem()
 	m_bEnabled = false;
 	m_DblClickSpeed = 0.25f;
 	m_DblClickTimer = 0.0f;
-	m_pCanvas2D = 0x0;
+	m_pCanvas = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,13 +44,13 @@ CGuiSystem::~CGuiSystem()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas2D *pCanvas2D, CSkin *pSkin, const ivec2 &GuiSize)
+bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, CSkin *pSkin, const ivec2 &GuiSize)
 {
 	if (!pSkin->IsLoaded())
 		return false;
 
 	m_pSkin = pSkin;
-	m_pCanvas2D = pCanvas2D;
+	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
 	m_RootElement.Reset(new CElement);
@@ -351,8 +351,8 @@ void CGuiSystem::HandleDragAndDrop()
 {
 	if (m_DragAndDrop.IsValidPtr())
 	{
-		m_pCanvas2D->SetTranslation(ivec2(0, 0));
-		m_DragAndDrop->Draw(m_pCanvas2D, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
+		m_pCanvas->SetTranslation(ivec2(0, 0));
+		m_DragAndDrop->Draw(m_pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
 
 		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
 		{
@@ -388,16 +388,16 @@ void CGuiSystem::Draw()
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_pCanvas2D->Reset();
-	m_pCanvas2D->SetTexture(m_pSkin->GetTexture());
+	m_pCanvas->Reset();
+	m_pCanvas->SetTexture(m_pSkin->GetTexture());
 
 	m_RootElement->DrawHierarchy();
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_MouseCursorImage.Draw(m_pCanvas2D, m_MousePosition);
+		m_MouseCursorImage.Draw(m_pCanvas, m_MousePosition);
 
-	m_pCanvas2D->SetTranslation(ivec2(0, 0));
+	m_pCanvas->SetTranslation(ivec2(0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

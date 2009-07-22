@@ -5,7 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/rtc.h>
-#include "guirenderadapter.h"
+#include <framework/render/canvas.h>
 #include "guilabel.h"
 
 using namespace NFramework;
@@ -32,5 +32,5 @@ void CLabel::Draw()
 {
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	m_pCanvas2D->DrawText(Font, ivec2(0, 0), m_Text);
+	m_pCanvas->DrawText(Font, ivec2(0, 0), m_Text);
 }
