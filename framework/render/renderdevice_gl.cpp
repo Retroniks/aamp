@@ -184,7 +184,7 @@ void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetScissor(const ivec2 &Min, const ivec2 &Max)
 {
-	F_ASSERT(Min.x < Max.x && Min.y < Max.y);
+	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
 	m_Scissor |= Max.y;
 	m_Scissor <<= 12;
