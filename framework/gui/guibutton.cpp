@@ -19,7 +19,7 @@ F_RTC_REGISTER(CButton);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CButtonLook_Standard> Look;
+	static TScopePtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -61,7 +61,7 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, u
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CButtonLook_Standard> Look;
+	static TScopePtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -91,7 +91,7 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CButtonLook_Standard> Look;
+	static TScopePtr<CButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{

@@ -22,7 +22,7 @@ F_RTC_REGISTER(CWindow);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CWindowLook_Standard> Look;
+	static TScopePtr<CWindowLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{

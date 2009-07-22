@@ -384,16 +384,16 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TScopedPtr
+	// Class:		TScopePtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	class TScopedPtr
+	class TScopePtr
 	{
 	public:
-		TScopedPtr() : m_pPtr(0x0)		{ }
-		TScopedPtr(T *p) : m_pPtr(p)	{ }
-		~TScopedPtr() 					{ delete m_pPtr; }
+		TScopePtr() : m_pPtr(0x0)		{ }
+		TScopePtr(T *p) : m_pPtr(p)	{ }
+		~TScopePtr() 					{ delete m_pPtr; }
 
 		void Reset(T *p = 0x0)			{ delete m_pPtr; m_pPtr = p; }
 		bool IsNullPtr()		const	{ return m_pPtr == 0x0; }
@@ -407,8 +407,8 @@ namespace NFramework
 		const T* operator -> ()	const 	{ return m_pPtr; }
 
 	private:
-		TScopedPtr(const TScopedPtr<T> &) { }
-		TScopedPtr<T>& operator = (const TScopedPtr<T> &w) { return *this; }
+		TScopePtr(const TScopePtr<T> &) { }
+		TScopePtr<T>& operator = (const TScopePtr<T> &w) { return *this; }
 
 		T* m_pPtr;
 	};

@@ -20,7 +20,7 @@ F_RTC_REGISTER(CFrame);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFrameLook_Default> Look;
+	static TScopePtr<CFrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -56,7 +56,7 @@ void CFrameLook_Default::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, uin
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 {
-	static TScopedPtr<CFrameLook_Fold> Look;
+	static TScopePtr<CFrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{

@@ -52,7 +52,7 @@ namespace NFramework
 			SLoader() : m_FormatHash(0) { }
 
 			int32 m_FormatHash;
-			TScopedPtr<IResourceLoader> m_Loader;
+			TScopePtr<IResourceLoader> m_Loader;
 		};
 
 	public:

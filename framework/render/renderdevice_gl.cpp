@@ -427,6 +427,8 @@ void CRenderDevice::Clear(int ClearFlags)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
+	F_ASSERT2(Attrib.m_pShader != 0x0, "No shader specified");
+
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
 	ReplicateAttrib(Attrib);
@@ -440,6 +442,8 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
+	F_ASSERT2(Attrib.m_pShader != 0x0, "No shader specified");
+
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
 
