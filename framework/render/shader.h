@@ -39,7 +39,7 @@ namespace NFramework
 		int32 m_glProgram;
 		int32 m_glVertexProgram;
 		int32 m_glFragmentProgram;
-		int16 m_glUniforms[RD_MAX_SHADERATTRIB];
+		int16 m_glUniforms[RD_MAX_SHADERUNIFORM];
 		int8  m_nUniforms;
 	};
 }

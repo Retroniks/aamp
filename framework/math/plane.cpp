@@ -106,7 +106,7 @@ CPlane::EClass CPlane::Classify(const CTriangle &Triangle) const
 CPlane::EClass CPlane::Classify(const CAABB &AABB) const
 {
 	vec3 v[8];
-	AABB.GetCornerPoints(v);
+	AABB.GetPoints(v);
 
 	int NumPositive = 0, NumNegative = 0;
 

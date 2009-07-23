@@ -225,10 +225,10 @@ void CRenderAttrib::ClearVertexAttribs()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ClearShaderAttribs
+// Name:		ClearShaderUniforms
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearShaderAttribs()
+void CRenderAttrib::ClearShaderUniforms()
 {
 }
 
@@ -243,6 +243,7 @@ CRenderDevice* CRenderDevice::ms_pPrimaryDeivce = 0x0;
 CRenderDevice::CRenderDevice()
 {
 	m_bAlive = false;
+	m_nRenderCalls = 0;
 
 	if (ms_pPrimaryDeivce == 0x0)
 		ms_pPrimaryDeivce = this;
@@ -362,6 +363,8 @@ void CRenderDevice::PageFlip()
 	RD_CHECKERRORS();
 
 	glfwSwapBuffers();
+
+	m_nRenderCalls = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -434,6 +437,8 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 	ReplicateAttrib(Attrib);
 
 	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
+
+	m_nRenderCalls++;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -450,6 +455,8 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 	ReplicateAttrib(Attrib);
 
 	glDrawElements(pIB->m_Primitive, nCount, GL_UNSIGNED_SHORT, (void*)(iFirst*2));
+
+	m_nRenderCalls++;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -606,12 +613,12 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			glUseProgramObjectARB(0);
 	}
 	// Shader attributes
-	for (int i = 0; i < RD_MAX_SHADERATTRIB; i++)
+	for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
 	{
-		if (Attrib.m_ShaderAttribs[i].GetType() != CVariant::T_UNASSIGNED)
-//		if (m_Attrib.m_ShaderAttribs[i] != Attrib.m_ShaderAttribs[i])
+		if (Attrib.m_ShaderUniforms[i].GetType() != CVariant::T_UNASSIGNED)
+//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
 		{
-			m_Attrib.m_ShaderAttribs[i] = Attrib.m_ShaderAttribs[i];
+			m_Attrib.m_ShaderUniforms[i] = Attrib.m_ShaderUniforms[i];
 			ReplicateShaderAttrib(i);
 		}
 	}
@@ -768,7 +775,7 @@ void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 {
 	F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
 
-	const CVariant &Variant = m_Attrib.m_ShaderAttribs[iShaderAttrib];
+	const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
 	int glAttrib = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
 
 	switch (Variant.GetType())

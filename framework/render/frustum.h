@@ -33,7 +33,7 @@ namespace NFramework
 		void ClearPlanes();
 
 		bool OverlapsPoint(const vec3 &Point) const;
-		bool OverlapsPointSet(const vec3 *pPoints, int nPoints) const;
+		bool OverlapsPointCloud(const vec3 *pPoints, int nPoints) const;
 		bool OverlapsSphere(const vec3 &Center, fp32 Radius) const;
 		bool OverlapsAABB(const class CAABB &AABB) const;
 

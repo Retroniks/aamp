@@ -66,23 +66,23 @@ namespace NFramework
 	// Color formats
 	enum ERenderDeviceFmtColor
 	{
-		RD_FMT_LUMINANCE8,								// Integer format
-		RD_FMT_RGB8,									// Integer format
-		RD_FMT_RGBA8,									// Integer format
-		RD_FMT_RGB10_A2,								// Integer format
-		RD_FMT_LUMINANCE16F,							// Float format
-		RD_FMT_LUMINANCE32F,							// Float format
-		RD_FMT_RGBA16F,									// Float format
-		RD_FMT_RGBA32F,									// Float format
+		RD_FMT_LUMINANCE8,									// Integer format
+		RD_FMT_RGB8,										// Integer format
+		RD_FMT_RGBA8,										// Integer format
+		RD_FMT_RGB10_A2,									// Integer format
+		RD_FMT_LUMINANCE16F,								// Float format
+		RD_FMT_LUMINANCE32F,								// Float format
+		RD_FMT_RGBA16F,										// Float format
+		RD_FMT_RGBA32F,										// Float format
 	};
 
 	// Depth formats
 	enum ERenderDeviceFmtDepth
 	{
-		RD_ZFMT_Z16,									// 16-bit
-		RD_ZFMT_Z24,									// 24-bit
-		RD_ZFMT_Z32,									// 32-bit
-		RD_ZFMT_Z24_S8,									// Interleaved depth (24-bit) and stencil (8-bit)
+		RD_ZFMT_Z16,										// 16-bit
+		RD_ZFMT_Z24,										// 24-bit
+		RD_ZFMT_Z32,										// 32-bit
+		RD_ZFMT_Z24_S8,										// Interleaved depth (24-bit) and stencil (8-bit)
 	};
 
 	// Texture types
@@ -171,12 +171,12 @@ namespace NFramework
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
-		RD_BLENDMODE_REPLACE,							// Replaces dc with sc				[sc]
-		RD_BLENDMODE_ADD,								// Additive blending				[sc + dc]
-		RD_BLENDMODE_MODULATE,							// Modulate blending				[sc * dc]
-		RD_BLENDMODE_ALPHAADD,							// Alpha additive blending			[sc*sa + dc)]
-		RD_BLENDMODE_ALPHABLEND,						// Alpha blending					[sc*sa + dc*(1-sa)]
-		RD_BLENDMODE_PREMULT_ALPHABLEND,				// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
+		RD_BLENDMODE_REPLACE,								// Replaces dc with sc				[sc]
+		RD_BLENDMODE_ADD,									// Additive blending				[sc + dc]
+		RD_BLENDMODE_MODULATE,								// Modulate blending				[sc * dc]
+		RD_BLENDMODE_ALPHAADD,								// Alpha additive blending			[sc*sa + dc)]
+		RD_BLENDMODE_ALPHABLEND,							// Alpha blending					[sc*sa + dc*(1-sa)]
+		RD_BLENDMODE_PREMULT_ALPHABLEND,					// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
 	};
 
 	// Data types
@@ -209,21 +209,21 @@ namespace NFramework
 	// vertex attributes
 	enum ERenderDeviceVertexAttrib
 	{
-		RD_VERTEXATTRIB_POSITION,						// "VPosition"
-		RD_VERTEXATTRIB_NORMAL,							// "VNormal"
-		RD_VERTEXATTRIB_TANGENT,						// "VTangent"
-		RD_VERTEXATTRIB_TEXCOORD0,						// "VTexCoord0"
-		RD_VERTEXATTRIB_TEXCOORD1,						// "VTexCoord1"
-		RD_VERTEXATTRIB_COLOR,							// "VColor"
+		RD_VERTEXATTRIB_POSITION,							// "VPosition"
+		RD_VERTEXATTRIB_NORMAL,								// "VNormal"
+		RD_VERTEXATTRIB_TANGENT,							// "VTangent"
+		RD_VERTEXATTRIB_TEXCOORD0,							// "VTexCoord0"
+		RD_VERTEXATTRIB_TEXCOORD1,							// "VTexCoord1"
+		RD_VERTEXATTRIB_COLOR,								// "VColor"
 	};
 
 	// Limits
 	enum
 	{
-		RD_MAX_TEXTURES						= 8,
-		RD_MAX_VERTEXATTRIB					= 8,
-		RD_MAX_SHADERATTRIB					= 8,
-		RD_MAX_SHADERATTRIB_STORAGE			= 1024,
+		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
+		RD_MAX_VERTEXATTRIB					= 8,			// Maximum number of vertex attribs in a render attrib
+		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
+		RD_MAX_SHADERUNIFORM_STORAGE		= 1024,
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -283,35 +283,35 @@ namespace NFramework
 		// Set vertex attribute
 		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, fp32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, fp32 Value)			{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, int32 Value)			{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, int32 Value)			{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const vec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec2 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const vec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec3 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const vec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const vec4 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const ivec2 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec2 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const ivec3 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec3 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const ivec4 &Value) 	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const ivec4 &Value) 	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 		// Set shader attribute
-		void SetShaderUniform(int iAttrib, const mat4 &Value)	{ m_ShaderAttribs[iAttrib].SetValue(Value); }
+		void SetShaderUniform(int iAttrib, const mat4 &Value)	{ m_ShaderUniforms[iAttrib].SetValue(Value); }
 
 		// Clear all texture slots
 		void ClearTextures();
 		// Clear all vertex attributes
 		void ClearVertexAttribs();
 		// Clear all shader attributes
-		void ClearShaderAttribs();
+		void ClearShaderUniforms();
 
 	private:
 		CShader*	m_pShader;
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
-		CVariant	m_ShaderAttribs[RD_MAX_SHADERATTRIB];
+		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
 		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 		uint16		m_VertexStride			: 12;
 		uint64		m_Scissor				: 48;
@@ -373,7 +373,8 @@ namespace NFramework
 
 		// Returns the dimensions of the main rendertarget
 		ivec2 GetMainRenderTargetSize() const { return ivec2(m_Width, m_Height); }
-
+		// Returns the number of draw calls since the last page flip
+		int32 GetNumRenderCalls() const { return m_nRenderCalls; }
 		// Returns true if the device is alive
 		bool IsAlive() const { return m_bAlive; }
 		// Returns the vendor enum
@@ -415,6 +416,7 @@ namespace NFramework
 	private:
 		CRenderAttrib m_Attrib;
 
+		int32 m_nRenderCalls;
 		int16 m_Width;
 		int16 m_Height;
 		int8 m_Vendor;

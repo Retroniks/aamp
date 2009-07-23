@@ -8,24 +8,28 @@
 #define FRAMEWORK_MATH_AABB
 
 #include "vec3.h"
+#include "mat4.h"
 
 namespace NFramework
 {
-
-	//
-	// Axis-Aligned Bounding Box
-	//
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CAABB
+	// Description: Axis-aligned bounding box
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CAABB
 	{
 	public:
 		CAABB();
+		CAABB(const vec3 *pP, int nP);
 		CAABB(const vec3 &Min, const vec3 &Max);
 		CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
-		void			Union(const vec3 &Point);
+		void			Invalidate();
+		void			Union(const vec3 &P);
+		void			Union(const vec3 *pP, int nP);
 		void			Union(const CAABB &);
-		void			Displace(const vec3 &);
-		void			Render() const;
+		void			Translate(const vec3 &);
+		void			Enlarge(fp32 Amount);
 
 		bool			OverlapsPoint(const vec3 &Point) const;
 		bool			OverlapsTriangle(const class CTriangle &Triangle) const;
@@ -36,7 +40,8 @@ namespace NFramework
 		bool			EnclosesTriangle(const class CTriangle &Triangle) const;
 		bool			EnclosesAABB(const CAABB &AABB) const;
 
-		void			GetCornerPoints(vec3 pPoints[8]) const;
+		void			GetPoints(vec3 pPoints[8]) const;
+		CAABB			GetTransformedAABB(const mat4 &) const;
 
 		const vec3&		GetCenter() const { return m_Center; }
 		const vec3&		GetExtent() const { return m_Extent; }

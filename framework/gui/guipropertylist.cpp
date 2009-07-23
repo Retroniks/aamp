@@ -222,6 +222,15 @@ namespace NFramework { namespace NPropertyList
 			OnVariantChanged();
 		}
 
+		void OnVariantChanged()
+		{
+			CVariantItem::OnVariantChanged();
+
+			bool bChecked;
+			m_pVariant->GetValue(bChecked);
+			m_CheckBox->SetChecked(bChecked);
+		}
+
 	private:
 		TSharedPtr<CCheckBox> m_CheckBox;
 	};

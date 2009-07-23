@@ -17,6 +17,17 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAABB::CAABB()
 {
+	Invalidate();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CAABB
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CAABB::CAABB(const vec3 *pP, int nP)
+{
+	Invalidate();
+	Union(pP, nP);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,24 +51,74 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Invalidate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CAABB::Invalidate()
+{
+	m_Min = vec3(FP32_MAX, FP32_MAX, FP32_MAX);
+	m_Max = -m_Min;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Enlarge
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CAABB::Enlarge(fp32 Amount)
+{
+	m_Extent += vec3(Amount);
+	m_Min -= vec3(Amount);
+	m_Max += vec3(Amount);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Union(const vec3 &Point)
+void CAABB::Union(const vec3 &P)
 {
-	if (m_Min.x > Point.x)
-		m_Min.x = Point.x;
-	if (m_Min.y > Point.y)
-		m_Min.y = Point.y;
-	if (m_Min.z > Point.z)
-		m_Min.z = Point.z;
+	if (m_Min.x > P.x)
+		m_Min.x = P.x;
+	if (m_Min.y > P.y)
+		m_Min.y = P.y;
+	if (m_Min.z > P.z)
+		m_Min.z = P.z;
 
-	if (m_Max.x < Point.x)
-		m_Max.x = Point.x;
-	if (m_Max.y < Point.y)
-		m_Max.y = Point.y;
-	if (m_Max.z < Point.z)
-		m_Max.z = Point.z;
+	if (m_Max.x < P.x)
+		m_Max.x = P.x;
+	if (m_Max.y < P.y)
+		m_Max.y = P.y;
+	if (m_Max.z < P.z)
+		m_Max.z = P.z;
+
+	m_Center = (m_Min + m_Max) * 0.5f;
+	m_Extent = m_Max - m_Center;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Union
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CAABB::Union(const vec3 *pP, int nP)
+{
+	for (int i = nP; i--;)
+	{
+		const vec3 &P = pP[i];
+
+		if (m_Min.x > P.x)
+			m_Min.x = P.x;
+		if (m_Min.y > P.y)
+			m_Min.y = P.y;
+		if (m_Min.z > P.z)
+			m_Min.z = P.z;
+
+		if (m_Max.x < P.x)
+			m_Max.x = P.x;
+		if (m_Max.y < P.y)
+			m_Max.y = P.y;
+		if (m_Max.z < P.z)
+			m_Max.z = P.z;
+	}
 
 	m_Center = (m_Min + m_Max) * 0.5f;
 	m_Extent = m_Max - m_Center;
@@ -88,10 +149,10 @@ void CAABB::Union(const CAABB &a)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Displace
+// Function:	Translate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Displace(const vec3 &d)
+void CAABB::Translate(const vec3 &d)
 {
 	m_Min += d;
 	m_Max += d;
@@ -330,36 +391,10 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Render
+// Function:	GetPoints
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Render() const
-{
-	/*
-	vec3 Vertices[8];
-	const uint16 Indices[] = {
-		0,1, 1,2, 2,3, 3,0,
-		4,5, 5,6, 6,7, 7,4,
-		0,4, 1,5, 2,6, 3,7
-	};
-
-	GetCornerPoints(Vertices);
-
-	CVertexArray vb;
-
-	vb.SetMode(CVertexArray::MODE_INDEXED);
-	vb.SetPrimitive(CVertexArray::PRIMITIVE_LINES);
-	vb.SetVertexArray((const fp32 *)Vertices, 3);
-	vb.SetIndexArray(Indices, sizeofaIndices / sizeof*Indices);
-	vb.RenderNoAttributes();
-	*/
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetCornerPoints
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::GetCornerPoints(vec3 pPoints[8]) const
+void CAABB::GetPoints(vec3 pPoints[8]) const
 {
 	pPoints[0] = vec3(m_Min.x, m_Min.y, m_Min.z);
 	pPoints[1] = vec3(m_Max.x, m_Min.y, m_Min.z);
@@ -371,3 +406,19 @@ void CAABB::GetCornerPoints(vec3 pPoints[8]) const
 	pPoints[7] = vec3(m_Min.x, m_Max.y, m_Max.z);
 }
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		GetTransformedAABB
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CAABB CAABB::GetTransformedAABB(const mat4 &M) const
+{
+	vec3 pP[8];
+
+	GetPoints(pP);
+
+	for (int i = 8; i--;)
+		pP[i] = M * pP[i];
+
+	return CAABB(pP, 8);
+}

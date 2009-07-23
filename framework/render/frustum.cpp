@@ -56,10 +56,10 @@ bool CFrustum::OverlapsPoint(const vec3 &Point) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OverlapsPointSet
+// Function:	OverlapsPointCloud
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsPointSet(const vec3 *pPoints, int nPoints) const
+bool CFrustum::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -103,7 +103,7 @@ bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 {
 	vec3 v[8];
-	AABB.GetCornerPoints(v);
+	AABB.GetPoints(v);
 
 	for (int i = 0; i < m_nPlanes; i++)
 	{
