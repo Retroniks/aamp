@@ -46,8 +46,8 @@ namespace NFramework
 	// Atomics
 	typedef int Atomic;
 
-	void Atomic_Increment(Atomic &);
-	void Atomic_Decrement(Atomic &);
+	void	Atomic_Increment(Atomic &);
+	void	Atomic_Decrement(Atomic &);
 
 	// ----------------------------------------------------------------
 	// CPU abstraction
