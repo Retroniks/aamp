@@ -1062,8 +1062,8 @@ int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case RD_CLAMP_NOCLAMP:	return GL_REPEAT;
-		case RD_CLAMP_CLAMPEDGE:	return GL_CLAMP_TO_EDGE;
+		case RD_CLAMP_NONE:	return GL_REPEAT;
+		case RD_CLAMP_EDGE:	return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT();

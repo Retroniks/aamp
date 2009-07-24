@@ -340,7 +340,7 @@ bool CSkin::Load(CInputStream &Stream)
 		int pData[4] = { Pixel, Pixel, Pixel, Pixel };
 
 		m_BlackTexture.Reset(new CTexture);
-		m_BlackTexture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NOCLAMP);
+		m_BlackTexture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	m_Container = Container.GetContainer("Elements");

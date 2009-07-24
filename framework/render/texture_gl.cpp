@@ -131,12 +131,12 @@ void CTexture::SetClamp(ETexClamp Clamp)
 
 	switch (Clamp)
 	{
-		case RD_CLAMP_NOCLAMP:
+		case RD_CLAMP_NONE:
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_R, GL_REPEAT);
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_S, GL_REPEAT);
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_T, GL_REPEAT);
 			break;
-		case RD_CLAMP_CLAMPEDGE:
+		case RD_CLAMP_EDGE:
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -162,7 +162,7 @@ TSharedPtr<CTexture> CTexture::GetDummyResource()
 		int pData[4] = { Pixel, Pixel, Pixel, Pixel };
 
 		Texture = TSharedPtr<CTexture>(new CTexture);
-		Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NOCLAMP);
+		Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	return Texture;

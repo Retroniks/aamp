@@ -96,8 +96,8 @@ namespace NFramework
 	// Texture clamp
 	enum ERenderDeviceTexClamp
 	{
-		RD_CLAMP_NOCLAMP,
-		RD_CLAMP_CLAMPEDGE,
+		RD_CLAMP_NONE,
+		RD_CLAMP_EDGE,
 	};
 
 	// Texture filters
