@@ -360,6 +360,8 @@ void CRenderDevice::WaitDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::PageFlip()
 {
+	F_SCOPE(CRenderDevice::PageFlip);
+
 	RD_CHECKERRORS();
 
 	glfwSwapBuffers();

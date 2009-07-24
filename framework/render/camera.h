@@ -9,7 +9,7 @@
 
 #include <framework/math/mat4.h>
 #include <framework/math/vec3.h>
-#include "frustum.h"
+#include <framework/math/frustum.h>
 
 namespace NFramework
 {

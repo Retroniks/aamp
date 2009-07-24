@@ -457,14 +457,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\render\frustum.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\render\frustum.h"
-				>
-			</File>
-			<File
 				RelativePath="..\render\image.cpp"
 				>
 			</File>
@@ -542,6 +534,14 @@
 			</File>
 			<File
 				RelativePath="..\math\aabb.h"
+				>
+			</File>
+			<File
+				RelativePath="..\math\frustum.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\math\frustum.h"
 				>
 			</File>
 			<File
