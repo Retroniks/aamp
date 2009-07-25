@@ -154,7 +154,7 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 {
 	bool bLeaf = pScope->m_nScopes == 0;
 
-	//if (bLeaf)
+	if (bLeaf)
 	{
 		SScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
 
