@@ -1,36 +1,24 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: platform_windows.cpp
-// Note: All windows specific code goes here
+// File: system_unix.cpp
+// Note: All UNIX specific code goes here
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef D_PLATFORM_WINDOWS
+#ifdef D_PLATFORM_UNIX
 
 #include <cstdio>
 #include <cstdlib>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <sys/signal.h>
 
-#include <framework/base/libc.h>
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
-#include <framework/base/tracelog.h>
 #include <framework/base/filepath.h>
 #include <framework/base/fileutil.h>
 
-// Feel the pain of including windows.h, ARGH
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#define VC_EXTRA_LEAN
-#undef F_ASSERT
-#undef F_BREAKPOINT
-#include <signal.h>
-#include <windows.h>
-#undef FileCopy
-#undef DirectoryCreate
-
 using namespace NFramework;
-
-int main(int nArgs, char **ppArgs);
 
 namespace NFramework
 {
@@ -46,8 +34,9 @@ namespace NFramework
 
 		SSignalHandler()
 		{
+			signal(SIGHUP, AbortSignalCallback);
 			signal(SIGINT, AbortSignalCallback);
-			signal(SIGBREAK, AbortSignalCallback);
+			signal(SIGKILL, AbortSignalCallback);
 		}
 	} SignalHandler;
 }
@@ -58,46 +47,57 @@ namespace NFramework
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
-	if (!Directory.IsPathOnly())
+	DIR *pDir;
+	struct stat Info;
+	struct dirent *pEntry;
+
+	CString Path;
+	CString StatPath;
+
+	if (Directory.IsEmpty())
+		Path = "./";
+	else
+		Path = Directory.GetPath();
+
+	pDir = opendir(Path.GetPtr());
+
+	if (pDir == 0x0)
 		return false;
 
-	CString Path = Directory.GetString() + "*.*";
+	while ((pEntry = readdir(pDir)) != 0x0)
+	{		
+		if (pEntry->d_name[0] == '.')
+			continue;
 
-	WIN32_FIND_DATA File;
-	HANDLE Handle = FindFirstFileA(Path.GetPtr(), &File);
+		StatPath.Clear();
+		StatPath += Path;
+		StatPath += pEntry->d_name;
+	
+		stat(StatPath.GetPtr(), &Info);
 
-	if (Handle != INVALID_HANDLE_VALUE)
-	{
-		do
+		if (S_ISDIR(Info.st_mode))
 		{
-			if (File.cFileName[0] == '.')
-				continue;
+			pCallback->OnDirectory(Directory, pEntry->d_name);
 
-			if (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+			if (bRecursive)
 			{
-				pCallback->OnDirectory(Directory, File.cFileName);
+				CString SubDirectory;
+				SubDirectory += pEntry->d_name;
+				SubDirectory += "/";
 
-				if (bRecursive)
-				{
-					CString SubDirectory;
-					SubDirectory += File.cFileName;
-					SubDirectory += "/";
+				CFilePath NewDirectory = Directory;
+				NewDirectory.Concat(SubDirectory);
 
-					CFilePath NewDirectory = Directory;
-					NewDirectory.Concat(SubDirectory);
-
-					Traverse(NewDirectory, true, pCallback);
-				}
-
-				pCallback->OnLeaveDirectory();
+				Traverse(NewDirectory, true, pCallback);
 			}
-			else
-				pCallback->OnFile(Directory, File.cFileName);
-		}
-		while (FindNextFileA(Handle, &File));
 
-		return true;
+			pCallback->OnLeaveDirectory();
+		}
+		else
+			pCallback->OnFile(Directory, pEntry->d_name);
 	}
+
+	closedir(pDir);
 
 	return false;
 }
@@ -108,7 +108,14 @@ bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
 {
-	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
+	CString cmd = "cp ";
+	cmd += SourceFile;
+	cmd += " ";
+	cmd += DestFile;
+	
+	system(cmd.GetPtr());
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,16 +124,26 @@ bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &D
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
 {
-	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
+	CString cmd = "mkdir ";
+	cmd += Directory;
+	
+	system(cmd.GetPtr());
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DirectorySetCurrent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
+bool NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
 {
-	SetCurrentDirectoryA(Path.GetPtr());
+	CString cmd = "chdir ";
+	cmd += Directory;
+
+	system(cmd.GetPtr());
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -135,24 +152,12 @@ void NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::OS_TraceMessage(const char *pFmt, ...)
 {
-	const int BufferSize = 4096;
+	static int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
 	StringFormatPtr(pBuffer, BufferSize, &pFmt);
 
 	printf(pBuffer);
-	OutputDebugStringA(pBuffer);
-
-	CTraceLog::OnTrace(pBuffer);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WinMain
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int __stdcall WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
-{
-	return main(0, 0x0);
 }
 
 #endif

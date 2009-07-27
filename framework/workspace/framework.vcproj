@@ -177,10 +177,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\entrypoint.cpp"
-				>
-			</File>
-			<File
 				RelativePath="..\base\file.cpp"
 				>
 			</File>
@@ -413,10 +409,10 @@
 				>
 			</File>
 			<Filter
-				Name="windows"
+				Name="win"
 				>
 				<File
-					RelativePath="..\base\windows\platform_windows.cpp"
+					RelativePath="..\base\windows\system_win.cpp"
 					>
 				</File>
 				<File
@@ -428,7 +424,7 @@
 				Name="unix"
 				>
 				<File
-					RelativePath="..\base\unix\platform_unix.cpp"
+					RelativePath="..\base\unix\system_unix.cpp"
 					>
 				</File>
 			</Filter>
@@ -997,7 +993,7 @@
 				>
 			</File>
 			<File
-				RelativePath="..\cli\terminalutil_windows.cpp"
+				RelativePath="..\cli\terminalutil_win.cpp"
 				>
 			</File>
 		</Filter>

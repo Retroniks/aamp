@@ -175,12 +175,12 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 	vec3 x = Cross(z, m_Up); x.Normalize();
 	vec3 y = Cross(x, z);
 
-	fp32 tanfov = Tan(m_Fov * 0.5f);
+	fp32 TanFovHalf = Tan(m_Fov * 0.5f);
 
-	fp32 NearPlaneHeight = tanfov * Near;
+	fp32 NearPlaneHeight = TanFovHalf * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
 
-	fp32 FarPlaneHeight = tanfov * Far;
+	fp32 FarPlaneHeight = TanFovHalf * Far;
 	fp32 FarPlaneWidth = FarPlaneHeight * Aspect;
 
 	vec3 NearPlaneCenter = m_Position + z * Near;

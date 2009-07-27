@@ -346,6 +346,12 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD1,	"VTexCoord1");
 		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_COLOR,		"VColor");
 
+		// Bind color outputs
+//		glBindFragDataLocation(hProgram, 0, "gl_FragColor");
+//		glBindFragDataLocation(hProgram, 1, "OutColor1");
+//		glBindFragDataLocation(hProgram, 2, "OutColor2");
+//		glBindFragDataLocation(hProgram, 3, "OutColor3");
+
 		// Link
 		glLinkProgram(hProgram);
 

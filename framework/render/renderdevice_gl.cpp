@@ -34,7 +34,7 @@ static int GL_OnContextDestroy()
 {
 	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
 	pDevice->OnContextDestroy();
-	
+
 	return 0;
 }
 
@@ -50,6 +50,7 @@ CRenderAttrib::CRenderAttrib()
 	m_CullMode = RD_CULLMODE_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
+	m_DepthOffset = 0;
 	m_Scissor = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
@@ -263,6 +264,9 @@ CRenderDevice::~CRenderDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
+//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
+//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 1);
+
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
 
@@ -494,6 +498,18 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 	{
 		m_Attrib.m_RasterMode = Attrib.m_RasterMode;
 		ReplicateRasterMode(m_Attrib.m_RasterMode);
+	}
+	// Depth offset
+	if (m_Attrib.m_DepthOffset != Attrib.m_DepthOffset || bForce)
+	{
+		m_Attrib.m_DepthOffset = Attrib.m_DepthOffset;
+		if (m_Attrib.m_DepthOffset)
+		{
+			glEnable(GL_POLYGON_OFFSET_FILL);
+			glPolygonOffset(fp32(m_Attrib.m_DepthOffset >> 4), fp32(m_Attrib.m_DepthOffset & 0xF));
+		}
+		else
+			glDisable(GL_POLYGON_OFFSET_FILL);
 	}
 	// Z-Write
 	if (m_Attrib.m_bWriteZ != Attrib.m_bWriteZ || bForce)

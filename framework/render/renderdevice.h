@@ -253,6 +253,8 @@ namespace NFramework
 		void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 		// Sets raster mode
 		void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
+		// Sets depth offset (0 - 15)
+		void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
 		// Enables or disables writes to the depth buffer
 		void SetZWrite(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }
 		// Enables or disables writes to the color buffer
@@ -320,6 +322,7 @@ namespace NFramework
 		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 		uint16 		m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 		uint8		m_StencilMask			: 8;
+		uint8		m_DepthOffset			: 8;
 		uint8 		m_BlendMode				: 4;
 		uint8 		m_ZTest					: 3;
 		uint8 		m_CullMode				: 2;

@@ -18,36 +18,44 @@ namespace NFramework
 		SYS_THREAD_INVALID	= -1
 	};
 
+	typedef pint MutexT;
+	typedef pint ThreadT;
+
 	// ----------------------------------------------------------------
-	// Operating System abstraction
+	// System initialization
+	void	Sys_Initialize();
+	void	Sys_Finalize();
+
+	// ----------------------------------------------------------------
+	// Operating System
 	void	OS_Sleep(fp32 Seconds);
 	fp32	OS_GetTime32();
 	fp64	OS_GetTime64();
 	void	OS_TraceMessage(const char *pFmt, ...);
 
 	// ----------------------------------------------------------------
-	// Thread abstraction
+	// Threads
 	typedef void (*ThreadFunc)(void *);
 
-	int		Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
-	void	Thread_Destroy(int hThread);
-	void	Thread_Wait(int hThread);
-	bool	Thread_IsActive(int hThread);
-	int		Thread_GetId();
+	ThreadT	Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
+	void	Thread_Destroy(ThreadT hThread);
+	void	Thread_Wait(ThreadT hThread);
+	bool	Thread_IsActive(ThreadT hThread);
+	ThreadT	Thread_GetId();
 
 	// ----------------------------------------------------------------
-	// Mutex abstraction
-	int		Mutex_Create();
-	void	Mutex_Destroy(int hMutex);
-	void	Mutex_Lock(int hMutex);
-	void	Mutex_Unlock(int hMutex);
+	// Mutex
+	MutexT	Mutex_Create();
+	void	Mutex_Destroy(MutexT hMutex);
+	void	Mutex_Lock(MutexT hMutex);
+	void	Mutex_Unlock(MutexT hMutex);
 
 	// ----------------------------------------------------------------
 	// Atomics
-	typedef int Atomic;
+	typedef int AtomicT;
 
-	void	Atomic_Increment(Atomic &);
-	void	Atomic_Decrement(Atomic &);
+	void	Atomic_Increment(AtomicT &);
+	void	Atomic_Decrement(AtomicT &);
 
 	// ----------------------------------------------------------------
 	// CPU abstraction
@@ -89,8 +97,8 @@ namespace NFramework
 		void operator = (const CMutex &) {}
 
 	private:
-		int		m_hMutex;
-		bool	m_bOwner;
+		MutexT m_hMutex;
+		bool m_bOwner : 1;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

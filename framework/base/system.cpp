@@ -4,35 +4,65 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
+#include <framework/base/base.h>
+#include <framework/base/tracelog.h>
 #include "system.h"
 
 NFramework::TSignal0 NFramework::CSignalContext::ms_AbortSignal;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CPU_GetNumProcessors
-// Description: N/A
+// Class:		SSystemInit
+// Description: Initializes the framework core
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CPU_GetNumProcessors()
+struct SSystemInit
 {
-//#ifdef D_COMPILER_CL
-//	int CPUInfo[4];
-//	__cpuid(CPUInfo, 1);
-//	return (CPUInfo[1] >> 16) & 0x7F;
-//#else
-//	return 1;
-//#endif
-	return glfwGetNumberOfProcessors();
-}
+	SSystemInit()
+	{
+		// Safe checks		
+		F_ASSERT(sizeof(fp32) == 4);
+		F_ASSERT(sizeof(fp64) == 8);
+		F_ASSERT(sizeof(int8) == 1);
+		F_ASSERT(sizeof(int16) == 2);
+		F_ASSERT(sizeof(int32) == 4);
+		F_ASSERT(sizeof(int64) == 8);
+		F_ASSERT(sizeof(uint8) == 1);
+		F_ASSERT(sizeof(uint16) == 2);
+		F_ASSERT(sizeof(uint32) == 4);
+		F_ASSERT(sizeof(uint64) == 8);
+		F_ASSERT(sizeof(pint) == sizeof(void*));
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_Sleep
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_Sleep(fp32 Seconds)
-{
-	glfwSleep((fp64)Seconds);
-}
+		// Initialize glfw
+		glfwInit();
+
+		// Initialize system backend
+		Sys_Initialize();
+
+		// Initialize memory manager
+		NMemoryManager::Initialize();
+	}
+
+	~SSystemInit()
+	{
+		NMemoryManager::DumpAllocations();
+		NMemoryManager::Finalize();
+
+		Sys_Finalize();
+
+		glfwCloseWindow();
+		glfwTerminate();
+	}
+};
+
+#ifdef D_COMPILER_CL
+#pragma init_seg(lib)
+SSystemInit GlobalInitializer;
+#else
+SSystemInit GlobalInitializer __attribute__ ((init_priority (101)));
+#endif
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OS_GetTime32
@@ -50,94 +80,6 @@ fp32 NFramework::OS_GetTime32()
 fp64 NFramework::OS_GetTime64()
 {
 	return (fp64)glfwGetTime();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Create
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::Thread_Create(ThreadFunc pfnFunc, void *pData)
-{
-	return glfwCreateThread(pfnFunc, pData);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Destroy(int hThread)
-{
-	glfwDestroyThread(hThread);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Wait
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Wait(int hThread)
-{
-	glfwWaitThread(hThread, GLFW_WAIT);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_IsActive
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Thread_IsActive(int hThread)
-{
-	return glfwWaitThread(hThread, GLFW_NOWAIT) == false;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_GetId
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::Thread_GetId()
-{
-	return glfwGetThreadID();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Create
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::Mutex_Create()
-{
-	// Will create a critical secion on Win32 last time I checked
-
-	int hMutex = (int)glfwCreateMutex();
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	return hMutex;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Destroy(int hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	glfwDestroyMutex((GLFWmutex)hMutex);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Lock
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Lock(int hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	glfwLockMutex((GLFWmutex)hMutex);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Unlock
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Unlock(int hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	glfwUnlockMutex((GLFWmutex)hMutex);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
