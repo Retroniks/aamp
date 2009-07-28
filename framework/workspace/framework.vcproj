@@ -277,14 +277,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\radixsorter.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\radixsorter.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\ramstream.cpp"
 				>
 			</File>

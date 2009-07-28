@@ -54,12 +54,16 @@ namespace NFramework
 		// Clear the array and deallocate memory
 		void ClearAndDeallocate();
 
-		// Find the specified element using linear search
-		int Find(const T &v);
-		// Apply a functor to each element
-		void ApplyFunctor(TFunctor1<T&> &);
 		// Tries to reduce the capacity to avoid wasting storage
 		void OptimizeCapacity();
+		// Apply a functor to each element
+		void ApplyFunctor(TFunctor1<T&> &);
+		// Find the specified element using linear search. Returns -1 if not found
+		int Find(const T &v);
+		// Quick sort array
+		void Sort();
+		// Swap two values in the array
+		F_FORCEINLINE void Swap(int i0, int i1);
 
 		// Set the size of the array
 		void SetSize(int Size);
@@ -98,6 +102,8 @@ namespace NFramework
 		F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T *pValues);
 		F_FORCEINLINE void 		Destruct(T *pPtr, int iIndex);
 		F_FORCEINLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
+
+		void QuickSort(int i0, int i1);
 
 		void InternalExpand(int n);
 		void InternalShrink(int n);
@@ -442,6 +448,61 @@ namespace NFramework
 				return i;
 
 		return -1;
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		Swap
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, bool bPOD>
+	void TArray<T, bPOD>::Swap(int i0, int i1)
+	{
+		F_ASSERT(IsValidIndex(i0) && IsValidIndex(i1));
+
+		if (i0 != i1)
+		{
+			T Copy = m_pData[i0];
+			m_pData[i0] = m_pData[i1];
+			m_pData[i1] = Copy;
+		}
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		Sort
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, bool bPOD>
+	void TArray<T, bPOD>::Sort()
+	{
+		QuickSort(0, m_Size-1);
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Name:		QuickSort
+	// Description: Not optimized
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, bool bPOD>
+	void TArray<T, bPOD>::QuickSort(int i0, int i1)
+	{
+		if (i1 > i0)
+		{
+			int iPivot = (i0+i1) >> 1;
+			int iSplit = i0;
+			T Pivot = m_pData[iPivot];
+
+			Swap(iPivot, i1);
+
+			for (int i = i0; i < i1; i++)
+			{
+				if (m_pData[i] < Pivot)
+					Swap(i, iSplit++);
+			}
+
+			Swap(iSplit, i1);
+
+			QuickSort(0, iSplit-1);
+			QuickSort(iSplit+1, i1);
+		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

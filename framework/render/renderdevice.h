@@ -171,12 +171,13 @@ namespace NFramework
 	// Blend functions
 	enum ERenderDeviceBlendMode
 	{
-		RD_BLENDMODE_REPLACE,								// Replaces dc with sc				[sc]
-		RD_BLENDMODE_ADD,									// Additive blending				[sc + dc]
-		RD_BLENDMODE_MODULATE,								// Modulate blending				[sc * dc]
-		RD_BLENDMODE_ALPHAADD,								// Alpha additive blending			[sc*sa + dc)]
-		RD_BLENDMODE_ALPHABLEND,							// Alpha blending					[sc*sa + dc*(1-sa)]
-		RD_BLENDMODE_PREMULT_ALPHABLEND,					// Pre-multiplied alpha blending	[sc + dc*(1-sa)]
+		RD_BLENDMODE_REPLACE,								// sc
+		RD_BLENDMODE_ADD,									// sc + dc
+		RD_BLENDMODE_SCREEN,								// sc * dc*(1-sc)
+		RD_BLENDMODE_MODULATE,								// sc * dc
+		RD_BLENDMODE_ALPHAADD,								// sc*sa + dc)
+		RD_BLENDMODE_ALPHABLEND,							// sc*sa + dc*(1-sa)
+		RD_BLENDMODE_ALPHABLEND_PREMULT,					// sc + dc*(1-sa)
 	};
 
 	// Data types

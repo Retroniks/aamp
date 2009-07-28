@@ -749,6 +749,10 @@ void CRenderDevice::ReplicateBlendMode(int BlendMode)
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_ONE, GL_ONE);
 		break;
+	case RD_BLENDMODE_SCREEN:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+		break;
 	case RD_BLENDMODE_MODULATE:
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_ZERO, GL_SRC_COLOR);
@@ -761,7 +765,7 @@ void CRenderDevice::ReplicateBlendMode(int BlendMode)
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		break;
-	case RD_BLENDMODE_PREMULT_ALPHABLEND:
+	case RD_BLENDMODE_ALPHABLEND_PREMULT:
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 		break;
