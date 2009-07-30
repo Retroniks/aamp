@@ -7,10 +7,13 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/base.h>
+#include <framework/base/file.h>
 #include <framework/base/tracelog.h>
 #include "system.h"
 
 NFramework::TSignal0 NFramework::CSignalContext::ms_AbortSignal;
+
+using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		SSystemInit
@@ -80,6 +83,16 @@ fp32 NFramework::OS_GetTime32()
 fp64 NFramework::OS_GetTime64()
 {
 	return (fp64)glfwGetTime();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		OS_FileExist
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::OS_FileExist(const CString &Filename)
+{
+	CFileReader FileReader;
+	return FileReader.Open(Filename);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

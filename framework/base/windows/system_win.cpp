@@ -15,7 +15,6 @@
 #include <framework/base/system.h>
 #include <framework/base/tracelog.h>
 #include <framework/base/filepath.h>
-#include <framework/base/fileutil.h>
 
 // Feel the pain of including windows.h, ARGH
 #define WIN32_LEAN_AND_MEAN
@@ -52,10 +51,10 @@ namespace NFramework
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Traverse
+// Function:	OS_TraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsPathOnly())
 		return false;
@@ -85,7 +84,7 @@ bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 					CFilePath NewDirectory = Directory;
 					NewDirectory.Concat(SubDirectory);
 
-					Traverse(NewDirectory, true, pCallback);
+					OS_TraverseDirectory(NewDirectory, true, pCallback);
 				}
 
 				pCallback->OnLeaveDirectory();
@@ -102,28 +101,28 @@ bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FileCopy
+// Function:	OS_FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DirectoryCreate
+// Function:	OS_CreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
+bool NFramework::OS_CreateDirectory(const CString &Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DirectorySetCurrent
+// Function:	OS_SetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
+void NFramework::OS_SetCurrentDirectory(const CString &Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }

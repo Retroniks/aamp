@@ -28,10 +28,16 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Operating System
-	void	OS_Sleep(fp32 Seconds);
 	fp32	OS_GetTime32();
 	fp64	OS_GetTime64();
+	void	OS_Sleep(fp32 Seconds);
 	void	OS_TraceMessage(const char *pFmt, ...);
+
+	bool	OS_FileCopy(const CString &SourceFile, const CString &DestFile);
+	bool	OS_FileExist(const CString &Filename);
+	bool	OS_CreateDirectory(const CString &Directory);
+	void	OS_SetCurrentDirectory(const CString &Path);
+	bool	OS_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
 
 	// ----------------------------------------------------------------
 	// Threads
@@ -58,7 +64,7 @@ namespace NFramework
 	void	Atomic_Decrement(AtomicT &);
 
 	// ----------------------------------------------------------------
-	// CPU abstraction
+	// CPU
 	int						CPU_GetNumProcessors();
 	template<class T> void	CPU_ByteSwapLEtoCPU(T &v);
 	template<class T> void	CPU_ByteSwapBEtoCPU(T &v);
@@ -66,6 +72,18 @@ namespace NFramework
 	template<class T> void	CPU_ByteSwapCPUtoBE(T &v);
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTraverseCallback
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CTraverseCallback
+	{
+	public:
+		virtual void OnFile(const CFilePath &ParentDirectory, const char *pName) { }
+		virtual void OnDirectory(const CFilePath &ParentDirectory, const char *pName) { }
+		virtual void OnLeaveDirectory() { }
+	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CSignalContext

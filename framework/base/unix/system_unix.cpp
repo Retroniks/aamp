@@ -42,10 +42,10 @@ namespace NFramework
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Traverse
+// Function:	OS_TraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	DIR *pDir;
 	struct stat Info;
@@ -103,10 +103,10 @@ bool CFileUtil::Traverse(const CFilePath &Directory, bool bRecursive, CTraverseC
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FileCopy
+// Function:	OS_FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	CString cmd = "cp ";
 	cmd += SourceFile;
@@ -119,10 +119,10 @@ bool NFramework::CFileUtil::FileCopy(const CString &SourceFile, const CString &D
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DirectoryCreate
+// Function:	OS_CreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
+bool NFramework::OS_CreateDirectory(const CString &Directory)
 {
 	CString cmd = "mkdir ";
 	cmd += Directory;
@@ -133,10 +133,10 @@ bool NFramework::CFileUtil::DirectoryCreate(const CString &Directory)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DirectorySetCurrent
+// Function:	OS_SetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileUtil::DirectorySetCurrent(const CString &Path)
+bool NFramework::OS_SetCurrentDirectory(const CString &Path)
 {
 	CString cmd = "chdir ";
 	cmd += Directory;

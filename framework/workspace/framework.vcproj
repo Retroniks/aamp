@@ -193,14 +193,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\fileutil.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\fileutil.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\functor.h"
 				>
 			</File>
