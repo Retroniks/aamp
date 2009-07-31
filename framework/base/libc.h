@@ -51,6 +51,10 @@ namespace NFramework
 
 	// Returns true if a characters is a numeric character
 	bool IsNumeric(char Char);
+	// Converts parameter c to its uppercase equivalent
+	char ToUpper(char Char);
+	// Converts parameter c to its lowercase equivalent
+	char ToLower(char Char);
 
 	// Copy c-string from pSrc to pDest
 	void StringCopy(char *pDest, const char *pSrc, int BufferSize);

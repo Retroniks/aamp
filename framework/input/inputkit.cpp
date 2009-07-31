@@ -30,10 +30,14 @@ namespace
 
 	void CharCallback(int Char, int Action)
 	{
+		char Upper = ToUpper(Char);
+		char Lower = ToLower(Char);
+
+		g_CharFlags[Upper] = NInputKit::FLAG_RELEASED;
+		g_CharFlags[Lower] = NInputKit::FLAG_RELEASED;
+
 		if (Action == GLFW_PRESS)
 			g_CharFlags[Char] = NInputKit::FLAG_PRESSED | NInputKit::FLAG_DOWN;
-		else
-			g_CharFlags[Char] = NInputKit::FLAG_RELEASED;
 	}
 }
 
