@@ -8,7 +8,79 @@
 #include "mod.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsEmpty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CMod::CNote::IsEmpty() const
+{
+	return m_Note == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CPattern
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CMod::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CPattern
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CMod::CPattern::~CPattern()
+{
+	F_SAFEARRAYDELETE(m_pNotes);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Allocate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CMod::CPattern::Allocate(int nNotes)
+{
+	m_pNotes = new CNote [nNotes];
+	m_nNotes = nNotes;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetNote
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const CMod::CNote& CMod::CPattern::GetNote(int Index)
+{
+	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when a jump happens)
+	static CNote EmptyNote;
+
+	// If the caches index is wrong, begin search from 0
+	if (CachedIndex >= m_nNotes || m_pNotes[CachedIndex].m_Index > Index)
+		CachedIndex = 0;
+
+	// Search for this note
+	for (int i = CachedIndex; i < m_nNotes; i++)
+	{
+		if (m_pNotes[i].m_Index == Index)
+		{
+			// Found note
+			CachedIndex = i;
+			return m_pNotes[i];
+		}
+		else if (m_pNotes[i].m_Index > Index)
+		{
+			// Empty note found
+			CachedIndex = i;
+			return EmptyNote;
+		}
+	}
+
+	return EmptyNote;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMod
@@ -79,78 +151,6 @@ bool CMod::IsValidInstrument(int iInst) const
 	return iInst >= 0 && iInst < m_nInstruments && m_pInstruments[iInst].m_bValid && m_pInstruments[iInst].GetNumSamples() > 0;
 }
 
-
-
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CPattern
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMod::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CPattern
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMod::CPattern::~CPattern()
-{
-	F_SAFEARRAYDELETE(m_pNotes);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Allocate
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CMod::CPattern::Allocate(int nNotes)
-{
-	m_pNotes = new CNote [nNotes];
-	m_nNotes = nNotes;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsEmpty
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::CNote::IsEmpty() const
-{
-	return m_Note == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetNote
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CMod::CNote& CMod::CPattern::GetNote(int Index)
-{
-	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when a jump happens)
-	static CNote EmptyNote;
-
-	// If the caches index is wrong, begin search from 0
-	if (CachedIndex >= m_nNotes || m_pNotes[CachedIndex].m_Index > Index)
-		CachedIndex = 0;
-
-	// Search for this note
-	for (int i = CachedIndex; i < m_nNotes; i++)
-	{
-		if (m_pNotes[i].m_Index == Index)
-		{
-			// Found note
-			CachedIndex = i;
-			return m_pNotes[i];
-		}
-		else if (m_pNotes[i].m_Index > Index)
-		{
-			// Empty note found
-			CachedIndex = i;
-			return EmptyNote;
-		}
-	}
-
-	return EmptyNote;
-}
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AllocatePatterns
 // Description: N/A
@@ -183,6 +183,9 @@ void CMod::AllocateInstruments(int n)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CMod::Load(CInputStream &rStream, CModInfo *pModuleInfo)
 {
+	if (!rStream.IsReady())
+		return false;
+
 #ifdef MODULE_MOD
 	if (rStream.GetFormat() == "mod")
 		return LoadMOD(rStream, pModuleInfo);

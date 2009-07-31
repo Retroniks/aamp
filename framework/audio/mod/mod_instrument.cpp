@@ -9,7 +9,6 @@
 #include "mod.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CSample

@@ -11,7 +11,6 @@
 #include "reverb.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CCombFilter

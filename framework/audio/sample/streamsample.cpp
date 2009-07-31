@@ -10,7 +10,6 @@
 #include "wav.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CStreamSample

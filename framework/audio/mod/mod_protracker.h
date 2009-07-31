@@ -13,7 +13,6 @@
 #include "mod_track.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CModTrack_ProTracker

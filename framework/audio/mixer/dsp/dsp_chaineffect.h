@@ -12,25 +12,22 @@
 
 namespace NFramework
 {
-	namespace NAudioKit
+	//
+	// Chain Effect
+	//
+	class CChainEffect : public CMixerDSP
 	{
-		//
-		// Chain Effect
-		//
-		class CChainEffect : public CMixerDSP
-		{
-		public:
-			void	Reset();
-			void	Process(int32 Input, int32 &rOutput);
-			void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
-			bool	IsDone(int Position, int Length);
+	public:
+		void	Reset();
+		void	Process(int32 Input, int32 &rOutput);
+		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+		bool	IsDone(int Position, int Length);
 
-			void	AddEffect(CMixerDSP *);
+		void	AddEffect(CMixerDSP *);
 
-		private:
-			TArray<CMixerDSP*> m_Effects;
-		};
-	}
+	private:
+		TArray<CMixerDSP*> m_Effects;
+	};
 }
 
 #endif

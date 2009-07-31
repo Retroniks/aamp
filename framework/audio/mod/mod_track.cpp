@@ -11,7 +11,6 @@
 #include "mod_track.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize

@@ -193,7 +193,7 @@ void NFramework::OS_Sleep(fp32 Seconds)
 	else if (Seconds > 2147483647.0f)
 		t = 2147483647;
 	else
-		t = (DWORD)(Seconds*1000.0 + 0.5);
+		t = (DWORD)(Seconds*1000.0f + 0.5f);
 
 	Sleep(t);
 }

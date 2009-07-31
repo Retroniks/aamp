@@ -10,7 +10,6 @@
 #include "dsp_statefilter.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 const int32 PrecisionBits = 10;
 

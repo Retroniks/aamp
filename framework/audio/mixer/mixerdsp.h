@@ -11,28 +11,25 @@
 
 namespace NFramework
 {
-	namespace NAudioKit
+	class CAudioDevice;
+
+	class CMixerDSP
 	{
-		class CAudioDevice;
-	
-		class CMixerDSP
-		{
-		public:
-			// Old:
-			CMixerDSP(CAudioDevice *pAudioDevice) : m_pAudioDevice(pAudioDevice) { }
-			virtual ~CMixerDSP() { }
-			virtual void Reset() pure;
-			virtual void Process(int32 Input, int32 &rOutput) pure;
-			virtual void Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR) pure;
-			virtual bool IsDone(int Position, int Length) pure;
+	public:
+		// Old:
+		CMixerDSP(CAudioDevice *pAudioDevice) : m_pAudioDevice(pAudioDevice) { }
+		virtual ~CMixerDSP() { }
+		virtual void Reset() pure;
+		virtual void Process(int32 Input, int32 &rOutput) pure;
+		virtual void Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR) pure;
+		virtual bool IsDone(int Position, int Length) pure;
 
-			// New interface goes here:
-			//virtual void Process(int32 *pSamples, int32 nSamples) pure;
+		// New interface goes here:
+		//virtual void Process(int32 *pSamples, int32 nSamples) pure;
 
-		protected:
-			CAudioDevice* m_pAudioDevice;
-		};
-	}
+	protected:
+		CAudioDevice* m_pAudioDevice;
+	};
 }
 
 #endif

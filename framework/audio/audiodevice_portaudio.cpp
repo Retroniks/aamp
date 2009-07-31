@@ -14,15 +14,14 @@
 #include "audiodevice.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
-namespace NFramework { namespace NAudioKit
+namespace NFramework
 {
 	struct SAudioDeviceImplData
 	{
 		PaStream* m_pStream;	// PortAudio stream
 	};
-} }
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PortAudioCallback
@@ -30,7 +29,7 @@ namespace NFramework { namespace NAudioKit
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
-	NAudioKit::MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
+	MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
     return 0;
 }
 
@@ -43,7 +42,7 @@ static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsi
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::CAudioDevice()
 {
-	m_Format = FMT_INVALID;
+	m_Format = AD_FMT_INVALID;
 	m_SampleRate = 0;
 	m_MixVolumeReduction = 0;
 	m_pImplData = new SAudioDeviceImplData;
@@ -65,9 +64,9 @@ CAudioDevice::~CAudioDevice()
 // Function:	StartStream
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::StartStream(EFormat Format, int SampleRate)
+bool CAudioDevice::StartStream(EAudioDeviceFormat Format, int SampleRate)
 {
-	F_ASSERT2(Format == FMT_STEREO, "Only stereo format are supported.");
+	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
 
 	F_TRACE("Initializing audio device: ");
 

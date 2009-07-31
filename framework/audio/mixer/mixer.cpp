@@ -12,7 +12,6 @@
 #include "mixer.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // Limits
 const int32		ClipMin				= -0x8000;
@@ -375,7 +374,7 @@ void CVoice::SetPosition(uint32 Position)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVoice::SetSampleRate(uint32 SampleRate)
 {
-	//m_Speed = (int64(SampleRate) << FracBits) / NAudioKit::GetFormat().m_SampleRate;
+	//m_Speed = (int64(SampleRate) << FracBits) / GetFormat().m_SampleRate;
 	m_Speed = int32(SampleRate * CSoftwareMixer::ms_SampleRateFactor >> RateHackBits); // Speed hack
 }
 
@@ -683,10 +682,10 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int nSamples)
 
 	switch (pAudioDevice->GetFormat())
 	{
-		case FMT_STEREO:
+		case AD_FMT_STEREO:
 			ms_pfnMixFunction = MixStereo;
 			break;
-		case FMT_SURROUND_5_1:
+		case AD_FMT_SURROUND_5_1:
 		default:
 			F_BREAKPOINT();
 	}
@@ -696,7 +695,7 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int nSamples)
 // Function:	MixerCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NAudioKit::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
+void NFramework::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 {
 	// Music player
 	CMusicCallback *pMusicCallback = pAudioDevice->m_pMusicCallback;

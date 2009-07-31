@@ -14,7 +14,6 @@
 #include "mod.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // Structs
 struct SXM_Sample

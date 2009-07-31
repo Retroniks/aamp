@@ -484,9 +484,35 @@ namespace NFramework
 	template <typename T, bool bPOD>
 	void TArray<T, bPOD>::QuickSort(int i0, int i1)
 	{
-		if (i1 > i0)
+		while (i1 > i0)
 		{
-			int iPivot = (i0+i1) >> 1;
+			// Pick pivot element
+			int iMid = (i0+i1) >> 1;
+			int iPivot;
+			const T &Low = m_pData[i0];
+			const T &Mid = m_pData[iMid];
+			const T &High = m_pData[i1];
+
+			if (Low < Mid)
+			{
+				if (High < Low)
+					iPivot = i0;
+				else if (High < Mid)
+					iPivot = i1;
+				else
+					iPivot = iMid;
+			}
+			else
+			{
+				if (High < Mid)
+					iPivot = iMid;
+				else if (High < Low)
+					iPivot = i1;
+				else
+					iPivot = i0;
+			}
+
+			// Split
 			int iSplit = i0;
 			T Pivot = m_pData[iPivot];
 
@@ -500,8 +526,10 @@ namespace NFramework
 
 			Swap(iSplit, i1);
 
-			QuickSort(0, iSplit-1);
-			QuickSort(iSplit+1, i1);
+			// Sort
+			QuickSort(i0, iSplit-1);
+			//QuickSort(iSplit+1, i1);
+			i0 = iSplit+1;
 		}
 	}
 

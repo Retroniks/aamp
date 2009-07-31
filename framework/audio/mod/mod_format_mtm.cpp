@@ -16,7 +16,6 @@
 #include "mod.h"
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 // Structs
 struct SMTM_Header
