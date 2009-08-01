@@ -110,7 +110,7 @@ void CWindow::Initialize()
 
 	SetMargin(pLook->m_FormImage.GetBorderSize() + ivec2(0, pLook->m_TitleBarImage.GetHeight()));
 
-	if (CheckFlag(FLAG_CENTERED))
+	if (IsFlagSet(FLAG_CENTERED))
 	{
 		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
@@ -132,7 +132,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 	p.GetValue("MinSize", m_MinSize);
 	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
-	if (CheckFlag(FLAG_CENTERED))
+	if (IsFlagSet(FLAG_CENTERED))
 	{
 		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
@@ -145,7 +145,7 @@ void CWindow::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Draw()
 {
-	if (!CheckFlag(FLAG_SKIP_DRAW))
+	if (!IsFlagSet(FLAG_SKIP_DRAW))
 	{
 		m_pLook->Draw(m_pCanvas, m_pSkin, this, IsTopElement());
 	}
@@ -174,10 +174,10 @@ bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 
 		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
 		{
-			if (CheckFlag(FLAG_RESIZABLE))
+			if (IsFlagSet(FLAG_RESIZABLE))
 				m_State = STATE_RESIZING;
 		}
-		else if (CheckFlag(FLAG_MOVABLE))
+		else if (IsFlagSet(FLAG_MOVABLE))
 		{
 			m_State = STATE_MOVING;
 		}

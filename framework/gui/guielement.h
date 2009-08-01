@@ -120,7 +120,7 @@ namespace NFramework
 			void					SetGuiSystem(CGuiSystem *pGUI);
 
 			void					SetFlag(int32 Flag, bool bOn);
-			bool					CheckFlag(int32 Flag)										const	{ return (m_Flags & Flag) != 0; }
+			bool					IsFlagSet(int32 Flag)										const	{ return (m_Flags & Flag) != 0; }
 
 			const CString&			GetId()														const	{ return m_Id; }
 			const CElementWP&		GetParent()													const	{ return m_Parent; }

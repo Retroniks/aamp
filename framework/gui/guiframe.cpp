@@ -198,7 +198,7 @@ int CFrame::AddTab(const CString &Text)
 
 	Button->SetType(CButton::TYPE_TAB);
 
-	if (CheckFlag(FLAG_TAB_OUTSIDE))
+	if (IsFlagSet(FLAG_TAB_OUTSIDE))
 	{
 		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button);
@@ -300,7 +300,7 @@ void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CFrame::GetInnerSize() const
 {
-	if (m_Type == TYPE_TAB && !CheckFlag(FLAG_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
+	if (m_Type == TYPE_TAB && !IsFlagSet(FLAG_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return CElement::GetInnerSize();
@@ -334,7 +334,7 @@ void NFramework::NGui::CFrame::Draw()
 	}
 
 	// Update tab position
-	if (CheckFlag(FLAG_TAB_ALIGN_RIGHT))
+	if (IsFlagSet(FLAG_TAB_ALIGN_RIGHT))
 	{
 		int PosX = m_TabOffset.x + m_Size.x - 2;
 

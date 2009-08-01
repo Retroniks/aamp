@@ -500,10 +500,10 @@ mat4 mat4::GetOrthogonalInverse() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LookAt
+// Function:	LoadLookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::LookAt(const vec3 &View, const vec3 &Up)
+void mat4::LoadLookAt(const vec3 &View, const vec3 &Up)
 {
 	vec3 z = View;
 	vec3 x = Cross(z, Up); x.Normalize();
@@ -516,12 +516,12 @@ void mat4::LookAt(const vec3 &View, const vec3 &Up)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LookAt
+// Function:	LoadLookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
+void mat4::LoadLookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 {
-	LookAt(View, Up);
+	LoadLookAt(View, Up);
 	Translate(-Position);
 }
 

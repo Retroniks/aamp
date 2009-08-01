@@ -315,6 +315,7 @@ namespace NFramework
 		CShader*	m_pShader;
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
+		//uint32		m_ShaderUniformStorage[];
 		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 		uint16		m_VertexStride			: 12;
 		uint64		m_Scissor				: 48;

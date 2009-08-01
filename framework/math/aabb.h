@@ -51,8 +51,8 @@ namespace NFramework
 	private:
 		vec3			m_Min;
 		vec3			m_Max;
-		vec3			m_Center;
-		vec3			m_Extent;
+		vec3			m_Center;	// FIXME: Remove to reduce size
+		vec3			m_Extent;	// FIXME: Remove to reduce size
 	};
 
 }

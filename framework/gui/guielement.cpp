@@ -91,7 +91,7 @@ void CElement::AddElement(const CElementSP &Element, int iTab)
 		Element->m_This = Element;
 		Element->Initialize();
 
-		if (Element->CheckFlag(FLAG_ALWAYS_ON_BOTTOM))
+		if (Element->IsFlagSet(FLAG_ALWAYS_ON_BOTTOM))
 			m_Elements.InsertAt(0, Element);
 		else
 			m_Elements.PushBack(Element);
@@ -202,19 +202,19 @@ void CElement::SetSize(const ivec2 &Size)
 		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_LEFT))
+		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_TOP))
+		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_RIGHT))
+		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (pElement->CheckFlag(CElement::FLAG_ANCHOR_BOTTOM))
+		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -271,7 +271,7 @@ void CElement::OnLostFocus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
-	if (!CheckFlag(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
+	if (!IsFlagSet(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return CElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -293,7 +293,7 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::Draw()
 {
-	if (m_pLook && !CheckFlag(FLAG_SKIP_DRAW))
+	if (m_pLook && !IsFlagSet(FLAG_SKIP_DRAW))
 		m_pLook->Draw(m_pCanvas, m_pSkin, this);
 }
 
@@ -303,7 +303,7 @@ void CElement::Draw()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 {
-	if (!CheckFlag(FLAG_VISIBLE))
+	if (!IsFlagSet(FLAG_VISIBLE))
 		return;
 
 	int DrawBuffer = GetDrawBuffer();
@@ -336,7 +336,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 
 		Draw();
 
-		if (CheckFlag(FLAG_CLIP))
+		if (IsFlagSet(FLAG_CLIP))
 		{
 			ivec2 ClipMin = m_Margin;
 			ivec2 ClipMax = m_Size - m_Margin;
@@ -350,7 +350,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = 0; i < m_Elements.GetSize(); i++)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 
-		if (CheckFlag(FLAG_CLIP))
+		if (IsFlagSet(FLAG_CLIP))
 			m_pCanvas->PopClipBounds();
 	}
 }
@@ -416,7 +416,7 @@ void CElement::OnHide()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		if (m_Elements[i]->CheckFlag(FLAG_VISIBLE))
+		if (m_Elements[i]->IsFlagSet(FLAG_VISIBLE))
 			m_Elements[i]->OnHide();
 	}
 }
@@ -429,7 +429,7 @@ void CElement::OnShow()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		if (m_Elements[i]->CheckFlag(FLAG_VISIBLE))
+		if (m_Elements[i]->IsFlagSet(FLAG_VISIBLE))
 			m_Elements[i]->OnShow();
 	}
 }
@@ -440,7 +440,7 @@ void CElement::OnShow()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CElement::IsVisible() const
 {
-	if (CheckFlag(FLAG_VISIBLE))
+	if (IsFlagSet(FLAG_VISIBLE))
 	{
 		if (m_Parent.IsValidPtr())
 			return m_Parent.Lock()->IsVisible();

@@ -203,7 +203,7 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CCamera::UpdateViewMatrix()
 {
-	m_ViewMatrix.LookAt(m_Position, m_View, m_Up);
+	m_ViewMatrix.LoadLookAt(m_Position, m_View, m_Up);
 	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
 	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 }

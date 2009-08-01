@@ -50,8 +50,8 @@ namespace NFramework
 
 		bool		Invert(); // Expensive!
 
-		void		LookAt(const vec3 &View, const vec3 &Up);
-		void		LookAt(const vec3 &Position, const vec3 &View, const vec3 &Up);
+		void		LoadLookAt(const vec3 &View, const vec3 &Up);
+		void		LoadLookAt(const vec3 &Position, const vec3 &View, const vec3 &Up);
 		void		LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
 		void		LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 

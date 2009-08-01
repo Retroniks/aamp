@@ -251,7 +251,7 @@ void CListView::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Draw()
 {
-	if (CheckFlag(FLAG_SKIP_DRAW))
+	if (IsFlagSet(FLAG_SKIP_DRAW))
 		return;
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));

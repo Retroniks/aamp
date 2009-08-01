@@ -125,7 +125,7 @@ void CGuiSystem::RemoveElement(const CElementSP &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGuiSystem::MakeElementOnTop(const CElementSP &Element, CElement *pRootElement)
 {
-	if (Element->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
+	if (Element->IsFlagSet(CElement::FLAG_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
@@ -138,7 +138,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSP &Element, CElement *pRootElem
 	{
 		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].GetPtr()))
 		{
-			if (rChildElements[i]->CheckFlag(CElement::FLAG_ALWAYS_ON_BOTTOM))
+			if (rChildElements[i]->IsFlagSet(CElement::FLAG_ALWAYS_ON_BOTTOM))
 				return false;
 
 			CElementSP Temp = rChildElements[i];
