@@ -6,7 +6,6 @@
 
 #include <framework/base/rtc.h>
 #include <framework/render/canvas.h>
-#include "guielementcontainer.h"
 #include "guielement.h"
 #include "guisystem.h"
 
@@ -447,6 +446,25 @@ bool CElement::IsVisible() const
 
 		return true;
 	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+F_RTC_REGISTER(CElementContainer);
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsPointInside
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CElementContainer::IsPointInside(const ivec2 &p) const
+{
+	ivec2 p2 = p - (m_Position + m_Margin);
+
+	for (int i = 0; i < m_Elements.GetSize(); i++)
+		if (m_Elements[i]->IsPointInside(p2))
+			return true;
 
 	return false;
 }

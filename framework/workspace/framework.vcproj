@@ -641,14 +641,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guielementcontainer.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guielementcontainer.h"
-				>
-			</File>
-			<File
 				RelativePath="..\gui\guievent.h"
 				>
 			</File>
