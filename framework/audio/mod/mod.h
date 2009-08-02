@@ -11,7 +11,6 @@
 
 namespace NFramework
 {
-	// Forward declarations
 	class CInputStream;
 
 	enum
@@ -183,9 +182,8 @@ namespace NFramework
 		~CMod();
 
 		void						CleanUp();
-		bool						Load(CInputStream &, CModInfo * = 0x0);	// Loads any supported format
+		bool						Load(CInputStream &, CModInfo * = 0x0);		// Loads any supported format
 
-		// Access 
 		bool						IsReady()											const	{ return m_bReady; }
 		bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
 		int							GetNumTracks()										const	{ return m_nTracks; }
@@ -206,19 +204,19 @@ namespace NFramework
 		bool						LoadXM (CInputStream &, CModInfo * = 0x0);	// Loads a .xm module
 
 	private:
-		bool						m_bReady;							// If loaded
-		uint16						m_FormatFlags;						// Format specific flags
-		uint8						m_PlayerEmulation;					// Player emulation
-		uint8						m_InitialSpeed;						// Initial Speed
-		uint8						m_InitialBPM;						// Initial BPM
-		uint8						m_InitialGlobalVolume;				// 0 - 64
-		uint8						m_InitialPan[MOD_MAX_TRACKS];		// Pan settings for all tracks
-		uint8						m_PatternOrders[MOD_MAX_ORDERS];	// Pattern orders
-		uint8						m_nTracks;							// Number of tracks/channels
-		uint8						m_nInstruments;						// Number of instruments
-		uint16						m_nOrders;							// Number of pattern orders (song length)
-		uint16						m_nPatterns;						// Number of patterns
-		uint16						m_iRestartPosition;					// Restart position when looping
+		bool						m_bReady;									// If loaded
+		uint16						m_FormatFlags;								// Format specific flags
+		uint8						m_PlayerEmulation;							// Player emulation
+		uint8						m_InitialSpeed;								// Initial Speed
+		uint8						m_InitialBPM;								// Initial BPM
+		uint8						m_InitialGlobalVolume;						// 0 - 64
+		uint8						m_InitialPan[MOD_MAX_TRACKS];				// Pan settings for all tracks
+		uint8						m_PatternOrders[MOD_MAX_ORDERS];			// Pattern orders
+		uint8						m_nTracks;									// Number of tracks/channels
+		uint8						m_nInstruments;								// Number of instruments
+		uint16						m_nOrders;									// Number of pattern orders (song length)
+		uint16						m_nPatterns;								// Number of patterns
+		uint16						m_iRestartPosition;							// Restart position when looping
 
 		CPattern*					m_pPatterns;
 		CInstrument*				m_pInstruments;
