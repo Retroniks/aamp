@@ -43,6 +43,7 @@ namespace NFramework
 		{
 		public:
 			static CElementLook* Create(const CSkin *);
+			void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,14 +92,13 @@ namespace NFramework
 			};
 
 		public:
-			CButton();
+			CButton(EType Type = TYPE_STANDARD);
 			virtual ~CButton() { }
 
 			void			Initialize();
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
-			void			SetType(EType Type)				{ m_Type = Type; }
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDown(bool bDown)				{ m_bDown = bDown; }
 

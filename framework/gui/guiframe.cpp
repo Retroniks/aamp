@@ -132,25 +132,24 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 	if (m_Type == TYPE_FOLD)
 	{
 		CString Title;
-		TSharedPtr<CButton> Button(new CButton);
+		TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TOGGLE));
 		TFunctor1<CButtonEvent_Click> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
 
 		bool bFolded = false;
 
 		p.GetValue("Title", Title);
 		p.GetValue("bFolded", bFolded);
-		p.GetValue("FoldedHeight", m_FoldedHeight);
 		p.GetValue("UnfoldedHeight", m_UnfoldedHeight);
 
-		Button->SetType(CButton::TYPE_TOGGLE);
+		AddElement(Button);
+		m_FoldedHeight = Button->GetLook()->GetSize().y;
+
 		Button->SetText(Title);
-		Button->SetSize(ivec2(0, m_FoldedHeight));
+		Button->SetSizeY(m_FoldedHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
 		Button->Signal_OnClick.Connect(pClickFunctor);
-
 		m_Buttons.PushBack(Button);
 
-		AddElement(Button);
 		SetSizeY(m_FoldedHeight);
 
 		if (!bFolded)
@@ -191,11 +190,9 @@ int CFrame::AddTab(const CString &Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	TSharedPtr<CButton> Button(new CButton);
+	TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TAB));
 	TSharedPtr<CElement> Frame(new CElementContainer);
 	TFunctor1<CButtonEvent_Click> *pClickFunctor = F_MEMBERFUNCTOR1(OnClickTabButton, CButtonEvent_Click);
-
-	Button->SetType(CButton::TYPE_TAB);
 
 	if (IsFlagSet(FLAG_TAB_OUTSIDE))
 	{
@@ -325,32 +322,35 @@ void NFramework::NGui::CFrame::Draw()
 {
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
-	// Update tab size
-	for (int i = 0; i < m_Buttons.GetSize(); i++)
+	if (m_Type == TYPE_TAB)
 	{
-		int SizeX = Font.GetTextWidth(m_Buttons[i]->GetText()) + 36;
-		m_Buttons[i]->SetSizeX(SizeX);
-	}
-
-	// Update tab position
-	if (IsFlagSet(FLAG_TAB_ALIGN_RIGHT))
-	{
-		int PosX = m_TabOffset.x + m_Size.x - 2;
-
+		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			PosX -= m_Buttons[i]->GetSize().x;
-			m_Buttons[i]->SetPositionX(PosX);
+			int SizeX = Font.GetTextWidth(m_Buttons[i]->GetText()) + 36;
+			m_Buttons[i]->SetSizeX(SizeX);
 		}
-	}
-	else
-	{
-		int PosX = m_TabOffset.x + 2;
 
-		for (int i = 0; i < m_Buttons.GetSize(); i++)
+		// Update tab position
+		if (IsFlagSet(FLAG_TAB_ALIGN_RIGHT))
 		{
-			m_Buttons[i]->SetPositionX(PosX);
-			PosX += m_Buttons[i]->GetSize().x;
+			int PosX = m_TabOffset.x + m_Size.x - 2;
+
+			for (int i = 0; i < m_Buttons.GetSize(); i++)
+			{
+				PosX -= m_Buttons[i]->GetSize().x;
+				m_Buttons[i]->SetPositionX(PosX);
+			}
+		}
+		else
+		{
+			int PosX = m_TabOffset.x + 2;
+
+			for (int i = 0; i < m_Buttons.GetSize(); i++)
+			{
+				m_Buttons[i]->SetPositionX(PosX);
+				PosX += m_Buttons[i]->GetSize().x;
+			}
 		}
 	}
 

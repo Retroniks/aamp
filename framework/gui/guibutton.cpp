@@ -47,10 +47,24 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
 {
+	CButton *pButton = (CButton*)pElement;
+
 	if (Data)
 		pSkin->DrawTiled(pCanvas, m_ButtonDownImage, ivec2(0, 0), pElement->GetSize());
 	else
 		pSkin->DrawTiled(pCanvas, m_ButtonUpImage, ivec2(0, 0), pElement->GetSize());
+
+	// Draw text
+	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	const ivec2 &Size = pButton->GetSize();
+	const CString &Text = pButton->GetText();
+
+	ivec2 TextPosition(Size.x / 2 - Font.GetTextWidth(Text) / 2, Size.y / 2 - Font.GetCharHeight() / 2);
+
+	if (Data)
+		pCanvas->DrawText(Font, TextPosition + ivec2(1, 1), Text);
+	else
+		pCanvas->DrawText(Font, TextPosition, Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -61,7 +75,7 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 {
-	static TScopePtr<CButtonLook_Standard> Look;
+	static TScopePtr<CButtonLook_Toggle> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -75,12 +89,35 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CButtonLook_Standard);
+		Look.Reset(new CButtonLook_Toggle);
 		Look->m_ButtonUpImage = CSkin::CSkinPart(ButtonUpRect, BorderSize);
 		Look->m_ButtonDownImage = CSkin::CSkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Draw
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+{
+	CButton *pButton = (CButton*)pElement;
+
+	if (Data)
+		pSkin->DrawTiled(pCanvas, m_ButtonDownImage, ivec2(0, 0), pElement->GetSize());
+	else
+		pSkin->DrawTiled(pCanvas, m_ButtonUpImage, ivec2(0, 0), pElement->GetSize());
+
+	// Draw text
+	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	const ivec2 &Size = pButton->GetSize();
+	const CString &Text = pButton->GetText();
+
+	ivec2 TextPosition(24, Size.y / 2 - Font.GetCharHeight() / 2);
+
+	pCanvas->DrawText(Font, TextPosition + ivec2(0, 1), Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -131,9 +168,9 @@ void CButtonLook_Tab::Draw(CCanvas *pCanvas, CSkin *pSkin, const ivec2 &Position
 // Function:	CButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CButton::CButton()
+CButton::CButton(EType Type)
 {
-	m_Type = TYPE_STANDARD;
+	m_Type = Type;
 	m_bDown = false;
 }
 
@@ -173,16 +210,6 @@ void CButton::SetProperties(const CPropertyContainer &p)
 void CButton::Draw()
 {
 	m_pLook->Draw(m_pCanvas, m_pSkin, this, m_bDown);
-
-	// Draw text
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
-
-	ivec2 TextPosition(m_Size.x / 2 - Font.GetTextWidth(m_Text) / 2, m_Size.y / 2 - Font.GetCharHeight() / 2);
-
-	if (m_bDown)
-		m_pCanvas->DrawText(Font, TextPosition + ivec2(1, 1), m_Text);
-	else
-		m_pCanvas->DrawText(Font, TextPosition, m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
