@@ -39,8 +39,8 @@ namespace NFramework
 			bool			m_bChecked;
 			CString			m_Text;
 
-			CSkin::CImage m_CheckedImage;
-			CSkin::CImage m_UncheckedImage;
+			CSkin::CSkinPart m_CheckedImage;
+			CSkin::CSkinPart m_UncheckedImage;
 		};
 	}
 }

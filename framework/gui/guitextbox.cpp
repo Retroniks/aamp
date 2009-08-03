@@ -40,7 +40,7 @@ void CTextBox::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Image = CSkin::CImage(Coords, BorderSize);
+	m_Image = CSkin::CSkinPart(Coords, BorderSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,7 +77,7 @@ void CTextBox::Draw()
 	}
 	else
 	{
-		m_Image.DrawTiled(m_pCanvas, ivec2(0, 0), m_Size);
+		m_pSkin->DrawTiled(m_pCanvas, m_Image, ivec2(0, 0), m_Size);
 		m_pCanvas->DrawText(Font, ivec2(4, 4), m_Text);
 
 		if (!m_bReadOnly && HasFocus())

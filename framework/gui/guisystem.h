@@ -56,7 +56,7 @@ namespace NFramework
 			void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
 			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
-			void						SetMouseCursorImage(const CSkin::CImage &Image)				{ m_MouseCursorImage = Image; }
+			void						SetMouseCursorImage(const CSkin::CSkinPart &Image)				{ m_MouseCursorImage = Image; }
 			void						SetFocusElement(const CElementSP &Element);
 
 			const ivec2&				GetMousePosition()												{ return m_MousePosition; }
@@ -103,7 +103,7 @@ namespace NFramework
 			// Mouse handling
 			ivec2						m_MouseDelta;
 			ivec2						m_MousePosition;
-			CSkin::CImage				m_MouseCursorImage;
+			CSkin::CSkinPart				m_MouseCursorImage;
 			NInputKit::CMouseController	m_MouseController;
 			NInputKit::CKeyboardController m_KeyboardController;
 		};

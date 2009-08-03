@@ -57,7 +57,7 @@ namespace NFramework
 			void				SetContainer(const CContainer &Template, const CContainer &Properties);
 			void				SetSize(const ivec2 &Size);
 
-			CSkin::CImage&		GetCellImage()					{ return m_CellImage; }
+			CSkin::CSkinPart&	GetCellImage()					{ return m_CellImage; }
 			CListViewSP&		GetListView()					{ return m_ListView; }
 			const CContainer&	GetContainer()			const	{ return m_PropertyContainer; }
 
@@ -70,7 +70,7 @@ namespace NFramework
 
 		private:
 			CListViewSP			m_ListView;
-			CSkin::CImage		m_CellImage;
+			CSkin::CSkinPart	m_CellImage;
 			CContainer			m_PropertyContainer;
 		};
 	}

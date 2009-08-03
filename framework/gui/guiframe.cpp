@@ -32,7 +32,7 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CFrameLook_Default);
-		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
+		Look->m_Image = CSkin::CSkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -42,9 +42,9 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Default::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, uint32 Data)
+void CFrameLook_Default::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
+	pSkin->DrawTiled(pCanvas, m_Image, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,7 +68,7 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CFrameLook_Fold);
-		Look->m_Image = CSkin::CImage(FrameRect, BorderSize);
+		Look->m_Image = CSkin::CSkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -78,9 +78,9 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Fold::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, uint32 Data)
+void CFrameLook_Fold::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
 {
-	m_Image.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
+	pSkin->DrawTiled(pCanvas, m_Image, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

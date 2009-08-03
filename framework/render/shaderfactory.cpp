@@ -419,8 +419,7 @@ void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &Parser
 			StringParse(Line.GetPtr(), "%*s %s", pName);
 
 			int hUniform = glGetUniformLocation(hProgram, pName);
-			if (hUniform != -1)
-				pShader->m_glUniforms[pShader->m_nUniforms++] = hUniform;
+			pShader->m_glUniforms[pShader->m_nUniforms++] = hUniform;
 		}
 	}
 }

@@ -21,9 +21,12 @@ namespace NFramework
 	class CImage
 	{
 	public:
-		typedef uint32 color_t;
+		typedef uint32 ColorT;
 
-		// 3x3 Kernel Filter
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CFilter
+		// Description: 3x3 kernel filter
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CFilter
 		{
 		public:
@@ -70,13 +73,13 @@ namespace NFramework
 		bool			Save(const char *pFilename);
 
 		void			ClearToBlack();
-		void			ClearToColor(color_t Color);
+		void			ClearToColor(ColorT Color);
 
 		void			SetRawData(uint8 *pData);
-		void			SetPixel(int x, int y, color_t Color);
-		color_t			GetPixel(int x, int y);
+		void			SetPixel(int x, int y, ColorT Color);
+		ColorT			GetPixel(int x, int y);
 
-		color_t			MakeColor(int r, int g, int b, int a = 255);
+		ColorT			MakeColor(int r, int g, int b, int a = 255);
 
 		void			ApplyFilter(const CFilter &Filter);
 		void			ApplyFilter(const CFilter &Filter, CImage &rOutput);

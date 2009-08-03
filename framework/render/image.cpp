@@ -34,7 +34,7 @@ static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStr
 		return ((NFramework::COutputStream*)pStream)->Write(output, size * numel);
 }
 
-static int8 FormatToBppTable[NFramework::CImage::MAX_FORMATS] = { 0, 1, 2, 2, 3, 4 };
+static int8 g_pFormatToBPP[NFramework::CImage::MAX_FORMATS] = { 0, 1, 2, 2, 3, 4 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CImage
@@ -70,7 +70,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 	m_Width = Width;
 	m_Height = Height;
 	m_Format = Format;
-	m_BytesPerPixel = FormatToBppTable[Format];
+	m_BytesPerPixel = g_pFormatToBPP[Format];
 
 	m_pData = new uint8 [m_Width * m_Height * m_BytesPerPixel];
 
@@ -165,7 +165,7 @@ void NFramework::CImage::ClearToBlack()
 // Function:	ClearToColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::ClearToColor(color_t Color)
+void NFramework::CImage::ClearToColor(ColorT Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -176,7 +176,7 @@ void NFramework::CImage::ClearToColor(color_t Color)
 // Function:	SetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::SetPixel(int x, int y, color_t Color)
+void NFramework::CImage::SetPixel(int x, int y, ColorT Color)
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -194,7 +194,7 @@ void NFramework::CImage::SetPixel(int x, int y, color_t Color)
 // Description: Construct a color with this image color format
 //				Input is always 8-bit (0 - 255)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CImage::color_t NFramework::CImage::MakeColor(int r, int g, int b, int a)
+NFramework::CImage::ColorT NFramework::CImage::MakeColor(int r, int g, int b, int a)
 {
 	if (m_Format == FMT_RGB8 || m_Format == FMT_RGBA8)
 		return (a<<24) | (b<<16) | (g<<8) | r;

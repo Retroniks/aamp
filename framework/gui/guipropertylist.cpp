@@ -49,21 +49,21 @@ namespace NFramework { namespace NPropertyList
 
 			if (!m_bReadOnly && IsSelected())
 			{
-				m_pCanvas->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
-				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas, ivec2(0, 0), SeparatorX);
-				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+//				m_pCanvas->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), SeparatorX);
+//				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas, ivec2(0, 0), SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), SeparatorX);
 
 			if (m_bChanged)
 			{
-				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
-				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas, ivec2(SeparatorX, 0), Width-SeparatorX);
-				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+//				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(SeparatorX, 0), Width-SeparatorX);
+//				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pOwner->GetCellImage().DrawTiledH(m_pCanvas, ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
 			m_pCanvas->DrawText(Font, ivec2(2, 1), m_Key);
 		}
@@ -155,13 +155,12 @@ namespace NFramework { namespace NPropertyList
 			int TextWidth = Font.GetTextWidth(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
-			m_pCanvas->SetTexture(m_pSkin->GetBlackTexture());
-			m_pCanvas->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
-			m_pCanvas->DrawRect(0, 0, m_Size.x-1, m_Size.y-1, 0, 0, 0, 0);
-			m_pCanvas->SetTexture(m_pSkin->GetTexture());
-			m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+			CCanvasAttrib Attrib;
+			Attrib.SetTexture(m_pSkin->GetBlackTexture());
+			Attrib.SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
 
-			m_pOwner->GetCellImage().DrawTiledH(m_pCanvas, ivec2(0, 0), m_Size.x);
+			m_pCanvas->DrawRect(Attrib, ivec2(0, 0), ivec2(m_Size.x-1, m_Size.y-1));
+			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), m_Size.x);
 			m_pCanvas->DrawText(Font, ivec2(TextPos, 1), m_Text);
 		}
 
@@ -327,7 +326,7 @@ void CPropertyList::Initialize()
 	Container.GetValue("Cell", CellRect);
 	Container.GetValue("CellBorderSize", CellBorderSize);
 
-	m_CellImage = CSkin::CImage(CellRect, CellBorderSize);
+	m_CellImage = CSkin::CSkinPart(CellRect, CellBorderSize);
 
 	// Create listview
 	m_ListView.Reset(new CListView);

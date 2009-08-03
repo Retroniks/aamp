@@ -55,10 +55,9 @@ void CImageBox::Draw()
 		int x = m_Position.x;
 		int y = m_Position.y;
 
-		m_pCanvas->SetAlphaBlend(true);
-		m_pCanvas->SetTexture(m_Image);
-		m_pCanvas->DrawRect(x, y, x+w, y+h, 0, 0, w, h);
-		m_pCanvas->SetTexture(m_pSkin->GetTexture());
-		m_pCanvas->SetAlphaBlend(false);
+		CCanvasAttrib Attrib;
+		Attrib.SetTexture(m_Image);
+
+		m_pCanvas->DrawRect(Attrib, m_Position, m_Position + m_Image->GetSize(), ivec2(0, 0), m_Image->GetSize());
 	}
 }

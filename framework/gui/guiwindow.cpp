@@ -43,9 +43,9 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("FormBorderSize", FormBorderSize);
 		Container.GetValue("CaptionOffset", Look->m_CaptionOffset);
 
-		Look->m_FormImage = CSkin::CImage(Form, FormBorderSize);
-		Look->m_TitleBarImage = CSkin::CImage(TitleBar, TitleBarBorder);
-		Look->m_TitleBarActiveImage = CSkin::CImage(TitleBarActive, TitleBarBorder);
+		Look->m_FormImage = CSkin::CSkinPart(Form, FormBorderSize);
+		Look->m_TitleBarImage = CSkin::CSkinPart(TitleBar, TitleBarBorder);
+		Look->m_TitleBarActiveImage = CSkin::CSkinPart(TitleBarActive, TitleBarBorder);
 	}
 
 	return Look.GetPtr();
@@ -68,9 +68,9 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 		int TitleBarWidth = Min(CaptionFont.GetTextWidth(Caption) + 48, Size.x);
 
 		if (Data)
-			m_TitleBarActiveImage.DrawTiledH(pCanvas, ivec2(0, 0), TitleBarWidth);
+			pSkin->DrawTiledH(pCanvas, m_TitleBarActiveImage, ivec2(0, 0), TitleBarWidth);
 		else
-			m_TitleBarImage.DrawTiledH(pCanvas, ivec2(0, 0), TitleBarWidth);
+			pSkin->DrawTiledH(pCanvas, m_TitleBarImage, ivec2(0, 0), TitleBarWidth);
 
 		// Draw text
 		ivec2 TextPosition = m_CaptionOffset;
@@ -80,7 +80,7 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 	// Draw form
 	{
 		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
-		m_FormImage.DrawTiled(pCanvas, FormOffset, Size - FormOffset);
+		pSkin->DrawTiled(pCanvas, m_FormImage, FormOffset, Size - FormOffset);
 	}
 }
 

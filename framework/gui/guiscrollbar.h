@@ -84,13 +84,13 @@ namespace NFramework
 		private:
 			EButton			m_PressedButton;
 
-			CSkin::CImage 	m_LeftButtonUpImage;
-			CSkin::CImage 	m_LeftButtonDownImage;
-			CSkin::CImage 	m_RightButtonUpImage;
-			CSkin::CImage 	m_RightButtonDownImage;
-			CSkin::CImage 	m_SliderUpImage;
-			CSkin::CImage 	m_SliderDownImage;
-			CSkin::CImage 	m_FillImage;
+			CSkin::CSkinPart 	m_LeftButtonUpImage;
+			CSkin::CSkinPart 	m_LeftButtonDownImage;
+			CSkin::CSkinPart 	m_RightButtonUpImage;
+			CSkin::CSkinPart 	m_RightButtonDownImage;
+			CSkin::CSkinPart 	m_SliderUpImage;
+			CSkin::CSkinPart 	m_SliderDownImage;
+			CSkin::CSkinPart 	m_FillImage;
 		};
 
 		//
@@ -129,13 +129,13 @@ namespace NFramework
 		private:
 			EButton			m_PressedButton;
 
-			CSkin::CImage 	m_UpButtonUpImage;
-			CSkin::CImage 	m_UpButtonDownImage;
-			CSkin::CImage 	m_DownButtonUpImage;
-			CSkin::CImage 	m_DownButtonDownImage;
-			CSkin::CImage 	m_SliderUpImage;
-			CSkin::CImage 	m_SliderDownImage;
-			CSkin::CImage 	m_FillImage;
+			CSkin::CSkinPart 	m_UpButtonUpImage;
+			CSkin::CSkinPart 	m_UpButtonDownImage;
+			CSkin::CSkinPart 	m_DownButtonUpImage;
+			CSkin::CSkinPart 	m_DownButtonDownImage;
+			CSkin::CSkinPart 	m_SliderUpImage;
+			CSkin::CSkinPart 	m_SliderDownImage;
+			CSkin::CSkinPart 	m_FillImage;
 		};
 	}
 }

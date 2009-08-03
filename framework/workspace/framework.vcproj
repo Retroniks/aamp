@@ -425,6 +425,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\render\canvas.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\render\canvas.h"
 				>
 			</File>
@@ -682,14 +686,6 @@
 			</File>
 			<File
 				RelativePath="..\gui\guilistview.h"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guimenubar.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\gui\guimenubar.h"
 				>
 			</File>
 			<File

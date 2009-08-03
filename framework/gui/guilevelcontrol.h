@@ -45,7 +45,7 @@ namespace NFramework
 			uint8			m_ButtonStatus;
 			CString			m_Text;
 
-			CSkin::CImage m_Image;
+			CSkin::CSkinPart m_Image;
 		};
 	} 
 }

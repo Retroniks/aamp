@@ -67,8 +67,8 @@ namespace NFramework
 			int							m_Indentation;
 
 			CString						m_Text;
-			CSkin::CImage				m_ExpandImage;
-			CSkin::CImage				m_ContractImage;
+			CSkin::CSkinPart				m_ExpandImage;
+			CSkin::CSkinPart				m_ContractImage;
 			TWeakPtr<CTreeView> 		m_Owner;
 			TArray<CTreeViewItemSP>		m_Items;
 		};

@@ -166,11 +166,11 @@ void CListViewItem_String::Draw()
 
 	if (IsSelected())
 	{
-		m_pCanvas->SetTexture(m_pSkin->GetBlackTexture());
-		m_pCanvas->SetAddColor(GetSelectionColor());
-		m_pCanvas->DrawRect(0, 0, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pCanvas->SetAddColor(ivec4(0));
-		m_pCanvas->SetTexture(m_pSkin->GetTexture());
+		CCanvasAttrib Attrib;
+		Attrib.SetTexture(m_pSkin->GetBlackTexture());
+		Attrib.SetAddColor(GetSelectionColor());
+		
+		m_pCanvas->DrawRect(Attrib, ivec2(0, 0), m_Size);
 	}
 
 	if (m_iIcon >= 0)
@@ -217,7 +217,7 @@ void CListView::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Image = CSkin::CImage(Coords, BorderSize);
+	m_Image = CSkin::CSkinPart(Coords, BorderSize);
 
 	// Create sub-elements
 	m_ItemLayer.Reset(new CElement);
@@ -256,7 +256,7 @@ void CListView::Draw()
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_Image.DrawTiled(m_pCanvas, ivec2(0, 0), m_Size);
+	m_pSkin->DrawTiled(m_pCanvas, m_Image, ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -800,6 +800,9 @@ void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 	const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
 	int glAttrib = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
 
+	if (glAttrib == -1)
+		return;
+
 	switch (Variant.GetType())
 	{
 		case CVariant::T_INT32:
@@ -1099,7 +1102,7 @@ int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 	switch (TexFilter)
 	{
 		case RD_FILTER_NEAREST:		return GL_NEAREST;
-		case RD_FILTER_BILINEAR:		return GL_LINEAR;
+		case RD_FILTER_BILINEAR:	return GL_LINEAR;
 		case RD_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 

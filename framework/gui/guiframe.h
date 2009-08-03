@@ -43,7 +43,7 @@ namespace NFramework
 			virtual void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
 
 		private:
-			CSkin::CImage m_Image;
+			CSkin::CSkinPart m_Image;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,7 +57,7 @@ namespace NFramework
 			virtual void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
 
 		private:
-			CSkin::CImage m_Image;
+			CSkin::CSkinPart m_Image;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -66,7 +66,7 @@ namespace NFramework
 			float			m_BlinkTimer;
 
 			CString			m_Text;
-			CSkin::CImage m_Image;
+			CSkin::CSkinPart m_Image;
 		};
 	}
 }

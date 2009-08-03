@@ -36,8 +36,8 @@ void CCheckBox::Initialize()
 	Container.GetValue("Checked", CheckedRect);
 	Container.GetValue("Unchecked", UncheckedRect);
 
-	m_CheckedImage = CSkin::CImage(CheckedRect);
-	m_UncheckedImage = CSkin::CImage(UncheckedRect);
+	m_CheckedImage = CSkin::CSkinPart(CheckedRect);
+	m_UncheckedImage = CSkin::CSkinPart(UncheckedRect);
 
 	m_Size = m_CheckedImage.GetSize();
 }
@@ -60,9 +60,9 @@ void CCheckBox::SetProperties(const CPropertyContainer &p)
 void CCheckBox::Draw()
 {
 	if (m_bChecked)
-		m_CheckedImage.Draw(m_pCanvas, ivec2(0, 0));
+		m_pSkin->Draw(m_pCanvas, m_CheckedImage, ivec2(0, 0));
 	else
-		m_UncheckedImage.Draw(m_pCanvas, ivec2(0, 0));
+		m_pSkin->Draw(m_pCanvas, m_UncheckedImage, ivec2(0, 0));
 
 	if (!m_Text.IsEmpty())
 	{

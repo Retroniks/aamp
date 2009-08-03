@@ -389,13 +389,12 @@ void CGuiSystem::Draw()
 		return;
 
 	m_pCanvas->Reset();
-	m_pCanvas->SetTexture(m_pSkin->GetTexture());
 
 	m_RootElement->DrawHierarchy();
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_MouseCursorImage.Draw(m_pCanvas, m_MousePosition);
+		m_pSkin->Draw(m_pCanvas, m_MouseCursorImage, m_MousePosition);
 
 	m_pCanvas->SetTranslation(ivec2(0, 0));
 }

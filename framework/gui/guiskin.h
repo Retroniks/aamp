@@ -40,24 +40,21 @@ namespace NFramework
 			MAX_COLORS,
 		};
 
-		// Skin
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CSkin
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CSkin
 		{
 		public:
-			class CImage
+			class CSkinPart
 			{
-			public:
-				CImage();
-				CImage(const ivec4 &Rect);
-				CImage(const ivec4 &Rect, const ivec2 &BorderSize);
+				friend class CSkin;
 
-				void					Draw(CCanvas *, int x, int y) const;
-				void					Draw(CCanvas *, const ivec2 &Position) const;
-				void					DrawTiled(CCanvas *, const ivec2 &Position, const ivec2 &Size) const;
-				void					DrawTiledH(CCanvas *, int x, int y, int Width) const;
-				void					DrawTiledV(CCanvas *, int x, int u, int Height) const;
-				void					DrawTiledH(CCanvas *, const ivec2 &Position, int Width) const;
-				void					DrawTiledV(CCanvas *, const ivec2 &Position, int Height) const;
+			public:
+				CSkinPart();
+				CSkinPart(const ivec4 &Rect, int iPaletteColor = 0);
+				CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor = 0);
 
 				int						GetWidth()		const	{ return u1-u0; }
 				int						GetHeight()		const	{ return v1-v0; }
@@ -65,10 +62,10 @@ namespace NFramework
 				const ivec2&			GetBorderSize()	const	{ return m_BorderSize; }
 
 			private:
-				bool					m_bValid;
 				ivec2					m_BorderSize;
-
+				int16					m_iPaletteColor;
 				int16					u0, v0, u1, v1;
+				bool					m_bValid;
 			};
 
 			CSkin();
@@ -78,6 +75,14 @@ namespace NFramework
 
 			void						Draw16x16Icon(CCanvas *, const ivec2 &Position, int Index) const;
 			void						Draw32x32Icon(CCanvas *, const ivec2 &Position, int Index) const;
+
+			void						Draw(CCanvas *, const CSkinPart &, int x, int y) const;
+			void						Draw(CCanvas *, const CSkinPart &, const ivec2 &Position) const;
+			void						DrawTiled(CCanvas *, const CSkinPart &, const ivec2 &Position, const ivec2 &Size) const;
+			void						DrawTiledH(CCanvas *, const CSkinPart &, int x, int y, int Width) const;
+			void						DrawTiledV(CCanvas *, const CSkinPart &, int x, int u, int Height) const;
+			void						DrawTiledH(CCanvas *, const CSkinPart &, const ivec2 &Position, int Width) const;
+			void						DrawTiledV(CCanvas *, const CSkinPart &, const ivec2 &Position, int Height) const;
 
 			const CFont&				GetFont(EFont Font)							const;
 			const CTextureSP&			GetBlackTexture()							const;
@@ -90,6 +95,8 @@ namespace NFramework
 			bool						m_bLoaded;
 
 			ivec4						m_ColorPalette[MAX_COLORS];
+
+			TPodArray<ivec4>			m_Palette;
 
 			CFont						m_Fonts[MAX_FONTS];
 			CTextureSP					m_Icons16;

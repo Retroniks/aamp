@@ -149,7 +149,7 @@ namespace NFramework
 			ivec2							m_TileSize;
 			ivec4							m_DisplayArea;
 
-			CSkin::CImage					m_Image;
+			CSkin::CSkinPart					m_Image;
 			TArray<CListViewItemSP>			m_Items;
 			TSharedPtr<CElement>			m_ItemLayer;
 			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;

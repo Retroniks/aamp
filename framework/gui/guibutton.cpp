@@ -34,8 +34,8 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Standard);
-		Look->m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
+		Look->m_ButtonUpImage = CSkin::CSkinPart(ButtonUpRect, BorderSize);
+		Look->m_ButtonDownImage = CSkin::CSkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -45,12 +45,12 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *, CElement *pElement, uint32 Data)
+void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
 {
 	if (Data)
-		m_ButtonDownImage.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_ButtonDownImage, ivec2(0, 0), pElement->GetSize());
 	else
-		m_ButtonUpImage.DrawTiled(pCanvas, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_ButtonUpImage, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -76,8 +76,8 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Standard);
-		Look->m_ButtonUpImage = CSkin::CImage(ButtonUpRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CImage(ButtonDownRect, BorderSize);
+		Look->m_ButtonUpImage = CSkin::CSkinPart(ButtonUpRect, BorderSize);
+		Look->m_ButtonDownImage = CSkin::CSkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -106,8 +106,8 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Standard);
-		Look->m_ButtonUpImage = CSkin::CImage(InactiveRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CImage(ActiveRect, BorderSize);
+		Look->m_ButtonUpImage = CSkin::CSkinPart(InactiveRect, BorderSize);
+		Look->m_ButtonDownImage = CSkin::CSkinPart(ActiveRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -117,12 +117,12 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Tab::Draw(CCanvas *pCanvas, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CButtonLook_Tab::Draw(CCanvas *pCanvas, CSkin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
-		m_ButtonDownImage.DrawTiledH(pCanvas, Position, Size.x);
+		pSkin->DrawTiledH(pCanvas, m_ButtonDownImage, Position, Size.x);
 	else
-		m_ButtonUpImage.DrawTiledH(pCanvas, Position, Size.x);
+		pSkin->DrawTiledH(pCanvas, m_ButtonUpImage, Position, Size.x);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

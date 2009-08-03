@@ -38,8 +38,8 @@ void CTreeViewItem::Initialize()
 	Container.GetValue("Expand", ExpandRect);
 	Container.GetValue("Contract", ContractRect);
 
-	m_ExpandImage = CSkin::CImage(ExpandRect);
-	m_ContractImage = CSkin::CImage(ContractRect);
+	m_ExpandImage = CSkin::CSkinPart(ExpandRect);
+	m_ContractImage = CSkin::CSkinPart(ContractRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,9 +56,9 @@ void CTreeViewItem::Draw()
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_bUnfolded)
-			m_ContractImage.Draw(m_pCanvas, Position);
+			m_pSkin->Draw(m_pCanvas, m_ContractImage, Position);
 		else
-			m_ExpandImage.Draw(m_pCanvas, Position);
+			m_pSkin->Draw(m_pCanvas, m_ExpandImage, Position);
 	}
 
 	// Draw icon
@@ -66,10 +66,11 @@ void CTreeViewItem::Draw()
 
 	if (IsSelected())
 	{
-		m_pCanvas->SetTexture(m_pSkin->GetBlackTexture());
-		m_pCanvas->SetAddColor(GetSelectionColor());
-		m_pCanvas->DrawRect(Position.x, Position.y, m_Size.x, m_Size.y, 0, 0, 0, 0);
-		m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+		CCanvasAttrib Attrib;
+		Attrib.SetTexture(m_pSkin->GetBlackTexture());
+		Attrib.SetAddColor(GetSelectionColor());
+
+		m_pCanvas->DrawRect(Attrib, Position, m_Size);
 	}
 
 	m_pSkin->Draw16x16Icon(m_pCanvas, Position, m_IconIndex);
@@ -78,7 +79,6 @@ void CTreeViewItem::Draw()
 	Position = GetTextOffset();
 
 	m_pCanvas->DrawText(Font, Position, m_Text);
-	m_pCanvas->SetTexture(m_pSkin->GetTexture());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

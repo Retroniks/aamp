@@ -59,7 +59,7 @@ namespace NFramework
 			int m_Spacing;
 			int m_iPushedButton;
 
-			CSkin::CImage m_Image;
+			CSkin::CSkinPart m_Image;
 			TArray<SButton> m_Buttons;
 		};
 	}
