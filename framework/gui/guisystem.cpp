@@ -8,7 +8,6 @@
 #include <framework/base/stepinfo.h>
 #include <framework/input/inputkit.h>
 #include <framework/render/canvas.h>
-#include "guidraganddrop.h"
 #include "guisystem.h"
 #include "guiskin.h"
 
@@ -394,7 +393,7 @@ void CGuiSystem::Draw()
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_pSkin->Draw(m_pCanvas, m_MouseCursorImage, m_MousePosition);
+		m_pSkin->Draw(m_pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
 
 	m_pCanvas->SetTranslation(ivec2(0, 0));
 }

@@ -9,7 +9,6 @@
 
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
-#include "guidraganddrop.h"
 #include "guielement.h"
 #include "guiskin.h"
 
@@ -55,16 +54,16 @@ namespace NFramework
 			void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 			void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)	{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
-			void						SetMouseCursorImage(const CSkin::CSkinPart &Image)				{ m_MouseCursorImage = Image; }
+			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
+			void						SetMouseCursor(const CSkinPart &Image)							{ m_SkinPart_MouseCursor = Image; }
 			void						SetFocusElement(const CElementSP &Element);
 
 			const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 			const CElementWP&			GetHotElement()											const	{ return m_HotElement; }
 			const CElementWP&			GetFocusElement()										const	{ return m_FocusElement; }
-			const CElementSP&			GetRoot()										const	{ return m_RootElement; }
+			const CElementSP&			GetRoot()												const	{ return m_RootElement; }
 			CSkin*						GetSkin()														{ return m_pSkin; }
-			CCanvas*				GetCanvas()												{ return m_pCanvas; }
+			CCanvas*					GetCanvas()														{ return m_pCanvas; }
 			bool						IsEnabled()												const	{ return m_bEnabled; }
 			bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
@@ -98,12 +97,12 @@ namespace NFramework
 			ivec2						m_DragAndDropDrawOffset;
 
 			// Rendering
-			CCanvas*				m_pCanvas;
+			CCanvas*					m_pCanvas;
 
 			// Mouse handling
 			ivec2						m_MouseDelta;
 			ivec2						m_MousePosition;
-			CSkin::CSkinPart				m_MouseCursorImage;
+			CSkinPart					m_SkinPart_MouseCursor;
 			NInputKit::CMouseController	m_MouseController;
 			NInputKit::CKeyboardController m_KeyboardController;
 		};

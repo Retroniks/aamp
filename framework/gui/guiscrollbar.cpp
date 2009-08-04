@@ -93,13 +93,13 @@ void CHorizontalScrollBar::Initialize()
 	Container.GetValue("SliderDown", SliderDown);
 	Container.GetValue("Fill", Fill);
 
-	m_LeftButtonUpImage = CSkin::CSkinPart(LeftButtonUp);
-	m_LeftButtonDownImage = CSkin::CSkinPart(LeftButtonDown);
-	m_RightButtonUpImage = CSkin::CSkinPart(RightButtonUp);
-	m_RightButtonDownImage = CSkin::CSkinPart(RightButtonDown);
-	m_SliderUpImage = CSkin::CSkinPart(SliderUp);
-	m_SliderDownImage = CSkin::CSkinPart(SliderDown);
-	m_FillImage = CSkin::CSkinPart(Fill);
+	m_SkinPart_LeftButtonUp = CSkinPart(LeftButtonUp);
+	m_SkinPart_LeftButtonDown = CSkinPart(LeftButtonDown);
+	m_SkinPart_RightButtonUp = CSkinPart(RightButtonUp);
+	m_SkinPart_RightButtonDown = CSkinPart(RightButtonDown);
+	m_SkinPart_SliderUp = CSkinPart(SliderUp);
+	m_SkinPart_SliderDown = CSkinPart(SliderDown);
+	m_SkinPart_Fill = CSkinPart(Fill);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,7 +110,7 @@ void CHorizontalScrollBar::SetProperties(const CPropertyContainer &p)
 {
 	CScrollBar::SetProperties(p);
 
-	m_Size.y = m_FillImage.GetHeight();
+	m_Size.y = m_SkinPart_Fill.GetHeight();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -122,10 +122,10 @@ int CHorizontalScrollBar::GetValueFromPoint(int p)
 	if (m_MaxValue == 0)
 		return 0;
 
-	const int LeftButtonWidth = m_LeftButtonUpImage.GetWidth();
-	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
+	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
+	const int RightButtonWidth = m_SkinPart_RightButtonUp.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
-	const int SliderWidth = m_SliderUpImage.GetWidth();
+	const int SliderWidth = m_SkinPart_SliderUp.GetWidth();
 
 	const int w = m_Size.x - 2*ButtonsWidth - SliderWidth;
 	const int half = w / (m_MaxValue * 2);
@@ -142,45 +142,45 @@ void CHorizontalScrollBar::Draw()
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
 
-	const int LeftButtonWidth = m_LeftButtonUpImage.GetWidth();
-	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
+	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
+	const int RightButtonWidth = m_SkinPart_RightButtonUp.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
-	m_pSkin->Draw(m_pCanvas, m_LeftButtonUpImage, ivec2(0, 0));
-	m_pSkin->Draw(m_pCanvas, m_RightButtonUpImage, ivec2(LeftButtonWidth, 0));
-	m_pSkin->Draw(m_pCanvas, m_LeftButtonUpImage, ivec2(m_Size.x - ButtonsWidth, 0));
-	m_pSkin->Draw(m_pCanvas, m_RightButtonUpImage, ivec2(m_Size.x - RightButtonWidth, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_LeftButtonUp, ivec2(0, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_RightButtonUp, ivec2(LeftButtonWidth, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_LeftButtonUp, ivec2(m_Size.x - ButtonsWidth, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_RightButtonUp, ivec2(m_Size.x - RightButtonWidth, 0));
 
-	m_pSkin->DrawTiledH(m_pCanvas, m_FillImage, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
+	m_pSkin->DrawTiledH(m_pCanvas, m_SkinPart_Fill, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
 
 	int x = ButtonsWidth;
 
 	if (m_MaxValue > 0)
 	{
-		int w = m_Size.x - 2 * ButtonsWidth - m_SliderUpImage.GetWidth();
+		int w = m_Size.x - 2 * ButtonsWidth - m_SkinPart_SliderUp.GetWidth();
 		x += w * m_Value / m_MaxValue;
 	}
 
-	m_pSkin->Draw(m_pCanvas, m_SliderUpImage, ivec2(x, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_SliderUp, ivec2(x, 0));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_LEFT:
-			m_pSkin->Draw(m_pCanvas, m_LeftButtonDownImage, ivec2(0, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_LeftButtonDown, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_RIGHT:
-			m_pSkin->Draw(m_pCanvas, m_RightButtonDownImage, ivec2(LeftButtonWidth, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_RightButtonDown, ivec2(LeftButtonWidth, 0));
 			break;
 		case BUTTON_SECOND_LEFT:
-			m_pSkin->Draw(m_pCanvas, m_LeftButtonDownImage, ivec2(m_Size.x - ButtonsWidth, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_LeftButtonDown, ivec2(m_Size.x - ButtonsWidth, 0));
 			break;
 		case BUTTON_SECOND_RIGHT:
-			m_pSkin->Draw(m_pCanvas, m_RightButtonDownImage, ivec2(m_Size.x - RightButtonWidth, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_RightButtonDown, ivec2(m_Size.x - RightButtonWidth, 0));
 			break;
 		case BUTTON_SLIDER:
-			m_pSkin->Draw(m_pCanvas, m_SliderDownImage, ivec2(x, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_SliderDown, ivec2(x, 0));
 			break;
 	}
 }
@@ -194,8 +194,8 @@ bool CHorizontalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse
 	if (Button != NInputKit::MB_LEFT)
 		return true;
 
-	const int LeftButtonWidth = m_LeftButtonUpImage.GetWidth();
-	const int RightButtonWidth = m_RightButtonUpImage.GetWidth();
+	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
+	const int RightButtonWidth = m_SkinPart_RightButtonUp.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();
@@ -328,15 +328,15 @@ void CVerticalScrollBar::Initialize()
 	Container.GetValue("SliderDown", SliderDown);
 	Container.GetValue("Fill", Fill);
 
-	m_UpButtonUpImage = CSkin::CSkinPart(UpButtonUp);
-	m_UpButtonDownImage = CSkin::CSkinPart(UpButtonDown);
-	m_DownButtonUpImage = CSkin::CSkinPart(DownButtonUp);
-	m_DownButtonDownImage = CSkin::CSkinPart(DownButtonDown);
-	m_SliderUpImage = CSkin::CSkinPart(SliderUp);
-	m_SliderDownImage = CSkin::CSkinPart(SliderDown);
-	m_FillImage = CSkin::CSkinPart(Fill);
+	m_SkinPart_UpButtonUp = CSkinPart(UpButtonUp);
+	m_SkinPart_UpButtonDown = CSkinPart(UpButtonDown);
+	m_SkinPart_DownButtonUp = CSkinPart(DownButtonUp);
+	m_SkinPart_DownButtonDown = CSkinPart(DownButtonDown);
+	m_SkinPart_SliderUp = CSkinPart(SliderUp);
+	m_SkinPart_SliderDown = CSkinPart(SliderDown);
+	m_SkinPart_Fill = CSkinPart(Fill);
 
-	m_Size.x = m_FillImage.GetWidth();
+	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -347,7 +347,7 @@ void CVerticalScrollBar::SetProperties(const CPropertyContainer &p)
 {
 	CScrollBar::SetProperties(p);
 
-	m_Size.x = m_FillImage.GetWidth();
+	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -359,10 +359,10 @@ int CVerticalScrollBar::GetValueFromPoint(int p)
 	if (m_MaxValue == 0)
 		return 0;
 
-	const int UpButtonHeight = m_UpButtonUpImage.GetHeight();
-	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
+	const int UpButtonHeight = m_SkinPart_UpButtonUp.GetHeight();
+	const int DownButtonHeight = m_SkinPart_DownButtonUp.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
-	const int SliderHeight = m_SliderUpImage.GetHeight();
+	const int SliderHeight = m_SkinPart_SliderUp.GetHeight();
 
 	const int h = m_Size.y - 2*ButtonsHeight - SliderHeight;
 	const int half = h / (m_MaxValue * 2);
@@ -379,45 +379,45 @@ void CVerticalScrollBar::Draw()
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
 
-	const int UpButtonHeight = m_UpButtonUpImage.GetHeight();
-	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
+	const int UpButtonHeight = m_SkinPart_UpButtonUp.GetHeight();
+	const int DownButtonHeight = m_SkinPart_DownButtonUp.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
-	m_pSkin->Draw(m_pCanvas, m_UpButtonUpImage, ivec2(0, 0));
-	m_pSkin->Draw(m_pCanvas, m_DownButtonUpImage, ivec2(0, UpButtonHeight));
-	m_pSkin->Draw(m_pCanvas, m_UpButtonUpImage, ivec2(0, m_Size.y - ButtonsHeight));
-	m_pSkin->Draw(m_pCanvas, m_DownButtonUpImage, ivec2(0, m_Size.y - DownButtonHeight));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_UpButtonUp, ivec2(0, 0));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_DownButtonUp, ivec2(0, UpButtonHeight));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_UpButtonUp, ivec2(0, m_Size.y - ButtonsHeight));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_DownButtonUp, ivec2(0, m_Size.y - DownButtonHeight));
 
-	m_pSkin->DrawTiledV(m_pCanvas, m_FillImage, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
+	m_pSkin->DrawTiledV(m_pCanvas, m_SkinPart_Fill, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
 
 	int y = ButtonsHeight;
 
 	if (m_MaxValue > 0)
 	{
-		int h = m_Size.y - 2 * ButtonsHeight - m_SliderUpImage.GetHeight();
+		int h = m_Size.y - 2 * ButtonsHeight - m_SkinPart_SliderUp.GetHeight();
 		y += h * m_Value / m_MaxValue;
 	}
 
-	m_pSkin->Draw(m_pCanvas, m_SliderUpImage, ivec2(0, y));
+	m_pSkin->Draw(m_pCanvas, m_SkinPart_SliderUp, ivec2(0, y));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_UP:
-			m_pSkin->Draw(m_pCanvas, m_UpButtonDownImage, ivec2(0, 0));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_UpButtonDown, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_DOWN:
-			m_pSkin->Draw(m_pCanvas, m_DownButtonDownImage,  ivec2(0, UpButtonHeight));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_DownButtonDown,  ivec2(0, UpButtonHeight));
 			break;
 		case BUTTON_SECOND_UP:
-			m_pSkin->Draw(m_pCanvas, m_UpButtonDownImage, ivec2(0, m_Size.y - ButtonsHeight));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_UpButtonDown, ivec2(0, m_Size.y - ButtonsHeight));
 			break;
 		case BUTTON_SECOND_DOWN:
-			m_pSkin->Draw(m_pCanvas, m_DownButtonDownImage, ivec2(0, m_Size.y - DownButtonHeight));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_DownButtonDown, ivec2(0, m_Size.y - DownButtonHeight));
 			break;
 		case BUTTON_SLIDER:
-			m_pSkin->Draw(m_pCanvas, m_SliderDownImage, ivec2(0, y));
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_SliderDown, ivec2(0, y));
 			break;
 	}
 }
@@ -431,8 +431,8 @@ bool CVerticalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, 
 	if (Button != 0)
 		return true;
 
-	const int UpButtonHeight = m_UpButtonUpImage.GetHeight();
-	const int DownButtonHeight = m_DownButtonUpImage.GetHeight();
+	const int UpButtonHeight = m_SkinPart_UpButtonUp.GetHeight();
+	const int DownButtonHeight = m_SkinPart_DownButtonUp.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
 	ivec2 AbsolutePosition = GetAbsolutePosition();

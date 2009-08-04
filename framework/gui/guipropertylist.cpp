@@ -50,20 +50,20 @@ namespace NFramework { namespace NPropertyList
 			if (!m_bReadOnly && IsSelected())
 			{
 //				m_pCanvas->SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
-				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
 //				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
 
 			if (m_bChanged)
 			{
 //				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
-				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 //				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 			}
 			else
-				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(SeparatorX, 0), Width-SeparatorX);
+				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
 			m_pCanvas->DrawText(Font, ivec2(2, 1), m_Key);
 		}
@@ -160,7 +160,7 @@ namespace NFramework { namespace NPropertyList
 			Attrib.SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
 
 			m_pCanvas->DrawRect(Attrib, ivec2(0, 0), ivec2(m_Size.x-1, m_Size.y-1));
-			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellImage(), ivec2(0, 0), m_Size.x);
+			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
 			m_pCanvas->DrawText(Font, ivec2(TextPos, 1), m_Text);
 		}
 
@@ -326,7 +326,7 @@ void CPropertyList::Initialize()
 	Container.GetValue("Cell", CellRect);
 	Container.GetValue("CellBorderSize", CellBorderSize);
 
-	m_CellImage = CSkin::CSkinPart(CellRect, CellBorderSize);
+	m_SkinPart_Cell = CSkinPart(CellRect, CellBorderSize);
 
 	// Create listview
 	m_ListView.Reset(new CListView);
@@ -343,9 +343,9 @@ void CPropertyList::SetProperties(const CPropertyContainer &p)
 
 	m_ListView->SetProperties(p.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
-	m_ListView->SetTileSize(ivec2(m_Size.x, m_CellImage.GetHeight()));
+	m_ListView->SetTileSize(ivec2(m_Size.x, m_SkinPart_Cell.GetHeight()));
 	m_ListView->SetHorizontalTiling(false);
-	m_ListView->GetScrollBar()->SetScrollChange(m_CellImage.GetHeight());
+	m_ListView->GetScrollBar()->SetScrollChange(m_SkinPart_Cell.GetHeight());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

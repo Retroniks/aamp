@@ -43,9 +43,9 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("FormBorderSize", FormBorderSize);
 		Container.GetValue("CaptionOffset", Look->m_CaptionOffset);
 
-		Look->m_FormImage = CSkin::CSkinPart(Form, FormBorderSize);
-		Look->m_TitleBarImage = CSkin::CSkinPart(TitleBar, TitleBarBorder);
-		Look->m_TitleBarActiveImage = CSkin::CSkinPart(TitleBarActive, TitleBarBorder);
+		Look->m_SkinPart_Form = CSkinPart(Form, FormBorderSize);
+		Look->m_SkinPart_TitleBar = CSkinPart(TitleBar, TitleBarBorder);
+		Look->m_SkinPart_TitleBarActive = CSkinPart(TitleBarActive, TitleBarBorder);
 	}
 
 	return Look.GetPtr();
@@ -68,9 +68,9 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 		int TitleBarWidth = Min(CaptionFont.GetTextWidth(Caption) + 48, Size.x);
 
 		if (Data)
-			pSkin->DrawTiledH(pCanvas, m_TitleBarActiveImage, ivec2(0, 0), TitleBarWidth);
+			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);
 		else
-			pSkin->DrawTiledH(pCanvas, m_TitleBarImage, ivec2(0, 0), TitleBarWidth);
+			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBar, ivec2(0, 0), TitleBarWidth);
 
 		// Draw text
 		ivec2 TextPosition = m_CaptionOffset;
@@ -79,8 +79,8 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 
 	// Draw form
 	{
-		ivec2 FormOffset(0, m_TitleBarImage.GetHeight());
-		pSkin->DrawTiled(pCanvas, m_FormImage, FormOffset, Size - FormOffset);
+		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
+		pSkin->DrawTiled(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
 	}
 }
 
@@ -108,7 +108,7 @@ void CWindow::Initialize()
 	m_pLook = CWindowLook_Standard::Create(m_pSkin);
 	CWindowLook_Standard *pLook = static_cast<CWindowLook_Standard*>(m_pLook);
 
-	SetMargin(pLook->m_FormImage.GetBorderSize() + ivec2(0, pLook->m_TitleBarImage.GetHeight()));
+	SetMargin(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
 	if (IsFlagSet(FLAG_CENTERED))
 	{

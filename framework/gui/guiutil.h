@@ -15,8 +15,15 @@ namespace NFramework
 
 	namespace NGui
 	{
-		// Functions
-		bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CGuiUtil
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CGuiUtil
+		{
+		public:
+			static bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
+		};
 
 		// Macros
 		#define F_GUI_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)		\

@@ -14,9 +14,10 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		//
-		// Scroll Bar
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CScrollBar
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CScrollBar : public CElement
 		{
 			F_RTC_DECLARE(CScrollBar, CElement);
@@ -48,9 +49,10 @@ namespace NFramework
 			EScrollUnit		m_ScrollUnit;
 		};
 
-		//
-		// Horizontal Scroll Bar
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CHorizontalScrollBar
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CHorizontalScrollBar : public CScrollBar
 		{
 			enum EButton
@@ -84,18 +86,19 @@ namespace NFramework
 		private:
 			EButton			m_PressedButton;
 
-			CSkin::CSkinPart 	m_LeftButtonUpImage;
-			CSkin::CSkinPart 	m_LeftButtonDownImage;
-			CSkin::CSkinPart 	m_RightButtonUpImage;
-			CSkin::CSkinPart 	m_RightButtonDownImage;
-			CSkin::CSkinPart 	m_SliderUpImage;
-			CSkin::CSkinPart 	m_SliderDownImage;
-			CSkin::CSkinPart 	m_FillImage;
+			CSkinPart 		m_SkinPart_LeftButtonUp;
+			CSkinPart 		m_SkinPart_LeftButtonDown;
+			CSkinPart 		m_SkinPart_RightButtonUp;
+			CSkinPart 		m_SkinPart_RightButtonDown;
+			CSkinPart 		m_SkinPart_SliderUp;
+			CSkinPart 		m_SkinPart_SliderDown;
+			CSkinPart 		m_SkinPart_Fill;
 		};
 
-		//
-		// Vertical Scroll Bar
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CVerticalScrollBar
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CVerticalScrollBar : public CScrollBar
 		{
 			enum EButton
@@ -129,13 +132,13 @@ namespace NFramework
 		private:
 			EButton			m_PressedButton;
 
-			CSkin::CSkinPart 	m_UpButtonUpImage;
-			CSkin::CSkinPart 	m_UpButtonDownImage;
-			CSkin::CSkinPart 	m_DownButtonUpImage;
-			CSkin::CSkinPart 	m_DownButtonDownImage;
-			CSkin::CSkinPart 	m_SliderUpImage;
-			CSkin::CSkinPart 	m_SliderDownImage;
-			CSkin::CSkinPart 	m_FillImage;
+			CSkinPart 		m_SkinPart_UpButtonUp;
+			CSkinPart 		m_SkinPart_UpButtonDown;
+			CSkinPart 		m_SkinPart_DownButtonUp;
+			CSkinPart 		m_SkinPart_DownButtonDown;
+			CSkinPart 		m_SkinPart_SliderUp;
+			CSkinPart 		m_SkinPart_SliderDown;
+			CSkinPart 		m_SkinPart_Fill;
 		};
 	}
 }

@@ -8,7 +8,6 @@
 #define FRAMEWORK_GUI_TREEVIEW
 
 #include <framework/base/propertycontainer.h>
-#include "guidraganddrop.h"
 #include "guilistview.h"
 #include "guisystem.h"
 #include "guievent.h"
@@ -46,6 +45,8 @@ namespace NFramework
 			void						Initialize();
 			void						Draw();
 
+			bool						TryDragAndDrop(CDragAndDropSP &);
+
 			bool						OnMouseClick(const NInputKit::CMouseController &, int Button);
 			bool						OnMouseDblClick(const NInputKit::CMouseController &, int Button);
 
@@ -67,8 +68,8 @@ namespace NFramework
 			int							m_Indentation;
 
 			CString						m_Text;
-			CSkin::CSkinPart				m_ExpandImage;
-			CSkin::CSkinPart				m_ContractImage;
+			CSkinPart					m_SkinPart_Expand;
+			CSkinPart					m_SkinPart_Contract;
 			TWeakPtr<CTreeView> 		m_Owner;
 			TArray<CTreeViewItemSP>		m_Items;
 		};

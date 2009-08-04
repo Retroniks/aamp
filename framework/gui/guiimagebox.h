@@ -14,21 +14,22 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		//
-		// Image Box
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CImageBox
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CImageBox : public CElement
 		{
 			F_RTC_DECLARE(CImageBox, CElement);
 
 		public:
 			void			Initialize();
-			void			SetImage(const CTextureSP &Image) { m_Image = Image; }
+			void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
 		private:
-			CTextureSP		m_Image;
+			CTextureSP		m_Texture;
 		};
 	} 
 }

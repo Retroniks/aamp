@@ -16,6 +16,10 @@ namespace NFramework
 {
 	namespace NGui
 	{
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CCheckBox
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CCheckBox : public CElement
 		{
 			F_RTC_DECLARE(CCheckBox, CElement);
@@ -39,8 +43,8 @@ namespace NFramework
 			bool			m_bChecked;
 			CString			m_Text;
 
-			CSkin::CSkinPart m_CheckedImage;
-			CSkin::CSkinPart m_UncheckedImage;
+			CSkinPart		m_SkinPart_Checked;
+			CSkinPart		m_SkinPart_Unchecked;
 		};
 	}
 }

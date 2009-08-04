@@ -30,7 +30,31 @@ namespace NFramework
 
 		typedef TWeakPtr<CElement> CElementWP;
 		typedef TSharedPtr<CElement> CElementSP;
+		typedef TWeakPtr<CDragAndDrop> CDragAndDropWP;
 		typedef TSharedPtr<CDragAndDrop> CDragAndDropSP;
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CDragAndDrop
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CDragAndDrop : public CRuntimeClass
+		{
+			F_RTC_DECLARE(CDragAndDrop, CRuntimeClass);
+
+		public:
+			virtual void Draw(CCanvas *, const CSkin *, const ivec2 &Position) pure;
+		};
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CDragAndDrop
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CDragAndDropEvent : public CGuiEvent
+		{
+		public:
+			CDragAndDropEvent(CElementSP Source, CDragAndDropSP DragAndDrop) : CGuiEvent(Source), m_DragAndDrop(DragAndDrop) { }
+			CDragAndDropSP m_DragAndDrop;
+		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CElementLook
@@ -143,6 +167,7 @@ namespace NFramework
 			TSharedPtr<T>			FindElement(const CString &Id);
 
 			TSignal1<CFocusEvent>	Signal_OnFocusChanged;
+			TSignal1<CDragAndDropEvent> Signal_OnDragAndDrop;
 
 		private:
 			CElementSP				GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));

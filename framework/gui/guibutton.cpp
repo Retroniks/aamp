@@ -34,8 +34,8 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Standard);
-		Look->m_ButtonUpImage = CSkin::CSkinPart(ButtonUpRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CSkinPart(ButtonDownRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = CSkinPart(ButtonUpRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CSkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -50,9 +50,9 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 	CButton *pButton = (CButton*)pElement;
 
 	if (Data)
-		pSkin->DrawTiled(pCanvas, m_ButtonDownImage, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
 	else
-		pSkin->DrawTiled(pCanvas, m_ButtonUpImage, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
 	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
@@ -90,8 +90,8 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Toggle);
-		Look->m_ButtonUpImage = CSkin::CSkinPart(ButtonUpRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CSkinPart(ButtonDownRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = CSkinPart(ButtonUpRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CSkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -106,9 +106,9 @@ void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 	CButton *pButton = (CButton*)pElement;
 
 	if (Data)
-		pSkin->DrawTiled(pCanvas, m_ButtonDownImage, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
 	else
-		pSkin->DrawTiled(pCanvas, m_ButtonUpImage, ivec2(0, 0), pElement->GetSize());
+		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
 	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
@@ -143,8 +143,8 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 		Container.GetValue("BorderSize", BorderSize);
 
 		Look.Reset(new CButtonLook_Standard);
-		Look->m_ButtonUpImage = CSkin::CSkinPart(InactiveRect, BorderSize);
-		Look->m_ButtonDownImage = CSkin::CSkinPart(ActiveRect, BorderSize);
+		Look->m_SkinPart_ButtonUp = CSkinPart(InactiveRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CSkinPart(ActiveRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -157,9 +157,9 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 void CButtonLook_Tab::Draw(CCanvas *pCanvas, CSkin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
-		pSkin->DrawTiledH(pCanvas, m_ButtonDownImage, Position, Size.x);
+		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
 	else
-		pSkin->DrawTiledH(pCanvas, m_ButtonUpImage, Position, Size.x);
+		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonUp, Position, Size.x);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

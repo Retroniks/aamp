@@ -15,6 +15,10 @@ namespace NFramework
 {
 	namespace NGui
 	{
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CTypeEvent
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTypeEvent : public CGuiEvent
 		{
 		public:
@@ -28,9 +32,10 @@ namespace NFramework
 			char m_Char;
 		};
 
-		//
-		// Text Box
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CTextBox
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTextBox : public CElement
 		{
 			F_RTC_DECLARE(CTextBox, CElement);
@@ -66,7 +71,7 @@ namespace NFramework
 			float			m_BlinkTimer;
 
 			CString			m_Text;
-			CSkin::CSkinPart m_Image;
+			CSkinPart		m_SkinPart;
 		};
 	}
 }

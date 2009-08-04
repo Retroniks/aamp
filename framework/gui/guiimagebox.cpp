@@ -38,8 +38,8 @@ void CImageBox::SetProperties(const CPropertyContainer &p)
 
 	CBufferedFileReader Stream(Filename);
 
-	m_Image = CResourceFactory::Create<CTexture>(Stream);
-	m_Size = m_Image->GetSize();
+	m_Texture = CResourceFactory::Create<CTexture>(Stream);
+	m_Size = m_Texture->GetSize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,16 +48,11 @@ void CImageBox::SetProperties(const CPropertyContainer &p)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CImageBox::Draw()
 {
-	if (m_Image.IsValidPtr())
+	if (m_Texture.IsValidPtr())
 	{
-		int w = m_Image->GetWidth();
-		int h = m_Image->GetHeight();
-		int x = m_Position.x;
-		int y = m_Position.y;
-
 		CCanvasAttrib Attrib;
-		Attrib.SetTexture(m_Image);
+		Attrib.SetTexture(m_Texture);
 
-		m_pCanvas->DrawRect(Attrib, m_Position, m_Position + m_Image->GetSize(), ivec2(0, 0), m_Image->GetSize());
+		m_pCanvas->DrawRect(Attrib, m_Position, m_Position + m_Texture->GetSize(), ivec2(0, 0), m_Texture->GetSize());
 	}
 }

@@ -52,7 +52,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NGui::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
+bool NGui::CGuiUtil::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 {
 	CPropertyFile pf;
 	CPropertyContainer pc;

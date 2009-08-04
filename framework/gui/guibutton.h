@@ -29,10 +29,10 @@ namespace NFramework
 		public:
 			static CElementLook* Create(const CSkin *);
 			void Draw(CCanvas *, CSkin *, CElement *, uint32 Data);
-			ivec2 GetSize() const { return m_ButtonUpImage.GetSize(); }
+			ivec2 GetSize() const { return m_SkinPart_ButtonUp.GetSize(); }
 
-			CSkin::CSkinPart m_ButtonUpImage;
-			CSkin::CSkinPart m_ButtonDownImage;
+			CSkinPart m_SkinPart_ButtonUp;
+			CSkinPart m_SkinPart_ButtonDown;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,7 +101,6 @@ namespace NFramework
 
 			void			SetText(const CString &Text)	{ m_Text = Text; }
 			void			SetDown(bool bDown)				{ m_bDown = bDown; }
-
 			EType			GetType()				const	{ return m_Type; }
 			const CString&	GetText()				const	{ return m_Text; }
 
@@ -120,8 +119,8 @@ namespace NFramework
 			EType			m_Type;
 			CString			m_Text;
 
-			CSkin::CSkinPart	m_ButtonUpImage;
-			CSkin::CSkinPart	m_ButtonDownImage;
+			CSkinPart 		m_SkinPart_ButtonUp;
+			CSkinPart 		m_SkinPart_ButtonDown;
 		};
 	}
 }

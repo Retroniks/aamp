@@ -8,7 +8,6 @@
 #define FRAMEWORK_GUI_LISTVIEW
 
 #include <framework/base/propertycontainer.h>
-#include "guidraganddrop.h"
 #include "guisystem.h"
 #include "guievent.h"
 
@@ -23,7 +22,6 @@ namespace NFramework
 
 		typedef TWeakPtr<CListView> CListViewWP;
 		typedef TSharedPtr<CListView> CListViewSP;
-
 		typedef TWeakPtr<CListViewItem> CListViewItemWP;
 		typedef TSharedPtr<CListViewItem> CListViewItemSP;
 
@@ -149,7 +147,7 @@ namespace NFramework
 			ivec2							m_TileSize;
 			ivec4							m_DisplayArea;
 
-			CSkin::CSkinPart					m_Image;
+			CSkinPart						m_SkinPart;
 			TArray<CListViewItemSP>			m_Items;
 			TSharedPtr<CElement>			m_ItemLayer;
 			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;

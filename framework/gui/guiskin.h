@@ -41,40 +41,44 @@ namespace NFramework
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CSkinPart
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		class CSkinPart
+		{
+			friend class CSkin;
+
+		public:
+			CSkinPart();
+			CSkinPart(const ivec4 &Rect, int iPaletteColor = 0);
+			CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor = 0);
+
+			int						GetWidth()		const	{ return u1-u0; }
+			int						GetHeight()		const	{ return v1-v0; }
+			ivec2					GetSize()		const	{ return ivec2(u1-u0, v1-v0); }
+			const ivec2&			GetBorderSize()	const	{ return m_BorderSize; }
+
+		private:
+			ivec2					m_BorderSize;
+			int16					m_iPaletteColor;
+			int16					u0, v0, u1, v1;
+			bool					m_bValid;
+		};
+
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CSkin
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CSkin
 		{
 		public:
-			class CSkinPart
-			{
-				friend class CSkin;
-
-			public:
-				CSkinPart();
-				CSkinPart(const ivec4 &Rect, int iPaletteColor = 0);
-				CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor = 0);
-
-				int						GetWidth()		const	{ return u1-u0; }
-				int						GetHeight()		const	{ return v1-v0; }
-				ivec2					GetSize()		const	{ return ivec2(u1-u0, v1-v0); }
-				const ivec2&			GetBorderSize()	const	{ return m_BorderSize; }
-
-			private:
-				ivec2					m_BorderSize;
-				int16					m_iPaletteColor;
-				int16					u0, v0, u1, v1;
-				bool					m_bValid;
-			};
-
 			CSkin();
 			~CSkin();
 
 			bool						Load(CInputStream &);
 
-			void						Draw16x16Icon(CCanvas *, const ivec2 &Position, int Index) const;
-			void						Draw32x32Icon(CCanvas *, const ivec2 &Position, int Index) const;
+			void						Draw16x16Icon(CCanvas *, const ivec2 &Position, int iIcon) const;
+			void						Draw32x32Icon(CCanvas *, const ivec2 &Position, int iIcon) const;
 
 			void						Draw(CCanvas *, const CSkinPart &, int x, int y) const;
 			void						Draw(CCanvas *, const CSkinPart &, const ivec2 &Position) const;

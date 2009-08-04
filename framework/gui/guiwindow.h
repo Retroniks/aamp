@@ -29,9 +29,9 @@ namespace NFramework
 
 			ivec2 m_CaptionOffset;
 
-			CSkin::CSkinPart m_FormImage;
-			CSkin::CSkinPart m_TitleBarImage;
-			CSkin::CSkinPart m_TitleBarActiveImage;
+			CSkinPart m_SkinPart_Form;
+			CSkinPart m_SkinPart_TitleBar;
+			CSkinPart m_SkinPart_TitleBarActive;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

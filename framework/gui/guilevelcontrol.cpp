@@ -26,13 +26,13 @@ CLevelControl::CLevelControl()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CLevelControl::Initialize()
 {
-	ivec4 ImageRect;
+	ivec4 Coords;
 	const CPropertyContainer &Container = m_pSkin->GetElementContainer("LevelControl");
-	Container.GetValue("Coords", ImageRect);
+	Container.GetValue("Coords", Coords);
 
-	m_Image = CSkin::CSkinPart(ImageRect);
-	m_Size.x = m_Image.GetWidth();
-	m_Size.y = m_Image.GetHeight();
+	m_SkinPart = CSkinPart(Coords);
+	m_Size.x = m_SkinPart.GetWidth();
+	m_Size.y = m_SkinPart.GetHeight();
 
 	m_CurValue = 128;
 	m_MaxValue = 255;
@@ -45,7 +45,7 @@ void CLevelControl::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CLevelControl::Draw()
 {
-	m_pSkin->Draw(m_pCanvas, m_Image, m_Position);
+	m_pSkin->Draw(m_pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;

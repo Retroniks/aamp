@@ -13,19 +13,21 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		// Text label
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CLabel
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CLabel : public CElement
 		{
 			F_RTC_DECLARE(CLabel, CElement);
 
 		public:
-			void			SetProperties(const CPropertyContainer &);
-			void			Draw();
-
-			void			SetText(const CString &Text) { m_Text = Text; }
+			void SetText(const CString &Text) { m_Text = Text; }
+			void SetProperties(const CPropertyContainer &);
+			void Draw();
 
 		private:
-			CString			m_Text;
+			CString m_Text;
 		};
 	}
 }

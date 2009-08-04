@@ -217,7 +217,7 @@ void CListView::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_Image = CSkin::CSkinPart(Coords, BorderSize);
+	m_SkinPart = CSkinPart(Coords, BorderSize);
 
 	// Create sub-elements
 	m_ItemLayer.Reset(new CElement);
@@ -256,7 +256,7 @@ void CListView::Draw()
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_pSkin->DrawTiled(m_pCanvas, m_Image, ivec2(0, 0), m_Size);
+	m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -14,9 +14,10 @@ namespace NFramework
 {
 	namespace NGui
 	{
-		//
-		// Level Control
-		//
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		// Class:		CLevelControl
+		// Description: N/A
+		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CLevelControl : public CElement
 		{
 			F_RTC_DECLARE(CLevelControl, CElement);
@@ -45,7 +46,7 @@ namespace NFramework
 			uint8			m_ButtonStatus;
 			CString			m_Text;
 
-			CSkin::CSkinPart m_Image;
+			CSkinPart		m_SkinPart;
 		};
 	} 
 }

@@ -633,10 +633,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\gui\guidraganddrop.h"
-				>
-			</File>
-			<File
 				RelativePath="..\gui\guielement.cpp"
 				>
 			</File>

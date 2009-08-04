@@ -18,7 +18,7 @@ using namespace NGui;
 // Function:	CSkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkin::CSkinPart::CSkinPart() : m_iPaletteColor(0), m_bValid(false)
+CSkinPart::CSkinPart() : m_iPaletteColor(0), m_bValid(false)
 {
 }
 
@@ -26,7 +26,7 @@ CSkin::CSkinPart::CSkinPart() : m_iPaletteColor(0), m_bValid(false)
 // Function:	CSkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkin::CSkinPart::CSkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+CSkinPart::CSkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -38,7 +38,7 @@ CSkin::CSkinPart::CSkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteCo
 // Function:	CSkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkin::CSkinPart::CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+CSkinPart::CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -198,11 +198,11 @@ const CTextureSP& CSkin::GetBlackTexture() const
 // Function:	Draw16x16Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int Index) const
+void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons16->GetWidth() / 16;
-	int u = 16 * (Index % w);
-	int v = 16 * (Index / w);
+	int u = 16 * (iIcon % w);
+	int v = 16 * (iIcon / w);
 
 	CCanvasAttrib Attrib;
 	Attrib.SetTexture(m_Icons16);
@@ -215,11 +215,11 @@ void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int Index) co
 // Function:	Draw32x32Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int Index) const
+void CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons32->GetWidth() / 32;
-	int u = 32 * (Index % w);
-	int v = 32 * (Index / w);
+	int u = 32 * (iIcon % w);
+	int v = 32 * (iIcon / w);
 
 	CCanvasAttrib Attrib;
 	Attrib.SetTexture(m_Icons32);

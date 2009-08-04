@@ -14,6 +14,31 @@ using namespace NGui;
 F_RTC_REGISTER(CTreeView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CTreeViewItem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CDragAndDrop_TreeViewItem : public CDragAndDrop
+{
+	F_RTC_DECLARE(CDragAndDrop_TreeViewItem, CDragAndDrop);
+
+public:
+	CDragAndDrop_TreeViewItem(const CTreeViewItemWP &TreeViewItem)
+	{
+		m_Item = TreeViewItem;
+	}
+
+	void Draw(CCanvas *pCanvas, const CSkin *pSkin, const ivec2 &Position)
+	{
+		pCanvas->SetTranslation(Position);
+		m_Item.Lock()->Draw();
+	}
+
+	CTreeViewItemWP m_Item;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -38,8 +63,8 @@ void CTreeViewItem::Initialize()
 	Container.GetValue("Expand", ExpandRect);
 	Container.GetValue("Contract", ContractRect);
 
-	m_ExpandImage = CSkin::CSkinPart(ExpandRect);
-	m_ContractImage = CSkin::CSkinPart(ContractRect);
+	m_SkinPart_Expand = CSkinPart(ExpandRect);
+	m_SkinPart_Contract = CSkinPart(ContractRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,9 +81,9 @@ void CTreeViewItem::Draw()
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_bUnfolded)
-			m_pSkin->Draw(m_pCanvas, m_ContractImage, Position);
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_Contract, Position);
 		else
-			m_pSkin->Draw(m_pCanvas, m_ExpandImage, Position);
+			m_pSkin->Draw(m_pCanvas, m_SkinPart_Expand, Position);
 	}
 
 	// Draw icon
@@ -82,6 +107,16 @@ void CTreeViewItem::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		TryDragAndDrop
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CTreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
+{
+	rDragAndDrop.Reset(new CDragAndDrop_TreeViewItem(m_This));
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,7 +129,7 @@ bool CTreeViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 	ivec2 p = GetRelativePosition(MousePosition);
 
-	if (p.x >= x && p.x < x + m_ExpandImage.GetWidth())
+	if (p.x >= x && p.x < x + m_SkinPart_Expand.GetWidth())
 	{
 		m_bUnfolded = !m_bUnfolded;
 		RebuildItemList();
@@ -135,7 +170,7 @@ void CTreeViewItem::RebuildItemList()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CTreeViewItem::GetIconOffset() const
 {
-	return ivec2(m_Indentation + m_ExpandImage.GetWidth() + 2, 0);
+	return ivec2(m_Indentation + m_SkinPart_Expand.GetWidth() + 2, 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
