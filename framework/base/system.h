@@ -23,30 +23,47 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// System initialization
-	void	Sys_Initialize();
-	void	Sys_Finalize();
+
+	// Initialize the platform
+	void Sys_Initialize();
+	// Finalize the platform
+	void Sys_Finalize();
 
 	// ----------------------------------------------------------------
 	// Operating System
-	fp32	OS_GetTime32();
-	fp64	OS_GetTime64();
-	void	OS_Sleep(fp32 Seconds);
-	void	OS_TraceMessage(const char *pFmt, ...);
 
-	bool	OS_FileCopy(const CString &SourceFile, const CString &DestFile);
-	bool	OS_FileExist(const CString &Filename);
-	bool	OS_CreateDirectory(const CString &Directory);
-	void	OS_SetCurrentDirectory(const CString &Path);
-	bool	OS_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
+	// Returns the elapsed time since program start in 32-bit precision
+	fp32 OS_GetTime32();
+	// Returns the elapsed time since program start in 64-bit precision
+	fp64 OS_GetTime64();
+	// Sleep for the specified amount of seconds
+	void OS_Sleep(fp32 Seconds);
+	// Print a message to standard output and trace loggers
+	void OS_TraceMessage(const char *pFmt, ...);
+	// Copy a file
+	bool OS_FileCopy(const CString &SourceFile, const CString &DestFile);
+	// Checks if a file exists
+	bool OS_FileExist(const CString &Filename);
+	// Creates a new directory
+	bool OS_CreateDirectory(const CString &Directory);
+	// Set current working directory
+	void OS_SetCurrentDirectory(const CString &Path);
+	// Traverse all files in a directory and subdirectories
+	bool OS_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
 
 	// ----------------------------------------------------------------
 	// Threads
 	typedef void (*ThreadFunc)(void *);
 
+	// Create a new thread
 	ThreadT	Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
-	void	Thread_Destroy(ThreadT hThread);
-	void	Thread_Wait(ThreadT hThread);
-	bool	Thread_IsActive(ThreadT hThread);
+	// Destroy the specified thread
+	void Thread_Destroy(ThreadT hThread);
+	// Wait for the specified thread to finish
+	void Thread_Wait(ThreadT hThread);
+	// Returns true if the specified thread is running
+	bool Thread_IsActive(ThreadT hThread);
+	// Returns the id of the active thread
 	ThreadT	Thread_GetId();
 
 	// ----------------------------------------------------------------
