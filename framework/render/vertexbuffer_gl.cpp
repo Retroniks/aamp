@@ -9,6 +9,8 @@
 
 using namespace NFramework;
 
+//#define D_MEMORYDEBUG_GPU
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		CIndexBuffer
 // Description: N/A
@@ -42,7 +44,7 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePri
 	m_nIndices = nIndices;
 	m_Primitive = CRenderDevice::TranslatePrimitive(Primitive);
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 		nBytes += 2;
 #endif
@@ -51,7 +53,7 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePri
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 	{
 		uint16 *pGuard = Map(RD_MAP_WRITE) + m_nIndices;
@@ -105,7 +107,7 @@ void NFramework::CIndexBuffer::Unmap()
 {
 	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	uint16 *pGuard = Map(RD_MAP_READ) + m_nIndices;
 	if (*pGuard != 0xBABE)
 	{
@@ -150,7 +152,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 	m_Usage = Usage;
 	m_nBytes = nBytes;
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 		nBytes += 2;
 #endif
@@ -159,7 +161,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
 	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 	{
 		uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_WRITE) + m_nBytes);
@@ -213,7 +215,7 @@ void CVertexBuffer::Unmap()
 {
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 
-#ifdef D_MEMORYDEBUG
+#ifdef D_MEMORYDEBUG_GPU
 	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_nBytes);
 	if (*pGuard != 0xBABE)
 	{
