@@ -10,6 +10,7 @@
 #include <framework/base/propertycontainer.h>
 #include <framework/math/vec2.h>
 #include <framework/render/font.h>
+#include <framework/render/color.h>
 #include <framework/render/texture.h>
 
 namespace NFramework
@@ -92,15 +93,15 @@ namespace NFramework
 			const CTextureSP&			GetBlackTexture()							const;
 			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 			const CPropertyContainer&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
-			const ivec4&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
+			const CColor&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
 			bool						IsLoaded()									const	{ return m_bLoaded; }
 
 		protected:
 			bool						m_bLoaded;
 
-			ivec4						m_ColorPalette[MAX_COLORS];
+			CColor						m_ColorPalette[MAX_COLORS];
 
-			TPodArray<ivec4>			m_Palette;
+			TPodArray<CColor>			m_Palette;
 
 			CFont						m_Fonts[MAX_FONTS];
 			CTextureSP					m_Icons16;

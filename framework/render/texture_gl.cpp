@@ -96,7 +96,7 @@ void CTexture::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::SetFilter(ETexFilter Filter)
 {
-	glActiveTextureARB(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(m_glTarget, m_glTexture);
 
 	switch (Filter)
@@ -126,7 +126,7 @@ void CTexture::SetFilter(ETexFilter Filter)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTexture::SetClamp(ETexClamp Clamp)
 {
-	glActiveTextureARB(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(m_glTarget, m_glTexture);
 
 	switch (Clamp)

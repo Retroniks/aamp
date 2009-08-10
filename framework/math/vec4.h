@@ -23,12 +23,11 @@ namespace NFramework
 	public:
 							TVector4()																	{ x = y = z = w = 0;  }
 		explicit			TVector4(T* p)																{ x = *p++; y = *p++; z = *p++; w = *p; }
-							TVector4(const TVector3<T> &v, T a = 1)										{ x = v.x; y = v.y; z = v.z; w = a; }
+		explicit			TVector4(const TVector3<T> &v, T a = 1)										{ x = v.x; y = v.y; z = v.z; w = a; }
 							TVector4(const TVector4 &v)				 									{ x = v.x; y = v.y; z = v.z; w = v.w; }
 							TVector4(T a)																{ x = a; y = a; z = a; w = a; }
 							TVector4(T a, T b, T c)														{ x = a; y = b; z = c; w = 1; }
 							TVector4(T a, T b, T c, T d)												{ x = a; y = b; z = c; w = d; }
-		template <class T2> TVector4(const TVector3<T2> &a)												{ x = (T)a.x; y = (T)a.y; z = (T)a.z; w = (T)a.w; }
 
 		bool				operator == (const TVector4 &a)										const	{ return (x == a.x && y == a.y && z == a.z && w == a.w); }
 		bool				operator != (const TVector4 &a)										const	{ return (x != a.x || y != a.y || z != a.z || w != a.w); }

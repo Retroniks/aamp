@@ -9,6 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/string.h>
+#include <framework/render/color.h>
 #include <framework/render/texture.h>
 
 namespace NFramework
@@ -26,15 +27,15 @@ namespace NFramework
 		~CCanvasAttrib();
 
 		void SetTexture(const CTextureSP &Texture)			{ m_Texture = Texture; }
-		void SetAddColor(const ivec4 &AddColor)				{ m_AddColor = AddColor; }
-		void SetMulColor(const ivec4 &MulColor)				{ m_MulColor = MulColor; }
+		void SetAddColor(const CColor &AddColor)			{ m_AddColor = AddColor; }
+		void SetMulColor(const CColor &MulColor)			{ m_MulColor = MulColor; }
 		void SetBlendMode(ERenderDeviceBlendMode BlendMode) { m_BlendMode = BlendMode; }
 
 		bool operator == (const CCanvasAttrib &);
 
 	public:
-		ivec4 m_AddColor;
-		ivec4 m_MulColor;
+		vec4 m_AddColor;
+		vec4 m_MulColor;
 
 		CTextureSP m_Texture;
 
@@ -56,16 +57,16 @@ namespace NFramework
 		virtual void PushClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 		virtual void PopClipBounds() pure;
 
-		virtual void DrawText(const CFont &, const ivec2 &Position, const ivec3 &Color, const char *pText) pure;
-		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const ivec4 &Color) pure;
+		virtual void DrawText(const CFont &, const ivec2 &Position, const CColor &Color, const char *pText) pure;
+		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color) pure;
 
 		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max) pure;
 		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max, const ivec2 &UVMin, const ivec2 &UVMax) pure;
 
 		// Helper functions
-		void DrawText(const CFont &Font, const ivec2 &Position, const char *pText) { DrawText(Font, Position, ivec3(0), pText); }
-		void DrawText(const CFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, ivec3(0), Text.GetPtr()); }
-		void DrawText(const CFont &Font, const ivec2 &Position, const ivec3 &Color, const CString &Text) { DrawText(Font, Position, Color, Text.GetPtr()); }
+		void DrawText(const CFont &Font, const ivec2 &Position, const char *pText) { DrawText(Font, Position, CColor(0, 0, 0, 255), pText); }
+		void DrawText(const CFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, CColor(0, 0, 0, 255), Text.GetPtr()); }
+		void DrawText(const CFont &Font, const ivec2 &Position, const CColor &Color, const CString &Text) { DrawText(Font, Position, Color, Text.GetPtr()); }
 	};
 }
 

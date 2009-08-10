@@ -93,18 +93,19 @@ bool CSkin::Load(CInputStream &Stream)
 
 		m_Palette.Reserve(Palette.GetNumVariants());
 
-		Palette.GetValue("Color0", m_ColorPalette[0]);
-		Palette.GetValue("Color1", m_ColorPalette[1]);
-
 		for (int i = 0; It.IsValid(); ++It, ++i)
 		{
 			char pKey[16];
 			StringFormat(pKey, 16, "Color%i", i);
-			vec3 Color;
+			ivec3 Color;
 
 			if (Palette.GetValue(pKey, Color))
-				m_Palette.PushBack(ivec4(Color, 255));
+				m_Palette.PushBack(CColor(Color));
 		}
+
+		// !!! TEMP !!!
+		m_ColorPalette[0] = m_Palette[0];
+		m_ColorPalette[1] = m_Palette[1];
 	}
 
 	// Create icons
@@ -163,7 +164,7 @@ bool CSkin::Load(CInputStream &Stream)
 
 	// Create black texture
 	{
-		int Pixel = 0xFF000000;
+		int Pixel = 0x00000000;
 		int pData[4] = { Pixel, Pixel, Pixel, Pixel };
 
 		m_BlackTexture.Reset(new CTexture);

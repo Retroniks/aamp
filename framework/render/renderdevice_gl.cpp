@@ -296,7 +296,12 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	else
 		m_Vendor = RD_VENDOR_OTHER;
 
-	F_TRACE("Initializing render device: %s by %s\n", pDevice, pVendor);
+	int OpenGLMinor;
+	int OpenGLMajor;
+	int OpenGLRev;
+	glfwGetGLVersion(&OpenGLMajor, &OpenGLMinor, &OpenGLRev);
+
+	F_TRACE("Initializing Render Device: %s by %s running OpenGL %i.%i\n", pDevice, pVendor, OpenGLMajor, OpenGLMinor);
 
 	// Initialize OpenGL
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);

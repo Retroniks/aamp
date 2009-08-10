@@ -120,6 +120,20 @@ void NFramework::CIndexBuffer::Unmap()
 	RD_CHECKERRORS();
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CIndexBuffer::Update(int Offset, int nIndices, const void *pData)
+{
+	F_ASSERT(Offset+nIndices <= m_nIndices);
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, Offset*2, nIndices*2, pData);
+
+	RD_CHECKERRORS();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -224,6 +238,20 @@ void CVertexBuffer::Unmap()
 	}
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 #endif
+
+	RD_CHECKERRORS();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
+{
+	F_ASSERT(Offset+nBytes<= m_nBytes);
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
+	glBufferSubData(GL_ARRAY_BUFFER, Offset, nBytes, pData);
 
 	RD_CHECKERRORS();
 }

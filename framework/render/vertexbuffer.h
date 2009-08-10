@@ -27,6 +27,8 @@ namespace NFramework
 
 		// Creates the vertex buffer
 		void Create(ERenderDeviceUsage, ERenderDevicePrim, int nIndices, const uint16 *pData);
+		// Updates the content of the buffer
+		void Update(int Offset, int nIndices, const void *pData);
 		// Destroys the vertex buffer
 		void Destroy();
 		// Map the buffer to main memory
@@ -59,6 +61,8 @@ namespace NFramework
 
 		// Creates the vertex buffer
 		void Create(ERenderDeviceUsage, int nBytes, const void *pData);
+		// Updates the content of the buffer
+		void Update(int Offset, int nBytes, const void *pData);
 		// Destroys the vertex buffer
 		void Destroy();
 		// Map the buffer to main memory

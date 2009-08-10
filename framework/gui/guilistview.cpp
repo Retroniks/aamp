@@ -144,7 +144,7 @@ bool CListViewItem::IsSelected() const
 // Name:		GetSelectionColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec4 CListViewItem::GetSelectionColor() const
+const CColor& CListViewItem::GetSelectionColor() const
 {
 	F_ASSERT(IsSelected());
 

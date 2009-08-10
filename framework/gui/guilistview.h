@@ -48,7 +48,7 @@ namespace NFramework
 			void				OnLostFocus();
 
 			bool				IsSelected() const;
-			ivec4				GetSelectionColor() const;
+			const CColor&		GetSelectionColor() const;
 
 		protected:
 			CListViewSP			GetListView() const;
