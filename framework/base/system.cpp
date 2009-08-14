@@ -86,7 +86,7 @@ fp64 NFramework::OS_GetTime64()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		OS_FileExist
+// Function:	OS_FileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::OS_FileExist(const CString &Filename)

@@ -38,7 +38,7 @@ void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		DetachAll
+// Function:	DetachAll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CTraceLog::DetachAll()

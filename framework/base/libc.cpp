@@ -138,7 +138,7 @@ fp32 NFramework::Log10(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Ceil
+// Function:	Ceil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Ceil(fp32 v)
@@ -147,7 +147,7 @@ fp32 NFramework::Ceil(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Floor
+// Function:	Floor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Floor(fp32 v)
@@ -156,7 +156,7 @@ fp32 NFramework::Floor(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Round
+// Function:	Round
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 fp32 NFramework::Round(fp32 v)
@@ -165,7 +165,7 @@ fp32 NFramework::Round(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		RoundToGreaterPow2
+// Function:	RoundToGreaterPow2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 uint32 NFramework::RoundToGreaterPow2(uint32 n)
@@ -299,7 +299,7 @@ char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFo
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		StringParse
+// Function:	StringParse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
@@ -308,7 +308,7 @@ int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		MemZero
+// Function:	MemZero
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::MemZero(void *pDest, int Size)
@@ -335,7 +335,7 @@ void NFramework::MemCopy(void *pDest, const void *pSrc, int Size)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		MemEqual
+// Function:	MemEqual
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::MemEqual(void *pPtr0, const void *pPtr1, int Size)
@@ -353,7 +353,7 @@ bool NFramework::IsNumeric(char Char)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ToUpper
+// Function:	ToUpper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char NFramework::ToUpper(char Char)
@@ -362,7 +362,7 @@ char NFramework::ToUpper(char Char)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ToLower
+// Function:	ToLower
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char NFramework::ToLower(char Char)

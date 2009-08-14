@@ -45,7 +45,7 @@ mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		mat4
+// Function:	mat4
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 mat4::mat4(const vec4 &X, const vec4 &Y, const vec4 &Z, const vec4 &W)
@@ -351,7 +351,7 @@ void mat4::RotateZ(fp32 Angle)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Rotate
+// Function:	Rotate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
@@ -368,7 +368,7 @@ void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Invert
+// Function:	Invert
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool mat4::Invert()
@@ -452,7 +452,7 @@ bool mat4::Invert()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetInverse
+// Function:	GetInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 mat4 mat4::GetInverse() const

@@ -412,7 +412,7 @@ void NFramework::CRenderTarget::Reset()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetColorTexture
+// Function:	GetColorTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTexture* NFramework::CRenderTarget::GetColorTexture(int iIndex)
@@ -429,7 +429,7 @@ CTexture* NFramework::CRenderTarget::GetColorTexture(int iIndex)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetDepthTexture
+// Function:	GetDepthTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CTexture* NFramework::CRenderTarget::GetDepthTexture()

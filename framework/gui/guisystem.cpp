@@ -409,7 +409,7 @@ bool CElement::IsPointInside(const ivec2 &p) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		OnResize
+// Function:	OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGuiSystem::OnResize(CRenderDevice *pRenderDevice)

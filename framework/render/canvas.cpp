@@ -9,7 +9,7 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CCanvasAttrib
+// Function:	CCanvasAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CCanvasAttrib::CCanvasAttrib()
@@ -20,7 +20,7 @@ NFramework::CCanvasAttrib::CCanvasAttrib()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		~CCanvasAttrib
+// Function:	~CCanvasAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CCanvasAttrib::~CCanvasAttrib()
@@ -28,7 +28,7 @@ NFramework::CCanvasAttrib::~CCanvasAttrib()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		operator==
+// Function:	operator==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CCanvasAttrib::operator==(const CCanvasAttrib &Other)

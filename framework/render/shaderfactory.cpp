@@ -390,7 +390,7 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetupShader
+// Function:	SetupShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &ParserOutput)
@@ -427,7 +427,7 @@ void CShaderFactory::SetupShader(SShaderDesc *pDesc, const SParserOutput &Parser
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		AddSearchDirectory
+// Function:	AddSearchDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CShaderFactory::AddSearchDirectory(const CString &Path)

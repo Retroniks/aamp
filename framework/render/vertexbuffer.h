@@ -22,13 +22,16 @@ namespace NFramework
 		friend class CRenderDevice;
 
 	public:
+		// Constructs an empty buffer
 		CIndexBuffer();
+		// Constructs a shared buffer
+		CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim, int BaseOffset, int nIndices);
 		~CIndexBuffer();
 
 		// Creates the vertex buffer
 		void Create(ERenderDeviceUsage, ERenderDevicePrim, int nIndices, const uint16 *pData);
 		// Updates the content of the buffer
-		void Update(int Offset, int nIndices, const void *pData);
+		void Update(int iFirst, int nIndices, const uint16 *pData);
 		// Destroys the vertex buffer
 		void Destroy();
 		// Map the buffer to main memory
@@ -36,13 +39,15 @@ namespace NFramework
 		// Unmap the buffer and invalidate the pointer returned by Map
 		void Unmap();
 		// Returns the number of indices allocated
-		int GetSize() const { return m_nIndices; }
+		int GetSize() const { return m_Size; }
 
 	private:
 		uint m_glIB;
-		uint m_nIndices;
-		uint m_Primitive;
-		ERenderDeviceUsage m_Usage : 8;
+		uint m_Size;
+		uint m_glPrimitive;
+		uint m_BaseOffset;
+		uint m_bShared : 1;
+		ERenderDeviceUsage m_Usage : 3;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -56,7 +61,10 @@ namespace NFramework
 		friend class CRenderDevice;
 
 	public:
+		// Constructs an empty buffer
 		CVertexBuffer();
+		// Constructs a shared buffer
+		CVertexBuffer(CVertexBuffer &rVB, int BaseOffset, int nBytes);
 		~CVertexBuffer();
 
 		// Creates the vertex buffer
@@ -70,54 +78,62 @@ namespace NFramework
 		// Unmap the buffer and invalidate the pointer returned by Map
 		void Unmap();
 		// Returns the number of bytes allocated
-		int GetSize() const { return m_nBytes; }
+		int GetSize() const { return m_Size; }
 
-	private:
+		// Template version of Create
+		template <typename T> void Create(ERenderDeviceUsage Usage, int nV, const T *pV)
+		{
+			Create(Usage, nV*sizeof(T), (void*)pV);
+		}
+
+	protected:
 		uint m_glVB;
-		uint m_nBytes;
-		ERenderDeviceUsage m_Usage : 8;
+		uint m_Size;
+		uint m_BaseOffset;
+		uint m_bShared : 1;
+		ERenderDeviceUsage m_Usage : 3;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVertexBufferAllocator
+	// Class:		CVertexBufferPool
 	// Description: Utility class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVertexBufferAllocator
+	class CVertexBufferPool
 	{
-		F_CLASS_COPYPROTECT(CVertexBufferAllocator);
+		F_CLASS_COPYPROTECT(CVertexBufferPool);
 
 		enum
 		{
-			ALIGNMENT = 4
+			ALIGNMENT	= 32,
+			IB_SIZE		= 128*1024,
+			VB_SIZE		= 1024*1024,
+			MAX_BUFFERS	= 1024,
 		};
 
 	public:
-		CVertexBufferAllocator() : m_nBytes(0) { }
-		~CVertexBufferAllocator() { }
+		CVertexBufferPool();
+		~CVertexBufferPool();
 
-		// Allocate
-		template <typename T> int Alloc(int n);
-		// Perform the allocation
-		void CommitAlloc(CVertexBuffer *, ERenderDeviceUsage);
+		// Clear memory
+		void Clear();
+		// Allocate a dynamic index buffer
+		CIndexBuffer* AllocDynamicIB(ERenderDevicePrim, int nIndices);
+		// Allocate a dynamic vertex buffer
+		CVertexBuffer* AllocDynamicVB(int nBytes);
+
+		// Template version of AllocDynamicVB
+		template <typename T> CVertexBuffer* AllocDynamicVB(int nV) { return AllocDynamicVB(nV*sizeof(T)); }
 
 	private:
-		int32 m_nBytes;
+		CIndexBuffer m_IB;
+		CVertexBuffer m_VB;
+		CIndexBuffer* m_pIBPool;
+		CVertexBuffer* m_pVBPool;
+		int32 m_nIB;
+		int32 m_nVB;
+		int32 m_IBOffset;
+		int32 m_VBOffset;
 	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		Alloc
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T>
-	int CVertexBufferAllocator::Alloc(int n)
-	{
-		int Size = sizeof(T)*n + (ALIGNMENT-1);
-		int Offset = m_nBytes;
-
-		m_nBytes += Size;
-
-		return (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
-	}
 }
 
 #endif

@@ -645,7 +645,7 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		operator ==
+// Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CVariant::operator == (const CVariant &Other) const
@@ -693,7 +693,7 @@ bool NFramework::CVariant::operator == (const CVariant &Other) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		operator !=
+// Function:	operator !=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CVariant::operator != (const CVariant &Other) const
@@ -704,7 +704,7 @@ bool NFramework::CVariant::operator != (const CVariant &Other) const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ConvertStringPCToHashPC
+// Function:	ConvertStringPCToHashPC
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut)

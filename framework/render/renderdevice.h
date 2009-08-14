@@ -410,7 +410,7 @@ namespace NFramework
 		static int TranslatePrimitive(ERenderDevicePrim);
 
 	private:
-		void ReplicateAttrib(const CRenderAttrib &, bool bForce = false);
+		void ReplicateAttrib(const CRenderAttrib &, int VertexAttribOffset, bool bForce = false);
 		void ReplicateZTest(int ZTest);
 		void ReplicateCullMode(int CullMode);
 		void ReplicateBlendMode(int BlendMode);

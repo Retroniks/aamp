@@ -12,37 +12,53 @@ using namespace NFramework;
 //#define D_MEMORYDEBUG_GPU
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CIndexBuffer
+// Function:	CIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CIndexBuffer::CIndexBuffer()
+CIndexBuffer::CIndexBuffer()
 {
 	m_glIB = 0;
-	m_nIndices = 0;
+	m_Size = 0;
+	m_BaseOffset = 0;
+	m_bShared = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		~CIndexBuffer
+// Function:	CIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CIndexBuffer::~CIndexBuffer()
+CIndexBuffer::CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim Primitive, int BaseOffset, int nIndices)
+{
+	m_Size = nIndices;
+	m_Usage = RD_USAGE_DYNAMIC;
+	m_BaseOffset = BaseOffset;
+	m_bShared = true;
+	m_glIB = rIB.m_glIB;
+	m_glPrimitive = CRenderDevice::TranslatePrimitive(Primitive);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CIndexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CIndexBuffer::~CIndexBuffer()
 {
 	Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Create
+// Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive, int nIndices, const uint16 *pData)
+void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive, int nIndices, const uint16 *pData)
 {
-	F_ASSERT(m_glIB == 0);
+	F_ASSERT(m_glIB == 0 && !m_bShared);
 
 	int nBytes = nIndices * 2;
 
 	m_Usage = Usage;
-	m_nIndices = nIndices;
-	m_Primitive = CRenderDevice::TranslatePrimitive(Primitive);
+	m_Size = nIndices;
+	m_glPrimitive = CRenderDevice::TranslatePrimitive(Primitive);
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -56,7 +72,7 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePri
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 	{
-		uint16 *pGuard = Map(RD_MAP_WRITE) + m_nIndices;
+		uint16 *pGuard = Map(RD_MAP_WRITE) + m_Size;
 		*pGuard = 0xBABE;
 		glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 	}
@@ -68,27 +84,27 @@ void NFramework::CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePri
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Destroy
+// Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CIndexBuffer::Destroy()
+void CIndexBuffer::Destroy()
 {
-	if (m_glIB)
+	if (m_glIB && !m_bShared)
 	{
 		glDeleteBuffers(1, &m_glIB);
 		RD_CHECKERRORS();
 		m_glIB = 0;
-		m_nIndices = 0;
+		m_Size = 0;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Map
+// Function:	Map
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint16* NFramework::CIndexBuffer::Map(ERenderDeviceMap Mode)
+uint16* CIndexBuffer::Map(ERenderDeviceMap Mode)
 {
-	F_ASSERT(m_glIB != 0);
+	F_ASSERT(m_glIB != 0 && !m_bShared);
 	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
@@ -100,15 +116,16 @@ uint16* NFramework::CIndexBuffer::Map(ERenderDeviceMap Mode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Unmap
+// Function:	Unmap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CIndexBuffer::Unmap()
+void CIndexBuffer::Unmap()
 {
+	F_ASSERT(m_glIB != 0 && !m_bShared);
 	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 
 #ifdef D_MEMORYDEBUG_GPU
-	uint16 *pGuard = Map(RD_MAP_READ) + m_nIndices;
+	uint16 *pGuard = Map(RD_MAP_READ) + m_Size;
 	if (*pGuard != 0xBABE)
 	{
 		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
@@ -121,15 +138,15 @@ void NFramework::CIndexBuffer::Unmap()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Update
+// Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CIndexBuffer::Update(int Offset, int nIndices, const void *pData)
+void CIndexBuffer::Update(int iFirst, int nIndices, const uint16 *pData)
 {
-	F_ASSERT(Offset+nIndices <= m_nIndices);
+	F_ASSERT(iFirst+nIndices <= m_Size);
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, Offset*2, nIndices*2, pData);
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, m_BaseOffset + iFirst*2, nIndices*2, pData);
 
 	RD_CHECKERRORS();
 }
@@ -137,17 +154,32 @@ void CIndexBuffer::Update(int Offset, int nIndices, const void *pData)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CVertexBuffer
+// Function:	CVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CVertexBuffer::CVertexBuffer()
 {
 	m_glVB = 0;
-	m_nBytes = 0;
+	m_Size = 0;
+	m_BaseOffset = 0;
+	m_bShared = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		~CVertexBuffer
+// Function:	CVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CVertexBuffer::CVertexBuffer(CVertexBuffer &rVB, int BaseOffset, int nBytes)
+{
+	m_glVB = rVB.m_glVB;
+	m_Size = nBytes;
+	m_Usage = RD_USAGE_DYNAMIC;
+	m_BaseOffset = BaseOffset;
+	m_bShared = true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CVertexBuffer::~CVertexBuffer()
@@ -156,15 +188,15 @@ CVertexBuffer::~CVertexBuffer()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Create
+// Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pData)
 {
-	F_ASSERT(m_glVB == 0);
+	F_ASSERT(m_glVB == 0 && !m_bShared);
 
 	m_Usage = Usage;
-	m_nBytes = nBytes;
+	m_Size = nBytes;
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -178,7 +210,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
 	{
-		uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_WRITE) + m_nBytes);
+		uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_WRITE) + m_Size);
 		*pGuard = 0xBABE;
 		glUnmapBuffer(GL_ARRAY_BUFFER);
 	}
@@ -190,27 +222,27 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Destroy
+// Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Destroy()
 {
-	if (m_glVB)
+	if (m_glVB && !m_bShared)
 	{
 		glDeleteBuffers(1, &m_glVB);
 		RD_CHECKERRORS();
 		m_glVB = 0;
-		m_nBytes = 0;
+		m_Size = 0;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Map
+// Function:	Map
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void* CVertexBuffer::Map(ERenderDeviceMap Mode)
 {
-	F_ASSERT(m_glVB != 0);
+	F_ASSERT(m_glVB != 0 && !m_bShared);
 	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
@@ -222,15 +254,17 @@ void* CVertexBuffer::Map(ERenderDeviceMap Mode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Unmap
+// Function:	Unmap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Unmap()
 {
+	F_ASSERT(m_glVB != 0 && !m_bShared);
+
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 
 #ifdef D_MEMORYDEBUG_GPU
-	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_nBytes);
+	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_Size);
 	if (*pGuard != 0xBABE)
 	{
 		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
@@ -243,15 +277,15 @@ void CVertexBuffer::Unmap()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Update
+// Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 {
-	F_ASSERT(Offset+nBytes<= m_nBytes);
+	F_ASSERT(Offset+nBytes <= m_Size);
 
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	glBufferSubData(GL_ARRAY_BUFFER, Offset, nBytes, pData);
+	glBufferSubData(GL_ARRAY_BUFFER, m_BaseOffset+Offset, nBytes, pData);
 
 	RD_CHECKERRORS();
 }
@@ -259,12 +293,93 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CommitAlloc
+// Function:	CVertexBufferPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVertexBufferAllocator::CommitAlloc(CVertexBuffer *pVB, ERenderDeviceUsage Usage)
+CVertexBufferPool::CVertexBufferPool() : m_nIB(0), m_nVB(0), m_IBOffset(0), m_VBOffset(0)
 {
-	F_ASSERT(m_nBytes > 0);
-	pVB->Create(Usage, m_nBytes, 0x0);
-	m_nBytes = 0;
+	m_IB.Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
+	m_VB.Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
+	m_pIBPool = (CIndexBuffer*)new int8 [MAX_BUFFERS * sizeof(CIndexBuffer)];
+	m_pVBPool = (CVertexBuffer*)new int8 [MAX_BUFFERS * sizeof(CVertexBuffer)];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CVertexBufferPool
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CVertexBufferPool::~CVertexBufferPool()
+{
+	delete (int8*)m_pIBPool;
+	delete (int8*)m_pVBPool;
+
+	m_IB.Destroy();
+	m_VB.Destroy();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Clear
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CVertexBufferPool::Clear()
+{
+	m_nIB = 0;
+	m_nVB = 0;
+	m_IBOffset = 0;
+	m_VBOffset = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AllocDynamicIB
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Prim, int nIndices)
+{
+	int nBytes = nIndices*2;
+	int Size = nBytes + (ALIGNMENT-1);
+	int Offset = m_IBOffset;
+	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+
+	F_ASSERT2(Offset+Size < m_IB.GetSize()*2 && m_nIB+1 < MAX_BUFFERS, "Out of VBM memory");
+
+	m_IBOffset += Size;
+
+	CIndexBuffer *pIB = m_pIBPool + m_nIB++;
+
+#ifdef D_MEMORYDEBUG
+#undef new
+	new (pIB) CIndexBuffer(m_IB, Prim, OffsetAligned, nIndices);
+#define new new(__FILE__, __LINE__)
+#else
+	new (pIB) CIndexBuffer(m_IB, Prim, OffsetAligned, nIndices);
+#endif
+
+	return pIB;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AllocDynamicVB
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
+{
+	int Size = nBytes + (ALIGNMENT-1);
+	int Offset = m_VBOffset;
+	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+
+	F_ASSERT2(Offset+Size < m_VB.GetSize() && m_nVB+1 < MAX_BUFFERS, "Out of VBM memory");
+
+	m_VBOffset += Size;
+
+	CVertexBuffer *pVB = m_pVBPool + m_nVB++;
+
+#ifdef D_MEMORYDEBUG
+#undef new
+	new (pVB) CVertexBuffer(m_VB, OffsetAligned, nBytes);
+#define new new(__FILE__, __LINE__)
+#else
+	new (pVB) CVertexBuffer(m_VB, OffsetAligned, nBytes);
+#endif
+
+	return pVB;
 }

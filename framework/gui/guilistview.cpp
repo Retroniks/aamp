@@ -118,7 +118,7 @@ void CListViewItem::OnLostFocus()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetListView
+// Function:	GetListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CListViewSP NFramework::NGui::CListViewItem::GetListView() const
@@ -132,7 +132,7 @@ CListViewSP NFramework::NGui::CListViewItem::GetListView() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		IsSelected
+// Function:	IsSelected
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CListViewItem::IsSelected() const
@@ -141,7 +141,7 @@ bool CListViewItem::IsSelected() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetSelectionColor
+// Function:	GetSelectionColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const CColor& CListViewItem::GetSelectionColor() const

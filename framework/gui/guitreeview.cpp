@@ -107,7 +107,7 @@ void CTreeViewItem::Draw()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TryDragAndDrop
+// Function:	TryDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)

@@ -102,6 +102,7 @@ namespace NFramework
 		F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T *pValues);
 		F_FORCEINLINE void 		Destruct(T *pPtr, int iIndex);
 		F_FORCEINLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
+		F_FORCEINLINE void		Copy(T &rDst, const T &rSrc);
 
 		void QuickSort(int i0, int i1);
 
@@ -150,7 +151,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		TArray
+	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
@@ -187,9 +188,9 @@ namespace NFramework
 			Construct(m_pData, m_Size-1, m_pData[m_Size-2]);
 
 			for (int i = m_Size - 3; i >= iIndex; i--)
-				m_pData[i+1] = m_pData[i];
+				Copy(m_pData[i+1], m_pData[i]);
 
-			m_pData[iIndex] = Element;
+			Copy(m_pData[iIndex], Element);
 		}
 		else
 			Construct(m_pData, 0, Element);
@@ -237,7 +238,7 @@ namespace NFramework
 		F_ASSERT(IsValidIndex(iIndex));
 
 		for (int i = iIndex; i < m_Size - 1; i++)
-			m_pData[i] = m_pData[i+1];
+			Copy(m_pData[i], m_pData[i+1]);
 
 		Destruct(m_pData, m_Size-1);
 		InternalShrink(1);
@@ -451,7 +452,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		Swap
+	// Function:	Swap
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
@@ -461,14 +462,15 @@ namespace NFramework
 
 		if (i0 != i1)
 		{
-			T Copy = m_pData[i0];
-			m_pData[i0] = m_pData[i1];
-			m_pData[i1] = Copy;
+			T Temp;
+			Copy(Temp, m_pData[i0]);
+			Copy(m_pData[i0], m_pData[i1]);
+			Copy(m_pData[i1], Temp);
 		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		Sort
+	// Function:	Sort
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
@@ -478,7 +480,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Name:		QuickSort
+	// Function:	QuickSort
 	// Description: Not optimized
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
@@ -514,8 +516,9 @@ namespace NFramework
 
 			// Split
 			int iSplit = i0;
-			T Pivot = m_pData[iPivot];
+			T Pivot;
 
+			Copy(Pivot, m_pData[iPivot]);
 			Swap(iPivot, i1);
 
 			for (int i = i0; i < i1; i++)
@@ -682,7 +685,7 @@ namespace NFramework
 	{
 		if (bPOD)
 		{
-			pPtr[iIndex] = Value;
+			MemCopy(pPtr+iIndex, &Value, sizeof(T));
 		}
 		else
 		{
@@ -703,16 +706,8 @@ namespace NFramework
 	template <typename T, bool bPOD>
 	void TArray<T, bPOD>::Construct(T *pPtr, int iStart, int iEnd, const T &Value)
 	{
-		if (bPOD)
-		{
-			for (int i = iStart; i < iEnd; i++)
-				pPtr[i] = Value;
-		}
-		else
-		{
-			for (int i = iStart; i < iEnd; i++)
-				Construct(pPtr, i, Value);
-		}
+		for (int i = iStart; i < iEnd; i++)
+			Construct(pPtr, i, Value);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -756,6 +751,19 @@ namespace NFramework
 			for (int i = iStart; i < iEnd; i++)
 				Destruct(pPtr, i);
 		}
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Copy
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, bool bPOD>
+	void TArray<T, bPOD>::Copy(T &rDst, const T &rSrc)
+	{
+		if (bPOD)
+			MemCopy(&rDst, &rSrc, sizeof(T));
+		else
+			rDst = rSrc;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -41,7 +41,7 @@ static int GL_OnContextDestroy()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CRenderAttrib
+// Function:	CRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderAttrib::CRenderAttrib()
@@ -68,7 +68,7 @@ CRenderAttrib::CRenderAttrib()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		~CRenderAttrib
+// Function:	~CRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderAttrib::~CRenderAttrib()
@@ -76,7 +76,7 @@ CRenderAttrib::~CRenderAttrib()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilTest
+// Function:	SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
@@ -86,7 +86,7 @@ void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int M
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilTestBack
+// Function:	SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask)
@@ -95,7 +95,7 @@ void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, i
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilTestFront
+// Function:	SetStencilTestFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask)
@@ -104,7 +104,7 @@ void CRenderAttrib::SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilOp
+// Function:	SetStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
@@ -114,7 +114,7 @@ void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDevi
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilOpBack
+// Function:	SetStencilOpBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
@@ -123,7 +123,7 @@ void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERender
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilOpFront
+// Function:	SetStencilOpFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
@@ -132,7 +132,7 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetShader
+// Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetShader(CShader *pShader)
@@ -142,7 +142,7 @@ void CRenderAttrib::SetShader(CShader *pShader)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetVertexStride
+// Function:	SetVertexStride
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetVertexStride(int Stride)
@@ -152,7 +152,7 @@ void CRenderAttrib::SetVertexStride(int Stride)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetVertexAttrib
+// Function:	SetVertexAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
@@ -169,7 +169,7 @@ void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteO
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetTexture
+// Function:	SetTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
@@ -180,7 +180,7 @@ void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetScissor
+// Function:	SetScissor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetScissor(const ivec2 &Min, const ivec2 &Max)
@@ -197,7 +197,7 @@ void CRenderAttrib::SetScissor(const ivec2 &Min, const ivec2 &Max)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetScissorDisabled
+// Function:	SetScissorDisabled
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetScissorDisabled()
@@ -206,7 +206,7 @@ void CRenderAttrib::SetScissorDisabled()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ClearTextures
+// Function:	ClearTextures
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::ClearTextures()
@@ -216,7 +216,7 @@ void CRenderAttrib::ClearTextures()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ClearVertexAttribs
+// Function:	ClearVertexAttribs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::ClearVertexAttribs()
@@ -226,7 +226,7 @@ void CRenderAttrib::ClearVertexAttribs()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ClearShaderUniforms
+// Function:	ClearShaderUniforms
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::ClearShaderUniforms()
@@ -238,7 +238,7 @@ void CRenderAttrib::ClearShaderUniforms()
 CRenderDevice* CRenderDevice::ms_pPrimaryDeivce = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CRenderDevice
+// Function:	CRenderDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderDevice::CRenderDevice()
@@ -251,7 +251,7 @@ CRenderDevice::CRenderDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		~CRenderDevice
+// Function:	~CRenderDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderDevice::~CRenderDevice()
@@ -259,7 +259,7 @@ CRenderDevice::~CRenderDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Create
+// Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
@@ -345,7 +345,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Destroy
+// Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::Destroy()
@@ -354,7 +354,7 @@ void NFramework::CRenderDevice::Destroy()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		WaitDevice
+// Function:	WaitDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::WaitDevice()
@@ -364,7 +364,7 @@ void CRenderDevice::WaitDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		PageFlip
+// Function:	PageFlip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::PageFlip()
@@ -379,7 +379,7 @@ void CRenderDevice::PageFlip()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		GetPrimary
+// Function:	GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderDevice* CRenderDevice::GetPrimary()
@@ -389,7 +389,7 @@ CRenderDevice* CRenderDevice::GetPrimary()
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetColorClear
+// Function:	SetColorClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::SetColorClear(const vec4 &ClearColor)
@@ -398,7 +398,7 @@ void CRenderDevice::SetColorClear(const vec4 &ClearColor)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetStencilClear
+// Function:	SetStencilClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::SetStencilClear(int Value)
@@ -407,7 +407,7 @@ void NFramework::CRenderDevice::SetStencilClear(int Value)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Clear
+// Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Clear(int ClearFlags)
@@ -436,7 +436,7 @@ void CRenderDevice::Clear(int ClearFlags)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Render
+// Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
@@ -445,7 +445,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
-	ReplicateAttrib(Attrib);
+	ReplicateAttrib(Attrib, pVB->m_BaseOffset);
 
 	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
 
@@ -453,7 +453,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Render
+// Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
@@ -463,18 +463,18 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
 
-	ReplicateAttrib(Attrib);
+	ReplicateAttrib(Attrib, pVB->m_BaseOffset);
 
-	glDrawElements(pIB->m_Primitive, nCount, GL_UNSIGNED_SHORT, (void*)(iFirst*2));
+	glDrawElements(pIB->m_glPrimitive, nCount, GL_UNSIGNED_SHORT, (void*)(pIB->m_BaseOffset + iFirst*2));
 
 	m_nRenderCalls++;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateAttrib
+// Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
+void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
 {
 	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
 
@@ -659,6 +659,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 			int Type = (ShaderAttrib >> 28) & 0xF;
 
 			Type = TranslateDataType((ERenderDeviceDataType)Type);
+			Offset += VertexAttribOffset;
 
 			glEnableVertexAttribArray(i);
 			glVertexAttribPointer(i, nComp, Type, GL_FALSE, m_Attrib.m_VertexStride, (void*)Offset);
@@ -686,7 +687,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, bool bForce)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateZTest
+// Function:	ReplicateZTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateZTest(int ZTest)
@@ -718,7 +719,7 @@ void CRenderDevice::ReplicateZTest(int ZTest)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateCullMode
+// Function:	ReplicateCullMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateCullMode(int CullMode)
@@ -740,7 +741,7 @@ void CRenderDevice::ReplicateCullMode(int CullMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateBlendMode
+// Function:	ReplicateBlendMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateBlendMode(int BlendMode)
@@ -778,7 +779,7 @@ void CRenderDevice::ReplicateBlendMode(int BlendMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateRasterMode
+// Function:	ReplicateRasterMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateRasterMode(int RasterMode)
@@ -795,7 +796,7 @@ void CRenderDevice::ReplicateRasterMode(int RasterMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReplicateShaderAttrib
+// Function:	ReplicateShaderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
@@ -832,16 +833,16 @@ void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetViewport
+// Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::SetViewport(const ivec2 &Pos, const ivec2 &Size)
 {
-	glViewport(Pos.x, Pos.y, Size.x, Size.y);
+	glViewport(Pos.x, m_Height-Pos.y-Size.y, Size.x, Size.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetRenderTarget
+// Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
@@ -876,7 +877,7 @@ void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		SetMainRenderTarget
+// Function:	SetMainRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::SetMainRenderTarget()
@@ -896,7 +897,7 @@ void CRenderDevice::SetMainRenderTarget()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		RD_CheckErrors
+// Function:	RD_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::RD_CheckErrors(const char *pFile, int Line)
@@ -928,7 +929,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateUsage
+// Function:	TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
@@ -944,7 +945,7 @@ int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateDataType
+// Function:	TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
@@ -965,7 +966,7 @@ int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateClearFlags
+// Function:	TranslateClearFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateClearFlags(int ClearFlags)
@@ -983,7 +984,7 @@ int CRenderDevice::TranslateClearFlags(int ClearFlags)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateStencilOp
+// Function:	TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
@@ -1005,7 +1006,7 @@ int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateStencilTest
+// Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
@@ -1026,7 +1027,7 @@ int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateAccessMode
+// Function:	TranslateAccessMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
@@ -1043,7 +1044,7 @@ int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateFmtColor
+// Function:	TranslateFmtColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
@@ -1065,7 +1066,7 @@ int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateFmtDepth
+// Function:	TranslateFmtDepth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
@@ -1083,7 +1084,7 @@ int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateTexClamp
+// Function:	TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
@@ -1099,7 +1100,7 @@ int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateTexFilter
+// Function:	TranslateTexFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
@@ -1116,7 +1117,7 @@ int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslateTexture
+// Function:	TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
@@ -1134,7 +1135,7 @@ int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		TranslatePrimitive
+// Function:	TranslatePrimitive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
@@ -1151,7 +1152,7 @@ int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		OnContextResize
+// Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::OnContextResize(const ivec2 &Size)
@@ -1163,7 +1164,7 @@ void NFramework::CRenderDevice::OnContextResize(const ivec2 &Size)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		OnContextDestroy
+// Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::OnContextDestroy()
