@@ -98,44 +98,44 @@ void CIndexBuffer::Destroy()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Map
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint16* CIndexBuffer::Map(ERenderDeviceMap Mode)
-{
-	F_ASSERT(m_glIB != 0 && !m_bShared);
-	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
-
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
-
-	RD_CHECKERRORS();
-
-	return pPtr;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Unmap
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CIndexBuffer::Unmap()
-{
-	F_ASSERT(m_glIB != 0 && !m_bShared);
-	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
-
-#ifdef D_MEMORYDEBUG_GPU
-	uint16 *pGuard = Map(RD_MAP_READ) + m_Size;
-	if (*pGuard != 0xBABE)
-	{
-		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
-		F_BREAKPOINT();
-	}
-	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
-#endif
-
-	RD_CHECKERRORS();
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	Map
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//uint16* CIndexBuffer::Map(ERenderDeviceMap Mode)
+//{
+//	F_ASSERT(m_glIB != 0 && !m_bShared);
+//	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
+//
+//	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
+//	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
+//
+//	RD_CHECKERRORS();
+//
+//	return pPtr;
+//}
+//
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	Unmap
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//void CIndexBuffer::Unmap()
+//{
+//	F_ASSERT(m_glIB != 0 && !m_bShared);
+//	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+//
+//#ifdef D_MEMORYDEBUG_GPU
+//	uint16 *pGuard = Map(RD_MAP_READ) + m_Size;
+//	if (*pGuard != 0xBABE)
+//	{
+//		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+//		F_BREAKPOINT();
+//	}
+//	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+//#endif
+//
+//	RD_CHECKERRORS();
+//}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Update
@@ -145,8 +145,13 @@ void CIndexBuffer::Update(int iFirst, int nIndices, const uint16 *pData)
 {
 	F_ASSERT(iFirst+nIndices <= m_Size);
 
+	int MapOffset = m_BaseOffset + iFirst*2;
+	int MapLength = nIndices*2;
+
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, m_BaseOffset + iFirst*2, nIndices*2, pData);
+	void *pPtr = glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+	MemCopy(pPtr, pData, MapLength);
+	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 
 	RD_CHECKERRORS();
 }
@@ -236,45 +241,45 @@ void CVertexBuffer::Destroy()
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Map
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void* CVertexBuffer::Map(ERenderDeviceMap Mode)
-{
-	F_ASSERT(m_glVB != 0 && !m_bShared);
-	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
-
-	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	void *pPtr = glMapBuffer(GL_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
-
-	RD_CHECKERRORS();
-
-	return pPtr;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Unmap
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVertexBuffer::Unmap()
-{
-	F_ASSERT(m_glVB != 0 && !m_bShared);
-
-	glUnmapBuffer(GL_ARRAY_BUFFER);
-
-#ifdef D_MEMORYDEBUG_GPU
-	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_Size);
-	if (*pGuard != 0xBABE)
-	{
-		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
-		F_BREAKPOINT();
-	}
-	glUnmapBuffer(GL_ARRAY_BUFFER);
-#endif
-
-	RD_CHECKERRORS();
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	Map
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//void* CVertexBuffer::Map(ERenderDeviceMap Mode)
+//{
+//	F_ASSERT(m_glVB != 0);
+//	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
+//
+//	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
+//	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, CRenderDevice::TranslateAccessMode(Mode));
+//
+//	RD_CHECKERRORS();
+//
+//	return pPtr;
+//}
+//
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	Unmap
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//void CVertexBuffer::Unmap()
+//{
+//	F_ASSERT(m_glVB != 0);
+//
+//	glUnmapBuffer(GL_ARRAY_BUFFER);
+//
+//#ifdef D_MEMORYDEBUG_GPU
+//	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_Size);
+//	if (*pGuard != 0xBABE)
+//	{
+//		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+//		F_BREAKPOINT();
+//	}
+//	glUnmapBuffer(GL_ARRAY_BUFFER);
+//#endif
+//
+//	RD_CHECKERRORS();
+//}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Update
@@ -284,8 +289,13 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 {
 	F_ASSERT(Offset+nBytes <= m_Size);
 
+	int MapOffset = m_BaseOffset + Offset;
+	int MapLength = nBytes;
+
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	glBufferSubData(GL_ARRAY_BUFFER, m_BaseOffset+Offset, nBytes, pData);
+	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+	MemCopy(pPtr, pData, nBytes);
+	glUnmapBuffer(GL_ARRAY_BUFFER);
 
 	RD_CHECKERRORS();
 }

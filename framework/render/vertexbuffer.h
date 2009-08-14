@@ -34,10 +34,6 @@ namespace NFramework
 		void Update(int iFirst, int nIndices, const uint16 *pData);
 		// Destroys the vertex buffer
 		void Destroy();
-		// Map the buffer to main memory
-		uint16* Map(ERenderDeviceMap);
-		// Unmap the buffer and invalidate the pointer returned by Map
-		void Unmap();
 		// Returns the number of indices allocated
 		int GetSize() const { return m_Size; }
 
@@ -73,10 +69,6 @@ namespace NFramework
 		void Update(int Offset, int nBytes, const void *pData);
 		// Destroys the vertex buffer
 		void Destroy();
-		// Map the buffer to main memory
-		void* Map(ERenderDeviceMap);
-		// Unmap the buffer and invalidate the pointer returned by Map
-		void Unmap();
 		// Returns the number of bytes allocated
 		int GetSize() const { return m_Size; }
 
@@ -105,7 +97,7 @@ namespace NFramework
 		enum
 		{
 			ALIGNMENT	= 32,
-			IB_SIZE		= 128*1024,
+			IB_SIZE		= 256*1024,
 			VB_SIZE		= 1024*1024,
 			MAX_BUFFERS	= 1024,
 		};
