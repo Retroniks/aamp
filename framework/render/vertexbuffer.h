@@ -97,13 +97,10 @@ namespace NFramework
 		enum
 		{
 			ALIGNMENT	= 32,
-			IB_SIZE		= 256*1024,
-			VB_SIZE		= 1024*1024,
-			MAX_BUFFERS	= 1024,
 		};
 
 	public:
-		CVertexBufferPool();
+		CVertexBufferPool(int MaxBuffers, int VBSize, int IBSize);
 		~CVertexBufferPool();
 
 		// Clear memory
@@ -126,6 +123,7 @@ namespace NFramework
 		int32 m_iBuffer;
 		int32 m_IBOffset;
 		int32 m_VBOffset;
+		int32 m_MaxBuffers;
 	};
 }
 

@@ -78,8 +78,6 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 	}
 #endif
 
-//	F_TRACE("OpenGL backend: Allocating index buffer\n");
-
 	RD_CHECKERRORS();
 }
 
@@ -149,9 +147,12 @@ void CIndexBuffer::Update(int iFirst, int nIndices, const uint16 *pData)
 	int MapLength = nIndices*2;
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	void *pPtr = glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
-	MemCopy(pPtr, pData, MapLength);
-	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+	//void *pPtr = glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+	//MemCopy(pPtr, pData, MapLength);
+	//glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, 0x0);
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, pData);
 
 	RD_CHECKERRORS();
 }
@@ -220,8 +221,6 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 		glUnmapBuffer(GL_ARRAY_BUFFER);
 	}
 #endif
-
-//	F_TRACE("OpenGL backend: Allocating vertex buffer\n");
 
 	RD_CHECKERRORS();
 }
@@ -293,9 +292,12 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 	int MapLength = nBytes;
 
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
-	MemCopy(pPtr, pData, nBytes);
-	glUnmapBuffer(GL_ARRAY_BUFFER);
+	//void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, MapOffset, MapLength, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+	//MemCopy(pPtr, pData, nBytes);
+	//glUnmapBuffer(GL_ARRAY_BUFFER);
+
+	glBufferSubData(GL_ARRAY_BUFFER, MapOffset, MapLength, 0x0);
+	glBufferSubData(GL_ARRAY_BUFFER, MapOffset, MapLength, pData);
 
 	RD_CHECKERRORS();
 }
@@ -306,14 +308,15 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 // Function:	CVertexBufferPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBufferPool::CVertexBufferPool() : m_nIB(0), m_nVB(0), m_iBuffer(0), m_IBOffset(0), m_VBOffset(0)
+CVertexBufferPool::CVertexBufferPool(int MaxBuffers, int VBSize, int IBSize) : 
+	m_nIB(0), m_nVB(0), m_iBuffer(0), m_IBOffset(0), m_VBOffset(0), m_MaxBuffers(MaxBuffers)
 {
-	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
-	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
-	m_VB[0].Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
-	m_VB[1].Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
-	m_pIBPool = (CIndexBuffer*)new int8 [MAX_BUFFERS * sizeof(CIndexBuffer)];
-	m_pVBPool = (CVertexBuffer*)new int8 [MAX_BUFFERS * sizeof(CVertexBuffer)];
+	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
+	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
+	m_VB[0].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
+	m_VB[1].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
+	m_pIBPool = (CIndexBuffer*)new int8 [MaxBuffers * sizeof(CIndexBuffer)];
+	m_pVBPool = (CVertexBuffer*)new int8 [MaxBuffers * sizeof(CVertexBuffer)];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -355,7 +358,7 @@ CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Pr
 	int Offset = m_IBOffset;
 	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
 
-	F_ASSERT2(Offset+Size < m_IB[m_iBuffer].GetSize()*2 && m_nIB+1 < MAX_BUFFERS, "Out of VBM memory");
+	F_ASSERT2(Offset+Size < m_IB[m_iBuffer].GetSize()*2 && m_nIB+1 < m_MaxBuffers, "Out of VBM memory");
 
 	m_IBOffset += Size;
 
@@ -382,7 +385,7 @@ CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
 	int Offset = m_VBOffset;
 	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
 
-	F_ASSERT2(Offset+Size < m_VB[m_iBuffer].GetSize() && m_nVB+1 < MAX_BUFFERS, "Out of VBM memory");
+	F_ASSERT2(Offset+Size < m_VB[m_iBuffer].GetSize() && m_nVB+1 < m_MaxBuffers, "Out of VBM memory");
 
 	m_VBOffset += Size;
 
