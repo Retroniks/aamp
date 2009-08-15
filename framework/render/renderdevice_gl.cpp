@@ -160,7 +160,7 @@ void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteO
 	F_ASSERT2(iAttrib >= 0 && iAttrib < RD_MAX_VERTEXATTRIB, "iAttrib out-of-range");
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 
-	uint32 Attrib= 0;
+	uint32 Attrib = 0;
 	Attrib |= uint32(ByteOffset);
 	Attrib |= uint32(nComp) << 24;
 	Attrib |= uint32(Type) << 28;

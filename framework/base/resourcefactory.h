@@ -60,6 +60,8 @@ namespace NFramework
 		static CResourceSP Create(CInputStream &);
 		// Creates a resource of the specified type
 		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(CInputStream &);
+		// Creates a resource of the specified type
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(const CString &Filename);
 		// Register new resource loader
 		template <typename TLOADER> static void RegisterLoader();
 
@@ -94,6 +96,32 @@ namespace NFramework
 	// Function:	Create
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TRESOURCE>
+	TSharedPtr<TRESOURCE> CResourceFactory::Create(const CString &Filename)
+	{
+		CFileReader File(Filename);
+		return Create(File);
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	RegisterLoader
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TLOADER>
+	void CResourceFactory::RegisterLoader()
+	{
+		F_ASSERT(ms_nLoaders < MAX_RESOURCE_LOADERS);
+		ms_Loaders[ms_nLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
+		ms_Loaders[ms_nLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
+		ms_nLoaders++;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Create
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
 	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream)
 	{
@@ -121,19 +149,6 @@ namespace NFramework
 		}
 
 		return Resource.template StaticCast<CResource>();
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	RegisterLoader
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TLOADER>
-	void CResourceFactory::RegisterLoader()
-	{
-		F_ASSERT(ms_nLoaders < MAX_RESOURCE_LOADERS);
-		ms_Loaders[ms_nLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
-		ms_Loaders[ms_nLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
-		ms_nLoaders++;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
