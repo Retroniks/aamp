@@ -117,12 +117,13 @@ namespace NFramework
 		template <typename T> CVertexBuffer* AllocDynamicVB(int nV) { return AllocDynamicVB(nV*sizeof(T)); }
 
 	private:
-		CIndexBuffer m_IB;
-		CVertexBuffer m_VB;
+		CIndexBuffer m_IB[2];
+		CVertexBuffer m_VB[2];
 		CIndexBuffer* m_pIBPool;
 		CVertexBuffer* m_pVBPool;
 		int32 m_nIB;
 		int32 m_nVB;
+		int32 m_iBuffer;
 		int32 m_IBOffset;
 		int32 m_VBOffset;
 	};

@@ -306,10 +306,12 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 // Function:	CVertexBufferPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBufferPool::CVertexBufferPool() : m_nIB(0), m_nVB(0), m_IBOffset(0), m_VBOffset(0)
+CVertexBufferPool::CVertexBufferPool() : m_nIB(0), m_nVB(0), m_iBuffer(0), m_IBOffset(0), m_VBOffset(0)
 {
-	m_IB.Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
-	m_VB.Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
+	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
+	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IB_SIZE, 0x0);
+	m_VB[0].Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
+	m_VB[1].Create(RD_USAGE_DYNAMIC, VB_SIZE, 0x0);
 	m_pIBPool = (CIndexBuffer*)new int8 [MAX_BUFFERS * sizeof(CIndexBuffer)];
 	m_pVBPool = (CVertexBuffer*)new int8 [MAX_BUFFERS * sizeof(CVertexBuffer)];
 }
@@ -323,8 +325,10 @@ CVertexBufferPool::~CVertexBufferPool()
 	delete (int8*)m_pIBPool;
 	delete (int8*)m_pVBPool;
 
-	m_IB.Destroy();
-	m_VB.Destroy();
+	m_IB[0].Destroy();
+	m_IB[1].Destroy();
+	m_VB[0].Destroy();
+	m_VB[1].Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -337,6 +341,7 @@ void CVertexBufferPool::Clear()
 	m_nVB = 0;
 	m_IBOffset = 0;
 	m_VBOffset = 0;
+	m_iBuffer ^= 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -350,7 +355,7 @@ CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Pr
 	int Offset = m_IBOffset;
 	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
 
-	F_ASSERT2(Offset+Size < m_IB.GetSize()*2 && m_nIB+1 < MAX_BUFFERS, "Out of VBM memory");
+	F_ASSERT2(Offset+Size < m_IB[m_iBuffer].GetSize()*2 && m_nIB+1 < MAX_BUFFERS, "Out of VBM memory");
 
 	m_IBOffset += Size;
 
@@ -358,10 +363,10 @@ CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Pr
 
 #ifdef D_MEMORYDEBUG
 #undef new
-	new (pIB) CIndexBuffer(m_IB, Prim, OffsetAligned, nIndices);
+	new (pIB) CIndexBuffer(m_IB[m_iBuffer], Prim, OffsetAligned, nIndices);
 #define new new(__FILE__, __LINE__)
 #else
-	new (pIB) CIndexBuffer(m_IB, Prim, OffsetAligned, nIndices);
+	new (pIB) CIndexBuffer(m_IB[m_iBuffer], Prim, OffsetAligned, nIndices);
 #endif
 
 	return pIB;
@@ -377,7 +382,7 @@ CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
 	int Offset = m_VBOffset;
 	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
 
-	F_ASSERT2(Offset+Size < m_VB.GetSize() && m_nVB+1 < MAX_BUFFERS, "Out of VBM memory");
+	F_ASSERT2(Offset+Size < m_VB[m_iBuffer].GetSize() && m_nVB+1 < MAX_BUFFERS, "Out of VBM memory");
 
 	m_VBOffset += Size;
 
@@ -385,10 +390,10 @@ CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
 
 #ifdef D_MEMORYDEBUG
 #undef new
-	new (pVB) CVertexBuffer(m_VB, OffsetAligned, nBytes);
+	new (pVB) CVertexBuffer(m_VB[m_iBuffer], OffsetAligned, nBytes);
 #define new new(__FILE__, __LINE__)
 #else
-	new (pVB) CVertexBuffer(m_VB, OffsetAligned, nBytes);
+	new (pVB) CVertexBuffer(m_VB[m_iBuffer], OffsetAligned, nBytes);
 #endif
 
 	return pVB;
