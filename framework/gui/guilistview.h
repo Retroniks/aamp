@@ -109,6 +109,8 @@ namespace NFramework
 			void							Draw();
 			void							DrawHierarchy(ivec2);
 
+			void							Select(const CListViewItemSP &);
+
 			void							Clear();
 			void							AddItem(const CListViewItemSP &);
 			void							RemoveItem(const CListViewItemSP &);
@@ -125,9 +127,8 @@ namespace NFramework
 			CListViewItemWP					GetSelectedItem()								{ return m_SelectedItem; }
 			TSharedPtr<CScrollBar>			GetScrollBar();
 
-			void							OnSelect(const CListViewItemSP &);
-
 			CSignalSelect					Signal_OnSelect;
+			CSignalSelect					Signal_OnDeselect;
 
 		private:
 			bool							OnMouseClick(const NInputKit::CMouseController &, int);

@@ -184,7 +184,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 	else if (PolyClass != CPlane::CLASS_CUTS)
 		return;
 
-	SRayIntersection Intersect;
+	SRayIntersection Intersection;
 	CPlane::EClass pVertexClass[3];
 
 	for (int i = 0; i < 3; i++)
@@ -220,29 +220,29 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 
 			CLineSegment LineSegment(m_Vertices[i0], m_Vertices[i1]);
 
-			if (QueryIntersection(LineSegment, Plane, Intersect))
+			if (QueryIntersection(LineSegment, Plane, Intersection))
 			{
-				fp32 Weight = Intersect.m_Distance / LineSegment.GetLength();
+				fp32 Weight = Intersection.m_Distance / LineSegment.GetLength();
 
 				//// Avoid creating too narrow polygons
 				//if (Weight < 1e-3f)
 				//{
 				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
-				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);
+				//		InsertUnique(rNegConvexPoly, Intersection.m_Position);
 				//	else
-				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
+				//		InsertUnique(rPosConvexPoly, Intersection.m_Position);
 				//}
 				//else if (Weight > 1.0f - 1e-3f)
 				//{
 				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
-				//		InsertUnique(rPosConvexPoly, Intersect.m_Position);
+				//		InsertUnique(rPosConvexPoly, Intersection.m_Position);
 				//	else
-				//		InsertUnique(rNegConvexPoly, Intersect.m_Position);
+				//		InsertUnique(rNegConvexPoly, Intersection.m_Position);
 				//}
 				//else
 				{
-					InsertUnique(rPosConvexPoly, Intersect.m_Position);
-					InsertUnique(rNegConvexPoly, Intersect.m_Position);
+					InsertUnique(rPosConvexPoly, Intersection.m_Position);
+					InsertUnique(rNegConvexPoly, Intersection.m_Position);
 				}
 			}
 			else

@@ -23,7 +23,7 @@ F_RTC_REGISTER(CListView);
 bool CListViewItem::AcquireSelection()
 {
 	CListViewItemSP Null;
-	GetListView()->OnSelect(Null);
+	GetListView()->Select(Null);
 
 	m_bSelectionAquired = true;
 	return true;
@@ -47,7 +47,7 @@ void CListViewItem::ConfirmSelection()
 	if (m_bSelectionAquired)
 	{
 		CListViewSP ListView = GetListView();
-		ListView->OnSelect(m_This.Lock());
+		ListView->Select(m_This.Lock());
 
 		m_bSelectionAquired = false;
 	}
@@ -516,15 +516,18 @@ ivec2 CListView::GetItemPosition(int Index)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnSelect
+// Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::OnSelect(const CListViewItemSP &Item)
+void CListView::Select(const CListViewItemSP &Item)
 {
+	CListViewItemSP PrevSelected = m_SelectedItem.Lock();
 	m_SelectedItem = Item;
 
 	if (Item.IsValidPtr())
 		Signal_OnSelect(CSelectEvent(m_This.Lock(), Item));
+	else
+		Signal_OnDeselect(CSelectEvent(m_This.Lock(), PrevSelected));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

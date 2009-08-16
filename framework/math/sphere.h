@@ -11,10 +11,10 @@
 
 namespace NFramework
 {
-
-	//
-	// Sphere
-	//
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CSphere
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CSphere
 	{
 	public:
@@ -31,7 +31,6 @@ namespace NFramework
 		vec3		m_Position;
 		fp32		m_Radius;
 	};
-
 }
 
 #endif

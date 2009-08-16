@@ -94,6 +94,7 @@ namespace NFramework
 			void						SetProperties(const CPropertyContainer &);
 
 			void						Clear();
+			void						Select(const CTreeViewItemSP &);
 			void						RebuildItemList();
 
 			void						AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent = CTreeViewItemSP());
@@ -106,6 +107,7 @@ namespace NFramework
 			CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
 			CSignalSelect				Signal_OnSelect;
+			CSignalSelect				Signal_OnDeselect;
 
 		private:
 			void						RebuildItemList(const CTreeViewItemSP &, int Indentation);

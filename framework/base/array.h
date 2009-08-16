@@ -60,8 +60,8 @@ namespace NFramework
 		void ApplyFunctor(TFunctor1<T&> &);
 		// Find the specified element using linear search. Returns -1 if not found
 		int Find(const T &v);
-		// Quick sort array
-		void Sort();
+		// Sort array
+		void Sort(bool (*pfnCompare)(const T &, const T &));
 		// Swap two values in the array
 		F_FORCEINLINE void Swap(int i0, int i1);
 
@@ -104,7 +104,7 @@ namespace NFramework
 		F_FORCEINLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
 		F_FORCEINLINE void		Copy(T &rDst, const T &rSrc);
 
-		void QuickSort(int i0, int i1);
+		void QuickSort(int i0, int i1, bool (*pfnCompare)(const T &, const T &));
 
 		void InternalExpand(int n);
 		void InternalShrink(int n);
@@ -474,9 +474,9 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Sort()
+	void TArray<T, bPOD>::Sort(bool (*pfnCompare)(const T &, const T &))
 	{
-		QuickSort(0, m_Size-1);
+		QuickSort(0, m_Size-1, pfnCompare);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -484,7 +484,7 @@ namespace NFramework
 	// Description: Not optimized
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::QuickSort(int i0, int i1)
+	void TArray<T, bPOD>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T &, const T &))
 	{
 		while (i1 > i0)
 		{
@@ -495,20 +495,20 @@ namespace NFramework
 			const T &Mid = m_pData[iMid];
 			const T &High = m_pData[i1];
 
-			if (Low < Mid)
+			if (pfnCompare(Low, Mid))
 			{
-				if (High < Low)
+				if (pfnCompare(High, Low))
 					iPivot = i0;
-				else if (High < Mid)
+				else if (pfnCompare(High, Mid))
 					iPivot = i1;
 				else
 					iPivot = iMid;
 			}
 			else
 			{
-				if (High < Mid)
+				if (pfnCompare(High, Mid))
 					iPivot = iMid;
-				else if (High < Low)
+				else if (pfnCompare(High, Low))
 					iPivot = i1;
 				else
 					iPivot = i0;
@@ -523,14 +523,14 @@ namespace NFramework
 
 			for (int i = i0; i < i1; i++)
 			{
-				if (m_pData[i] < Pivot)
+				if (pfnCompare(m_pData[i], Pivot))
 					Swap(i, iSplit++);
 			}
 
 			Swap(iSplit, i1);
 
 			// Sort
-			QuickSort(i0, iSplit-1);
+			QuickSort(i0, iSplit-1, pfnCompare);
 			//QuickSort(iSplit+1, i1);
 			i0 = iSplit+1;
 		}

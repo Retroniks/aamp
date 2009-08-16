@@ -14,9 +14,10 @@ namespace NFramework
 {
 	using namespace NFramework;
 
-	//
-	// Triangle
-	//
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTriangle
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTriangle
 	{
 	public:

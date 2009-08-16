@@ -43,7 +43,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 		}
 
@@ -51,7 +51,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CReferenceCount)
+		F_FORCEINLINE explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CReferenceCount)
 		{
 			F_ASSERT(p != 0x0);
 		}
@@ -60,7 +60,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		explicit TSharedPtr(T *p, CReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+		F_FORCEINLINE explicit TSharedPtr(T *p, CReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 		{
 			F_ASSERT(m_pPtr && m_pRefCount);
 			F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -71,7 +71,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
+		F_FORCEINLINE explicit TSharedPtr(const TWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
 		{
 			F_ASSERT(m_pPtr && m_pRefCount);
 			F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -82,7 +82,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TSharedPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			if (p.IsValidPtr())
 			{
@@ -97,7 +97,7 @@ namespace NFramework
 		// Description: Copy-construct with RTC checks
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
-		TSharedPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TSharedPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			if (p.m_pPtr && p.m_pRefCount)
 			{
@@ -224,7 +224,7 @@ namespace NFramework
 		// Function:	TWeakPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 		}
 
@@ -232,7 +232,7 @@ namespace NFramework
 		// Function:	TWeakPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TWeakPtr(const TWeakPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			if (p.IsValidPtr())
 			{
@@ -247,7 +247,7 @@ namespace NFramework
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
-		TWeakPtr(const TWeakPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TWeakPtr(const TWeakPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			TSharedPtr<T> p2 = p.Lock();
 
@@ -263,7 +263,7 @@ namespace NFramework
 		// Function:	TWeakPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TWeakPtr(const TSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			if (p.IsValidPtr())
 			{
@@ -278,7 +278,7 @@ namespace NFramework
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
-		TWeakPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+		F_FORCEINLINE TWeakPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 		{
 			TSharedPtr<T> p2 = p;
 
@@ -321,7 +321,7 @@ namespace NFramework
 		// Function:	Lock
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		TSharedPtr<T> Lock() const
+		F_FORCEINLINE TSharedPtr<T> Lock() const
 		{
 			if (Expired())
 				return TSharedPtr<T>();
@@ -392,7 +392,7 @@ namespace NFramework
 	{
 	public:
 		TScopePtr() : m_pPtr(0x0)		{ }
-		TScopePtr(T *p) : m_pPtr(p)	{ }
+		TScopePtr(T *p) : m_pPtr(p)		{ }
 		~TScopePtr() 					{ delete m_pPtr; }
 
 		void Reset(T *p = 0x0)			{ delete m_pPtr; m_pPtr = p; }

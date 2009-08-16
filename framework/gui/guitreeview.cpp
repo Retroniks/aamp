@@ -223,7 +223,9 @@ void CTreeView::SetProperties(const CPropertyContainer &p)
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
+
 	m_ListView->Signal_OnSelect.Connect(new TSignalFunctor1<CSelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.Connect(new TSignalFunctor1<CSelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -327,4 +329,13 @@ void CTreeView::SetSize(const ivec2 &Size)
 CTreeViewItemWP CTreeView::GetSelectedItem()
 {
 	return m_ListView->GetSelectedItem();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Select
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CTreeView::Select(const CTreeViewItemSP &Item)
+{
+	m_ListView->Select(Item);
 }
