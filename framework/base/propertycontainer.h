@@ -121,7 +121,7 @@ namespace NFramework
 			char*			m_Value_pString;
 		};
 
-		uint8				m_Type;
+		EType				m_Type : 8;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -35,7 +35,7 @@ namespace NFramework
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);
-		void			SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
+		void			SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
 		fp32			GetFov()										const	{ return m_Fov; }
 		fp32			GetHalfFov()									const	{ return m_Fov * 0.5f; }

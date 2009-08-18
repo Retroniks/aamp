@@ -20,7 +20,7 @@ CCamera::CCamera()
 	m_Up = vec3(0, 1, 0);
 	m_View = vec3(0, 0, -1);
 
-	SetProjectionParams(DegToRad(90.0f), 4.0f/3.0f, 1.0f, 1000.0f);
+	SetProjection(DegToRad(90.0f), 4.0f/3.0f, 1.0f, 1000.0f);
 	UpdateViewMatrix();
 	UpdateProjectionMatrix();
 }
@@ -59,7 +59,7 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 // Function:	SetProjectionProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::SetProjectionParams(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+void NFramework::CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	m_Fov = Fov;
 	m_AspectRatio = Aspect;
