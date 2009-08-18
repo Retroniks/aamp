@@ -173,7 +173,7 @@ namespace NFramework
 	{
 		RD_BLENDMODE_REPLACE,								// sc
 		RD_BLENDMODE_ADD,									// sc + dc
-		RD_BLENDMODE_SCREEN,								// sc * dc*(1-sc)
+		RD_BLENDMODE_SCREEN,								// sc + dc*(1-sc)
 		RD_BLENDMODE_MODULATE,								// sc * dc
 		RD_BLENDMODE_ALPHAADD,								// sc*sa + dc)
 		RD_BLENDMODE_ALPHABLEND,							// sc*sa + dc*(1-sa)
