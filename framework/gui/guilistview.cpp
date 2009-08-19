@@ -60,7 +60,7 @@ void CListViewItem::ConfirmSelection()
 bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 {
 	// Handle drag and drop
-	if (m_bTryDragAndDrop && m_bSelectionAquired && !m_pSystem->IsDragAndDropping())
+	if (m_bTryDragAndDrop && !m_pSystem->IsDragAndDropping())
 	{
 		CDragAndDropSP DragAndDrop;
 
@@ -83,6 +83,7 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 bool CListViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 {
 	m_bTryDragAndDrop = Button == NInputKit::MB_LEFT;
+	ConfirmSelection();
 	return true;
 }
 
@@ -93,8 +94,6 @@ bool CListViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 bool CListViewItem::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 {
 	m_bTryDragAndDrop = false;
-
-	ConfirmSelection();
 
 	return true;
 }

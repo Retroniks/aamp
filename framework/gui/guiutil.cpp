@@ -22,7 +22,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 
 	if (Container.GetValue("ClassName", Class))
 	{
-		CRuntimeClassSP RTC = F_RTC_CREATE(Class);
+		CRuntimeClassSP RTC = CRuntimeClassFactory::Create(Class);
 		CElementSP Element = RTC_Cast<CElement>(RTC);
 
 		if (Element.IsValidPtr())
