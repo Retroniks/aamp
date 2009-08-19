@@ -303,6 +303,12 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Clear()
 {
+	if (m_SelectedItem.IsValidPtr())
+	{
+		m_SelectedItem.Reset();
+		Signal_OnDeselect(CSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
+	}
+
 	m_Items.Clear();
 
 	if (m_ItemLayer.IsValidPtr())
@@ -342,7 +348,10 @@ void CListView::RemoveItem(const CListViewItemSP &Item)
 	m_Items.Remove(Item);
 
 	if (Item == m_SelectedItem)
+	{
+		Signal_OnDeselect(CSelectEvent(m_This.Lock(), m_SelectedItem.Lock()));
 		m_SelectedItem.Reset();
+	}
 
 	OnChanged();
 }
@@ -351,15 +360,10 @@ void CListView::RemoveItem(const CListViewItemSP &Item)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::RemoveItem(int Index)
+void CListView::RemoveItem(int iItem)
 {
-	if (m_Items.IsValidIndex(Index))
-	{
-		m_ItemLayer->RemoveElement(m_Items[Index]);
-		m_Items.RemoveAt(Index);
-
-		OnChanged();
-	}
+	if (m_Items.IsValidIndex(iItem))
+		RemoveItem(m_Items[iItem]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

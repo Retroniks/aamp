@@ -34,10 +34,14 @@ namespace NFramework
 		CColor(const CColor &RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 		// Construct from a vec3 ranging from 0 to 1
 		explicit CColor(const vec3 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
+		// Construct from a vec3 and a fp32 ranging from 0 to 1
+		explicit CColor(const vec3 &v, fp32 a) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(a) { }
 		// Construct from a vec4 ranging from 0 to 1
 		explicit CColor(const vec4 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
 		// Construct from a ivec3 ranging from 0 to 255
 		explicit CColor(const ivec3 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(1.0f) { }
+		// Construct from a ivec3 and an int ranging from 0 to 255
+		explicit CColor(const ivec3 &v, int a) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(a*COLOR_I2F) { }
 		// Construct from a ivec4 ranging from 0 to 255
 		explicit CColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
 

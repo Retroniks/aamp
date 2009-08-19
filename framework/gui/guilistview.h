@@ -114,7 +114,7 @@ namespace NFramework
 			void							Clear();
 			void							AddItem(const CListViewItemSP &);
 			void							RemoveItem(const CListViewItemSP &);
-			void							RemoveItem(int Index);
+			void							RemoveItem(int iItem);
 
 			void							SetSize(const ivec2 &);
 			void							SetTileSize(const ivec2 &);

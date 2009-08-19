@@ -30,19 +30,25 @@ namespace NFramework
 		virtual ~CRuntimeClass() { }
 
 		// Returns the class name
-		virtual const char* RTC_GetClassName() const
+		virtual const char* GetClassName() const
 		{
 			return "CRuntimeClass";
 		}
 
 		// Returns the hash value of the class name
-		virtual bool RTC_IsClassHash(int32 Hash) const
+		virtual int32 GetClassHash() const
 		{
-			return Hash == CRuntimeClass::RTC_GetClassHash();
+			return CRuntimeClass::s_GetClassHash();
+		}
+
+		// Returns true if the specified class is the same or a base class
+		virtual bool IsClass(int32 OtherClassHash) const
+		{
+			return OtherClassHash == CRuntimeClass::s_GetClassHash();
 		}
 
 		// Returns the hash value of the class name
-		static int32 RTC_GetClassHash()
+		static int32 s_GetClassHash()
 		{
 			static int32 Hash = Hash32("CRuntimeClass");
 			return Hash;
@@ -60,7 +66,7 @@ namespace NFramework
 	{
 		enum 
 		{
-			// Maximum number of registred classes
+			// Maximum number of registered classes
 			MAX_CLASSES = 512
 		};
 
@@ -124,13 +130,13 @@ namespace NFramework
 	template <typename T>
 	bool RTC_IsClass(const CRuntimeClass *pRTC)
 	{
-		return pRTC && pRTC->RTC_IsClassHash(T::RTC_GetClassHash());
+		return pRTC && pRTC->IsClass(T::s_GetClassHash());
 	}
 
 	template <typename T, typename TRTC>
 	bool RTC_IsClass(const TSharedPtr<TRTC> &RTC)
 	{
-		return RTC.IsValidPtr() && RTC->RTC_IsClassHash(T::RTC_GetClassHash());
+		return RTC.IsValidPtr() && RTC->IsClass(T::s_GetClassHash());
 	}
 
 	template <typename T>
@@ -168,17 +174,18 @@ namespace NFramework
 #define F_RTC_DECLARE(Class, BaseClass)												\
 	public:																			\
 		typedef Class CThisClass;													\
-		const char* RTC_GetClassName() const { return #Class; }						\
-		static int32 RTC_GetClassHash()												\
+		const char* GetClassName() const { return #Class; }							\
+		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
+		static int32 s_GetClassHash()												\
 		{																			\
 			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
-		virtual bool RTC_IsClassHash(int32 Hash) const								\
+		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
-			if (Hash == CThisClass::RTC_GetClassHash())								\
+			if (OtherClassHash == CThisClass::s_GetClassHash())						\
 				return true;														\
-			return BaseClass::RTC_IsClassHash(Hash);								\
+			return BaseClass::IsClass(OtherClassHash);								\
 		}																			\
 	private:
 
@@ -186,18 +193,19 @@ namespace NFramework
 #define F_RTC_DECLARE2(Class, BaseClass1, BaseClass2)								\
 	public:																			\
 		typedef Class CThisClass;													\
-		const char* RTC_GetClassName() const { return #Class; }						\
-		static int32 RTC_GetClassHash()												\
+		const char* GetClassName() const { return #Class; }							\
+		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
+		static int32 s_GetClassHash()												\
 		{																			\
 			static int32 Hash = Hash32(#Class);										\
 			return Hash;															\
 		}																			\
-		virtual bool RTC_IsClassHash(int32 Hash) const								\
+		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
-			if (Hash == CThisClass::RTC_GetClassHash())								\
+			if (OtherClassHash == CThisClass::s_GetClassHash())						\
 				return true;														\
-			return	BaseClass1::RTC_IsClassHash(Hash) ||							\
-					BaseClass2::RTC_IsClassHash(Hash);								\
+			return	BaseClass1::IsClass(OtherClassHash) ||							\
+					BaseClass2::IsClass(OtherClassHash);							\
 		}																			\
 	private:
 
