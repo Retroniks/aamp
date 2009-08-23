@@ -37,7 +37,7 @@ namespace NFramework
 			TSignal1<bool>	Signal_OnChange;
 
 		private:
-			bool			OnMouseClick(const NInputKit::CMouseController &, int Button);
+			bool			OnMouseClick(const CMouseController &, int Button);
 
 		private:
 			bool			m_bChecked;

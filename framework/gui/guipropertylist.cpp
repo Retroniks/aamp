@@ -68,9 +68,9 @@ namespace NFramework { namespace NPropertyList
 			m_pCanvas->DrawText(Font, ivec2(2, 1), m_Key);
 		}
 
-		bool OnMouseDblClick(const NInputKit::CMouseController &Mouse, int Button)
+		bool OnMouseDblClick(const CMouseController &Mouse, int Button)
 		{
-			if (Button == NInputKit::MB_LEFT && m_bChanged)
+			if (Button == MOUSEBUTTON_LEFT && m_bChanged)
 			{
 				ivec2 AbsPosition = Mouse.GetCursorPosition();
 				ivec2 RelPosition = GetRelativePosition(AbsPosition);
@@ -276,7 +276,7 @@ namespace NFramework { namespace NPropertyList
 			AcquireSelection();
 			ConfirmSelection();
 
-			if (Event.GetKey() == NInputKit::KEY_ENTER)
+			if (Event.GetKey() == KEY_ENTER)
 			{
 				m_pVariant->SetValue(m_pVariant->GetType(), m_TextBox->GetText());
 				m_TextBox->SetText(GetValueAsString());

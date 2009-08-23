@@ -57,7 +57,7 @@ void CListViewItem::ConfirmSelection()
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CListViewItem::OnMouseMove(const CMouseController &Mouse)
 {
 	// Handle drag and drop
 	if (m_bTryDragAndDrop && !m_pSystem->IsDragAndDropping())
@@ -80,9 +80,9 @@ bool CListViewItem::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CListViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CListViewItem::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	m_bTryDragAndDrop = Button == NInputKit::MB_LEFT;
+	m_bTryDragAndDrop = Button == MOUSEBUTTON_LEFT;
 	ConfirmSelection();
 	return true;
 }
@@ -91,7 +91,7 @@ bool CListViewItem::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CListViewItem::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CListViewItem::OnMouseRelease(const CMouseController &, int Button)
 {
 	m_bTryDragAndDrop = false;
 
@@ -391,9 +391,9 @@ void CListView::SetTileSize(const ivec2 &TileSize)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CListView::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CListView::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = true;
 
 	return true;
@@ -403,9 +403,9 @@ bool CListView::OnMouseClick(const NInputKit::CMouseController &Mouse, int Butto
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CListView::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CListView::OnMouseRelease(const CMouseController &, int Button)
 {
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = false;
 
 	return true;
@@ -425,7 +425,7 @@ bool CListView::OnMouseWheel(const ivec2 &, int Delta)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::OnMouseLeave(const NInputKit::CMouseController &)
+void CListView::OnMouseLeave(const CMouseController &)
 {
 	m_bButtonPressed = false;
 }

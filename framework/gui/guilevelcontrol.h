@@ -35,9 +35,9 @@ namespace NFramework
 			int16			GetCurValue()												const	{ return m_CurValue; }
 
 		protected:
-			bool			OnMouseClick(const NInputKit::CMouseController &, int);
-			bool			OnMouseRelease(const NInputKit::CMouseController &, int);
-			bool			OnMouseMove(const NInputKit::CMouseController &);
+			bool			OnMouseClick(const CMouseController &, int);
+			bool			OnMouseRelease(const CMouseController &, int);
+			bool			OnMouseMove(const CMouseController &);
 
 		private:
 			int16			m_MaxValue;

@@ -13,10 +13,7 @@
 
 namespace NFramework
 {
-	namespace NInputKit
-	{
-		class CMouseController;
-	}
+	class CMouseController;
 
 	// Camera
 	class CCamera
@@ -25,7 +22,7 @@ namespace NFramework
 		CCamera();
 		virtual ~CCamera();
 
-		void			Update(const NInputKit::CMouseController &Mouse);
+		void			Update(const CMouseController &Mouse);
 		void			UpdateFrustum();
 
 		void			LookAt(const vec3 &);

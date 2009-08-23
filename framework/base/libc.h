@@ -49,6 +49,8 @@ namespace NFramework
 	// Round float to the smallest power of two greater than the specified value
 	uint32 RoundToGreaterPow2(uint32);
 
+	// Returns true if a characters is a alphabetic character
+	bool IsAlpha(char Char);
 	// Returns true if a characters is a numeric character
 	bool IsNumeric(char Char);
 	// Converts parameter c to its uppercase equivalent

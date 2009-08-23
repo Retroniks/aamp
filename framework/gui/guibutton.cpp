@@ -216,9 +216,9 @@ void CButton::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CButton::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 	{
 		if (m_Type == TYPE_STANDARD && !m_bDown)
 		{
@@ -243,9 +243,9 @@ bool CButton::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CButton::OnMouseRelease(const CMouseController &, int Button)
 {
-	if (Button == NInputKit::MB_LEFT && m_bDown)
+	if (Button == MOUSEBUTTON_LEFT && m_bDown)
 	{
 		if (m_Type == TYPE_STANDARD)
 		{
@@ -261,7 +261,7 @@ bool CButton::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseEnter(const NInputKit::CMouseController &)
+void CButton::OnMouseEnter(const CMouseController &)
 {
 }
 
@@ -269,7 +269,7 @@ void CButton::OnMouseEnter(const NInputKit::CMouseController &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseLeave(const NInputKit::CMouseController &)
+void CButton::OnMouseLeave(const CMouseController &)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;

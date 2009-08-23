@@ -221,20 +221,20 @@ void CGuiSystem::UpdateAllElements()
 			if (m_MouseController.IsAnyButtonPressed())
 				MakeElementOnTop(CurHotElement);
 
-			NInputKit::CMouseController::SEvent Event;
+			CMouseController::SEvent Event;
 
 			while (m_MouseController.GetEvent(Event))
 			{
-				if (Event.m_Flags & NInputKit::FLAG_PRESSED)
+				if (Event.m_Flags & INPUTFLAG_PRESSED)
 				{
 					if (CurHotElement != m_FocusElement)
 						SetFocusElement(CurHotElement);
 
 					HandleMouseDown(CurHotElement, Event.m_Key);
 				}
-				if (Event.m_Flags & NInputKit::FLAG_RELEASED)
+				if (Event.m_Flags & INPUTFLAG_RELEASED)
 					HandleMouseUp(CurHotElement, Event.m_Key);
-				if (Event.m_Key == NInputKit::MB_WHEEL)
+				if (Event.m_Key == MOUSEBUTTON_WHEEL)
 					HandleMouseWheel(CurHotElement, Event.m_Value);
 			}
 
@@ -245,7 +245,7 @@ void CGuiSystem::UpdateAllElements()
 		// Handle keyboard input
 		if (m_FocusElement.IsValidPtr())
 		{
-			NInputKit::CKeyboardController::SEvent Event;
+			CKeyboardController::SEvent Event;
 
 			while (m_KeyboardController.GetEvent(Event))
 				m_FocusElement.Lock()->OnKeyEvent(Event);
@@ -266,9 +266,9 @@ void CGuiSystem::UpdateLockedElement()
 	}
 
 	// Mouse Up
-	if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
+	if (m_MouseController.IsButtonReleased(MOUSEBUTTON_LEFT))
 		m_LockedElement.Lock()->OnMouseRelease(m_MouseController, 0);
-	else if (m_MouseController.IsButtonReleased(NInputKit::MB_RIGHT))
+	else if (m_MouseController.IsButtonReleased(MOUSEBUTTON_RIGHT))
 		m_LockedElement.Lock()->OnMouseRelease(m_MouseController, 1);
 }
 
@@ -353,7 +353,7 @@ void CGuiSystem::HandleDragAndDrop()
 		m_pCanvas->SetTranslation(ivec2(0, 0));
 		m_DragAndDrop->Draw(m_pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
 
-		if (m_MouseController.IsButtonReleased(NInputKit::MB_LEFT))
+		if (m_MouseController.IsButtonReleased(MOUSEBUTTON_LEFT))
 		{
 			if (m_HotElement.IsValidPtr())
 				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);

@@ -46,9 +46,9 @@ namespace NFramework
 			void AddButton(int iIcon, int Width = 32);
 			void Draw();
 
-			bool OnMouseClick(const NInputKit::CMouseController &, int Button);
-			bool OnMouseRelease(const NInputKit::CMouseController &, int Button);
-			void OnMouseLeave(const NInputKit::CMouseController &);
+			bool OnMouseClick(const CMouseController &, int Button);
+			bool OnMouseRelease(const CMouseController &, int Button);
+			void OnMouseLeave(const CMouseController &);
 
 			CSignalClick Signal_OnClick;
 

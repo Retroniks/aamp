@@ -103,8 +103,8 @@ namespace NFramework
 			ivec2						m_MouseDelta;
 			ivec2						m_MousePosition;
 			CSkinPart					m_SkinPart_MouseCursor;
-			NInputKit::CMouseController	m_MouseController;
-			NInputKit::CKeyboardController m_KeyboardController;
+			CMouseController	m_MouseController;
+			CKeyboardController m_KeyboardController;
 		};
 	}
 }

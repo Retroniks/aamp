@@ -189,9 +189,9 @@ void CHorizontalScrollBar::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CHorizontalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CHorizontalScrollBar::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	if (Button != NInputKit::MB_LEFT)
+	if (Button != MOUSEBUTTON_LEFT)
 		return true;
 
 	const int LeftButtonWidth = m_SkinPart_LeftButtonUp.GetWidth();
@@ -246,7 +246,7 @@ bool CHorizontalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CHorizontalScrollBar::OnMouseMove(const CMouseController &Mouse)
 {
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
@@ -262,9 +262,9 @@ bool CHorizontalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CHorizontalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CHorizontalScrollBar::OnMouseRelease(const CMouseController &, int Button)
 {
-	if (Button != NInputKit::MB_LEFT)
+	if (Button != MOUSEBUTTON_LEFT)
 		return true;
 
 	m_PressedButton = BUTTON_NONE;
@@ -279,7 +279,7 @@ bool CHorizontalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, i
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CHorizontalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
+void CHorizontalScrollBar::OnMouseEnter(const CMouseController &)
 {
 }
 
@@ -287,7 +287,7 @@ void CHorizontalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CHorizontalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
+void CHorizontalScrollBar::OnMouseLeave(const CMouseController &)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -426,7 +426,7 @@ void CVerticalScrollBar::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CVerticalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CVerticalScrollBar::OnMouseClick(const CMouseController &Mouse, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -485,7 +485,7 @@ bool CVerticalScrollBar::OnMouseClick(const NInputKit::CMouseController &Mouse, 
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CVerticalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CVerticalScrollBar::OnMouseRelease(const CMouseController &, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -502,7 +502,7 @@ bool CVerticalScrollBar::OnMouseRelease(const NInputKit::CMouseController &, int
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CVerticalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CVerticalScrollBar::OnMouseMove(const CMouseController &Mouse)
 {
 	if (m_PressedButton != 5)
 		return true;
@@ -519,7 +519,7 @@ bool CVerticalScrollBar::OnMouseMove(const NInputKit::CMouseController &Mouse)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVerticalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
+void CVerticalScrollBar::OnMouseEnter(const CMouseController &)
 {
 }
 
@@ -527,7 +527,7 @@ void CVerticalScrollBar::OnMouseEnter(const NInputKit::CMouseController &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVerticalScrollBar::OnMouseLeave(const NInputKit::CMouseController &)
+void CVerticalScrollBar::OnMouseLeave(const CMouseController &)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);

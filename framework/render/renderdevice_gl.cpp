@@ -1051,12 +1051,12 @@ int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 {
 	switch (FmtColor)
 	{
-		case RD_FMT_LUMINANCE8:		return GL_LUMINANCE8;
+		case RD_FMT_R8:				return GL_R8;
 		case RD_FMT_RGB8:			return GL_RGB8;
 		case RD_FMT_RGBA8:			return GL_RGBA8;
 		case RD_FMT_RGB10_A2:		return GL_RGB10_A2;
-		case RD_FMT_LUMINANCE16F:	return GL_LUMINANCE16F_ARB;
-		case RD_FMT_LUMINANCE32F:	return GL_LUMINANCE32F_ARB;
+		case RD_FMT_R16F:			return GL_R16F;
+		case RD_FMT_R32F:			return GL_R32F;
 		case RD_FMT_RGBA16F:		return GL_RGBA16F;
 		case RD_FMT_RGBA32F:		return GL_RGBA32F;
 	}

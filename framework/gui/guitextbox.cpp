@@ -95,31 +95,31 @@ void CTextBox::Draw()
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
+void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 {
 	if (m_bReadOnly)
 		return;
 
 	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
 
-	if (Event.m_Flags & NInputKit::FLAG_PRESSED)
+	if (Event.m_Flags & INPUTFLAG_PRESSED)
 	{
 		switch (Event.m_Key)
 		{
-			case NInputKit::KEY_DELETE:
+			case KEY_DELETE:
 				if (m_CursorPosition < m_Text.GetLength())
 					m_Text.RemoveAt(m_CursorPosition);
 				break;
-			case NInputKit::KEY_BACKSPACE:
+			case KEY_BACKSPACE:
 				if (m_CursorPosition > 0)
 					m_Text.RemoveAt(--m_CursorPosition);
 				break;
-			case NInputKit::KEY_ENTER:
+			case KEY_ENTER:
 				break;
-			case NInputKit::KEY_LEFT:
+			case KEY_LEFT:
 				m_CursorPosition = Max(m_CursorPosition - 1, 0);
 				break;
-			case NInputKit::KEY_RIGHT:
+			case KEY_RIGHT:
 				m_CursorPosition = Min(m_CursorPosition + 1, m_Text.GetLength());
 				break;
 		}
@@ -138,7 +138,7 @@ void CTextBox::OnKeyEvent(const NInputKit::CController::SEvent &Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
 {
 	return true;
 }
@@ -147,7 +147,7 @@ bool CTextBox::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CTextBox::OnMouseRelease(const CMouseController &, int Button)
 {
 	return true;
 }
@@ -156,7 +156,7 @@ bool CTextBox::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseMove(const NInputKit::CMouseController &)
+bool CTextBox::OnMouseMove(const CMouseController &)
 {
 	return true;
 }

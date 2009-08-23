@@ -49,10 +49,10 @@ namespace NFramework
 			void			SetProperties(const CPropertyContainer &);
 			void			Draw();
 
-			void			OnKeyEvent(const NInputKit::CController::SEvent &);
-			bool			OnMouseClick(const NInputKit::CMouseController &, int Button);
-			bool			OnMouseRelease(const NInputKit::CMouseController &, int Button);
-			bool			OnMouseMove(const NInputKit::CMouseController &);
+			void			OnKeyEvent(const CController::SEvent &);
+			bool			OnMouseClick(const CMouseController &, int Button);
+			bool			OnMouseRelease(const CMouseController &, int Button);
+			bool			OnMouseMove(const CMouseController &);
 
 			void			SetText(const CString &Text);
 			void			SetReadOnly(bool b)				{ m_bReadOnly = b; }

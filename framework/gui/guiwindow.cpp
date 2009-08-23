@@ -155,7 +155,7 @@ void CWindow::Draw()
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
+void CWindow::OnMouseLeave(const CMouseController &)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -164,11 +164,11 @@ void CWindow::OnMouseLeave(const NInputKit::CMouseController &)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CWindow::OnMouseClick(const CMouseController &Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 	{
 		ivec2 ResizeBorder = m_Position + m_Size - ivec2(16, 16);
 
@@ -182,7 +182,7 @@ bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 			m_State = STATE_MOVING;
 		}
 	}
-	else if (Button == NInputKit::MB_MIDDLE)
+	else if (Button == MOUSEBUTTON_MIDDLE)
 	{
 		if (MousePosition.y < m_Position.y + m_Margin.y)
 			Close();
@@ -195,7 +195,7 @@ bool CWindow::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CWindow::OnMouseRelease(const CMouseController &, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -209,7 +209,7 @@ bool CWindow::OnMouseRelease(const NInputKit::CMouseController &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CWindow::OnMouseMove(const CMouseController &Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
 

@@ -112,13 +112,13 @@ namespace NFramework
 			virtual int				GetDrawBuffer()												const	{ return -1; }
 			virtual bool			IsPointInside(const ivec2 &p)								const;
 
-			virtual void			OnKeyEvent(const NInputKit::CController::SEvent &)					{ }
-			virtual void 			OnMouseEnter(const NInputKit::CMouseController &)					{ }
-			virtual void 			OnMouseLeave(const NInputKit::CMouseController &)					{ }
-			virtual bool			OnMouseClick(const NInputKit::CMouseController &, int Button)		{ return false; }
-			virtual bool			OnMouseDblClick(const NInputKit::CMouseController &, int Button)	{ return false; }
-			virtual bool			OnMouseRelease(const NInputKit::CMouseController &, int Button)		{ return false; }
-			virtual bool 			OnMouseMove(const NInputKit::CMouseController &)					{ return false; }
+			virtual void			OnKeyEvent(const CController::SEvent &)					{ }
+			virtual void 			OnMouseEnter(const CMouseController &)					{ }
+			virtual void 			OnMouseLeave(const CMouseController &)					{ }
+			virtual bool			OnMouseClick(const CMouseController &, int Button)		{ return false; }
+			virtual bool			OnMouseDblClick(const CMouseController &, int Button)	{ return false; }
+			virtual bool			OnMouseRelease(const CMouseController &, int Button)		{ return false; }
+			virtual bool 			OnMouseMove(const CMouseController &)					{ return false; }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
 			virtual void			OnFlagChanged(int32 Flag, bool bOn);

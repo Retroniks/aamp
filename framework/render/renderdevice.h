@@ -66,12 +66,12 @@ namespace NFramework
 	// Color formats
 	enum ERenderDeviceFmtColor
 	{
-		RD_FMT_LUMINANCE8,									// Integer format
+		RD_FMT_R8,											// Integer format
 		RD_FMT_RGB8,										// Integer format
 		RD_FMT_RGBA8,										// Integer format
 		RD_FMT_RGB10_A2,									// Integer format
-		RD_FMT_LUMINANCE16F,								// Float format
-		RD_FMT_LUMINANCE32F,								// Float format
+		RD_FMT_R16F,										// Float format
+		RD_FMT_R32F,										// Float format
 		RD_FMT_RGBA16F,										// Float format
 		RD_FMT_RGBA32F,										// Float format
 	};

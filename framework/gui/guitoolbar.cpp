@@ -79,7 +79,7 @@ void NFramework::NGui::CToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CToolBar::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool NFramework::NGui::CToolBar::OnMouseClick(const CMouseController &Mouse, int Button)
 {
 	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
 
@@ -92,7 +92,7 @@ bool NFramework::NGui::CToolBar::OnMouseClick(const NInputKit::CMouseController 
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CToolBar::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool NFramework::NGui::CToolBar::OnMouseRelease(const CMouseController &, int Button)
 {
 	if (m_iPushedButton >= 0)
 		Signal_OnClick(CToolBarEvent(m_This.Lock(), m_iPushedButton));
@@ -106,7 +106,7 @@ bool NFramework::NGui::CToolBar::OnMouseRelease(const NInputKit::CMouseControlle
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::OnMouseLeave(const NInputKit::CMouseController &)
+void NFramework::NGui::CToolBar::OnMouseLeave(const CMouseController &)
 {
 	m_iPushedButton = -1;
 }

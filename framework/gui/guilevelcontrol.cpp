@@ -75,9 +75,9 @@ void CLevelControl::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseClick(const NInputKit::CMouseController &Mouse, int Button)
+bool CLevelControl::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 	{
 		m_pSystem->LockElement(m_This.Lock());
 		m_ButtonStatus = 1;
@@ -90,11 +90,11 @@ bool CLevelControl::OnMouseClick(const NInputKit::CMouseController &Mouse, int B
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseRelease(const NInputKit::CMouseController &, int Button)
+bool CLevelControl::OnMouseRelease(const CMouseController &, int Button)
 {
 	m_pSystem->UnlockElement();
 
-	if (Button == NInputKit::MB_LEFT)
+	if (Button == MOUSEBUTTON_LEFT)
 		m_ButtonStatus = 0;
 
 	return true;
@@ -104,7 +104,7 @@ bool CLevelControl::OnMouseRelease(const NInputKit::CMouseController &, int Butt
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseMove(const NInputKit::CMouseController &Mouse)
+bool CLevelControl::OnMouseMove(const CMouseController &Mouse)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);

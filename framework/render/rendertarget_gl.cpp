@@ -151,7 +151,7 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, glClamp);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, glClamp);
-	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE_ARB, GL_LUMINANCE);
+	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
 
 	switch (Filter)
 	{
@@ -174,7 +174,7 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 	if (bShadowMap)
 	{
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_COMPARE_R_TO_TEXTURE_ARB);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
 	}
 
 	glBindTexture(GL_TEXTURE_2D, 0);
@@ -354,11 +354,11 @@ int NFramework::CRenderTarget::GetBytesPerPixel(EFmtColor f)
 {
 	switch (f)
 	{
-		case RD_FMT_LUMINANCE8:		return 1;
+		case RD_FMT_R8:		return 1;
 		case RD_FMT_RGBA8:			return 4;
 		case RD_FMT_RGB10_A2:		return 4;
-		case RD_FMT_LUMINANCE16F:	return 2;
-		case RD_FMT_LUMINANCE32F:	return 4;
+		case RD_FMT_R16F:	return 2;
+		case RD_FMT_R32F:	return 4;
 		case RD_FMT_RGBA16F:		return 4*2;
 		case RD_FMT_RGBA32F:		return 4*4;
 		default:					return 0;

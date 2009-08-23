@@ -8,24 +8,62 @@
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/set.h>
 #include <framework/base/libc.h>
+#include <framework/base/string.h>
 #include <framework/base/stepinfo.h>
 #include "inputkit.h"
 
 using namespace NFramework;
+
+struct STranslateKey { const char *m_pName; int16 m_Key; } g_pTranslateKey[] = {
+	"space", 		KEY_SPACE,
+	"esc", 			KEY_ESC,
+	"f1",			KEY_F1,
+	"f2",			KEY_F2,
+	"f3",			KEY_F3,
+	"f4",			KEY_F4,
+	"f5",			KEY_F5,
+	"f6",			KEY_F6,
+	"f7",			KEY_F7,
+	"f8",			KEY_F8,
+	"f9",			KEY_F9,
+	"f10",			KEY_F10,
+	"f11",			KEY_F11,
+	"f12",			KEY_F12,
+	"up",			KEY_UP,
+	"down",			KEY_DOWN,
+	"left",			KEY_LEFT,
+	"right",		KEY_RIGHT,
+	"lshift",		KEY_LSHIFT,
+	"rshift",		KEY_RSHIFT,
+	"lctrl",		KEY_LCTRL,
+	"rctrl",		KEY_RCTRL,
+	"lalt",			KEY_LALT,
+	"ralt",			KEY_RALT,
+	"tab",			KEY_TAB,
+	"enter",		KEY_ENTER,
+	"backspace",	KEY_BACKSPACE,
+	"insert",		KEY_INSERT,
+	"delete",		KEY_DELETE,
+	"pageup",		KEY_PAGEUP,
+	"pagedown",		KEY_PAGEDOWN,
+	"home",			KEY_HOME,
+	"end",			KEY_END,
+	0x0,			0
+};
 
 namespace
 {
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
 	uint8 g_CharFlags[128];
 
-	TSet<NInputKit::CController*> g_Controllers;
+	TSet<CController*> g_Controllers;
 
 	void KeyCallback(int Key, int Action)
 	{
 		if (Action == GLFW_PRESS)
-			g_KeyFlags[Key] = NInputKit::FLAG_PRESSED | NInputKit::FLAG_DOWN;
+			g_KeyFlags[Key] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
 		else
-			g_KeyFlags[Key] = NInputKit::FLAG_RELEASED;
+			g_KeyFlags[Key] = INPUTFLAG_RELEASED;
 	}
 
 	void CharCallback(int Char, int Action)
@@ -33,18 +71,16 @@ namespace
 		char Upper = ToUpper(Char);
 		char Lower = ToLower(Char);
 
-		g_CharFlags[Upper] = NInputKit::FLAG_RELEASED;
-		g_CharFlags[Lower] = NInputKit::FLAG_RELEASED;
+		g_CharFlags[Upper] = INPUTFLAG_RELEASED;
+		g_CharFlags[Lower] = INPUTFLAG_RELEASED;
 
 		if (Action == GLFW_PRESS)
-			g_CharFlags[Char] = NInputKit::FLAG_PRESSED | NInputKit::FLAG_DOWN;
+			g_CharFlags[Char] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Mouse
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NInputKit::CMouseController::CMouseController()
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+NFramework::CMouseController::CMouseController()
 {
 	m_OldX = 0;
 	m_OldY = 0;
@@ -55,7 +91,7 @@ NFramework::NInputKit::CMouseController::CMouseController()
 	MemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
-void NFramework::NInputKit::CMouseController::OnAdded()
+void NFramework::CMouseController::OnAdded()
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -64,7 +100,7 @@ void NFramework::NInputKit::CMouseController::OnAdded()
 	m_OldY = y;	
 }
 
-void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
+void NFramework::CMouseController::Update(const CStepInfo &)
 {
 	ClearEvents();
 
@@ -80,77 +116,77 @@ void NFramework::NInputKit::CMouseController::Update(const CStepInfo &)
 	int WheelValue = glfwGetMouseWheel();
 
 	if (WheelValue)
-		AddEvent(MB_WHEEL, -1, 0, WheelValue);
+		AddEvent(MOUSEBUTTON_WHEEL, -1, 0, WheelValue);
 
 	// Button status
-	for (int i = 0; i < MB_MAX; i++)
+	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
 	{
 		int status = glfwGetMouseButton(i);
 
 		if (status == GLFW_PRESS)
 		{
-			if (m_ButtonFlags[i] & FLAG_DOWN)
+			if (m_ButtonFlags[i] & INPUTFLAG_DOWN)
 			{
-				m_ButtonFlags[i] &= ~FLAG_PRESSED;
+				m_ButtonFlags[i] &= ~INPUTFLAG_PRESSED;
 			}
 			else
 			{
-				m_ButtonFlags[i] |= FLAG_PRESSED;
+				m_ButtonFlags[i] |= INPUTFLAG_PRESSED;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, FLAG_PRESSED);
+					AddEvent(i, -1, INPUTFLAG_PRESSED);
 			}
 
-			m_ButtonFlags[i] |= FLAG_DOWN;
+			m_ButtonFlags[i] |= INPUTFLAG_DOWN;
 		}
 		else
 		{
-			if (m_ButtonFlags[i] & FLAG_DOWN)
+			if (m_ButtonFlags[i] & INPUTFLAG_DOWN)
 			{
-				m_ButtonFlags[i] |= FLAG_RELEASED;
+				m_ButtonFlags[i] |= INPUTFLAG_RELEASED;
 
 				if (m_bButtonEvents)
-					AddEvent(i, -1, FLAG_RELEASED);
+					AddEvent(i, -1, INPUTFLAG_RELEASED);
 			}
 			else
-				m_ButtonFlags[i] &= ~FLAG_RELEASED;
+				m_ButtonFlags[i] &= ~INPUTFLAG_RELEASED;
 
-			m_ButtonFlags[i] &= ~FLAG_DOWN;
+			m_ButtonFlags[i] &= ~INPUTFLAG_DOWN;
 		}
 	}
 }
 
-bool NInputKit::CMouseController::IsButtonDown(EMouseButton Button) const
+bool CMouseController::IsButtonDown(EMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & FLAG_DOWN) != 0;
+	return (m_ButtonFlags[Button] & INPUTFLAG_DOWN) != 0;
 }
 
-bool NInputKit::CMouseController::IsButtonPressed(EMouseButton Button) const
+bool CMouseController::IsButtonPressed(EMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & FLAG_PRESSED) != 0;
+	return (m_ButtonFlags[Button] & INPUTFLAG_PRESSED) != 0;
 }
 
-bool NInputKit::CMouseController::IsButtonReleased(EMouseButton Button) const
+bool CMouseController::IsButtonReleased(EMouseButton Button) const
 {
-	return (m_ButtonFlags[Button] & FLAG_RELEASED) != 0;
+	return (m_ButtonFlags[Button] & INPUTFLAG_RELEASED) != 0;
 }
 
-bool NFramework::NInputKit::CMouseController::IsAnyButtonPressed() const
+bool NFramework::CMouseController::IsAnyButtonPressed() const
 {
-	for (int i = 0; i < MB_MAX; i++)
-		if (m_ButtonFlags[i] & FLAG_PRESSED)
+	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
+		if (m_ButtonFlags[i] & INPUTFLAG_PRESSED)
 			return true;
 
 	return false;
 }
 
-void NFramework::NInputKit::CMouseController::SetButtonEvents(bool b)
+void NFramework::CMouseController::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
 	m_bButtonEvents = b;
 }
 
-ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
+ivec2 NFramework::CMouseController::GetCursorPosition() const
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -158,10 +194,8 @@ ivec2 NFramework::NInputKit::CMouseController::GetCursorPosition() const
 }
 
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Keyboard
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NInputKit::CKeyboardController::CKeyboardController()
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+NFramework::CKeyboardController::CKeyboardController()
 {
 	m_TimeLeft = 0.0f;
 	m_bKeyReapat = false;
@@ -176,7 +210,7 @@ NFramework::NInputKit::CKeyboardController::CKeyboardController()
 	MemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInfo)
+void NFramework::CKeyboardController::Update(const CStepInfo &StepInfo)
 {
 	ClearEvents();
 
@@ -185,10 +219,10 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 	{
 		for (int i = 0; i < GLFW_KEY_LAST; i++)
 		{
-			if (g_KeyFlags[i] & FLAG_PRESSED)
-				AddEvent(i, -1, FLAG_PRESSED);
-			else if (g_KeyFlags[i] & FLAG_RELEASED)
-				AddEvent(i, -1, FLAG_RELEASED);
+			if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
+				AddEvent(i, -1, INPUTFLAG_PRESSED);
+			else if (g_KeyFlags[i] & INPUTFLAG_RELEASED)
+				AddEvent(i, -1, INPUTFLAG_RELEASED);
 		}
 	}
 
@@ -196,10 +230,10 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 	{
 		for (int i = 0; i < 128; i++)
 		{
-			if (g_CharFlags[i] & FLAG_PRESSED)
-				AddEvent(-1, i, FLAG_PRESSED);
-			else if (g_CharFlags[i] & FLAG_RELEASED)
-				AddEvent(-1, i, FLAG_RELEASED);
+			if (g_CharFlags[i] & INPUTFLAG_PRESSED)
+				AddEvent(-1, i, INPUTFLAG_PRESSED);
+			else if (g_CharFlags[i] & INPUTFLAG_RELEASED)
+				AddEvent(-1, i, INPUTFLAG_RELEASED);
 		}
 	}
 
@@ -211,7 +245,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 		{
 			for (int i = 0; i < GLFW_KEY_LAST; i++)
 			{
-				if (g_KeyFlags[i] & FLAG_PRESSED)
+				if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = i;
@@ -226,7 +260,7 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 		{
 			for (int i = 0; i < 128; i++)
 			{
-				if (g_CharFlags[i] & FLAG_PRESSED)
+				if (g_CharFlags[i] & INPUTFLAG_PRESSED)
 				{
 					m_TimeLeft = m_KeyRepeatDelay;
 					m_LastPressedKey = -1;
@@ -243,14 +277,14 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 		else if (m_LastPressedChar != -1)
 			Flags = g_CharFlags[m_LastPressedChar];
 
-		if (Flags & FLAG_DOWN)
+		if (Flags & INPUTFLAG_DOWN)
 		{
 			m_TimeLeft -= StepInfo.GetDeltaTime();
 
 			if (m_TimeLeft <= 0.0f)
 			{
 				m_TimeLeft = m_KeyRepeatRate;
-				AddEvent(m_LastPressedKey, m_LastPressedChar, FLAG_PRESSED | FLAG_REPEATED);
+				AddEvent(m_LastPressedKey, m_LastPressedChar, INPUTFLAG_PRESSED | INPUTFLAG_REPEATED);
 			}
 		}
 		else
@@ -261,58 +295,58 @@ void NFramework::NInputKit::CKeyboardController::Update(const CStepInfo &StepInf
 	}
 }
 
-bool NInputKit::CKeyboardController::IsKeyDown(int Key) const
+bool CKeyboardController::IsKeyDown(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & FLAG_DOWN) != 0;
+	return (g_KeyFlags[Key] & INPUTFLAG_DOWN) != 0;
 }
 
-bool NInputKit::CKeyboardController::IsKeyPressed(int Key) const
+bool CKeyboardController::IsKeyPressed(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & FLAG_PRESSED) != 0;
+	return (g_KeyFlags[Key] & INPUTFLAG_PRESSED) != 0;
 }
 
-bool NInputKit::CKeyboardController::IsKeyReleased(int Key) const
+bool CKeyboardController::IsKeyReleased(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
-	return (g_KeyFlags[Key] & FLAG_RELEASED) != 0;
+	return (g_KeyFlags[Key] & INPUTFLAG_RELEASED) != 0;
 }
 
-void NFramework::NInputKit::CKeyboardController::SetKeyRepeat(bool b)
+void NFramework::CKeyboardController::SetKeyRepeat(bool b)
 {
 	m_bKeyReapat = b;
 }
 
-void NFramework::NInputKit::CKeyboardController::SetKeyEvents(bool b)
+void NFramework::CKeyboardController::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
 	m_bKeyEvents = b;
 }
 
-void NFramework::NInputKit::CKeyboardController::SetCharEvents(bool b)
+void NFramework::CKeyboardController::SetCharEvents(bool b)
 {
 	m_Events.Clear();
 	m_bCharEvents = b;
 }
 
-void NFramework::NInputKit::CKeyboardController::SetKeyRepeatRate(fp32 t)
+void NFramework::CKeyboardController::SetKeyRepeatRate(fp32 t)
 {
 	m_KeyRepeatRate = t;
 }
 
-void NFramework::NInputKit::CKeyboardController::SetKeyRepeatDelay(fp32 t)
+void NFramework::CKeyboardController::SetKeyRepeatDelay(fp32 t)
 {
 	m_KeyRepeatDelay = t;
 }
 
-
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NInputKit::CController::CController()
+NFramework::CController::CController()
 {
 }
 
@@ -320,16 +354,16 @@ NFramework::NInputKit::CController::CController()
 // Function:	~CController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NInputKit::CController::~CController()
+NFramework::CController::~CController()
 {
-	RemoveController(this);
+	NInputKit::RemoveController(this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, int Value)
+void NFramework::CController::AddEvent(int Key, int Char, int Flags, int Value)
 {
 	SEvent Event;
 
@@ -345,7 +379,7 @@ void NFramework::NInputKit::CController::AddEvent(int Key, int Char, int Flags, 
 // Function:	GetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NInputKit::CController::GetEvent(SEvent &rEvent)
+bool NFramework::CController::GetEvent(SEvent &rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -392,19 +426,19 @@ void NInputKit::Update(const CStepInfo &StepInfo)
 {
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
-		if (g_KeyFlags[i] & FLAG_PRESSED)
-			g_KeyFlags[i] &= ~FLAG_PRESSED;
+		if (g_KeyFlags[i] & INPUTFLAG_PRESSED)
+			g_KeyFlags[i] &= ~INPUTFLAG_PRESSED;
 
-		if (g_KeyFlags[i] & FLAG_RELEASED)
+		if (g_KeyFlags[i] & INPUTFLAG_RELEASED)
 			g_KeyFlags[i] = 0;
 	}
 
 	for (int i = 0; i < 128; i++)
 	{
-		if (g_CharFlags[i] & FLAG_PRESSED)
-			g_CharFlags[i] &= ~FLAG_PRESSED;
+		if (g_CharFlags[i] & INPUTFLAG_PRESSED)
+			g_CharFlags[i] &= ~INPUTFLAG_PRESSED;
 
-		if (g_CharFlags[i] & FLAG_RELEASED)
+		if (g_CharFlags[i] & INPUTFLAG_RELEASED)
 			g_CharFlags[i] = 0;
 	}
 
@@ -452,4 +486,31 @@ void NFramework::NInputKit::ShowSystemCursor()
 void NFramework::NInputKit::HideSystemCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TranslateKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::NInputKit::TranslateKey(const CString &Name)
+{
+	int Len = Name.GetLength();
+
+	if (Len > 1)
+	{
+		CString NameLower = Name.GetLowerCase();
+		STranslateKey *pT = g_pTranslateKey;
+
+		while (pT)
+		{
+			if (NameLower == pT->m_pName)
+				return pT->m_Key;
+
+			pT++;
+		}
+
+		return -1;
+	}
+	else
+		return ToUpper(Name[0]);
 }

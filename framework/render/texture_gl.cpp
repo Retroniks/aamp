@@ -176,7 +176,7 @@ ERenderDeviceFmtColor CTexture::ChooseInternalFormat(const CImage &Image)
 {
 	switch (Image.GetBitsPerPixel())
 	{
-		case 8: return RD_FMT_LUMINANCE8;
+		case 8: return RD_FMT_R8;
 		case 24: return RD_FMT_RGB8;
 		case 32: return RD_FMT_RGBA8;
 	}
@@ -193,9 +193,9 @@ uint CTexture::ChooseFormat(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case RD_FMT_LUMINANCE8:
-		case RD_FMT_LUMINANCE16F:
-		case RD_FMT_LUMINANCE32F:
+		case RD_FMT_R8:
+		case RD_FMT_R16F:
+		case RD_FMT_R32F:
 			return GL_LUMINANCE;
 
 		case RD_FMT_RGB8:
@@ -219,8 +219,8 @@ uint CTexture::ChooseType(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
-		case RD_FMT_LUMINANCE16F:
-		case RD_FMT_LUMINANCE32F:
+		case RD_FMT_R16F:
+		case RD_FMT_R32F:
 			return GL_FLOAT;
 
 		default:
