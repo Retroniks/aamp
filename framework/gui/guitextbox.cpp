@@ -140,7 +140,7 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
 {
-	return true;
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -149,7 +149,7 @@ bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseRelease(const CMouseController &, int Button)
 {
-	return true;
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -158,7 +158,7 @@ bool CTextBox::OnMouseRelease(const CMouseController &, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseMove(const CMouseController &)
 {
-	return true;
+	return false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

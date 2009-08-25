@@ -266,13 +266,13 @@ bool NFramework::CShaderFactory::CompileShader(SShaderDesc *pDesc, const TPodArr
 
 	if (!ParserOutput.m_VertexProgram.IsEmpty())
 	{
-		ParserOutput.m_VertexProgram = "precision mediump float;\n" + ParserOutput.m_VertexProgram;
+		ParserOutput.m_VertexProgram = "precision highp float;\n" + ParserOutput.m_VertexProgram;
 		ParserOutput.m_VertexProgram = "#define VERTEXPROGRAM\n" + ParserOutput.m_VertexProgram;
 		ParserOutput.m_VertexProgram = "#version 130\n" + ParserOutput.m_VertexProgram;
 	}
 	if (!ParserOutput.m_FragmentProgram.IsEmpty())
 	{
-		ParserOutput.m_FragmentProgram = "precision mediump float;\n" + ParserOutput.m_FragmentProgram;
+		ParserOutput.m_FragmentProgram = "precision highp float;\n" + ParserOutput.m_FragmentProgram;
 		ParserOutput.m_FragmentProgram = "#define FRAGMENTPROGRAM\n" + ParserOutput.m_FragmentProgram;
 		ParserOutput.m_FragmentProgram = "#version 130\n" + ParserOutput.m_FragmentProgram;
 	}

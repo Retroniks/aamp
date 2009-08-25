@@ -287,18 +287,19 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	const char *pDevice = (const char *)glGetString(GL_RENDERER);
 	const char *pVendor = (const char *)glGetString(GL_VENDOR);
 
-	if (StringFind(pVendor, "ATI"))
-		m_Vendor = RD_VENDOR_ATI;
+	if (StringFind(pVendor, "NVIDIA"))
+		m_Vendor = RD_VENDOR_NVIDIA;
 	else if (StringFind(pVendor, "Intel"))
 		m_Vendor = RD_VENDOR_INTEL;
-	else if (StringFind(pVendor, "NVIDIA"))
-		m_Vendor = RD_VENDOR_NVIDIA;
+	else if (StringFind(pVendor, "ATI"))
+		m_Vendor = RD_VENDOR_ATI;
 	else
 		m_Vendor = RD_VENDOR_OTHER;
 
+	int OpenGLRev;
 	int OpenGLMinor;
 	int OpenGLMajor;
-	int OpenGLRev;
+	
 	glfwGetGLVersion(&OpenGLMajor, &OpenGLMinor, &OpenGLRev);
 
 	F_TRACE("Initializing Render Device: %s by %s running OpenGL %i.%i\n", pDevice, pVendor, OpenGLMajor, OpenGLMinor);
@@ -350,7 +351,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::Destroy()
 {
-//	glfwCloseWindow();
+	glfwCloseWindow();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

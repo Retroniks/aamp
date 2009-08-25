@@ -34,6 +34,8 @@ namespace NFramework
 	fp32 ArcTan(fp32);
 	// Arc tangens
 	fp32 ArcTan2(fp32, fp32);
+	// Power of
+	fp32 Pow(fp32, fp32);
 	// Square root
 	fp32 Sqrt(fp32);
 	// Log 2
@@ -44,6 +46,8 @@ namespace NFramework
 	fp32 Ceil(fp32);
 	// Floor of a float value
 	fp32 Floor(fp32);
+	// Returns the sign of a float value
+	fp32 Sign(fp32);
 	// Round float to nearest integer value
 	fp32 Round(fp32);
 	// Round float to the smallest power of two greater than the specified value

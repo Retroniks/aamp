@@ -305,8 +305,58 @@ namespace NFramework { namespace NPropertyList
 			m_TextBox->SetText(GetValueAsString());
 		}
 
-	private:
+	protected:
 		TSharedPtr<CTextBox> m_TextBox;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVariantItem_Slider
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CVariantItem_Slider : public CVariantItem_TextBox
+	{
+		F_RTC_DECLARE(CVariantItem_Slider, CVariantItem);
+
+	public:
+		CVariantItem_Slider(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
+			: CVariantItem_TextBox(pOwner, Key, pVariant, TemplateValue, false), m_bLocked(false)
+		{
+		}
+
+		bool OnMouseClick(const CMouseController &, int Button)
+		{
+			m_bLocked = true;
+			m_pSystem->LockElement(m_This.Lock());
+			return true;
+		}
+
+		bool OnMouseRelease(const CMouseController &, int Button)
+		{
+			m_bLocked = false;
+			m_pSystem->UnlockElement();
+
+			return true;
+		}
+
+		bool OnMouseMove(const CMouseController &Mouse)
+		{
+			if (!m_bLocked)
+				return true;
+
+			fp32 Delta = (fp32)Mouse.GetMovement().y;
+			fp32 Value;
+			
+			m_pVariant->GetValue(Value);
+			m_pVariant->SetValue(Value - 0.01f * Sign(Delta)*Delta*Delta);
+			m_TextBox->SetText(GetValueAsString());
+
+			OnVariantChanged();
+
+			return true;
+		}
+
+	private:
+		bool m_bLocked;
 	};
 } }
 
@@ -443,6 +493,8 @@ CListViewItemSP CPropertyList::CreateVariantItem(const CString &Key, CVariant *p
 	{
 		case CVariant::T_BOOL:
 			return CListViewItemSP(new NPropertyList::CVariantItem_CheckBox(this, Key, pVariant, TemplateValue));
+		case CVariant::T_FLOAT32:
+			return CListViewItemSP(new NPropertyList::CVariantItem_Slider(this, Key, pVariant, TemplateValue));
 		default:
 			return CListViewItemSP(new NPropertyList::CVariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
 	}
