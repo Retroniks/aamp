@@ -127,6 +127,23 @@ void NFramework::OS_SetCurrentDirectory(const CString &Path)
 	SetCurrentDirectoryA(Path.GetPtr());
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OS_TraceMessage
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::OS_TraceMessage(const char *pFmt, ...)
+{
+	const int BufferSize = 4096;
+	static char pBuffer[BufferSize];
+
+	StringFormatPtr(pBuffer, BufferSize, &pFmt);
+
+	printf(pBuffer);
+	OutputDebugStringA(pBuffer);
+
+	CTraceLog::OnTrace(pBuffer);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -144,23 +161,6 @@ void NFramework::Sys_Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::Sys_Finalize()
 {
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_TraceMessage
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_TraceMessage(const char *pFmt, ...)
-{
-	const int BufferSize = 4096;
-	static char pBuffer[BufferSize];
-
-	StringFormatPtr(pBuffer, BufferSize, &pFmt);
-
-	printf(pBuffer);
-	OutputDebugStringA(pBuffer);
-
-	CTraceLog::OnTrace(pBuffer);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
