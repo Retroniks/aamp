@@ -56,7 +56,7 @@ CAudioDevice::~CAudioDevice()
 {
 	F_SAFEDELETE(m_pImplData);
 
-	m_Mixers.ApplyFunctor(TDeleteFunctor<CMixerBoard*>::Get());
+	m_Mixers.ApplyFunctor(TDeleteFunctor<CMixerBoard>());
 	m_Mixers.Clear();
 }
 

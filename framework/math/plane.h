@@ -46,6 +46,7 @@ namespace NFramework
 		fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
 		operator		vec4& ()									{ return m_PlaneCoeff; }
 		operator		const vec4& ()						const	{ return m_PlaneCoeff; }
+		fp32			operator [] (int i)					const	{ return m_PlaneCoeff[i]; }
 
 	public:
 		vec4			m_PlaneCoeff;
