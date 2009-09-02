@@ -33,12 +33,12 @@ namespace NFramework
 		virtual int					Read(void *pDest, int nBytes)	pure;
 		virtual void				Seek(ESeekOrigin, int Offset)	pure;
 
+		virtual bool				IsEOF()					const;					// End of stream
 		virtual bool				IsReady()				const	pure;			// Ready to use
-		virtual bool				IsEOF()					const	pure;			// End of stream
 		virtual int					GetHash()				const	pure;			// Hash of the source filename or similar
 		virtual int					GetSize()				const	pure;			// Size left in stream
 		virtual int					GetPosition()			const	pure;			// Position in the stream
-		virtual CStaticString		GetFormat()				const	pure;			// Extension of the source filename
+		virtual CStaticString		GetFormat()				const	{ return ""; }	// Extension of the source filename
 		virtual CStaticString		GetDebugName()			const	{ return ""; }	// Source filename for debugging purposes
 
 		template <typename T> T 	Read()							{ T v; Read(v); return v; }
@@ -94,7 +94,7 @@ namespace NFramework
 		virtual int					Write(const void *pSrc, int nBytes)		pure;
 		virtual bool				IsReady()						const	pure;
 		virtual int					GetPosition()					const	pure;
-		virtual CStaticString		GetFormat()						const	pure;	// Extension of the source file or similar
+		virtual CStaticString		GetFormat()						const	{ return ""; }	// Extension of the source file or similar
 
 		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
 		template <typename T> void	WriteLE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoLE(c); Write(c); }

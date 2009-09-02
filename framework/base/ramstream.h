@@ -21,7 +21,6 @@ namespace NFramework
 		void			Seek(ESeekOrigin, int Offset);
 
 		bool			IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
-		bool			IsEOF()			const	{ return m_Position >= m_Size; }
 		int				GetHash()		const	{ return 0; }
 		int				GetSize()		const	{ return m_Size; }
 		int				GetPosition()	const	{ return m_Position; }

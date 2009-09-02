@@ -17,6 +17,11 @@
 
 namespace NFramework
 {
+	class CResource;
+
+	typedef TWeakPtr<CResource> CResourceWP;
+	typedef TSharedPtr<CResource> CResourceSP;
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CResource
 	// Description: N/A
@@ -43,9 +48,22 @@ namespace NFramework
 #endif
 	};
 
-	// Type definitions
-	typedef TWeakPtr<CResource> CResourceWP;
-	typedef TSharedPtr<CResource> CResourceSP;
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CResource
+	// Description: Keeps resources alive
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CResourceContainer
+	{
+	public:
+		CResourceContainer();
+		~CResourceContainer();
+
+		void Add(const CResourceSP &);
+		void Clear();
+
+	private:
+		TArray<CResourceSP> m_Resources;
+	};
 }
 
 // Macros

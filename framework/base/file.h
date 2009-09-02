@@ -36,7 +36,6 @@ namespace NFramework
 		void			Close();
 
 		bool			IsReady()		const;
-		bool			IsEOF()			const;
 		int				GetHash()		const;
 		int				GetSize()		const;
 		int				GetPosition()	const;

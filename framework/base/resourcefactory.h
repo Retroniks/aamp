@@ -42,7 +42,7 @@ namespace NFramework
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
-			CResourceSP Create(CInputStream &Stream);
+			CResourceSP Create(CInputStream &);
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::s_GetClassHash(); }
 		};
 
