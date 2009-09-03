@@ -46,7 +46,7 @@ void CElement::SetProperties(const CPropertyContainer &p)
 		"AlwaysOnTop", "AlwaysOnBottom",
 		"AnchorTop", "AnchorLeft",
 		"AnchorRight", "AnchorBottom",
-		"Visible", "SkipDraw",
+		"Visible", "NoDraw",
 		"Clip", 0x0
 	};
 

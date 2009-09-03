@@ -52,6 +52,7 @@ void CImageBox::Draw()
 	{
 		CCanvasAttrib Attrib;
 		Attrib.SetTexture(m_Texture);
+		Attrib.SetBlendMode(RD_BLENDMODE_ALPHABLEND);
 
 		m_pCanvas->DrawRect(Attrib, m_Position, m_Position + m_Texture->GetSize(), ivec2(0, 0), m_Texture->GetSize());
 	}
