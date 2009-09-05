@@ -17,6 +17,25 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CShaderContext
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CShaderContext_GL
+{
+public:
+	CShaderContext_GL();
+	~CShaderContext_GL();
+
+	void GetShader(int32 Hash);
+	void GetShader(const char *pName);
+
+private:
+	TMap<int32, int32> m_Shaders;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GL_OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,6 +70,7 @@ CRenderAttrib::CRenderAttrib()
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
 	m_DepthOffset = 0;
+	m_Shader = 0;
 	m_Scissor = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
@@ -60,7 +80,6 @@ CRenderAttrib::CRenderAttrib()
 	m_bWriteZ = true;
 	m_bWriteColor = true;
 	m_bStencil = false;
-	m_pShader = 0x0;
 	m_VertexStride = 0;
 
 	MemZero(m_Textures, sizeof(m_Textures));
@@ -135,11 +154,19 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(CShader *pShader)
+void NFramework::CRenderAttrib::SetShader(int32 Hash)
 {
-	m_pShader = pShader;
+	m_Shader = Hash;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetShader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetShader(const char *pName)
+{
+	SetShader(Hash32(pName));
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetVertexStride
@@ -177,7 +204,6 @@ void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 	F_ASSERT(iSlot >= 0 && iSlot < RD_MAX_TEXTURES);
 	m_Textures[iSlot] = pTexture;
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetScissor
@@ -355,10 +381,10 @@ void NFramework::CRenderDevice::Destroy()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WaitDevice
+// Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::WaitDevice()
+void CRenderDevice::Wait()
 {
 	glFlush();
 	glFinish();
@@ -442,8 +468,6 @@ void CRenderDevice::Clear(int ClearFlags)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
-	F_ASSERT2(Attrib.m_pShader != 0x0, "No shader specified");
-
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
 	ReplicateAttrib(Attrib, pVB->m_BaseOffset);
@@ -459,8 +483,6 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
-	F_ASSERT2(Attrib.m_pShader != 0x0, "No shader specified");
-
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
 
@@ -627,14 +649,13 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 		}
 	}
 	// Shader
-	if (m_Attrib.m_pShader != Attrib.m_pShader || bForce)
+	if (m_Attrib.m_Shader != Attrib.m_Shader || bForce)
 	{
-		m_Attrib.m_pShader = Attrib.m_pShader;
+		m_Attrib.m_Shader = Attrib.m_Shader;
 
-		if (m_Attrib.m_pShader)
-			glUseProgramObjectARB(m_Attrib.m_pShader->m_glProgram);
-		else
-			glUseProgramObjectARB(0);
+		uint glShader = 0; //m_ShaderContext.GetShader(Attrib.m_Shader);
+
+		glUseProgramObjectARB(glShader);
 	}
 	// Shader attributes
 	for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
@@ -805,30 +826,30 @@ void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
 	F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
 
 	const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
-	int glAttrib = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
 
-	if (glAttrib == -1)
+	int glUniform = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
+	if (glUniform == -1)
 		return;
 
 	switch (Variant.GetType())
 	{
 		case CVariant::T_INT32:
-			glUniform1iv(glAttrib, 1, (int*)&Variant);
+			glUniform1iv(glUniform, 1, (int*)&Variant);
 			break;
 		case CVariant::T_FLOAT32:
-			glUniform1fv(glAttrib, 1, (fp32*)&Variant);
+			glUniform1fv(glUniform, 1, (fp32*)&Variant);
 			break;
 		case CVariant::T_VEC2:
-			glUniform2fv(glAttrib, 1, (fp32*)&Variant);
+			glUniform2fv(glUniform, 1, (fp32*)&Variant);
 			break;
 		case CVariant::T_VEC3:
-			glUniform3fv(glAttrib, 1, (fp32*)&Variant);
+			glUniform3fv(glUniform, 1, (fp32*)&Variant);
 			break;
 		case CVariant::T_VEC4:
-			glUniform4fv(glAttrib, 1, (fp32*)&Variant);
+			glUniform4fv(glUniform, 1, (fp32*)&Variant);
 			break;
 		case CVariant::T_MAT4:
-			glUniformMatrix4fv(glAttrib, 1, false, (fp32*)&Variant);
+			glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
 			break;
 	}
 }

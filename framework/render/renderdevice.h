@@ -18,7 +18,6 @@
 namespace NFramework
 {
 	class CImage;
-	class CShader;
 	class CTexture;
 	class CIndexBuffer;
 	class CVertexBuffer;
@@ -233,7 +232,6 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
-		friend class CShader;
 		friend class CTexture;
 		friend class CRenderTarget;
 		friend class CRenderDevice;
@@ -242,8 +240,10 @@ namespace NFramework
 		CRenderAttrib();
 		~CRenderAttrib();
 
-		// Set shader
-		void SetShader(CShader *);
+		// Set shader from hash
+		void SetShader(int32 Hash);
+		// Set shader from name
+		void SetShader(const char *pName);
 		// Set texture
 		void SetTexture(int iSlot, CTexture *);
 		// Sets depth-test mode
@@ -312,10 +312,10 @@ namespace NFramework
 		void ClearShaderUniforms();
 
 	private:
-		CShader*	m_pShader;
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
 		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
+		int32		m_Shader;
 		uint16		m_VertexStride			: 12;
 		uint64		m_Scissor				: 48;
 		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -352,8 +352,8 @@ namespace NFramework
 		// Destroys the render device
 		void Destroy();
 		// Wait for device operations to be completed (for debugging purposes only)
-		void WaitDevice();
-		// Page flip for double buffering
+		void Wait();
+		// Page flip double buffers
 		void PageFlip();
 
 		// Sets the color clear value
