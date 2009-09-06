@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: vertexbuffer.cpp
+// File: vertexbuffer_gl.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
-#include "vertexbuffer.h"
+#include <framework/render/vertexbuffer.h>
 
 using namespace NFramework;
 

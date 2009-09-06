@@ -8,8 +8,8 @@
 
 #include <framework/base/libc.h>
 #include <framework/base/system.h>
-#include "rendertarget.h"
-#include "renderdevice.h"
+#include <framework/render/rendertarget.h>
+#include <framework/render/renderdevice.h>
 
 using namespace NFramework;
 

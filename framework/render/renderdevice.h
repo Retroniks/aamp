@@ -416,10 +416,10 @@ namespace NFramework
 		int32 m_nRenderCalls;
 		int16 m_Width;
 		int16 m_Height;
-		int8 m_Vendor;
+		int16 m_Vendor;
+		int16 m_bAlive;
 
-		bool m_bAlive;
-
+		struct SRD_ImplData* m_pImplData;
 		static CRenderDevice* ms_pPrimaryDeivce;
 	};
 

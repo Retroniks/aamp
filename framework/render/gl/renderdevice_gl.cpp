@@ -7,13 +7,14 @@
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
-#include "renderdevice.h"
-#include "rendertarget.h"
-#include "vertexbuffer.h"
-#include "image.h"
+#include <framework/render/renderdevice.h>
+#include <framework/render/rendertarget.h>
+#include <framework/render/vertexbuffer.h>
+#include <framework/render/image.h>
+
+#include "shadercontext_gl.h"
 
 using namespace NFramework;
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize
@@ -387,6 +388,18 @@ void CRenderAttrib::ClearShaderUniforms()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+namespace NFramework
+{
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		SRD_ImplData
+	// Description: Implementation specific data for OpenGL device
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	struct SRD_ImplData
+	{
+		CShaderContext_GL m_ShaderContext;
+	};
+}
+
 CRenderDevice* CRenderDevice::ms_pPrimaryDeivce = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -398,6 +411,8 @@ CRenderDevice::CRenderDevice()
 	m_bAlive = false;
 	m_nRenderCalls = 0;
 
+	m_pImplData = new SRD_ImplData;
+
 	if (ms_pPrimaryDeivce == 0x0)
 		ms_pPrimaryDeivce = this;
 }
@@ -408,6 +423,7 @@ CRenderDevice::CRenderDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderDevice::~CRenderDevice()
 {
+	F_SAFEDELETE(m_pImplData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -460,42 +476,18 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
 	glClearStencil(0);
-
-	glColorMask(1,1,1,1);
 	glDepthMask(1);
+	glColorMask(1,1,1,1);
 	glStencilMask(~0);
-
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-	glPixelStorei(GL_PACK_ALIGNMENT, 1);
-	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-	glDepthFunc(GL_LESS);
-	glCullFace(GL_BACK);
-	glFrontFace(GL_CCW);
-
-	glDisable(GL_FOG);
-	glDisable(GL_BLEND);
-	glDisable(GL_LIGHTING);
-	glDisable(GL_STENCIL_TEST);
-	glDisable(GL_ALPHA_TEST);
-	glDisable(GL_TEXTURE_2D);
-
-	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_CULL_FACE);
-
 	glReadBuffer(GL_BACK);
 	glDrawBuffer(GL_BACK);
-
-	glColor4ub(255, 255, 255, 255);
-	glLoadIdentity();
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	glViewport(0, 0, Width, Height);
 
 	ReplicateAttrib(m_Attrib, true);
 
 	RD_CHECKERRORS();
-
-//	CShaderContext_GL ShaderContext;
-//	ShaderContext.LoadShaders("../intermediate/code/engine/render/shaders/");
 
 	return true;
 }

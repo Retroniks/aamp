@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: shadercontext_gl.cpp
+// File: shadercontext_gl.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,9 +49,9 @@ public:
 	void OnFile(const CFilePath &ParentDirectory, const char *pName);
 
 	bool LoadShader(const CFilePath &Filename, SShader &);
-	bool CompileShader(int hShader);
-	void SetupShader(SShader &, const SParserOutput &);
 	void ReadShader(CInputStream &, const CFilePath &, SParserOutput &, ESection = SECTION_VOID);
+	void SetupShader(SShader &, const SParserOutput &);
+	bool CompileProgram(int hProgram);
 
 private:
 	TMap<int32, SShader> m_Shaders;
@@ -158,7 +158,7 @@ bool CShaderContext_GL::LoadShader(const CFilePath &Filename, SShader &rShader)
 		hVertexProgram = glCreateShader(GL_VERTEX_SHADER);
 		glShaderSource(hVertexProgram, 1, &pSource, &Length);
 
-		if (!CompileShader(hVertexProgram))
+		if (!CompileProgram(hVertexProgram))
 		{
 			glDeleteShader(hVertexProgram);
 			return false;
@@ -176,12 +176,11 @@ bool CShaderContext_GL::LoadShader(const CFilePath &Filename, SShader &rShader)
 		hFragmentProgram = glCreateShader(GL_FRAGMENT_SHADER);
 		glShaderSource(hFragmentProgram, 1, &pSource, &Length);
 
-		if (!CompileShader(hFragmentProgram))
+		if (!CompileProgram(hFragmentProgram))
 		{
 			glDeleteShader(hFragmentProgram);
 			return false;
 		}
-
 	}
 
 	// Link
@@ -251,17 +250,94 @@ bool CShaderContext_GL::LoadShader(const CFilePath &Filename, SShader &rShader)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CompileShader
+// Name:		ReadShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CShaderContext_GL::CompileShader(int hShader)
+void CShaderContext_GL::ReadShader(CInputStream &rStream, const CFilePath &Path, SParserOutput &rOutput, ESection InitialSection)
+{
+	CString Line;
+	ESection Section = InitialSection;
+
+	// Read file
+	while (!rStream.IsEOF())
+	{
+		NStreamUtil::ReadLine(rStream, Line);
+
+		// #include
+		if (Line.BeginsWith("#include "))
+		{
+			CString Filename = Line;
+			Filename.Replace("#include ", "");
+			Filename.RemoveAll('"');
+
+			CFilePath NewPath = Path;
+			NewPath.Concat(Filename);
+
+			// Read file
+			CBufferedFileReader FileStream;
+
+			if (!FileStream.Open(NewPath))
+			{
+				F_TRACE("  error: include file '%s' not found.\n", Filename.GetPtr());
+				F_ASSERT(false);
+				continue;
+			}
+
+			ReadShader(FileStream, Path, rOutput, Section);
+		}
+		// Setup
+		else if (Line == "#setup")
+		{
+			Section = SECTION_SETUP;
+		}
+		// Shared
+		else if (Line == "#allprogram")
+		{
+			Section = SECTION_ALLPROGRAM;
+		}
+		// Vertex Shader
+		else if (Line == "#vertexprogram")
+		{
+			Section = SECTION_VERTEXPROGRAM;
+		}
+		// Fragment Shader
+		else if (Line == "#fragmentprogram")
+		{
+			Section = SECTION_FRAGMENTPROGRAM;
+		}
+		else if (Section == SECTION_SETUP)
+		{
+			rOutput.m_Setup.PushBack(Line);
+		}
+		else
+		{
+			Line += '\n';
+
+			if (Section == SECTION_ALLPROGRAM)
+			{
+				rOutput.m_VertexProgram += Line;
+				rOutput.m_FragmentProgram += Line;
+			}
+			else if (Section == SECTION_VERTEXPROGRAM)
+				rOutput.m_VertexProgram += Line;
+			else if (Section == SECTION_FRAGMENTPROGRAM)
+				rOutput.m_FragmentProgram += Line;
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		CompileProgram
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CShaderContext_GL::CompileProgram(int hProgram)
 {
 	int Status = 0;
 	int LogLength = 0;
 
-	glCompileShader(hShader);
-	glGetShaderiv(hShader, GL_COMPILE_STATUS, &Status);
-	glGetShaderiv(hShader, GL_INFO_LOG_LENGTH, &LogLength);
+	glCompileShader(hProgram);
+	glGetShaderiv(hProgram, GL_COMPILE_STATUS, &Status);
+	glGetShaderiv(hProgram, GL_INFO_LOG_LENGTH, &LogLength);
 
 	RD_CHECKERRORS();
 
@@ -269,7 +345,7 @@ bool CShaderContext_GL::CompileShader(int hShader)
 	{
 		char *pLog = new char [LogLength + 1];
 
-		glGetShaderInfoLog(hShader, LogLength, 0x0, pLog);
+		glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
 
 		F_TRACE("Shader compilation error: %s\n", pLog);
 		F_SAFEARRAYDELETE(pLog);
@@ -313,12 +389,4 @@ void CShaderContext_GL::SetupShader(SShader &rShader, const SParserOutput &Parse
 			rShader.m_glUniforms[rShader.m_nUniforms++] = hUniform;
 		}
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		ReadShader
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::ReadShader(CInputStream &, const CFilePath &, SParserOutput &, ESection)
-{
 }

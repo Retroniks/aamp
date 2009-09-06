@@ -10,9 +10,9 @@
 #include <framework/base/system.h>
 #include <framework/base/string.h>
 #include <framework/base/resourcefactory.h>
-#include "renderdevice.h"
-#include "texture.h"
-#include "image.h"
+#include <framework/render/renderdevice.h>
+#include <framework/render/texture.h>
+#include <framework/render/image.h>
 
 using namespace NFramework;
 
