@@ -6,55 +6,181 @@
 
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
-#include <framework/base/libc.h>
-#include <framework/math/mat4.h>
+
 #include "renderdevice.h"
 #include "rendertarget.h"
 #include "vertexbuffer.h"
-#include "shader.h"
 #include "image.h"
 
 using namespace NFramework;
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CShaderContext
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CShaderContext_GL
-{
-public:
-	CShaderContext_GL();
-	~CShaderContext_GL();
-
-	void GetShader(int32 Hash);
-	void GetShader(const char *pName);
-
-private:
-	TMap<int32, int32> m_Shaders;
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GL_OnContextResize
-// Description: N/A
+// Function:	OnContextResize
+// Description: GLFW callback
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void GL_OnContextResize(int w, int h)
+static void OnContextResize(int w, int h)
 {
 	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
 	pDevice->OnContextResize(ivec2(w, h));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GL_OnContextDestroy
-// Description: N/A
+// Function:	OnContextDestroy
+// Description: GLFW callback
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static int GL_OnContextDestroy()
+static int OnContextDestroy()
 {
 	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
 	pDevice->OnContextDestroy();
 
 	return 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReplicateZTest
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+F_FORCEINLINE static void ReplicateZTest(int ZTest)
+{
+	switch (ZTest)
+	{
+	case RD_ZTEST_LESS:
+		glDepthFunc(GL_LESS);
+		break;
+	case RD_ZTEST_LESS_EQUAL:
+		glDepthFunc(GL_LEQUAL);
+		break;
+	case RD_ZTEST_EQUAL:
+		glDepthFunc(GL_EQUAL);
+		break;
+	case RD_ZTEST_NOT_EQUAL:
+		glDepthFunc(GL_NOTEQUAL);
+		break;
+	case RD_ZTEST_GREATER:
+		glDepthFunc(GL_GREATER);
+		break;
+	case RD_ZTEST_GREATER_EQUAL:
+		glDepthFunc(GL_GEQUAL);
+		break;
+	case RD_ZTEST_ALWAYS:
+		glDepthFunc(GL_ALWAYS);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReplicateCullMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+F_FORCEINLINE static void ReplicateCullMode(int CullMode)
+{
+	switch (CullMode)
+	{
+	case RD_CULLMODE_NEVER:
+		glDisable(GL_CULL_FACE);
+		break;
+	case RD_CULLMODE_BACKFACE:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_BACK);
+		break;
+	case RD_CULLMODE_FRONTFACE:
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_FRONT);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReplicateBlendMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
+{
+	switch (BlendMode)
+	{
+	case RD_BLENDMODE_REPLACE:
+		glDisable(GL_BLEND);
+		break;
+	case RD_BLENDMODE_ADD:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE);
+		break;
+	case RD_BLENDMODE_SCREEN:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+		break;
+	case RD_BLENDMODE_MODULATE:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ZERO, GL_SRC_COLOR);
+		break;
+	case RD_BLENDMODE_ALPHAADD:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		break;
+	case RD_BLENDMODE_ALPHABLEND:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	case RD_BLENDMODE_ALPHABLEND_PREMULT:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReplicateRasterMode
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
+{
+	switch (RasterMode)
+	{
+	case RD_RASTERMODE_WIRE:
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		break;
+	case RD_RASTERMODE_FILL:
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		break;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReplicateShaderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static void ReplicateShaderAttrib(int iShaderAttrib)
+{
+	//F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
+
+	//const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
+
+	//int glUniform = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
+	//if (glUniform == -1)
+	//	return;
+
+	//switch (Variant.GetType())
+	//{
+	//case CVariant::T_INT32:
+	//	glUniform1iv(glUniform, 1, (int*)&Variant);
+	//	break;
+	//case CVariant::T_FLOAT32:
+	//	glUniform1fv(glUniform, 1, (fp32*)&Variant);
+	//	break;
+	//case CVariant::T_VEC2:
+	//	glUniform2fv(glUniform, 1, (fp32*)&Variant);
+	//	break;
+	//case CVariant::T_VEC3:
+	//	glUniform3fv(glUniform, 1, (fp32*)&Variant);
+	//	break;
+	//case CVariant::T_VEC4:
+	//	glUniform4fv(glUniform, 1, (fp32*)&Variant);
+	//	break;
+	//case CVariant::T_MAT4:
+	//	glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
+	//	break;
+	//}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -301,8 +427,8 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	m_bAlive = true;
 
 	glfwSetWindowTitle(pName);
-	glfwSetWindowSizeCallback(GL_OnContextResize);
-	glfwSetWindowCloseCallback(GL_OnContextDestroy);
+	glfwSetWindowSizeCallback(::OnContextResize);
+	glfwSetWindowCloseCallback(::OnContextDestroy);
 
 	if (glewInit() != GLEW_OK)
 		return false;
@@ -367,6 +493,9 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	ReplicateAttrib(m_Attrib, true);
 
 	RD_CHECKERRORS();
+
+//	CShaderContext_GL ShaderContext;
+//	ShaderContext.LoadShaders("../intermediate/code/engine/render/shaders/");
 
 	return true;
 }
@@ -706,152 +835,6 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	}
 
 	RD_CHECKERRORS();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateZTest
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateZTest(int ZTest)
-{
-	switch (ZTest)
-	{
-	case RD_ZTEST_LESS:
-		glDepthFunc(GL_LESS);
-		break;
-	case RD_ZTEST_LESS_EQUAL:
-		glDepthFunc(GL_LEQUAL);
-		break;
-	case RD_ZTEST_EQUAL:
-		glDepthFunc(GL_EQUAL);
-		break;
-	case RD_ZTEST_NOT_EQUAL:
-		glDepthFunc(GL_NOTEQUAL);
-		break;
-	case RD_ZTEST_GREATER:
-		glDepthFunc(GL_GREATER);
-		break;
-	case RD_ZTEST_GREATER_EQUAL:
-		glDepthFunc(GL_GEQUAL);
-		break;
-	case RD_ZTEST_ALWAYS:
-		glDepthFunc(GL_ALWAYS);
-		break;
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateCullMode
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateCullMode(int CullMode)
-{
-	switch (CullMode)
-	{
-	case RD_CULLMODE_NEVER:
-		glDisable(GL_CULL_FACE);
-		break;
-	case RD_CULLMODE_BACKFACE:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_BACK);
-		break;
-	case RD_CULLMODE_FRONTFACE:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_FRONT);
-		break;
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateBlendMode
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateBlendMode(int BlendMode)
-{
-	switch (BlendMode)
-	{
-	case RD_BLENDMODE_REPLACE:
-		glDisable(GL_BLEND);
-		break;
-	case RD_BLENDMODE_ADD:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE);
-		break;
-	case RD_BLENDMODE_SCREEN:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
-		break;
-	case RD_BLENDMODE_MODULATE:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ZERO, GL_SRC_COLOR);
-		break;
-	case RD_BLENDMODE_ALPHAADD:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-		break;
-	case RD_BLENDMODE_ALPHABLEND:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		break;
-	case RD_BLENDMODE_ALPHABLEND_PREMULT:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-		break;
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateRasterMode
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateRasterMode(int RasterMode)
-{
-	switch (RasterMode)
-	{
-	case RD_RASTERMODE_WIRE:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		break;
-	case RD_RASTERMODE_FILL:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateShaderAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateShaderAttrib(int iShaderAttrib)
-{
-	F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
-
-	const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
-
-	int glUniform = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
-	if (glUniform == -1)
-		return;
-
-	switch (Variant.GetType())
-	{
-		case CVariant::T_INT32:
-			glUniform1iv(glUniform, 1, (int*)&Variant);
-			break;
-		case CVariant::T_FLOAT32:
-			glUniform1fv(glUniform, 1, (fp32*)&Variant);
-			break;
-		case CVariant::T_VEC2:
-			glUniform2fv(glUniform, 1, (fp32*)&Variant);
-			break;
-		case CVariant::T_VEC3:
-			glUniform3fv(glUniform, 1, (fp32*)&Variant);
-			break;
-		case CVariant::T_VEC4:
-			glUniform4fv(glUniform, 1, (fp32*)&Variant);
-			break;
-		case CVariant::T_MAT4:
-			glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
-			break;
-	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

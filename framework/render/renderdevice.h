@@ -315,7 +315,7 @@ namespace NFramework
 		CTexture*	m_Textures[RD_MAX_TEXTURES];
 		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
 		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
-		int32		m_Shader;
+		int32		m_Shader				: 32;
 		uint16		m_VertexStride			: 12;
 		uint64		m_Scissor				: 48;
 		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -339,7 +339,6 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderDevice
 	{
-		friend class CShader;
 		friend class CTexture;
 		friend class CRenderTarget;
 
@@ -394,7 +393,6 @@ namespace NFramework
 		// Resize signal
 		TSignal1<CRenderDevice*> Signal_OnResize;
 
-	public:
 		// Internal functions only
 		static int TranslateUsage(ERenderDeviceUsage);
 		static int TranslateDataType(ERenderDeviceDataType);
@@ -411,11 +409,6 @@ namespace NFramework
 
 	private:
 		void ReplicateAttrib(const CRenderAttrib &, int VertexAttribOffset, bool bForce = false);
-		void ReplicateZTest(int ZTest);
-		void ReplicateCullMode(int CullMode);
-		void ReplicateBlendMode(int BlendMode);
-		void ReplicateRasterMode(int RasterMode);
-		void ReplicateShaderAttrib(int iShaderAttrib);
 
 	private:
 		CRenderAttrib m_Attrib;
