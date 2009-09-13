@@ -148,40 +148,38 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateShaderAttrib
+// Function:	ReplicateShaderUniform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ReplicateShaderAttrib(int iShaderAttrib)
+static void ReplicateShaderUniform(const CShaderContext_GL::SShader *pShader, int iUniform, const CVariant &Variant)
 {
-	//F_ASSERT(iShaderAttrib < m_Attrib.m_pShader->m_nUniforms);
+	F_ASSERT(iUniform < pShader->m_nUniforms);
 
-	//const CVariant &Variant = m_Attrib.m_ShaderUniforms[iShaderAttrib];
+	int glUniform = pShader->m_hUniforms[iUniform];
+	if (glUniform == -1)
+		return;
 
-	//int glUniform = m_Attrib.m_pShader->m_glUniforms[iShaderAttrib];
-	//if (glUniform == -1)
-	//	return;
-
-	//switch (Variant.GetType())
-	//{
-	//case CVariant::T_INT32:
-	//	glUniform1iv(glUniform, 1, (int*)&Variant);
-	//	break;
-	//case CVariant::T_FLOAT32:
-	//	glUniform1fv(glUniform, 1, (fp32*)&Variant);
-	//	break;
-	//case CVariant::T_VEC2:
-	//	glUniform2fv(glUniform, 1, (fp32*)&Variant);
-	//	break;
-	//case CVariant::T_VEC3:
-	//	glUniform3fv(glUniform, 1, (fp32*)&Variant);
-	//	break;
-	//case CVariant::T_VEC4:
-	//	glUniform4fv(glUniform, 1, (fp32*)&Variant);
-	//	break;
-	//case CVariant::T_MAT4:
-	//	glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
-	//	break;
-	//}
+	switch (Variant.GetType())
+	{
+	case CVariant::T_INT32:
+		glUniform1iv(glUniform, 1, (int*)&Variant);
+		break;
+	case CVariant::T_FLOAT32:
+		glUniform1fv(glUniform, 1, (fp32*)&Variant);
+		break;
+	case CVariant::T_VEC2:
+		glUniform2fv(glUniform, 1, (fp32*)&Variant);
+		break;
+	case CVariant::T_VEC3:
+		glUniform3fv(glUniform, 1, (fp32*)&Variant);
+		break;
+	case CVariant::T_VEC4:
+		glUniform4fv(glUniform, 1, (fp32*)&Variant);
+		break;
+	case CVariant::T_MAT4:
+		glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
+		break;
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -211,6 +209,10 @@ CRenderAttrib::CRenderAttrib()
 
 	MemZero(m_Textures, sizeof(m_Textures));
 	MemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+
+#ifdef D_CONF_DEBUG
+	m_pShaderName = "";
+#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -281,18 +283,23 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShader(int32 Hash)
+void NFramework::CRenderAttrib::SetShader(int32 Hash, int32 Variation)
 {
 	m_Shader = Hash;
+	m_ShaderVariation = Variation;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShader(const char *pName)
+void NFramework::CRenderAttrib::SetShader(const char *pName, int32 Variation)
 {
-	SetShader(Hash32(pName));
+	SetShader(Hash32(pName), Variation);
+
+#ifdef D_CONF_DEBUG
+	m_pShaderName = pName;
+#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -396,7 +403,10 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	struct SRD_ImplData
 	{
+		SRD_ImplData() : m_pLastShader(0x0) { }
+
 		CShaderContext_GL m_ShaderContext;
+		CShaderContext_GL::SShader* m_pLastShader;
 	};
 }
 
@@ -476,16 +486,20 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
 	glClearStencil(0);
+	
 	glDepthMask(1);
 	glColorMask(1,1,1,1);
 	glStencilMask(~0);
+
 	glReadBuffer(GL_BACK);
 	glDrawBuffer(GL_BACK);
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-	glViewport(0, 0, Width, Height);
 
-	ReplicateAttrib(m_Attrib, true);
+	glEnable(GL_DEPTH_TEST);
+	glViewport(0, 0, Width, Height);
+	
+ 	ReplicateAttrib(m_Attrib, 0, true);
 
 	RD_CHECKERRORS();
 
@@ -527,6 +541,23 @@ void CRenderDevice::PageFlip()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LoadShaders
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::LoadShaders(const char *pPath)
+{
+	m_pImplData->m_ShaderContext.LoadShaders(pPath);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReloadShaders
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderDevice::ReloadShaders()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -534,7 +565,6 @@ CRenderDevice* CRenderDevice::GetPrimary()
 {
 	return ms_pPrimaryDeivce;
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetColorClear
@@ -620,9 +650,23 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
 {
-	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
+	CShaderContext_GL::SShader *pShader = m_pImplData->m_pLastShader;
 
-	RD_CHECKERRORS();
+	if (pShader == 0x0 || m_Attrib.m_Shader != Attrib.m_Shader || m_Attrib.m_ShaderVariation != Attrib.m_ShaderVariation)
+	{
+		pShader = m_pImplData->m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
+		m_pImplData->m_pLastShader = pShader;
+	}
+
+#ifdef D_CONF_DEBUG
+	if (!bForce && !pShader)
+	{
+		F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
+		F_BREAKPOINT();
+	}
+#endif
+
+	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
 
 	// Z-Test
 	if (m_Attrib.m_ZTest != Attrib.m_ZTest || bForce)
@@ -770,22 +814,24 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 		}
 	}
 	// Shader
-	if (m_Attrib.m_Shader != Attrib.m_Shader || bForce)
+	if (pShader)
 	{
-		m_Attrib.m_Shader = Attrib.m_Shader;
-
-		uint glShader = 0; //m_ShaderContext.GetShader(Attrib.m_Shader);
-
-		glUseProgramObjectARB(glShader);
-	}
-	// Shader attributes
-	for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
-	{
-		if (Attrib.m_ShaderUniforms[i].GetType() != CVariant::T_UNASSIGNED)
-//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
+		if (m_Attrib.m_Shader != Attrib.m_Shader || m_Attrib.m_ShaderVariation != Attrib.m_ShaderVariation || bForce)
 		{
-			m_Attrib.m_ShaderUniforms[i] = Attrib.m_ShaderUniforms[i];
-			ReplicateShaderAttrib(i);
+			m_Attrib.m_Shader = Attrib.m_Shader;
+			m_Attrib.m_ShaderVariation = Attrib.m_ShaderVariation;
+
+			glUseProgramObjectARB(pShader->m_hShader);
+		}
+		// Shader attributes
+		for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
+		{
+			if (Attrib.m_ShaderUniforms[i].GetType() != CVariant::T_UNASSIGNED)
+	//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
+			{
+				m_Attrib.m_ShaderUniforms[i] = Attrib.m_ShaderUniforms[i];
+				ReplicateShaderUniform(pShader, i, Attrib.m_ShaderUniforms[i]);
+			}
 		}
 	}
 	// Vertex attributes
@@ -899,7 +945,7 @@ void CRenderDevice::SetMainRenderTarget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::RD_CheckErrors(const char *pFile, int Line)
 {
-#ifndef CONF_RELEASE
+#ifndef D_CONF_RELEASE
 	int Error;
 
 	while ((Error = glGetError()) != GL_NO_ERROR)

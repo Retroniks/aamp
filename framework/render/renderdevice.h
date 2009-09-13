@@ -241,9 +241,9 @@ namespace NFramework
 		~CRenderAttrib();
 
 		// Set shader from hash
-		void SetShader(int32 Hash);
-		// Set shader from name
-		void SetShader(const char *pName);
+		void SetShader(int32 Hash, int32 Variation = 0);
+		// Set shader from name (REMOVE)
+		void SetShader(const char *pName, int32 Variation = 0);
 		// Set texture
 		void SetTexture(int iSlot, CTexture *);
 		// Sets depth-test mode
@@ -316,6 +316,7 @@ namespace NFramework
 		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
 		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 		int32		m_Shader				: 32;
+		int32		m_ShaderVariation		: 32;
 		uint16		m_VertexStride			: 12;
 		uint64		m_Scissor				: 48;
 		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -331,6 +332,10 @@ namespace NFramework
 		uint8 		m_bWriteZ				: 1;
 		uint8 		m_bWriteColor			: 1;
 		uint8 		m_bStencil				: 1;
+
+#ifdef D_CONF_DEBUG
+		const char *m_pShaderName;
+#endif
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -354,6 +359,11 @@ namespace NFramework
 		void Wait();
 		// Page flip double buffers
 		void PageFlip();
+
+		// Loads all shaders from the specified path
+		void LoadShaders(const char *pPath);
+		// Reloads all loaded shaders
+		void ReloadShaders();
 
 		// Sets the color clear value
 		void SetColorClear(const vec4 &ClearColor);
@@ -425,7 +435,7 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Debugging
-#ifdef CONF_RELEASE
+#ifdef D_CONF_RELEASE
 	#define RD_CHECKERRORS()
 #else
 	void RD_CheckErrors(const char *pFile, int Line);
