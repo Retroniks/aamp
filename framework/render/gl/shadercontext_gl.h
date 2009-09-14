@@ -206,11 +206,11 @@ namespace NFramework
 		CString VertexProgramSource;
 		CString FragmentProgramSource;
 
-		VertexProgramSource += "#version 140\n";
+		VertexProgramSource += "#version 130\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
 		VertexProgramSource += "precision highp float;\n";
 
-		FragmentProgramSource += "#version 140\n";
+		FragmentProgramSource += "#version 130\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
 		FragmentProgramSource += "precision highp float;\n";
 

@@ -939,6 +939,7 @@ void CRenderDevice::SetMainRenderTarget()
 	RD_CHECKERRORS();
 }
 
+#ifndef D_CONF_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RD_CheckErrors
 // Description: N/A
@@ -970,6 +971,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 	}
 #endif
 }
+#endif
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	TranslateUsage
