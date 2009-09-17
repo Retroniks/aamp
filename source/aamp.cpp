@@ -11,7 +11,6 @@
 #include <framework/audio/mod/mod_replayer.h>
 
 using namespace NFramework;
-using namespace NAudioKit;
 
 const char *OPTION_CHORUS = "--chorus";
 const char *OPTION_SAMPLE_RATE = "--sample-rate";
@@ -82,7 +81,7 @@ public:
 		}
 
 		// Initialize Audio Kit
-		if (!m_AudioDevice.StartStream(FMT_STEREO, SampleRate))
+		if (!m_AudioDevice.StartStream(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio stream\n");
 			return;
