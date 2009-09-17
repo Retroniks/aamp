@@ -281,6 +281,26 @@ void NFramework::CString::Reserve(int Size)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ToLowerCase
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CString::ToLowerCase()
+{
+	for (int i = m_Array.GetSize(); i--;)
+		m_Array[i] = ToLower(m_Array[i]);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ToUpperCase
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CString::ToUpperCase()
+{
+	for (int i = m_Array.GetSize(); i--;)
+		m_Array[i] = ToUpper(m_Array[i]);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Format
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -457,11 +477,7 @@ bool CString::GetBool() const
 CString CString::GetLowerCase() const
 {
 	CString String = *this;
-
-	for (int i = 0; i < GetLength(); i++)
-		if (String[i] >= 'A' && String[i] <= 'Z')
-			String[i] += 'a' - 'A';
-
+	String.ToLowerCase();
 	return String;
 }
 
@@ -472,11 +488,7 @@ CString CString::GetLowerCase() const
 CString CString::GetUpperCase() const
 {
 	CString String = *this;
-
-	for (int i = 0; i < GetLength(); i++)
-		if (String[i] >= 'a' && String[i] <= 'z')
-			String[i] -= 'a' - 'A';
-
+	String.ToUpperCase();
 	return String;
 }
 

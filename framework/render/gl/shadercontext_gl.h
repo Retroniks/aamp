@@ -109,7 +109,7 @@ namespace NFramework
 		CFilePath CompletePath = ParentDirectory;
 		CompletePath.SetFilename(pName);
 
-		if (CompletePath.GetExtension() != ".glsl")
+		if (CompletePath.GetExtension() != "glsl")
 			return;
 
 		if (!LoadShader(CompletePath))

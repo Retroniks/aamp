@@ -56,6 +56,10 @@ namespace NFramework
 		void Split(TArray<CString> &SubStrings, char Seperator = ' ') const;
 		// Removes all occurrences of a specified char
 		void RemoveAll(char Char);
+		// Convert string to lowercase
+		void ToLowerCase();
+		// Convert string to uppercase
+		void ToUpperCase();
 
 		// Ensures no reallocation occurs for any size less than the specified
 		void Reserve(int Size);

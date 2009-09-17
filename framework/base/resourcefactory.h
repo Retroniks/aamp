@@ -33,7 +33,7 @@ namespace NFramework
 		class IResourceLoader
 		{
 		public:
-			virtual CResourceSP Create(CInputStream &) pure;
+			virtual CResourceSP Create(CInputStream &, int32 SourceHash) pure;
 			virtual int32 GetResourceClassHash() pure;
 		};
 
@@ -42,7 +42,7 @@ namespace NFramework
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
-			CResourceSP Create(CInputStream &);
+			CResourceSP Create(CInputStream &, int32 SourceHash);
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::s_GetClassHash(); }
 		};
 
@@ -58,6 +58,8 @@ namespace NFramework
 	public:
 		// Creates a resource
 		static CResourceSP Create(CInputStream &);
+		// Creates a resource of the specified type
+		static CResourceSP Create(CInputStream &, int32 SourceHash, int32 FormatHash);
 		// Creates a resource of the specified type
 		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(CInputStream &);
 		// Creates a resource of the specified type
@@ -77,19 +79,17 @@ namespace NFramework
 	template <typename TRESOURCE>
 	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &rStream)
 	{
-		int32 FormatHash = Hash32(rStream.GetFormat());
-		int32 ResourceHash = TRESOURCE::s_GetClassHash();
+		int32 FormatHash = rStream.GetFormatHash();
+		int32 ResourceClassHash = TRESOURCE::s_GetClassHash();
 
 		// Make sure that the formats are the same
 		for (int i = ms_nLoaders; i--;)
 		{
-			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceHash)
-			{
-				return ms_Loaders[i].m_Loader->Create(rStream).template StaticCast<TRESOURCE>();
-			}
+			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceClassHash)
+				return ms_Loaders[i].m_Loader->Create(rStream, rStream.GetSourceHash());
 		}
 
-		return TRESOURCE::GetDummyResource();
+		return TRESOURCE::GetPlaceholder();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,8 +99,8 @@ namespace NFramework
 	template <typename TRESOURCE>
 	TSharedPtr<TRESOURCE> CResourceFactory::Create(const CString &Filename)
 	{
-		CFileReader File(Filename);
-		return Create(File);
+		CBufferedFileReader FileStream(Filename);
+		return Create(FileStream);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -123,14 +123,12 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
-	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream)
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream, int32 SourceHash)
 	{
 		typedef TLOADER::CResourceClass CResourceClass;
 
-		int32 Hash = rStream.GetHash();
-
 		// Check if this resource already is created
-		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(Hash);
+		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(SourceHash);
 
 		if (Resource.IsNullPtr())
 		{
@@ -138,17 +136,17 @@ namespace NFramework
 
 			if (Resource.IsValidPtr())
 			{
-				TResourceCollection<TLOADER::CResourceClass>::Add(Hash, Resource);
+				TResourceCollection<TLOADER::CResourceClass>::Add(SourceHash, Resource);
 				Resource->SetDebugFilename(rStream.GetDebugName());
 			}
 			else
 			{
 				F_TRACE("CResourceFactory: Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
-				Resource = CResourceClass::GetDummyResource();
+				Resource = CResourceClass::GetPlaceholder();
 			}
 		}
 
-		return Resource.template StaticCast<CResource>();
+		return Resource;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

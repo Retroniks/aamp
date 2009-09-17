@@ -29,7 +29,8 @@ NFramework::CResourceContainer::~CResourceContainer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CResourceContainer::Add(const CResourceSP &Resource)
 {
-	m_Resources.PushBack(Resource);
+	if (Resource.IsValidPtr())
+		m_Resources.PushBack(Resource);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -37,6 +37,8 @@ namespace NFramework
 		CTexture();
 		~CTexture();
 
+		// Creates a texture from a filename
+		bool Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp);
 		// Creates a texture from an image
 		bool Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp);
 		// Creates a texture from raw data

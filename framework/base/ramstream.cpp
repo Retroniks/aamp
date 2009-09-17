@@ -15,8 +15,14 @@ NFramework::CRAMInputStream::CRAMInputStream(const void *pData, int Size, const 
 {
 	m_Size = Size;
 	m_pData = (const int8*)pData;
-	m_pFormat = pFilename;
 	m_Position = 0;
+	m_SourceHash = Hash32(pFilename);
+
+	int Pos = StringFind(pFilename, '.');
+	if (Pos != -1)
+		m_FormatHash = Hash32(pFilename+Pos);
+	else
+		m_FormatHash = Hash32("");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,17 +37,17 @@ NFramework::CRAMInputStream::~CRAMInputStream()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRAMInputStream::Read(void *pDest, int NumBytes)
+int NFramework::CRAMInputStream::Read(void *pDest, int nBytes)
 {
 	int Left = m_Size - m_Position;
 
-	if (NumBytes > Left)
-		NumBytes = Left;
+	if (nBytes > Left)
+		nBytes = Left;
 
-	MemCopy(pDest, m_pData + m_Position, NumBytes);
-	m_Position += NumBytes;
+	MemCopy(pDest, m_pData + m_Position, nBytes);
+	m_Position += nBytes;
 
-	return NumBytes;
+	return nBytes;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

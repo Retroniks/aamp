@@ -36,6 +36,12 @@ static uint PNGWriteCallback(void* output, size_t size, size_t numel, void* pStr
 
 static int8 g_pFormatToBPP[NFramework::CImage::MAX_FORMATS] = { 0, 1, 2, 2, 3, 4 };
 
+static int32 Hash_BMP = Hash32("bmp");
+static int32 Hash_TGA = Hash32("tga");
+static int32 Hash_PNG = Hash32("png");
+static int32 Hash_JPG = Hash32("jpg");
+static int32 Hash_JPEG = Hash32("jpeg");
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CImage
 // Description: N/A
@@ -81,20 +87,20 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Load(CInputStream &Stream)
+bool NFramework::CImage::Load(CInputStream &rStream)
 {
-	if (!Stream.IsReady())
+	if (!rStream.IsReady())
 		return false;
 
-	CStaticString Format = Stream.GetFormat();
+	int32 FormatHash = rStream.GetFormatHash();
 
-	if (Format == "jpg" || Format == "jpeg" || Format == "tga" || Format == "bmp" || Format == "png")
+	if (FormatHash == Hash_BMP || FormatHash == Hash_TGA || FormatHash == Hash_PNG || FormatHash == Hash_JPG || FormatHash == Hash_JPEG)
 	{
 		int Width, Height, BytesPerPixel;
-		int Size = Stream.GetSize() - Stream.GetPosition();
+		int Size = rStream.GetSize() - rStream.GetPosition();
 		TFixedArray<uint8> Data(Size);
 
-		Stream.Read(Data.GetPtr(), Size);
+		rStream.Read(Data.GetPtr(), Size);
 
 		uint8 *pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
 

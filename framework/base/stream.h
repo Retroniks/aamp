@@ -35,10 +35,10 @@ namespace NFramework
 
 		virtual bool				IsEOF()					const;					// End of stream
 		virtual bool				IsReady()				const	pure;			// Ready to use
-		virtual int					GetHash()				const	pure;			// Hash of the source filename or similar
 		virtual int					GetSize()				const	pure;			// Size left in stream
 		virtual int					GetPosition()			const	pure;			// Position in the stream
-		virtual CStaticString		GetFormat()				const	{ return ""; }	// Extension of the source filename
+		virtual int32				GetSourceHash()			const	pure;			// Hash of the source filename or similar
+		virtual int32				GetFormatHash()			const	pure;			// Hash of the extension of the source filename
 		virtual CStaticString		GetDebugName()			const	{ return ""; }	// Source filename for debugging purposes
 
 		template <typename T> T 	Read()							{ T v; Read(v); return v; }
@@ -60,23 +60,23 @@ namespace NFramework
 		explicit CBufferedInputStream(CInputStream &rStream, int BufferSize = 4*1024);
 		virtual ~CBufferedInputStream();
 
-		int				Read(void *pDest, int nBytes);
-		void			Seek(ESeekOrigin, int Offset);
+		int							Read(void *pDest, int nBytes);
+		void						Seek(ESeekOrigin, int Offset);
 
-		bool			IsReady()		const;
-		bool			IsEOF()			const;
-		int				GetHash()		const;
-		int				GetSize()		const;
-		int				GetPosition()	const;
-		CStaticString	GetFormat()		const;
-		CStaticString	GetDebugName()	const;
+		bool						IsReady()				const;
+		bool						IsEOF()					const;
+		int							GetSize()				const;
+		int							GetPosition()			const;
+		int32						GetSourceHash()			const;
+		int32						GetFormatHash()			const;
+		CStaticString				GetDebugName()			const;
 
 	private:
-		CInputStream&	m_rStream;
-		const int		m_BufferSize;
-		int				m_BufferLeft;
-		int8*			m_pBuffer;
-		int8*			m_pBufferEnd;
+		CInputStream&				m_rStream;
+		const int					m_BufferSize;
+		int							m_BufferLeft;
+		int8*						m_pBuffer;
+		int8*						m_pBufferEnd;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,7 +94,6 @@ namespace NFramework
 		virtual int					Write(const void *pSrc, int nBytes)		pure;
 		virtual bool				IsReady()						const	pure;
 		virtual int					GetPosition()					const	pure;
-		virtual CStaticString		GetFormat()						const	{ return ""; }	// Extension of the source file or similar
 
 		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
 		template <typename T> void	WriteLE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoLE(c); Write(c); }

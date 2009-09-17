@@ -7,7 +7,6 @@
 #include <framework/base/file.h>
 #include <framework/base/stream.h>
 #include <framework/base/propertyfile.h>
-#include <framework/base/resourcefactory.h>
 #include <framework/render/canvas.h>
 #include "guiskin.h"
 
@@ -111,19 +110,19 @@ bool CSkin::Load(CInputStream &Stream)
 	// Create icons
 	if (Icons16Filename.IsNotEmpty())
 	{
-		CBufferedFileReader Stream(Icons16Filename);
-		m_Icons16 = CResourceFactory::Create<CTexture>(Stream);
+		m_Icons16.Reset(new CTexture);
+		m_Icons16->Create(Icons16Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 	if (Icons32Filename.IsNotEmpty())
 	{
-		CBufferedFileReader Stream(Icons32Filename);
-		m_Icons32 = CResourceFactory::Create<CTexture>(Stream);
+		m_Icons32.Reset(new CTexture);
+		m_Icons32->Create(Icons32Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	// Create skin texture
 	{
-		CBufferedFileReader Stream(TextureFilename);
-		m_Texture = CResourceFactory::Create<CTexture>(Stream);
+		m_Texture.Reset(new CTexture);
+		m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	// Create fonts

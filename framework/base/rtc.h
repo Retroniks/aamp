@@ -178,8 +178,8 @@ namespace NFramework
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = Hash32(#Class);										\
-			return Hash;															\
+			static int32 SourceHash = Hash32(#Class);										\
+			return SourceHash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
@@ -197,8 +197,8 @@ namespace NFramework
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = Hash32(#Class);										\
-			return Hash;															\
+			static int32 SourceHash = Hash32(#Class);										\
+			return SourceHash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\

@@ -443,7 +443,7 @@ CRenderDevice::~CRenderDevice()
 bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
 //	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
-//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 1);
+//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;
@@ -465,11 +465,11 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	const char *pDevice = (const char *)glGetString(GL_RENDERER);
 	const char *pVendor = (const char *)glGetString(GL_VENDOR);
 
-	if (StringFind(pVendor, "NVIDIA"))
+	if (StringFind(pVendor, "NVIDIA") != -1)
 		m_Vendor = RD_VENDOR_NVIDIA;
-	else if (StringFind(pVendor, "Intel"))
+	else if (StringFind(pVendor, "Intel") != -1)
 		m_Vendor = RD_VENDOR_INTEL;
-	else if (StringFind(pVendor, "ATI"))
+	else if (StringFind(pVendor, "ATI") != -1)
 		m_Vendor = RD_VENDOR_ATI;
 	else
 		m_Vendor = RD_VENDOR_OTHER;

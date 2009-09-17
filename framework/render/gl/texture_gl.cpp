@@ -41,6 +41,21 @@ CTexture::~CTexture()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CTexture::Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp)
+{
+	CImage Image;
+	CBufferedFileReader FileStream(Filename);
+
+	if (Image.Load(FileStream))
+		return Create(Image, Filter, Clamp);
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
 {
 	return Create(Image.GetWidth(), Image.GetHeight(), Image.GetPtr(), ChooseInternalFormat(Image), Filter, Clamp);
@@ -149,10 +164,10 @@ void CTexture::SetClamp(ETexClamp Clamp)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDummyResource
+// Function:	GetPlaceholder
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-TSharedPtr<CTexture> CTexture::GetDummyResource()
+TSharedPtr<CTexture> CTexture::GetPlaceholder()
 {
 	static TSharedPtr<CTexture> Texture;
 

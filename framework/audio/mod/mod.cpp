@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/hash.h>
 #include <framework/base/stream.h>
 #include "mod.h"
 
@@ -187,19 +188,19 @@ bool CMod::Load(CInputStream &rStream, CModInfo *pModuleInfo)
 		return false;
 
 #ifdef MODULE_MOD
-	if (rStream.GetFormat() == "mod")
+	if (rStream.GetFormatHash() == Hash32("mod"))
 		return LoadMOD(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_MTM
-	if (rStream.GetFormat() == "mtm")
+	if (rStream.GetFormatHash() == Hash32("mtm"))
 		return LoadMTM(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_S3M
-	if (rStream.GetFormat() == "s3m")
+	if (rStream.GetFormatHash() == Hash32("s3m"))
 		return LoadS3M(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_XM
-	if (rStream.GetFormat() == "xm")
+	if (rStream.GetFormatHash() == Hash32("xm"))
 		return LoadXM(rStream, pModuleInfo);
 #endif
 

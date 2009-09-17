@@ -67,7 +67,9 @@ namespace NFramework
 	// Concatenate c-string pStc to pDest
 	void StringConcat(char *pDest, const char *pSrc, int BufferSize);
 	//
-	bool StringFind(const char *pStr, const char *pToFind);
+	int StringFind(const char *pStr, char ToFind);
+	//
+	int StringFind(const char *pStr, const char *pToFind);
 	//
 	int StringLength(const char *pSrc);
 	//

@@ -188,12 +188,11 @@ CString NFramework::CFilePath::GetExtension() const
 	if (IsPathOnly())
 		return "";
 
-	int i = m_Path.FindReverse('.');
-
-	if (i == -1)
+	int Pos = m_Path.FindReverse('.');
+	if (Pos == -1)
 		return "";
 
-	return CString(m_Path.GetPtr() + i);
+	return CString(m_Path.GetPtr() + Pos + 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

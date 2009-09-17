@@ -220,9 +220,28 @@ void NFramework::StringConcat(char *pDest, const char *pSrc, int BufferSize)
 // Function:	StringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::StringFind(const char *pStr, const char *pToFind)
+int NFramework::StringFind(const char *pStr, char ToFind)
 {
-	return strstr(pStr, pToFind) != 0;
+	const char *pRes = strchr(pStr, ToFind);
+
+	if (pRes)
+		return pStr - pRes;
+
+	return -1;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	StringFind
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::StringFind(const char *pStr, const char *pToFind)
+{
+	const char *pRes = strstr(pStr, pToFind);
+
+	if (pRes)
+		return pStr - pRes;
+
+	return -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

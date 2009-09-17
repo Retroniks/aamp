@@ -35,18 +35,18 @@ namespace NFramework
 		void			Seek(ESeekOrigin, int Offset);
 		void			Close();
 
-		bool			IsReady()		const;
-		int				GetHash()		const;
-		int				GetSize()		const;
-		int				GetPosition()	const;
-		CStaticString	GetFormat()		const;
-		CStaticString	GetDebugName()	const;
+		bool			IsReady()			const;
+		int				GetSize()			const;
+		int				GetPosition()		const;
+		int32			GetSourceHash()		const	{ return m_SourceHash; }
+		int32			GetFormatHash()		const	{ return m_FormatHash; }
+		CStaticString	GetDebugName()		const;
 
 	private:
-		int				m_Size;
-		int				m_Hash;
-		char			m_Format[16];
 		void*			m_pHandle;
+		int32			m_Size;
+		int32			m_SourceHash;
+		int32			m_FormatHash;
 
 #ifndef D_CONF_RELEASE
 		CString			m_Filename;
@@ -92,10 +92,8 @@ namespace NFramework
 
 		bool			IsReady()		const;
 		int				GetPosition()	const;
-		CStaticString	GetFormat()		const;
 
 	private:
-		char			m_Format[16];
 		void*			m_pHandle;
 	};
 }

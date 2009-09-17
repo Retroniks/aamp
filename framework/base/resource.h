@@ -70,7 +70,7 @@ namespace NFramework
 #define F_RESOURCE_DECLARE(Class, Path)							\
 	public:														\
 		static const char* GetResourcePath() { return Path; }	\
-		static TSharedPtr<Class> GetDummyResource();			\
+		static TSharedPtr<Class> GetPlaceholder();				\
 	private:
 
 #endif

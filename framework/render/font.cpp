@@ -8,7 +8,6 @@
 #include <framework/base/file.h>
 #include <framework/base/propertyfile.h>
 #include <framework/base/propertycontainer.h>
-#include <framework/base/resourcefactory.h>
 #include <framework/render/renderdevice.h>
 #include <framework/render/texture.h>
 #include "font.h"
@@ -57,9 +56,8 @@ bool CFont::Load(const CString &Filename)
 	pc.GetValue("Offset", m_Offset);
 
 	// Read texture
-	CBufferedFileReader TextureStream(TextureFilename);
-
-	m_Texture = CResourceFactory::Create<CTexture>(TextureStream);
+	m_Texture.Reset(new CTexture);
+	m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
 //		return false;
