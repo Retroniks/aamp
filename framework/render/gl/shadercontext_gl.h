@@ -141,6 +141,10 @@ namespace NFramework
 
 		int32 Hash = Hash32(HashName);
 
+		// Return if this shader already is loaded
+		if (m_Shaders.Find(GetKey(Hash, 0)).IsValid())
+			return false;
+
 		// Read shader
 		SShaderContent ShaderContent;
 		TArray<CString> VariationFlags;

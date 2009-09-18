@@ -12,6 +12,10 @@
 
 namespace NFramework
 {
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		TSet
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
 	class TSet
 	{
@@ -51,6 +55,7 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::TSet<T>::Insert(const T &Elem)
 	{
+		// FIXME: Use binary search as TMap do
 		if (m_Array.IsNotEmpty())
 		{
 			for (int i = 0; i < m_Array.GetSize(); i++)

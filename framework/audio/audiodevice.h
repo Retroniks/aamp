@@ -14,7 +14,6 @@ namespace NFramework
 	class CVoice;
 	class CMixerBoard;
 	class CMusicCallback;
-	struct SAudioDeviceImplData;
 
 	// Audio device format
 	enum EAudioDeviceFormat
@@ -71,8 +70,9 @@ namespace NFramework
 		EAudioDeviceFormat		m_Format;
 
 		CMusicCallback*			m_pMusicCallback;
-		SAudioDeviceImplData*	m_pImplData;
 		TPodArray<CMixerBoard*>	m_Mixers;
+
+		struct SAD_ImplData*	m_pImplData;
 	};
 
 	void MixerCallback(CAudioDevice *, int16 *pOutput, int Frames);

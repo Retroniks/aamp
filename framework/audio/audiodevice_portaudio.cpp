@@ -17,7 +17,7 @@ using namespace NFramework;
 
 namespace NFramework
 {
-	struct SAudioDeviceImplData
+	struct SAD_ImplData
 	{
 		PaStream* m_pStream;	// PortAudio stream
 	};
@@ -33,9 +33,6 @@ static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsi
     return 0;
 }
 
-
-
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CAudioDevice
 // Description: N/A
@@ -45,7 +42,7 @@ CAudioDevice::CAudioDevice()
 	m_Format = AD_FMT_INVALID;
 	m_SampleRate = 0;
 	m_MixVolumeReduction = 0;
-	m_pImplData = new SAudioDeviceImplData;
+	m_pImplData = new SAD_ImplData;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
