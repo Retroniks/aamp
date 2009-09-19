@@ -25,16 +25,16 @@ namespace NFramework
 	class CHashKey
 	{
 	public:
-		CHashKey() { }
-		CHashKey(int32 Key) : m_Key(Key) { }
-		CHashKey(const char *pStr) { m_Key = Hash32(pStr); }
-		CHashKey(const CString &Str) { m_Key = Hash32(Str); }
+		F_FORCEINLINE CHashKey() { }
+		F_FORCEINLINE CHashKey(int32 Key) : m_Key(Key) { }
+		F_FORCEINLINE CHashKey(const char *pStr) { m_Key = Hash32(pStr); }
+		F_FORCEINLINE CHashKey(const CString &Str) { m_Key = Hash32(Str); }
 
-		operator int ()										{ return m_Key; }
-		operator int ()	const								{ return m_Key; }
-		void operator = (const CHashKey &Other)				{ m_Key = Other.m_Key; }
-		bool operator < (const CHashKey &Other)		const	{ return m_Key < Other.m_Key; }
-		bool operator == (const CHashKey &Other)	const	{ return m_Key == Other.m_Key; }
+		F_FORCEINLINE operator int ()									{ return m_Key; }
+		F_FORCEINLINE operator int ()	const							{ return m_Key; }
+		F_FORCEINLINE void operator = (const CHashKey &Other)			{ m_Key = Other.m_Key; }
+		F_FORCEINLINE bool operator < (const CHashKey &Other)	const	{ return m_Key < Other.m_Key; }
+		F_FORCEINLINE bool operator == (const CHashKey &Other)	const	{ return m_Key == Other.m_Key; }
 
 	private:
 		int32 m_Key;
@@ -184,10 +184,6 @@ namespace NFramework
 	// Type definitions
 	typedef TPropertyContainer<CHashKey>	CPropertyContainer;
 	typedef TPropertyContainer<CString>		CStringPropertyContainer;
-
-	// ----------------------------------------------------------------
-	// Function declarations
-	void ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut);
 
 	// ----------------------------------------------------------------
 	// Function definitions

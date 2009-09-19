@@ -700,32 +700,3 @@ bool NFramework::CVariant::operator != (const CVariant &Other) const
 {
 	return !(*this == Other);
 }
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ConvertStringPCToHashPC
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::ConvertStringPCToHashPC(const CStringPropertyContainer &In, CPropertyContainer &rOut)
-{
-	rOut.Clear();
-
-	CStringPropertyContainer::CConstVariantIterator VariantIt = In.GetVariantIterator();
-	while (VariantIt.IsValid())
-	{
-		rOut.SetVariant(VariantIt.GetKey(), new CVariant(**VariantIt));
-		++VariantIt;
-	}
-
-	CStringPropertyContainer::CConstContainerIterator ContainerIt = In.GetContainerIterator();
-	while (ContainerIt.IsValid())
-	{
-		CPropertyContainer *pPC = new CPropertyContainer;
-		rOut.SetContainer(ContainerIt.GetKey(), pPC);
-
-		ConvertStringPCToHashPC(**ContainerIt, *pPC);
-
-		++ContainerIt;
-	}
-}

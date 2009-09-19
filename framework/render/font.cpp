@@ -41,11 +41,11 @@ bool CFont::Load(const CString &Filename)
 {
 	Clear();
 
-	CPropertyFile pf;
+	CPropertyUtil pf;
 	CPropertyContainer pc;
 	CBufferedFileReader Stream(Filename);
 
-	if (!pf.Load(Stream, pc))
+	if (!pf.LoadText(Stream, pc))
 		return false;
 
 	CString TextureFilename;

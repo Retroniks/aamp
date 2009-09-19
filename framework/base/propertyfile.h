@@ -17,8 +17,11 @@ namespace NFramework
 {
 	class CInputStream;
 
-	// A property file is a property container in a file format
-	class CPropertyFile
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CPropertyUtil
+	// Description:	A property file is a property container in a file format
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CPropertyUtil
 	{
 		enum EToken
 		{
@@ -36,40 +39,40 @@ namespace NFramework
 		};
 
 	public:
-		CPropertyFile();
-		~CPropertyFile();
+		CPropertyUtil();
+		~CPropertyUtil();
 
 		// Reads a text property file
-		template <typename T> bool Load(CInputStream &, TPropertyContainer<T> &);
+		template <typename T> bool LoadText(CInputStream &, TPropertyContainer<T> &);
 		// Writes a text property file
-		template <typename T> bool Save(COutputStream &, const TPropertyContainer<T> &);
+		template <typename T> bool SaveText(COutputStream &, const TPropertyContainer<T> &, int Indentation = 0);
 
-		// Trace error log
-		void TraceErrorLog();
+		static void LoadBinary(CInputStream &, CPropertyContainer &);
+		static void SaveBinary(COutputStream &, const CPropertyContainer &);
+
+		static void ConvertStringToHashKey(const CStringPropertyContainer &In, CPropertyContainer &rOut);
+		static void ConvertHashToStringKey(const CPropertyContainer &In, CStringPropertyContainer &rOut);
 
 	private:
 		void ClearErrorLog();
-		void ReportError(const CString &);
-		void WriteNewLine(COutputStream &);
+		void ReportError(const CString &, int Line);
+		void WriteNewLine(COutputStream &, int Indentation = 0);
 
-		EToken GetToken(CInputStream &, CString &rString);
+		EToken Text_ParseNext(CInputStream &, CString &rString, int &rLineNumber);
 
-		template <typename T> void DoJoin(TPropertyContainer<T> &, const TArray<CString> &JoinList);
+		static void Binary_ReadVariant(CInputStream &, CVariant *);
+		static void Binary_WriteVariant(COutputStream &, const CVariant *);
 
 	private:
-		int m_CurrentLine;
-		int m_CurrentIndentation;
-		int m_GeneratedKey;
-
 		CInputStream* m_pStream;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Read
+	// Function:	LoadText
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	bool CPropertyFile::Load(CInputStream &rStream, TPropertyContainer<T> &rContainer)
+	bool CPropertyUtil::LoadText(CInputStream &rStream, TPropertyContainer<T> &rContainer)
 	{
 		m_pStream = 0x0;
 
@@ -88,18 +91,19 @@ namespace NFramework
 		EToken LastToken = T_UNASSIGNED;
 		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE;
 
-		m_CurrentLine = 0;
+		int LineNumber = 0;
+		int GeneratedKey = 0;
 
 		rContainer.Clear();
 		ContainerStack.PushBack(&rContainer);
 
-		while ((Token = GetToken(rStream, TokenString)) != T_EOF)
+		while ((Token = Text_ParseNext(rStream, TokenString, LineNumber)) != T_EOF)
 		{
 			if (!(ExpectedTokens & Token))
 			{
 				CString Error;
 				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPtr(), ExpectedTokens, Token);
-				ReportError(Error);
+				ReportError(Error, LineNumber);
 				return false;
 			}
 
@@ -127,7 +131,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("unknown type '%s' used", TokenString.GetPtr());
-						ReportError(Error);
+						ReportError(Error, LineNumber);
 						return false;
 					}
 					break;
@@ -146,7 +150,7 @@ namespace NFramework
 						{
 							CString Error;
 							Error.Format("property value '%s' is not nice", TokenString.GetPtr());
-							ReportError(Error);
+							ReportError(Error, LineNumber);
 						}
 					}
 					else if (LastToken == T_JOIN_FILE)
@@ -167,7 +171,7 @@ namespace NFramework
 					if (LastToken == T_CONTAINER)
 					{
 						// If a key wasn't specified generate a key that is guaranteed to be sorted
-						LastIdentifier.Format("%.8i", m_GeneratedKey++);
+						LastIdentifier.Format("%.8i", GeneratedKey++);
 					}
 
 					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
@@ -185,11 +189,20 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("too many '}'?", TokenString.GetPtr());
-						ReportError(Error);
+						ReportError(Error, LineNumber);
 						return false;
 					}
 
-					DoJoin<T>(rContainer, JoinList);
+					for (int i = 0; i < JoinList.GetSize(); i++)
+					{
+						if (rContainer.IsContainerKeyUsed(JoinList[i]))
+						{
+							const TPropertyContainer<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
+							rContainer.Join(BaseContainer);
+						}
+						else
+							ReportError("join: Container not found", LineNumber);
+					}
 
 					JoinList.Clear();
 					ContainerStack.PopBack();
@@ -223,7 +236,7 @@ namespace NFramework
 
 		if (ContainerStack.GetSize() > 1)
 		{
-			ReportError("unexpected end of file. missing '}'?");
+			ReportError("unexpected end of file. missing '}'?", LineNumber);
 			return false;
 		}
 
@@ -231,11 +244,11 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Write
+	// Function:	SaveText
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	bool NFramework::CPropertyFile::Save(COutputStream &rStream, const TPropertyContainer<T> &Container)
+	bool NFramework::CPropertyUtil::SaveText(COutputStream &rStream, const TPropertyContainer<T> &Container, int Indentation)
 	{
 		using namespace NStreamUtil;
 
@@ -258,7 +271,7 @@ namespace NFramework
 
 			F_ASSERT(bValueOk);
 
-			WriteNewLine(rStream);
+			WriteNewLine(rStream, Indentation);
 			WriteString(rStream, pTypeStr);
 			WriteString(rStream, " ");
 			WriteString(rStream, VariantIt.GetKey());
@@ -279,43 +292,20 @@ namespace NFramework
 
 		while (ContainerIt.IsValid())
 		{
-			WriteNewLine(rStream);
+			WriteNewLine(rStream, Indentation);
 			WriteString(rStream, "container " + ContainerIt.GetKey());
-			WriteNewLine(rStream);
+			WriteNewLine(rStream, Indentation);
 			WriteString(rStream, "{");
 
-			m_CurrentIndentation++;
+			SaveText(rStream, **ContainerIt, Indentation + 1);
 
-			Save(rStream, **ContainerIt);
-
-			m_CurrentIndentation--;
-
-			WriteNewLine(rStream);
+			WriteNewLine(rStream, Indentation);
 			WriteString(rStream, "}");
 
 			++ContainerIt;
 		}
 
 		return true;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	DoJoin
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T>
-	void NFramework::CPropertyFile::DoJoin(TPropertyContainer<T> &rContainer, const TArray<CString> &JoinList)
-	{
-		for (int i = 0; i < JoinList.GetSize(); i++)
-		{
-			if (rContainer.IsContainerKeyUsed(JoinList[i]))
-			{
-				const TPropertyContainer<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
-				rContainer.Join(BaseContainer);
-			}
-			else
-				ReportError("join: Container not found");
-		}
 	}
 }
 

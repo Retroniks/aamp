@@ -71,10 +71,10 @@ CSkin::~CSkin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CSkin::Load(CInputStream &Stream)
 {
-	CPropertyFile File;
+	CPropertyUtil File;
 	CPropertyContainer Container;
 
-	if (!File.Load(Stream, Container))
+	if (!File.LoadText(Stream, Container))
 		return false;
 
 	CString Icons16Filename;
