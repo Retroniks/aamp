@@ -60,11 +60,8 @@ void NFramework::CPropertyUtil::LoadBinary(CInputStream &rStream, CPropertyConta
 {
 	rProp.Clear();
 
-	int32 nVariants;
-	int32 nContainers;
-
-	rStream.ReadLE<int32>(nVariants);
-	rStream.ReadLE<int32>(nContainers);
+	int32 nVariants = rStream.ReadLE<int32>();
+	int32 nContainers = rStream.ReadLE<int32>();
 
 	for (int i = 0; i < nVariants; i++)
 	{
