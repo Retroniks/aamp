@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_LISTVIEW
 #define FRAMEWORK_GUI_LISTVIEW
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 #include "guievent.h"
 

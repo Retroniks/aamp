@@ -8,8 +8,8 @@
 #define FRAMEWORK_RENDERDEVICE
 
 #include <framework/base/base.h>
-#include <framework/base/propertycontainer.h> // !!! TEMP !!!
 #include <framework/base/signal.h>
+#include <framework/base/registry.h> // !!! TEMP !!!
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
@@ -95,24 +95,24 @@ namespace NFramework
 	// Texture clamp
 	enum ERenderDeviceTexClamp
 	{
-		RD_CLAMP_NONE,
-		RD_CLAMP_EDGE,
+		RD_CLAMP_NONE,										// No clamping so texture will repeat
+		RD_CLAMP_EDGE,										// Clamp texcoords to edges
 	};
 
 	// Texture filters
 	enum ERenderDeviceTexFilter
 	{
-		RD_FILTER_NEAREST,
-		RD_FILTER_BILINEAR,
-		RD_FILTER_TRILINEAR,
+		RD_FILTER_NEAREST,									// Simple point sampling
+		RD_FILTER_BILINEAR,									// Bilinear sampling (four samples interpolated)
+		RD_FILTER_TRILINEAR,								// Bilinear with linear mipmap interpolation
 	};
 
 	// Texture compression
 	enum ERenderDeviceTexCompress
 	{
-		RD_COMPRESS_NONE,
-		RD_COMPRESS_DXT1,
-		RD_COMPRESS_DXT5,
+		RD_COMPRESS_NONE,									// Uncompressed texture
+		RD_COMPRESS_DXT1,									// DXT1 compression
+		RD_COMPRESS_DXT5,									// DXT5 compression
 	};
 
 	// Primitives
@@ -194,16 +194,16 @@ namespace NFramework
 	// Vertex buffer access mode
 	enum ERenderDeviceMap
 	{
-		RD_MAP_READ,
-		RD_MAP_WRITE,
-		RD_MAP_READWRITE,
+		RD_MAP_READ,										// Read only
+		RD_MAP_WRITE,										// Write only
+		RD_MAP_READWRITE,									// Read and write
 	};
 
 	// Vertex buffer type
 	enum ERenderDeviceUsage
 	{
-		RD_USAGE_STATIC,
-		RD_USAGE_DYNAMIC
+		RD_USAGE_STATIC,									// Static usage. Fill once render many
+		RD_USAGE_DYNAMIC									// Dynamic usage. Fill many render many
 	};
 
 	// Vertex attributes
@@ -223,7 +223,7 @@ namespace NFramework
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
 		RD_MAX_VERTEXATTRIB					= 8,			// Maximum number of vertex attribs in a render attrib
 		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
-		RD_MAX_SHADERUNIFORM_STORAGE		= 1024,
+		RD_MAX_SHADERUNIFORM_STORAGE		= 1024,			// TBA
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -254,7 +254,7 @@ namespace NFramework
 		void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 		// Sets raster mode
 		void SetRasterMode(ERenderDeviceRasterMode RasterMode)		{ m_RasterMode = RasterMode;}
-		// Sets depth offset (0 - 15)
+		// Sets depth offset values (0 - 15)
 		void SetDepthOffset(int Factor, int Units)					{ m_DepthOffset = (Factor<<4) | Units; }
 		// Enables or disables writes to the depth buffer
 		void SetZWrite(bool bWriteZ)								{ m_bWriteZ = bWriteZ; }

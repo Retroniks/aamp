@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUISKIN
 #define FRAMEWORK_GUISKIN
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include <framework/math/vec2.h>
 #include <framework/render/font.h>
 #include <framework/render/color.h>

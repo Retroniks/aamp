@@ -13,7 +13,7 @@
 #include <framework/base/array.h>
 #include <framework/base/signal.h>
 #include <framework/base/smartptr.h>
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include <framework/input/inputkit.h>
 #include "guievent.h"
 

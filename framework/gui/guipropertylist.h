@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_PROPERTYLIST
 #define FRAMEWORK_GUI_PROPERTYLIST
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guilistview.h"
 #include "guisystem.h"
 

@@ -245,30 +245,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\propertyblock.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\propertyblock.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\propertycontainer.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\propertycontainer.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\propertyfile.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\propertyfile.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\ramstream.cpp"
 				>
 			</File>
@@ -282,6 +258,22 @@
 			</File>
 			<File
 				RelativePath="..\base\random.h"
+				>
+			</File>
+			<File
+				RelativePath="..\base\registry.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\base\registry.h"
+				>
+			</File>
+			<File
+				RelativePath="..\base\registryutil.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\base\registryutil.h"
 				>
 			</File>
 			<File

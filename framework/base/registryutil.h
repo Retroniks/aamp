@@ -1,17 +1,17 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: propertyfile.h
+// File: registryutil.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_PROPERTYFILE
-#define FRAMEWORK_PROPERTYFILE
+#ifndef FRAMEWORK_REGISTRYUTIL
+#define FRAMEWORK_REGISTRYUTIL
 
 #include <framework/base/array.h>
 #include <framework/base/system.h>
 #include <framework/base/string.h>
 #include <framework/base/streamutil.h>
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 
 namespace NFramework
 {
@@ -54,8 +54,7 @@ namespace NFramework
 		static void ConvertHashToStringKey(const CRegistry &In, CRegistry_StrKey &rOut);
 
 	private:
-		void ClearErrorLog();
-		void ReportError(const CString &, int Line);
+		void ReportError(const CString &, int LineNumber);
 		void WriteNewLine(COutputStream &, int Indentation = 0);
 
 		EToken Text_ParseNext(CInputStream &, CString &rString, int &rLineNumber);

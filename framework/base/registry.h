@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: propertycontainer.h
+// File: registry.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_PROPERTYCONTAINER
-#define FRAMEWORK_PROPERTYCONTAINER
+#ifndef FRAMEWORK_REGISTRY
+#define FRAMEWORK_REGISTRY
 
 #include <framework/base/map.h>
 #include <framework/base/hash.h>

@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: propertyfile.cpp
+// File: registryutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,7 +7,7 @@
 #include <framework/base/base.h>
 #include <framework/base/system.h>
 #include <framework/base/file.h>
-#include "propertyfile.h"
+#include "registryutil.h"
 
 using namespace NFramework;
 
@@ -108,7 +108,6 @@ void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegist
 		SaveBinary(rStream, **ContainerIt);
 	}
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		Binary_ReadVariant
@@ -358,7 +357,6 @@ void CRegistryUtil::ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry
 		++ContainerIt;
 	}
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		ConvertHashToStringKey

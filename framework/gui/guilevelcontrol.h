@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_LEVELCONTROL
 #define FRAMEWORK_GUI_LEVELCONTROL
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 
 namespace NFramework

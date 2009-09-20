@@ -6,8 +6,8 @@
 
 #include <sdk/glew/glew.h>
 #include <framework/base/file.h>
-#include <framework/base/propertyfile.h>
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registryutil.h>
+#include <framework/base/registry.h>
 #include <framework/render/renderdevice.h>
 #include <framework/render/texture.h>
 #include "font.h"

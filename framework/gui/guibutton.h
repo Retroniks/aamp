@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_BUTTON
 #define FRAMEWORK_GUI_BUTTON
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 #include "guievent.h"
 

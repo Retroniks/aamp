@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: propertycontainer.cpp
+// File: registry.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7,7 +7,7 @@
 #include <framework/base/libc.h>
 #include <framework/base/system.h>
 #include <framework/math/mat4.h>
-#include "propertycontainer.h"
+#include "registry.h"
 
 // Names of all types in EValueType. Must match!
 static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {

@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_TREEVIEW
 #define FRAMEWORK_GUI_TREEVIEW
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guilistview.h"
 #include "guisystem.h"
 #include "guievent.h"

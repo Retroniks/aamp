@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_WINDOW
 #define FRAMEWORK_GUI_WINDOW
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 #include "guibutton.h"
 

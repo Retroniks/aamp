@@ -6,7 +6,7 @@
 
 #include <framework/base/rtc.h>
 #include <framework/base/file.h>
-#include <framework/base/propertyfile.h>
+#include <framework/base/registryutil.h>
 #include "guiutil.h"
 
 using namespace NFramework;

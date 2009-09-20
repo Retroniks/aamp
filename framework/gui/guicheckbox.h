@@ -9,7 +9,7 @@
 
 #include <framework/base/array.h>
 #include <framework/base/signal.h>
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 
 namespace NFramework

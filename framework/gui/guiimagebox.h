@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUI_IMAGEBOX
 #define FRAMEWORK_GUI_IMAGEBOX
 
-#include <framework/base/propertycontainer.h>
+#include <framework/base/registry.h>
 #include "guisystem.h"
 
 namespace NFramework

@@ -6,7 +6,7 @@
 
 #include <framework/base/file.h>
 #include <framework/base/stream.h>
-#include <framework/base/propertyfile.h>
+#include <framework/base/registryutil.h>
 #include <framework/render/canvas.h>
 #include "guiskin.h"
 
