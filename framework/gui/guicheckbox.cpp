@@ -28,7 +28,7 @@ CCheckBox::CCheckBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CCheckBox::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("CheckBox");
+	const CRegistry &Container = m_pSkin->GetElementContainer("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
@@ -46,11 +46,11 @@ void CCheckBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCheckBox::SetProperties(const CPropertyContainer &p)
+void CCheckBox::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	p.GetValue("Text", m_Text);
+	Reg.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

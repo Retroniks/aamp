@@ -27,7 +27,7 @@ CLevelControl::CLevelControl()
 void CLevelControl::Initialize()
 {
 	ivec4 Coords;
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("LevelControl");
+	const CRegistry &Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", Coords);
 
 	m_SkinPart = CSkinPart(Coords);

@@ -17,11 +17,11 @@ F_RTC_REGISTER(CLabel);
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CLabel::SetProperties(const CPropertyContainer &p)
+void NFramework::NGui::CLabel::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	p.GetValue("Text", m_Text);
+	Reg.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

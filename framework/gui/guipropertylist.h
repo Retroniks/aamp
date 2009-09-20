@@ -28,15 +28,15 @@ namespace NFramework
 		class CPropertyListChangeEvent : public CGuiEvent
 		{
 		public:
-			CPropertyListChangeEvent(CElementSP Source, const CStringPropertyContainer *pContainer, const CString &Key)
+			CPropertyListChangeEvent(CElementSP Source, const CRegistry_StrKey *pContainer, const CString &Key)
 				: CGuiEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 			const CString& GetKey() const { return m_Key; }
-			const CStringPropertyContainer& GetContainer() const { return *m_pContainer; }
+			const CRegistry_StrKey& GetContainer() const { return *m_pContainer; }
 
 		private:
 			CString m_Key;
-			const CStringPropertyContainer* m_pContainer;
+			const CRegistry_StrKey* m_pContainer;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,12 +48,12 @@ namespace NFramework
 			F_RTC_DECLARE(CPropertyList, CElement);
 
 			typedef TSharedPtr<CListView> CListViewSP;
-			typedef CStringPropertyContainer CContainer;
+			typedef CRegistry_StrKey CContainer;
 			typedef TSignal1<CPropertyListChangeEvent> CSignalChange;
 
 		public:
 			void				Initialize();
-			void				SetProperties(const CPropertyContainer &);
+			void				SetProperties(const CRegistry &);
 			void				SetContainer(const CContainer &Template, const CContainer &Properties);
 			void				SetSize(const ivec2 &Size);
 

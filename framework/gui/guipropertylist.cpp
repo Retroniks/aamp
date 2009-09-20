@@ -90,7 +90,7 @@ namespace NFramework { namespace NPropertyList
 		virtual void OnVariantChanged()
 		{
 			CElementSP Owner = m_pOwner->m_This.Lock();
-			const CStringPropertyContainer &Container = m_pOwner->GetContainer();
+			const CRegistry_StrKey &Container = m_pOwner->GetContainer();
 
 			CPropertyListChangeEvent Event(Owner, &Container, "");
 			m_pOwner->Signal_OnChange(Event);
@@ -368,7 +368,7 @@ namespace NFramework { namespace NPropertyList
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CPropertyList::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("PropertyFile");
+	const CRegistry &Container = m_pSkin->GetElementContainer("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;
@@ -387,11 +387,11 @@ void CPropertyList::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CPropertyList::SetProperties(const CPropertyContainer &p)
+void CPropertyList::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	m_ListView->SetProperties(p.GetContainer("ListView"));
+	m_ListView->SetProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, m_SkinPart_Cell.GetHeight()));
 	m_ListView->SetHorizontalTiling(false);

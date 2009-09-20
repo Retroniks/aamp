@@ -25,7 +25,7 @@ namespace NFramework
 		public:
 			void			Initialize();
 			void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 		private:

@@ -27,14 +27,14 @@ void CImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CImageBox::SetProperties(const CPropertyContainer &p)
+void CImageBox::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
 	CString Filename;
 
-	p.GetValue("Filename", Filename);
-	p.GetValue("Position", m_Position);
+	Reg.GetValue("Filename", Filename);
+	Reg.GetValue("Position", m_Position);
 
 	CBufferedFileReader Stream(Filename);
 

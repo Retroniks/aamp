@@ -16,7 +16,7 @@ using namespace NGui;
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
+static void CreateElements(CElement* pRoot, const CRegistry &Container)
 {
 	CString Class;
 
@@ -37,7 +37,7 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 			Element->SetProperties(Container);
 
 			// Recursively
-			CPropertyContainer::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+			CRegistry::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 			while (ContainerIt.IsValid())
 			{
@@ -54,13 +54,13 @@ static void CreateElements(CElement* pRoot, const CPropertyContainer &Container)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGui::CGuiUtil::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 {
-	CPropertyUtil pf;
-	CPropertyContainer pc;
+	CRegistryUtil pf;
+	CRegistry Reg;
 	CBufferedFileReader Stream(Filename);
 
-	if (pf.LoadText(Stream, pc))
+	if (pf.LoadText(Stream, Reg))
 	{
-		CreateElements(pRoot, pc);
+		CreateElements(pRoot, Reg);
 		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());
 
 		return true;

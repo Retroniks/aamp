@@ -32,7 +32,7 @@ namespace NFramework
 			CScrollBar();
 			virtual ~CScrollBar() { }
 
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 
 			void			Scroll(int Steps);
 
@@ -71,7 +71,7 @@ namespace NFramework
 			CHorizontalScrollBar();
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 		private:			
@@ -117,7 +117,7 @@ namespace NFramework
 			CVerticalScrollBar();
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 		private:			

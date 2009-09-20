@@ -32,7 +32,7 @@ CTextBox::CTextBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTextBox::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
+	const CRegistry &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -47,11 +47,11 @@ void CTextBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::SetProperties(const CPropertyContainer &p)
+void CTextBox::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	p.GetValue("Text", m_Text);
+	Reg.GetValue("Text", m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

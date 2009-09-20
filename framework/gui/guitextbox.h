@@ -46,7 +46,7 @@ namespace NFramework
 			CTextBox();
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 			void			OnKeyEvent(const CController::SEvent &);

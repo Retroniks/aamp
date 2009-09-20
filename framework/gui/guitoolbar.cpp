@@ -43,7 +43,7 @@ void NFramework::NGui::CToolBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::SetProperties(const CPropertyContainer &)
+void NFramework::NGui::CToolBar::SetProperties(const CRegistry &)
 {
 }
 

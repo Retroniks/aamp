@@ -28,7 +28,7 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 	{
 		Look.Reset(new CWindowLook_Standard);
 
-		const CPropertyContainer &Container = pSkin->GetElementContainer("Window");
+		const CRegistry &Container = pSkin->GetElementContainer("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -121,16 +121,16 @@ void CWindow::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::SetProperties(const CPropertyContainer &p)
+void CWindow::SetProperties(const CRegistry &Reg)
 {
 	const char *ppFlagTbl[] = { "Centered", "Movable", "Resizable", 0x0 };
 
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	p.GetValue("Caption", m_Caption);
-	p.GetValue("Margin", m_Margin);
-	p.GetValue("MinSize", m_MinSize);
-	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
+	Reg.GetValue("Caption", m_Caption);
+	Reg.GetValue("Margin", m_Margin);
+	Reg.GetValue("MinSize", m_MinSize);
+	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
 	if (IsFlagSet(FLAG_CENTERED))
 	{

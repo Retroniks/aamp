@@ -91,7 +91,7 @@ namespace NFramework
 			~CTreeView();
 
 			void						Initialize();
-			void						SetProperties(const CPropertyContainer &);
+			void						SetProperties(const CRegistry &);
 
 			void						Clear();
 			void						Select(const CTreeViewItemSP &);

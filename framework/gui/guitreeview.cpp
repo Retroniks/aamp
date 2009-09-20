@@ -55,7 +55,7 @@ CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text),
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TreeView");
+	const CRegistry &Container = m_pSkin->GetElementContainer("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -215,11 +215,11 @@ void CTreeView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::SetProperties(const CPropertyContainer &p)
+void CTreeView::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	m_ListView->SetProperties(p.GetContainer("ListView"));
+	m_ListView->SetProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);

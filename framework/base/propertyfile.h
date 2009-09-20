@@ -18,10 +18,10 @@ namespace NFramework
 	class CInputStream;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CPropertyUtil
+	// Class:		CRegistryUtil
 	// Description:	A property file is a property container in a file format
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CPropertyUtil
+	class CRegistryUtil
 	{
 		enum EToken
 		{
@@ -39,19 +39,19 @@ namespace NFramework
 		};
 
 	public:
-		CPropertyUtil();
-		~CPropertyUtil();
+		CRegistryUtil();
+		~CRegistryUtil();
 
 		// Reads a text property file
-		template <typename T> bool LoadText(CInputStream &, TPropertyContainer<T> &);
+		template <typename T> bool LoadText(CInputStream &, TRegistry<T> &);
 		// Writes a text property file
-		template <typename T> bool SaveText(COutputStream &, const TPropertyContainer<T> &, int Indentation = 0);
+		template <typename T> bool SaveText(COutputStream &, const TRegistry<T> &, int Indentation = 0);
 
-		static void LoadBinary(CInputStream &, CPropertyContainer &);
-		static void SaveBinary(COutputStream &, const CPropertyContainer &);
+		static void LoadBinary(CInputStream &, CRegistry &);
+		static void SaveBinary(COutputStream &, const CRegistry &);
 
-		static void ConvertStringToHashKey(const CStringPropertyContainer &In, CPropertyContainer &rOut);
-		static void ConvertHashToStringKey(const CPropertyContainer &In, CStringPropertyContainer &rOut);
+		static void ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry &rOut);
+		static void ConvertHashToStringKey(const CRegistry &In, CRegistry_StrKey &rOut);
 
 	private:
 		void ClearErrorLog();
@@ -72,7 +72,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	bool CPropertyUtil::LoadText(CInputStream &rStream, TPropertyContainer<T> &rContainer)
+	bool CRegistryUtil::LoadText(CInputStream &rStream, TRegistry<T> &rContainer)
 	{
 		m_pStream = 0x0;
 
@@ -85,7 +85,7 @@ namespace NFramework
 		CString LastIdentifier;
 		CVariant::EType LastType;
 		TArray<CString> JoinList;
-		TArray<TPropertyContainer<T>*> ContainerStack;
+		TArray<TRegistry<T>*> ContainerStack;
 
 		EToken Token = T_UNASSIGNED;
 		EToken LastToken = T_UNASSIGNED;
@@ -174,7 +174,7 @@ namespace NFramework
 						LastIdentifier.Format("%.8i", GeneratedKey++);
 					}
 
-					TPropertyContainer<T> *pSubContainer = new TPropertyContainer<T>;
+					TRegistry<T> *pSubContainer = new TRegistry<T>;
 					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
 					ContainerStack.PushBack(pSubContainer);
 
@@ -197,7 +197,7 @@ namespace NFramework
 					{
 						if (rContainer.IsContainerKeyUsed(JoinList[i]))
 						{
-							const TPropertyContainer<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
+							const TRegistry<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
 							rContainer.Join(BaseContainer);
 						}
 						else
@@ -248,7 +248,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	bool NFramework::CPropertyUtil::SaveText(COutputStream &rStream, const TPropertyContainer<T> &Container, int Indentation)
+	bool NFramework::CRegistryUtil::SaveText(COutputStream &rStream, const TRegistry<T> &Container, int Indentation)
 	{
 		using namespace NStreamUtil;
 
@@ -260,7 +260,7 @@ namespace NFramework
 		bool bExtraNewline = false;
 
 		// Write variants
-		typename TPropertyContainer<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
+		typename TRegistry<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
 
 		while (VariantIt.IsValid())
 		{
@@ -285,7 +285,7 @@ namespace NFramework
 		}
 
 		// Write containers
-		typename TPropertyContainer<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+		typename TRegistry<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 		if (bExtraNewline && Container.GetNumContainers() > 0)
 			WriteNewLine(rStream);

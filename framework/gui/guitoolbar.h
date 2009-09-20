@@ -42,7 +42,7 @@ namespace NFramework
 			~CToolBar();
 
 			void Initialize();
-			void SetProperties(const CPropertyContainer &);
+			void SetProperties(const CRegistry &);
 			void AddButton(int iIcon, int Width = 32);
 			void Draw();
 

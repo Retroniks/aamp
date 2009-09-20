@@ -20,7 +20,7 @@ namespace NFramework
 
 		void		Clear();
 		void		Create(void *pData, int32 DataSize);
-		void		Create(const CPropertyContainer &);
+		void		Create(const CRegistry &);
 
 		CPropertyBlock GetContainer(int32 Key);
 

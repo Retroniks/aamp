@@ -208,7 +208,7 @@ CListView::~CListView()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("TextBox");
+	const CRegistry &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -230,14 +230,14 @@ void CListView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CListView::SetProperties(const CPropertyContainer &p)
+void CListView::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
-	m_ScrollElement->SetProperties(p.GetContainer("ScrollBar"));
+	m_ScrollElement->SetProperties(Reg.GetContainer("ScrollBar"));
 
-	p.GetValue("bTiled", m_bHorizontalTiling);
-	p.GetValue("TileSize", m_TileSize);
+	Reg.GetValue("bTiled", m_bHorizontalTiling);
+	Reg.GetValue("TileSize", m_TileSize);
 
 	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
 

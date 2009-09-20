@@ -64,7 +64,7 @@ namespace NFramework
 			virtual ~CWindow() { }
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 			void			Close();

@@ -7,9 +7,8 @@
 #ifndef FRAMEWORK_PROPERTYCONTAINER
 #define FRAMEWORK_PROPERTYCONTAINER
 
-#include <framework/base/base.h>
-#include <framework/base/hash.h>
 #include <framework/base/map.h>
+#include <framework/base/hash.h>
 #include <framework/base/string.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
@@ -125,39 +124,39 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TPropertyContainer
+	// Class:		TRegistry
 	// Description: Container with keys and values
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	class TPropertyContainer
+	class TRegistry
 	{
 	public:
 		typedef const TKey& KeyCRef;
 		typedef typename TMap<TKey, CVariant*>::CIterator CVariantIterator;
 		typedef typename TMap<TKey, CVariant*>::CConstIterator CConstVariantIterator;
-		typedef typename TMap<TKey, TPropertyContainer*>::CIterator CContainerIterator;
-		typedef typename TMap<TKey, TPropertyContainer*>::CConstIterator CConstContainerIterator;
+		typedef typename TMap<TKey, TRegistry*>::CIterator CContainerIterator;
+		typedef typename TMap<TKey, TRegistry*>::CConstIterator CConstContainerIterator;
 
 	public:
-		TPropertyContainer();
-		TPropertyContainer(const TPropertyContainer &);
-		~TPropertyContainer();
+		TRegistry();
+		TRegistry(const TRegistry &);
+		~TRegistry();
 
 		void 							Clear();
 		void 							SetVariant(KeyCRef Key, CVariant*);
-		void 							SetContainer(KeyCRef Key, TPropertyContainer*);
+		void 							SetContainer(KeyCRef Key, TRegistry*);
 		void 							RemoveVariant(KeyCRef Key);
 		void 							RemoveContainer(KeyCRef Key);
 		void 							RemoveAllContainers();
-		void 							Join(const TPropertyContainer<TKey> &);
+		void 							Join(const TRegistry<TKey> &);
 
 		bool 							IsVariantKeyUsed(KeyCRef Key)					const;
 		bool 							IsContainerKeyUsed(KeyCRef Key) 				const;
 
 		CVariant&						GetVariant(KeyCRef Key);
 		const CVariant&					GetVariant(KeyCRef Key)							const;
-		TPropertyContainer&				GetContainer(KeyCRef Key);
-		const TPropertyContainer&		GetContainer(KeyCRef Key)						const;
+		TRegistry&						GetContainer(KeyCRef Key);
+		const TRegistry&				GetContainer(KeyCRef Key)						const;
 
 		CVariantIterator				GetVariantIterator()									{ return m_Variants.GetIterator(); }
 		CConstVariantIterator			GetVariantIterator()							const	{ return m_Variants.GetIterator(); }
@@ -173,46 +172,46 @@ namespace NFramework
 		template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
 		bool							GetValueAsString(KeyCRef Key, CString &rValue)	const;
 
-		void operator = (const TPropertyContainer &);
+		void operator = (const TRegistry &);
 
 	private:
 		TMap<TKey, CVariant*> m_Variants;
-		TMap<TKey, TPropertyContainer*> m_Containers;
+		TMap<TKey, TRegistry*> m_Containers;
 	};
 
 	// ----------------------------------------------------------------
 	// Type definitions
-	typedef TPropertyContainer<CHashKey>	CPropertyContainer;
-	typedef TPropertyContainer<CString>		CStringPropertyContainer;
+	typedef TRegistry<CHashKey>	CRegistry;
+	typedef TRegistry<CString>	CRegistry_StrKey;
 
 	// ----------------------------------------------------------------
 	// Function definitions
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TPropertyContainer
+	// Function:	TRegistry
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	TPropertyContainer<TKey>::TPropertyContainer()
+	TRegistry<TKey>::TRegistry()
 	{
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TPropertyContainer
+	// Function:	TRegistry
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	TPropertyContainer<TKey>::TPropertyContainer(const TPropertyContainer &Other)
+	TRegistry<TKey>::TRegistry(const TRegistry &Other)
 	{
 		*this = Other;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	~TPropertyContainer
+	// Function:	~TRegistry
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	TPropertyContainer<TKey>::~TPropertyContainer()
+	TRegistry<TKey>::~TRegistry()
 	{
 		Clear();
 	}
@@ -222,7 +221,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::Clear()
+	void TRegistry<TKey>::Clear()
 	{
 		m_Variants.DeleteClear();
 		m_Containers.DeleteClear();
@@ -233,7 +232,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::SetVariant(KeyCRef Key, CVariant *pVariant)
+	void TRegistry<TKey>::SetVariant(KeyCRef Key, CVariant *pVariant)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
@@ -251,7 +250,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::SetContainer(KeyCRef Key, TPropertyContainer *pContainer)
+	void TRegistry<TKey>::SetContainer(KeyCRef Key, TRegistry *pContainer)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
@@ -269,7 +268,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::RemoveVariant(KeyCRef Key)
+	void TRegistry<TKey>::RemoveVariant(KeyCRef Key)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
@@ -282,7 +281,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::RemoveContainer(KeyCRef Key)
+	void TRegistry<TKey>::RemoveContainer(KeyCRef Key)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
@@ -295,7 +294,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::RemoveAllContainers()
+	void TRegistry<TKey>::RemoveAllContainers()
 	{
 		m_Containers.DeleteClear();
 		m_Containers.ClearAndDeallocate();
@@ -306,7 +305,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool NFramework::TPropertyContainer<TKey>::IsVariantKeyUsed(KeyCRef Key) const
+	bool NFramework::TRegistry<TKey>::IsVariantKeyUsed(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		return It.IsValid();
@@ -317,7 +316,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool NFramework::TPropertyContainer<TKey>::IsContainerKeyUsed(KeyCRef Key) const
+	bool NFramework::TRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
 		return It.IsValid();
@@ -328,7 +327,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	CVariant& TPropertyContainer<TKey>::GetVariant(KeyCRef Key)
+	CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -344,7 +343,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	const CVariant& TPropertyContainer<TKey>::GetVariant(KeyCRef Key) const
+	const CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -360,13 +359,13 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(KeyCRef Key)
+	TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 		if (It.IsValid())
 			return **It;
 
-		TPropertyContainer<TKey> *pEmptyContainer = new TPropertyContainer<TKey>;
+		TRegistry<TKey> *pEmptyContainer = new TRegistry<TKey>;
 		SetContainer(Key, pEmptyContainer);
 		return *pEmptyContainer;
 	}
@@ -376,13 +375,13 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	const TPropertyContainer<TKey>& TPropertyContainer<TKey>::GetContainer(KeyCRef Key) const
+	const TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
 		if (It.IsValid())
 			return **It;
 
-		static TPropertyContainer<TKey> EmptyContainer;
+		static TRegistry<TKey> EmptyContainer;
 		return EmptyContainer;
 	}
 
@@ -391,7 +390,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::operator = (const TPropertyContainer<TKey> &Other)
+	void TRegistry<TKey>::operator = (const TRegistry<TKey> &Other)
 	{
 		Clear();
 
@@ -410,7 +409,7 @@ namespace NFramework
 
 		while (ContainerIt.IsValid())
 		{
-			TPropertyContainer<TKey>* pContainerCopy = new TPropertyContainer<TKey>(**ContainerIt);
+			TRegistry<TKey>* pContainerCopy = new TRegistry<TKey>(**ContainerIt);
 			SetContainer(ContainerIt.GetKey(), pContainerCopy);
 			++ContainerIt;
 		}
@@ -422,7 +421,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	void TPropertyContainer<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
+	void TRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
 	{
 		CVariant *pVariant = new CVariant;
 		pVariant->SetValue(rValue);
@@ -435,7 +434,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	bool TPropertyContainer<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
+	bool TRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -449,7 +448,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
 	template <typename TValue>
-	bool TPropertyContainer<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
+	bool TRegistry<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
 	{
 		CString Str;
 		CString FlagStr;
@@ -497,7 +496,7 @@ namespace NFramework
 				}
 
 //				if (!bFlagFound)
-//					F_TRACE("CPropertyContainer: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
+//					F_TRACE("CRegistry: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
 			}
 		}
 
@@ -509,7 +508,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	bool TPropertyContainer<TKey>::GetValueAsString(KeyCRef Key, CString &rValue) const
+	bool TRegistry<TKey>::GetValueAsString(KeyCRef Key, CString &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
 		if (It.IsValid())
@@ -522,7 +521,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TKey>
-	void TPropertyContainer<TKey>::Join(const TPropertyContainer<TKey> &Other)
+	void TRegistry<TKey>::Join(const TRegistry<TKey> &Other)
 	{
 		// Copy variants
 		{
@@ -546,7 +545,7 @@ namespace NFramework
 				if (IsContainerKeyUsed(Key))
 					GetContainer(Key).Join(**It);
 				else
-					SetContainer(Key, new TPropertyContainer<TKey>(**It));
+					SetContainer(Key, new TRegistry<TKey>(**It));
 
 				++It;
 			}

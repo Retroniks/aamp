@@ -90,7 +90,7 @@ namespace NFramework
 			~CFrame() { }
 
 			void				Initialize();
-			void				SetProperties(const CPropertyContainer &);
+			void				SetProperties(const CRegistry &);
 			void				Draw();
 
 			int 				AddTab(const CString &);

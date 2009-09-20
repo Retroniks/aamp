@@ -23,7 +23,7 @@ namespace NFramework
 
 		public:
 			void SetText(const CString &Text) { m_Text = Text; }
-			void SetProperties(const CPropertyContainer &);
+			void SetProperties(const CRegistry &);
 			void Draw();
 
 		private:

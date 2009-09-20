@@ -57,6 +57,6 @@ void CPropertyBlock::Create(void *pData, int32 DataSize)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CPropertyBlock::Create(const CPropertyContainer &pc)
+void CPropertyBlock::Create(const CRegistry &Regc)
 {
 }

@@ -60,10 +60,10 @@ namespace NFramework
 
 		TArray< TPodArray<int> > GenCombination(int n);
 
-		int64 GetKey(int32 Shader, int32 Variation) { return int64(Shader) | (int64(Variation)<<32); }
+		uint64 GetKey(uint32 Shader, uint32 Variation) { return uint64(Shader) | (uint64(Variation)<<32); }
 
 	private:
-		TMap<int64, SShader> m_Shaders;
+		TMap<uint64, SShader> m_Shaders;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,9 +90,9 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	CShaderContext_GL::SShader* CShaderContext_GL::GetShader(int32 Shader, int32 Variation)
 	{
-		int64 Key = GetKey(Shader, Variation);
+		uint64 Key = GetKey(Shader, Variation);
 
-		TMap<int64, SShader>::CIterator It = m_Shaders.Find(Key);
+		TMap<uint64, SShader>::CIterator It = m_Shaders.Find(Key);
 
 		if (It.IsValid())
 			return &*It;
@@ -167,7 +167,7 @@ namespace NFramework
 			if (!CompileCombination(Shader, ShaderContent, 0x0))
 				return false;
 
-			int64 Key = GetKey(Hash, 0);
+			uint64 Key = GetKey(Hash, 0);
 			m_Shaders[Key] = Shader;
 		}
 
@@ -192,7 +192,7 @@ namespace NFramework
 			if (!CompileCombination(Shader, ShaderContent, &FlagCombination))
 				return false;
 
-			int64 Key = GetKey(Hash, CombinationKey);
+			uint64 Key = GetKey(Hash, CombinationKey);
 			m_Shaders[Key] = Shader;
 		}
 

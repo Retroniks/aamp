@@ -71,8 +71,8 @@ CSkin::~CSkin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CSkin::Load(CInputStream &Stream)
 {
-	CPropertyUtil File;
-	CPropertyContainer Container;
+	CRegistryUtil File;
+	CRegistry Container;
 
 	if (!File.LoadText(Stream, Container))
 		return false;
@@ -87,8 +87,8 @@ bool CSkin::Load(CInputStream &Stream)
 
 	// Read color palette
 	{
-		CPropertyContainer& Palette = Container.GetContainer("ColorPalette");
-		CPropertyContainer::CVariantIterator It = Palette.GetVariantIterator();
+		CRegistry& Palette = Container.GetContainer("ColorPalette");
+		CRegistry::CVariantIterator It = Palette.GetVariantIterator();
 
 		m_Palette.Reserve(Palette.GetNumVariants());
 
@@ -127,9 +127,9 @@ bool CSkin::Load(CInputStream &Stream)
 
 	// Create fonts
 	{
-		const CPropertyContainer &FontContainer = Container.GetContainer("Fonts");
+		const CRegistry &FontContainer = Container.GetContainer("Fonts");
 
-		CPropertyContainer::CConstVariantIterator It = FontContainer.GetVariantIterator();
+		CRegistry::CConstVariantIterator It = FontContainer.GetVariantIterator();
 
 		while (It.IsValid())
 		{

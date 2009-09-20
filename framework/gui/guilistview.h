@@ -104,7 +104,7 @@ namespace NFramework
 			~CListView();
 
 			void							Initialize();
-			void							SetProperties(const CPropertyContainer &);
+			void							SetProperties(const CRegistry &);
 
 			void							Draw();
 			void							DrawHierarchy(ivec2);

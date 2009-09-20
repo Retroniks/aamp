@@ -23,7 +23,7 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const CPropertyContainer &Container = pSkin->GetElementContainer("Frame");
+		const CRegistry &Container = pSkin->GetElementContainer("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -59,7 +59,7 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const CPropertyContainer &Container = pSkin->GetElementContainer("ExpandFrame");
+		const CRegistry &Container = pSkin->GetElementContainer("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -108,19 +108,19 @@ void CFrame::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::SetProperties(const CPropertyContainer &p)
+void CFrame::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
 	// Parse flags
 	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", "TabInvisible", 0x0 };
-	p.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
+	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
 	// Frame type
 	{
 		int Type = -1;
 
-		if (p.GetValue("Type", Type))
+		if (Reg.GetValue("Type", Type))
 		{
 			F_ASSERT(Type >= 0 && Type < MAX_TYPES);
 			m_Type = EType(Type);
@@ -137,9 +137,9 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 
 		bool bFolded = false;
 
-		p.GetValue("Title", Title);
-		p.GetValue("bFolded", bFolded);
-		p.GetValue("UnfoldedHeight", m_UnfoldedHeight);
+		Reg.GetValue("Title", Title);
+		Reg.GetValue("bFolded", bFolded);
+		Reg.GetValue("UnfoldedHeight", m_UnfoldedHeight);
 
 		AddElement(Button);
 		m_FoldedHeight = Button->GetLook()->GetSize().y;
@@ -169,13 +169,13 @@ void CFrame::SetProperties(const CPropertyContainer &p)
 		{
 			TabKey.Format("Tab%i", iTab);
 
-			if (p.GetValue(TabKey, TabName))
+			if (Reg.GetValue(TabKey, TabName))
 				AddTab(TabName);
 			else
 				break;
 		}
 
-		if (p.GetValue("ActiveTabIndex", iActiveTab))
+		if (Reg.GetValue("ActiveTabIndex", iActiveTab))
 		{
 			SetActiveTab(iActiveTab);
 		}

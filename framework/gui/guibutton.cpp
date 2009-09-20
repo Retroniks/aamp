@@ -23,7 +23,7 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const CPropertyContainer &Container = pSkin->GetElementContainer("Button");
+		const CRegistry &Container = pSkin->GetElementContainer("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -79,7 +79,7 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const CPropertyContainer &Container = pSkin->GetElementContainer("ToggleButton");
+		const CRegistry &Container = pSkin->GetElementContainer("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -132,7 +132,7 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const CPropertyContainer &Container = pSkin->GetElementContainer("TabButton");
+		const CRegistry &Container = pSkin->GetElementContainer("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
@@ -187,14 +187,14 @@ void CButton::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::SetProperties(const CPropertyContainer &p)
+void CButton::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
 	int Type = -1;
 
-	p.GetValue("Text", m_Text);
-	p.GetValue("Type", Type);
+	Reg.GetValue("Text", m_Text);
+	Reg.GetValue("Type", Type);
 
 	if (Type >= 0 && Type < MAX_TYPES)
 	{

@@ -28,7 +28,7 @@ namespace NFramework
 			CCheckBox();
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 			void			SetChecked(bool b)			{ m_bChecked = b;}

@@ -12,18 +12,18 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CPropertyUtil
+// Function:	CRegistryUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CPropertyUtil::CPropertyUtil()
+NFramework::CRegistryUtil::CRegistryUtil()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CPropertyUtil
+// Function:	~CRegistryUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CPropertyUtil::~CPropertyUtil()
+NFramework::CRegistryUtil::~CRegistryUtil()
 {
 }
 
@@ -31,7 +31,7 @@ NFramework::CPropertyUtil::~CPropertyUtil()
 // Function:	ReportError
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CPropertyUtil::ReportError(const CString &Msg, int LineNumber)
+void CRegistryUtil::ReportError(const CString &Msg, int LineNumber)
 {
 	CString ErrorString;
 	
@@ -44,7 +44,7 @@ void CPropertyUtil::ReportError(const CString &Msg, int LineNumber)
 // Function:	WriteNewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::WriteNewLine(COutputStream &rStream, int Indentation)
+void NFramework::CRegistryUtil::WriteNewLine(COutputStream &rStream, int Indentation)
 {
 	NStreamUtil::WriteNewLine(rStream);
 
@@ -56,9 +56,9 @@ void NFramework::CPropertyUtil::WriteNewLine(COutputStream &rStream, int Indenta
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::LoadBinary(CInputStream &rStream, CPropertyContainer &rProp)
+void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rReg)
 {
-	rProp.Clear();
+	rReg.Clear();
 
 	int32 nVariants = rStream.ReadLE<int32>();
 	int32 nContainers = rStream.ReadLE<int32>();
@@ -70,17 +70,17 @@ void NFramework::CPropertyUtil::LoadBinary(CInputStream &rStream, CPropertyConta
 		CVariant *pVariant = new CVariant;
 		Binary_ReadVariant(rStream, pVariant);
 
-		rProp.SetVariant(Key, pVariant);
+		rReg.SetVariant(Key, pVariant);
 	}
 
 	for (int i = 0; i < nContainers; i++)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		CPropertyContainer *pProp = new CPropertyContainer;
+		CRegistry *pProp = new CRegistry;
 		LoadBinary(rStream, *pProp);
 
-		rProp.SetContainer(Key, pProp);
+		rReg.SetContainer(Key, pProp);
 	}
 }
 
@@ -88,21 +88,21 @@ void NFramework::CPropertyUtil::LoadBinary(CInputStream &rStream, CPropertyConta
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::SaveBinary(COutputStream &rStream, const CPropertyContainer &Prop)
+void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegistry &Reg)
 {
-	CPropertyContainer::CConstVariantIterator VariantIt;
-	CPropertyContainer::CConstContainerIterator ContainerIt;
+	CRegistry::CConstVariantIterator VariantIt;
+	CRegistry::CConstContainerIterator ContainerIt;
 
-	rStream.Write<int32>(Prop.GetNumVariants());
-	rStream.Write<int32>(Prop.GetNumContainers());
+	rStream.Write<int32>(Reg.GetNumVariants());
+	rStream.Write<int32>(Reg.GetNumContainers());
 
-	for (VariantIt = Prop.GetVariantIterator(); VariantIt.IsValid(); ++VariantIt)
+	for (VariantIt = Reg.GetVariantIterator(); VariantIt.IsValid(); ++VariantIt)
 	{
 		rStream.WriteLE<int32>(VariantIt.GetKey());
 		Binary_WriteVariant(rStream, *VariantIt);
 	}
 
-	for (ContainerIt = Prop.GetContainerIterator(); ContainerIt.IsValid(); ++ContainerIt)
+	for (ContainerIt = Reg.GetContainerIterator(); ContainerIt.IsValid(); ++ContainerIt)
 	{
 		rStream.WriteLE<int32>(ContainerIt.GetKey());
 		SaveBinary(rStream, **ContainerIt);
@@ -114,7 +114,7 @@ void NFramework::CPropertyUtil::SaveBinary(COutputStream &rStream, const CProper
 // Name:		Binary_ReadVariant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::Binary_ReadVariant(CInputStream &rStream, CVariant *pVariant)
+void NFramework::CRegistryUtil::Binary_ReadVariant(CInputStream &rStream, CVariant *pVariant)
 {
 	pVariant->m_Type = (CVariant::EType)rStream.ReadLE<int32>();
 
@@ -179,7 +179,7 @@ void NFramework::CPropertyUtil::Binary_ReadVariant(CInputStream &rStream, CVaria
 // Name:		Binary_WriteVariant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::Binary_WriteVariant(COutputStream &rStream, const CVariant *pVariant)
+void NFramework::CRegistryUtil::Binary_WriteVariant(COutputStream &rStream, const CVariant *pVariant)
 {
 	CVariant::EType Type = pVariant->GetType();
 
@@ -245,7 +245,7 @@ void NFramework::CPropertyUtil::Binary_WriteVariant(COutputStream &rStream, cons
 // Function:	Text_ParseNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CPropertyUtil::EToken CPropertyUtil::Text_ParseNext(CInputStream &rStream, CString &rString, int &rLineNumber)
+CRegistryUtil::EToken CRegistryUtil::Text_ParseNext(CInputStream &rStream, CString &rString, int &rLineNumber)
 {
 	static CString Line;
 	static int Index = 0;
@@ -336,21 +336,21 @@ CPropertyUtil::EToken CPropertyUtil::Text_ParseNext(CInputStream &rStream, CStri
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CPropertyUtil::ConvertStringToHashKey(const CStringPropertyContainer &In, CPropertyContainer &rOut)
+void CRegistryUtil::ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry &rOut)
 {
 	rOut.Clear();
 
-	CStringPropertyContainer::CConstVariantIterator VariantIt = In.GetVariantIterator();
+	CRegistry_StrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt.IsValid())
 	{
 		rOut.SetVariant(VariantIt.GetKey(), new CVariant(**VariantIt));
 		++VariantIt;
 	}
 
-	CStringPropertyContainer::CConstContainerIterator ContainerIt = In.GetContainerIterator();
+	CRegistry_StrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt.IsValid())
 	{
-		CPropertyContainer *pPC = new CPropertyContainer;
+		CRegistry *pPC = new CRegistry;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
 		ConvertStringToHashKey(**ContainerIt, *pPC);
@@ -364,13 +364,13 @@ void CPropertyUtil::ConvertStringToHashKey(const CStringPropertyContainer &In, C
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CPropertyUtil::ConvertHashToStringKey(const CPropertyContainer &In, CStringPropertyContainer &rOut)
+void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CRegistry_StrKey &rOut)
 {
 	rOut.Clear();
 
 	CString Key;
 
-	CPropertyContainer::CConstVariantIterator VariantIt = In.GetVariantIterator();
+	CRegistry::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt.IsValid())
 	{
 		Key.Format("%x", VariantIt.GetKey());
@@ -379,12 +379,12 @@ void NFramework::CPropertyUtil::ConvertHashToStringKey(const CPropertyContainer 
 		++VariantIt;
 	}
 
-	CPropertyContainer::CConstContainerIterator ContainerIt = In.GetContainerIterator();
+	CRegistry::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt.IsValid())
 	{
 		Key.Format("%x", ContainerIt.GetKey());
 
-		CStringPropertyContainer *pPC = new CStringPropertyContainer;
+		CRegistry_StrKey *pPC = new CRegistry_StrKey;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

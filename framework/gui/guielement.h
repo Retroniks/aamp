@@ -99,7 +99,7 @@ namespace NFramework
 			virtual ~CElement();
 
 			virtual void			Initialize()														{ }
-			virtual void			SetProperties(const CPropertyContainer &);
+			virtual void			SetProperties(const CRegistry &);
 			virtual void			Draw();
 			virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 

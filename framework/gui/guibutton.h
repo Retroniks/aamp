@@ -96,7 +96,7 @@ namespace NFramework
 			virtual ~CButton() { }
 
 			void			Initialize();
-			void			SetProperties(const CPropertyContainer &);
+			void			SetProperties(const CRegistry &);
 			void			Draw();
 
 			void			SetText(const CString &Text)	{ m_Text = Text; }

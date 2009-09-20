@@ -639,8 +639,8 @@ namespace NFramework
 		}
 		else if (m_bUserAllocated)
 		{
-			F_TRACEALWAYS("ARRAY OUT OF USER-MEMORY. HALTING!\n");
-			F_BREAKPOINT();
+//			F_TRACEALWAYS("ARRAY OUT OF USER-MEMORY. HALTING!\n");
+//			F_BREAKPOINT();
 		}
 
 		m_Capacity = Capacity;
@@ -654,7 +654,11 @@ namespace NFramework
 
 			Destruct(m_pData, 0, m_Size);
 
-			delete [] (int8*)m_pData;
+			if (m_bUserAllocated)
+				m_bUserAllocated = false;
+			else
+				delete [] (int8*)m_pData;
+
 			m_pData = pData;
 		}
 		else
@@ -794,10 +798,13 @@ namespace NFramework
 	{
 	public:
 		TInplaceArray() : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { }
+		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { TArray::operator = (Array); }
 		~TInplaceArray() { TArray<T, bPOD>::ClearAndDeallocate(); }
 
+		void operator = (const TInplaceArray<T, SIZE, bPOD> &Array) { TArray::operator = (Array); }
+
 	private:
-		T m_Data[SIZE];
+		int8 m_Data[SIZE*sizeof(T)];
 	};
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

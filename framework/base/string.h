@@ -111,7 +111,7 @@ namespace NFramework
 		F_FORCEINLINE char*			GetPtr()														{ return m_Array.GetPtr(); }
 
 	protected:
-		TPodArray<char> m_Array;
+		TInplaceArray<char, 64, true> m_Array;
 	};
 }
 

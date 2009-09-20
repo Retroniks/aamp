@@ -41,19 +41,19 @@ bool CFont::Load(const CString &Filename)
 {
 	Clear();
 
-	CPropertyUtil pf;
-	CPropertyContainer pc;
+	CRegistryUtil pf;
+	CRegistry Reg;
 	CBufferedFileReader Stream(Filename);
 
-	if (!pf.LoadText(Stream, pc))
+	if (!pf.LoadText(Stream, Reg))
 		return false;
 
 	CString TextureFilename;
 
 	// Read properties
-	pc.GetValue("Texture", TextureFilename);
-	pc.GetValue("Spacing", m_Spacing);
-	pc.GetValue("Offset", m_Offset);
+	Reg.GetValue("Texture", TextureFilename);
+	Reg.GetValue("Spacing", m_Spacing);
+	Reg.GetValue("Offset", m_Offset);
 
 	// Read texture
 	m_Texture.Reset(new CTexture);

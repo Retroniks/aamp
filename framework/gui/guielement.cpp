@@ -40,7 +40,7 @@ CElement::~CElement()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetProperties(const CPropertyContainer &p)
+void CElement::SetProperties(const CRegistry &Reg)
 {
 	const char *ppFlagTbl[] = {
 		"AlwaysOnTop", "AlwaysOnBottom",
@@ -52,15 +52,15 @@ void CElement::SetProperties(const CPropertyContainer &p)
 
 	ivec2 Position, Size;
 
-	p.GetValue("Id", m_Id);
-	p.GetValue("Margin", m_Margin);
-	p.GetValue("PercentualSize", m_PercentualSize);
-	p.GetValue("PercentualPosition", m_PercentualPosition);
-	p.ParseFlags("Flags", m_Flags, ppFlagTbl);
+	Reg.GetValue("Id", m_Id);
+	Reg.GetValue("Margin", m_Margin);
+	Reg.GetValue("PercentualSize", m_PercentualSize);
+	Reg.GetValue("PercentualPosition", m_PercentualPosition);
+	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl);
 
-	if (p.GetValue("Position", Position))
+	if (Reg.GetValue("Position", Position))
 		SetPosition(Position);
-	if (p.GetValue("Size", Size))
+	if (Reg.GetValue("Size", Size))
 		SetSize(Size);
 }
 

@@ -29,16 +29,16 @@ CScrollBar::CScrollBar()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CScrollBar::SetProperties(const CPropertyContainer &p)
+void CScrollBar::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(p);
+	CElement::SetProperties(Reg);
 
 	bool bUsePercent = false;
 
-	p.GetValue("CurValue", m_Value);
-	p.GetValue("MaxValue", m_MaxValue);
-	p.GetValue("ScrollChange", m_ScrollChange);
-	p.GetValue("UsePercentScrollUnit", bUsePercent);
+	Reg.GetValue("CurValue", m_Value);
+	Reg.GetValue("MaxValue", m_MaxValue);
+	Reg.GetValue("ScrollChange", m_ScrollChange);
+	Reg.GetValue("UsePercentScrollUnit", bUsePercent);
 
 	if (bUsePercent)
 		m_ScrollUnit = UNIT_PERCENT;
@@ -75,7 +75,7 @@ CHorizontalScrollBar::CHorizontalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CHorizontalScrollBar::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
+	const CRegistry &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -106,9 +106,9 @@ void CHorizontalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CHorizontalScrollBar::SetProperties(const CPropertyContainer &p)
+void CHorizontalScrollBar::SetProperties(const CRegistry &Reg)
 {
-	CScrollBar::SetProperties(p);
+	CScrollBar::SetProperties(Reg);
 
 	m_Size.y = m_SkinPart_Fill.GetHeight();
 }
@@ -310,7 +310,7 @@ CVerticalScrollBar::CVerticalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CVerticalScrollBar::Initialize()
 {
-	const CPropertyContainer &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
+	const CRegistry &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -343,9 +343,9 @@ void CVerticalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVerticalScrollBar::SetProperties(const CPropertyContainer &p)
+void CVerticalScrollBar::SetProperties(const CRegistry &Reg)
 {
-	CScrollBar::SetProperties(p);
+	CScrollBar::SetProperties(Reg);
 
 	m_Size.x = m_SkinPart_Fill.GetWidth();
 }
