@@ -273,7 +273,10 @@ namespace NFramework
 		CVariantIterator It = m_Variants.Find(Key);
 
 		if (It.IsValid())
+		{
+			delete *It;
 			m_Variants.Remove(It);
+		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -286,7 +289,10 @@ namespace NFramework
 		CContainerIterator It = m_Containers.Find(Key);
 
 		if (It.IsValid())
+		{
+			delete *It;
 			m_Containers.Remove(It);
+		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
