@@ -406,7 +406,7 @@ void NFramework::CRenderTarget::Reset()
 	m_glDepthBuffer = 0;
 	m_glDepthTexture = 0;
 	m_glStencilBuffer = 0;
-	m_DepthFmt = (EFmtDepth)-1;
+	m_DepthFmt = -1;
 
 	MemZero(m_glColorTextures, sizeof(m_glColorTextures));
 }
