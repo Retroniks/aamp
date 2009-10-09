@@ -161,7 +161,7 @@ namespace NFramework
 	TSharedPtr<T> RTC_Cast(const TSharedPtr<TRTC> &RTC)
 	{
 		if (RTC.IsValidPtr() && RTC_IsClass<T>(RTC))
-			return RTC.StaticCast<T>();
+			return RTC.template StaticCast<T>();
 
 		return TSharedPtr<T>();
 	}

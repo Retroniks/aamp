@@ -781,10 +781,10 @@ namespace NFramework
 	{
 	public:
 		TPodArray() { }
-		TPodArray(const TPodArray<T> &v) : TArray(v) { }
-		~TPodArray() { TArray::ClearAndDeallocate(); }
+		TPodArray(const TPodArray<T> &v) : TArray<T, true>(v) { }
+		~TPodArray() { TArray<T, true>::ClearAndDeallocate(); }
 
-		void operator = (const TPodArray<T> &v) { TArray::operator = (v); }
+		void operator = (const TPodArray<T> &v) { TArray<T, true>::operator = (v); }
 	};
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -798,10 +798,10 @@ namespace NFramework
 	{
 	public:
 		TInplaceArray() : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { }
-		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { TArray::operator = (Array); }
+		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { TArray<T, bPOD>::operator = (Array); }
 		~TInplaceArray() { TArray<T, bPOD>::ClearAndDeallocate(); }
 
-		void operator = (const TInplaceArray<T, SIZE, bPOD> &Array) { TArray::operator = (Array); }
+		void operator = (const TInplaceArray<T, SIZE, bPOD> &Array) { TArray<T, bPOD>::operator = (Array); }
 
 	private:
 		int8 m_Data[SIZE*sizeof(T)];

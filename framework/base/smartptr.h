@@ -36,7 +36,6 @@ namespace NFramework
 	class TSharedPtr
 	{
 		friend class TWeakPtr<T>;
-		friend class TSharedPtr;
 
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -204,7 +203,7 @@ namespace NFramework
 		F_FORCEINLINE bool 	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 //		F_FORCEINLINE operator T* ()								const	{ return m_pPtr; }
 
-	private:
+	public: //TODO
 		T* m_pPtr;
 		CReferenceCount* m_pRefCount;
 	};
@@ -216,7 +215,6 @@ namespace NFramework
 	template <class T>
 	class TWeakPtr
 	{
-		friend class TWeakPtr;
 		friend class TSharedPtr<T>;
 
 	public:

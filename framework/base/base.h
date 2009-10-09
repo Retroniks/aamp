@@ -23,7 +23,7 @@ typedef unsigned long long int  				uint64;
 typedef unsigned int 							pint;		// Pointer-sized integer
 typedef float									fp32;		// 32-bit floating point
 typedef double									fp64;		// 64-bit floating point
-typedef unsigned int							size_t;		// STD C++ type
+typedef unsigned long							size_t;		// STD C++ type
 
 
 // ----------------------------------------------------------------
@@ -86,7 +86,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #endif
 
 #if defined D_COMPILER_GCC
-#	define F_ALIGN(Align)						__attribute__ ((aligned (_Align)))
+#	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
 #	define F_RESTRICT							__restrict__
 #elif defined D_COMPILER_CL
 #	define F_ALIGN(Align)						__declspec(align(Align))

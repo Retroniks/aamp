@@ -119,39 +119,6 @@ namespace NFramework
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Create
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TLOADER>
-	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream, int32 SourceHash)
-	{
-		typedef TLOADER::CResourceClass CResourceClass;
-
-		// Check if this resource already is created
-		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(SourceHash);
-
-		if (Resource.IsNullPtr())
-		{
-			Resource = TLOADER::CreateResource(rStream);
-
-			if (Resource.IsValidPtr())
-			{
-				TResourceCollection<TLOADER::CResourceClass>::Add(SourceHash, Resource);
-				Resource->SetDebugFilename(rStream.GetDebugName());
-			}
-			else
-			{
-				F_TRACE("CResourceFactory: Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
-				Resource = CResourceClass::GetPlaceholder();
-			}
-		}
-
-		return Resource;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		TResourceCollection
 	// Description: Contains weak references to all created
 	//				resources of a specific type
@@ -171,6 +138,39 @@ namespace NFramework
 	private:
 		static ContainerType ms_Resources;
 	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Create
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TLOADER>
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream, int32 SourceHash)
+	{
+		typedef typename TLOADER::CResourceClass CResourceClass;
+
+		// Check if this resource already is created
+		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(SourceHash);
+
+		if (Resource.IsNullPtr())
+		{
+			Resource = TLOADER::CreateResource(rStream);
+
+			if (Resource.IsValidPtr())
+			{
+				TResourceCollection<typename TLOADER::CResourceClass>::Add(SourceHash, Resource);
+				Resource->SetDebugFilename(rStream.GetDebugName());
+			}
+			else
+			{
+				F_TRACE("CResourceFactory: Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
+				Resource = CResourceClass::GetPlaceholder();
+			}
+		}
+
+		return Resource;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Clear

@@ -20,6 +20,8 @@ namespace NFramework
 		GEOMUTIL_MAXVERTICES = 32
 	};
 
+	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		TGeometryUtil
 	// Description: N/A

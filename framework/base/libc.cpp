@@ -313,11 +313,11 @@ void NFramework::StringSetFloat(char *pDest, int BufferSize, fp32 v)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
-	//va_list args;
-	//va_start(args, pFormat);
-	//vsnprintf(pDest, BufferSize, pFormat, args);
-	//va_end(args);
-	vsnprintf(pDest, BufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
+	va_list args;
+	va_start(args, pFormat);
+	vsnprintf(pDest, BufferSize, pFormat, args);
+	va_end(args);
+	//vsnprintf(pDest, BufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
 	return pDest;
 }
 
@@ -327,11 +327,11 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */)
 {
-	//va_list args;
-	//va_start(args, *ppFormatsAndArgs);
-	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, args);
-	//va_end(args);
-	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
+	va_list args;
+	va_start(args, *ppFormatsAndArgs);
+	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, args);
+	va_end(args);
+	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
 	return pDest;
 }
 
@@ -341,7 +341,11 @@ char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFo
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
 {
+#ifdef D_PLATFORM_WINDOWS 
 	return vsscanf(pStr, (unsigned char*)pFormat, (char*)(&pFormat) + sizeof(char*));
+#else 
+	F_BREAKPOINT();
+#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

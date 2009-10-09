@@ -16,7 +16,6 @@
 #include <framework/base/signal.h>
 #include <framework/base/system.h>
 #include <framework/base/filepath.h>
-#include <framework/base/fileutil.h>
 
 using namespace NFramework;
 
@@ -88,7 +87,7 @@ bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursiv
 				CFilePath NewDirectory = Directory;
 				NewDirectory.Concat(SubDirectory);
 
-				Traverse(NewDirectory, true, pCallback);
+				OS_TraverseDirectory(NewDirectory, true, pCallback);
 			}
 
 			pCallback->OnLeaveDirectory();
@@ -136,14 +135,12 @@ bool NFramework::OS_CreateDirectory(const CString &Directory)
 // Function:	OS_SetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::OS_SetCurrentDirectory(const CString &Path)
+void NFramework::OS_SetCurrentDirectory(const CString &Directory)
 {
 	CString cmd = "chdir ";
 	cmd += Directory;
 
 	system(cmd.GetPtr());
-
-	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -152,12 +149,12 @@ bool NFramework::OS_SetCurrentDirectory(const CString &Path)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::OS_TraceMessage(const char *pFmt, ...)
 {
-	static int BufferSize = 4096;
+	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
 	StringFormatPtr(pBuffer, BufferSize, &pFmt);
 
-	printf(pBuffer);
+	printf("%s", pBuffer);
 }
 
 #endif
