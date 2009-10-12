@@ -103,9 +103,6 @@ namespace NFramework
 		// Register a class to the class factory
 		static void Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 
-		// Prints information about all loaded classes
-		static void TraceClassInfo();
-
 	private:
 		static int32 m_nClasses;
 		static SClass m_pClasses[MAX_CLASSES];

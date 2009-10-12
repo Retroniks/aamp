@@ -77,7 +77,6 @@ namespace NFramework
 
 	private:
 		bool		m_bReady;
-		bool		m_bHasDepth;
 
 		uint		m_glRenderTarget;
 		uint		m_glColorTextures[MAX_COLOR_TEXTURES];

@@ -6,10 +6,13 @@
 
 #include <sdk/stb_image/stb_image.c>
 #include <framework/base/libc.h>
+#include <framework/base/hash.h>
 #include <framework/base/string.h>
 #include <framework/base/system.h>
 #include <framework/base/stream.h>
 #include "image.h"
+
+using namespace NFramework;
 
 static uint PNGReadCallback(void* output, size_t size, size_t numel, void* pStream)
 {

@@ -220,7 +220,7 @@ int __cdecl vwsscanf (
 #else  /* defined (_UNICODE) */
 int __cdecl vsscanf (
     const char* str,
-    const unsigned char *format,
+    const char *format,
     va_list arglist
     )
 #endif  /* defined (_UNICODE) */
@@ -247,7 +247,7 @@ int __cdecl vsscanf (
 	wchar_t ch = 0;
 #else  /* _UNICODE */
     wchar_t wctemp;
-    unsigned char *scanptr;             /* for building "table" data         */
+    char *scanptr;			            /* for building "table" data         */
 	int ch = 0;
 #endif  /* _UNICODE */
     int charcount;                      /* total number of chars read        */
@@ -469,7 +469,7 @@ DEFAULT_LABEL:
                     case LEFT_BRACKET :   /* scanset */
                         if (widechar>0)
                             fl_wchar_arg++;
-                        scanptr = (unsigned char*)(_TCHAR *)(++format);
+                        scanptr = (char*)(_TCHAR *)(++format);
 
                         if (_T('^') == *scanptr) {
                             ++scanptr;
@@ -843,7 +843,7 @@ assign_num:
                  /* case _T('G') : */
 
 #ifndef _UNICODE
-                        scanptr = (unsigned char*)floatstring;
+                        scanptr = (char*)floatstring;
 
                         if (_T('-') == ch) {
                             *scanptr++ = _T('-');

@@ -9,7 +9,7 @@
 
 #include <framework/base/map.h>
 #include <framework/base/hash.h>
-#include <framework/base/stream.h>
+#include <framework/base/file.h>
 #include <framework/base/string.h>
 #include <framework/base/resource.h>
 #include <framework/base/smartptr.h>
@@ -126,7 +126,7 @@ namespace NFramework
 	template <typename T>
 	class TResourceCollection
 	{
-		typedef TMap< int, TWeakPtr<T> > ContainerType;	
+		typedef TMap< int32, TWeakPtr<T> > CContainer;	
 
 	public:
 		static void Clear();
@@ -136,7 +136,7 @@ namespace NFramework
 		static TSharedPtr<T> Get(const CString &Filename);
 
 	private:
-		static ContainerType ms_Resources;
+		static CContainer ms_Resources;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -227,7 +227,7 @@ namespace NFramework
 		return Get(Hash32(Filename));
 	}
 	
-	template <typename T> typename TResourceCollection<T>::ContainerType TResourceCollection<T>::ms_Resources;
+	template <typename T> typename TResourceCollection<T>::CContainer TResourceCollection<T>::ms_Resources;
 }
 
 #define F_RESOURCELOADER_DECLARE(ResourceClass, m_Format)						\

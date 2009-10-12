@@ -7,6 +7,7 @@
 #include <cstdarg>
 #include <ctime>
 #include <cmath>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -15,7 +16,7 @@
 #include "libc.h"
 
 #ifdef D_COMPILER_CL
-int vsscanf(const char* str, const unsigned char *format, va_list arglist);
+int vsscanf(const char* str, const char *format, va_list arglist);
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s
 #endif
@@ -313,11 +314,10 @@ void NFramework::StringSetFloat(char *pDest, int BufferSize, fp32 v)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
-	va_list args;
-	va_start(args, pFormat);
-	vsnprintf(pDest, BufferSize, pFormat, args);
-	va_end(args);
-	//vsnprintf(pDest, BufferSize, pFormat, (char*)(&pFormat) + sizeof(char*));
+	va_list Args;
+	va_start(Args, pFormat);
+	vsnprintf(pDest, BufferSize, pFormat, Args);
+	va_end(Args);
 	return pDest;
 }
 
@@ -327,11 +327,10 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */)
 {
-	va_list args;
-	va_start(args, *ppFormatsAndArgs);
-	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, args);
-	va_end(args);
-	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
+	va_list Args;
+	va_start(Args, *ppFormatsAndArgs);
+	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, Args);
+	va_end(Args);
 	return pDest;
 }
 
@@ -341,11 +340,11 @@ char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFo
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::StringParse(const char *pStr, const char *pFormat, ...)
 {
-#ifdef D_PLATFORM_WINDOWS 
-	return vsscanf(pStr, (unsigned char*)pFormat, (char*)(&pFormat) + sizeof(char*));
-#else 
-	F_BREAKPOINT();
-#endif
+	va_list Args;
+	va_start(Args, pFormat);
+	int Ret = vsscanf(pStr, pFormat, Args);
+	va_end(Args);
+	return Ret;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

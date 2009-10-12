@@ -7,6 +7,8 @@
 #include <framework/base/hash.h>
 #include "resourcefactory.h"
 
+using namespace NFramework;
+
 int NFramework::CResourceFactory::ms_nLoaders = 0;
 NFramework::CResourceFactory::SLoader NFramework::CResourceFactory::ms_Loaders[NFramework::CResourceFactory::MAX_RESOURCE_LOADERS];
 

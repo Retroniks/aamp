@@ -123,23 +123,3 @@ void NFramework::CClassFactory::Register(const char *pClassName, CreateClassFunc
 {
 	Register(Hash32(pClassName), pfnCreateFunc);
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TraceClassInfo
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CClassFactory::TraceClassInfo()
-{
-	OS_TraceMessage("Loaded classes: ");
-
-	for (int i = 0; i < m_nClasses; i++)
-	{
-		int32 Hash = m_pClasses[i].m_Hash;
-
-		CClassSP Class = Create(Hash);
-
-		OS_TraceMessage("%s, ", Class->GetClassName());
-	}
-
-	OS_TraceMessage("\n");
-}

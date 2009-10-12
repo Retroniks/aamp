@@ -4,7 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/file.h>
+#include <framework/base/system.h>
 #include <framework/base/filepath.h>
+#include <framework/base/streamutil.h>
 
 namespace NFramework
 {
