@@ -23,7 +23,9 @@ typedef unsigned long long int  				uint64;
 typedef unsigned int 							pint;		// Pointer-sized integer
 typedef float									fp32;		// 32-bit floating point
 typedef double									fp64;		// 64-bit floating point
-//typedef unsigned long							size_t;		// STD C++ type
+#ifndef D_PLATFORM_WINDOWS
+typedef unsigned long							size_t;		// STD C++ type
+#endif
 
 
 // ----------------------------------------------------------------
