@@ -35,7 +35,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTreeViewItem : public CListViewItem
 		{
-			F_RTC_DECLARE(CTreeViewItem, CListViewItem);
+			F_CLASS_DECLARE(CTreeViewItem, CListViewItem);
 
 			friend class CTreeView;
 
@@ -80,7 +80,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTreeView : public CElement
 		{
-			F_RTC_DECLARE(CTreeView, CElement);
+			F_CLASS_DECLARE(CTreeView, CElement);
 
 			typedef TSharedPtr<CListView> CListViewSP;
 			typedef TSignal1<CSelectEvent> CSignalSelect;

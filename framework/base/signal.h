@@ -40,10 +40,10 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TSignal0
+	// Class:		CSignal0
 	// Description: 0 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class TSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>
+	class CSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>
 	{
 	public:
 		void operator() ()

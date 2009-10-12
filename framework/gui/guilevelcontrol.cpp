@@ -4,13 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include "guilevelcontrol.h"
 
 using namespace NFramework;
 using namespace NGui;
 
-F_RTC_REGISTER(CLevelControl);
+F_CLASS_REGISTER(CLevelControl);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CLevelControl

@@ -36,6 +36,7 @@ namespace NFramework
 	class TSharedPtr
 	{
 		friend class TWeakPtr<T>;
+		template <typename T2> friend class TSharedPtr;
 
 	public:
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,7 +94,7 @@ namespace NFramework
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	TSharedPtr
-		// Description: Copy-construct with RTC checks
+		// Description: Copy-construct with Class checks
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		template <typename T2>
 		F_FORCEINLINE TSharedPtr(const TSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
@@ -203,7 +204,7 @@ namespace NFramework
 		F_FORCEINLINE bool 	operator != (const TSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
 //		F_FORCEINLINE operator T* ()								const	{ return m_pPtr; }
 
-	public: //TODO
+	private:
 		T* m_pPtr;
 		CReferenceCount* m_pRefCount;
 	};

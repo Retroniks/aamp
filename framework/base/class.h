@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: rtc.h
+// File: class.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RTC
-#define FRAMEWORK_RTC
+#ifndef FRAMEWORK_CLASS
+#define FRAMEWORK_CLASS
 
 #include <framework/base/base.h>
 #include <framework/base/hash.h>
@@ -13,56 +13,56 @@
 
 namespace NFramework
 {
+	class CClass;
 	class CString;
-	class CRuntimeClass;
 
-	typedef TWeakPtr<CRuntimeClass> CRuntimeClassWP;
-	typedef TSharedPtr<CRuntimeClass> CRuntimeClassSP;
+	typedef TWeakPtr<CClass> CClassWP;
+	typedef TSharedPtr<CClass> CClassSP;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CRuntimeClass
-	// Description: Provides run-time type information and dynamic
-	//				creation through a class factory
+	// Class:		CClass
+	// Description: The base class of all objects. Provides run-time
+	//				type information and creation through the class factory
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CRuntimeClass
+	class CClass
 	{
 	public:
-		virtual ~CRuntimeClass() { }
+		virtual ~CClass() { }
 
 		// Returns the class name
 		virtual const char* GetClassName() const
 		{
-			return "CRuntimeClass";
+			return "CClass";
 		}
 
 		// Returns the hash value of the class name
 		virtual int32 GetClassHash() const
 		{
-			return CRuntimeClass::s_GetClassHash();
+			return CClass::s_GetClassHash();
 		}
 
 		// Returns true if the specified class is the same or a base class
 		virtual bool IsClass(int32 OtherClassHash) const
 		{
-			return OtherClassHash == CRuntimeClass::s_GetClassHash();
+			return OtherClassHash == CClass::s_GetClassHash();
 		}
 
 		// Returns the hash value of the class name
 		static int32 s_GetClassHash()
 		{
-			static int32 Hash = Hash32("CRuntimeClass");
+			static int32 Hash = Hash32("CClass");
 			return Hash;
 		}
 
 		// Smart pointer to 'this'
-		CRuntimeClassWP m_This;
+		CClassWP m_This;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CRuntimeClassFactory
-	// Description: Run-time class factory
+	// Class:		CClassFactory
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CRuntimeClassFactory
+	class CClassFactory
 	{
 		enum 
 		{
@@ -71,7 +71,7 @@ namespace NFramework
 		};
 
 	public:
-		typedef CRuntimeClass* (*CreateClassFunc)();
+		typedef CClass* (*CreateClassFunc)();
 
 		struct SClass
 		{
@@ -80,31 +80,31 @@ namespace NFramework
 		};
 
 	public:
-		CRuntimeClassFactory();
-		~CRuntimeClassFactory();
+		CClassFactory();
+		~CClassFactory();
 
-		// Returns a raw pointer to a runtime class created from from hash
-		static CRuntimeClass* CreateRaw(int32 Hash);
-		// Returns a raw pointer to a runtime class created from from class name
-		static CRuntimeClass* CreateRaw(const char *pClassName);
-		// Returns a raw pointer to a runtime class created from from class name
-		static CRuntimeClass* CreateRaw(const CString &ClassName);
-		// Returns a smart pointer to a runtime class created from from hash
-		static CRuntimeClassSP Create(int32 Hash);
-		// Returns a smart pointer to a runtime class created from from class name
-		static CRuntimeClassSP Create(const char *pClassName);
-		// Returns a smart pointer to a runtime class created from from class name
-		static CRuntimeClassSP Create(const CString &ClassName);
-		// Returns a smart pointer to a runtime class created from C++ class type
+		// Returns a raw pointer to a class created from from hash
+		static CClass* CreateRaw(int32 Hash);
+		// Returns a raw pointer to a class created from from class name
+		static CClass* CreateRaw(const char *pClassName);
+		// Returns a raw pointer to a class created from from class name
+		static CClass* CreateRaw(const CString &ClassName);
+		// Returns a smart pointer to a class created from from hash
+		static CClassSP Create(int32 Hash);
+		// Returns a smart pointer to a class created from from class name
+		static CClassSP Create(const char *pClassName);
+		// Returns a smart pointer to a class created from from class name
+		static CClassSP Create(const CString &ClassName);
+		// Returns a smart pointer to a class created from C++ class type
 		template <typename T> static TSharedPtr<T> Create();
 
-		// Register a runtime class to the class factory
+		// Register a class to the class factory
 		static void Register(int32 Hash, CreateClassFunc pfnCreateFunc);
-		// Register a runtime class to the class factory
+		// Register a class to the class factory
 		static void Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 
-		// Returns the hash value of a class name
-		static int32 GetClassHash(const char *pClassName);
+		// Prints information about all loaded classes
+		static void TraceClassInfo();
 
 	private:
 		static int32 m_nClasses;
@@ -116,114 +116,114 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	TSharedPtr<T> CRuntimeClassFactory::Create()
+	TSharedPtr<T> CClassFactory::Create()
 	{
-		CRuntimeClass *pRTC = new T;
-		CRuntimeClassSP RTC(pRTC);
+		CClass *pClass = new T;
+		CClassSP Class(pClass);
 
-		RTC->m_This = RTC;
-		return RTC.StaticCast<T>();
+		Class->m_This = Class;
+		return Class.StaticCast<T>();
 	}
 
 	// ----------------------------------------------------------------
 	// Functions
-	template <typename T>
-	bool RTC_IsClass(const CRuntimeClass *pRTC)
+	template <typename TClass>
+	bool RTC_IsClass(const CClass *pClass)
 	{
-		return pRTC && pRTC->IsClass(T::s_GetClassHash());
+		return pClass && pClass->IsClass(TClass::s_GetClassHash());
 	}
 
-	template <typename T, typename TRTC>
-	bool RTC_IsClass(const TSharedPtr<TRTC> &RTC)
+	template <typename TClass0, typename TClass1>
+	bool RTC_IsClass(const TSharedPtr<TClass1> &Class)
 	{
-		return RTC.IsValidPtr() && RTC->IsClass(T::s_GetClassHash());
+		return Class.IsValidPtr() && Class->IsClass(TClass0::s_GetClassHash());
 	}
 
-	template <typename T>
-	T* RTC_Cast(CRuntimeClass *pRTC)
+	template <typename TClass>
+	TClass* RTC_Cast(CClass *pClass)
 	{
-		if (pRTC && RTC_IsClass<T>(pRTC))
-			return static_cast<T*>(pRTC);
+		if (pClass && RTC_IsClass<TClass>(pClass))
+			return static_cast<TClass*>(pClass);
 
 		return 0x0;
 	}
 
-	template <typename T>
-	const T* RTC_Cast(const CRuntimeClass *pRTC)
+	template <typename TClass>
+	const TClass* RTC_Cast(const CClass *pClass)
 	{
-		if (pRTC && RTC_IsClass<T>(pRTC))
-			return static_cast<const T*>(pRTC);
+		if (pClass && RTC_IsClass<TClass>(pClass))
+			return static_cast<const TClass*>(pClass);
 
 		return 0x0;
 	}
 
-	template <typename T, typename TRTC>
-	TSharedPtr<T> RTC_Cast(const TSharedPtr<TRTC> &RTC)
+	template <typename TClass0, typename TClass1>
+	TSharedPtr<TClass0> RTC_Cast(const TSharedPtr<TClass1> &Class)
 	{
-		if (RTC.IsValidPtr() && RTC_IsClass<T>(RTC))
-			return RTC.template StaticCast<T>();
+		if (Class.IsValidPtr() && RTC_IsClass<TClass0>(Class))
+			return Class.StaticCast<TClass0>();
 
-		return TSharedPtr<T>();
+		return TSharedPtr<TClass0>();
 	}
 }
 
 // ----------------------------------------------------------------
 // Macros
 
-// Declare runtime class with single inheritance
-#define F_RTC_DECLARE(Class, BaseClass)												\
+// Declare class with single inheritance
+#define F_CLASS_DECLARE(Class, SuperClass)											\
 	public:																			\
 		typedef Class CThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 SourceHash = Hash32(#Class);										\
-			return SourceHash;															\
+			static int32 Hash = Hash32(#Class);										\
+			return Hash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
 			if (OtherClassHash == CThisClass::s_GetClassHash())						\
 				return true;														\
-			return BaseClass::IsClass(OtherClassHash);								\
+			return SuperClass::IsClass(OtherClassHash);								\
 		}																			\
 	private:
 
-// Declare runtime class with double inheritance
-#define F_RTC_DECLARE2(Class, BaseClass1, BaseClass2)								\
+// Declare class with double inheritance
+#define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)							\
 	public:																			\
 		typedef Class CThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 SourceHash = Hash32(#Class);										\
-			return SourceHash;															\
+			static int32 Hash = Hash32(#Class);										\
+			return Hash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
 			if (OtherClassHash == CThisClass::s_GetClassHash())						\
 				return true;														\
-			return	BaseClass1::IsClass(OtherClassHash) ||							\
-					BaseClass2::IsClass(OtherClassHash);							\
+			return	SuperClass1::IsClass(OtherClassHash) ||							\
+					SuperClass2::IsClass(OtherClassHash);							\
 		}																			\
 	private:
 
-// Register a runtime class in the factory
-#define F_RTC_REGISTER(Class)														\
-	CRuntimeClass* RTC_Create_##Class() { return new Class::CThisClass; }			\
+// Register a class in the factory
+#define F_CLASS_REGISTER(Class)														\
+	CClass* RTC_Create_##Class() { return new Class::CThisClass; }					\
 	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
 	struct SRTC_Register_##Class													\
 	{																				\
 		SRTC_Register_##Class()														\
 		{																			\
 			using namespace NFramework;												\
-			CRuntimeClassFactory::Register(#Class, RTC_Create_##Class);				\
+			CClassFactory::Register(#Class, RTC_Create_##Class);					\
 		}																			\
 	} g_RTC_Register_##Class;
 
 // Make sure that the class is not stripped by the optimizer
-#define F_RTC_LINK(Class)															\
+#define F_CLASS_LINK(Class)															\
 	extern void RTC_Reference_##Class();											\
 	struct SRTC_Reference_##Class													\
 	{																				\
@@ -233,7 +233,8 @@ namespace NFramework
 		}																			\
 	} g_RTC_Reference_##Class;
 
-#define F_RTC_TYPEHASH(Type)														\
+// Does not really belong here anymore
+#define F_TYPEHASH(Type)															\
 	NFramework::Hash32(#Type)
 
 #endif

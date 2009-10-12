@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/base/string.h>
 #include <framework/render/canvas.h>
 #include "guiscrollbar.h"
@@ -14,7 +14,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-F_RTC_REGISTER(CListView);
+F_CLASS_REGISTER(CListView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AcquireSelection

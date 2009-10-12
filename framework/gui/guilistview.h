@@ -31,7 +31,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CListViewItem : public CElement
 		{
-			F_RTC_DECLARE(CListViewItem, CElement);
+			F_CLASS_DECLARE(CListViewItem, CElement);
 
 		public:
 			CListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
@@ -95,7 +95,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CListView : public CElement
 		{
-			F_RTC_DECLARE(CListView, CElement);
+			F_CLASS_DECLARE(CListView, CElement);
 
 			typedef TSignal1<CSelectEvent> CSignalSelect;
 

@@ -19,7 +19,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CLabel : public CElement
 		{
-			F_RTC_DECLARE(CLabel, CElement);
+			F_CLASS_DECLARE(CLabel, CElement);
 
 		public:
 			void SetText(const CString &Text) { m_Text = Text; }

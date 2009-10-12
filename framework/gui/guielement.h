@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_GUIELEMENT
 #define FRAMEWORK_GUIELEMENT
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/base/array.h>
@@ -37,9 +37,9 @@ namespace NFramework
 		// Class:		CDragAndDrop
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CDragAndDrop : public CRuntimeClass
+		class CDragAndDrop : public CClass
 		{
-			F_RTC_DECLARE(CDragAndDrop, CRuntimeClass);
+			F_CLASS_DECLARE(CDragAndDrop, CClass);
 
 		public:
 			virtual void Draw(CCanvas *, const CSkin *, const ivec2 &Position) pure;
@@ -72,9 +72,9 @@ namespace NFramework
 		// Class:		CElement
 		// Description: GUI base class
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CElement : public CRuntimeClass
+		class CElement : public CClass
 		{
-			F_RTC_DECLARE(CElement, CRuntimeClass);
+			F_CLASS_DECLARE(CElement, CClass);
 
 			friend class CGuiSystem;
 			typedef TArray<CElementSP> CElementArray;
@@ -199,7 +199,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CElementContainer : public CElement
 		{
-			F_RTC_DECLARE(CElementContainer, CElement);
+			F_CLASS_DECLARE(CElementContainer, CElement);
 
 		public:
 			bool IsPointInside(const ivec2 &p) const;

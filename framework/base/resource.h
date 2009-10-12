@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_RESOURCE
 #define FRAMEWORK_RESOURCE
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/base/hash.h>
 #include <framework/base/smartptr.h>
 
@@ -26,9 +26,9 @@ namespace NFramework
 	// Class:		CResource
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CResource : public CRuntimeClass
+	class CResource : public CClass
 	{
-		F_RTC_DECLARE(CResource, CRuntimeClass);
+		F_CLASS_DECLARE(CResource, CClass);
 		F_CLASS_COPYPROTECT(CResource);
 
 	public:

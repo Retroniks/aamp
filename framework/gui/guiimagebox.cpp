@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/base/file.h>
 #include <framework/base/resourcefactory.h>
 #include <framework/render/canvas.h>
@@ -13,7 +13,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-F_RTC_REGISTER(CImageBox);
+F_CLASS_REGISTER(CImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize

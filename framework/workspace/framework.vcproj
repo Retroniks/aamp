@@ -169,6 +169,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\base\class.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\base\class.h"
+				>
+			</File>
+			<File
 				RelativePath="..\base\debugutil.cpp"
 				>
 			</File>
@@ -293,14 +301,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\rtc.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\rtc.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\set.h"
 				>
 			</File>
@@ -393,10 +393,10 @@
 				</File>
 			</Filter>
 			<Filter
-				Name="unix"
+				Name="posix"
 				>
 				<File
-					RelativePath="..\base\unix\system_unix.cpp"
+					RelativePath="..\base\posix\system_posix.cpp"
 					>
 				</File>
 			</Filter>

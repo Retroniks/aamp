@@ -78,7 +78,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CButton : public CElement
 		{
-			F_RTC_DECLARE(CButton, CElement);
+			F_CLASS_DECLARE(CButton, CElement);
 
 			typedef TSignal1<CButtonEvent_Click> CSignalClick;
 

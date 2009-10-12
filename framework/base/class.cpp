@@ -1,31 +1,31 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: classfactory.cpp
+// File: class.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/hash.h>
 #include <framework/base/string.h>
-#include "rtc.h"
+#include "class.h"
 
 using namespace NFramework;
 
-int CRuntimeClassFactory::m_nClasses = 0;
-CRuntimeClassFactory::SClass CRuntimeClassFactory::m_pClasses[MAX_CLASSES];
+int CClassFactory::m_nClasses = 0;
+CClassFactory::SClass CClassFactory::m_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRuntimeClassFactory
+// Function:	CClassFactory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRuntimeClassFactory::CRuntimeClassFactory()
+NFramework::CClassFactory::CClassFactory()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRuntimeClassFactory
+// Function:	CClassFactory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
+NFramework::CClassFactory::~CClassFactory()
 {
 }
 
@@ -33,7 +33,7 @@ NFramework::CRuntimeClassFactory::~CRuntimeClassFactory()
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(int32 Hash)
+CClass* NFramework::CClassFactory::CreateRaw(int32 Hash)
 {
 	for (int i = m_nClasses; i--;)
 	{
@@ -48,61 +48,61 @@ CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(int32 Hash)
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const char *pClassName)
+CClass* NFramework::CClassFactory::CreateRaw(const char *pClassName)
 {
-	return CreateRaw(GetClassHash(pClassName));
+	return CreateRaw(Hash32(pClassName));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClass* NFramework::CRuntimeClassFactory::CreateRaw(const CString &ClassName)
+CClass* NFramework::CClassFactory::CreateRaw(const CString &ClassName)
 {
-	return CreateRaw(GetClassHash(ClassName.GetPtr()));
+	return CreateRaw(Hash32(ClassName.GetPtr()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(int32 Hash)
+CClassSP NFramework::CClassFactory::Create(int32 Hash)
 {
-	CRuntimeClass *pRTC = CreateRaw(Hash);
-	CRuntimeClassSP RTC;
+	CClass *pClass = CreateRaw(Hash);
+	CClassSP Class;
 
-	if (pRTC)
+	if (pClass)
 	{
-		RTC.Reset(pRTC);
-		RTC->m_This = RTC;
+		Class.Reset(pClass);
+		Class->m_This = Class;
 	}
 
-	return RTC;
+	return Class;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(const char *pClassName)
+CClassSP NFramework::CClassFactory::Create(const char *pClassName)
 {
-	return Create(GetClassHash(pClassName));
+	return Create(Hash32(pClassName));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRuntimeClassSP NFramework::CRuntimeClassFactory::Create(const CString &ClassName)
+CClassSP NFramework::CClassFactory::Create(const CString &ClassName)
 {
-	return Create(GetClassHash(ClassName.GetPtr()));
+	return Create(Hash32(ClassName.GetPtr()));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
+void NFramework::CClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
 	F_ASSERT(m_nClasses < MAX_CLASSES);
 	for (int i = 0; i < m_nClasses; i++)
@@ -119,16 +119,27 @@ void NFramework::CRuntimeClassFactory::Register(int32 Hash, CreateClassFunc pfnC
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRuntimeClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
+void NFramework::CClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
 {
-	Register(GetClassHash(pClassName), pfnCreateFunc);
+	Register(Hash32(pClassName), pfnCreateFunc);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetClassHash
+// Function:	TraceClassInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CRuntimeClassFactory::GetClassHash(const char *pClassName)
+void NFramework::CClassFactory::TraceClassInfo()
 {
-	return Hash32(pClassName);
+	OS_TraceMessage("Loaded classes: ");
+
+	for (int i = 0; i < m_nClasses; i++)
+	{
+		int32 Hash = m_pClasses[i].m_Hash;
+
+		CClassSP Class = Create(Hash);
+
+		OS_TraceMessage("%s, ", Class->GetClassName());
+	}
+
+	OS_TraceMessage("\n");
 }

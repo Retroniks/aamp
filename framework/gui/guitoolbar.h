@@ -25,7 +25,7 @@ namespace NFramework
 
 		class CToolBar : public CElement
 		{
-			F_RTC_DECLARE(CToolBar, CElement);
+			F_CLASS_DECLARE(CToolBar, CElement);
 
 			struct SButton
 			{

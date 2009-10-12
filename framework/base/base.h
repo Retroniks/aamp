@@ -23,7 +23,7 @@ typedef unsigned long long int  				uint64;
 typedef unsigned int 							pint;		// Pointer-sized integer
 typedef float									fp32;		// 32-bit floating point
 typedef double									fp64;		// 64-bit floating point
-typedef unsigned long							size_t;		// STD C++ type
+//typedef unsigned long							size_t;		// STD C++ type
 
 
 // ----------------------------------------------------------------
@@ -67,9 +67,9 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
 #define F_TRACEALWAYS							NFramework::OS_TraceMessage
 #define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
-#define F_CLASS_DECLARE0(Class)					class Class;
-#define F_CLASS_DECLARE1(N0, Class)				namespace N0 { class Class; }
-#define F_CLASS_DECLARE2(N0, N1, Class)			namespace N0 { namespace N1 { class Class; } }
+#define F_CLASS_FWDDECLARE0(Class)				class Class;
+#define F_CLASS_FWDDECLARE1(N0, Class)			namespace N0 { class Class; }
+#define F_CLASS_FWDDECLARE2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
 // Compiler specifics

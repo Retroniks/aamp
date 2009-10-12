@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/base/file.h>
 #include <framework/base/registryutil.h>
 #include "guiutil.h"
@@ -18,12 +18,12 @@ using namespace NGui;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void CreateElements(CElement* pRoot, const CRegistry &Container)
 {
-	CString Class;
+	CString ClassName;
 
-	if (Container.GetValue("ClassName", Class))
+	if (Container.GetValue("ClassName", ClassName))
 	{
-		CRuntimeClassSP RTC = CRuntimeClassFactory::Create(Class);
-		CElementSP Element = RTC_Cast<CElement>(RTC);
+		CClassSP Class = CClassFactory::Create(ClassName);
+		CElementSP Element = RTC_Cast<CElement>(Class);
 
 		if (Element.IsValidPtr())
 		{

@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/base/string.h>
 #include <framework/render/canvas.h>
 #include "guipropertylist.h"
@@ -17,7 +17,7 @@
 using namespace NFramework;
 using namespace NGui;
 
-F_RTC_REGISTER(CPropertyList);
+F_CLASS_REGISTER(CPropertyList);
 
 namespace NFramework { namespace NPropertyList
 {
@@ -27,7 +27,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem : public CListViewItem
 	{
-		F_RTC_DECLARE(CVariantItem, CListViewItem);
+		F_CLASS_DECLARE(CVariantItem, CListViewItem);
 
 	public:
 		CVariantItem(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly = false)
@@ -141,7 +141,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCategoryItem : public CListViewItem
 	{
-		F_RTC_DECLARE(CCategoryItem, CListViewItem);
+		F_CLASS_DECLARE(CCategoryItem, CListViewItem);
 
 	public:
 		CCategoryItem(CPropertyList *pOwner, const CString &Text) : m_Text(Text), m_pOwner(pOwner)
@@ -180,7 +180,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem_CheckBox : public CVariantItem
 	{
-		F_RTC_DECLARE(CVariantItem_CheckBox, CVariantItem);
+		F_CLASS_DECLARE(CVariantItem_CheckBox, CVariantItem);
 
 	public:
 		CVariantItem_CheckBox(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
@@ -240,7 +240,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem_TextBox : public CVariantItem
 	{
-		F_RTC_DECLARE(CVariantItem_TextBox, CVariantItem);
+		F_CLASS_DECLARE(CVariantItem_TextBox, CVariantItem);
 
 	public:
 		CVariantItem_TextBox(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly)
@@ -315,7 +315,7 @@ namespace NFramework { namespace NPropertyList
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVariantItem_Slider : public CVariantItem_TextBox
 	{
-		F_RTC_DECLARE(CVariantItem_Slider, CVariantItem);
+		F_CLASS_DECLARE(CVariantItem_Slider, CVariantItem);
 
 	public:
 		CVariantItem_Slider(CPropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)

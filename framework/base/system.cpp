@@ -11,7 +11,7 @@
 #include <framework/base/tracelog.h>
 #include "system.h"
 
-NFramework::TSignal0 NFramework::CSignalContext::ms_AbortSignal;
+NFramework::CSignal0 NFramework::CSignalContext::ms_AbortSignal;
 
 using namespace NFramework;
 

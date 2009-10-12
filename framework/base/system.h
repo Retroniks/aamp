@@ -109,7 +109,7 @@ namespace NFramework
 	class CSignalContext
 	{
 	public:
-		static TSignal0 ms_AbortSignal;
+		static CSignal0 ms_AbortSignal;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

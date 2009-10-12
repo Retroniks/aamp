@@ -30,7 +30,7 @@ namespace NFramework
 		typedef ERenderDeviceTexClamp ETexClamp;
 		typedef ERenderDeviceTexFilter ETexFilter;
 
-		F_RTC_DECLARE(CTexture, CResource);
+		F_CLASS_DECLARE(CTexture, CResource);
 		F_RESOURCE_DECLARE(CTexture, "textures/");
 
 	public:

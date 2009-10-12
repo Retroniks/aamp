@@ -40,7 +40,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CWindow : public CElement
 		{
-			F_RTC_DECLARE(CWindow, CElement);
+			F_CLASS_DECLARE(CWindow, CElement);
 
 			typedef TSignal1<CButtonEvent_Click> CSignalClick;
 

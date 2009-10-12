@@ -38,7 +38,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		class CTextBox : public CElement
 		{
-			F_RTC_DECLARE(CTextBox, CElement);
+			F_CLASS_DECLARE(CTextBox, CElement);
 
 			typedef TSignal1<CTypeEvent> CSignalType;
 

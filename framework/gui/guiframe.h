@@ -69,7 +69,7 @@ namespace NFramework
 			typedef TSharedPtr<CButton> CButtonSP;
 			typedef TSignal1<CFrameEvent_ChangeTab> CSignalOnChangeTab;
 
-			F_RTC_DECLARE(CFrame, CElement);
+			F_CLASS_DECLARE(CFrame, CElement);
 
 		public:
 			enum EType

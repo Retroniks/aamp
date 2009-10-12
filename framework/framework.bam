@@ -171,8 +171,10 @@ function CreateBasicConf()
 
 	if family == "windows" then
 		platform_define = "D_PLATFORM_WINDOWS"
-	elseif family == "unix" then
-		platform_define = "D_PLATFORM_UNIX"
+	elseif platform == "linux" then
+		platform_define = "D_PLATFORM_LINUX"
+	elseif platform == "macosx" then
+		platform_define = "D_PLATFORM_OSX"
 	end
 
 	-- compiler specific flags

@@ -32,7 +32,7 @@ int main(int nArgs, char **ppArgs);
 namespace NFramework
 {
 //	int64 g_TimeStart;
-	TSignal0 g_AbortSignal;
+	CSignal0 g_AbortSignal;
 
 	struct SSignalHandler
 	{

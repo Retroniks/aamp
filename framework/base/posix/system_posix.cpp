@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: system_unix.cpp
-// Note: All UNIX specific code goes here
+// File: system_posix.cpp
+// Note: All POSIX system code goes here
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef D_PLATFORM_UNIX
+#if defined D_PLATFORM_LINUX || defined D_PLATFORM_OSX
 
 #include <cstdio>
 #include <cstdlib>
@@ -21,7 +21,7 @@ using namespace NFramework;
 
 namespace NFramework
 {
-	TSignal0 g_AbortSignal;
+	CSignal0 g_AbortSignal;
 
 	struct SSignalHandler
 	{
@@ -37,7 +37,7 @@ namespace NFramework
 			signal(SIGINT, AbortSignalCallback);
 			signal(SIGKILL, AbortSignalCallback);
 		}
-	} SignalHandler;
+	} g_SignalHandler;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

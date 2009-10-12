@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef D_PLATFORM_UNIX
+#if defined D_PLATFORM_LINUX || defined D_PLATFORM_OSX
 
 #include <cstdio>
 #include "terminalutil.h"

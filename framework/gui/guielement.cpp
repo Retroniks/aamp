@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <framework/base/rtc.h>
+#include <framework/base/class.h>
 #include <framework/render/canvas.h>
 #include "guielement.h"
 #include "guisystem.h"
@@ -452,7 +452,7 @@ bool CElement::IsVisible() const
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_RTC_REGISTER(CElementContainer);
+F_CLASS_REGISTER(CElementContainer);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside
