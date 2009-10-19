@@ -62,6 +62,7 @@ namespace NFramework
 
 			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+			operator bool () const { return IsValid(); }
 
 		private:
 			CKeyValue* m_pCurrent;
@@ -97,6 +98,7 @@ namespace NFramework
 
 			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+			operator bool () const { return IsValid(); }
 
 		private:
 			const CKeyValue* m_pCurrent;

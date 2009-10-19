@@ -236,7 +236,7 @@ namespace NFramework
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
-		if (It.IsValid())
+		if (It)
 		{
 			delete *It;
 			*It = pVariant;
@@ -254,7 +254,7 @@ namespace NFramework
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
-		if (It.IsValid())
+		if (It)
 		{
 			delete *It;
 			*It = pContainer;
@@ -272,7 +272,7 @@ namespace NFramework
 	{
 		CVariantIterator It = m_Variants.Find(Key);
 
-		if (It.IsValid())
+		if (It)
 		{
 			delete *It;
 			m_Variants.Remove(It);
@@ -288,7 +288,7 @@ namespace NFramework
 	{
 		CContainerIterator It = m_Containers.Find(Key);
 
-		if (It.IsValid())
+		if (It)
 		{
 			delete *It;
 			m_Containers.Remove(It);
@@ -314,7 +314,7 @@ namespace NFramework
 	bool NFramework::TRegistry<TKey>::IsVariantKeyUsed(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
-		return It.IsValid();
+		return It;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -325,7 +325,7 @@ namespace NFramework
 	bool NFramework::TRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
-		return It.IsValid();
+		return It;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -336,7 +336,7 @@ namespace NFramework
 	CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key)
 	{
 		CVariantIterator It = m_Variants.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return **It;
 
 		static CVariant EmptyVariant;
@@ -352,7 +352,7 @@ namespace NFramework
 	const CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return **It;
 
 		CVariant *pEmptyVariant = new CVariant;
@@ -368,7 +368,7 @@ namespace NFramework
 	TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key)
 	{
 		CContainerIterator It = m_Containers.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return **It;
 
 		TRegistry<TKey> *pEmptyContainer = new TRegistry<TKey>;
@@ -384,7 +384,7 @@ namespace NFramework
 	const TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key) const
 	{
 		CConstContainerIterator It = m_Containers.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return **It;
 
 		static TRegistry<TKey> EmptyContainer;
@@ -403,7 +403,7 @@ namespace NFramework
 		// Copy variants
 		CConstVariantIterator VariantIt = Other.m_Variants.GetIterator();
 
-		while (VariantIt.IsValid())
+		while (VariantIt)
 		{
 			CVariant *pVariantCopy = new CVariant(**VariantIt);
 			SetVariant(VariantIt.GetKey(), pVariantCopy);
@@ -413,7 +413,7 @@ namespace NFramework
 		// Copy containers
 		CConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
 
-		while (ContainerIt.IsValid())
+		while (ContainerIt)
 		{
 			TRegistry<TKey>* pContainerCopy = new TRegistry<TKey>(**ContainerIt);
 			SetContainer(ContainerIt.GetKey(), pContainerCopy);
@@ -443,7 +443,7 @@ namespace NFramework
 	bool TRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return (*It)->GetValue(rValue);
 		return false;
 	}
@@ -517,7 +517,7 @@ namespace NFramework
 	bool TRegistry<TKey>::GetValueAsString(KeyCRef Key, CString &rValue) const
 	{
 		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It.IsValid())
+		if (It)
 			return (*It)->GetValueAsString(rValue);
 		return false;
 	}
@@ -533,7 +533,7 @@ namespace NFramework
 		{
 			CConstVariantIterator It = Other.GetVariantIterator();
 
-			while (It.IsValid())
+			while (It)
 			{
 				SetVariant(It.GetKey(), new CVariant(**It));
 				++It;
@@ -544,7 +544,7 @@ namespace NFramework
 		{
 			CConstContainerIterator It = Other.GetContainerIterator();
 
-			while (It.IsValid())
+			while (It)
 			{
 				KeyCRef Key = It.GetKey();
 

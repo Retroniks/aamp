@@ -187,7 +187,7 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 
 	SortedArray.Clear();
 
-	while (It.IsValid())
+	while (It)
 	{
 		int InsertionIndex = -1;
 

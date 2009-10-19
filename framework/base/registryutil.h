@@ -248,8 +248,6 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::CRegistryUtil::SaveText(COutputStream &rStream, const TRegistry<T> &Container, int Indentation)
 	{
-		using namespace NStreamUtil;
-
 		m_pStream = 0x0;
 
 		if (!rStream.IsReady())
@@ -260,7 +258,7 @@ namespace NFramework
 		// Write variants
 		typename TRegistry<T>::CConstVariantIterator VariantIt = Container.GetVariantIterator();
 
-		while (VariantIt.IsValid())
+		while (VariantIt)
 		{
 			CString ValueStr;
 			const CVariant* pVariant = *VariantIt;
@@ -270,12 +268,12 @@ namespace NFramework
 			F_ASSERT(bValueOk);
 
 			WriteNewLine(rStream, Indentation);
-			WriteString(rStream, pTypeStr);
-			WriteString(rStream, " ");
-			WriteString(rStream, VariantIt.GetKey());
-			WriteString(rStream, " = \"");
-			WriteString(rStream, ValueStr);
-			WriteString(rStream, "\""); 
+			CStreamUtil::WriteString(rStream, pTypeStr);
+			CStreamUtil::WriteString(rStream, " ");
+			CStreamUtil::WriteString(rStream, VariantIt.GetKey());
+			CStreamUtil::WriteString(rStream, " = \"");
+			CStreamUtil::WriteString(rStream, ValueStr);
+			CStreamUtil::WriteString(rStream, "\""); 
 
 			++VariantIt;
 
@@ -286,19 +284,19 @@ namespace NFramework
 		typename TRegistry<T>::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 		if (bExtraNewline && Container.GetNumContainers() > 0)
-			WriteNewLine(rStream);
+			CStreamUtil::WriteNewLine(rStream);
 
-		while (ContainerIt.IsValid())
+		while (ContainerIt)
 		{
 			WriteNewLine(rStream, Indentation);
-			WriteString(rStream, "container " + ContainerIt.GetKey());
+			CStreamUtil::WriteString(rStream, "container " + ContainerIt.GetKey());
 			WriteNewLine(rStream, Indentation);
-			WriteString(rStream, "{");
+			CStreamUtil::WriteString(rStream, "{");
 
 			SaveText(rStream, **ContainerIt, Indentation + 1);
 
 			WriteNewLine(rStream, Indentation);
-			WriteString(rStream, "}");
+			CStreamUtil::WriteString(rStream, "}");
 
 			++ContainerIt;
 		}

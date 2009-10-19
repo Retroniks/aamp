@@ -555,6 +555,7 @@ void NFramework::CRenderDevice::LoadShaders(const char *pPath)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::ReloadShaders()
 {
+	m_pImplData->m_ShaderContext.ReloadShaders();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

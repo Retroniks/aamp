@@ -15,16 +15,25 @@ namespace NFramework
 	class CInputStream;
 	class COutputStream;
 
-	namespace NStreamUtil
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CStreamUtil
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CStreamUtil
 	{
-		void ReadLine(CInputStream &, CString &);
-		void ReadStream(CInputStream &, CString &);
-		void ReadStreamAsText(CInputStream &, CString &);
+	public:
+		static void ReadLine(CInputStream &, CString &);
+		static void ReadStream(CInputStream &, CString &);
+		static void ReadStreamAsText(CInputStream &, CString &);
 
-		void WriteString(COutputStream &, const char *);
-		void WriteString(COutputStream &, const CString &);
-		void WriteNewLine(COutputStream &);
-	}
+		static void WriteString(COutputStream &, const char *);
+		static void WriteString(COutputStream &, const CString &);
+		static void WriteNewLine(COutputStream &);
+
+		static void WriteStringBinary(COutputStream &, const char *);
+		static void WriteStringBinary(COutputStream &, const CString &);
+		static void ReadStringBinary(CInputStream &, CString &);
+	};
 }
 
 #endif

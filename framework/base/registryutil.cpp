@@ -46,10 +46,10 @@ void CRegistryUtil::ReportError(const CString &Msg, int LineNumber)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRegistryUtil::WriteNewLine(COutputStream &rStream, int Indentation)
 {
-	NStreamUtil::WriteNewLine(rStream);
+	CStreamUtil::WriteNewLine(rStream);
 
 	for (int i = 0; i < Indentation; i++)
-		NStreamUtil::WriteString(rStream, "\t");
+		CStreamUtil::WriteString(rStream, "\t");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,13 +96,13 @@ void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegist
 	rStream.Write<int32>(Reg.GetNumVariants());
 	rStream.Write<int32>(Reg.GetNumContainers());
 
-	for (VariantIt = Reg.GetVariantIterator(); VariantIt.IsValid(); ++VariantIt)
+	for (VariantIt = Reg.GetVariantIterator(); VariantIt; ++VariantIt)
 	{
 		rStream.WriteLE<int32>(VariantIt.GetKey());
 		Binary_WriteVariant(rStream, *VariantIt);
 	}
 
-	for (ContainerIt = Reg.GetContainerIterator(); ContainerIt.IsValid(); ++ContainerIt)
+	for (ContainerIt = Reg.GetContainerIterator(); ContainerIt; ++ContainerIt)
 	{
 		rStream.WriteLE<int32>(ContainerIt.GetKey());
 		SaveBinary(rStream, **ContainerIt);
@@ -274,7 +274,7 @@ CRegistryUtil::EToken CRegistryUtil::Text_ParseNext(CInputStream &rStream, CStri
 			if (rStream.IsEOF())
 				return T_EOF;
 
-			NStreamUtil::ReadLine(rStream, Line);
+			CStreamUtil::ReadLine(rStream, Line);
 
 			rLineNumber++;
 			Index = 0;
@@ -340,14 +340,14 @@ void CRegistryUtil::ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry
 	rOut.Clear();
 
 	CRegistry_StrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
-	while (VariantIt.IsValid())
+	while (VariantIt)
 	{
 		rOut.SetVariant(VariantIt.GetKey(), new CVariant(**VariantIt));
 		++VariantIt;
 	}
 
 	CRegistry_StrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
-	while (ContainerIt.IsValid())
+	while (ContainerIt)
 	{
 		CRegistry *pPC = new CRegistry;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
@@ -369,7 +369,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	CString Key;
 
 	CRegistry::CConstVariantIterator VariantIt = In.GetVariantIterator();
-	while (VariantIt.IsValid())
+	while (VariantIt)
 	{
 		Key.Format("%x", VariantIt.GetKey());
 
@@ -378,7 +378,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	}
 
 	CRegistry::CConstContainerIterator ContainerIt = In.GetContainerIterator();
-	while (ContainerIt.IsValid())
+	while (ContainerIt)
 	{
 		Key.Format("%x", ContainerIt.GetKey());
 

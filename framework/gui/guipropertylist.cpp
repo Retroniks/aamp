@@ -414,7 +414,7 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 	CString Value;
 	CString TemplateValue;
 
-	while (It.IsValid())
+	while (It)
 	{
 		bool bValid = false;
 

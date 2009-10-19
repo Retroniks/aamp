@@ -1,4 +1,4 @@
-CheckVersion("0.2")
+--CheckVersion("0.3.2")
 
 local path = Path(PathPath(_bam_modulefilename)) .. "/"
 

@@ -201,7 +201,7 @@ namespace NFramework
 	{
 		typename TMap< int, TWeakPtr<T> >::CIterator It = ms_Resources.Find(Hash);
 
-		if (It.IsValid() && !(*It).Expired())
+		if (It && !(*It).Expired())
 			return (*It).Lock();
 
 		return TSharedPtr<T>();

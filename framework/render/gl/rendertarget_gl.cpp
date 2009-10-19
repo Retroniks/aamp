@@ -60,6 +60,8 @@ bool CRenderTarget::CheckStatus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderTarget::Create(int Width, int Height)
 {
+	Destroy();
+
 	m_Width = Width;
 	m_Height = Height;
 

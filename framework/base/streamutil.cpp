@@ -15,7 +15,7 @@ using namespace NFramework;
 // Function:	ReadLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
+void NFramework::CStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
 {
 	char Char;
 	rString.Clear();
@@ -46,7 +46,7 @@ void NFramework::NStreamUtil::ReadLine(CInputStream &rStream, CString &rString)
 // Function:	ReadStream
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString)
+void NFramework::CStreamUtil::ReadStream(CInputStream &rStream, CString &rString)
 {
 	int Size = rStream.GetSize() - rStream.GetPosition();
 
@@ -58,7 +58,7 @@ void NFramework::NStreamUtil::ReadStream(CInputStream &rStream, CString &rString
 // Function:	ReadStreamAsText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &rString)
+void NFramework::CStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &rString)
 {
 	CString Line;
 	rString.Clear();
@@ -75,7 +75,7 @@ void NFramework::NStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &r
 // Function:	WriteString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pString)
+void NFramework::CStreamUtil::WriteString(COutputStream &rStream, const char *pString)
 {
 	rStream.Write(pString, StringLength(pString));
 }
@@ -84,7 +84,7 @@ void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const char *pS
 // Function:	WriteString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString &String)
+void NFramework::CStreamUtil::WriteString(COutputStream &rStream, const CString &String)
 {
 	rStream.Write(String.GetPtr(), String.GetLength());
 }
@@ -93,7 +93,43 @@ void NFramework::NStreamUtil::WriteString(COutputStream &rStream, const CString 
 // Function:	WriteNewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NStreamUtil::WriteNewLine(COutputStream &rStream)
+void NFramework::CStreamUtil::WriteNewLine(COutputStream &rStream)
 {
 	rStream.Write('\n');
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteStringBinary
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CStreamUtil::WriteStringBinary(COutputStream &rStream, const char *pString)
+{
+	int16 Len = StringLength(pString);
+
+	rStream.WriteLE(Len);
+	rStream.Write(pString, Len);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteStringBinary
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CStreamUtil::WriteStringBinary(COutputStream &rStream, const CString &String)
+{
+	int16 Len = String.GetLength();
+
+	rStream.WriteLE(Len);
+	rStream.Write(String.GetPtr(), Len);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReadStringBinary
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CStreamUtil::ReadStringBinary(CInputStream &rStream, CString &rString)
+{
+	int16 Len = rStream.ReadLE<int16>();
+
+	rString.SetLength(Len);
+	rStream.Read(rString.GetPtr(), Len);
 }

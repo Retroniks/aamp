@@ -92,7 +92,7 @@ bool CSkin::Load(CInputStream &Stream)
 
 		m_Palette.Reserve(Palette.GetNumVariants());
 
-		for (int i = 0; It.IsValid(); ++It, ++i)
+		for (int i = 0; It; ++It, ++i)
 		{
 			char pKey[16];
 			StringFormat(pKey, 16, "Color%i", i);
@@ -131,7 +131,7 @@ bool CSkin::Load(CInputStream &Stream)
 
 		CRegistry::CConstVariantIterator It = FontContainer.GetVariantIterator();
 
-		while (It.IsValid())
+		while (It)
 		{
 			CString Filename;
 

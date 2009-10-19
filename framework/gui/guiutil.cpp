@@ -39,7 +39,7 @@ static void CreateElements(CElement* pRoot, const CRegistry &Container)
 			// Recursively
 			CRegistry::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
-			while (ContainerIt.IsValid())
+			while (ContainerIt)
 			{
 				CreateElements(Element.GetPtr(), **ContainerIt);
 				++ContainerIt;

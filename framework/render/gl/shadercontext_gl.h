@@ -37,6 +37,7 @@ namespace NFramework
 		struct SShader
 		{
 			SShader() : m_hShader(0), m_nUniforms(0) { }
+			~SShader() { }
 
 			uint m_hShader;
 			int8 m_nUniforms;
@@ -44,9 +45,11 @@ namespace NFramework
 		};
 
 		CShaderContext_GL();
-		~CShaderContext_GL() { }
+		~CShaderContext_GL();
 
 		void LoadShaders(const char *pPath);
+		void ReloadShaders();
+
 		SShader* GetShader(int32 Shader, int32 Variation);
 
 	private:
@@ -60,6 +63,7 @@ namespace NFramework
 		bool CompileCombination(SShader &, const SShaderContent &, const TArray<CString> *pFlagCombination);
 
 		void SetupShader(SShader &, const SShaderContent &);
+		void DeleteShaders();
 
 		TArray< TPodArray<int> > GenCombination(int n);
 
@@ -67,6 +71,7 @@ namespace NFramework
 
 	private:
 		TMap<uint64, SShader> m_Shaders;
+		TArray<CString> m_ShaderFilenames;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,6 +81,32 @@ namespace NFramework
 	CShaderContext_GL::CShaderContext_GL()
 	{
 		m_Shaders.Reserve(512);
+	}
+				  
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	~CShaderContext_GL
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	CShaderContext_GL::~CShaderContext_GL()
+	{
+		DeleteShaders();
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	DeleteShaders
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	void CShaderContext_GL::DeleteShaders()
+	{
+		TMap<uint64, SShader>::CIterator It = m_Shaders.GetIterator();
+
+		while (It)
+		{
+			glDeleteProgram(It->m_hShader);
+			++It;
+		}
+
+		m_Shaders.Clear();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -88,6 +119,20 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	ReloadShaders
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	void CShaderContext_GL::ReloadShaders()
+	{
+#ifndef D_CONF_RELEASE
+		DeleteShaders();
+
+		for (int i = 0; i < m_ShaderFilenames.GetSize(); i++)
+			LoadShader(m_ShaderFilenames[i]);
+#endif
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	GetShader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,7 +142,7 @@ namespace NFramework
 
 		TMap<uint64, SShader>::CIterator It = m_Shaders.Find(Key);
 
-		if (It.IsValid())
+		if (It)
 			return &*It;
 
 		return 0x0;
@@ -115,7 +160,13 @@ namespace NFramework
 		if (CompletePath.GetExtension() != "glsl")
 			return;
 
-		if (!LoadShader(CompletePath))
+		if (LoadShader(CompletePath))
+		{
+#ifndef D_CONF_RELEASE
+			m_ShaderFilenames.PushBack(CompletePath);
+#endif
+		}
+		else
 		{
 			F_TRACE("Failed to load shader '%s'\n", pName);
 			F_BREAKPOINT();
@@ -349,7 +400,7 @@ namespace NFramework
 		// Read file
 		while (!rStream.IsEOF())
 		{
-			NStreamUtil::ReadLine(rStream, Line);
+			CStreamUtil::ReadLine(rStream, Line);
 
 			// #include
 			if (Line.BeginsWith("#include "))
