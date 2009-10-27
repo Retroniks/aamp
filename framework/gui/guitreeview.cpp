@@ -224,8 +224,8 @@ void CTreeView::SetProperties(const CRegistry &Reg)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.Connect(new TSignalFunctor1<CSelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.Connect(new TSignalFunctor1<CSelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.Connect(new TSignalFunction1<CSelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.Connect(new TSignalFunction1<CSelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

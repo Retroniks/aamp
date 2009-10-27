@@ -9,7 +9,7 @@
 
 #include "base.h"
 #include "libc.h"
-#include "functor.h"
+#include "function.h"
 
 namespace NFramework
 {
@@ -56,8 +56,8 @@ namespace NFramework
 
 		// Tries to reduce the capacity to avoid wasting storage
 		void OptimizeCapacity();
-		// Apply a functor to each element
-		void ApplyFunctor(TFunctor1<T&> &);
+		// Apply a function to each element
+		void ApplyFunction(TFunction1<T&> &);
 		// Find the specified element using linear search. Returns -1 if not found
 		int Find(const T &v);
 		// Sort array
@@ -321,14 +321,14 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	ApplyFunctor
+	// Function:	ApplyFunction
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, bool bPOD>
-	void NFramework::TArray<T, bPOD>::ApplyFunctor(TFunctor1<T&> &Functor)
+	void NFramework::TArray<T, bPOD>::ApplyFunction(TFunction1<T&> &Function)
 	{
 		for (int i = 0; i < m_Size; i++)
-			Functor(m_pData[i]);
+			Function(m_pData[i]);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: functor.h
+// File: function.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FUNCTOR
-#define FRAMEWORK_FUNCTOR
+#ifndef FRAMEWORK_FUNCTION
+#define FRAMEWORK_FUNCTION
 
 #include <framework/base/base.h>
 #include <framework/base/smartptr.h>
@@ -13,54 +13,54 @@
 namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TFunctor0
-	// Description: Abstract functor with 0 arguments
+	// Class:		TFunction0
+	// Description: Abstract function with 0 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TReturnType = void>
-	class TFunctor0
+	class TFunction0
 	{
 	public:
-		virtual ~TFunctor0() { }
+		virtual ~TFunction0() { }
 		virtual TReturnType operator() () pure;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TFunctor1
-	// Description: Abstract functor with 1 arguments
+	// Class:		TFunction1
+	// Description: Abstract function with 1 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0, typename TReturnType = void>
-	class TFunctor1
+	class TFunction1
 	{
 	public:
-		virtual ~TFunctor1() { }
+		virtual ~TFunction1() { }
 		virtual TReturnType operator() (TArg0) pure;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TFunctor2
-	// Description: Abstract functor with 2 arguments
+	// Class:		TFunction2
+	// Description: Abstract function with 2 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0, typename TArg1, typename TReturnType = void>
-	class TFunctor2
+	class TFunction2
 	{
 	public:
-		virtual ~TFunctor2() { }
+		virtual ~TFunction2() { }
 		virtual TReturnType operator() (TArg0, TArg1) pure;
 	};
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TGlobalFunctor0
+	// Class:		TGlobalFunction0
 	// Description: Global function with 0 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TReturnType = void>
-	class TGlobalFunctor0 : public TFunctor0<TReturnType>
+	class TGlobalFunction0 : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (*Function)();
 	
 	public:
-		TGlobalFunctor0(Function pfnFn) : m_pfnFn(pfnFn)
+		TGlobalFunction0(Function pfnFn) : m_pfnFn(pfnFn)
 		{
 		}
 
@@ -76,16 +76,16 @@ namespace NFramework
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctor0
+	// Class:		TMemberFunction0
 	// Description: Member function with 0 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunctor0 : public TFunctor0<TReturnType>
+	class TMemberFunction0 : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
 	public:
-		TMemberFunctor0(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunction0(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -100,16 +100,16 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctor1
+	// Class:		TMemberFunction1
 	// Description: Member function with 1 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunctor1 : public TFunctor1<TArg0, TReturnType>
+	class TMemberFunction1 : public TFunction1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 	public:
-		TMemberFunctor1(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunction1(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -124,16 +124,16 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctor2
+	// Class:		TMemberFunction2
 	// Description: Member function with 2 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TArg1, typename TReturnType = void>
-	class TMemberFunctor2 : public TFunctor2<TArg0, TArg1, TReturnType>
+	class TMemberFunction2 : public TFunction2<TArg0, TArg1, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0, TArg1);
 
 	public:
-		TMemberFunctor2(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+		TMemberFunction2(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -150,17 +150,17 @@ namespace NFramework
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctor0_Safe
+	// Class:		TMemberFunction0_Safe
 	// Description: Member function with 0 arguments
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunctor0_Safe : public TFunctor0<TReturnType>
+	class TMemberFunction0_Safe : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
 	public:
-		TMemberFunctor0_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+		TMemberFunction0_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -178,17 +178,17 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TMemberFunctor1_Safe
+	// Class:		TMemberFunction1_Safe
 	// Description: Member function with 1 arguments
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunctor1_Safe : public TFunctor1<TArg0, TReturnType>
+	class TMemberFunction1_Safe : public TFunction1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 	public:
-		TMemberFunctor1_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+		TMemberFunction1_Safe(TWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
 		{
 		}
 
@@ -204,15 +204,35 @@ namespace NFramework
 		TWeakPtr<TClass> m_Object;
 		MemberFn m_pfnFn;
 	};
+
+	// ----------------------------------------------------------------
+	// Basic functions
+
+	// delete wrapper
+	template <typename T>
+	class TDeleteFunction : public TFunction1<T*&>
+	{
+	public:
+		void operator() (T *&pPtr) { delete pPtr; pPtr = 0x0; }
+	};
+
+	// delete [] wrapper
+	template <typename T>
+	class TDeleteArrayFunction : public TFunction1<T*&>
+	{
+	public:
+		void operator() (T *&pPtr) { delete [] pPtr; pPtr = 0x0; }
+	};
+
 }
 
 // ----------------------------------------------------------------
 // Macros
-#define F_MEMBERFUNCTOR0(MemberFn)						new NFramework::TMemberFunctor0< CThisClass >(this, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunctor1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunctor2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0(MemberFn)						new NFramework::TMemberFunction0< CThisClass >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunction1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunction2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
-#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunctor0_Safe< CThisClass >(m_This, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunctor1_Safe< CThisClass, Arg0 >(m_This, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunction0_Safe< CThisClass >(m_This, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunction1_Safe< CThisClass, Arg0 >(m_This, &CThisClass::MemberFn)
 
 #endif

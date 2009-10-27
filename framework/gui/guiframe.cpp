@@ -133,7 +133,7 @@ void CFrame::SetProperties(const CRegistry &Reg)
 	{
 		CString Title;
 		TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TOGGLE));
-		TFunctor1<CButtonEvent_Click> *pClickFunctor = new TMemberFunctor1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
+		TFunction1<CButtonEvent_Click> *pClickFunction = new TMemberFunction1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -147,7 +147,7 @@ void CFrame::SetProperties(const CRegistry &Reg)
 		Button->SetText(Title);
 		Button->SetSizeY(m_FoldedHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
-		Button->Signal_OnClick.Connect(pClickFunctor);
+		Button->Signal_OnClick.Connect(pClickFunction);
 		m_Buttons.PushBack(Button);
 
 		SetSizeY(m_FoldedHeight);
@@ -192,7 +192,7 @@ int CFrame::AddTab(const CString &Text)
 
 	TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TAB));
 	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunctor1<CButtonEvent_Click> *pClickFunctor = F_MEMBERFUNCTOR1(OnClickTabButton, CButtonEvent_Click);
+	TFunction1<CButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CButtonEvent_Click);
 
 	if (IsFlagSet(FLAG_TAB_OUTSIDE))
 	{
@@ -212,7 +212,7 @@ int CFrame::AddTab(const CString &Text)
 
 	Button->SetText(Text);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
-	Button->Signal_OnClick.Connect(pClickFunctor);
+	Button->Signal_OnClick.Connect(pClickFunction);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);

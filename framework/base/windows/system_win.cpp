@@ -178,25 +178,25 @@ int NFramework::CPU_GetNumProcessors()
 	//#endif
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_Sleep
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_Sleep(fp32 Seconds)
-{
-	DWORD t;
-
-	if (Seconds <= 0.0f)
-		t = 0;
-	else if (Seconds < 0.001f)
-		t = 1;
-	else if (Seconds > 2147483647.0f)
-		t = 2147483647;
-	else
-		t = (DWORD)(Seconds*1000.0f + 0.5f);
-
-	Sleep(t);
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	OS_Sleep
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//void NFramework::OS_Sleep(fp32 Seconds)
+//{
+//	DWORD t;
+//
+//	if (Seconds <= 0.0f)
+//		t = 0;
+//	else if (Seconds < 0.001f)
+//		t = 1;
+//	else if (Seconds > 2147483647.0f)
+//		t = 2147483647;
+//	else
+//		t = (DWORD)(Seconds*1000.0f + 0.5f);
+//
+//	Sleep(t);
+//}
 
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //// Function:	OS_GetTime32
@@ -227,54 +227,6 @@ void NFramework::OS_Sleep(fp32 Seconds)
 //
 //	return fp64(Time - g_TimeStart) / Freq;
 //}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Create
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ThreadT NFramework::Thread_Create(ThreadFunc pfnFunc, void *pData)
-{
-	F_BREAKPOINT();
-	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Destroy(ThreadT hThread)
-{
-	F_BREAKPOINT();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Wait
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Wait(ThreadT hThread)
-{
-	F_BREAKPOINT();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_IsActive
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Thread_IsActive(ThreadT hThread)
-{
-	F_BREAKPOINT();
-	return false;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_GetId
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ThreadT NFramework::Thread_GetId()
-{
-	F_BREAKPOINT();
-	return 0;
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Mutex_Create

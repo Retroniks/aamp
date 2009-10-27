@@ -9,7 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
-#include <framework/base/functor.h>
+#include <framework/base/function.h>
 
 namespace NFramework
 {
@@ -43,13 +43,13 @@ namespace NFramework
 	// Class:		CSignal0
 	// Description: 0 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CSignal0 : public TSignalBase< TFunctor0<> >, public TFunctor0<>
+	class CSignal0 : public TSignalBase< TFunction0<> >, public TFunction0<>
 	{
 	public:
 		void operator() ()
 		{
-			for (int i = 0; i < TSignalBase< TFunctor0<> >::m_Connections.GetSize(); i++)
-				(*TSignalBase< TFunctor0<> >::m_Connections[i])();
+			for (int i = 0; i < TSignalBase< TFunction0<> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunction0<> >::m_Connections[i])();
 		}
 	};
 
@@ -58,13 +58,13 @@ namespace NFramework
 	// Description: 1 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0>
-	class TSignal1 : public TSignalBase< TFunctor1<TArg0> >, public TFunctor1<TArg0>
+	class TSignal1 : public TSignalBase< TFunction1<TArg0> >, public TFunction1<TArg0>
 	{
 	public:
 		void operator() (TArg0 Arg0)
 		{
-			for (int i = 0; i < TSignalBase< TFunctor1<TArg0> >::m_Connections.GetSize(); i++)
-				(*TSignalBase< TFunctor1<TArg0> >::m_Connections[i])(Arg0);
+			for (int i = 0; i < TSignalBase< TFunction1<TArg0> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunction1<TArg0> >::m_Connections[i])(Arg0);
 		}
 	};
 
@@ -73,25 +73,25 @@ namespace NFramework
 	// Description: 2 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0, typename TArg1>
-	class TSignal2 : public TSignalBase< TFunctor2<TArg0, TArg1> >, public TFunctor2<TArg0, TArg1>
+	class TSignal2 : public TSignalBase< TFunction2<TArg0, TArg1> >, public TFunction2<TArg0, TArg1>
 	{
 	public:
 		void operator() (TArg0 Arg0, TArg1 Arg1)
 		{
-			for (int i = 0; i < TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
-				(*TSignalBase< TFunctor2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
+			for (int i = 0; i < TSignalBase< TFunction2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
+				(*TSignalBase< TFunction2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
 		}
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TSignalFunctor1
+	// Class:		TSignalFunction1
 	// Description: Used to connect a signal to another signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0>
-	class TSignalFunctor1 : public TFunctor1<TArg0>
+	class TSignalFunction1 : public TFunction1<TArg0>
 	{
 	public:
-		TSignalFunctor1(TSignal1<TArg0> &Signal) : m_pSignal(&Signal)
+		TSignalFunction1(TSignal1<TArg0> &Signal) : m_pSignal(&Signal)
 		{
 		}
 

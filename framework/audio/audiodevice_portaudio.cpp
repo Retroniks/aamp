@@ -8,7 +8,6 @@
 
 #include <sdk/portaudio/portaudio.h>
 #include <framework/base/array.h>
-#include <framework/base/basicfunctors.h>
 #include "mixer/mixerdsp.h"
 #include "mixer/mixer.h"
 #include "audiodevice.h"
@@ -53,8 +52,8 @@ CAudioDevice::~CAudioDevice()
 {
 	F_SAFEDELETE(m_pImplData);
 
-	TDeleteFunctor<CMixerBoard> Functor;
-	m_Mixers.ApplyFunctor(Functor);
+	TDeleteFunction<CMixerBoard> Function;
+	m_Mixers.ApplyFunction(Function);
 	m_Mixers.Clear();
 }
 

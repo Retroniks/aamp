@@ -165,10 +165,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\basicfunctors.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\class.cpp"
 				>
 			</File>
@@ -201,7 +197,7 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\functor.h"
+				RelativePath="..\base\function.h"
 				>
 			</File>
 			<File
@@ -950,6 +946,18 @@
 			</File>
 			<File
 				RelativePath="..\cli\terminalutil_win.cpp"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="conc"
+			>
+			<File
+				RelativePath="..\conc\threadpool.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\conc\threadpool.h"
 				>
 			</File>
 		</Filter>
