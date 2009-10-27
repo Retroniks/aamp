@@ -164,7 +164,7 @@ void CElement::SetSize(const ivec2 &Size)
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && RTC_IsClass<CElementContainer>(Parent))
+	while (Parent.IsValidPtr() && CClass::RTC_IsClass<CElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent.IsValidPtr())
@@ -183,7 +183,7 @@ void CElement::SetSize(const ivec2 &Size)
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		if (RTC_IsClass<CElementContainer>(Elements[i]))
+		if (CClass::RTC_IsClass<CElementContainer>(Elements[i]))
 		{
 			Elements.Append(Elements[i]->m_Elements);
 			Elements.RemoveAt(i--);

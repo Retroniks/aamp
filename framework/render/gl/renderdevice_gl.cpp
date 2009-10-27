@@ -444,6 +444,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
 //	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 //	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
+	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 		return false;

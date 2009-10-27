@@ -54,6 +54,45 @@ namespace NFramework
 			return Hash;
 		}
 
+		template <typename TClass>
+		static bool RTC_IsClass(const CClass *pClass)
+		{
+			return pClass && pClass->IsClass(TClass::s_GetClassHash());
+		}
+
+		template <typename TClass0, typename TClass1>
+		static bool RTC_IsClass(const TSharedPtr<TClass1> &Class)
+		{
+			return Class.IsValidPtr() && Class->IsClass(TClass0::s_GetClassHash());
+		}
+
+		template <typename TClass>
+		static TClass* RTC_Cast(CClass *pClass)
+		{
+			if (pClass && RTC_IsClass<TClass>(pClass))
+				return static_cast<TClass*>(pClass);
+
+			return 0x0;
+		}
+
+		template <typename TClass>
+		static const TClass* RTC_Cast(const CClass *pClass)
+		{
+			if (pClass && RTC_IsClass<TClass>(pClass))
+				return static_cast<const TClass*>(pClass);
+
+			return 0x0;
+		}
+
+		template <typename TClass0, typename TClass1>
+		static TSharedPtr<TClass0> RTC_Cast(const TSharedPtr<TClass1> &Class)
+		{
+			if (Class.IsValidPtr() && RTC_IsClass<TClass0>(Class))
+				return Class.template StaticCast<TClass0>();
+
+			return TSharedPtr<TClass0>();
+		}
+
 		// Smart pointer to 'this'
 		CClassWP m_This;
 	};
@@ -120,47 +159,6 @@ namespace NFramework
 
 		Class->m_This = Class;
 		return Class.StaticCast<T>();
-	}
-
-	// ----------------------------------------------------------------
-	// Functions
-	template <typename TClass>
-	bool RTC_IsClass(const CClass *pClass)
-	{
-		return pClass && pClass->IsClass(TClass::s_GetClassHash());
-	}
-
-	template <typename TClass0, typename TClass1>
-	bool RTC_IsClass(const TSharedPtr<TClass1> &Class)
-	{
-		return Class.IsValidPtr() && Class->IsClass(TClass0::s_GetClassHash());
-	}
-
-	template <typename TClass>
-	TClass* RTC_Cast(CClass *pClass)
-	{
-		if (pClass && RTC_IsClass<TClass>(pClass))
-			return static_cast<TClass*>(pClass);
-
-		return 0x0;
-	}
-
-	template <typename TClass>
-	const TClass* RTC_Cast(const CClass *pClass)
-	{
-		if (pClass && RTC_IsClass<TClass>(pClass))
-			return static_cast<const TClass*>(pClass);
-
-		return 0x0;
-	}
-
-	template <typename TClass0, typename TClass1>
-	TSharedPtr<TClass0> RTC_Cast(const TSharedPtr<TClass1> &Class)
-	{
-		if (Class.IsValidPtr() && RTC_IsClass<TClass0>(Class))
-			return Class.template StaticCast<TClass0>();
-
-		return TSharedPtr<TClass0>();
 	}
 }
 

@@ -23,7 +23,7 @@ static void CreateElements(CElement* pRoot, const CRegistry &Container)
 	if (Container.GetValue("ClassName", ClassName))
 	{
 		CClassSP Class = CClassFactory::Create(ClassName);
-		CElementSP Element = RTC_Cast<CElement>(Class);
+		CElementSP Element = Class;
 
 		if (Element.IsValidPtr())
 		{

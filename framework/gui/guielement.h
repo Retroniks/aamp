@@ -214,7 +214,7 @@ namespace NFramework
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
 			{
-				if (m_Elements[i]->GetId() == Id && RTC_IsClass<T>(m_Elements[i]))
+				if (m_Elements[i]->GetId() == Id && CClass::RTC_IsClass<T>(m_Elements[i]))
 					return m_Elements[i];
 
 				TSharedPtr<T> Element = m_Elements[i]->FindElement<T>(Id);
