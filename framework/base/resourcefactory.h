@@ -162,7 +162,7 @@ namespace NFramework
 			}
 			else
 			{
-				F_TRACE("CResourceFactory: Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
+				F_TRACE("<ENGINE.RESOURCE> Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
 				Resource = CResourceClass::GetPlaceholder();
 			}
 		}
