@@ -126,8 +126,8 @@ void CTerminalUtil::SetColor(EColor Fore, EColor Back)
 		case COLOR_WHITE:	pBackColorCode = "\033[1;47m"; break;
 	}
 
-	printf(pBackColorCode);
-	printf(pForeColorCode);
+	printf("%s", pBackColorCode);
+	printf("%s", pForeColorCode);
 }
 
 #endif

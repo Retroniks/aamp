@@ -215,13 +215,13 @@ namespace NFramework
 		RD_VERTEXATTRIB_TEXCOORD0,							// "VTexCoord0"
 		RD_VERTEXATTRIB_TEXCOORD1,							// "VTexCoord1"
 		RD_VERTEXATTRIB_COLOR,								// "VColor"
+		RD_MAX_VERTEXATTRIB,
 	};
 
-	// Limits
+	// Misc constants
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
-		RD_MAX_VERTEXATTRIB					= 8,			// Maximum number of vertex attribs in a render attrib
 		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
 		RD_MAX_SHADERUNIFORM_STORAGE		= 1024,			// TBA
 	};

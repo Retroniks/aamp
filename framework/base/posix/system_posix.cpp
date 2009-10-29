@@ -7,6 +7,7 @@
 
 #if defined D_PLATFORM_LINUX || defined D_PLATFORM_OSX
 
+#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
@@ -107,14 +108,13 @@ bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursiv
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
 {
+	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "cp ";
 	cmd += SourceFile;
 	cmd += " ";
 	cmd += DestFile;
-	
-	system(cmd.GetPtr());
 
-	return true;
+	return system(cmd.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -123,12 +123,11 @@ bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::OS_CreateDirectory(const CString &Directory)
 {
+	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "mkdir ";
 	cmd += Directory;
 	
-	system(cmd.GetPtr());
-
-	return true;
+	return system(cmd.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,10 +136,11 @@ bool NFramework::OS_CreateDirectory(const CString &Directory)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::OS_SetCurrentDirectory(const CString &Directory)
 {
+	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "chdir ";
 	cmd += Directory;
 
-	system(cmd.GetPtr());
+	int ret = system(cmd.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -155,6 +155,32 @@ void NFramework::OS_TraceMessage(const char *pFmt, ...)
 	StringFormatPtr(pBuffer, BufferSize, &pFmt);
 
 	printf("%s", pBuffer);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Sys_Initialize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::Sys_Initialize()
+{
+//	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Sys_Finalize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::Sys_Finalize()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CPU_GetNumProcessors
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CPU_GetNumProcessors()
+{
+	return 1;
 }
 
 #endif

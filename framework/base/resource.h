@@ -7,8 +7,9 @@
 #ifndef FRAMEWORK_RESOURCE
 #define FRAMEWORK_RESOURCE
 
-#include <framework/base/class.h>
 #include <framework/base/hash.h>
+#include <framework/base/class.h>
+#include <framework/base/array.h>
 #include <framework/base/smartptr.h>
 
 #ifndef D_CONF_RELEASE

@@ -325,12 +325,13 @@ char* NFramework::StringFormat(char *pDest, int BufferSize, const char *pFormat,
 // Function:	StringFormatPtr
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */)
+char* NFramework::StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
 {
-	va_list Args;
-	va_start(Args, *ppFormatsAndArgs);
-	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, Args);
-	va_end(Args);
+	//va_list Args;
+	//va_start(Args, *ppFormatsAndArgs);
+	//vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, Args);
+	//va_end(Args);
+	vsnprintf(pDest, BufferSize, *ppFormatsAndArgs, (char*)(ppFormatsAndArgs) + sizeof(char*));
 	return pDest;
 }
 

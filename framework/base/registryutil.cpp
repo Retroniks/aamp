@@ -371,7 +371,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	CRegistry::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt)
 	{
-		Key.Format("%x", VariantIt.GetKey());
+		Key.Format("%x", (int)VariantIt.GetKey());
 
 		rOut.SetVariant(Key, new CVariant(**VariantIt));
 		++VariantIt;
@@ -380,7 +380,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	CRegistry::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
-		Key.Format("%x", ContainerIt.GetKey());
+		Key.Format("%x", (int)ContainerIt.GetKey());
 
 		CRegistry_StrKey *pPC = new CRegistry_StrKey;
 		rOut.SetContainer(Key, pPC);

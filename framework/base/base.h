@@ -23,7 +23,9 @@ typedef unsigned long long int  				uint64;
 typedef unsigned int 							pint;		// Pointer-sized integer
 typedef float									fp32;		// 32-bit floating point
 typedef double									fp64;		// 64-bit floating point
-#ifndef D_PLATFORM_WINDOWS
+#if defined D_PLATFORM_LINUX
+typedef unsigned int							size_t;		// STD C++ type
+#elif defined D_PLATFORM_OSX
 typedef unsigned long							size_t;		// STD C++ type
 #endif
 
@@ -52,13 +54,13 @@ const int16		INT16_MIN						= (int16)0x8000;
 const int16		INT16_MAX						= (int16)0x7FFF;
 const int32		INT32_MIN						= (int32)0x80000000;
 const int32		INT32_MAX						= (int32)0x7FFFFFFF;
-const int64		INT64_MIN						= (int64)0x8000000000000000;
-const int64		INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFF;
+const int64		INT64_MIN						= (int64)0x8000000000000000LL;
+const int64		INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFFLL;
 
 const uint8		UINT8_MAX						= 0xFF;
 const uint16	UINT16_MAX						= 0xFFFF;
 const uint32	UINT32_MAX						= 0xFFFFFFFF;
-const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFF;
+const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 
 
 // ----------------------------------------------------------------

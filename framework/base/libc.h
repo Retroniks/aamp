@@ -87,7 +87,7 @@ namespace NFramework
 	//
 	char* StringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
 	//
-	char* StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs, ... /* just for gcc wine */);
+	char* StringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs);
 	//
 	int StringParse(const char *pStr, const char *pFormat, ...);
 

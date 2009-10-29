@@ -228,6 +228,7 @@ int NFramework::CPU_GetNumProcessors()
 //	return fp64(Time - g_TimeStart) / Freq;
 //}
 
+/*
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Mutex_Create
 // Description: N/A
@@ -279,6 +280,7 @@ void NFramework::Mutex_Unlock(MutexT hMutex)
 	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
 	LeaveCriticalSection((CRITICAL_SECTION *)hMutex);
 }
+*/
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WinMain

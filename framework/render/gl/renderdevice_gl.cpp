@@ -318,7 +318,6 @@ void CRenderAttrib::SetVertexStride(int Stride)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
 {
-	F_ASSERT2(iAttrib >= 0 && iAttrib < RD_MAX_VERTEXATTRIB, "iAttrib out-of-range");
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 
 	uint32 Attrib = 0;
@@ -447,7 +446,10 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
+	{
+		F_TRACE("OpenGL: Failed to create render context\n");
 		return false;
+	}
 
 	m_Width = Width;
 	m_Height = Height;
@@ -458,7 +460,10 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	glfwSetWindowCloseCallback(::OnContextDestroy);
 
 	if (glewInit() != GLEW_OK)
+	{
+		F_TRACE("OpenGL: GLEW initialization failed\n");
 		return false;
+	}
 
 	RD_CHECKERRORS();
 

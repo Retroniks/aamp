@@ -67,6 +67,7 @@ iii.  Distribution Restrictions.  You may not:
 *
 *******************************************************************************/
 
+#ifdef D_PLATFORM_WINDOWS
 
 #define ALLOW_RANGE /* allow "%[a-z]"-style scansets */
 
@@ -1178,3 +1179,5 @@ static int __cdecl _whiteout (
 }
 
 #endif  /* _UNICODE */
+#endif /* D_PLATFORM_WINDOWS */
+
