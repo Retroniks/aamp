@@ -341,7 +341,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			ivec2 ClipMax = m_Size - m_Margin;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				m_pCanvas->PushClipBounds(ClipMin, ClipMax);
+				m_pCanvas->PushScissor(ClipMin, ClipMax);
 		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -350,7 +350,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 			m_Elements[i]->DrawHierarchy(ChildPosition);
 
 		if (IsFlagSet(FLAG_CLIP))
-			m_pCanvas->PopClipBounds();
+			m_pCanvas->PopScissor();
 	}
 }
 

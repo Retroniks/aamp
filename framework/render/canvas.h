@@ -54,8 +54,8 @@ namespace NFramework
 		virtual void Reset() pure;
 		virtual void SetTranslation(const ivec2 &Translation) pure;
 
-		virtual void PushClipBounds(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
-		virtual void PopClipBounds() pure;
+		virtual void PushScissor(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
+		virtual void PopScissor() pure;
 
 		virtual void DrawText(const CFont &, const ivec2 &Position, const CColor &Color, const char *pText) pure;
 		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color) pure;

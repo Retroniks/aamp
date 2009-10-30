@@ -279,7 +279,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 		m_pCanvas->SetTranslation(Translation);
-		m_pCanvas->PushClipBounds(ClipMin, ClipMax);
+		m_pCanvas->PushScissor(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -293,7 +293,7 @@ void CListView::DrawHierarchy(ivec2 AbsolutePosition)
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->DrawHierarchy(Translation);
 
-		m_pCanvas->PopClipBounds();
+		m_pCanvas->PopScissor();
 	}
 }
 
