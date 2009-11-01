@@ -797,14 +797,14 @@ namespace NFramework
 	class TInplaceArray : public TArray<T, bPOD>
 	{
 	public:
-		TInplaceArray() : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { }
-		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_Data, sizeof(m_Data)) { TArray<T, bPOD>::operator = (Array); }
+		TInplaceArray() : TArray<T, bPOD>(m_StaticData, sizeof(m_StaticData)) { }
+		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_StaticData, sizeof(m_StaticData)) { TArray<T, bPOD>::operator = (Array); }
 		~TInplaceArray() { TArray<T, bPOD>::ClearAndDeallocate(); }
 
 		void operator = (const TInplaceArray<T, SIZE, bPOD> &Array) { TArray<T, bPOD>::operator = (Array); }
 
 	private:
-		int8 m_Data[SIZE*sizeof(T)];
+		int8 m_StaticData[SIZE*sizeof(T)];
 	};
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

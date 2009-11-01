@@ -20,7 +20,7 @@ namespace NFramework
 	class CColor
 	{
 	public:
-		// Construct a black color
+		// Constructs a black color
 		CColor() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 		// Construct from a single value ranging from 0 to 1
 		CColor(fp32 X) : m_R(X), m_G(X), m_B(X), m_A(X) { }
@@ -48,7 +48,7 @@ namespace NFramework
 		// Clamp RGBA from 0 to 1
 		void Saturate();
 		// Clamp RGBA from 0 to 1
-		CColor Saturated() const;
+		CColor GetSaturated() const;
 
 		void SetRi(int R) { m_R = R*COLOR_I2F; }
 		void SetGi(int G) { m_G = G*COLOR_I2F; }
@@ -71,6 +71,7 @@ namespace NFramework
 		void operator + (const CColor &C) { m_R += C.m_R; m_G += C.m_G; m_B += C.m_B; m_A += C.m_A; }
 		void operator - (const CColor &C) { m_R -= C.m_R; m_G -= C.m_G; m_B -= C.m_B; m_A -= C.m_A; }
 		operator vec4 () const { return vec4(m_R, m_G, m_B, m_A); }
+		operator vec3 () const { return vec3(m_R, m_G, m_B); }
 
 	public:
 		union

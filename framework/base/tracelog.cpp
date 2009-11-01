@@ -23,7 +23,7 @@ namespace
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
 {
-	F_SCOPEMUTEXLOCK(g_LogMutex);
+	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
 }
 
@@ -33,7 +33,7 @@ void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
 {
-	F_SCOPEMUTEXLOCK(g_LogMutex);
+	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.Remove(Logger);
 }
 
@@ -43,7 +43,7 @@ void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CTraceLog::DetachAll()
 {
-	F_SCOPEMUTEXLOCK(g_LogMutex);
+	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.ClearAndDeallocate();
 }
 
@@ -53,7 +53,7 @@ void NFramework::CTraceLog::DetachAll()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CTraceLog::OnTrace(const char *pMsg)
 {
-	F_SCOPEMUTEXLOCK(g_LogMutex);
+	F_LOCK(g_LogMutex);
 
 	for (int i = g_TraceCallbacks.GetSize(); i--;)
 		g_TraceCallbacks[i]->OnTrace(pMsg);

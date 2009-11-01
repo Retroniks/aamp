@@ -114,7 +114,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void* DebugAlloc(uint Size, const char *pFile, int Line)
 {
-	F_SCOPEMUTEXLOCK(g_MemMutex);
+	F_LOCK(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -162,7 +162,7 @@ static void DebugFree(void *pPtr)
 	if (pPtr == 0x0)
 		return;
 
-	F_SCOPEMUTEXLOCK(g_MemMutex);
+	F_LOCK(g_MemMutex);
 
 	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -252,7 +252,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::NMemoryManager::DumpAllocations()
 {
-	F_SCOPEMUTEXLOCK(g_MemMutex);
+	F_LOCK(g_MemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -285,7 +285,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 bool NFramework::NMemoryManager::ValidateMemory()
 {
 	F_SCOPE(NMemoryManager::ValidateMemory);
-	F_SCOPEMUTEXLOCK(g_MemMutex);
+	F_LOCK(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 

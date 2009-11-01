@@ -56,7 +56,7 @@ namespace NFramework
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
-	if (!Directory.IsPathOnly())
+	if (!Directory.IsDirectory())
 		return false;
 
 	CString Path = Directory.GetString() + "*.*";

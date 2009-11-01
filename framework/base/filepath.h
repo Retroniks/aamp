@@ -39,9 +39,11 @@ namespace NFramework
 		CString 		GetFilename()		const;
 		CString 		GetExtension()		const;
 		const CString&	GetString()			const	{ return m_Path; }
+		const char*		GetPtr()			const	{ return m_Path.GetPtr(); }
 
 		bool			IsEmpty()			const	{ return m_Path.IsEmpty(); }
-		bool			IsPathOnly()		const;
+		bool			IsFile()			const;
+		bool			IsDirectory()		const;
 
 		operator const CString& ()			const	{ return GetString(); }
 

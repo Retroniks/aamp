@@ -120,7 +120,8 @@ ThreadT NFramework::Thread_Create(ThreadFunc pfnFunc, void *pData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::Thread_Destroy(ThreadT hThread)
 {
-	glfwDestroyThread(hThread);
+	if (hThread != SYS_THREAD_INVALID)
+		glfwDestroyThread(hThread);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

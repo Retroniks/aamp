@@ -137,14 +137,14 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CScopeMutexLock
+	// Class:		CLock
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CScopeMutexLock
+	class CLock
 	{
 	public:
-		CScopeMutexLock(CMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
-		~CScopeMutexLock()								{ m_Mutex.Unlock(); }
+		CLock(CMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
+		~CLock()								{ m_Mutex.Unlock(); }
 
 	private:
 		CMutex m_Mutex;
@@ -231,6 +231,6 @@ namespace NFramework
 
 // ----------------------------------------------------------------
 // Macros
-#define F_SCOPEMUTEXLOCK(x) CScopeMutexLock ScopeMutexLock(x)
+#define F_LOCK(x) CLock Lock__(x)
 
 #endif

@@ -21,10 +21,10 @@ void NFramework::CColor::Saturate()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Saturated
+// Function:	GetSaturated
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CColor NFramework::CColor::Saturated() const
+NFramework::CColor NFramework::CColor::GetSaturated() const
 {
 	CColor Copy = *this;
 	Copy.Saturate();

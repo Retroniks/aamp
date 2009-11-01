@@ -461,6 +461,9 @@ void CPropertyList::SetContainer(const CContainer &Template, const CContainer &P
 				// Create list item
 				if (!bHidden)
 				{
+					// Try to override the key with a display name
+					(*It)->GetValue("Name", Key);
+
 					CListViewItemSP Item = CreateVariantItem(Key, pVariant, TemplateValue, bReadOnly);
 					m_ListView->AddItem(Item);
 				}

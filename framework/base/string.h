@@ -94,6 +94,7 @@ namespace NFramework
 		bool			operator == (const CString &) 										const;
 		bool			operator != (const CString &) 										const;
 		bool			operator < (const CString &) 										const;
+		bool			operator > (const CString &) 										const;
 		char			operator [] (int)													const;
 		void 			operator += (char);
 		void 			operator += (const CString &);
