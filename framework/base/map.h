@@ -42,27 +42,27 @@ namespace NFramework
 			CIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
 			CIterator(CKeyValue* pCurrent, const CKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-			void operator ++ ()
+			F_FORCEINLINE void operator ++ ()
 			{
 				F_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
-			TValue& operator * ()
+			F_FORCEINLINE TValue& operator * ()
 			{
 				F_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
-			TValue* operator -> ()
+			F_FORCEINLINE TValue* operator -> ()
 			{
 				F_ASSERT(IsValid());
 				return &m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
-			operator bool () const { return IsValid(); }
+			F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+			F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+			F_FORCEINLINE operator bool () const { return IsValid(); }
 
 		private:
 			CKeyValue* m_pCurrent;
@@ -78,27 +78,27 @@ namespace NFramework
 			CConstIterator() : m_pCurrent(0x0), m_pLast(0x0) { }
 			CConstIterator(const CKeyValue* pCurrent, const CKeyValue* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-			void operator ++ ()
+			F_FORCEINLINE void operator ++ ()
 			{
 				F_ASSERT(IsValid());
 				++m_pCurrent;
 			}
 
-			const TValue& operator * () const
+			F_FORCEINLINE const TValue& operator * () const
 			{
 				F_ASSERT(IsValid());
 				return m_pCurrent->m_Value;
 			}
 
-			const TValue* operator -> () const
+			F_FORCEINLINE const TValue* operator -> () const
 			{
 				F_ASSERT(IsValid());
 				return &m_pCurrent->m_Value;
 			}
 
-			const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
-			bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
-			operator bool () const { return IsValid(); }
+			F_FORCEINLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+			F_FORCEINLINE bool IsValid() const { return m_pCurrent != 0x0 && m_pCurrent <= m_pLast; }
+			F_FORCEINLINE operator bool () const { return IsValid(); }
 
 		private:
 			const CKeyValue* m_pCurrent;

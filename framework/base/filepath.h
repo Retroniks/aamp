@@ -36,7 +36,8 @@ namespace NFramework
 		void			SetExtension(const CString &);
 
 		CString 		GetPath() 			const;
-		CString 		GetFilename()		const;
+		CString 		GetFile()			const;
+		CString 		GetFileNoExt()		const;
 		CString 		GetExtension()		const;
 		const CString&	GetString()			const	{ return m_Path; }
 		const char*		GetPtr()			const	{ return m_Path.GetPtr(); }

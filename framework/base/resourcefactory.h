@@ -33,7 +33,8 @@ namespace NFramework
 		class IResourceLoader
 		{
 		public:
-			virtual CResourceSP Create(CInputStream &, int32 SourceHash) pure;
+			virtual CResourceSP Load(CInputStream &, int32 SourceHash) pure;
+			virtual bool Reload(CInputStream &, int32 SourceHash) pure;
 			virtual int32 GetResourceClassHash() pure;
 		};
 
@@ -42,7 +43,8 @@ namespace NFramework
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
-			CResourceSP Create(CInputStream &, int32 SourceHash);
+			CResourceSP Load(CInputStream &, int32 SourceHash);
+			bool Reload(CInputStream &, int32 SourceHash);
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::s_GetClassHash(); }
 		};
 
@@ -57,13 +59,16 @@ namespace NFramework
 
 	public:
 		// Creates a resource
-		static CResourceSP Create(CInputStream &);
+		static CResourceSP Load(CInputStream &);
 		// Creates a resource of the specified type
-		static CResourceSP Create(CInputStream &, int32 SourceHash, int32 FormatHash);
+		static CResourceSP Load(CInputStream &, int32 SourceHash, int32 FormatHash);
 		// Creates a resource of the specified type
-		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(CInputStream &);
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(CInputStream &);
 		// Creates a resource of the specified type
-		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Create(const CString &Filename);
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(const CString &Filename);
+
+		static bool Reload(CInputStream &, int32 SourceHash);
+
 		// Register new resource loader
 		template <typename TLOADER> static void RegisterLoader();
 
@@ -73,34 +78,37 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Create
+	// Function:	Load
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> CResourceFactory::Create(CInputStream &rStream)
+	TSharedPtr<TRESOURCE> CResourceFactory::Load(CInputStream &rStream)
 	{
-		int32 FormatHash = rStream.GetFormatHash();
-		int32 ResourceClassHash = TRESOURCE::s_GetClassHash();
-
-		// Make sure that the formats are the same
-		for (int i = ms_nLoaders; i--;)
+		if (rStream.IsReady())
 		{
-			if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceClassHash)
-				return ms_Loaders[i].m_Loader->Create(rStream, rStream.GetSourceHash());
+			int32 FormatHash = rStream.GetFormatHash();
+			int32 ResourceClassHash = TRESOURCE::s_GetClassHash();
+
+			// Make sure that the formats are the same
+			for (int i = ms_nLoaders; i--;)
+			{
+				if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceClassHash)
+					return ms_Loaders[i].m_Loader->Load(rStream, rStream.GetSourceHash());
+			}
 		}
 
 		return TRESOURCE::GetPlaceholder();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Create
+	// Function:	Load
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> CResourceFactory::Create(const CString &Filename)
+	TSharedPtr<TRESOURCE> CResourceFactory::Load(const CString &Filename)
 	{
 		CBufferedFileReader FileStream(Filename);
-		return Create(FileStream);
+		return Load(FileStream);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -140,11 +148,11 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Create
+	// Function:	Load
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
-	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Create(CInputStream &rStream, int32 SourceHash)
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Load(CInputStream &rStream, int32 SourceHash)
 	{
 		typedef typename TLOADER::CResourceClass CResourceClass;
 
@@ -153,9 +161,9 @@ namespace NFramework
 
 		if (Resource.IsNullPtr())
 		{
-			Resource = TLOADER::CreateResource(rStream);
+			Resource = CClassFactory::Create<TLOADER::CResourceClass>();
 
-			if (Resource.IsValidPtr())
+			if (TLOADER::LoadResource(rStream, Resource) && Resource.IsValidPtr())
 			{
 				TResourceCollection<typename TLOADER::CResourceClass>::Add(SourceHash, Resource);
 				Resource->SetDebugFilename(rStream.GetDebugName());
@@ -168,6 +176,23 @@ namespace NFramework
 		}
 
 		return Resource;
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	Reload
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename TLOADER>
+	bool CResourceFactory::TResourceLoader<TLOADER>::Reload(CInputStream &rStream, int32 SourceHash)
+	{
+		typedef typename TLOADER::CResourceClass CResourceClass;
+
+		TSharedPtr<CResourceClass> Resource = TResourceCollection<CResourceClass>::Get(SourceHash);
+
+		if (Resource.IsValidPtr())
+			return TLOADER::LoadResource(rStream, Resource);
+
+		return false;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -230,19 +255,19 @@ namespace NFramework
 	template <typename T> typename TResourceCollection<T>::CContainer TResourceCollection<T>::ms_Resources;
 }
 
-#define F_RESOURCELOADER_DECLARE(ResourceClass, m_Format)						\
-	public:																		\
-		typedef ResourceClass CResourceClass;									\
-		static const char* GetResourceFormat() { return m_Format; }				\
-		static TSharedPtr<ResourceClass> CreateResource(CInputStream &);		\
+#define F_RESOURCELOADER_DECLARE(ResourceClass, m_Format)							\
+	public:																			\
+		typedef ResourceClass CResourceClass;										\
+		static const char* GetResourceFormat() { return m_Format; }					\
+		static bool LoadResource(CInputStream &, TSharedPtr<ResourceClass> &);	\
 	private:
 
-#define F_RESOURCELOADER_DEFINE(Loader)											\
-	struct SResourceLoader_##Loader {											\
-		SResourceLoader_##Loader() {											\
-			CResourceFactory::RegisterLoader<Loader>();							\
-		}																		\
-	} g_ResourceLoader_##Loader;												\
+#define F_RESOURCELOADER_DEFINE(Loader)												\
+	struct SResourceLoader_##Loader {												\
+		SResourceLoader_##Loader() {												\
+			CResourceFactory::RegisterLoader<Loader>();								\
+		}																			\
+	} g_ResourceLoader_##Loader;													\
 	void RTC_Reference_##Loader() { Loader *pInstance = 0x0; }
 
 #endif

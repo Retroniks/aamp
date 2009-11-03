@@ -17,13 +17,11 @@
 #include <framework/base/filepath.h>
 
 // Feel the pain of including windows.h, ARGH
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#define VC_EXTRA_LEAN
+//#define WIN32_LEAN_AND_MEAN
+//#define WIN32_EXTRA_LEAN
+//#define VC_EXTRA_LEAN
 #include <signal.h>
 #include <windows.h>
-#undef FileCopy
-#undef DirectoryCreate
 
 using namespace NFramework;
 
@@ -286,9 +284,19 @@ void NFramework::Mutex_Unlock(MutexT hMutex)
 // Function:	WinMain
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int __stdcall WinMain( __in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd )
+int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd)
 {
-	return main(0, 0x0);
+	TArray<CString> Args;
+	TInplaceArray<char*, 16, true> ArgsPtr;
+	{
+		CString ArgString = GetCommandLine();
+		ArgString.Split(Args);
+	}
+
+	for (int i = 0; i < Args.GetSize(); i++)
+		ArgsPtr.PushBack(Args[i].GetPtr());
+
+	return main(Args.GetSize(), ArgsPtr.GetPtr());
 }
 
 #endif

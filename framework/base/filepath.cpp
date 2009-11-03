@@ -165,10 +165,25 @@ void NFramework::CFilePath::SetExtension(const CString &Ext)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFilename
+// Function:	GetFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::CFilePath::GetFilename() const
+CString NFramework::CFilePath::GetFile() const
+{
+	if (IsDirectory())
+		return "";
+
+	int i0 = m_Path.FindReverse('/');
+	int i1 = m_Path.GetLength();
+
+	return m_Path.GetSubString(i0+1, i1);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFileNoExt
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CString NFramework::CFilePath::GetFileNoExt() const
 {
 	if (IsDirectory())
 		return "";

@@ -38,7 +38,7 @@ void CImageBox::SetProperties(const CRegistry &Reg)
 
 	CBufferedFileReader Stream(Filename);
 
-	m_Texture = CResourceFactory::Create<CTexture>(Stream);
+	m_Texture = CResourceFactory::Load<CTexture>(Stream);
 	m_Size = m_Texture->GetSize();
 }
 
