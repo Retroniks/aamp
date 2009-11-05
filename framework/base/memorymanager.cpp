@@ -90,7 +90,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	{
 		// Head guard destroyed
 		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 		return false;
 	}
 
@@ -101,7 +101,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	{
 		// Tail guard destroyed
 		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 		return false;
 	}
 
@@ -123,7 +123,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	if (pPtr == 0x0)
 	{
 		F_TRACEALWAYS("OUT OF MEMORY. HALTING!\n");
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 		return 0x0;
 	}
 
@@ -169,7 +169,7 @@ static void DebugFree(void *pPtr)
 	if (!RemoveBlock(pBlock))
 	{
 		// Dual delete or just a bad pointer
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 		return;
 	}
 

@@ -53,7 +53,7 @@ void CCombFilter::AllocateBuffers(fp32 ms)
 		MemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 	else
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

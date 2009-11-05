@@ -226,7 +226,7 @@ namespace NFramework
 				}
 
 				default:
-					F_BREAKPOINT();
+					F_BREAKPOINT;
 			}
 
 			LastToken = Token;

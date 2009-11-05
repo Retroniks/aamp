@@ -69,7 +69,7 @@ void NFramework::CVariant::Clear()
 			F_SAFEARRAYDELETE(m_Value_pString);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	m_Type = T_UNASSIGNED;
@@ -293,7 +293,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 			SetValue(String);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	m_Type = Type;
@@ -577,7 +577,7 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 			rValue = m_Value_pString;
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	return true;
@@ -640,7 +640,7 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 			SetValue(Other.m_Value_pString);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 }
 
@@ -686,7 +686,7 @@ bool NFramework::CVariant::operator == (const CVariant &Other) const
 			return StringCompare(m_Value_pString, Other.m_Value_pString) == 0;
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	return false;

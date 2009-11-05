@@ -67,6 +67,7 @@ namespace NFramework
 		// Creates a resource of the specified type
 		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(const CString &Filename);
 
+		// TBA
 		static bool Reload(CInputStream &, int32 SourceHash);
 
 		// Register new resource loader

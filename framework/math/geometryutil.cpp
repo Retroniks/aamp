@@ -113,10 +113,10 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 
 		if (Normal.GetSquareLength() > 0 && uTangent.GetSquareLength() > 0)
 		{
-			vec3 Tangent = Normalize(uTangent - Normal * Dot(Normal, uTangent)); // Gram-Schmidt orthogonalize
+			vec3 Tangent = NormalizeSafe(uTangent - Normal * Dot(Normal, uTangent)); // Gram-Schmidt orthogonalize
 			float Handedness = Dot(Cross(Normal, uTangent), TangentsV[i]) < 0.0f ? -1.0f : 1.0f;
 
-			F_ASSERT(Abs(Dot(Normal, Tangent)) < 0.001f);
+			//F_ASSERT(Abs(Dot(Normal, Tangent)) < 0.001f);
 
 			Fetch(pTangents, i, Stride) = vec4(Tangent.x, Tangent.y, Tangent.z, Handedness);
 		}

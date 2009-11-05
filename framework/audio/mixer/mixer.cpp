@@ -687,7 +687,7 @@ void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int nSamples)
 			break;
 		case AD_FMT_SURROUND_5_1:
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 }
 

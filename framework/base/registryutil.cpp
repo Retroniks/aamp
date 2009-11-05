@@ -170,7 +170,7 @@ void NFramework::CRegistryUtil::Binary_ReadVariant(CInputStream &rStream, CVaria
 			break;
 		}
 	default:
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 	}
 }
 
@@ -236,7 +236,7 @@ void NFramework::CRegistryUtil::Binary_WriteVariant(COutputStream &rStream, cons
 			break;
 		}
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 }
 

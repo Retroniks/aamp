@@ -223,7 +223,6 @@ namespace NFramework
 	{
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
 		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
-		RD_MAX_SHADERUNIFORM_STORAGE		= 1024,			// TBA
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

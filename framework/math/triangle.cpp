@@ -246,7 +246,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				}
 			}
 			else
-				F_BREAKPOINT();
+				F_BREAKPOINT;
 		}
 	}
 }

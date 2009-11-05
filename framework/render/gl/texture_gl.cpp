@@ -129,7 +129,7 @@ void CTexture::SetFilter(ETexFilter Filter)
 			glTexParameteri(m_glTarget, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	RD_CHECKERRORS();
@@ -157,7 +157,7 @@ void CTexture::SetClamp(ETexClamp Clamp)
 			glTexParameteri(m_glTarget, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	RD_CHECKERRORS();
@@ -196,7 +196,7 @@ ERenderDeviceFmtColor CTexture::ChooseInternalFormat(const CImage &Image)
 		case 32: return RD_FMT_RGBA8;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return EFmtColor(0);
 }
 
@@ -222,7 +222,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 			return GL_RGBA;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -242,6 +242,6 @@ uint CTexture::ChooseType(int InternalFormat)
 			return GL_UNSIGNED_BYTE;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }

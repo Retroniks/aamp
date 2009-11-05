@@ -210,7 +210,7 @@ NFramework::CImage::ColorT NFramework::CImage::MakeColor(int r, int g, int b, in
 
 	if (m_Format == FMT_R5G6B5)
 	{
-		F_BREAKPOINT(); // Implement me
+		F_BREAKPOINT; // Implement me
 		r >>= 3;
 		g >>= 2;
 		b >>= 2;
@@ -218,7 +218,7 @@ NFramework::CImage::ColorT NFramework::CImage::MakeColor(int r, int g, int b, in
 	}
 
 	if (m_Format == FMT_R5G5B5A1)
-		F_BREAKPOINT(); // Implement me
+		F_BREAKPOINT; // Implement me
 
 	return r;
 }

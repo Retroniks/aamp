@@ -640,7 +640,7 @@ namespace NFramework
 		else if (m_bUserAllocated)
 		{
 //			F_TRACEALWAYS("ARRAY OUT OF USER-MEMORY. HALTING!\n");
-//			F_BREAKPOINT();
+//			F_BREAKPOINT;
 		}
 
 		m_Capacity = Capacity;

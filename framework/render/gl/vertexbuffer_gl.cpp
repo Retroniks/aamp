@@ -127,7 +127,7 @@ void CIndexBuffer::Destroy()
 //	if (*pGuard != 0xBABE)
 //	{
 //		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
-//		F_BREAKPOINT();
+//		F_BREAKPOINT;
 //	}
 //	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 //#endif
@@ -272,7 +272,7 @@ void CVertexBuffer::Destroy()
 //	if (*pGuard != 0xBABE)
 //	{
 //		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
-//		F_BREAKPOINT();
+//		F_BREAKPOINT;
 //	}
 //	glUnmapBuffer(GL_ARRAY_BUFFER);
 //#endif

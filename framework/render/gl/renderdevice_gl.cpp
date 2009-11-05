@@ -669,7 +669,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	if (!bForce && !pShader)
 	{
 		F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 	}
 #endif
 
@@ -974,7 +974,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 		};
 
 		F_TRACE(" catched\n");
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 	}
 #endif
 }
@@ -992,7 +992,7 @@ int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
 		case RD_USAGE_DYNAMIC: return GL_DYNAMIC_DRAW;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1013,7 +1013,7 @@ int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
 		case RD_DATATYPE_FLOAT32:	return GL_FLOAT;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1053,7 +1053,7 @@ int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 		case RD_STENCILOP_INVERT:		return GL_INVERT;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1074,7 +1074,7 @@ int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 		case RD_STENCILTEST_ALWAYS:			return GL_ALWAYS;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1091,7 +1091,7 @@ int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
 		case RD_MAP_READWRITE: return GL_READ_WRITE;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1113,7 +1113,7 @@ int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 		case RD_FMT_RGBA32F:		return GL_RGBA32F;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1131,7 +1131,7 @@ int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 		case RD_ZFMT_Z24_S8:	return GL_DEPTH24_STENCIL8;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1147,7 +1147,7 @@ int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 		case RD_CLAMP_EDGE:	return GL_CLAMP_TO_EDGE;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1164,7 +1164,7 @@ int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 		case RD_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1181,7 +1181,7 @@ int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
 		case RD_TEXTURE_CUBEMAP:	return GL_TEXTURE_CUBE_MAP;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 
@@ -1199,7 +1199,7 @@ int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
 		case RD_PRIM_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return 0;
 }
 

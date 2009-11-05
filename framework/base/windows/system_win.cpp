@@ -238,7 +238,7 @@ MutexT NFramework::Mutex_Create()
 	pCS = (CRITICAL_SECTION *)malloc( sizeof(CRITICAL_SECTION) );
 	if (!pCS)
 	{
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 		return SYS_MUTEX_INVALID;
 	}
 

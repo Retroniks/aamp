@@ -52,6 +52,7 @@ namespace NFramework
 		T 					GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
 		T 					GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
 		void				Normalize();
+		void				NormalizeSafe();
 
 	public:
 		T x,y,z;
@@ -72,6 +73,24 @@ namespace NFramework
 		y *= InverseLength;
 		z *= InverseLength;
 	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	NormalizeSafe
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	void NFramework::TVector3<T>::NormalizeSafe()
+	{
+		T Length = (T)Sqrt(x * x + y * y + z * z);
+
+		if (Length > 1e-8f)
+		{
+			T InverseLength = 1 / Length;
+			x *= InverseLength;
+			y *= InverseLength;
+			z *= InverseLength;
+		}
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -83,6 +102,18 @@ F_FORCEINLINE NFramework::TVector3<T> Normalize(const NFramework::TVector3<T> &v
 {
 	NFramework::TVector3<T> Copy(v);
 	Copy.Normalize();
+	return Copy;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NormalizeSafe
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+F_FORCEINLINE NFramework::TVector3<T> NormalizeSafe(const NFramework::TVector3<T> &v)
+{
+	NFramework::TVector3<T> Copy(v);
+	Copy.NormalizeSafe();
 	return Copy;
 }
 

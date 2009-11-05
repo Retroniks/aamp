@@ -50,7 +50,7 @@ bool CRenderTarget::CheckStatus()
 	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
 		return false;
 
-	F_BREAKPOINT();
+	F_BREAKPOINT;
 	return false;
 }
 
@@ -109,7 +109,7 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 //	if (MinFilter == RD_FILTER_TRILINEAR || MaxFilter == RD_FILTER_TRILINEAR)
@@ -170,7 +170,7 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
 		default:
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 	}
 
 	if (bShadowMap)

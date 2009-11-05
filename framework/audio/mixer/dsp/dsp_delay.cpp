@@ -35,7 +35,7 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 		MemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 	else
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

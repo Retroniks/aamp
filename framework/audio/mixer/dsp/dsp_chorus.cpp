@@ -46,7 +46,7 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 		MemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 	else
-		F_BREAKPOINT();
+		F_BREAKPOINT;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

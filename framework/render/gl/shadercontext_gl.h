@@ -169,7 +169,7 @@ namespace NFramework
 		else
 		{
 			F_TRACE("Failed to load shader '%s'\n", pName);
-			F_BREAKPOINT();
+			F_BREAKPOINT;
 		}
 	}
 
