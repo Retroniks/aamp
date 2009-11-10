@@ -1,7 +1,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: color.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (c) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #ifndef FRAMEWORK_COLOR_H
@@ -45,10 +45,14 @@ namespace NFramework
 		// Construct from a ivec4 ranging from 0 to 255
 		explicit CColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
 
+		// Make this a black color
+		void SetBlack() { m_R = m_G = m_B = m_A = 0.0f; }
 		// Clamp RGBA from 0 to 1
 		void Saturate();
 		// Clamp RGBA from 0 to 1
 		CColor GetSaturated() const;
+		// Gamam correct color
+		void GammaCorrect(fp32 Gamma);
 
 		void SetRi(int R) { m_R = R*COLOR_I2F; }
 		void SetGi(int G) { m_G = G*COLOR_I2F; }
@@ -68,8 +72,10 @@ namespace NFramework
 		int  GetBi() const { return int(m_B*255); }
 		int  GetAi() const { return int(m_A*255); }
 
-		void operator + (const CColor &C) { m_R += C.m_R; m_G += C.m_G; m_B += C.m_B; m_A += C.m_A; }
-		void operator - (const CColor &C) { m_R -= C.m_R; m_G -= C.m_G; m_B -= C.m_B; m_A -= C.m_A; }
+		void operator *= (fp32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
+		void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
+		void operator += (const CColor &c) { m_R += c.m_R; m_G += c.m_G; m_B += c.m_B; m_A += c.m_A; }
+		void operator -= (const CColor &c) { m_R -= c.m_R; m_G -= c.m_G; m_B -= c.m_B; m_A -= c.m_A; }
 		operator vec4 () const { return vec4(m_R, m_G, m_B, m_A); }
 		operator vec3 () const { return vec3(m_R, m_G, m_B); }
 

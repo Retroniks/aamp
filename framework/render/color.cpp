@@ -30,3 +30,15 @@ NFramework::CColor NFramework::CColor::GetSaturated() const
 	Copy.Saturate();
 	return Copy;
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GammaCorrect
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CColor::GammaCorrect(fp32 Gamma)
+{
+	m_R = Pow(m_R, Gamma);
+	m_G = Pow(m_G, Gamma);
+	m_B = Pow(m_B, Gamma);
+	m_A = Pow(m_A, Gamma);
+}

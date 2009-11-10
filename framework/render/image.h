@@ -11,6 +11,7 @@
 
 namespace NFramework
 {
+	class CColor;
 	class CInputStream;
 	class COutputStream;
 
@@ -21,8 +22,6 @@ namespace NFramework
 	class CImage
 	{
 	public:
-		typedef uint32 ColorT;
-
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Class:		CFilter
 		// Description: 3x3 kernel filter
@@ -54,9 +53,7 @@ namespace NFramework
 		enum EFormat
 		{
 			FMT_UNASSIGNED,
-			FMT_I8,				// 8-bit
-			FMT_R5G6B5,			// 16-bit
-			FMT_R5G5B5A1,		// 16-bit
+			FMT_R8,				// 8-bit
 			FMT_RGB8,			// 24-bit
 			FMT_RGBA8,			// 32-bit
 			MAX_FORMATS
@@ -73,19 +70,18 @@ namespace NFramework
 		bool			Save(const char *pFilename);
 
 		void			ClearToBlack();
-		void			ClearToColor(ColorT Color);
+		void			ClearToColor(const CColor &Color);
 
 		void			SetRawData(uint8 *pData);
-		void			SetPixel(int x, int y, ColorT Color);
-		ColorT			GetPixel(int x, int y);
-
-		ColorT			MakeColor(int r, int g, int b, int a = 255);
+		void			SetPixel(int x, int y, const CColor &Color);
+		CColor			GetPixel(int x, int y) const;
+		CColor			MakeColor(int r, int g, int b, int a = 255);
 
 		void			ApplyFilter(const CFilter &Filter);
 		void			ApplyFilter(const CFilter &Filter, CImage &rOutput);
 
-		void			GenerateNormalMap(fp32 Slope = 255.0f);
-		void			GenerateNormalMap(CImage &rOutput, fp32 Slope = 255.0f);
+		void			GenerateMipMap(CImage &rDest, int MipLevel);
+		void			GenerateNormalMap(CImage &rDest, fp32 Slope = 255.0f);
 
 		bool			IsOk()				const;
 		int				GetWidth()			const	{ return m_Width; }
