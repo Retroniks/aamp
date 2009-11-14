@@ -46,8 +46,8 @@ namespace NFramework
 		template <typename T> T 	ReadBE() 						{ T v; ReadBE(v); return v; }
 
 		template <typename T> void 	Read(T &v)						{ Read(&v, sizeof(T)); }
-		template <typename T> void 	ReadLE(T &v) 					{ Read(v); CPU_ByteSwapLEtoCPU(v); }
-		template <typename T> void 	ReadBE(T &v) 					{ Read(v); CPU_ByteSwapBEtoCPU(v); }
+		template <typename T> void 	ReadLE(T &v) 					{ Read(v); Sys_ByteSwapLEtoCPU(v); }
+		template <typename T> void 	ReadBE(T &v) 					{ Read(v); Sys_ByteSwapBEtoCPU(v); }
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,8 +96,8 @@ namespace NFramework
 		virtual int					GetPosition()					const	pure;
 
 		template <typename T> void	Write(const T &v)						{ Write(&v, sizeof(T)); }
-		template <typename T> void	WriteLE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoLE(c); Write(c); }
-		template <typename T> void	WriteBE(const T &v)						{ T c=v; CPU_ByteSwapCPUtoBE(c); Write(c); }
+		template <typename T> void	WriteLE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoLE(c); Write(c); }
+		template <typename T> void	WriteBE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoBE(c); Write(c); }
 	};
 }
 

@@ -10,6 +10,7 @@
 #include <framework/base/string.h>
 #include <framework/base/system.h>
 #include <framework/base/stream.h>
+#include <framework/render/color.h>
 #include "image.h"
 
 using namespace NFramework;
@@ -218,12 +219,12 @@ CColor NFramework::CImage::GetPixel(int x, int y) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsOk
+// Function:	IsValid
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::IsOk() const
+bool NFramework::CImage::IsValid() const
 {
-	return m_Width > 0 && m_Height > 0;
+	return m_Width > 0 && m_Height > 0 && m_pData != 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

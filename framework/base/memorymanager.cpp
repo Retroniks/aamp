@@ -225,7 +225,7 @@ void operator delete []	(void *pPtr)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Initialize()
 {
-	g_MemMutex = NFramework::Mutex_Create();
+	g_MemMutex = NFramework::Sys_MutexCreate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -234,7 +234,7 @@ void NFramework::NMemoryManager::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Finalize()
 {
-	NFramework::Mutex_Destroy(g_MemMutex);
+	NFramework::Sys_MutexDestroy(g_MemMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -263,7 +263,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		OS_TraceMessage(Buffer);
+		Sys_TraceMessage(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -272,7 +272,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		OS_TraceMessage(Buffer);
+		Sys_TraceMessage(Buffer);
 	}
 
 	return TotalLeakedBytes;

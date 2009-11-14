@@ -341,6 +341,23 @@ namespace NFramework
 	// Class:		CRenderDevice
 	// Description: Render device abstraction layer
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CRenderDeviceStat
+	{
+	public:
+		void Reset()
+		{
+			m_nRenderCalls = 0;
+			m_nTriangles = 0;
+		}
+
+		int32 m_nRenderCalls;
+		int32 m_nTriangles;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRenderDevice
+	// Description: Render device abstraction layer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderDevice
 	{
 		friend class CTexture;
@@ -386,7 +403,7 @@ namespace NFramework
 		// Returns the dimensions of the main rendertarget
 		ivec2 GetMainRenderTargetSize() const { return ivec2(m_Width, m_Height); }
 		// Returns the number of draw calls since the last page flip
-		int32 GetNumRenderCalls() const { return m_nRenderCalls; }
+		const CRenderDeviceStat& GetStat() const { return m_Stat; }
 		// Returns true if the device is alive
 		bool IsAlive() const { return m_bAlive; }
 		// Returns the vendor enum
@@ -420,13 +437,13 @@ namespace NFramework
 		void ReplicateAttrib(const CRenderAttrib &, int VertexAttribOffset, bool bForce = false);
 
 	private:
-		CRenderAttrib m_Attrib;
-
-		int32 m_nRenderCalls;
 		int16 m_Width;
 		int16 m_Height;
 		int16 m_Vendor;
 		int16 m_bAlive;
+
+		CRenderAttrib m_Attrib;
+		CRenderDeviceStat m_Stat;
 
 		struct SRD_ImplData* m_pImplData;
 		static CRenderDevice* ms_pPrimaryDeivce;

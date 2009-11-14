@@ -33,60 +33,60 @@ namespace NFramework
 	// Operating System
 
 	// Returns the elapsed time since program start in 32-bit precision
-	fp32 OS_GetTime32();
+	fp32 Sys_GetTime32();
 	// Returns the elapsed time since program start in 64-bit precision
-	fp64 OS_GetTime64();
+	fp64 Sys_GetTime64();
 	// Sleep for the specified amount of seconds
-	void OS_Sleep(fp32 Seconds);
+	void Sys_Sleep(fp32 Seconds);
 	// Print a message to standard output and trace loggers
-	void OS_TraceMessage(const char *pFmt, ...);
+	void Sys_TraceMessage(const char *pFmt, ...);
 	// Copy a file
-	bool OS_FileCopy(const CString &SourceFile, const CString &DestFile);
+	bool Sys_FileCopy(const CString &SourceFile, const CString &DestFile);
 	// Checks if a file exists
-	bool OS_FileExist(const CString &Filename);
+	bool Sys_FileExist(const CString &Filename);
 	// Creates a new directory
-	bool OS_CreateDirectory(const CString &Directory);
+	bool Sys_CreateDirectory(const CString &Directory);
 	// Set current working directory
-	void OS_SetCurrentDirectory(const CString &Path);
+	void Sys_SetCurrentDirectory(const CString &Path);
 	// Traverse all files in a directory and subdirectories
-	bool OS_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
+	bool Sys_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
 
 	// ----------------------------------------------------------------
 	// Threads
 	typedef void (*ThreadFunc)(void *);
 
 	// Create a new thread
-	ThreadT	Thread_Create(ThreadFunc pfnFunc, void *pData = 0x0);
+	ThreadT	Sys_ThreadCreate(ThreadFunc pfnFunc, void *pData = 0x0);
 	// Destroy the specified thread
-	void Thread_Destroy(ThreadT hThread);
+	void Sys_ThreadDestroy(ThreadT hThread);
 	// Wait for the specified thread to finish
-	void Thread_Wait(ThreadT hThread);
+	void Sys_ThreadWait(ThreadT hThread);
 	// Returns true if the specified thread is running
-	bool Thread_IsActive(ThreadT hThread);
+	bool Sys_ThreadIsActive(ThreadT hThread);
 	// Returns the id of the active thread
-	ThreadT	Thread_GetId();
+	ThreadT	Sys_ThreadGetId();
 
 	// ----------------------------------------------------------------
 	// Mutex
-	MutexT	Mutex_Create();
-	void	Mutex_Destroy(MutexT hMutex);
-	void	Mutex_Lock(MutexT hMutex);
-	void	Mutex_Unlock(MutexT hMutex);
+	MutexT	Sys_MutexCreate();
+	void	Sys_MutexDestroy(MutexT hMutex);
+	void	Sys_MutexLock(MutexT hMutex);
+	void	Sys_MutexUnlock(MutexT hMutex);
 
 	// ----------------------------------------------------------------
 	// Atomics
 	typedef int AtomicT;
 
-	void	Atomic_Increment(AtomicT &);
-	void	Atomic_Decrement(AtomicT &);
+	void	Sys_AtomicIncrement(AtomicT &);
+	void	Sys_AtomicDecrement(AtomicT &);
 
 	// ----------------------------------------------------------------
 	// CPU
-	int						CPU_GetNumProcessors();
-	template<class T> void	CPU_ByteSwapLEtoCPU(T &v);
-	template<class T> void	CPU_ByteSwapBEtoCPU(T &v);
-	template<class T> void	CPU_ByteSwapCPUtoLE(T &v);
-	template<class T> void	CPU_ByteSwapCPUtoBE(T &v);
+	int						Sys_GetNumProcessors();
+	template<class T> void	Sys_ByteSwapLEtoCPU(T &v);
+	template<class T> void	Sys_ByteSwapBEtoCPU(T &v);
+	template<class T> void	Sys_ByteSwapCPUtoLE(T &v);
+	template<class T> void	Sys_ByteSwapCPUtoBE(T &v);
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -215,15 +215,15 @@ namespace NFramework
 	};
 
 #if defined D_CPU_ENDIAN_LITTLE
-	template<class T> void CPU_ByteSwapLEtoCPU(T &v) { }
-	template<class T> void CPU_ByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void CPU_ByteSwapCPUtoLE(T &v) { }
-	template<class T> void CPU_ByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { }
+	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { }
+	template<class T> void Sys_ByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 #elif defined D_CPU_ENDIAN_BIG
-	template<class T> void CPU_ByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void CPU_ByteSwapBEtoCPU(T &v) { }
-	template<class T> void CPU_ByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void CPU_ByteSwapCPUtoBE(T &v) { }
+	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { }
+	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void Sys_ByteSwapCPUtoBE(T &v) { }
 #else
 	#error "CPU endian not defined"
 #endif

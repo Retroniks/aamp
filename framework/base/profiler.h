@@ -13,7 +13,7 @@
 namespace NFramework
 {
 	// We cannot include other headers here so we have to declare all needed symbols
-	fp64 OS_GetTime64();
+	fp64 Sys_GetTime64();
 	int32 Hash32(const char *);
 
 	template <typename T> class TPodArray;
@@ -94,12 +94,12 @@ namespace NFramework
 		F_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
 		{
 			CProfiler::PushScope(pScope);
-			m_StartTime = OS_GetTime64();
+			m_StartTime = Sys_GetTime64();
 		}
 
 		F_FORCEINLINE ~CProfilerMeassureScope()
 		{
-			CProfiler::PopScope(OS_GetTime64() - m_StartTime);
+			CProfiler::PopScope(Sys_GetTime64() - m_StartTime);
 		}
 
 	private:

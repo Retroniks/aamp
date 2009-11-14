@@ -69,120 +69,120 @@ SSystemInit GlobalInitializer __attribute__ ((init_priority (101)));
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_GetTime32
+// Function:	Sys_GetTime32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::OS_GetTime32()
+fp32 NFramework::Sys_GetTime32()
 {
 	return (fp32)glfwGetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_GetTime64
+// Function:	Sys_GetTime64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 NFramework::OS_GetTime64()
+fp64 NFramework::Sys_GetTime64()
 {
 	return (fp64)glfwGetTime();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_Sleep
+// Function:	Sys_Sleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_Sleep(fp32 Seconds)
+void NFramework::Sys_Sleep(fp32 Seconds)
 {
 	glfwSleep(Seconds);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_FileExist
+// Function:	Sys_FileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::OS_FileExist(const CString &Filename)
+bool NFramework::Sys_FileExist(const CString &Filename)
 {
 	CFileReader FileReader;
 	return FileReader.Open(Filename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Create
+// Function:	Sys_ThreadCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ThreadT NFramework::Thread_Create(ThreadFunc pfnFunc, void *pData)
+ThreadT NFramework::Sys_ThreadCreate(ThreadFunc pfnFunc, void *pData)
 {
 	return glfwCreateThread(pfnFunc, pData);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Destroy
+// Function:	Sys_ThreadDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Destroy(ThreadT hThread)
+void NFramework::Sys_ThreadDestroy(ThreadT hThread)
 {
 	if (hThread != SYS_THREAD_INVALID)
 		glfwDestroyThread(hThread);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_Wait
+// Function:	Sys_ThreadWait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Thread_Wait(ThreadT hThread)
+void NFramework::Sys_ThreadWait(ThreadT hThread)
 {
 	glfwWaitThread(hThread, GLFW_WAIT);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_IsActive
+// Function:	Sys_ThreadIsActive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Thread_IsActive(ThreadT hThread)
+bool NFramework::Sys_ThreadIsActive(ThreadT hThread)
 {
 	return glfwWaitThread(hThread, GLFW_NOWAIT) == false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Thread_GetId
+// Function:	Sys_ThreadGetId
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ThreadT NFramework::Thread_GetId()
+ThreadT NFramework::Sys_ThreadGetId()
 {
 	return glfwGetThreadID();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Create
+// Function:	Sys_MutexCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-MutexT NFramework::Mutex_Create()
+MutexT NFramework::Sys_MutexCreate()
 {
 	return (MutexT)glfwCreateMutex();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Destroy
+// Function:	Sys_MutexDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Destroy(MutexT hMutex)
+void NFramework::Sys_MutexDestroy(MutexT hMutex)
 {
 	glfwDestroyMutex((void*)hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Lock
+// Function:	Sys_MutexLock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Lock(MutexT hMutex)
+void NFramework::Sys_MutexLock(MutexT hMutex)
 {
 	glfwLockMutex((void*)hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Mutex_Unlock
+// Function:	Sys_MutexUnlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Unlock(MutexT hMutex)
+void NFramework::Sys_MutexUnlock(MutexT hMutex)
 {
 	glfwUnlockMutex((void*)hMutex);
 }
@@ -195,7 +195,7 @@ void NFramework::Mutex_Unlock(MutexT hMutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMutex::CMutex()
 {
-	m_hMutex = Mutex_Create();
+	m_hMutex = Sys_MutexCreate();
 	m_bOwner = true;
 }
 
@@ -226,7 +226,7 @@ NFramework::CMutex::CMutex(const CMutex &Mutex)
 NFramework::CMutex::~CMutex()
 {
 	if (m_bOwner)
-		Mutex_Destroy(m_hMutex);
+		Sys_MutexDestroy(m_hMutex);
 
 	m_hMutex = 0;
 }
@@ -238,7 +238,7 @@ NFramework::CMutex::~CMutex()
 void NFramework::CMutex::Lock()
 {
 	if (m_hMutex != SYS_MUTEX_INVALID)
-		Mutex_Lock(m_hMutex);
+		Sys_MutexLock(m_hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -248,5 +248,5 @@ void NFramework::CMutex::Lock()
 void NFramework::CMutex::Unlock()
 {
 	if (m_hMutex != SYS_MUTEX_INVALID)
-		Mutex_Unlock(m_hMutex);
+		Sys_MutexUnlock(m_hMutex);
 }

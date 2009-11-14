@@ -18,7 +18,7 @@ NFramework::CThreadPool::CThreadPool(int nWorkerThreads) : m_hThreads(nWorkerThr
 	m_bSingleThread = true;
 
 	for (int i = 0; i < m_hThreads.GetSize(); i++)
-		m_hThreads[i] = Thread_Create(0x0, 0x0);
+		m_hThreads[i] = Sys_ThreadCreate(0x0, 0x0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,7 +28,7 @@ NFramework::CThreadPool::CThreadPool(int nWorkerThreads) : m_hThreads(nWorkerThr
 NFramework::CThreadPool::~CThreadPool()
 {
 	for (int i = 0; i < m_hThreads.GetSize(); i++)
-		Thread_Destroy(m_hThreads[i]);
+		Sys_ThreadDestroy(m_hThreads[i]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -46,6 +46,8 @@ namespace NFramework
 		// Destroys the texture
 		void Destroy();
 
+		// Returns true if the texture is valid
+		bool IsValid() const { return m_glTexture != 0; }
 		// Returns the width of the texture
 		int GetWidth()	const { return m_Width; }
 		// Returns the height of the texture

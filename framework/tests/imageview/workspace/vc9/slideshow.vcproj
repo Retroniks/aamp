@@ -24,9 +24,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam-0.2 -r n -s ../../default.bam debug -j 3"
+				BuildCommandLine="bam -r n -s ../../default.bam debug"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam-0.2 -c -r n -s ../../default.bam debug"
+				CleanCommandLine="bam -c -r n -s ../../default.bam debug"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -62,6 +62,10 @@
 	<References>
 	</References>
 	<Files>
+		<File
+			RelativePath="..\..\default.bam"
+			>
+		</File>
 		<File
 			RelativePath="..\..\imageview.cpp"
 			>

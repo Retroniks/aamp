@@ -417,9 +417,9 @@ CRenderDevice* CRenderDevice::ms_pPrimaryDeivce = 0x0;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderDevice::CRenderDevice()
 {
-	m_bAlive = false;
-	m_nRenderCalls = 0;
+	m_Stat.Reset();
 
+	m_bAlive = false;
 	m_pImplData = new SRD_ImplData;
 
 	if (ms_pPrimaryDeivce == 0x0)
@@ -543,7 +543,7 @@ void CRenderDevice::PageFlip()
 
 	glfwSwapBuffers();
 
-	m_nRenderCalls = 0;
+	m_Stat.Reset();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -632,7 +632,12 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 
 	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
 
-	m_nRenderCalls++;
+	// Stats
+	m_Stat.m_nRenderCalls++;
+	if (Prim == RD_PRIM_TRIANGLE)
+		m_Stat.m_nTriangles += nCount / 3;
+	else if (Prim == RD_PRIM_TRIANGLE_STRIP)
+		m_Stat.m_nTriangles += nCount - 2;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -648,7 +653,12 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 
 	glDrawElements(pIB->m_glPrimitive, nCount, GL_UNSIGNED_SHORT, (void*)(pIB->m_BaseOffset + iFirst*2));
 
-	m_nRenderCalls++;
+	// Stats
+	m_Stat.m_nRenderCalls++;
+	if (pIB->m_glPrimitive == GL_TRIANGLES)
+		m_Stat.m_nTriangles += nCount / 3;
+	else if (pIB->m_glPrimitive == GL_TRIANGLE_STRIP)
+		m_Stat.m_nTriangles += nCount - 2;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

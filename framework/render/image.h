@@ -83,15 +83,15 @@ namespace NFramework
 		void			GenerateMipMap(CImage &rDest, int MipLevel);
 		void			GenerateNormalMap(CImage &rDest, fp32 Slope = 255.0f);
 
-		bool			IsOk()				const;
+		bool			IsValid()			const;
 		int				GetWidth()			const	{ return m_Width; }
 		int				GetHeight()			const	{ return m_Height; }
 		int				GetBitsPerPixel()	const	{ return m_BytesPerPixel << 3; }
 		int				GetBytesPerPixel()	const	{ return m_BytesPerPixel; }
 		int				GetDataSize()		const	{ return m_Width * m_Height * m_BytesPerPixel; }
 		EFormat			GetFormat()			const	{ return m_Format; }
-		const uint8*	GetPtr()		const	{ return m_pData; }
-		uint8*			GetPtr()				{ return m_pData; }
+		const uint8*	GetPtr()			const	{ return m_pData; }
+		uint8*			GetPtr()					{ return m_pData; }
 
 	private:
 		EFormat			m_Format : 8;

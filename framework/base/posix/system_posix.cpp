@@ -42,10 +42,10 @@ namespace NFramework
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_TraverseDirectory
+// Function:	Sys_TraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool NFramework::Sys_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	DIR *pDir;
 	struct stat Info;
@@ -88,7 +88,7 @@ bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursiv
 				CFilePath NewDirectory = Directory;
 				NewDirectory.Concat(SubDirectory);
 
-				OS_TraverseDirectory(NewDirectory, true, pCallback);
+				Sys_TraverseDirectory(NewDirectory, true, pCallback);
 			}
 
 			pCallback->OnLeaveDirectory();
@@ -103,10 +103,10 @@ bool NFramework::OS_TraverseDirectory(const CFilePath &Directory, bool bRecursiv
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_FileCopy
+// Function:	Sys_FileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::Sys_FileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "cp ";
@@ -118,10 +118,10 @@ bool NFramework::OS_FileCopy(const CString &SourceFile, const CString &DestFile)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_CreateDirectory
+// Function:	Sys_CreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::OS_CreateDirectory(const CString &Directory)
+bool NFramework::Sys_CreateDirectory(const CString &Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "mkdir ";
@@ -131,10 +131,10 @@ bool NFramework::OS_CreateDirectory(const CString &Directory)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_SetCurrentDirectory
+// Function:	Sys_SetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_SetCurrentDirectory(const CString &Directory)
+void NFramework::Sys_SetCurrentDirectory(const CString &Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
 	CString cmd = "chdir ";
@@ -144,10 +144,10 @@ void NFramework::OS_SetCurrentDirectory(const CString &Directory)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OS_TraceMessage
+// Function:	Sys_TraceMessage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::OS_TraceMessage(const char *pFmt, ...)
+void NFramework::Sys_TraceMessage(const char *pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -175,10 +175,10 @@ void NFramework::Sys_Finalize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CPU_GetNumProcessors
+// Function:	Sys_GetNumProcessors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CPU_GetNumProcessors()
+int NFramework::Sys_GetNumProcessors()
 {
 	return 1;
 }

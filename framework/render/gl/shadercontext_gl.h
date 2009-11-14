@@ -115,7 +115,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void CShaderContext_GL::LoadShaders(const char *pPath)
 	{
-		OS_TraverseDirectory(pPath, false, this);
+		Sys_TraverseDirectory(pPath, false, this);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

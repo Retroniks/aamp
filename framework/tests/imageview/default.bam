@@ -1,6 +1,6 @@
 local path = _bam_path .. "/"
 
-Import(Path(path .. "../../framework.bam"))
+Import(Path(path .. "../../build_framework.lua"))
 
 ---- initialize -----------------------
 build_path = path .. "build/"
@@ -18,7 +18,6 @@ function Build(conf)
 	objfiles = Compile(conf, srcfiles)
 	exefile  = Link(conf, "imageview", objfiles)
 
-	Target(exefile)
 	PseudoTarget(conf.config_name, exefile)
 
 	return exefile

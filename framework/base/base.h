@@ -67,8 +67,8 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE									NFramework::OS_TraceMessage
-#define F_TRACEALWAYS							NFramework::OS_TraceMessage
+#define F_TRACE									NFramework::Sys_TraceMessage
+#define F_TRACEALWAYS							NFramework::Sys_TraceMessage
 #define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
 #define F_CLASS_FWDDECLARE0(Class)				class Class;
@@ -125,7 +125,7 @@ template <typename T> F_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 
 namespace NFramework
 {
-	void OS_TraceMessage(const char *pFmt, ...);
+	void Sys_TraceMessage(const char *pFmt, ...);
 }
 
 
