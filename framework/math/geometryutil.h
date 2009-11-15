@@ -133,8 +133,8 @@ namespace NFramework
 		//	rPolygonNeg.Clear();
 
 #ifndef D_CONF_RELEASE
-		F_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
-		F_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
+//		F_ASSERT(rPolygonPos.GetSize() == 0 || rPolygonPos.GetSize() > 2);
+//		F_ASSERT(rPolygonNeg.GetSize() == 0 || rPolygonNeg.GetSize() > 2);
 
 		for (int i = rPolygonPos.GetSize(); i--;)
 			F_ASSERT(Dot(ClipPlane, TVec4(rPolygonPos[i])) >= 0);

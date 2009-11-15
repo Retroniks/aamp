@@ -18,18 +18,7 @@ NFramework::CResourceFactory::SLoader NFramework::CResourceFactory::ms_Loaders[N
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CResourceSP NFramework::CResourceFactory::Load(CInputStream &rStream)
 {
-	if (rStream.IsReady())
-	{
-		int32 FormatHash = rStream.GetFormatHash();
-
-		for (int i = 0; i < ms_nLoaders; i++)
-		{
-			if (ms_Loaders[i].m_FormatHash == FormatHash)
-				return ms_Loaders[i].m_Loader->Load(rStream, rStream.GetSourceHash());
-		}
-	}
-
-	return CResourceSP();
+	return Load(rStream, rStream.GetSourceHash(), rStream.GetFormatHash());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

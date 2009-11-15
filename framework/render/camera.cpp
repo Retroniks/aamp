@@ -225,5 +225,5 @@ void NFramework::CCamera::UpdateProjectionMatrix()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CCamera::UpdateFrustum()
 {
-	m_Frustum.Extract(m_ProjectionMatrix * m_ViewMatrix);
+	m_Frustum.Extract(m_ProjectionMatrix * m_ViewMatrix, m_Position);
 }

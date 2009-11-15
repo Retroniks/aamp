@@ -45,6 +45,8 @@ namespace NFramework
 		// Construct from a ivec4 ranging from 0 to 255
 		explicit CColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
 
+		// Make this a white color
+		void SetWhite() { m_R = m_G = m_B = m_A = 1.0f; }
 		// Make this a black color
 		void SetBlack() { m_R = m_G = m_B = m_A = 0.0f; }
 		// Clamp RGBA from 0 to 1
