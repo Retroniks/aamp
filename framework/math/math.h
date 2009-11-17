@@ -72,6 +72,16 @@ namespace NFramework
 	{
 		return T(a + t * (b - a));
 	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	SmoothStep
+	// Description: Smooth step function from 0 to 1
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T>
+	inline T SmoothStep(T t)
+	{
+		return t*t*(3.0f-2.0f*t);
+	}
 }
 
 #endif
