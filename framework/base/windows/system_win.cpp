@@ -161,21 +161,6 @@ void NFramework::Sys_Finalize()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_GetNumProcessors
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::Sys_GetNumProcessors()
-{
-	// #ifdef D_COMPILER_CL
-	// 	int CPUInfo[4];
-	// 	__cpuid(CPUInfo, 1);
-	// 	return (CPUInfo[1] >> 16) & 0x7F;
-	// #else
-	return 1;
-	//#endif
-}
-
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //// Function:	OS_Sleep
 //// Description: N/A

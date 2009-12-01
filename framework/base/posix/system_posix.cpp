@@ -174,13 +174,4 @@ void NFramework::Sys_Finalize()
 {
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_GetNumProcessors
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::Sys_GetNumProcessors()
-{
-	return 1;
-}
-
 #endif

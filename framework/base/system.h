@@ -18,8 +18,9 @@ namespace NFramework
 		SYS_THREAD_INVALID	= -1
 	};
 
-	typedef pint MutexT;
-	typedef pint ThreadT;
+	typedef pint			MutexT;
+	typedef pint			ThreadT;
+	typedef int				AtomicT;
 
 	// ----------------------------------------------------------------
 	// System initialization
@@ -75,8 +76,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Atomics
-	typedef int AtomicT;
-
 	void	Sys_AtomicIncrement(AtomicT &);
 	void	Sys_AtomicDecrement(AtomicT &);
 
@@ -120,7 +119,7 @@ namespace NFramework
 	{
 	public:
 		CMutex();
-		CMutex(int hMutex);
+		CMutex(MutexT hMutex);
 		CMutex(const CMutex &);
 		~CMutex();
 

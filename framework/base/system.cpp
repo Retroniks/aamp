@@ -61,12 +61,27 @@ struct SSystemInit
 
 #ifdef D_COMPILER_CL
 #pragma init_seg(lib)
-SSystemInit GlobalInitializer;
+SSystemInit g_SystemInit;
 #else
-SSystemInit GlobalInitializer __attribute__ ((init_priority (101)));
+SSystemInit g_SystemInit __attribute__ ((init_priority (101)));
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Sys_GetNumProcessors
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::Sys_GetNumProcessors()
+{
+	// #ifdef D_COMPILER_CL
+	// 	int CPUInfo[4];
+	// 	__cpuid(CPUInfo, 1);
+	// 	return (CPUInfo[1] >> 16) & 0x7F;
+	// #else
+	return glfwGetNumberOfProcessors();
+	//#endif
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Sys_GetTime32
@@ -203,7 +218,7 @@ NFramework::CMutex::CMutex()
 // Function:	CMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CMutex::CMutex(int hMutex)
+NFramework::CMutex::CMutex(MutexT hMutex)
 {
 	m_hMutex = hMutex;
 	m_bOwner = false;
