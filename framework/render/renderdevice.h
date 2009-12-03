@@ -113,6 +113,7 @@ namespace NFramework
 		RD_COMPRESS_NONE,									// Uncompressed texture
 		RD_COMPRESS_DXT1,									// DXT1 compression
 		RD_COMPRESS_DXT5,									// DXT5 compression
+		RD_COMPRESS_ST3C,									// ST3C compression
 	};
 
 	// Primitives
@@ -191,7 +192,7 @@ namespace NFramework
 		RD_DATATYPE_FLOAT32,
 	};
 
-	// Vertex buffer access mode
+	// Buffer map mode
 	enum ERenderDeviceMap
 	{
 		RD_MAP_READ,										// Read only
@@ -199,7 +200,7 @@ namespace NFramework
 		RD_MAP_READWRITE,									// Read and write
 	};
 
-	// Vertex buffer type
+	// Buffer usage
 	enum ERenderDeviceUsage
 	{
 		RD_USAGE_STATIC,									// Static usage. Fill once render many
@@ -227,7 +228,7 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRenderAttrib
-	// Description: Render attribute state
+	// Description: Render attribute state. Need shrinkage
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
@@ -338,8 +339,8 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CRenderDevice
-	// Description: Render device abstraction layer
+	// Class:		CRenderDeviceStat
+	// Description: Render device stats
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderDeviceStat
 	{

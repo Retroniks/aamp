@@ -29,7 +29,7 @@ namespace NFramework
 			T_PROPERTY_VALUE	= 0x0004,
 			T_BRACKET_BEGIN		= 0x0008,
 			T_BRACKET_END		= 0x0010,
-			T_ASSIGN_OPERATOR	= 0x0020,
+			T_ASSIGN_OPERATOR	= 0x0020, // Deprecated
 			T_CONTAINER			= 0x0040,
 			T_JOIN				= 0x0080,
 			T_JOIN_FILE			= 0x0100,
@@ -116,7 +116,7 @@ namespace NFramework
 
 				case T_IDENTIFIER:
 				{
-					ExpectedTokens = T_ASSIGN_OPERATOR | T_BRACKET_BEGIN;
+					ExpectedTokens = T_ASSIGN_OPERATOR | T_PROPERTY_VALUE | T_BRACKET_BEGIN;
 					LastIdentifier = TokenString;
 					break;
 				}
@@ -139,7 +139,7 @@ namespace NFramework
 				{
 					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
 
-					if (LastToken == T_ASSIGN_OPERATOR)
+					if (LastToken == T_ASSIGN_OPERATOR || LastToken == T_IDENTIFIER)
 					{
 						CVariant *pVariant = new CVariant;
 						ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
@@ -271,7 +271,7 @@ namespace NFramework
 			CStreamUtil::WriteString(rStream, pTypeStr);
 			CStreamUtil::WriteString(rStream, " ");
 			CStreamUtil::WriteString(rStream, VariantIt.GetKey());
-			CStreamUtil::WriteString(rStream, " = \"");
+			CStreamUtil::WriteString(rStream, " \"");
 			CStreamUtil::WriteString(rStream, ValueStr);
 			CStreamUtil::WriteString(rStream, "\""); 
 
