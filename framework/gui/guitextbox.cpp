@@ -22,8 +22,9 @@ CTextBox::CTextBox()
 	m_bReadOnly = false;
 	m_bMultiLine = false;
 	m_bEmbeddedMode = false;
-	m_CursorPosition = 0;
-	m_BlinkTimer = 0.0f;
+	m_bDoSelect = false;
+	m_CursorPos = 0;
+	m_SelectionPos = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,17 +63,34 @@ void CTextBox::Draw()
 {
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
+	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
+
 	if (m_bEmbeddedMode)
 	{
-		m_pCanvas->DrawText(Font, ivec2(0, 0), m_Text);
+		int CursorPos = (m_CursorPos + 1) * Font.GetSpacing();
+		int OffsetX = 0;
+
+		if (CursorPos > m_Size.x)
+			OffsetX = m_Size.x - CursorPos;
+
+		if (m_SelectionPos != m_CursorPos)
+		{
+			int x0 = OffsetX + m_CursorPos * Font.GetSpacing();
+			int x1 = OffsetX + m_SelectionPos * Font.GetSpacing();
+
+			CCanvasAttrib Attrib;
+			Attrib.SetTexture(m_pSkin->GetBlackTexture());
+			Attrib.SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
+
+			m_pCanvas->DrawRect(Attrib, ivec2(x0, 0), ivec2(x1, Font.GetCharHeight() - 2));
+		}
+
+		m_pCanvas->DrawText(Font, ivec2(OffsetX, 0), m_Text);
 
 		if (!m_bReadOnly && HasFocus())
 		{
-			ivec2 CursorPixelPos;
-			CursorPixelPos.x = m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
-			CursorPixelPos.y = 0;
-
-			m_pCanvas->DrawText(Font, CursorPixelPos, "|");
+			int CursorPixelPos = m_CursorPos * Font.GetSpacing() - Font.GetSpacing() / 2;
+			m_pCanvas->DrawText(Font, ivec2(CursorPixelPos+OffsetX, 0), "|");
 		}
 	}
 	else
@@ -83,12 +101,14 @@ void CTextBox::Draw()
 		if (!m_bReadOnly && HasFocus())
 		{
 			ivec2 CursorPixelPos;
-			CursorPixelPos.x = 4 + m_CursorPosition * Font.GetSpacing() - Font.GetSpacing() / 2;
+			CursorPixelPos.x = 4 + m_CursorPos * Font.GetSpacing() - Font.GetSpacing() / 2;
 			CursorPixelPos.y = 4;
 
 			m_pCanvas->DrawText(Font, CursorPixelPos, "|");
 		}
 	}
+
+	m_pCanvas->PopScissor();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,37 +120,73 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 	if (m_bReadOnly)
 		return;
 
-	F_ASSERT(m_CursorPosition >= 0 && m_CursorPosition <= m_Text.GetLength());
+	F_ASSERT(m_CursorPos >= 0 && m_CursorPos <= m_Text.GetLength());
 
 	if (Event.m_Flags & INPUTFLAG_PRESSED)
 	{
 		switch (Event.m_Key)
 		{
+			case KEY_RSHIFT:
+			case KEY_LSHIFT:
+				m_bDoSelect = true;
+				break;
 			case KEY_DELETE:
-				if (m_CursorPosition < m_Text.GetLength())
-					m_Text.RemoveAt(m_CursorPosition);
-				break;
 			case KEY_BACKSPACE:
-				if (m_CursorPosition > 0)
-					m_Text.RemoveAt(--m_CursorPosition);
+			{
+				int i0 = Min(m_CursorPos, m_SelectionPos);
+				int i1 = Max(m_CursorPos, m_SelectionPos);
+
+				if (i0 == i1)
+				{
+					if (Event.m_Key == KEY_DELETE)
+						i1++;
+					else
+						i0--;
+				}
+
+				i0 = Clamp(i0, 0, m_Text.GetLength());
+				i1 = Clamp(i1, 0, m_Text.GetLength());
+
+				for (int i = i0; i < i1; i++)
+					m_Text.RemoveAt(i0);
+
+				m_SelectionPos = m_CursorPos = i0;
 				break;
+			}
 			case KEY_ENTER:
 				break;
 			case KEY_LEFT:
-				m_CursorPosition = Max(m_CursorPosition - 1, 0);
+				SetCursorPos(m_CursorPos - 1);
 				break;
 			case KEY_RIGHT:
-				m_CursorPosition = Min(m_CursorPosition + 1, m_Text.GetLength());
+				SetCursorPos(m_CursorPos + 1);
+				break;
+			case KEY_HOME:
+				SetCursorPos(0);
+				break;
+			case KEY_END:
+				SetCursorPos(m_Text.GetLength());
 				break;
 		}
 
 		if (Event.m_Char != -1)
 		{
-			m_Text.InsertAt(m_CursorPosition, Event.m_Char);
-			m_CursorPosition++;
+			m_Text.InsertAt(m_CursorPos, Event.m_Char);
+			SetCursorPos(m_CursorPos + 1);
 		}
 
 		Signal_OnType(CTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
+	}
+
+	if (Event.m_Flags & INPUTFLAG_RELEASED)
+	{
+		switch (Event.m_Key)
+		{
+			case KEY_RSHIFT:
+			case KEY_LSHIFT:
+				m_bDoSelect = false;
+				break;
+		}
 	}
 }
 
@@ -140,6 +196,13 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
 {
+	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+
+	int x = GetRelativePosition(Mouse.GetCursorPosition()).x;
+	int w = Font.GetSpacing();
+
+	SetCursorPos((x + w/2) / w);
+
 	return false;
 }
 
@@ -168,5 +231,18 @@ bool CTextBox::OnMouseMove(const CMouseController &)
 void CTextBox::SetText(const CString &Text)
 {
 	m_Text = Text;
-	m_CursorPosition = m_Text.GetLength();
+	SetCursorPos(m_Text.GetLength());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetCursorPos
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::NGui::CTextBox::SetCursorPos(int CursorPos)
+{
+	CursorPos = Clamp(CursorPos, 0, m_Text.GetLength());
+	m_CursorPos = CursorPos;
+
+	if (!m_bDoSelect)
+		m_SelectionPos = CursorPos;
 }

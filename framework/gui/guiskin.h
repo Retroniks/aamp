@@ -92,7 +92,7 @@ namespace NFramework
 			const CFont&				GetFont(EFont Font)							const;
 			const CTextureSP&			GetBlackTexture()							const;
 			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
-			const CRegistry&	GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
+			const CRegistry&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 			const CColor&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
 			bool						IsLoaded()									const	{ return m_bLoaded; }
 
@@ -108,7 +108,7 @@ namespace NFramework
 			CTextureSP					m_Icons32;
 			CTextureSP					m_Texture;
 			CTextureSP					m_BlackTexture;
-			CRegistry			m_Container;
+			CRegistry					m_Container;
 		};
 	}
 }

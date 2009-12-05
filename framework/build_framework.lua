@@ -15,9 +15,9 @@ end
 
 local function opengl_libs()
 	if family == "windows" then
-		return {"opengl32", "glu32"}
+		return {"opengl32"}
 	else
-		return {"GL", "GLU"}
+		return {"GL"}
 	end
 end
 

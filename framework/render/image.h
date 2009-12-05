@@ -61,6 +61,7 @@ namespace NFramework
 
 	public:
 		CImage();
+		CImage(const CImage &);
 		~CImage();
 
 		bool			Create(EFormat Format, int Width, int Height);
@@ -90,8 +91,10 @@ namespace NFramework
 		int				GetBytesPerPixel()	const	{ return m_BytesPerPixel; }
 		int				GetDataSize()		const	{ return m_Width * m_Height * m_BytesPerPixel; }
 		EFormat			GetFormat()			const	{ return m_Format; }
-		const uint8*	GetPtr()			const	{ return m_pData; }
-		uint8*			GetPtr()					{ return m_pData; }
+		const uint8*	GetDataPtr()		const	{ return m_pData; }
+		uint8*			GetDataPtr()				{ return m_pData; }
+
+		void operator = (const CImage &);
 
 	private:
 		EFormat			m_Format : 8;

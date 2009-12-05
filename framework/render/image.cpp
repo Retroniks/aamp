@@ -36,6 +36,15 @@ NFramework::CImage::CImage()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CImage
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CImage::CImage(const CImage &Image)
+{
+	*this = Image;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~CImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -245,9 +254,15 @@ void NFramework::CImage::GenerateMipMap(CImage &rDest, int MipLevel)
 {
 	const fp32 Gamma = 2.2f;
 
+	if (m_Width <= 1 && m_Height <= 1)
+	{
+		rDest = *this;
+		return;
+	}
+
 	int MipScale = 1 << MipLevel;
-	int MipWidth = m_Width/MipScale;
-	int MipHeight = m_Height/MipScale;
+	int MipWidth = Max(1, m_Width/MipScale);
+	int MipHeight = Max(1, m_Height/MipScale);
 
 	rDest.Create(m_Format, MipWidth, MipHeight);
 
@@ -275,4 +290,16 @@ void NFramework::CImage::GenerateMipMap(CImage &rDest, int MipLevel)
 			rDest.SetPixel(x, y, Color);
 		}
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator =
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CImage::operator = (const CImage &Image)
+{
+	Destroy();
+	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
+
+	MemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
 }

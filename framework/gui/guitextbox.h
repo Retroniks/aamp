@@ -63,12 +63,16 @@ namespace NFramework
 			CSignalType		Signal_OnType;
 
 		private:
+			void			SetCursorPos(int);
+
+		private:
 			bool			m_bReadOnly;
 			bool			m_bMultiLine;
 			bool			m_bEmbeddedMode;
+			bool			m_bDoSelect;
 
-			int				m_CursorPosition;
-			float			m_BlinkTimer;
+			int				m_CursorPos;
+			int				m_SelectionPos;
 
 			CString			m_Text;
 			CSkinPart		m_SkinPart;

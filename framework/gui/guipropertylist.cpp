@@ -266,7 +266,7 @@ namespace NFramework { namespace NPropertyList
 			const int SeparatorX = GetSeparatorPosition();
 
 			m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
-			m_TextBox->SetSize(m_Size);
+			m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
 
 			CVariantItem::Draw();
 		}

@@ -58,7 +58,7 @@ bool NFramework::CTexture::Create(const CString &Filename, ETexFilter Filter, ET
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
 {
-	return Create(Image.GetWidth(), Image.GetHeight(), Image.GetPtr(), ChooseInternalFormat(Image), Filter, Clamp);
+	return Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), ChooseInternalFormat(Image), Filter, Clamp);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,10 +82,10 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 	uint glFormat = ChooseFormat(Format);
 	uint glInternalFormat = CRenderDevice::TranslateFmtColor(Format);
 
+	glTexImage2D(m_glTarget, 0, glInternalFormat, Width, Height, 0, glFormat, glType, pData);
+
 	if (Filter == RD_FILTER_TRILINEAR)
-		gluBuild2DMipmaps(m_glTarget, glInternalFormat, Width, Height, glFormat, glType, pData);
-	else
-		glTexImage2D(m_glTarget, 0, glInternalFormat, Width, Height, 0, glFormat, glType, pData);
+		glGenerateMipmap(m_glTarget);
 
 	RD_CHECKERRORS();
 

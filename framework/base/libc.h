@@ -52,6 +52,8 @@ namespace NFramework
 	fp32 Round(fp32);
 	// Round float to the smallest power of two greater than the specified value
 	uint32 RoundToGreaterPow2(uint32);
+	// Returns true if the specified integer is a power of two
+	bool IsPow2(int);
 
 	// Returns true if a characters is a alphabetic character
 	bool IsAlpha(char Char);
