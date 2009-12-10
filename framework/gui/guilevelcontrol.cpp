@@ -75,7 +75,7 @@ void CLevelControl::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CLevelControl::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -90,7 +90,7 @@ bool CLevelControl::OnMouseClick(const CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseRelease(const CMouseController &, int Button)
+bool CLevelControl::OnMouseRelease(const CMouse &, int Button)
 {
 	m_pSystem->UnlockElement();
 
@@ -104,7 +104,7 @@ bool CLevelControl::OnMouseRelease(const CMouseController &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseMove(const CMouseController &Mouse)
+bool CLevelControl::OnMouseMove(const CMouse &Mouse)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);

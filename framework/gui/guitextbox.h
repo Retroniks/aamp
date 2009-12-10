@@ -50,9 +50,9 @@ namespace NFramework
 			void			Draw();
 
 			void			OnKeyEvent(const CController::SEvent &);
-			bool			OnMouseClick(const CMouseController &, int Button);
-			bool			OnMouseRelease(const CMouseController &, int Button);
-			bool			OnMouseMove(const CMouseController &);
+			bool			OnMouseClick(const CMouse &, int Button);
+			bool			OnMouseRelease(const CMouse &, int Button);
+			bool			OnMouseMove(const CMouse &);
 
 			void			SetText(const CString &Text);
 			void			SetReadOnly(bool b)				{ m_bReadOnly = b; }

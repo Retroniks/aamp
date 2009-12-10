@@ -7,9 +7,9 @@
 #ifndef FRAMEWORK_RENDERDEVICE
 #define FRAMEWORK_RENDERDEVICE
 
+#include <framework/base/registry.h> // !!! TEMP !!!
 #include <framework/base/base.h>
 #include <framework/base/signal.h>
-#include <framework/base/registry.h> // !!! TEMP !!!
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
@@ -21,6 +21,7 @@ namespace NFramework
 	class CTexture;
 	class CIndexBuffer;
 	class CVertexBuffer;
+	class CUniformBuffer;
 	class CRenderTarget;
 
 	// Flags

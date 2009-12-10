@@ -221,7 +221,7 @@ void CGuiSystem::UpdateAllElements()
 			if (m_MouseController.IsAnyButtonPressed())
 				MakeElementOnTop(CurHotElement);
 
-			CMouseController::SEvent Event;
+			CMouse::SEvent Event;
 
 			while (m_MouseController.GetEvent(Event))
 			{
@@ -245,7 +245,7 @@ void CGuiSystem::UpdateAllElements()
 		// Handle keyboard input
 		if (m_FocusElement.IsValidPtr())
 		{
-			CKeyboardController::SEvent Event;
+			CKeyboard::SEvent Event;
 
 			while (m_KeyboardController.GetEvent(Event))
 				m_FocusElement.Lock()->OnKeyEvent(Event);

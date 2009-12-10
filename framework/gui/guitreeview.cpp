@@ -120,7 +120,7 @@ bool CTreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CTreeViewItem::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	CListViewItem::OnMouseClick(Mouse, Button);
 
@@ -142,7 +142,7 @@ bool CTreeViewItem::OnMouseClick(const CMouseController &Mouse, int Button)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::OnMouseDblClick(const CMouseController &Mouse, int Button)
+bool CTreeViewItem::OnMouseDblClick(const CMouse &Mouse, int Button)
 {
 	CListViewItem::OnMouseDblClick(Mouse, Button);
 

@@ -75,7 +75,7 @@ void CCheckBox::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CCheckBox::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CCheckBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{

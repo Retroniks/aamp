@@ -80,7 +80,92 @@ namespace
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-NFramework::CMouseController::CMouseController()
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CGamePad
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CGamePad::CGamePad(int iGamePad)
+{
+	m_iGamePad = GLFW_JOYSTICK_1 + iGamePad;
+	m_bConnected = false;
+	m_nAxes = 0;
+	m_nButtons = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CGamePad
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CGamePad::~CGamePad()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CGamePad::Update(const CStepInfo &)
+{
+	if (m_bConnected)
+	{
+		glfwGetJoystickPos(m_iGamePad, m_Axes, m_nAxes);
+		glfwGetJoystickButtons(m_iGamePad, m_Buttons, m_nButtons);
+
+		// Safezones
+		for (int i = 0; i < m_nAxes; i++)
+		{
+			if (Abs(m_Axes[i]) < 0.05f)
+				m_Axes[i] = 0.0f;
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnAdd
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CGamePad::OnAdd()
+{
+	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT);
+	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
+	m_nButtons = glfwGetJoystickParam(m_iGamePad, GLFW_BUTTONS);
+
+	m_nAxes = Min(m_nAxes, MAX_AXES);
+	m_nButtons = Min(m_nButtons, MAX_BUTTONS);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnRemove
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CGamePad::OnRemove()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetAxis
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 NFramework::CGamePad::GetAxis(int iAxis) const
+{
+	F_ASSERT(iAxis >= 0 && iAxis < m_nAxes);
+	return m_Axes[iAxis];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetButton
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CGamePad::GetButton(int iButton) const
+{
+	F_ASSERT(iButton >= 0 && iButton < m_nButtons);
+	return m_Buttons[iButton];
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+NFramework::CMouse::CMouse()
 {
 	m_OldX = 0;
 	m_OldY = 0;
@@ -91,7 +176,7 @@ NFramework::CMouseController::CMouseController()
 	MemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
-void NFramework::CMouseController::OnAdded()
+void NFramework::CMouse::OnAdd()
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -100,7 +185,7 @@ void NFramework::CMouseController::OnAdded()
 	m_OldY = y;	
 }
 
-void NFramework::CMouseController::Update(const CStepInfo &)
+void NFramework::CMouse::Update(const CStepInfo &)
 {
 	ClearEvents();
 
@@ -156,22 +241,22 @@ void NFramework::CMouseController::Update(const CStepInfo &)
 	}
 }
 
-bool CMouseController::IsButtonDown(EMouseButton Button) const
+bool CMouse::IsButtonDown(EMouseButton Button) const
 {
 	return (m_ButtonFlags[Button] & INPUTFLAG_DOWN) != 0;
 }
 
-bool CMouseController::IsButtonPressed(EMouseButton Button) const
+bool CMouse::IsButtonPressed(EMouseButton Button) const
 {
 	return (m_ButtonFlags[Button] & INPUTFLAG_PRESSED) != 0;
 }
 
-bool CMouseController::IsButtonReleased(EMouseButton Button) const
+bool CMouse::IsButtonReleased(EMouseButton Button) const
 {
 	return (m_ButtonFlags[Button] & INPUTFLAG_RELEASED) != 0;
 }
 
-bool NFramework::CMouseController::IsAnyButtonPressed() const
+bool NFramework::CMouse::IsAnyButtonPressed() const
 {
 	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
 		if (m_ButtonFlags[i] & INPUTFLAG_PRESSED)
@@ -180,13 +265,13 @@ bool NFramework::CMouseController::IsAnyButtonPressed() const
 	return false;
 }
 
-void NFramework::CMouseController::SetButtonEvents(bool b)
+void NFramework::CMouse::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
 	m_bButtonEvents = b;
 }
 
-ivec2 NFramework::CMouseController::GetCursorPosition() const
+ivec2 NFramework::CMouse::GetCursorPosition() const
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -195,7 +280,7 @@ ivec2 NFramework::CMouseController::GetCursorPosition() const
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-NFramework::CKeyboardController::CKeyboardController()
+NFramework::CKeyboard::CKeyboard()
 {
 	m_TimeLeft = 0.0f;
 	m_bKeyReapat = false;
@@ -210,7 +295,7 @@ NFramework::CKeyboardController::CKeyboardController()
 	MemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void NFramework::CKeyboardController::Update(const CStepInfo &StepInfo)
+void NFramework::CKeyboard::Update(const CStepInfo &StepInfo)
 {
 	ClearEvents();
 
@@ -295,47 +380,47 @@ void NFramework::CKeyboardController::Update(const CStepInfo &StepInfo)
 	}
 }
 
-bool CKeyboardController::IsKeyDown(int Key) const
+bool CKeyboard::IsKeyDown(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & INPUTFLAG_DOWN) != 0;
 }
 
-bool CKeyboardController::IsKeyPressed(int Key) const
+bool CKeyboard::IsKeyPressed(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & INPUTFLAG_PRESSED) != 0;
 }
 
-bool CKeyboardController::IsKeyReleased(int Key) const
+bool CKeyboard::IsKeyReleased(int Key) const
 {
 	F_ASSERT(Key < GLFW_KEY_LAST);
 	return (g_KeyFlags[Key] & INPUTFLAG_RELEASED) != 0;
 }
 
-void NFramework::CKeyboardController::SetKeyRepeat(bool b)
+void NFramework::CKeyboard::SetKeyRepeat(bool b)
 {
 	m_bKeyReapat = b;
 }
 
-void NFramework::CKeyboardController::SetKeyEvents(bool b)
+void NFramework::CKeyboard::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
 	m_bKeyEvents = b;
 }
 
-void NFramework::CKeyboardController::SetCharEvents(bool b)
+void NFramework::CKeyboard::SetCharEvents(bool b)
 {
 	m_Events.Clear();
 	m_bCharEvents = b;
 }
 
-void NFramework::CKeyboardController::SetKeyRepeatRate(fp32 t)
+void NFramework::CKeyboard::SetKeyRepeatRate(fp32 t)
 {
 	m_KeyRepeatRate = t;
 }
 
-void NFramework::CKeyboardController::SetKeyRepeatDelay(fp32 t)
+void NFramework::CKeyboard::SetKeyRepeatDelay(fp32 t)
 {
 	m_KeyRepeatDelay = t;
 }
@@ -457,7 +542,7 @@ void NInputKit::Update(const CStepInfo &StepInfo)
 void NFramework::NInputKit::AddController(CController *pController)
 {
 	if (g_Controllers.Insert(pController))
-		pController->OnAdded();
+		pController->OnAdd();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -467,7 +552,7 @@ void NFramework::NInputKit::AddController(CController *pController)
 void NFramework::NInputKit::RemoveController(CController *pController)
 {
 	if (g_Controllers.Remove(pController))
-		pController->OnRemoved();
+		pController->OnRemove();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

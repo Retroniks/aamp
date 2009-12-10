@@ -155,7 +155,7 @@ void CWindow::Draw()
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::OnMouseLeave(const CMouseController &)
+void CWindow::OnMouseLeave(const CMouse &)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -164,7 +164,7 @@ void CWindow::OnMouseLeave(const CMouseController &)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CWindow::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
@@ -195,7 +195,7 @@ bool CWindow::OnMouseClick(const CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseRelease(const CMouseController &, int Button)
+bool CWindow::OnMouseRelease(const CMouse &, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -209,7 +209,7 @@ bool CWindow::OnMouseRelease(const CMouseController &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseMove(const CMouseController &Mouse)
+bool CWindow::OnMouseMove(const CMouse &Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
 

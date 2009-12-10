@@ -68,7 +68,7 @@ namespace NFramework { namespace NPropertyList
 			m_pCanvas->DrawText(Font, ivec2(2, 1), m_Key);
 		}
 
-		bool OnMouseDblClick(const CMouseController &Mouse, int Button)
+		bool OnMouseDblClick(const CMouse &Mouse, int Button)
 		{
 			if (Button == MOUSEBUTTON_LEFT && m_bChanged)
 			{
@@ -323,14 +323,14 @@ namespace NFramework { namespace NPropertyList
 		{
 		}
 
-		bool OnMouseClick(const CMouseController &, int Button)
+		bool OnMouseClick(const CMouse &, int Button)
 		{
 			m_bLocked = true;
 			m_pSystem->LockElement(m_This.Lock());
 			return true;
 		}
 
-		bool OnMouseRelease(const CMouseController &, int Button)
+		bool OnMouseRelease(const CMouse &, int Button)
 		{
 			m_bLocked = false;
 			m_pSystem->UnlockElement();
@@ -338,7 +338,7 @@ namespace NFramework { namespace NPropertyList
 			return true;
 		}
 
-		bool OnMouseMove(const CMouseController &Mouse)
+		bool OnMouseMove(const CMouse &Mouse)
 		{
 			if (!m_bLocked)
 				return true;

@@ -264,11 +264,11 @@ namespace NFramework
 		CString VertexProgramSource;
 		CString FragmentProgramSource;
 
-		VertexProgramSource += "#version 130\n";
+		VertexProgramSource += "#version 140\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
 		VertexProgramSource += "precision highp float;\n";
 
-		FragmentProgramSource += "#version 130\n";
+		FragmentProgramSource += "#version 140\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
 		FragmentProgramSource += "precision highp float;\n";
 
@@ -496,7 +496,7 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	SetupShader
+	// Function:	ParseVariationFlags
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void CShaderContext_GL::ParseVariationFlags(const SShaderContent &ShaderContent, TArray<CString> &rVariationFlags)
@@ -558,6 +558,16 @@ namespace NFramework
 				rShader.m_hUniforms[rShader.m_nUniforms++] = hUniform;
 			}
 		}
+
+		//int iBlock = glGetUniformBlockIndex(hProgram, "TestUniformBuffer");
+		//if (iBlock != GL_INVALID_INDEX)
+		//{
+		//	int DataSize = 0;
+		//	glGetActiveUniformBlockiv(hProgram, iBlock, GL_UNIFORM_BLOCK_DATA_SIZE, &DataSize);
+
+
+		//	__asm nop;
+		//}		
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -605,6 +615,5 @@ namespace NFramework
 		}
 
 		return TArray< TPodArray<int> >();
-
 	}
 }

@@ -26,14 +26,15 @@ namespace NFramework
 		CIndexBuffer();
 		// Constructs a shared buffer
 		CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim, int BaseOffset, int nIndices);
+		// Destructor
 		~CIndexBuffer();
 
-		// Creates the vertex buffer
+		// Creates buffer
 		void Create(ERenderDeviceUsage, ERenderDevicePrim, int nIndices, const uint16 *pData);
+		// Destroy buffer
+		void Destroy();
 		// Updates the content of the buffer
 		void Update(int iFirst, int nIndices, const uint16 *pData);
-		// Destroys the vertex buffer
-		void Destroy();
 		// Returns the number of indices allocated
 		int GetSize() const { return m_Size; }
 
@@ -61,14 +62,15 @@ namespace NFramework
 		CVertexBuffer();
 		// Constructs a shared buffer
 		CVertexBuffer(CVertexBuffer &rVB, int BaseOffset, int nBytes);
+		// Destructor
 		~CVertexBuffer();
 
-		// Creates the vertex buffer
+		// Creates buffer
 		void Create(ERenderDeviceUsage, int nBytes, const void *pData);
+		// Destroy buffer
+		void Destroy();
 		// Updates the content of the buffer
 		void Update(int Offset, int nBytes, const void *pData);
-		// Destroys the vertex buffer
-		void Destroy();
 		// Returns the number of bytes allocated
 		int GetSize() const { return m_Size; }
 
@@ -87,12 +89,47 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVertexBufferPool
+	// Class:		CUniformBuffer
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CUniformBuffer
+	{
+		F_CLASS_COPYPROTECT(CUniformBuffer);
+
+		friend class CRenderDevice;
+
+	public:
+		// Constructs an empty buffer
+		CUniformBuffer();
+		// Constructs a shared buffer
+		CUniformBuffer(CUniformBuffer &rUB, int BaseOffset, int nBytes);
+		// Destructor
+		~CUniformBuffer();
+
+		// Creates buffer
+		void Create(ERenderDeviceUsage, int nBytes, const void *pData);
+		// Destroy buffer
+		void Destroy();
+		// Updates the content of the buffer
+		void Update(int Offset, int nBytes, const void *pData);
+		// Returns the number of bytes allocated
+		int GetSize() const { return m_Size; }
+
+	private:
+		uint m_glUB;
+		uint m_Size;
+		uint m_BaseOffset;
+		uint m_bShared : 1;
+		ERenderDeviceUsage m_Usage : 3;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRenderBufferHeap
 	// Description: Utility class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVertexBufferPool
+	class CRenderBufferHeap
 	{
-		F_CLASS_COPYPROTECT(CVertexBufferPool);
+		F_CLASS_COPYPROTECT(CRenderBufferHeap);
 
 		enum
 		{
@@ -100,29 +137,35 @@ namespace NFramework
 		};
 
 	public:
-		CVertexBufferPool(int MaxBuffers, int VBSize, int IBSize);
-		~CVertexBufferPool();
+		CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize);
+		~CRenderBufferHeap();
 
 		// Clear memory
 		void Clear();
 		// Allocate a dynamic index buffer
-		CIndexBuffer* AllocDynamicIB(ERenderDevicePrim, int nIndices);
+		CIndexBuffer* AllocIndexBuffer(ERenderDevicePrim, int nIndices);
 		// Allocate a dynamic vertex buffer
-		CVertexBuffer* AllocDynamicVB(int nBytes);
+		CVertexBuffer* AllocVertexBuffer(int nBytes);
+		// Allocate a dynamic uniform buffer
+		CUniformBuffer* AllocUniformBuffer(int nBytes);
 
-		// Template version of AllocDynamicVB
-		template <typename T> CVertexBuffer* AllocDynamicVB(int nV) { return AllocDynamicVB(nV*sizeof(T)); }
+		// Template version of AllocVertexBuffer
+		template <typename T> CVertexBuffer* AllocVertexBuffer(int nV) { return AllocVertexBuffer(nV*sizeof(T)); }
 
 	private:
 		CIndexBuffer m_IB[2];
 		CVertexBuffer m_VB[2];
+		CUniformBuffer m_UB[2];
 		CIndexBuffer* m_pIBPool;
 		CVertexBuffer* m_pVBPool;
+		CUniformBuffer* m_pUBPool;
 		int32 m_nIB;
 		int32 m_nVB;
-		int32 m_iBuffer;
+		int32 m_nUB;
 		int32 m_IBOffset;
 		int32 m_VBOffset;
+		int32 m_UBOffset;
+		int32 m_iBuffer;
 		int32 m_MaxBuffers;
 	};
 }

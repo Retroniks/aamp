@@ -13,8 +13,6 @@
 
 namespace NFramework
 {
-	class CMouseController;
-
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CCamera
 	// Description: N/A
@@ -25,7 +23,7 @@ namespace NFramework
 		CCamera();
 		virtual ~CCamera();
 
-		void			Update(const CMouseController &Mouse);
+		void			Update(fp32 DeltaX, fp32 DeltaY);
 		void			UpdateFrustum();
 
 		void			LookAt(const vec3 &);
@@ -42,8 +40,8 @@ namespace NFramework
 		fp32			GetFarClip()									const	{ return m_FarClip; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetAspectRatio()								const	{ return m_AspectRatio; }
-		vec3			GetRightVector()								const	{ return Normalize(Cross(m_View, m_Up)); }
-		const vec3&		GetViewVector()									const	{ return m_View; }
+		vec3			GetRightVector()								const	{ return Normalize(Cross(m_Forward, m_Up)); }
+		const vec3&		GetForwardVector()								const	{ return m_Forward; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
 		const vec3&		GetPosition()									const	{ return m_Position; }
 		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
@@ -66,7 +64,7 @@ namespace NFramework
 
 		// View
 		vec3			m_Position;
-		vec3			m_View;
+		vec3			m_Forward;
 		vec3			m_Up;
 		fp32			m_HAngle;
 		fp32			m_VAngle;

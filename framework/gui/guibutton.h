@@ -109,10 +109,10 @@ namespace NFramework
 		protected:
 			void			CreateLook();
 
-			bool			OnMouseClick(const CMouseController &, int);
-			bool			OnMouseRelease(const CMouseController &, int);
-			void			OnMouseEnter(const CMouseController &);
-			void			OnMouseLeave(const CMouseController &);
+			bool			OnMouseClick(const CMouse &, int);
+			bool			OnMouseRelease(const CMouse &, int);
+			void			OnMouseEnter(const CMouse &);
+			void			OnMouseLeave(const CMouse &);
 
 		protected:
 			bool			m_bDown;

@@ -194,7 +194,7 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
@@ -210,7 +210,7 @@ bool CTextBox::OnMouseClick(const CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseRelease(const CMouseController &, int Button)
+bool CTextBox::OnMouseRelease(const CMouse &, int Button)
 {
 	return false;
 }
@@ -219,7 +219,7 @@ bool CTextBox::OnMouseRelease(const CMouseController &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseMove(const CMouseController &)
+bool CTextBox::OnMouseMove(const CMouse &)
 {
 	return false;
 }

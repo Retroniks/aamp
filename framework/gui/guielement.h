@@ -113,12 +113,12 @@ namespace NFramework
 			virtual bool			IsPointInside(const ivec2 &p)								const;
 
 			virtual void			OnKeyEvent(const CController::SEvent &)								{ }
-			virtual void 			OnMouseEnter(const CMouseController &)								{ }
-			virtual void 			OnMouseLeave(const CMouseController &)								{ }
-			virtual bool			OnMouseClick(const CMouseController &, int Button)					{ return false; }
-			virtual bool			OnMouseDblClick(const CMouseController &, int Button)				{ return false; }
-			virtual bool			OnMouseRelease(const CMouseController &, int Button)				{ return false; }
-			virtual bool 			OnMouseMove(const CMouseController &)								{ return false; }
+			virtual void 			OnMouseEnter(const CMouse &)										{ }
+			virtual void 			OnMouseLeave(const CMouse &)										{ }
+			virtual bool			OnMouseClick(const CMouse &, int Button)							{ return false; }
+			virtual bool			OnMouseDblClick(const CMouse &, int Button)							{ return false; }
+			virtual bool			OnMouseRelease(const CMouse &, int Button)							{ return false; }
+			virtual bool 			OnMouseMove(const CMouse &)											{ return false; }
 			virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 			virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
 			virtual void			OnFlagChanged(int32 Flag, bool bOn);

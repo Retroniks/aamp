@@ -77,10 +77,10 @@ namespace NFramework
 			CSignalClick	Signal_OnClose;
 
 		protected:
-			void			OnMouseLeave(const CMouseController &);
-			bool			OnMouseClick(const CMouseController &Mouse, int);
-			bool			OnMouseRelease(const CMouseController &, int);
-			bool			OnMouseMove(const CMouseController &);
+			void			OnMouseLeave(const CMouse &);
+			bool			OnMouseClick(const CMouse &Mouse, int);
+			bool			OnMouseRelease(const CMouse &, int);
+			bool			OnMouseMove(const CMouse &);
 
 			void			CreateDrawBuffer();
 

@@ -305,53 +305,151 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CVertexBufferPool
+// Function:	CUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBufferPool::CVertexBufferPool(int MaxBuffers, int VBSize, int IBSize) : 
-	m_nIB(0), m_nVB(0), m_iBuffer(0), m_IBOffset(0), m_VBOffset(0), m_MaxBuffers(MaxBuffers)
+NFramework::CUniformBuffer::CUniformBuffer()
 {
-	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
-	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
-	m_VB[0].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
-	m_VB[1].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
-	m_pIBPool = (CIndexBuffer*)new int8 [MaxBuffers * sizeof(CIndexBuffer)];
-	m_pVBPool = (CVertexBuffer*)new int8 [MaxBuffers * sizeof(CVertexBuffer)];
+	m_glUB = 0;
+	m_Size = 0;
+	m_BaseOffset = 0;
+	m_bShared = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CVertexBufferPool
+// Function:	CUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBufferPool::~CVertexBufferPool()
+NFramework::CUniformBuffer::CUniformBuffer(CUniformBuffer &rUB, int BaseOffset, int nBytes)
+{
+	m_glUB = rUB.m_glUB;
+	m_Size = nBytes;
+	m_Usage = RD_USAGE_DYNAMIC;
+	m_BaseOffset = BaseOffset;
+	m_bShared = true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CUniformBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CUniformBuffer::~CUniformBuffer()
+{
+	Destroy();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pData)
+{
+	F_ASSERT(m_glUB == 0 && !m_bShared);
+
+	m_Usage = Usage;
+	m_Size = nBytes;
+
+	glGenBuffers(1, &m_glUB);
+	glBindBuffer(GL_UNIFORM_BUFFER, m_glUB);
+	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
+
+	RD_CHECKERRORS();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Destroy
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CUniformBuffer::Destroy()
+{
+	if (m_glUB && !m_bShared)
+	{
+		glDeleteBuffers(1, &m_glUB);
+		RD_CHECKERRORS();
+		m_glUB = 0;
+		m_Size = 0;
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Update
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CUniformBuffer::Update(int Offset, int nBytes, const void *pData)
+{
+	F_ASSERT(Offset+nBytes <= m_Size);
+
+	int MapOffset = m_BaseOffset + Offset;
+	int MapLength = nBytes;
+
+	glBindBuffer(GL_UNIFORM_BUFFER, m_glUB);
+	glBufferSubData(GL_UNIFORM_BUFFER, MapOffset, MapLength, 0x0);
+	glBufferSubData(GL_UNIFORM_BUFFER, MapOffset, MapLength, pData);
+
+	RD_CHECKERRORS();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CRenderBufferHeap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRenderBufferHeap::CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize) : 
+	m_nIB(0), m_nVB(0), m_nUB(0), m_IBOffset(0), m_VBOffset(0), m_UBOffset(0), m_iBuffer(0), m_MaxBuffers(MaxBuffers)
+{
+	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
+	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
+
+	m_VB[0].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
+	m_VB[1].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
+
+	m_UB[0].Create(RD_USAGE_DYNAMIC, UBSize, 0x0);
+	m_UB[1].Create(RD_USAGE_DYNAMIC, UBSize, 0x0);
+
+	m_pIBPool = (CIndexBuffer*)new int8 [MaxBuffers * sizeof(CIndexBuffer)];
+	m_pVBPool = (CVertexBuffer*)new int8 [MaxBuffers * sizeof(CVertexBuffer)];
+	m_pUBPool = (CUniformBuffer*)new int8 [MaxBuffers * sizeof(CUniformBuffer)];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CRenderBufferHeap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRenderBufferHeap::~CRenderBufferHeap()
 {
 	delete (int8*)m_pIBPool;
 	delete (int8*)m_pVBPool;
+	delete (int8*)m_pUBPool;
 
 	m_IB[0].Destroy();
 	m_IB[1].Destroy();
 	m_VB[0].Destroy();
 	m_VB[1].Destroy();
+	m_UB[0].Destroy();
+	m_UB[1].Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CVertexBufferPool::Clear()
+void CRenderBufferHeap::Clear()
 {
 	m_nIB = 0;
 	m_nVB = 0;
+	m_nUB = 0;
 	m_IBOffset = 0;
 	m_VBOffset = 0;
+	m_UBOffset = 0;
 	m_iBuffer ^= 1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AllocDynamicIB
+// Function:	AllocIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Prim, int nIndices)
+CIndexBuffer* NFramework::CRenderBufferHeap::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
 {
 	int nBytes = nIndices*2;
 	int Size = nBytes + (ALIGNMENT-1);
@@ -376,10 +474,10 @@ CIndexBuffer* NFramework::CVertexBufferPool::AllocDynamicIB(ERenderDevicePrim Pr
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	AllocDynamicVB
+// Function:	AllocVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
+CVertexBuffer* NFramework::CRenderBufferHeap::AllocVertexBuffer(int nBytes)
 {
 	int Size = nBytes + (ALIGNMENT-1);
 	int Offset = m_VBOffset;
@@ -400,4 +498,31 @@ CVertexBuffer* NFramework::CVertexBufferPool::AllocDynamicVB(int nBytes)
 #endif
 
 	return pVB;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AllocUniformBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nBytes)
+{
+	int Size = nBytes + (ALIGNMENT-1);
+	int Offset = m_UBOffset;
+	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+
+	F_ASSERT2(Offset+Size < m_UB[m_iBuffer].GetSize() && m_nUB+1 < m_MaxBuffers, "Out of VBM memory");
+
+	m_UBOffset += Size;
+
+	CUniformBuffer *pUB = m_pUBPool + m_nUB++;
+
+#ifdef D_MEMORYDEBUG
+#undef new
+	new (pUB) CUniformBuffer(m_UB[m_iBuffer], OffsetAligned, nBytes);
+#define new new(__FILE__, __LINE__)
+#else
+	new (pUB) CUniformBuffer(m_UB[m_iBuffer], OffsetAligned, nBytes);
+#endif
+
+	return pUB;
 }

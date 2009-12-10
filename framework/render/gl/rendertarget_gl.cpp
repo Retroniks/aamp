@@ -41,13 +41,13 @@ bool CRenderTarget::CheckStatus()
 {
 	RD_CHECKERRORS();
 
-	int Status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+	int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 
-	F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE_EXT);
+	F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
 
-	if (Status == GL_FRAMEBUFFER_COMPLETE_EXT)
+	if (Status == GL_FRAMEBUFFER_COMPLETE)
 		return true;
-	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED_EXT)
+	else if (Status == GL_FRAMEBUFFER_UNSUPPORTED)
 		return false;
 
 	F_BREAKPOINT;
@@ -65,7 +65,7 @@ bool CRenderTarget::Create(int Width, int Height)
 	m_Width = Width;
 	m_Height = Height;
 
-	glGenFramebuffersEXT(1, &m_glRenderTarget);
+	glGenFramebuffers(1, &m_glRenderTarget);
 
 	m_bReady = true;
 
@@ -86,7 +86,7 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 
 	int i = m_nColorTextures++;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
 	glGenTextures(1, &m_glColorTextures[i]);
 	glBindTexture(GL_TEXTURE_2D, m_glColorTextures[i]);
@@ -113,15 +113,15 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 	}
 
 //	if (MinFilter == RD_FILTER_TRILINEAR || MaxFilter == RD_FILTER_TRILINEAR)
-//		glGenerateMipmapEXT(GL_TEXTURE_2D);
+//		glGenerateMipmap(GL_TEXTURE_2D);
 
 	glBindTexture(GL_TEXTURE_2D, 0);
-	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT+i, GL_TEXTURE_2D, m_glColorTextures[i], 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, m_glColorTextures[i], 0);
 
 	if (!CheckStatus())
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	m_MemoryUsage += m_Width * m_Height * GetBytesPerPixel(Fmt);
 	ms_TotalMemoryUsage += m_MemoryUsage;
@@ -141,13 +141,13 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
 	int glClamp = CRenderDevice::TranslateTexClamp(Clamp);
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
 	glGenTextures(1, &m_glDepthTexture);
 	glBindTexture(GL_TEXTURE_2D, m_glDepthTexture);
 
 	if (Fmt == RD_ZFMT_Z24_S8)
-		glTexImage2D(GL_TEXTURE_2D, 0, glFmt, m_Width, m_Height, 0, GL_DEPTH_STENCIL_EXT, GL_UNSIGNED_INT_24_8_EXT, 0x0);
+		glTexImage2D(GL_TEXTURE_2D, 0, glFmt, m_Width, m_Height, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, 0x0);
 	else
 		glTexImage2D(GL_TEXTURE_2D, 0, glFmt, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, 0x0);
 
@@ -181,9 +181,9 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 
-	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, m_glDepthTexture, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_glDepthTexture, 0);
 	if (Fmt == RD_ZFMT_Z24_S8)
-		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, m_glDepthTexture, 0);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, m_glDepthTexture, 0);
 
 	if (!HasColorTexture())
 	{
@@ -194,7 +194,7 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 	if (!CheckStatus())
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	if (!HasColorTexture())
 	{
@@ -220,20 +220,20 @@ bool CRenderTarget::AddDepthBuffer(EFmtDepth Fmt)
 
 	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
-	glGenRenderbuffersEXT(1, &m_glDepthBuffer);
-	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_glDepthBuffer);
-	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, glFmt, m_Width, m_Height);
+	glGenRenderbuffers(1, &m_glDepthBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, m_glDepthBuffer);
+	glRenderbufferStorage(GL_RENDERBUFFER, glFmt, m_Width, m_Height);
 
-	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_glDepthBuffer);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_glDepthBuffer);
 	if (Fmt == RD_ZFMT_Z24_S8)
-		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_glDepthBuffer);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_glDepthBuffer);
 
 	if (!CheckStatus())
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	m_DepthFmt = Fmt;
 	m_MemoryUsage += m_Width * m_Height * GetBytesPerPixel(Fmt);
@@ -251,31 +251,31 @@ bool NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
 	if (m_glRenderTarget == 0 || Rt.m_DepthFmt == -1)
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
 	if (Rt.HasDepthBuffer())
 	{
 		m_DepthFmt = Rt.m_DepthFmt;
 		m_glDepthBuffer = Rt.m_glDepthBuffer;
 
-		glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, Rt.m_glDepthBuffer);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, Rt.m_glDepthBuffer);
 		if (Rt.m_DepthFmt == RD_ZFMT_Z24_S8)
-			glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, Rt.m_glDepthBuffer);
+			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, Rt.m_glDepthBuffer);
 	}
 	else if (Rt.HasDepthTexture())
 	{
 		m_DepthFmt = Rt.m_DepthFmt;
 		m_glDepthTexture = Rt.m_glDepthTexture;
 
-		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D, Rt.m_glDepthTexture, 0);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, Rt.m_glDepthTexture, 0);
 		if (Rt.m_DepthFmt == RD_ZFMT_Z24_S8)
-			glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_TEXTURE_2D, Rt.m_glDepthTexture, 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, Rt.m_glDepthTexture, 0);
 	}
 
 	if (!CheckStatus())
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	return true;
 }
@@ -289,18 +289,18 @@ bool NFramework::CRenderTarget::AddStencilBuffer()
 	if (m_glRenderTarget == 0)
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
-	glGenRenderbuffersEXT(1, &m_glStencilBuffer);
-	glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, m_glStencilBuffer);
-	glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_STENCIL_INDEX, m_Width, m_Height);
+	glGenRenderbuffers(1, &m_glStencilBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, m_glStencilBuffer);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_STENCIL_INDEX, m_Width, m_Height);
 
-	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, m_glStencilBuffer);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_glStencilBuffer);
 
 	if (!CheckStatus())
 		return false;
 
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	m_MemoryUsage += m_Width * m_Height;
 	ms_TotalMemoryUsage += m_MemoryUsage;
@@ -317,7 +317,7 @@ void NFramework::CRenderTarget::GenerateMipmaps()
 	for (int i = 0; i < m_nColorTextures; i++)
 	{
 		glBindTexture(GL_TEXTURE_2D, m_glColorTextures[i]);
-		glGenerateMipmapEXT(GL_TEXTURE_2D);
+		glGenerateMipmap(GL_TEXTURE_2D);
 	}
 }
 
@@ -336,8 +336,8 @@ bool CRenderTarget::Destroy()
 
 		glDeleteTextures(1, &m_glDepthTexture);
 
-		glDeleteRenderbuffersEXT(1, &m_glDepthBuffer);
-		glDeleteFramebuffersEXT(1, &m_glRenderTarget);
+		glDeleteRenderbuffers(1, &m_glDepthBuffer);
+		glDeleteFramebuffers(1, &m_glRenderTarget);
 
 		ms_TotalMemoryUsage -= m_MemoryUsage;
 		m_MemoryUsage = 0;

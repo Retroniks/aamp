@@ -6,7 +6,6 @@
 
 #include <framework/base/libc.h>
 #include <framework/math/math.h>
-#include <framework/input/inputkit.h>
 #include "camera.h"
 
 using namespace NFramework;
@@ -18,7 +17,7 @@ using namespace NFramework;
 CCamera::CCamera()
 {
 	m_Up = vec3(0, 1, 0);
-	m_View = vec3(0, 0, -1);
+	m_Forward = vec3(0, 0, -1);
 
 	SetProjection(DegToRad(90.0f), 4.0f/3.0f, 1.0f, 1000.0f);
 	UpdateViewMatrix();
@@ -75,10 +74,10 @@ void NFramework::CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CCamera::LookAt(const vec3 &Point)
 {
-	m_View = Point - m_Position;
-	m_View.Normalize();
+	m_Forward = Point - m_Position;
+	m_Forward.Normalize();
 
-	vec3 Vector = vec3(m_View.x,0,m_View.z);
+	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
 	// Horizontal angle
 	if (Vector.z < 0)
@@ -87,10 +86,10 @@ void CCamera::LookAt(const vec3 &Point)
 		m_HAngle = GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
-	if (m_View.y < 0)
-		m_VAngle = -GetAngle(Vector, m_View);
+	if (m_Forward.y < 0)
+		m_VAngle = -GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = GetAngle(Vector, m_View);
+		m_VAngle = GetAngle(Vector, m_Forward);
 
 	UpdateViewMatrix();
 }
@@ -101,10 +100,10 @@ void CCamera::LookAt(const vec3 &Point)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CCamera::LookAlong(const vec3 &View)
 {
-	m_View = View;
-	m_View.Normalize();
+	m_Forward = View;
+	m_Forward.Normalize();
 
-	vec3 Vector = vec3(m_View.x,0,m_View.z);
+	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
 	// Horizontal angle
 	if (Vector.z < 0)
@@ -113,10 +112,10 @@ void CCamera::LookAlong(const vec3 &View)
 		m_HAngle = GetAngle(Vector, vec3(1,0,0));
 
 	// Vertical angle
-	if (m_View.y < 0)
-		m_VAngle = -GetAngle(Vector, m_View);
+	if (m_Forward.y < 0)
+		m_VAngle = -GetAngle(Vector, m_Forward);
 	else
-		m_VAngle = GetAngle(Vector, m_View);
+		m_VAngle = GetAngle(Vector, m_Forward);
 
 	UpdateViewMatrix();
 }
@@ -136,16 +135,13 @@ void CCamera::Displace(const vec3 &Velocity)
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::Update(const CMouseController &Mouse)
+void CCamera::Update(fp32 DeltaX, fp32 DeltaY)
 {
-	int DeltaX = Mouse.GetMovement().x;
-	int DeltaY = Mouse.GetMovement().y;
-
-	if (DeltaX == 0 && DeltaY == 0)
+	if (DeltaX == 0.0f && DeltaY == 0.0f)
 		return;
 
-	m_HAngle += 0.005f * DeltaX;
-	m_VAngle -= 0.005f * DeltaY;
+	m_HAngle += DeltaX;
+	m_VAngle -= DeltaY;
 	m_VAngle = Clamp(m_VAngle, -FP32_PIHALF + 0.01f, FP32_PIHALF - 0.01f);
 
 	if (m_HAngle > FP32_PI2)
@@ -158,9 +154,9 @@ void CCamera::Update(const CMouseController &Mouse)
 	fp32 SinPitch	= Sin(m_VAngle);
 	fp32 CosPitch	= Cos(m_VAngle);
 
-	m_View.x = CosYaw * CosPitch;
-	m_View.y = SinPitch;
-	m_View.z = SinYaw * CosPitch;
+	m_Forward.x = CosYaw * CosPitch;
+	m_Forward.y = SinPitch;
+	m_Forward.z = SinYaw * CosPitch;
 
 	UpdateViewMatrix();
 }
@@ -171,7 +167,7 @@ void CCamera::Update(const CMouseController &Mouse)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
 {
-	vec3 z = m_View;
+	vec3 z = m_Forward;
 	vec3 x = Cross(z, m_Up); x.Normalize();
 	vec3 y = Cross(x, z);
 
@@ -203,7 +199,7 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CCamera::UpdateViewMatrix()
 {
-	m_ViewMatrix.LoadLookAt(m_Position, m_View, m_Up);
+	m_ViewMatrix.LoadLookAt(m_Position, m_Forward, m_Up);
 	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
 	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 }

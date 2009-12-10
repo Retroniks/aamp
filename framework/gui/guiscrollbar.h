@@ -75,11 +75,11 @@ namespace NFramework
 			void			Draw();
 
 		private:			
-			bool			OnMouseClick(const CMouseController &, int);
-			bool			OnMouseRelease(const CMouseController &, int);
-			bool			OnMouseMove(const CMouseController &);
-			void			OnMouseEnter(const CMouseController &);
-			void			OnMouseLeave(const CMouseController &);
+			bool			OnMouseClick(const CMouse &, int);
+			bool			OnMouseRelease(const CMouse &, int);
+			bool			OnMouseMove(const CMouse &);
+			void			OnMouseEnter(const CMouse &);
+			void			OnMouseLeave(const CMouse &);
 
 			int				GetValueFromPoint(int p);
 
@@ -121,11 +121,11 @@ namespace NFramework
 			void			Draw();
 
 		private:			
-			bool			OnMouseClick(const CMouseController &, int);
-			bool			OnMouseRelease(const CMouseController &, int);
-			bool			OnMouseMove(const CMouseController &);
-			void			OnMouseEnter(const CMouseController &);
-			void			OnMouseLeave(const CMouseController &);
+			bool			OnMouseClick(const CMouse &, int);
+			bool			OnMouseRelease(const CMouse &, int);
+			bool			OnMouseMove(const CMouse &);
+			void			OnMouseEnter(const CMouse &);
+			void			OnMouseLeave(const CMouse &);
 
 			int				GetValueFromPoint(int p);
 

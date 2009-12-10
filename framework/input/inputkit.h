@@ -96,8 +96,8 @@ namespace NFramework
 	public:
 		CController();
 		virtual ~CController();
-		virtual void 	OnAdded()					{ }
-		virtual void 	OnRemoved()					{ }
+		virtual void 	OnAdd()						{ }
+		virtual void 	OnRemove()					{ }
 		virtual void 	Update(const CStepInfo &)	{ }
 
 		void			ClearEvents()				{ m_Events.Clear(); }
@@ -111,15 +111,52 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CMouseController
+	// Class:		CGamePad
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMouseController : public CController
+	class CGamePad : public CController
+	{
+		enum
+		{
+			MAX_AXES	= 16,
+			MAX_BUTTONS	= 32,
+		};
+	public:
+		CGamePad(int iGamePad);
+		~CGamePad();
+
+		void			OnAdd();
+		void			OnRemove();
+		void 			Update(const CStepInfo &);
+
+		fp32			GetAxis(int iAxis) const;
+		int				GetButton(int iButton) const;
+
+		bool			IsConnected()	const { return m_bConnected;}
+		int				GetNumAxes()	const { return m_nAxes; }
+		int				GetNumButtons() const { return m_nButtons; }
+
+	private:
+		bool			m_bConnected;
+
+		int 			m_nAxes;
+		int 			m_nButtons;
+		int 			m_iGamePad;
+
+		fp32			m_Axes[MAX_AXES];
+		uint8			m_Buttons[MAX_BUTTONS];
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CMouse
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CMouse : public CController
 	{
 	public:
-		CMouseController();
+		CMouse();
 
-		void			OnAdded();
+		void			OnAdd();
 		void			Update(const CStepInfo &);
 
 		bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
@@ -141,13 +178,13 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CKeyboardController
+	// Class:		CKeyboard
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CKeyboardController : public CController
+	class CKeyboard : public CController
 	{
 	public:
-		CKeyboardController();
+		CKeyboard();
 
 		void			Update(const CStepInfo &);
 

@@ -911,18 +911,18 @@ void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 
 	const uint DrawBuffersConstants[] =
 	{
-		GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT,
-		GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT,
-		GL_COLOR_ATTACHMENT4_EXT, GL_COLOR_ATTACHMENT5_EXT,
-		GL_COLOR_ATTACHMENT6_EXT, GL_COLOR_ATTACHMENT7_EXT
+		GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1,
+		GL_COLOR_ATTACHMENT2, GL_COLOR_ATTACHMENT3,
+		GL_COLOR_ATTACHMENT4, GL_COLOR_ATTACHMENT5,
+		GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
 	};
 
  	glViewport(0, 0, Rt.GetWidth(), Rt.GetHeight());
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, Rt.m_glRenderTarget);
+	glBindFramebuffer(GL_FRAMEBUFFER, Rt.m_glRenderTarget);
 	if (Rt.HasColorTexture())
 	{
 		glDrawBuffers(Rt.GetNumColorTextures(), DrawBuffersConstants);
-		glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
+		glReadBuffer(GL_COLOR_ATTACHMENT0);
 	}
 	else
 	{
@@ -945,7 +945,7 @@ void CRenderDevice::SetMainRenderTarget()
 	F_SCOPE(CRenderDevice::SetMainRenderTarget);
 
 	glViewport(0, 0, m_Width, m_Height);
-	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	glDrawBuffer(GL_BACK);
 	glReadBuffer(GL_BACK);
@@ -979,7 +979,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 			case GL_STACK_OVERFLOW:							F_TRACE("'GL_STACK_OVERFLOW'"); break;
 			case GL_STACK_UNDERFLOW:						F_TRACE("'GL_STACK_UNDERFLOW'"); break;
 			case GL_OUT_OF_MEMORY:							F_TRACE("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION_EXT:		F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION_EXT'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION:			F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
 			default:										F_TRACE("UNKNOWN ERROR (FIXME)"); break;
 		};
 

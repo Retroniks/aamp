@@ -216,7 +216,7 @@ void CButton::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseClick(const CMouseController &Mouse, int Button)
+bool CButton::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -243,7 +243,7 @@ bool CButton::OnMouseClick(const CMouseController &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseRelease(const CMouseController &, int Button)
+bool CButton::OnMouseRelease(const CMouse &, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT && m_bDown)
 	{
@@ -261,7 +261,7 @@ bool CButton::OnMouseRelease(const CMouseController &, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseEnter(const CMouseController &)
+void CButton::OnMouseEnter(const CMouse &)
 {
 }
 
@@ -269,7 +269,7 @@ void CButton::OnMouseEnter(const CMouseController &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseLeave(const CMouseController &)
+void CButton::OnMouseLeave(const CMouse &)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;

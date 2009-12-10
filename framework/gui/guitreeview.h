@@ -47,8 +47,8 @@ namespace NFramework
 
 			bool						TryDragAndDrop(CDragAndDropSP &);
 
-			bool						OnMouseClick(const CMouseController &, int Button);
-			bool						OnMouseDblClick(const CMouseController &, int Button);
+			bool						OnMouseClick(const CMouse &, int Button);
+			bool						OnMouseDblClick(const CMouse &, int Button);
 
 			void						SetText(const CString &Text)				{ m_Text = Text; }
 			void						SetOwner(const TWeakPtr<CTreeView> &Owner)	{ m_Owner = Owner; }
