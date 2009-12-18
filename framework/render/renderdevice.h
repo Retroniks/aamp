@@ -224,6 +224,7 @@ namespace NFramework
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
+		RD_MAX_UNIFORMBUFFERS						= 1,			// Maximum number of textures in a render attrib
 		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
 	};
 
@@ -304,6 +305,8 @@ namespace NFramework
 		void SetShaderUniform(int iUniform, const ivec4 &Value) 	{ m_ShaderUniforms[iUniform].SetValue(Value); }
 		// Set shader attribute
 		void SetShaderUniform(int iUniform, const mat4 &Value)		{ m_ShaderUniforms[iUniform].SetValue(Value); }
+		//
+		void SetUniformBuffer(int iIndex, CUniformBuffer *);
 
 		// Clear all texture slots
 		void ClearTextures();
@@ -313,26 +316,27 @@ namespace NFramework
 		void ClearShaderUniforms();
 
 	private:
-		CTexture*	m_Textures[RD_MAX_TEXTURES];
-		CVariant	m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
-		uint32		m_VertexAttribs[RD_MAX_VERTEXATTRIB];
-		int32		m_Shader				: 32;
-		int32		m_ShaderVariation		: 32;
-		uint16		m_VertexStride			: 12;
-		uint64		m_Scissor				: 48;
-		uint32 		m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-		uint32 		m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-		uint16 		m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-		uint16 		m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-		uint8		m_StencilMask			: 8;
-		uint8		m_DepthOffset			: 8;
-		uint8 		m_BlendMode				: 4;
-		uint8 		m_ZTest					: 3;
-		uint8 		m_CullMode				: 2;
-		uint8 		m_RasterMode			: 2;
-		uint8 		m_bWriteZ				: 1;
-		uint8 		m_bWriteColor			: 1;
-		uint8 		m_bStencil				: 1;
+		CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
+		CTexture*		m_Textures[RD_MAX_TEXTURES];
+		CVariant		m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
+		uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
+		int32			m_Shader				: 32;
+		int32			m_ShaderVariation		: 32;
+		uint16			m_VertexStride			: 12;
+		uint64			m_Scissor				: 48;
+		uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+		uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+		uint16 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+		uint16 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+		uint8			m_StencilMask			: 8;
+		uint8			m_DepthOffset			: 8;
+		uint8 			m_BlendMode				: 4;
+		uint8 			m_ZTest					: 3;
+		uint8 			m_CullMode				: 2;
+		uint8 			m_RasterMode			: 2;
+		uint8 			m_bWriteZ				: 1;
+		uint8 			m_bWriteColor			: 1;
+		uint8 			m_bStencil				: 1;
 
 #ifdef D_CONF_DEBUG
 		const char *m_pShaderName;

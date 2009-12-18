@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 #include <framework/base/set.h>
 #include <framework/base/libc.h>
@@ -107,6 +106,8 @@ NFramework::CGamePad::~CGamePad()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CGamePad::Update(const CStepInfo &)
 {
+	F_SCOPE(CGamePad::Update);
+
 	if (m_bConnected)
 	{
 		glfwGetJoystickPos(m_iGamePad, m_Axes, m_nAxes);
@@ -187,6 +188,8 @@ void NFramework::CMouse::OnAdd()
 
 void NFramework::CMouse::Update(const CStepInfo &)
 {
+	F_SCOPE(CMouse::Update);
+
 	ClearEvents();
 
 	int x, y;
@@ -297,6 +300,8 @@ NFramework::CKeyboard::CKeyboard()
 
 void NFramework::CKeyboard::Update(const CStepInfo &StepInfo)
 {
+	F_SCOPE(CKeyboard::Update);
+
 	ClearEvents();
 
 	// Handle events
@@ -509,6 +514,8 @@ bool NInputKit::Finalize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NInputKit::Update(const CStepInfo &StepInfo)
 {
+	F_SCOPE(NInputKit::Update);
+
 	for (int i = 0; i < GLFW_KEY_LAST; i++)
 	{
 		if (g_KeyFlags[i] & INPUTFLAG_PRESSED)

@@ -39,8 +39,8 @@ namespace NFramework
 	fp64 Sys_GetTime64();
 	// Sleep for the specified amount of seconds
 	void Sys_Sleep(fp32 Seconds);
-	// Print a message to standard output and trace loggers
-	void Sys_TraceMessage(const char *pFmt, ...);
+	// Trace a message (to stdout, loggers etc)
+	void Sys_Trace(const char *pFmt, ...);
 	// Copy a file
 	bool Sys_FileCopy(const CString &SourceFile, const CString &DestFile);
 	// Checks if a file exists

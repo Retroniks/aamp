@@ -9,7 +9,6 @@
 #include <framework/base/tracelog.h>
 #include "system.h"
 
-#include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
 NFramework::CSignal0 NFramework::CSignalContext::ms_AbortSignal;

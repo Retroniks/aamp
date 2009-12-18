@@ -264,12 +264,14 @@ namespace NFramework
 		CString VertexProgramSource;
 		CString FragmentProgramSource;
 
-		VertexProgramSource += "#version 140\n";
+		VertexProgramSource += "#version 150\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
+		VertexProgramSource += "#define uniformbuffer layout(std140) uniform\n";
 		VertexProgramSource += "precision highp float;\n";
 
-		FragmentProgramSource += "#version 140\n";
+		FragmentProgramSource += "#version 150\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
+		FragmentProgramSource += "#define uniformbuffer layout(std140) uniform\n";
 		FragmentProgramSource += "precision highp float;\n";
 
 		if (pFlagCombination)
@@ -351,12 +353,6 @@ namespace NFramework
 			glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD0,	"VTexCoord0");
 			glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD1,	"VTexCoord1");
 			glBindAttribLocation(hProgram, RD_VERTEXATTRIB_COLOR,		"VColor");
-
-			// Bind color outputs
-			//glBindFragDataLocation(hProgram, 0, "gl_FragColor");
-			//glBindFragDataLocation(hProgram, 1, "OutColor1");
-			//glBindFragDataLocation(hProgram, 2, "OutColor2");
-			//glBindFragDataLocation(hProgram, 3, "OutColor3");
 
 			// Link
 			glLinkProgram(hProgram);
@@ -528,7 +524,6 @@ namespace NFramework
 	void CShaderContext_GL::SetupShader(SShader &rShader, const SShaderContent &ShaderContent)
 	{
 		int hProgram = rShader.m_hShader;
-		int iSamplerUnit = 0;
 		char pName[256];
 
 		for (int i = 0; i < ShaderContent.m_Setup.GetSize(); i++)
@@ -539,6 +534,7 @@ namespace NFramework
 
 			if (Line.BeginsWith("bind_sampler"))
 			{
+				int iSamplerUnit = 0;
 				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
 
 				int hUniform = glGetUniformLocation(hProgram, pName);
@@ -557,17 +553,14 @@ namespace NFramework
 				int hUniform = glGetUniformLocation(hProgram, pName);
 				rShader.m_hUniforms[rShader.m_nUniforms++] = hUniform;
 			}
+			else if (Line.BeginsWith("bind_output"))
+			{
+				int iOutput = 0;
+				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
+
+				glBindFragDataLocation(hProgram, iOutput, pName);
+			}
 		}
-
-		//int iBlock = glGetUniformBlockIndex(hProgram, "TestUniformBuffer");
-		//if (iBlock != GL_INVALID_INDEX)
-		//{
-		//	int DataSize = 0;
-		//	glGetActiveUniformBlockiv(hProgram, iBlock, GL_UNIFORM_BLOCK_DATA_SIZE, &DataSize);
-
-
-		//	__asm nop;
-		//}		
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -576,6 +569,8 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	TArray< TPodArray<int> > CShaderContext_GL::GenCombination(int n)
 	{
+		// Horrible horrible code
+
 		if (n > 1)
 		{
 			TArray< TPodArray<int> > res;

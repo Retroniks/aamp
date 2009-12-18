@@ -460,6 +460,10 @@
 				Name="gl"
 				>
 				<File
+					RelativePath="..\render\gl\gl3.h"
+					>
+				</File>
+				<File
 					RelativePath="..\render\gl\renderdevice_gl.cpp"
 					>
 				</File>

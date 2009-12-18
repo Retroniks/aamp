@@ -115,6 +115,9 @@ namespace NFramework
 		// Returns the number of bytes allocated
 		int GetSize() const { return m_Size; }
 
+		template <typename T> int Update(int Offset, const T &Value) { Update(Offset, sizeof(T), &Value); return Offset+sizeof(T); }
+		template <> int Update(int Offset, const vec3 &Value) { Update(Offset, sizeof(vec3), &Value); return Offset+16; }
+
 	private:
 		uint m_glUB;
 		uint m_Size;
@@ -131,11 +134,6 @@ namespace NFramework
 	{
 		F_CLASS_COPYPROTECT(CRenderBufferHeap);
 
-		enum
-		{
-			ALIGNMENT	= 32,
-		};
-
 	public:
 		CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize);
 		~CRenderBufferHeap();
@@ -148,6 +146,8 @@ namespace NFramework
 		CVertexBuffer* AllocVertexBuffer(int nBytes);
 		// Allocate a dynamic uniform buffer
 		CUniformBuffer* AllocUniformBuffer(int nBytes);
+		// Allocate a dynamic uniform buffer
+		CUniformBuffer* AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat);
 
 		// Template version of AllocVertexBuffer
 		template <typename T> CVertexBuffer* AllocVertexBuffer(int nV) { return AllocVertexBuffer(nV*sizeof(T)); }
@@ -159,6 +159,7 @@ namespace NFramework
 		CIndexBuffer* m_pIBPool;
 		CVertexBuffer* m_pVBPool;
 		CUniformBuffer* m_pUBPool;
+
 		int32 m_nIB;
 		int32 m_nVB;
 		int32 m_nUB;
@@ -167,6 +168,7 @@ namespace NFramework
 		int32 m_UBOffset;
 		int32 m_iBuffer;
 		int32 m_MaxBuffers;
+		int32 m_Alignment;
 	};
 }
 

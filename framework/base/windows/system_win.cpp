@@ -126,10 +126,10 @@ void NFramework::Sys_SetCurrentDirectory(const CString &Path)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_TraceMessage
+// Function:	Sys_Trace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_TraceMessage(const char *pFmt, ...)
+void NFramework::Sys_Trace(const char *pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];

@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
+//#include "gl3.h"
 #include <sdk/glfw/include/GL/glfw.h>
 
 #include <framework/render/renderdevice.h>
@@ -15,6 +16,18 @@
 #include "shadercontext_gl.h"
 
 using namespace NFramework;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		COpenGLContext
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class COpenGLContext
+{
+public:
+	uint m_hShader;
+	uint m_hIndexBuffer;
+	uint m_hVertexBuffer;
+} g_OpenGLContext;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize
@@ -207,6 +220,7 @@ CRenderAttrib::CRenderAttrib()
 	m_bStencil = false;
 	m_VertexStride = 0;
 
+	MemZero(m_Uniforms, sizeof(m_Uniforms));
 	MemZero(m_Textures, sizeof(m_Textures));
 	MemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 
@@ -300,6 +314,16 @@ void NFramework::CRenderAttrib::SetShader(const char *pName, int32 Variation)
 #ifdef D_CONF_DEBUG
 	m_pShaderName = pName;
 #endif
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetUniformBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
+{
+	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_UNIFORMBUFFERS, "Index out of range");
+	m_Uniforms[iIndex] = pUB;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -441,9 +465,14 @@ CRenderDevice::~CRenderDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
-//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
-//	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
+	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
+	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
+	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
+	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
+#ifdef D_CONF_DEBUG
+	glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
+#endif
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
@@ -838,16 +867,26 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 			m_Attrib.m_Shader = Attrib.m_Shader;
 			m_Attrib.m_ShaderVariation = Attrib.m_ShaderVariation;
 
-			glUseProgramObjectARB(pShader->m_hShader);
+			glUseProgram(pShader->m_hShader);
 		}
 		// Shader attributes
 		for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
 		{
 			if (Attrib.m_ShaderUniforms[i].GetType() != CVariant::T_UNASSIGNED)
-	//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
+				//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
 			{
 				m_Attrib.m_ShaderUniforms[i] = Attrib.m_ShaderUniforms[i];
 				ReplicateShaderUniform(pShader, i, Attrib.m_ShaderUniforms[i]);
+			}
+		}
+		for (int i = 0; i < RD_MAX_UNIFORMBUFFERS; i++)
+		{
+			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
+			if (pUB)
+			{
+				RD_CHECKERRORS();
+				glBindBufferRange(GL_UNIFORM_BUFFER, i, pUB->m_glUB, pUB->m_BaseOffset, pUB->m_Size);
+				RD_CHECKERRORS();
 			}
 		}
 	}
@@ -976,8 +1015,6 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 			case GL_INVALID_ENUM:							F_TRACE("'GL_INVALID_ENUM'"); break;
 			case GL_INVALID_VALUE:							F_TRACE("'GL_INVALID_VALUE'"); break;
 			case GL_INVALID_OPERATION:						F_TRACE("'GL_INVALID_OPERATION'"); break;
-			case GL_STACK_OVERFLOW:							F_TRACE("'GL_STACK_OVERFLOW'"); break;
-			case GL_STACK_UNDERFLOW:						F_TRACE("'GL_STACK_UNDERFLOW'"); break;
 			case GL_OUT_OF_MEMORY:							F_TRACE("'GL_OUT_OF_MEMORY'"); break;
 			case GL_INVALID_FRAMEBUFFER_OPERATION:			F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
 			default:										F_TRACE("UNKNOWN ERROR (FIXME)"); break;

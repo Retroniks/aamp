@@ -15,6 +15,10 @@ namespace NFramework
 	int32 Hash32(const char *pString);
 	int32 Hash32(const class CString &String);
 	int32 Hash32(const class CStaticString &String);
+
+	int64 Hash64(const char *pString);
+	int64 Hash64(const class CString &String);
+	int64 Hash64(const class CStaticString &String);
 }
 
 #endif

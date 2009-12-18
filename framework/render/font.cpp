@@ -4,7 +4,6 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <sdk/glew/glew.h>
 #include <framework/base/file.h>
 #include <framework/base/registryutil.h>
 #include <framework/base/registry.h>

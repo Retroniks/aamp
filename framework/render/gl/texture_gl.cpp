@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
+//#include "gl3.h"
 
 #include <framework/base/file.h>
 #include <framework/base/system.h>
@@ -211,7 +212,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 		case RD_FMT_R8:
 		case RD_FMT_R16F:
 		case RD_FMT_R32F:
-			return GL_LUMINANCE;
+			return GL_RED;
 
 		case RD_FMT_RGB8:
 			return GL_RGB;

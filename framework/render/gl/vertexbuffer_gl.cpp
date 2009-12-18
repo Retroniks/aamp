@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
+//#include "gl3.h"
 #include <framework/render/vertexbuffer.h>
 
 using namespace NFramework;
@@ -396,8 +397,11 @@ void NFramework::CUniformBuffer::Update(int Offset, int nBytes, const void *pDat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderBufferHeap::CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize) : 
-	m_nIB(0), m_nVB(0), m_nUB(0), m_IBOffset(0), m_VBOffset(0), m_UBOffset(0), m_iBuffer(0), m_MaxBuffers(MaxBuffers)
+	m_nIB(0), m_nVB(0), m_nUB(0), m_IBOffset(0), m_VBOffset(0), m_UBOffset(0), m_iBuffer(0), m_MaxBuffers(MaxBuffers), m_Alignment(32)
 {
+	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Alignment);
+	m_Alignment = Max(m_Alignment-1, 32-1);
+
 	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
 	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
 
@@ -452,9 +456,9 @@ void CRenderBufferHeap::Clear()
 CIndexBuffer* NFramework::CRenderBufferHeap::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
 {
 	int nBytes = nIndices*2;
-	int Size = nBytes + (ALIGNMENT-1);
+	int Size = nBytes + m_Alignment;
 	int Offset = m_IBOffset;
-	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+	int OffsetAligned = (Offset + m_Alignment) & ~m_Alignment;
 
 	F_ASSERT2(Offset+Size < m_IB[m_iBuffer].GetSize()*2 && m_nIB+1 < m_MaxBuffers, "Out of VBM memory");
 
@@ -479,9 +483,9 @@ CIndexBuffer* NFramework::CRenderBufferHeap::AllocIndexBuffer(ERenderDevicePrim 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CVertexBuffer* NFramework::CRenderBufferHeap::AllocVertexBuffer(int nBytes)
 {
-	int Size = nBytes + (ALIGNMENT-1);
+	int Size = nBytes + m_Alignment;
 	int Offset = m_VBOffset;
-	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+	int OffsetAligned = (Offset + m_Alignment) & ~m_Alignment;
 
 	F_ASSERT2(Offset+Size < m_VB[m_iBuffer].GetSize() && m_nVB+1 < m_MaxBuffers, "Out of VBM memory");
 
@@ -506,9 +510,9 @@ CVertexBuffer* NFramework::CRenderBufferHeap::AllocVertexBuffer(int nBytes)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nBytes)
 {
-	int Size = nBytes + (ALIGNMENT-1);
+	int Size = nBytes + m_Alignment;
 	int Offset = m_UBOffset;
-	int OffsetAligned = (Offset + (ALIGNMENT-1)) & ~(ALIGNMENT-1);
+	int OffsetAligned = (Offset + m_Alignment) & ~m_Alignment;
 
 	F_ASSERT2(Offset+Size < m_UB[m_iBuffer].GetSize() && m_nUB+1 < m_MaxBuffers, "Out of VBM memory");
 
@@ -525,4 +529,13 @@ CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nBytes)
 #endif
 
 	return pUB;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	AllocUniformBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat)
+{
+	return AllocUniformBuffer(64*nMat4 + 16*nVec4 + 16*nVec3 + 16*nVec2 + 4*nFloat);
 }
