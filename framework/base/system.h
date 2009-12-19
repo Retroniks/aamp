@@ -33,6 +33,10 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	// Operating System
 
+	// Returns the local time
+	void Sys_LocalTime(int &rHour, int &rMin, int &rSec);
+	// Returns the local date
+	void Sys_LocalDate(int &rYear, int &rMonth, int &rDay);
 	// Returns the elapsed time since program start in 32-bit precision
 	fp32 Sys_GetTime32();
 	// Returns the elapsed time since program start in 64-bit precision

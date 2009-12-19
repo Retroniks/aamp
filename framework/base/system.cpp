@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <ctime>
 #include <framework/base/base.h>
 #include <framework/base/file.h>
 #include <framework/base/tracelog.h>
@@ -80,6 +81,40 @@ int NFramework::Sys_GetNumProcessors()
 	// #else
 	return glfwGetNumberOfProcessors();
 	//#endif
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Sys_LocalTime
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::Sys_LocalTime(int &rHour, int &rMin, int &rSec)
+{
+	time_t t;
+	tm* tinfo;
+
+	time(&t);
+	tinfo = localtime(&t);
+
+	rHour = tinfo->tm_hour;
+	rMin = tinfo->tm_min;
+	rSec = tinfo->tm_sec;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Sys_LocalDate
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::Sys_LocalDate(int &rYear, int &rMonth, int &rDay)
+{
+	time_t t;
+	tm* tinfo;
+
+	time(&t);
+	tinfo = localtime(&t);
+
+	rYear = tinfo->tm_year;
+	rMonth = tinfo->tm_mon;
+	rDay = tinfo->tm_mday;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

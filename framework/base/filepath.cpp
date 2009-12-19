@@ -154,13 +154,14 @@ void NFramework::CFilePath::SetFilename(const CString &Filename)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CFilePath::SetExtension(const CString &Ext)
 {
-	F_ASSERT(Ext.GetLength() > 0 && Ext[0] == '.');
+	F_ASSERT(Ext.GetLength() > 0);
 
 	if (IsDirectory())
 		return;
 
 	StripExtension();
 
+	m_Path += ".";
 	m_Path += Ext;
 }
 
