@@ -19,9 +19,16 @@
 #ifdef D_ASSERT
 	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line);
 
-	#define F_ASSERT(s)			if(s) {} else { AssertMessage(#s, "No message", __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
-	#define F_ASSERT2(s, m)		if(s) {} else { AssertMessage(#s, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+	#define F_ASSERT(p)			if(p) {} else { AssertMessage(#p, "No message", __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+	#define F_ASSERT2(p, m)		if(p) {} else { AssertMessage(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #else
-	#define F_ASSERT(s)			;
-	#define F_ASSERT2(s, m)		;
+	#define F_ASSERT(p)			;
+	#define F_ASSERT2(p, m)		;
+#endif
+
+// Static Assert
+#ifdef D_ASSERT
+	#define F_STATICASSERT(p)	typedef int _staticassert_test[p?1:-1] 
+#else
+	#define F_STATICASSERT(p)	;
 #endif

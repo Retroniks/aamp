@@ -70,7 +70,7 @@ namespace NFramework
 		EAudioDeviceFormat		m_Format;
 
 		CMusicCallback*			m_pMusicCallback;
-		TPodArray<CMixerBoard*>	m_Mixers;
+		TArrayPOD<CMixerBoard*>	m_Mixers;
 
 		struct SAD_ImplData*	m_pImplData;
 	};

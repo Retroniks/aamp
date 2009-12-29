@@ -54,15 +54,15 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CBufferedFileReader
+	// Class:		CBlockFileReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBufferedFileReader : public CBufferedInputStream
+	class CBlockFileReader : public CBlockReader
 	{
 	public:
-		CBufferedFileReader();
-		CBufferedFileReader(const char *pFilename);
-		CBufferedFileReader(const CString &Filename);
+		CBlockFileReader();
+		CBlockFileReader(const char *pFilename);
+		CBlockFileReader(const CString &Filename);
 
 		bool			Open(const char *pFilename);
 		bool			Open(const CString &Filename);

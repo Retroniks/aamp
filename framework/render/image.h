@@ -53,7 +53,7 @@ namespace NFramework
 		enum EFormat
 		{
 			FMT_UNASSIGNED,
-			FMT_R8,				// 8-bit
+			FMT_GREY8,				// 8-bit
 			FMT_RGB8,			// 24-bit
 			FMT_RGBA8,			// 32-bit
 			MAX_FORMATS
@@ -68,7 +68,7 @@ namespace NFramework
 		void			Destroy();
 
 		bool			Load(CInputStream &);
-		bool			Save(const char *pFilename);
+		bool			Save(const char *pFilename) const;
 
 		void			ClearToBlack();
 		void			ClearToColor(const CColor &Color);

@@ -773,18 +773,18 @@ namespace NFramework
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TPodArray
+	// Class:		TArrayPOD
 	// Description: Only for POD types
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	class TPodArray : public TArray<T, true>
+	class TArrayPOD : public TArray<T, true>
 	{
 	public:
-		TPodArray() { }
-		TPodArray(const TPodArray<T> &v) : TArray<T, true>(v) { }
-		~TPodArray() { TArray<T, true>::ClearAndDeallocate(); }
+		TArrayPOD() { }
+		TArrayPOD(const TArrayPOD<T> &v) : TArray<T, true>(v) { }
+		~TArrayPOD() { TArray<T, true>::ClearAndDeallocate(); }
 
-		void operator = (const TPodArray<T> &v) { TArray<T, true>::operator = (v); }
+		void operator = (const TArrayPOD<T> &v) { TArray<T, true>::operator = (v); }
 	};
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -79,11 +79,11 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 		rStream.ReadLE(Sample.m_LoopStart);
 		rStream.ReadLE(Sample.m_LoopEnd);
 		rStream.ReadLE(Sample.m_Volume);
-		rStream.Seek(CInputStream::S_CURRENT, 1);
+		rStream.Seek(CInputStream::S_OFFSET, 1);
 		rStream.ReadLE(Sample.m_Pack);
 		rStream.ReadLE(Sample.m_Flags);
 		rStream.ReadLE(Sample.m_C4Freq);
-		rStream.Seek(CInputStream::S_CURRENT, 12);
+		rStream.Seek(CInputStream::S_OFFSET, 12);
 		rStream.Read(Sample.m_SampleName, 28);
 		rStream.ReadLE(Sample.m_ID);
 

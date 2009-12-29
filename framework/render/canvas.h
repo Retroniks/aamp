@@ -14,7 +14,7 @@
 
 namespace NFramework
 { 
-	class CFont;
+	class CBitmapFont;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CCanvasAttrib
@@ -57,16 +57,16 @@ namespace NFramework
 		virtual void PushScissor(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 		virtual void PopScissor() pure;
 
-		virtual void DrawText(const CFont &, const ivec2 &Position, const CColor &Color, const char *pText) pure;
+		virtual void DrawText(const CBitmapFont &, const ivec2 &Position, const CColor &Color, const char *pText) pure;
 		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color) pure;
 
 		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max) pure;
 		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max, const ivec2 &UVMin, const ivec2 &UVMax) pure;
 
 		// Helper functions
-		void DrawText(const CFont &Font, const ivec2 &Position, const char *pText) { DrawText(Font, Position, CColor(0, 0, 0, 255), pText); }
-		void DrawText(const CFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, CColor(0, 0, 0, 255), Text.GetPtr()); }
-		void DrawText(const CFont &Font, const ivec2 &Position, const CColor &Color, const CString &Text) { DrawText(Font, Position, Color, Text.GetPtr()); }
+		void DrawText(const CBitmapFont &Font, const ivec2 &Position, const char *pText) { DrawText(Font, Position, CColor(0, 0, 0, 255), pText); }
+		void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CString &Text) { DrawText(Font, Position, CColor(0, 0, 0, 255), Text.GetPtr()); }
+		void DrawText(const CBitmapFont &Font, const ivec2 &Position, const CColor &Color, const CString &Text) { DrawText(Font, Position, Color, Text.GetPtr()); }
 	};
 }
 

@@ -14,7 +14,7 @@ using namespace NFramework;
 bool					CProfiler::ms_bDumpToLog = false;
 SScope					CProfiler::ms_RootScope("Root", 0);
 SScope*					CProfiler::ms_pScope = &CProfiler::ms_RootScope;
-TPodArray<SScopeInfo>	CProfiler::ms_TopList;
+TArrayPOD<SScopeInfo>	CProfiler::ms_TopList;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
@@ -182,7 +182,7 @@ void NFramework::CProfiler::UpdateTopList(int MaxSize)
 	CollectScopeInfo(ScopeInfos, &ms_RootScope);
 
 	// Sort
-	static TPodArray<SScopeInfo*> SortedArray;
+	static TArrayPOD<SScopeInfo*> SortedArray;
 	TMap<int32, SScopeInfo>::CIterator It = ScopeInfos.GetIterator();
 
 	SortedArray.Clear();

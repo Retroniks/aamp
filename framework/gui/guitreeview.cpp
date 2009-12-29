@@ -73,7 +73,7 @@ void CTreeViewItem::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::Draw()
 {
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	ivec2 Position = ivec2(m_Indentation, 4);
 

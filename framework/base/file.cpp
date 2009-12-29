@@ -4,9 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#include <cctype>
 #include <cstdio>
-#include <cstring>
 #include <framework/base/hash.h>
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
@@ -189,27 +187,27 @@ NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBufferedFileReader
+// Function:	CBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBufferedFileReader::CBufferedFileReader() : CBufferedInputStream(m_File)
+NFramework::CBlockFileReader::CBlockFileReader() : CBlockReader(m_File)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBufferedFileReader
+// Function:	CBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBufferedFileReader::CBufferedFileReader(const char *pFilename) : CBufferedInputStream(m_File)
+NFramework::CBlockFileReader::CBlockFileReader(const char *pFilename) : CBlockReader(m_File)
 {
 	Open(pFilename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBufferedFileReader
+// Function:	CBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBufferedFileReader::CBufferedFileReader(const CString &Filename) : CBufferedInputStream(m_File)
+NFramework::CBlockFileReader::CBlockFileReader(const CString &Filename) : CBlockReader(m_File)
 {
 	Open(Filename);
 }
@@ -218,7 +216,7 @@ NFramework::CBufferedFileReader::CBufferedFileReader(const CString &Filename) : 
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBufferedFileReader::Open(const char *pFilename)
+bool NFramework::CBlockFileReader::Open(const char *pFilename)
 {
 	return m_File.Open(pFilename);
 }
@@ -227,7 +225,7 @@ bool NFramework::CBufferedFileReader::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBufferedFileReader::Open(const CString &Filename)
+bool NFramework::CBlockFileReader::Open(const CString &Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -236,7 +234,7 @@ bool NFramework::CBufferedFileReader::Open(const CString &Filename)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBufferedFileReader::Close()
+void NFramework::CBlockFileReader::Close()
 {
 	m_File.Close();
 }

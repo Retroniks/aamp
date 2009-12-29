@@ -320,7 +320,7 @@ void CFrame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CFrame::Draw()
 {
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{

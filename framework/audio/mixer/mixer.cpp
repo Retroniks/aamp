@@ -34,7 +34,7 @@ const int32		RampVolumeThreshold	= 20;
 // Statics
 uint64						CSoftwareMixer::ms_SampleRateFactor = 0;
 CSoftwareMixer::MixFunction CSoftwareMixer::ms_pfnMixFunction = 0x0;
-TPodArray<int32>			CSoftwareMixer::ms_MixBuffer;
+TArrayPOD<int32>			CSoftwareMixer::ms_MixBuffer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SampleMonoData

@@ -182,7 +182,7 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	// Type definitions
 	typedef TRegistry<CHashKey>	CRegistry;
-	typedef TRegistry<CString>	CRegistry_StrKey;
+	typedef TRegistry<CString>	CRegistryStrKey;
 
 	// ----------------------------------------------------------------
 	// Function definitions

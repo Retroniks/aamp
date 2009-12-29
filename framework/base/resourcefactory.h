@@ -108,7 +108,7 @@ namespace NFramework
 	template <typename TRESOURCE>
 	TSharedPtr<TRESOURCE> CResourceFactory::Load(const CString &Filename)
 	{
-		CBufferedFileReader FileStream(Filename);
+		CBlockFileReader FileStream(Filename);
 		return Load(FileStream);
 	}
 

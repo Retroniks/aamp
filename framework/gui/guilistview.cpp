@@ -161,7 +161,7 @@ const CColor& CListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem_String::Draw()
 {
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (IsSelected())
 	{

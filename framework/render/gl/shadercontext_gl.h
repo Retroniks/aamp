@@ -65,7 +65,7 @@ namespace NFramework
 		void SetupShader(SShader &, const SShaderContent &);
 		void DeleteShaders();
 
-		TArray< TPodArray<int> > GenCombination(int n);
+		TArray< TArrayPOD<int> > GenCombination(int n);
 
 		uint64 GetKey(uint32 Shader, uint32 Variation) { return uint64(Shader) | (uint64(Variation)<<32); }
 
@@ -180,7 +180,7 @@ namespace NFramework
 	bool CShaderContext_GL::LoadShader(const CFilePath &Filename)
 	{
 		// Read shader
-		CBufferedFileReader File;
+		CBlockFileReader File;
 
 		if (!File.Open(Filename))
 		{
@@ -226,11 +226,11 @@ namespace NFramework
 		}
 
 		// Compile combinations
-		TArray< TPodArray<int> > Combination = GenCombination(VariationFlags.GetSize());
+		TArray< TArrayPOD<int> > Combination = GenCombination(VariationFlags.GetSize());
 
 		for (int i = Combination.GetSize(); i--;)
 		{
-			const TPodArray<int> &iFlags = Combination[i];
+			const TArrayPOD<int> &iFlags = Combination[i];
 
 			SShader Shader;
 			int32 CombinationKey = 0;
@@ -409,7 +409,7 @@ namespace NFramework
 				NewPath.Concat(Filename);
 
 				// Read file
-				CBufferedFileReader FileStream;
+				CBlockFileReader FileStream;
 
 				if (!FileStream.Open(NewPath))
 				{
@@ -567,18 +567,18 @@ namespace NFramework
 	// Function:	GenCombination
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TArray< TPodArray<int> > CShaderContext_GL::GenCombination(int n)
+	TArray< TArrayPOD<int> > CShaderContext_GL::GenCombination(int n)
 	{
 		// Horrible horrible code
 
 		if (n > 1)
 		{
-			TArray< TPodArray<int> > res;
-			TArray< TPodArray<int> > c = GenCombination(n-1);
+			TArray< TArrayPOD<int> > res;
+			TArray< TArrayPOD<int> > c = GenCombination(n-1);
 
 			res.Append(c);
 
-			TInplaceArray<TPodArray<int>, 1> a;
+			TInplaceArray<TArrayPOD<int>, 1> a;
 			a.Expand(1);
 			a[0].PushBack(n-1);
 
@@ -586,14 +586,14 @@ namespace NFramework
 
 			for (int i = 0; i < c.GetSize(); i++)
 			{
-				TPodArray<int> t;
-				TPodArray<int> b;
+				TArrayPOD<int> t;
+				TArrayPOD<int> b;
 				b.PushBack(n-1);
 
 				t.Append(c[i]);
 				t.Append(b);
 
-				TInplaceArray< TPodArray<int>, 1 > k;
+				TInplaceArray< TArrayPOD<int>, 1 > k;
 				k.PushBack(t);
 
 				res.Append(k);
@@ -603,12 +603,12 @@ namespace NFramework
 		}
 		else if (n == 1)
 		{
-			TArray< TPodArray<int> > a;
+			TArray< TArrayPOD<int> > a;
 			a.Expand(1);
 			a[0].PushBack(0);
 			return a;
 		}
 
-		return TArray< TPodArray<int> >();
+		return TArray< TArrayPOD<int> >();
 	}
 }

@@ -6,6 +6,8 @@
 
 #include <framework/base/base.h>
 
+using namespace NFramework;
+
 #ifdef D_ASSERT
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -14,7 +16,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line)
 {
-	F_TRACE("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	Sys_Trace("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
 
 #endif

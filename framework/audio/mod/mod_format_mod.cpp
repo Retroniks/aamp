@@ -132,7 +132,7 @@ static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
 	CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read
-	rStream.Seek(CInputStream::S_CURRENT, 22); // Name
+	rStream.Seek(CInputStream::S_OFFSET, 22); // Name
 	rStream.ReadBE(Length);
 	rStream.ReadBE(FineTune);
 	rStream.ReadBE(Volume);

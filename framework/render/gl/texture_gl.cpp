@@ -45,7 +45,7 @@ CTexture::~CTexture()
 bool NFramework::CTexture::Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp)
 {
 	CImage Image;
-	CBufferedFileReader FileStream(Filename);
+	CBlockFileReader FileStream(Filename);
 
 	if (Image.Load(FileStream))
 		return Create(Image, Filter, Clamp);

@@ -18,7 +18,7 @@ namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CRegistryUtil
-	// Description:	A property file is a property container in a file format
+	// Description:	Registry I/O, utility functions
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRegistryUtil
 	{
@@ -41,28 +41,22 @@ namespace NFramework
 		CRegistryUtil();
 		~CRegistryUtil();
 
-		// Reads a text property file
-		template <typename T> bool LoadText(CInputStream &, TRegistry<T> &);
-		// Writes a text property file
-		template <typename T> bool SaveText(COutputStream &, const TRegistry<T> &, int Indentation = 0);
+		template <typename T> static bool LoadText(CInputStream &, TRegistry<T> &);
+		template <typename T> static bool SaveText(COutputStream &, const TRegistry<T> &, int Indentation = 0);
 
-		static void LoadBinary(CInputStream &, CRegistry &);
-		static void SaveBinary(COutputStream &, const CRegistry &);
+		static void		LoadBinary(CInputStream &, CRegistry &);
+		static void		SaveBinary(COutputStream &, const CRegistry &);
 
-		static void ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry &rOut);
-		static void ConvertHashToStringKey(const CRegistry &In, CRegistry_StrKey &rOut);
+		static void		ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry &rOut);
+		static void		ConvertHashToStringKey(const CRegistry &In, CRegistryStrKey &rOut);
 
 	private:
-		void ReportError(const CString &, int LineNumber);
-		void WriteNewLine(COutputStream &, int Indentation = 0);
+		static EToken	LoadText_ParseNext(CInputStream &, CString &rString, int &rLineNumber);
+		static void		LoadText_ReportError(CInputStream &, const CString &, int LineNumber);
+		static void		SaveText_NewLine(COutputStream &, int Indentation = 0);
 
-		EToken Text_ParseNext(CInputStream &, CString &rString, int &rLineNumber);
-
-		static void Binary_ReadVariant(CInputStream &, CVariant *);
-		static void Binary_WriteVariant(COutputStream &, const CVariant *);
-
-	private:
-		CInputStream* m_pStream;
+		static void		LoadBinaryVariant(CInputStream &, CVariant *);
+		static void		SaveBinaryVariant(COutputStream &, const CVariant *);
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -72,12 +66,8 @@ namespace NFramework
 	template <typename T>
 	bool CRegistryUtil::LoadText(CInputStream &rStream, TRegistry<T> &rContainer)
 	{
-		m_pStream = 0x0;
-
 		if (!rStream.IsReady())
 			return false;
-
-		m_pStream = &rStream;
 
 		CString TokenString;
 		CString LastIdentifier;
@@ -95,13 +85,13 @@ namespace NFramework
 		rContainer.Clear();
 		ContainerStack.PushBack(&rContainer);
 
-		while ((Token = Text_ParseNext(rStream, TokenString, LineNumber)) != T_EOF)
+		while ((Token = LoadText_ParseNext(rStream, TokenString, LineNumber)) != T_EOF)
 		{
 			if (!(ExpectedTokens & Token))
 			{
 				CString Error;
 				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPtr(), ExpectedTokens, Token);
-				ReportError(Error, LineNumber);
+				LoadText_ReportError(rStream, Error, LineNumber);
 				return false;
 			}
 
@@ -129,7 +119,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("unknown type '%s' used", TokenString.GetPtr());
-						ReportError(Error, LineNumber);
+						LoadText_ReportError(rStream, Error, LineNumber);
 						return false;
 					}
 					break;
@@ -148,7 +138,7 @@ namespace NFramework
 						{
 							CString Error;
 							Error.Format("property value '%s' is not nice", TokenString.GetPtr());
-							ReportError(Error, LineNumber);
+							LoadText_ReportError(rStream, Error, LineNumber);
 						}
 					}
 					else if (LastToken == T_JOIN_FILE)
@@ -187,7 +177,7 @@ namespace NFramework
 					{
 						CString Error;
 						Error.Format("too many '}'?", TokenString.GetPtr());
-						ReportError(Error, LineNumber);
+						LoadText_ReportError(rStream, Error, LineNumber);
 						return false;
 					}
 
@@ -199,7 +189,7 @@ namespace NFramework
 							rContainer.Join(BaseContainer);
 						}
 						else
-							ReportError("join: Container not found", LineNumber);
+							LoadText_ReportError(rStream, "join: Container not found", LineNumber);
 					}
 
 					JoinList.Clear();
@@ -234,7 +224,7 @@ namespace NFramework
 
 		if (ContainerStack.GetSize() > 1)
 		{
-			ReportError("unexpected end of file. missing '}'?", LineNumber);
+			LoadText_ReportError(rStream, "unexpected end of file. missing '}'?", LineNumber);
 			return false;
 		}
 
@@ -248,8 +238,6 @@ namespace NFramework
 	template <typename T>
 	bool NFramework::CRegistryUtil::SaveText(COutputStream &rStream, const TRegistry<T> &Container, int Indentation)
 	{
-		m_pStream = 0x0;
-
 		if (!rStream.IsReady())
 			return false;
 
@@ -267,7 +255,7 @@ namespace NFramework
 
 			F_ASSERT(bValueOk);
 
-			WriteNewLine(rStream, Indentation);
+			SaveText_NewLine(rStream, Indentation);
 			CStreamUtil::WriteString(rStream, pTypeStr);
 			CStreamUtil::WriteString(rStream, " ");
 			CStreamUtil::WriteString(rStream, VariantIt.GetKey());
@@ -288,14 +276,14 @@ namespace NFramework
 
 		while (ContainerIt)
 		{
-			WriteNewLine(rStream, Indentation);
+			SaveText_NewLine(rStream, Indentation);
 			CStreamUtil::WriteString(rStream, "container " + ContainerIt.GetKey());
-			WriteNewLine(rStream, Indentation);
+			SaveText_NewLine(rStream, Indentation);
 			CStreamUtil::WriteString(rStream, "{");
 
 			SaveText(rStream, **ContainerIt, Indentation + 1);
 
-			WriteNewLine(rStream, Indentation);
+			SaveText_NewLine(rStream, Indentation);
 			CStreamUtil::WriteString(rStream, "}");
 
 			++ContainerIt;

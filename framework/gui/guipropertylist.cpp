@@ -38,7 +38,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
@@ -90,7 +90,7 @@ namespace NFramework { namespace NPropertyList
 		virtual void OnVariantChanged()
 		{
 			CElementSP Owner = m_pOwner->m_This.Lock();
-			const CRegistry_StrKey &Container = m_pOwner->GetContainer();
+			const CRegistryStrKey &Container = m_pOwner->GetContainer();
 
 			CPropertyListChangeEvent Event(Owner, &Container, "");
 			m_pOwner->Signal_OnChange(Event);
@@ -150,7 +150,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
+			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
 
 			int TextWidth = Font.GetTextWidth(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
@@ -206,7 +206,7 @@ namespace NFramework { namespace NPropertyList
 		{
 			CVariantItem::Draw();
 
-			const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 
 			m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));

@@ -21,6 +21,7 @@ namespace NFramework
 	typedef pint			MutexT;
 	typedef pint			ThreadT;
 	typedef int				AtomicT;
+	typedef void (*ThreadFunc)(void *);
 
 	// ----------------------------------------------------------------
 	// System initialization
@@ -58,7 +59,6 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Threads
-	typedef void (*ThreadFunc)(void *);
 
 	// Create a new thread
 	ThreadT	Sys_ThreadCreate(ThreadFunc pfnFunc, void *pData = 0x0);
@@ -86,10 +86,10 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	// CPU
 	int						Sys_GetNumProcessors();
-	template<class T> void	Sys_ByteSwapLEtoCPU(T &v);
-	template<class T> void	Sys_ByteSwapBEtoCPU(T &v);
-	template<class T> void	Sys_ByteSwapCPUtoLE(T &v);
-	template<class T> void	Sys_ByteSwapCPUtoBE(T &v);
+	template <class T> void	Sys_ByteSwapLEtoCPU(T &v);
+	template <class T> void	Sys_ByteSwapBEtoCPU(T &v);
+	template <class T> void	Sys_ByteSwapCPUtoLE(T &v);
+	template <class T> void	Sys_ByteSwapCPUtoBE(T &v);
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

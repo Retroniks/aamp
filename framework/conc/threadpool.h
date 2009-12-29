@@ -51,7 +51,7 @@ namespace NFramework
 
 	private:
 		bool m_bSingleThread;
-		TPodArray<SJob> m_Jobs;
+		TArrayPOD<SJob> m_Jobs;
 		TFixedArray<int> m_hThreads;
 	};
 }

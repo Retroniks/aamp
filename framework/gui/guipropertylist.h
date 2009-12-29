@@ -28,15 +28,15 @@ namespace NFramework
 		class CPropertyListChangeEvent : public CGuiEvent
 		{
 		public:
-			CPropertyListChangeEvent(CElementSP Source, const CRegistry_StrKey *pContainer, const CString &Key)
+			CPropertyListChangeEvent(CElementSP Source, const CRegistryStrKey *pContainer, const CString &Key)
 				: CGuiEvent(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 			const CString& GetKey() const { return m_Key; }
-			const CRegistry_StrKey& GetContainer() const { return *m_pContainer; }
+			const CRegistryStrKey& GetContainer() const { return *m_pContainer; }
 
 		private:
 			CString m_Key;
-			const CRegistry_StrKey* m_pContainer;
+			const CRegistryStrKey* m_pContainer;
 		};
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,7 +48,7 @@ namespace NFramework
 			F_CLASS_DECLARE(CPropertyList, CElement);
 
 			typedef TSharedPtr<CListView> CListViewSP;
-			typedef CRegistry_StrKey CContainer;
+			typedef CRegistryStrKey CContainer;
 			typedef TSignal1<CPropertyListChangeEvent> CSignalChange;
 
 		public:

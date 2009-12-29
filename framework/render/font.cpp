@@ -11,23 +11,33 @@
 #include <framework/render/texture.h>
 #include "font.h"
 
+// Include stb_truetype API
+#define STB_TRUETYPE_IMPLEMENTATION
+#define stbtt_int8		int8
+#define stbtt_uint8		uint8
+#define stbtt_int16		int16
+#define stbtt_uint16	uint16
+#define stbtt_int32		int32
+#define stbtt_uint32	uint32
+#include <sdk/stb_truetype/stb_truetype.h>
+
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFont
+// Function:	CBitmapFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFont::CFont()
+CBitmapFont::CBitmapFont()
 {
 	m_CharWidth = m_CharHeight = 0;
 	m_Ready = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CFont
+// Function:	~CBitmapFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFont::~CFont()
+CBitmapFont::~CBitmapFont()
 {
 	Clear();
 }
@@ -36,15 +46,14 @@ CFont::~CFont()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFont::Load(const CString &Filename)
+bool CBitmapFont::Load(const CString &Filename)
 {
 	Clear();
 
-	CRegistryUtil pf;
 	CRegistry Reg;
-	CBufferedFileReader Stream(Filename);
+	CBlockFileReader Stream(Filename);
 
-	if (!pf.LoadText(Stream, Reg))
+	if (!CRegistryUtil::LoadText(Stream, Reg))
 		return false;
 
 	CString TextureFilename;
@@ -75,7 +84,7 @@ bool CFont::Load(const CString &Filename)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFont::Clear()
+void CBitmapFont::Clear()
 {
 	m_Texture.Reset();
 	m_Ready = false;
@@ -85,7 +94,7 @@ void CFont::Clear()
 // Function:	GetTextWidth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CFont::GetTextWidth(const char *pString) const
+int CBitmapFont::GetTextWidth(const char *pString) const
 {
 	return m_Spacing * StringLength(pString) + (m_CharWidth - m_Spacing);
 }
@@ -94,7 +103,7 @@ int CFont::GetTextWidth(const char *pString) const
 // Function:	GetTextWidth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CFont::GetTextWidth(const CString &String) const
+int CBitmapFont::GetTextWidth(const CString &String) const
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }
@@ -103,8 +112,44 @@ int CFont::GetTextWidth(const CString &String) const
 // Function:	GetCharUv
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFont::GetCharUv(uint8 c, int &u, int &v) const
+void NFramework::CBitmapFont::GetCharUv(uint8 c, int &u, int &v) const
 {
 	u = m_CharWidth * (c % m_CharCountX);
 	v = m_CharHeight * (c / m_CharCountY);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// CTrueTypeFont
+//
+#include "image.h"
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CTrueTypeFont
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CTrueTypeFont::CTrueTypeFont()
+{
+	stbtt_fontinfo font;
+	int w,h,i,j;
+
+	CBlockFileReader Reader("c:/windows/fonts/consola.ttf");
+	CMemoryWriter FontData;
+	Reader.Pipe(FontData);
+
+	stbtt_bakedchar cdata[96];
+	w = 256;
+	h = 256;
+	uint8* pBitmap = new uint8 [w*h];
+	stbtt_BakeFontBitmap(FontData.GetPtr(), 0, 40.0f, pBitmap, w, h, 32, 96, cdata);
+
+	CImage Image;
+	Image.Create(CImage::FMT_GREY8, w, h);
+	Image.ClearToBlack();
+
+	for (j=0; j < h; ++j)
+	{
+		for (i=0; i < w; ++i)
+			Image.SetPixel(i, j, CColor(pBitmap[j*w+i], pBitmap[j*w+i], pBitmap[j*w+i]));
+	}
+
+	Image.Save("c:/truetypetest.tga");
 }

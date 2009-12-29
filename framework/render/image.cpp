@@ -121,16 +121,24 @@ bool NFramework::CImage::Load(CInputStream &rStream)
 // Function:	Save
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Save(const char *pFilename)
+bool NFramework::CImage::Save(const char *pFilename) const
 {
-	if (m_Format != FMT_RGB8 && m_Format != FMT_RGBA8)
-		return false;
-
 	CString Filename = pFilename;
 
 	if (Filename.GetLowerCase().Find(".tga") != -1)
-		return stbi_write_tga(pFilename, m_Width, m_Height, m_Format == FMT_RGB8 ? STBI_rgb : STBI_rgb_alpha, m_pData) != 0;
+	{
+		int StbiFmt;
+		switch (m_Format)
+		{
+			case FMT_GREY8:	StbiFmt = STBI_grey; break;
+			case FMT_RGB8:	StbiFmt = STBI_rgb; break;
+			case FMT_RGBA8:	StbiFmt = STBI_rgb_alpha; break;
+			default: return false;
+		}
 
+		return stbi_write_tga(pFilename, m_Width, m_Height, StbiFmt, m_pData) != 0;
+	}
+	
 	return false;
 }
 
@@ -176,7 +184,7 @@ void NFramework::CImage::SetPixel(int x, int y, const CColor &Color)
 
 	uint8 *pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
-	if (m_Format == FMT_R8)
+	if (m_Format == FMT_GREY8)
 	{
 		*pDest = Color.GetRi();
 	}
@@ -206,7 +214,7 @@ CColor NFramework::CImage::GetPixel(int x, int y) const
 	CColor Color;
 	uint8 *pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
-	if (m_Format == FMT_R8)
+	if (m_Format == FMT_GREY8)
 	{
 		Color.SetRi(*pSrc);
 	}

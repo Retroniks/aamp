@@ -71,10 +71,9 @@ CSkin::~CSkin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CSkin::Load(CInputStream &Stream)
 {
-	CRegistryUtil File;
 	CRegistry Container;
 
-	if (!File.LoadText(Stream, Container))
+	if (!CRegistryUtil::LoadText(Stream, Container))
 		return false;
 
 	CString Icons16Filename;
@@ -180,7 +179,7 @@ bool CSkin::Load(CInputStream &Stream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CFont& CSkin::GetFont(EFont Font) const
+const CBitmapFont& CSkin::GetFont(EFont Font) const
 {
 	return m_Fonts[(int)Font];
 }

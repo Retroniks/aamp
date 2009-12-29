@@ -61,7 +61,7 @@ void CTextBox::SetProperties(const CRegistry &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTextBox::Draw()
 {
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
 
@@ -196,7 +196,7 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	const CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	int x = GetRelativePosition(Mouse.GetCursorPosition()).x;
 	int w = Font.GetSpacing();

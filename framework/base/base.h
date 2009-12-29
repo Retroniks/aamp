@@ -76,6 +76,10 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #define F_CLASS_FWDDECLARE2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
+#ifdef NULL
+#undef NULL // Use 0x0 instead
+#endif
+
 // Compiler specifics
 #ifdef D_CONF_DEBUG
 #	define F_FORCEINLINE
@@ -122,6 +126,9 @@ template <typename T> F_FORCEINLINE void SetBit(T &Value, int BitNumber)
 
 template <typename T> F_FORCEINLINE void ClearBit(T &Value, int BitNumber)
 { Value &= ~(1l << BitNumber); }
+
+template <typename T> void Swap(T &a, T &b)
+{ T c = a; a = b; b = c; }
 
 namespace NFramework
 {

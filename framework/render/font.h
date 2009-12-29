@@ -13,16 +13,25 @@
 
 namespace NFramework
 {
-
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CFont
-	// Description: Basic bitmap font
+	// Description: Font base class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CFont
 	{
 	public:
-		CFont();
-		~CFont();
+		virtual ~CFont() { }
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CBitmapFont
+	// Description: Bitmap font
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CBitmapFont : public CFont
+	{
+	public:
+		CBitmapFont();
+		~CBitmapFont();
 
 		void				Clear();
 		bool				Load(const CString &Filename);
@@ -41,7 +50,7 @@ namespace NFramework
 		bool				m_Ready;
 
 		int					m_CharWidth;
-		int					m_CharHeight;
+		int					m_CharHeight;								 
 		int					m_CharCountX;
 		int					m_CharCountY;
 		int					m_Spacing;
@@ -50,6 +59,24 @@ namespace NFramework
 		CTextureSP			m_Texture;
 	};
 
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTrueTypeFont
+	// Description: Vector font
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CTrueTypeFont : public CFont
+	{
+		class CFontCache
+		{
+		public:
+			CTexture m_Texture;
+		};
+
+	public:
+		CTrueTypeFont();
+	
+	private:
+		CFontCache m_Cache;
+	};
 }
 
 #endif

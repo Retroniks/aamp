@@ -16,7 +16,7 @@ namespace NFramework
 	fp64 Sys_GetTime64();
 	int32 Hash32(const char *);
 
-	template <typename T> class TPodArray;
+	template <typename T> class TArrayPOD;
 
 	// Constants
 	enum
@@ -80,7 +80,7 @@ namespace NFramework
 		static bool				ms_bDumpToLog;
 		static SScope*			ms_pScope;						// Active scope
 		static SScope			ms_RootScope;					// Root scope
-		static TPodArray<SScopeInfo> ms_TopList;
+		static TArrayPOD<SScopeInfo> ms_TopList;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

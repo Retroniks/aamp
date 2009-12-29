@@ -55,7 +55,7 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = pSkin->GetFont(FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
@@ -111,7 +111,7 @@ void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	const CFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	const CBitmapFont &Font = pSkin->GetFont(FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 

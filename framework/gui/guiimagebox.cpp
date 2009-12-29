@@ -36,7 +36,7 @@ void CImageBox::SetProperties(const CRegistry &Reg)
 	Reg.GetValue("Filename", Filename);
 	Reg.GetValue("Position", m_Position);
 
-	CBufferedFileReader Stream(Filename);
+	CBlockFileReader Stream(Filename);
 
 	m_Texture = CResourceFactory::Load<CTexture>(Stream);
 	m_Size = m_Texture->GetSize();

@@ -28,23 +28,23 @@ NFramework::CRegistryUtil::~CRegistryUtil()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReportError
+// Function:	LoadText_ReportError
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRegistryUtil::ReportError(const CString &Msg, int LineNumber)
+void CRegistryUtil::LoadText_ReportError(CInputStream &rStream, const CString &Msg, int LineNumber)
 {
 	CString ErrorString;
 	
-	ErrorString.Format("%s(%i) : error : %s\n", m_pStream->GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
+	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
-	F_TRACE(ErrorString.GetPtr());
+	Sys_Trace(ErrorString.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WriteNewLine
+// Function:	SaveText_NewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::WriteNewLine(COutputStream &rStream, int Indentation)
+void NFramework::CRegistryUtil::SaveText_NewLine(COutputStream &rStream, int Indentation)
 {
 	CStreamUtil::WriteNewLine(rStream);
 
@@ -68,7 +68,7 @@ void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rRe
 		int32 Key = rStream.ReadLE<int32>();
 
 		CVariant *pVariant = new CVariant;
-		Binary_ReadVariant(rStream, pVariant);
+		LoadBinaryVariant(rStream, pVariant);
 
 		rReg.SetVariant(Key, pVariant);
 	}
@@ -99,7 +99,7 @@ void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegist
 	for (VariantIt = Reg.GetVariantIterator(); VariantIt; ++VariantIt)
 	{
 		rStream.WriteLE<int32>(VariantIt.GetKey());
-		Binary_WriteVariant(rStream, *VariantIt);
+		SaveBinaryVariant(rStream, *VariantIt);
 	}
 
 	for (ContainerIt = Reg.GetContainerIterator(); ContainerIt; ++ContainerIt)
@@ -110,10 +110,10 @@ void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegist
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Binary_ReadVariant
+// Name:		LoadBinaryVariant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::Binary_ReadVariant(CInputStream &rStream, CVariant *pVariant)
+void NFramework::CRegistryUtil::LoadBinaryVariant(CInputStream &rStream, CVariant *pVariant)
 {
 	pVariant->m_Type = (CVariant::EType)rStream.ReadLE<int32>();
 
@@ -175,10 +175,10 @@ void NFramework::CRegistryUtil::Binary_ReadVariant(CInputStream &rStream, CVaria
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		Binary_WriteVariant
+// Name:		SaveBinaryVariant
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::Binary_WriteVariant(COutputStream &rStream, const CVariant *pVariant)
+void NFramework::CRegistryUtil::SaveBinaryVariant(COutputStream &rStream, const CVariant *pVariant)
 {
 	CVariant::EType Type = pVariant->GetType();
 
@@ -241,10 +241,10 @@ void NFramework::CRegistryUtil::Binary_WriteVariant(COutputStream &rStream, cons
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Text_ParseNext
+// Function:	LoadText_ParseNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRegistryUtil::EToken CRegistryUtil::Text_ParseNext(CInputStream &rStream, CString &rString, int &rLineNumber)
+CRegistryUtil::EToken CRegistryUtil::LoadText_ParseNext(CInputStream &rStream, CString &rString, int &rLineNumber)
 {
 	static CString Line;
 	static int Index = 0;
@@ -335,18 +335,18 @@ CRegistryUtil::EToken CRegistryUtil::Text_ParseNext(CInputStream &rStream, CStri
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRegistryUtil::ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry &rOut)
+void CRegistryUtil::ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry &rOut)
 {
 	rOut.Clear();
 
-	CRegistry_StrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
+	CRegistryStrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt)
 	{
 		rOut.SetVariant(VariantIt.GetKey(), new CVariant(**VariantIt));
 		++VariantIt;
 	}
 
-	CRegistry_StrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
+	CRegistryStrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		CRegistry *pPC = new CRegistry;
@@ -362,7 +362,7 @@ void CRegistryUtil::ConvertStringToHashKey(const CRegistry_StrKey &In, CRegistry
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CRegistry_StrKey &rOut)
+void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CRegistryStrKey &rOut)
 {
 	rOut.Clear();
 
@@ -382,7 +382,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		CRegistry_StrKey *pPC = new CRegistry_StrKey;
+		CRegistryStrKey *pPC = new CRegistryStrKey;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

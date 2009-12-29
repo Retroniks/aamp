@@ -54,11 +54,10 @@ static void CreateElements(CElement* pRoot, const CRegistry &Container)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NGui::CGuiUtil::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
 {
-	CRegistryUtil pf;
 	CRegistry Reg;
-	CBufferedFileReader Stream(Filename);
+	CBlockFileReader Stream(Filename);
 
-	if (pf.LoadText(Stream, Reg))
+	if (CRegistryUtil::LoadText(Stream, Reg))
 	{
 		CreateElements(pRoot, Reg);
 		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());

@@ -36,7 +36,7 @@ namespace NFramework
 		void operator = (const TSignalBase &) { }
 
 	protected:
-		TPodArray<T*> m_Connections;
+		TArrayPOD<T*> m_Connections;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
