@@ -89,7 +89,7 @@ namespace NFramework
 			void						DrawTiledH(CCanvas *, const CSkinPart &, const ivec2 &Position, int Width) const;
 			void						DrawTiledV(CCanvas *, const CSkinPart &, const ivec2 &Position, int Height) const;
 
-			const CBitmapFont&				GetFont(EFont Font)							const;
+			const CBitmapFont&			GetFont(EFont Font)							const;
 			const CTextureSP&			GetBlackTexture()							const;
 			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 			const CRegistry&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
@@ -103,7 +103,7 @@ namespace NFramework
 
 			TArrayPOD<CColor>			m_Palette;
 
-			CBitmapFont						m_Fonts[MAX_FONTS];
+			CBitmapFont					m_Fonts[MAX_FONTS];
 			CTextureSP					m_Icons16;
 			CTextureSP					m_Icons32;
 			CTextureSP					m_Texture;

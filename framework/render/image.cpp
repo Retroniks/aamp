@@ -175,6 +175,29 @@ void NFramework::CImage::ClearToColor(const CColor &Color)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Blit
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CImage::Blit(CImage &rDstImage, int SrcX, int SrcY, int DstX, int DstY, int Width, int Height)
+{
+	F_ASSERT2(m_Format == rDstImage.m_Format, "Formats must match");
+	F_ASSERT(SrcX >= 0 && SrcX+Width <= m_Width && SrcY >= 0 && SrcY+Height <= m_Height);
+	F_ASSERT(DstX >= 0 && DstX+Width <= rDstImage.m_Width && DstY >= 0 && DstY+Height <= rDstImage.m_Height);
+	F_ASSERT(Width > 0 && Height > 0);
+
+	int ScanlineSize = Width * m_BytesPerPixel;
+	int SrcWidth = m_Width;
+	int DstWidth = rDstImage.m_Width;
+
+	for (int y = Height; --y; SrcY++, DstY++)
+	{
+		void *pSrc = m_pData + SrcY*SrcWidth + SrcX;
+		void *pDst = rDstImage.m_pData + DstY*DstWidth + DstX;
+		MemCopy(pDst, pSrc, ScanlineSize);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

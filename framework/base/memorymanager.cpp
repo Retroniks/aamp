@@ -39,7 +39,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= 0x0;
 	SMemoryStats	g_MemoryStats;
-	int				g_MemMutex;
+	MutexT			g_MemMutex;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

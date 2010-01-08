@@ -327,7 +327,7 @@ void NFramework::NGui::CFrame::Draw()
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			int SizeX = Font.GetTextWidth(m_Buttons[i]->GetText()) + 36;
+			int SizeX = Font.MeasureString(m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
 		}
 

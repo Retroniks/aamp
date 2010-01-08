@@ -32,14 +32,14 @@ namespace NFramework
 		virtual ~CInputStream() { }
 
 		virtual int							Read(void *pDest, int nBytes)	pure;
-		virtual void						Seek(ESeekOrigin, int Offset)	pure;
+		virtual void						Seek(ESeekOrigin, int Offset)	{ F_BREAKPOINT; }
 
 		virtual bool						IsEOF()					const;					// End of stream
 		virtual bool						IsReady()				const	pure;			// Ready to use
 		virtual int							GetSize()				const	pure;			// Size left in stream
 		virtual int							GetPosition()			const	pure;			// Position in the stream
-		virtual int32						GetSourceHash()			const	pure;			// Hash of the source filename or similar
-		virtual int32						GetFormatHash()			const	pure;			// Hash of the extension of the source filename
+		virtual int32						GetSourceHash()			const	{ return 0; }	// Hash of the source filename or similar
+		virtual int32						GetFormatHash()			const	{ return 0; }	// Hash of the extension of the source filename
 		virtual CStaticString				GetDebugName()			const	{ return ""; }	// Source filename for debugging purposes
 
 		void								Pipe(class COutputStream &);
@@ -79,10 +79,35 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CInputStreamChain
+	// Description: Stream that reads from another stream
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CInputStreamChain : public CInputStream
+	{
+	public:
+		explicit CInputStreamChain(CInputStream &rStream) : m_rStream(rStream) { }
+		explicit CInputStreamChain(CInputStream *pStream) : m_rStream(*pStream) { }
+
+		int									Read(void *pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
+		void								Seek(ESeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
+
+		bool								IsReady()				const	{ return m_rStream.IsReady(); }
+		bool								IsEOF()					const	{ return m_rStream.IsEOF(); }
+		int									GetSize()				const	{ return m_rStream.GetSize(); }
+		int									GetPosition()			const	{ return m_rStream.GetPosition(); }
+		int32								GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
+		int32								GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
+		CStaticString						GetDebugName()			const	{ return m_rStream.GetDebugName(); }
+
+	private:
+		CInputStream&						m_rStream;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CBlockReader
 	// Description: Reads from source stream in blocks of kilobytes
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBlockReader : public CInputStream
+	class CBlockReader : public CInputStreamChain
 	{
 	public:
 		explicit CBlockReader(CInputStream &rStream, int BufferSize = 4*1024);
@@ -91,16 +116,10 @@ namespace NFramework
 		int									Read(void *pDest, int nBytes);
 		void								Seek(ESeekOrigin, int Offset);
 
-		bool								IsReady()				const;
 		bool								IsEOF()					const;
-		int									GetSize()				const;
 		int									GetPosition()			const;
-		int32								GetSourceHash()			const;
-		int32								GetFormatHash()			const;
-		CStaticString						GetDebugName()			const;
 
 	private:
-		CInputStream&						m_rStream;
 		const int							m_BufferSize;
 		int									m_BufferLeft;
 		int8*								m_pBuffer;
@@ -111,18 +130,44 @@ namespace NFramework
 	// Class:		CBitReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBitReader
+	class CBitReader : CInputStreamChain
 	{
 	public:
-		explicit CBitReader(CInputStream &rStream) : m_rStream(rStream), m_Byte(0), m_iBit(255) { F_ASSERT(!rStream.IsReady()); }
+		// nTrailBits is the number of unused bits at end of the last byte
+		explicit CBitReader(CInputStream &rStream, uint8 nTrailBits);
 
-		bool								ReadBit();
-		bool								IsEOF() const { return m_rStream.IsEOF(); }
+		int									Read(void *pDest, int nBytes);
+		int									ReadBit();
+		uint8								ReadByte();
+
+		bool								IsEOF() const;
 
 	private:
-		CInputStream&						m_rStream;
 		uint8								m_Byte;
 		uint8								m_iBit;
+		uint8								m_nTrailBits;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CBitWriter
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CBitWriter : public COutputStream
+	{
+	public:
+		CBitWriter();
+
+		int									Write(const void *pSrc, int nBytes);
+		void								WriteBit(int Bit);
+		void								WriteByte(uint8 Byte);
+		void								Flush(COutputStream &, bool bWriteTrailBits);
+
+		bool								IsReady() const { return true; }
+		int									GetPosition() const { return m_Bytes.GetSize(); }
+
+	private:
+		TArray<uint8>						m_Bytes;
+		uint32								m_iBit;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

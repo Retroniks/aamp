@@ -153,7 +153,9 @@ bool CSkin::Load(CInputStream &Stream)
 			{
 				CString Filename;
 				(*It)->GetValue(Filename);
-				m_Fonts[iFont].Load(Filename);
+
+				CBlockFileReader Reader(Filename);
+				m_Fonts[iFont].Load(Reader);
 			}
 
 			++It;

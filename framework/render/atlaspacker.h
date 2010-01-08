@@ -7,24 +7,24 @@
 #ifndef FRAMEWORK_ATLASPACKER_H
 #define FRAMEWORK_ATLASPACKER_H
 
-#include <framework/math/rect.h>
+#include <framework/math/vec2.h>
 
 namespace NFramework
 {
+	class CImage;
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CAtlasPacker
 	// Description: Texture Atlas Packer
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CAtlasPacker
 	{
-		typedef TRect<int> CRect;
-
 	public:
 		CAtlasPacker(int x, int y, int w, int h);
+		CAtlasPacker(const CImage &);
 		~CAtlasPacker();
 
-		void			Clear();
-		bool			Reserve(int Width, int Height,	CRect &);
+		bool			Pack(int Width, int Height, ivec2 &rPos);
 
 	private:
 		bool			IsLeaf() const { return m_pChilds[0] == 0x0 && m_pChilds[1] == 0x0; }

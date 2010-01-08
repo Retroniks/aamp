@@ -217,14 +217,6 @@
 				>
 			</File>
 			<File
-				RelativePath="..\base\huffman.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\huffman.h"
-				>
-			</File>
-			<File
 				RelativePath="..\base\libc.cpp"
 				>
 			</File>

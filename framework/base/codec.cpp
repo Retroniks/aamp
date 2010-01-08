@@ -122,35 +122,62 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 	rIn.Seek(CInputStream::S_SET, SavedPos);
 
 	// Create nodes
+	TInplaceArray<SNode*, 256, true> Nodes;
+	CString pBitCodes[256];
+
 	for (int i = 0; i < 256; i++)
 	{
 		if (ByteCounts[i] > 0)
-			m_Nodes.PushBack(new SNode(i, ByteCounts[i]));
+			Nodes.PushBack(new SNode(i, ByteCounts[i]));
 	}
 
+	if (Nodes.IsEmpty())
+		return true;
+
 	// Build compression table
-	while (m_Nodes.GetSize() > 1)
+	while (Nodes.GetSize() > 1)
 	{
-		m_Nodes.Sort(SNode::Compare);
+		Nodes.Sort(SNode::Compare);
 
 		SNode *pNode = new SNode;
 
-		pNode->m_Count = m_Nodes.GetLast()->m_Count;
-		pNode->m_pChilds[0] = m_Nodes.GetLast();
-		m_Nodes.PopBack();
+		pNode->m_Count = Nodes.GetLast()->m_Count;
+		pNode->m_pChilds[0] = Nodes.GetLast();
+		Nodes.PopBack();
 
-		pNode->m_Count += m_Nodes.GetFirst()->m_Count;
-		pNode->m_pChilds[1] = m_Nodes.GetLast();
-		m_Nodes.PopBack();
+		pNode->m_Count += Nodes.GetLast()->m_Count;
+		pNode->m_pChilds[1] = Nodes.GetLast();
+		Nodes.PopBack();
 
-		m_Nodes.PushBack(pNode);
+		Nodes.PushBack(pNode);
 	}
 
-	// Clean up
-	for (int i = m_Nodes.GetSize(); i--;)
-		delete m_Nodes[i];
+	SNode *pRoot = Nodes[0];
 
-	m_Nodes.ClearAndDeallocate();
+	// Build bitcodes
+	CString EmptyStr;
+	pRoot->BuildBitCodes(pBitCodes, EmptyStr);
+
+	// Write table
+	CBitWriter BitWriter;
+	pRoot->WriteTable(BitWriter);
+
+	// Write bitstream
+	while (!rIn.IsEOF())
+	{
+		uint8 Byte = rIn.Read<uint8>();
+		const CString &BitCode = pBitCodes[Byte];
+		int BitCodeLength = BitCode.GetLength();
+
+		for (int i = 0; i < BitCodeLength; i++)
+			BitWriter.WriteBit(BitCode[i]);
+	}
+
+	BitWriter.Flush(rOut, true);
+
+	// Clean up
+	for (int i = Nodes.GetSize(); i--;)
+		delete Nodes[i];
 
 	return true;
 }
@@ -159,7 +186,82 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CCodecHuffman::Decode(CInputStream &, COutputStream &)
+bool NFramework::CCodecHuffman::Decode(CInputStream &rIn, COutputStream &rOut)
 {
-	return false;
+	SNode Root;
+	SNode *pNode;
+
+	CBitReader BitReader(rIn, rIn.Read<uint8>());
+	if (BitReader.IsEOF())
+		return true;
+
+	Root.ReadTable(BitReader);
+
+	do
+	{
+		for (pNode = &Root; pNode->m_pChilds[0]; pNode = pNode->m_pChilds[BitReader.ReadBit()]);
+		rOut << pNode->m_Byte;
+	}
+	while (!BitReader.IsEOF());
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteTable
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CCodecHuffman::SNode::WriteTable(CBitWriter &rBitWriter)
+{
+	int bLeaf = m_pChilds[0] == 0x0;
+	rBitWriter.WriteBit(bLeaf);
+
+	if (!bLeaf)
+	{
+		m_pChilds[0]->WriteTable(rBitWriter);
+		m_pChilds[1]->WriteTable(rBitWriter);
+	}
+	else
+		rBitWriter.WriteByte(m_Byte);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReadTable
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CCodecHuffman::SNode::ReadTable(CBitReader &rBitReader)
+{
+	int bLeaf = rBitReader.ReadBit();
+
+	if (!bLeaf)
+	{
+		m_pChilds[0] = new SNode;
+		m_pChilds[1] = new SNode;
+		m_pChilds[0]->ReadTable(rBitReader);
+		m_pChilds[1]->ReadTable(rBitReader);
+	}
+	else
+		m_Byte = rBitReader.ReadByte();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BuildBitCodes
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CCodecHuffman::SNode::BuildBitCodes(CString pBitCodes[256], CString &rCurrent)
+{
+	if (m_pChilds[0] == 0x0)
+	{
+		pBitCodes[m_Byte] = rCurrent;
+		return;
+	}
+
+	// Left Node
+	rCurrent += 0;
+	m_pChilds[0]->BuildBitCodes(pBitCodes, rCurrent);
+
+	// Right Node
+	rCurrent.GetLast() = 1; // Replace 0 with 1
+	m_pChilds[1]->BuildBitCodes(pBitCodes, rCurrent);
+	rCurrent.PopBack();
 }

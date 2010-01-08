@@ -53,7 +53,7 @@ namespace NFramework
 		enum EFormat
 		{
 			FMT_UNASSIGNED,
-			FMT_GREY8,				// 8-bit
+			FMT_GREY8,			// 8-bit
 			FMT_RGB8,			// 24-bit
 			FMT_RGBA8,			// 32-bit
 			MAX_FORMATS
@@ -72,6 +72,8 @@ namespace NFramework
 
 		void			ClearToBlack();
 		void			ClearToColor(const CColor &Color);
+
+		void			Blit(CImage &rDstImage, int SrcX, int SrcY, int DstX, int DstY, int Width, int Height);
 
 		void			SetRawData(uint8 *pData);
 		void			SetPixel(int x, int y, const CColor &Color);

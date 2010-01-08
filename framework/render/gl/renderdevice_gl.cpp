@@ -465,6 +465,8 @@ CRenderDevice::~CRenderDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
+	F_TRACE("Initializing OpenGL Render Device\n");
+
 	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
@@ -476,7 +478,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
-		F_TRACE("OpenGL: Failed to create render context\n");
+		F_TRACE("OpenGL context creation failed\n");
 		return false;
 	}
 
@@ -490,32 +492,27 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 
 	if (glewInit() != GLEW_OK)
 	{
-		F_TRACE("OpenGL: GLEW initialization failed\n");
+		F_TRACE("GLEW initialization failed\n");
 		return false;
 	}
 
 	RD_CHECKERRORS();
 
 	// Check vendor
-	const char *pDevice = (const char *)glGetString(GL_RENDERER);
-	const char *pVendor = (const char *)glGetString(GL_VENDOR);
+	const char *pVendorString = (const char *)glGetString(GL_VENDOR);
 
-	if (StringFind(pVendor, "NVIDIA") != -1)
+	if (StringFind(pVendorString, "NVIDIA") != -1)
 		m_Vendor = RD_VENDOR_NVIDIA;
-	else if (StringFind(pVendor, "Intel") != -1)
+	else if (StringFind(pVendorString, "Intel") != -1)
 		m_Vendor = RD_VENDOR_INTEL;
-	else if (StringFind(pVendor, "ATI") != -1)
+	else if (StringFind(pVendorString, "ATI") != -1)
 		m_Vendor = RD_VENDOR_ATI;
 	else
 		m_Vendor = RD_VENDOR_OTHER;
 
-	int OpenGLRev;
-	int OpenGLMinor;
-	int OpenGLMajor;
-	
-	glfwGetGLVersion(&OpenGLMajor, &OpenGLMinor, &OpenGLRev);
-
-	F_TRACE("Initializing Render Device: %s by %s running OpenGL %i.%i\n", pDevice, pVendor, OpenGLMajor, OpenGLMinor);
+	F_TRACE("GL_VENDOR: %s\n", pVendorString);
+	F_TRACE("GL_VERSION: %s\n", glGetString(GL_VERSION));
+	F_TRACE("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize OpenGL
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);

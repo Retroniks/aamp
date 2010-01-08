@@ -12,16 +12,15 @@
 
 namespace NFramework
 {
-	enum
-	{
-		SYS_MUTEX_INVALID	= 0,
-		SYS_THREAD_INVALID	= -1
-	};
+	typedef void*	CondT;
+	typedef void*	MutexT;
+	typedef pint	ThreadT;
+	typedef int		AtomicT;
+	typedef void	(*ThreadFunc)(void *);
 
-	typedef pint			MutexT;
-	typedef pint			ThreadT;
-	typedef int				AtomicT;
-	typedef void (*ThreadFunc)(void *);
+	const MutexT	SYS_MUTEX_INVALID = 0;
+	const CondT	SYS_EVENT_INVALID = 0;
+	const ThreadT	SYS_THREAD_INVALID = -1;
 
 	// ----------------------------------------------------------------
 	// System initialization
@@ -58,7 +57,7 @@ namespace NFramework
 	bool Sys_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
 
 	// ----------------------------------------------------------------
-	// Threads
+	// Threading
 
 	// Create a new thread
 	ThreadT	Sys_ThreadCreate(ThreadFunc pfnFunc, void *pData = 0x0);
@@ -71,9 +70,16 @@ namespace NFramework
 	// Returns the id of the active thread
 	ThreadT	Sys_ThreadGetId();
 
+	//		POSIX condition variables
+	CondT	Sys_CondCreate();
+	void	Sys_CondDestroy(CondT);
+	void	Sys_CondWait(CondT, MutexT);
+	void	Sys_CondSignal(CondT);
+	void	Sys_CondBroadcast(CondT);
+
 	// ----------------------------------------------------------------
 	// Mutex
-	MutexT	Sys_MutexCreate();
+	MutexT	Sys_MutexCreate(bool bLock = false);
 	void	Sys_MutexDestroy(MutexT hMutex);
 	void	Sys_MutexLock(MutexT hMutex);
 	void	Sys_MutexUnlock(MutexT hMutex);
@@ -129,7 +135,7 @@ namespace NFramework
 
 		void	Lock();
 		void	Unlock();
-		int		GetMutexId() const { return m_hMutex; }
+		operator MutexT	() const { return m_hMutex; }
 
 	private:
 		void operator = (const CMutex &) {}
@@ -137,6 +143,26 @@ namespace NFramework
 	private:
 		MutexT m_hMutex;
 		bool m_bOwner : 1;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CCond
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CCond
+	{
+		F_CLASS_COPYPROTECT(CCond);
+
+	public:
+		CCond();
+		~CCond();
+
+		void Wait(const CMutex &);
+		void Signal();
+		void Broadcast();
+
+	private:
+		CondT m_hCond;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

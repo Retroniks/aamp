@@ -53,25 +53,23 @@ namespace NFramework
 		struct SNode
 		{
 			SNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = 0x0; }
-			SNode(uint8 Byte, uint8 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
+			SNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
 			~SNode() { delete m_pChilds[0]; delete m_pChilds[1]; }
 
-			static bool Compare(SNode* const &pA, SNode* const &pB) { return pA->m_Count > pB->m_Count; }
+			void WriteTable(CBitWriter &);
+			void ReadTable(CBitReader &);
+			void BuildBitCodes(CString pBitCodes[256], CString &rCurrent);
 
-			uint8 m_Byte;
-			uint8 m_Count;
+			static bool Compare(SNode* const &pA, SNode* const &pB, void *) { return pA->m_Count > pB->m_Count; }
 
 			SNode* m_pChilds[2];
+			uint32 m_Count;
+			uint8 m_Byte;
 		};
 
 	public:
 		virtual bool Encode(CInputStream &, COutputStream &);
 		virtual bool Decode(CInputStream &, COutputStream &);
-
-	private:
-		void EncodeBuildTree();
-
-		TArrayPOD<SNode*> m_Nodes;
 	};
 }
 

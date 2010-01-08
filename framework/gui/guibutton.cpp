@@ -59,7 +59,7 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
-	ivec2 TextPosition(Size.x / 2 - Font.GetTextWidth(Text) / 2, Size.y / 2 - Font.GetCharHeight() / 2);
+	ivec2 TextPosition(Size.x / 2 - Font.MeasureString(Text) / 2, Size.y / 2 - Font.GetCharHeight() / 2);
 
 	if (Data)
 		pCanvas->DrawText(Font, TextPosition + ivec2(1, 1), Text);

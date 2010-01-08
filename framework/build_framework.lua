@@ -31,8 +31,8 @@ end
 
 ---- initialize -----------------------
 files_per_batch			= 10
-batch_exception			= "system_win.cpp terminalutil_win.cpp vsscanf.cpp"
-build_path			= ""
+batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp"
+build_path				= ""
 
 local libpaths			= { _bam_path }
 local includepaths 		= {	path .. "..",
@@ -73,9 +73,13 @@ function Batch(input, batch_filename)
 		local files_in_batch = 0
 
 		while files_in_batch < files_per_batch and #input > 0 do
-			batch = batch .. "#include <" .. input[1] .. ">\n"
+			if string.find(batch_exception, PathFilename(input[1])) == nil then
+				batch = batch .. "#include <" .. input[1] .. ">\n"
+				files_in_batch = files_in_batch + 1
+			else
+				table.insert(batch_files, input[1])
+			end
 			table.remove(input, 1)
-			files_in_batch = files_in_batch + 1
 		end
 
 		local file = io.open(batch_file, "r")
@@ -108,11 +112,7 @@ function BuildFramework(conf, projects)
 
 		if subproj[4] then
 			for i,v in ipairs(subproj[1]) do
-				if string.find(batch_exception, PathFilename(v)) == nil then
-					table.insert(batchable_source, v)
-				else
-					table.insert(source, v)
-				end
+				table.insert(batchable_source, v)
 			end
 		else
 			source:Merge(subproj[1])

@@ -8,13 +8,15 @@
 #define FRAMEWORK_THREADPOOL
 
 #include <framework/base/array.h>
+#include <framework/base/system.h>
 #include <framework/base/function.h>
 
 namespace NFramework
 {
 	enum
 	{
-		CONC_INVALID_JOB = -1
+		CONC_INVALID_JOB = -1,
+		CONC_MAX_DEPENDENCIES = 2,
 	};
 
 	enum EConcPriority
@@ -26,6 +28,9 @@ namespace NFramework
 		CONC_PRIORITY_HIGHEST,
 	};
 
+	typedef int JobT;
+	typedef TFunction0<> JobFuncT;
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CThreadPool
 	// Description: N/A
@@ -34,10 +39,23 @@ namespace NFramework
 	{
 		typedef TFunction0<void> ThreadFuncT;
 
+		friend void WorkerThread(void *);
+
 		struct SJob
 		{
-			ThreadFuncT* m_pFunc;
-			int32 m_Priority;
+			int32 			m_Priority;
+			JobT			m_hJob;
+			JobFuncT*		m_pFunc;
+		};
+
+		struct SThreadContext
+		{
+			SThreadContext() : m_hJob(CONC_INVALID_JOB) { }
+
+			JobT			m_hJob;
+			int16			m_iThread;
+			ThreadT			m_hThread;
+			CThreadPool*	m_pThreadPool;
 		};
 
 	public:
@@ -45,14 +63,30 @@ namespace NFramework
 		~CThreadPool();
 
 		// Adds a new job
-		int AddJob(ThreadFuncT &Func, EConcPriority Prio = CONC_PRIORITY_MED);
+		JobT AddJob(JobFuncT *, EConcPriority Priority = CONC_PRIORITY_MED);
 		// Wait for job to complete
-		bool WaitJob(int hJob);
+		void WaitJob(JobT hJob);
+		// Wait for all jobs to complete
+		void WaitAllJobs();
 
 	private:
+		bool IsJobComplete(JobT hJob);
+		static void WorkerThread(void*);
+
+	private:
+		bool m_bTerminating;
 		bool m_bSingleThread;
+
+		int32 m_iMainThread;
+		int32 m_hNextHandle;
+
+		CCond m_Cond;
+		CCond m_CondWait;
+		CMutex m_Mutex;
+		CMutex m_MutexWait;
+
 		TArrayPOD<SJob> m_Jobs;
-		TFixedArray<int> m_hThreads;
+		TArrayPOD<SThreadContext> m_Threads;
 	};
 }
 

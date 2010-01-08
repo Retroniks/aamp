@@ -47,7 +47,7 @@ void NFramework::CInputStream::Pipe(COutputStream &rOut)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CBlockReader::CBlockReader(CInputStream &rStream, int BufferSize) :
-	m_rStream(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
+	CInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
 {
 	m_pBuffer = new int8 [m_BufferSize];
 	m_pBufferEnd = 0x0;
@@ -84,10 +84,10 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 
 	int nBytesRead = m_BufferLeft;
 
-	while (nBytes > 0 && !m_rStream.IsEOF())
+	while (nBytes > 0 && !IsEOF())
 	{
 		// Fill buffer
-		m_BufferLeft = m_rStream.Read(m_pBuffer, m_BufferSize);
+		m_BufferLeft = CInputStreamChain::Read(m_pBuffer, m_BufferSize);
 		m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 		// Copy
@@ -109,21 +109,12 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 void NFramework::CBlockReader::Seek(ESeekOrigin Origin, int Offset)
 {
 	if (Origin == S_SET)
-		m_rStream.Seek(S_SET, Offset);
+		CInputStreamChain::Seek(S_SET, Offset);
 	else /*if (Origin == S_OFFSET)*/
-		m_rStream.Seek(S_SET, GetPosition() + Offset);
+		CInputStreamChain::Seek(S_SET, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsReady
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBlockReader::IsReady() const
-{
-	return m_rStream.IsReady();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -132,16 +123,7 @@ bool NFramework::CBlockReader::IsReady() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool NFramework::CBlockReader::IsEOF() const
 {
-	return m_BufferLeft == 0 && m_rStream.IsEOF();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetSize
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBlockReader::GetSize() const
-{
-	return m_rStream.GetSize();
+	return m_BufferLeft == 0 && CInputStreamChain::IsEOF();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -150,34 +132,7 @@ int NFramework::CBlockReader::GetSize() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CBlockReader::GetPosition() const
 {
-	return m_rStream.GetPosition() - m_BufferLeft;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetSourceHash
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CBlockReader::GetSourceHash() const
-{
-	return m_rStream.GetSourceHash();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFormatHash
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CBlockReader::GetFormatHash() const
-{
-	return m_rStream.GetFormatHash();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetDebugName
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CStaticString NFramework::CBlockReader::GetDebugName() const
-{
-	return m_rStream.GetDebugName();
+	return CInputStreamChain::GetPosition() - m_BufferLeft;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -185,18 +140,132 @@ NFramework::CStaticString NFramework::CBlockReader::GetDebugName() const
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CBitReader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CBitReader::CBitReader(CInputStream &rStream, uint8 nTrailBits) : CInputStreamChain(rStream), m_Byte(0), m_iBit(255), m_nTrailBits(nTrailBits)
+{
+	F_ASSERT(rStream.IsReady());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Read
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CBitReader::Read(void *pDest, int nBytes)
+{
+	uint8 *pBytes = (uint8*)pDest;
+	int nRead;
+
+	for (nRead = 0; nRead < nBytes && !IsEOF(); nRead++)
+		pBytes[nRead] = ReadByte();
+
+	return nRead;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReadBit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBitReader::ReadBit()
+int NFramework::CBitReader::ReadBit()
 {
 	if (m_iBit >= 8)
 	{
-		F_ASSERT(!m_rStream.IsEOF());
-		m_rStream.Read(m_Byte);
+		F_ASSERT(!IsEOF());
+		CInputStreamChain::Read(&m_Byte, 1);
+		m_iBit = 0;
 	}
 
-	return (m_Byte & (1 << m_iBit)) != 0;
+	return (m_Byte & (1 << m_iBit++)) != 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ReadByte
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint8 NFramework::CBitReader::ReadByte()
+{
+	uint8 Byte = 0;
+
+	for (int i = 0; i < 8; i++)
+		Byte |= ReadBit() << i;
+
+	return Byte;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsEOF
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CBitReader::IsEOF() const
+{
+	return CInputStreamChain::IsEOF() && m_iBit >= 8-m_nTrailBits;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// CBitWriter
+//
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CBitWriter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CBitWriter::CBitWriter()
+: m_iBit(255)
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Write
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int NFramework::CBitWriter::Write(const void *pSrc, int nBytes)
+{
+	uint8 *pBytes = (uint8*)pSrc;
+	for (int i = 0; i < nBytes; i++)
+		WriteByte(pBytes[i]);
+
+	return nBytes;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteBit
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CBitWriter::WriteBit(int Bit)
+{
+	if (m_iBit >= 8)
+	{
+		m_Bytes.PushBack(0);
+		m_iBit = 0;
+	}
+
+	if (Bit)
+		m_Bytes.GetLast() |= 1 << m_iBit;
+
+	m_iBit++;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteByte
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CBitWriter::WriteByte(uint8 Byte)
+{
+	for (int i = 0; i < 8; i++)
+		WriteBit(Byte & (1<<i));
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Flush
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CBitWriter::Flush(COutputStream &rStream, bool bWriteTrailBits)
+{
+	if (bWriteTrailBits)
+		rStream.Write<uint8>(8 - m_iBit);
+
+	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

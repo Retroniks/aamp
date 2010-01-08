@@ -65,7 +65,7 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 	// Draw title bar
 	{
 		const CBitmapFont &CaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
-		int TitleBarWidth = Min(CaptionFont.GetTextWidth(Caption) + 48, Size.x);
+		int TitleBarWidth = Min(CaptionFont.MeasureString(Caption) + 48, Size.x);
 
 		if (Data)
 			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);

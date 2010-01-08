@@ -152,7 +152,7 @@ namespace NFramework { namespace NPropertyList
 		{
 			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
 
-			int TextWidth = Font.GetTextWidth(m_Text);
+			int TextWidth = Font.MeasureString(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
 			CCanvasAttrib Attrib;
