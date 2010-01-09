@@ -18,8 +18,8 @@ namespace NFramework
 	typedef int		AtomicT;
 	typedef void	(*ThreadFunc)(void *);
 
+	const CondT		SYS_COND_INVALID = 0;
 	const MutexT	SYS_MUTEX_INVALID = 0;
-	const CondT	SYS_EVENT_INVALID = 0;
 	const ThreadT	SYS_THREAD_INVALID = -1;
 
 	// ----------------------------------------------------------------

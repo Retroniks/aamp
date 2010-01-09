@@ -50,9 +50,9 @@ namespace NFramework
 
 		struct SThreadContext
 		{
-			SThreadContext() : m_hJob(CONC_INVALID_JOB) { }
+			SThreadContext() : m_hRunningJob(CONC_INVALID_JOB) { }
 
-			JobT			m_hJob;
+			JobT			m_hRunningJob;
 			int16			m_iThread;
 			ThreadT			m_hThread;
 			CThreadPool*	m_pThreadPool;
@@ -62,7 +62,7 @@ namespace NFramework
 		CThreadPool(int nWorkerThreads);
 		~CThreadPool();
 
-		// Adds a new job
+		// Adds a new job and returns a handle to it
 		JobT AddJob(JobFuncT *, EConcPriority Priority = CONC_PRIORITY_MED);
 		// Wait for job to complete
 		void WaitJob(JobT hJob);

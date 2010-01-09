@@ -52,7 +52,17 @@ namespace NFramework
 		template <typename T> void 			ReadLE(T &v) 					{ Read(v); Sys_ByteSwapLEtoCPU(v); }
 		template <typename T> void 			ReadBE(T &v) 					{ Read(v); Sys_ByteSwapBEtoCPU(v); }
 
-		template <typename T> CInputStream&	operator >> (T &v)				{ Read<T>(v); return *this; }
+		// Support for C++ serialize syntax
+		friend CInputStream& operator >> (CInputStream &s, bool &v)			{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, char &v)			{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, fp32 &v)			{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, fp64 &v)			{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, int8 &v)			{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, int16 &v)		{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, int32 &v)		{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, uint8 &v)		{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, uint16 &v)		{ s.Read(v); return s; }
+		friend CInputStream& operator >> (CInputStream &s, uint32 &v)		{ s.Read(v); return s; }
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -75,7 +85,17 @@ namespace NFramework
 		template <typename T> void			WriteLE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoLE(c); Write(c); }
 		template <typename T> void			WriteBE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoBE(c); Write(c); }
 
-		template <typename T> COutputStream& operator << (T &v)						{ Write<T>(v); return *this; }
+		// Support for C++ serialize syntax
+		friend COutputStream& operator << (COutputStream &s, const bool &v)			{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const char &v)			{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const fp32 &v)			{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const fp64 &v)			{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const int8 &v)			{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const int16 &v)		{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const int32 &v)		{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const uint8 &v)		{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const uint16 &v)		{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, const uint32 &v)		{ s.Write(v); return s; }
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,7 +150,7 @@ namespace NFramework
 	// Class:		CBitReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBitReader : CInputStreamChain
+	class CBitReader : public CInputStreamChain
 	{
 	public:
 		// nTrailBits is the number of unused bits at end of the last byte

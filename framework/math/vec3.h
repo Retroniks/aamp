@@ -47,6 +47,9 @@ namespace NFramework
 		friend TVector3 	operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
 		friend TVector3 	operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
+		//friend CInputStream& operator << (CInputStream &s, TVector3 &v) { s >> v.x >> v.y >> v.z; return s; }
+		//friend COutputStream& operator << (COutputStream &s, const TVector3 &v) { s << v.x << v.y << v.z; return s; }
+
 		T 					GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
 		T 					GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T 					GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }

@@ -41,7 +41,7 @@ void CThreadPool::WorkerThread(void *pData)
 			{
 				const SJob& Job = pThreadPool->m_Jobs.GetFirst();
 				pJobFunc = Job.m_pFunc;
-				pContext->m_hJob = Job.m_hJob;
+				pContext->m_hRunningJob = Job.m_hJob;
 				pThreadPool->m_Jobs.RemoveAt(0);
 			}
 
@@ -54,7 +54,7 @@ void CThreadPool::WorkerThread(void *pData)
 				delete pJobFunc;
 
 				pThreadPool->m_Mutex.Lock();
-				pContext->m_hJob = CONC_INVALID_JOB;
+				pContext->m_hRunningJob = CONC_INVALID_JOB;
 				pThreadPool->m_CondWait.Broadcast();
 			}	
 		}
@@ -192,7 +192,7 @@ void NFramework::CThreadPool::WaitAllJobs()
 		bool bAllComplete = m_Jobs.IsEmpty();
 		for (int i = m_Threads.GetSize(); i--;)
 		{
-			if (m_Threads[i].m_hJob != CONC_INVALID_JOB)
+			if (m_Threads[i].m_hRunningJob != CONC_INVALID_JOB)
 			{
 				bAllComplete = false;
 				break;
@@ -221,7 +221,7 @@ bool NFramework::CThreadPool::IsJobComplete(JobT hJob)
 			return false;
 
 	for (int i = m_Threads.GetSize(); i--;)
-		if (m_Threads[i].m_hJob == hJob)
+		if (m_Threads[i].m_hRunningJob == hJob)
 			return false;
 
 	return true;

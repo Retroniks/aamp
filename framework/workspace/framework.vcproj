@@ -942,30 +942,30 @@
 			</Filter>
 		</Filter>
 		<Filter
-			Name="cli"
+			Name="terminal"
 			>
 			<File
-				RelativePath="..\cli\terminalutil.h"
+				RelativePath="..\terminal\terminalutil.h"
 				>
 			</File>
 			<File
-				RelativePath="..\cli\terminalutil_ansi.cpp"
+				RelativePath="..\terminal\terminalutil_ansi.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\cli\terminalutil_win.cpp"
+				RelativePath="..\terminal\terminalutil_win.cpp"
 				>
 			</File>
 		</Filter>
 		<Filter
-			Name="conc"
+			Name="concurrent"
 			>
 			<File
-				RelativePath="..\conc\threadpool.cpp"
+				RelativePath="..\concurrent\threadpool.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\conc\threadpool.h"
+				RelativePath="..\concurrent\threadpool.h"
 				>
 			</File>
 		</Filter>

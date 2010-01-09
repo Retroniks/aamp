@@ -45,13 +45,13 @@ local includepaths 		= {	path .. "..",
 
 local subprojects = {}
 subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
-subprojects["conc"		] = CreateSubproject( CollectRecursive(path .. "conc/*.cpp"), {}, {}, true )
 subprojects["math"		] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
 subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
 subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
 subprojects["gui"		] = CreateSubproject( CollectRecursive(path .. "gui/*.cpp"), {}, {}, true )
-subprojects["cli"		] = CreateSubproject( CollectRecursive(path .. "cli/*.cpp"), {}, {}, true )
 subprojects["graphics"	] = CreateSubproject( CollectRecursive(path .. "render/*.cpp"), {}, {}, true )
+subprojects["terminal"	] = CreateSubproject( CollectRecursive(path .. "terminal/*.cpp"), {}, {}, true )
+subprojects["concurrent"] = CreateSubproject( CollectRecursive(path .. "concurrent/*.cpp"), {}, {}, true )
 subprojects["zlib"		] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {}, {}, false )
 subprojects["glew"		] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {},  opengl_libs(), false )
