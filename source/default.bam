@@ -1,6 +1,6 @@
 local path = _bam_path .. "/"
 
-Import(Path(path .. "../../framework.bam"))
+Import(Path(path .. "../../build_framework.lua"))
 
 ---- initialize -----------------------
 build_path = path .. "build/"
@@ -10,13 +10,12 @@ local release_conf 	= CreateReleaseConf()
 
 ---- functions ------------------------
 function Build(conf)
-	BuildFramework(conf, {"base", "math", "audio", "cli", "glfw", "portaudio"})
+	BuildFramework(conf, {"base", "math", "audio", "terminal", "glfw", "portaudio"})
 
 	srcfiles = Collect(path .. "*.cpp")
 	objfiles = Compile(conf, srcfiles)
 	exefile  = Link(conf, "aamp", objfiles)
 
-	Target(exefile)
 	PseudoTarget(conf.config_name, exefile)
 
 	return exefile

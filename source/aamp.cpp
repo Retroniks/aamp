@@ -3,12 +3,12 @@
 #include <framework/base/file.h>
 #include <framework/base/system.h>
 #include <framework/base/string.h>
-#include <framework/cli/terminalutil.h>
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mixer/dsp/dsp_chorus.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
+#include <framework/terminal/terminalutil.h>
 
 using namespace NFramework;
 
@@ -20,7 +20,7 @@ class CApplication
 public:
 	void Initialize()
 	{
-		CSignalContext::ms_AbortSignal.Connect(new TMemberFunctor0<CApplication>(this, &CApplication::Finalize));
+		CSignalContext::ms_AbortSignal.Connect(new TMemberFunction0<CApplication>(this, &CApplication::Finalize));
 	}
 
 	void Finalize()
@@ -92,15 +92,15 @@ public:
 		CModInfo Info;
 		CModReplayer Player(&m_AudioDevice);
 
-		CBufferedFileReader ModFile(pArgs[nArgs-1]);
+		CBlockFileReader Reader(pArgs[nArgs-1]);
 
-		if (!ModFile.IsReady())
+		if (!Reader.IsReady())
 		{
 			printf("Failed to open file\n");
 			return;
 		}
 
-		if (!Module.Load(ModFile, &Info))
+		if (!Module.Load(Reader, &Info))
 		{
 			printf("Failed to load module file\n");
 			return;
@@ -163,7 +163,7 @@ public:
 
 			CTerminalUtil::Flush();
 
-			OS_Sleep(1.0f / 15.0f);
+			Sys_Sleep(1.0f / 15.0f);
 		}
 	}
 
