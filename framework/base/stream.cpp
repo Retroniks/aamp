@@ -276,10 +276,28 @@ void NFramework::CBitWriter::Flush(COutputStream &rStream, bool bWriteTrailBits)
 // Function:	CMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CMemoryReader::CMemoryReader(const CMemoryWriter &Writer, const char *pFilename)
+{
+	m_Size = Writer.GetSize();
+	m_pData = Writer.GetPtr();
+	m_Position = 0;
+	m_SourceHash = Hash32(pFilename);
+
+	int Pos = StringFind(pFilename, '.');
+	if (Pos != -1)
+		m_FormatHash = Hash32(pFilename+Pos);
+	else
+		m_FormatHash = Hash32("");
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CMemoryReader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CMemoryReader::CMemoryReader(const void *pData, int Size, const char *pFilename)
 {
 	m_Size = Size;
-	m_pData = (const int8*)pData;
+	m_pData = (const uint8*)pData;
 	m_Position = 0;
 	m_SourceHash = Hash32(pFilename);
 

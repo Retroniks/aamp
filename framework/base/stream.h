@@ -191,33 +191,6 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CMemoryReader 
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMemoryReader : public CInputStream
-	{
-	public:
-		CMemoryReader(const void *pData, int Size, const char *pSource = "");
-		~CMemoryReader();
-
-		int									Read(void *pDest, int nBytes);
-		void								Seek(ESeekOrigin, int Offset);
-
-		bool								IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
-		int									GetSize()		const	{ return m_Size; }
-		int									GetPosition()	const	{ return m_Position; }
-		int32								GetSourceHash()	const	{ return m_SourceHash; }
-		int32								GetFormatHash()	const	{ return m_FormatHash; }
-
-	private:
-		const int8*							m_pData;
-		int32								m_Size;
-		int32								m_Position;
-		int32								m_SourceHash;
-		int32								m_FormatHash;
-	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CMemoryWriter
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -232,6 +205,34 @@ namespace NFramework
 
 	private:
 		TArrayPOD<uint8> m_Mem;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CMemoryReader 
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CMemoryReader : public CInputStream
+	{
+	public:
+		CMemoryReader(const CMemoryWriter &, const char *pFilename = "");
+		CMemoryReader(const void *pData, int Size, const char *pFilename = "");
+		~CMemoryReader();
+
+		int									Read(void *pDest, int nBytes);
+		void								Seek(ESeekOrigin, int Offset);
+
+		bool								IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
+		int									GetSize()		const	{ return m_Size; }
+		int									GetPosition()	const	{ return m_Position; }
+		int32								GetSourceHash()	const	{ return m_SourceHash; }
+		int32								GetFormatHash()	const	{ return m_FormatHash; }
+
+	private:
+		const uint8*						m_pData;
+		int32								m_Size;
+		int32								m_Position;
+		int32								m_SourceHash;
+		int32								m_FormatHash;
 	};
 }
 
