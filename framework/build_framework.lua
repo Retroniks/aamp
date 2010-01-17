@@ -30,7 +30,7 @@ local function portaudio_libs()
 end
 
 ---- initialize -----------------------
-files_per_batch			= 10
+files_per_batch			= 8
 batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp"
 build_path				= ""
 

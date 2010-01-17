@@ -1,5 +1,4 @@
 #include <cstdio>
-#include <sdk/glew/glew.h>
 #include <framework/base/array.h>
 #include <framework/base/random.h>
 #include <framework/base/file.h>
@@ -10,6 +9,8 @@
 #include <framework/render/image.h>
 #include <framework/render/texture.h>
 #include <framework/render/renderdevice.h>
+
+#include <sdk/glew/glew.h>
 
 using namespace NFramework;
 
@@ -108,7 +109,7 @@ public:
 		if (m_Files.IsEmpty())
 			return;
 
-		CKeyboardController Keyboard;
+		CKeyboard Keyboard;
 		NInputKit::AddController(&Keyboard);
 
 		CStepInfo StepInfo;
@@ -306,7 +307,7 @@ private:
 	SImagePrecache m_Precache[MAX_PRECACHE];
 
 	TArray<CString> m_Files;
-	TPodArray<int32> m_Order;
+	TArrayPOD<int32> m_Order;
 };
 
 int main(int argc, char **argv)

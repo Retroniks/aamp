@@ -7,7 +7,7 @@
 #include <framework/base/file.h>
 #include <framework/base/registryutil.h>
 #include <framework/base/registry.h>
-#include <framework/render/renderdevice.h>
+#include <framework/render/color.h>
 #include <framework/render/texture.h>
 #include "atlaspacker.h"
 #include "font.h"
@@ -23,6 +23,60 @@
 #include <sdk/stb_truetype/stb_truetype.h>
 
 using namespace NFramework;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// CFontContainer
+//
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CFontContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CFontContainer::CFontContainer()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CFontContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CFontContainer::~CFontContainer()
+{
+	for (int i = m_Fonts.GetSize(); i--;)
+		delete m_Fonts[i];
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Add
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CFontContainer::Add(const CString &Filename)
+{
+	CBlockFileReader Reader(Filename);
+	return Add(Reader);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Add
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CFontContainer::Add(CInputStream &rStream)
+{
+	CFont *pFont;
+
+	// Not nice...
+	if (rStream.GetFormatHash() == Hash32("ttf"))
+		pFont = new CTrueTypeFont;
+	else
+		pFont = new CBitmapFont;
+
+	pFont->Load(rStream);
+	m_Fonts.PushBack(pFont);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// CBitmapFont
+//
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CBitmapFont
@@ -94,7 +148,7 @@ void CBitmapFont::Clear()
 // Function:	MeasureString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CBitmapFont::MeasureString(const CString &String, fp32 Size) const
+int CBitmapFont::MeasureString(const CString &String, int Size)
 {
 	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
 }
@@ -103,10 +157,25 @@ int CBitmapFont::MeasureString(const CString &String, fp32 Size) const
 // Function:	GetGlyphCoords
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBitmapFont::GetGlyphCoords(uint8 c, int &u, int &v) const
+bool NFramework::CBitmapFont::GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size)
 {
-	u = m_CharWidth * (c % m_CharCountX);
-	v = m_CharHeight * (c / m_CharCountY);
+	rMinUV.x = m_CharWidth * (Glyph % m_CharCountX);
+	rMinUV.y = m_CharHeight * (Glyph / m_CharCountY);
+	rMaxUV.x = rMinUV.x + m_CharWidth;
+	rMaxUV.y = rMinUV.y + m_CharHeight;
+	rOffset = ivec2(0, 0);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetGlyphMetrics
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CBitmapFont::GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size)
+{
+	rAdvance = m_Spacing;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -128,8 +197,11 @@ struct { int w, h; } g_FontCacheSizes[] =
 // Function:	CTrueTypeFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CTrueTypeFont::CTrueTypeFont() : m_pFont(0x0), m_iCacheSize(0)
+NFramework::CTrueTypeFont::CTrueTypeFont() : m_bDirty(false), m_pFont(0x0), m_iCacheSize(0)
 {
+	m_CacheTexture.Reset(new CTexture);
+
+	MemZero(m_Glyphs, sizeof(m_Glyphs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,6 +211,11 @@ NFramework::CTrueTypeFont::CTrueTypeFont() : m_pFont(0x0), m_iCacheSize(0)
 NFramework::CTrueTypeFont::~CTrueTypeFont()
 {
 	delete (stbtt_fontinfo*)m_pFont;
+
+	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
+	{
+		F_SAFEARRAYDELETE(m_Glyphs[iSize]);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -171,26 +248,31 @@ bool NFramework::CTrueTypeFont::Load(CInputStream &rStream)
 // Function:	CacheGlyph
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
+bool NFramework::CTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 {
-	stbtt_fontinfo *pFont = (stbtt_fontinfo*)m_pFont;
-	int iGlyph = stbtt_FindGlyphIndex(pFont, Glyph);
-	F_ASSERT(iGlyph >= 0 && iGlyph < 256);
+	F_ASSERT2(Size > 0 && Size < TTF_MAX_SIZE, "Font size out of range");
 
-	SGlyph &rGlyph = m_Glyphs[iGlyph];
+	stbtt_fontinfo *pFont = (stbtt_fontinfo*)m_pFont;
+
+	if (m_Glyphs[Size] == 0x0)
+		m_Glyphs[Size] = new SGlyph [256];
+
+	SGlyph &rGlyph = m_Glyphs[Size][iGlyph];
 	rGlyph.m_bUsed = true;
 	if (rGlyph.m_bCached)
 		return true;
+
+	int stbGlyph = stbtt_FindGlyphIndex(pFont, iGlyph);
 
 	int AdvanceX;
 	int LeftSideBearing;
 	int x0, x1, y0, y1;
 
-	fp32 Scale = stbtt_ScaleForPixelHeight(pFont, PixelSize);
+	fp32 Scale = stbtt_ScaleForPixelHeight(pFont, (fp32)Size);
 	ivec2 GlyphBitmapPos;
 
-	stbtt_GetGlyphHMetrics(pFont, iGlyph, &AdvanceX, &LeftSideBearing);
-	stbtt_GetGlyphBitmapBox(pFont, iGlyph, Scale, Scale, &x0, &y0, &x1, &y1);
+	stbtt_GetGlyphHMetrics(pFont, stbGlyph, &AdvanceX, &LeftSideBearing);
+	stbtt_GetGlyphBitmapBox(pFont, stbGlyph, Scale, Scale, &x0, &y0, &x1, &y1);
 
 	int GlyphWidth = x1 - x0;
 	int GlyphHeight = y1 - y0;
@@ -198,20 +280,21 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
 
 	rGlyph.m_bUsed = true;
 	rGlyph.m_bCached = true;
-	rGlyph.m_Size = Scale;
+	rGlyph.m_Size = Size;
 	rGlyph.m_AdvanceX = Scale*AdvanceX;
+	rGlyph.m_OffsetX = x0;
+	rGlyph.m_OffsetY = y0;
 
 	if (m_Packer->Pack(GlyphWidth, GlyphHeight, GlyphBitmapPos))
 	{
 		// Glyph fits in cache... raster it
 		uint8 *pBitmap = m_CacheImage.GetDataPtr() + GlyphBitmapPos.y*m_CacheImage.GetWidth() + GlyphBitmapPos.x;
-		stbtt_MakeGlyphBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, m_CacheImage.GetWidth(), Scale, Scale, iGlyph);
+		stbtt_MakeGlyphBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, m_CacheImage.GetWidth(), Scale, Scale, stbGlyph);
 
 		rGlyph.m_x0 = GlyphBitmapPos.x;
 		rGlyph.m_y0 = GlyphBitmapPos.y;
 		rGlyph.m_x1 = GlyphBitmapPos.x+GlyphWidth;
 		rGlyph.m_y1 = GlyphBitmapPos.y+GlyphHeight;
-		rGlyph.m_Area = GlyphWidth*GlyphHeight;
 	}
 	else
 	{
@@ -222,13 +305,13 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
 	
 		for (int i = 256; i--;)
 		{
-			if (m_Glyphs[i].m_bUsed)
+			if (m_Glyphs[Size][i].m_bUsed)
 			{
 				iUsedGlyphs.PushBack(i);
-				m_Glyphs[i].m_bCached = true;
+				m_Glyphs[Size][i].m_bCached = true;
 			}
 			else
-				m_Glyphs[i].m_bCached = false;
+				m_Glyphs[Size][i].m_bCached = false;
 		}
 
 		// This is the glyph that was cached
@@ -237,10 +320,9 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
 		rGlyph.m_y0 = 0;
 		rGlyph.m_x1 = GlyphWidth;
 		rGlyph.m_y1 = GlyphHeight;
-		rGlyph.m_Area = GlyphWidth*GlyphHeight;
 
 		// Sort based on size
-		SSortContext SortContext(m_Glyphs);
+		SSortContext SortContext(m_Glyphs[Size]);
 		iUsedGlyphs.Sort(SSortContext::Compare, &SortContext);
 
 		// Repack all glyphs in a more optimal way
@@ -254,6 +336,8 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
 		rGlyph.m_bCached = true;
 	}
 
+	m_bDirty = true;
+
 	return true;
 }
 
@@ -261,7 +345,7 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 Glyph, fp32 PixelSize)
 // Function:	CacheString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTrueTypeFont::CacheString(const CString &Str, fp32 Size)
+bool NFramework::CTrueTypeFont::CacheString(const CString &Str, int Size)
 {
 	if (m_pFont == 0x0)
 		return false;
@@ -296,6 +380,7 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 	for (int i = iGlyphs.GetSize(); i--;)
 	{
 		int iGlyph = iGlyphs[i];
+
 		SGlyph &rGlyph = GlyphCopies[iGlyph];
 		int GlyphWidth = rGlyph.m_x1 - rGlyph.m_x0;
 		int GlyphHeight = rGlyph.m_y1 - rGlyph.m_y0;
@@ -305,8 +390,9 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 
 		if (!rGlyph.m_bCached)
 		{
+			fp32 Scale = stbtt_ScaleForPixelHeight(pFont, (fp32)rGlyph.m_Size);
 			uint8 *pBitmap = NewCacheImage.GetDataPtr() + GlyphBitmapPos.y*NewCacheImage.GetWidth() + GlyphBitmapPos.x;
-			stbtt_MakeGlyphBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, NewCacheImage.GetWidth(), rGlyph.m_Size, rGlyph.m_Size, iGlyph);
+			stbtt_MakeCodepointBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, NewCacheImage.GetWidth(), Scale, Scale, iGlyph);
 		}
 		else if (GlyphWidth > 0 && GlyphHeight > 0)
 			m_CacheImage.Blit(NewCacheImage, rGlyph.m_x0, rGlyph.m_y0, GlyphBitmapPos.x, GlyphBitmapPos.y, GlyphWidth, GlyphHeight);
@@ -323,12 +409,96 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 
 	return true;
 }
+			 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PrepareRender
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CTrueTypeFont::PrepareRender()
+{
+	if (m_bDirty)
+	{
+		m_bDirty = false;
+
+		int Width = m_CacheImage.GetWidth();
+		int Height = m_CacheImage.GetHeight();
+
+		CImage ImageRGBA;
+		ImageRGBA.Create(CImage::FMT_RGBA8, Width, Height);
+		
+		for (int y = Height; y--;)
+		{
+			for (int x = Width; x--;)
+			{
+				int Alpha = m_CacheImage.GetDataPtr()[y * Height + x];
+				
+				ImageRGBA.SetPixel(x, y, CColor(255, 255, 255, Alpha));
+			}
+		}
+
+		m_CacheTexture->Destroy();
+		m_CacheTexture->Create(ImageRGBA, RD_FILTER_NEAREST, RD_CLAMP_NONE);
+
+//		m_CacheImage.Save("e:/fontcache.tga");
+	}
+
+	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)
+	{
+		if (m_Glyphs[iSize] == 0x0)
+			continue;
+
+		for (int iGlyph = 0; iGlyph < 256; iGlyph++)
+			m_Glyphs[iSize][iGlyph].m_bUsed = false;
+	}
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MeasureString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CTrueTypeFont::MeasureString(const CString &, fp32 Size) const
+int NFramework::CTrueTypeFont::MeasureString(const CString &Str, int Size)
 {
-	return 0;
+	int w = 0;
+	int Advance;
+
+	for (int i = Str.GetLength(); i--;)
+	{
+		GetGlyphMetrics(Str[i], Advance, Size);
+		w += Advance;
+	}
+
+	return w;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetGlyphCoords
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CTrueTypeFont::GetGlyphCoords(uint8 iGlyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size)
+{
+	F_ASSERT(m_Glyphs[Size][iGlyph].m_bCached);
+	const SGlyph &Glyph = m_Glyphs[Size][iGlyph];
+
+	rMinUV.x = Glyph.m_x0;
+	rMinUV.y = Glyph.m_y0;
+	rMaxUV.x = Glyph.m_x1;
+	rMaxUV.y = Glyph.m_y1;
+	rOffset.x = Glyph.m_OffsetX;
+	rOffset.y = Glyph.m_OffsetY + 12;
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetGlyphMetrics
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int &rAdvance, int Size)
+{
+	if (!CacheGlyph(iGlyph, Size))
+		return false;
+
+	rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
+
+	return true;
 }

@@ -284,9 +284,15 @@ void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 	else
 	{
 		if (Event.IsDown())
+		{
 			SetSizeY(m_UnfoldedHeight);
+			//SetFlag(FLAG_NO_DRAW_CHILDREN, false);
+		}
 		else
+		{
 			SetSizeY(m_FoldedHeight);
+			//SetFlag(FLAG_NO_DRAW_CHILDREN, true);
+		}
 	}
 }
 
@@ -320,7 +326,7 @@ void CFrame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CFrame::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{

@@ -39,6 +39,8 @@ namespace NFramework
 		void Append(const T *pElements, int Length);
 		// Insert another array the end of this array
 		void Append(const TArray<T, bPOD> &v);
+		// Insert T() at the end of the array and return a reference to it
+		T& PushBackEmpty();
 
 		// Removes the element at the specified index
 		void RemoveAt(int32 iIndex);
@@ -226,6 +228,17 @@ namespace NFramework
 	void TArray<T, bPOD>::Append(const TArray<T, bPOD> &v)
 	{
 		Append(v.GetPtr(), v.GetSize());
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	PushBackEmpty
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	template <typename T, bool bPOD>
+	T& TArray<T, bPOD>::PushBackEmpty()
+	{
+		PushBack(T());
+		return GetLast();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

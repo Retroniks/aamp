@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_FONT
 #define FRAMEWORK_FONT
 
-#include <framework/base/base.h>
+#include <framework/base/array.h>
 #include <framework/base/string.h>
 #include <framework/base/stream.h>
 #include "texture.h"
@@ -26,10 +26,35 @@ namespace NFramework
 	public:
 		virtual ~CFont() { }
 
-		virtual bool Load(CInputStream &) pure;
-		virtual void CacheString(const CString &) { }
-		virtual int MeasureString(const CString &, fp32 Size) const pure;
-//		virtual void Flush();
+		virtual bool 			Load(CInputStream &) pure;
+		virtual void			PrepareRender() { }
+
+		virtual bool 			CacheString(const CString &, int Size = 16) { return true; }
+		virtual int				MeasureString(const CString &, int Size = 16) pure;
+
+		virtual ivec2			GetOffset() const { return ivec2(0, 0); }
+		virtual int				GetHeight(int Size = 16) const pure;
+		virtual CTextureSP		GetTexture() const pure;
+		virtual bool			GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size = 16) pure;
+		virtual bool			GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size = 16) pure;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CFontContainer
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CFontContainer
+	{
+	public:
+		CFontContainer();
+		~CFontContainer();
+
+		void					Add(const CString &Filename);
+		void					Add(CInputStream &rStream);
+		CFont&					Get(int iFont) { return *m_Fonts[iFont]; }
+
+	private:
+		TArray<CFont*>			m_Fonts;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,29 +67,29 @@ namespace NFramework
 		CBitmapFont();
 		~CBitmapFont();
 
-		void				Clear();
-		bool				Load(CInputStream &);
+		void					Clear();
+		bool					Load(CInputStream &);
 
-		int					MeasureString(const CString &, fp32 Size = 0.0f) const;
+		int						MeasureString(const CString &, int Size);
 
-		int					GetCharWidth()							const	{ return m_CharWidth; }
-		int					GetCharHeight()							const	{ return m_CharHeight; }
-		int					GetSpacing()							const	{ return m_Spacing;	}
-		const ivec2&		GetOffset()								const	{ return m_Offset; }
-		const CTextureSP&	GetTexture()							const	{ return m_Texture; }
-		void				GetGlyphCoords(uint8, int &u, int &v)		const;
+		ivec2					GetOffset() const { return m_Offset; }
+		CTextureSP				GetTexture() const { return m_Texture; }
+		int						GetHeight(int Size) const { return m_CharHeight; }
+
+		bool					GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size);
+		bool					GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size);
 
 	private:
-		bool				m_Ready;
+		bool					m_Ready;
 
-		int					m_CharWidth;
-		int					m_CharHeight;								 
-		int					m_CharCountX;
-		int					m_CharCountY;
-		int					m_Spacing;
-		ivec2				m_Offset;
+		int						m_CharWidth;
+		int						m_CharHeight;								 
+		int						m_CharCountX;
+		int						m_CharCountY;
+		int						m_Spacing;
+		ivec2					m_Offset;
 
-		CTextureSP			m_Texture;
+		CTextureSP				m_Texture;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,21 +98,28 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CTrueTypeFont : public CFont
 	{
+		enum
+		{
+			TTF_MAX_SIZE = 128,
+		};
+
 		struct SGlyph
 		{
 			SGlyph() : m_bUsed(false), m_bCached(false) { }
 
-			int16 m_x0;
-			int16 m_x1;
-			int16 m_y0;
-			int16 m_y1;
-			int32 m_Area;
+			int8				m_OffsetX;
+			int8				m_OffsetY;
 
-			fp32 m_Size;
-			fp32 m_AdvanceX;
+			uint8 				m_Size;
+			fp32 				m_AdvanceX;
 
-			bool m_bUsed;
-			bool m_bCached;
+			int16 				m_x0;
+			int16 				m_x1;
+			int16 				m_y0;
+			int16 				m_y1;
+
+			bool 				m_bUsed;
+			bool 				m_bCached;
 		};
 
 		struct SSortContext
@@ -100,7 +132,10 @@ namespace NFramework
 				SGlyph *pGlyph0 = pSortContext->m_pGlyphs + iGlyph0;
 				SGlyph *pGlyph1 = pSortContext->m_pGlyphs + iGlyph1;
 
-				return pGlyph0->m_Area < pGlyph1->m_Area;
+				int32 Area0 = (pGlyph0->m_x1 - pGlyph0->m_x0) * (pGlyph0->m_y1 - pGlyph0->m_y0);
+				int32 Area1 = (pGlyph1->m_x1 - pGlyph1->m_x0) * (pGlyph1->m_y1 - pGlyph1->m_y0);
+
+				return Area0 < Area1;
 			}
 
 			SGlyph* m_pGlyphs;
@@ -110,27 +145,31 @@ namespace NFramework
 		CTrueTypeFont();
 		~CTrueTypeFont();
 	
-		bool Load(CInputStream &);
-		bool CacheString(const CString &, fp32 Size);
+		bool					Load(CInputStream &);
+		void					PrepareRender();
 
-		int MeasureString(const CString &, fp32 Size) const;
+		bool					CacheString(const CString &, int Size);
+		int						MeasureString(const CString &, int Size);
 
-		const CImage& GetFontCache() const { return m_CacheImage; }
+		int						GetHeight(int Size) const { return Size; }
+		CTextureSP				GetTexture() const { return m_CacheTexture; }
+		bool					GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size);
+		bool					GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size);
 
 	private:
-		bool CacheGlyph(uint8 Glyph, fp32 PixelSize);
-		bool RepackGlyphs(const TArray<uint8, true> &iGlyphs);
-	
-	private:
-		int m_iCacheSize;
-		void* m_pFont;
+		bool 					CacheGlyph(uint8 Glyph, int Size);
+		bool 					RepackGlyphs(const TArray<uint8, true> &iGlyphs);
 
-		CImage m_CacheImage;
-		CTextureSP m_CacheTexture;
-		CMemoryWriter m_FontData;
+	private:
+		bool					m_bDirty;
+		void*					m_pFont;
+		int						m_iCacheSize;
+
+		CImage					m_CacheImage;
+		CTextureSP				m_CacheTexture;
+		CMemoryWriter			m_FontData;
 		TScopePtr<CAtlasPacker> m_Packer;
-
-		SGlyph m_Glyphs[256];
+		SGlyph*					m_Glyphs[TTF_MAX_SIZE];
 	};
 }
 

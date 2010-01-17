@@ -439,10 +439,10 @@ int64 NFramework::GetLocalTime()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GenerateGuid
+// Function:	GenerateGUID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 NFramework::GenerateGuid()
+uint64 NFramework::GenerateGUID()
 {
 	uint32 a = CRandom::ms_Global.RandomInt32();
 	uint32 b = (uint32)GetLocalTime();
@@ -450,12 +450,12 @@ uint64 NFramework::GenerateGuid()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetStringFromGuid
+// Function:	GetStringFromGUID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CString NFramework::GetStringFromGuid(uint64 Guid)
+NFramework::CString NFramework::GetStringFromGUID(uint64 GUID)
 {
 	CString Str;
-	Str.Format("%.8x%.8x", uint32(Guid >> 32), uint32(Guid & 0xFFFFFFFF));
+	Str.Format("%.8x%.8x", uint32(GUID >> 32), uint32(GUID & 0xFFFFFFFF));
 	return Str;
 }

@@ -400,7 +400,7 @@ CRenderBufferHeap::CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int
 	m_nIB(0), m_nVB(0), m_nUB(0), m_IBOffset(0), m_VBOffset(0), m_UBOffset(0), m_iBuffer(0), m_MaxBuffers(MaxBuffers), m_Alignment(32)
 {
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Alignment);
-	m_Alignment = Max(m_Alignment-1, 32-1);
+	m_Alignment = Max(m_Alignment, 4)-1;
 
 	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
 	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);

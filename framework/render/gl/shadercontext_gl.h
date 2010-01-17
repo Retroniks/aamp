@@ -36,12 +36,10 @@ namespace NFramework
 	public:
 		struct SShader
 		{
-			SShader() : m_hShader(0), m_nUniforms(0) { }
+			SShader() : m_hShader(0) { }
 			~SShader() { }
 
 			uint m_hShader;
-			int8 m_nUniforms;
-			int16 m_hUniforms[RD_MAX_SHADERUNIFORM];
 		};
 
 		CShaderContext_GL();
@@ -266,12 +264,12 @@ namespace NFramework
 
 		VertexProgramSource += "#version 150\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
-		VertexProgramSource += "#define uniformbuffer layout(std140) uniform\n";
+		VertexProgramSource += "#define uniformblock layout(std140) uniform\n";
 		VertexProgramSource += "precision highp float;\n";
 
 		FragmentProgramSource += "#version 150\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
-		FragmentProgramSource += "#define uniformbuffer layout(std140) uniform\n";
+		FragmentProgramSource += "#define uniformblock layout(std140) uniform\n";
 		FragmentProgramSource += "precision highp float;\n";
 
 		if (pFlagCombination)
@@ -543,15 +541,6 @@ namespace NFramework
 					glUseProgram(hProgram);
 					glUniform1i(hUniform, iSamplerUnit);
 				}
-			}
-			else if (Line.BeginsWith("bind_uniform"))
-			{
-				F_ASSERT2(rShader.m_nUniforms < RD_MAX_SHADERUNIFORM, "Too many shader uniforms");
-
-				StringParse(Line.GetPtr(), "%*s %s", pName);
-
-				int hUniform = glGetUniformLocation(hProgram, pName);
-				rShader.m_hUniforms[rShader.m_nUniforms++] = hUniform;
 			}
 			else if (Line.BeginsWith("bind_output"))
 			{

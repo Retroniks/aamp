@@ -64,7 +64,7 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 
 	// Draw title bar
 	{
-		const CBitmapFont &CaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
+		CFont &CaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
 		int TitleBarWidth = Min(CaptionFont.MeasureString(Caption) + 48, Size.x);
 
 		if (Data)
@@ -145,7 +145,7 @@ void CWindow::SetProperties(const CRegistry &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CWindow::Draw()
 {
-	if (!IsFlagSet(FLAG_SKIP_DRAW))
+	if (!IsFlagSet(FLAG_NO_DRAW))
 	{
 		m_pLook->Draw(m_pCanvas, m_pSkin, this, IsTopElement());
 	}

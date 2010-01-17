@@ -27,7 +27,9 @@ namespace NFramework
 		// Construct from four RGBA values ranging from 0 to 1
 		CColor(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 		// Construct from a single value ranging from 0 to 255
-		CColor(int X) : m_R(X*COLOR_I2F), m_G(X*COLOR_I2F), m_B(X*COLOR_I2F), m_A(X*COLOR_I2F) { }
+		CColor(uint8 X) : m_R(X*COLOR_I2F), m_G(X*COLOR_I2F), m_B(X*COLOR_I2F), m_A(X*COLOR_I2F) { }
+		// Construct from a single value ranging from 0 to 255
+		CColor(uint32 X) : m_R((X>>24)*COLOR_I2F), m_G(((X>>16)&0xFF)*COLOR_I2F), m_B(((X>>8)&0xFF)*COLOR_I2F), m_A((X&0xFF)*COLOR_I2F) { }
 		// Construct from four RGBA values ranging from 0 to 255
 		CColor(int R, int G, int B, int A = 255) : m_R(R*COLOR_I2F), m_G(G*COLOR_I2F), m_B(B*COLOR_I2F), m_A(A*COLOR_I2F) { }
 		// Construct from a existing color but with a new alpha
@@ -73,6 +75,8 @@ namespace NFramework
 		int  GetGi() const { return int(m_G*255); }
 		int  GetBi() const { return int(m_B*255); }
 		int  GetAi() const { return int(m_A*255); }
+		
+		uint32 GetUint32() const { return (GetRi()<<24) | (GetGi()<<16) | (GetBi()<<8) | GetAi(); }
 
 		void operator *= (fp32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
 		void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }

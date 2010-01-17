@@ -161,7 +161,7 @@ const CColor& CListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem_String::Draw()
 {
-	const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (IsSelected())
 	{
@@ -250,7 +250,7 @@ void CListView::SetProperties(const CRegistry &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListView::Draw()
 {
-	if (IsFlagSet(FLAG_SKIP_DRAW))
+	if (IsFlagSet(FLAG_NO_DRAW))
 		return;
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));

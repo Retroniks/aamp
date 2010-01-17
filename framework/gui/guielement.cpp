@@ -47,7 +47,7 @@ void CElement::SetProperties(const CRegistry &Reg)
 		"AnchorTop", "AnchorLeft",
 		"AnchorRight", "AnchorBottom",
 		"Visible", "NoDraw",
-		"Clip", 0x0
+		"NoDrawChildren", "Clip", 0x0
 	};
 
 	ivec2 Position, Size;
@@ -292,7 +292,7 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CElement::Draw()
 {
-	if (m_pLook && !IsFlagSet(FLAG_SKIP_DRAW))
+	if (m_pLook && !IsFlagSet(FLAG_NO_DRAW))
 		m_pLook->Draw(m_pCanvas, m_pSkin, this);
 }
 
@@ -324,15 +324,6 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 	{
 		m_pCanvas->SetTranslation(AbsolutePosition + m_Position);
 
-		//if (1)
-		//{
-		//	ivec4 Color(255, 255, 0, 255);
-		//	m_pCanvas->DrawLine(0, 0, m_Size.x, 0, Color);
-		//	m_pCanvas->DrawLine(0, m_Size.y, m_Size.x, m_Size.y, Color);
-		//	m_pCanvas->DrawLine(0, 0, 0, m_Size.y, Color);
-		//	m_pCanvas->DrawLine(m_Size.x, 0, m_Size.x, m_Size.y, Color);
-		//}
-
 		Draw();
 
 		if (IsFlagSet(FLAG_CLIP))
@@ -346,8 +337,11 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
-		for (int i = 0; i < m_Elements.GetSize(); i++)
-			m_Elements[i]->DrawHierarchy(ChildPosition);
+		if (!IsFlagSet(FLAG_NO_DRAW_CHILDREN))
+		{
+			for (int i = 0; i < m_Elements.GetSize(); i++)
+				m_Elements[i]->DrawHierarchy(ChildPosition);
+		}
 
 		if (IsFlagSet(FLAG_CLIP))
 			m_pCanvas->PopScissor();

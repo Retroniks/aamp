@@ -116,7 +116,7 @@ namespace NFramework
 		int GetSize() const { return m_Size; }
 
 		template <typename T> int Update(int Offset, const T &Value) { Update(Offset, sizeof(T), &Value); return Offset+sizeof(T); }
-		template <> int Update(int Offset, const vec3 &Value) { Update(Offset, sizeof(vec3), &Value); return Offset+16; }
+		template <> int Update(int Offset, const vec3 &Value) { vec4 Value4(Value, 0.0); Update(Offset, sizeof(Value4), &Value4); return Offset+sizeof(Value4); }
 
 	private:
 		uint m_glUB;

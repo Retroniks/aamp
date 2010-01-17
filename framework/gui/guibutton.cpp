@@ -55,11 +55,11 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	const CBitmapFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	CFont &Font = pSkin->GetFont(FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
-	ivec2 TextPosition(Size.x / 2 - Font.MeasureString(Text) / 2, Size.y / 2 - Font.GetCharHeight() / 2);
+	ivec2 TextPosition(Size.x / 2 - Font.MeasureString(Text) / 2, Size.y / 2 - Font.GetHeight() / 2);
 
 	if (Data)
 		pCanvas->DrawText(Font, TextPosition + ivec2(1, 1), Text);
@@ -111,11 +111,11 @@ void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	const CBitmapFont &Font = pSkin->GetFont(FNT_DEFAULT);
+	CFont &Font = pSkin->GetFont(FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
-	ivec2 TextPosition(24, Size.y / 2 - Font.GetCharHeight() / 2);
+	ivec2 TextPosition(24, Size.y / 2 - Font.GetHeight() / 2);
 
 	pCanvas->DrawText(Font, TextPosition + ivec2(0, 1), Text);
 }

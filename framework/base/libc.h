@@ -105,9 +105,9 @@ namespace NFramework
 	// Returns the local time in seconds since 1970
 	int64 GetLocalTime();
 	// Returns a unique global 64-bit identifier
-	uint64 GenerateGuid();
+	uint64 GenerateGUID();
 	// Converts a 64-bit GUID to a string
-	CString GetStringFromGuid(uint64 Guid);
+	CString GetStringFromGUID(uint64 GUID);
 }
 
 #endif

@@ -160,41 +160,6 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 	}
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReplicateShaderUniform
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ReplicateShaderUniform(const CShaderContext_GL::SShader *pShader, int iUniform, const CVariant &Variant)
-{
-	F_ASSERT(iUniform < pShader->m_nUniforms);
-
-	int glUniform = pShader->m_hUniforms[iUniform];
-	if (glUniform == -1)
-		return;
-
-	switch (Variant.GetType())
-	{
-	case CVariant::T_INT32:
-		glUniform1iv(glUniform, 1, (int*)&Variant);
-		break;
-	case CVariant::T_FLOAT32:
-		glUniform1fv(glUniform, 1, (fp32*)&Variant);
-		break;
-	case CVariant::T_VEC2:
-		glUniform2fv(glUniform, 1, (fp32*)&Variant);
-		break;
-	case CVariant::T_VEC3:
-		glUniform3fv(glUniform, 1, (fp32*)&Variant);
-		break;
-	case CVariant::T_VEC4:
-		glUniform4fv(glUniform, 1, (fp32*)&Variant);
-		break;
-	case CVariant::T_MAT4:
-		glUniformMatrix4fv(glUniform, 1, false, (fp32*)&Variant);
-		break;
-	}
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -866,25 +831,11 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 
 			glUseProgram(pShader->m_hShader);
 		}
-		// Shader attributes
-		for (int i = 0; i < RD_MAX_SHADERUNIFORM; i++)
-		{
-			if (Attrib.m_ShaderUniforms[i].GetType() != CVariant::T_UNASSIGNED)
-				//		if (m_Attrib.m_ShaderUniforms[i] != Attrib.m_ShaderUniforms[i])
-			{
-				m_Attrib.m_ShaderUniforms[i] = Attrib.m_ShaderUniforms[i];
-				ReplicateShaderUniform(pShader, i, Attrib.m_ShaderUniforms[i]);
-			}
-		}
 		for (int i = 0; i < RD_MAX_UNIFORMBUFFERS; i++)
 		{
 			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
 			if (pUB)
-			{
-				RD_CHECKERRORS();
 				glBindBufferRange(GL_UNIFORM_BUFFER, i, pUB->m_glUB, pUB->m_BaseOffset, pUB->m_Size);
-				RD_CHECKERRORS();
-			}
 		}
 	}
 	// Vertex attributes
@@ -1130,9 +1081,9 @@ int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
 {
 	switch (AccessMode)
 	{
-		case RD_MAP_READ: return GL_READ_ONLY;
-		case RD_MAP_WRITE: return GL_WRITE_ONLY;
-		case RD_MAP_READWRITE: return GL_READ_WRITE;
+		case RD_MAP_READ:			return GL_READ_ONLY;
+		case RD_MAP_WRITE:			return GL_WRITE_ONLY;
+		case RD_MAP_READWRITE:		return GL_READ_WRITE;
 	}
 
 	F_BREAKPOINT;
@@ -1169,10 +1120,10 @@ int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 {
 	switch (FmtDepth)
 	{
-		case RD_ZFMT_Z16:		return GL_DEPTH_COMPONENT16;
-		case RD_ZFMT_Z24:		return GL_DEPTH_COMPONENT24;
-		case RD_ZFMT_Z32:		return GL_DEPTH_COMPONENT32;
-		case RD_ZFMT_Z24_S8:	return GL_DEPTH24_STENCIL8;
+		case RD_ZFMT_Z16:			return GL_DEPTH_COMPONENT16;
+		case RD_ZFMT_Z24:			return GL_DEPTH_COMPONENT24;
+		case RD_ZFMT_Z32:			return GL_DEPTH_COMPONENT32;
+		case RD_ZFMT_Z24_S8:		return GL_DEPTH24_STENCIL8;
 	}
 
 	F_BREAKPOINT;
@@ -1187,8 +1138,8 @@ int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case RD_CLAMP_NONE:	return GL_REPEAT;
-		case RD_CLAMP_EDGE:	return GL_CLAMP_TO_EDGE;
+		case RD_CLAMP_NONE:			return GL_REPEAT;
+		case RD_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT;

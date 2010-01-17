@@ -126,40 +126,27 @@ bool CSkin::Load(CInputStream &Stream)
 
 	// Create fonts
 	{
-		const CRegistry &FontContainer = Container.GetContainer("Fonts");
+		const CRegistry &FontReg = Container.GetContainer("Fonts");
 
-		CRegistry::CConstVariantIterator It = FontContainer.GetVariantIterator();
+		CString Filename;
 
-		while (It)
-		{
-			CString Filename;
+		FontReg.GetValue("Default", Filename);
+		m_FontContainer.Add(Filename);
 
-			int iFont = -1;
+		FontReg.GetValue("DefaultBold", Filename);
+		m_FontContainer.Add(Filename);
 
-			if (It.GetKey() == "Default")
-				iFont = FNT_DEFAULT;
-			else if (It.GetKey() == "DefaultBold")
-				iFont = FNT_DEFAULT_BOLD;
-			else if (It.GetKey() == "Debug")
-				iFont = FNT_DEBUG;
-			else if (It.GetKey() == "Custom1")
-				iFont = FNT_CUSTOM1;
-			else if (It.GetKey() == "Custom2")
-				iFont = FNT_CUSTOM2;
-			else if (It.GetKey() == "Custom3")
-				iFont = FNT_CUSTOM3;
+		FontReg.GetValue("Debug", Filename);
+		m_FontContainer.Add(Filename);
 
-			if (iFont != -1)
-			{
-				CString Filename;
-				(*It)->GetValue(Filename);
+		FontReg.GetValue("Custom1", Filename);
+		m_FontContainer.Add(Filename);
 
-				CBlockFileReader Reader(Filename);
-				m_Fonts[iFont].Load(Reader);
-			}
+		FontReg.GetValue("Custom2", Filename);
+		m_FontContainer.Add(Filename);
 
-			++It;
-		}
+		FontReg.GetValue("Custom3", Filename);
+		m_FontContainer.Add(Filename);
 	}
 
 	// Create black texture
@@ -181,9 +168,9 @@ bool CSkin::Load(CInputStream &Stream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CBitmapFont& CSkin::GetFont(EFont Font) const
+CFont& CSkin::GetFont(EFont Font)
 {
-	return m_Fonts[(int)Font];
+	return m_FontContainer.Get(Font);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

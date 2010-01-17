@@ -89,8 +89,9 @@ namespace NFramework
 				FLAG_ANCHOR_RIGHT		= 0x0010,
 				FLAG_ANCHOR_BOTTOM		= 0x0020,
 				FLAG_VISIBLE			= 0x0040,
-				FLAG_SKIP_DRAW			= 0x0080,
-				FLAG_CLIP				= 0x0100,
+				FLAG_NO_DRAW			= 0x0080,
+				FLAG_NO_DRAW_CHILDREN	= 0x0100,
+				FLAG_CLIP				= 0x0200,
 				USERFLAGS_BIT			= 16,
 			};
 
@@ -173,7 +174,7 @@ namespace NFramework
 			CElementSP				GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 		protected:
-			int32					m_Flags;
+			uint32					m_Flags;
 			int64					m_UserData;
 
 			ivec2					m_Size;

@@ -14,8 +14,8 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CCanvasAttrib::CCanvasAttrib()
 {
-	m_AddColor = CColor(0);
-	m_MulColor = CColor(255);
+	m_AddColor = CColor((uint8)0);
+	m_MulColor = CColor((uint8)255);
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 }
 

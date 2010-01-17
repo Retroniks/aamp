@@ -38,7 +38,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
@@ -150,7 +150,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
+			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
 
 			int TextWidth = Font.MeasureString(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
@@ -206,7 +206,7 @@ namespace NFramework { namespace NPropertyList
 		{
 			CVariantItem::Draw();
 
-			const CBitmapFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 
 			m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));

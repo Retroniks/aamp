@@ -7,7 +7,6 @@
 #ifndef FRAMEWORK_RENDERDEVICE
 #define FRAMEWORK_RENDERDEVICE
 
-#include <framework/base/registry.h> // !!! TEMP !!!
 #include <framework/base/base.h>
 #include <framework/base/signal.h>
 #include <framework/math/vec2.h>
@@ -224,8 +223,7 @@ namespace NFramework
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
-		RD_MAX_UNIFORMBUFFERS						= 1,			// Maximum number of textures in a render attrib
-		RD_MAX_SHADERUNIFORM				= 8,			// Maximum number of shader uniforms in a render attrib
+		RD_MAX_UNIFORMBUFFERS				= 1,			// Maximum number of uniform buffers in a render attrib
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -287,25 +285,7 @@ namespace NFramework
 		void SetVertexStride(int Stride);
 		// Set vertex attribute
 		void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, fp32 Value)				{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, int32 Value)			{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const vec2 &Value)		{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const vec3 &Value)		{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const vec4 &Value) 		{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const ivec2 &Value) 	{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const ivec3 &Value) 	{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const ivec4 &Value) 	{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		// Set shader attribute
-		void SetShaderUniform(int iUniform, const mat4 &Value)		{ m_ShaderUniforms[iUniform].SetValue(Value); }
-		//
+		// Set uniform buffer (shader parameters)
 		void SetUniformBuffer(int iIndex, CUniformBuffer *);
 
 		// Clear all texture slots
@@ -318,7 +298,6 @@ namespace NFramework
 	private:
 		CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
 		CTexture*		m_Textures[RD_MAX_TEXTURES];
-		CVariant		m_ShaderUniforms[RD_MAX_SHADERUNIFORM];
 		uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 		int32			m_Shader				: 32;
 		int32			m_ShaderVariation		: 32;
