@@ -101,7 +101,7 @@ namespace NFramework
 	};
 
 	// Basic colors
-	const CColor COLOR_BLACK(0, 0, 0, 0);
+	const CColor COLOR_BLACK(0, 0, 0, 255);
 	const CColor COLOR_WHITE(255, 255, 255, 255);
 }
 

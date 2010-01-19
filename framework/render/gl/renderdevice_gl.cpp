@@ -660,20 +660,29 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 {
 	CShaderContext_GL::SShader *pShader = m_pImplData->m_pLastShader;
 
+	bool bNewShader = false;
+
+	// Shader
 	if (pShader == 0x0 || m_Attrib.m_Shader != Attrib.m_Shader || m_Attrib.m_ShaderVariation != Attrib.m_ShaderVariation)
 	{
+		m_Attrib.m_Shader = Attrib.m_Shader;
+		m_Attrib.m_ShaderVariation = Attrib.m_ShaderVariation;
+
 		pShader = m_pImplData->m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
 		m_pImplData->m_pLastShader = pShader;
+		bNewShader = true;
+
+		if (!bForce && !pShader)
+		{
+			F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
+			F_BREAKPOINT;
+		}
 	}
 
-#ifdef D_CONF_DEBUG
-	if (!bForce && !pShader)
-	{
-		F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
-		F_BREAKPOINT;
-	}
-#endif
+	if (pShader /*&& bNewShader*/)
+		glUseProgram(pShader->m_hShader);
 
+	// Vertex format
 	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
 
 	// Z-Test
@@ -824,13 +833,9 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	// Shader
 	if (pShader)
 	{
-		if (m_Attrib.m_Shader != Attrib.m_Shader || m_Attrib.m_ShaderVariation != Attrib.m_ShaderVariation || bForce)
-		{
-			m_Attrib.m_Shader = Attrib.m_Shader;
-			m_Attrib.m_ShaderVariation = Attrib.m_ShaderVariation;
-
+		if (bNewShader)
 			glUseProgram(pShader->m_hShader);
-		}
+		
 		for (int i = 0; i < RD_MAX_UNIFORMBUFFERS; i++)
 		{
 			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
