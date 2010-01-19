@@ -759,13 +759,13 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	if (m_Attrib.m_bStencil)
 	{
 		// Stencil mask
-		if (m_Attrib.m_StencilMask != Attrib.m_StencilMask)
+		if (m_Attrib.m_StencilMask != Attrib.m_StencilMask || bForce)
 		{
 			m_Attrib.m_StencilMask = Attrib.m_StencilMask;
 			glStencilMask(m_Attrib.m_StencilMask);
 		}
 		// Stencil test back
-		if (m_Attrib.m_StencilTestBack != Attrib.m_StencilTestBack)
+		if (m_Attrib.m_StencilTestBack != Attrib.m_StencilTestBack || bForce)
 		{
 			m_Attrib.m_StencilTestBack = Attrib.m_StencilTestBack;
 
@@ -778,7 +778,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
 		// Stencil test front
-		if (m_Attrib.m_StencilTestFront != Attrib.m_StencilTestFront)
+		if (m_Attrib.m_StencilTestFront != Attrib.m_StencilTestFront || bForce)
 		{
 			m_Attrib.m_StencilTestFront = Attrib.m_StencilTestFront;
 
@@ -791,7 +791,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
 		// Stencil operation back
-		if (m_Attrib.m_StencilOpBack != Attrib.m_StencilOpBack)
+		if (m_Attrib.m_StencilOpBack != Attrib.m_StencilOpBack || bForce)
 		{
 			m_Attrib.m_StencilOpBack = Attrib.m_StencilOpBack;
 
@@ -806,7 +806,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
 		// Stencil operation front
-		if (m_Attrib.m_StencilOpFront != Attrib.m_StencilOpFront)
+		if (m_Attrib.m_StencilOpFront != Attrib.m_StencilOpFront || bForce)
 		{
 			m_Attrib.m_StencilOpFront = Attrib.m_StencilOpFront;
 

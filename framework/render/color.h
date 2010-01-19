@@ -99,6 +99,10 @@ namespace NFramework
 			fp32 m_RGBA[4];
 		};
 	};
+
+	// Basic colors
+	const CColor COLOR_BLACK(0, 0, 0, 0);
+	const CColor COLOR_WHITE(255, 255, 255, 255);
 }
 
 #endif
