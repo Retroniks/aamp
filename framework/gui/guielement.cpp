@@ -83,7 +83,7 @@ void CElement::AddElement(const CElementSP &Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
-		Element->m_pSkin = m_pSkin;
+		Element->m_pSkin = m_pSystem->GetSkin();
 		Element->m_pSystem = m_pSystem;
 		Element->m_pCanvas = m_pCanvas;
 		Element->m_Parent = m_This;

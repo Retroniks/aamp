@@ -136,9 +136,6 @@ bool CSkin::Load(CInputStream &Stream)
 		FontReg.GetValue("DefaultBold", Filename);
 		m_FontContainer.Add(Filename);
 
-		FontReg.GetValue("Debug", Filename);
-		m_FontContainer.Add(Filename);
-
 		FontReg.GetValue("Custom1", Filename);
 		m_FontContainer.Add(Filename);
 
@@ -147,15 +144,6 @@ bool CSkin::Load(CInputStream &Stream)
 
 		FontReg.GetValue("Custom3", Filename);
 		m_FontContainer.Add(Filename);
-	}
-
-	// Create black texture
-	{
-		int Pixel = 0x00000000;
-		int pData[4] = { Pixel, Pixel, Pixel, Pixel };
-
-		m_BlackTexture.Reset(new CTexture);
-		m_BlackTexture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	m_Container = Container.GetContainer("Elements");
@@ -168,18 +156,9 @@ bool CSkin::Load(CInputStream &Stream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFont& CSkin::GetFont(EFont Font)
+CFont* CSkin::GetFont(EFont Font)
 {
 	return m_FontContainer.Get(Font);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetBlackTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CTextureSP& CSkin::GetBlackTexture() const
-{
-	return m_BlackTexture;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -192,11 +171,7 @@ void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) co
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Icons16);
-	Attrib.SetBlendMode(RD_BLENDMODE_ALPHABLEND);
-
-	pCanvas->DrawRect(Attrib, Position, Position + ivec2(16), ivec2(u, v), ivec2(u+16, v+16));
+	pCanvas->DrawTexture(CCanvasRect(Position, Position + ivec2(16)), CCanvasRect(u, v, u+16, v+16), m_Icons16);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -209,11 +184,7 @@ void CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) co
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Icons32);
-	Attrib.SetBlendMode(RD_BLENDMODE_ALPHABLEND);
-
-	pCanvas->DrawRect(Attrib, Position, Position + ivec2(32), ivec2(u, v), ivec2(u+32, v+32));
+	pCanvas->DrawTexture(CCanvasRect(Position, Position + ivec2(32)), CCanvasRect(u, v, u+32, v+32), m_Icons32);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -234,11 +205,7 @@ void CSkin::Draw(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position)
 	if (!Part.m_bValid)
 		return;
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Texture);
-//	Attrib.SetMulColor(m_Palette[Part.m_iPaletteColor]);
-
-	pCanvas->DrawRect(Attrib, Position, Position+Part.GetSize(), ivec2(Part.u0, Part.v0), ivec2(Part.u1, Part.v1));
+	pCanvas->DrawTexture(CCanvasRect(Position, Position+Part.GetSize()), CCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), m_Texture);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -259,10 +226,6 @@ void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	if (!Part.m_bValid)
 		return;
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Texture);
-//	Attrib.SetMulColor(m_Palette[Part.m_iPaletteColor]);
-
 	int x = Position.x;
 	int y = Position.y;
 	int h = Part.GetHeight();
@@ -275,8 +238,8 @@ void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	// Start and end parts
 	if (cw)
 	{
-		pCanvas->DrawRect(Attrib, ivec2(x, y), ivec2(x + cw, y + h), ivec2(u0, v0), ivec2(u0 + cw, v1));
-		pCanvas->DrawRect(Attrib, ivec2(x + w - cw, y), ivec2(x + w, y + h), ivec2(u1 - cw, v0), ivec2(u1, v1));
+		pCanvas->DrawTexture(CCanvasRect(x, y, x + cw, y + h), CCanvasRect(u0, v0, u0 + cw, v1), m_Texture);
+		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y, x + w, y + h), CCanvasRect(u1 - cw, v0, u1, v1), m_Texture);
 	}
 
 	// Draw the middle as tiled rects
@@ -288,7 +251,7 @@ void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas->DrawRect(Attrib, ivec2(Start, y), ivec2(Start + BlockSize, y + h), ivec2(u0 + cw, v0), ivec2(u0 + cw + BlockSize, v1));
+		pCanvas->DrawTexture(CCanvasRect(Start, y, Start + BlockSize, y + h), CCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), m_Texture);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -313,9 +276,6 @@ void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	if (!Part.m_bValid)
 		return;
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Texture);
-
 	int x = Position.x;
 	int y = Position.y;
 	int w = Part.GetWidth();
@@ -328,8 +288,8 @@ void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	// Start and end parts
 	if (ch)
 	{
-		pCanvas->DrawRect(Attrib, ivec2(x, y), ivec2(x + w, y + ch), ivec2(u0, v0), ivec2(u1, v0 + ch));
-		pCanvas->DrawRect(Attrib, ivec2(x, y + h - ch), ivec2(x + w, y + h), ivec2(u0, v1 - ch), ivec2(u1, v1));
+		pCanvas->DrawTexture(CCanvasRect(x, y, x + w, y + ch), CCanvasRect(u0, v0, u1, v0 + ch), m_Texture);
+		pCanvas->DrawTexture(CCanvasRect(x, y + h - ch, x + w, y + h), CCanvasRect(u0, v1 - ch, u1, v1), m_Texture);
 	}
 
 	// Draw the middle as tiled rects
@@ -341,7 +301,7 @@ void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas->DrawRect(Attrib, ivec2(x, Start), ivec2(x + w, Start + BlockSize), ivec2(u0, v0 + ch), ivec2(u1, v0 + ch + BlockSize));
+		pCanvas->DrawTexture(CCanvasRect(x, Start, x + w, Start + BlockSize), CCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -357,10 +317,6 @@ void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Posi
 	if (!Part.m_bValid)
 		return;
 
-	CCanvasAttrib Attrib;
-	Attrib.SetTexture(m_Texture);
-//	Attrib.SetMulColor(m_Palette[Part.m_iPaletteColor]);
-
 	int x = Position.x;
 	int y = Position.y;
 	int w = Size.x;
@@ -375,11 +331,11 @@ void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Posi
 	// Start and end parts
 	if (cw && ch)
 	{
-		pCanvas->DrawRect(Attrib, ivec2(x, y), ivec2(x + cw, y + ch), ivec2(u0, v0), ivec2(u0 + cw, v0 + ch));
-		pCanvas->DrawRect(Attrib, ivec2(x + w - cw, y), ivec2(x + w, y + ch), ivec2(u1 - cw, v0), ivec2(u1, v0 + ch));
+		pCanvas->DrawTexture(CCanvasRect(x, y, x + cw, y + ch), CCanvasRect(u0, v0, u0 + cw, v0 + ch), m_Texture);
+		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y, x + w, y + ch), CCanvasRect(u1 - cw, v0, u1, v0 + ch), m_Texture);
 
-		pCanvas->DrawRect(Attrib, ivec2(x, y + h - ch), ivec2(x + cw, y + h), ivec2(u0, v1 - ch), ivec2(u0 + cw, v1));
-		pCanvas->DrawRect(Attrib, ivec2(x + w - cw, y + h - ch), ivec2(x + w, y + h), ivec2(u1 - cw, v1 - ch), ivec2(u1, v1));
+		pCanvas->DrawTexture(CCanvasRect(x, y + h - ch, x + cw, y + h), CCanvasRect(u0, v1 - ch, u0 + cw, v1), m_Texture);
+		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y + h - ch, x + w, y + h), CCanvasRect(u1 - cw, v1 - ch, u1, v1), m_Texture);
 	}
 
 	// Horizontal tile
@@ -392,8 +348,8 @@ void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Posi
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas->DrawRect(Attrib, ivec2(Start, y), ivec2(Start + BlockSize, y + ch), ivec2(u0 + cw, v0), ivec2(u0 + cw + BlockSize, v0 + ch));
-			pCanvas->DrawRect(Attrib, ivec2(Start, y + h - ch), ivec2(Start + BlockSize, y + h), ivec2(u0 + cw, v1 - ch), ivec2(u0 + cw + BlockSize, v1));
+			pCanvas->DrawTexture(CCanvasRect(Start, y, Start + BlockSize, y + ch), CCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_Texture);
+			pCanvas->DrawTexture(CCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), CCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_Texture, COLOR_WHITE);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -410,8 +366,8 @@ void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Posi
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas->DrawRect(Attrib, ivec2(x, Start), ivec2(x + cw, Start + BlockSize), ivec2(u0, v0 + ch), ivec2(u0 + cw, v0 + ch + BlockSize));
-			pCanvas->DrawRect(Attrib, ivec2(x + w - cw, Start), ivec2(x + w, Start + BlockSize), ivec2(u1 - cw, v0 + ch), ivec2(u1, v0 + ch + BlockSize));
+			pCanvas->DrawTexture(CCanvasRect(x, Start, x + cw, Start + BlockSize), CCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_Texture);
+			pCanvas->DrawTexture(CCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), CCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -420,6 +376,6 @@ void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Posi
 
 	// Central part
 	{
-		pCanvas->DrawRect(Attrib, ivec2(x + cw, y + ch), ivec2(x + w - cw, y + h - ch), ivec2(u0 + cw, v0 + ch), ivec2(u1 - cw, v1 - ch));
+		pCanvas->DrawTexture(CCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), CCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_Texture);
 	}
 }

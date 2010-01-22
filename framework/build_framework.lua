@@ -204,7 +204,7 @@ function CreateDebugConf()
 	conf.optimize = 0
 	conf.cc.defines:Add("D_ASSERT")
 	conf.cc.defines:Add("D_CONF_DEBUG")
-	conf.cc.defines:Add("D_MEMORYDEBUG")
+--	conf.cc.defines:Add("D_MEMORYDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/RTC1")			-- enable run-time checks
@@ -221,7 +221,7 @@ function CreateProfileConf()
 	conf.optimize = 1
 	conf.cc.defines:Add("D_ASSERT")
 	conf.cc.defines:Add("D_CONF_PROFILE")
-	conf.cc.defines:Add("D_MEMORYDEBUG")
+--	conf.cc.defines:Add("D_MEMORYDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/Zi")			-- enable debug info

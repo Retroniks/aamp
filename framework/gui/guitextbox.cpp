@@ -61,13 +61,13 @@ void CTextBox::SetProperties(const CRegistry &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTextBox::Draw()
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
 	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
 
 	if (m_bEmbeddedMode)
 	{
-		int CursorPos = (m_CursorPos + 1) * 8;//Font.GetSpacing();
+		int CursorPos = (m_CursorPos + 1) * 8;//pFont->GetSpacing();
 		int OffsetX = 0;
 
 		if (CursorPos > m_Size.x)
@@ -75,47 +75,43 @@ void CTextBox::Draw()
 
 		if (m_SelectionPos != m_CursorPos)
 		{
-			int x0 = OffsetX + m_CursorPos * 8;//Font.GetSpacing();
-			int x1 = OffsetX + m_SelectionPos * 8;//Font.GetSpacing();
+			int x0 = OffsetX + m_CursorPos * 8;//pFont->GetSpacing();
+			int x1 = OffsetX + m_SelectionPos * 8;//pFont->GetSpacing();
 
-			CCanvasAttrib Attrib;
-			Attrib.SetTexture(m_pSkin->GetBlackTexture());
-			Attrib.SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED));
-
-			m_pCanvas->DrawRect(Attrib, ivec2(x0, 0), ivec2(x1, Font.GetHeight() - 2));
+			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(COLOR_SELECTED));
 		}
 
-		m_pCanvas->DrawText(Font, ivec2(OffsetX, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(OffsetX, 0), m_Text);
 
 		if (!m_bReadOnly && HasFocus())
 		{
 			int Advance = 0;
 			int CursorPixelPos;
 
-			Font.GetGlyphMetrics('|', Advance);
+			pFont->GetGlyphMetrics('|', Advance);
 			CursorPixelPos = -Advance/ 2;
 
 			for (int i = 0; i < m_CursorPos; i++)
 			{
-				Font.GetGlyphMetrics(m_Text[i], Advance);
+				pFont->GetGlyphMetrics(m_Text[i], Advance);
 				CursorPixelPos += Advance;
 			}
 
-			m_pCanvas->DrawText(Font, ivec2(CursorPixelPos+OffsetX, 0), "|");
+			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, 0), "|");
 		}
 	}
 	else
 	{
 		m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
-		m_pCanvas->DrawText(Font, ivec2(4, 4), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(4, 4), m_Text);
 
 		//if (!m_bReadOnly && HasFocus())
 		//{
 		//	ivec2 CursorPixelPos;
-		//	CursorPixelPos.x = 4 + m_CursorPos * Font.GetSpacing() - Font.GetSpacing() / 2;
+		//	CursorPixelPos.x = 4 + m_CursorPos * pFont->GetSpacing() - pFont->GetSpacing() / 2;
 		//	CursorPixelPos.y = 4;
 
-		//	m_pCanvas->DrawText(Font, CursorPixelPos, "|");
+		//	m_pCanvas->DrawText(pFont, CursorPixelPos, "|");
 		//}
 	}
 
@@ -207,7 +203,7 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;
@@ -215,7 +211,7 @@ bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
 
 	for (int i = 0; i < m_Text.GetLength(); i++)
 	{
-		Font.GetGlyphMetrics(m_Text[i], Advance);
+		pFont->GetGlyphMetrics(m_Text[i], Advance);
 		TextX += Advance;
 
 		if (TextX >= MouseX)

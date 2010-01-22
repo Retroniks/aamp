@@ -73,7 +73,7 @@ void CTreeViewItem::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTreeViewItem::Draw()
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
 	ivec2 Position = ivec2(m_Indentation, 4);
 
@@ -91,11 +91,7 @@ void CTreeViewItem::Draw()
 
 	if (IsSelected())
 	{
-		CCanvasAttrib Attrib;
-		Attrib.SetTexture(m_pSkin->GetBlackTexture());
-		Attrib.SetAddColor(GetSelectionColor());
-
-		m_pCanvas->DrawRect(Attrib, Position, m_Size);
+		m_pCanvas->DrawRect(CCanvasRect(Position, m_Size), GetSelectionColor());
 	}
 
 	m_pSkin->Draw16x16Icon(m_pCanvas, Position, m_IconIndex);
@@ -103,7 +99,7 @@ void CTreeViewItem::Draw()
 	// Draw text
 	Position = GetTextOffset();
 
-	m_pCanvas->DrawText(Font, Position, m_Text);
+	m_pCanvas->DrawText(pFont, Position, m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

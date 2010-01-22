@@ -38,7 +38,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 			const int Width = m_Size.x;
 
@@ -65,7 +65,7 @@ namespace NFramework { namespace NPropertyList
 			else
 				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
-			m_pCanvas->DrawText(Font, ivec2(2, 1), m_Key);
+			m_pCanvas->DrawText(pFont, ivec2(2, 1), m_Key);
 		}
 
 		bool OnMouseDblClick(const CMouse &Mouse, int Button)
@@ -150,18 +150,14 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
+			CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT_BOLD);
 
-			int TextWidth = Font.MeasureString(m_Text);
+			int TextWidth = pFont->MeasureString(m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
-			CCanvasAttrib Attrib;
-			Attrib.SetTexture(m_pSkin->GetBlackTexture());
-			Attrib.SetAddColor(m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
-
-			m_pCanvas->DrawRect(Attrib, ivec2(0, 0), ivec2(m_Size.x-1, m_Size.y-1));
+			m_pCanvas->DrawRect(CCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetPaletteColor(COLOR_SELECTED_OUT_OF_FOCUS));
 			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-			m_pCanvas->DrawText(Font, ivec2(TextPos, 1), m_Text);
+			m_pCanvas->DrawText(pFont, ivec2(TextPos, 1), m_Text);
 		}
 
 		void SetSize(const ivec2 &Size)
@@ -206,7 +202,7 @@ namespace NFramework { namespace NPropertyList
 		{
 			CVariantItem::Draw();
 
-			CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+			CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
 
 			m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));

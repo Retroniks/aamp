@@ -326,14 +326,14 @@ void CFrame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NGui::CFrame::Draw()
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			int SizeX = Font.MeasureString(m_Buttons[i]->GetText()) + 36;
+			int SizeX = pFont->MeasureString(m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
 		}
 

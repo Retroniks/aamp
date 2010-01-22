@@ -40,7 +40,7 @@ namespace NFramework
 			CGuiSystem();
 			~CGuiSystem();
 
-			bool						Initialize(CRenderDevice *, CCanvas *, CSkin *, const ivec2 &GuiSize);
+			bool						Initialize(CRenderDevice *, CCanvas *, const ivec2 &GuiSize);
 			void						Enable();
 			void						Disable();
 			void						Update(const CStepInfo &);
@@ -54,6 +54,7 @@ namespace NFramework
 			void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 			void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
+			void						SetSkin(CSkin *pSkin)											{ m_pSkin = pSkin; }
 			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
 			void						SetMouseCursor(const CSkinPart &Image)							{ m_SkinPart_MouseCursor = Image; }
 			void						SetFocusElement(const CElementSP &Element);

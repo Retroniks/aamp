@@ -21,11 +21,11 @@ using namespace NGui;
 CGuiSystem::CGuiSystem()
 {
 	m_Flags = 0;
-	m_pSkin = 0x0;
 	m_bEnabled = false;
 	m_DblClickSpeed = 0.25f;
 	m_DblClickTimer = 0.0f;
 	m_pCanvas = 0x0;
+	m_pSkin = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,12 +43,8 @@ CGuiSystem::~CGuiSystem()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, CSkin *pSkin, const ivec2 &GuiSize)
+bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, const ivec2 &GuiSize)
 {
-	if (!pSkin->IsLoaded())
-		return false;
-
-	m_pSkin = pSkin;
 	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
@@ -177,7 +173,7 @@ void CGuiSystem::Update(const CStepInfo &StepInfo)
 {
 	F_SCOPE(CGuiSystem::Update);
 
-	if (!m_bEnabled)
+	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
 	m_MouseDelta = m_MouseController.GetMovement();

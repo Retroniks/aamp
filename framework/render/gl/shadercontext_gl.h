@@ -47,6 +47,7 @@ namespace NFramework
 
 		void LoadShaders(const char *pPath);
 		void ReloadShaders();
+		void UnloadShaders();
 
 		SShader* GetShader(int32 Shader, int32 Variation);
 
@@ -60,8 +61,8 @@ namespace NFramework
 		bool CompileProgram(int hProgram);
 		bool CompileCombination(SShader &, const SShaderContent &, const TArray<CString> *pFlagCombination);
 
-		void SetupShader(SShader &, const SShaderContent &);
-		void DeleteShaders();
+		void SetupShaderProgram(SShader &, const SShaderContent &);
+		void DeleteShaderPrograms();
 
 		TArray< TArrayPOD<int> > GenCombination(int n);
 
@@ -87,14 +88,14 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	CShaderContext_GL::~CShaderContext_GL()
 	{
-		DeleteShaders();
+		DeleteShaderPrograms();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	DeleteShaders
+	// Function:	DeleteShaderPrograms
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void CShaderContext_GL::DeleteShaders()
+	void CShaderContext_GL::DeleteShaderPrograms()
 	{
 		TMap<uint64, SShader>::CIterator It = m_Shaders.GetIterator();
 
@@ -123,11 +124,21 @@ namespace NFramework
 	void CShaderContext_GL::ReloadShaders()
 	{
 #ifndef D_CONF_RELEASE
-		DeleteShaders();
+		DeleteShaderPrograms();
 
 		for (int i = 0; i < m_ShaderFilenames.GetSize(); i++)
 			LoadShader(m_ShaderFilenames[i]);
 #endif
+	}
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	UnloadShaders
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	void CShaderContext_GL::UnloadShaders()
+	{
+		DeleteShaderPrograms();
+		m_ShaderFilenames.Clear();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -377,7 +388,7 @@ namespace NFramework
 		}
 
 		// Setup
-		SetupShader(rShader, ShaderContent);
+		SetupShaderProgram(rShader, ShaderContent);
 
 		return true;
 	}
@@ -516,10 +527,10 @@ namespace NFramework
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	SetupShader
+	// Function:	SetupShaderProgram
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void CShaderContext_GL::SetupShader(SShader &rShader, const SShaderContent &ShaderContent)
+	void CShaderContext_GL::SetupShaderProgram(SShader &rShader, const SShaderContent &ShaderContent)
 	{
 		int hProgram = rShader.m_hShader;
 		char pName[256];

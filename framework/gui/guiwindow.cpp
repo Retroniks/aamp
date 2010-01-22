@@ -64,8 +64,8 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 
 	// Draw title bar
 	{
-		CFont &CaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
-		int TitleBarWidth = Min(CaptionFont.MeasureString(Caption) + 48, Size.x);
+		CFont *pCaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
+		int TitleBarWidth = Min(pCaptionFont->MeasureString(Caption) + 48, Size.x);
 
 		if (Data)
 			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);
@@ -74,7 +74,7 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 
 		// Draw text
 		ivec2 TextPosition = m_CaptionOffset;
-		pCanvas->DrawText(CaptionFont, TextPosition, Caption);
+		pCanvas->DrawText(pCaptionFont, TextPosition, Caption);
 	}
 
 	// Draw form

@@ -30,7 +30,7 @@ void NFramework::NGui::CLabel::SetProperties(const CRegistry &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CLabel::Draw()
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
-	m_pCanvas->DrawText(Font, ivec2(0, 0), m_Text);
+	m_pCanvas->DrawText(pFont, ivec2(0, 0), m_Text);
 }

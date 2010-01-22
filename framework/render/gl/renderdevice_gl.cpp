@@ -509,6 +509,8 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CRenderDevice::Destroy()
 {
+	m_pImplData->m_ShaderContext.UnloadShaders();
+
 	glfwCloseWindow();
 }
 
@@ -672,11 +674,13 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 		m_pImplData->m_pLastShader = pShader;
 		bNewShader = true;
 
+#ifdef D_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
 			F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
 			F_BREAKPOINT;
 		}
+#endif
 	}
 
 	if (pShader /*&& bNewShader*/)

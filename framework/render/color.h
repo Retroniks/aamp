@@ -82,6 +82,9 @@ namespace NFramework
 		void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
 		void operator += (const CColor &c) { m_R += c.m_R; m_G += c.m_G; m_B += c.m_B; m_A += c.m_A; }
 		void operator -= (const CColor &c) { m_R -= c.m_R; m_G -= c.m_G; m_B -= c.m_B; m_A -= c.m_A; }
+		bool operator == (const CColor &c) const { return m_R == c.m_R && m_G == c.m_G && m_B == c.m_B && m_A == c.m_A; }
+		bool operator != (const CColor &c) const { return !(*this == c); }
+
 		operator vec4 () const { return vec4(m_R, m_G, m_B, m_A); }
 		operator vec3 () const { return vec3(m_R, m_G, m_B); }
 
@@ -102,6 +105,7 @@ namespace NFramework
 
 	// Basic colors
 	const CColor COLOR_BLACK(0, 0, 0, 255);
+	const CColor COLOR_GREY(128, 128, 128, 255);
 	const CColor COLOR_WHITE(255, 255, 255, 255);
 }
 

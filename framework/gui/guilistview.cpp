@@ -161,24 +161,20 @@ const CColor& CListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CListViewItem_String::Draw()
 {
-	CFont &Font = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
 
 	if (IsSelected())
 	{
-		CCanvasAttrib Attrib;
-		Attrib.SetTexture(m_pSkin->GetBlackTexture());
-		Attrib.SetAddColor(GetSelectionColor());
-		
-		m_pCanvas->DrawRect(Attrib, ivec2(0, 0), m_Size);
+		m_pCanvas->DrawRect(CCanvasRect(ivec2(0), m_Size), GetSelectionColor());
 	}
 
 	if (m_iIcon >= 0)
 	{
 		m_pSkin->Draw16x16Icon(m_pCanvas, ivec2(0, 0), m_iIcon);
-		m_pCanvas->DrawText(Font, ivec2(20, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(20, 0), m_Text);
 	}
 	else
-		m_pCanvas->DrawText(Font, ivec2(0, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(0, 0), m_Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

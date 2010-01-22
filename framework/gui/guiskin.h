@@ -25,7 +25,6 @@ namespace NFramework
 		{
 			FNT_DEFAULT,
 			FNT_DEFAULT_BOLD,
-			FNT_DEBUG,
 			FNT_CUSTOM0,
 			FNT_CUSTOM1,
 			FNT_CUSTOM2,
@@ -89,8 +88,7 @@ namespace NFramework
 			void						DrawTiledH(CCanvas *, const CSkinPart &, const ivec2 &Position, int Width) const;
 			void						DrawTiledV(CCanvas *, const CSkinPart &, const ivec2 &Position, int Height) const;
 
-			CFont&						GetFont(EFont Font);
-			const CTextureSP&			GetBlackTexture()							const;
+			CFont*						GetFont(EFont Font);
 			const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 			const CRegistry&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
 			const CColor&				GetPaletteColor(EColor Color)				const	{ return m_ColorPalette[Color]; }
@@ -106,7 +104,6 @@ namespace NFramework
 			CTextureSP					m_Icons16;
 			CTextureSP					m_Icons32;
 			CTextureSP					m_Texture;
-			CTextureSP					m_BlackTexture;
 			CRegistry					m_Container;
 			CFontContainer				m_FontContainer;
 		};

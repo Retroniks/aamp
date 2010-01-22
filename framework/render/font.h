@@ -51,7 +51,7 @@ namespace NFramework
 
 		void					Add(const CString &Filename);
 		void					Add(CInputStream &rStream);
-		CFont&					Get(int iFont) { return *m_Fonts[iFont]; }
+		CFont*					Get(int iFont) { return m_Fonts[iFont]; }
 
 	private:
 		TArray<CFont*>			m_Fonts;

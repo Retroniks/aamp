@@ -7,44 +7,21 @@
 #ifndef FRAMEWORK_CANVAS
 #define FRAMEWORK_CANVAS
 
-#include <framework/base/base.h>
-#include <framework/base/string.h>
+#include <framework/math/rect.h>
 #include <framework/render/color.h>
 #include <framework/render/texture.h>
+#include <framework/render/renderdevice.h>
 
 namespace NFramework
 { 
 	class CFont;
+	class CString;
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCanvasAttrib
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCanvasAttrib
-	{
-	public:
-		CCanvasAttrib();
-		~CCanvasAttrib();
-
-		void SetTexture(const CTextureSP &Texture)			{ m_Texture = Texture; }
-		void SetAddColor(const CColor &AddColor)			{ m_AddColor = AddColor; }
-		void SetMulColor(const CColor &MulColor)			{ m_MulColor = MulColor; }
-		void SetBlendMode(ERenderDeviceBlendMode BlendMode) { m_BlendMode = BlendMode; }
-
-		bool operator == (const CCanvasAttrib &);
-
-	public:
-		vec4 m_AddColor;
-		vec4 m_MulColor;
-
-		CTextureSP m_Texture;
-
-		ERenderDeviceBlendMode m_BlendMode : 8;
-	};
+	typedef TRect<int> CCanvasRect;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CCanvas
-	// Description: Utility class to draw 2D elements
+	// Description: Interface for drawing 2D elements
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CCanvas
 	{
@@ -57,14 +34,14 @@ namespace NFramework
 		virtual void PushScissor(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
 		virtual void PopScissor() pure;
 
-		virtual void DrawText(CFont &, const ivec2 &Position, const CColor &Color, const CString &Text, int Size = 16) pure;
-		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color) pure;
-
-		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max) pure;
-		virtual void DrawRect(const CCanvasAttrib &, const ivec2 &Min, const ivec2 &Max, const ivec2 &UVMin, const ivec2 &UVMax) pure;
+		virtual void DrawText(CFont *, const ivec2 &Position, const CColor &Color, const CString &Text, int Size = 16, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+		virtual void DrawRect(const CCanvasRect &Rect, const CColor &, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+		virtual void DrawTexture(const CCanvasRect &Rect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+		virtual void DrawTexture(const CCanvasRect &Rect, const CCanvasRect &UvRect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 
 		// Helper functions
-		void DrawText(CFont &Font, const ivec2 &Position, const CString &Text, int Size = 16) { DrawText(Font, Position, CColor(0, 0, 0, 255), Text, Size); }
+		void DrawText(CFont *pFont, const ivec2 &Position, const CString &Text, int Size = 16) { DrawText(pFont, Position, CColor(0, 0, 0, 255), Text, Size); }
 	};
 }
 

@@ -41,7 +41,7 @@ namespace NFramework
 		}
 
 		inline fp32 GetDeltaTime()			const	{ return m_DeltaTime; }
-		inline fp32 GetDeltaTimeInverse()	const	{ return m_DeltaTimeInverse; }
+		inline fp32 GetFPS()	const	{ return m_DeltaTimeInverse; }
 		inline fp32 GetInterpolationTime()	const	{ return 0.0f; }
 		inline fp32 GetRunningTime()		const	{ return m_RunningTime; }
 
