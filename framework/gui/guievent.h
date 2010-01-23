@@ -4,50 +4,47 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUI_EVENT
-#define FRAMEWORK_GUI_EVENT
+#ifndef FRAMEWORK_GTK_EVENT
+#define FRAMEWORK_GTK_EVENT
 
 #include <framework/base/base.h>
 
 namespace NFramework
 {
-	namespace NGui
+	class CGTK_Element;
+
+	typedef TSharedPtr<CGTK_Element> CGTK_ElementSP;
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_Event
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_Event
 	{
-		class CElement;
+	public:
+		CGTK_Event(CGTK_ElementSP Source) : m_Source(Source) { }
+		virtual ~CGTK_Event() { }
 
-		typedef TSharedPtr<CElement> CElementSP;
+		CGTK_ElementSP GetSource() { return m_Source; }
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CGuiEvent
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CGuiEvent
-		{
-		public:
-			CGuiEvent(CElementSP Source) : m_Source(Source) { }
-			virtual ~CGuiEvent() { }
+	private:
+		CGTK_ElementSP m_Source;
+	};
 
-			CElementSP GetSource() { return m_Source; }
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_FocusEvent
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_FocusEvent : public CGTK_Event
+	{
+	public:
+		CGTK_FocusEvent(CGTK_ElementSP Source, bool bFocus) : CGTK_Event(Source), m_bFocus(bFocus) { }
 
-		private:
-			CElementSP m_Source;
-		};
+		bool InFocus() const { return m_bFocus; }
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CFocusEvent
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CFocusEvent : public CGuiEvent
-		{
-		public:
-			CFocusEvent(CElementSP Source, bool bFocus) : CGuiEvent(Source), m_bFocus(bFocus) { }
-
-			bool InFocus() const { return m_bFocus; }
-
-		private:
-			bool m_bFocus;
-		};
-	}
+	private:
+		bool m_bFocus;
+	};
 }
 
 #endif

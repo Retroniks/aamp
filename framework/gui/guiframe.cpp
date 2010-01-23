@@ -9,17 +9,17 @@
 #include "guiframe.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CFrame);
+
+F_CLASS_REGISTER(CGTK_Frame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CFrameLook_Default> Look;
+	static TScopePtr<CGTK_FrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -31,8 +31,8 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CFrameLook_Default);
-		Look->m_SkinPart = CSkinPart(FrameRect, BorderSize);
+		Look.Reset(new CGTK_FrameLook_Default);
+		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -42,7 +42,7 @@ CElementLook* CFrameLook_Default::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Default::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CGTK_FrameLook_Default::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -53,9 +53,9 @@ void CFrameLook_Default::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CFrameLook_Fold> Look;
+	static TScopePtr<CGTK_FrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -67,8 +67,8 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CFrameLook_Fold);
-		Look->m_SkinPart = CSkinPart(FrameRect, BorderSize);
+		Look.Reset(new CGTK_FrameLook_Fold);
+		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -78,7 +78,7 @@ CElementLook* CFrameLook_Fold::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrameLook_Fold::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CGTK_FrameLook_Fold::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -86,10 +86,10 @@ void CFrameLook_Fold::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, u
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFrame
+// Function:	CGTK_Frame
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFrame::CFrame()
+CGTK_Frame::CGTK_Frame()
 {
 	m_Type = TYPE_TAB;
 	m_iActiveTab = 0;
@@ -99,7 +99,7 @@ CFrame::CFrame()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::Initialize()
+void CGTK_Frame::Initialize()
 {
 	CreateLook();
 }
@@ -108,9 +108,9 @@ void CFrame::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::SetProperties(const CRegistry &Reg)
+void CGTK_Frame::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	// Parse flags
 	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", "TabInvisible", 0x0 };
@@ -132,8 +132,8 @@ void CFrame::SetProperties(const CRegistry &Reg)
 	if (m_Type == TYPE_FOLD)
 	{
 		CString Title;
-		TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TOGGLE));
-		TFunction1<CButtonEvent_Click> *pClickFunction = new TMemberFunction1<CFrame, CButtonEvent_Click>(this, &CFrame::OnClickTabButton);
+		TSharedPtr<CGTK_Button> Button(new CGTK_Button(CGTK_Button::TYPE_TOGGLE));
+		TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = new TMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -186,13 +186,13 @@ void CFrame::SetProperties(const CRegistry &Reg)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CFrame::AddTab(const CString &Text)
+int CGTK_Frame::AddTab(const CString &Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	TSharedPtr<CButton> Button(new CButton(CButton::TYPE_TAB));
-	TSharedPtr<CElement> Frame(new CElementContainer);
-	TFunction1<CButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CButtonEvent_Click);
+	TSharedPtr<CGTK_Button> Button(new CGTK_Button(CGTK_Button::TYPE_TAB));
+	TSharedPtr<CGTK_Element> Frame(new CGTK_ElementContainer);
+	TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
 
 	if (IsFlagSet(FLAG_TAB_OUTSIDE))
 	{
@@ -227,19 +227,19 @@ int CFrame::AddTab(const CString &Text)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::AddElement(const CElementSP &Element, int iTab)
+void CGTK_Frame::AddElement(const CGTK_ElementSP &Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddElement(Element);
 	else
-		CElement::AddElement(Element);
+		CGTK_Element::AddElement(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetActiveTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::SetActiveTab(int iTab)
+void CGTK_Frame::SetActiveTab(int iTab)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
@@ -256,14 +256,14 @@ void CFrame::SetActiveTab(int iTab)
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
-	Signal_OnChangeTab(CFrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
+	Signal_OnChangeTab(CGTK_FrameEvent_ChangeTab(m_This.Lock(), m_iActiveTab));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnClickTabButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::OnClickTabButton(CButtonEvent_Click Event)
+void CGTK_Frame::OnClickTabButton(CGTK_ButtonEvent_Click Event)
 {
 	if (m_Type == TYPE_TAB)
 	{
@@ -300,33 +300,33 @@ void CFrame::OnClickTabButton(CButtonEvent_Click Event)
 // Function:	GetInnerSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CFrame::GetInnerSize() const
+ivec2 CGTK_Frame::GetInnerSize() const
 {
 	if (m_Type == TYPE_TAB && !IsFlagSet(FLAG_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
-	return CElement::GetInnerSize();
+	return CGTK_Element::GetInnerSize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrame::CreateLook()
+void CGTK_Frame::CreateLook()
 {
 	if (m_Type == TYPE_TAB)
-		m_pLook = CFrameLook_Default::Create(m_pSkin);
+		m_pLook = CGTK_FrameLook_Default::Create(m_pSkin);
 	else if (m_Type == TYPE_FOLD)
-		m_pLook = CFrameLook_Fold::Create(m_pSkin);
+		m_pLook = CGTK_FrameLook_Fold::Create(m_pSkin);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CFrame::Draw()
+void NFramework::CGTK_Frame::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{
@@ -360,5 +360,5 @@ void NFramework::NGui::CFrame::Draw()
 		}
 	}
 
-	CElement::Draw();
+	CGTK_Element::Draw();
 }

@@ -10,20 +10,20 @@
 #include "guiutil.h"
 
 using namespace NFramework;
-using namespace NGui;
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CreateElements(CElement* pRoot, const CRegistry &Container)
+static void CreateElements(CGTK_Element* pRoot, const CRegistry &Container)
 {
 	CString ClassName;
 
 	if (Container.GetValue("ClassName", ClassName))
 	{
 		CClassSP Class = CClassFactory::Create(ClassName);
-		CElementSP Element = Class;
+		CGTK_ElementSP Element = Class;
 
 		if (Element.IsValidPtr())
 		{
@@ -52,7 +52,7 @@ static void CreateElements(CElement* pRoot, const CRegistry &Container)
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NGui::CGuiUtil::CreateElementsFromFile(CElement* pRoot, const CString &Filename)
+bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const CString &Filename)
 {
 	CRegistry Reg;
 	CBlockFileReader Stream(Filename);

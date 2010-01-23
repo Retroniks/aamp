@@ -8,15 +8,15 @@
 #include "guilevelcontrol.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CLevelControl);
+
+F_CLASS_REGISTER(CGTK_LevelControl);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CLevelControl
+// Function:	CGTK_LevelControl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CLevelControl::CLevelControl()
+CGTK_LevelControl::CGTK_LevelControl()
 {
 }
 
@@ -24,13 +24,13 @@ CLevelControl::CLevelControl()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CLevelControl::Initialize()
+void CGTK_LevelControl::Initialize()
 {
 	ivec4 Coords;
 	const CRegistry &Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", Coords);
 
-	m_SkinPart = CSkinPart(Coords);
+	m_SkinPart = CGTK_SkinPart(Coords);
 	m_Size.x = m_SkinPart.GetWidth();
 	m_Size.y = m_SkinPart.GetHeight();
 
@@ -43,7 +43,7 @@ void CLevelControl::Initialize()
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CLevelControl::Draw()
+void CGTK_LevelControl::Draw()
 {
 	m_pSkin->Draw(m_pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
@@ -65,17 +65,17 @@ void CLevelControl::Draw()
 //	NGraphics::PopTransform();
 
 	// Draw text
-	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(FNT_DEFAULT)->MeasureString(m_Text) / 2;
+	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GTK_FNT_DEFAULT)->MeasureString(m_Text) / 2;
 	int ty = m_Position.y + m_Size.y;
 
-	//m_pSkin->GetFont(FNT_DEFAULT).Print(tx, ty, m_pText);
+	//m_pSkin->GetFont(GTK_FNT_DEFAULT).Print(tx, ty, m_pText);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_LevelControl::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -90,7 +90,7 @@ bool CLevelControl::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_LevelControl::OnMouseRelease(const CMouse &, int Button)
 {
 	m_pSystem->UnlockElement();
 
@@ -104,7 +104,7 @@ bool CLevelControl::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CLevelControl::OnMouseMove(const CMouse &Mouse)
+bool CGTK_LevelControl::OnMouseMove(const CMouse &Mouse)
 {
 	if (m_ButtonStatus)
 		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);

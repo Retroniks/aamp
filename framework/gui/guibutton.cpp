@@ -9,17 +9,17 @@
 #include "guibutton.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CButton);
+
+F_CLASS_REGISTER(CGTK_Button);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CButtonLook_Standard> Look;
+	static TScopePtr<CGTK_ButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -33,9 +33,9 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CButtonLook_Standard);
-		Look->m_SkinPart_ButtonUp = CSkinPart(ButtonUpRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = CSkinPart(ButtonDownRect, BorderSize);
+		Look.Reset(new CGTK_ButtonLook_Standard);
+		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(ButtonUpRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -45,9 +45,9 @@ CElementLook* CButtonLook_Standard::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
-	CButton *pButton = (CButton*)pElement;
+	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
 	if (Data)
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
@@ -55,7 +55,7 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	CFont *pFont = pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
@@ -73,9 +73,9 @@ void CButtonLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CButtonLook_Toggle> Look;
+	static TScopePtr<CGTK_ButtonLook_Toggle> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -89,9 +89,9 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CButtonLook_Toggle);
-		Look->m_SkinPart_ButtonUp = CSkinPart(ButtonUpRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = CSkinPart(ButtonDownRect, BorderSize);
+		Look.Reset(new CGTK_ButtonLook_Toggle);
+		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(ButtonUpRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ButtonDownRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -101,9 +101,9 @@ CElementLook* CButtonLook_Toggle::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
-	CButton *pButton = (CButton*)pElement;
+	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
 	if (Data)
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
@@ -111,7 +111,7 @@ void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	CFont *pFont = pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
@@ -126,9 +126,9 @@ void CButtonLook_Toggle::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CButtonLook_Standard> Look;
+	static TScopePtr<CGTK_ButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
@@ -142,9 +142,9 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 		Container.GetValue("Inactive", InactiveRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CButtonLook_Standard);
-		Look->m_SkinPart_ButtonUp = CSkinPart(InactiveRect, BorderSize);
-		Look->m_SkinPart_ButtonDown = CSkinPart(ActiveRect, BorderSize);
+		Look.Reset(new CGTK_ButtonLook_Standard);
+		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(InactiveRect, BorderSize);
+		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ActiveRect, BorderSize);
 	}
 
 	return Look.GetPtr();
@@ -154,7 +154,7 @@ CElementLook* CButtonLook_Tab::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButtonLook_Tab::Draw(CCanvas *pCanvas, CSkin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CGTK_ButtonLook_Tab::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
 		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
@@ -165,10 +165,10 @@ void CButtonLook_Tab::Draw(CCanvas *pCanvas, CSkin *pSkin, const ivec2 &Position
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CButton
+// Function:	CGTK_Button
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CButton::CButton(EType Type)
+CGTK_Button::CGTK_Button(EType Type)
 {
 	m_Type = Type;
 	m_bDown = false;
@@ -178,7 +178,7 @@ CButton::CButton(EType Type)
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::Initialize()
+void CGTK_Button::Initialize()
 {
 	CreateLook();
 }
@@ -187,9 +187,9 @@ void CButton::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::SetProperties(const CRegistry &Reg)
+void CGTK_Button::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	int Type = -1;
 
@@ -207,7 +207,7 @@ void CButton::SetProperties(const CRegistry &Reg)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::Draw()
+void CGTK_Button::Draw()
 {
 	m_pLook->Draw(m_pCanvas, m_pSkin, this, m_bDown);
 }
@@ -216,7 +216,7 @@ void CButton::Draw()
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_Button::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -227,12 +227,12 @@ bool CButton::OnMouseClick(const CMouse &Mouse, int Button)
 		else if (m_Type == TYPE_TOGGLE)
 		{
 			m_bDown = !m_bDown;
-			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
+			Signal_OnClick( CGTK_ButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 		else if (m_Type == TYPE_TAB && !m_bDown)
 		{
 			m_bDown = true;
-			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
+			Signal_OnClick( CGTK_ButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 
@@ -243,14 +243,14 @@ bool CButton::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CButton::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_Button::OnMouseRelease(const CMouse &, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT && m_bDown)
 	{
 		if (m_Type == TYPE_STANDARD)
 		{
 			m_bDown = false;
-			Signal_OnClick( CButtonEvent_Click(m_This.Lock(), m_bDown) );
+			Signal_OnClick( CGTK_ButtonEvent_Click(m_This.Lock(), m_bDown) );
 		}
 	}
 
@@ -261,7 +261,7 @@ bool CButton::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseEnter(const CMouse &)
+void CGTK_Button::OnMouseEnter(const CMouse &)
 {
 }
 
@@ -269,7 +269,7 @@ void CButton::OnMouseEnter(const CMouse &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CButton::OnMouseLeave(const CMouse &)
+void CGTK_Button::OnMouseLeave(const CMouse &)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;
@@ -279,14 +279,14 @@ void CButton::OnMouseLeave(const CMouse &)
 // Function:	CreateLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CButton::CreateLook()
+void NFramework::CGTK_Button::CreateLook()
 {
 	if (m_Type == TYPE_STANDARD)
-		m_pLook = CButtonLook_Standard::Create(m_pSkin);
+		m_pLook = CGTK_ButtonLook_Standard::Create(m_pSkin);
 	else if (m_Type == TYPE_TOGGLE)
-		m_pLook = CButtonLook_Toggle::Create(m_pSkin);
+		m_pLook = CGTK_ButtonLook_Toggle::Create(m_pSkin);
 	else if (m_Type == TYPE_TAB)
-		m_pLook = CButtonLook_Tab::Create(m_pSkin);
+		m_pLook = CGTK_ButtonLook_Tab::Create(m_pSkin);
 	else
 		m_pLook = 0x0;
 }

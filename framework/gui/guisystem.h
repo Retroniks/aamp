@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUISYSTEM
-#define FRAMEWORK_GUISYSTEM
+#ifndef FRAMEWORK_GTK_SYSTEM
+#define FRAMEWORK_GTK_SYSTEM
 
 #include <framework/math/vec2.h>
 #include <framework/input/inputkit.h>
@@ -18,96 +18,91 @@ namespace NFramework
 	class CStepInfo;
 	class CRenderDevice;
 
-	namespace NGui
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_System
+	// Description: Graphical User Interface
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_System
 	{
-		class CGuiSystem;
+		friend class CGTK_Element;
+		typedef CGTK_System CThisClass;
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CGuiSystem
-		// Description: Graphical User Interface
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CGuiSystem
+	public:
+		enum EFlag
 		{
-			friend class CElement;
-			typedef CGuiSystem CThisClass;
-
-		public:
-			enum EFlag
-			{
-				FLAG_SHOW_CURSOR		= 0x1,
-			};
-
-			CGuiSystem();
-			~CGuiSystem();
-
-			bool						Initialize(CRenderDevice *, CCanvas *, const ivec2 &GuiSize);
-			void						Enable();
-			void						Disable();
-			void						Update(const CStepInfo &);
-
-			void						AddElement(const CElementSP &);
-			void						RemoveElement(const CElementSP &);
-			void						LockElement(const CElementSP &);
-			void						UnlockElement();
-			bool						MakeElementOnTop(const CElementSP &, CElement* = 0x0);
-
-			void						SetFlag(int Flag)												{ m_Flags |= Flag; }
-			void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
-
-			void						SetSkin(CSkin *pSkin)											{ m_pSkin = pSkin; }
-			void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
-			void						SetMouseCursor(const CSkinPart &Image)							{ m_SkinPart_MouseCursor = Image; }
-			void						SetFocusElement(const CElementSP &Element);
-
-			const ivec2&				GetMousePosition()												{ return m_MousePosition; }
-			const CElementWP&			GetHotElement()											const	{ return m_HotElement; }
-			const CElementWP&			GetFocusElement()										const	{ return m_FocusElement; }
-			const CElementSP&			GetRoot()												const	{ return m_RootElement; }
-			CSkin*						GetSkin()														{ return m_pSkin; }
-			CCanvas*					GetCanvas()														{ return m_pCanvas; }
-			bool						IsEnabled()												const	{ return m_bEnabled; }
-			bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
-
-		private:
-			void						Draw();
-			void						UpdateAllElements();
-			void						UpdateLockedElement();
-			void						HandleDragAndDrop();
-			void						HandleMouseMove(const CElementSP &);
-			void						HandleMouseDown(const CElementSP &, int Button);
-			void						HandleMouseUp(const CElementSP &, int Button);
-			void						HandleMouseWheel(const CElementSP &, int Value);
-			void						OnResize(CRenderDevice *);
-
-		private:
-			int							m_Flags;
-			bool						m_bEnabled;
-			fp32						m_DblClickTimer;
-			fp32						m_DblClickSpeed;
-
-			CSkin*						m_pSkin;
-
-			// Elements
-			CElementSP					m_RootElement;
-			CElementWP					m_LockedElement;
-			CElementWP					m_HotElement;
-			CElementWP					m_FocusElement;
-
-			// Drag and drop
-			CDragAndDropSP				m_DragAndDrop;
-			ivec2						m_DragAndDropDrawOffset;
-
-			// Rendering
-			CCanvas*					m_pCanvas;
-
-			// Mouse handling
-			ivec2						m_MouseDelta;
-			ivec2						m_MousePosition;
-			CSkinPart					m_SkinPart_MouseCursor;
-			CMouse						m_MouseController;
-			CKeyboard					m_KeyboardController;
+			FLAG_SHOW_CURSOR		= 0x1,
 		};
-	}
+
+		CGTK_System();
+		~CGTK_System();
+
+		bool						Initialize(CRenderDevice *, CCanvas *, const ivec2 &GuiSize);
+		void						Enable();
+		void						Disable();
+		void						Update(const CStepInfo &);
+
+		void						AddElement(const CGTK_ElementSP &);
+		void						RemoveElement(const CGTK_ElementSP &);
+		void						LockElement(const CGTK_ElementSP &);
+		void						UnlockElement();
+		bool						MakeElementOnTop(const CGTK_ElementSP &, CGTK_Element* = 0x0);
+
+		void						SetFlag(int Flag)												{ m_Flags |= Flag; }
+		void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
+
+		void						SetSkin(CGTK_Skin *pSkin)										{ m_pSkin = pSkin; }
+		void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
+		void						SetMouseCursor(const CGTK_SkinPart &Image)						{ m_SkinPart_MouseCursor = Image; }
+		void						SetFocusElement(const CGTK_ElementSP &Element);
+
+		const ivec2&				GetMousePosition()												{ return m_MousePosition; }
+		const CGTK_ElementWP&		GetHotElement()											const	{ return m_HotElement; }
+		const CGTK_ElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
+		const CGTK_ElementSP&		GetRoot()												const	{ return m_RootElement; }
+		CGTK_Skin*					GetSkin()														{ return m_pSkin; }
+		CCanvas*					GetCanvas()														{ return m_pCanvas; }
+		bool						IsEnabled()												const	{ return m_bEnabled; }
+		bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
+
+	private:
+		void						Draw();
+		void						UpdateAllElements();
+		void						UpdateLockedElement();
+		void						HandleDragAndDrop();
+		void						HandleMouseMove(const CGTK_ElementSP &);
+		void						HandleMouseDown(const CGTK_ElementSP &, int Button);
+		void						HandleMouseUp(const CGTK_ElementSP &, int Button);
+		void						HandleMouseWheel(const CGTK_ElementSP &, int Value);
+		void						OnResize(CRenderDevice *);
+
+	private:
+		int							m_Flags;
+		bool						m_bEnabled;
+		fp32						m_DblClickTimer;
+		fp32						m_DblClickSpeed;
+
+		CGTK_Skin*					m_pSkin;
+
+		// Elements
+		CGTK_ElementSP				m_RootElement;
+		CGTK_ElementWP				m_LockedElement;
+		CGTK_ElementWP				m_HotElement;
+		CGTK_ElementWP				m_FocusElement;
+
+		// Drag and drop
+		CDragAndDropSP				m_DragAndDrop;
+		ivec2						m_DragAndDropDrawOffset;
+
+		// Rendering
+		CCanvas*					m_pCanvas;
+
+		// Mouse handling
+		ivec2						m_MouseDelta;
+		ivec2						m_MousePosition;
+		CGTK_SkinPart				m_SkinPart_MouseCursor;
+		CMouse						m_MouseController;
+		CKeyboard					m_KeyboardController;
+	};
 }
 
 #endif

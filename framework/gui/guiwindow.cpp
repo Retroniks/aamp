@@ -12,21 +12,21 @@
 #include "guiskin.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CWindow);
+
+F_CLASS_REGISTER(CGTK_Window);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
+CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CWindowLook_Standard> Look;
+	static TScopePtr<CGTK_WindowLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
-		Look.Reset(new CWindowLook_Standard);
+		Look.Reset(new CGTK_WindowLook_Standard);
 
 		const CRegistry &Container = pSkin->GetElementContainer("Window");
 
@@ -43,9 +43,9 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 		Container.GetValue("FormBorderSize", FormBorderSize);
 		Container.GetValue("CaptionOffset", Look->m_CaptionOffset);
 
-		Look->m_SkinPart_Form = CSkinPart(Form, FormBorderSize);
-		Look->m_SkinPart_TitleBar = CSkinPart(TitleBar, TitleBarBorder);
-		Look->m_SkinPart_TitleBarActive = CSkinPart(TitleBarActive, TitleBarBorder);
+		Look->m_SkinPart_Form = CGTK_SkinPart(Form, FormBorderSize);
+		Look->m_SkinPart_TitleBar = CGTK_SkinPart(TitleBar, TitleBarBorder);
+		Look->m_SkinPart_TitleBarActive = CGTK_SkinPart(TitleBarActive, TitleBarBorder);
 	}
 
 	return Look.GetPtr();
@@ -55,16 +55,16 @@ CElementLook* CWindowLook_Standard::Create(const CSkin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pElement, uint32 Data)
+void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
-	CWindow *pWnd = static_cast<CWindow*>(pElement);
+	CGTK_Window *pWnd = static_cast<CGTK_Window*>(pElement);
 
 	ivec2 Size = pWnd->GetSize();
 	const CString &Caption = pWnd->GetCaption();
 
 	// Draw title bar
 	{
-		CFont *pCaptionFont = pSkin->GetFont(FNT_DEFAULT_BOLD);
+		CFont *pCaptionFont = pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
 		int TitleBarWidth = Min(pCaptionFont->MeasureString(Caption) + 48, Size.x);
 
 		if (Data)
@@ -87,10 +87,10 @@ void CWindowLook_Standard::Draw(CCanvas *pCanvas, CSkin *pSkin, CElement *pEleme
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CWindow
+// Function:	CGTK_Window
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CWindow::CWindow()
+CGTK_Window::CGTK_Window()
 {
 	m_Caption		= "";
 	m_State			= STATE_DEFAULT;
@@ -103,10 +103,10 @@ CWindow::CWindow()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::Initialize()
+void CGTK_Window::Initialize()
 {
-	m_pLook = CWindowLook_Standard::Create(m_pSkin);
-	CWindowLook_Standard *pLook = static_cast<CWindowLook_Standard*>(m_pLook);
+	m_pLook = CGTK_WindowLook_Standard::Create(m_pSkin);
+	CGTK_WindowLook_Standard *pLook = static_cast<CGTK_WindowLook_Standard*>(m_pLook);
 
 	SetMargin(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
@@ -121,11 +121,11 @@ void CWindow::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::SetProperties(const CRegistry &Reg)
+void CGTK_Window::SetProperties(const CRegistry &Reg)
 {
 	const char *ppFlagTbl[] = { "Centered", "Movable", "Resizable", 0x0 };
 
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	Reg.GetValue("Caption", m_Caption);
 	Reg.GetValue("Margin", m_Margin);
@@ -143,7 +143,7 @@ void CWindow::SetProperties(const CRegistry &Reg)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::Draw()
+void CGTK_Window::Draw()
 {
 	if (!IsFlagSet(FLAG_NO_DRAW))
 	{
@@ -155,7 +155,7 @@ void CWindow::Draw()
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::OnMouseLeave(const CMouse &)
+void CGTK_Window::OnMouseLeave(const CMouse &)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -164,7 +164,7 @@ void CWindow::OnMouseLeave(const CMouse &)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_Window::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
@@ -195,7 +195,7 @@ bool CWindow::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_Window::OnMouseRelease(const CMouse &, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -209,7 +209,7 @@ bool CWindow::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CWindow::OnMouseMove(const CMouse &Mouse)
+bool CGTK_Window::OnMouseMove(const CMouse &Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
 
@@ -238,18 +238,18 @@ bool CWindow::OnMouseMove(const CMouse &Mouse)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::Close()
+void CGTK_Window::Close()
 {
-	Signal_OnClose(CButtonEvent_Click(m_This.Lock(), true));
+	Signal_OnClose(CGTK_ButtonEvent_Click(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::SetSize(const ivec2 &Size)
+void CGTK_Window::SetSize(const ivec2 &Size)
 {
-	CElement::SetSize(Size);
+	CGTK_Element::SetSize(Size);
 
 	if (m_State != STATE_RESIZING)
 		CreateDrawBuffer();
@@ -259,7 +259,7 @@ void CWindow::SetSize(const ivec2 &Size)
 // Function:	CreateDrawBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CWindow::CreateDrawBuffer()
+void CGTK_Window::CreateDrawBuffer()
 {
 	//if (m_DrawBuffer != -1)
 	//	m_pCanvas->DestroyDrawBuffer(m_DrawBuffer);

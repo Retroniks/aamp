@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUI_TEXTBOX
-#define FRAMEWORK_GUI_TEXTBOX
+#ifndef FRAMEWORK_GTK_TEXTBOX
+#define FRAMEWORK_GTK_TEXTBOX
 
 #include <framework/base/signal.h>
 #include <framework/base/registry.h>
@@ -13,71 +13,68 @@
 
 namespace NFramework
 {
-	namespace NGui
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_TypeEvent
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_TypeEvent : public CGTK_Event
 	{
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CTypeEvent
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CTypeEvent : public CGuiEvent
-		{
-		public:
-			CTypeEvent(CElementSP Source, int Key, char Char) : CGuiEvent(Source), m_Key(Key), m_Char(Char) { }
+	public:
+		CGTK_TypeEvent(CGTK_ElementSP Source, int Key, char Char) : CGTK_Event(Source), m_Key(Key), m_Char(Char) { }
 
-			int GetKey() const { return m_Key; }
-			char GetChar() const { return m_Char; }
+		int GetKey() const { return m_Key; }
+		char GetChar() const { return m_Char; }
 
-		private:
-			int m_Key;
-			char m_Char;
-		};
+	private:
+		int m_Key;
+		char m_Char;
+	};
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CTextBox
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CTextBox : public CElement
-		{
-			F_CLASS_DECLARE(CTextBox, CElement);
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_TextBox
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_TextBox : public CGTK_Element
+	{
+		F_CLASS_DECLARE(CGTK_TextBox, CGTK_Element);
 
-			typedef TSignal1<CTypeEvent> CSignalType;
+		typedef TSignal1<CGTK_TypeEvent> CSignalType;
 
-		public:
-			CTextBox();
+	public:
+		CGTK_TextBox();
 
-			void			Initialize();
-			void			SetProperties(const CRegistry &);
-			void			Draw();
+		void			Initialize();
+		void			SetProperties(const CRegistry &);
+		void			Draw();
 
-			void			OnKeyEvent(const CController::SEvent &);
-			bool			OnMouseClick(const CMouse &, int Button);
-			bool			OnMouseRelease(const CMouse &, int Button);
-			bool			OnMouseMove(const CMouse &);
+		void			OnKeyEvent(const CController::SEvent &);
+		bool			OnMouseClick(const CMouse &, int Button);
+		bool			OnMouseRelease(const CMouse &, int Button);
+		bool			OnMouseMove(const CMouse &);
 
-			void			SetText(const CString &Text);
-			void			SetReadOnly(bool b)				{ m_bReadOnly = b; }
-			void			SetMultiLine(bool b)			{ m_bMultiLine = b; }
-			void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
-			const CString&	GetText()				const	{ return m_Text; }
+		void			SetText(const CString &Text);
+		void			SetReadOnly(bool b)				{ m_bReadOnly = b; }
+		void			SetMultiLine(bool b)			{ m_bMultiLine = b; }
+		void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
+		const CString&	GetText()				const	{ return m_Text; }
 
-			CSignalType		Signal_OnType;
+		CSignalType		Signal_OnType;
 
-		private:
-			void			SetCursorPos(int);
+	private:
+		void			SetCursorPos(int);
 
-		private:
-			bool			m_bReadOnly;
-			bool			m_bMultiLine;
-			bool			m_bEmbeddedMode;
-			bool			m_bDoSelect;
+	private:
+		bool			m_bReadOnly;
+		bool			m_bMultiLine;
+		bool			m_bEmbeddedMode;
+		bool			m_bDoSelect;
 
-			int				m_CursorPos;
-			int				m_SelectionPos;
+		int				m_CursorPos;
+		int				m_SelectionPos;
 
-			CString			m_Text;
-			CSkinPart		m_SkinPart;
-		};
-	}
+		CString			m_Text;
+		CGTK_SkinPart	m_SkinPart;
+	};
 }
 
 #endif

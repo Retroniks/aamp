@@ -10,13 +10,13 @@
 #include "guisystem.h"
 
 using namespace NFramework;
-using namespace NGui;
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CElement
+// Function:	CGTK_Element
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElement::CElement()
+CGTK_Element::CGTK_Element()
 {
 	m_Flags = FLAG_VISIBLE;
 	m_pSkin = 0x0;
@@ -29,10 +29,10 @@ CElement::CElement()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CElement
+// Function:	~CGTK_Element
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElement::~CElement()
+CGTK_Element::~CGTK_Element()
 {
 }
 
@@ -40,7 +40,7 @@ CElement::~CElement()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetProperties(const CRegistry &Reg)
+void CGTK_Element::SetProperties(const CRegistry &Reg)
 {
 	const char *ppFlagTbl[] = {
 		"AlwaysOnTop", "AlwaysOnBottom",
@@ -68,7 +68,7 @@ void CElement::SetProperties(const CRegistry &Reg)
 // Function:	SetGuiSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
+void CGTK_Element::SetGuiSystem(CGTK_System *pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
@@ -79,7 +79,7 @@ void CElement::SetGuiSystem(CGuiSystem *pGuiSystem)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::AddElement(const CElementSP &Element, int iTab)
+void CGTK_Element::AddElement(const CGTK_ElementSP &Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
@@ -109,7 +109,7 @@ void CElement::AddElement(const CElementSP &Element, int iTab)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::RemoveElement(const CElementSP &Element)
+void CGTK_Element::RemoveElement(const CGTK_ElementSP &Element)
 {
 	m_Elements.Remove(Element);
 }
@@ -118,7 +118,7 @@ void CElement::RemoveElement(const CElementSP &Element)
 // Function:	RemoveAllElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::RemoveAllElements()
+void CGTK_Element::RemoveAllElements()
 {
 	m_Elements.Clear();
 }
@@ -127,7 +127,7 @@ void CElement::RemoveAllElements()
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CElement::GetAbsolutePosition() const
+ivec2 CGTK_Element::GetAbsolutePosition() const
 {
 	if (m_Parent.IsValidPtr())
 		return m_Parent.Lock()->GetAbsolutePosition() + m_Position + m_Margin;
@@ -139,7 +139,7 @@ ivec2 CElement::GetAbsolutePosition() const
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
+ivec2 CGTK_Element::GetAbsolutePosition(const ivec2 &RelativePosition) const
 {
 	return GetAbsolutePosition() + RelativePosition;
 }
@@ -148,7 +148,7 @@ ivec2 CElement::GetAbsolutePosition(const ivec2 &RelativePosition) const
 // Function:	GetRelativePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
+ivec2 CGTK_Element::GetRelativePosition(const ivec2 &AbsolutePosition) const
 {
 	return AbsolutePosition - GetAbsolutePosition();
 }
@@ -157,14 +157,14 @@ ivec2 CElement::GetRelativePosition(const ivec2 &AbsolutePosition) const
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetSize(const ivec2 &Size)
+void CGTK_Element::SetSize(const ivec2 &Size)
 {
-	CElementSP Parent = m_Parent.Lock();
+	CGTK_ElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && CClass::RTC_IsClass<CElementContainer>(Parent))
+	while (Parent.IsValidPtr() && CClass::RTC_IsClass<CGTK_ElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent.IsValidPtr())
@@ -183,7 +183,7 @@ void CElement::SetSize(const ivec2 &Size)
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		if (CClass::RTC_IsClass<CElementContainer>(Elements[i]))
+		if (CClass::RTC_IsClass<CGTK_ElementContainer>(Elements[i]))
 		{
 			Elements.Append(Elements[i]->m_Elements);
 			Elements.RemoveAt(i--);
@@ -193,7 +193,7 @@ void CElement::SetSize(const ivec2 &Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		CElement *pElement = Elements[i].GetPtr();
+		CGTK_Element *pElement = Elements[i].GetPtr();
 
 		ivec2 ChildSize = pElement->GetSize();
 		ivec2 ChildPosition = pElement->GetRelativePosition();
@@ -201,19 +201,19 @@ void CElement::SetSize(const ivec2 &Size)
 		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_LEFT))
+		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_TOP))
+		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_RIGHT))
+		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (pElement->IsFlagSet(CElement::FLAG_ANCHOR_BOTTOM))
+		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -235,11 +235,11 @@ void CElement::SetSize(const ivec2 &Size)
 // Function:	IsTopElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElement::IsTopElement() const
+bool CGTK_Element::IsTopElement() const
 {
 	if (m_Parent.IsValidPtr())
 	{
-		CElementSP Parent = m_Parent.Lock();
+		CGTK_ElementSP Parent = m_Parent.Lock();
 		return Parent->m_Elements.GetLast().GetPtr() == this && Parent->IsTopElement();
 	}
 
@@ -250,34 +250,34 @@ bool CElement::IsTopElement() const
 // Function:	OnGotFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnGotFocus()
+void CGTK_Element::OnGotFocus()
 {
-	Signal_OnFocusChanged(CFocusEvent(m_This.Lock(), true));
+	Signal_OnFocusChanged(CGTK_FocusEvent(m_This.Lock(), true));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnLostFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnLostFocus()
+void CGTK_Element::OnLostFocus()
 {
-	Signal_OnFocusChanged(CFocusEvent(m_This.Lock(), false));
+	Signal_OnFocusChanged(CGTK_FocusEvent(m_This.Lock(), false));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFocusedElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
+CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
 	if (!IsFlagSet(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
-		return CElementSP();
+		return CGTK_ElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		CElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
+		CGTK_ElementSP Element = m_Elements[i]->GetFocusedElement(MousePosition, ChildPosition);
 
 		if (Element.IsValidPtr())
 			return Element;
@@ -290,7 +290,7 @@ CElementSP CElement::GetFocusedElement(const ivec2 &MousePosition, ivec2 Absolut
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::Draw()
+void CGTK_Element::Draw()
 {
 	if (m_pLook && !IsFlagSet(FLAG_NO_DRAW))
 		m_pLook->Draw(m_pCanvas, m_pSkin, this);
@@ -300,7 +300,7 @@ void CElement::Draw()
 // Function:	DrawHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::DrawHierarchy(ivec2 AbsolutePosition)
+void CGTK_Element::DrawHierarchy(ivec2 AbsolutePosition)
 {
 	if (!IsFlagSet(FLAG_VISIBLE))
 		return;
@@ -352,7 +352,7 @@ void CElement::DrawHierarchy(ivec2 AbsolutePosition)
 // Function:	IsHot
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElement::IsHot() const
+bool CGTK_Element::IsHot() const
 {
 	return m_pSystem->GetHotElement() == m_This;
 }
@@ -361,7 +361,7 @@ bool CElement::IsHot() const
 // Function:	HasFocus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElement::HasFocus() const
+bool CGTK_Element::HasFocus() const
 {
 	return m_pSystem->GetFocusElement() == m_This;
 }
@@ -370,7 +370,7 @@ bool CElement::HasFocus() const
 // Function:	SetFlag
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::SetFlag(int32 Flag, bool bOn)
+void CGTK_Element::SetFlag(int32 Flag, bool bOn)
 {
 	bool bSet = m_Flags & Flag;
 
@@ -390,7 +390,7 @@ void CElement::SetFlag(int32 Flag, bool bOn)
 // Function:	OnFlagChanged
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnFlagChanged(int32 Flag, bool bOn)
+void CGTK_Element::OnFlagChanged(int32 Flag, bool bOn)
 {
 	if (Flag == FLAG_VISIBLE)
 	{
@@ -405,7 +405,7 @@ void CElement::OnFlagChanged(int32 Flag, bool bOn)
 // Function:	OnHide
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnHide()
+void CGTK_Element::OnHide()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
@@ -418,7 +418,7 @@ void CElement::OnHide()
 // Function:	OnShow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CElement::OnShow()
+void CGTK_Element::OnShow()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
@@ -431,7 +431,7 @@ void CElement::OnShow()
 // Function:	IsVisible
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElement::IsVisible() const
+bool CGTK_Element::IsVisible() const
 {
 	if (IsFlagSet(FLAG_VISIBLE))
 	{
@@ -446,13 +446,13 @@ bool CElement::IsVisible() const
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_CLASS_REGISTER(CElementContainer);
+F_CLASS_REGISTER(CGTK_ElementContainer);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElementContainer::IsPointInside(const ivec2 &p) const
+bool CGTK_ElementContainer::IsPointInside(const ivec2 &p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 

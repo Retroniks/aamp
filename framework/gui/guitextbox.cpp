@@ -9,15 +9,15 @@
 #include "guitextbox.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CTextBox);
+
+F_CLASS_REGISTER(CGTK_TextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTextBox
+// Function:	CGTK_TextBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTextBox::CTextBox()
+CGTK_TextBox::CGTK_TextBox()
 {
 	m_bReadOnly = false;
 	m_bMultiLine = false;
@@ -31,7 +31,7 @@ CTextBox::CTextBox()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::Initialize()
+void CGTK_TextBox::Initialize()
 {
 	const CRegistry &Container = m_pSkin->GetElementContainer("TextBox");
 
@@ -41,16 +41,16 @@ void CTextBox::Initialize()
 	Container.GetValue("Coords", Coords);
 	Container.GetValue("BorderSize", BorderSize);
 
-	m_SkinPart = CSkinPart(Coords, BorderSize);
+	m_SkinPart = CGTK_SkinPart(Coords, BorderSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::SetProperties(const CRegistry &Reg)
+void CGTK_TextBox::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }
@@ -59,9 +59,9 @@ void CTextBox::SetProperties(const CRegistry &Reg)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::Draw()
+void CGTK_TextBox::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
 
@@ -78,7 +78,7 @@ void CTextBox::Draw()
 			int x0 = OffsetX + m_CursorPos * 8;//pFont->GetSpacing();
 			int x1 = OffsetX + m_SelectionPos * 8;//pFont->GetSpacing();
 
-			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(COLOR_SELECTED));
+			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED));
 		}
 
 		m_pCanvas->DrawText(pFont, ivec2(OffsetX, 0), m_Text);
@@ -122,7 +122,7 @@ void CTextBox::Draw()
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::OnKeyEvent(const CController::SEvent &Event)
+void CGTK_TextBox::OnKeyEvent(const CController::SEvent &Event)
 {
 	if (m_bReadOnly)
 		return;
@@ -182,7 +182,7 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 			SetCursorPos(m_CursorPos + 1);
 		}
 
-		Signal_OnType(CTypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
+		Signal_OnType(CGTK_TypeEvent(m_This.Lock(), Event.m_Key, Event.m_Char));
 	}
 
 	if (Event.m_Flags & INPUTFLAG_RELEASED)
@@ -201,9 +201,9 @@ void CTextBox::OnKeyEvent(const CController::SEvent &Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;
@@ -234,7 +234,7 @@ bool CTextBox::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_TextBox::OnMouseRelease(const CMouse &, int Button)
 {
 	return false;
 }
@@ -243,7 +243,7 @@ bool CTextBox::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTextBox::OnMouseMove(const CMouse &)
+bool CGTK_TextBox::OnMouseMove(const CMouse &)
 {
 	return false;
 }
@@ -252,7 +252,7 @@ bool CTextBox::OnMouseMove(const CMouse &)
 // Function:	SetText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTextBox::SetText(const CString &Text)
+void CGTK_TextBox::SetText(const CString &Text)
 {
 	m_Text = Text;
 	SetCursorPos(m_Text.GetLength());
@@ -262,7 +262,7 @@ void CTextBox::SetText(const CString &Text)
 // Function:	SetCursorPos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CTextBox::SetCursorPos(int CursorPos)
+void NFramework::CGTK_TextBox::SetCursorPos(int CursorPos)
 {
 	CursorPos = Clamp(CursorPos, 0, m_Text.GetLength());
 	m_CursorPos = CursorPos;

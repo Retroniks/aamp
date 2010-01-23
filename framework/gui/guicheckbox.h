@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUI_CHECKBOX
-#define FRAMEWORK_GUI_CHECKBOX
+#ifndef FRAMEWORK_GTK_CHECKBOX
+#define FRAMEWORK_GTK_CHECKBOX
 
 #include <framework/base/array.h>
 #include <framework/base/signal.h>
@@ -14,39 +14,36 @@
 
 namespace NFramework
 {
-	namespace NGui
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_CheckBox
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_CheckBox : public CGTK_Element
 	{
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CCheckBox
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CCheckBox : public CElement
-		{
-			F_CLASS_DECLARE(CCheckBox, CElement);
+		F_CLASS_DECLARE(CGTK_CheckBox, CGTK_Element);
 
-		public:
-			CCheckBox();
+	public:
+		CGTK_CheckBox();
 
-			void			Initialize();
-			void			SetProperties(const CRegistry &);
-			void			Draw();
+		void			Initialize();
+		void			SetProperties(const CRegistry &);
+		void			Draw();
 
-			void			SetChecked(bool b)			{ m_bChecked = b;}
-			bool			IsChecked()			const	{ return m_bChecked; }
+		void			SetChecked(bool b)			{ m_bChecked = b;}
+		bool			IsChecked()			const	{ return m_bChecked; }
 
-			TSignal1<bool>	Signal_OnChange;
+		TSignal1<bool>	Signal_OnChange;
 
-		private:
-			bool			OnMouseClick(const CMouse &, int Button);
+	private:
+		bool			OnMouseClick(const CMouse &, int Button);
 
-		private:
-			bool			m_bChecked;
-			CString			m_Text;
+	private:
+		bool			m_bChecked;
+		CString			m_Text;
 
-			CSkinPart		m_SkinPart_Checked;
-			CSkinPart		m_SkinPart_Unchecked;
-		};
-	}
+		CGTK_SkinPart	m_SkinPart_Checked;
+		CGTK_SkinPart	m_SkinPart_Unchecked;
+	};
 }
 
 #endif

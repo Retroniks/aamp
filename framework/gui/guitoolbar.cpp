@@ -8,25 +8,25 @@
 #include "guitoolbar.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CToolBar);
+
+F_CLASS_REGISTER(CGTK_ToolBar);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CToolBar
+// Function:	CGTK_ToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NGui::CToolBar::CToolBar()
+NFramework::CGTK_ToolBar::CGTK_ToolBar()
 {
 	m_Spacing = 2;
 	m_iPushedButton = -1;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CToolBar
+// Function:	~CGTK_ToolBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::NGui::CToolBar::~CToolBar()
+NFramework::CGTK_ToolBar::~CGTK_ToolBar()
 {
 }
 
@@ -34,7 +34,7 @@ NFramework::NGui::CToolBar::~CToolBar()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::Initialize()
+void NFramework::CGTK_ToolBar::Initialize()
 {
 	m_Size.y = 32;
 }
@@ -43,7 +43,7 @@ void NFramework::NGui::CToolBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::SetProperties(const CRegistry &)
+void NFramework::CGTK_ToolBar::SetProperties(const CRegistry &)
 {
 }
 
@@ -51,7 +51,7 @@ void NFramework::NGui::CToolBar::SetProperties(const CRegistry &)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::Draw()
+void NFramework::CGTK_ToolBar::Draw()
 {
 	int x = m_Margin.x;
 
@@ -70,7 +70,7 @@ void NFramework::NGui::CToolBar::Draw()
 // Function:	AddButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::AddButton(int iIcon, int Spacing)
+void NFramework::CGTK_ToolBar::AddButton(int iIcon, int Spacing)
 {
 	m_Buttons.PushBack(SButton(iIcon, Spacing));
 }
@@ -79,7 +79,7 @@ void NFramework::NGui::CToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CToolBar::OnMouseClick(const CMouse &Mouse, int Button)
+bool NFramework::CGTK_ToolBar::OnMouseClick(const CMouse &Mouse, int Button)
 {
 	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
 
@@ -92,10 +92,10 @@ bool NFramework::NGui::CToolBar::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NGui::CToolBar::OnMouseRelease(const CMouse &, int Button)
+bool NFramework::CGTK_ToolBar::OnMouseRelease(const CMouse &, int Button)
 {
 	if (m_iPushedButton >= 0)
-		Signal_OnClick(CToolBarEvent(m_This.Lock(), m_iPushedButton));
+		Signal_OnClick(CGTK_ToolBarEvent(m_This.Lock(), m_iPushedButton));
 
 	m_iPushedButton = -1;
 
@@ -106,7 +106,7 @@ bool NFramework::NGui::CToolBar::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CToolBar::OnMouseLeave(const CMouse &)
+void NFramework::CGTK_ToolBar::OnMouseLeave(const CMouse &)
 {
 	m_iPushedButton = -1;
 }
@@ -115,7 +115,7 @@ void NFramework::NGui::CToolBar::OnMouseLeave(const CMouse &)
 // Function:	GetHotButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NGui::CToolBar::GetHotButton(const ivec2 &Position)
+int NFramework::CGTK_ToolBar::GetHotButton(const ivec2 &Position)
 {
 	if (Position.x < m_Margin.x)
 		return -1;

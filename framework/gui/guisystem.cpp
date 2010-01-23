@@ -12,13 +12,13 @@
 #include "guiskin.h"
 
 using namespace NFramework;
-using namespace NGui;
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CGuiSystem
+// Function:	CGTK_System
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGuiSystem::CGuiSystem()
+CGTK_System::CGTK_System()
 {
 	m_Flags = 0;
 	m_bEnabled = false;
@@ -29,10 +29,10 @@ CGuiSystem::CGuiSystem()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CGuiSystem
+// Function:	~CGTK_System
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGuiSystem::~CGuiSystem()
+CGTK_System::~CGTK_System()
 {
 	m_RootElement.Reset();
 
@@ -43,12 +43,12 @@ CGuiSystem::~CGuiSystem()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, const ivec2 &GuiSize)
+bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, const ivec2 &GuiSize)
 {
 	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
-	m_RootElement.Reset(new CElement);
+	m_RootElement.Reset(new CGTK_Element);
 	m_RootElement->Initialize();
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);
@@ -72,7 +72,7 @@ bool CGuiSystem::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, cons
 // Function:	Enable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::Enable()
+void CGTK_System::Enable()
 {
 	if (!m_bEnabled)
 	{
@@ -86,7 +86,7 @@ void CGuiSystem::Enable()
 // Function:	Disable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::Disable()
+void CGTK_System::Disable()
 {
 	if (m_bEnabled)
 	{
@@ -100,7 +100,7 @@ void CGuiSystem::Disable()
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::AddElement(const CElementSP &Element)
+void CGTK_System::AddElement(const CGTK_ElementSP &Element)
 {
 	m_RootElement->AddElement(Element);
 }
@@ -109,7 +109,7 @@ void CGuiSystem::AddElement(const CElementSP &Element)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::RemoveElement(const CElementSP &Element)
+void CGTK_System::RemoveElement(const CGTK_ElementSP &Element)
 {
 	m_RootElement->RemoveElement(Element);
 }
@@ -118,25 +118,25 @@ void CGuiSystem::RemoveElement(const CElementSP &Element)
 // Function:	MakeElementOnTop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGuiSystem::MakeElementOnTop(const CElementSP &Element, CElement *pRootElement)
+bool CGTK_System::MakeElementOnTop(const CGTK_ElementSP &Element, CGTK_Element *pRootElement)
 {
-	if (Element->IsFlagSet(CElement::FLAG_ALWAYS_ON_BOTTOM))
+	if (Element->IsFlagSet(CGTK_Element::FLAG_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
 		pRootElement = m_RootElement.GetPtr();
 
-	TArray<CElementSP>& rChildElements = pRootElement->GetElements();
+	TArray<CGTK_ElementSP>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)
 	{
 		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].GetPtr()))
 		{
-			if (rChildElements[i]->IsFlagSet(CElement::FLAG_ALWAYS_ON_BOTTOM))
+			if (rChildElements[i]->IsFlagSet(CGTK_Element::FLAG_ALWAYS_ON_BOTTOM))
 				return false;
 
-			CElementSP Temp = rChildElements[i];
+			CGTK_ElementSP Temp = rChildElements[i];
 			rChildElements.PushBack(Temp);
 			rChildElements.RemoveAt(i);
 
@@ -151,7 +151,7 @@ bool CGuiSystem::MakeElementOnTop(const CElementSP &Element, CElement *pRootElem
 // Function:	LockElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::LockElement(const CElementSP &Element)
+void CGTK_System::LockElement(const CGTK_ElementSP &Element)
 {
 	m_LockedElement = Element;
 }
@@ -160,7 +160,7 @@ void CGuiSystem::LockElement(const CElementSP &Element)
 // Function:	UnlockElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::UnlockElement()
+void CGTK_System::UnlockElement()
 {
 	m_LockedElement.Reset();
 }
@@ -169,9 +169,9 @@ void CGuiSystem::UnlockElement()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::Update(const CStepInfo &StepInfo)
+void CGTK_System::Update(const CStepInfo &StepInfo)
 {
-	F_SCOPE(CGuiSystem::Update);
+	F_SCOPE(CGTK_System::Update);
 
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
@@ -195,10 +195,10 @@ void CGuiSystem::Update(const CStepInfo &StepInfo)
 // Function:	UpdateAllElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::UpdateAllElements()
+void CGTK_System::UpdateAllElements()
 {
-	CElementSP CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
-	CElementSP PrevHotElement = m_HotElement.Lock();
+	CGTK_ElementSP CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
+	CGTK_ElementSP PrevHotElement = m_HotElement.Lock();
 
 	if (CurHotElement != PrevHotElement)
 	{
@@ -253,7 +253,7 @@ void CGuiSystem::UpdateAllElements()
 // Function:	UpdateLockedElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::UpdateLockedElement()
+void CGTK_System::UpdateLockedElement()
 {
 	if (m_MouseController.HasMoved())
 	{
@@ -272,11 +272,11 @@ void CGuiSystem::UpdateLockedElement()
 // Function:	HandleMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseMove(const CElementSP &Element)
+void CGTK_System::HandleMouseMove(const CGTK_ElementSP &Element)
 {
 	if (Element->OnMouseMove(m_MouseController) == false)
 	{
-		CElementSP Parent = Element->m_Parent.Lock();
+		CGTK_ElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseMove(Parent);
 	}
@@ -286,7 +286,7 @@ void CGuiSystem::HandleMouseMove(const CElementSP &Element)
 // Function:	HandleMouseDown
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseDown(const CElementSP &Element, int Button)
+void CGTK_System::HandleMouseDown(const CGTK_ElementSP &Element, int Button)
 {
 	bool bHandled = false;
 	bool bDoubleClick = m_DblClickTimer >= 0.0f && m_DblClickTimer < m_DblClickSpeed;
@@ -298,7 +298,7 @@ void CGuiSystem::HandleMouseDown(const CElementSP &Element, int Button)
 
 	if (!bHandled)
 	{
-		CElementSP Parent = Element->m_Parent.Lock();
+		CGTK_ElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseDown(Parent, Button);
 	}
@@ -314,11 +314,11 @@ void CGuiSystem::HandleMouseDown(const CElementSP &Element, int Button)
 // Function:	HandleMouseUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseUp(const CElementSP &Element, int Button)
+void CGTK_System::HandleMouseUp(const CGTK_ElementSP &Element, int Button)
 {
 	if (Element->OnMouseRelease(m_MouseController, Button) == false)
 	{
-		CElementSP Parent = Element->m_Parent.Lock();
+		CGTK_ElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseUp(Parent, Button);
 	}
@@ -328,11 +328,11 @@ void CGuiSystem::HandleMouseUp(const CElementSP &Element, int Button)
 // Function:	HandleMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleMouseWheel(const CElementSP &Element, int Value)
+void CGTK_System::HandleMouseWheel(const CGTK_ElementSP &Element, int Value)
 {
 	if (Element->OnMouseWheel(m_MousePosition, Value) == false)
 	{
-		CElementSP Parent = Element->m_Parent.Lock();
+		CGTK_ElementSP Parent = Element->m_Parent.Lock();
 		if (Parent.IsValidPtr())
 			HandleMouseWheel(Parent, Value);
 	}
@@ -342,7 +342,7 @@ void CGuiSystem::HandleMouseWheel(const CElementSP &Element, int Value)
 // Function:	HandleDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::HandleDragAndDrop()
+void CGTK_System::HandleDragAndDrop()
 {
 	if (m_DragAndDrop.IsValidPtr())
 	{
@@ -363,7 +363,7 @@ void CGuiSystem::HandleDragAndDrop()
 // Function:	SetFocusElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::SetFocusElement(const CElementSP &Element)
+void CGTK_System::SetFocusElement(const CGTK_ElementSP &Element)
 {
 	if (m_FocusElement.IsValidPtr())
 		m_FocusElement.Lock()->OnLostFocus();
@@ -378,7 +378,7 @@ void CGuiSystem::SetFocusElement(const CElementSP &Element)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::Draw()
+void CGTK_System::Draw()
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
@@ -398,7 +398,7 @@ void CGuiSystem::Draw()
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CElement::IsPointInside(const ivec2 &p) const
+bool CGTK_Element::IsPointInside(const ivec2 &p) const
 {
 	return	p.x >= m_Position.x && p.x < m_Position.x + m_Size.x &&
 			p.y >= m_Position.y && p.y < m_Position.y + m_Size.y;
@@ -408,7 +408,7 @@ bool CElement::IsPointInside(const ivec2 &p) const
 // Function:	OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGuiSystem::OnResize(CRenderDevice *pRenderDevice)
+void CGTK_System::OnResize(CRenderDevice *pRenderDevice)
 {
 	m_RootElement->SetSize(pRenderDevice->GetMainRenderTargetSize());
 }

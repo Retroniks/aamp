@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUI_LISTVIEW
-#define FRAMEWORK_GUI_LISTVIEW
+#ifndef FRAMEWORK_GTK_LISTVIEW
+#define FRAMEWORK_GTK_LISTVIEW
 
 #include <framework/base/registry.h>
 #include "guisystem.h"
@@ -13,148 +13,145 @@
 
 namespace NFramework
 {
-	namespace NGui
+	class CGTK_ListView;
+	class CGTK_ScrollBar;
+	class CGTK_ListViewItem;
+	class CGTK_VerticalScrollBar;
+
+	typedef TWeakPtr<CGTK_ListView> CGTK_ListViewWP;
+	typedef TSharedPtr<CGTK_ListView> CGTK_ListViewSP;
+	typedef TWeakPtr<CGTK_ListViewItem> CGTK_ListViewItemWP;
+	typedef TSharedPtr<CGTK_ListViewItem> CGTK_ListViewItemSP;
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_ListViewItem
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_ListViewItem : public CGTK_Element
 	{
-		class CListView;
-		class CScrollBar;
-		class CListViewItem;
-		class CVerticalScrollBar;
+		F_CLASS_DECLARE(CGTK_ListViewItem, CGTK_Element);
 
-		typedef TWeakPtr<CListView> CListViewWP;
-		typedef TSharedPtr<CListView> CListViewSP;
-		typedef TWeakPtr<CListViewItem> CListViewItemWP;
-		typedef TSharedPtr<CListViewItem> CListViewItemSP;
+	public:
+		CGTK_ListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CListViewItem
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CListViewItem : public CElement
-		{
-			F_CLASS_DECLARE(CListViewItem, CElement);
+		virtual bool		AcquireSelection();
+		virtual void		ReleaseSelection();
+		virtual void 		ConfirmSelection();
+		virtual bool 		TryDragAndDrop(CDragAndDropSP &) { return false; }
 
-		public:
-			CListViewItem() : m_bSelectionAquired(false), m_bTryDragAndDrop(false) { }
+		bool				OnMouseMove(const CMouse &);
+		bool				OnMouseClick(const CMouse &, int Button);
+		bool				OnMouseRelease(const CMouse &, int Button);
+		void				OnGotFocus();
+		void				OnLostFocus();
 
-			virtual bool		AcquireSelection();
-			virtual void		ReleaseSelection();
-			virtual void 		ConfirmSelection();
-			virtual bool 		TryDragAndDrop(CDragAndDropSP &) { return false; }
+		bool				IsSelected() const;
+		const CColor&		GetSelectionColor() const;
 
-			bool				OnMouseMove(const CMouse &);
-			bool				OnMouseClick(const CMouse &, int Button);
-			bool				OnMouseRelease(const CMouse &, int Button);
-			void				OnGotFocus();
-			void				OnLostFocus();
+	protected:
+		CGTK_ListViewSP			GetListView() const;
 
-			bool				IsSelected() const;
-			const CColor&		GetSelectionColor() const;
+	protected:
+		bool				m_bTryDragAndDrop;
+		bool				m_bSelectionAquired;
+	};
 
-		protected:
-			CListViewSP			GetListView() const;
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_ListViewItem_String
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_ListViewItem_String : public CGTK_ListViewItem
+	{
+	public:
+		CGTK_ListViewItem_String(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
-		protected:
-			bool				m_bTryDragAndDrop;
-			bool				m_bSelectionAquired;
-		};
+		void Draw();
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CListViewItem_String
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CListViewItem_String : public CListViewItem
-		{
-		public:
-			CListViewItem_String(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
+	private:
+		int m_iIcon;
+		CString m_Text;
+	};
 
-			void Draw();
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_SelectEvent
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_SelectEvent : public CGTK_Event
+	{
+	public:
+		CGTK_SelectEvent(CGTK_ElementSP Source, CGTK_ListViewItemSP SelectedItem) : CGTK_Event(Source), m_SelectedItem(SelectedItem) { }
 
-		private:
-			int m_iIcon;
-			CString m_Text;
-		};
+		CGTK_ListViewItemSP GetSelectedItem() const { return m_SelectedItem; }
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CSelectEvent
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CSelectEvent : public CGuiEvent
-		{
-		public:
-			CSelectEvent(CElementSP Source, CListViewItemSP SelectedItem) : CGuiEvent(Source), m_SelectedItem(SelectedItem) { }
+	private:
+		CGTK_ListViewItemSP m_SelectedItem;
+	};
 
-			CListViewItemSP GetSelectedItem() const { return m_SelectedItem; }
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_ListView
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_ListView : public CGTK_Element
+	{
+		F_CLASS_DECLARE(CGTK_ListView, CGTK_Element);
 
-		private:
-			CListViewItemSP m_SelectedItem;
-		};
+		typedef TSignal1<CGTK_SelectEvent> CSignalSelect;
 
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CListView
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CListView : public CElement
-		{
-			F_CLASS_DECLARE(CListView, CElement);
+	public:
+		CGTK_ListView();
+		~CGTK_ListView();
 
-			typedef TSignal1<CSelectEvent> CSignalSelect;
+		void							Initialize();
+		void							SetProperties(const CRegistry &);
 
-		public:
-			CListView();
-			~CListView();
+		void							Draw();
+		void							DrawHierarchy(ivec2);
 
-			void							Initialize();
-			void							SetProperties(const CRegistry &);
+		void							Select(const CGTK_ListViewItemSP &);
 
-			void							Draw();
-			void							DrawHierarchy(ivec2);
+		void							Clear();
+		void							AddItem(const CGTK_ListViewItemSP &);
+		void							RemoveItem(const CGTK_ListViewItemSP &);
+		void							RemoveItem(int iItem);
 
-			void							Select(const CListViewItemSP &);
+		void							SetSize(const ivec2 &);
+		void							SetTileSize(const ivec2 &);
+		void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
-			void							Clear();
-			void							AddItem(const CListViewItemSP &);
-			void							RemoveItem(const CListViewItemSP &);
-			void							RemoveItem(int iItem);
+		int								GetNumItems()							const	{ return m_Items.GetSize(); }
+		const CGTK_ListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
+		const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
+		const CGTK_ListViewItemWP		GetSelectedItem()						const	{ return m_SelectedItem; }
+		CGTK_ListViewItemWP				GetSelectedItem()								{ return m_SelectedItem; }
+		TSharedPtr<CGTK_ScrollBar>		GetScrollBar();
 
-			void							SetSize(const ivec2 &);
-			void							SetTileSize(const ivec2 &);
-			void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
+		CSignalSelect					Signal_OnSelect;
+		CSignalSelect					Signal_OnDeselect;
 
-			int								GetNumItems()							const	{ return m_Items.GetSize(); }
-			const CListViewItemSP&			GetItem(int i)							const	{ return m_Items[i]; }
-			const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
-			const CListViewItemWP			GetSelectedItem()						const	{ return m_SelectedItem; }
-			CListViewItemWP					GetSelectedItem()								{ return m_SelectedItem; }
-			TSharedPtr<CScrollBar>			GetScrollBar();
+	private:
+		bool							OnMouseClick(const CMouse &, int);
+		bool							OnMouseRelease(const CMouse &, int);
+		bool							OnMouseWheel(const ivec2 &, int Delta);
+		void							OnMouseLeave(const CMouse &);
+		void							OnChanged();
 
-			CSignalSelect					Signal_OnSelect;
-			CSignalSelect					Signal_OnDeselect;
+		ivec2							GetItemPosition(int Index);
 
-		private:
-			bool							OnMouseClick(const CMouse &, int);
-			bool							OnMouseRelease(const CMouse &, int);
-			bool							OnMouseWheel(const ivec2 &, int Delta);
-			void							OnMouseLeave(const CMouse &);
-			void							OnChanged();
+	private:
+		bool							m_bButtonPressed;
+		bool							m_bHorizontalTiling;
 
-			ivec2							GetItemPosition(int Index);
+		int								m_nVerticalItems;
+		int								m_nHorizontalItems;
+		ivec2							m_TileSize;
+		ivec4							m_DisplayArea;
 
-		private:
-			bool							m_bButtonPressed;
-			bool							m_bHorizontalTiling;
-
-			int								m_nVerticalItems;
-			int								m_nHorizontalItems;
-			ivec2							m_TileSize;
-			ivec4							m_DisplayArea;
-
-			CSkinPart						m_SkinPart;
-			TArray<CListViewItemSP>			m_Items;
-			TSharedPtr<CElement>			m_ItemLayer;
-			TSharedPtr<CVerticalScrollBar>	m_ScrollElement;
-			TWeakPtr<CListViewItem>			m_SelectedItem;
-		};
-	}
+		CGTK_SkinPart					m_SkinPart;
+		TArray<CGTK_ListViewItemSP>		m_Items;
+		TSharedPtr<CGTK_Element>		m_ItemLayer;
+		TWeakPtr<CGTK_ListViewItem>		m_SelectedItem;
+		TSharedPtr<CGTK_VerticalScrollBar> m_ScrollElement;
+	};
 }
 
 #endif

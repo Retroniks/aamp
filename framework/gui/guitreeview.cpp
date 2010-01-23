@@ -9,40 +9,40 @@
 #include "guitreeview.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CTreeView);
+
+F_CLASS_REGISTER(CGTK_TreeView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTreeViewItem
+// Class:		CGTK_TreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CDragAndDrop_TreeViewItem : public CDragAndDrop
+class CDragAndDrop_TreeViewItem : public CGTK_DragAndDrop
 {
-	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, CDragAndDrop);
+	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, CGTK_DragAndDrop);
 
 public:
-	CDragAndDrop_TreeViewItem(const CTreeViewItemWP &TreeViewItem)
+	CDragAndDrop_TreeViewItem(const CGTK_TreeViewItemWP &TreeViewItem)
 	{
 		m_Item = TreeViewItem;
 	}
 
-	void Draw(CCanvas *pCanvas, const CSkin *pSkin, const ivec2 &Position)
+	void Draw(CCanvas *pCanvas, const CGTK_Skin *pSkin, const ivec2 &Position)
 	{
 		pCanvas->SetTranslation(Position);
 		m_Item.Lock()->Draw();
 	}
 
-	CTreeViewItemWP m_Item;
+	CGTK_TreeViewItemWP m_Item;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTreeViewItem
+// Function:	CGTK_TreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
+CGTK_TreeViewItem::CGTK_TreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
 	m_bUnfolded = false;
 	m_IconIndex = IconIndex;
@@ -53,7 +53,7 @@ CTreeViewItem::CTreeViewItem(const CString &Text, int IconIndex) : m_Text(Text),
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeViewItem::Initialize()
+void CGTK_TreeViewItem::Initialize()
 {
 	const CRegistry &Container = m_pSkin->GetElementContainer("TreeView");
 
@@ -63,17 +63,17 @@ void CTreeViewItem::Initialize()
 	Container.GetValue("Expand", ExpandRect);
 	Container.GetValue("Contract", ContractRect);
 
-	m_SkinPart_Expand = CSkinPart(ExpandRect);
-	m_SkinPart_Contract = CSkinPart(ContractRect);
+	m_SkinPart_Expand = CGTK_SkinPart(ExpandRect);
+	m_SkinPart_Contract = CGTK_SkinPart(ContractRect);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeViewItem::Draw()
+void CGTK_TreeViewItem::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	ivec2 Position = ivec2(m_Indentation, 4);
 
@@ -106,7 +106,7 @@ void CTreeViewItem::Draw()
 // Function:	TryDragAndDrop
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
+bool CGTK_TreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
 {
 	rDragAndDrop.Reset(new CDragAndDrop_TreeViewItem(m_This));
 	return true;
@@ -116,9 +116,9 @@ bool CTreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_TreeViewItem::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	CListViewItem::OnMouseClick(Mouse, Button);
+	CGTK_ListViewItem::OnMouseClick(Mouse, Button);
 
 	int x = m_Indentation;
 
@@ -138,9 +138,9 @@ bool CTreeViewItem::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseDblClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTreeViewItem::OnMouseDblClick(const CMouse &Mouse, int Button)
+bool CGTK_TreeViewItem::OnMouseDblClick(const CMouse &Mouse, int Button)
 {
-	CListViewItem::OnMouseDblClick(Mouse, Button);
+	CGTK_ListViewItem::OnMouseDblClick(Mouse, Button);
 
 	m_bUnfolded = !m_bUnfolded;
 	RebuildItemList();
@@ -152,9 +152,9 @@ bool CTreeViewItem::OnMouseDblClick(const CMouse &Mouse, int Button)
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeViewItem::RebuildItemList()
+void CGTK_TreeViewItem::RebuildItemList()
 {
-	TSharedPtr<CTreeView> Owner = m_Owner.Lock();
+	TSharedPtr<CGTK_TreeView> Owner = m_Owner.Lock();
 
 	if (Owner.IsValidPtr())
 		Owner->RebuildItemList();
@@ -164,7 +164,7 @@ void CTreeViewItem::RebuildItemList()
 // Function:	GetIconOffset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CTreeViewItem::GetIconOffset() const
+ivec2 CGTK_TreeViewItem::GetIconOffset() const
 {
 	return ivec2(m_Indentation + m_SkinPart_Expand.GetWidth() + 2, 0);
 }
@@ -173,7 +173,7 @@ ivec2 CTreeViewItem::GetIconOffset() const
 // Function:	GetTextOffset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CTreeViewItem::GetTextOffset() const
+ivec2 CGTK_TreeViewItem::GetTextOffset() const
 {
 	return ivec2(GetIconOffset().x + 18, 1);
 }
@@ -181,18 +181,18 @@ ivec2 CTreeViewItem::GetTextOffset() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTreeView
+// Function:	CGTK_TreeView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTreeView::CTreeView()
+CGTK_TreeView::CGTK_TreeView()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTreeView
+// Function:	CGTK_TreeView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTreeView::~CTreeView()
+CGTK_TreeView::~CGTK_TreeView()
 {
 }
 
@@ -200,10 +200,10 @@ CTreeView::~CTreeView()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::Initialize()
+void CGTK_TreeView::Initialize()
 {
 	// Create listview
-	m_ListView.Reset(new CListView);
+	m_ListView.Reset(new CGTK_ListView);
 	AddElement(m_ListView);
 }
 
@@ -211,24 +211,24 @@ void CTreeView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::SetProperties(const CRegistry &Reg)
+void CGTK_TreeView::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	m_ListView->SetProperties(Reg.GetContainer("ListView"));
 	m_ListView->SetSize(m_Size);
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.Connect(new TSignalFunction1<CSelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.Connect(new TSignalFunction1<CSelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.Connect(new TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.Connect(new TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::Clear()
+void CGTK_TreeView::Clear()
 {
 	m_AllItems.ClearAndDeallocate();
 	m_RootItems.ClearAndDeallocate();
@@ -239,7 +239,7 @@ void CTreeView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent)
+void CGTK_TreeView::AddItem(const CGTK_TreeViewItemSP &Item, CGTK_TreeViewItemSP Parent)
 {
 	Item->SetOwner(m_This.Lock());
 
@@ -257,7 +257,7 @@ void CTreeView::AddItem(const CTreeViewItemSP &Item, CTreeViewItemSP Parent)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RemoveItem(int Index)
+void CGTK_TreeView::RemoveItem(int Index)
 {
 	m_RootItems.RemoveAt(Index);
 	RebuildItemList();
@@ -267,7 +267,7 @@ void CTreeView::RemoveItem(int Index)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RemoveItem(const CTreeViewItemSP &Parent, int Index)
+void CGTK_TreeView::RemoveItem(const CGTK_TreeViewItemSP &Parent, int Index)
 {
 	Parent->m_Items.RemoveAt(Index);
 	RebuildItemList();
@@ -277,7 +277,7 @@ void CTreeView::RemoveItem(const CTreeViewItemSP &Parent, int Index)
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RebuildItemList()
+void CGTK_TreeView::RebuildItemList()
 {
 	m_ListView->Clear();
 
@@ -296,7 +296,7 @@ void CTreeView::RebuildItemList()
 // Function:	RebuildItemList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::RebuildItemList(const CTreeViewItemSP &Item, int Indentation)
+void CGTK_TreeView::RebuildItemList(const CGTK_TreeViewItemSP &Item, int Indentation)
 {
 	Item->m_Indentation = Indentation * 8;
 	m_ListView->AddItem(Item);
@@ -312,9 +312,9 @@ void CTreeView::RebuildItemList(const CTreeViewItemSP &Item, int Indentation)
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::SetSize(const ivec2 &Size)
+void CGTK_TreeView::SetSize(const ivec2 &Size)
 {
-	CElement::SetSize(Size);
+	CGTK_Element::SetSize(Size);
 	m_ListView->SetSize(m_Size);
 }
 
@@ -322,7 +322,7 @@ void CTreeView::SetSize(const ivec2 &Size)
 // Function:	GetSelectedItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTreeViewItemWP CTreeView::GetSelectedItem()
+CGTK_TreeViewItemWP CGTK_TreeView::GetSelectedItem()
 {
 	return m_ListView->GetSelectedItem();
 }
@@ -331,7 +331,7 @@ CTreeViewItemWP CTreeView::GetSelectedItem()
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTreeView::Select(const CTreeViewItemSP &Item)
+void CGTK_TreeView::Select(const CGTK_TreeViewItemSP &Item)
 {
 	m_ListView->Select(Item);
 }

@@ -11,15 +11,15 @@
 #include "guiimagebox.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CImageBox);
+
+F_CLASS_REGISTER(CGTK_ImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CImageBox::Initialize()
+void CGTK_ImageBox::Initialize()
 {
 }
 
@@ -27,9 +27,9 @@ void CImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CImageBox::SetProperties(const CRegistry &Reg)
+void CGTK_ImageBox::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	CString Filename;
 
@@ -46,7 +46,7 @@ void CImageBox::SetProperties(const CRegistry &Reg)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CImageBox::Draw()
+void CGTK_ImageBox::Draw()
 {
 	if (m_Texture.IsValidPtr())
 		m_pCanvas->DrawTexture(CCanvasRect(m_Position, m_Position + m_Texture->GetSize()), m_Texture, COLOR_WHITE);

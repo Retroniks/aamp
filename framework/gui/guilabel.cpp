@@ -9,17 +9,17 @@
 #include "guilabel.h"
 
 using namespace NFramework;
-using namespace NGui;
 
-F_CLASS_REGISTER(CLabel);
+
+F_CLASS_REGISTER(CGTK_Label);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NGui::CLabel::SetProperties(const CRegistry &Reg)
+void NFramework::CGTK_Label::SetProperties(const CRegistry &Reg)
 {
-	CElement::SetProperties(Reg);
+	CGTK_Element::SetProperties(Reg);
 
 	Reg.GetValue("Text", m_Text);
 }
@@ -28,9 +28,9 @@ void NFramework::NGui::CLabel::SetProperties(const CRegistry &Reg)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CLabel::Draw()
+void CGTK_Label::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(FNT_DEFAULT);
+	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	m_pCanvas->DrawText(pFont, ivec2(0, 0), m_Text);
 }

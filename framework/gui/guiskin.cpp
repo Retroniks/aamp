@@ -11,21 +11,21 @@
 #include "guiskin.h"
 
 using namespace NFramework;
-using namespace NGui;
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CSkinPart
+// Function:	CGTK_SkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkinPart::CSkinPart() : m_iPaletteColor(0), m_bValid(false)
+CGTK_SkinPart::CGTK_SkinPart() : m_iPaletteColor(0), m_bValid(false)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CSkinPart
+// Function:	CGTK_SkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkinPart::CSkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+CGTK_SkinPart::CGTK_SkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -34,10 +34,10 @@ CSkinPart::CSkinPart(const ivec4 &Rect, int iPaletteColor) : m_iPaletteColor(iPa
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CSkinPart
+// Function:	CGTK_SkinPart
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkinPart::CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
+CGTK_SkinPart::CGTK_SkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor) : m_iPaletteColor(iPaletteColor), m_bValid(true)
 {
 	u0 = Rect.x;
 	v0 = Rect.y;
@@ -49,19 +49,19 @@ CSkinPart::CSkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteCol
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CSkin
+// Function:	CGTK_Skin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkin::CSkin()
+CGTK_Skin::CGTK_Skin()
 {
 	m_bLoaded = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CSkin
+// Function:	~CGTK_Skin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CSkin::~CSkin()
+CGTK_Skin::~CGTK_Skin()
 {
 }
 
@@ -69,7 +69,7 @@ CSkin::~CSkin()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CSkin::Load(CInputStream &Stream)
+bool CGTK_Skin::Load(CInputStream &Stream)
 {
 	CRegistry Container;
 
@@ -156,7 +156,7 @@ bool CSkin::Load(CInputStream &Stream)
 // Function:	GetFont
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFont* CSkin::GetFont(EFont Font)
+CFont* CGTK_Skin::GetFont(EGTK_Font Font)
 {
 	return m_FontContainer.Get(Font);
 }
@@ -165,7 +165,7 @@ CFont* CSkin::GetFont(EFont Font)
 // Function:	Draw16x16Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
+void CGTK_Skin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons16->GetWidth() / 16;
 	int u = 16 * (iIcon % w);
@@ -178,7 +178,7 @@ void CSkin::Draw16x16Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) co
 // Function:	Draw32x32Icon
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
+void CGTK_Skin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons32->GetWidth() / 32;
 	int u = 32 * (iIcon % w);
@@ -191,7 +191,7 @@ void CSkin::Draw32x32Icon(CCanvas *pCanvas, const ivec2 &Position, int iIcon) co
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw(CCanvas *pCanvas, const CSkinPart &Part, int x, int y) const
+void CGTK_Skin::Draw(CCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y) const
 {
 	Draw(pCanvas, Part, ivec2(x, y));
 }
@@ -200,7 +200,7 @@ void CSkin::Draw(CCanvas *pCanvas, const CSkinPart &Part, int x, int y) const
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::Draw(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position) const
+void CGTK_Skin::Draw(CCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -212,7 +212,7 @@ void CSkin::Draw(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position)
 // Function:	DrawTiledH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, int x, int y, int w) const
+void CGTK_Skin::DrawTiledH(CCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y, int w) const
 {
 	DrawTiledH(pCanvas, Part, ivec2(x, y), w);
 }
@@ -221,7 +221,7 @@ void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, int x, int y, in
 // Function:	DrawTiledH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position, int w) const
+void CGTK_Skin::DrawTiledH(CCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int w) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -262,7 +262,7 @@ void CSkin::DrawTiledH(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 // Function:	DrawTiledV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, int x, int y, int h) const
+void CGTK_Skin::DrawTiledV(CCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y, int h) const
 {
 	DrawTiledV(pCanvas, Part, ivec2(x, y), h);
 }
@@ -271,7 +271,7 @@ void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, int x, int y, in
 // Function:	DrawTiledV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position, int h) const
+void CGTK_Skin::DrawTiledV(CCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int h) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -312,7 +312,7 @@ void CSkin::DrawTiledV(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Pos
 // Function:	DrawTiled
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSkin::DrawTiled(CCanvas *pCanvas, const CSkinPart &Part, const ivec2 &Position, const ivec2 &Size) const
+void CGTK_Skin::DrawTiled(CCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, const ivec2 &Size) const
 {
 	if (!Part.m_bValid)
 		return;

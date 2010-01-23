@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_GUI_UTIL
-#define FRAMEWORK_GUI_UTIL
+#ifndef FRAMEWORK_GTK_UTIL
+#define FRAMEWORK_GTK_UTIL
 
 #include "guielement.h"
 
@@ -13,25 +13,22 @@ namespace NFramework
 {
 	class CString;
 
-	namespace NGui
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CGTK_Util
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CGTK_Util
 	{
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		// Class:		CGuiUtil
-		// Description: N/A
-		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		class CGuiUtil
-		{
-		public:
-			static bool CreateElementsFromFile(CElement* pRoot, const CString &Filename);
-		};
+	public:
+		static bool CreateElementsFromFile(CGTK_Element* pRoot, const CString &Filename);
+	};
 
-		// Macros
-		#define F_GUI_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)		\
-		{																							\
-			TSharedPtr<SourceClass> Element = RefereceObject->FindElement<SourceClass>(SourceId);	\
-			if (Element.IsValidPtr())																\
-				Element->Signal.Connect(Function);													\
-		}
+	// Macros
+	#define F_GTK_CONNECT_SIGNAL(RefereceObject, SourceClass, SourceId, Signal, Function)		\
+	{																							\
+		TSharedPtr<SourceClass> Element = RefereceObject->FindElement<SourceClass>(SourceId);	\
+		if (Element.IsValidPtr())																\
+			Element->Signal.Connect(Function);													\
 	}
 }
 
