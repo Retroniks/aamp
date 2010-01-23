@@ -393,10 +393,10 @@ void NFramework::CUniformBuffer::Update(int Offset, int nBytes, const void *pDat
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRenderBufferHeap
+// Function:	CRenderBufferPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderBufferHeap::CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize) : 
+CRenderBufferPool::CRenderBufferPool(int MaxBuffers, int VBSize, int IBSize, int UBSize) : 
 	m_nIB(0), m_nVB(0), m_nUB(0), m_IBOffset(0), m_VBOffset(0), m_UBOffset(0), m_iBuffer(0), m_MaxBuffers(MaxBuffers), m_Alignment(32)
 {
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Alignment);
@@ -417,10 +417,10 @@ CRenderBufferHeap::CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CRenderBufferHeap
+// Function:	~CRenderBufferPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderBufferHeap::~CRenderBufferHeap()
+CRenderBufferPool::~CRenderBufferPool()
 {
 	delete (int8*)m_pIBPool;
 	delete (int8*)m_pVBPool;
@@ -438,7 +438,7 @@ CRenderBufferHeap::~CRenderBufferHeap()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderBufferHeap::Clear()
+void CRenderBufferPool::Clear()
 {
 	m_nIB = 0;
 	m_nVB = 0;
@@ -453,7 +453,7 @@ void CRenderBufferHeap::Clear()
 // Function:	AllocIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* NFramework::CRenderBufferHeap::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
+CIndexBuffer* NFramework::CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
 {
 	int nBytes = nIndices*2;
 	int Size = nBytes + m_Alignment;
@@ -481,7 +481,7 @@ CIndexBuffer* NFramework::CRenderBufferHeap::AllocIndexBuffer(ERenderDevicePrim 
 // Function:	AllocVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBuffer* NFramework::CRenderBufferHeap::AllocVertexBuffer(int nBytes)
+CVertexBuffer* NFramework::CRenderBufferPool::AllocVertexBuffer(int nBytes)
 {
 	int Size = nBytes + m_Alignment;
 	int Offset = m_VBOffset;
@@ -508,7 +508,7 @@ CVertexBuffer* NFramework::CRenderBufferHeap::AllocVertexBuffer(int nBytes)
 // Function:	AllocUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nBytes)
+CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nBytes)
 {
 	int Size = nBytes + m_Alignment;
 	int Offset = m_UBOffset;
@@ -535,7 +535,7 @@ CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nBytes)
 // Function:	AllocUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* NFramework::CRenderBufferHeap::AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat)
+CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat)
 {
 	return AllocUniformBuffer(64*nMat4 + 16*nVec4 + 16*nVec3 + 16*nVec2 + 4*nFloat);
 }

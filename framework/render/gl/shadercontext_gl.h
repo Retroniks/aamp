@@ -4,6 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/map.h>
 #include <framework/base/file.h>
 #include <framework/base/system.h>
 #include <framework/base/filepath.h>

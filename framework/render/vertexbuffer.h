@@ -127,16 +127,16 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CRenderBufferHeap
+	// Class:		CRenderBufferPool
 	// Description: Utility class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CRenderBufferHeap
+	class CRenderBufferPool
 	{
-		F_CLASS_COPYPROTECT(CRenderBufferHeap);
+		F_CLASS_COPYPROTECT(CRenderBufferPool);
 
 	public:
-		CRenderBufferHeap(int MaxBuffers, int VBSize, int IBSize, int UBSize);
-		~CRenderBufferHeap();
+		CRenderBufferPool(int MaxBuffers, int VBSize, int IBSize, int UBSize);
+		~CRenderBufferPool();
 
 		// Clear memory
 		void Clear();
@@ -148,9 +148,6 @@ namespace NFramework
 		CUniformBuffer* AllocUniformBuffer(int nBytes);
 		// Allocate a dynamic uniform buffer
 		CUniformBuffer* AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat);
-
-		// Template version of AllocVertexBuffer
-		template <typename T> CVertexBuffer* AllocVertexBuffer(int nV) { return AllocVertexBuffer(nV*sizeof(T)); }
 
 	private:
 		CIndexBuffer m_IB[2];
