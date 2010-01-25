@@ -16,21 +16,20 @@
 
 using namespace NFramework;
 
-
 F_CLASS_REGISTER(CGTK_PropertyList);
 
-namespace NFramework { namespace NPropertyList
+namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVariantItem
+	// Class:		CGTK_VariantItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVariantItem : public CGTK_ListViewItem
+	class CGTK_VariantItem : public CGTK_ListViewItem
 	{
-		F_CLASS_DECLARE(CVariantItem, CGTK_ListViewItem);
+		F_CLASS_DECLARE(CGTK_VariantItem, CGTK_ListViewItem);
 
 	public:
-		CVariantItem(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly = false)
+		CGTK_VariantItem(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly = false)
 			: m_pOwner(pOwner), m_Key(Key), m_pVariant(pVariant), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
 		{
 			UpdateChangedFlag();
@@ -59,6 +58,7 @@ namespace NFramework { namespace NPropertyList
 			if (m_bChanged)
 			{
 //				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
+//				m_pCanvas->DrawRect(CCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), CColor(230, 255, 212), RD_BLENDMODE_MODULATE);
 				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 //				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 			}
@@ -136,15 +136,15 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCategoryItem
+	// Class:		CGTK_CategoryItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCategoryItem : public CGTK_ListViewItem
+	class CGTK_CategoryItem : public CGTK_ListViewItem
 	{
-		F_CLASS_DECLARE(CCategoryItem, CGTK_ListViewItem);
+		F_CLASS_DECLARE(CGTK_CategoryItem, CGTK_ListViewItem);
 
 	public:
-		CCategoryItem(CGTK_PropertyList *pOwner, const CString &Text) : m_Text(Text), m_pOwner(pOwner)
+		CGTK_CategoryItem(CGTK_PropertyList *pOwner, const CString &Text) : m_Text(Text), m_pOwner(pOwner)
 		{
 		}
 
@@ -171,16 +171,16 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVariantItem_CheckBox
+	// Class:		CGTK_VariantItem_CheckBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVariantItem_CheckBox : public CVariantItem
+	class CGTK_VariantItem_CheckBox : public CGTK_VariantItem
 	{
-		F_CLASS_DECLARE(CVariantItem_CheckBox, CVariantItem);
+		F_CLASS_DECLARE(CGTK_VariantItem_CheckBox, CGTK_VariantItem);
 
 	public:
-		CVariantItem_CheckBox(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
-			: CVariantItem(pOwner, Key, pVariant, TemplateValue)
+		CGTK_VariantItem_CheckBox(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
+			: CGTK_VariantItem(pOwner, Key, pVariant, TemplateValue)
 		{
 		}
 
@@ -200,7 +200,7 @@ namespace NFramework { namespace NPropertyList
 
 		void Draw()
 		{
-			CVariantItem::Draw();
+			CGTK_VariantItem::Draw();
 
 			CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 			const int SeparatorX = GetSeparatorPosition();
@@ -219,7 +219,7 @@ namespace NFramework { namespace NPropertyList
 
 		void OnVariantChanged()
 		{
-			CVariantItem::OnVariantChanged();
+			CGTK_VariantItem::OnVariantChanged();
 
 			bool bChecked;
 			m_pVariant->GetValue(bChecked);
@@ -231,16 +231,16 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVariantItem_TextBox
+	// Class:		CGTK_VariantItem_TextBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVariantItem_TextBox : public CVariantItem
+	class CGTK_VariantItem_TextBox : public CGTK_VariantItem
 	{
-		F_CLASS_DECLARE(CVariantItem_TextBox, CVariantItem);
+		F_CLASS_DECLARE(CGTK_VariantItem_TextBox, CGTK_VariantItem);
 
 	public:
-		CVariantItem_TextBox(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly)
-			: CVariantItem(pOwner, Key, pVariant, TemplateValue, bReadOnly)
+		CGTK_VariantItem_TextBox(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue, bool bReadOnly)
+			: CGTK_VariantItem(pOwner, Key, pVariant, TemplateValue, bReadOnly)
 		{
 		}
 
@@ -264,7 +264,7 @@ namespace NFramework { namespace NPropertyList
 			m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 			m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
 
-			CVariantItem::Draw();
+			CGTK_VariantItem::Draw();
 		}
 
 		void OnType(CGTK_TypeEvent Event)
@@ -288,7 +288,7 @@ namespace NFramework { namespace NPropertyList
 
 		void OnLostFocus()
 		{
-			CVariantItem::OnLostFocus();
+			CGTK_VariantItem::OnLostFocus();
 
 			m_pVariant->SetValue(m_pVariant->GetType(), m_TextBox->GetText());
 
@@ -297,7 +297,7 @@ namespace NFramework { namespace NPropertyList
 
 		void OnVariantChanged()
 		{
-			CVariantItem::OnVariantChanged();
+			CGTK_VariantItem::OnVariantChanged();
 			m_TextBox->SetText(GetValueAsString());
 		}
 
@@ -306,16 +306,16 @@ namespace NFramework { namespace NPropertyList
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVariantItem_Slider
+	// Class:		CGTK_VariantItem_Slider
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVariantItem_Slider : public CVariantItem_TextBox
+	class CGTK_VariantItem_Slider : public CGTK_VariantItem_TextBox
 	{
-		F_CLASS_DECLARE(CVariantItem_Slider, CVariantItem);
+		F_CLASS_DECLARE(CGTK_VariantItem_Slider, CGTK_VariantItem);
 
 	public:
-		CVariantItem_Slider(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
-			: CVariantItem_TextBox(pOwner, Key, pVariant, TemplateValue, false), m_bLocked(false)
+		CGTK_VariantItem_Slider(CGTK_PropertyList *pOwner, const CString &Key, CVariant *pVariant, const CString &TemplateValue)
+			: CGTK_VariantItem_TextBox(pOwner, Key, pVariant, TemplateValue, false), m_bLocked(false)
 		{
 		}
 
@@ -354,7 +354,7 @@ namespace NFramework { namespace NPropertyList
 	private:
 		bool m_bLocked;
 	};
-} }
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -427,7 +427,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 
 		if (Type == "category")
 		{
-			CGTK_ListViewItemSP Item(new NPropertyList::CCategoryItem(this, Key));
+			CGTK_ListViewItemSP Item(new CGTK_CategoryItem(this, Key));
 			m_ListView->AddItem(Item);
 		}
 		else
@@ -491,10 +491,10 @@ CGTK_ListViewItemSP CGTK_PropertyList::CreateVariantItem(const CString &Key, CVa
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGTK_ListViewItemSP(new NPropertyList::CVariantItem_CheckBox(this, Key, pVariant, TemplateValue));
+			return CGTK_ListViewItemSP(new CGTK_VariantItem_CheckBox(this, Key, pVariant, TemplateValue));
 		case CVariant::T_FLOAT32:
-			return CGTK_ListViewItemSP(new NPropertyList::CVariantItem_Slider(this, Key, pVariant, TemplateValue));
+			return CGTK_ListViewItemSP(new CGTK_VariantItem_Slider(this, Key, pVariant, TemplateValue));
 		default:
-			return CGTK_ListViewItemSP(new NPropertyList::CVariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
+			return CGTK_ListViewItemSP(new CGTK_VariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
 	}
 }

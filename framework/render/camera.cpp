@@ -14,14 +14,11 @@ using namespace NFramework;
 // Function:	CCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCamera::CCamera()
+CCamera::CCamera() : m_bViewMatrixDirty(true), m_bProjectionMatrixDirty(true)
 {
-	m_Up = vec3(0, 1, 0);
-	m_Forward = vec3(0, 0, -1);
-
-	SetProjection(DegToRad(90.0f), 4.0f/3.0f, 1.0f, 1000.0f);
-	UpdateViewMatrix();
-	UpdateProjectionMatrix();
+	SetUpVector(vec3(0, 1, 0));
+	SetForwardVector(vec3(0, 0, -1));
+	SetProjection(DegToRad(75.0f), 16.0f/9.0f, 1.0f, 1000.0f);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,8 +36,7 @@ CCamera::~CCamera()
 void CCamera::SetPosition(const vec3 &Position)
 {
 	m_Position = Position;
-
-	UpdateViewMatrix();
+	m_bViewMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,8 +46,7 @@ void CCamera::SetPosition(const vec3 &Position)
 void NFramework::CCamera::SetUpVector(const vec3 &v)
 {
 	m_Up = v;
-
-	UpdateViewMatrix();
+	m_bViewMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,12 +55,11 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	m_Fov = Fov;
+	m_FieldOfView = Fov;
 	m_AspectRatio = Aspect;
 	m_FarClip = Far;
 	m_NearClip = Near;
-
-	UpdateProjectionMatrix();
+	m_bProjectionMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,6 +70,7 @@ void CCamera::LookAt(const vec3 &Point)
 {
 	m_Forward = Point - m_Position;
 	m_Forward.Normalize();
+	m_bViewMatrixDirty = true;
 
 	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
@@ -90,18 +85,17 @@ void CCamera::LookAt(const vec3 &Point)
 		m_VAngle = -GetAngle(Vector, m_Forward);
 	else
 		m_VAngle = GetAngle(Vector, m_Forward);
-
-	UpdateViewMatrix();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LookAlong
+// Function:	SetForwardVector
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::LookAlong(const vec3 &View)
+void CCamera::SetForwardVector(const vec3 &View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
+	m_bViewMatrixDirty = true;
 
 	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
@@ -116,8 +110,6 @@ void CCamera::LookAlong(const vec3 &View)
 		m_VAngle = -GetAngle(Vector, m_Forward);
 	else
 		m_VAngle = GetAngle(Vector, m_Forward);
-
-	UpdateViewMatrix();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,15 +119,14 @@ void CCamera::LookAlong(const vec3 &View)
 void CCamera::Displace(const vec3 &Velocity)
 {
 	m_Position += Velocity;
-
-	UpdateViewMatrix();
+	m_bViewMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Update
+// Function:	Look
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::Update(fp32 DeltaX, fp32 DeltaY)
+void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 {
 	if (DeltaX == 0.0f && DeltaY == 0.0f)
 		return;
@@ -157,8 +148,7 @@ void CCamera::Update(fp32 DeltaX, fp32 DeltaY)
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;
 	m_Forward.z = SinYaw * CosPitch;
-
-	UpdateViewMatrix();
+	m_bViewMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -171,7 +161,7 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 	vec3 x = Cross(z, m_Up); x.Normalize();
 	vec3 y = Cross(x, z);
 
-	fp32 TanFovHalf = Tan(m_Fov * 0.5f);
+	fp32 TanFovHalf = Tan(m_FieldOfView * 0.5f);
 
 	fp32 NearPlaneHeight = TanFovHalf * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
@@ -194,32 +184,89 @@ void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateViewMatrix
+// Function:	UpdateMatrices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::UpdateViewMatrix()
+void NFramework::CCamera::UpdateMatrices()
 {
-	m_ViewMatrix.LoadLookAt(m_Position, m_Forward, m_Up);
-	m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
-	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
+	if (m_bViewMatrixDirty)
+	{
+		m_ViewMatrix.LoadLookAt(m_Position, m_Forward, m_Up);
+		m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
+	}
+
+	if (m_bProjectionMatrixDirty)
+	{
+		m_ProjectionMatrix.LoadPerspectiveProjection(m_FieldOfView, m_AspectRatio, m_NearClip, m_FarClip);
+		m_ProjectionMatrixInverse = m_ProjectionMatrix.GetInverse();
+	}
+
+	if (m_bViewMatrixDirty || m_bProjectionMatrixDirty)
+	{
+		m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
+		m_Frustum.Extract(m_ViewProjectionMatrix, m_Position);
+
+		m_bViewMatrixDirty = false;
+		m_bProjectionMatrixDirty = true;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateProjectionMatrix
+// Function:	GetViewMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::UpdateProjectionMatrix()
+const mat4& NFramework::CCamera::GetViewMatrix()
 {
-	m_ProjectionMatrix.LoadPerspectiveProjection(m_Fov, m_AspectRatio, m_NearClip, m_FarClip);
-	m_ProjectionMatrixInverse = m_ProjectionMatrix.GetInverse();
-	m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
+	UpdateMatrices();
+	return m_ViewMatrix;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateFrustum
+// Function:	GetViewMatrixInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::UpdateFrustum()
+const mat4& NFramework::CCamera::GetViewMatrixInverse()
 {
-	m_Frustum.Extract(m_ProjectionMatrix * m_ViewMatrix, m_Position);
+	UpdateMatrices();
+	return m_ViewMatrixInverse;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetViewProjectionMatrix
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const mat4& NFramework::CCamera::GetViewProjectionMatrix()
+{
+	UpdateMatrices();
+	return m_ViewProjectionMatrix;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetProjectionMatrix
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const mat4& NFramework::CCamera::GetProjectionMatrix()
+{
+	UpdateMatrices();
+	return m_ProjectionMatrix;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetProjectionMatrixInverse
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const mat4& NFramework::CCamera::GetProjectionMatrixInverse()
+{
+	UpdateMatrices();
+	return m_ProjectionMatrixInverse;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFrustum
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const CFrustum& NFramework::CCamera::GetFrustum()
+{
+	UpdateMatrices();
+	return m_Frustum;
 }

@@ -30,21 +30,17 @@ namespace NFramework
 		{
 		public:
 			CFilter();
-			CFilter(fp32);
+			~CFilter() { }
 
 			fp32* operator [] (int32 y) { return m_pKernel[y]; }
 			const fp32* operator [] (int32 y) const { return m_pKernel[y]; }
 
-			void 	SetWrap(bool bWrap); 
-			void 	SetScale(fp32 Scale);
-			void 	SetOffset(fp32 Offset);
-
-			bool 	GetWrap()		const { return m_bWrap; }
-			fp32 	GetScale()		const { return m_Scale; }
-			fp32 	GetOffset()		const { return m_Offset; }
+			void 	SetScale(fp32 Scale)		{ m_Scale = Scale; }
+			void 	SetOffset(fp32 Offset)		{ m_Offset = Offset; }
+			void 	SetRepeat(bool bRepeat)		{ m_bRepeat = bRepeat; }
 
 		private:
-			bool 	m_bWrap;
+			bool 	m_bRepeat;
 			fp32 	m_Scale;			// Sum / Scale
 			fp32 	m_Offset;
 			fp32 	m_pKernel[3][3];	// YxX
@@ -99,6 +95,8 @@ namespace NFramework
 		void operator = (const CImage &);
 
 	private:
+		void			RepeatPosition(int &rX, int &rY);
+
 		EFormat			m_Format : 8;
 		int8			m_BytesPerPixel;
 		int16			m_Width;

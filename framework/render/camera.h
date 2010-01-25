@@ -23,20 +23,19 @@ namespace NFramework
 		CCamera();
 		virtual ~CCamera();
 
-		void			Update(fp32 DeltaX, fp32 DeltaY);
-		void			UpdateFrustum();
+		void			Look(fp32 DeltaX, fp32 DeltaY);
 
 		void			LookAt(const vec3 &);
-		void			LookAlong(const vec3 &);
 		void			Displace(const vec3 &);
 		void			GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);
+		void			SetForwardVector(const vec3 &);
 		void			SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far);
 
-		fp32			GetFov()										const	{ return m_Fov; }
-		fp32			GetHalfFov()									const	{ return m_Fov * 0.5f; }
+		fp32			GetFieldOfView()								const	{ return m_FieldOfView; }
+		fp32			GetFieldOfViewHalf()							const	{ return m_FieldOfView * 0.5f; }
 		fp32			GetFarClip()									const	{ return m_FarClip; }
 		fp32			GetNearClip()									const	{ return m_NearClip; }
 		fp32			GetAspectRatio()								const	{ return m_AspectRatio; }
@@ -44,23 +43,25 @@ namespace NFramework
 		const vec3&		GetForwardVector()								const	{ return m_Forward; }
 		const vec3&		GetUpVector()									const	{ return m_Up; }
 		const vec3&		GetPosition()									const	{ return m_Position; }
-		const mat4&		GetViewMatrix()									const	{ return m_ViewMatrix; }
-		const mat4&		GetViewMatrixInverse()							const	{ return m_ViewMatrixInverse; }
-		const mat4&		GetViewProjectionMatrix()						const	{ return m_ViewProjectionMatrix; }
-		const mat4&		GetProjectionMatrix()							const	{ return m_ProjectionMatrix; }
-		const mat4&		GetProjectionMatrixInverse()					const	{ return m_ProjectionMatrixInverse; }
-		const CFrustum&	GetFrustum()									const	{ return m_Frustum; }
+		const mat4&		GetViewMatrix();
+		const mat4&		GetViewMatrixInverse();
+		const mat4&		GetViewProjectionMatrix();
+		const mat4&		GetProjectionMatrix();
+		const mat4&		GetProjectionMatrixInverse();
+		const CFrustum&	GetFrustum();
 
 	private:
-		void			UpdateViewMatrix();
-		void			UpdateProjectionMatrix();
+		void			UpdateMatrices();
 
 	protected:
-		// Projection
-		fp32			m_Fov;
-		fp32			m_AspectRatio;
+		bool			m_bViewMatrixDirty;
+		bool			m_bProjectionMatrixDirty;
+
+		// Lens
 		fp32			m_FarClip;
 		fp32			m_NearClip;
+		fp32			m_FieldOfView;
+		fp32			m_AspectRatio;
 
 		// View
 		vec3			m_Position;

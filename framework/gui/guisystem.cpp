@@ -383,8 +383,6 @@ void CGTK_System::Draw()
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_pCanvas->Reset();
-
 	m_RootElement->DrawHierarchy();
 
 	// Mouse Cursor

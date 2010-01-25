@@ -28,8 +28,13 @@ namespace NFramework
 		CONC_PRIORITY_HIGHEST,
 	};
 
-	typedef int JobT;
-	typedef TFunction0<> JobFuncT;
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CThreadPoolJob
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CThreadPoolJob : public TFunction0<void>
+	{
+	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CThreadPool
@@ -44,15 +49,15 @@ namespace NFramework
 		struct SJob
 		{
 			int32 			m_Priority;
-			JobT			m_hJob;
-			JobFuncT*		m_pFunc;
+			int32			m_hJob;
+			CThreadPoolJob*	m_pFunc;
 		};
 
 		struct SThreadContext
 		{
 			SThreadContext() : m_hRunningJob(CONC_INVALID_JOB) { }
 
-			JobT			m_hRunningJob;
+			int32			m_hRunningJob;
 			int16			m_iThread;
 			ThreadT			m_hThread;
 			CThreadPool*	m_pThreadPool;
@@ -63,14 +68,15 @@ namespace NFramework
 		~CThreadPool();
 
 		// Adds a new job and returns a handle to it
-		JobT AddJob(JobFuncT *, EConcPriority Priority = CONC_PRIORITY_MED);
+		int32 AddJob(CThreadPoolJob *, EConcPriority Priority = CONC_PRIORITY_MED);
+		// Returns true if job is done
+		bool IsJobDone(int32 hJob);
 		// Wait for job to complete
-		void WaitJob(JobT hJob);
+		void WaitJob(int32 hJob);
 		// Wait for all jobs to complete
 		void WaitAllJobs();
 
 	private:
-		bool IsJobComplete(JobT hJob);
 		static void WorkerThread(void*);
 
 	private:

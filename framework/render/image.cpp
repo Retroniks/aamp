@@ -24,6 +24,21 @@ static int32 g_Hash_JPG = Hash32("jpg");
 static int32 g_Hash_JPEG = Hash32("jpeg");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CFilter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CImage::CFilter::CFilter()
+{
+	MemZero(m_pKernel, sizeof(m_pKernel));
+
+	m_Scale = 1.0f;
+	m_Offset = 0.0f;
+	m_bRepeat = true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -333,4 +348,68 @@ void NFramework::CImage::operator = (const CImage &Image)
 	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
 
 	MemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GenerateNormalMap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CImage::GenerateNormalMap(CImage &rDest, fp32 Slope)
+{
+	CFilter dx,dy;
+
+	dx[0][0] = -1; dx[0][2] = 1;
+	dx[1][0] = -2; dx[1][2] = 2;
+	dx[2][0] = -1; dx[2][2] = 1;
+
+	dy[0][0] = -1; dy[2][0] = 1;
+	dy[0][1] = -2; dy[2][1] = 2;
+	dy[0][2] = -1; dy[2][2] = 1;
+
+	rDest.Create(FMT_RGBA8, m_Width, m_Height);
+
+	for (int y = 0; y < m_Height; y++)
+	{
+		for (int x = 0; x < m_Width; x++)
+		{
+			vec3 v(0,0,0);
+
+			for (int32 i = 0; i < 3; i++)
+				for (int32 j = 0; j < 3; j++)
+				{
+					int32 nx = x + i - 1;
+					int32 ny = y + j - 1;
+
+					RepeatPosition(nx, ny);
+
+					v.x += (fp32)GetPixel(nx, ny).GetRi() * dx[j][i];
+					v.y += (fp32)GetPixel(nx, ny).GetRi() * dy[j][i];
+				}
+
+			v.z = Slope;
+			v.Normalize();
+
+			v += vec3(1.0f);
+			v *= 0.5f;
+
+			rDest.SetPixel(x, y, CColor(v[0], v[1], v[2], 0.0f));
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RepeatPosition
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CImage::RepeatPosition(int &rX, int &rY)
+{
+	if (rX >= m_Width)
+		rX -= m_Width;
+	else if (rX < 0)
+		rX += m_Width;
+
+	if (rY >= m_Height)
+		rY -= m_Height;
+	else if (rY < 0)
+		rY += m_Height;
 }

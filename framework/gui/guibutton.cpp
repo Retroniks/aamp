@@ -115,7 +115,7 @@ void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
-	ivec2 TextPosition(24, Size.y / 2 - pFont->GetHeight() / 2);
+	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight() / 2);
 
 	pCanvas->DrawText(pFont, TextPosition + ivec2(0, 1), Text);
 }

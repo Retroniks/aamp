@@ -30,7 +30,7 @@ void CThreadPool::WorkerThread(void *pData)
 		if (pThreadPool->m_Jobs.IsEmpty())
 			pThreadPool->m_Cond.Wait(pThreadPool->m_Mutex);
 
-		JobFuncT *pJobFunc;
+		CThreadPoolJob *pJobFunc;
 
 		do
 		{
@@ -122,7 +122,7 @@ NFramework::CThreadPool::~CThreadPool()
 // Function:	AddJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CThreadPool::AddJob(JobFuncT *pFunc, EConcPriority Priority)
+int NFramework::CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
 	F_ASSERT(m_iMainThread == Sys_ThreadGetId());
@@ -149,10 +149,38 @@ int NFramework::CThreadPool::AddJob(JobFuncT *pFunc, EConcPriority Priority)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsJobDone
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CThreadPool::IsJobDone(int32 hJob)
+{
+	if (hJob == CONC_INVALID_JOB)
+		return true;
+
+	CLock Lock(m_Mutex);
+
+	bool bDone = true;
+
+	for (int i = m_Jobs.GetSize(); i--;)
+	{
+		if (m_Jobs[i].m_hJob == hJob)
+			return false;
+	}
+
+	for (int i = m_Threads.GetSize(); i--;)
+	{
+		if (m_Threads[i].m_hRunningJob == hJob)
+			return false;
+	}
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WaitJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CThreadPool::WaitJob(JobT hJob)
+void NFramework::CThreadPool::WaitJob(int32 hJob)
 {
 	F_ASSERT(m_iMainThread == Sys_ThreadGetId());
 
@@ -161,11 +189,7 @@ void NFramework::CThreadPool::WaitJob(JobT hJob)
 
 	while (1)
 	{
-		m_Mutex.Lock();
-		bool bCompleted = IsJobComplete(hJob);
-		m_Mutex.Unlock();
-
-		if (bCompleted)
+		if (IsJobDone(hJob))
 			return;
 
 		m_MutexWait.Lock();
@@ -189,40 +213,23 @@ void NFramework::CThreadPool::WaitAllJobs()
 	{
 		m_Mutex.Lock();
 
-		bool bAllComplete = m_Jobs.IsEmpty();
+		bool bAllDone = m_Jobs.IsEmpty();
 		for (int i = m_Threads.GetSize(); i--;)
 		{
 			if (m_Threads[i].m_hRunningJob != CONC_INVALID_JOB)
 			{
-				bAllComplete = false;
+				bAllDone = false;
 				break;
 			}
 		}
 
 		m_Mutex.Unlock();
 
-		if (bAllComplete)
+		if (bAllDone)
 			return;
 
 		m_MutexWait.Lock();
 		m_CondWait.Wait(m_MutexWait);
 		m_MutexWait.Unlock();
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsJobComplete
-// Description: Not thread safe
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CThreadPool::IsJobComplete(JobT hJob)
-{
-	for (int i = m_Jobs.GetSize(); i--;)
-		if (m_Jobs[i].m_hJob == hJob)
-			return false;
-
-	for (int i = m_Threads.GetSize(); i--;)
-		if (m_Threads[i].m_hRunningJob == hJob)
-			return false;
-
-	return true;
 }

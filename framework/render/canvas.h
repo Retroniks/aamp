@@ -28,7 +28,6 @@ namespace NFramework
 	public:
 		virtual ~CCanvas() { }
 
-		virtual void Reset() pure;
 		virtual void SetTranslation(const ivec2 &Translation) pure;
 
 		virtual void PushScissor(const ivec2 &MinClip, const ivec2 &MaxClip) pure;
