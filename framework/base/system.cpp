@@ -83,10 +83,10 @@ int NFramework::Sys_GetNumProcessors()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_LocalTime
+// Function:	Sys_GetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_LocalTime(int &rHour, int &rMin, int &rSec)
+void NFramework::Sys_GetLocalTime(int &rHour, int &rMin, int &rSec)
 {
 	time_t t;
 	tm* tinfo;
@@ -100,10 +100,10 @@ void NFramework::Sys_LocalTime(int &rHour, int &rMin, int &rSec)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_LocalDate
+// Function:	Sys_GetLocalDate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_LocalDate(int &rYear, int &rMonth, int &rDay)
+void NFramework::Sys_GetLocalDate(int &rYear, int &rMonth, int &rDay)
 {
 	time_t t;
 	tm* tinfo;

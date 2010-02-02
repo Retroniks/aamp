@@ -33,7 +33,7 @@ namespace NFramework
 		class IResourceLoader
 		{
 		public:
-			virtual CResourceSP Load(CInputStream &, int32 SourceHash) pure;
+			virtual CResourceSP Load(CInputStream &, int32 SourceHash, bool bFallback) pure;
 			virtual bool Reload(CInputStream &, int32 SourceHash) pure;
 			virtual int32 GetResourceClassHash() pure;
 		};
@@ -43,7 +43,7 @@ namespace NFramework
 		class TResourceLoader : public IResourceLoader
 		{
 		public:
-			CResourceSP Load(CInputStream &, int32 SourceHash);
+			CResourceSP Load(CInputStream &, int32 SourceHash, bool bFallback = true);
 			bool Reload(CInputStream &, int32 SourceHash);
 			int32 GetResourceClassHash() { return TLOADER::CResourceClass::s_GetClassHash(); }
 		};
@@ -63,9 +63,9 @@ namespace NFramework
 		// Creates a resource of the specified type
 		static CResourceSP Load(CInputStream &, int32 SourceHash, int32 FormatHash);
 		// Creates a resource of the specified type
-		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(CInputStream &);
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(CInputStream &, bool bFallback = true);
 		// Creates a resource of the specified type
-		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(const CString &Filename);
+		template <typename TRESOURCE> static TSharedPtr<TRESOURCE> Load(const CString &Filename, bool bFallback = true);
 
 		// TBA
 		static bool Reload(CInputStream &, int32 SourceHash);
@@ -83,7 +83,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> CResourceFactory::Load(CInputStream &rStream)
+	TSharedPtr<TRESOURCE> CResourceFactory::Load(CInputStream &rStream, bool bFallback)
 	{
 		if (rStream.IsReady())
 		{
@@ -94,11 +94,11 @@ namespace NFramework
 			for (int i = ms_nLoaders; i--;)
 			{
 				if (ms_Loaders[i].m_FormatHash == FormatHash && ms_Loaders[i].m_Loader->GetResourceClassHash() == ResourceClassHash)
-					return ms_Loaders[i].m_Loader->Load(rStream, rStream.GetSourceHash());
+					return ms_Loaders[i].m_Loader->Load(rStream, rStream.GetSourceHash(), bFallback);
 			}
 		}
 
-		return TRESOURCE::GetPlaceholder();
+		return bFallback ? TRESOURCE::CreatePlaceholder(CResource::GetPlaceholderStamp(rStream)) : TSharedPtr<TRESOURCE>();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,10 +106,10 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TRESOURCE>
-	TSharedPtr<TRESOURCE> CResourceFactory::Load(const CString &Filename)
+	TSharedPtr<TRESOURCE> CResourceFactory::Load(const CString &Filename, bool bFallback)
 	{
 		CBlockFileReader FileStream(Filename);
-		return Load(FileStream);
+		return Load<TRESOURCE>(FileStream, bFallback);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -153,7 +153,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TLOADER>
-	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Load(CInputStream &rStream, int32 SourceHash)
+	CResourceSP CResourceFactory::TResourceLoader<TLOADER>::Load(CInputStream &rStream, int32 SourceHash, bool bFallback)
 	{
 		typedef typename TLOADER::CResourceClass CResourceClass;
 
@@ -166,14 +166,16 @@ namespace NFramework
 
 			if (TLOADER::LoadResource(rStream, Resource) && Resource.IsValidPtr())
 			{
-				TResourceCollection<typename TLOADER::CResourceClass>::Add(SourceHash, Resource);
 				Resource->SetDebugFilename(rStream.GetDebugName());
 			}
-			else
+			else if (bFallback)
 			{
-				F_TRACE("<ENGINE.RESOURCE> Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
-				Resource = CResourceClass::GetPlaceholder();
+//				F_TRACE("<ENGINE.RESOURCE> Failed to create resource '%s'\n", rStream.GetDebugName().GetPtr());
+				Resource = CResourceClass::CreatePlaceholder(CResource::GetPlaceholderStamp(rStream));
 			}
+
+			if (Resource.IsValidPtr())
+				TResourceCollection<typename TLOADER::CResourceClass>::Add(SourceHash, Resource);
 		}
 
 		return Resource;
@@ -252,7 +254,7 @@ namespace NFramework
 	{
 		return Get(Hash32(Filename));
 	}
-	
+
 	template <typename T> typename TResourceCollection<T>::CContainer TResourceCollection<T>::ms_Resources;
 }
 
@@ -260,7 +262,7 @@ namespace NFramework
 	public:																			\
 		typedef ResourceClass CResourceClass;										\
 		static const char* GetResourceFormat() { return m_Format; }					\
-		static bool LoadResource(CInputStream &, TSharedPtr<ResourceClass> &);	\
+		static bool LoadResource(CInputStream &, TSharedPtr<ResourceClass> &);		\
 	private:
 
 #define F_RESOURCELOADER_DEFINE(Loader)												\

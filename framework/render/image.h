@@ -8,6 +8,7 @@
 #define FRAMEWORK_IMAGE
 
 #include <framework/base/base.h>
+#include <framework/math/vec2.h>
 
 namespace NFramework
 {
@@ -69,11 +70,14 @@ namespace NFramework
 		void			ClearToBlack();
 		void			ClearToColor(const CColor &Color);
 
-		void			Blit(CImage &rDstImage, int SrcX, int SrcY, int DstX, int DstY, int Width, int Height);
+		void			Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
+		void			BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
 
 		void			SetRawData(uint8 *pData);
 		void			SetPixel(int x, int y, const CColor &Color);
+		void			SetPixelSafe(int x, int y, const CColor &Color);
 		CColor			GetPixel(int x, int y) const;
+		CColor			GetPixelSafe(int x, int y) const;
 		CColor			MakeColor(int r, int g, int b, int a = 255);
 
 		void			ApplyFilter(const CFilter &Filter);

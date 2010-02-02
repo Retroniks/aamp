@@ -395,7 +395,7 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 			stbtt_MakeCodepointBitmap(pFont, pBitmap, GlyphWidth, GlyphHeight, NewCacheImage.GetWidth(), Scale, Scale, iGlyph);
 		}
 		else if (GlyphWidth > 0 && GlyphHeight > 0)
-			m_CacheImage.Blit(NewCacheImage, rGlyph.m_x0, rGlyph.m_y0, GlyphBitmapPos.x, GlyphBitmapPos.y, GlyphWidth, GlyphHeight);
+			m_CacheImage.Blit(NewCacheImage, ivec2(rGlyph.m_x0, rGlyph.m_y0), GlyphBitmapPos, ivec2(GlyphWidth, GlyphHeight));
 
 		rGlyph.m_x0 = GlyphBitmapPos.x;
 		rGlyph.m_y0 = GlyphBitmapPos.y;
@@ -431,7 +431,7 @@ void NFramework::CTrueTypeFont::PrepareRender()
 			for (int x = Width; x--;)
 			{
 				int Alpha = m_CacheImage.GetDataPtr()[y * Height + x];
-				
+
 				ImageRGBA.SetPixel(x, y, CColor(255, 255, 255, Alpha));
 			}
 		}
@@ -499,6 +499,53 @@ bool NFramework::CTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int &rAdvance, int
 		return false;
 
 	rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RasterString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CTrueTypeFont::RasterString(CImage &rDest, const CString &Str, int Size)
+{
+	if (!CacheString(Str, Size))
+		return false;
+
+	int Advance;
+	ivec2 MinUV;
+	ivec2 MaxUV;
+	ivec2 Offset;
+	ivec2 ImageSize(0, 0);
+
+	// Measure
+	for (const char *pStr = Str.GetPtr(); *pStr; pStr++)
+	{
+		GetGlyphCoords(*pStr, MinUV, MaxUV, Offset, Size);
+		GetGlyphMetrics(*pStr, Advance, Size);
+
+		int GlyphWidth = MaxUV.x - MinUV.x;
+		int GlyphHeight = MaxUV.y - MinUV.y;
+
+		ImageSize.x += Advance;
+		ImageSize.y = Max(ImageSize.y, GlyphHeight+Offset.y);
+	}
+
+	// Create image
+	rDest.Create(CImage::FMT_GREY8, ImageSize.x, ImageSize.y);
+	rDest.ClearToBlack();
+
+	ivec2 GlyphPos(0, 0);
+
+	for (const char *pStr = Str.GetPtr(); *pStr; pStr++)
+	{
+		GetGlyphCoords(*pStr, MinUV, MaxUV, Offset, Size);
+		GetGlyphMetrics(*pStr, Advance, Size);
+
+		m_CacheImage.BlitSafe(rDest, MinUV, GlyphPos+Offset, MaxUV-MinUV);
+
+		GlyphPos.x += Advance;
+	}
 
 	return true;
 }

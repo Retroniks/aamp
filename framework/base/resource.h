@@ -19,6 +19,7 @@
 namespace NFramework
 {
 	class CResource;
+	class CInputStream;
 
 	typedef TWeakPtr<CResource> CResourceWP;
 	typedef TSharedPtr<CResource> CResourceSP;
@@ -42,6 +43,8 @@ namespace NFramework
 			m_Filename = Filename;
 #endif
 		}
+
+		static CString GetPlaceholderStamp(CInputStream &);
 
 	private:
 #ifndef D_CONF_RELEASE
@@ -68,10 +71,10 @@ namespace NFramework
 }
 
 // Macros
-#define F_RESOURCE_DECLARE(Class, Path)							\
-	public:														\
-		static const char* GetResourcePath() { return Path; }	\
-		static TSharedPtr<Class> GetPlaceholder();				\
+#define F_RESOURCE_DECLARE(Class, Path)										\
+	public:																	\
+		static const char* GetResourcePath() { return Path; }				\
+		static TSharedPtr<Class> CreatePlaceholder(const CString &Stamp);	\
 	private:
 
 #endif

@@ -65,7 +65,7 @@ namespace NFramework
 			else
 				m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
-			m_pCanvas->DrawText(pFont, ivec2(2, 1), m_Key);
+			m_pCanvas->DrawText(pFont, ivec2(2, 1), COLOR_BLACK, m_Key);
 		}
 
 		bool OnMouseDblClick(const CMouse &Mouse, int Button)
@@ -157,7 +157,7 @@ namespace NFramework
 
 			m_pCanvas->DrawRect(CCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED_OUT_OF_FOCUS));
 			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-			m_pCanvas->DrawText(pFont, ivec2(TextPos, 1), m_Text);
+			m_pCanvas->DrawText(pFont, ivec2(TextPos, 1), COLOR_BLACK, m_Text);
 		}
 
 		void SetSize(const ivec2 &Size)

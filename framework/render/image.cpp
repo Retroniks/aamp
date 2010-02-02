@@ -193,22 +193,45 @@ void NFramework::CImage::ClearToColor(const CColor &Color)
 // Function:	Blit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::Blit(CImage &rDstImage, int SrcX, int SrcY, int DstX, int DstY, int Width, int Height)
+void NFramework::CImage::Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
 {
-	F_ASSERT2(m_Format == rDstImage.m_Format, "Formats must match");
-	F_ASSERT(SrcX >= 0 && SrcX+Width <= m_Width && SrcY >= 0 && SrcY+Height <= m_Height);
-	F_ASSERT(DstX >= 0 && DstX+Width <= rDstImage.m_Width && DstY >= 0 && DstY+Height <= rDstImage.m_Height);
-	F_ASSERT(Width > 0 && Height > 0);
+	F_ASSERT(m_Format == rDstImage.m_Format);
+	F_ASSERT(SrcPos.x >= 0 && SrcPos.x+Size.x <= m_Width && SrcPos.y >= 0 && SrcPos.y+Size.y <= m_Height);
+	F_ASSERT(DstPos.x >= 0 && DstPos.x+Size.x <= rDstImage.m_Width && DstPos.y >= 0 && DstPos.y+Size.y <= rDstImage.m_Height);
+	F_ASSERT(Size.x > 0 && Size.y > 0);
 
-	int ScanlineSize = Width * m_BytesPerPixel;
+	int ScanlineSize = Size.x * m_BytesPerPixel;
 	int SrcWidth = m_Width;
 	int DstWidth = rDstImage.m_Width;
+	int SrcY = SrcPos.y;
+	int DstY = DstPos.y;
 
-	for (int y = Height; --y; SrcY++, DstY++)
+	for (int y = Size.y; --y; SrcY++, DstY++)
 	{
-		void *pSrc = m_pData + SrcY*SrcWidth + SrcX;
-		void *pDst = rDstImage.m_pData + DstY*DstWidth + DstX;
+		void *pSrc = m_pData + SrcY*SrcWidth + SrcPos.x;
+		void *pDst = rDstImage.m_pData + DstY*DstWidth + DstPos.x;
 		MemCopy(pDst, pSrc, ScanlineSize);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	BlitSafe
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CImage::BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
+{
+	if (Size.x <= 0 || Size.y <= 0)
+		return;
+
+	CColor Color;
+
+	for (int y = 0; y < Size.y; y++)
+	{
+		for (int x = 0; x < Size.x; x++)
+		{
+			Color = GetPixelSafe(SrcPos.x+x, SrcPos.y+y);
+			rDstImage.SetPixelSafe(DstPos.x+x, DstPos.y+y, Color);
+		}
 	}
 }
 
@@ -242,6 +265,21 @@ void NFramework::CImage::SetPixel(int x, int y, const CColor &Color)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetPixelSafe
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CImage::SetPixelSafe(int x, int y, const CColor &Color)
+{
+	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
+	{
+		CColor ColorSat = Color;
+		ColorSat.Saturate();
+
+		SetPixel(x, y, ColorSat);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -255,12 +293,16 @@ CColor NFramework::CImage::GetPixel(int x, int y) const
 	if (m_Format == FMT_GREY8)
 	{
 		Color.SetRi(*pSrc);
+		Color.SetGi(*pSrc);
+		Color.SetBi(*pSrc);
+		Color.SetAi(255);
 	}
 	else if (m_Format == FMT_RGB8)
 	{
 		Color.SetRi(*pSrc++);
 		Color.SetGi(*pSrc++);
 		Color.SetBi(*pSrc);
+		Color.SetAi(255);
 	}
 	else if (m_Format == FMT_RGBA8)
 	{
@@ -271,6 +313,18 @@ CColor NFramework::CImage::GetPixel(int x, int y) const
 	}
 
 	return Color;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPixelSafe
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CColor NFramework::CImage::GetPixelSafe(int x, int y) const
+{
+	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
+		return GetPixel(x, y);
+
+	return COLOR_BLACK;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

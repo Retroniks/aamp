@@ -171,10 +171,10 @@ void CGTK_ListViewItem_String::Draw()
 	if (m_iIcon >= 0)
 	{
 		m_pSkin->Draw16x16Icon(m_pCanvas, ivec2(0, 0), m_iIcon);
-		m_pCanvas->DrawText(pFont, ivec2(20, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(20, 0), COLOR_BLACK, m_Text);
 	}
 	else
-		m_pCanvas->DrawText(pFont, ivec2(0, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(0, 0), COLOR_BLACK, m_Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

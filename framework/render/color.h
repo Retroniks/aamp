@@ -78,6 +78,10 @@ namespace NFramework
 		
 		uint32 GetUint32() const { return (GetRi()<<24) | (GetGi()<<16) | (GetBi()<<8) | GetAi(); }
 
+		CColor operator + (const CColor &c) const { return CColor(m_R+c.m_R, m_G+c.m_G, m_B+c.m_B, m_A+c.m_A); }
+		CColor operator - (const CColor &c) const { return CColor(m_R-c.m_R, m_G-c.m_G, m_B-c.m_B, m_A-c.m_A); }
+		CColor operator * (const CColor &c) const { return CColor(m_R*c.m_R, m_G*c.m_G, m_B*c.m_B, m_A*c.m_A); }
+
 		void operator *= (fp32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
 		void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
 		void operator += (const CColor &c) { m_R += c.m_R; m_G += c.m_G; m_B += c.m_B; m_A += c.m_A; }

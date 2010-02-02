@@ -62,9 +62,9 @@ void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	ivec2 TextPosition(Size.x / 2 - pFont->MeasureString(Text) / 2, Size.y / 2 - pFont->GetHeight() / 2);
 
 	if (Data)
-		pCanvas->DrawText(pFont, TextPosition + ivec2(1, 1), Text);
+		pCanvas->DrawText(pFont, TextPosition + ivec2(1, 1), COLOR_BLACK, Text);
 	else
-		pCanvas->DrawText(pFont, TextPosition, Text);
+		pCanvas->DrawText(pFont, TextPosition, COLOR_BLACK, Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -117,7 +117,7 @@ void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 
 	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight() / 2);
 
-	pCanvas->DrawText(pFont, TextPosition + ivec2(0, 1), Text);
+	pCanvas->DrawText(pFont, TextPosition + ivec2(0, 1), COLOR_BLACK, Text);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

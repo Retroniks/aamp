@@ -29,6 +29,8 @@ namespace NFramework
 		virtual bool 			Load(CInputStream &) pure;
 		virtual void			PrepareRender() { }
 
+		virtual bool			RasterString(CImage &rDest, const CString &, int Size) { return false; }
+
 		virtual bool 			CacheString(const CString &, int Size = 16) { return true; }
 		virtual int				MeasureString(const CString &, int Size = 16) pure;
 
@@ -148,10 +150,13 @@ namespace NFramework
 		bool					Load(CInputStream &);
 		void					PrepareRender();
 
+		bool					RasterString(CImage &rDest, const CString &, int Size);
+
 		bool					CacheString(const CString &, int Size);
 		int						MeasureString(const CString &, int Size);
 
 		int						GetHeight(int Size) const { return Size; }
+		const CImage&			GetImage() const { return m_CacheImage; }
 		CTextureSP				GetTexture() const { return m_CacheTexture; }
 		bool					GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size);
 		bool					GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size);

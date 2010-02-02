@@ -32,7 +32,7 @@ NFramework::CResourceSP CResourceFactory::Load(CInputStream &rStream, int32 Sour
 		for (int i = ms_nLoaders; i--;)
 		{
 			if (ms_Loaders[i].m_FormatHash == FormatHash)
-				return ms_Loaders[i].m_Loader->Load(rStream, SourceHash);
+				return ms_Loaders[i].m_Loader->Load(rStream, SourceHash, true);
 		}
 	}
 

@@ -99,7 +99,7 @@ void CGTK_TreeViewItem::Draw()
 	// Draw text
 	Position = GetTextOffset();
 
-	m_pCanvas->DrawText(pFont, Position, m_Text);
+	m_pCanvas->DrawText(pFont, Position, COLOR_BLACK, m_Text);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -45,7 +45,17 @@ inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
 	void operator delete	(void *pPtr);
 	void operator delete []	(void *pPtr);
 
-	#undef new
-	#undef delete
-	#define new new(__FILE__, __LINE__)
+	#undef					new
+	#undef					delete
+
+	#define FNew			new (__FILE__, __LINE__)
+	#define FPlacementNew	new
+	#define FDelete			delete
+
+#else
+
+	#define FNew			new
+	#define FPlacementNew	new
+	#define FDelete			delete
+
 #endif

@@ -159,8 +159,6 @@ bool NFramework::CThreadPool::IsJobDone(int32 hJob)
 
 	CLock Lock(m_Mutex);
 
-	bool bDone = true;
-
 	for (int i = m_Jobs.GetSize(); i--;)
 	{
 		if (m_Jobs[i].m_hJob == hJob)

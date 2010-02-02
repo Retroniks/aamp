@@ -165,6 +165,10 @@ namespace NFramework
 // ----------------------------------------------------------------
 // Macros
 
+//// Declare class with single inheritance
+//#define F_CLASS_DECLARE(Class, SuperClass)											\
+//	public:																			\
+
 // Declare class with single inheritance
 #define F_CLASS_DECLARE(Class, SuperClass)											\
 	public:																			\

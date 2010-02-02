@@ -81,7 +81,7 @@ void CGTK_TextBox::Draw()
 			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED));
 		}
 
-		m_pCanvas->DrawText(pFont, ivec2(OffsetX, 0), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(OffsetX, 0), COLOR_BLACK, m_Text);
 
 		if (!m_bReadOnly && HasFocus())
 		{
@@ -97,13 +97,13 @@ void CGTK_TextBox::Draw()
 				CursorPixelPos += Advance;
 			}
 
-			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, 0), "|");
+			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, 0), COLOR_BLACK, "|");
 		}
 	}
 	else
 	{
 		m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
-		m_pCanvas->DrawText(pFont, ivec2(4, 4), m_Text);
+		m_pCanvas->DrawText(pFont, ivec2(4, 4), COLOR_BLACK, m_Text);
 
 		//if (!m_bReadOnly && HasFocus())
 		//{

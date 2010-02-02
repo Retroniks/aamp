@@ -67,7 +67,7 @@ void CGTK_CheckBox::Draw()
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pCanvas->DrawText(m_pSkin->GetFont(GTK_FNT_DEFAULT), TextOffset, m_Text);
+		m_pCanvas->DrawText(m_pSkin->GetFont(GTK_FNT_DEFAULT), TextOffset, COLOR_BLACK, m_Text);
 	}
 }
 

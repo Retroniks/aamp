@@ -74,7 +74,7 @@ void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 
 		// Draw text
 		ivec2 TextPosition = m_CaptionOffset;
-		pCanvas->DrawText(pCaptionFont, TextPosition, Caption);
+		pCanvas->DrawText(pCaptionFont, TextPosition, COLOR_BLACK, Caption);
 	}
 
 	// Draw form

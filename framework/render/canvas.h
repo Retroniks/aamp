@@ -36,11 +36,8 @@ namespace NFramework
 		virtual void DrawText(CFont *, const ivec2 &Position, const CColor &Color, const CString &Text, int Size = 16, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 		virtual void DrawLine(const ivec2 &p0, const ivec2 &p1, const CColor &Color, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 		virtual void DrawRect(const CCanvasRect &Rect, const CColor &, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
-		virtual void DrawTexture(const CCanvasRect &Rect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
-		virtual void DrawTexture(const CCanvasRect &Rect, const CCanvasRect &UvRect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
-
-		// Helper functions
-		void DrawText(CFont *pFont, const ivec2 &Position, const CString &Text, int Size = 16) { DrawText(pFont, Position, CColor(0, 0, 0, 255), Text, Size); }
+		virtual void DrawTexture(const CCanvasRect &Rect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_REPLACE) pure;
+		virtual void DrawTexture(const CCanvasRect &Rect, const CCanvasRect &UvRect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_REPLACE) pure;
 	};
 }
 

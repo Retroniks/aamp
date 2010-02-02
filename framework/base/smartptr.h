@@ -402,8 +402,8 @@ namespace NFramework
 		T& operator * ()				{ return *m_pPtr; }
 		T* operator -> ()				{ return m_pPtr; }
 		const T* GetPtr()		const 	{ return m_pPtr; }
+		const T* operator -> ()	const	{ return m_pPtr; }
 		const T& operator * ()	const 	{ return *m_pPtr; }
-		const T* operator -> ()	const 	{ return m_pPtr; }
 
 	private:
 		TScopePtr(const TScopePtr<T> &) { }

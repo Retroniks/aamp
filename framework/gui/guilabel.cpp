@@ -32,5 +32,5 @@ void CGTK_Label::Draw()
 {
 	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
-	m_pCanvas->DrawText(pFont, ivec2(0, 0), m_Text);
+	m_pCanvas->DrawText(pFont, ivec2(0, 0), COLOR_BLACK, m_Text);
 }

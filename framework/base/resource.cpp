@@ -4,7 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/stream.h>
+#include <framework/base/filepath.h>
 #include "resource.h"
+
+using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CResourceContainer
@@ -40,4 +44,14 @@ void NFramework::CResourceContainer::Add(const CResourceSP &Resource)
 void NFramework::CResourceContainer::Clear()
 {
 	m_Resources.Clear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetPlaceholderStamp
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CString NFramework::CResource::GetPlaceholderStamp(CInputStream &rStream)
+{
+	CFilePath Stamp = rStream.GetDebugName();
+	return Stamp.GetFile();
 }
