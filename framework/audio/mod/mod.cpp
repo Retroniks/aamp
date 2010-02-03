@@ -44,7 +44,7 @@ CMod::CPattern::~CPattern()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CMod::CPattern::Allocate(int nNotes)
 {
-	m_pNotes = new CNote [nNotes];
+	m_pNotes = FNew CNote [nNotes];
 	m_nNotes = nNotes;
 }
 
@@ -162,7 +162,7 @@ void CMod::AllocatePatterns(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
-	m_pPatterns = new CPattern [n];
+	m_pPatterns = FNew CPattern [n];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,7 +175,7 @@ void CMod::AllocateInstruments(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
-	m_pInstruments = new CInstrument [n];
+	m_pInstruments = FNew CInstrument [n];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -131,7 +131,7 @@ namespace NFramework
 
 					if (LastToken == T_ASSIGN_OPERATOR || LastToken == T_IDENTIFIER)
 					{
-						CVariant *pVariant = new CVariant;
+						CVariant *pVariant = FNew CVariant;
 						ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
 
 						if (!pVariant->SetValue(LastType, TokenString))
@@ -162,7 +162,7 @@ namespace NFramework
 						LastIdentifier.Format("%.8i", GeneratedKey++);
 					}
 
-					TRegistry<T> *pSubContainer = new TRegistry<T>;
+					TRegistry<T> *pSubContainer = FNew TRegistry<T>;
 					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
 					ContainerStack.PushBack(pSubContainer);
 

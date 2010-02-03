@@ -215,8 +215,8 @@ void CGTK_ListView::Initialize()
 	m_SkinPart = CGTK_SkinPart(Coords, BorderSize);
 
 	// Create sub-elements
-	m_ItemLayer.Reset(new CGTK_Element);
-	m_ScrollElement.Reset(new CGTK_VerticalScrollBar);
+	m_ItemLayer.Reset(FNew CGTK_Element);
+	m_ScrollElement.Reset(FNew CGTK_VerticalScrollBar);
 
 	AddElement(m_ItemLayer);
 	AddElement(m_ScrollElement);

@@ -18,7 +18,7 @@ namespace NFramework
 			uint32		m_NumAllocations;
 		};
 
-#ifdef D_MEMORYDEBUG
+#ifdef F_ENABLE_MEMDEBUG
 		void			Initialize();
 		void			Finalize();
 		void 			GetMemoryStats(SMemoryStats &rStats);
@@ -35,27 +35,30 @@ namespace NFramework
 }
 
 // Define operators
-inline void* operator new	(size_t Size, void *pPtr) { return pPtr; }
-inline void* operator new [](size_t Size, void *pPtr) { return pPtr; }
+inline void* operator new			(size_t Size, void *pPtr)						{ return pPtr; }
+inline void* operator new []		(size_t Size, void *pPtr)						{ return pPtr; }
 
-#ifdef D_MEMORYDEBUG
-	void* operator new		(size_t Size, const char *pFile, int Line);
-	void* operator new []	(size_t Size, const char *pFile, int Line);
+#ifdef F_ENABLE_MEMDEBUG
+	inline void* operator new		(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+	inline void* operator new []	(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
 
-	void operator delete	(void *pPtr);
-	void operator delete []	(void *pPtr);
+	void* operator new				(size_t Size, const char *pFile, int Line);
+	void* operator new []			(size_t Size, const char *pFile, int Line);
 
-	#undef					new
-	#undef					delete
+	void operator delete			(void *pPtr);
+	void operator delete []			(void *pPtr);
 
-	#define FNew			new (__FILE__, __LINE__)
-	#define FPlacementNew	new
-	#define FDelete			delete
+	#undef							new
+	#undef							delete
+
+	#define FNew					new (__FILE__, __LINE__)
+	#define FPlacementNew			new
+	#define FDelete					delete
 
 #else
 
-	#define FNew			new
-	#define FPlacementNew	new
-	#define FDelete			delete
+	#define FNew					new
+	#define FPlacementNew			new
+	#define FDelete					delete
 
 #endif

@@ -12,7 +12,7 @@
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 #include <framework/base/string.h>
 #endif
 
@@ -39,7 +39,7 @@ namespace NFramework
 
 		void SetDebugFilename(const CString &Filename)
 		{
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 			m_Filename = Filename;
 #endif
 		}
@@ -47,7 +47,7 @@ namespace NFramework
 		static CString GetPlaceholderStamp(CInputStream &);
 
 	private:
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 		CString m_Filename;
 #endif
 	};

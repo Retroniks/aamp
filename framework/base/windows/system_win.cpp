@@ -5,7 +5,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef D_PLATFORM_WINDOWS
+#ifdef F_PLATFORM_WINDOWS
 
 #include <cstdio>
 #include <cstdlib>

@@ -67,7 +67,7 @@ void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rRe
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		CVariant *pVariant = new CVariant;
+		CVariant *pVariant = FNew CVariant;
 		LoadBinaryVariant(rStream, pVariant);
 
 		rReg.SetVariant(Key, pVariant);
@@ -77,7 +77,7 @@ void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rRe
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		CRegistry *pProp = new CRegistry;
+		CRegistry *pProp = FNew CRegistry;
 		LoadBinary(rStream, *pProp);
 
 		rReg.SetContainer(Key, pProp);
@@ -342,14 +342,14 @@ void CRegistryUtil::ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry 
 	CRegistryStrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt)
 	{
-		rOut.SetVariant(VariantIt.GetKey(), new CVariant(**VariantIt));
+		rOut.SetVariant(VariantIt.GetKey(), FNew CVariant(**VariantIt));
 		++VariantIt;
 	}
 
 	CRegistryStrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
-		CRegistry *pPC = new CRegistry;
+		CRegistry *pPC = FNew CRegistry;
 		rOut.SetContainer(ContainerIt.GetKey(), pPC);
 
 		ConvertStringToHashKey(**ContainerIt, *pPC);
@@ -373,7 +373,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	{
 		Key.Format("%x", (int)VariantIt.GetKey());
 
-		rOut.SetVariant(Key, new CVariant(**VariantIt));
+		rOut.SetVariant(Key, FNew CVariant(**VariantIt));
 		++VariantIt;
 	}
 
@@ -382,7 +382,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		CRegistryStrKey *pPC = new CRegistryStrKey;
+		CRegistryStrKey *pPC = FNew CRegistryStrKey;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

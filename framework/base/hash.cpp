@@ -39,7 +39,7 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 #include <framework/base/staticstring.h>
 #include "hash.h"
 
-#if defined D_CPU_ENDIAN_LITTLE
+#if defined F_CPU_ENDIAN_LITTLE
 	#define HASH_LITTLE_ENDIAN 1
 	#define HASH_BIG_ENDIAN 0
 #else

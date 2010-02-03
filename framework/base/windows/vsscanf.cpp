@@ -24,7 +24,7 @@ i.    Right to Use and Distribute.  The code and text files listed below are
 “Distributable Code.”  
 ·  You may modify the source code form the C runtimes (CRTs) to design, develop
    and test your programs, and copy and distribute the object code form of your 
-   modified files under a new name; and
+   modified files under a FNew name; and
 
 · Permit distributors of your programs to copy and distribute the Distributable 
    Code as part of those programs.
@@ -67,7 +67,7 @@ iii.  Distribution Restrictions.  You may not:
 *
 *******************************************************************************/
 
-#ifdef D_PLATFORM_WINDOWS
+#ifdef F_PLATFORM_WINDOWS
 
 #define ALLOW_RANGE /* allow "%[a-z]"-style scansets */
 
@@ -1179,5 +1179,5 @@ static int __cdecl _whiteout (
 }
 
 #endif  /* _UNICODE */
-#endif /* D_PLATFORM_WINDOWS */
+#endif /* F_PLATFORM_WINDOWS */
 

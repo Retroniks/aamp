@@ -355,7 +355,7 @@ namespace NFramework
 		if (It)
 			return **It;
 
-		CVariant *pEmptyVariant = new CVariant;
+		CVariant *pEmptyVariant = FNew CVariant;
 		SetVariant(Key, pEmptyVariant);
 		return *pEmptyVariant;
 	}
@@ -371,7 +371,7 @@ namespace NFramework
 		if (It)
 			return **It;
 
-		TRegistry<TKey> *pEmptyContainer = new TRegistry<TKey>;
+		TRegistry<TKey> *pEmptyContainer = FNew TRegistry<TKey>;
 		SetContainer(Key, pEmptyContainer);
 		return *pEmptyContainer;
 	}
@@ -405,7 +405,7 @@ namespace NFramework
 
 		while (VariantIt)
 		{
-			CVariant *pVariantCopy = new CVariant(**VariantIt);
+			CVariant *pVariantCopy = FNew CVariant(**VariantIt);
 			SetVariant(VariantIt.GetKey(), pVariantCopy);
 			++VariantIt;
 		}
@@ -415,7 +415,7 @@ namespace NFramework
 
 		while (ContainerIt)
 		{
-			TRegistry<TKey>* pContainerCopy = new TRegistry<TKey>(**ContainerIt);
+			TRegistry<TKey>* pContainerCopy = FNew TRegistry<TKey>(**ContainerIt);
 			SetContainer(ContainerIt.GetKey(), pContainerCopy);
 			++ContainerIt;
 		}
@@ -429,7 +429,7 @@ namespace NFramework
 	template <typename TValue>
 	void TRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
 	{
-		CVariant *pVariant = new CVariant;
+		CVariant *pVariant = FNew CVariant;
 		pVariant->SetValue(rValue);
 		SetVariant(Key, pVariant);
 	}
@@ -535,7 +535,7 @@ namespace NFramework
 
 			while (It)
 			{
-				SetVariant(It.GetKey(), new CVariant(**It));
+				SetVariant(It.GetKey(), FNew CVariant(**It));
 				++It;
 			}
 		}
@@ -551,7 +551,7 @@ namespace NFramework
 				if (IsContainerKeyUsed(Key))
 					GetContainer(Key).Join(**It);
 				else
-					SetContainer(Key, new TRegistry<TKey>(**It));
+					SetContainer(Key, FNew TRegistry<TKey>(**It));
 
 				++It;
 			}

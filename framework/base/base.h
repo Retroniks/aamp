@@ -23,9 +23,9 @@ typedef unsigned long long int  				uint64;
 typedef unsigned int 							pint;		// Pointer-sized integer
 typedef float									fp32;		// 32-bit floating point
 typedef double									fp64;		// 64-bit floating point
-#if defined D_PLATFORM_LINUX
+#if defined F_PLATFORM_LINUX
 typedef unsigned int							size_t;		// STD C++ type
-#elif defined D_PLATFORM_OSX
+#elif defined F_PLATFORM_OSX
 typedef unsigned long							size_t;		// STD C++ type
 #endif
 
@@ -69,8 +69,8 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #define F_BIT(i)								(1 << (i))
 #define F_TRACE									NFramework::Sys_Trace
 #define F_TRACEALWAYS							NFramework::Sys_Trace
-#define F_SAFEDELETE(p)							{ delete p; p = 0x0; }
-#define F_SAFEARRAYDELETE(p)					{ delete [] p; p = 0x0; }
+#define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
+#define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
 #define F_CLASS_FWDDECLARE0(Class)				class Class;
 #define F_CLASS_FWDDECLARE1(N0, Class)			namespace N0 { class Class; }
 #define F_CLASS_FWDDECLARE2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
@@ -81,22 +81,22 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #endif
 
 // Compiler specifics
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 #	define F_FORCEINLINE
 #else
-#	if defined D_COMPILER_GCC
+#	if defined F_COMPILER_GCC
 #		define F_FORCEINLINE					__attribute__((always_inline))
-#	elif defined D_COMPILER_CL
+#	elif defined F_COMPILER_CL
 #		define F_FORCEINLINE					__forceinline
 #	else
 #		define F_FORCEINLINE					inline
 #	endif
 #endif
 
-#if defined D_COMPILER_GCC
+#if defined F_COMPILER_GCC
 #	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
 #	define F_RESTRICT							__restrict__
-#elif defined D_COMPILER_CL
+#elif defined F_COMPILER_CL
 #	define F_ALIGN(Align)						__declspec(align(Align))
 #	define F_RESTRICT							__restrict
 #else
@@ -139,8 +139,8 @@ namespace NFramework
 // ----------------------------------------------------------------
 // Standard includes
 #define FRAMEWORK_BASEINCLUDE
-#include "memorymanager.h"
 #include "debugutil.h"
+#include "memorymanager.h"
 #include "profiler.h"
 #undef FRAMEWORK_BASEINCLUDE
 

@@ -108,7 +108,7 @@ void CGTK_TreeViewItem::Draw()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_TreeViewItem::TryDragAndDrop(CDragAndDropSP &rDragAndDrop)
 {
-	rDragAndDrop.Reset(new CDragAndDrop_TreeViewItem(m_This));
+	rDragAndDrop.Reset(FNew CDragAndDrop_TreeViewItem(m_This));
 	return true;
 }
 
@@ -203,7 +203,7 @@ CGTK_TreeView::~CGTK_TreeView()
 void CGTK_TreeView::Initialize()
 {
 	// Create listview
-	m_ListView.Reset(new CGTK_ListView);
+	m_ListView.Reset(FNew CGTK_ListView);
 	AddElement(m_ListView);
 }
 
@@ -220,8 +220,8 @@ void CGTK_TreeView::SetProperties(const CRegistry &Reg)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.Connect(new TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.Connect(new TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.Connect(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.Connect(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

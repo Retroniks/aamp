@@ -129,7 +129,7 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 	for (int i = 0; i < 256; i++)
 	{
 		if (ByteCounts[i] > 0)
-			Nodes.PushBack(new SNode(i, ByteCounts[i]));
+			Nodes.PushBack(FNew SNode(i, ByteCounts[i]));
 	}
 
 	if (Nodes.IsEmpty())
@@ -140,7 +140,7 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 	{
 		Nodes.Sort(SNode::Compare);
 
-		SNode *pNode = new SNode;
+		SNode *pNode = FNew SNode;
 
 		pNode->m_Count = Nodes.GetLast()->m_Count;
 		pNode->m_pChilds[0] = Nodes.GetLast();
@@ -236,8 +236,8 @@ void NFramework::CCodecHuffman::SNode::ReadTable(CBitReader &rBitReader)
 
 	if (!bLeaf)
 	{
-		m_pChilds[0] = new SNode;
-		m_pChilds[1] = new SNode;
+		m_pChilds[0] = FNew SNode;
+		m_pChilds[1] = FNew SNode;
 		m_pChilds[0]->ReadTable(rBitReader);
 		m_pChilds[1]->ReadTable(rBitReader);
 	}

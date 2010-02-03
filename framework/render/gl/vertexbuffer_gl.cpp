@@ -411,9 +411,9 @@ CRenderBufferPool::CRenderBufferPool(int MaxBuffers, int VBSize, int IBSize, int
 	m_UB[0].Create(RD_USAGE_DYNAMIC, UBSize, 0x0);
 	m_UB[1].Create(RD_USAGE_DYNAMIC, UBSize, 0x0);
 
-	m_pIBPool = (CIndexBuffer*)new int8 [MaxBuffers * sizeof(CIndexBuffer)];
-	m_pVBPool = (CVertexBuffer*)new int8 [MaxBuffers * sizeof(CVertexBuffer)];
-	m_pUBPool = (CUniformBuffer*)new int8 [MaxBuffers * sizeof(CUniformBuffer)];
+	m_pIBPool = (CIndexBuffer*)FNew int8 [MaxBuffers * sizeof(CIndexBuffer)];
+	m_pVBPool = (CVertexBuffer*)FNew int8 [MaxBuffers * sizeof(CVertexBuffer)];
+	m_pUBPool = (CUniformBuffer*)FNew int8 [MaxBuffers * sizeof(CUniformBuffer)];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -466,13 +466,7 @@ CIndexBuffer* NFramework::CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim 
 
 	CIndexBuffer *pIB = m_pIBPool + m_nIB++;
 
-#ifdef D_MEMORYDEBUG
-#undef new
-	new (pIB) CIndexBuffer(m_IB[m_iBuffer], Prim, OffsetAligned, nIndices);
-#define new new(__FILE__, __LINE__)
-#else
-	new (pIB) CIndexBuffer(m_IB[m_iBuffer], Prim, OffsetAligned, nIndices);
-#endif
+	FPlacementNew (pIB) CIndexBuffer(m_IB[m_iBuffer], Prim, OffsetAligned, nIndices);
 
 	return pIB;
 }
@@ -493,13 +487,7 @@ CVertexBuffer* NFramework::CRenderBufferPool::AllocVertexBuffer(int nBytes)
 
 	CVertexBuffer *pVB = m_pVBPool + m_nVB++;
 
-#ifdef D_MEMORYDEBUG
-#undef new
-	new (pVB) CVertexBuffer(m_VB[m_iBuffer], OffsetAligned, nBytes);
-#define new new(__FILE__, __LINE__)
-#else
-	new (pVB) CVertexBuffer(m_VB[m_iBuffer], OffsetAligned, nBytes);
-#endif
+	FPlacementNew (pVB) CVertexBuffer(m_VB[m_iBuffer], OffsetAligned, nBytes);
 
 	return pVB;
 }
@@ -520,13 +508,7 @@ CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nBytes)
 
 	CUniformBuffer *pUB = m_pUBPool + m_nUB++;
 
-#ifdef D_MEMORYDEBUG
-#undef new
-	new (pUB) CUniformBuffer(m_UB[m_iBuffer], OffsetAligned, nBytes);
-#define new new(__FILE__, __LINE__)
-#else
-	new (pUB) CUniformBuffer(m_UB[m_iBuffer], OffsetAligned, nBytes);
-#endif
+	FPlacementNew (pUB) CUniformBuffer(m_UB[m_iBuffer], OffsetAligned, nBytes);
 
 	return pUB;
 }

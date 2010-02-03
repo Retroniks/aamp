@@ -28,8 +28,8 @@ CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 
 	if (m_pAudioDevice->GetFormat() == AD_FMT_STEREO)
 	{
-		m_pBuffers[0] = new int32 [m_BufferSize];
-		m_pBuffers[1] = new int32 [m_BufferSize];
+		m_pBuffers[0] = FNew int32 [m_BufferSize];
+		m_pBuffers[1] = FNew int32 [m_BufferSize];
 
 		MemZero(m_pBuffers[0], 4 * m_BufferSize);
 		MemZero(m_pBuffers[1], 4 * m_BufferSize);

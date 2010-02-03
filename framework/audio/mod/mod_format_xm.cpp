@@ -66,7 +66,7 @@ static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uin
 
 	++Size;
 
-	pTable = new uint8 [Size];
+	pTable = FNew uint8 [Size];
 	rTableSize = Size;
 
 	// Linear interpolate y
@@ -302,7 +302,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 			rInstrument.m_PanEnvelopeFlags = 0;
 
 		// Load samples
-		SXM_Sample *pXMSamples = new SXM_Sample [NumSamples];
+		SXM_Sample *pXMSamples = FNew SXM_Sample [NumSamples];
 
 		// Seek to sample data
 		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);

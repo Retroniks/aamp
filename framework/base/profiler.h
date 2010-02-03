@@ -8,7 +8,7 @@
 #error "Included from base.h only"
 #endif
 
-#ifdef D_CONF_PROFILE
+#ifdef F_CONF_PROFILE
 
 namespace NFramework
 {

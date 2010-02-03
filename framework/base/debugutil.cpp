@@ -8,7 +8,7 @@
 
 using namespace NFramework;
 
-#ifdef D_ASSERT
+#ifdef F_ENABLE_ASSERT
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AssertMessage

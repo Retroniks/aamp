@@ -9,10 +9,7 @@
 #include "libc.h"
 #include "base.h"
 
-#ifdef D_MEMORYDEBUG
-
-#undef new
-#undef delete
+#ifdef F_ENABLE_MEMDEBUG
 
 using namespace NFramework;
 using namespace NMemoryManager;
@@ -299,8 +296,5 @@ bool NFramework::NMemoryManager::ValidateMemory()
 
 	return true;
 }
-
-// This needed when batch compiling
-#define new new(__FILE__, __LINE__)
 
 #endif

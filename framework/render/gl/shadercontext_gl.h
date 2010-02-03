@@ -124,7 +124,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void CShaderContext_GL::ReloadShaders()
 	{
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 		DeleteShaderPrograms();
 
 		for (int i = 0; i < m_ShaderFilenames.GetSize(); i++)
@@ -172,7 +172,7 @@ namespace NFramework
 
 		if (LoadShader(CompletePath))
 		{
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 			m_ShaderFilenames.PushBack(CompletePath);
 #endif
 		}
@@ -373,7 +373,7 @@ namespace NFramework
 
 			if (!Status && LogLength > 0)
 			{
-				char *pLog = new char [LogLength + 1];
+				char *pLog = FNew char [LogLength + 1];
 
 				glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
 				glDeleteProgram(hProgram);
@@ -488,7 +488,7 @@ namespace NFramework
 
 		if (!Status && LogLength > 0)
 		{
-			char *pLog = new char [LogLength + 1];
+			char *pLog = FNew char [LogLength + 1];
 
 			glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
 

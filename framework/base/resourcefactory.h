@@ -121,7 +121,7 @@ namespace NFramework
 	{
 		F_ASSERT(ms_nLoaders < MAX_RESOURCE_LOADERS);
 		ms_Loaders[ms_nLoaders].m_FormatHash = Hash32(TLOADER::GetResourceFormat());
-		ms_Loaders[ms_nLoaders].m_Loader.Reset(new TResourceLoader<TLOADER>);
+		ms_Loaders[ms_nLoaders].m_Loader.Reset(FNew TResourceLoader<TLOADER>);
 		ms_nLoaders++;
 	}
 

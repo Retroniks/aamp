@@ -51,7 +51,7 @@ namespace NFramework
 		// Function:	TSharedPtr
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		F_FORCEINLINE explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(new CReferenceCount)
+		F_FORCEINLINE explicit TSharedPtr(T *p) : m_pPtr(p), m_pRefCount(FNew CReferenceCount)
 		{
 			F_ASSERT(p != 0x0);
 		}

@@ -9,7 +9,7 @@
 
 #include "stream.h"
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 #include "string.h"
 #endif
 
@@ -48,7 +48,7 @@ namespace NFramework
 		int32			m_SourceHash;
 		int32			m_FormatHash;
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 		CString			m_Filename;
 #endif
 	};

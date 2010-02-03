@@ -154,7 +154,7 @@ namespace NFramework
 	template <typename T>
 	TSharedPtr<T> CClassFactory::Create()
 	{
-		CClass *pClass = new T;
+		CClass *pClass = FNew T;
 		CClassSP Class(pClass);
 
 		Class->m_This = Class;
@@ -210,7 +210,7 @@ namespace NFramework
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
-	CClass* RTC_Create_##Class() { return new Class::CThisClass; }					\
+	CClass* RTC_Create_##Class() { return FNew Class::CThisClass; }					\
 	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
 	struct SRTC_Register_##Class													\
 	{																				\

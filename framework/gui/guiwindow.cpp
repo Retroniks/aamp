@@ -26,7 +26,7 @@ CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		Look.Reset(new CGTK_WindowLook_Standard);
+		Look.Reset(FNew CGTK_WindowLook_Standard);
 
 		const CRegistry &Container = pSkin->GetElementContainer("Window");
 

@@ -77,13 +77,13 @@ bool NFramework::CAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
 
 		if (dh >= dw)
 		{
-			m_pChilds[0] = new CAtlasPacker(m_RectPos.x, m_RectPos.y, m_RectSize.x, Height);
-			m_pChilds[1] = new CAtlasPacker(m_RectPos.x, m_RectPos.y + Height, m_RectSize.x, m_RectSize.y - Height);
+			m_pChilds[0] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y, m_RectSize.x, Height);
+			m_pChilds[1] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y + Height, m_RectSize.x, m_RectSize.y - Height);
 		}
 		else
 		{
-			m_pChilds[0] = new CAtlasPacker(m_RectPos.x, m_RectPos.y, Width, m_RectSize.y);
-			m_pChilds[1] = new CAtlasPacker(m_RectPos.x + Width, m_RectPos.y, m_RectSize.x - Width, m_RectSize.y);
+			m_pChilds[0] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y, Width, m_RectSize.y);
+			m_pChilds[1] = FNew CAtlasPacker(m_RectPos.x + Width, m_RectPos.y, m_RectSize.x - Width, m_RectSize.y);
 		}
 
 		return m_pChilds[0]->Pack(Width, Height, rPos);

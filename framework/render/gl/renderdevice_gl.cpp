@@ -189,7 +189,7 @@ CRenderAttrib::CRenderAttrib()
 	MemZero(m_Textures, sizeof(m_Textures));
 	MemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 	m_pShaderName = "";
 #endif
 }
@@ -276,7 +276,7 @@ void NFramework::CRenderAttrib::SetShader(const char *pName, int32 Variation)
 {
 	SetShader(Hash32(pName), Variation);
 
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 	m_pShaderName = pName;
 #endif
 }
@@ -409,7 +409,7 @@ CRenderDevice::CRenderDevice()
 	m_Stat.Reset();
 
 	m_bAlive = false;
-	m_pImplData = new SRD_ImplData;
+	m_pImplData = FNew SRD_ImplData;
 
 	if (ms_pPrimaryDeivce == 0x0)
 		ms_pPrimaryDeivce = this;
@@ -437,7 +437,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 	glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
 #endif
 
@@ -674,7 +674,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 		m_pImplData->m_pLastShader = pShader;
 		bNewShader = true;
 
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
 			F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
@@ -952,14 +952,14 @@ void CRenderDevice::SetMainRenderTarget()
 	RD_CHECKERRORS();
 }
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	RD_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::RD_CheckErrors(const char *pFile, int Line)
 {
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 	int Error;
 
 	while ((Error = glGetError()) != GL_NO_ERROR)

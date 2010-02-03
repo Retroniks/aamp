@@ -342,7 +342,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	uint8 *pOrders = new uint8 [NumOrders];
+	uint8 *pOrders = FNew uint8 [NumOrders];
 	rStream.Read(pOrders, NumOrders);
 
 	int NumRealOrders = 0;

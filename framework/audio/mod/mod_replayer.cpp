@@ -53,17 +53,17 @@ void CModReplayer::AllocateTracks()
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_PT)
-			m_Tracks[i] = new CModTrack_ProTracker;
+			m_Tracks[i] = FNew CModTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = new CModTrack_ScreamTracker3;
+			m_Tracks[i] = FNew CModTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = new CModTrack_FastTracker2;
+			m_Tracks[i] = FNew CModTrack_FastTracker2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != 0x0);

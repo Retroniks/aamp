@@ -228,11 +228,11 @@ namespace NFramework
 
 // ----------------------------------------------------------------
 // Macros
-#define F_MEMBERFUNCTOR0(MemberFn)						new NFramework::TMemberFunction0< CThisClass >(this, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				new NFramework::TMemberFunction1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			new NFramework::TMemberFunction2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0(MemberFn)						FNew NFramework::TMemberFunction0< CThisClass >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1(MemberFn, Arg0)				FNew NFramework::TMemberFunction1< CThisClass, Arg0 >(this, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR2(MemberFn, Arg0, Arg1)			FNew NFramework::TMemberFunction2< CThisClass, Arg0, Arg1 >(this, &CThisClass::MemberFn)
 
-#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					new NFramework::TMemberFunction0_Safe< CThisClass >(m_This, &CThisClass::MemberFn)
-#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			new NFramework::TMemberFunction1_Safe< CThisClass, Arg0 >(m_This, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR0_SAFE(MemberFn)					FNew NFramework::TMemberFunction0_Safe< CThisClass >(m_This, &CThisClass::MemberFn)
+#define F_MEMBERFUNCTOR1_SAFE(MemberFn, Arg0)			FNew NFramework::TMemberFunction1_Safe< CThisClass, Arg0 >(m_This, &CThisClass::MemberFn)
 
 #endif

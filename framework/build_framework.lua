@@ -153,23 +153,23 @@ function CreateBasicConf()
 
 	-- defines
 	if arch == "ppc" then
-		endian_define = "D_CPU_ENDIAN_BIG"
+		endian_define = "F_CPU_ENDIAN_BIG"
 	else
-		endian_define = "D_CPU_ENDIAN_LITTLE"
+		endian_define = "F_CPU_ENDIAN_LITTLE"
 	end
 
 	if family == "windows" then
-		compiler_define = "D_COMPILER_CL"
+		compiler_define = "F_COMPILER_CL"
 	else
-		compiler_define = "D_COMPILER_GCC"
+		compiler_define = "F_COMPILER_GCC"
 	end
 
 	if family == "windows" then
-		platform_define = "D_PLATFORM_WINDOWS"
+		platform_define = "F_PLATFORM_WINDOWS"
 	elseif platform == "linux" then
-		platform_define = "D_PLATFORM_LINUX"
+		platform_define = "F_PLATFORM_LINUX"
 	elseif platform == "macosx" then
-		platform_define = "D_PLATFORM_OSX"
+		platform_define = "F_PLATFORM_OSX"
 	end
 
 	-- compiler specific flags
@@ -202,9 +202,9 @@ function CreateDebugConf()
 	conf.config_ext = "_d"
 	conf.debug = 1
 	conf.optimize = 0
-	conf.cc.defines:Add("D_ASSERT")
-	conf.cc.defines:Add("D_CONF_DEBUG")
---	conf.cc.defines:Add("D_MEMORYDEBUG")
+	conf.cc.defines:Add("F_ENABLE_ASSERT")
+	conf.cc.defines:Add("F_CONF_DEBUG")
+	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/RTC1")			-- enable run-time checks
@@ -219,9 +219,9 @@ function CreateProfileConf()
 	conf.config_ext = "_p"
 	conf.debug = 0
 	conf.optimize = 1
-	conf.cc.defines:Add("D_ASSERT")
-	conf.cc.defines:Add("D_CONF_PROFILE")
---	conf.cc.defines:Add("D_MEMORYDEBUG")
+	conf.cc.defines:Add("F_ENABLE_ASSERT")
+	conf.cc.defines:Add("F_CONF_PROFILE")
+--	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/Zi")			-- enable debug info
@@ -239,7 +239,7 @@ function CreateReleaseConf()
 	conf.config_ext = ""
 	conf.debug = 0
 	conf.optimize = 1
-	conf.cc.defines:Add("D_CONF_RELEASE")
+	conf.cc.defines:Add("F_CONF_RELEASE")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/Oi")			-- enable intrinsic

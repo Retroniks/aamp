@@ -257,7 +257,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TList()
 		{
-			m_pFirstNode	= new CNode(0,0);
+			m_pFirstNode	= FNew CNode(0,0);
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 		}
@@ -268,7 +268,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TList(const Iterator &Iterator)
 		{
-			m_pFirstNode	= new CNode(-1,0,0);
+			m_pFirstNode	= FNew CNode(-1,0,0);
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 
@@ -282,7 +282,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		TList(const TList<T> &List)
 		{
-			m_pFirstNode	= new CNode(-1,0,0);
+			m_pFirstNode	= FNew CNode(-1,0,0);
 			m_pLastNode		= m_pFirstNode;
 			m_ItemCount		= 0;
 
@@ -308,7 +308,7 @@ namespace NFramework
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		CIterator Insert(const Iterator &Iterator, const T &Item)
 		{
-			CNode *pNode = new CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
+			CNode *pNode = FNew CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
 
 			if (Iterator.m_pCurrentNode == m_pFirstNode)
 				m_pFirstNode = Iterator.m_pCurrentNode->m_pPrevNode;

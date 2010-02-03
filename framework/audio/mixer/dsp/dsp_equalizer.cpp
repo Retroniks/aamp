@@ -18,7 +18,7 @@ CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 
 	for (int i = 0; i < 10; i++)
 	{
-		m_aBand[i] = new CStateFilter(pAudioDevice);
+		m_aBand[i] = FNew CStateFilter(pAudioDevice);
 		m_aBand[i]->SetFilter(CStateFilter::FILTER_BANDPASS);
 		m_aBand[i]->SetCutOffFrequency(BandFreqs[i]);
 

@@ -5,7 +5,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#if defined D_PLATFORM_LINUX || defined D_PLATFORM_OSX
+#if defined F_PLATFORM_LINUX || defined F_PLATFORM_OSX
 
 #include <unistd.h>
 #include <cstdio>

@@ -15,7 +15,7 @@
 #include "string.h"
 #include "libc.h"
 
-#ifdef D_COMPILER_CL
+#ifdef F_COMPILER_CL
 int vsscanf(const char* str, const char *format, va_list arglist);
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s

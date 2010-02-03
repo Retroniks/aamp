@@ -83,7 +83,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 	m_Format = Format;
 	m_BytesPerPixel = g_pFormatToBPP[Format];
 
-	m_pData = new uint8 [m_Width * m_Height * m_BytesPerPixel];
+	m_pData = FNew uint8 [m_Width * m_Height * m_BytesPerPixel];
 
 	return m_pData != 0x0;
 }

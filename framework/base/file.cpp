@@ -76,7 +76,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	m_SourceHash = Hash32(Source);
 	m_FormatHash = Hash32(GetFormatFromFilename(Source));
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 	m_Filename = pFilename;
 #endif
 
@@ -114,7 +114,7 @@ void NFramework::CFileReader::Close()
 	m_Size = 0;
 	m_pHandle = 0x0;
 
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 	m_Filename = "";
 #endif
 }
@@ -177,7 +177,7 @@ int NFramework::CFileReader::GetPosition() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 {
-#ifndef D_CONF_RELEASE
+#ifndef F_CONF_RELEASE
 	return m_Filename.GetPtr();
 #else
 	return "";

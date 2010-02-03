@@ -9,14 +9,14 @@
 #endif
 
 // Breakpoint
-#if defined D_COMPILER_CL
+#if defined F_COMPILER_CL
 	#define F_BREAKPOINT			__debugbreak()
 #else
 	#define F_BREAKPOINT			*((int*)0x0) = 0
 #endif
 
 // Assert
-#ifdef D_ASSERT
+#ifdef F_ENABLE_ASSERT
 	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line);
 
 	#define F_ASSERT(p)			if(p) {} else { AssertMessage(#p, "No message", __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
@@ -27,7 +27,7 @@
 #endif
 
 // Static Assert
-#ifdef D_ASSERT
+#ifdef F_ENABLE_ASSERT
 	#define F_STATICASSERT(p)	typedef int _staticassert_test[p?1:-1] 
 #else
 	#define F_STATICASSERT(p)	;

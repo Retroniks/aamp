@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef D_CONF_PROFILE
+#ifdef F_CONF_PROFILE
 
 #include <framework/base/map.h>
 #include <framework/base/array.h>

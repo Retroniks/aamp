@@ -17,7 +17,7 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CMixerBoard* CAudioDevice::CreateMixerBoard(int Channels)
 {
-	CMixerBoard *pMixer = new CMixerBoard(Channels);
+	CMixerBoard *pMixer = FNew CMixerBoard(Channels);
 
 	m_Mixers.PushBack(pMixer);
 

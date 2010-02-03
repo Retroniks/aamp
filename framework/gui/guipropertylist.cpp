@@ -190,7 +190,7 @@ namespace NFramework
 
 			m_pVariant->GetValue(bChecked);
 
-			m_CheckBox = TSharedPtr<CGTK_CheckBox>(new CGTK_CheckBox);
+			m_CheckBox = TSharedPtr<CGTK_CheckBox>(FNew CGTK_CheckBox);
 			m_CheckBox->Signal_OnChange.Connect(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
 			m_CheckBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
 			m_CheckBox->SetChecked(bChecked);
@@ -246,7 +246,7 @@ namespace NFramework
 
 		void Initialize()
 		{
-			m_TextBox = TSharedPtr<CGTK_TextBox>(new CGTK_TextBox);
+			m_TextBox = TSharedPtr<CGTK_TextBox>(FNew CGTK_TextBox);
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetReadOnly(m_bReadOnly);
 			m_TextBox->SetEmbeddedMode(true);
@@ -375,7 +375,7 @@ void CGTK_PropertyList::Initialize()
 	m_SkinPart_Cell = CGTK_SkinPart(CellRect, CellBorderSize);
 
 	// Create listview
-	m_ListView.Reset(new CGTK_ListView);
+	m_ListView.Reset(FNew CGTK_ListView);
 	AddElement(m_ListView);
 }
 
@@ -427,7 +427,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 
 		if (Type == "category")
 		{
-			CGTK_ListViewItemSP Item(new CGTK_CategoryItem(this, Key));
+			CGTK_ListViewItemSP Item(FNew CGTK_CategoryItem(this, Key));
 			m_ListView->AddItem(Item);
 		}
 		else
@@ -446,7 +446,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 				(*It)->GetValue("bReadOnly", bReadOnly);
 
 				// Create variant
-				CVariant *pVariant = new CVariant;
+				CVariant *pVariant = FNew CVariant;
 				m_PropertyContainer.SetVariant(Key, pVariant);
 
 				if (!pVariant->SetValue(CVariant::GetTypeFromString(Type), Value))
@@ -491,10 +491,10 @@ CGTK_ListViewItemSP CGTK_PropertyList::CreateVariantItem(const CString &Key, CVa
 	switch (Type)
 	{
 		case CVariant::T_BOOL:
-			return CGTK_ListViewItemSP(new CGTK_VariantItem_CheckBox(this, Key, pVariant, TemplateValue));
+			return CGTK_ListViewItemSP(FNew CGTK_VariantItem_CheckBox(this, Key, pVariant, TemplateValue));
 		case CVariant::T_FLOAT32:
-			return CGTK_ListViewItemSP(new CGTK_VariantItem_Slider(this, Key, pVariant, TemplateValue));
+			return CGTK_ListViewItemSP(FNew CGTK_VariantItem_Slider(this, Key, pVariant, TemplateValue));
 		default:
-			return CGTK_ListViewItemSP(new CGTK_VariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
+			return CGTK_ListViewItemSP(FNew CGTK_VariantItem_TextBox(this, Key, pVariant, TemplateValue, bReadOnly));
 	}
 }

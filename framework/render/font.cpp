@@ -66,9 +66,9 @@ void NFramework::CFontContainer::Add(CInputStream &rStream)
 
 	// Not nice...
 	if (rStream.GetFormatHash() == Hash32("ttf"))
-		pFont = new CTrueTypeFont;
+		pFont = FNew CTrueTypeFont;
 	else
-		pFont = new CBitmapFont;
+		pFont = FNew CBitmapFont;
 
 	pFont->Load(rStream);
 	m_Fonts.PushBack(pFont);
@@ -118,7 +118,7 @@ bool CBitmapFont::Load(CInputStream &rStream)
 	Reg.GetValue("Offset", m_Offset);
 
 	// Read texture
-	m_Texture.Reset(new CTexture);
+	m_Texture.Reset(FNew CTexture);
 	m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
@@ -199,7 +199,7 @@ struct { int w, h; } g_FontCacheSizes[] =
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CTrueTypeFont::CTrueTypeFont() : m_bDirty(false), m_pFont(0x0), m_iCacheSize(0)
 {
-	m_CacheTexture.Reset(new CTexture);
+	m_CacheTexture.Reset(FNew CTexture);
 
 	MemZero(m_Glyphs, sizeof(m_Glyphs));
 }
@@ -233,13 +233,13 @@ bool NFramework::CTrueTypeFont::Load(CInputStream &rStream)
 	rStream.Pipe(m_FontData);
 
 	// Init font
-	stbtt_fontinfo *pFont = new stbtt_fontinfo;
+	stbtt_fontinfo *pFont = FNew stbtt_fontinfo;
 	stbtt_InitFont(pFont, m_FontData.GetPtr(), 0);
 	m_pFont = pFont;
 
 	m_CacheImage.Create(CImage::FMT_GREY8, g_FontCacheSizes[m_iCacheSize].w, g_FontCacheSizes[m_iCacheSize].h);
 	m_CacheImage.ClearToBlack();
-	m_Packer.Reset(new CAtlasPacker(m_CacheImage));
+	m_Packer.Reset(FNew CAtlasPacker(m_CacheImage));
 
 	return true;
 }
@@ -255,7 +255,7 @@ bool NFramework::CTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 	stbtt_fontinfo *pFont = (stbtt_fontinfo*)m_pFont;
 
 	if (m_Glyphs[Size] == 0x0)
-		m_Glyphs[Size] = new SGlyph [256];
+		m_Glyphs[Size] = FNew SGlyph [256];
 
 	SGlyph &rGlyph = m_Glyphs[Size][iGlyph];
 	rGlyph.m_bUsed = true;
@@ -371,7 +371,7 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 	NewCacheImage.Create(m_CacheImage.GetFormat(), g_FontCacheSizes[m_iCacheSize].w, g_FontCacheSizes[m_iCacheSize].h);
 	NewCacheImage.ClearToBlack();
 
-	m_Packer.Reset(new CAtlasPacker(NewCacheImage));
+	m_Packer.Reset(FNew CAtlasPacker(NewCacheImage));
 
 	ivec2 GlyphBitmapPos;
 	SGlyph GlyphCopies[256];

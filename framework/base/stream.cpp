@@ -49,7 +49,7 @@ void NFramework::CInputStream::Pipe(COutputStream &rOut)
 NFramework::CBlockReader::CBlockReader(CInputStream &rStream, int BufferSize) :
 	CInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
 {
-	m_pBuffer = new int8 [m_BufferSize];
+	m_pBuffer = FNew int8 [m_BufferSize];
 	m_pBufferEnd = 0x0;
 }
 

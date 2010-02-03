@@ -109,18 +109,18 @@ bool CGTK_Skin::Load(CInputStream &Stream)
 	// Create icons
 	if (Icons16Filename.IsNotEmpty())
 	{
-		m_Icons16.Reset(new CTexture);
+		m_Icons16.Reset(FNew CTexture);
 		m_Icons16->Create(Icons16Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 	if (Icons32Filename.IsNotEmpty())
 	{
-		m_Icons32.Reset(new CTexture);
+		m_Icons32.Reset(FNew CTexture);
 		m_Icons32->Create(Icons32Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	// Create skin texture
 	{
-		m_Texture.Reset(new CTexture);
+		m_Texture.Reset(FNew CTexture);
 		m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 

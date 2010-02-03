@@ -145,7 +145,7 @@ namespace NFramework
 
 		if (m_Capacity > 0)
 		{
-			m_pData	= (T*)new int8 [sizeof(T) * m_Capacity];
+			m_pData	= (T*)FNew int8 [sizeof(T) * m_Capacity];
 			Construct(m_pData, 0, m_Size, v.m_pData);
 		}
 		else
@@ -660,7 +660,7 @@ namespace NFramework
 
 		if (m_pData)
 		{
-			T *pData = (T*)new int8 [sizeof(T) * m_Capacity];
+			T *pData = (T*)FNew int8 [sizeof(T) * m_Capacity];
 
 			for (int i = 0; i < m_Size; i++)
 				Construct(pData, i, m_pData[i]);
@@ -675,7 +675,7 @@ namespace NFramework
 			m_pData = pData;
 		}
 		else
-			m_pData = (T*)new int8 [sizeof(T) * m_Capacity];
+			m_pData = (T*)FNew int8 [sizeof(T) * m_Capacity];
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -706,13 +706,7 @@ namespace NFramework
 		}
 		else
 		{
-#ifdef D_MEMORYDEBUG
-#			undef new
-			new (pPtr+iIndex) T(Value);
-#			define new new(__FILE__, __LINE__)
-#else
-			new (pPtr+iIndex) T(Value);
-#endif
+			FPlacementNew (pPtr+iIndex) T(Value);
 		}
 	}
 
@@ -833,7 +827,7 @@ namespace NFramework
 		TFixedArray(int Size)
 		{
 			m_Size = Size;
-			m_pData = new T [Size];
+			m_pData = FNew T [Size];
 		}
 
 		~TFixedArray()

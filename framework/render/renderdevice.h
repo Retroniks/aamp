@@ -317,7 +317,7 @@ namespace NFramework
 		uint8 			m_bWriteColor			: 1;
 		uint8 			m_bStencil				: 1;
 
-#ifdef D_CONF_DEBUG
+#ifdef F_CONF_DEBUG
 		const char *m_pShaderName;
 #endif
 	};
@@ -436,7 +436,7 @@ namespace NFramework
 
 	// ----------------------------------------------------------------
 	// Debugging
-#ifdef D_CONF_RELEASE
+#ifdef F_CONF_RELEASE
 	#define RD_CHECKERRORS()
 #else
 	void RD_CheckErrors(const char *pFile, int Line);

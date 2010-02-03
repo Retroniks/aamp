@@ -48,7 +48,7 @@ bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, con
 	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
-	m_RootElement.Reset(new CGTK_Element);
+	m_RootElement.Reset(FNew CGTK_Element);
 	m_RootElement->Initialize();
 	m_RootElement->SetGuiSystem(this);
 	m_RootElement->SetSize(GuiSize);

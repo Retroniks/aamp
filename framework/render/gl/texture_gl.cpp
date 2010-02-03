@@ -175,7 +175,7 @@ TSharedPtr<CTexture> CTexture::CreatePlaceholder(const CString &)
 	int Pixel = 0xFFFF8080;
 	int pData[4] = { Pixel, Pixel, Pixel, Pixel };
 
-	Texture = TSharedPtr<CTexture>(new CTexture);
+	Texture = TSharedPtr<CTexture>(FNew CTexture);
 	Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
 	return Texture;

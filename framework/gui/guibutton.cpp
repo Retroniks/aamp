@@ -33,7 +33,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CGTK_ButtonLook_Standard);
+		Look.Reset(FNew CGTK_ButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(ButtonUpRect, BorderSize);
 		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ButtonDownRect, BorderSize);
 	}
@@ -89,7 +89,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
 		Container.GetValue("ButtonDown", ButtonDownRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CGTK_ButtonLook_Toggle);
+		Look.Reset(FNew CGTK_ButtonLook_Toggle);
 		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(ButtonUpRect, BorderSize);
 		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ButtonDownRect, BorderSize);
 	}
@@ -142,7 +142,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 		Container.GetValue("Inactive", InactiveRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CGTK_ButtonLook_Standard);
+		Look.Reset(FNew CGTK_ButtonLook_Standard);
 		Look->m_SkinPart_ButtonUp = CGTK_SkinPart(InactiveRect, BorderSize);
 		Look->m_SkinPart_ButtonDown = CGTK_SkinPart(ActiveRect, BorderSize);
 	}

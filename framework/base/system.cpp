@@ -58,7 +58,7 @@ struct SSystemInit
 	}
 };
 
-#ifdef D_COMPILER_CL
+#ifdef F_COMPILER_CL
 #pragma init_seg(lib)
 SSystemInit g_SystemInit;
 #else
@@ -73,7 +73,7 @@ SSystemInit g_SystemInit __attribute__ ((init_priority (101)));
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::Sys_GetNumProcessors()
 {
-	// #ifdef D_COMPILER_CL
+	// #ifdef F_COMPILER_CL
 	// 	int CPUInfo[4];
 	// 	__cpuid(CPUInfo, 1);
 	// 	return (CPUInfo[1] >> 16) & 0x7F;

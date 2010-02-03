@@ -601,7 +601,7 @@ CMixerBoard::CMixerBoard(int NumVoices)
 {
 	F_ASSERT(NumVoices > 0);
 
-	m_pVoices = new CVoice [NumVoices];
+	m_pVoices = FNew CVoice [NumVoices];
 	m_Gain = 0;
 	m_NumVoices = NumVoices;
 }

@@ -41,7 +41,7 @@ CAudioDevice::CAudioDevice()
 	m_Format = AD_FMT_INVALID;
 	m_SampleRate = 0;
 	m_MixVolumeReduction = 0;
-	m_pImplData = new SAD_ImplData;
+	m_pImplData = FNew SAD_ImplData;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

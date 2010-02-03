@@ -31,7 +31,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CGTK_FrameLook_Default);
+		Look.Reset(FNew CGTK_FrameLook_Default);
 		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
 	}
 
@@ -67,7 +67,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 		Container.GetValue("Frame", FrameRect);
 		Container.GetValue("BorderSize", BorderSize);
 
-		Look.Reset(new CGTK_FrameLook_Fold);
+		Look.Reset(FNew CGTK_FrameLook_Fold);
 		Look->m_SkinPart = CGTK_SkinPart(FrameRect, BorderSize);
 	}
 
@@ -132,8 +132,8 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 	if (m_Type == TYPE_FOLD)
 	{
 		CString Title;
-		TSharedPtr<CGTK_Button> Button(new CGTK_Button(CGTK_Button::TYPE_TOGGLE));
-		TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = new TMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
+		TSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TOGGLE));
+		TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = FNew TMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -190,8 +190,8 @@ int CGTK_Frame::AddTab(const CString &Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	TSharedPtr<CGTK_Button> Button(new CGTK_Button(CGTK_Button::TYPE_TAB));
-	TSharedPtr<CGTK_Element> Frame(new CGTK_ElementContainer);
+	TSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TAB));
+	TSharedPtr<CGTK_Element> Frame(FNew CGTK_ElementContainer);
 	TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
 
 	if (IsFlagSet(FLAG_TAB_OUTSIDE))

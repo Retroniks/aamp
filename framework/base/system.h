@@ -243,12 +243,12 @@ namespace NFramework
 		static void Swap(uint32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
 	};
 
-#if defined D_CPU_ENDIAN_LITTLE
+#if defined F_CPU_ENDIAN_LITTLE
 	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { }
 	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { }
 	template<class T> void Sys_ByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-#elif defined D_CPU_ENDIAN_BIG
+#elif defined F_CPU_ENDIAN_BIG
 	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { }
 	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
