@@ -55,6 +55,8 @@ namespace NFramework
 		uint32*	m_pNext;						// next value to get from state
 		int		m_Left;							// number of values left before reload needed
 	};
+
+	inline fp32 RandomFP32() { return CRandom::ms_Global.RandomFP32(); }
 }
 
 #endif

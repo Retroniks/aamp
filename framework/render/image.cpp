@@ -6,6 +6,7 @@
 
 #include <sdk/stb_image/stb_image.c>
 #include <framework/base/libc.h>
+#include <framework/base/file.h>
 #include <framework/base/hash.h>
 #include <framework/base/string.h>
 #include <framework/base/system.h>
@@ -72,7 +73,7 @@ NFramework::CImage::~CImage()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
+bool NFramework::CImage::Create(EFormat Format, int Width, int Height, void *pData)
 {
 	Destroy();
 
@@ -83,9 +84,14 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height)
 	m_Format = Format;
 	m_BytesPerPixel = g_pFormatToBPP[Format];
 
-	m_pData = FNew uint8 [m_Width * m_Height * m_BytesPerPixel];
+	int nBytes = m_Width * m_Height * m_BytesPerPixel;
 
-	return m_pData != 0x0;
+	m_pData = FNew uint8 [nBytes];
+
+	if (pData)
+		MemCopy(m_pData, pData, nBytes);
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,6 +136,16 @@ bool NFramework::CImage::Load(CInputStream &rStream)
 	}
 
 	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Load
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CImage::Load(const char *pFilename)
+{
+	CBlockFileReader Reader(pFilename);
+	return Load(Reader);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

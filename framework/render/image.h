@@ -61,10 +61,11 @@ namespace NFramework
 		CImage(const CImage &);
 		~CImage();
 
-		bool			Create(EFormat Format, int Width, int Height);
+		bool			Create(EFormat Format, int Width, int Height, void *pData = 0x0);
 		void			Destroy();
 
 		bool			Load(CInputStream &);
+		bool			Load(const char *pFilename);
 		bool			Save(const char *pFilename) const;
 
 		void			ClearToBlack();
