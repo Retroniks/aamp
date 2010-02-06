@@ -186,7 +186,7 @@ namespace NFramework
 	{
 		fp32 CosTheta = q0.Dot(q1);
 
-		if (CosTheta > 0.9995)
+		if (CosTheta > 0.9995f)
 		{
 			// If the inputs are too close for comfort, linearly interpolate and normalize the result.
 			CQuaternion Result = q0 + t * (q1 - q0);

@@ -25,15 +25,15 @@ namespace NFramework
 	class CGTK_PropertyListChangeEvent : public CGTK_Event
 	{
 	public:
-		CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const CRegistryStrKey *pContainer, const CString &Key)
+		CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const CRegistryStr *pContainer, const CString &Key)
 			: CGTK_Event(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 		const CString& GetKey() const { return m_Key; }
-		const CRegistryStrKey& GetContainer() const { return *m_pContainer; }
+		const CRegistryStr& GetContainer() const { return *m_pContainer; }
 
 	private:
 		CString m_Key;
-		const CRegistryStrKey* m_pContainer;
+		const CRegistryStr* m_pContainer;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,7 +44,7 @@ namespace NFramework
 	{
 		F_CLASS_DECLARE(CGTK_PropertyList, CGTK_Element);
 
-		typedef CRegistryStrKey CContainer;
+		typedef CRegistryStr CContainer;
 		typedef TSharedPtr<CGTK_ListView> CGTK_ListViewSP;
 		typedef TSignal1<CGTK_PropertyListChangeEvent> CSignalChange;
 

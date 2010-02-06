@@ -43,11 +43,11 @@ CGTK_Element::~CGTK_Element()
 void CGTK_Element::SetProperties(const CRegistry &Reg)
 {
 	const char *ppFlagTbl[] = {
-		"AlwaysOnTop", "AlwaysOnBottom",
-		"AnchorTop", "AnchorLeft",
-		"AnchorRight", "AnchorBottom",
-		"Visible", "NoDraw",
-		"NoDrawChildren", "Clip", 0x0
+		"alwaysontop", "alwaysonbottom",
+		"anchortop", "anchorleft",
+		"anchorright", "anchorbottom",
+		"visible", "nodraw",
+		"nodrawchildren", "clip", 0x0
 	};
 
 	ivec2 Position, Size;

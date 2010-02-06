@@ -123,7 +123,7 @@ void CGTK_Window::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Window::SetProperties(const CRegistry &Reg)
 {
-	const char *ppFlagTbl[] = { "Centered", "Movable", "Resizable", 0x0 };
+	const char *ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 
 	CGTK_Element::SetProperties(Reg);
 

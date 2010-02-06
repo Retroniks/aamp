@@ -471,9 +471,10 @@ fp32 CString::GetFloat() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::GetBool() const
 {
-	if (*this == "true")
+	CString Lowered = GetLowerCase();
+	if (Lowered == "true")
 		return true;
-	else if (*this == "false")
+	else if (Lowered == "false")
 		return false;
 	else
         return GetInt() != 0;

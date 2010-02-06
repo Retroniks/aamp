@@ -24,34 +24,59 @@ namespace NFramework
 	{
 		enum EToken
 		{
-			T_IDENTIFIER		= 0x0001,
-			T_PROPERTY_TYPE		= 0x0002,
-			T_PROPERTY_VALUE	= 0x0004,
-			T_BRACKET_BEGIN		= 0x0008,
-			T_BRACKET_END		= 0x0010,
-			T_ASSIGN_OPERATOR	= 0x0020, // Deprecated
-			T_CONTAINER			= 0x0040,
-			T_JOIN				= 0x0080,
-			T_JOIN_FILE			= 0x0100,
-			T_EOF				= 0x0200,
-			T_UNASSIGNED		= 0x0400
+			T_IDENTIFIER			= F_BIT(0),
+			T_PROPERTY_TYPE			= F_BIT(1),
+			T_PROPERTY_VALUE		= F_BIT(2),
+			T_CURLYBRACKET_BEGIN	= F_BIT(3),
+			T_CURLYBRACKET_END		= F_BIT(4),
+			T_ASSIGN_OPERATOR		= F_BIT(5),
+			T_CONTAINER				= F_BIT(6),
+			T_JOIN					= F_BIT(7),
+			T_JOIN_FILE				= F_BIT(8),
+			T_UNASSIGNED			= F_BIT(9)
+		};
+
+		// Poor mans scanner
+		class CScanner
+		{
+		public:
+			CScanner() : m_iChar(0) { }
+
+			bool ParseNext(CInputStream &);
+			bool ParseNextLine(CInputStream &);
+			EToken IdentifyToken(bool bIniFile) const;
+
+			int GetLineNumber() const { return m_LineNumber; }
+			const CString& GetOutput() const { return m_Output; }
+			const CString& GetOutputPrev() const { return m_OutputPrev; }
+
+		private:
+			int m_iChar;
+			int m_LineNumber;
+
+			CString m_Line;
+			CString m_Output;
+			CString m_OutputPrev;
 		};
 
 	public:
 		CRegistryUtil();
 		~CRegistryUtil();
 
+		// .ini file
+		static bool 	LoadINI(CInputStream &, CRegistryStr &);
+		static bool 	SaveINI(COutputStream &, const CRegistryStr &);
+
+		static bool		LoadBinary(CInputStream &, CRegistry &);
+		static bool		SaveBinary(COutputStream &, const CRegistry &);
+
+		static void		ConvertStringToHashKey(const CRegistryStr &In, CRegistry &rOut);
+		static void		ConvertHashToStringKey(const CRegistry &In, CRegistryStr &rOut);
+
 		template <typename T> static bool LoadText(CInputStream &, TRegistry<T> &);
 		template <typename T> static bool SaveText(COutputStream &, const TRegistry<T> &, int Indentation = 0);
 
-		static void		LoadBinary(CInputStream &, CRegistry &);
-		static void		SaveBinary(COutputStream &, const CRegistry &);
-
-		static void		ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry &rOut);
-		static void		ConvertHashToStringKey(const CRegistry &In, CRegistryStrKey &rOut);
-
 	private:
-		static EToken	LoadText_ParseNext(CInputStream &, CString &rString, int &rLineNumber);
 		static void		LoadText_ReportError(CInputStream &, const CString &, int LineNumber);
 		static void		SaveText_NewLine(COutputStream &, int Indentation = 0);
 
@@ -64,34 +89,36 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	bool CRegistryUtil::LoadText(CInputStream &rStream, TRegistry<T> &rContainer)
+	bool CRegistryUtil::LoadText(CInputStream &rStream, TRegistry<T> &rReg)
 	{
 		if (!rStream.IsReady())
 			return false;
 
-		CString TokenString;
+		CScanner Scanner;
+
 		CString LastIdentifier;
 		CVariant::EType LastType;
 		TArray<CString> JoinList;
-		TArray<TRegistry<T>*> ContainerStack;
+		TArray<TRegistry<T>*> RegStack;
 
 		EToken Token = T_UNASSIGNED;
 		EToken LastToken = T_UNASSIGNED;
-		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE;
 
-		int LineNumber = 0;
+		int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE;
 		int GeneratedKey = 0;
 
-		rContainer.Clear();
-		ContainerStack.PushBack(&rContainer);
+		rReg.Clear();
+		RegStack.PushBack(&rReg);
 
-		while ((Token = LoadText_ParseNext(rStream, TokenString, LineNumber)) != T_EOF)
+		while (Scanner.ParseNext(rStream))
 		{
+			Token = Scanner.IdentifyToken(false); 
+
 			if (!(ExpectedTokens & Token))
 			{
 				CString Error;
-				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", TokenString.GetPtr(), ExpectedTokens, Token);
-				LoadText_ReportError(rStream, Error, LineNumber);
+				Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", Scanner.GetOutput().GetPtr(), ExpectedTokens, Token);
+				LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 				return false;
 			}
 
@@ -99,27 +126,27 @@ namespace NFramework
 			{
 				case T_CONTAINER:
 				{
-					ExpectedTokens = T_IDENTIFIER | T_BRACKET_BEGIN;
-					LastIdentifier = TokenString;
+					ExpectedTokens = T_IDENTIFIER | T_CURLYBRACKET_BEGIN;
+					LastIdentifier = Scanner.GetOutput();
 					break;
 				}
 
 				case T_IDENTIFIER:
 				{
-					ExpectedTokens = T_ASSIGN_OPERATOR | T_PROPERTY_VALUE | T_BRACKET_BEGIN;
-					LastIdentifier = TokenString;
+					ExpectedTokens = T_ASSIGN_OPERATOR | T_PROPERTY_VALUE | T_CURLYBRACKET_BEGIN;
+					LastIdentifier = Scanner.GetOutput();
 					break;
 				}
 
 				case T_PROPERTY_TYPE:
 				{
 					ExpectedTokens = T_IDENTIFIER;
-					LastType = CVariant::GetTypeFromString(TokenString);
+					LastType = CVariant::GetTypeFromString(Scanner.GetOutput());
 					if (LastType == CVariant::T_UNASSIGNED)
 					{
 						CString Error;
-						Error.Format("unknown type '%s' used", TokenString.GetPtr());
-						LoadText_ReportError(rStream, Error, LineNumber);
+						Error.Format("unknown type '%s' used", Scanner.GetOutput().GetPtr());
+						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 						return false;
 					}
 					break;
@@ -127,18 +154,21 @@ namespace NFramework
 
 				case T_PROPERTY_VALUE:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
+
+					CString ValueData = Scanner.GetOutput();
+					ValueData.RemoveAll('"');
 
 					if (LastToken == T_ASSIGN_OPERATOR || LastToken == T_IDENTIFIER)
 					{
 						CVariant *pVariant = FNew CVariant;
-						ContainerStack.GetLast()->SetVariant(LastIdentifier, pVariant);
+						RegStack.GetLast()->SetVariant(LastIdentifier, pVariant);
 
-						if (!pVariant->SetValue(LastType, TokenString))
+						if (!pVariant->SetValue(LastType, ValueData))
 						{
 							CString Error;
-							Error.Format("property value '%s' is not nice", TokenString.GetPtr());
-							LoadText_ReportError(rStream, Error, LineNumber);
+							Error.Format("property value '%s' is not nice", ValueData.GetPtr());
+							LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 						}
 					}
 					else if (LastToken == T_JOIN_FILE)
@@ -147,14 +177,14 @@ namespace NFramework
 					}
 					else if (LastToken == T_JOIN)
 					{
-						JoinList.PushBack(TokenString);
+						JoinList.PushBack(ValueData);
 					}
 					break;
 				}
 
-				case T_BRACKET_BEGIN:
+				case T_CURLYBRACKET_BEGIN:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
 
 					if (LastToken == T_CONTAINER)
 					{
@@ -163,37 +193,37 @@ namespace NFramework
 					}
 
 					TRegistry<T> *pSubContainer = FNew TRegistry<T>;
-					ContainerStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
-					ContainerStack.PushBack(pSubContainer);
+					RegStack.GetLast()->SetContainer(LastIdentifier, pSubContainer);
+					RegStack.PushBack(pSubContainer);
 
 					break;
 				}
 
-				case T_BRACKET_END:
+				case T_CURLYBRACKET_END:
 				{
-					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_BRACKET_END;
+					ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
 
-					if (ContainerStack.GetSize() <= 1)
+					if (RegStack.GetSize() <= 1)
 					{
 						CString Error;
-						Error.Format("too many '}'?", TokenString.GetPtr());
-						LoadText_ReportError(rStream, Error, LineNumber);
+						Error.Format("too many '}'?");
+						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 						return false;
 					}
 
 					for (int i = 0; i < JoinList.GetSize(); i++)
 					{
-						if (rContainer.IsContainerKeyUsed(JoinList[i]))
+						if (rReg.IsContainerKeyUsed(JoinList[i]))
 						{
-							const TRegistry<T> &BaseContainer = rContainer.GetContainer(JoinList[i]);
-							rContainer.Join(BaseContainer);
+							const TRegistry<T> &BaseContainer = rReg.GetContainer(JoinList[i]);
+							rReg.Join(BaseContainer);
 						}
 						else
-							LoadText_ReportError(rStream, "join: Container not found", LineNumber);
+							LoadText_ReportError(rStream, "join: Container not found", Scanner.GetLineNumber());
 					}
 
 					JoinList.Clear();
-					ContainerStack.PopBack();
+					RegStack.PopBack();
 					break;
 				}
 
@@ -222,9 +252,9 @@ namespace NFramework
 			LastToken = Token;
 		}
 
-		if (ContainerStack.GetSize() > 1)
+		if (RegStack.GetSize() > 1)
 		{
-			LoadText_ReportError(rStream, "unexpected end of file. missing '}'?", LineNumber);
+			LoadText_ReportError(rStream, "unexpected end of file. missing '}'?", Scanner.GetLineNumber());
 			return false;
 		}
 
@@ -251,9 +281,8 @@ namespace NFramework
 			CString ValueStr;
 			const CVariant* pVariant = *VariantIt;
 			const char *pTypeStr = pVariant->GetTypeAsString();
-			bool bValueOk = pVariant->GetValueAsString(ValueStr);
-
-			F_ASSERT(bValueOk);
+			bool bValueOK = pVariant->GetValueAsString(ValueStr);
+			F_ASSERT(bValueOK);
 
 			SaveText_NewLine(rStream, Indentation);
 			CStreamUtil::WriteString(rStream, pTypeStr);

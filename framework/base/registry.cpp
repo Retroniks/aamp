@@ -538,6 +538,7 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 	switch (m_Type)
 	{
 		case T_UNASSIGNED:
+			rValue = "?";
 			return false;
 		case T_BOOL:
 			StringFormat(pBuf, BufferSize, "%i", m_Value_Bool);

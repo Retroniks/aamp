@@ -12,6 +12,138 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseNext
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CRegistryUtil::CScanner::ParseNext(CInputStream &rStream)
+{
+	bool bQuotation = false;
+	bool bIgnoreTokens = false;
+
+	m_OutputPrev = m_Output;
+	m_Output.Clear();
+
+	const CString &CommendStart = "/*";
+	const CString &CommendEnd	= "*/";
+	const CString &LineComment	= "//";
+
+	do
+	{
+		// End comment block
+		if (m_Output.BeginsWith(CommendEnd))
+			bIgnoreTokens = false;
+
+		// No spaces
+		while (m_iChar < m_Line.GetLength() && (m_Line[m_iChar] == ' ' || m_Line[m_iChar] == '\t'))
+			m_iChar++;
+
+		// Read a new line?
+		while (m_iChar >= m_Line.GetLength())
+		{
+			if (rStream.IsEOF())
+				return false;
+
+			CStreamUtil::ReadLine(rStream, m_Line);
+
+			m_iChar = 0;
+			m_LineNumber++;
+
+			// Remove m_Line Comments
+			int CommentPos = m_Line.Find(LineComment);
+
+			if (CommentPos != -1)
+				m_Line.SetLength(CommentPos);
+
+			while (m_iChar < m_Line.GetLength() && (m_Line[m_iChar] == ' ' || m_Line[m_iChar] == '\t'))
+				m_iChar++;
+		}	
+
+		F_ASSERT(m_iChar < m_Line.GetLength());
+
+		m_Output.Clear();
+
+		switch (m_Line[m_iChar])
+		{
+			case '{':
+			case '}':
+			case '=':
+				m_Output += m_Line[m_iChar++];
+				break;
+
+			default:
+				while (m_iChar < m_Line.GetLength() && (bQuotation || (
+					m_Line[m_iChar] != '=' && 
+					m_Line[m_iChar] != '{' && 
+					m_Line[m_iChar] != '}' && 
+					m_Line[m_iChar] != ' ' && 
+					m_Line[m_iChar] != '\t')))
+				{
+					char Char = m_Line[m_iChar++];
+
+					if (Char == '"')
+						bQuotation = !bQuotation;
+
+					m_Output += Char;
+				}
+		}
+
+		// Begin comment block
+		if (m_Output.BeginsWith(CommendStart))
+			bIgnoreTokens = true;
+	}
+	while (bIgnoreTokens);
+
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseNextLine
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool CRegistryUtil::CScanner::ParseNextLine(CInputStream &rStream)
+{
+	m_OutputPrev = m_Output;
+	m_Output = m_Line.GetSubString(m_iChar);
+	m_Line.Clear();
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IdentifyToken
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRegistryUtil::EToken CRegistryUtil::CScanner::IdentifyToken(bool bIniFile) const
+{
+	if (bIniFile)
+	{
+		if (m_Output[0] == '=')
+			return T_ASSIGN_OPERATOR;
+		return T_IDENTIFIER;
+	}
+
+	if (m_Output[0] == '{')
+		return T_CURLYBRACKET_BEGIN;
+	if (m_Output[0] == '}')
+		return T_CURLYBRACKET_END;
+	if (m_Output[0] == '=')
+		return T_ASSIGN_OPERATOR;
+	if (m_Output[0] == '"')
+		return T_PROPERTY_VALUE;
+	if (m_Output == "container")
+		return T_CONTAINER;
+	if (m_Output == "join")
+		return T_JOIN;
+	if (m_Output == "join_file")
+		return T_JOIN_FILE;
+	if (CVariant::GetTypeFromString(m_Output) != CVariant::T_UNASSIGNED)
+		return T_PROPERTY_TYPE;
+
+	return T_IDENTIFIER;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CRegistryUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -33,8 +165,7 @@ NFramework::CRegistryUtil::~CRegistryUtil()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRegistryUtil::LoadText_ReportError(CInputStream &rStream, const CString &Msg, int LineNumber)
 {
-	CString ErrorString;
-	
+	CString ErrorString;	
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
 	Sys_Trace(ErrorString.GetPtr());
@@ -53,11 +184,109 @@ void NFramework::CRegistryUtil::SaveText_NewLine(COutputStream &rStream, int Ind
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		LoadINI
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CRegistryUtil::LoadINI(CInputStream &rStream, CRegistryStr &rReg)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	rReg.Clear();
+
+	CScanner Scanner;
+	CRegistryStr *pSection = 0x0;
+
+	EToken Token = T_UNASSIGNED;
+	EToken LastToken = T_UNASSIGNED;
+
+	int LineNumber = 0;
+	int ExpectedTokens = T_IDENTIFIER;
+
+	while (Scanner.ParseNext(rStream))
+	{
+		Token = Scanner.IdentifyToken(true); 
+
+		switch (Token)
+		{
+			case T_IDENTIFIER:
+			{
+				bool bSection = Scanner.GetOutput()[0] == '[';
+				if (bSection)
+				{
+					CString SectionName = Scanner.GetOutput();
+					SectionName.RemoveAll('[');
+					SectionName.RemoveAll(']');
+
+					pSection = &rReg.GetContainer(SectionName);
+					ExpectedTokens = T_IDENTIFIER;
+				}
+				break;
+			}
+			
+			case T_ASSIGN_OPERATOR:
+			{
+				CVariant *pVariant = &pSection->GetVariant(Scanner.GetOutputPrev());
+				Scanner.ParseNextLine(rStream);
+				pVariant->SetValue(Scanner.GetOutput());
+				ExpectedTokens = T_IDENTIFIER;
+				break;
+			}
+		}
+
+		LastToken = Token;
+	}
+		
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Name:		SaveINI
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool NFramework::CRegistryUtil::SaveINI(COutputStream &rStream, const CRegistryStr &Reg)
+{
+	if (!rStream.IsReady())
+		return false;
+
+	CString Value;
+
+	CRegistryStr::CConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+	while (ContainerIt.IsValid())
+	{
+		CStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
+		
+		CRegistryStr::CVariantIterator VariantIt = (*ContainerIt)->GetVariantIterator();
+		while (VariantIt.IsValid())
+		{
+			bool bValueOK = (*VariantIt)->GetValueAsString(Value);
+			F_ASSERT(bValueOK);
+
+			CStreamUtil::WriteString(rStream, VariantIt.GetKey());
+			CStreamUtil::WriteString(rStream, "=");
+			CStreamUtil::WriteString(rStream, Value);
+			CStreamUtil::WriteNewLine(rStream);
+
+			++VariantIt;
+		}
+
+		CStreamUtil::WriteNewLine(rStream);
+
+		++ContainerIt;
+	}
+		
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rReg)
+bool NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rReg)
 {
+	if (!rStream.IsReady())
+		return false;
+
 	rReg.Clear();
 
 	int32 nVariants = rStream.ReadLE<int32>();
@@ -67,29 +296,30 @@ void NFramework::CRegistryUtil::LoadBinary(CInputStream &rStream, CRegistry &rRe
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		CVariant *pVariant = FNew CVariant;
+		CVariant *pVariant = &rReg.GetVariant(Key);
 		LoadBinaryVariant(rStream, pVariant);
-
-		rReg.SetVariant(Key, pVariant);
 	}
 
 	for (int i = 0; i < nContainers; i++)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		CRegistry *pProp = FNew CRegistry;
+		CRegistry *pProp = &rReg.GetContainer(Key);
 		LoadBinary(rStream, *pProp);
-
-		rReg.SetContainer(Key, pProp);
 	}
+	
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegistry &Reg)
+bool NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegistry &Reg)
 {
+	if (!rStream.IsReady())
+		return false;
+
 	CRegistry::CConstVariantIterator VariantIt;
 	CRegistry::CConstContainerIterator ContainerIt;
 
@@ -107,6 +337,8 @@ void NFramework::CRegistryUtil::SaveBinary(COutputStream &rStream, const CRegist
 		rStream.WriteLE<int32>(ContainerIt.GetKey());
 		SaveBinary(rStream, **ContainerIt);
 	}
+	
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -241,112 +473,21 @@ void NFramework::CRegistryUtil::SaveBinaryVariant(COutputStream &rStream, const 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadText_ParseNext
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRegistryUtil::EToken CRegistryUtil::LoadText_ParseNext(CInputStream &rStream, CString &rString, int &rLineNumber)
-{
-	static CString Line;
-	static int Index = 0;
-
-	bool bQuotation = false;
-	bool bIgnoreTokens = false;
-
-	rString.Clear();
-
-	const CString &CommendStart = "/*";
-	const CString &CommendEnd	= "*/";
-	const CString &LineComment	= "//";
-
-	do
-	{
-		// End comment block
-		if (rString.BeginsWith(CommendEnd))
-			bIgnoreTokens = false;
-
-		// No spaces
-		while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
-			Index++;
-
-		// Read a new line?
-		while (Index >= Line.GetLength())
-		{
-			if (rStream.IsEOF())
-				return T_EOF;
-
-			CStreamUtil::ReadLine(rStream, Line);
-
-			rLineNumber++;
-			Index = 0;
-
-			// Remove Line Comments
-			int CommentPos = Line.Find(LineComment);
-
-			if (CommentPos != -1)
-				Line.SetLength(CommentPos);
-
-			while (Index < Line.GetLength() && (Line[Index] == ' ' || Line[Index] == '\t'))
-				Index++;
-		}	
-
-		rString.Clear();
-
-		while (Index < Line.GetLength() && (bQuotation || (Line[Index] != ' ' && Line[Index] != '\t')))
-		{
-			char Char = Line[Index++];
-
-			if (Char == '"')
-				bQuotation = !bQuotation;
-
-			rString += Char;
-		}
-
-		// Begin comment block
-		if (rString.BeginsWith(CommendStart))
-			bIgnoreTokens = true;
-	}
-	while (bIgnoreTokens);
-
-	// Identify token type
-	if (rString[0] == '{')
-		return T_BRACKET_BEGIN;
-	if (rString[0] == '}')
-		return T_BRACKET_END;
-	if (rString[0] == '=')
-		return T_ASSIGN_OPERATOR;
-	if (rString[0] == '"')
-	{
-		rString.RemoveAll('"');
-		return T_PROPERTY_VALUE;
-	}
-	if (rString == "container")
-		return T_CONTAINER;
-	if (rString == "join")
-		return T_JOIN;
-	if (rString == "join_file")
-		return T_JOIN_FILE;
-	if (CVariant::GetTypeFromString(rString) != CVariant::T_UNASSIGNED)
-		return T_PROPERTY_TYPE;
-
-	return T_IDENTIFIER;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRegistryUtil::ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry &rOut)
+void CRegistryUtil::ConvertStringToHashKey(const CRegistryStr &In, CRegistry &rOut)
 {
 	rOut.Clear();
 
-	CRegistryStrKey::CConstVariantIterator VariantIt = In.GetVariantIterator();
+	CRegistryStr::CConstVariantIterator VariantIt = In.GetVariantIterator();
 	while (VariantIt)
 	{
 		rOut.SetVariant(VariantIt.GetKey(), FNew CVariant(**VariantIt));
 		++VariantIt;
 	}
 
-	CRegistryStrKey::CConstContainerIterator ContainerIt = In.GetContainerIterator();
+	CRegistryStr::CConstContainerIterator ContainerIt = In.GetContainerIterator();
 	while (ContainerIt)
 	{
 		CRegistry *pPC = FNew CRegistry;
@@ -362,7 +503,7 @@ void CRegistryUtil::ConvertStringToHashKey(const CRegistryStrKey &In, CRegistry 
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CRegistryStrKey &rOut)
+void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CRegistryStr &rOut)
 {
 	rOut.Clear();
 
@@ -382,7 +523,7 @@ void NFramework::CRegistryUtil::ConvertHashToStringKey(const CRegistry &In, CReg
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		CRegistryStrKey *pPC = FNew CRegistryStrKey;
+		CRegistryStr *pPC = FNew CRegistryStr;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

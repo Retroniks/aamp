@@ -72,6 +72,16 @@ void NFramework::CStreamUtil::ReadStreamAsText(CInputStream &rStream, CString &r
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteLine
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CStreamUtil::WriteLine(COutputStream &rStream, const CString &String)
+{
+	WriteString(rStream, String);
+	WriteNewLine(rStream);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WriteString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,7 +105,7 @@ void NFramework::CStreamUtil::WriteString(COutputStream &rStream, const CString 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CStreamUtil::WriteNewLine(COutputStream &rStream)
 {
-	rStream.Write('\n');
+	rStream.Write('\n');													   
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

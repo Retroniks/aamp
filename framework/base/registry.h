@@ -168,7 +168,7 @@ namespace NFramework
 		bool							IsEmpty()										const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
 
 		template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
-		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue)			const;
+		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue) const;
 		template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
 		bool							GetValueAsString(KeyCRef Key, CString &rValue)	const;
 
@@ -182,7 +182,7 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	// Type definitions
 	typedef TRegistry<CHashKey>	CRegistry;
-	typedef TRegistry<CString>	CRegistryStrKey;
+	typedef TRegistry<CString>	CRegistryStr;
 
 	// ----------------------------------------------------------------
 	// Function definitions
@@ -339,9 +339,9 @@ namespace NFramework
 		if (It)
 			return **It;
 
-		static CVariant EmptyVariant;
-		EmptyVariant = CVariant();
-		return EmptyVariant;
+		CVariant *pEmptyVariant = FNew CVariant;
+		SetVariant(Key, pEmptyVariant);
+		return *pEmptyVariant;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -355,9 +355,8 @@ namespace NFramework
 		if (It)
 			return **It;
 
-		CVariant *pEmptyVariant = FNew CVariant;
-		SetVariant(Key, pEmptyVariant);
-		return *pEmptyVariant;
+		static CVariant EmptyVariant;
+		return EmptyVariant;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -462,22 +461,28 @@ namespace NFramework
 		if (!GetValue(Key, Str))
 			return false;
 
+		Str.ToLowerCase();
+
 		for (int iChar = 0; iChar < Str.GetLength();)
 		{
 			// Get flag sign
-			char Sign = Str[iChar++];
-			if (Sign != '-' && Sign != '+')
+			char Op = Str[iChar++];
+			if (Op != '-' && Op != '+')
 				return false;
 
 			// Get flag string
 			FlagStr.Clear();
 			while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
-				FlagStr += Str[iChar++];
+			{
+				char Char = Str[iChar++];
+				F_ASSERT2(Char == ToLower(Char), "All flags should be in lower case");
+				FlagStr += Char;
+			}
 
 			// Find flag string in lookup table
-			if (FlagStr == "All")
+			if (FlagStr == "all")
 			{
-				if (Sign == '+')
+				if (Op == '+')
 					rValue = ~0;
 				else
 					rValue = 0;
@@ -491,7 +496,7 @@ namespace NFramework
 
 					if (FlagStr == ppTbl[iTbl])
 					{
-						if (Sign == '+')
+						if (Op == '+')
 							rValue |= BitValue;
 						else
 							rValue &= ~BitValue;

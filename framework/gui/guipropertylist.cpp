@@ -90,7 +90,7 @@ namespace NFramework
 		virtual void OnVariantChanged()
 		{
 			CGTK_ElementSP Owner = m_pOwner->m_This.Lock();
-			const CRegistryStrKey &Container = m_pOwner->GetContainer();
+			const CRegistryStr &Container = m_pOwner->GetContainer();
 
 			CGTK_PropertyListChangeEvent Event(Owner, &Container, "");
 			m_pOwner->Signal_OnChange(Event);
@@ -101,8 +101,8 @@ namespace NFramework
 		CString GetValueAsString() const
 		{
 			CString Value;
-			bool bValueOk = m_pVariant->GetValueAsString(Value);
-			F_ASSERT(bValueOk);
+			bool bValueOK = m_pVariant->GetValueAsString(Value);
+			F_ASSERT(bValueOK);
 			return Value;
 		}
 

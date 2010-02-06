@@ -113,7 +113,7 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 	CGTK_Element::SetProperties(Reg);
 
 	// Parse flags
-	const char *ppFlagTbl[] = { "TabAlignRight", "TabOutside", "TabInvisible", 0x0 };
+	const char *ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
 	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
 
 	// Frame type

@@ -26,6 +26,7 @@ namespace NFramework
 		static void ReadStream(CInputStream &, CString &);
 		static void ReadStreamAsText(CInputStream &, CString &);
 
+		static void WriteLine(COutputStream &, const CString &);
 		static void WriteString(COutputStream &, const char *);
 		static void WriteString(COutputStream &, const CString &);
 		static void WriteNewLine(COutputStream &);
