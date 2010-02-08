@@ -114,7 +114,7 @@ namespace NFramework
 	// Class:		CGamePad
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGamePad : public CController
+	class CGamePad extends CController
 	{
 		enum
 		{
@@ -151,7 +151,7 @@ namespace NFramework
 	// Class:		CMouse
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMouse : public CController
+	class CMouse extends CController
 	{
 	public:
 		CMouse();
@@ -181,7 +181,7 @@ namespace NFramework
 	// Class:		CKeyboard
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CKeyboard : public CController
+	class CKeyboard extends CController
 	{
 	public:
 		CKeyboard();

@@ -24,7 +24,7 @@ namespace NFramework
 	// Class:		CGTK_VariantItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_VariantItem : public CGTK_ListViewItem
+	class CGTK_VariantItem extends CGTK_ListViewItem
 	{
 		F_CLASS_DECLARE(CGTK_VariantItem, CGTK_ListViewItem);
 
@@ -139,7 +139,7 @@ namespace NFramework
 	// Class:		CGTK_CategoryItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_CategoryItem : public CGTK_ListViewItem
+	class CGTK_CategoryItem extends CGTK_ListViewItem
 	{
 		F_CLASS_DECLARE(CGTK_CategoryItem, CGTK_ListViewItem);
 
@@ -174,7 +174,7 @@ namespace NFramework
 	// Class:		CGTK_VariantItem_CheckBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_VariantItem_CheckBox : public CGTK_VariantItem
+	class CGTK_VariantItem_CheckBox extends CGTK_VariantItem
 	{
 		F_CLASS_DECLARE(CGTK_VariantItem_CheckBox, CGTK_VariantItem);
 
@@ -234,7 +234,7 @@ namespace NFramework
 	// Class:		CGTK_VariantItem_TextBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_VariantItem_TextBox : public CGTK_VariantItem
+	class CGTK_VariantItem_TextBox extends CGTK_VariantItem
 	{
 		F_CLASS_DECLARE(CGTK_VariantItem_TextBox, CGTK_VariantItem);
 
@@ -309,7 +309,7 @@ namespace NFramework
 	// Class:		CGTK_VariantItem_Slider
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_VariantItem_Slider : public CGTK_VariantItem_TextBox
+	class CGTK_VariantItem_Slider extends CGTK_VariantItem_TextBox
 	{
 		F_CLASS_DECLARE(CGTK_VariantItem_Slider, CGTK_VariantItem);
 

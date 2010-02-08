@@ -16,7 +16,7 @@ namespace NFramework
 	// Class:		CGTK_LevelControl
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_LevelControl : public CGTK_Element
+	class CGTK_LevelControl extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_LevelControl, CGTK_Element);
 

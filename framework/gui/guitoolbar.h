@@ -13,7 +13,7 @@
 
 namespace NFramework
 {
-	class CGTK_ToolBarEvent : public CGTK_Event
+	class CGTK_ToolBarEvent extends CGTK_Event
 	{
 	public:
 		CGTK_ToolBarEvent(CGTK_ElementSP Source, int iButton) : CGTK_Event(Source), m_iButton(iButton) { }
@@ -21,7 +21,7 @@ namespace NFramework
 		int m_iButton;
 	};
 
-	class CGTK_ToolBar : public CGTK_Element
+	class CGTK_ToolBar extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ToolBar, CGTK_Element);
 

@@ -15,7 +15,7 @@ namespace NFramework
 	// Class:		CGTK_Label
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Label : public CGTK_Element
+	class CGTK_Label extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_Label, CGTK_Element);
 

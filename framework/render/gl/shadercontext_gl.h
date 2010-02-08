@@ -16,7 +16,7 @@ namespace NFramework
 	// Class:		CShaderContext_GL
 	// Description: OpenGL Shader Context
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CShaderContext_GL : public CTraverseCallback
+	class CShaderContext_GL extends CTraverseCallback
 	{
 		enum ESection
 		{

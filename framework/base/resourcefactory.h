@@ -40,7 +40,7 @@ namespace NFramework
 
 		// Resource loader implementation
 		template <typename TLOADER>
-		class TResourceLoader : public IResourceLoader
+		class TResourceLoader extends IResourceLoader
 		{
 		public:
 			CResourceSP Load(CInputStream &, int32 SourceHash, bool bFallback = true);

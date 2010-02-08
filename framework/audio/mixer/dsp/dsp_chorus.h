@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// Chorus
 	//
-	class CChorus : public CMixerDSP
+	class CChorus extends CMixerDSP
 	{
 	public:
 		CChorus(CAudioDevice *, int Delay = 30, int Depth = 5, int Rate = 5000); // In milliseconds

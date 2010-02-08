@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// Delay
 	//
-	class CDelay : public CMixerDSP
+	class CDelay extends CMixerDSP
 	{
 	public:
 		CDelay(CAudioDevice *, int ms);

@@ -21,7 +21,7 @@ namespace NFramework
 	// Class:		CTexture
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CTexture : public CResource
+	class CTexture extends CResource
 	{
 		friend class CRenderTarget;
 		friend class CRenderDevice;

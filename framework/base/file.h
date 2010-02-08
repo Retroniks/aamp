@@ -21,7 +21,7 @@ namespace NFramework
 	// Class:		CFileReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFileReader : public CInputStream
+	class CFileReader extends CInputStream
 	{
 	public:
 		CFileReader();
@@ -57,7 +57,7 @@ namespace NFramework
 	// Class:		CBlockFileReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBlockFileReader : public CBlockReader
+	class CBlockFileReader extends CBlockReader
 	{
 	public:
 		CBlockFileReader();
@@ -76,7 +76,7 @@ namespace NFramework
 	// Class:		CFileWriter
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFileWriter : public COutputStream
+	class CFileWriter extends COutputStream
 	{
 	public:
 		CFileWriter();

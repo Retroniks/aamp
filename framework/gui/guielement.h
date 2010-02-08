@@ -34,7 +34,7 @@ namespace NFramework
 	// Class:		CGTK_DragAndDrop
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_DragAndDrop : public CClass
+	class CGTK_DragAndDrop extends CClass
 	{
 		F_CLASS_DECLARE(CGTK_DragAndDrop, CClass);
 
@@ -46,7 +46,7 @@ namespace NFramework
 	// Class:		CGTK_DragAndDrop
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_DragAndDropEvent : public CGTK_Event
+	class CGTK_DragAndDropEvent extends CGTK_Event
 	{
 	public:
 		CGTK_DragAndDropEvent(CGTK_ElementSP Source, CDragAndDropSP DragAndDrop) : CGTK_Event(Source), m_DragAndDrop(DragAndDrop) { }
@@ -69,7 +69,7 @@ namespace NFramework
 	// Class:		CGTK_Element
 	// Description: GUI base class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Element : public CClass
+	class CGTK_Element extends CClass
 	{
 		F_CLASS_DECLARE(CGTK_Element, CClass);
 
@@ -195,7 +195,7 @@ namespace NFramework
 	// Class:		CGTK_ElementContainer
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ElementContainer : public CGTK_Element
+	class CGTK_ElementContainer extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ElementContainer, CGTK_Element);
 

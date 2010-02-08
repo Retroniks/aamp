@@ -66,7 +66,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // ----------------------------------------------------------------
 // Macros and defines
 #define pure									= 0
-#define extends									: public
+#define extends									:public
 #define F_BIT(i)								(1 << (i))
 #define F_TRACE									NFramework::Sys_Trace
 #define F_TRACEALWAYS							NFramework::Sys_Trace

@@ -18,7 +18,7 @@ using namespace NFramework;
 // Class:		CModTrack_ProTracker
 // Description: Pro Tracker emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_ProTracker : public CModTrack
+class CModTrack_ProTracker extends CModTrack
 {
 public:
 	enum

@@ -22,7 +22,7 @@ namespace NFramework
 	// Class:		CGTK_FrameLook_Default
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameEvent_ChangeTab : public CGTK_Event
+	class CGTK_FrameEvent_ChangeTab extends CGTK_Event
 	{
 	public:
 		CGTK_FrameEvent_ChangeTab(CGTK_ElementSP Source, int iTab) : CGTK_Event(Source), m_iTab(iTab) { }
@@ -34,7 +34,7 @@ namespace NFramework
 	// Class:		CGTK_FrameLook_Default
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameLook_Default : public CGTK_ElementLook
+	class CGTK_FrameLook_Default extends CGTK_ElementLook
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -48,7 +48,7 @@ namespace NFramework
 	// Class:		CGTK_FrameLook_Fold
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameLook_Fold : public CGTK_ElementLook
+	class CGTK_FrameLook_Fold extends CGTK_ElementLook
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -62,7 +62,7 @@ namespace NFramework
 	// Class:		CGTK_Frame
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Frame : public CGTK_Element
+	class CGTK_Frame extends CGTK_Element
 	{
 		typedef TSharedPtr<CGTK_Button> CButtonSP;
 		typedef TSignal1<CGTK_FrameEvent_ChangeTab> CSignalOnChangeTab;

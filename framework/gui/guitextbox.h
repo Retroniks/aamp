@@ -17,7 +17,7 @@ namespace NFramework
 	// Class:		CGTK_TypeEvent
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TypeEvent : public CGTK_Event
+	class CGTK_TypeEvent extends CGTK_Event
 	{
 	public:
 		CGTK_TypeEvent(CGTK_ElementSP Source, int Key, char Char) : CGTK_Event(Source), m_Key(Key), m_Char(Char) { }
@@ -34,7 +34,7 @@ namespace NFramework
 	// Class:		CGTK_TextBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TextBox : public CGTK_Element
+	class CGTK_TextBox extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_TextBox, CGTK_Element);
 

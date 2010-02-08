@@ -19,7 +19,7 @@ namespace NFramework
 	// Class:		CGTK_WindowLook_Standard
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_WindowLook_Standard : public CGTK_ElementLook
+	class CGTK_WindowLook_Standard extends CGTK_ElementLook
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -36,7 +36,7 @@ namespace NFramework
 	// Class:		CGTK_Window
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Window : public CGTK_Element
+	class CGTK_Window extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_Window, CGTK_Element);
 

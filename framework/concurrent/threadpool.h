@@ -32,7 +32,7 @@ namespace NFramework
 	// Class:		CThreadPoolJob
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CThreadPoolJob : public TFunction0<void>
+	class CThreadPoolJob extends TFunction0<void>
 	{
 	};
 

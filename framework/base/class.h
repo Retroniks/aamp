@@ -172,7 +172,7 @@ namespace NFramework
 // Declare class with single inheritance
 #define F_CLASS_DECLARE(Class, SuperClass)											\
 	public:																			\
-		typedef Class CThisClass;													\
+		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
@@ -182,7 +182,7 @@ namespace NFramework
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == CThisClass::s_GetClassHash())						\
+			if (OtherClassHash == ThisClass::s_GetClassHash())						\
 				return true;														\
 			return SuperClass::IsClass(OtherClassHash);								\
 		}																			\
@@ -191,7 +191,7 @@ namespace NFramework
 // Declare class with double inheritance
 #define F_CLASS_DECLARE2(Class, SuperClass1, SuperClass2)							\
 	public:																			\
-		typedef Class CThisClass;													\
+		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
@@ -201,7 +201,7 @@ namespace NFramework
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
 		{																			\
-			if (OtherClassHash == CThisClass::s_GetClassHash())						\
+			if (OtherClassHash == ThisClass::s_GetClassHash())						\
 				return true;														\
 			return	SuperClass1::IsClass(OtherClassHash) ||							\
 					SuperClass2::IsClass(OtherClassHash);							\
@@ -210,7 +210,7 @@ namespace NFramework
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
-	CClass* RTC_Create_##Class() { return FNew Class::CThisClass; }					\
+	CClass* RTC_Create_##Class() { return FNew Class::ThisClass; }					\
 	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
 	struct SRTC_Register_##Class													\
 	{																				\

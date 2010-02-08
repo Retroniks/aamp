@@ -16,7 +16,7 @@ namespace NFramework
 	// Class:		CGTK_ImageBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ImageBox : public CGTK_Element
+	class CGTK_ImageBox extends CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ImageBox, CGTK_Element);
 

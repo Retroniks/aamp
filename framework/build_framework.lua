@@ -30,7 +30,7 @@ local function portaudio_libs()
 end
 
 ---- initialize -----------------------
-files_per_batch			= 1
+files_per_batch			= 10
 batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp"
 build_path				= ""
 
@@ -64,7 +64,7 @@ function Batch(input, batch_filename)
 	end
 
 	local batch_index = 0
-	local batch_files = {}
+	local batch_files = NewTable()
 
 	while #input > 0 do
 		local batch = ""

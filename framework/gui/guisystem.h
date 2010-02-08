@@ -25,7 +25,7 @@ namespace NFramework
 	class CGTK_System
 	{
 		friend class CGTK_Element;
-		typedef CGTK_System CThisClass;
+		typedef CGTK_System ThisClass;
 
 	public:
 		enum EFlag
