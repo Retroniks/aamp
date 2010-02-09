@@ -55,7 +55,7 @@ namespace NFramework
 	// Description: Global function with 0 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TReturnType = void>
-	class TGlobalFunction0 extends TFunction0<TReturnType>
+	class TGlobalFunction0 : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (*Function)();
 	
@@ -80,7 +80,7 @@ namespace NFramework
 	// Description: Member function with 0 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunction0 extends TFunction0<TReturnType>
+	class TMemberFunction0 : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
@@ -104,7 +104,7 @@ namespace NFramework
 	// Description: Member function with 1 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunction1 extends TFunction1<TArg0, TReturnType>
+	class TMemberFunction1 : public TFunction1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
@@ -128,7 +128,7 @@ namespace NFramework
 	// Description: Member function with 2 arguments
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TArg1, typename TReturnType = void>
-	class TMemberFunction2 extends TFunction2<TArg0, TArg1, TReturnType>
+	class TMemberFunction2 : public TFunction2<TArg0, TArg1, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0, TArg1);
 
@@ -155,7 +155,7 @@ namespace NFramework
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TReturnType = void>
-	class TMemberFunction0_Safe extends TFunction0<TReturnType>
+	class TMemberFunction0_Safe : public TFunction0<TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)();
 
@@ -183,7 +183,7 @@ namespace NFramework
 	//				Smart pointer to object for safe use
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TClass, typename TArg0, typename TReturnType = void>
-	class TMemberFunction1_Safe extends TFunction1<TArg0, TReturnType>
+	class TMemberFunction1_Safe : public TFunction1<TArg0, TReturnType>
 	{
 		typedef TReturnType (TClass::*MemberFn)(TArg0);
 
@@ -210,7 +210,7 @@ namespace NFramework
 
 	// delete wrapper
 	template <typename T>
-	class TDeleteFunction extends TFunction1<T*&>
+	class TDeleteFunction : public TFunction1<T*&>
 	{
 	public:
 		void operator() (T *&pPtr) { delete pPtr; pPtr = 0x0; }
@@ -218,7 +218,7 @@ namespace NFramework
 
 	// delete [] wrapper
 	template <typename T>
-	class TDeleteArrayFunction extends TFunction1<T*&>
+	class TDeleteArrayFunction : public TFunction1<T*&>
 	{
 	public:
 		void operator() (T *&pPtr) { delete [] pPtr; pPtr = 0x0; }

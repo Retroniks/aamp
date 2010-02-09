@@ -63,7 +63,7 @@ namespace NFramework
 	// Class:		CBitmapFont
 	// Description: Bitmap font
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBitmapFont extends CFont
+	class CBitmapFont : public CFont
 	{
 	public:
 		CBitmapFont();
@@ -98,7 +98,7 @@ namespace NFramework
 	// Class:		CTrueTypeFont
 	// Description: Vector font
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CTrueTypeFont extends CFont
+	class CTrueTypeFont : public CFont
 	{
 		enum
 		{

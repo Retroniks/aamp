@@ -19,7 +19,7 @@ using namespace NFramework;
 // Class:		CModTrack_FastTracker2
 // Description: Fast Tracker II emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_FastTracker2 extends CModTrack
+class CModTrack_FastTracker2 : public CModTrack
 {
 public:
 	enum

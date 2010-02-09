@@ -22,7 +22,7 @@ namespace NFramework
 	// Class:		CGTK_ButtonLook_Standard
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ButtonLook_Standard extends CGTK_ElementLook
+	class CGTK_ButtonLook_Standard : public CGTK_ElementLook
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -37,7 +37,7 @@ namespace NFramework
 	// Class:		CGTK_ButtonLook_Toggle
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ButtonLook_Toggle extends CGTK_ButtonLook_Standard
+	class CGTK_ButtonLook_Toggle : public CGTK_ButtonLook_Standard
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -48,7 +48,7 @@ namespace NFramework
 	// Class:		CGTK_ButtonLook_Tab
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ButtonLook_Tab extends CGTK_ButtonLook_Standard
+	class CGTK_ButtonLook_Tab : public CGTK_ButtonLook_Standard
 	{
 	public:
 		static CGTK_ElementLook* Create(const CGTK_Skin *);
@@ -59,7 +59,7 @@ namespace NFramework
 	// Class:		CGTK_ButtonEvent_Click
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ButtonEvent_Click extends CGTK_Event
+	class CGTK_ButtonEvent_Click : public CGTK_Event
 	{
 	public:
 		CGTK_ButtonEvent_Click(CGTK_ElementSP Source, bool bDown) : CGTK_Event(Source), m_bDown(bDown) { }
@@ -74,7 +74,7 @@ namespace NFramework
 	// Class:		CGTK_Button
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Button extends CGTK_Element
+	class CGTK_Button : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_Button, CGTK_Element);
 

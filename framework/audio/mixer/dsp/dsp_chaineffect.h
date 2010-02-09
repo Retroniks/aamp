@@ -15,7 +15,7 @@ namespace NFramework
 	//
 	// Chain Effect
 	//
-	class CChainEffect extends CMixerDSP
+	class CChainEffect : public CMixerDSP
 	{
 	public:
 		void	Reset();

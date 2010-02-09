@@ -21,7 +21,7 @@
 //		//
 //		// All Pass Filter
 //		//
-//		class CAllPassFilter// extends CMixerEffect
+//		class CAllPassFilter// : public CMixerEffect
 //		{
 //		public:
 //			CAllPassFilter();
@@ -46,7 +46,7 @@
 //		//
 //		// Comb Filter
 //		//
-//		class CCombFilter// extends CMixerEffect
+//		class CCombFilter// : public CMixerEffect
 //		{
 //		public:
 //			CCombFilter();
@@ -71,7 +71,7 @@
 //		//
 //		// Reverb
 //		//
-//		class CReverb extends CMixerEffect
+//		class CReverb : public CMixerEffect
 //		{
 //			enum
 //			{
@@ -108,7 +108,7 @@
 //			CAllPassFilter	m_AllPassFilters[NumAllPasses];
 //		};
 //
-//		class CFreeverb extends CMixerEffect
+//		class CFreeverb : public CMixerEffect
 //		{
 //		public:
 //			CFreeverb();

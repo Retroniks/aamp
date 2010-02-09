@@ -32,7 +32,7 @@ namespace NFramework
 	// Class:		CScopeTimer
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CScopeTimer extends CTimer
+	class CScopeTimer : public CTimer
 	{
 	public:
 		CScopeTimer(const char *pName);

@@ -43,7 +43,7 @@ namespace NFramework
 	// Class:		CSignal0
 	// Description: 0 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CSignal0 extends TSignalBase< TFunction0<> >, public TFunction0<>
+	class CSignal0 : public TSignalBase< TFunction0<> >, public TFunction0<>
 	{
 	public:
 		void operator() ()
@@ -58,7 +58,7 @@ namespace NFramework
 	// Description: 1 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0>
-	class TSignal1 extends TSignalBase< TFunction1<TArg0> >, public TFunction1<TArg0>
+	class TSignal1 : public TSignalBase< TFunction1<TArg0> >, public TFunction1<TArg0>
 	{
 	public:
 		void operator() (TArg0 Arg0)
@@ -73,7 +73,7 @@ namespace NFramework
 	// Description: 2 argument signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0, typename TArg1>
-	class TSignal2 extends TSignalBase< TFunction2<TArg0, TArg1> >, public TFunction2<TArg0, TArg1>
+	class TSignal2 : public TSignalBase< TFunction2<TArg0, TArg1> >, public TFunction2<TArg0, TArg1>
 	{
 	public:
 		void operator() (TArg0 Arg0, TArg1 Arg1)
@@ -88,7 +88,7 @@ namespace NFramework
 	// Description: Used to connect a signal to another signal
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename TArg0>
-	class TSignalFunction1 extends TFunction1<TArg0>
+	class TSignalFunction1 : public TFunction1<TArg0>
 	{
 	public:
 		TSignalFunction1(TSignal1<TArg0> &Signal) : m_pSignal(&Signal)

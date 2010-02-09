@@ -27,7 +27,7 @@ namespace NFramework
 	// Class:		CGTK_ListViewItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ListViewItem extends CGTK_Element
+	class CGTK_ListViewItem : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ListViewItem, CGTK_Element);
 
@@ -60,7 +60,7 @@ namespace NFramework
 	// Class:		CGTK_ListViewItem_String
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ListViewItem_String extends CGTK_ListViewItem
+	class CGTK_ListViewItem_String : public CGTK_ListViewItem
 	{
 	public:
 		CGTK_ListViewItem_String(const CString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
@@ -76,7 +76,7 @@ namespace NFramework
 	// Class:		CGTK_SelectEvent
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_SelectEvent extends CGTK_Event
+	class CGTK_SelectEvent : public CGTK_Event
 	{
 	public:
 		CGTK_SelectEvent(CGTK_ElementSP Source, CGTK_ListViewItemSP SelectedItem) : CGTK_Event(Source), m_SelectedItem(SelectedItem) { }
@@ -91,7 +91,7 @@ namespace NFramework
 	// Class:		CGTK_ListView
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ListView extends CGTK_Element
+	class CGTK_ListView : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ListView, CGTK_Element);
 

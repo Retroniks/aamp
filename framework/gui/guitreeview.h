@@ -31,7 +31,7 @@ namespace NFramework
 	// Class:		CGTK_TreeViewItem
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TreeViewItem extends CGTK_ListViewItem
+	class CGTK_TreeViewItem : public CGTK_ListViewItem
 	{
 		F_CLASS_DECLARE(CGTK_TreeViewItem, CGTK_ListViewItem);
 
@@ -76,7 +76,7 @@ namespace NFramework
 	// Class:		CGTK_TreeView
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TreeView extends CGTK_Element
+	class CGTK_TreeView : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_TreeView, CGTK_Element);
 

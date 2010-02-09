@@ -784,7 +784,7 @@ namespace NFramework
 	// Description: Only for POD types
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	class TArrayPOD extends TArray<T, true>
+	class TArrayPOD : public TArray<T, true>
 	{
 	public:
 		TArrayPOD() { }
@@ -801,7 +801,7 @@ namespace NFramework
 	// Description: Array using stack memory
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T, int SIZE, bool bPOD = false>
-	class TInplaceArray extends TArray<T, bPOD>
+	class TInplaceArray : public TArray<T, bPOD>
 	{
 	public:
 		TInplaceArray() : TArray<T, bPOD>(m_StaticData, sizeof(m_StaticData)) { }

@@ -18,7 +18,7 @@ namespace NFramework
 	// Class:		CModReplayer
 	// Description: Module replayer main class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CModReplayer extends CMusicCallback
+	class CModReplayer : public CMusicCallback
 	{
 	public:
 		friend class CModTrack;

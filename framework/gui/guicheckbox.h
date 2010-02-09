@@ -18,7 +18,7 @@ namespace NFramework
 	// Class:		CGTK_CheckBox
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_CheckBox extends CGTK_Element
+	class CGTK_CheckBox : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_CheckBox, CGTK_Element);
 

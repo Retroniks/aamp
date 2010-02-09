@@ -29,7 +29,7 @@ namespace NFramework
 	//
 	// Memory Sample
 	//
-	class CMemorySample extends ISample
+	class CMemorySample : public ISample
 	{
 	public:
 		CMemorySample();
@@ -59,7 +59,7 @@ namespace NFramework
 	//
 	// Stream Sample
 	//
-	class CStreamSample extends ISample
+	class CStreamSample : public ISample
 	{
 		enum
 		{

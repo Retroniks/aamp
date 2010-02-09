@@ -22,7 +22,7 @@ namespace NFramework
 	// Class:		CGTK_PropertyListChangeEvent
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_PropertyListChangeEvent extends CGTK_Event
+	class CGTK_PropertyListChangeEvent : public CGTK_Event
 	{
 	public:
 		CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const CRegistryStr *pContainer, const CString &Key)
@@ -40,7 +40,7 @@ namespace NFramework
 	// Class:		CGTK_PropertyList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_PropertyList extends CGTK_Element
+	class CGTK_PropertyList : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_PropertyList, CGTK_Element);
 

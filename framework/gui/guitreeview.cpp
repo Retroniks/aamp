@@ -17,7 +17,7 @@ F_CLASS_REGISTER(CGTK_TreeView);
 // Class:		CGTK_TreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CDragAndDrop_TreeViewItem extends CGTK_DragAndDrop
+class CDragAndDrop_TreeViewItem : public CGTK_DragAndDrop
 {
 	F_CLASS_DECLARE(CDragAndDrop_TreeViewItem, CGTK_DragAndDrop);
 

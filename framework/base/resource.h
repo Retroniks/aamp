@@ -28,7 +28,7 @@ namespace NFramework
 	// Class:		CResource
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CResource extends CClass
+	class CResource : public CClass
 	{
 		F_CLASS_DECLARE(CResource, CClass);
 		F_CLASS_COPYPROTECT(CResource);

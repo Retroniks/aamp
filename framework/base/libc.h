@@ -38,6 +38,10 @@ namespace NFramework
 	fp32 Pow(fp32, fp32);
 	// Square root
 	fp32 Sqrt(fp32);
+	// 1 / square root
+	fp32 SqrtInv(fp32);
+	// 1 / square root approximation
+	fp32 SqrtInvFast(fp32);
 	// Log 2
 	fp32 Log2(fp32);
 	// Log 10
@@ -108,6 +112,19 @@ namespace NFramework
 	uint64 GenerateGUID();
 	// Converts a 64-bit GUID to a string
 	CString GetStringFromGUID(uint64 GUID);
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Function:	SqrtInvFast
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	inline fp32 SqrtInvFast(fp32 x)
+	{
+		fp32 xhalf = 0.5f*x;
+		int i = *(int*)&x;
+		i = 0x5f3759df - (i>>1);
+		x = *(fp32*)&i;
+		return x*(1.5f - xhalf*x*x);
+	}
 }
 
 #endif

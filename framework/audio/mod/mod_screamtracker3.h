@@ -19,7 +19,7 @@ using namespace NFramework;
 // Class:		CModTrack_ScreamTracker3
 // Description: Scream Tracker 3 emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_ScreamTracker3 extends CModTrack
+class CModTrack_ScreamTracker3 : public CModTrack
 {
 public:
 	enum

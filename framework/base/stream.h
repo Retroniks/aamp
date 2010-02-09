@@ -102,7 +102,7 @@ namespace NFramework
 	// Class:		CInputStreamChain
 	// Description: Stream that reads from another stream
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CInputStreamChain extends CInputStream
+	class CInputStreamChain : public CInputStream
 	{
 	public:
 		explicit CInputStreamChain(CInputStream &rStream) : m_rStream(rStream) { }
@@ -127,7 +127,7 @@ namespace NFramework
 	// Class:		CBlockReader
 	// Description: Reads from source stream in blocks of kilobytes
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBlockReader extends CInputStreamChain
+	class CBlockReader : public CInputStreamChain
 	{
 	public:
 		explicit CBlockReader(CInputStream &rStream, int BufferSize = 4*1024);
@@ -150,7 +150,7 @@ namespace NFramework
 	// Class:		CBitReader
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBitReader extends CInputStreamChain
+	class CBitReader : public CInputStreamChain
 	{
 	public:
 		// nTrailBits is the number of unused bits at end of the last byte
@@ -172,7 +172,7 @@ namespace NFramework
 	// Class:		CBitWriter
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBitWriter extends COutputStream
+	class CBitWriter : public COutputStream
 	{
 	public:
 		CBitWriter();
@@ -194,7 +194,7 @@ namespace NFramework
 	// Class:		CMemoryWriter
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMemoryWriter extends COutputStream
+	class CMemoryWriter : public COutputStream
 	{
 	public:
 		int									Write(const void *pSrc, int nBytes);
@@ -211,7 +211,7 @@ namespace NFramework
 	// Class:		CMemoryReader 
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMemoryReader extends CInputStream
+	class CMemoryReader : public CInputStream
 	{
 	public:
 		CMemoryReader(const CMemoryWriter &, const char *pFilename = "");

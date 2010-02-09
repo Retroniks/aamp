@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// 10-Band Equalizer
 	//
-	class CEqualizer  extends CMixerDSP
+	class CEqualizer  : public CMixerDSP
 	{
 	public:
 		CEqualizer(CAudioDevice *);

@@ -16,7 +16,7 @@ namespace NFramework
 	// Class:		CGTK_ScrollBar
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ScrollBar extends CGTK_Element
+	class CGTK_ScrollBar : public CGTK_Element
 	{
 		F_CLASS_DECLARE(CGTK_ScrollBar, CGTK_Element);
 
@@ -51,7 +51,7 @@ namespace NFramework
 	// Class:		CGTK_HorizontalScrollBar
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_HorizontalScrollBar extends CGTK_ScrollBar
+	class CGTK_HorizontalScrollBar : public CGTK_ScrollBar
 	{
 		enum EButton
 		{
@@ -97,7 +97,7 @@ namespace NFramework
 	// Class:		CGTK_VerticalScrollBar
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_VerticalScrollBar extends CGTK_ScrollBar
+	class CGTK_VerticalScrollBar : public CGTK_ScrollBar
 	{
 		enum EButton
 		{

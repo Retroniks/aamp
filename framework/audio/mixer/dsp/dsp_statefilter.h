@@ -14,7 +14,7 @@ namespace NFramework
 	//
 	// State Filter
 	//
-	class CStateFilter  extends CMixerDSP
+	class CStateFilter  : public CMixerDSP
 	{
 	public:
 		enum EFilter

@@ -17,7 +17,7 @@ namespace NFramework
 	// Class:		CCodec
 	// Description: Coder/decoder base class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodec extends CClass
+	class CCodec : public CClass
 	{
 		F_CLASS_DECLARE(CCodec, CClass);
 
@@ -30,7 +30,7 @@ namespace NFramework
 	// Class:		CCodecRLE
 	// Description: Run-length compressor
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodecRLE extends CCodec
+	class CCodecRLE : public CCodec
 	{
 		F_CLASS_DECLARE(CCodecRLE, CCodec);
 
@@ -46,7 +46,7 @@ namespace NFramework
 	// Class:		CCodecHuffman
 	// Description: Huffman compressor
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodecHuffman extends CCodec
+	class CCodecHuffman : public CCodec
 	{
 		F_CLASS_DECLARE(CCodecHuffman, CCodec);
 

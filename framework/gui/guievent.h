@@ -35,7 +35,7 @@ namespace NFramework
 	// Class:		CGTK_FocusEvent
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FocusEvent extends CGTK_Event
+	class CGTK_FocusEvent : public CGTK_Event
 	{
 	public:
 		CGTK_FocusEvent(CGTK_ElementSP Source, bool bFocus) : CGTK_Event(Source), m_bFocus(bFocus) { }

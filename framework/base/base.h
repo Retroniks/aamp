@@ -66,7 +66,6 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // ----------------------------------------------------------------
 // Macros and defines
 #define pure									= 0
-#define extends									:public
 #define F_BIT(i)								(1 << (i))
 #define F_TRACE									NFramework::Sys_Trace
 #define F_TRACEALWAYS							NFramework::Sys_Trace
@@ -119,16 +118,7 @@ template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 Clamp(T0 Value
 template <typename T> F_FORCEINLINE T Saturate(T Value)
 { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
 
-template <typename T> F_FORCEINLINE bool IsBitSet(T Value, int BitNumber)
-{ return (Value & (1l << BitNumber)) != 0; }
-
-template <typename T> F_FORCEINLINE void SetBit(T &Value, int BitNumber)
-{ Value |= (1l << BitNumber); }
-
-template <typename T> F_FORCEINLINE void ClearBit(T &Value, int BitNumber)
-{ Value &= ~(1l << BitNumber); }
-
-template <typename T> void Swap(T &a, T &b)
+template <typename T> F_FORCEINLINE void Swap(T &a, T &b)
 { T c = a; a = b; b = c; }
 
 namespace NFramework
