@@ -59,7 +59,7 @@ void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	const ivec2 &Size = pButton->GetSize();
 	const CString &Text = pButton->GetText();
 
-	ivec2 TextPosition(Size.x / 2 - pFont->MeasureString(Text) / 2, Size.y / 2 - pFont->GetHeight() / 2);
+	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, GTK_FONTSIZE, Text) / 2, Size.y / 2 - pFont->GetHeight() / 2);
 
 	if (Data)
 		pCanvas->DrawText(pFont, TextPosition + ivec2(1, 1), COLOR_BLACK, Text);

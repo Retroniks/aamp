@@ -38,6 +38,11 @@ namespace NFramework
 		MAX_COLORS,
 	};
 
+	enum
+	{
+		GTK_FONTSIZE = 16, // TODO: Should live in CGTK_Skin as a variable
+	};
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CGTK_SkinPart
 	// Description: N/A

@@ -65,7 +65,7 @@ void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	// Draw title bar
 	{
 		CFont *pCaptionFont = pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
-		int TitleBarWidth = Min(pCaptionFont->MeasureString(Caption) + 48, Size.x);
+		int TitleBarWidth = Min(pCanvas->MeasureText(pCaptionFont, GTK_FONTSIZE, Caption) + 48, Size.x);
 
 		if (Data)
 			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);

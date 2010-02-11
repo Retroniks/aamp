@@ -29,10 +29,8 @@ namespace NFramework
 		virtual bool 			Load(CInputStream &) pure;
 		virtual void			PrepareRender() { }
 
-		virtual bool			RasterString(CImage &rDest, const CString &, int Size) { return false; }
-
 		virtual bool 			CacheString(const CString &, int Size = 16) { return true; }
-		virtual int				MeasureString(const CString &, int Size = 16) pure;
+		virtual bool			RasterString(CImage &rDest, const CString &, int Size) { return false; }
 
 		virtual ivec2			GetOffset() const { return ivec2(0, 0); }
 		virtual int				GetHeight(int Size = 16) const pure;
@@ -71,8 +69,6 @@ namespace NFramework
 
 		void					Clear();
 		bool					Load(CInputStream &);
-
-		int						MeasureString(const CString &, int Size);
 
 		ivec2					GetOffset() const { return m_Offset; }
 		CTextureSP				GetTexture() const { return m_Texture; }
@@ -150,10 +146,8 @@ namespace NFramework
 		bool					Load(CInputStream &);
 		void					PrepareRender();
 
-		bool					RasterString(CImage &rDest, const CString &, int Size);
-
 		bool					CacheString(const CString &, int Size);
-		int						MeasureString(const CString &, int Size);
+		bool					RasterString(CImage &rDest, const CString &, int Size);
 
 		int						GetHeight(int Size) const { return Size; }
 		const CImage&			GetImage() const { return m_CacheImage; }

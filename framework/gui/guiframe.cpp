@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/class.h>
+#include <framework/render/canvas.h>
 #include "guibutton.h"
 #include "guiframe.h"
 
@@ -333,7 +334,7 @@ void NFramework::CGTK_Frame::Draw()
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			int SizeX = pFont->MeasureString(m_Buttons[i]->GetText()) + 36;
+			int SizeX = m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
 		}
 

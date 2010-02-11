@@ -67,16 +67,16 @@ void CGTK_TextBox::Draw()
 
 	if (m_bEmbeddedMode)
 	{
-		int CursorPos = (m_CursorPos + 1) * 8;//pFont->GetSpacing();
 		int OffsetX = 0;
+		int CursorPixelPos = m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Text, 0, m_CursorPos + 1);
 
-		if (CursorPos > m_Size.x)
-			OffsetX = m_Size.x - CursorPos;
+		if (CursorPixelPos > m_Size.x-4)
+			OffsetX = m_Size.x-4 - CursorPixelPos;
 
 		if (m_SelectionPos != m_CursorPos)
 		{
-			int x0 = OffsetX + m_CursorPos * 8;//pFont->GetSpacing();
-			int x1 = OffsetX + m_SelectionPos * 8;//pFont->GetSpacing();
+			int x0 = OffsetX + m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Text, 0, m_CursorPos);
+			int x1 = OffsetX + m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Text, 0, m_SelectionPos);
 
 			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED));
 		}
@@ -97,7 +97,7 @@ void CGTK_TextBox::Draw()
 				CursorPixelPos += Advance;
 			}
 
-			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, 0), COLOR_BLACK, "|");
+			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, -2), COLOR_BLACK, "|");
 		}
 	}
 	else

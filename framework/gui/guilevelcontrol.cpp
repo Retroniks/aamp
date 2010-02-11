@@ -65,8 +65,8 @@ void CGTK_LevelControl::Draw()
 //	NGraphics::PopTransform();
 
 	// Draw text
-	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GTK_FNT_DEFAULT)->MeasureString(m_Text) / 2;
-	int ty = m_Position.y + m_Size.y;
+//	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GTK_FNT_DEFAULT)->MeasureString(m_Text) / 2;
+//	int ty = m_Position.y + m_Size.y;
 
 	//m_pSkin->GetFont(GTK_FNT_DEFAULT).Print(tx, ty, m_pText);
 }

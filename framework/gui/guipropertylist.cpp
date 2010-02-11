@@ -152,7 +152,7 @@ namespace NFramework
 		{
 			CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
 
-			int TextWidth = pFont->MeasureString(m_Text);
+			int TextWidth = m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Text);
 			int TextPos = m_Size.x/2 - TextWidth/2;
 
 			m_pCanvas->DrawRect(CCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED_OUT_OF_FOCUS));

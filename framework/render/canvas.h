@@ -38,6 +38,9 @@ namespace NFramework
 		virtual void DrawRect(const CCanvasRect &Rect, const CColor &, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 		virtual void DrawTexture(const CCanvasRect &Rect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_REPLACE) pure;
 		virtual void DrawTexture(const CCanvasRect &Rect, const CCanvasRect &UvRect, const CTextureSP &, const CColor & = COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_REPLACE) pure;
+
+		int MeasureText(CFont *, int FontSize, const CString &);
+		int MeasureText(CFont *, int FontSize, const CString &, int iBegin, int iEnd);
 	};
 }
 

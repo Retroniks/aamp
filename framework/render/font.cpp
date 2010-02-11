@@ -145,15 +145,6 @@ void CBitmapFont::Clear()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	MeasureString
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CBitmapFont::MeasureString(const CString &String, int Size)
-{
-	return m_Spacing * String.GetLength() + (m_CharWidth - m_Spacing);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetGlyphCoords
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -450,24 +441,6 @@ void NFramework::CTrueTypeFont::PrepareRender()
 		for (int iGlyph = 0; iGlyph < 256; iGlyph++)
 			m_Glyphs[iSize][iGlyph].m_bUsed = false;
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	MeasureString
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CTrueTypeFont::MeasureString(const CString &Str, int Size)
-{
-	int w = 0;
-	int Advance;
-
-	for (int i = Str.GetLength(); i--;)
-	{
-		GetGlyphMetrics(Str[i], Advance, Size);
-		w += Advance;
-	}
-
-	return w;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
