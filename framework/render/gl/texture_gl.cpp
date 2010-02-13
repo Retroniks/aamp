@@ -212,9 +212,11 @@ uint CTexture::ChooseFormat(int InternalFormat)
 			return GL_RED;
 
 		case RD_FMT_RGB8:
+		case RD_FMT_SRGB8:
 			return GL_RGB;
 
 		case RD_FMT_RGBA8:
+		case RD_FMT_SRGB8_A8:
 		case RD_FMT_RGBA16F:
 		case RD_FMT_RGBA32F:
 			return GL_RGBA;

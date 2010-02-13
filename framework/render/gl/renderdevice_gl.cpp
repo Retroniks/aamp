@@ -432,7 +432,6 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 {
 	F_TRACE("Initializing OpenGL Render Device\n");
 
-	glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
@@ -440,6 +439,15 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 #ifdef F_CONF_DEBUG
 	glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
 #endif
+
+	if (Flags & RD_FLAG_MSAA_X1)
+		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
+	else if (Flags & RD_FLAG_MSAA_X2)
+		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 2);
+	else if (Flags & RD_FLAG_MSAA_X4)
+		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 4);
+	else
+		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 0);
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
@@ -1111,6 +1119,8 @@ int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 		case RD_FMT_RGB8:			return GL_RGB8;
 		case RD_FMT_RGBA8:			return GL_RGBA8;
 		case RD_FMT_RGB10_A2:		return GL_RGB10_A2;
+		case RD_FMT_SRGB8:			return GL_SRGB8;
+		case RD_FMT_SRGB8_A8:			return GL_SRGB8_ALPHA8;
 		case RD_FMT_R16F:			return GL_R16F;
 		case RD_FMT_R32F:			return GL_R32F;
 		case RD_FMT_RGBA16F:		return GL_RGBA16F;

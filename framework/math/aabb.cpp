@@ -51,12 +51,22 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetInifinite
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CAABB::SetInifinite()
+{
+	m_Max = vec3(FP32_MAX);
+	m_Min = -m_Max;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Invalidate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CAABB::Invalidate()
 {
-	m_Min = vec3(FP32_MAX, FP32_MAX, FP32_MAX);
+	m_Min = vec3(FP32_MAX);
 	m_Max = -m_Min;
 }
 

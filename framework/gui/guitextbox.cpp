@@ -224,8 +224,8 @@ bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 		}
 	}
 
-	if (MouseX >= TextX)
-		SetCursorPos(m_Text.GetLength());
+//	if (MouseX >= TextX)
+//		SetCursorPos(m_Text.GetLength());
 
 	return false;
 }

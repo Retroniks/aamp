@@ -26,7 +26,11 @@ namespace NFramework
 	// Flags
 	enum ERenderDeviceFlag
 	{
+		RD_FLAG_NONE						= 0,
 		RD_FLAG_FULLSCREEN					= F_BIT(0),
+		RD_FLAG_MSAA_X1						= F_BIT(1),
+		RD_FLAG_MSAA_X2						= F_BIT(2),
+		RD_FLAG_MSAA_X4						= F_BIT(3),
 	};
 
 	// Render capabilities
@@ -69,6 +73,8 @@ namespace NFramework
 		RD_FMT_RGB8,										// Integer format
 		RD_FMT_RGBA8,										// Integer format
 		RD_FMT_RGB10_A2,									// Integer format
+		RD_FMT_SRGB8,										// Integer format
+		RD_FMT_SRGB8_A8,									// Integer format
 		RD_FMT_R16F,										// Float format
 		RD_FMT_R32F,										// Float format
 		RD_FMT_RGBA16F,										// Float format
@@ -87,9 +93,9 @@ namespace NFramework
 	// Texture types
 	enum ERenderDeviceTexture
 	{
-		RD_TEXTURE_2D,
-		RD_TEXTURE_3D,
-		RD_TEXTURE_CUBEMAP,
+		RD_TEXTURE_2D,										// 2D texture
+		RD_TEXTURE_3D,										// 3D texture
+		RD_TEXTURE_CUBEMAP,									// Cube texture
 	};
 
 	// Texture clamp
