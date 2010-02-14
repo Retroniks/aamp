@@ -469,7 +469,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 		return false;
 	}
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 
 	// Check vendor
 	const char *pVendorString = (const char *)glGetString(GL_VENDOR);
@@ -506,7 +506,7 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 	
  	ReplicateAttrib(m_Attrib, 0, true);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 
 	return true;
 }
@@ -540,7 +540,7 @@ void CRenderDevice::PageFlip()
 {
 	F_SCOPE(CRenderDevice::PageFlip);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 
 	glfwSwapBuffers();
 
@@ -692,7 +692,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	}
 
 	if (pShader /*&& bNewShader*/)
-		glUseProgram(pShader->m_hShader);
+		glUseProgram(pShader->m_hProgram);
 
 	// Vertex format
 	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
@@ -846,8 +846,8 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 	if (pShader)
 	{
 		if (bNewShader)
-			glUseProgram(pShader->m_hShader);
-		
+			glUseProgram(pShader->m_hProgram);
+
 		for (int i = 0; i < RD_MAX_UNIFORMBUFFERS; i++)
 		{
 			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
@@ -893,7 +893,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 		}
 	}
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -937,7 +937,7 @@ void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 	// ATI workaround
 	glStencilMask(m_Attrib.m_StencilMask);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -957,7 +957,7 @@ void CRenderDevice::SetMainRenderTarget()
 	// ATI workaround
 	glStencilMask(m_Attrib.m_StencilMask);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 #ifndef F_CONF_RELEASE

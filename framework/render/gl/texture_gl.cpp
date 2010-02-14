@@ -88,7 +88,7 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 	if (Filter == RD_FILTER_TRILINEAR)
 		glGenerateMipmap(m_glTarget);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 
 	return true;
 }
@@ -133,7 +133,7 @@ void CTexture::SetFilter(ETexFilter Filter)
 			F_BREAKPOINT;
 	}
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,7 +161,7 @@ void CTexture::SetClamp(ETexClamp Clamp)
 			F_BREAKPOINT;
 	}
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

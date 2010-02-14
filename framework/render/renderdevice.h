@@ -229,7 +229,7 @@ namespace NFramework
 	enum
 	{
 		RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
-		RD_MAX_UNIFORMBUFFERS				= 1,			// Maximum number of uniform buffers in a render attrib
+		RD_MAX_UNIFORMBUFFERS				= 2,			// Maximum number of uniform buffers in a render attrib
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -443,10 +443,10 @@ namespace NFramework
 	// ----------------------------------------------------------------
 	// Debugging
 #ifdef F_CONF_RELEASE
-	#define RD_CHECKERRORS()
+	#define RD_CHECKERRORS
 #else
 	void RD_CheckErrors(const char *pFile, int Line);
-	#define RD_CHECKERRORS() RD_CheckErrors(__FILE__, __LINE__)
+	#define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
 #endif
 }
 

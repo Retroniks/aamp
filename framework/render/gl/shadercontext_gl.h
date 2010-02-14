@@ -37,10 +37,10 @@ namespace NFramework
 	public:
 		struct SShader
 		{
-			SShader() : m_hShader(0) { }
+			SShader() : m_hProgram(0) { }
 			~SShader() { }
 
-			uint m_hShader;
+			uint m_hProgram;
 		};
 
 		CShaderContext_GL();
@@ -102,7 +102,7 @@ namespace NFramework
 
 		while (It)
 		{
-			glDeleteProgram(It->m_hShader);
+			glDeleteProgram(It->m_hProgram);
 			++It;
 		}
 
@@ -260,7 +260,7 @@ namespace NFramework
 			m_Shaders[Key] = Shader;
 		}
 
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 
 		return true;
 	}
@@ -276,12 +276,12 @@ namespace NFramework
 
 		VertexProgramSource += "#version 150\n";
 		VertexProgramSource += "#define VERTEXPROGRAM\n";
-		VertexProgramSource += "#define uniformblock layout(std140) uniform\n";
+		VertexProgramSource += "layout(std140) uniform;\n";
 		VertexProgramSource += "precision highp float;\n";
 
 		FragmentProgramSource += "#version 150\n";
 		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
-		FragmentProgramSource += "#define uniformblock layout(std140) uniform\n";
+		FragmentProgramSource += "layout(std140) uniform;\n";
 		FragmentProgramSource += "precision highp float;\n";
 
 		if (pFlagCombination)
@@ -385,7 +385,7 @@ namespace NFramework
 				return false;
 			}
 
-			rShader.m_hShader = hProgram;
+			rShader.m_hProgram = hProgram;
 		}
 
 		// Setup
@@ -484,7 +484,7 @@ namespace NFramework
 		glGetShaderiv(hProgram, GL_COMPILE_STATUS, &Status);
 		glGetShaderiv(hProgram, GL_INFO_LOG_LENGTH, &LogLength);
 
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 
 		if (!Status && LogLength > 0)
 		{
@@ -496,7 +496,7 @@ namespace NFramework
 			F_SAFEARRAYDELETE(pLog);
 		}
 
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 
 		return Status != 0;
 	}
@@ -533,7 +533,7 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void CShaderContext_GL::SetupShaderProgram(SShader &rShader, const SShaderContent &ShaderContent)
 	{
-		int hProgram = rShader.m_hShader;
+		int hProgram = rShader.m_hProgram;
 		char pName[256];
 
 		for (int i = 0; i < ShaderContent.m_Setup.GetSize(); i++)
@@ -548,7 +548,7 @@ namespace NFramework
 				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
 
 				int hUniform = glGetUniformLocation(hProgram, pName);
-				if (hUniform != -1)
+				if (hUniform != GL_INVALID_INDEX)
 				{
 					glUseProgram(hProgram);
 					glUniform1i(hUniform, iSamplerUnit);
@@ -560,6 +560,15 @@ namespace NFramework
 				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
 
 				glBindFragDataLocation(hProgram, iOutput, pName);
+			}
+			else if (Line.BeginsWith("bind_uniform"))
+			{
+				int iBindingPoint = 0;
+				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
+
+				int iBlock = glGetUniformBlockIndex(hProgram, pName);
+				if (iBlock != GL_INVALID_INDEX)
+					glUniformBlockBinding(hProgram, iBlock, iBindingPoint);
 			}
 		}
 	}

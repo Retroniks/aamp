@@ -40,7 +40,7 @@ CRenderTarget::~CRenderTarget()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderTarget::CheckStatus()
 {
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 
 	int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 

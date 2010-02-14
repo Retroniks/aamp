@@ -79,7 +79,7 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 	}
 #endif
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,7 +91,7 @@ void CIndexBuffer::Destroy()
 	if (m_glIB && !m_bShared)
 	{
 		glDeleteBuffers(1, &m_glIB);
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 		m_glIB = 0;
 		m_Size = 0;
 	}
@@ -109,7 +109,7 @@ void CIndexBuffer::Destroy()
 //	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
 //	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
 //
-//	RD_CHECKERRORS();
+//	RD_CHECKERRORS;
 //
 //	return pPtr;
 //}
@@ -133,7 +133,7 @@ void CIndexBuffer::Destroy()
 //	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 //#endif
 //
-//	RD_CHECKERRORS();
+//	RD_CHECKERRORS;
 //}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -155,7 +155,7 @@ void CIndexBuffer::Update(int iFirst, int nIndices, const uint16 *pData)
 	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, 0x0);
 	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, MapOffset, MapLength, pData);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -223,7 +223,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 	}
 #endif
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -235,7 +235,7 @@ void CVertexBuffer::Destroy()
 	if (m_glVB && !m_bShared)
 	{
 		glDeleteBuffers(1, &m_glVB);
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 		m_glVB = 0;
 		m_Size = 0;
 	}
@@ -253,7 +253,7 @@ void CVertexBuffer::Destroy()
 //	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
 //	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, CRenderDevice::TranslateAccessMode(Mode));
 //
-//	RD_CHECKERRORS();
+//	RD_CHECKERRORS;
 //
 //	return pPtr;
 //}
@@ -278,7 +278,7 @@ void CVertexBuffer::Destroy()
 //	glUnmapBuffer(GL_ARRAY_BUFFER);
 //#endif
 //
-//	RD_CHECKERRORS();
+//	RD_CHECKERRORS;
 //}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,7 +300,7 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 	glBufferSubData(GL_ARRAY_BUFFER, MapOffset, MapLength, 0x0);
 	glBufferSubData(GL_ARRAY_BUFFER, MapOffset, MapLength, pData);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -354,7 +354,7 @@ void NFramework::CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, co
 	glBindBuffer(GL_UNIFORM_BUFFER, m_glUB);
 	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -366,7 +366,7 @@ void NFramework::CUniformBuffer::Destroy()
 	if (m_glUB && !m_bShared)
 	{
 		glDeleteBuffers(1, &m_glUB);
-		RD_CHECKERRORS();
+		RD_CHECKERRORS;
 		m_glUB = 0;
 		m_Size = 0;
 	}
@@ -387,7 +387,7 @@ void NFramework::CUniformBuffer::Update(int Offset, int nBytes, const void *pDat
 	glBufferSubData(GL_UNIFORM_BUFFER, MapOffset, MapLength, 0x0);
 	glBufferSubData(GL_UNIFORM_BUFFER, MapOffset, MapLength, pData);
 
-	RD_CHECKERRORS();
+	RD_CHECKERRORS;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
