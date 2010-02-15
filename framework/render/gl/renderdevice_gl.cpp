@@ -373,14 +373,6 @@ void CRenderAttrib::ClearVertexAttribs()
 		m_VertexAttribs[i] = 0;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearShaderUniforms
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearShaderUniforms()
-{
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace NFramework

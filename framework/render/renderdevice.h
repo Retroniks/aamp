@@ -298,8 +298,6 @@ namespace NFramework
 		void ClearTextures();
 		// Clear all vertex attributes
 		void ClearVertexAttribs();
-		// Clear all shader attributes
-		void ClearShaderUniforms();
 
 	private:
 		CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
