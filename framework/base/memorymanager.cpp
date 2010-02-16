@@ -260,7 +260,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		Sys_Trace(Buffer);
+		Sys_TraceMsg(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -269,7 +269,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		Sys_Trace(Buffer);
+		Sys_TraceMsg(Buffer);
 	}
 
 	return TotalLeakedBytes;

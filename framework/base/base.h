@@ -67,8 +67,8 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE									NFramework::Sys_Trace
-#define F_TRACEALWAYS							NFramework::Sys_Trace
+#define F_TRACE									NFramework::Sys_TraceMsg
+#define F_TRACEALWAYS							NFramework::Sys_TraceMsg
 #define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
 #define F_CLASS_FWDDECLARE0(Class)				class Class;
@@ -123,7 +123,7 @@ template <typename T> F_FORCEINLINE void Swap(T &a, T &b)
 
 namespace NFramework
 {
-	void Sys_Trace(const char *pFmt, ...);
+	void Sys_TraceMsg(const char *pFmt, ...);
 }
 
 

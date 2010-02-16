@@ -16,7 +16,10 @@ using namespace NFramework;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line)
 {
-	Sys_Trace("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	if (pMessage == 0x0)
+		pMessage = "No message";
+
+	Sys_TraceMsg("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
 
 #endif

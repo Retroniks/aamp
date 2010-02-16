@@ -44,7 +44,7 @@ namespace NFramework
 	// Sleep for the specified amount of seconds
 	void Sys_Sleep(fp32 Seconds);
 	// Trace a message (to stdout, loggers etc)
-	void Sys_Trace(const char *pFmt, ...);
+	void Sys_TraceMsg(const char *pFmt, ...);
 	// Copy a file
 	bool Sys_FileCopy(const CString &SourceFile, const CString &DestFile);
 	// Checks if a file exists

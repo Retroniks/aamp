@@ -119,7 +119,7 @@ namespace NFramework
 		RD_COMPRESS_NONE,									// Uncompressed texture
 		RD_COMPRESS_DXT1,									// DXT1 compression
 		RD_COMPRESS_DXT5,									// DXT5 compression
-		RD_COMPRESS_S3TC,									// S3TC compression
+		RD_COMPRESS_3DC,									// 3DC normal compression
 	};
 
 	// Primitives

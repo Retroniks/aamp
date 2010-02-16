@@ -168,7 +168,7 @@ void CRegistryUtil::LoadText_ReportError(CInputStream &rStream, const CString &M
 	CString ErrorString;	
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
-	Sys_Trace(ErrorString.GetPtr());
+	Sys_TraceMsg(ErrorString.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
