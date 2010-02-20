@@ -56,9 +56,9 @@ namespace NFramework
 			SNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
 			~SNode() { delete m_pChilds[0]; delete m_pChilds[1]; }
 
-			void WriteTable(CBitWriter &);
 			void ReadTable(CBitReader &);
-			void BuildBitCodes(CString pBitCodes[256], CString &rCurrent);
+			void WriteTable(CBitWriter &) const;
+			void BuildBitCodes(CString pBitCodes[256], CString &rCurrent) const;
 
 			static bool Compare(SNode* const &pA, SNode* const &pB, void *) { return pA->m_Count > pB->m_Count; }
 

@@ -63,7 +63,7 @@ bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, con
 	Enable();
 
 	// Resize signal
-	pRenderDevice->Signal_OnResize.Connect(F_MEMBERFUNCTOR1(OnResize, CRenderDevice*));
+	pRenderDevice->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, CRenderDevice*));
 
 	return true;
 }

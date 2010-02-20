@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <cstdlib>
+#include <sdk/tlsf/tlsf.h>
 #include "system.h"
 #include "libc.h"
 #include "base.h"
@@ -38,6 +39,8 @@ namespace
 	SMemoryStats	g_MemoryStats;
 	MutexT			g_MemMutex;
 }
+
+tlsf_pool g_hPool;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	AddBlock
@@ -115,7 +118,8 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
-	uint8 *pPtr = (uint8*)malloc(TotalSize);
+	//uint8 *pPtr = (uint8*)malloc(TotalSize);
+	uint8 *pPtr = (uint8*)tlsf_malloc(g_hPool, TotalSize);
 
 	if (pPtr == 0x0)
 	{
@@ -177,7 +181,7 @@ static void DebugFree(void *pPtr)
 	g_MemoryStats.m_NumAllocations--;
 
 	MemFill(pPtr, pBlock->Size, 0xFE);
-	free(pBlock);
+	tlsf_free(g_hPool, pBlock);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -223,6 +227,10 @@ void operator delete []	(void *pPtr)
 void NFramework::NMemoryManager::Initialize()
 {
 	g_MemMutex = NFramework::Sys_MutexCreate();
+
+	int nBytes = 40*1024*1024;
+	void *pMem = malloc(nBytes);
+	g_hPool = tlsf_create(pMem, nBytes);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

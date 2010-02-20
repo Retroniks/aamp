@@ -28,7 +28,7 @@ namespace NFramework
 	{																							\
 		TSharedPtr<SourceClass> Element = RefereceObject->FindElement<SourceClass>(SourceId);	\
 		if (Element.IsValidPtr())																\
-			Element->Signal.Connect(Function);													\
+			Element->Signal.AddListener(Function);													\
 	}
 }
 

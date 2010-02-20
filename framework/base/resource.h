@@ -71,9 +71,8 @@ namespace NFramework
 }
 
 // Macros
-#define F_RESOURCE_DECLARE(Class, Path)										\
+#define F_RESOURCE_DECLARE(Class)											\
 	public:																	\
-		static const char* GetResourcePath() { return Path; }				\
 		static TSharedPtr<Class> CreatePlaceholder(const CString &Stamp);	\
 	private:
 

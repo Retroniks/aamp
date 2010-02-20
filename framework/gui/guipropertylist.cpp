@@ -191,8 +191,8 @@ namespace NFramework
 			m_pVariant->GetValue(bChecked);
 
 			m_CheckBox = TSharedPtr<CGTK_CheckBox>(FNew CGTK_CheckBox);
-			m_CheckBox->Signal_OnChange.Connect(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
-			m_CheckBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
+			m_CheckBox->Signal_OnChange.AddListener(F_MEMBERFUNCTOR1(OnCheckBoxChange, bool));
+			m_CheckBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
 			m_CheckBox->SetChecked(bChecked);
 
 			AddElement(m_CheckBox);
@@ -250,8 +250,8 @@ namespace NFramework
 			m_TextBox->SetText(GetValueAsString());
 			m_TextBox->SetReadOnly(m_bReadOnly);
 			m_TextBox->SetEmbeddedMode(true);
-			m_TextBox->Signal_OnType.Connect(F_MEMBERFUNCTOR1(OnType, CGTK_TypeEvent));
-			m_TextBox->Signal_OnFocusChanged.Connect(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
+			m_TextBox->Signal_OnType.AddListener(F_MEMBERFUNCTOR1(OnType, CGTK_TypeEvent));
+			m_TextBox->Signal_OnFocusChanged.AddListener(F_MEMBERFUNCTOR1(OnChildFocusChanged, CGTK_FocusEvent));
 
 			AddElement(m_TextBox);
 		}

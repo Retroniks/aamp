@@ -8,8 +8,26 @@
 #error "Included from base.h only"
 #endif
 
+#include <new>
+
 namespace NFramework
 {
+	class CMemoryHeap
+	{
+	public:
+		CMemoryHeap(int nMegaBytes);
+		~CMemoryHeap();
+
+		// Allocates a memory chunk
+		void* Alloc(int nBytes);
+		// Free memory allocated with Alloc
+		void Free(void*);
+		// 
+		void Validate();
+
+	private:
+	};
+
 	namespace NMemoryManager
 	{
 		struct SMemoryStats
@@ -35,12 +53,14 @@ namespace NFramework
 }
 
 // Define operators
-inline void* operator new			(size_t Size, void *pPtr)						{ return pPtr; }
-inline void* operator new []		(size_t Size, void *pPtr)						{ return pPtr; }
+//inline void* operator new			(size_t Size, void *pPtr)						{ return pPtr; }
+//inline void* operator new []		(size_t Size, void *pPtr)						{ return pPtr; }
 
 #ifdef F_ENABLE_MEMDEBUG
+#ifndef F_PERMIT_NEW_OPERATOR
 	inline void* operator new		(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
 	inline void* operator new []	(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+#endif
 
 	void* operator new				(size_t Size, const char *pFile, int Line);
 	void* operator new []			(size_t Size, const char *pFile, int Line);

@@ -220,8 +220,8 @@ void CGTK_TreeView::SetProperties(const CRegistry &Reg)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.Connect(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.Connect(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.AddListener(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.AddListener(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

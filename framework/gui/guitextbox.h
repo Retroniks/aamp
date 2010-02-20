@@ -53,6 +53,7 @@ namespace NFramework
 		bool			OnMouseMove(const CMouse &);
 
 		void			SetText(const CString &Text);
+		void			SetTextSize(int TextSize)		{ m_TextSize = TextSize; }
 		void			SetReadOnly(bool b)				{ m_bReadOnly = b; }
 		void			SetMultiLine(bool b)			{ m_bMultiLine = b; }
 		void			SetEmbeddedMode(bool b)			{ m_bEmbeddedMode = b; }
@@ -69,6 +70,7 @@ namespace NFramework
 		bool			m_bEmbeddedMode;
 		bool			m_bDoSelect;
 
+		int				m_TextSize;
 		int				m_CursorPos;
 		int				m_SelectionPos;
 

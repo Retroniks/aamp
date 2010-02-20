@@ -148,7 +148,7 @@ void CBitmapFont::Clear()
 // Function:	GetGlyphCoords
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBitmapFont::GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size)
+bool NFramework::CBitmapFont::GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset)
 {
 	rMinUV.x = m_CharWidth * (Glyph % m_CharCountX);
 	rMinUV.y = m_CharHeight * (Glyph / m_CharCountY);
@@ -163,7 +163,7 @@ bool NFramework::CBitmapFont::GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &
 // Function:	GetGlyphMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBitmapFont::GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size)
+bool NFramework::CBitmapFont::GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance)
 {
 	rAdvance = m_Spacing;
 	return true;
@@ -447,7 +447,7 @@ void NFramework::CTrueTypeFont::PrepareRender()
 // Function:	GetGlyphCoords
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTrueTypeFont::GetGlyphCoords(uint8 iGlyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size)
+bool NFramework::CTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset)
 {
 	F_ASSERT(m_Glyphs[Size][iGlyph].m_bCached);
 	const SGlyph &Glyph = m_Glyphs[Size][iGlyph];
@@ -466,7 +466,7 @@ bool NFramework::CTrueTypeFont::GetGlyphCoords(uint8 iGlyph, ivec2 &rMinUV, ivec
 // Function:	GetGlyphMetrics
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int &rAdvance, int Size)
+bool NFramework::CTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int Size, int &rAdvance)
 {
 	if (!CacheGlyph(iGlyph, Size))
 		return false;
@@ -494,8 +494,8 @@ bool NFramework::CTrueTypeFont::RasterString(CImage &rDest, const CString &Str, 
 	// Measure
 	for (const char *pStr = Str.GetPtr(); *pStr; pStr++)
 	{
-		GetGlyphCoords(*pStr, MinUV, MaxUV, Offset, Size);
-		GetGlyphMetrics(*pStr, Advance, Size);
+		GetGlyphCoords(*pStr, Size, MinUV, MaxUV, Offset);
+		GetGlyphMetrics(*pStr, Size, Advance);
 
 		int GlyphWidth = MaxUV.x - MinUV.x;
 		int GlyphHeight = MaxUV.y - MinUV.y;
@@ -512,8 +512,8 @@ bool NFramework::CTrueTypeFont::RasterString(CImage &rDest, const CString &Str, 
 
 	for (const char *pStr = Str.GetPtr(); *pStr; pStr++)
 	{
-		GetGlyphCoords(*pStr, MinUV, MaxUV, Offset, Size);
-		GetGlyphMetrics(*pStr, Advance, Size);
+		GetGlyphCoords(*pStr, Size, MinUV, MaxUV, Offset);
+		GetGlyphMetrics(*pStr, Size, Advance);
 
 		m_CacheImage.BlitSafe(rDest, MinUV, GlyphPos+Offset, MaxUV-MinUV);
 

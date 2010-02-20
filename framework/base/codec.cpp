@@ -209,24 +209,6 @@ bool NFramework::CCodecHuffman::Decode(CInputStream &rIn, COutputStream &rOut)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WriteTable
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecHuffman::SNode::WriteTable(CBitWriter &rBitWriter)
-{
-	int bLeaf = m_pChilds[0] == 0x0;
-	rBitWriter.WriteBit(bLeaf);
-
-	if (!bLeaf)
-	{
-		m_pChilds[0]->WriteTable(rBitWriter);
-		m_pChilds[1]->WriteTable(rBitWriter);
-	}
-	else
-		rBitWriter.WriteByte(m_Byte);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReadTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,10 +228,28 @@ void NFramework::CCodecHuffman::SNode::ReadTable(CBitReader &rBitReader)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WriteTable
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::CCodecHuffman::SNode::WriteTable(CBitWriter &rBitWriter) const
+{
+	int bLeaf = m_pChilds[0] == 0x0;
+	rBitWriter.WriteBit(bLeaf);
+
+	if (!bLeaf)
+	{
+		m_pChilds[0]->WriteTable(rBitWriter);
+		m_pChilds[1]->WriteTable(rBitWriter);
+	}
+	else
+		rBitWriter.WriteByte(m_Byte);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	BuildBitCodes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecHuffman::SNode::BuildBitCodes(CString pBitCodes[256], CString &rCurrent)
+void NFramework::CCodecHuffman::SNode::BuildBitCodes(CString pBitCodes[256], CString &rCurrent) const
 {
 	if (m_pChilds[0] == 0x0)
 	{

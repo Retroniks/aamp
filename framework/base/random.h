@@ -25,7 +25,7 @@ namespace NFramework
 		};
 
 	public:
-		CRandom(uint32);						// initialize with a simple uint32
+		CRandom(uint32 Seed);					// initialize with a simple uint32
 		CRandom();								// auto-initialize with time
 
 		// Access to 32-bit random numbers

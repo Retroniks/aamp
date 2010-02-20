@@ -31,7 +31,7 @@ end
 
 ---- initialize -----------------------
 files_per_batch			= 10
-batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp"
+batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp dpp_mesh.cpp"
 build_path				= ""
 
 local libpaths			= { _bam_path }
@@ -56,6 +56,7 @@ subprojects["zlib"		] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {}, {
 subprojects["glew"		] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {},  opengl_libs(), false )
 subprojects["portaudio"	] = CreateSubproject( Collect(path .. "sdk/portaudio/*.c"), {}, portaudio_libs(), false )
+subprojects["tlsf"		] = CreateSubproject( Collect(path .. "sdk/tlsf/*.c"), {}, {}, false )
 
 ---- global functions -----------------
 function Batch(input, batch_filename)
@@ -204,7 +205,7 @@ function CreateDebugConf()
 	conf.optimize = 0
 	conf.cc.defines:Add("F_ENABLE_ASSERT")
 	conf.cc.defines:Add("F_CONF_DEBUG")
-	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
+--	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
 		conf.cc.flags:Add("/RTC1")			-- enable run-time checks

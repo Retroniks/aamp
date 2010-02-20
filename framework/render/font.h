@@ -29,14 +29,14 @@ namespace NFramework
 		virtual bool 			Load(CInputStream &) pure;
 		virtual void			PrepareRender() { }
 
-		virtual bool 			CacheString(const CString &, int Size = 16) { return true; }
+		virtual bool 			CacheString(const CString &, int Size) { return true; }
 		virtual bool			RasterString(CImage &rDest, const CString &, int Size) { return false; }
 
 		virtual ivec2			GetOffset() const { return ivec2(0, 0); }
 		virtual int				GetHeight(int Size = 16) const pure;
 		virtual CTextureSP		GetTexture() const pure;
-		virtual bool			GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size = 16) pure;
-		virtual bool			GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size = 16) pure;
+		virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset) pure;
+		virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance) pure;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,8 +74,8 @@ namespace NFramework
 		CTextureSP				GetTexture() const { return m_Texture; }
 		int						GetHeight(int Size) const { return m_CharHeight; }
 
-		bool					GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size);
-		bool					GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size);
+		bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
+		bool					GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance);
 
 	private:
 		bool					m_Ready;
@@ -152,8 +152,8 @@ namespace NFramework
 		int						GetHeight(int Size) const { return Size; }
 		const CImage&			GetImage() const { return m_CacheImage; }
 		CTextureSP				GetTexture() const { return m_CacheTexture; }
-		bool					GetGlyphCoords(uint8 Glyph, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset, int Size);
-		bool					GetGlyphMetrics(uint8 Glyph, int &rAdvance, int Size);
+		bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
+		bool					GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance);
 
 	private:
 		bool 					CacheGlyph(uint8 Glyph, int Size);

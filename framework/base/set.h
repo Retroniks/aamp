@@ -23,11 +23,17 @@ namespace NFramework
 		void				Clear();
 		bool				Insert(const T &Elem);
 		bool				Remove(const T &Elem);
+		void				PopBack()									{ m_Array.PopBack(); }
 
 		void				DeleteClear();
 		void				ArrayDeleteClear();
 
+		bool				IsEmpty()							const	{ return m_Array.IsEmpty(); }
 		int					GetSize()							const	{ return m_Array.GetSize(); }
+		T&					GetFirst()									{ return m_Array.GetFist(); }
+		const T&			GetFirst()							const	{ return m_Array.GetFirst(); }
+		T&					GetLast()									{ return m_Array.GetLast(); }
+		const T&			GetLast()							const	{ return m_Array.GetLast(); }
 		const TArray<T>&	GetArray()							const	{ return m_Array; }
 
 		T&					operator [] (int i)							{ return m_Array[i]; }

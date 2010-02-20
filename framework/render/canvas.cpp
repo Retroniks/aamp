@@ -31,7 +31,7 @@ int NFramework::CCanvas::MeasureText(CFont *pFont, int FontSize, const CString &
 
 	for (int i = iBegin; i < iEnd; i++)
 	{
-		pFont->GetGlyphMetrics(Text[i], Advance, FontSize);
+		pFont->GetGlyphMetrics(Text[i], FontSize, Advance);
 		Width += Advance;
 	}
 

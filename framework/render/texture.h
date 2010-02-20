@@ -31,7 +31,7 @@ namespace NFramework
 		typedef ERenderDeviceTexFilter ETexFilter;
 
 		F_CLASS_DECLARE(CTexture, CResource);
-		F_RESOURCE_DECLARE(CTexture, "textures/");
+		F_RESOURCE_DECLARE(CTexture);
 
 	public:
 		CTexture();

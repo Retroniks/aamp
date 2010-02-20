@@ -28,8 +28,8 @@ namespace NFramework
 				delete m_Connections[i];
 		}
 
-		void Connect(T* pFunc)		{ m_Connections.PushBack(pFunc); }
-		void Disconnect(T* pFunc)	{ m_Connections.RemoveElement(pFunc); }
+		void AddListener(T* pFunc)		{ m_Connections.PushBack(pFunc); }
+		void RemoveListener(T* pFunc)	{ m_Connections.RemoveElement(pFunc); }
 
 	protected:
 		TSignalBase(const TSignalBase &) { }

@@ -96,6 +96,8 @@ void NFramework::CFilePath::StripFilename()
 		while (m_Path.GetLength() > i)
 			m_Path.PopBack();
 	}
+	else
+		m_Path.Clear();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,11 +109,12 @@ void NFramework::CFilePath::StripExtension()
 	if (IsDirectory())
 		return;
 
-	int i = m_Path.FindReverse('.');
+	int iPoint = m_Path.FindReverse('.');
+	int iSlash = m_Path.FindReverse('/');
 
-	if (i >= 0)
+	if (iPoint >= 0 && iPoint > iSlash)
 	{
-		while (m_Path.GetLength() > i)
+		while (m_Path.GetLength() > iPoint)
 			m_Path.PopBack();
 	}
 }

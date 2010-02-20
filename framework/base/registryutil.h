@@ -40,7 +40,7 @@ namespace NFramework
 		class CScanner
 		{
 		public:
-			CScanner() : m_iChar(0) { }
+			CScanner() : m_iChar(0), m_LineNumber(0) { }
 
 			bool ParseNext(CInputStream &);
 			bool ParseNextLine(CInputStream &);

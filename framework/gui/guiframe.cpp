@@ -148,7 +148,7 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 		Button->SetText(Title);
 		Button->SetSizeY(m_FoldedHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
-		Button->Signal_OnClick.Connect(pClickFunction);
+		Button->Signal_OnClick.AddListener(pClickFunction);
 		m_Buttons.PushBack(Button);
 
 		SetSizeY(m_FoldedHeight);
@@ -213,7 +213,7 @@ int CGTK_Frame::AddTab(const CString &Text)
 
 	Button->SetText(Text);
 	Button->SetSizeY(Button->GetLook()->GetSize().y);
-	Button->Signal_OnClick.Connect(pClickFunction);
+	Button->Signal_OnClick.AddListener(pClickFunction);
 
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
