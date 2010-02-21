@@ -152,10 +152,10 @@ void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFrustumPoints
+// Function:	GetViewClipPoints
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
+void CCamera::GetViewClipPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
 {
 	vec3 z = m_Forward;
 	vec3 x = Cross(z, m_Up); x.Normalize();
@@ -204,7 +204,7 @@ void NFramework::CCamera::UpdateMatrices()
 	if (m_bViewMatrixDirty || m_bProjectionMatrixDirty)
 	{
 		m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
-		m_Frustum.Extract(m_ViewProjectionMatrix, m_Position);
+		m_ViewClip.Extract(m_ViewProjectionMatrix, m_Position);
 
 		m_bViewMatrixDirty = false;
 		m_bProjectionMatrixDirty = true;
@@ -262,11 +262,11 @@ const mat4& NFramework::CCamera::GetProjectionMatrixInverse()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFrustum
+// Function:	GetViewClip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CFrustum& NFramework::CCamera::GetFrustum()
+const CViewClip& NFramework::CCamera::GetViewClip()
 {
 	UpdateMatrices();
-	return m_Frustum;
+	return m_ViewClip;
 }

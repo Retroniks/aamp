@@ -27,7 +27,7 @@ namespace NFramework
 
 		void			LookAt(const vec3 &);
 		void			Displace(const vec3 &);
-		void			GetFrustumPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
+		void			GetViewClipPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);
@@ -48,7 +48,7 @@ namespace NFramework
 		const mat4&		GetViewProjectionMatrix();
 		const mat4&		GetProjectionMatrix();
 		const mat4&		GetProjectionMatrixInverse();
-		const CFrustum&	GetFrustum();
+		const CViewClip&	GetViewClip();
 
 	private:
 		void			UpdateMatrices();
@@ -76,8 +76,8 @@ namespace NFramework
 		mat4			m_ProjectionMatrix;
 		mat4			m_ProjectionMatrixInverse;
 
-		// Frustum
-		CFrustum		m_Frustum;
+		// ViewClip
+		CViewClip		m_ViewClip;
 	};
 
 }

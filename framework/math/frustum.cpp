@@ -1,5 +1,5 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: frustum.cpp
+// File: viewclip.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,10 +11,10 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFrustum
+// Function:	CViewClip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFrustum::CFrustum()
+CViewClip::CViewClip()
 {
 	m_nPlanes = 0;
 }
@@ -23,21 +23,21 @@ CFrustum::CFrustum()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFrustum::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
+void CViewClip::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
 {
 	const fp32 *pMVP = MVP.GetPtr();
 
 	ClearPlanes();
 
-	AddPlane(CPlane(pMVP[3] - pMVP[0], pMVP[7] - pMVP[4], pMVP[11] - pMVP[8], pMVP[15] - pMVP[12]), PLANETYPE_SIDE); // Right
-	AddPlane(CPlane(pMVP[3] + pMVP[0], pMVP[7] + pMVP[4], pMVP[11] + pMVP[8], pMVP[15] + pMVP[12]), PLANETYPE_SIDE); // Left
-	AddPlane(CPlane(pMVP[3] + pMVP[1], pMVP[7] + pMVP[5], pMVP[11] + pMVP[9], pMVP[15] + pMVP[13]), PLANETYPE_SIDE); // Bottom
-	AddPlane(CPlane(pMVP[3] - pMVP[1], pMVP[7] - pMVP[5], pMVP[11] - pMVP[9], pMVP[15] - pMVP[13]), PLANETYPE_SIDE); // Top
+	AddPlane(CPlane(pMVP[3] - pMVP[0], pMVP[7] - pMVP[4], pMVP[11] - pMVP[8], pMVP[15] - pMVP[12]), PLANETAG_SIDE); // Right
+	AddPlane(CPlane(pMVP[3] + pMVP[0], pMVP[7] + pMVP[4], pMVP[11] + pMVP[8], pMVP[15] + pMVP[12]), PLANETAG_SIDE); // Left
+	AddPlane(CPlane(pMVP[3] + pMVP[1], pMVP[7] + pMVP[5], pMVP[11] + pMVP[9], pMVP[15] + pMVP[13]), PLANETAG_SIDE); // Bottom
+	AddPlane(CPlane(pMVP[3] - pMVP[1], pMVP[7] - pMVP[5], pMVP[11] - pMVP[9], pMVP[15] - pMVP[13]), PLANETAG_SIDE); // Top
 
 	if (bNear)
-		AddPlane(CPlane(pMVP[3] + pMVP[2], pMVP[7] + pMVP[6], pMVP[11] + pMVP[10], pMVP[15] + pMVP[14]), PLANETYPE_NEAR); // Near
+		AddPlane(CPlane(pMVP[3] + pMVP[2], pMVP[7] + pMVP[6], pMVP[11] + pMVP[10], pMVP[15] + pMVP[14]), PLANETAG_NEAR); // Near
 	if (bFar)
-		AddPlane(CPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETYPE_FAR); // Far
+		AddPlane(CPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETAG_FAR); // Far
 
 	m_Origin = Origin;
 }
@@ -46,7 +46,7 @@ void CFrustum::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFa
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsPoint(const vec3 &Point) const
+bool CViewClip::OverlapsPoint(const vec3 &Point) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -61,7 +61,7 @@ bool CFrustum::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsPointCloud
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
+bool CViewClip::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -87,7 +87,7 @@ bool CFrustum::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
+bool CViewClip::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -102,7 +102,7 @@ bool CFrustum::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 // Function:	OverlapsAABB
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CFrustum::OverlapsAABB(const CAABB &AABB) const
+bool CViewClip::OverlapsAABB(const CAABB &AABB) const
 {
 	vec3 v[8];
 	AABB.GetPoints(v);
@@ -127,7 +127,7 @@ bool CFrustum::OverlapsAABB(const CAABB &AABB) const
 // Function:	AddPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFrustum::AddPlane(const CPlane &Plane, EPlaneType PlaneType)
+void NFramework::CViewClip::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
 {
 	F_ASSERT(m_nPlanes < MAX_PLANES);
 	m_Planes[m_nPlanes] = Plane;
@@ -139,7 +139,7 @@ void NFramework::CFrustum::AddPlane(const CPlane &Plane, EPlaneType PlaneType)
 // Function:	ClearPlanes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFrustum::ClearPlanes()
+void NFramework::CViewClip::ClearPlanes()
 {
 	m_nPlanes = 0;
 }
@@ -148,10 +148,10 @@ void NFramework::CFrustum::ClearPlanes()
 // Function:	GetFarPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CFrustum::GetFarPlane() const
+const CPlane* NFramework::CViewClip::GetFarPlane() const
 {
 	for (int i = m_nPlanes; i--;)
-		if (m_PlaneTypes[i] == PLANETYPE_FAR)
+		if (m_PlaneTypes[i] == PLANETAG_FAR)
 			return m_Planes+i;
 
 	return 0x0;
@@ -161,10 +161,10 @@ const CPlane* NFramework::CFrustum::GetFarPlane() const
 // Function:	GetNearPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CFrustum::GetNearPlane() const
+const CPlane* NFramework::CViewClip::GetNearPlane() const
 {
 	for (int i = m_nPlanes; i--;)
-		if (m_PlaneTypes[i] == PLANETYPE_NEAR)
+		if (m_PlaneTypes[i] == PLANETAG_NEAR)
 			return m_Planes+i;
 
 	return 0x0;
