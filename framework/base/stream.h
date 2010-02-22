@@ -86,16 +86,16 @@ namespace NFramework
 		template <typename T> void			WriteBE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoBE(c); Write(c); }
 
 		// Support for C++ serialize syntax
-		friend COutputStream& operator << (COutputStream &s, const bool &v)			{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const char &v)			{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const fp32 &v)			{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const fp64 &v)			{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const int8 &v)			{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const int16 &v)		{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const int32 &v)		{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const uint8 &v)		{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const uint16 &v)		{ s.Write(v); return s; }
-		friend COutputStream& operator << (COutputStream &s, const uint32 &v)		{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, bool v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, char v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, fp32 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, fp64 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, int8 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, int16 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, int32 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, uint8 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, uint16 v)				{ s.Write(v); return s; }
+		friend COutputStream& operator << (COutputStream &s, uint32 v)				{ s.Write(v); return s; }
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
