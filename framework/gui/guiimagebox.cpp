@@ -12,7 +12,6 @@
 
 using namespace NFramework;
 
-
 F_CLASS_REGISTER(CGTK_ImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

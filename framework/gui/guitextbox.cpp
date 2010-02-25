@@ -67,7 +67,10 @@ void CGTK_TextBox::Draw()
 	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
 
 	if (!m_bEmbeddedMode)
+	{
 		m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+		m_pCanvas->SetTranslation(GetAbsolutePosition() + ivec2(4, 2));
+	}
 
 	{
 		int OffsetX = 0;
