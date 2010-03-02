@@ -8,10 +8,7 @@
 #define FRAMEWORK_FILE
 
 #include "stream.h"
-
-#ifndef F_CONF_RELEASE
 #include "string.h"
-#endif
 
 namespace NFramework
 {
@@ -48,9 +45,7 @@ namespace NFramework
 		int32			m_SourceHash;
 		int32			m_FormatHash;
 
-#ifndef F_CONF_RELEASE
 		CString			m_Filename;
-#endif
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

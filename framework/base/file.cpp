@@ -73,12 +73,9 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 	CString Source = pFilename;
 	Source.ToLowerCase();
 
+	m_Filename = pFilename;
 	m_SourceHash = Hash32(Source);
 	m_FormatHash = Hash32(GetFormatFromFilename(Source));
-
-#ifndef F_CONF_RELEASE
-	m_Filename = pFilename;
-#endif
 
 	// Open file
 	m_pHandle = fopen(pFilename, "rb");
@@ -113,10 +110,7 @@ void NFramework::CFileReader::Close()
 
 	m_Size = 0;
 	m_pHandle = 0x0;
-
-#ifndef F_CONF_RELEASE
 	m_Filename = "";
-#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -177,11 +171,7 @@ int NFramework::CFileReader::GetPosition() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 {
-#ifndef F_CONF_RELEASE
 	return m_Filename.GetPtr();
-#else
-	return "";
-#endif
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

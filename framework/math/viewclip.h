@@ -15,7 +15,7 @@ namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		CViewClip
-	// Description: N/A
+	// Description: View clip volume / Frustum
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CViewClip
 	{
@@ -47,9 +47,9 @@ namespace NFramework
 		bool OverlapsAABB(const class CAABB &AABB) const;
 
 		int GetNumPlanes()									const { return m_nPlanes; }
-		vec3 GetOrigin()									const { return m_Origin; }
+		const vec3& GetOrigin()								const { return m_Origin; }
 		const CPlane& GetPlane(int i)						const { return m_Planes[i]; }
-		const CPlane& GetPlane(int i, EPlaneTag &rType)	const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
+		const CPlane& GetPlane(int i, EPlaneTag &rType)		const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
 		const CPlane* GetFarPlane()							const;
 		const CPlane* GetNearPlane()						const;
 

@@ -6,7 +6,7 @@
 
 #include <framework/math/mat4.h>
 #include <framework/math/aabb.h>
-#include "frustum.h"
+#include "viewclip.h"
 
 using namespace NFramework;
 

@@ -12,6 +12,10 @@
 
 namespace NFramework
 {
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CMemoryHeap
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CMemoryHeap
 	{
 	public:
@@ -21,9 +25,9 @@ namespace NFramework
 		// Allocates a memory chunk
 		void* Alloc(int nBytes);
 		// Free memory allocated with Alloc
-		void Free(void*);
-		// 
-		void Validate();
+		void Free(void *);
+		// Check for corruptions, memory overruns etc
+		bool Check();
 
 	private:
 	};

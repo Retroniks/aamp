@@ -360,7 +360,7 @@ namespace NFramework
 		bool Create(int Flags, int Width, int Height, const char *pName);
 		// Destroys the render device
 		void Destroy();
-		// Wait for device operations to be completed (for debugging purposes only)
+		// Wait for command buffer to be empty (for debugging purposes only)
 		void Wait();
 		// Page flip double buffers
 		void PageFlip();
@@ -370,10 +370,17 @@ namespace NFramework
 		// Reloads all loaded shaders
 		void ReloadShaders();
 
-		// Sets the color clear value
+		// Set viewport size
+		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
+		// Set active render target
+		void SetRenderTarget(const CRenderTarget &);
+		// Set backbuffer as active render target
+		void SetMainRenderTarget();
+		// Set color clear value
 		void SetColorClear(const vec4 &ClearColor);
-		// Sets the stencil clear value
+		// Set stencil clear value
 		void SetStencilClear(int Value);
+
 		// Clear buffers
 		void Clear(int ClearFlags);
 
@@ -381,13 +388,6 @@ namespace NFramework
 		void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
 		// Render a vertex buffer using a index buffer
 		void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
-
-		// Set viewport size
-		void SetViewport(const ivec2 &Pos, const ivec2 &Size);
-		// Set active render target
-		void SetRenderTarget(const CRenderTarget &);
-		// Set backbuffer as active render target
-		void SetMainRenderTarget();
 
 		// Returns the dimensions of the main rendertarget
 		ivec2 GetMainRenderTargetSize() const { return ivec2(m_Width, m_Height); }
