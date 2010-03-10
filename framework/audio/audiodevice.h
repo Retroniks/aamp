@@ -8,11 +8,12 @@
 #define FRAMEWORK_AUDIODEVICE
 
 #include <framework/base/array.h>
+#include <framework/base/class.h>
 
 namespace NFramework
 {
 	class CVoice;
-	class CMixerBoard;
+	class CVoicePool;
 	class CMusicCallback;
 
 	// Audio device format
@@ -20,7 +21,6 @@ namespace NFramework
 	{
 		AD_FMT_INVALID				= 0,
 		AD_FMT_STEREO				= 2,
-		AD_FMT_SURROUND_5_1		= 5
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,17 +39,40 @@ namespace NFramework
 	// Class:		CAudioDevice
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CAudioDevice
+	class CAudioDevice : public CClass
 	{
+		F_CLASS_DECLARE(CAudioDevice, CClass);
+
 	public:
-								CAudioDevice();
-		virtual					~CAudioDevice();
+		virtual bool				Open(EAudioDeviceFormat Format, int SampleRate) pure;
+		virtual bool				Close() pure;
 
-		bool					StartStream(EAudioDeviceFormat Format, int SampleRate);
-		bool					StopStream();
+		virtual CVoicePool*		CreateMixerBoard(int NumChannels) pure;
+		virtual bool				DestroyMixerBoard(CVoicePool *) pure;
 
-		CMixerBoard*			CreateMixerBoard(int NumChannels);
-		bool					DestroyMixerBoard(CMixerBoard *);
+		virtual void				SetMusicCallback(CMusicCallback *) pure;
+
+		virtual EAudioDeviceFormat	GetFormat() const pure;
+		virtual int32				GetSampleRate() const pure;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CAudioDevice_PortAudio
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CAudioDevice_PortAudio : public CAudioDevice
+	{
+		F_CLASS_DECLARE(CAudioDevice_PortAudio, CAudioDevice);
+
+	public:
+								CAudioDevice_PortAudio();
+		virtual					~CAudioDevice_PortAudio();
+
+		bool					Open(EAudioDeviceFormat Format, int SampleRate);
+		bool					Close();
+
+		CVoicePool*			CreateMixerBoard(int NumChannels);
+		bool					DestroyMixerBoard(CVoicePool *);
 
 		void					SetMixVolumeReduction(int Volume)				{ m_MixVolumeReduction = Volume; }
 		void					SetMusicCallback(CMusicCallback *);
@@ -70,7 +93,7 @@ namespace NFramework
 		EAudioDeviceFormat		m_Format;
 
 		CMusicCallback*			m_pMusicCallback;
-		TArrayPOD<CMixerBoard*>	m_Mixers;
+		TArrayPOD<CVoicePool*>	m_Mixers;
 
 		struct SAD_ImplData*	m_pImplData;
 	};

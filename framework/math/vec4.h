@@ -18,7 +18,7 @@ namespace NFramework
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T>
-	class TVector4
+	class F_ALIGN(16) TVector4
 	{
 	public:
 							TVector4()																	{ x = y = z = w = 0;  }

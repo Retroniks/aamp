@@ -335,12 +335,12 @@ namespace NFramework
 	public:
 		void Reset()
 		{
-			m_nRenderCalls = 0;
+			m_nBatches = 0;
 			m_nTriangles = 0;
 		}
 
-		int32 m_nRenderCalls;
-		int32 m_nTriangles;
+		int32 m_nBatches;		// Number of draw calls
+		int32 m_nTriangles;		// Number of triangles
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -356,10 +356,10 @@ namespace NFramework
 		CRenderDevice();
 		~CRenderDevice();
 
-		// Creates the render device
-		bool Create(int Flags, int Width, int Height, const char *pName);
-		// Destroys the render device
-		void Destroy();
+		// Initiailize
+		bool Open(int Flags, int Width, int Height, const char *pName);
+		// Finalize
+		void Close();
 		// Wait for command buffer to be empty (for debugging purposes only)
 		void Wait();
 		// Page flip double buffers

@@ -21,7 +21,10 @@ namespace NFramework
 {
 	class CMixerDSP;
 
-	// Mixer Voice
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVoice
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CVoice
 	{
 		friend class CAudioDevice;
@@ -80,8 +83,8 @@ namespace NFramework
 		volatile const int16*	m_pData[2];
 
 		// Internal
-		uint16					m_LVolume;			// Left volume; Calculated from m_Volume and m_Pan
-		uint16					m_RVolume;			// Right volume
+		uint16					m_VolumeL;			// Left volume; Calculated from m_Volume and m_Pan
+		uint16					m_VolumeR;			// Right volume
 		int64					m_ScaledDataLength;	// To avoid divisions/shifts in inner loop
 		int64					m_ScaledLoopStart;
 		int64					m_ScaledLoopEnd;
@@ -104,31 +107,35 @@ namespace NFramework
 #ifdef MIXER_DSP
 		CMixerDSP*				m_pDSP;
 #endif
+
+		static CSoftwareMixer*	ms_pMixer;
 	};
 
-	// Mixer board
-	class CMixerBoard
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CVoicePool
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CVoicePool
 	{
+		F_CLASS_COPYPROTECT(CVoicePool);
+
 	public:
-		CMixerBoard(int NumVoices);
-		~CMixerBoard();
+		CVoicePool(int nVoices);
+		~CVoicePool();
 
 		void					SetDSP(CMixerDSP *);
 		void					SetGain(int Gain);
 
 		int						GetGain()													const	{ return m_Gain; }
-		int						GetNumberOfVoices()											const	{ return m_NumVoices; }
+		int						GetNumberOfVoices()											const	{ return m_nVoices; }
 		int						GetNumberOfPlayingVoices()									const;
 		CVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
 		CVoice*					GetVoiceArray()														{ return m_pVoices; }
 		int						GetFreeVoiceIndex();
 
 	private:
-		CMixerBoard(const CMixerBoard &) { }
-		void operator = (const CMixerBoard &) { }
-
 		int16					m_Gain;
-		int16					m_NumVoices;
+		int16					m_nVoices;
 		CVoice*					m_pVoices;
 
 #ifdef MIXER_DSP
@@ -136,24 +143,27 @@ namespace NFramework
 #endif
 	};
 
-	// Software mixer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CSoftwareMixer
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CSoftwareMixer
 	{
-		typedef void (*MixFunction)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+		typedef void (CSoftwareMixer::*MixFunction)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
 
 	public:
-		static void Setup(CAudioDevice *, int NumSamples);
+		CSoftwareMixer();
+		~CSoftwareMixer();
+
+		void Init(CAudioDevice *, int nSamples);
 
 	private:
-		// Mix Functions
-		static void MixMono(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
-		static void MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
-		static void MixSurround51(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+		void MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int nVoices);
 
 	public:
-		static uint64			ms_SampleRateFactor;
-		static MixFunction		ms_pfnMixFunction;
-		static TArrayPOD<int32>	ms_MixBuffer;
+		uint64 m_SampleRateFactor;
+		MixFunction m_pfnMixFunction;
+		TArrayPOD<int32> m_MixBuffer;
 	};
 }
 

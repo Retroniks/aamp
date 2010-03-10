@@ -37,7 +37,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= 0x0;
 	SMemoryStats	g_MemoryStats;
-	MutexT			g_MemMutex;
+	FMutex			g_MemMutex;
 }
 
 tlsf_pool g_hPool;
@@ -89,7 +89,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pBlock->HeadGuard != GUARD_PATTERN)
 	{
 		// Head guard destroyed
-		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FTraceMsg("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -100,7 +100,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
 		// Tail guard destroyed
-		F_TRACEALWAYS("MEMORY OVERRUN DETECTED. HALTING!\n");
+		FTraceMsg("MEMORY OVERRUN DETECTED. HALTING!\n");
 		F_BREAKPOINT;
 		return false;
 	}
@@ -123,7 +123,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 
 	if (pPtr == 0x0)
 	{
-		F_TRACEALWAYS("OUT OF MEMORY. HALTING!\n");
+		FTraceMsg("OUT OF MEMORY. HALTING!\n");
 		F_BREAKPOINT;
 		return 0x0;
 	}
@@ -226,7 +226,7 @@ void operator delete []	(void *pPtr)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Initialize()
 {
-	g_MemMutex = NFramework::Sys_MutexCreate();
+	g_MemMutex = NFramework::FMutexCreate();
 
 	int nBytes = 40*1024*1024;
 	void *pMem = malloc(nBytes);
@@ -239,7 +239,7 @@ void NFramework::NMemoryManager::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::NMemoryManager::Finalize()
 {
-	NFramework::Sys_MutexDestroy(g_MemMutex);
+	NFramework::FMutexDestroy(g_MemMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -268,7 +268,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	while (pCurrentBlock)
 	{
 		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
-		Sys_TraceMsg(Buffer);
+		FTraceMsg(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
 		pCurrentBlock = pCurrentBlock->pNext;
@@ -277,7 +277,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 	if  (TotalLeakedBytes > 0)
 	{
 		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
-		Sys_TraceMsg(Buffer);
+		FTraceMsg(Buffer);
 	}
 
 	return TotalLeakedBytes;

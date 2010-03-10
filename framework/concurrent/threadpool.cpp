@@ -81,11 +81,11 @@ NFramework::CThreadPool::CThreadPool(int nWorkerThreads)
 		{
 			m_Threads[i].m_iThread = i;
 			m_Threads[i].m_pThreadPool = this;
-			m_Threads[i].m_hThread = Sys_ThreadCreate(WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_hThread = FThreadCreate(WorkerThread, &m_Threads[i]);
 		}
 	}
 
-	m_iMainThread = Sys_ThreadGetId();
+	m_iMainThread = FThreadGetId();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,7 +112,7 @@ NFramework::CThreadPool::~CThreadPool()
 		m_Cond.Broadcast();
 
 		for (int i = 0; i < m_Threads.GetSize(); i++)
-			Sys_ThreadWait(m_Threads[i].m_hThread);
+			FThreadWait(m_Threads[i].m_hThread);
 	}
 
 	m_Threads.Clear();
@@ -125,7 +125,7 @@ NFramework::CThreadPool::~CThreadPool()
 int NFramework::CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
-	F_ASSERT(m_iMainThread == Sys_ThreadGetId());
+	F_ASSERT(m_iMainThread == FThreadGetId());
 
 	if (m_bSingleThread)
 	{
@@ -180,7 +180,7 @@ bool NFramework::CThreadPool::IsJobDone(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CThreadPool::WaitJob(int32 hJob)
 {
-	F_ASSERT(m_iMainThread == Sys_ThreadGetId());
+	F_ASSERT(m_iMainThread == FThreadGetId());
 
 	if (m_bSingleThread || hJob == CONC_INVALID_JOB)
 		return;
@@ -202,7 +202,7 @@ void NFramework::CThreadPool::WaitJob(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CThreadPool::WaitAllJobs()
 {
-	F_ASSERT(m_iMainThread == Sys_ThreadGetId());
+	F_ASSERT(m_iMainThread == FThreadGetId());
 
 	if (m_bSingleThread)
 		return;

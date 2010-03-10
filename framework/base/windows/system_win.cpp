@@ -49,10 +49,10 @@ namespace NFramework
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_TraverseDirectory
+// Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Sys_TraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsDirectory())
 		return false;
@@ -82,7 +82,7 @@ bool NFramework::Sys_TraverseDirectory(const CFilePath &Directory, bool bRecursi
 					CFilePath NewDirectory = Directory;
 					NewDirectory.Concat(SubDirectory);
 
-					Sys_TraverseDirectory(NewDirectory, true, pCallback);
+					FTraverseDirectory(NewDirectory, true, pCallback);
 				}
 
 				pCallback->OnLeaveDirectory();
@@ -99,37 +99,37 @@ bool NFramework::Sys_TraverseDirectory(const CFilePath &Directory, bool bRecursi
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_FileCopy
+// Function:	FFileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Sys_FileCopy(const CString &SourceFile, const CString &DestFile)
+bool NFramework::FFileCopy(const CString &SourceFile, const CString &DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_CreateDirectory
+// Function:	FCreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::Sys_CreateDirectory(const CString &Directory)
+bool NFramework::FCreateDirectory(const CString &Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_SetCurrentDirectory
+// Function:	FSetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_SetCurrentDirectory(const CString &Path)
+void NFramework::FSetCurrentDirectory(const CString &Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_TraceMsg
+// Function:	FTraceMsg
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_TraceMsg(const char *pFmt, ...)
+void NFramework::FTraceMsg(const char *pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -145,19 +145,19 @@ void NFramework::Sys_TraceMsg(const char *pFmt, ...)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_Initialize
+// Function:	FSystemInitilize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_Initialize()
+void NFramework::FSystemInitilize()
 {
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Sys_Finalize
+// Function:	FSystemFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Sys_Finalize()
+void NFramework::FSystemFinalize()
 {																			
 }
 

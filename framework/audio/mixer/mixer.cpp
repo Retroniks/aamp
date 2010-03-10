@@ -31,11 +31,6 @@ const int32		RampSteps			= 1 << RampBits;
 const int32		RampSampleThreshold	= 5000;
 const int32		RampVolumeThreshold	= 20;
 
-// Statics
-uint64						CSoftwareMixer::ms_SampleRateFactor = 0;
-CSoftwareMixer::MixFunction CSoftwareMixer::ms_pfnMixFunction = 0x0;
-TArrayPOD<int32>			CSoftwareMixer::ms_MixBuffer;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SampleMonoData
 // Description: Sample from a mono signal. Supports interpolation
@@ -105,11 +100,11 @@ void CVoice::EnableRetrigRamping()
 	if (IsStereo())
 	{
  #ifdef MIXER_DSP
-		if (Abs((m_pData[0][m_Position >> FracBits] * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			Abs((m_pData[1][m_Position >> FracBits] * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+		if (Abs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+			Abs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-		if (Abs(m_pData[0][m_Position >> FracBits] * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			Abs(m_pData[1][m_Position >> FracBits] * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+		if (Abs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			Abs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 			EnableRamping();
 	}
@@ -118,11 +113,11 @@ void CVoice::EnableRetrigRamping()
 		int16 Data = m_pData[0][m_Position >> FracBits];
 
  #ifdef MIXER_DSP
-		if (Abs((Data * m_LVolume >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			Abs((Data * m_RVolume >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+		if (Abs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+			Abs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-		if (Abs(Data * m_LVolume - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			Abs(Data * m_RVolume - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+		if (Abs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			Abs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 			EnableRamping();
 	}
@@ -139,8 +134,8 @@ CVoice::CVoice()
 	m_bEnabled	= false;
 	m_bReverse	= false;
 	m_Volume	= 128;
-	m_LVolume	= 128;
-	m_RVolume	= 128;
+	m_VolumeL	= 128;
+	m_VolumeR	= 128;
 	m_Pan		= 0;
 	m_Position	= 0;
 	m_LoopStart = 0;
@@ -297,8 +292,8 @@ void CVoice::SetVolume(int Volume)
 #endif
 
 	m_Volume = Volume;
-	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
-	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
+	m_VolumeL = m_Volume * (64 - m_Pan) >> 6;
+	m_VolumeR = m_Volume * (64 + m_Pan) >> 6;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -313,8 +308,8 @@ void CVoice::SetPan(int Pan)
 #endif
 
 	m_Pan = Pan;
-	m_LVolume = m_Volume * (64 - m_Pan) >> 6;
-	m_RVolume = m_Volume * (64 + m_Pan) >> 6;
+	m_VolumeL = m_Volume * (64 - m_Pan) >> 6;
+	m_VolumeR = m_Volume * (64 + m_Pan) >> 6;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -375,7 +370,7 @@ void CVoice::SetPosition(uint32 Position)
 void CVoice::SetSampleRate(uint32 SampleRate)
 {
 	//m_Speed = (int64(SampleRate) << FracBits) / GetFormat().m_SampleRate;
-	m_Speed = int32(SampleRate * CSoftwareMixer::ms_SampleRateFactor >> RateHackBits); // Speed hack
+	m_Speed = int32(SampleRate * ms_pMixer->m_SampleRateFactor >> RateHackBits); // Speed hack
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -468,8 +463,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		{
 			SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
-			LOutput = LOutput * m_LVolume >> VolumeBits; // Apply Volume and Pan
-			ROutput = ROutput * m_RVolume >> VolumeBits; // Apply Volume and Pan
+			LOutput = LOutput * m_VolumeL >> VolumeBits; // Apply Volume and Pan
+			ROutput = ROutput * m_VolumeR >> VolumeBits; // Apply Volume and Pan
 		}
 		else
 			LOutput = ROutput = 0;
@@ -479,8 +474,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #else
 		SampleStereoData(LOutput, ROutput, m_pData, m_Position);
 
-		LOutput = LOutput * m_LVolume; // Apply Volume and Pan
-		ROutput = ROutput * m_RVolume; // Apply Volume and Pan
+		LOutput = LOutput * m_VolumeL; // Apply Volume and Pan
+		ROutput = ROutput * m_VolumeR; // Apply Volume and Pan
 #endif
 
 #ifdef MIXER_STATISTICS
@@ -497,8 +492,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 			int32 Data;
 			SampleMonoData(Data, m_pData[0], m_Position);
 
-			LOutput = Data * m_LVolume >> VolumeBits; // Apply Volume and Pan
-			ROutput = Data * m_RVolume >> VolumeBits; // Apply Volume and Pan
+			LOutput = Data * m_VolumeL >> VolumeBits; // Apply Volume and Pan
+			ROutput = Data * m_VolumeR >> VolumeBits; // Apply Volume and Pan
 		}
 		else
 			LOutput = ROutput = 0;
@@ -509,8 +504,8 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 		int32 Data;
 		SampleMonoData(Data, m_pData[0], m_Position);
 
-		LOutput = Data * m_LVolume; // Apply Volume and Pan
-		ROutput = Data * m_RVolume; // Apply Volume and Pan
+		LOutput = Data * m_VolumeL; // Apply Volume and Pan
+		ROutput = Data * m_VolumeR; // Apply Volume and Pan
 #endif
 
 #ifdef MIXER_STATISTICS
@@ -594,23 +589,23 @@ void CVoice::Step()
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMixerBoard
+// Function:	CVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMixerBoard::CMixerBoard(int NumVoices)
+CVoicePool::CVoicePool(int nVoices)
 {
-	F_ASSERT(NumVoices > 0);
+	F_ASSERT(nVoices > 0);
 
-	m_pVoices = FNew CVoice [NumVoices];
+	m_pVoices = FNew CVoice [nVoices];
+	m_nVoices = nVoices;
 	m_Gain = 0;
-	m_NumVoices = NumVoices;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CMixerBoard
+// Function:	~CVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMixerBoard::~CMixerBoard()
+CVoicePool::~CVoicePool()
 {
 	F_SAFEARRAYDELETE(m_pVoices);
 }
@@ -619,9 +614,9 @@ CMixerBoard::~CMixerBoard()
 // Function:	GetFreeVoiceIndex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CMixerBoard::GetFreeVoiceIndex()
+int CVoicePool::GetFreeVoiceIndex()
 {
-	for (int i = 0; i < m_NumVoices; i++)
+	for (int i = 0; i < m_nVoices; i++)
 		if (!m_pVoices[i].IsEnabled())
 			return i;
 
@@ -631,15 +626,33 @@ int CMixerBoard::GetFreeVoiceIndex()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CSoftwareMixer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CSoftwareMixer::CSoftwareMixer()
+{
+	m_SampleRateFactor = 0;
+	m_pfnMixFunction = 0x0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~CSoftwareMixer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NFramework::CSoftwareMixer::~CSoftwareMixer()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	MixStereo
 // Description: Stereo mixing
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices)
+void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int nVoices)
 {
 	int32 LData, RData;
 	int32 *pOut;
 
-	for (int i = 0; i < NumVoices; i++)
+	for (int i = 0; i < nVoices; i++)
 	{
 		if (pVoices[i].m_bEnabled)
 		{
@@ -671,21 +684,20 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Setup
+// Function:	Init
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSoftwareMixer::Setup(CAudioDevice *pAudioDevice, int nSamples)
+void CSoftwareMixer::Init(CAudioDevice *pAudioDevice, int nSamples)
 {
-	ms_MixBuffer.SetSize(nSamples);
-	ms_pfnMixFunction = 0x0;
-	ms_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / pAudioDevice->GetSampleRate();
+	m_MixBuffer.SetSize(nSamples);
+	m_pfnMixFunction = 0x0;
+	m_SampleRateFactor = (uint64(1) << (FracBits + RateHackBits)) / pAudioDevice->GetSampleRate();
 
 	switch (pAudioDevice->GetFormat())
 	{
 		case AD_FMT_STEREO:
-			ms_pfnMixFunction = MixStereo;
+			m_pfnMixFunction = &CSoftwareMixer::MixStereo;
 			break;
-		case AD_FMT_SURROUND_5_1:
 		default:
 			F_BREAKPOINT;
 	}
@@ -702,7 +714,7 @@ void NFramework::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int n
 
 	if (pMusicCallback)
 	{
-		// Sample Rate -> BPM Conversion
+		// Sample Rate -> BPM conversion
 		static int32 Counter;
 
 		int32 SampleRate = pAudioDevice->GetSampleRate();
@@ -718,18 +730,18 @@ void NFramework::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int n
 	// Number of samples
 	int nSamples = nFrames * pAudioDevice->GetNumberOfChannels();
 
-	F_ASSERT(nSamples <= CSoftwareMixer::ms_MixBuffer.GetSize());
+	F_ASSERT(nSamples <= CSoftwareMixer::m_MixBuffer.GetSize());
 
-	int32 *pMixBuffer		= CSoftwareMixer::ms_MixBuffer.GetPtr();
+	int32 *pMixBuffer		= CSoftwareMixer::m_MixBuffer.GetPtr();
 	int32 VolumeReduction	= pAudioDevice->m_MixVolumeReduction;
-	CMixerBoard **ppMixers	= pAudioDevice->m_Mixers.GetPtr();
+	CVoicePool **ppMixers	= pAudioDevice->m_Mixers.GetPtr();
 
 	// Make silence
 	MemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
 	for (int i = pAudioDevice->m_Mixers.GetSize(); i--;)
-		CSoftwareMixer::ms_pfnMixFunction(pMixBuffer, nSamples, ppMixers[i]->GetVoiceArray(), ppMixers[i]->GetNumberOfVoices());
+		CSoftwareMixer::m_pfnMixFunction(pMixBuffer, nSamples, ppMixers[i]->GetVoiceArray(), ppMixers[i]->GetNumberOfVoices());
 
 	// Fill output buffer
 #ifdef MIXER_DSP

@@ -12,90 +12,90 @@
 
 namespace NFramework
 {
-	typedef void*	CondT;
-	typedef void*	MutexT;
-	typedef pint	ThreadT;
-	typedef int		AtomicT;
-	typedef void	(*ThreadFunc)(void *);
+	typedef void*	FCond;
+	typedef void*	FMutex;
+	typedef pint	FThread;
+	typedef int		FAtomic;
+	typedef void	(*FThreadFunc)(void *);
 
-	const CondT		SYS_COND_INVALID = 0;
-	const MutexT	SYS_MUTEX_INVALID = 0;
-	const ThreadT	SYS_THREAD_INVALID = -1;
+	const FCond		F_COND_INVALID		= 0;
+	const FMutex	F_MUTEX_INVALID		= 0;
+	const FThread	F_THREAD_INVALID	= -1;
 
 	// ----------------------------------------------------------------
 	// System initialization
 
-	// Initialize the platform
-	void Sys_Initialize();
-	// Finalize the platform
-	void Sys_Finalize();
+	// Initializes the target system
+	void FSystemInitilize();
+	// Finalizes the target system
+	void FSystemFinalize();
 
 	// ----------------------------------------------------------------
 	// Operating System
 
 	// Returns the local time
-	void Sys_GetLocalTime(int &rHour, int &rMin, int &rSec);
+	void FGetLocalTime(int &rHour, int &rMin, int &rSec);
 	// Returns the local date
-	void Sys_GetLocalDate(int &rYear, int &rMonth, int &rDay);
+	void FGetLocalDate(int &rYear, int &rMonth, int &rDay);
 	// Returns the elapsed time since program start in 32-bit precision
-	fp32 Sys_GetTime32();
+	fp32 FGetTime32();
 	// Returns the elapsed time since program start in 64-bit precision
-	fp64 Sys_GetTime64();
+	fp64 FGetTime64();
 	// Sleep for the specified amount of seconds
-	void Sys_Sleep(fp32 Seconds);
+	void FSleep(fp32 Seconds);
 	// Trace a message (to stdout, loggers etc)
-	void Sys_TraceMsg(const char *pFmt, ...);
+	void FTraceMsg(const char *pFmt, ...);
 	// Copy a file
-	bool Sys_FileCopy(const CString &SourceFile, const CString &DestFile);
+	bool FFileCopy(const CString &SourceFile, const CString &DestFile);
 	// Checks if a file exists
-	bool Sys_FileExist(const CString &Filename);
+	bool FFileExist(const CString &Filename);
 	// Creates a new directory
-	bool Sys_CreateDirectory(const CString &Directory);
+	bool FCreateDirectory(const CString &Directory);
 	// Set current working directory
-	void Sys_SetCurrentDirectory(const CString &Path);
+	void FSetCurrentDirectory(const CString &Path);
 	// Traverse all files in a directory and subdirectories
-	bool Sys_TraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
+	bool FTraverseDirectory(const class CFilePath &, bool bRecursive, class CTraverseCallback *);
 
 	// ----------------------------------------------------------------
 	// Threading
 
 	// Create a new thread
-	ThreadT	Sys_ThreadCreate(ThreadFunc pfnFunc, void *pData = 0x0);
-	// Destroy the specified thread
-	void Sys_ThreadDestroy(ThreadT hThread);
-	// Wait for the specified thread to finish
-	void Sys_ThreadWait(ThreadT hThread);
-	// Returns true if the specified thread is running
-	bool Sys_ThreadIsActive(ThreadT hThread);
+	FThread	FThreadCreate(FThreadFunc pfnFunc, void *pData = 0x0);
 	// Returns the id of the active thread
-	ThreadT	Sys_ThreadGetId();
+	FThread	FThreadGetId();
+	// Destroy the specified thread
+	void	FThreadDestroy(FThread hThread);
+	// Wait for the specified thread to finish
+	void	FThreadWait(FThread hThread);
+	// Returns true if the specified thread is running
+	bool	FThreadIsActive(FThread hThread);
 
-	//		POSIX condition variables
-	CondT	Sys_CondCreate();
-	void	Sys_CondDestroy(CondT);
-	void	Sys_CondWait(CondT, MutexT);
-	void	Sys_CondSignal(CondT);
-	void	Sys_CondBroadcast(CondT);
+	// POSIX condition variables
+	FCond	FCondCreate();
+	void	FCondDestroy(FCond);
+	void	FCondWait(FCond, FMutex);
+	void	FCondSignal(FCond);
+	void	FCondBroadcast(FCond);
 
 	// ----------------------------------------------------------------
 	// Mutex
-	MutexT	Sys_MutexCreate(bool bLock = false);
-	void	Sys_MutexDestroy(MutexT hMutex);
-	void	Sys_MutexLock(MutexT hMutex);
-	void	Sys_MutexUnlock(MutexT hMutex);
+	FMutex	FMutexCreate(bool bLock = false);
+	void	FMutexDestroy(FMutex hMutex);
+	void	FMutexLock(FMutex hMutex);
+	void	FMutexUnlock(FMutex hMutex);
 
 	// ----------------------------------------------------------------
 	// Atomics
-	void	Sys_AtomicIncrement(AtomicT &);
-	void	Sys_AtomicDecrement(AtomicT &);
+	void	FAtomicIncr(FAtomic &);
+	void	FAtomicDecr(FAtomic &);
 
 	// ----------------------------------------------------------------
 	// CPU
-	int						Sys_GetNumProcessors();
-	template <class T> void	Sys_ByteSwapLEtoCPU(T &v);
-	template <class T> void	Sys_ByteSwapBEtoCPU(T &v);
-	template <class T> void	Sys_ByteSwapCPUtoLE(T &v);
-	template <class T> void	Sys_ByteSwapCPUtoBE(T &v);
+	int						FGetNumProcessors();
+	template <class T> void	FByteSwapLEtoCPU(T &v);
+	template <class T> void	FByteSwapBEtoCPU(T &v);
+	template <class T> void	FByteSwapCPUtoLE(T &v);
+	template <class T> void	FByteSwapCPUtoBE(T &v);
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -129,19 +129,19 @@ namespace NFramework
 	{
 	public:
 		CMutex();
-		CMutex(MutexT hMutex);
+		CMutex(FMutex hMutex);
 		CMutex(const CMutex &);
 		~CMutex();
 
 		void	Lock();
 		void	Unlock();
-		operator MutexT	() const { return m_hMutex; }
+		operator FMutex	() const { return m_hMutex; }
 
 	private:
 		void operator = (const CMutex &) {}
 
 	private:
-		MutexT m_hMutex;
+		FMutex m_hMutex;
 		bool m_bOwner : 1;
 	};
 
@@ -162,7 +162,7 @@ namespace NFramework
 		void Broadcast();
 
 	private:
-		CondT m_hCond;
+		FCond m_hCond;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -244,15 +244,15 @@ namespace NFramework
 	};
 
 #if defined F_CPU_ENDIAN_LITTLE
-	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { }
-	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { }
-	template<class T> void Sys_ByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapLEtoCPU(T &v) { }
+	template<class T> void FByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoLE(T &v) { }
+	template<class T> void FByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-	template<class T> void Sys_ByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void Sys_ByteSwapBEtoCPU(T &v) { }
-	template<class T> void Sys_ByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void Sys_ByteSwapCPUtoBE(T &v) { }
+	template<class T> void FByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapBEtoCPU(T &v) { }
+	template<class T> void FByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoBE(T &v) { }
 #else
 	#error "CPU endian not defined"
 #endif

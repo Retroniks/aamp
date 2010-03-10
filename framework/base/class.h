@@ -165,10 +165,6 @@ namespace NFramework
 // ----------------------------------------------------------------
 // Macros
 
-//// Declare class with single inheritance
-//#define F_CLASS_DECLARE(Class, SuperClass)											\
-//	public:																			\
-
 // Declare class with single inheritance
 #define F_CLASS_DECLARE(Class, SuperClass)											\
 	public:																			\
@@ -221,7 +217,21 @@ namespace NFramework
 		}																			\
 	} g_RTC_Register_##Class;
 
-// Make sure that the class is not stripped by the optimizer
+// Register a class in the factory, extended version
+#define F_CLASS_REGISTER_EX(Class, Tag)												\
+	CClass* RTC_Create_##Class() { return FNew Class::ThisClass; }					\
+	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
+	struct SRTC_Register_##Class													\
+	{																				\
+		SRTC_Register_##Class()														\
+		{																			\
+			using namespace NFramework;												\
+			CClassFactory::Register(Tag, RTC_Create_##Class);						\
+			CClassFactory::Register(#Class, RTC_Create_##Class);					\
+		}																			\
+	} g_RTC_Register_##Class;
+
+// Makes sure that the class is not stripped by the optimizer
 #define F_CLASS_LINK(Class)															\
 	extern void RTC_Reference_##Class();											\
 	struct SRTC_Reference_##Class													\

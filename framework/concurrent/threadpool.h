@@ -59,7 +59,7 @@ namespace NFramework
 
 			int32			m_hRunningJob;
 			int16			m_iThread;
-			ThreadT			m_hThread;
+			FThread			m_hThread;
 			CThreadPool*	m_pThreadPool;
 		};
 

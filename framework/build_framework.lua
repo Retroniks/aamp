@@ -70,8 +70,15 @@ function Batch(input, batch_filename)
 	while #input > 0 do
 		local batch = ""
 		local old_batch = ""
-		local batch_file = build_path .. batch_filename .. "_" .. batch_index .. ".cpp"
 		local files_in_batch = 0
+		local batch_file
+
+		-- No internet connection, so whats a better way of doing this?
+		if batch_index < 10 then
+			batch_file = build_path .. batch_filename .. "0" .. batch_index .. ".cpp"
+		else
+			batch_file = build_path .. batch_filename .. batch_index .. ".cpp"
+		end
 
 		while files_in_batch < files_per_batch and #input > 0 do
 			if string.find(batch_exception, PathFilename(input[1])) == nil then
@@ -123,7 +130,7 @@ function BuildFramework(conf, projects)
 		conf.link.libs:Merge(subproj[3])
 	end
 
-	source:Merge( Batch(batchable_source, "framework_batch") )
+	source:Merge( Batch(batchable_source, "framework") )
 
 	-- add include paths
 	for i,v in ipairs(includepaths) do

@@ -14,7 +14,7 @@ namespace NFramework
 	class CInputStream;
 
 	class CVoice;
-	class CMixerBoard;
+	class CVoicePool;
 
 	//
 	// Sample
@@ -39,7 +39,7 @@ namespace NFramework
 		bool					LoadOGG(const int8 *);
 		bool					LoadRAW(const int16 *, uint32);
 
-		void					Play(CMixerBoard *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+		void					Play(CVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 		const int16*			GetData(int i)		const	{ return m_pData[i]; }
@@ -71,7 +71,7 @@ namespace NFramework
 		~CStreamSample();
 
 		bool					Load(CInputStream &);
-		void					Play(CMixerBoard *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+		void					Play(CVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 		void					Poll();
 
 	private:

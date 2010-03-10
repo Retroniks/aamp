@@ -12,8 +12,8 @@
 
 //#define SIMD_NONE
 //#define SIMD_ALTIVEC
-#define SIMD_SSE 2
-//#define SIMD_SSE 3
+//#define SIMD_SSE 2
+#define SIMD_SSE 3
 //#define SIMD_SSE 4
 
 #if defined(SIMD_NONE)
@@ -100,8 +100,8 @@ F_FORCEINLINE v128 vDiv_u32		(v128 v1, v128 v2);
 
 // These functions are defined for v128 as 4x fp32 only
 F_FORCEINLINE v128 vMAdd		(v128 v1, v128 v2, v128 v3);
-F_FORCEINLINE v128 vDP3			(v128 v1, v128 v2);
-F_FORCEINLINE v128 vDP4			(v128 v1, v128 v2);
+F_FORCEINLINE v128 vDot3		(v128 v1, v128 v2);
+F_FORCEINLINE v128 vDot4		(v128 v1, v128 v2);
 F_FORCEINLINE v128 vSqrt		(v128 v);
 F_FORCEINLINE v128 vRce			(v128 v);
 F_FORCEINLINE v128 vRc			(v128 v);
@@ -181,12 +181,12 @@ F_FORCEINLINE void vStore_u32		(uint32 *p, v128 v);
 #if defined(SIMD_ALTIVEC)
 
 #elif defined(SIMD_SPU)
-#define D_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((v128)((vector unsigned char){ _i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
+#define F_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((v128)((vector unsigned char){ _i0*4, _i0*4+1, _i0*4+2, _i0*4+3,\
 	_i1*4, _i1*4+1, _i1*4+2, _i1*4+3,\
 	_i2*4+16, _i2*4+1+16, _i2*4+2+16, _i2*4+3+16,\
 	_i3*4+16, _i3*4+1+16, _i3*4+2+16, _i3*4+3+16}))
 #elif defined(SIMD_SSE)
-#define D_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((v128)_MM_SHUFFLE(3-_i0, 3-_i1, 3-_i2, 3-_i3))
+#define F_SHUFFLE_MSK(_i0, _i1, _i2, _i3) ((v128)_MM_SHUFFLE(3-_i0, 3-_i1, 3-_i2, 3-_i3))
 #else
 	
 #endif
@@ -355,7 +355,7 @@ F_FORCEINLINE v128 vMAdd(v128 v1, v128 v2, v128 v3)
 }
 
 /*
-	Function: vDP3
+	Function: vDot3
 		3 element dot product (scalar product) between two vectors.
 
 	Parameters:
@@ -365,7 +365,7 @@ F_FORCEINLINE v128 vMAdd(v128 v1, v128 v2, v128 v3)
 	Returns:
 		Vector containing the dot product in all fields.
 */
-F_FORCEINLINE v128 vDP3(v128 v1, v128 v2)
+F_FORCEINLINE v128 vDot3(v128 v1, v128 v2)
 {
 //	TODO: Clean this function up
 #if defined(SIMD_ALTIVEC)
@@ -396,7 +396,7 @@ F_FORCEINLINE v128 vDP3(v128 v1, v128 v2)
 }
 
 /*
-	Function: vDP4
+	Function: vDot4
 		4 element dot product (scalar product) between two vectors.
 
 	Parameters:
@@ -406,7 +406,7 @@ F_FORCEINLINE v128 vDP3(v128 v1, v128 v2)
 	Returns:
 		Vector containing the dot product in all fields.
 */
-F_FORCEINLINE v128 vDP4(v128 v1, v128 v2)
+F_FORCEINLINE v128 vDot4(v128 v1, v128 v2)
 {
 //	TODO: Clean this function up
 #if defined(SIMD_ALTIVEC)
@@ -547,9 +547,6 @@ F_FORCEINLINE v128 vRsq(v128 v)
 #endif
 }
 
-#define MIN(x,y) x <= y ? x : y
-#define MAX(x,y) x >= y ? x : y
-
 /*
 	Function: vMin
 		Element wise min of two vectors
@@ -564,10 +561,10 @@ F_FORCEINLINE v128 vMin(v128 v1, v128 v2)
 	return _mm_min_ps(v1, v2);
 #else
 	return v128(
-			MIN(v1.x, v2.x),
-			MIN(v1.y, v2.y),
-			MIN(v1.z, v2.z),
-			MIN(v2.w, v2.w)
+			Min(v1.x, v2.x),
+			Min(v1.y, v2.y),
+			Min(v1.z, v2.z),
+			Min(v2.w, v2.w)
 			);
 #endif
 }
@@ -586,10 +583,10 @@ F_FORCEINLINE v128 vMax(v128 v1, v128 v2)
 	return _mm_max_ps(v1, v2);
 #else
 	return v128(
-			MAX(v1.x, v2.x),
-			MAX(v1.y, v2.y),
-			MAX(v1.z, v2.z),
-			MAX(v2.w, v2.w)
+			Max(v1.x, v2.x),
+			Max(v1.y, v2.y),
+			Max(v1.z, v2.z),
+			Max(v2.w, v2.w)
 			);
 #endif
 }

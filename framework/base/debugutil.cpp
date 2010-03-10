@@ -19,7 +19,7 @@ void AssertMessage(const char *pStatement, const char *pMessage, const char *pFi
 	if (pMessage == 0x0)
 		pMessage = "No message";
 
-	Sys_TraceMsg("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
+	FTraceMsg("%s(%d) : Assertion '%s' failed in '%s' with message '%s'\n", pFile, Line, pStatement, pFunc, pMessage);
 }
 
 #endif

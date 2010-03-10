@@ -5,7 +5,6 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <sdk/glew/glew.h>
-//#include "gl3.h"
 #include <sdk/glfw/include/GL/glfw.h>
 
 #include <framework/render/renderdevice.h>
@@ -417,10 +416,10 @@ CRenderDevice::~CRenderDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Create
+// Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
+bool CRenderDevice::Open(int Flags, int Width, int Height, const char *pName)
 {
 	F_TRACE("Initializing OpenGL Render Device\n");
 
@@ -504,10 +503,10 @@ bool CRenderDevice::Create(int Flags, int Width, int Height, const char *pName)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Destroy
+// Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::Destroy()
+void NFramework::CRenderDevice::Close()
 {
 	m_pImplData->m_ShaderContext.UnloadShaders();
 
@@ -626,7 +625,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
 
 	// Stats
-	m_Stat.m_nRenderCalls++;
+	m_Stat.m_nBatches++;
 	if (Prim == RD_PRIM_TRIANGLE)
 		m_Stat.m_nTriangles += nCount / 3;
 	else if (Prim == RD_PRIM_TRIANGLE_STRIP)
@@ -647,7 +646,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 	glDrawElements(pIB->m_glPrimitive, nCount, GL_UNSIGNED_SHORT, (void*)(pIB->m_BaseOffset + iFirst*2));
 
 	// Stats
-	m_Stat.m_nRenderCalls++;
+	m_Stat.m_nBatches++;
 	if (pIB->m_glPrimitive == GL_TRIANGLES)
 		m_Stat.m_nTriangles += nCount / 3;
 	else if (pIB->m_glPrimitive == GL_TRIANGLE_STRIP)

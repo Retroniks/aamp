@@ -15,9 +15,9 @@ using namespace NFramework;
 // Function:	CreateMixerBoard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMixerBoard* CAudioDevice::CreateMixerBoard(int Channels)
+CVoicePool* CAudioDevice::CreateMixerBoard(int Channels)
 {
-	CMixerBoard *pMixer = FNew CMixerBoard(Channels);
+	CVoicePool *pMixer = FNew CVoicePool(Channels);
 
 	m_Mixers.PushBack(pMixer);
 
@@ -28,7 +28,7 @@ CMixerBoard* CAudioDevice::CreateMixerBoard(int Channels)
 // Function:	DestroyMixerBoard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::DestroyMixerBoard(CMixerBoard *pMixer)
+bool CAudioDevice::DestroyMixerBoard(CVoicePool *pMixer)
 {
 	int i = m_Mixers.Find(pMixer);
 

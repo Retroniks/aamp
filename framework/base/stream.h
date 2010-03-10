@@ -49,8 +49,8 @@ namespace NFramework
 		template <typename T> T 			ReadBE() 						{ T v; ReadBE(v); return v; }
 
 		template <typename T> void 			Read(T &v)						{ Read(&v, sizeof(T)); }
-		template <typename T> void 			ReadLE(T &v) 					{ Read(v); Sys_ByteSwapLEtoCPU(v); }
-		template <typename T> void 			ReadBE(T &v) 					{ Read(v); Sys_ByteSwapBEtoCPU(v); }
+		template <typename T> void 			ReadLE(T &v) 					{ Read(v); FByteSwapLEtoCPU(v); }
+		template <typename T> void 			ReadBE(T &v) 					{ Read(v); FByteSwapBEtoCPU(v); }
 
 		// Support for C++ serialize syntax
 		friend CInputStream& operator >> (CInputStream &s, bool &v)			{ s.Read(v); return s; }
@@ -82,8 +82,8 @@ namespace NFramework
 		virtual int							GetPosition()					const	pure;
 
 		template <typename T> void			Write(const T &v)						{ Write(&v, sizeof(T)); }
-		template <typename T> void			WriteLE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoLE(c); Write(c); }
-		template <typename T> void			WriteBE(const T &v)						{ T c=v; Sys_ByteSwapCPUtoBE(c); Write(c); }
+		template <typename T> void			WriteLE(const T &v)						{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
+		template <typename T> void			WriteBE(const T &v)						{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
 
 		// Support for C++ serialize syntax
 		friend COutputStream& operator << (COutputStream &s, bool v)				{ s.Write(v); return s; }

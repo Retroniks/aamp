@@ -76,7 +76,7 @@ bool CStreamSample::Load(CInputStream &rStream)
 // Function:	Play
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamSample::Play(CMixerBoard *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CStreamSample::Play(CVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;

@@ -46,7 +46,7 @@ namespace NFramework
 		int				GetCurrentRow()										const	{ return m_CurrentRow; }
 		int				GetCurrentPosition()								const	{ return m_iCurrentPosition; }
 		int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_iCurrentPattern].m_Length; }
-		CMixerBoard*	GetMixerBoard()												{ return m_pMixer; }
+		CVoicePool*	GetMixerBoard()												{ return m_pMixer; }
 
 	private:
 		void			AllocateTracks();
@@ -84,7 +84,7 @@ namespace NFramework
 		uint8			m_nTracks;					// Number of tracks allocated
 
 		// Internal
-		CMixerBoard*	m_pMixer;
+		CVoicePool*	m_pMixer;
 		CAudioDevice* 	m_pAudioDevice;
 	};
 }

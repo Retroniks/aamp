@@ -67,8 +67,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE									NFramework::Sys_TraceMsg
-#define F_TRACEALWAYS							NFramework::Sys_TraceMsg
+#define F_TRACE									NFramework::FTraceMsg
 #define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
 #define F_CLASS_FWDDECLARE0(Class)				class Class;
@@ -106,11 +105,11 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 
 // ----------------------------------------------------------------
 // Common functions
-template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& rValue1, const T1& rValue2)
-{ return (rValue1 < rValue2 ? rValue1 : rValue2); }
+template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& x, const T1& y)
+{ return (x <= y ? x : y); }
 
-template <typename T0, typename T1> F_FORCEINLINE T0 Max(const T0& rValue1, const T1& rValue2)
-{ return (rValue1 > rValue2 ? rValue1 : rValue2); }
+template <typename T0, typename T1> F_FORCEINLINE T0 Max(const T0& x, const T1& y)
+{ return (x >= y ? x : y); }
 
 template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 Clamp(T0 Value, T1 Min, T2 Max)
 { return Value < Min ? Min : (Value > Max ? Max : Value); }
@@ -123,7 +122,7 @@ template <typename T> F_FORCEINLINE void Swap(T &a, T &b)
 
 namespace NFramework
 {
-	void Sys_TraceMsg(const char *pFmt, ...);
+	void FTraceMsg(const char *pFmt, ...);
 }
 
 

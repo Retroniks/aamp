@@ -22,6 +22,8 @@ namespace NFramework
 	};
 }
 
+F_CLASS_REGISTER_EX(CAudioDevice_PortAudio, "AudioDevice.PortAudio");
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	PortAudioCallback
 // Description: Heart
@@ -50,18 +52,20 @@ CAudioDevice::CAudioDevice()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CAudioDevice::~CAudioDevice()
 {
+	Close();
+
 	F_SAFEDELETE(m_pImplData);
 
-	TDeleteFunction<CMixerBoard> Function;
+	TDeleteFunction<CVoicePool> Function;
 	m_Mixers.ApplyFunction(Function);
 	m_Mixers.Clear();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StartStream
+// Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::StartStream(EAudioDeviceFormat Format, int SampleRate)
+bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
 
@@ -121,10 +125,10 @@ bool CAudioDevice::StartStream(EAudioDeviceFormat Format, int SampleRate)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StopStream
+// Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::StopStream()
+bool CAudioDevice::Close()
 {
 	Pa_StopStream(m_pImplData->m_pStream);
 	Pa_CloseStream(m_pImplData->m_pStream);
