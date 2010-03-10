@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="9.00"
+	Version="9,00"
 	Name="aamp"
 	ProjectGUID="{74C1B4C4-8997-4129-B998-F1627C3BAC24}"
 	RootNamespace="aamp"
@@ -24,9 +24,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -r n -s ../../default.bam debug"
+				BuildCommandLine="bam -r n -s ../../bam.lua debug"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -r n -s ../../default.bam debug"
+				CleanCommandLine="bam -c -r n -s ../../bam.lua debug"
 				Output="aamp_d.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -67,7 +67,7 @@
 			>
 		</File>
 		<File
-			RelativePath="..\..\default.bam"
+			RelativePath="..\..\bam.lua"
 			>
 		</File>
 	</Files>

@@ -20,12 +20,12 @@ class CApplication
 public:
 	void Initialize()
 	{
-		CSignalContext::ms_AbortSignal.Connect(new TMemberFunction0<CApplication>(this, &CApplication::Finalize));
+		CSignalContext::ms_AbortSignal.AddListener(new TMemberFunction0<CApplication>(this, &CApplication::Finalize));
 	}
 
 	void Finalize()
 	{
-		m_AudioDevice.StopStream();
+		m_AudioDevice.Close();
 
 		CTerminalUtil::Reset();
 	}
@@ -81,7 +81,7 @@ public:
 		}
 
 		// Initialize Audio Kit
-		if (!m_AudioDevice.StartStream(AD_FMT_STEREO, SampleRate))
+		if (!m_AudioDevice.Open(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio stream\n");
 			return;
@@ -129,7 +129,7 @@ public:
 			int nVoices		= m_AudioDevice.GetNumberOfPlayingVoices();
 			int nMaxVoices	= Module.GetNumTracks();
 
-			CMixerBoard* pMixer = Player.GetMixerBoard();
+			CVoicePool* pMixer = Player.GetMixerBoard();
 
 			for (int i = 0; i < nMaxVoices; i++)
 			{
