@@ -36,9 +36,7 @@ namespace NFramework
 	// Render capabilities
 	enum ERenderDeviceCaps
 	{
-		RD_CAPS_SHADERMODEL_2_0				= F_BIT(0),
-		RD_CAPS_SHADERMODEL_3_0				= F_BIT(1),
-		RD_CAPS_SHADERMODEL_4_0				= F_BIT(2),
+		RD_CAPS_TESSELATOR					= F_BIT(0),
 	};
 
 	// Device vendor
