@@ -59,7 +59,7 @@ namespace NFramework
 
 			int32			m_hRunningJob;
 			int16			m_iThread;
-			FThread			m_hThread;
+			FThreadHandle			m_hThread;
 			CThreadPool*	m_pThreadPool;
 		};
 
@@ -83,8 +83,8 @@ namespace NFramework
 		bool m_bTerminating;
 		bool m_bSingleThread;
 
-		int32 m_iMainThread;
 		int32 m_hNextHandle;
+		FThreadHandle m_hMainThread;
 
 		CCond m_Cond;
 		CCond m_CondWait;

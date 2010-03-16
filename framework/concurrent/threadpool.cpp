@@ -85,7 +85,7 @@ NFramework::CThreadPool::CThreadPool(int nWorkerThreads)
 		}
 	}
 
-	m_iMainThread = FThreadGetId();
+	m_hMainThread = FThreadGetHandle();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,7 +125,7 @@ NFramework::CThreadPool::~CThreadPool()
 int NFramework::CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
-	F_ASSERT(m_iMainThread == FThreadGetId());
+	F_ASSERT(m_hMainThread == FThreadGetHandle());
 
 	if (m_bSingleThread)
 	{
@@ -180,7 +180,7 @@ bool NFramework::CThreadPool::IsJobDone(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CThreadPool::WaitJob(int32 hJob)
 {
-	F_ASSERT(m_iMainThread == FThreadGetId());
+	F_ASSERT(m_hMainThread == FThreadGetHandle());
 
 	if (m_bSingleThread || hJob == CONC_INVALID_JOB)
 		return;
@@ -202,7 +202,7 @@ void NFramework::CThreadPool::WaitJob(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CThreadPool::WaitAllJobs()
 {
-	F_ASSERT(m_iMainThread == FThreadGetId());
+	F_ASSERT(m_hMainThread == FThreadGetHandle());
 
 	if (m_bSingleThread)
 		return;

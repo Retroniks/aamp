@@ -12,15 +12,15 @@
 
 namespace NFramework
 {
-	typedef void*	FCond;
-	typedef void*	FMutex;
-	typedef pint	FThread;
+	typedef void*	FCondHandle;
+	typedef void*	FMutexHandle;
+	typedef pint	FThreadHandle;
 	typedef int		FAtomic;
 	typedef void	(*FThreadFunc)(void *);
 
-	const FCond		F_COND_INVALID		= 0;
-	const FMutex	F_MUTEX_INVALID		= 0;
-	const FThread	F_THREAD_INVALID	= -1;
+	const FCondHandle		F_COND_INVALID		= 0;
+	const FMutexHandle	F_MUTEX_INVALID		= 0;
+	const FThreadHandle	F_THREAD_INVALID	= -1;
 
 	// ----------------------------------------------------------------
 	// System initialization
@@ -41,8 +41,6 @@ namespace NFramework
 	fp32 FGetTime32();
 	// Returns the elapsed time since program start in 64-bit precision
 	fp64 FGetTime64();
-	// Sleep for the specified amount of seconds
-	void FSleep(fp32 Seconds);
 	// Trace a message (to stdout, loggers etc)
 	void FTraceMsg(const char *pFmt, ...);
 	// Copy a file
@@ -60,29 +58,33 @@ namespace NFramework
 	// Threading
 
 	// Create a new thread
-	FThread	FThreadCreate(FThreadFunc pfnFunc, void *pData = 0x0);
-	// Returns the id of the active thread
-	FThread	FThreadGetId();
+	FThreadHandle	FThreadCreate(FThreadFunc pfnFunc, void *pData = 0x0);
+	// Returns the handle of the current thread
+	FThreadHandle	FThreadGetHandle();
 	// Destroy the specified thread
-	void	FThreadDestroy(FThread hThread);
+	void FThreadDestroy(FThreadHandle hThread);
 	// Wait for the specified thread to finish
-	void	FThreadWait(FThread hThread);
+	void FThreadWait(FThreadHandle hThread);
 	// Returns true if the specified thread is running
-	bool	FThreadIsActive(FThread hThread);
+	bool FThreadIsActive(FThreadHandle hThread);
+	// Suspend thread execution for the time specified
+	void FThreadSleep(fp32 Seconds);
+	// Yield execution in favor for threads
+	void FThreadYield();
 
 	// POSIX condition variables
-	FCond	FCondCreate();
-	void	FCondDestroy(FCond);
-	void	FCondWait(FCond, FMutex);
-	void	FCondSignal(FCond);
-	void	FCondBroadcast(FCond);
+	FCondHandle	FCondCreate();
+	void	FCondDestroy(FCondHandle);
+	void	FCondWait(FCondHandle, FMutexHandle);
+	void	FCondSignal(FCondHandle);
+	void	FCondBroadcast(FCondHandle);
 
 	// ----------------------------------------------------------------
 	// Mutex
-	FMutex	FMutexCreate(bool bLock = false);
-	void	FMutexDestroy(FMutex hMutex);
-	void	FMutexLock(FMutex hMutex);
-	void	FMutexUnlock(FMutex hMutex);
+	FMutexHandle	FMutexCreate(bool bLock = false);
+	void	FMutexDestroy(FMutexHandle hMutex);
+	void	FMutexLock(FMutexHandle hMutex);
+	void	FMutexUnlock(FMutexHandle hMutex);
 
 	// ----------------------------------------------------------------
 	// Atomics
@@ -129,19 +131,19 @@ namespace NFramework
 	{
 	public:
 		CMutex();
-		CMutex(FMutex hMutex);
+		CMutex(FMutexHandle hMutex);
 		CMutex(const CMutex &);
 		~CMutex();
 
 		void	Lock();
 		void	Unlock();
-		operator FMutex	() const { return m_hMutex; }
+		operator FMutexHandle	() const { return m_hMutex; }
 
 	private:
 		void operator = (const CMutex &) {}
 
 	private:
-		FMutex m_hMutex;
+		FMutexHandle m_hMutex;
 		bool m_bOwner : 1;
 	};
 
@@ -162,7 +164,7 @@ namespace NFramework
 		void Broadcast();
 
 	private:
-		FCond m_hCond;
+		FCondHandle m_hCond;
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

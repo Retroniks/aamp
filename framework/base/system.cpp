@@ -136,10 +136,10 @@ fp64 NFramework::FGetTime64()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FSleep
+// Function:	FThreadSleep
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSleep(fp32 Seconds)
+void NFramework::FThreadSleep(fp32 Seconds)
 {
 	glfwSleep(Seconds);
 }
@@ -158,7 +158,7 @@ bool NFramework::FFileExist(const CString &Filename)
 // Function:	FThreadCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThread NFramework::FThreadCreate(FThreadFunc pfnFunc, void *pData)
+FThreadHandle NFramework::FThreadCreate(FThreadFunc pfnFunc, void *pData)
 {
 	return glfwCreateThread(pfnFunc, pData);
 }
@@ -167,7 +167,7 @@ FThread NFramework::FThreadCreate(FThreadFunc pfnFunc, void *pData)
 // Function:	FThreadDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FThreadDestroy(FThread hThread)
+void NFramework::FThreadDestroy(FThreadHandle hThread)
 {
 	if (hThread != F_THREAD_INVALID)
 		glfwDestroyThread(hThread);
@@ -177,7 +177,7 @@ void NFramework::FThreadDestroy(FThread hThread)
 // Function:	FThreadWait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FThreadWait(FThread hThread)
+void NFramework::FThreadWait(FThreadHandle hThread)
 {
 	glfwWaitThread(hThread, GLFW_WAIT);
 }
@@ -186,25 +186,34 @@ void NFramework::FThreadWait(FThread hThread)
 // Function:	FThreadIsActive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FThreadIsActive(FThread hThread)
+bool NFramework::FThreadIsActive(FThreadHandle hThread)
 {
 	return glfwWaitThread(hThread, GLFW_NOWAIT) == false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FThreadGetId
+// Function:	FThreadGetHandle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThread NFramework::FThreadGetId()
+FThreadHandle NFramework::FThreadGetHandle()
 {
 	return glfwGetThreadID();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FThreadYield
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void NFramework::FThreadYield()
+{
+	FThreadSleep(0.0f);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FCondCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::FCond NFramework::FCondCreate()
+NFramework::FCondHandle NFramework::FCondCreate()
 {
 	return glfwCreateCond();
 }
@@ -213,7 +222,7 @@ NFramework::FCond NFramework::FCondCreate()
 // Function:	FCondDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FCondDestroy(FCond Cond)
+void NFramework::FCondDestroy(FCondHandle Cond)
 {
 	glfwDestroyCond(Cond);
 }
@@ -222,7 +231,7 @@ void NFramework::FCondDestroy(FCond Cond)
 // Function:	FCondWait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FCondWait(FCond Cond, FMutex ExternalMutex)
+void NFramework::FCondWait(FCondHandle Cond, FMutexHandle ExternalMutex)
 {
 	glfwWaitCond(Cond, ExternalMutex, GLFW_INFINITY);
 }
@@ -231,7 +240,7 @@ void NFramework::FCondWait(FCond Cond, FMutex ExternalMutex)
 // Function:	FCondSignal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FCondSignal(FCond Cond)
+void NFramework::FCondSignal(FCondHandle Cond)
 {
 	glfwSignalCond(Cond);
 }
@@ -240,7 +249,7 @@ void NFramework::FCondSignal(FCond Cond)
 // Function:	FCondBroadcast
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FCondBroadcast(FCond Cond)
+void NFramework::FCondBroadcast(FCondHandle Cond)
 {
 	glfwBroadcastCond(Cond);
 }
@@ -249,9 +258,9 @@ void NFramework::FCondBroadcast(FCond Cond)
 // Function:	FMutexCreate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutex NFramework::FMutexCreate(bool bLock)
+FMutexHandle NFramework::FMutexCreate(bool bLock)
 {
-	FMutex hMutex = glfwCreateMutex();
+	FMutexHandle hMutex = glfwCreateMutex();
 
 	if (bLock)
 		FMutexLock(hMutex);
@@ -263,7 +272,7 @@ FMutex NFramework::FMutexCreate(bool bLock)
 // Function:	FMutexDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMutexDestroy(FMutex hMutex)
+void NFramework::FMutexDestroy(FMutexHandle hMutex)
 {
 	glfwDestroyMutex(hMutex);
 }
@@ -272,7 +281,7 @@ void NFramework::FMutexDestroy(FMutex hMutex)
 // Function:	FMutexLock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMutexLock(FMutex hMutex)
+void NFramework::FMutexLock(FMutexHandle hMutex)
 {
 	glfwLockMutex(hMutex);
 }
@@ -281,7 +290,7 @@ void NFramework::FMutexLock(FMutex hMutex)
 // Function:	FMutexUnlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMutexUnlock(FMutex hMutex)
+void NFramework::FMutexUnlock(FMutexHandle hMutex)
 {
 	glfwUnlockMutex(hMutex);
 }
@@ -302,7 +311,7 @@ NFramework::CMutex::CMutex()
 // Function:	CMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CMutex::CMutex(FMutex hMutex)
+NFramework::CMutex::CMutex(FMutexHandle hMutex)
 {
 	m_hMutex = hMutex;
 	m_bOwner = false;
