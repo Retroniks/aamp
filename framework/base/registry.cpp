@@ -203,7 +203,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 {
 	Clear();
 
-	MemCopy(m_Value_Mat4, Value.GetPtr(), sizeof(m_Value_Mat4));
+	FMemCopy(m_Value_Mat4, Value.GetPtr(), sizeof(m_Value_Mat4));
 	m_Type = T_MAT4;
 }
 
@@ -217,10 +217,10 @@ void NFramework::CVariant::SetValue(const char *pValue)
 
 	Clear();
 
-	int Length = StringLength(pValue)+1;
+	int Length = FStringLength(pValue)+1;
 
 	m_Value_pString = FNew char [Length];
-	StringCopy(m_Value_pString, pValue, Length);
+	FStringCopy(m_Value_pString, pValue, Length);
 
 	m_Type = T_STRING;
 }
@@ -261,29 +261,29 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 		case T_VEC2:
 		{
 			float k[2] = { 0.0f };
-			bSuccess = StringParse(pStr, "%f,%f", &k[0], &k[1]) == 2;
+			bSuccess = FStringParse(pStr, "%g,%g", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
 			float k[3] = { 0.0f };
-			bSuccess = StringParse(pStr, "%f,%f,%f", &k[0], &k[1], &k[2]) == 3;
+			bSuccess = FStringParse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
 			float k[4] = { 0.0f };
-			bSuccess = StringParse(pStr, "%f,%f,%f,%f", &k[0], &k[1], &k[2], &k[3]) == 4;
+			bSuccess = FStringParse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
 		case T_MAT4:
 		{
 			float k[16] = { 0.0f };
-			bSuccess = StringParse(pStr,
-				"%f,%f,%f,%f, %f,%f,%f,%f, %f,%f,%f,%f, %f,%f,%f,%f",
+			bSuccess = FStringParse(pStr,
+				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
 				&k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
 			SetValue(mat4(k));
@@ -541,32 +541,32 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 			rValue = "?";
 			return false;
 		case T_BOOL:
-			StringFormat(pBuf, BufferSize, "%i", m_Value_Bool);
+			FStringFormat(pBuf, BufferSize, "%i", m_Value_Bool);
 			rValue = pBuf;
 			break;
 		case T_INT32:
-			StringFormat(pBuf, BufferSize, "%i", m_Value_Int);
+			FStringFormat(pBuf, BufferSize, "%i", m_Value_Int);
 			rValue = pBuf;
 			break;
 		case T_FLOAT32:
-			StringFormat(pBuf, BufferSize, "%f", m_Value_Float);
+			FStringFormat(pBuf, BufferSize, "%g", m_Value_Float);
 			rValue = pBuf;
 			break;
 		case T_VEC2:
-			StringFormat(pBuf, BufferSize, "%f, %f", m_Value_Vec2[0], m_Value_Vec2[1]);
+			FStringFormat(pBuf, BufferSize, "%g, %g", m_Value_Vec2[0], m_Value_Vec2[1]);
 			rValue = pBuf;
 			break;
 		case T_VEC3:
-			StringFormat(pBuf, BufferSize, "%f, %f, %f", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
+			FStringFormat(pBuf, BufferSize, "%g, %g, %g", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
 			rValue = pBuf;
 			break;
 		case T_VEC4:
-			StringFormat(pBuf, BufferSize, "%f, %f, %f, %f", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
+			FStringFormat(pBuf, BufferSize, "%g, %g, %g, %g", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
 			rValue = pBuf;
 			break;
 		case T_MAT4:
-			StringFormat(pBuf, BufferSize,
-				"%f,%f,%f,%f, %f,%f,%f,%f, %f,%f,%f,%f, %f,%f,%f,%f",
+			FStringFormat(pBuf, BufferSize,
+				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
 				m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
 				m_Value_Mat4[8], m_Value_Mat4[9], m_Value_Mat4[10], m_Value_Mat4[11],
@@ -684,7 +684,7 @@ bool NFramework::CVariant::operator == (const CVariant &Other) const
 			}
 			return true;
 		case T_STRING:
-			return StringCompare(m_Value_pString, Other.m_Value_pString) == 0;
+			return FStringCompare(m_Value_pString, Other.m_Value_pString) == 0;
 			break;
 		default:
 			F_BREAKPOINT;

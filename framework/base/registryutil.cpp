@@ -462,7 +462,7 @@ void NFramework::CRegistryUtil::SaveBinaryVariant(COutputStream &rStream, const 
 			break;
 		case CVariant::T_STRING:
 		{
-			int Len = StringLength(pVariant->m_Value_pString);
+			int Len = FStringLength(pVariant->m_Value_pString);
 			rStream.WriteLE<int32>(Len);
 			rStream.Write(pVariant->m_Value_pString, Len);
 			break;

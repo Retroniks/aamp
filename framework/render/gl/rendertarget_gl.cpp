@@ -82,8 +82,8 @@ bool CRenderTarget::AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp 
 	if (m_glRenderTarget == 0 || m_nColorTextures >= MAX_COLOR_TEXTURES)
 		return false;
 
-	int glFmt = CRenderDevice::TranslateFmtColor(Fmt);
-	int glClamp = CRenderDevice::TranslateTexClamp(Clamp);
+	int glFmt = CRenderDevice_OpenGL::TranslateFmtColor(Fmt);
+	int glClamp = CRenderDevice_OpenGL::TranslateTexClamp(Clamp);
 
 	int i = m_nColorTextures++;
 
@@ -139,8 +139,8 @@ bool CRenderTarget::AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp 
 	if (m_glRenderTarget == 0 || Fmt == -1)
 		return false;
 
-	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
-	int glClamp = CRenderDevice::TranslateTexClamp(Clamp);
+	int glFmt = CRenderDevice_OpenGL::TranslateFmtDepth(Fmt);
+	int glClamp = CRenderDevice_OpenGL::TranslateTexClamp(Clamp);
 
 	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
@@ -219,7 +219,7 @@ bool CRenderTarget::AddDepthBuffer(EFmtDepth Fmt)
 	if (m_glRenderTarget == 0 || Fmt == -1)
 		return false;
 
-	int glFmt = CRenderDevice::TranslateFmtDepth(Fmt);
+	int glFmt = CRenderDevice_OpenGL::TranslateFmtDepth(Fmt);
 
 	glBindFramebuffer(GL_FRAMEBUFFER, m_glRenderTarget);
 
@@ -411,7 +411,7 @@ void NFramework::CRenderTarget::Reset()
 	m_glStencilBuffer = 0;
 	m_DepthFmt = -1;
 
-	MemZero(m_glColorTextures, sizeof(m_glColorTextures));
+	FMemZero(m_glColorTextures, sizeof(m_glColorTextures));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

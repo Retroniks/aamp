@@ -51,7 +51,7 @@ namespace NFramework
 		friend TVector2 operator /(const TVector2 &a, const T &b)									{ return TVector2(a.x / b, a.y / b); }
 
 		// Operations
-		T GetLength()																		const	{ return (T)Sqrt(x * x + y * y); }
+		T GetLength()																		const	{ return (T)FSqrt(x * x + y * y); }
 		T GetSquaredLength()																const	{ return x * x + y * y; }
 		T GetDistanceTo(const TVector2 &Other)												const	{ return (*this - Other).GetLength(); }
 		TVector2 UnitProject(const TVector2 &Vector)										const	{ return Vector * Dot(Vector); }
@@ -63,7 +63,7 @@ namespace NFramework
 
 		void Normalize()
 		{
-			T Length = (T)Sqrt(x * x + y * y);
+			T Length = (T)FSqrt(x * x + y * y);
 			F_ASSERT(Length > 0.0f);
 			T InverseLength = 1 / Length;
 

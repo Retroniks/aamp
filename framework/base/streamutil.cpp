@@ -87,7 +87,7 @@ void NFramework::CStreamUtil::WriteLine(COutputStream &rStream, const CString &S
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CStreamUtil::WriteString(COutputStream &rStream, const char *pString)
 {
-	rStream.Write(pString, StringLength(pString));
+	rStream.Write(pString, FStringLength(pString));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,7 +114,7 @@ void NFramework::CStreamUtil::WriteNewLine(COutputStream &rStream)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CStreamUtil::WriteStringBinary(COutputStream &rStream, const char *pString)
 {
-	int16 Len = StringLength(pString);
+	int16 Len = FStringLength(pString);
 
 	rStream.WriteLE(Len);
 	rStream.Write(pString, Len);

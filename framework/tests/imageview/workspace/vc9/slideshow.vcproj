@@ -24,9 +24,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -r n -s ../../default.bam debug"
+				BuildCommandLine="bam -r n -s ../../bam.lua debug"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -r n -s ../../default.bam debug"
+				CleanCommandLine="bam -c -r n -s ../../bam.lua debug"
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -63,7 +63,7 @@
 	</References>
 	<Files>
 		<File
-			RelativePath="..\..\default.bam"
+			RelativePath="..\..\bam.lua"
 			>
 		</File>
 		<File

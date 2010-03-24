@@ -110,7 +110,7 @@ CMod::CInstrument::CInstrument()
 	m_VolEnvelopeTableSize = 0;
 	m_PanEnvelopeTableSize = 0;
 
-	MemZero(m_SampleTable, sizeof(m_SampleTable));
+	FMemZero(m_SampleTable, sizeof(m_SampleTable));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

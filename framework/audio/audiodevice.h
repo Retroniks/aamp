@@ -71,7 +71,7 @@ namespace NFramework
 		bool					Open(EAudioDeviceFormat Format, int SampleRate);
 		bool					Close();
 
-		CVoicePool*			CreateMixerBoard(int NumChannels);
+		CVoicePool*				CreateMixerBoard(int NumChannels);
 		bool					DestroyMixerBoard(CVoicePool *);
 
 		void					SetMixVolumeReduction(int Volume)				{ m_MixVolumeReduction = Volume; }

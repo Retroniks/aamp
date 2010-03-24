@@ -35,7 +35,7 @@ CIndexBuffer::CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim Primitive, int B
 	m_BaseOffset = BaseOffset;
 	m_bShared = true;
 	m_glIB = rIB.m_glIB;
-	m_glPrimitive = CRenderDevice::TranslatePrimitive(Primitive);
+	m_glPrimitive = CRenderDevice_OpenGL::TranslatePrimitive(Primitive);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,7 +59,7 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 
 	m_Usage = Usage;
 	m_Size = nIndices;
-	m_glPrimitive = CRenderDevice::TranslatePrimitive(Primitive);
+	m_glPrimitive = CRenderDevice_OpenGL::TranslatePrimitive(Primitive);
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -68,7 +68,7 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 
 	glGenBuffers(1, &m_glIB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, pData, CRenderDevice_OpenGL::TranslateUsage(Usage));
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -107,7 +107,7 @@ void CIndexBuffer::Destroy()
 //	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 //
 //	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-//	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice::TranslateAccessMode(Mode));
+//	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, CRenderDevice_OpenGL::TranslateAccessMode(Mode));
 //
 //	RD_CHECKERRORS;
 //
@@ -212,7 +212,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 
 	glGenBuffers(1, &m_glVB);
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
+	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, CRenderDevice_OpenGL::TranslateUsage(Usage));
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -251,7 +251,7 @@ void CVertexBuffer::Destroy()
 //	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 //
 //	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-//	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, CRenderDevice::TranslateAccessMode(Mode));
+//	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, CRenderDevice_OpenGL::TranslateAccessMode(Mode));
 //
 //	RD_CHECKERRORS;
 //
@@ -352,7 +352,7 @@ void NFramework::CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, co
 
 	glGenBuffers(1, &m_glUB);
 	glBindBuffer(GL_UNIFORM_BUFFER, m_glUB);
-	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, CRenderDevice::TranslateUsage(Usage));
+	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, CRenderDevice_OpenGL::TranslateUsage(Usage));
 
 	RD_CHECKERRORS;
 }

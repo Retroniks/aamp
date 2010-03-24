@@ -206,41 +206,41 @@ namespace NFramework
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
-	CClass* RTC_Create_##Class() { return FNew Class::ThisClass; }					\
-	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
-	struct SRTC_Register_##Class													\
+	CClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
+	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
+	struct SClassRegister_##Class													\
 	{																				\
-		SRTC_Register_##Class()														\
+		SClassRegister_##Class()													\
 		{																			\
 			using namespace NFramework;												\
-			CClassFactory::Register(#Class, RTC_Create_##Class);					\
+			CClassFactory::Register(#Class, ClassCreate_##Class);					\
 		}																			\
-	} g_RTC_Register_##Class;
+	} g_ClassRegister_##Class;
 
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)												\
-	CClass* RTC_Create_##Class() { return FNew Class::ThisClass; }					\
-	void RTC_Reference_##Class() { Class *pInstance = 0x0; }						\
-	struct SRTC_Register_##Class													\
+	CClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
+	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
+	struct SClassRegister_##Class													\
 	{																				\
-		SRTC_Register_##Class()														\
+		SClassRegister_##Class()													\
 		{																			\
 			using namespace NFramework;												\
-			CClassFactory::Register(Tag, RTC_Create_##Class);						\
-			CClassFactory::Register(#Class, RTC_Create_##Class);					\
+			CClassFactory::Register(Tag, ClassCreate_##Class);						\
+			CClassFactory::Register(#Class, ClassCreate_##Class);					\
 		}																			\
-	} g_RTC_Register_##Class;
+	} g_ClassRegister_##Class;
 
 // Makes sure that the class is not stripped by the optimizer
 #define F_CLASS_LINK(Class)															\
-	extern void RTC_Reference_##Class();											\
-	struct SRTC_Reference_##Class													\
+	extern void ClassReference_##Class();											\
+	struct SClassReference_##Class													\
 	{																				\
-		SRTC_Reference_##Class()													\
+		SClassReference_##Class()													\
 		{																			\
-			RTC_Reference_##Class();												\
+			ClassReference_##Class();												\
 		}																			\
-	} g_RTC_Reference_##Class;
+	} g_ClassReference_##Class;
 
 // Does not really belong here anymore
 #define F_TYPEHASH(Type)															\

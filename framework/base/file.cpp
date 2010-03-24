@@ -303,7 +303,7 @@ int NFramework::CFileWriter::Write(const void *pSrc, int nBytes)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::CFileWriter::Write(const char *pString, bool bNullTerminate)
 {
-	int Length = StringLength(pString) + (int)bNullTerminate;
+	int Length = FStringLength(pString) + (int)bNullTerminate;
 	return Write((const void*)pString, Length);
 }
 

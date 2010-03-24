@@ -30,7 +30,7 @@ static int32 g_Hash_JPEG = Hash32("jpeg");
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CImage::CFilter::CFilter()
 {
-	MemZero(m_pKernel, sizeof(m_pKernel));
+	FMemZero(m_pKernel, sizeof(m_pKernel));
 
 	m_Scale = 1.0f;
 	m_Offset = 0.0f;
@@ -89,7 +89,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height, void *pDa
 	m_pData = FNew uint8 [nBytes];
 
 	if (pData)
-		MemCopy(m_pData, pData, nBytes);
+		FMemCopy(m_pData, pData, nBytes);
 
 	return true;
 }
@@ -127,7 +127,7 @@ bool NFramework::CImage::Load(CInputStream &rStream)
 				bSuccess = false;
 
 			if (bSuccess)
-				MemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
+				FMemCopy(m_pData, pImageData, m_Width * m_Height * m_BytesPerPixel);
 
 			stbi_image_free(pImageData);
 
@@ -191,7 +191,7 @@ void NFramework::CImage::Destroy()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CImage::ClearToBlack()
 {
-	MemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
+	FMemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -226,7 +226,7 @@ void NFramework::CImage::Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec
 	{
 		void *pSrc = m_pData + SrcY*SrcWidth + SrcPos.x;
 		void *pDst = rDstImage.m_pData + DstY*DstWidth + DstPos.x;
-		MemCopy(pDst, pSrc, ScanlineSize);
+		FMemCopy(pDst, pSrc, ScanlineSize);
 	}
 }
 
@@ -359,7 +359,7 @@ bool NFramework::CImage::IsValid() const
 void NFramework::CImage::SetRawData(uint8 *pData)
 {
 	F_ASSERT(m_pData != 0x0 && pData != 0x0);
-	MemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
+	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -417,7 +417,7 @@ void NFramework::CImage::operator = (const CImage &Image)
 	Destroy();
 	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
 
-	MemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
+	FMemCopy(m_pData, Image.GetDataPtr(), Image.GetDataSize());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

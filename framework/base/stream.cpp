@@ -70,7 +70,7 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 {
 	if (m_BufferLeft >= nBytes)
 	{
-		MemCopy(pDest, m_pBufferEnd - m_BufferLeft, nBytes);
+		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, nBytes);
 		m_BufferLeft -= nBytes;
 		return nBytes;
 	}
@@ -78,7 +78,7 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 	if (m_BufferLeft > 0)
 	{
 		// Copy remaining bytes
-		MemCopy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
+		FMemCopy(pDest, m_pBufferEnd - m_BufferLeft, m_BufferLeft);
 		nBytes -= m_BufferLeft;
 	}
 
@@ -92,7 +92,7 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 
 		// Copy
 		int nBytesToCopy = Min(nBytes, m_BufferLeft);
-		MemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
+		FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
 		nBytes -= nBytesToCopy;
 		nBytesRead += nBytesToCopy;
@@ -283,7 +283,7 @@ NFramework::CMemoryReader::CMemoryReader(const CMemoryWriter &Writer, const char
 	m_Position = 0;
 	m_SourceHash = Hash32(pFilename);
 
-	int Pos = StringFind(pFilename, '.');
+	int Pos = FStringFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = Hash32(pFilename+Pos);
 	else
@@ -301,7 +301,7 @@ NFramework::CMemoryReader::CMemoryReader(const void *pData, int Size, const char
 	m_Position = 0;
 	m_SourceHash = Hash32(pFilename);
 
-	int Pos = StringFind(pFilename, '.');
+	int Pos = FStringFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = Hash32(pFilename+Pos);
 	else
@@ -328,7 +328,7 @@ int NFramework::CMemoryReader::Read(void *pDest, int nBytes)
 	if (nBytes > Left)
 		nBytes = Left;
 
-	MemCopy(pDest, m_pData + m_Position, nBytes);
+	FMemCopy(pDest, m_pData + m_Position, nBytes);
 	m_Position += nBytes;
 
 	return nBytes;

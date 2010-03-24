@@ -47,7 +47,7 @@ namespace NFramework
 		void			SetProperties(const CRegistry &);
 		void			Draw();
 
-		void			OnKeyEvent(const CController::SEvent &);
+		void			OnKeyEvent(const CInputDevice::SEvent &);
 		bool			OnMouseClick(const CMouse &, int Button);
 		bool			OnMouseRelease(const CMouse &, int Button);
 		bool			OnMouseMove(const CMouse &);

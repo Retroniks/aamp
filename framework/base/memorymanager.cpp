@@ -135,7 +135,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line)
 	pBlock->pFile = pFile;
 
 	// Initialize memory
-	MemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
+	FMemFill(pPtr + BLOCK_SIZE, Size, 0xCC);
 
 	// Initialize guards
 	pBlock->HeadGuard = GUARD_PATTERN;
@@ -180,7 +180,7 @@ static void DebugFree(void *pPtr)
 	g_MemoryStats.m_HeapSize -= pBlock->Size;
 	g_MemoryStats.m_NumAllocations--;
 
-	MemFill(pPtr, pBlock->Size, 0xFE);
+	FMemFill(pPtr, pBlock->Size, 0xFE);
 	tlsf_free(g_hPool, pBlock);
 }
 
@@ -267,7 +267,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 
 	while (pCurrentBlock)
 	{
-		StringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
+		FStringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->pFile, pCurrentBlock->Line, pCurrentBlock->Size);
 		FTraceMsg(Buffer);
 
 		TotalLeakedBytes += pCurrentBlock->Size;	
@@ -276,7 +276,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 
 	if  (TotalLeakedBytes > 0)
 	{
-		StringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
+		FStringFormat(Buffer, BufferSize, "  Total memory leaked: %i bytes (%i KiB)\n", TotalLeakedBytes, TotalLeakedBytes >> 10);
 		FTraceMsg(Buffer);
 	}
 

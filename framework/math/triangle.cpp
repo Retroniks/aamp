@@ -119,7 +119,7 @@ bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
 {
 	fp32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
 
-	if (Abs(Distance) < Sphere.GetRadius())
+	if (FAbs(Distance) < Sphere.GetRadius())
 	{
 		// Collides with the plane
 		if (OverlapsPoint(Sphere.GetPosition()))

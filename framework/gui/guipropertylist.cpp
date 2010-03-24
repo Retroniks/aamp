@@ -343,7 +343,7 @@ namespace NFramework
 			fp32 Value;
 			
 			m_pVariant->GetValue(Value);
-			m_pVariant->SetValue(Value - 0.01f * Sign(Delta)*Delta*Delta);
+			m_pVariant->SetValue(Value - 0.01f * FSign(Delta)*Delta*Delta);
 			m_TextBox->SetText(GetValueAsString());
 
 			OnVariantChanged();

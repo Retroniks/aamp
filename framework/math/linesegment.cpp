@@ -46,7 +46,7 @@ void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec
 
 	fp32 Denomenator = a*c - b*b;
 
-	if (Abs(Denomenator) > 1e-5f)
+	if (FAbs(Denomenator) > 1e-5f)
 	{
 		fp32 s = Saturate((b*e - c*d) / Denomenator);
 		fp32 t = Saturate((a*e - b*d) / Denomenator);

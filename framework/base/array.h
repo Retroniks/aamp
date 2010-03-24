@@ -702,7 +702,7 @@ namespace NFramework
 	{
 		if (bPOD)
 		{
-			MemCopy(pPtr+iIndex, &Value, sizeof(T));
+			FMemCopy(pPtr+iIndex, &Value, sizeof(T));
 		}
 		else
 		{
@@ -730,7 +730,7 @@ namespace NFramework
 	{
 		if (bPOD)
 		{
-			MemCopy(pPtr+iStart, pValues, sizeof(T)*(iEnd-iStart));
+			FMemCopy(pPtr+iStart, pValues, sizeof(T)*(iEnd-iStart));
 		}
 		else
 		{
@@ -772,7 +772,7 @@ namespace NFramework
 	void TArray<T, bPOD>::Copy(T &rDst, const T &rSrc)
 	{
 		if (bPOD)
-			MemCopy(&rDst, &rSrc, sizeof(T));
+			FMemCopy(&rDst, &rSrc, sizeof(T));
 		else
 			rDst = rSrc;
 	}

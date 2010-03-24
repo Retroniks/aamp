@@ -37,8 +37,8 @@ NFramework::CColor NFramework::CColor::GetSaturated() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NFramework::CColor::GammaCorrect(fp32 Gamma)
 {
-	m_R = Pow(m_R, Gamma);
-	m_G = Pow(m_G, Gamma);
-	m_B = Pow(m_B, Gamma);
-	m_A = Pow(m_A, Gamma);
+	m_R = FPow(m_R, Gamma);
+	m_G = FPow(m_G, Gamma);
+	m_B = FPow(m_B, Gamma);
+	m_A = FPow(m_A, Gamma);
 }

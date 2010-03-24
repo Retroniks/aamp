@@ -390,20 +390,24 @@ namespace NFramework
 	class TScopePtr
 	{
 	public:
-		TScopePtr() : m_pPtr(0x0)		{ }
-		TScopePtr(T *p) : m_pPtr(p)		{ }
-		~TScopePtr() 					{ delete m_pPtr; }
+		TScopePtr() : m_pPtr(0x0)						{ }
+		TScopePtr(T *p) : m_pPtr(p)						{ }
+		~TScopePtr() 									{ delete m_pPtr; }
 
-		void Reset(T *p = 0x0)			{ delete m_pPtr; m_pPtr = p; }
-		bool IsNullPtr()		const	{ return m_pPtr == 0x0; }
-		bool IsValidPtr()		const	{ return m_pPtr != 0x0; }
+		void Reset(T *p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
 
-		T* GetPtr()		 				{ return m_pPtr; }
-		T& operator * ()				{ return *m_pPtr; }
-		T* operator -> ()				{ return m_pPtr; }
-		const T* GetPtr()		const 	{ return m_pPtr; }
-		const T* operator -> ()	const	{ return m_pPtr; }
-		const T& operator * ()	const 	{ return *m_pPtr; }
+		F_FORCEINLINE bool IsNullPtr()			const	{ return m_pPtr == 0x0; }
+		F_FORCEINLINE bool IsValidPtr()			const	{ return m_pPtr != 0x0; }
+
+		F_FORCEINLINE T* GetPtr()		 				{ return m_pPtr; }
+		F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
+		F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }
+		F_FORCEINLINE const T* GetPtr()			const 	{ return m_pPtr; }
+		F_FORCEINLINE const T* operator -> ()	const	{ return m_pPtr; }
+		F_FORCEINLINE const T& operator * ()	const 	{ return *m_pPtr; }
+
+		F_FORCEINLINE operator T* ()					{ return m_pPtr; }
+		F_FORCEINLINE operator const T* ()		const	{ return m_pPtr; }
 
 	private:
 		TScopePtr(const TScopePtr<T> &) { }

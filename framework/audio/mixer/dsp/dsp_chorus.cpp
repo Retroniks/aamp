@@ -24,14 +24,14 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 
 	int MaxDelay = Delay + Depth;
 
-	// Create Sin Table
+	// Create FSin Table
 	m_SinTableIndex = 0;
 	m_SinTableLength = m_pAudioDevice->GetFramesFromTime(Rate);
 	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
 	m_pSinTable = FNew uint8 [m_SinTableLength];
 
 	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * Abs(Sin(FP32_PI2 * i / m_SinTableLength)));
+		m_pSinTable[i] = uint8(255 * FAbs(FSin(FP32_PI2 * i / m_SinTableLength)));
 
 	// Allocate
 	m_BufferSize = m_pAudioDevice->GetFramesFromTime(MaxDelay);
@@ -42,8 +42,8 @@ CChorus::CChorus(CAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : C
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = FNew int32 [m_BufferSize];
 
-		MemZero(m_pBuffers[0], 4 * m_BufferSize);
-		MemZero(m_pBuffers[1], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 	else
 		F_BREAKPOINT;
@@ -67,10 +67,10 @@ CChorus::~CChorus()
 void CChorus::Reset()
 {
 	m_BufferIndex = 0;
-	MemZero(m_pBuffers[0], 4 * m_BufferSize);
+	FMemZero(m_pBuffers[0], 4 * m_BufferSize);
 
 	if (m_pBuffers[1])
-		MemZero(m_pBuffers[1], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

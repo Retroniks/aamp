@@ -94,7 +94,7 @@ bool CGTK_Skin::Load(CInputStream &Stream)
 		for (int i = 0; It; ++It, ++i)
 		{
 			char pKey[16];
-			StringFormat(pKey, 16, "Color%i", i);
+			FStringFormat(pKey, 16, "Color%i", i);
 			ivec3 Color;
 
 			if (Palette.GetValue(pKey, Color))
@@ -106,21 +106,23 @@ bool CGTK_Skin::Load(CInputStream &Stream)
 		m_ColorPalette[1] = m_Palette[1];
 	}
 
+	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+
 	// Create icons
 	if (Icons16Filename.IsNotEmpty())
 	{
-		m_Icons16.Reset(FNew CTexture);
+		m_Icons16.Reset(pDevice->NewTexture());
 		m_Icons16->Create(Icons16Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 	if (Icons32Filename.IsNotEmpty())
 	{
-		m_Icons32.Reset(FNew CTexture);
+		m_Icons32.Reset(pDevice->NewTexture());
 		m_Icons32->Create(Icons32Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	// Create skin texture
 	{
-		m_Texture.Reset(FNew CTexture);
+		m_Texture.Reset(pDevice->NewTexture());
 		m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 

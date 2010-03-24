@@ -25,7 +25,7 @@ CString::CString()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CString::CString(const char *pString)
 {
-	m_Array.Append(pString, StringLength(pString)+1);
+	m_Array.Append(pString, FStringLength(pString)+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,7 +68,7 @@ void CString::operator = (const CString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::operator == (const char *s) const
 {
-	return StringCompare(GetPtr(), s) == 0;
+	return FStringCompare(GetPtr(), s) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,7 +80,7 @@ bool CString::operator == (const CString &s) const
 	if (GetLength() != s.GetLength())
 		return false;
 
-	return StringCompare(GetPtr(), s.GetPtr()) == 0;
+	return FStringCompare(GetPtr(), s.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,7 +98,7 @@ bool CString::operator != (const CString &String) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::operator < (const CString &s) const
 {
-	return StringCompare(GetPtr(), s.GetPtr()) < 0;
+	return FStringCompare(GetPtr(), s.GetPtr()) < 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,7 +107,7 @@ bool CString::operator < (const CString &s) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CString::operator > (const CString &s) const
 {
-	return StringCompare(GetPtr(), s.GetPtr()) > 0;
+	return FStringCompare(GetPtr(), s.GetPtr()) > 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -296,7 +296,7 @@ void NFramework::CString::Reserve(int Size)
 void NFramework::CString::ToLowerCase()
 {
 	for (int i = m_Array.GetSize(); i--;)
-		m_Array[i] = ToLower(m_Array[i]);
+		m_Array[i] = FToLower(m_Array[i]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -306,7 +306,7 @@ void NFramework::CString::ToLowerCase()
 void NFramework::CString::ToUpperCase()
 {
 	for (int i = m_Array.GetSize(); i--;)
-		m_Array[i] = ToUpper(m_Array[i]);
+		m_Array[i] = FToUpper(m_Array[i]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -318,10 +318,10 @@ const CString& CString::Format(const char *pFormat,...)
 	char pBuffer[1024];
 
 	Clear();
-	StringFormatPtr(pBuffer, 1024, &pFormat);
+	FStringFormatPtr(pBuffer, 1024, &pFormat);
 
 	m_Array.PopBack();
-	m_Array.Append(pBuffer, StringLength(pBuffer));
+	m_Array.Append(pBuffer, FStringLength(pBuffer));
 	m_Array.PushBack(0);
 
 	return *this;
@@ -450,7 +450,7 @@ int CString::GetInt() const
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
 
-	return StringGetInt(GetPtr());
+	return FStringToInt(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -462,7 +462,7 @@ fp32 CString::GetFloat() const
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
 
-	return StringGetFloat(GetPtr());
+	return FStringToFloat(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

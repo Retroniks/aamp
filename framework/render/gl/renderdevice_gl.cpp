@@ -16,6 +16,8 @@
 
 using namespace NFramework;
 
+F_CLASS_REGISTER_EX(CRenderDevice_OpenGL, "RenderDevice.OpenGL");
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		COpenGLContext
 // Description: N/A
@@ -34,7 +36,7 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+	CRenderDevice_OpenGL *pDevice = CRenderDevice_OpenGL::GetPrimary();
 	pDevice->OnContextResize(ivec2(w, h));
 }
 
@@ -44,7 +46,7 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+	CRenderDevice_OpenGL *pDevice = CRenderDevice_OpenGL::GetPrimary();
 	pDevice->OnContextDestroy();
 
 	return 0;
@@ -184,9 +186,9 @@ CRenderAttrib::CRenderAttrib()
 	m_bStencil = false;
 	m_VertexStride = 0;
 
-	MemZero(m_Uniforms, sizeof(m_Uniforms));
-	MemZero(m_Textures, sizeof(m_Textures));
-	MemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
+	FMemZero(m_Uniforms, sizeof(m_Uniforms));
+	FMemZero(m_Textures, sizeof(m_Textures));
+	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = "";
@@ -389,13 +391,22 @@ namespace NFramework
 	};
 }
 
-CRenderDevice* CRenderDevice::ms_pPrimaryDeivce = 0x0;
+CRenderDevice_OpenGL* CRenderDevice_OpenGL::ms_pPrimaryDeivce = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRenderDevice
+// Function:	GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice::CRenderDevice()
+CRenderDevice* CRenderDevice::GetPrimary()
+{
+	return CRenderDevice_OpenGL::GetPrimary();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CRenderDevice_OpenGL
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRenderDevice_OpenGL::CRenderDevice_OpenGL()
 {
 	m_Stat.Reset();
 
@@ -407,10 +418,10 @@ CRenderDevice::CRenderDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CRenderDevice
+// Function:	~CRenderDevice_OpenGL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice::~CRenderDevice()
+CRenderDevice_OpenGL::~CRenderDevice_OpenGL()
 {
 	F_SAFEDELETE(m_pImplData);
 }
@@ -419,7 +430,7 @@ CRenderDevice::~CRenderDevice()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CRenderDevice::Open(int Flags, int Width, int Height, const char *pName)
+bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pName)
 {
 	F_TRACE("Initializing OpenGL Render Device\n");
 
@@ -465,14 +476,14 @@ bool CRenderDevice::Open(int Flags, int Width, int Height, const char *pName)
 	// Check vendor
 	const char *pVendorString = (const char *)glGetString(GL_VENDOR);
 
-	if (StringFind(pVendorString, "NVIDIA") != -1)
+	if (FStringFind(pVendorString, "NVIDIA") != -1)
 		m_Vendor = RD_VENDOR_NVIDIA;
-	else if (StringFind(pVendorString, "Intel") != -1)
+	else if (FStringFind(pVendorString, "Intel") != -1)
 		m_Vendor = RD_VENDOR_INTEL;
-	else if (StringFind(pVendorString, "ATI") != -1)
+	else if (FStringFind(pVendorString, "ATI") != -1)
 		m_Vendor = RD_VENDOR_ATI;
 	else
-		m_Vendor = RD_VENDOR_OTHER;
+		m_Vendor = RD_VENDOR_UNKNOWN;
 
 	F_TRACE("GL_VENDOR: %s\n", pVendorString);
 	F_TRACE("GL_VERSION: %s\n", glGetString(GL_VERSION));
@@ -506,7 +517,7 @@ bool CRenderDevice::Open(int Flags, int Width, int Height, const char *pName)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::Close()
+void NFramework::CRenderDevice_OpenGL::Close()
 {
 	m_pImplData->m_ShaderContext.UnloadShaders();
 
@@ -517,7 +528,7 @@ void NFramework::CRenderDevice::Close()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::Wait()
+void CRenderDevice_OpenGL::Wait()
 {
 	glFlush();
 	glFinish();
@@ -527,9 +538,9 @@ void CRenderDevice::Wait()
 // Function:	PageFlip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::PageFlip()
+void CRenderDevice_OpenGL::PageFlip()
 {
-	F_SCOPE(CRenderDevice::PageFlip);
+	F_SCOPE(CRenderDevice_OpenGL::PageFlip);
 
 	RD_CHECKERRORS;
 
@@ -542,7 +553,7 @@ void CRenderDevice::PageFlip()
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::LoadShaders(const char *pPath)
+void NFramework::CRenderDevice_OpenGL::LoadShaders(const char *pPath)
 {
 	m_pImplData->m_ShaderContext.LoadShaders(pPath);
 }
@@ -551,7 +562,7 @@ void NFramework::CRenderDevice::LoadShaders(const char *pPath)
 // Function:	ReloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::ReloadShaders()
+void NFramework::CRenderDevice_OpenGL::ReloadShaders()
 {
 	m_pImplData->m_ShaderContext.ReloadShaders();
 }
@@ -560,7 +571,7 @@ void NFramework::CRenderDevice::ReloadShaders()
 // Function:	GetPrimary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice* CRenderDevice::GetPrimary()
+CRenderDevice_OpenGL* CRenderDevice_OpenGL::GetPrimary()
 {
 	return ms_pPrimaryDeivce;
 }
@@ -569,7 +580,7 @@ CRenderDevice* CRenderDevice::GetPrimary()
 // Function:	SetColorClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::SetColorClear(const vec4 &ClearColor)
+void CRenderDevice_OpenGL::SetColorClear(const vec4 &ClearColor)
 {
 	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
 }
@@ -578,7 +589,7 @@ void CRenderDevice::SetColorClear(const vec4 &ClearColor)
 // Function:	SetStencilClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::SetStencilClear(int Value)
+void NFramework::CRenderDevice_OpenGL::SetStencilClear(int Value)
 {
 	glClearStencil(Value);
 }
@@ -587,7 +598,7 @@ void NFramework::CRenderDevice::SetStencilClear(int Value)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::Clear(int ClearFlags)
+void CRenderDevice_OpenGL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
@@ -616,7 +627,7 @@ void CRenderDevice::Clear(int ClearFlags)
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
+void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
@@ -636,7 +647,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
@@ -657,7 +668,7 @@ void CRenderDevice::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, co
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
+void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
 {
 	CShaderContext_GL::SShader *pShader = m_pImplData->m_pLastShader;
 
@@ -878,7 +889,10 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 			glActiveTexture(GL_TEXTURE0 + i);
 
 			if (m_Attrib.m_Textures[i])
-				glBindTexture(m_Attrib.m_Textures[i]->m_glTarget, m_Attrib.m_Textures[i]->m_glTexture);
+			{
+				CTexture_OpenGL *pT = (CTexture_OpenGL*)m_Attrib.m_Textures[i];
+				glBindTexture(pT->m_glTarget, pT->m_glTexture);
+			}
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
 		}
@@ -891,7 +905,7 @@ void CRenderDevice::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttri
 // Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::SetViewport(const ivec2 &Pos, const ivec2 &Size)
+void CRenderDevice_OpenGL::SetViewport(const ivec2 &Pos, const ivec2 &Size)
 {
 	glViewport(Pos.x, m_Height-Pos.y-Size.y, Size.x, Size.y);
 }
@@ -900,9 +914,9 @@ void CRenderDevice::SetViewport(const ivec2 &Pos, const ivec2 &Size)
 // Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
+void CRenderDevice_OpenGL::SetRenderTarget(const CRenderTarget &Rt)
 {
-	F_SCOPE(CRenderDevice::SetRenderTarget);
+	F_SCOPE(CRenderDevice_OpenGL::SetRenderTarget);
 
 	const uint DrawBuffersConstants[] =
 	{
@@ -932,12 +946,12 @@ void CRenderDevice::SetRenderTarget(const CRenderTarget &Rt)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetMainRenderTarget
+// Function:	SetBackbuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice::SetMainRenderTarget()
+void CRenderDevice_OpenGL::SetBackbuffer()
 {
-	F_SCOPE(CRenderDevice::SetMainRenderTarget);
+	F_SCOPE(CRenderDevice_OpenGL::SetBackbuffer);
 
 	glViewport(0, 0, m_Width, m_Height);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -987,7 +1001,7 @@ void NFramework::RD_CheckErrors(const char *pFile, int Line)
 // Function:	TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
+int CRenderDevice_OpenGL::TranslateUsage(ERenderDeviceUsage VBType)
 {
 	switch (VBType)
 	{
@@ -1003,7 +1017,7 @@ int CRenderDevice::TranslateUsage(ERenderDeviceUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
+int CRenderDevice_OpenGL::TranslateDataType(ERenderDeviceDataType DataType)
 {
 	switch (DataType)
 	{
@@ -1024,7 +1038,7 @@ int CRenderDevice::TranslateDataType(ERenderDeviceDataType DataType)
 // Function:	TranslateClearFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateClearFlags(int ClearFlags)
+int CRenderDevice_OpenGL::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
 
@@ -1042,7 +1056,7 @@ int CRenderDevice::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
+int CRenderDevice_OpenGL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -1064,7 +1078,7 @@ int CRenderDevice::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 // Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
+int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 {
 	switch (StencilTest)
 	{
@@ -1085,7 +1099,7 @@ int CRenderDevice::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
 // Function:	TranslateAccessMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
+int CRenderDevice_OpenGL::TranslateAccessMode(ERenderDeviceMap AccessMode)
 {
 	switch (AccessMode)
 	{
@@ -1102,7 +1116,7 @@ int CRenderDevice::TranslateAccessMode(ERenderDeviceMap AccessMode)
 // Function:	TranslateFmtColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
+int CRenderDevice_OpenGL::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 {
 	switch (FmtColor)
 	{
@@ -1126,7 +1140,7 @@ int CRenderDevice::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 // Function:	TranslateFmtDepth
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
+int CRenderDevice_OpenGL::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 {
 	switch (FmtDepth)
 	{
@@ -1144,7 +1158,7 @@ int CRenderDevice::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 // Function:	TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
+int CRenderDevice_OpenGL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -1160,7 +1174,7 @@ int CRenderDevice::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 // Function:	TranslateTexFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
+int CRenderDevice_OpenGL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
@@ -1177,7 +1191,7 @@ int CRenderDevice::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 // Function:	TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
+int CRenderDevice_OpenGL::TranslateTexture(ERenderDeviceTexture Tex)
 {
 	switch (Tex)
 	{
@@ -1195,7 +1209,7 @@ int CRenderDevice::TranslateTexture(ERenderDeviceTexture Tex)
 // Function:	TranslatePrimitive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
+int CRenderDevice_OpenGL::TranslatePrimitive(ERenderDevicePrim Prim)
 {
 	switch (Prim)
 	{
@@ -1212,7 +1226,7 @@ int CRenderDevice::TranslatePrimitive(ERenderDevicePrim Prim)
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::OnContextResize(const ivec2 &Size)
+void NFramework::CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
 {
 	m_Width = Size.x;
 	m_Height = Size.y;
@@ -1224,7 +1238,52 @@ void NFramework::CRenderDevice::OnContextResize(const ivec2 &Size)
 // Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice::OnContextDestroy()
+void NFramework::CRenderDevice_OpenGL::OnContextDestroy()
 {
 	m_bAlive = false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NewTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CTexture* NFramework::CRenderDevice_OpenGL::NewTexture()
+{
+	return FNew CTexture_OpenGL;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NewIndexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CIndexBuffer* NFramework::CRenderDevice_OpenGL::NewIndexBuffer()
+{
+	return FNew CIndexBuffer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NewVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CVertexBuffer* NFramework::CRenderDevice_OpenGL::NewVertexBuffer()
+{
+	return FNew CVertexBuffer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NewUniformBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CUniformBuffer* NFramework::CRenderDevice_OpenGL::NewUniformBuffer()
+{
+	return FNew CUniformBuffer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	NewRenderTarget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CRenderTarget* NFramework::CRenderDevice_OpenGL::NewRenderTarget()
+{
+	return FNew CRenderTarget;
 }

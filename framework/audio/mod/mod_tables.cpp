@@ -301,7 +301,7 @@ namespace NFramework
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NFramework::Mod_GetNoteFromAmigaPeriod(int Period)
 {
-	return int(96 - 12*Log2(fp32(Period) / 107.0f) + 0.5f);
+	return int(96 - 12*FLog2(fp32(Period) / 107.0f) + 0.5f);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

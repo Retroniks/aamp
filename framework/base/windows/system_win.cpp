@@ -134,7 +134,7 @@ void NFramework::FTraceMsg(const char *pFmt, ...)
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
-	StringFormatPtr(pBuffer, BufferSize, &pFmt);
+	FStringFormatPtr(pBuffer, BufferSize, &pFmt);
 
 	printf(pBuffer);
 	OutputDebugStringA(pBuffer);

@@ -56,7 +56,7 @@ namespace
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
 	uint8 g_CharFlags[128];
 
-	TSet<CController*> g_Controllers;
+	TSet<CInputDevice*> g_Controllers;
 
 	void KeyCallback(int Key, int Action)
 	{
@@ -68,8 +68,8 @@ namespace
 
 	void CharCallback(int Char, int Action)
 	{
-		char Upper = ToUpper(Char);
-		char Lower = ToLower(Char);
+		char Upper = FToUpper(Char);
+		char Lower = FToLower(Char);
 
 		g_CharFlags[Upper] = INPUTFLAG_RELEASED;
 		g_CharFlags[Lower] = INPUTFLAG_RELEASED;
@@ -117,7 +117,7 @@ void NFramework::CGamePad::Update(const CStepInfo &)
 		// Safezones
 		for (int i = 0; i < m_nAxes; i++)
 		{
-			if (Abs(m_Axes[i]) < 0.05f)
+			if (FAbs(m_Axes[i]) < 0.05f)
 				m_Axes[i] = 0.0f;
 		}
 	}
@@ -175,7 +175,7 @@ NFramework::CMouse::CMouse()
 	m_MovementY = 0;
 	m_bButtonEvents = false;
 
-	MemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
+	FMemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
 void NFramework::CMouse::OnAdd()
@@ -296,7 +296,7 @@ NFramework::CKeyboard::CKeyboard()
 	SetKeyRepeatRate(0.0175f);
 	SetKeyRepeatDelay(0.2f);
 
-	MemZero(g_KeyFlags, sizeof(g_KeyFlags));
+	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
 void NFramework::CKeyboard::Update(const CStepInfo &StepInfo)
@@ -434,18 +434,10 @@ void NFramework::CKeyboard::SetKeyRepeatDelay(fp32 t)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CController
+// Function:	~CInputDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CController::CController()
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CController
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CController::~CController()
+NFramework::CInputDevice::~CInputDevice()
 {
 	NInputKit::RemoveController(this);
 }
@@ -454,7 +446,7 @@ NFramework::CController::~CController()
 // Function:	AddEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CController::AddEvent(int Key, int Char, int Flags, int Value)
+void NFramework::CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 {
 	SEvent Event;
 
@@ -470,7 +462,7 @@ void NFramework::CController::AddEvent(int Key, int Char, int Flags, int Value)
 // Function:	GetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CController::GetEvent(SEvent &rEvent)
+bool NFramework::CInputDevice::GetEvent(SEvent &rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -547,7 +539,7 @@ void NInputKit::Update(const CStepInfo &StepInfo)
 // Function:	AddController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::AddController(CController *pController)
+void NFramework::NInputKit::AddController(CInputDevice *pController)
 {
 	if (g_Controllers.Insert(pController))
 		pController->OnAdd();
@@ -557,7 +549,7 @@ void NFramework::NInputKit::AddController(CController *pController)
 // Function:	RemoveController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::RemoveController(CController *pController)
+void NFramework::NInputKit::RemoveController(CInputDevice *pController)
 {
 	if (g_Controllers.Remove(pController))
 		pController->OnRemove();
@@ -605,5 +597,5 @@ int NFramework::NInputKit::TranslateKey(const CString &Name)
 		return -1;
 	}
 	else
-		return ToUpper(Name[0]);
+		return FToUpper(Name[0]);
 }

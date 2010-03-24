@@ -9,7 +9,7 @@
 
 #include <framework/math/mat4.h>
 #include <framework/math/vec3.h>
-#include <framework/math/viewclip.h>
+#include <framework/math/clipvolume.h>
 
 namespace NFramework
 {
@@ -27,7 +27,7 @@ namespace NFramework
 
 		void			LookAt(const vec3 &);
 		void			Displace(const vec3 &);
-		void			GetViewClipPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
+		void			GetClipVolumePoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const;
 
 		void			SetPosition(const vec3 &);
 		void			SetUpVector(const vec3 &v);
@@ -48,7 +48,7 @@ namespace NFramework
 		const mat4&		GetViewProjectionMatrix();
 		const mat4&		GetProjectionMatrix();
 		const mat4&		GetProjectionMatrixInverse();
-		const CViewClip&	GetViewClip();
+		const CClipVolume&	GetClipVolume();
 
 	private:
 		void			UpdateMatrices();
@@ -76,8 +76,8 @@ namespace NFramework
 		mat4			m_ProjectionMatrix;
 		mat4			m_ProjectionMatrixInverse;
 
-		// ViewClip
-		CViewClip		m_ViewClip;
+		// ClipVolume
+		CClipVolume		m_ClipVolume;
 	};
 
 }

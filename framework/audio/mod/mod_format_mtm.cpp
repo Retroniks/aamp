@@ -57,7 +57,7 @@ struct SMTM_Track
 static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	SMTM_Sample s;
-	MemZero(&s, sizeof(s));
+	FMemZero(&s, sizeof(s));
 
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
@@ -161,7 +161,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		return false;
 
 	SMTM_Header h;
-	MemZero(&h, sizeof(h));
+	FMemZero(&h, sizeof(h));
 
 	// Read header
 	rStream.Read(h.m_ID, 3);
@@ -205,7 +205,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 
 	// Tracks
 	TFixedArray<SMTM_Track> Tracks(h.m_NumTracks + 1);
-	MemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
+	FMemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetSize(); i++)
 		for (int j = 0; j < 64; j++)

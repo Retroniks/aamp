@@ -49,49 +49,49 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 
 	rPlaybackMode = MODE_PROTRACKER;
 
-	if(!StringCompare(Signature, "M.K.", 4) ||
-			!StringCompare(Signature, "M!K!", 4) ||
-			!StringCompare(Signature, "FLT4", 4))
+	if(!FStringCompare(Signature, "M.K.", 4) ||
+			!FStringCompare(Signature, "M!K!", 4) ||
+			!FStringCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 	}
-	else if (!StringCompare(Signature, "2CHN", 4))
+	else if (!FStringCompare(Signature, "2CHN", 4))
 	{
 		// 2 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 2;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!StringCompare(Signature, "4CHN", 4))
+	else if(!FStringCompare(Signature, "4CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!StringCompare(Signature, "6CHN", 4))
+	else if(!FStringCompare(Signature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 6;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!StringCompare(Signature, "8CHN", 4))
+	else if(!FStringCompare(Signature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 		rPlaybackMode = MODE_FASTTRACKER;
 	}
-	else if(!StringCompare(Signature, "CD81", 4))
+	else if(!FStringCompare(Signature, "CD81", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
 	}
-	else if(!StringCompare(Signature + 2, "CH", 2))
+	else if(!FStringCompare(Signature + 2, "CH", 2))
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;

@@ -74,8 +74,8 @@ namespace NFramework
 		void Build(const vec3 &Axis, fp32 Angle)
 		{
 			fp32 a = Angle * 0.5f;
-			fp32 sina = Sin(a);
-			fp32 cosa = Cos(a);
+			fp32 sina = FSin(a);
+			fp32 cosa = FCos(a);
 
 			x = Axis.x * sina;
 			y = Axis.y * sina;
@@ -88,9 +88,9 @@ namespace NFramework
 		{
 			fp32 a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
 
-			CQuaternion Rx(Sin(a[0]), 0, 0, Cos(a[0]));
-			CQuaternion Ry(0, Sin(a[1]), 0, Cos(a[1]));
-			CQuaternion Rz(0, 0, Sin(a[2]), Cos(a[2]));
+			CQuaternion Rx(FSin(a[0]), 0, 0, FCos(a[0]));
+			CQuaternion Ry(0, FSin(a[1]), 0, FCos(a[1]));
+			CQuaternion Rz(0, 0, FSin(a[2]), FCos(a[2]));
 
 			*this = Rx*Ry*Rz;
 		}
@@ -110,7 +110,7 @@ namespace NFramework
 		//
 		fp32 GetMagnitude() const
 		{
-			return Sqrt(x*x + y*y + z*z + w*w);
+			return FSqrt(x*x + y*y + z*z + w*w);
 		}
 
 		//
@@ -201,12 +201,12 @@ namespace NFramework
 		}
 
 		CosTheta = Clamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
-		fp32 Theta = ArcCos(CosTheta) * t;			// Theta = angle between v0 and result 
+		fp32 Theta = FArcCos(CosTheta) * t;			// Theta = angle between v0 and result 
 
 		CQuaternion q2 = q1 - q0 * CosTheta;
 		q2.Normalize();								// (v0, v2) is now an orthonormal basis
 
-		return q0 * Cos(Theta) + q2 * Sin(Theta);
+		return q0 * FCos(Theta) + q2 * FSin(Theta);
 	}
 
 	inline void Slerp( const CQuaternion &q0, const CQuaternion &q1, fp32 t, CQuaternion &result )
@@ -214,13 +214,13 @@ namespace NFramework
 		fp32 cosom, absCosom, sinom, sinSqr, omega, scale0, scale1; 
 	 
 		cosom = q0.Dot(q1);
-		absCosom = Abs( cosom ); 
+		absCosom = FAbs( cosom ); 
 		if ( ( 1.0f - absCosom ) > 1e-6f ) { 
 			sinSqr = 1.0f - absCosom * absCosom; 
-			sinom = 1.0f / Sqrt( sinSqr ); 
-			omega = ArcTan2( sinSqr * sinom, absCosom ); 
-			scale0 = Sin( ( 1.0f - t ) * omega ) * sinom; 
-			scale1 = Sin( t * omega ) * sinom; 
+			sinom = 1.0f / FSqrt( sinSqr ); 
+			omega = FArcTan2( sinSqr * sinom, absCosom ); 
+			scale0 = FSin( ( 1.0f - t ) * omega ) * sinom; 
+			scale1 = FSin( t * omega ) * sinom; 
 		} else { 
 			scale0 = 1.0f - t; 
 			scale1 = t; 

@@ -79,10 +79,10 @@ namespace NFramework
 	};
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CController
+	// Class:		CInputDevice
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CController
+	class CInputDevice
 	{
 	public:
 		struct SEvent
@@ -94,8 +94,8 @@ namespace NFramework
 		};
 
 	public:
-		CController();
-		virtual ~CController();
+		virtual ~CInputDevice();
+
 		virtual void 	OnAdd()						{ }
 		virtual void 	OnRemove()					{ }
 		virtual void 	Update(const CStepInfo &)	{ }
@@ -114,13 +114,14 @@ namespace NFramework
 	// Class:		CGamePad
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGamePad : public CController
+	class CGamePad : public CInputDevice
 	{
 		enum
 		{
 			MAX_AXES	= 16,
 			MAX_BUTTONS	= 32,
 		};
+
 	public:
 		CGamePad(int iGamePad);
 		~CGamePad();
@@ -151,7 +152,7 @@ namespace NFramework
 	// Class:		CMouse
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMouse : public CController
+	class CMouse : public CInputDevice
 	{
 	public:
 		CMouse();
@@ -181,7 +182,7 @@ namespace NFramework
 	// Class:		CKeyboard
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CKeyboard : public CController
+	class CKeyboard : public CInputDevice
 	{
 	public:
 		CKeyboard();
@@ -223,8 +224,8 @@ namespace NFramework
 			bool Initialize();
 			bool Finalize();
 			void Update(const CStepInfo &);
-			void AddController(CController *);
-			void RemoveController(CController *);
+			void AddController(CInputDevice *);
+			void RemoveController(CInputDevice *);
 
 			EKey TranslateKey(const CString &pName);
 
@@ -238,8 +239,8 @@ namespace NFramework
 		bool Initialize();
 		bool Finalize();
 		void Update(const CStepInfo &);
-		void AddController(CController *);
-		void RemoveController(CController *);
+		void AddController(CInputDevice *);
+		void RemoveController(CInputDevice *);
 
 		int TranslateKey(const CString &Name);
 

@@ -48,15 +48,15 @@ void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = 0x0;
 
-		MemZero(m_pBuffers[0], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
 	}
 	else
 	{
 		m_pBuffers[0] = FNew int32 [m_BufferSize];
 		m_pBuffers[1] = FNew int32 [m_BufferSize];
 
-		MemZero(m_pBuffers[0], 4 * m_BufferSize);
-		MemZero(m_pBuffers[1], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 	}
 }
 
@@ -69,10 +69,10 @@ void CAllPassFilter::Reset()
 	m_BufferIndex = 0;
 
 	if (m_pBuffers[0])
-		MemZero(m_pBuffers[0], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
 	
 	if (m_pBuffers[1])
-		MemZero(m_pBuffers[1], 4 * m_BufferSize);
+		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

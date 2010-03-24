@@ -114,7 +114,7 @@ void CGTK_TextBox::Draw()
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnKeyEvent(const CController::SEvent &Event)
+void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 {
 	if (m_bReadOnly)
 		return;
@@ -208,7 +208,7 @@ bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 
 		if (TextX >= MouseX)
 		{
-			if (Abs(TextX - MouseX) < Abs((TextX - Advance) - MouseX))
+			if (FAbs(TextX - MouseX) < FAbs((TextX - Advance) - MouseX))
 				SetCursorPos(i+1);
 			else
 				SetCursorPos(i);

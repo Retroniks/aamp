@@ -7,7 +7,7 @@
 #ifndef FRAMEWORK_RENDERDEVICE
 #define FRAMEWORK_RENDERDEVICE
 
-#include <framework/base/base.h>
+#include <framework/base/class.h>
 #include <framework/base/signal.h>
 #include <framework/math/vec2.h>
 #include <framework/math/vec3.h>
@@ -45,7 +45,7 @@ namespace NFramework
 		RD_VENDOR_ATI,
 		RD_VENDOR_INTEL,
 		RD_VENDOR_NVIDIA,
-		RD_VENDOR_OTHER,
+		RD_VENDOR_UNKNOWN,
 	};
 
 	// Clear flags
@@ -236,10 +236,6 @@ namespace NFramework
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	class CRenderAttrib
 	{
-		friend class CTexture;
-		friend class CRenderTarget;
-		friend class CRenderDevice;
-
 	public:
 		CRenderAttrib();
 		~CRenderAttrib();
@@ -297,7 +293,7 @@ namespace NFramework
 		// Clear all vertex attributes
 		void ClearVertexAttribs();
 
-	private:
+	public:
 		CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
 		CTexture*		m_Textures[RD_MAX_TEXTURES];
 		uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
@@ -345,16 +341,119 @@ namespace NFramework
 	// Class:		CRenderDevice
 	// Description: Render device abstraction layer
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CRenderDevice
+	class CRenderDevice : public CClass
 	{
+		F_CLASS_DECLARE(CRenderDevice, CClass);
+
+	public:
+		// Initialize
+		virtual bool Open(int Flags, int Width, int Height, const char *pName) pure;
+		// Finalize
+		virtual void Close() pure;
+		// Wait for command buffer to be empty (for debugging purposes only)
+		virtual void Wait() pure;
+		// Page flip double buffers
+		virtual void PageFlip() pure;
+
+		// Loads all shaders from the specified path
+		virtual void LoadShaders(const char *pPath) pure;
+		// Reloads all loaded shaders
+		virtual void ReloadShaders() pure;
+
+		// Set viewport size
+		virtual void SetViewport(const ivec2 &Pos, const ivec2 &Size) pure;
+		// Set active render target
+		virtual void SetRenderTarget(const CRenderTarget &) pure;
+		// Set backbuffer as active render target
+		virtual void SetBackbuffer() pure;
+		// Set color clear value
+		virtual void SetColorClear(const vec4 &ClearColor) pure;
+		// Set stencil clear value
+		virtual void SetStencilClear(int Value) pure;
+
+		// Clear buffers
+		virtual void Clear(int ClearFlags) pure;
+
+		// Render a vertex buffer
+		virtual void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount) pure;
+		// Render a vertex buffer using a index buffer
+		virtual void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount) pure;
+
+		// Allocates a new texture
+		virtual CTexture* NewTexture() pure;
+		// Allocates a new render target
+		virtual CRenderTarget* NewRenderTarget() pure;
+		// Allocates a new index buffer
+		virtual CIndexBuffer* NewIndexBuffer() pure;
+		// Allocates a new vertex buffer
+		virtual CVertexBuffer* NewVertexBuffer() pure;
+		// Allocates a new uniform buffer
+		virtual CUniformBuffer* NewUniformBuffer() pure;
+
+		// Returns true if the device is alive
+		virtual bool IsAlive() const pure;
+		// Returns the dimensions of the backbuffer
+		virtual ivec2 GetBackbufferSize() const pure;
+		// Returns the number of draw calls since the last page flip
+		virtual const CRenderDeviceStat& GetStat() const pure;
+		// Returns the backend vendor
+		virtual ERenderDeviceVendor GetVendor() const pure;
+
+		// Returns the primary render device
+		static CRenderDevice* GetPrimary();
+
+		// Resize signal
+		TSignal1<CRenderDevice*> Signal_OnResize;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CTexture
+	// Description: N/A
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CTexture : public CClass
+	{
+		F_CLASS_DECLARE(CTexture, CClass);
+
+		typedef ERenderDeviceFmtColor EFmtColor;
+		typedef ERenderDeviceTexClamp ETexClamp;
+		typedef ERenderDeviceTexFilter ETexFilter;
+
+	public:
+		// Creates a texture from a filename
+		virtual bool Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp) pure;
+		// Creates a texture from an image
+		virtual bool Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp) pure;
+		// Creates a texture from raw data
+		virtual bool Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp) pure;
+		// Destroys the texture
+		virtual void Destroy() pure;
+
+		// Returns true if the texture is valid
+		virtual bool IsValid() const pure;
+		// Returns the width of the texture
+		virtual int GetWidth()	const pure;
+		// Returns the height of the texture
+		virtual int	GetHeight()	const pure;
+		// Returns the dimensions of the texture
+		virtual ivec2 GetSize()	const pure;
+	};
+
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	// Class:		CRenderDevice
+	// Description: Render device abstraction layer
+	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	class CRenderDevice_OpenGL : public CRenderDevice
+	{
+		F_CLASS_DECLARE(CRenderDevice_OpenGL, CRenderDevice);
+
 		friend class CTexture;
 		friend class CRenderTarget;
 
 	public:
-		CRenderDevice();
-		~CRenderDevice();
+		CRenderDevice_OpenGL();
+		~CRenderDevice_OpenGL();
 
-		// Initiailize
+		// Initialize
 		bool Open(int Flags, int Width, int Height, const char *pName);
 		// Finalize
 		void Close();
@@ -373,7 +472,7 @@ namespace NFramework
 		// Set active render target
 		void SetRenderTarget(const CRenderTarget &);
 		// Set backbuffer as active render target
-		void SetMainRenderTarget();
+		void SetBackbuffer();
 		// Set color clear value
 		void SetColorClear(const vec4 &ClearColor);
 		// Set stencil clear value
@@ -387,16 +486,28 @@ namespace NFramework
 		// Render a vertex buffer using a index buffer
 		void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
 
-		// Returns the dimensions of the main rendertarget
-		ivec2 GetMainRenderTargetSize() const { return ivec2(m_Width, m_Height); }
-		// Returns the number of draw calls since the last page flip
-		const CRenderDeviceStat& GetStat() const { return m_Stat; }
+		// Allocates a new texture
+		CTexture* NewTexture();
+		// Allocates a new index buffer
+		CIndexBuffer* NewIndexBuffer();
+		// Allocates a new vertex buffer
+		CVertexBuffer* NewVertexBuffer();
+		// Allocates a new uniform buffer
+		CUniformBuffer* NewUniformBuffer();
+		// Allocates a new render target
+		CRenderTarget* NewRenderTarget();
+
 		// Returns true if the device is alive
 		bool IsAlive() const { return m_bAlive; }
-		// Returns the vendor enum
+		// Returns the dimensions of the backbuffer
+		ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
+		// Returns the number of draw calls since the last page flip
+		const CRenderDeviceStat& GetStat() const { return m_Stat; }
+		// Returns the backend vendor
 		ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
+
 		// Returns the primary render device
-		static CRenderDevice* GetPrimary();
+		static CRenderDevice_OpenGL* GetPrimary();
 
 		// Called when the rendering context is resized
 		void OnContextResize(const ivec2 &Size);
@@ -433,7 +544,7 @@ namespace NFramework
 		CRenderDeviceStat m_Stat;
 
 		struct SRD_ImplData* m_pImplData;
-		static CRenderDevice* ms_pPrimaryDeivce;
+		static CRenderDevice_OpenGL* ms_pPrimaryDeivce;
 	};
 
 	// ----------------------------------------------------------------

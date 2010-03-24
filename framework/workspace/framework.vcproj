@@ -41,6 +41,27 @@
 			/>
 		</Configuration>
 		<Configuration
+			Name="Debug|x64"
+			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
+			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
+				ReBuildCommandLine=""
+				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
 			Name="Release|Win32"
 			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
@@ -63,49 +84,6 @@
 			/>
 		</Configuration>
 		<Configuration
-			Name="Profile|Win32"
-			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			WholeProgramOptimization="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine=""
-				ReBuildCommandLine=""
-				CleanCommandLine=""
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
-			Name="Debug|x64"
-			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
-			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
-			ConfigurationType="0"
-			CharacterSet="1"
-			>
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="bam debug -s ../../uncreation/uncreation.bam"
-				ReBuildCommandLine=""
-				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
-				Output=""
-				PreprocessorDefinitions=""
-				IncludeSearchPath=""
-				ForcedIncludes=""
-				AssemblySearchPath=""
-				ForcedUsingAssemblies=""
-				CompileAsManaged=""
-			/>
-		</Configuration>
-		<Configuration
 			Name="Release|x64"
 			OutputDirectory="$(SolutionDir)$(PlatformName)\$(ConfigurationName)"
 			IntermediateDirectory="$(PlatformName)\$(ConfigurationName)"
@@ -118,6 +96,28 @@
 				BuildCommandLine="bam release -s ../../uncreation/uncreation.bam"
 				ReBuildCommandLine=""
 				CleanCommandLine="bam -c all -s ../../uncreation/uncreation.bam"
+				Output=""
+				PreprocessorDefinitions=""
+				IncludeSearchPath=""
+				ForcedIncludes=""
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="Profile|Win32"
+			OutputDirectory="$(SolutionDir)$(ConfigurationName)"
+			IntermediateDirectory="$(ConfigurationName)"
+			ConfigurationType="0"
+			CharacterSet="1"
+			WholeProgramOptimization="1"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine=""
+				ReBuildCommandLine=""
+				CleanCommandLine=""
 				Output=""
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -270,22 +270,6 @@
 			</File>
 			<File
 				RelativePath="..\base\registryutil.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\resource.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\resource.h"
-				>
-			</File>
-			<File
-				RelativePath="..\base\resourcefactory.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\base\resourcefactory.h"
 				>
 			</File>
 			<File
@@ -484,6 +468,10 @@
 					>
 				</File>
 			</Filter>
+			<Filter
+				Name="d3d"
+				>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="input"
@@ -506,6 +494,14 @@
 			</File>
 			<File
 				RelativePath="..\math\aabb.h"
+				>
+			</File>
+			<File
+				RelativePath="..\math\clipvolume.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\math\clipvolume.h"
 				>
 			</File>
 			<File
@@ -590,14 +586,6 @@
 			</File>
 			<File
 				RelativePath="..\math\vec4.h"
-				>
-			</File>
-			<File
-				RelativePath="..\math\viewclip.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\math\viewclip.h"
 				>
 			</File>
 		</Filter>

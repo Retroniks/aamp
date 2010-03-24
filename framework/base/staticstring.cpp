@@ -41,13 +41,13 @@ void CStaticString::operator = (const CStaticString &String)
 bool CStaticString::operator == (const CStaticString &String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return StringCompare(m_pString, String.m_pString) == 0;
+	return FStringCompare(m_pString, String.m_pString) == 0;
 }
 
 bool CStaticString::operator != (const CStaticString &String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return StringCompare(m_pString, String.m_pString) != 0;
+	return FStringCompare(m_pString, String.m_pString) != 0;
 }
 
 char CStaticString::operator [] (int i) const
@@ -61,13 +61,13 @@ char CStaticString::operator [] (int i) const
 int CStaticString::GetInt() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return StringGetInt(m_pString);
+	return FStringToInt(m_pString);
 }
 
 fp32 CStaticString::GetFloat() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return StringGetFloat(m_pString);
+	return FStringToFloat(m_pString);
 }
 
 bool CStaticString::GetBool() const
@@ -84,5 +84,5 @@ bool CStaticString::GetBool() const
 int CStaticString::GetLength() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return StringLength(m_pString);
+	return FStringLength(m_pString);
 }

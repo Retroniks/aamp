@@ -44,9 +44,9 @@ bool NFramework::ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, c
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 vec3 NFramework::ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta)
 {
-	fp32 SinPhi = Sin(Phi);
+	fp32 SinPhi = FSin(Phi);
 
-	return vec3(Radius * Cos(Theta) * SinPhi, Radius * Cos(Phi), Radius * Sin(Theta) * SinPhi);
+	return vec3(Radius * FCos(Theta) * SinPhi, Radius * FCos(Phi), Radius * FSin(Theta) * SinPhi);
 }
 
 /*
@@ -220,7 +220,7 @@ bool NFramework::LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, con
 {
 	fp32 u,n = (e1.y - s1.y)*(e0.x - s0.x) - (e1.x - s1.x)*(e0.y - s0.y);
 
-	if (Abs(n) < 0.00001f)
+	if (FAbs(n) < 0.00001f)
 		return false;
 
 	u = ((e1.x - s1.x)*(s0.y - s1.y) - (e1.y - s1.y)*(s0.x - s1.x)) / n;
@@ -586,7 +586,7 @@ bool NFramework::SphereTriIntersectionTest(const vec3 &_SphereCenter, fp32 _Sphe
 {
 	fp32 Distance = _Normal.Dot(_SphereCenter) - _Normal.Dot(_Vertex0);
 
-	if (NFramework::Abs(Distance) >= _SphereRadius)
+	if (NFramework::FAbs(Distance) >= _SphereRadius)
 	{
 		// No collision
 		return false;
@@ -767,23 +767,23 @@ bool NFramework::BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize,
 	e1 = v2 - v1;
 	e2 = v0 - v2;
 
-	fex = NFramework::Abs(e0.x);
-	fey = NFramework::Abs(e0.y);
-	fez = NFramework::Abs(e0.z);
+	fex = NFramework::FAbs(e0.x);
+	fey = NFramework::FAbs(e0.y);
+	fez = NFramework::FAbs(e0.z);
 	AXISTEST_X01(e0.z,  e0.y,  fez,  fey);
 	AXISTEST_Y02(e0.z,  e0.x,  fez,  fex);
 	AXISTEST_Z12(e0.y,  e0.x,  fey,  fex);
 
-	fex = NFramework::Abs(e1.x);
-	fey = NFramework::Abs(e1.y);
-	fez = NFramework::Abs(e1.z);
+	fex = NFramework::FAbs(e1.x);
+	fey = NFramework::FAbs(e1.y);
+	fez = NFramework::FAbs(e1.z);
 	AXISTEST_X01(e1.z,  e1.y,  fez,  fey);
 	AXISTEST_Y02(e1.z,  e1.x,  fez,  fex);
 	AXISTEST_Z0(e1.y,  e1.x,  fey,  fex);
 
-	fex = NFramework::Abs(e2.x);
-	fey = NFramework::Abs(e2.y);
-	fez = NFramework::Abs(e2.z);
+	fex = NFramework::FAbs(e2.x);
+	fey = NFramework::FAbs(e2.y);
+	fez = NFramework::FAbs(e2.z);
 	AXISTEST_X2(e2.z,  e2.y,  fez,  fey);
 	AXISTEST_Y1(e2.z,  e2.x,  fez,  fex);
 	AXISTEST_Z12(e2.y,  e2.x,  fey,  fex);

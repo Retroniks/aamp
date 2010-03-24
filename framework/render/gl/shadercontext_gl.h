@@ -519,7 +519,7 @@ namespace NFramework
 			{
 				*pName = 0;
 
-				StringParse(Line.GetPtr(), "%*s %s", pName);
+				FStringParse(Line.GetPtr(), "%*s %s", pName);
 
 				if (*pName)
 					rVariationFlags.PushBack(pName);
@@ -545,7 +545,7 @@ namespace NFramework
 			if (Line.BeginsWith("bind_sampler"))
 			{
 				int iSamplerUnit = 0;
-				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
+				FStringParse(Line.GetPtr(), "%*s %s %i", pName, &iSamplerUnit);
 
 				int hUniform = glGetUniformLocation(hProgram, pName);
 				if (hUniform != GL_INVALID_INDEX)
@@ -557,14 +557,14 @@ namespace NFramework
 			else if (Line.BeginsWith("bind_output"))
 			{
 				int iOutput = 0;
-				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
+				FStringParse(Line.GetPtr(), "%*s %s %i", pName, &iOutput);
 
 				glBindFragDataLocation(hProgram, iOutput, pName);
 			}
 			else if (Line.BeginsWith("bind_uniform"))
 			{
 				int iBindingPoint = 0;
-				StringParse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
+				FStringParse(Line.GetPtr(), "%*s %s %i", pName, &iBindingPoint);
 
 				int iBlock = glGetUniformBlockIndex(hProgram, pName);
 				if (iBlock != GL_INVALID_INDEX)

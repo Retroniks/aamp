@@ -50,7 +50,7 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CSphere &Sphe
 
 	if (D > 0.0f)
 	{
-		fp32 t = -B - Sqrt(D);
+		fp32 t = -B - FSqrt(D);
 		rIntersect.m_Distance = t;
 		rIntersect.m_Position = Line.GetStartPoint() + t * Line.GetDirection();
 		return true;

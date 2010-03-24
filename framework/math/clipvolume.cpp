@@ -1,20 +1,20 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: viewclip.cpp
+// File: clipvolume.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/math/mat4.h>
 #include <framework/math/aabb.h>
-#include "viewclip.h"
+#include "clipvolume.h"
 
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CViewClip
+// Function:	CClipVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CViewClip::CViewClip()
+CClipVolume::CClipVolume()
 {
 	m_nPlanes = 0;
 }
@@ -23,7 +23,7 @@ CViewClip::CViewClip()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CViewClip::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
+void CClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
 {
 	const fp32 *pMVP = MVP.GetPtr();
 
@@ -39,14 +39,14 @@ void CViewClip::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bF
 	if (bFar)
 		AddPlane(CPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETAG_FAR); // Far
 
-	m_Origin = Origin;
+	m_ViewPos = Origin;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CViewClip::OverlapsPoint(const vec3 &Point) const
+bool CClipVolume::OverlapsPoint(const vec3 &Point) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -61,7 +61,7 @@ bool CViewClip::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsPointCloud
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CViewClip::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
+bool CClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -87,7 +87,7 @@ bool CViewClip::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CViewClip::OverlapsSphere(const vec3 &Center, fp32 Radius) const
+bool CClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -102,7 +102,7 @@ bool CViewClip::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 // Function:	OverlapsAABB
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CViewClip::OverlapsAABB(const CAABB &AABB) const
+bool CClipVolume::OverlapsAABB(const CAABB &AABB) const
 {
 	vec3 v[8];
 	AABB.GetPoints(v);
@@ -127,7 +127,7 @@ bool CViewClip::OverlapsAABB(const CAABB &AABB) const
 // Function:	AddPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CViewClip::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
+void NFramework::CClipVolume::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
 {
 	F_ASSERT(m_nPlanes < MAX_PLANES);
 	m_Planes[m_nPlanes] = Plane;
@@ -139,7 +139,7 @@ void NFramework::CViewClip::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
 // Function:	ClearPlanes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CViewClip::ClearPlanes()
+void NFramework::CClipVolume::ClearPlanes()
 {
 	m_nPlanes = 0;
 }
@@ -148,7 +148,7 @@ void NFramework::CViewClip::ClearPlanes()
 // Function:	GetFarPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CViewClip::GetFarPlane() const
+const CPlane* NFramework::CClipVolume::GetFarPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_FAR)
@@ -161,7 +161,7 @@ const CPlane* NFramework::CViewClip::GetFarPlane() const
 // Function:	GetNearPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CViewClip::GetNearPlane() const
+const CPlane* NFramework::CClipVolume::GetNearPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_NEAR)

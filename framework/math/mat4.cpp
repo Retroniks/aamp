@@ -172,7 +172,7 @@ vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadZero()
 {
-	MemZero(k, sizeof(k));
+	FMemZero(k, sizeof(k));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -238,8 +238,8 @@ void mat4::LoadScale(fp32 x, fp32 y, fp32 z)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadRotateX(fp32 Angle)
 {
-	fp32 sina = (fp32)Sin(Angle);
-	fp32 cosa = (fp32)Cos(Angle);
+	fp32 sina = (fp32)FSin(Angle);
+	fp32 cosa = (fp32)FCos(Angle);
 
 	LoadIdentity();
 
@@ -253,8 +253,8 @@ void mat4::LoadRotateX(fp32 Angle)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadRotateY(fp32 Angle)
 {
-	fp32 sina = (fp32)Sin(Angle);
-	fp32 cosa = (fp32)Cos(Angle);
+	fp32 sina = (fp32)FSin(Angle);
+	fp32 cosa = (fp32)FCos(Angle);
 
 	LoadIdentity();
 
@@ -268,8 +268,8 @@ void mat4::LoadRotateY(fp32 Angle)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadRotateZ(fp32 Angle)
 {
-	fp32 sina = (fp32)Sin(Angle);
-	fp32 cosa = (fp32)Cos(Angle);
+	fp32 sina = (fp32)FSin(Angle);
+	fp32 cosa = (fp32)FCos(Angle);
 
 	LoadIdentity();
 
@@ -390,7 +390,7 @@ bool mat4::Invert()
 
 	det = ( - det3_201_123 * k[3][0] + det3_201_023 * k[3][1] - det3_201_013 * k[3][2] + det3_201_012 * k[3][3] );
 
-	if ( Abs( det ) < MAT4_INVERSE_EPSILON ) {
+	if ( FAbs( det ) < MAT4_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -530,7 +530,7 @@ void mat4::LoadLookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax)
 {
-	MemZero(k, sizeof(k));
+	FMemZero(k, sizeof(k));
 
 	fp32 invxdelta = 1.0f / (xmax - xmin);
 	fp32 invydelta = 1.0f / (ymax - ymin);
@@ -551,9 +551,9 @@ void mat4::LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void mat4::LoadPerspectiveProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
-	MemZero(k, sizeof(k));
+	FMemZero(k, sizeof(k));
 
-	fp32 f = 1.0f / Tan(Fov * 0.5f);
+	fp32 f = 1.0f / FTan(Fov * 0.5f);
 	fp32 d = 1.0f / (Near - Far);
 
 	k[0][0] = f / Aspect;

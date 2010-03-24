@@ -100,11 +100,11 @@ void CVoice::EnableRetrigRamping()
 	if (IsStereo())
 	{
  #ifdef MIXER_DSP
-		if (Abs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			Abs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+		if (FAbs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+			FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-		if (Abs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			Abs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+		if (FAbs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 			EnableRamping();
 	}
@@ -113,11 +113,11 @@ void CVoice::EnableRetrigRamping()
 		int16 Data = m_pData[0][m_Position >> FracBits];
 
  #ifdef MIXER_DSP
-		if (Abs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			Abs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+		if (FAbs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
+			FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
  #else
-		if (Abs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			Abs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+		if (FAbs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
+			FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
  #endif
 			EnableRamping();
 	}
@@ -287,7 +287,7 @@ void CVoice::ResetPosition()
 void CVoice::SetVolume(int Volume)
 {
 #ifdef MIXER_VOLUME_RAMPING
-	if (Abs(m_Volume - Volume) > RampVolumeThreshold)
+	if (FAbs(m_Volume - Volume) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 
@@ -303,7 +303,7 @@ void CVoice::SetVolume(int Volume)
 void CVoice::SetPan(int Pan)
 {
 #ifdef MIXER_VOLUME_RAMPING
-	if (Abs(m_Pan - Pan) > RampVolumeThreshold)
+	if (FAbs(m_Pan - Pan) > RampVolumeThreshold)
 		EnableRamping();
 #endif
 
@@ -401,7 +401,7 @@ void CVoice::GetMonoData(int32 &Output)
 #endif
 
 #ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += Abs(Output);
+		m_StatsOutputLevel += FAbs(Output);
 		m_StatsOutputSamples++;
 #endif
 	}
@@ -425,7 +425,7 @@ void CVoice::GetMonoData(int32 &Output)
 #endif
 
 #ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += Abs(Output);
+		m_StatsOutputLevel += FAbs(Output);
 		m_StatsOutputSamples++;
 #endif
 	}
@@ -479,7 +479,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #endif
 
 #ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += Abs(LOutput + ROutput);
+		m_StatsOutputLevel += FAbs(LOutput + ROutput);
 		m_StatsOutputSamples++;
 #endif
 	}
@@ -509,7 +509,7 @@ void CVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
 #endif
 
 #ifdef MIXER_STATISTICS
-		m_StatsOutputLevel += Abs(LOutput + ROutput);
+		m_StatsOutputLevel += FAbs(LOutput + ROutput);
 		m_StatsOutputSamples++;
 #endif
 	}
@@ -737,7 +737,7 @@ void NFramework::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int n
 	CVoicePool **ppMixers	= pAudioDevice->m_Mixers.GetPtr();
 
 	// Make silence
-	MemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
+	FMemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);
 
 	// Mix voices
 	for (int i = pAudioDevice->m_Mixers.GetSize(); i--;)

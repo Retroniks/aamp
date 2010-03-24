@@ -8,7 +8,6 @@
 #define FRAMEWORK_TEXTURE
 
 #include <framework/base/array.h>
-#include <framework/base/resource.h>
 #include <framework/base/smartptr.h>
 #include <framework/render/renderdevice.h>
 
@@ -18,24 +17,23 @@ namespace NFramework
 	class CInputStream;
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CTexture
+	// Class:		CTexture_OpenGL
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CTexture : public CResource
+	class CTexture_OpenGL : public CTexture
 	{
+		F_CLASS_DECLARE(CTexture_OpenGL, CTexture);
+
 		friend class CRenderTarget;
-		friend class CRenderDevice;
+		friend class CRenderDevice_OpenGL;
 
 		typedef ERenderDeviceFmtColor EFmtColor;
 		typedef ERenderDeviceTexClamp ETexClamp;
 		typedef ERenderDeviceTexFilter ETexFilter;
 
-		F_CLASS_DECLARE(CTexture, CResource);
-		F_RESOURCE_DECLARE(CTexture);
-
 	public:
-		CTexture();
-		~CTexture();
+		CTexture_OpenGL();
+		~CTexture_OpenGL();
 
 		// Creates a texture from a filename
 		bool Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp);

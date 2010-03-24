@@ -20,7 +20,7 @@ namespace NFramework
 	{
 		F_CLASS_COPYPROTECT(CRenderTarget);
 
-		friend class CRenderDevice;
+		friend class CRenderDevice_OpenGL;
 
 		typedef ERenderDeviceFmtColor EFmtColor;
 		typedef ERenderDeviceFmtDepth EFmtDepth;
@@ -89,8 +89,8 @@ namespace NFramework
 		int16		m_nColorTextures;
 		int16		m_DepthFmt;
 
-		CTexture	m_ColorTextures[MAX_COLOR_TEXTURES];
-		CTexture	m_DepthTexture;
+		CTexture_OpenGL	m_ColorTextures[MAX_COLOR_TEXTURES];
+		CTexture_OpenGL	m_DepthTexture;
 
 		int32		m_MemoryUsage;
 		static int	ms_TotalMemoryUsage;

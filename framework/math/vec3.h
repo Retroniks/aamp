@@ -50,7 +50,7 @@ namespace NFramework
 //		friend CInputStream& operator >> (CInputStream &s, TVector3 &v) { return s >> v.x >> v.y >> v.z; }
 //		friend COutputStream& operator << (COutputStream &s, const TVector3 &v) { return s << v.x << v.y << v.z; }
 
-		T 					GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z); }
+		T 					GetLength()															const	{ return (T)FSqrt(x * x + y * y + z * z); }
 		T 					GetSquareLength()													const	{ return x * x + y * y + z * z; }
 		T 					GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
 		T 					GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
@@ -68,7 +68,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TVector3<T>::Normalize()
 	{
-		T Length = (T)Sqrt(x * x + y * y + z * z);
+		T Length = (T)FSqrt(x * x + y * y + z * z);
 		F_ASSERT(Length > 0);
 
 		T InverseLength = 1 / Length;
@@ -84,7 +84,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TVector3<T>::NormalizeSafe()
 	{
-		T Length = (T)Sqrt(x * x + y * y + z * z);
+		T Length = (T)FSqrt(x * x + y * y + z * z);
 
 		if (Length > 1e-8f)
 		{
@@ -154,7 +154,7 @@ F_FORCEINLINE NFramework::TVector3<T> Cross(const NFramework::TVector3<T> &a, co
 template <typename T>
 NFramework::TVector3<T> ProjectVector(const NFramework::TVector3<T> &a, const NFramework::TVector3<T> &b)
 {
-	F_ASSERT2(Abs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
+	F_ASSERT2(FAbs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
 	return a * Dot(a, b);
 }
 

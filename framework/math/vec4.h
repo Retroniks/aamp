@@ -51,7 +51,7 @@ namespace NFramework
 		friend TVector4 	operator / (const TVector4 &a, const T &b)									{ return TVector4(a.x / b, a.y / b, a.z / b, a.w / b); }
 
 		TVector3<T>			GetVec3()															const	{ return TVector3<T>(x, y, z); }
-		T					GetLength()															const	{ return (T)Sqrt(x * x + y * y + z * z + w * w); }
+		T					GetLength()															const	{ return (T)FSqrt(x * x + y * y + z * z + w * w); }
 		T					GetSquareLength()													const	{ return x * x + y * y + z * z + w * w; }
 		void				Normalize();
 		void				HomogenousNormalize();
@@ -67,7 +67,7 @@ namespace NFramework
 	template <typename T>
 	void NFramework::TVector4<T>::Normalize()
 	{
-		T Length = (T)Sqrt(x * x + y * y + z * z);
+		T Length = (T)FSqrt(x * x + y * y + z * z);
 		F_ASSERT(Length > 0);
 
 		T InverseLength = 1 / Length;

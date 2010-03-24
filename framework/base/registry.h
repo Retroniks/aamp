@@ -475,7 +475,7 @@ namespace NFramework
 			while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
 			{
 				char Char = Str[iChar++];
-				F_ASSERT2(Char == ToLower(Char), "All flags should be in lower case");
+				F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
 				FlagStr += Char;
 			}
 

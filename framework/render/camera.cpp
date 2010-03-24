@@ -140,10 +140,10 @@ void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 	else if (m_VAngle < 0)
 		m_HAngle += FP32_PI2;
 
-	fp32 CosYaw		= Cos(m_HAngle);
-	fp32 SinYaw		= Sin(m_HAngle);
-	fp32 SinPitch	= Sin(m_VAngle);
-	fp32 CosPitch	= Cos(m_VAngle);
+	fp32 CosYaw		= FCos(m_HAngle);
+	fp32 SinYaw		= FSin(m_HAngle);
+	fp32 SinPitch	= FSin(m_VAngle);
+	fp32 CosPitch	= FCos(m_VAngle);
 
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;
@@ -152,16 +152,16 @@ void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewClipPoints
+// Function:	GetClipVolumePoints
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::GetViewClipPoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
+void CCamera::GetClipVolumePoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
 {
 	vec3 z = m_Forward;
 	vec3 x = Cross(z, m_Up); x.Normalize();
 	vec3 y = Cross(x, z);
 
-	fp32 TanFovHalf = Tan(m_FieldOfView * 0.5f);
+	fp32 TanFovHalf = FTan(m_FieldOfView * 0.5f);
 
 	fp32 NearPlaneHeight = TanFovHalf * Near;
 	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
@@ -204,7 +204,7 @@ void NFramework::CCamera::UpdateMatrices()
 	if (m_bViewMatrixDirty || m_bProjectionMatrixDirty)
 	{
 		m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
-		m_ViewClip.Extract(m_ViewProjectionMatrix, m_Position);
+		m_ClipVolume.Extract(m_ViewProjectionMatrix, m_Position);
 
 		m_bViewMatrixDirty = false;
 		m_bProjectionMatrixDirty = true;
@@ -262,11 +262,11 @@ const mat4& NFramework::CCamera::GetProjectionMatrixInverse()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewClip
+// Function:	GetClipVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CViewClip& NFramework::CCamera::GetViewClip()
+const CClipVolume& NFramework::CCamera::GetClipVolume()
 {
 	UpdateMatrices();
-	return m_ViewClip;
+	return m_ClipVolume;
 }

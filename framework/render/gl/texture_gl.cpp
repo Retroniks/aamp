@@ -10,7 +10,6 @@
 #include <framework/base/file.h>
 #include <framework/base/system.h>
 #include <framework/base/string.h>
-#include <framework/base/resourcefactory.h>
 #include <framework/render/renderdevice.h>
 #include <framework/render/texture.h>
 #include <framework/render/image.h>
@@ -18,10 +17,10 @@
 using namespace NFramework;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTexture
+// Function:	CTexture_OpenGL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture::CTexture()
+CTexture_OpenGL::CTexture_OpenGL()
 {
 	m_bOwner = true;
 	m_glTexture = 0;
@@ -30,10 +29,10 @@ CTexture::CTexture()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CTexture
+// Function:	~CTexture_OpenGL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture::~CTexture()
+CTexture_OpenGL::~CTexture_OpenGL()
 {
 	Destroy();
 }
@@ -42,7 +41,7 @@ CTexture::~CTexture()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTexture::Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp)
+bool NFramework::CTexture_OpenGL::Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp)
 {
 	CImage Image;
 	CBlockFileReader FileStream(Filename);
@@ -57,7 +56,7 @@ bool NFramework::CTexture::Create(const CString &Filename, ETexFilter Filter, ET
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
+bool CTexture_OpenGL::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
 {
 	return Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), ChooseInternalFormat(Image), Filter, Clamp);
 }
@@ -66,7 +65,7 @@ bool CTexture::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp)
+bool CTexture_OpenGL::Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp)
 {
 	F_ASSERT(m_glTexture == 0);
 
@@ -81,7 +80,7 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 
 	uint glType = ChooseType(Format);
 	uint glFormat = ChooseFormat(Format);
-	uint glInternalFormat = CRenderDevice::TranslateFmtColor(Format);
+	uint glInternalFormat = CRenderDevice_OpenGL::TranslateFmtColor(Format);
 
 	glTexImage2D(m_glTarget, 0, glInternalFormat, Width, Height, 0, glFormat, glType, pData);
 
@@ -97,7 +96,7 @@ bool CTexture::Create(int Width, int Height, const void *pData, EFmtColor Format
 // Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::Destroy()
+void CTexture_OpenGL::Destroy()
 {
 	if (m_bOwner && m_glTexture)
 		glDeleteTextures(1, &m_glTexture);
@@ -110,7 +109,7 @@ void CTexture::Destroy()
 // Function:	SetFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::SetFilter(ETexFilter Filter)
+void CTexture_OpenGL::SetFilter(ETexFilter Filter)
 {
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(m_glTarget, m_glTexture);
@@ -140,7 +139,7 @@ void CTexture::SetFilter(ETexFilter Filter)
 // Function:	SetClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTexture::SetClamp(ETexClamp Clamp)
+void CTexture_OpenGL::SetClamp(ETexClamp Clamp)
 {
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(m_glTarget, m_glTexture);
@@ -164,28 +163,30 @@ void CTexture::SetClamp(ETexClamp Clamp)
 	RD_CHECKERRORS;
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CreatePlaceholder
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-TSharedPtr<CTexture> CTexture::CreatePlaceholder(const CString &)
-{
-	TSharedPtr<CTexture> Texture;
-
-	int Pixel = 0xFFFF8080;
-	int pData[4] = { Pixel, Pixel, Pixel, Pixel };
-
-	Texture = TSharedPtr<CTexture>(FNew CTexture);
-	Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
-
-	return Texture;
-}
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//// Function:	CreatePlaceholder
+//// Description: N/A
+//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//TSharedPtr<CTexture> CTexture::CreatePlaceholder(const CString &)
+//{
+//	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+//
+//	TSharedPtr<CTexture> Texture;
+//
+//	int Pixel = 0xFFFF8080;
+//	int pData[4] = { Pixel, Pixel, Pixel, Pixel };
+//
+//	Texture = TSharedPtr<CTexture>(pDevice->NewTexture());
+//	Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
+//
+//	return Texture;
+//}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ChooseInternalFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ERenderDeviceFmtColor CTexture::ChooseInternalFormat(const CImage &Image)
+ERenderDeviceFmtColor CTexture_OpenGL::ChooseInternalFormat(const CImage &Image)
 {
 	switch (Image.GetBitsPerPixel())
 	{
@@ -202,7 +203,7 @@ ERenderDeviceFmtColor CTexture::ChooseInternalFormat(const CImage &Image)
 // Function:	ChooseFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint CTexture::ChooseFormat(int InternalFormat)
+uint CTexture_OpenGL::ChooseFormat(int InternalFormat)
 {
 	switch (InternalFormat)
 	{
@@ -230,7 +231,7 @@ uint CTexture::ChooseFormat(int InternalFormat)
 // Function:	ChooseType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint CTexture::ChooseType(int InternalFormat)
+uint CTexture_OpenGL::ChooseType(int InternalFormat)
 {
 	switch (InternalFormat)
 	{

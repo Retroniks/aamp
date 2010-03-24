@@ -165,7 +165,7 @@ void CRandom::Seed(uint32 OneSeed)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CRandom::Seed()
 {
-	Seed((int32)GetLocalTime());
+	Seed((int32)FGetLocalTime());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

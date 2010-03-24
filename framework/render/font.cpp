@@ -118,7 +118,9 @@ bool CBitmapFont::Load(CInputStream &rStream)
 	Reg.GetValue("Offset", m_Offset);
 
 	// Read texture
-	m_Texture.Reset(FNew CTexture);
+	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
+
+	m_Texture.Reset(pDevice->NewTexture());
 	m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
@@ -190,9 +192,11 @@ struct { int w, h; } g_FontCacheSizes[] =
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 NFramework::CTrueTypeFont::CTrueTypeFont() : m_bDirty(false), m_pFont(0x0), m_iCacheSize(0)
 {
-	m_CacheTexture.Reset(FNew CTexture);
+	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
 
-	MemZero(m_Glyphs, sizeof(m_Glyphs));
+	m_CacheTexture.Reset(pDevice->NewTexture());
+
+	FMemZero(m_Glyphs, sizeof(m_Glyphs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -366,7 +370,7 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 
 	ivec2 GlyphBitmapPos;
 	SGlyph GlyphCopies[256];
-	MemCopy(GlyphCopies, m_Glyphs, sizeof(m_Glyphs));
+	FMemCopy(GlyphCopies, m_Glyphs, sizeof(m_Glyphs));
 
 	for (int i = iGlyphs.GetSize(); i--;)
 	{
@@ -394,7 +398,7 @@ bool NFramework::CTrueTypeFont::RepackGlyphs(const TArray<uint8, true> &iGlyphs)
 		rGlyph.m_y1 = GlyphBitmapPos.y+GlyphHeight;
 	}
 
-	MemCopy(m_Glyphs, GlyphCopies, sizeof(m_Glyphs));
+	FMemCopy(m_Glyphs, GlyphCopies, sizeof(m_Glyphs));
 
 	m_CacheImage = NewCacheImage;
 

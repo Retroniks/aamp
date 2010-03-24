@@ -102,7 +102,6 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #	error "Unsupported compiler"
 #endif
 
-
 // ----------------------------------------------------------------
 // Common functions
 template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& x, const T1& y)

@@ -19,7 +19,7 @@ namespace NFramework
 	{
 		F_CLASS_COPYPROTECT(CIndexBuffer);
 
-		friend class CRenderDevice;
+		friend class CRenderDevice_OpenGL;
 
 	public:
 		// Constructs an empty buffer
@@ -55,7 +55,7 @@ namespace NFramework
 	{
 		F_CLASS_COPYPROTECT(CVertexBuffer);
 
-		friend class CRenderDevice;
+		friend class CRenderDevice_OpenGL;
 
 	public:
 		// Constructs an empty buffer
@@ -96,7 +96,7 @@ namespace NFramework
 	{
 		F_CLASS_COPYPROTECT(CUniformBuffer);
 
-		friend class CRenderDevice;
+		friend class CRenderDevice_OpenGL;
 
 	public:
 		// Constructs an empty buffer

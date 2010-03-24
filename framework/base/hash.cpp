@@ -706,7 +706,7 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 NFramework::Hash32(const char *pString)
 {
-	return (int32)hashlittle(pString, NFramework::StringLength(pString), 0);
+	return (int32)hashlittle(pString, NFramework::FStringLength(pString), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -736,7 +736,7 @@ int64 NFramework::Hash64(const char *pString)
 	uint32 Hash0;
 	uint32 Hash1;
 
-	hashlittle2(pString, NFramework::StringLength(pString), &Hash0, &Hash1);
+	hashlittle2(pString, NFramework::FStringLength(pString), &Hash0, &Hash1);
 
 	return int64((uint64(Hash0)<<32) | uint64(Hash1));
 }

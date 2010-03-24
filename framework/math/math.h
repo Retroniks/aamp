@@ -32,7 +32,7 @@ namespace NFramework
 	template <typename T>
 	inline T GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 	{
-		return ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+		return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,7 +42,7 @@ namespace NFramework
 	template <typename T>
 	inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 	{
-		return ArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
+		return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

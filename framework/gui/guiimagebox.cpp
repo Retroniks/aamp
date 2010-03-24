@@ -6,7 +6,6 @@
 
 #include <framework/base/class.h>
 #include <framework/base/file.h>
-#include <framework/base/resourcefactory.h>
 #include <framework/render/canvas.h>
 #include "guiimagebox.h"
 
@@ -37,7 +36,7 @@ void CGTK_ImageBox::SetProperties(const CRegistry &Reg)
 
 	CBlockFileReader Stream(Filename);
 
-	m_Texture = CResourceFactory::Load<CTexture>(Stream);
+//	m_Texture = CResourceFactory::Load<CTexture>(Stream);
 	m_Size = m_Texture->GetSize();
 }
 
