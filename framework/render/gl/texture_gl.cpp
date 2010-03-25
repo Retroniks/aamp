@@ -163,25 +163,6 @@ void CTexture_OpenGL::SetClamp(ETexClamp Clamp)
 	RD_CHECKERRORS;
 }
 
-//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//// Function:	CreatePlaceholder
-//// Description: N/A
-//// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//TSharedPtr<CTexture> CTexture::CreatePlaceholder(const CString &)
-//{
-//	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
-//
-//	TSharedPtr<CTexture> Texture;
-//
-//	int Pixel = 0xFFFF8080;
-//	int pData[4] = { Pixel, Pixel, Pixel, Pixel };
-//
-//	Texture = TSharedPtr<CTexture>(pDevice->NewTexture());
-//	Texture->Create(2, 2, pData, RD_FMT_RGBA8, RD_FILTER_NEAREST, RD_CLAMP_NONE);
-//
-//	return Texture;
-//}
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ChooseInternalFormat
 // Description: N/A

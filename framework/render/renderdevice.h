@@ -514,9 +514,6 @@ namespace NFramework
 		// Called when the rendering context is destroyed
 		void OnContextDestroy();
 
-		// Resize signal
-		TSignal1<CRenderDevice*> Signal_OnResize;
-
 		// Internal functions only
 		static int TranslateUsage(ERenderDeviceUsage);
 		static int TranslateDataType(ERenderDeviceDataType);
