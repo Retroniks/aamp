@@ -12,15 +12,15 @@
 
 namespace NFramework
 {
-	typedef void*	FCondHandle;
-	typedef void*	FMutexHandle;
-	typedef pint	FThreadHandle;
-	typedef int		FAtomic;
-	typedef void	(*FThreadFunc)(void *);
+	typedef void*			FCondHandle;
+	typedef void*			FMutexHandle;
+	typedef pint			FThreadHandle;
+	typedef int				FAtomic;
+	typedef void			(*FThreadFunc)(void *);
 
 	const FCondHandle		F_COND_INVALID		= 0;
-	const FMutexHandle	F_MUTEX_INVALID		= 0;
-	const FThreadHandle	F_THREAD_INVALID	= -1;
+	const FMutexHandle		F_MUTEX_INVALID		= 0;
+	const FThreadHandle		F_THREAD_INVALID	= -1;
 
 	// ----------------------------------------------------------------
 	// System initialization

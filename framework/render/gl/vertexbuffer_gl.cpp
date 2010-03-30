@@ -422,9 +422,9 @@ CRenderBufferPool::CRenderBufferPool(int MaxBuffers, int VBSize, int IBSize, int
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderBufferPool::~CRenderBufferPool()
 {
-	delete (int8*)m_pIBPool;
-	delete (int8*)m_pVBPool;
-	delete (int8*)m_pUBPool;
+	FDelete [] (int8*)m_pIBPool;
+	FDelete [] (int8*)m_pVBPool;
+	FDelete [] (int8*)m_pUBPool;
 
 	m_IB[0].Destroy();
 	m_IB[1].Destroy();

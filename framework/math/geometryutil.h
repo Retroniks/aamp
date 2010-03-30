@@ -84,6 +84,9 @@ namespace NFramework
 	{
 		F_ASSERT2(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
+		rPolygonPos.Clear();
+		rPolygonNeg.Clear();
+
 		T pVertexDist[GEOMUTIL_MAXVERTICES];
 		TVec3 ClipPlaneNormal(ClipPlane.x, ClipPlane.y, ClipPlane.z);
 		TVec3 EpsilonClip = ClipPlaneNormal * Epsilon;
