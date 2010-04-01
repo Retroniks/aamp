@@ -52,9 +52,9 @@ namespace NFramework
 	fp32 FFloor(fp32);
 	// Returns the sign of a float value
 	fp32 FSign(fp32);
-	// FRound float to nearest integer value
+	// Round to nearest integer value
 	fp32 FRound(fp32);
-	// FRound float to the smallest power of two greater than the specified value
+	// Round to the smallest power-of-two that is greater than the specified value
 	uint32 FRoundToGreaterPow2(uint32);
 	// Returns true if the specified integer is a power of two
 	bool FIsPow2(int);

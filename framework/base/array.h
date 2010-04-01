@@ -15,17 +15,16 @@ namespace NFramework
 {
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		TArray
-	// Description: General array class. bPOD specifies if memcpy
-	//				semantics should be used instead of constructors
+	// Description: Generic array class
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD = false>
+	template <typename T, bool bMemCopy = false>
 	class TArray
 	{
 	public:
 		// Creates a zero length array
 		TArray();
 		// Creates a copy of another array
-		TArray(const TArray<T, bPOD> &v);
+		TArray(const TArray<T, bMemCopy> &v);
 		// Creates a zero length array from user allocated memory. Growing is not possible
 		TArray(void *pMem, int nBytes);
 		// Deallocates array memory
@@ -38,7 +37,7 @@ namespace NFramework
 		// Insert another array the end of this array
 		void Append(const T *pElements, int Length);
 		// Insert another array the end of this array
-		void Append(const TArray<T, bPOD> &v);
+		void Append(const TArray<T, bMemCopy> &v);
 		// Insert T() at the end of the array and return a reference to it
 		T& PushBackEmpty();
 
@@ -77,9 +76,9 @@ namespace NFramework
 		void Reserve(int Capacity);
 
 		// Make a copy of another array
-		void operator = (const TArray<T, bPOD> &);
+		void operator = (const TArray<T, bMemCopy> &);
 		// Compares this array with the other array
-		bool operator == (const TArray<T, bPOD> &);
+		bool operator == (const TArray<T, bMemCopy> &);
 		// Returns a reference to the i'th element
 		F_FORCEINLINE T& operator [] (int i);
 		// Returns a const reference to the i'th element
@@ -123,8 +122,8 @@ namespace NFramework
 	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	TArray<T, bPOD>::TArray()
+	template <typename T, bool bMemCopy>
+	TArray<T, bMemCopy>::TArray()
 	{
 		m_Size = 0;
 		m_pData = 0x0;
@@ -136,8 +135,8 @@ namespace NFramework
 	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	TArray<T, bPOD>::TArray(const TArray<T, bPOD> &v)
+	template <typename T, bool bMemCopy>
+	TArray<T, bMemCopy>::TArray(const TArray<T, bMemCopy> &v)
 	{
 		m_Size = v.m_Size;
 		m_Capacity = v.m_Size;
@@ -156,8 +155,8 @@ namespace NFramework
 	// Function:	TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	TArray<T, bPOD>::TArray(void *pMem, int nBytes)
+	template <typename T, bool bMemCopy>
+	TArray<T, bMemCopy>::TArray(void *pMem, int nBytes)
 	{
 		m_Size = 0;
 		m_Capacity = nBytes / sizeof(T);
@@ -169,8 +168,8 @@ namespace NFramework
 	// Function:	~TArray
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	TArray<T, bPOD>::~TArray()
+	template <typename T, bool bMemCopy>
+	TArray<T, bMemCopy>::~TArray()
 	{
 		ClearAndDeallocate();
 	}
@@ -179,8 +178,8 @@ namespace NFramework
 	// Function:	InsertAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::InsertAt(int iIndex, const T &Element)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::InsertAt(int iIndex, const T &Element)
 	{
 		InternalExpand(1);
 		F_ASSERT(IsValidIndex(iIndex));
@@ -202,8 +201,8 @@ namespace NFramework
 	// Function:	PushBack
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::PushBack(const T &Element)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::PushBack(const T &Element)
 	{
 		InternalExpand(1);
 		Construct(m_pData, m_Size - 1, Element);
@@ -213,8 +212,8 @@ namespace NFramework
 	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Append(const T *pElements, int Length)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Append(const T *pElements, int Length)
 	{
 		InternalExpand(Length);
 		Construct(m_pData, m_Size - Length, m_Size, pElements);
@@ -224,8 +223,8 @@ namespace NFramework
 	// Function:	Append
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Append(const TArray<T, bPOD> &v)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Append(const TArray<T, bMemCopy> &v)
 	{
 		Append(v.GetPtr(), v.GetSize());
 	}
@@ -234,8 +233,8 @@ namespace NFramework
 	// Function:	PushBackEmpty
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	T& TArray<T, bPOD>::PushBackEmpty()
+	template <typename T, bool bMemCopy>
+	T& TArray<T, bMemCopy>::PushBackEmpty()
 	{
 		PushBack(T());
 		return GetLast();
@@ -245,8 +244,8 @@ namespace NFramework
 	// Function:	RemoveAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::RemoveAt(int32 iIndex)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::RemoveAt(int32 iIndex)
 	{
 		F_ASSERT(IsValidIndex(iIndex));
 
@@ -261,8 +260,8 @@ namespace NFramework
 	// Function:	RemoveAtSwap
 	// Description: O(1) erase. Does not preserve order!
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::RemoveAtSwap(int32 iIndex)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::RemoveAtSwap(int32 iIndex)
 	{
 		F_ASSERT(IsValidIndex(iIndex));
 		Destruct(m_pData, iIndex);
@@ -280,8 +279,8 @@ namespace NFramework
 	// Function:	Remove
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	bool TArray<T, bPOD>::Remove(const T &Elem)
+	template <typename T, bool bMemCopy>
+	bool TArray<T, bMemCopy>::Remove(const T &Elem)
 	{
 		for (int i = 0; i < m_Size; i++)
 			if (m_pData[i] == Elem)
@@ -297,8 +296,8 @@ namespace NFramework
 	// Function:	PopBack
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::PopBack()
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::PopBack()
 	{
 		F_ASSERT(m_Size > 0);
 		Destruct(m_pData, m_Size-1);
@@ -309,8 +308,8 @@ namespace NFramework
 	// Function:	Clear
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Clear()
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Clear()
 	{
 		Destruct(m_pData, 0, m_Size);
 		m_Size = 0;
@@ -320,8 +319,8 @@ namespace NFramework
 	// Function:	ClearAndDeallocate
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::ClearAndDeallocate()
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::ClearAndDeallocate()
 	{
 		Clear();
 
@@ -337,8 +336,8 @@ namespace NFramework
 	// Function:	ApplyFunction
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void NFramework::TArray<T, bPOD>::ApplyFunction(TFunction1<T&> &Function)
+	template <typename T, bool bMemCopy>
+	void NFramework::TArray<T, bMemCopy>::ApplyFunction(TFunction1<T&> &Function)
 	{
 		for (int i = 0; i < m_Size; i++)
 			Function(m_pData[i]);
@@ -348,8 +347,8 @@ namespace NFramework
 	// Function:	OptimizeCapacity
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::OptimizeCapacity()
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::OptimizeCapacity()
 	{
 		if (m_Size > 0)
 			InternalAllocate(m_Size, true);
@@ -361,8 +360,8 @@ namespace NFramework
 	// Function:	SetSize
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::SetSize(int Size)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::SetSize(int Size)
 	{
 		F_ASSERT(Size >= 0);
 
@@ -376,8 +375,8 @@ namespace NFramework
 	// Function:	Expand
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Expand(int n)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Expand(int n)
 	{
 		F_ASSERT(n > 0);
 		InternalExpand(n);
@@ -388,8 +387,8 @@ namespace NFramework
 	// Function:	Shrink
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Shrink(int n)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Shrink(int n)
 	{
 		F_ASSERT(n > 0);
 		Destruct(m_pData, m_Size - n, m_Size);
@@ -400,8 +399,8 @@ namespace NFramework
 	// Function:	Reserve
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Reserve(int Capacity)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Reserve(int Capacity)
 	{
 		InternalAllocate(Capacity);
 	}
@@ -410,8 +409,8 @@ namespace NFramework
 	// Function:	GetFirst
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	T& TArray<T, bPOD>::GetFirst()
+	template <typename T, bool bMemCopy>
+	T& TArray<T, bMemCopy>::GetFirst()
 	{
 		F_ASSERT(m_Size > 0);
 		return m_pData[0];
@@ -421,8 +420,8 @@ namespace NFramework
 	// Function:	GetFirst
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	const T& TArray<T, bPOD>::GetFirst() const
+	template <typename T, bool bMemCopy>
+	const T& TArray<T, bMemCopy>::GetFirst() const
 	{
 		F_ASSERT(m_Size > 0);
 		return m_pData[0];
@@ -432,8 +431,8 @@ namespace NFramework
 	// Function:	GetLast
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	T& TArray<T, bPOD>::GetLast()
+	template <typename T, bool bMemCopy>
+	T& TArray<T, bMemCopy>::GetLast()
 	{
 		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
@@ -443,8 +442,8 @@ namespace NFramework
 	// Function:	GetLast
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	const T& TArray<T, bPOD>::GetLast() const
+	template <typename T, bool bMemCopy>
+	const T& TArray<T, bMemCopy>::GetLast() const
 	{
 		F_ASSERT(m_Size > 0);
 		return m_pData[m_Size - 1];
@@ -454,8 +453,8 @@ namespace NFramework
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	int TArray<T, bPOD>::Find(const T &v)
+	template <typename T, bool bMemCopy>
+	int TArray<T, bMemCopy>::Find(const T &v)
 	{
 		for (int i = 0; i < GetSize(); i++)
 			if (m_pData[i] == v)
@@ -468,8 +467,8 @@ namespace NFramework
 	// Function:	Swap
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Swap(int i0, int i1)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Swap(int i0, int i1)
 	{
 		F_ASSERT(IsValidIndex(i0) && IsValidIndex(i1));
 
@@ -486,8 +485,8 @@ namespace NFramework
 	// Function:	Sort
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Sort(bool (*pfnCompare)(const T &, const T &, void *), void *pContext)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Sort(bool (*pfnCompare)(const T &, const T &, void *), void *pContext)
 	{
 		QuickSort(0, m_Size-1, pfnCompare, pContext);
 	}
@@ -496,8 +495,8 @@ namespace NFramework
 	// Function:	QuickSort
 	// Description: Not optimized
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T &, const T &, void *), void *pContext)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::QuickSort(int i0, int i1, bool (*pfnCompare)(const T &, const T &, void *), void *pContext)
 	{
 		while (i1 > i0)
 		{
@@ -553,8 +552,8 @@ namespace NFramework
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	T& TArray<T, bPOD>::operator [] (int i)
+	template <typename T, bool bMemCopy>
+	T& TArray<T, bMemCopy>::operator [] (int i)
 	{
 		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
@@ -564,8 +563,8 @@ namespace NFramework
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	const T& TArray<T, bPOD>::operator [] (int i) const
+	template <typename T, bool bMemCopy>
+	const T& TArray<T, bMemCopy>::operator [] (int i) const
 	{
 		F_ASSERT(IsValidIndex(i));
 		return m_pData[i];
@@ -575,8 +574,8 @@ namespace NFramework
 	// Function:	operator =
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::operator = (const TArray<T, bPOD> &v)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::operator = (const TArray<T, bMemCopy> &v)
 	{
 		Clear();
 		Reserve(v.m_Size);
@@ -589,8 +588,8 @@ namespace NFramework
 	// Function:	operator ==
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	bool TArray<T, bPOD>::operator == (const TArray<T, bPOD> &v)
+	template <typename T, bool bMemCopy>
+	bool TArray<T, bMemCopy>::operator == (const TArray<T, bMemCopy> &v)
 	{
 		if (m_Size != v.m_Size)
 			return false;
@@ -608,8 +607,8 @@ namespace NFramework
 	// Function:	InternalExpand
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::InternalExpand(int n)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::InternalExpand(int n)
 	{
 		F_ASSERT(n >= 0);
 
@@ -627,8 +626,8 @@ namespace NFramework
 	// Function:	InternalShrink
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::InternalShrink(int n)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::InternalShrink(int n)
 	{
 		F_ASSERT(n >= 0);
 
@@ -642,8 +641,8 @@ namespace NFramework
 	// Function:	InternalAllocate
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::InternalAllocate(int Capacity, bool bAllocShrink)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 	{
 		if (Capacity <= m_Capacity)
 		{
@@ -682,25 +681,21 @@ namespace NFramework
 	// Function:	GetCapacityFromSize
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	int TArray<T, bPOD>::GetCapacityFromSize(int n)
+	template <typename T, bool bMemCopy>
+	int TArray<T, bMemCopy>::GetCapacityFromSize(int n)
 	{	
 		const int MinSize = 1 << 3;
-
-		// Round n to the smallest power-of-2 that is greater than n
-		n--; n |= n >> 1; n |= n >> 2; n |= n >> 4; n |= n >> 8; n |= n >> 16; n++;
-
-		return Max(MinSize, n);
+		return Max(MinSize, FRoundToGreaterPow2(n));
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	Construct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Construct(T *pPtr, int iIndex, const T &Value)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Construct(T *pPtr, int iIndex, const T &Value)
 	{
-		if (bPOD)
+		if (bMemCopy)
 		{
 			FMemCopy(pPtr+iIndex, &Value, sizeof(T));
 		}
@@ -714,8 +709,8 @@ namespace NFramework
 	// Function:	Construct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Construct(T *pPtr, int iStart, int iEnd, const T &Value)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Construct(T *pPtr, int iStart, int iEnd, const T &Value)
 	{
 		for (int i = iStart; i < iEnd; i++)
 			Construct(pPtr, i, Value);
@@ -725,10 +720,10 @@ namespace NFramework
 	// Function:	Construct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Construct(T *pPtr, int iStart, int iEnd, const T *pValues)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Construct(T *pPtr, int iStart, int iEnd, const T *pValues)
 	{
-		if (bPOD)
+		if (bMemCopy)
 		{
 			FMemCopy(pPtr+iStart, pValues, sizeof(T)*(iEnd-iStart));
 		}
@@ -743,10 +738,10 @@ namespace NFramework
 	// Function:	Destruct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Destruct(T *pPtr, int iIndex)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Destruct(T *pPtr, int iIndex)
 	{
-		if (!bPOD)
+		if (!bMemCopy)
 			pPtr[iIndex].~T();
 	}
 
@@ -754,10 +749,10 @@ namespace NFramework
 	// Function:	Destruct
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Destruct(T *pPtr, int iStart, int iEnd)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Destruct(T *pPtr, int iStart, int iEnd)
 	{	
-		if (!bPOD)
+		if (!bMemCopy)
 		{
 			for (int i = iStart; i < iEnd; i++)
 				Destruct(pPtr, i);
@@ -768,10 +763,10 @@ namespace NFramework
 	// Function:	Copy
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, bool bPOD>
-	void TArray<T, bPOD>::Copy(T &rDst, const T &rSrc)
+	template <typename T, bool bMemCopy>
+	void TArray<T, bMemCopy>::Copy(T &rDst, const T &rSrc)
 	{
-		if (bPOD)
+		if (bMemCopy)
 			FMemCopy(&rDst, &rSrc, sizeof(T));
 		else
 			rDst = rSrc;
@@ -798,17 +793,17 @@ namespace NFramework
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Class:		TInplaceArray
-	// Description: Array using stack memory
+	// Description: Array using inplace memory (stack)
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename T, int SIZE, bool bPOD = false>
-	class TInplaceArray : public TArray<T, bPOD>
+	template <typename T, int SIZE, bool bMemCopy = false>
+	class TInplaceArray : public TArray<T, bMemCopy>
 	{
 	public:
-		TInplaceArray() : TArray<T, bPOD>(m_StaticData, sizeof(m_StaticData)) { }
-		TInplaceArray(const TInplaceArray<T, SIZE, bPOD> &Array) : TArray<T, bPOD>(m_StaticData, sizeof(m_StaticData)) { TArray<T, bPOD>::operator = (Array); }
-		~TInplaceArray() { TArray<T, bPOD>::ClearAndDeallocate(); }
+		TInplaceArray() : TArray<T, bMemCopy>(m_StaticData, sizeof(m_StaticData)) { }
+		TInplaceArray(const TInplaceArray<T, SIZE, bMemCopy> &Array) : TArray<T, bMemCopy>(m_StaticData, sizeof(m_StaticData)) { TArray<T, bMemCopy>::operator = (Array); }
+		~TInplaceArray() { TArray<T, bMemCopy>::ClearAndDeallocate(); }
 
-		void operator = (const TInplaceArray<T, SIZE, bPOD> &Array) { TArray<T, bPOD>::operator = (Array); }
+		void operator = (const TInplaceArray<T, SIZE, bMemCopy> &Array) { TArray<T, bMemCopy>::operator = (Array); }
 
 	private:
 		int8 m_StaticData[SIZE*sizeof(T)];
