@@ -8,9 +8,6 @@
 #include <framework/render/canvas.h>
 #include "guitreeview.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_TreeView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,7 +39,7 @@ public:
 // Function:	CGTK_TreeViewItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_TreeViewItem::CGTK_TreeViewItem(const CString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
+CGTK_TreeViewItem::CGTK_TreeViewItem(const FString &Text, int IconIndex) : m_Text(Text), m_IconIndex(IconIndex)
 {
 	m_bUnfolded = false;
 	m_IconIndex = IconIndex;
@@ -55,7 +52,7 @@ CGTK_TreeViewItem::CGTK_TreeViewItem(const CString &Text, int IconIndex) : m_Tex
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TreeViewItem::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("TreeView");
+	const FRegistry &Container = m_pSkin->GetElementContainer("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -154,7 +151,7 @@ bool CGTK_TreeViewItem::OnMouseDblClick(const CMouse &Mouse, int Button)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TreeViewItem::RebuildItemList()
 {
-	TSharedPtr<CGTK_TreeView> Owner = m_Owner.Lock();
+	FSharedPtr<CGTK_TreeView> Owner = m_Owner.Lock();
 
 	if (Owner.IsValidPtr())
 		Owner->RebuildItemList();
@@ -211,7 +208,7 @@ void CGTK_TreeView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::SetProperties(const CRegistry &Reg)
+void CGTK_TreeView::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

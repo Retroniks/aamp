@@ -11,9 +11,6 @@
 #include "guiwindow.h"
 #include "guiskin.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_Window);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -22,13 +19,13 @@ F_CLASS_REGISTER(CGTK_Window);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_WindowLook_Standard> Look;
+	static FScopePtr<CGTK_WindowLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
 		Look.Reset(FNew CGTK_WindowLook_Standard);
 
-		const CRegistry &Container = pSkin->GetElementContainer("Window");
+		const FRegistry &Container = pSkin->GetElementContainer("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -60,7 +57,7 @@ void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	CGTK_Window *pWnd = static_cast<CGTK_Window*>(pElement);
 
 	ivec2 Size = pWnd->GetSize();
-	const CString &Caption = pWnd->GetCaption();
+	const FString &Caption = pWnd->GetCaption();
 
 	// Draw title bar
 	{
@@ -121,7 +118,7 @@ void CGTK_Window::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::SetProperties(const CRegistry &Reg)
+void CGTK_Window::SetProperties(const FRegistry &Reg)
 {
 	const char *ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 

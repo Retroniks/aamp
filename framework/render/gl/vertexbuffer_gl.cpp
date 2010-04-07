@@ -8,8 +8,6 @@
 //#include "gl3.h"
 #include <framework/render/vertexbuffer.h>
 
-using namespace NFramework;
-
 //#define D_MEMORYDEBUG_GPU
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,7 +125,7 @@ void CIndexBuffer::Destroy()
 //	uint16 *pGuard = Map(RD_MAP_READ) + m_Size;
 //	if (*pGuard != 0xBABE)
 //	{
-//		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+//		FTraceMsgALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
 //		F_BREAKPOINT;
 //	}
 //	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
@@ -176,7 +174,7 @@ CVertexBuffer::CVertexBuffer()
 // Function:	CVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CVertexBuffer::CVertexBuffer(CVertexBuffer &rVB, int BaseOffset, int nBytes)
+CVertexBuffer::CVertexBuffer(CVertexBuffer &rVB, int BaseOffset, int nBytes)
 {
 	m_glVB = rVB.m_glVB;
 	m_Size = nBytes;
@@ -272,7 +270,7 @@ void CVertexBuffer::Destroy()
 //	uint16 *pGuard = (uint16*)((uint8*)Map(RD_MAP_READ) + m_Size);
 //	if (*pGuard != 0xBABE)
 //	{
-//		F_TRACEALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
+//		FTraceMsgALWAYS("VERTEX BUFFER OVERRUN DETECTED. HALTING!\n");
 //		F_BREAKPOINT;
 //	}
 //	glUnmapBuffer(GL_ARRAY_BUFFER);
@@ -309,7 +307,7 @@ void CVertexBuffer::Update(int Offset, int nBytes, const void *pData)
 // Function:	CUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CUniformBuffer::CUniformBuffer()
+CUniformBuffer::CUniformBuffer()
 {
 	m_glUB = 0;
 	m_Size = 0;
@@ -321,7 +319,7 @@ NFramework::CUniformBuffer::CUniformBuffer()
 // Function:	CUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CUniformBuffer::CUniformBuffer(CUniformBuffer &rUB, int BaseOffset, int nBytes)
+CUniformBuffer::CUniformBuffer(CUniformBuffer &rUB, int BaseOffset, int nBytes)
 {
 	m_glUB = rUB.m_glUB;
 	m_Size = nBytes;
@@ -334,7 +332,7 @@ NFramework::CUniformBuffer::CUniformBuffer(CUniformBuffer &rUB, int BaseOffset, 
 // Function:	~CUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CUniformBuffer::~CUniformBuffer()
+CUniformBuffer::~CUniformBuffer()
 {
 	Destroy();
 }
@@ -343,7 +341,7 @@ NFramework::CUniformBuffer::~CUniformBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pData)
+void CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pData)
 {
 	F_ASSERT(m_glUB == 0 && !m_bShared);
 
@@ -361,7 +359,7 @@ void NFramework::CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, co
 // Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CUniformBuffer::Destroy()
+void CUniformBuffer::Destroy()
 {
 	if (m_glUB && !m_bShared)
 	{
@@ -376,7 +374,7 @@ void NFramework::CUniformBuffer::Destroy()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CUniformBuffer::Update(int Offset, int nBytes, const void *pData)
+void CUniformBuffer::Update(int Offset, int nBytes, const void *pData)
 {
 	F_ASSERT(Offset+nBytes <= m_Size);
 
@@ -453,7 +451,7 @@ void CRenderBufferPool::Clear()
 // Function:	AllocIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* NFramework::CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
+CIndexBuffer* CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
 {
 	int nBytes = nIndices*2;
 	int Size = nBytes + m_Alignment;
@@ -475,7 +473,7 @@ CIndexBuffer* NFramework::CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim 
 // Function:	AllocVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBuffer* NFramework::CRenderBufferPool::AllocVertexBuffer(int nBytes)
+CVertexBuffer* CRenderBufferPool::AllocVertexBuffer(int nBytes)
 {
 	int Size = nBytes + m_Alignment;
 	int Offset = m_VBOffset;
@@ -496,7 +494,7 @@ CVertexBuffer* NFramework::CRenderBufferPool::AllocVertexBuffer(int nBytes)
 // Function:	AllocUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nBytes)
+CUniformBuffer* CRenderBufferPool::AllocUniformBuffer(int nBytes)
 {
 	int Size = nBytes + m_Alignment;
 	int Offset = m_UBOffset;
@@ -517,7 +515,7 @@ CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nBytes)
 // Function:	AllocUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* NFramework::CRenderBufferPool::AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat)
+CUniformBuffer* CRenderBufferPool::AllocUniformBuffer(int nMat4, int nVec4, int nVec3, int nVec2, int nFloat)
 {
 	return AllocUniformBuffer(64*nMat4 + 16*nVec4 + 16*nVec3 + 16*nVec2 + 4*nFloat);
 }

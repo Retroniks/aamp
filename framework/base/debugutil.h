@@ -17,10 +17,10 @@
 
 // Assert
 #ifdef F_ENABLE_ASSERT
-	void AssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line);
+	void FAssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line);
 
-	#define F_ASSERT(p)			if(p) {} else { AssertMessage(#p, 0x0, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
-	#define F_ASSERT2(p, m)		if(p) {} else { AssertMessage(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+	#define F_ASSERT(p)			if(p) {} else { FAssertMessage(#p, 0x0, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
+	#define F_ASSERT2(p, m)		if(p) {} else { FAssertMessage(#p, m, __FILE__, __FUNCTION__, __LINE__); F_BREAKPOINT; }
 #else
 	#define F_ASSERT(p)			;
 	#define F_ASSERT2(p, m)		;

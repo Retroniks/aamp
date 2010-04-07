@@ -8,16 +8,13 @@
 #include <framework/render/canvas.h>
 #include "guilabel.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_Label);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_Label::SetProperties(const CRegistry &Reg)
+void CGTK_Label::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

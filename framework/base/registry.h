@@ -15,551 +15,548 @@
 #include <framework/math/vec4.h>
 #include <framework/math/mat4.h>
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FHashKey
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FHashKey
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CHashKey
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CHashKey
+public:
+	F_FORCEINLINE FHashKey() { }
+	F_FORCEINLINE FHashKey(int32 Key) : m_Key(Key) { }
+	F_FORCEINLINE FHashKey(const char *pStr) { m_Key = FHash32(pStr); }
+	F_FORCEINLINE FHashKey(const FString &Str) { m_Key = FHash32(Str); }
+
+	F_FORCEINLINE operator int ()									{ return m_Key; }
+	F_FORCEINLINE operator int ()	const							{ return m_Key; }
+	F_FORCEINLINE void operator = (const FHashKey &Other)			{ m_Key = Other.m_Key; }
+	F_FORCEINLINE bool operator < (const FHashKey &Other)	const	{ return m_Key < Other.m_Key; }
+	F_FORCEINLINE bool operator == (const FHashKey &Other)	const	{ return m_Key == Other.m_Key; }
+
+private:
+	int32 m_Key;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FProperty
+// Description: Variant property container
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FProperty
+{
+public:
+	enum EType
 	{
-	public:
-		F_FORCEINLINE CHashKey() { }
-		F_FORCEINLINE CHashKey(int32 Key) : m_Key(Key) { }
-		F_FORCEINLINE CHashKey(const char *pStr) { m_Key = Hash32(pStr); }
-		F_FORCEINLINE CHashKey(const CString &Str) { m_Key = Hash32(Str); }
-
-		F_FORCEINLINE operator int ()									{ return m_Key; }
-		F_FORCEINLINE operator int ()	const							{ return m_Key; }
-		F_FORCEINLINE void operator = (const CHashKey &Other)			{ m_Key = Other.m_Key; }
-		F_FORCEINLINE bool operator < (const CHashKey &Other)	const	{ return m_Key < Other.m_Key; }
-		F_FORCEINLINE bool operator == (const CHashKey &Other)	const	{ return m_Key == Other.m_Key; }
-
-	private:
-		int32 m_Key;
+		T_UNASSIGNED,
+		T_BOOL,
+		T_INT32,
+		T_FLOAT32,
+		T_VEC2,
+		T_VEC3,
+		T_VEC4,
+		T_MAT4,
+		T_STRING,
+		T_MAX_TYPES
 	};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CVariant
-	// Description: Variant value container
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CVariant
+public:
+	FProperty();
+	FProperty(const FProperty &);
+	~FProperty();
+
+	void				Clear();
+
+	void				SetValue(bool bValue);
+	void				SetValue(int32 Value);
+	void				SetValue(fp32 Value);
+	void				SetValue(const vec2 &Value);
+	void				SetValue(const vec3 &Value);
+	void				SetValue(const vec4 &Value);
+	void				SetValue(const mat4 &Value);
+	void				SetValue(const ivec2 &Value);
+	void				SetValue(const ivec3 &Value);
+	void				SetValue(const ivec4 &Value);
+	void				SetValue(const char *pValue);
+	void				SetValue(const FString &Value);
+	bool				SetValue(EType, const FString &);
+
+	bool				GetValue(bool &rValue) const;
+	bool 				GetValue(int8 &rValue) const;
+	bool 				GetValue(int16 &rValue) const;
+	bool 				GetValue(int32 &rValue) const;
+	bool 				GetValue(fp32 &rValue) const;
+	bool				GetValue(vec2 &rValue) const;
+	bool				GetValue(vec3 &rValue) const;
+	bool				GetValue(vec4 &rValue) const;
+	bool				GetValue(mat4 &rValue) const;
+	bool				GetValue(ivec2 &rValue) const;
+	bool				GetValue(ivec3 &rValue) const;
+	bool				GetValue(ivec4 &rValue) const;
+	bool 				GetValue(const char *&rValue) const;
+	bool				GetValue(FString &rValue) const;
+
+	const char*			GetTypeAsString() const;
+	bool				GetValueAsString(FString &rValue) const;
+	static EType		GetTypeFromString(const FString &);
+
+	bool				IsType(EType Type)	const	{ return m_Type == Type; }
+	EType				GetType()			const	{ return EType(m_Type); }
+
+	void				operator = (const FProperty &);
+	bool				operator == (const FProperty &) const;
+	bool				operator != (const FProperty &) const;
+
+public:
+	union
 	{
-	public:
-		enum EType
-		{
-			T_UNASSIGNED,
-			T_BOOL,
-			T_INT32,
-			T_FLOAT32,
-			T_VEC2,
-			T_VEC3,
-			T_VEC4,
-			T_MAT4,
-			T_STRING,
-			T_MAX_TYPES
-		};
-
-	public:
-		CVariant();
-		CVariant(const CVariant &);
-		~CVariant();
-
-		void				Clear();
-
-		void				SetValue(bool bValue);
-		void				SetValue(int32 Value);
-		void				SetValue(fp32 Value);
-		void				SetValue(const vec2 &Value);
-		void				SetValue(const vec3 &Value);
-		void				SetValue(const vec4 &Value);
-		void				SetValue(const mat4 &Value);
-		void				SetValue(const ivec2 &Value);
-		void				SetValue(const ivec3 &Value);
-		void				SetValue(const ivec4 &Value);
-		void				SetValue(const char *pValue);
-		void				SetValue(const CString &Value);
-		bool				SetValue(EType, const CString &);
-
-		bool				GetValue(bool &rValue) const;
-		bool 				GetValue(int8 &rValue) const;
-		bool 				GetValue(int16 &rValue) const;
-		bool 				GetValue(int32 &rValue) const;
-		bool 				GetValue(fp32 &rValue) const;
-		bool				GetValue(vec2 &rValue) const;
-		bool				GetValue(vec3 &rValue) const;
-		bool				GetValue(vec4 &rValue) const;
-		bool				GetValue(mat4 &rValue) const;
-		bool				GetValue(ivec2 &rValue) const;
-		bool				GetValue(ivec3 &rValue) const;
-		bool				GetValue(ivec4 &rValue) const;
-		bool 				GetValue(const char *&rValue) const;
-		bool				GetValue(CString &rValue) const;
-
-		const char*			GetTypeAsString() const;
-		bool				GetValueAsString(CString &rValue) const;
-		static EType		GetTypeFromString(const CString &);
-
-		bool				IsType(EType Type)	const	{ return m_Type == Type; }
-		EType				GetType()			const	{ return EType(m_Type); }
-
-		void				operator = (const CVariant &);
-		bool				operator == (const CVariant &) const;
-		bool				operator != (const CVariant &) const;
-
-	public:
-		union
-		{
-			bool			m_Value_Bool;
-			int32			m_Value_Int;
-			fp32			m_Value_Float;
-			fp32			m_Value_Vec2[2];
-			fp32			m_Value_Vec3[3];
-			fp32			m_Value_Vec4[4];
-			fp32			m_Value_Mat4[16];
-			char*			m_Value_pString;
-		};
-
-		EType				m_Type : 8;
+		bool			m_Value_Bool;
+		int32			m_Value_Int;
+		fp32			m_Value_Float;
+		fp32			m_Value_Vec2[2];
+		fp32			m_Value_Vec3[3];
+		fp32			m_Value_Vec4[4];
+		fp32			m_Value_Mat4[16];
+		char*			m_Value_pString;
 	};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		TRegistry
-	// Description: Container with keys and values
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	class TRegistry
+	EType				m_Type : 8;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRegistry
+// Description: Container with keys and values
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+class FRegistry
+{
+public:
+	typedef const TKey& KeyCRef;
+	typedef typename FMap<TKey, FProperty*>::FIterator FPropertyIterator;
+	typedef typename FMap<TKey, FProperty*>::FConstIterator FConstPropertyIterator;
+	typedef typename FMap<TKey, FRegistry*>::FIterator FContainerIterator;
+	typedef typename FMap<TKey, FRegistry*>::FConstIterator FConstContainerIterator;
+
+public:
+	FRegistry();
+	FRegistry(const FRegistry &);
+	~FRegistry();
+
+	void 							Clear();
+	void 							SetProperty(KeyCRef Key, FProperty*);
+	void 							SetContainer(KeyCRef Key, FRegistry*);
+	void 							RemoveProperty(KeyCRef Key);
+	void 							RemoveContainer(KeyCRef Key);
+	void 							RemoveAllContainers();
+	void 							Join(const FRegistry<TKey> &);
+
+	bool 							IsPropertyKeyUsed(KeyCRef Key)					const;
+	bool 							IsContainerKeyUsed(KeyCRef Key) 				const;
+
+	FProperty&						GetProperty(KeyCRef Key);
+	const FProperty&				GetProperty(KeyCRef Key)						const;
+	FRegistry&						GetContainer(KeyCRef Key);
+	const FRegistry&				GetContainer(KeyCRef Key)						const;
+
+	FPropertyIterator				GetPropertyIterator()									{ return m_Properties.GetIterator(); }
+	FConstPropertyIterator			GetPropertyIterator()							const	{ return m_Properties.GetIterator(); }
+	FContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
+	FConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
+
+	int								GetNumProperties()								const	{ return m_Properties.GetSize(); }
+	int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
+	bool							IsEmpty()										const	{ return m_Properties.IsEmpty() && m_Containers.IsEmpty(); }
+
+	template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
+	template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue) const;
+	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
+	bool							GetValueAsString(KeyCRef Key, FString &rValue)	const;
+
+	void operator = (const FRegistry &);
+
+private:
+	FMap<TKey, FProperty*> m_Properties;
+	FMap<TKey, FRegistry*> m_Containers;
+};
+
+// ----------------------------------------------------------------
+// Type definitions
+typedef FRegistry<FHashKey>	FRegistryH;
+typedef FRegistry<FString>	FRegistryStr;
+
+// ----------------------------------------------------------------
+// Function definitions
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FRegistry
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+FRegistry<TKey>::FRegistry()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FRegistry
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+FRegistry<TKey>::FRegistry(const FRegistry &Other)
+{
+	*this = Other;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FRegistry
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+FRegistry<TKey>::~FRegistry()
+{
+	Clear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Clear
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::Clear()
+{
+	m_Properties.DeleteClear();
+	m_Containers.DeleteClear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetProperty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty *pProperty)
+{
+	TPropertyIterator It = m_Properties.Find(Key);
+
+	if (It)
 	{
-	public:
-		typedef const TKey& KeyCRef;
-		typedef typename TMap<TKey, CVariant*>::CIterator CVariantIterator;
-		typedef typename TMap<TKey, CVariant*>::CConstIterator CConstVariantIterator;
-		typedef typename TMap<TKey, TRegistry*>::CIterator CContainerIterator;
-		typedef typename TMap<TKey, TRegistry*>::CConstIterator CConstContainerIterator;
+		delete *It;
+		*It = pProperty;
+	}
+	else
+		m_Properties[Key] = pProperty;
+}
 
-	public:
-		TRegistry();
-		TRegistry(const TRegistry &);
-		~TRegistry();
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry *pContainer)
+{
+	FContainerIterator It = m_Containers.Find(Key);
 
-		void 							Clear();
-		void 							SetVariant(KeyCRef Key, CVariant*);
-		void 							SetContainer(KeyCRef Key, TRegistry*);
-		void 							RemoveVariant(KeyCRef Key);
-		void 							RemoveContainer(KeyCRef Key);
-		void 							RemoveAllContainers();
-		void 							Join(const TRegistry<TKey> &);
-
-		bool 							IsVariantKeyUsed(KeyCRef Key)					const;
-		bool 							IsContainerKeyUsed(KeyCRef Key) 				const;
-
-		CVariant&						GetVariant(KeyCRef Key);
-		const CVariant&					GetVariant(KeyCRef Key)							const;
-		TRegistry&						GetContainer(KeyCRef Key);
-		const TRegistry&				GetContainer(KeyCRef Key)						const;
-
-		CVariantIterator				GetVariantIterator()									{ return m_Variants.GetIterator(); }
-		CConstVariantIterator			GetVariantIterator()							const	{ return m_Variants.GetIterator(); }
-		CContainerIterator				GetContainerIterator()									{ return m_Containers.GetIterator(); }
-		CConstContainerIterator 		GetContainerIterator()							const	{ return m_Containers.GetIterator(); }
-
-		int								GetNumVariants()								const	{ return m_Variants.GetSize(); }
-		int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
-		bool							IsEmpty()										const	{ return m_Variants.IsEmpty() && m_Containers.IsEmpty(); }
-
-		template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
-		template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue) const;
-		template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
-		bool							GetValueAsString(KeyCRef Key, CString &rValue)	const;
-
-		void operator = (const TRegistry &);
-
-	private:
-		TMap<TKey, CVariant*> m_Variants;
-		TMap<TKey, TRegistry*> m_Containers;
-	};
-
-	// ----------------------------------------------------------------
-	// Type definitions
-	typedef TRegistry<CHashKey>	CRegistry;
-	typedef TRegistry<CString>	CRegistryStr;
-
-	// ----------------------------------------------------------------
-	// Function definitions
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TRegistry
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	TRegistry<TKey>::TRegistry()
+	if (It)
 	{
+		delete *It;
+		*It = pContainer;
+	}
+	else
+		m_Containers[Key] = pContainer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RemoveProperty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::RemoveProperty(KeyCRef Key)
+{
+	TPropertyIterator It = m_Properties.Find(Key);
+
+	if (It)
+	{
+		delete *It;
+		m_Properties.Remove(It);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RemoveContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::RemoveContainer(KeyCRef Key)
+{
+	FContainerIterator It = m_Containers.Find(Key);
+
+	if (It)
+	{
+		delete *It;
+		m_Containers.Remove(It);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RemoveAllContainers
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::RemoveAllContainers()
+{
+	m_Containers.DeleteClear();
+	m_Containers.ClearAndDeallocate();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsPropertyKeyUsed
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+bool FRegistry<TKey>::IsPropertyKeyUsed(KeyCRef Key) const
+{
+	FConstPropertyIterator It = m_Properties.Find(Key);
+	return It;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsContainerKeyUsed
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+bool FRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
+{
+	FConstContainerIterator It = m_Containers.Find(Key);
+	return It;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetProperty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key)
+{
+	TPropertyIterator It = m_Properties.Find(Key);
+	if (It)
+		return **It;
+
+	FProperty *pEmptyProperty = FNew FProperty;
+	SetProperty(Key, pEmptyProperty);
+	return *pEmptyProperty;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetProperty
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+const FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key) const
+{
+	FConstPropertyIterator It = m_Properties.Find(Key);
+	if (It)
+		return **It;
+
+	static FProperty EmptyProperty;
+	return EmptyProperty;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+FRegistry<TKey>& FRegistry<TKey>::GetContainer(KeyCRef Key)
+{
+	FContainerIterator It = m_Containers.Find(Key);
+	if (It)
+		return **It;
+
+	FRegistry<TKey> *pEmptyContainer = FNew FRegistry<TKey>;
+	SetContainer(Key, pEmptyContainer);
+	return *pEmptyContainer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetContainer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+const FRegistry<TKey>& FRegistry<TKey>::GetContainer(KeyCRef Key) const
+{
+	FConstContainerIterator It = m_Containers.Find(Key);
+	if (It)
+		return **It;
+
+	static FRegistry<TKey> EmptyContainer;
+	return EmptyContainer;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator =
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::operator = (const FRegistry<TKey> &Other)
+{
+	Clear();
+
+	// Copy properties
+	FConstPropertyIterator PropertyIt = Other.m_Properties.GetIterator();
+
+	while (PropertyIt)
+	{
+		FProperty *pPropertyCopy = FNew FProperty(**PropertyIt);
+		SetProperty(PropertyIt.GetKey(), pPropertyCopy);
+		++PropertyIt;
 	}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	TRegistry
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	TRegistry<TKey>::TRegistry(const TRegistry &Other)
+	// Copy containers
+	FConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
+
+	while (ContainerIt)
 	{
-		*this = Other;
+		FRegistry<TKey>* pContainerCopy = FNew FRegistry<TKey>(**ContainerIt);
+		SetContainer(ContainerIt.GetKey(), pContainerCopy);
+		++ContainerIt;
 	}
+}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	~TRegistry
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	TRegistry<TKey>::~TRegistry()
-	{
-		Clear();
-	}
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+void FRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
+{
+	FProperty *pProperty = FNew FProperty;
+	pProperty->SetValue(rValue);
+	SetProperty(Key, pProperty);
+}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Clear
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::Clear()
-	{
-		m_Variants.DeleteClear();
-		m_Containers.DeleteClear();
-	}
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
+{
+	FConstPropertyIterator It = m_Properties.Find(Key);
+	if (It)
+		return (*It)->GetValue(rValue);
+	return false;
+}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	SetVariant
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::SetVariant(KeyCRef Key, CVariant *pVariant)
-	{
-		CVariantIterator It = m_Variants.Find(Key);
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ParseFlags
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
+{
+	FString Str;
+	FString FlagStr;
 
-		if (It)
-		{
-			delete *It;
-			*It = pVariant;
-		}
-		else
-			m_Variants[Key] = pVariant;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	SetContainer
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::SetContainer(KeyCRef Key, TRegistry *pContainer)
-	{
-		CContainerIterator It = m_Containers.Find(Key);
-
-		if (It)
-		{
-			delete *It;
-			*It = pContainer;
-		}
-		else
-			m_Containers[Key] = pContainer;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	RemoveVariant
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::RemoveVariant(KeyCRef Key)
-	{
-		CVariantIterator It = m_Variants.Find(Key);
-
-		if (It)
-		{
-			delete *It;
-			m_Variants.Remove(It);
-		}
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	RemoveContainer
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::RemoveContainer(KeyCRef Key)
-	{
-		CContainerIterator It = m_Containers.Find(Key);
-
-		if (It)
-		{
-			delete *It;
-			m_Containers.Remove(It);
-		}
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	RemoveAllContainers
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::RemoveAllContainers()
-	{
-		m_Containers.DeleteClear();
-		m_Containers.ClearAndDeallocate();
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	IsVariantKeyUsed
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	bool NFramework::TRegistry<TKey>::IsVariantKeyUsed(KeyCRef Key) const
-	{
-		CConstVariantIterator It = m_Variants.Find(Key);
-		return It;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	IsContainerKeyUsed
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	bool NFramework::TRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
-	{
-		CConstContainerIterator It = m_Containers.Find(Key);
-		return It;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetVariant
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key)
-	{
-		CVariantIterator It = m_Variants.Find(Key);
-		if (It)
-			return **It;
-
-		CVariant *pEmptyVariant = FNew CVariant;
-		SetVariant(Key, pEmptyVariant);
-		return *pEmptyVariant;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetVariant
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	const CVariant& TRegistry<TKey>::GetVariant(KeyCRef Key) const
-	{
-		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It)
-			return **It;
-
-		static CVariant EmptyVariant;
-		return EmptyVariant;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetContainer
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key)
-	{
-		CContainerIterator It = m_Containers.Find(Key);
-		if (It)
-			return **It;
-
-		TRegistry<TKey> *pEmptyContainer = FNew TRegistry<TKey>;
-		SetContainer(Key, pEmptyContainer);
-		return *pEmptyContainer;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetContainer
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	const TRegistry<TKey>& TRegistry<TKey>::GetContainer(KeyCRef Key) const
-	{
-		CConstContainerIterator It = m_Containers.Find(Key);
-		if (It)
-			return **It;
-
-		static TRegistry<TKey> EmptyContainer;
-		return EmptyContainer;
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	operator =
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::operator = (const TRegistry<TKey> &Other)
-	{
-		Clear();
-
-		// Copy variants
-		CConstVariantIterator VariantIt = Other.m_Variants.GetIterator();
-
-		while (VariantIt)
-		{
-			CVariant *pVariantCopy = FNew CVariant(**VariantIt);
-			SetVariant(VariantIt.GetKey(), pVariantCopy);
-			++VariantIt;
-		}
-
-		// Copy containers
-		CConstContainerIterator ContainerIt = Other.m_Containers.GetIterator();
-
-		while (ContainerIt)
-		{
-			TRegistry<TKey>* pContainerCopy = FNew TRegistry<TKey>(**ContainerIt);
-			SetContainer(ContainerIt.GetKey(), pContainerCopy);
-			++ContainerIt;
-		}
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	SetValue
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	template <typename TValue>
-	void TRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
-	{
-		CVariant *pVariant = FNew CVariant;
-		pVariant->SetValue(rValue);
-		SetVariant(Key, pVariant);
-	}
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetValue
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	template <typename TValue>
-	bool TRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
-	{
-		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It)
-			return (*It)->GetValue(rValue);
+	if (!GetValue(Key, Str))
 		return false;
-	}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	ParseFlags
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	template <typename TValue>
-	bool TRegistry<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
+	Str.ToLowerCase();
+
+	for (int iChar = 0; iChar < Str.GetLength();)
 	{
-		CString Str;
-		CString FlagStr;
-
-		if (!GetValue(Key, Str))
+		// Get flag sign
+		char Op = Str[iChar++];
+		if (Op != '-' && Op != '+')
 			return false;
 
-		Str.ToLowerCase();
-
-		for (int iChar = 0; iChar < Str.GetLength();)
+		// Get flag string
+		FlagStr.Clear();
+		while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
 		{
-			// Get flag sign
-			char Op = Str[iChar++];
-			if (Op != '-' && Op != '+')
-				return false;
+			char Char = Str[iChar++];
+			F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
+			FlagStr += Char;
+		}
 
-			// Get flag string
-			FlagStr.Clear();
-			while (iChar < Str.GetLength() && Str[iChar] != '-' && Str[iChar] != '+')
-			{
-				char Char = Str[iChar++];
-				F_ASSERT2(Char == FToLower(Char), "All flags should be in lower case");
-				FlagStr += Char;
-			}
-
-			// Find flag string in lookup table
-			if (FlagStr == "all")
-			{
-				if (Op == '+')
-					rValue = ~0;
-				else
-					rValue = 0;
-			}
+		// Find flag string in lookup table
+		if (FlagStr == "all")
+		{
+			if (Op == '+')
+				rValue = ~0;
 			else
+				rValue = 0;
+		}
+		else
+		{
+			bool bFlagFound = false;
+			for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
 			{
-				bool bFlagFound = false;
-				for (int iTbl = 0; ppTbl[iTbl] != 0x0; iTbl++)
+				int BitValue = 1 << (BaseBit + iTbl);
+
+				if (FlagStr == ppTbl[iTbl])
 				{
-					int BitValue = 1 << (BaseBit + iTbl);
+					if (Op == '+')
+						rValue |= BitValue;
+					else
+						rValue &= ~BitValue;
 
-					if (FlagStr == ppTbl[iTbl])
-					{
-						if (Op == '+')
-							rValue |= BitValue;
-						else
-							rValue &= ~BitValue;
-
-						bFlagFound = true;
-						break;
-					}
+					bFlagFound = true;
+					break;
 				}
+			}
 
 //				if (!bFlagFound)
-//					F_TRACE("CRegistry: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
-			}
+//					FTraceMsg("FRegistry: Flag '%s' is not a valid flag\n", FlagStr.GetPtr());
 		}
-
-		return true;
 	}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	GetValueAsString
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	bool TRegistry<TKey>::GetValueAsString(KeyCRef Key, CString &rValue) const
+	return true;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValueAsString
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString &rValue) const
+{
+	FConstPropertyIterator It = m_Properties.Find(Key);
+	if (It)
+		return (*It)->GetValueAsString(rValue);
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Join
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+void FRegistry<TKey>::Join(const FRegistry<TKey> &Other)
+{
+	// Copy properties
 	{
-		CConstVariantIterator It = m_Variants.Find(Key);
-		if (It)
-			return (*It)->GetValueAsString(rValue);
-		return false;
+		FConstPropertyIterator It = Other.GetPropertyIterator();
+
+		while (It)
+		{
+			SetProperty(It.GetKey(), FNew FProperty(**It));
+			++It;
+		}
 	}
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Function:	Join
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	template <typename TKey>
-	void TRegistry<TKey>::Join(const TRegistry<TKey> &Other)
+	// Copy containers
 	{
-		// Copy variants
+		FConstContainerIterator It = Other.GetContainerIterator();
+
+		while (It)
 		{
-			CConstVariantIterator It = Other.GetVariantIterator();
+			KeyCRef Key = It.GetKey();
 
-			while (It)
-			{
-				SetVariant(It.GetKey(), FNew CVariant(**It));
-				++It;
-			}
-		}
+			if (IsContainerKeyUsed(Key))
+				GetContainer(Key).Join(**It);
+			else
+				SetContainer(Key, FNew FRegistry<TKey>(**It));
 
-		// Copy containers
-		{
-			CConstContainerIterator It = Other.GetContainerIterator();
-
-			while (It)
-			{
-				KeyCRef Key = It.GetKey();
-
-				if (IsContainerKeyUsed(Key))
-					GetContainer(Key).Join(**It);
-				else
-					SetContainer(Key, FNew TRegistry<TKey>(**It));
-
-				++It;
-			}
+			++It;
 		}
 	}
 }

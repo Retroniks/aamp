@@ -7,13 +7,11 @@
 #include "atlaspacker.h"
 #include "image.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CAtlasPacker::CAtlasPacker(int x, int y, int w, int h)
+CAtlasPacker::CAtlasPacker(int x, int y, int w, int h)
 {
 	F_ASSERT(x >= 0 && y >= 0 && w >= 0 && h >= 0);
 
@@ -30,7 +28,7 @@ NFramework::CAtlasPacker::CAtlasPacker(int x, int y, int w, int h)
 // Function:	CAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CAtlasPacker::CAtlasPacker(const CImage &Image)
+CAtlasPacker::CAtlasPacker(const CImage &Image)
 {
 	m_bOccupied		= false;
 	m_RectPos.x		= 0;
@@ -45,7 +43,7 @@ NFramework::CAtlasPacker::CAtlasPacker(const CImage &Image)
 // Function:	~CAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CAtlasPacker::~CAtlasPacker()
+CAtlasPacker::~CAtlasPacker()
 {
 	F_SAFEDELETE(m_pChilds[0]);
 	F_SAFEDELETE(m_pChilds[1]);
@@ -55,7 +53,7 @@ NFramework::CAtlasPacker::~CAtlasPacker()
 // Function:	Pack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
+bool CAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
 {
 	F_ASSERT(Width >= 0 && Height >= 0);
 

@@ -8,8 +8,6 @@
 #include <framework/audio/audiodevice.h>
 #include "dsp_chorus.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CChorus
 // Description: N/A

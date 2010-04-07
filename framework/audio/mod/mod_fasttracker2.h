@@ -13,8 +13,6 @@
 #include "mod_tables.h"
 #include "mod_track.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CModTrack_FastTracker2
 // Description: Fast Tracker II emulation

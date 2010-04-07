@@ -6,13 +6,11 @@
 
 #include "color.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Saturate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CColor::Saturate()
+void CColor::Saturate()
 {
 	m_R = ::Saturate(m_R);
 	m_G = ::Saturate(m_G);
@@ -24,7 +22,7 @@ void NFramework::CColor::Saturate()
 // Function:	GetSaturated
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CColor NFramework::CColor::GetSaturated() const
+CColor CColor::GetSaturated() const
 {
 	CColor Copy = *this;
 	Copy.Saturate();
@@ -35,7 +33,7 @@ NFramework::CColor NFramework::CColor::GetSaturated() const
 // Function:	GammaCorrect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CColor::GammaCorrect(fp32 Gamma)
+void CColor::GammaCorrect(fp32 Gamma)
 {
 	m_R = FPow(m_R, Gamma);
 	m_G = FPow(m_G, Gamma);

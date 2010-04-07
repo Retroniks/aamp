@@ -67,7 +67,6 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
-#define F_TRACE									NFramework::FTraceMsg
 #define F_SAFEDELETE(p)							{ FDelete p; p = 0x0; }
 #define F_SAFEARRAYDELETE(p)					{ FDelete [] p; p = 0x0; }
 #define F_CLASS_FWDDECLARE0(Class)				class Class;
@@ -81,7 +80,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 
 // Compiler specifics
 #ifdef F_CONF_DEBUG
-#	define F_FORCEINLINE
+#	define F_FORCEINLINE						inline
 #else
 #	if defined F_COMPILER_GCC
 #		define F_FORCEINLINE					__attribute__((always_inline))
@@ -119,10 +118,7 @@ template <typename T> F_FORCEINLINE T Saturate(T Value)
 template <typename T> F_FORCEINLINE void Swap(T &a, T &b)
 { T c = a; a = b; b = c; }
 
-namespace NFramework
-{
-	void FTraceMsg(const char *pFmt, ...);
-}
+void FTraceMsg(const char *pFmt, ...);
 
 
 // ----------------------------------------------------------------

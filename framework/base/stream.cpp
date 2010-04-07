@@ -8,14 +8,14 @@
 #include "stream.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CInputStream
+// FInputStream
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsEOF
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CInputStream::IsEOF() const
+bool FInputStream::IsEOF() const
 {
 	return GetPosition() >= GetSize();
 }
@@ -24,7 +24,7 @@ bool NFramework::CInputStream::IsEOF() const
 // Function:	Pipe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CInputStream::Pipe(COutputStream &rOut)
+void FInputStream::Pipe(FOutputStream &rOut)
 {
 	if (IsReady() && rOut.IsReady())
 	{
@@ -39,25 +39,25 @@ void NFramework::CInputStream::Pipe(COutputStream &rOut)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CBlockReader
+// FBlockReader
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBlockReader
+// Function:	FBlockReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBlockReader::CBlockReader(CInputStream &rStream, int BufferSize) :
-	CInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
+FBlockReader::FBlockReader(FInputStream &rStream, int BufferSize) :
+	FInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
 {
 	m_pBuffer = FNew int8 [m_BufferSize];
 	m_pBufferEnd = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CBlockReader
+// Function:	~FBlockReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBlockReader::~CBlockReader()
+FBlockReader::~FBlockReader()
 {
 	F_SAFEARRAYDELETE(m_pBuffer);
 }
@@ -66,7 +66,7 @@ NFramework::CBlockReader::~CBlockReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBlockReader::Read(void *pDest, int nBytes)
+int FBlockReader::Read(void *pDest, int nBytes)
 {
 	if (m_BufferLeft >= nBytes)
 	{
@@ -87,7 +87,7 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 	while (nBytes > 0 && !IsEOF())
 	{
 		// Fill buffer
-		m_BufferLeft = CInputStreamChain::Read(m_pBuffer, m_BufferSize);
+		m_BufferLeft = FInputStreamChain::Read(m_pBuffer, m_BufferSize);
 		m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 		// Copy
@@ -106,12 +106,12 @@ int NFramework::CBlockReader::Read(void *pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBlockReader::Seek(ESeekOrigin Origin, int Offset)
+void FBlockReader::Seek(ESeekOrigin Origin, int Offset)
 {
 	if (Origin == S_SET)
-		CInputStreamChain::Seek(S_SET, Offset);
+		FInputStreamChain::Seek(S_SET, Offset);
 	else /*if (Origin == S_OFFSET)*/
-		CInputStreamChain::Seek(S_SET, GetPosition() + Offset);
+		FInputStreamChain::Seek(S_SET, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
@@ -121,29 +121,29 @@ void NFramework::CBlockReader::Seek(ESeekOrigin Origin, int Offset)
 // Function:	IsEOF
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBlockReader::IsEOF() const
+bool FBlockReader::IsEOF() const
 {
-	return m_BufferLeft == 0 && CInputStreamChain::IsEOF();
+	return m_BufferLeft == 0 && FInputStreamChain::IsEOF();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBlockReader::GetPosition() const
+int FBlockReader::GetPosition() const
 {
-	return CInputStreamChain::GetPosition() - m_BufferLeft;
+	return FInputStreamChain::GetPosition() - m_BufferLeft;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CBitReader
+// FBitReader
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBitReader
+// Function:	FBitReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBitReader::CBitReader(CInputStream &rStream, uint8 nTrailBits) : CInputStreamChain(rStream), m_Byte(0), m_iBit(255), m_nTrailBits(nTrailBits)
+FBitReader::FBitReader(FInputStream &rStream, uint8 nTrailBits) : FInputStreamChain(rStream), m_Byte(0), m_iBit(255), m_nTrailBits(nTrailBits)
 {
 	F_ASSERT(rStream.IsReady());
 }
@@ -152,7 +152,7 @@ NFramework::CBitReader::CBitReader(CInputStream &rStream, uint8 nTrailBits) : CI
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBitReader::Read(void *pDest, int nBytes)
+int FBitReader::Read(void *pDest, int nBytes)
 {
 	uint8 *pBytes = (uint8*)pDest;
 	int nRead;
@@ -167,12 +167,12 @@ int NFramework::CBitReader::Read(void *pDest, int nBytes)
 // Function:	ReadBit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBitReader::ReadBit()
+int FBitReader::ReadBit()
 {
 	if (m_iBit >= 8)
 	{
 		F_ASSERT(!IsEOF());
-		CInputStreamChain::Read(&m_Byte, 1);
+		FInputStreamChain::Read(&m_Byte, 1);
 		m_iBit = 0;
 	}
 
@@ -183,7 +183,7 @@ int NFramework::CBitReader::ReadBit()
 // Function:	ReadByte
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint8 NFramework::CBitReader::ReadByte()
+uint8 FBitReader::ReadByte()
 {
 	uint8 Byte = 0;
 
@@ -197,20 +197,20 @@ uint8 NFramework::CBitReader::ReadByte()
 // Function:	IsEOF
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBitReader::IsEOF() const
+bool FBitReader::IsEOF() const
 {
-	return CInputStreamChain::IsEOF() && m_iBit >= 8-m_nTrailBits;
+	return FInputStreamChain::IsEOF() && m_iBit >= 8-m_nTrailBits;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CBitWriter
+// FBitWriter
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBitWriter
+// Function:	FBitWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBitWriter::CBitWriter()
+FBitWriter::FBitWriter()
 : m_iBit(255)
 {
 }
@@ -219,7 +219,7 @@ NFramework::CBitWriter::CBitWriter()
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CBitWriter::Write(const void *pSrc, int nBytes)
+int FBitWriter::Write(const void *pSrc, int nBytes)
 {
 	uint8 *pBytes = (uint8*)pSrc;
 	for (int i = 0; i < nBytes; i++)
@@ -232,7 +232,7 @@ int NFramework::CBitWriter::Write(const void *pSrc, int nBytes)
 // Function:	WriteBit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBitWriter::WriteBit(int Bit)
+void FBitWriter::WriteBit(int Bit)
 {
 	if (m_iBit >= 8)
 	{
@@ -250,7 +250,7 @@ void NFramework::CBitWriter::WriteBit(int Bit)
 // Function:	WriteByte
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBitWriter::WriteByte(uint8 Byte)
+void FBitWriter::WriteByte(uint8 Byte)
 {
 	for (int i = 0; i < 8; i++)
 		WriteBit(Byte & (1<<i));
@@ -260,7 +260,7 @@ void NFramework::CBitWriter::WriteByte(uint8 Byte)
 // Function:	Flush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBitWriter::Flush(COutputStream &rStream, bool bWriteTrailBits)
+void FBitWriter::Flush(FOutputStream &rStream, bool bWriteTrailBits)
 {
 	if (bWriteTrailBits)
 		rStream.Write<uint8>(8 - m_iBit);
@@ -269,50 +269,50 @@ void NFramework::CBitWriter::Flush(COutputStream &rStream, bool bWriteTrailBits)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CMemoryReader
+// FMemoryReader
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMemoryReader
+// Function:	FMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CMemoryReader::CMemoryReader(const CMemoryWriter &Writer, const char *pFilename)
+FMemoryReader::FMemoryReader(const FMemoryWriter &Writer, const char *pFilename)
 {
 	m_Size = Writer.GetSize();
 	m_pData = Writer.GetPtr();
 	m_Position = 0;
-	m_SourceHash = Hash32(pFilename);
+	m_SourceHash = FHash32(pFilename);
 
 	int Pos = FStringFind(pFilename, '.');
 	if (Pos != -1)
-		m_FormatHash = Hash32(pFilename+Pos);
+		m_FormatHash = FHash32(pFilename+Pos);
 	else
-		m_FormatHash = Hash32("");
+		m_FormatHash = FHash32("");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMemoryReader
+// Function:	FMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CMemoryReader::CMemoryReader(const void *pData, int Size, const char *pFilename)
+FMemoryReader::FMemoryReader(const void *pData, int Size, const char *pFilename)
 {
 	m_Size = Size;
 	m_pData = (const uint8*)pData;
 	m_Position = 0;
-	m_SourceHash = Hash32(pFilename);
+	m_SourceHash = FHash32(pFilename);
 
 	int Pos = FStringFind(pFilename, '.');
 	if (Pos != -1)
-		m_FormatHash = Hash32(pFilename+Pos);
+		m_FormatHash = FHash32(pFilename+Pos);
 	else
-		m_FormatHash = Hash32("");
+		m_FormatHash = FHash32("");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CMemoryReader
+// Function:	~FMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CMemoryReader::~CMemoryReader()
+FMemoryReader::~FMemoryReader()
 {
 }
 
@@ -320,7 +320,7 @@ NFramework::CMemoryReader::~CMemoryReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CMemoryReader::Read(void *pDest, int nBytes)
+int FMemoryReader::Read(void *pDest, int nBytes)
 {
 	int Left = m_Size - m_Position;
 	F_ASSERT(Left > 0);
@@ -338,7 +338,7 @@ int NFramework::CMemoryReader::Read(void *pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CMemoryReader::Seek(ESeekOrigin Origin, int Offset)
+void FMemoryReader::Seek(ESeekOrigin Origin, int Offset)
 {
 	switch (Origin)
 	{
@@ -354,14 +354,14 @@ void NFramework::CMemoryReader::Seek(ESeekOrigin Origin, int Offset)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CMemoryWriter
+// FMemoryWriter
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CMemoryWriter::Write(const void *pSrc, int nBytes)
+int FMemoryWriter::Write(const void *pSrc, int nBytes)
 {
 	m_Mem.Append((uint8*)pSrc, nBytes);
 	return nBytes;

@@ -18,41 +18,36 @@
 #include <framework/base/system.h>
 #include <framework/base/filepath.h>
 
-using namespace NFramework;
+CSignal0 g_AbortSignal;
 
-namespace NFramework
+struct SSignalHandler
 {
-	CSignal0 g_AbortSignal;
-
-	struct SSignalHandler
+	static void AbortSignalCallback(int)
 	{
-		static void AbortSignalCallback(int)
-		{
-			g_AbortSignal();
-			exit(1);
-		}
+		g_AbortSignal();
+		exit(1);
+	}
 
-		SSignalHandler()
-		{
-			signal(SIGHUP, AbortSignalCallback);
-			signal(SIGINT, AbortSignalCallback);
-			signal(SIGKILL, AbortSignalCallback);
-		}
-	} g_SignalHandler;
-}
+	SSignalHandler()
+	{
+		signal(SIGHUP, AbortSignalCallback);
+		signal(SIGINT, AbortSignalCallback);
+		signal(SIGKILL, AbortSignalCallback);
+	}
+} g_SignalHandler;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	DIR *pDir;
 	struct stat Info;
 	struct dirent *pEntry;
 
-	CString Path;
-	CString StatPath;
+	FString Path;
+	FString StatPath;
 
 	if (Directory.IsEmpty())
 		Path = "./";
@@ -81,11 +76,11 @@ bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive,
 
 			if (bRecursive)
 			{
-				CString SubDirectory;
+				FString SubDirectory;
 				SubDirectory += pEntry->d_name;
 				SubDirectory += "/";
 
-				CFilePath NewDirectory = Directory;
+				FFilePath NewDirectory = Directory;
 				NewDirectory.Concat(SubDirectory);
 
 				FTraverseDirectory(NewDirectory, true, pCallback);
@@ -106,10 +101,10 @@ bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive,
 // Function:	FFileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FFileCopy(const CString &SourceFile, const CString &DestFile)
+bool FFileCopy(const FString &SourceFile, const FString &DestFile)
 {
 	// Ugly but I didn't have any time looking for an API function
-	CString cmd = "cp ";
+	FString cmd = "cp ";
 	cmd += SourceFile;
 	cmd += " ";
 	cmd += DestFile;
@@ -121,10 +116,10 @@ bool NFramework::FFileCopy(const CString &SourceFile, const CString &DestFile)
 // Function:	FCreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FCreateDirectory(const CString &Directory)
+bool FCreateDirectory(const FString &Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
-	CString cmd = "mkdir ";
+	FString cmd = "mkdir ";
 	cmd += Directory;
 	
 	return system(cmd.GetPtr()) == 0;
@@ -134,10 +129,10 @@ bool NFramework::FCreateDirectory(const CString &Directory)
 // Function:	FSetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSetCurrentDirectory(const CString &Directory)
+void FSetCurrentDirectory(const FString &Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
-	CString cmd = "chdir ";
+	FString cmd = "chdir ";
 	cmd += Directory;
 
 	int ret = system(cmd.GetPtr());
@@ -147,7 +142,7 @@ void NFramework::FSetCurrentDirectory(const CString &Directory)
 // Function:	FTraceMsg
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FTraceMsg(const char *pFmt, ...)
+void FTraceMsg(const char *pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -161,7 +156,7 @@ void NFramework::FTraceMsg(const char *pFmt, ...)
 // Function:	FSystemInitilize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSystemInitilize()
+void FSystemInitilize()
 {
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
 }
@@ -170,7 +165,7 @@ void NFramework::FSystemInitilize()
 // Function:	FSystemFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSystemFinalize()
+void FSystemFinalize()
 {
 }
 

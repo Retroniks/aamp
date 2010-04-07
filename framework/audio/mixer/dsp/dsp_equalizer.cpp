@@ -6,8 +6,6 @@
 
 #include "dsp_equalizer.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CEqualizer
 // Description: N/A

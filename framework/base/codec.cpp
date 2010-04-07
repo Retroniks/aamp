@@ -7,12 +7,10 @@
 #include <framework/base/string.h>
 #include "codec.h"
 
-using namespace NFramework;
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CCodecRLE
+// FCodecRLE
 //
-F_CLASS_REGISTER(CCodecRLE);
+F_CLASS_REGISTER(FCodecRLE);
 
 enum { RLE_LEAD = 5 };
 
@@ -20,7 +18,7 @@ enum { RLE_LEAD = 5 };
 // Function:	EncodeWriteRun
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecRLE::EncodeWriteRun(COutputStream &rOut, uint8 Byte, uint8 Count)
+void FCodecRLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
 {
 	for (int i = Min(Count, RLE_LEAD); i--;)
 		rOut << Byte;
@@ -33,7 +31,7 @@ void NFramework::CCodecRLE::EncodeWriteRun(COutputStream &rOut, uint8 Byte, uint
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CCodecRLE::Encode(CInputStream &rIn, COutputStream &rOut)
+bool FCodecRLE::Encode(FInputStream &rIn, FOutputStream &rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -65,7 +63,7 @@ bool NFramework::CCodecRLE::Encode(CInputStream &rIn, COutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CCodecRLE::Decode(CInputStream &rIn, COutputStream &rOut)
+bool FCodecRLE::Decode(FInputStream &rIn, FOutputStream &rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -100,14 +98,14 @@ bool NFramework::CCodecRLE::Decode(CInputStream &rIn, COutputStream &rOut)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CCodecHuffman
+// FCodecHuffman
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
+bool FCodecHuffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 {
 	int SavedPos = rIn.GetPosition();
 
@@ -120,16 +118,16 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 		ByteCounts[Byte]++;
 	}
 
-	rIn.Seek(CInputStream::S_SET, SavedPos);
+	rIn.Seek(FInputStream::S_SET, SavedPos);
 
 	// Create nodes
-	TInplaceArray<SNode*, 256, true> Nodes;
-	CString pBitCodes[256];
+	FInplaceArray<FHuffmanNode*, 256, true> Nodes;
+	FString pBitCodes[256];
 
 	for (int i = 0; i < 256; i++)
 	{
 		if (ByteCounts[i] > 0)
-			Nodes.PushBack(FNew SNode(i, ByteCounts[i]));
+			Nodes.PushBack(FNew FHuffmanNode(i, ByteCounts[i]));
 	}
 
 	if (Nodes.IsEmpty())
@@ -138,9 +136,9 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 	// Build compression table
 	while (Nodes.GetSize() > 1)
 	{
-		Nodes.Sort(SNode::Compare);
+		Nodes.Sort(FHuffmanNode::Compare);
 
-		SNode *pNode = FNew SNode;
+		FHuffmanNode *pNode = FNew FHuffmanNode;
 
 		pNode->m_Count = Nodes.GetLast()->m_Count;
 		pNode->m_pChilds[0] = Nodes.GetLast();
@@ -153,21 +151,21 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 		Nodes.PushBack(pNode);
 	}
 
-	SNode *pRoot = Nodes[0];
+	FHuffmanNode *pRoot = Nodes[0];
 
 	// Build bitcodes
-	CString EmptyStr;
+	FString EmptyStr;
 	pRoot->BuildBitCodes(pBitCodes, EmptyStr);
 
 	// Write table
-	CBitWriter BitWriter;
+	FBitWriter BitWriter;
 	pRoot->WriteTable(BitWriter);
 
 	// Write bitstream
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte = rIn.Read<uint8>();
-		const CString &BitCode = pBitCodes[Byte];
+		const FString &BitCode = pBitCodes[Byte];
 		int BitCodeLength = BitCode.GetLength();
 
 		for (int i = 0; i < BitCodeLength; i++)
@@ -187,12 +185,12 @@ bool NFramework::CCodecHuffman::Encode(CInputStream &rIn, COutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CCodecHuffman::Decode(CInputStream &rIn, COutputStream &rOut)
+bool FCodecHuffman::Decode(FInputStream &rIn, FOutputStream &rOut)
 {
-	SNode Root;
-	SNode *pNode;
+	FHuffmanNode Root;
+	FHuffmanNode *pNode;
 
-	CBitReader BitReader(rIn, rIn.Read<uint8>());
+	FBitReader BitReader(rIn, rIn.Read<uint8>());
 	if (BitReader.IsEOF())
 		return true;
 
@@ -212,14 +210,14 @@ bool NFramework::CCodecHuffman::Decode(CInputStream &rIn, COutputStream &rOut)
 // Function:	ReadTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecHuffman::SNode::ReadTable(CBitReader &rBitReader)
+void FCodecHuffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
 {
 	int bLeaf = rBitReader.ReadBit();
 
 	if (!bLeaf)
 	{
-		m_pChilds[0] = FNew SNode;
-		m_pChilds[1] = FNew SNode;
+		m_pChilds[0] = FNew FHuffmanNode;
+		m_pChilds[1] = FNew FHuffmanNode;
 		m_pChilds[0]->ReadTable(rBitReader);
 		m_pChilds[1]->ReadTable(rBitReader);
 	}
@@ -231,7 +229,7 @@ void NFramework::CCodecHuffman::SNode::ReadTable(CBitReader &rBitReader)
 // Function:	WriteTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecHuffman::SNode::WriteTable(CBitWriter &rBitWriter) const
+void FCodecHuffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
 {
 	int bLeaf = m_pChilds[0] == 0x0;
 	rBitWriter.WriteBit(bLeaf);
@@ -249,7 +247,7 @@ void NFramework::CCodecHuffman::SNode::WriteTable(CBitWriter &rBitWriter) const
 // Function:	BuildBitCodes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCodecHuffman::SNode::BuildBitCodes(CString pBitCodes[256], CString &rCurrent) const
+void FCodecHuffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString &rCurrent) const
 {
 	if (m_pChilds[0] == 0x0)
 	{

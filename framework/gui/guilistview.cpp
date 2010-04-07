@@ -11,9 +11,6 @@
 #include "guilistview.h"
 #include "guiskin.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_ListView);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -120,7 +117,7 @@ void CGTK_ListViewItem::OnLostFocus()
 // Function:	GetListView
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListViewSP NFramework::CGTK_ListViewItem::GetListView() const
+CGTK_ListViewSP CGTK_ListViewItem::GetListView() const
 {
 	CGTK_ElementSP Layer = m_Parent.Lock();
 	F_ASSERT(Layer.IsValidPtr());
@@ -204,7 +201,7 @@ CGTK_ListView::~CGTK_ListView()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ListView::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -226,7 +223,7 @@ void CGTK_ListView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetProperties(const CRegistry &Reg)
+void CGTK_ListView::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -533,7 +530,7 @@ void CGTK_ListView::Select(const CGTK_ListViewItemSP &Item)
 // Function:	GetScrollBar
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-TSharedPtr<CGTK_ScrollBar> CGTK_ListView::GetScrollBar()
+FSharedPtr<CGTK_ScrollBar> CGTK_ListView::GetScrollBar()
 {
 	return m_ScrollElement;
 }

@@ -14,8 +14,6 @@
 #include <framework/render/texture.h>
 #include <framework/render/image.h>
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTexture_OpenGL
 // Description: N/A
@@ -41,10 +39,10 @@ CTexture_OpenGL::~CTexture_OpenGL()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CTexture_OpenGL::Create(const CString &Filename, ETexFilter Filter, ETexClamp Clamp)
+bool CTexture_OpenGL::Create(const FString &Filename, ETexFilter Filter, ETexClamp Clamp)
 {
 	CImage Image;
-	CBlockFileReader FileStream(Filename);
+	FBlockFileReader FileStream(Filename);
 
 	if (Image.Load(FileStream))
 		return Create(Image, Filter, Clamp);

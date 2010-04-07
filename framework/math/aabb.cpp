@@ -9,8 +9,6 @@
 #include "sphere.h"
 #include "aabb.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CAABB
 // Description: N/A
@@ -24,7 +22,7 @@ CAABB::CAABB()
 // Function:	CAABB
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CAABB::CAABB(const vec3 *pP, int nP)
+CAABB::CAABB(const vec3 *pP, int nP)
 {
 	Invalidate();
 	Union(pP, nP);
@@ -54,7 +52,7 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 // Function:	SetInifinite
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CAABB::SetInifinite()
+void CAABB::SetInifinite()
 {
 	m_Max = vec3(FP32_MAX);
 	m_Min = -m_Max;
@@ -64,7 +62,7 @@ void NFramework::CAABB::SetInifinite()
 // Function:	Invalidate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CAABB::Invalidate()
+void CAABB::Invalidate()
 {
 	m_Min = vec3(FP32_MAX);
 	m_Max = -m_Min;

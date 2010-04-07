@@ -14,8 +14,6 @@
 
 #include "shadercontext_gl.h"
 
-using namespace NFramework;
-
 F_CLASS_REGISTER_EX(CRenderDevice_OpenGL, "RenderDevice.OpenGL");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -263,7 +261,7 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShader(int32 Hash, int32 Variation)
+void CRenderAttrib::SetShader(int32 Hash, int32 Variation)
 {
 	m_Shader = Hash;
 	m_ShaderVariation = Variation;
@@ -273,9 +271,9 @@ void NFramework::CRenderAttrib::SetShader(int32 Hash, int32 Variation)
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetShader(const char *pName, int32 Variation)
+void CRenderAttrib::SetShader(const char *pName, int32 Variation)
 {
-	SetShader(Hash32(pName), Variation);
+	SetShader(FHash32(pName), Variation);
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = pName;
@@ -286,7 +284,7 @@ void NFramework::CRenderAttrib::SetShader(const char *pName, int32 Variation)
 // Function:	SetUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
+void CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
 {
 	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_UNIFORMBUFFERS, "Index out of range");
 	m_Uniforms[iIndex] = pUB;
@@ -376,20 +374,17 @@ void CRenderAttrib::ClearVertexAttribs()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		SRD_ImplData
+// Description: Implementation specific data for OpenGL device
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct SRD_ImplData
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		SRD_ImplData
-	// Description: Implementation specific data for OpenGL device
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	struct SRD_ImplData
-	{
-		SRD_ImplData() : m_pLastShader(0x0) { }
+	SRD_ImplData() : m_pLastShader(0x0) { }
 
-		CShaderContext_GL m_ShaderContext;
-		CShaderContext_GL::SShader* m_pLastShader;
-	};
-}
+	CShaderContext_GL m_ShaderContext;
+	CShaderContext_GL::SShader* m_pLastShader;
+};
 
 CRenderDevice_OpenGL* CRenderDevice_OpenGL::ms_pPrimaryDeivce = 0x0;
 
@@ -432,7 +427,7 @@ CRenderDevice_OpenGL::~CRenderDevice_OpenGL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pName)
 {
-	F_TRACE("Initializing OpenGL Render Device\n");
+	FTraceMsg("Initializing OpenGL Render Device\n");
 
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
@@ -453,7 +448,7 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 
 	if (!glfwOpenWindow(Width, Height, 8, 8, 8, 8, 16, 8, (Flags & RD_FLAG_FULLSCREEN) ? GLFW_FULLSCREEN : GLFW_WINDOW))
 	{
-		F_TRACE("OpenGL context creation failed\n");
+		FTraceMsg("OpenGL context creation failed\n");
 		return false;
 	}
 
@@ -467,7 +462,7 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 
 	if (glewInit() != GLEW_OK)
 	{
-		F_TRACE("GLEW initialization failed\n");
+		FTraceMsg("GLEW initialization failed\n");
 		return false;
 	}
 
@@ -485,9 +480,9 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;
 
-	F_TRACE("GL_VENDOR: %s\n", pVendorString);
-	F_TRACE("GL_VERSION: %s\n", glGetString(GL_VERSION));
-	F_TRACE("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FTraceMsg("GL_VENDOR: %s\n", pVendorString);
+	FTraceMsg("GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FTraceMsg("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize OpenGL
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -517,7 +512,7 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::Close()
+void CRenderDevice_OpenGL::Close()
 {
 	m_pImplData->m_ShaderContext.UnloadShaders();
 
@@ -553,7 +548,7 @@ void CRenderDevice_OpenGL::PageFlip()
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::LoadShaders(const char *pPath)
+void CRenderDevice_OpenGL::LoadShaders(const char *pPath)
 {
 	m_pImplData->m_ShaderContext.LoadShaders(pPath);
 }
@@ -562,7 +557,7 @@ void NFramework::CRenderDevice_OpenGL::LoadShaders(const char *pPath)
 // Function:	ReloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::ReloadShaders()
+void CRenderDevice_OpenGL::ReloadShaders()
 {
 	m_pImplData->m_ShaderContext.ReloadShaders();
 }
@@ -589,7 +584,7 @@ void CRenderDevice_OpenGL::SetColorClear(const vec4 &ClearColor)
 // Function:	SetStencilClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::SetStencilClear(int Value)
+void CRenderDevice_OpenGL::SetStencilClear(int Value)
 {
 	glClearStencil(Value);
 }
@@ -687,7 +682,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 #ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
-			F_TRACE("Shader '%s' was not found\n", Attrib.m_pShaderName);
+			FTraceMsg("Shader '%s' was not found\n", Attrib.m_pShaderName);
 			F_BREAKPOINT;
 		}
 #endif
@@ -970,27 +965,27 @@ void CRenderDevice_OpenGL::SetBackbuffer()
 // Function:	RD_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::RD_CheckErrors(const char *pFile, int Line)
+void RD_CheckErrors(const char *pFile, int Line)
 {
 #ifndef F_CONF_RELEASE
 	int Error;
 
 	while ((Error = glGetError()) != GL_NO_ERROR)
 	{
-		F_TRACE("%s", pFile);
-		F_TRACE(" (%i) : OpenGL error ", Line);
+		FTraceMsg("%s", pFile);
+		FTraceMsg(" (%i) : OpenGL error ", Line);
 
 		switch (Error)
 		{
-			case GL_INVALID_ENUM:							F_TRACE("'GL_INVALID_ENUM'"); break;
-			case GL_INVALID_VALUE:							F_TRACE("'GL_INVALID_VALUE'"); break;
-			case GL_INVALID_OPERATION:						F_TRACE("'GL_INVALID_OPERATION'"); break;
-			case GL_OUT_OF_MEMORY:							F_TRACE("'GL_OUT_OF_MEMORY'"); break;
-			case GL_INVALID_FRAMEBUFFER_OPERATION:			F_TRACE("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
-			default:										F_TRACE("UNKNOWN ERROR (FIXME)"); break;
+			case GL_INVALID_ENUM:							FTraceMsg("'GL_INVALID_ENUM'"); break;
+			case GL_INVALID_VALUE:							FTraceMsg("'GL_INVALID_VALUE'"); break;
+			case GL_INVALID_OPERATION:						FTraceMsg("'GL_INVALID_OPERATION'"); break;
+			case GL_OUT_OF_MEMORY:							FTraceMsg("'GL_OUT_OF_MEMORY'"); break;
+			case GL_INVALID_FRAMEBUFFER_OPERATION:			FTraceMsg("'GL_INVALID_FRAMEBUFFER_OPERATION'"); break;
+			default:										FTraceMsg("UNKNOWN ERROR (FIXME)"); break;
 		};
 
-		F_TRACE(" catched\n");
+		FTraceMsg(" catched\n");
 		F_BREAKPOINT;
 	}
 #endif
@@ -1226,7 +1221,7 @@ int CRenderDevice_OpenGL::TranslatePrimitive(ERenderDevicePrim Prim)
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
+void CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
 {
 	m_Width = Size.x;
 	m_Height = Size.y;
@@ -1238,7 +1233,7 @@ void NFramework::CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
 // Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderDevice_OpenGL::OnContextDestroy()
+void CRenderDevice_OpenGL::OnContextDestroy()
 {
 	m_bAlive = false;
 }
@@ -1247,7 +1242,7 @@ void NFramework::CRenderDevice_OpenGL::OnContextDestroy()
 // Function:	NewTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture* NFramework::CRenderDevice_OpenGL::NewTexture()
+CTexture* CRenderDevice_OpenGL::NewTexture()
 {
 	return FNew CTexture_OpenGL;
 }
@@ -1256,7 +1251,7 @@ CTexture* NFramework::CRenderDevice_OpenGL::NewTexture()
 // Function:	NewIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* NFramework::CRenderDevice_OpenGL::NewIndexBuffer()
+CIndexBuffer* CRenderDevice_OpenGL::NewIndexBuffer()
 {
 	return FNew CIndexBuffer;
 }
@@ -1265,7 +1260,7 @@ CIndexBuffer* NFramework::CRenderDevice_OpenGL::NewIndexBuffer()
 // Function:	NewVertexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBuffer* NFramework::CRenderDevice_OpenGL::NewVertexBuffer()
+CVertexBuffer* CRenderDevice_OpenGL::NewVertexBuffer()
 {
 	return FNew CVertexBuffer;
 }
@@ -1274,7 +1269,7 @@ CVertexBuffer* NFramework::CRenderDevice_OpenGL::NewVertexBuffer()
 // Function:	NewUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* NFramework::CRenderDevice_OpenGL::NewUniformBuffer()
+CUniformBuffer* CRenderDevice_OpenGL::NewUniformBuffer()
 {
 	return FNew CUniformBuffer;
 }
@@ -1283,7 +1278,7 @@ CUniformBuffer* NFramework::CRenderDevice_OpenGL::NewUniformBuffer()
 // Function:	NewRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderTarget* NFramework::CRenderDevice_OpenGL::NewRenderTarget()
+CRenderTarget* CRenderDevice_OpenGL::NewRenderTarget()
 {
 	return FNew CRenderTarget;
 }

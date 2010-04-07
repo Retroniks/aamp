@@ -6,8 +6,6 @@
 
 #include "dsp_foldbackdistortion.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CFoldBackDistortion
 // Description: N/A

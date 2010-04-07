@@ -11,55 +11,52 @@
 #include "guielement.h"
 #include "guiskin.h"
 
-namespace NFramework
+class CGTK_ToolBarEvent : public CGTK_Event
 {
-	class CGTK_ToolBarEvent : public CGTK_Event
-	{
-	public:
-		CGTK_ToolBarEvent(CGTK_ElementSP Source, int iButton) : CGTK_Event(Source), m_iButton(iButton) { }
+public:
+	CGTK_ToolBarEvent(CGTK_ElementSP Source, int iButton) : CGTK_Event(Source), m_iButton(iButton) { }
 
-		int m_iButton;
+	int m_iButton;
+};
+
+class CGTK_ToolBar : public CGTK_Element
+{
+	F_CLASS_DECLARE(CGTK_ToolBar, CGTK_Element);
+
+	struct SButton
+	{
+		SButton(int iIcon, int Width) : m_iIcon(iIcon), m_Width(Width) { }
+
+		int m_iIcon;
+		int m_Width;
 	};
 
-	class CGTK_ToolBar : public CGTK_Element
-	{
-		F_CLASS_DECLARE(CGTK_ToolBar, CGTK_Element);
+	typedef TSignal1<CGTK_ToolBarEvent> CSignalClick;
 
-		struct SButton
-		{
-			SButton(int iIcon, int Width) : m_iIcon(iIcon), m_Width(Width) { }
+public:
+	CGTK_ToolBar();
+	~CGTK_ToolBar();
 
-			int m_iIcon;
-			int m_Width;
-		};
+	void Initialize();
+	void SetProperties(const FRegistry &);
+	void AddButton(int iIcon, int Width = 32);
+	void Draw();
 
-		typedef TSignal1<CGTK_ToolBarEvent> CSignalClick;
+	bool OnMouseClick(const CMouse &, int Button);
+	bool OnMouseRelease(const CMouse &, int Button);
+	void OnMouseLeave(const CMouse &);
 
-	public:
-		CGTK_ToolBar();
-		~CGTK_ToolBar();
+	CSignalClick Signal_OnClick;
 
-		void Initialize();
-		void SetProperties(const CRegistry &);
-		void AddButton(int iIcon, int Width = 32);
-		void Draw();
+private:
+	int GetHotButton(const ivec2 &Position);
 
-		bool OnMouseClick(const CMouse &, int Button);
-		bool OnMouseRelease(const CMouse &, int Button);
-		void OnMouseLeave(const CMouse &);
+private:
+	int m_Spacing;
+	int m_iPushedButton;
 
-		CSignalClick Signal_OnClick;
-
-	private:
-		int GetHotButton(const ivec2 &Position);
-
-	private:
-		int m_Spacing;
-		int m_iPushedButton;
-
-		CGTK_SkinPart m_SkinPart;
-		TArray<SButton> m_Buttons;
-	};
-}
+	CGTK_SkinPart m_SkinPart;
+	FArray<SButton> m_Buttons;
+};
 
 #endif

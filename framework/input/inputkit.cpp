@@ -12,8 +12,6 @@
 #include <framework/base/stepinfo.h>
 #include "inputkit.h"
 
-using namespace NFramework;
-
 struct STranslateKey { const char *m_pName; int16 m_Key; } g_pTranslateKey[] = {
 	"space", 		KEY_SPACE,
 	"esc", 			KEY_ESC,
@@ -85,7 +83,7 @@ namespace
 // Function:	CGamePad
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CGamePad::CGamePad(int iGamePad)
+CGamePad::CGamePad(int iGamePad)
 {
 	m_iGamePad = GLFW_JOYSTICK_1 + iGamePad;
 	m_bConnected = false;
@@ -97,7 +95,7 @@ NFramework::CGamePad::CGamePad(int iGamePad)
 // Function:	~CGamePad
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CGamePad::~CGamePad()
+CGamePad::~CGamePad()
 {
 }
 
@@ -105,7 +103,7 @@ NFramework::CGamePad::~CGamePad()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGamePad::Update(const CStepInfo &)
+void CGamePad::Update(const CStepInfo &)
 {
 	F_SCOPE(CGamePad::Update);
 
@@ -127,7 +125,7 @@ void NFramework::CGamePad::Update(const CStepInfo &)
 // Function:	OnAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGamePad::OnAdd()
+void CGamePad::OnAdd()
 {
 	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT);
 	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
@@ -141,7 +139,7 @@ void NFramework::CGamePad::OnAdd()
 // Function:	OnRemove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGamePad::OnRemove()
+void CGamePad::OnRemove()
 {
 }
 
@@ -149,7 +147,7 @@ void NFramework::CGamePad::OnRemove()
 // Function:	GetAxis
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::CGamePad::GetAxis(int iAxis) const
+fp32 CGamePad::GetAxis(int iAxis) const
 {
 	F_ASSERT(iAxis >= 0 && iAxis < m_nAxes);
 	return m_Axes[iAxis];
@@ -159,7 +157,7 @@ fp32 NFramework::CGamePad::GetAxis(int iAxis) const
 // Function:	GetButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CGamePad::GetButton(int iButton) const
+int CGamePad::GetButton(int iButton) const
 {
 	F_ASSERT(iButton >= 0 && iButton < m_nButtons);
 	return m_Buttons[iButton];
@@ -167,7 +165,7 @@ int NFramework::CGamePad::GetButton(int iButton) const
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-NFramework::CMouse::CMouse()
+CMouse::CMouse()
 {
 	m_OldX = 0;
 	m_OldY = 0;
@@ -178,7 +176,7 @@ NFramework::CMouse::CMouse()
 	FMemZero(m_ButtonFlags, sizeof(m_ButtonFlags));
 }
 
-void NFramework::CMouse::OnAdd()
+void CMouse::OnAdd()
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -187,7 +185,7 @@ void NFramework::CMouse::OnAdd()
 	m_OldY = y;	
 }
 
-void NFramework::CMouse::Update(const CStepInfo &)
+void CMouse::Update(const CStepInfo &)
 {
 	F_SCOPE(CMouse::Update);
 
@@ -260,7 +258,7 @@ bool CMouse::IsButtonReleased(EMouseButton Button) const
 	return (m_ButtonFlags[Button] & INPUTFLAG_RELEASED) != 0;
 }
 
-bool NFramework::CMouse::IsAnyButtonPressed() const
+bool CMouse::IsAnyButtonPressed() const
 {
 	for (int i = 0; i < MOUSEBUTTON_MAX; i++)
 		if (m_ButtonFlags[i] & INPUTFLAG_PRESSED)
@@ -269,13 +267,13 @@ bool NFramework::CMouse::IsAnyButtonPressed() const
 	return false;
 }
 
-void NFramework::CMouse::SetButtonEvents(bool b)
+void CMouse::SetButtonEvents(bool b)
 {
 	m_Events.Clear();
 	m_bButtonEvents = b;
 }
 
-ivec2 NFramework::CMouse::GetCursorPosition() const
+ivec2 CMouse::GetCursorPosition() const
 {
 	int x, y;
 	glfwGetMousePos(&x, &y);
@@ -284,7 +282,7 @@ ivec2 NFramework::CMouse::GetCursorPosition() const
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-NFramework::CKeyboard::CKeyboard()
+CKeyboard::CKeyboard()
 {
 	m_TimeLeft = 0.0f;
 	m_bKeyReapat = false;
@@ -299,7 +297,7 @@ NFramework::CKeyboard::CKeyboard()
 	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void NFramework::CKeyboard::Update(const CStepInfo &StepInfo)
+void CKeyboard::Update(const CStepInfo &StepInfo)
 {
 	F_SCOPE(CKeyboard::Update);
 
@@ -404,29 +402,29 @@ bool CKeyboard::IsKeyReleased(int Key) const
 	return (g_KeyFlags[Key] & INPUTFLAG_RELEASED) != 0;
 }
 
-void NFramework::CKeyboard::SetKeyRepeat(bool b)
+void CKeyboard::SetKeyRepeat(bool b)
 {
 	m_bKeyReapat = b;
 }
 
-void NFramework::CKeyboard::SetKeyEvents(bool b)
+void CKeyboard::SetKeyEvents(bool b)
 {
 	m_Events.Clear();
 	m_bKeyEvents = b;
 }
 
-void NFramework::CKeyboard::SetCharEvents(bool b)
+void CKeyboard::SetCharEvents(bool b)
 {
 	m_Events.Clear();
 	m_bCharEvents = b;
 }
 
-void NFramework::CKeyboard::SetKeyRepeatRate(fp32 t)
+void CKeyboard::SetKeyRepeatRate(fp32 t)
 {
 	m_KeyRepeatRate = t;
 }
 
-void NFramework::CKeyboard::SetKeyRepeatDelay(fp32 t)
+void CKeyboard::SetKeyRepeatDelay(fp32 t)
 {
 	m_KeyRepeatDelay = t;
 }
@@ -437,7 +435,7 @@ void NFramework::CKeyboard::SetKeyRepeatDelay(fp32 t)
 // Function:	~CInputDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CInputDevice::~CInputDevice()
+CInputDevice::~CInputDevice()
 {
 	NInputKit::RemoveController(this);
 }
@@ -446,7 +444,7 @@ NFramework::CInputDevice::~CInputDevice()
 // Function:	AddEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
+void CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 {
 	SEvent Event;
 
@@ -462,7 +460,7 @@ void NFramework::CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 // Function:	GetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CInputDevice::GetEvent(SEvent &rEvent)
+bool CInputDevice::GetEvent(SEvent &rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -539,7 +537,7 @@ void NInputKit::Update(const CStepInfo &StepInfo)
 // Function:	AddController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::AddController(CInputDevice *pController)
+void NInputKit::AddController(CInputDevice *pController)
 {
 	if (g_Controllers.Insert(pController))
 		pController->OnAdd();
@@ -549,7 +547,7 @@ void NFramework::NInputKit::AddController(CInputDevice *pController)
 // Function:	RemoveController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::RemoveController(CInputDevice *pController)
+void NInputKit::RemoveController(CInputDevice *pController)
 {
 	if (g_Controllers.Remove(pController))
 		pController->OnRemove();
@@ -559,7 +557,7 @@ void NFramework::NInputKit::RemoveController(CInputDevice *pController)
 // Function:	ShowMouseCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::ShowSystemCursor()
+void NInputKit::ShowSystemCursor()
 {
 	glfwEnable(GLFW_MOUSE_CURSOR);
 }
@@ -568,7 +566,7 @@ void NFramework::NInputKit::ShowSystemCursor()
 // Function:	HideMouseCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NInputKit::HideSystemCursor()
+void NInputKit::HideSystemCursor()
 {
 	glfwDisable(GLFW_MOUSE_CURSOR);
 }
@@ -577,13 +575,13 @@ void NFramework::NInputKit::HideSystemCursor()
 // Function:	TranslateKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NInputKit::TranslateKey(const CString &Name)
+int NInputKit::TranslateKey(const FString &Name)
 {
 	int Len = Name.GetLength();
 
 	if (Len > 1)
 	{
-		CString NameLower = Name.GetLowerCase();
+		FString NameLower = Name.GetLowerCase();
 		STranslateKey *pT = g_pTranslateKey;
 
 		while (pT)

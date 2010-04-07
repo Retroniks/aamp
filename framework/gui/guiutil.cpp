@@ -9,20 +9,17 @@
 #include <framework/base/registryutil.h>
 #include "guiutil.h"
 
-using namespace NFramework;
-
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CreateElements(CGTK_Element* pRoot, const CRegistry &Container)
+static void CreateElements(CGTK_Element* pRoot, const FRegistry &Container)
 {
-	CString ClassName;
+	FString ClassName;
 
 	if (Container.GetValue("ClassName", ClassName))
 	{
-		CClassSP Class = CClassFactory::Create(ClassName);
+		FClassSP Class = CClassFactory::Create(ClassName);
 		CGTK_ElementSP Element = Class;
 
 		if (Element.IsValidPtr())
@@ -37,7 +34,7 @@ static void CreateElements(CGTK_Element* pRoot, const CRegistry &Container)
 			Element->SetProperties(Container);
 
 			// Recursively
-			CRegistry::CConstContainerIterator ContainerIt = Container.GetContainerIterator();
+			FRegistry::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -52,12 +49,12 @@ static void CreateElements(CGTK_Element* pRoot, const CRegistry &Container)
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const CString &Filename)
+bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const FString &Filename)
 {
-	CRegistry Reg;
-	CBlockFileReader Stream(Filename);
+	FRegistry Reg;
+	FBlockFileReader Stream(Filename);
 
-	if (CRegistryUtil::LoadText(Stream, Reg))
+	if (FRegistryUtil::LoadText(Stream, Reg))
 	{
 		CreateElements(pRoot, Reg);
 		//SetSize(Root->GetSystem()->GetRootElement()->GetSize());

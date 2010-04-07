@@ -14,21 +14,19 @@
 #include <framework/render/color.h>
 #include "image.h"
 
-using namespace NFramework;
+static int8 g_pFormatToBPP[CImage::MAX_FORMATS] = { 0, 1, 3, 4 };
 
-static int8 g_pFormatToBPP[NFramework::CImage::MAX_FORMATS] = { 0, 1, 3, 4 };
-
-static int32 g_Hash_BMP = Hash32("bmp");
-static int32 g_Hash_TGA = Hash32("tga");
-static int32 g_Hash_PNG = Hash32("png");
-static int32 g_Hash_JPG = Hash32("jpg");
-static int32 g_Hash_JPEG = Hash32("jpeg");
+static int32 g_Hash_BMP = FHash32("bmp");
+static int32 g_Hash_TGA = FHash32("tga");
+static int32 g_Hash_PNG = FHash32("png");
+static int32 g_Hash_JPG = FHash32("jpg");
+static int32 g_Hash_JPEG = FHash32("jpeg");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CImage::CFilter::CFilter()
+CImage::CFilter::CFilter()
 {
 	FMemZero(m_pKernel, sizeof(m_pKernel));
 
@@ -43,7 +41,7 @@ NFramework::CImage::CFilter::CFilter()
 // Function:	CImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CImage::CImage()
+CImage::CImage()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
@@ -55,7 +53,7 @@ NFramework::CImage::CImage()
 // Function:	CImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CImage::CImage(const CImage &Image)
+CImage::CImage(const CImage &Image)
 {
 	*this = Image;
 }
@@ -64,7 +62,7 @@ NFramework::CImage::CImage(const CImage &Image)
 // Function:	~CImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CImage::~CImage()
+CImage::~CImage()
 {
 	Destroy();
 }
@@ -73,7 +71,7 @@ NFramework::CImage::~CImage()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Create(EFormat Format, int Width, int Height, void *pData)
+bool CImage::Create(EFormat Format, int Width, int Height, void *pData)
 {
 	Destroy();
 
@@ -98,7 +96,7 @@ bool NFramework::CImage::Create(EFormat Format, int Width, int Height, void *pDa
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Load(CInputStream &rStream)
+bool CImage::Load(FInputStream &rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -109,7 +107,7 @@ bool NFramework::CImage::Load(CInputStream &rStream)
 	{
 		int Width, Height, BytesPerPixel;
 		int Size = rStream.GetSize() - rStream.GetPosition();
-		TFixedArray<uint8> Data(Size);
+		FFixedArray<uint8> Data(Size);
 
 		rStream.Read(Data.GetPtr(), Size);
 
@@ -142,9 +140,9 @@ bool NFramework::CImage::Load(CInputStream &rStream)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Load(const char *pFilename)
+bool CImage::Load(const char *pFilename)
 {
-	CBlockFileReader Reader(pFilename);
+	FBlockFileReader Reader(pFilename);
 	return Load(Reader);
 }
 
@@ -152,9 +150,9 @@ bool NFramework::CImage::Load(const char *pFilename)
 // Function:	Save
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::Save(const char *pFilename) const
+bool CImage::Save(const char *pFilename) const
 {
-	CString Filename = pFilename;
+	FString Filename = pFilename;
 
 	if (Filename.GetLowerCase().Find(".tga") != -1)
 	{
@@ -177,7 +175,7 @@ bool NFramework::CImage::Save(const char *pFilename) const
 // Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::Destroy()
+void CImage::Destroy()
 {
 	m_Width = m_Height = 0;
 	m_BytesPerPixel = 0;
@@ -189,7 +187,7 @@ void NFramework::CImage::Destroy()
 // Function:	ClearToBlack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::ClearToBlack()
+void CImage::ClearToBlack()
 {
 	FMemZero(m_pData, m_Width*m_Height*m_BytesPerPixel);
 }
@@ -198,7 +196,7 @@ void NFramework::CImage::ClearToBlack()
 // Function:	ClearToColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::ClearToColor(const CColor &Color)
+void CImage::ClearToColor(const CColor &Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -209,7 +207,7 @@ void NFramework::CImage::ClearToColor(const CColor &Color)
 // Function:	Blit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
+void CImage::Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
 {
 	F_ASSERT(m_Format == rDstImage.m_Format);
 	F_ASSERT(SrcPos.x >= 0 && SrcPos.x+Size.x <= m_Width && SrcPos.y >= 0 && SrcPos.y+Size.y <= m_Height);
@@ -234,7 +232,7 @@ void NFramework::CImage::Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec
 // Function:	BlitSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
+void CImage::BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
 {
 	if (Size.x <= 0 || Size.y <= 0)
 		return;
@@ -255,7 +253,7 @@ void NFramework::CImage::BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const 
 // Function:	SetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::SetPixel(int x, int y, const CColor &Color)
+void CImage::SetPixel(int x, int y, const CColor &Color)
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -284,7 +282,7 @@ void NFramework::CImage::SetPixel(int x, int y, const CColor &Color)
 // Function:	SetPixelSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::SetPixelSafe(int x, int y, const CColor &Color)
+void CImage::SetPixelSafe(int x, int y, const CColor &Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 	{
@@ -299,7 +297,7 @@ void NFramework::CImage::SetPixelSafe(int x, int y, const CColor &Color)
 // Function:	GetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CColor NFramework::CImage::GetPixel(int x, int y) const
+CColor CImage::GetPixel(int x, int y) const
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
@@ -335,7 +333,7 @@ CColor NFramework::CImage::GetPixel(int x, int y) const
 // Function:	GetPixelSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CColor NFramework::CImage::GetPixelSafe(int x, int y) const
+CColor CImage::GetPixelSafe(int x, int y) const
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		return GetPixel(x, y);
@@ -347,7 +345,7 @@ NFramework::CColor NFramework::CImage::GetPixelSafe(int x, int y) const
 // Function:	IsValid
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CImage::IsValid() const
+bool CImage::IsValid() const
 {
 	return m_Width > 0 && m_Height > 0 && m_pData != 0x0;
 }
@@ -356,7 +354,7 @@ bool NFramework::CImage::IsValid() const
 // Function:	SetRawData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::SetRawData(uint8 *pData)
+void CImage::SetRawData(uint8 *pData)
 {
 	F_ASSERT(m_pData != 0x0 && pData != 0x0);
 	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
@@ -366,7 +364,7 @@ void NFramework::CImage::SetRawData(uint8 *pData)
 // Function:	GenerateMipMap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::GenerateMipMap(CImage &rDest, int MipLevel)
+void CImage::GenerateMipMap(CImage &rDest, int MipLevel)
 {
 	const fp32 Gamma = 2.2f;
 
@@ -412,7 +410,7 @@ void NFramework::CImage::GenerateMipMap(CImage &rDest, int MipLevel)
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::operator = (const CImage &Image)
+void CImage::operator = (const CImage &Image)
 {
 	Destroy();
 	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
@@ -424,7 +422,7 @@ void NFramework::CImage::operator = (const CImage &Image)
 // Function:	GenerateNormalMap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CImage::GenerateNormalMap(CImage &rDest, fp32 Slope)
+void CImage::GenerateNormalMap(CImage &rDest, fp32 Slope)
 {
 	CFilter dx,dy;
 

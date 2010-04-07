@@ -7,9 +7,6 @@
 #include <framework/base/class.h>
 #include "guiscrollbar.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_VerticalScrollBar);
 F_CLASS_REGISTER(CGTK_HorizontalScrollBar);
 
@@ -29,7 +26,7 @@ CGTK_ScrollBar::CGTK_ScrollBar()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::SetProperties(const CRegistry &Reg)
+void CGTK_ScrollBar::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -75,7 +72,7 @@ CGTK_HorizontalScrollBar::CGTK_HorizontalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_HorizontalScrollBar::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
+	const FRegistry &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -106,7 +103,7 @@ void CGTK_HorizontalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::SetProperties(const CRegistry &Reg)
+void CGTK_HorizontalScrollBar::SetProperties(const FRegistry &Reg)
 {
 	CGTK_ScrollBar::SetProperties(Reg);
 
@@ -310,7 +307,7 @@ CGTK_VerticalScrollBar::CGTK_VerticalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_VerticalScrollBar::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
+	const FRegistry &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -343,7 +340,7 @@ void CGTK_VerticalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::SetProperties(const CRegistry &Reg)
+void CGTK_VerticalScrollBar::SetProperties(const FRegistry &Reg)
 {
 	CGTK_ScrollBar::SetProperties(Reg);
 
@@ -537,7 +534,7 @@ void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse &)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_ScrollBar::SetValue(int Value)
+void CGTK_ScrollBar::SetValue(int Value)
 {
 	m_Value = Clamp(Value, 0, m_MaxValue);
 }
@@ -546,7 +543,7 @@ void NFramework::CGTK_ScrollBar::SetValue(int Value)
 // Function:	SetMaxValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_ScrollBar::SetMaxValue(int MaxValue)
+void CGTK_ScrollBar::SetMaxValue(int MaxValue)
 {
 	m_MaxValue = Max(MaxValue, 0);
 	m_Value = Clamp(m_Value, 0, m_MaxValue);

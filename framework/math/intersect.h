@@ -10,27 +10,24 @@
 #include <framework/base/base.h>
 #include <framework/math/vec3.h>
 
-namespace NFramework
+// Forward declarations
+class CAABB;
+class FPlane;
+class CSphere;
+class CTriangle;
+class CLineSegment;
+
+// Structures
+struct SRayIntersection
 {
-	// Forward declarations
-	class CAABB;
-	class CPlane;
-	class CSphere;
-	class CTriangle;
-	class CLineSegment;
+	vec3 m_Position;
+	vec3 m_Normal;
+	fp32 m_Distance;
+};
 
-	// Structures
-	struct SRayIntersection
-	{
-		vec3 m_Position;
-		vec3 m_Normal;
-		fp32 m_Distance;
-	};
-
-	// Intersection functions
-	bool QueryIntersection(const CLineSegment &, const CPlane &, SRayIntersection &);
-	bool QueryIntersection(const CLineSegment &, const CSphere &, SRayIntersection &);
-	bool QueryIntersection(const CLineSegment &, const CTriangle &, SRayIntersection &);
-}
+// Intersection functions
+bool QueryIntersection(const CLineSegment &, const FPlane &, SRayIntersection &);
+bool QueryIntersection(const CLineSegment &, const CSphere &, SRayIntersection &);
+bool QueryIntersection(const CLineSegment &, const CTriangle &, SRayIntersection &);
 
 #endif

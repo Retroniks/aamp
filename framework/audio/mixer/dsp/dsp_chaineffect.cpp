@@ -6,8 +6,6 @@
 
 #include "dsp_chaineffect.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsDone
 // Description: N/A

@@ -8,8 +8,6 @@
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CSample
 // Description: N/A
@@ -47,13 +45,13 @@ void CMod::CSample::Prepare()
 	{
 		if (m_LoopEnd <= m_LoopStart)
 		{
-			F_TRACE("DEBUG: invalid loop\n");
+			FTraceMsg("DEBUG: invalid loop\n");
 			m_PlayMode = MOD_PLAYMODE_NORMAL;
 		}
 
 		if (m_LoopEnd > m_nSamples)
 		{
-			F_TRACE("DEBUG: 'loop end' out of range\n");
+			FTraceMsg("DEBUG: 'loop end' out of range\n");
 			m_LoopEnd = m_nSamples;
 		}
 	}

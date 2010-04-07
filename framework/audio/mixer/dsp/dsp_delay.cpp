@@ -8,8 +8,6 @@
 #include <framework/audio/audiodevice.h>
 #include "dsp_delay.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CDelay
 // Description: N/A

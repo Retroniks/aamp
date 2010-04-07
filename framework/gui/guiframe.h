@@ -11,111 +11,108 @@
 #include "guielement.h"
 #include "guiskin.h"
 
-namespace NFramework
+class FString;
+
+class CGTK_Button;
+class CGTK_ButtonEvent_Click;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_FrameLook_Default
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_FrameEvent_ChangeTab : public CGTK_Event
 {
-	class CString;
+public:
+	CGTK_FrameEvent_ChangeTab(CGTK_ElementSP Source, int iTab) : CGTK_Event(Source), m_iTab(iTab) { }
 
-	class CGTK_Button;
-	class CGTK_ButtonEvent_Click;
+	int m_iTab;
+};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_FrameLook_Default
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameEvent_ChangeTab : public CGTK_Event
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_FrameLook_Default
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_FrameLook_Default : public CGTK_ElementLook
+{
+public:
+	static CGTK_ElementLook* Create(const CGTK_Skin *);
+	virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+
+private:
+	CGTK_SkinPart m_SkinPart;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_FrameLook_Fold
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_FrameLook_Fold : public CGTK_ElementLook
+{
+public:
+	static CGTK_ElementLook* Create(const CGTK_Skin *);
+	virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+
+private:
+	CGTK_SkinPart m_SkinPart;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_Frame
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_Frame : public CGTK_Element
+{
+	typedef FSharedPtr<CGTK_Button> CButtonSP;
+	typedef TSignal1<CGTK_FrameEvent_ChangeTab> CSignalOnChangeTab;
+
+	F_CLASS_DECLARE(CGTK_Frame, CGTK_Element);
+
+public:
+	enum EType
 	{
-	public:
-		CGTK_FrameEvent_ChangeTab(CGTK_ElementSP Source, int iTab) : CGTK_Event(Source), m_iTab(iTab) { }
-
-		int m_iTab;
+		TYPE_TAB,
+		TYPE_FOLD,
+		MAX_TYPES
 	};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_FrameLook_Default
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameLook_Default : public CGTK_ElementLook
+	enum EFlag
 	{
-	public:
-		static CGTK_ElementLook* Create(const CGTK_Skin *);
-		virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
-
-	private:
-		CGTK_SkinPart m_SkinPart;
+		FLAG_TAB_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
+		FLAG_TAB_OUTSIDE		= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
 	};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_FrameLook_Fold
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FrameLook_Fold : public CGTK_ElementLook
-	{
-	public:
-		static CGTK_ElementLook* Create(const CGTK_Skin *);
-		virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+public:
+	CGTK_Frame();
+	~CGTK_Frame() { }
 
-	private:
-		CGTK_SkinPart m_SkinPart;
-	};
+	void				Initialize();
+	void				SetProperties(const FRegistry &);
+	void				Draw();
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_Frame
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Frame : public CGTK_Element
-	{
-		typedef TSharedPtr<CGTK_Button> CButtonSP;
-		typedef TSignal1<CGTK_FrameEvent_ChangeTab> CSignalOnChangeTab;
+	int 				AddTab(const FString &);
+	void 				AddElement(const CGTK_ElementSP &, int iTab = -1);
 
-		F_CLASS_DECLARE(CGTK_Frame, CGTK_Element);
+	void 				SetActiveTab(int TabIndex);
+	void 				SetTabOffset(const ivec2 &p)		{ m_TabOffset = p; }
+	ivec2				GetInnerSize() const;
+	CButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
 
-	public:
-		enum EType
-		{
-			TYPE_TAB,
-			TYPE_FOLD,
-			MAX_TYPES
-		};
+	CSignalOnChangeTab	Signal_OnChangeTab;
 
-		enum EFlag
-		{
-			FLAG_TAB_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
-			FLAG_TAB_OUTSIDE		= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
-		};
+private:
+	void				CreateLook();
+	void 				OnClickTabButton(CGTK_ButtonEvent_Click);
 
-	public:
-		CGTK_Frame();
-		~CGTK_Frame() { }
+private:
+	int16				m_iActiveTab;
+	int16				m_FoldedHeight;
+	int16				m_UnfoldedHeight;
+	ivec2				m_TabOffset;
 
-		void				Initialize();
-		void				SetProperties(const CRegistry &);
-		void				Draw();
+	EType				m_Type;
 
-		int 				AddTab(const CString &);
-		void 				AddElement(const CGTK_ElementSP &, int iTab = -1);
-
-		void 				SetActiveTab(int TabIndex);
-		void 				SetTabOffset(const ivec2 &p)		{ m_TabOffset = p; }
-		ivec2				GetInnerSize() const;
-		CButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
-
-		CSignalOnChangeTab	Signal_OnChangeTab;
-
-	private:
-		void				CreateLook();
-		void 				OnClickTabButton(CGTK_ButtonEvent_Click);
-
-	private:
-		int16				m_iActiveTab;
-		int16				m_FoldedHeight;
-		int16				m_UnfoldedHeight;
-		ivec2				m_TabOffset;
-
-		EType				m_Type;
-
-		TArray<CButtonSP>	m_Buttons;
-		TArray<CGTK_ElementSP>	m_TabFrames;
-	};
-}
+	FArray<CButtonSP>	m_Buttons;
+	FArray<CGTK_ElementSP>	m_TabFrames;
+};
 
 #endif

@@ -10,50 +10,47 @@
 
 #include <new>
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CMemoryHeap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CMemoryHeap
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CMemoryHeap
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CMemoryHeap
+public:
+	CMemoryHeap(int nMegaBytes);
+	~CMemoryHeap();
+
+	// Allocates a memory chunk
+	void* Alloc(int nBytes);
+	// Free memory allocated with Alloc
+	void Free(void *);
+	// Check for corruptions, memory overruns etc
+	bool Check();
+
+private:
+};
+
+namespace NMemoryManager
+{
+	struct SMemoryStats
 	{
-	public:
-		CMemoryHeap(int nMegaBytes);
-		~CMemoryHeap();
-
-		// Allocates a memory chunk
-		void* Alloc(int nBytes);
-		// Free memory allocated with Alloc
-		void Free(void *);
-		// Check for corruptions, memory overruns etc
-		bool Check();
-
-	private:
+		uint32		m_HeapSize;
+		uint32		m_NumAllocations;
 	};
 
-	namespace NMemoryManager
-	{
-		struct SMemoryStats
-		{
-			uint32		m_HeapSize;
-			uint32		m_NumAllocations;
-		};
-
 #ifdef F_ENABLE_MEMDEBUG
-		void			Initialize();
-		void			Finalize();
-		void 			GetMemoryStats(SMemoryStats &rStats);
-		int  			DumpAllocations();
-		bool			ValidateMemory();
+	void			Initialize();
+	void			Finalize();
+	void 			GetMemoryStats(SMemoryStats &rStats);
+	int  			DumpAllocations();
+	bool			ValidateMemory();
 #else
-		inline void		Initialize() { }
-		inline void		Finalize() { }
-		inline void		GetMemoryStats(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
-		inline int	 	DumpAllocations() { return 0; }
-		inline bool 	ValidateMemory() { return true; }
+	inline void		Initialize() { }
+	inline void		Finalize() { }
+	inline void		GetMemoryStats(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
+	inline int	 	DumpAllocations() { return 0; }
+	inline bool 	ValidateMemory() { return true; }
 #endif
-	}
 }
 
 // Define operators

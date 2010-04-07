@@ -9,13 +9,11 @@
 #include "linesegment.h"
 #include "intersect.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane, SRayIntersection &rIntersect)
+bool QueryIntersection(const CLineSegment &Line, const FPlane &Plane, SRayIntersection &rIntersect)
 {
 	const vec4 &p = Plane;
 
@@ -39,7 +37,7 @@ bool NFramework::QueryIntersection(const CLineSegment &Line, const CPlane &Plane
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::QueryIntersection(const CLineSegment &Line, const CSphere &Sphere, SRayIntersection &rIntersect)
+bool QueryIntersection(const CLineSegment &Line, const CSphere &Sphere, SRayIntersection &rIntersect)
 {
 	fp32 r = Sphere.GetRadius();
 	vec3 Dist = Line.GetStartPoint() - Sphere.GetPosition();

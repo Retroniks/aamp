@@ -36,7 +36,6 @@ on 1 byte), but shoehorning those bytes into integers efficiently is messy.
 
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
-#include <framework/base/staticstring.h>
 #include "hash.h"
 
 #if defined F_CPU_ENDIAN_LITTLE
@@ -701,51 +700,51 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash32
+// Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::Hash32(const char *pString)
+int32 FHash32(const char *pString)
 {
-	return (int32)hashlittle(pString, NFramework::FStringLength(pString), 0);
+	return (int32)hashlittle(pString, FStringLength(pString), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash32
+// Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::Hash32(const NFramework::CString &String)
+int32 FHash32(const FString &String)
 {
 	return (int32)hashlittle(String.GetPtr(), String.GetLength(), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash32
+// Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::Hash32(const class CStaticString &String)
+int32 FHash32(const class FStaticString &String)
 {
-	return Hash32(String.GetPtr());
+	return FHash32(String.GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash64
+// Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 NFramework::Hash64(const char *pString)
+int64 FHash64(const char *pString)
 {
 	uint32 Hash0;
 	uint32 Hash1;
 
-	hashlittle2(pString, NFramework::FStringLength(pString), &Hash0, &Hash1);
+	hashlittle2(pString, FStringLength(pString), &Hash0, &Hash1);
 
 	return int64((uint64(Hash0)<<32) | uint64(Hash1));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash64
+// Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 NFramework::Hash64(const class CString &String)
+int64 FHash64(const class FString &String)
 {
 	uint32 Hash0;
 	uint32 Hash1;
@@ -756,10 +755,10 @@ int64 NFramework::Hash64(const class CString &String)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Hash64
+// Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 NFramework::Hash64(const class CStaticString &String)
+int64 FHash64(const class FStaticString &String)
 {
-	return Hash64(String.GetPtr());
+	return FHash64(String.GetPtr());
 }

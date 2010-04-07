@@ -11,9 +11,6 @@
 #include "guisystem.h"
 #include "guiskin.h"
 
-using namespace NFramework;
-
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CGTK_System
 // Description: N/A
@@ -126,7 +123,7 @@ bool CGTK_System::MakeElementOnTop(const CGTK_ElementSP &Element, CGTK_Element *
 	if (pRootElement == 0x0)
 		pRootElement = m_RootElement.GetPtr();
 
-	TArray<CGTK_ElementSP>& rChildElements = pRootElement->GetElements();
+	FArray<CGTK_ElementSP>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
 
 	for (int i = 0; i < Size; i++)

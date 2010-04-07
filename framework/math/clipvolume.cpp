@@ -8,8 +8,6 @@
 #include <framework/math/aabb.h>
 #include "clipvolume.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CClipVolume
 // Description: N/A
@@ -29,15 +27,15 @@ void CClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool 
 
 	ClearPlanes();
 
-	AddPlane(CPlane(pMVP[3] - pMVP[0], pMVP[7] - pMVP[4], pMVP[11] - pMVP[8], pMVP[15] - pMVP[12]), PLANETAG_SIDE); // Right
-	AddPlane(CPlane(pMVP[3] + pMVP[0], pMVP[7] + pMVP[4], pMVP[11] + pMVP[8], pMVP[15] + pMVP[12]), PLANETAG_SIDE); // Left
-	AddPlane(CPlane(pMVP[3] + pMVP[1], pMVP[7] + pMVP[5], pMVP[11] + pMVP[9], pMVP[15] + pMVP[13]), PLANETAG_SIDE); // Bottom
-	AddPlane(CPlane(pMVP[3] - pMVP[1], pMVP[7] - pMVP[5], pMVP[11] - pMVP[9], pMVP[15] - pMVP[13]), PLANETAG_SIDE); // Top
+	AddPlane(FPlane(pMVP[3] - pMVP[0], pMVP[7] - pMVP[4], pMVP[11] - pMVP[8], pMVP[15] - pMVP[12]), PLANETAG_SIDE); // Right
+	AddPlane(FPlane(pMVP[3] + pMVP[0], pMVP[7] + pMVP[4], pMVP[11] + pMVP[8], pMVP[15] + pMVP[12]), PLANETAG_SIDE); // Left
+	AddPlane(FPlane(pMVP[3] + pMVP[1], pMVP[7] + pMVP[5], pMVP[11] + pMVP[9], pMVP[15] + pMVP[13]), PLANETAG_SIDE); // Bottom
+	AddPlane(FPlane(pMVP[3] - pMVP[1], pMVP[7] - pMVP[5], pMVP[11] - pMVP[9], pMVP[15] - pMVP[13]), PLANETAG_SIDE); // Top
 
 	if (bNear)
-		AddPlane(CPlane(pMVP[3] + pMVP[2], pMVP[7] + pMVP[6], pMVP[11] + pMVP[10], pMVP[15] + pMVP[14]), PLANETAG_NEAR); // Near
+		AddPlane(FPlane(pMVP[3] + pMVP[2], pMVP[7] + pMVP[6], pMVP[11] + pMVP[10], pMVP[15] + pMVP[14]), PLANETAG_NEAR); // Near
 	if (bFar)
-		AddPlane(CPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETAG_FAR); // Far
+		AddPlane(FPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETAG_FAR); // Far
 
 	m_ViewPos = Origin;
 }
@@ -127,7 +125,7 @@ bool CClipVolume::OverlapsAABB(const CAABB &AABB) const
 // Function:	AddPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CClipVolume::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
+void CClipVolume::AddPlane(const FPlane &Plane, EPlaneTag PlaneType)
 {
 	F_ASSERT(m_nPlanes < MAX_PLANES);
 	m_Planes[m_nPlanes] = Plane;
@@ -139,7 +137,7 @@ void NFramework::CClipVolume::AddPlane(const CPlane &Plane, EPlaneTag PlaneType)
 // Function:	ClearPlanes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CClipVolume::ClearPlanes()
+void CClipVolume::ClearPlanes()
 {
 	m_nPlanes = 0;
 }
@@ -148,7 +146,7 @@ void NFramework::CClipVolume::ClearPlanes()
 // Function:	GetFarPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CClipVolume::GetFarPlane() const
+const FPlane* CClipVolume::GetFarPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_FAR)
@@ -161,7 +159,7 @@ const CPlane* NFramework::CClipVolume::GetFarPlane() const
 // Function:	GetNearPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CPlane* NFramework::CClipVolume::GetNearPlane() const
+const FPlane* CClipVolume::GetNearPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_NEAR)

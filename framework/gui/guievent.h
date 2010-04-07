@@ -9,42 +9,39 @@
 
 #include <framework/base/base.h>
 
-namespace NFramework
+class CGTK_Element;
+
+typedef FSharedPtr<CGTK_Element> CGTK_ElementSP;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_Event
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_Event
 {
-	class CGTK_Element;
+public:
+	CGTK_Event(CGTK_ElementSP Source) : m_Source(Source) { }
+	virtual ~CGTK_Event() { }
 
-	typedef TSharedPtr<CGTK_Element> CGTK_ElementSP;
+	CGTK_ElementSP GetSource() { return m_Source; }
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_Event
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Event
-	{
-	public:
-		CGTK_Event(CGTK_ElementSP Source) : m_Source(Source) { }
-		virtual ~CGTK_Event() { }
+private:
+	CGTK_ElementSP m_Source;
+};
 
-		CGTK_ElementSP GetSource() { return m_Source; }
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_FocusEvent
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_FocusEvent : public CGTK_Event
+{
+public:
+	CGTK_FocusEvent(CGTK_ElementSP Source, bool bFocus) : CGTK_Event(Source), m_bFocus(bFocus) { }
 
-	private:
-		CGTK_ElementSP m_Source;
-	};
+	bool InFocus() const { return m_bFocus; }
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_FocusEvent
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_FocusEvent : public CGTK_Event
-	{
-	public:
-		CGTK_FocusEvent(CGTK_ElementSP Source, bool bFocus) : CGTK_Event(Source), m_bFocus(bFocus) { }
-
-		bool InFocus() const { return m_bFocus; }
-
-	private:
-		bool m_bFocus;
-	};
-}
+private:
+	bool m_bFocus;
+};
 
 #endif

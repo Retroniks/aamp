@@ -9,8 +9,6 @@
 #include <framework/render/canvas.h>
 #include "guiimagebox.h"
 
-using namespace NFramework;
-
 F_CLASS_REGISTER(CGTK_ImageBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -25,16 +23,16 @@ void CGTK_ImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::SetProperties(const CRegistry &Reg)
+void CGTK_ImageBox::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
-	CString Filename;
+	FString Filename;
 
 	Reg.GetValue("Filename", Filename);
 	Reg.GetValue("Position", m_Position);
 
-	CBlockFileReader Stream(Filename);
+	FBlockFileReader Stream(Filename);
 
 //	m_Texture = CResourceFactory::Load<CTexture>(Stream);
 	m_Size = m_Texture->GetSize();

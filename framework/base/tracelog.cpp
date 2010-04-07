@@ -9,19 +9,17 @@
 #include <framework/base/smartptr.h>
 #include "tracelog.h"
 
-using namespace NFramework;
-
 namespace
 {
-	NFramework::CMutex g_LogMutex;
-	NFramework::TArray< TSharedPtr<CTraceLog::CTraceCallback> > g_TraceCallbacks;
+	CMutex g_LogMutex;
+	FArray< FSharedPtr<CTraceLog::CTraceCallback> > g_TraceCallbacks;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Attach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
+void CTraceLog::Attach(const FSharedPtr<CTraceCallback> &Logger)
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
@@ -31,7 +29,7 @@ void NFramework::CTraceLog::Attach(const TSharedPtr<CTraceCallback> &Logger)
 // Function:	Detach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
+void CTraceLog::Detach(const FSharedPtr<CTraceCallback> &Logger)
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.Remove(Logger);
@@ -41,7 +39,7 @@ void NFramework::CTraceLog::Detach(const TSharedPtr<CTraceCallback> &Logger)
 // Function:	DetachAll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CTraceLog::DetachAll()
+void CTraceLog::DetachAll()
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.ClearAndDeallocate();
@@ -51,7 +49,7 @@ void NFramework::CTraceLog::DetachAll()
 // Function:	OnTrace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CTraceLog::OnTrace(const char *pMsg)
+void CTraceLog::OnTrace(const char *pMsg)
 {
 	F_LOCK(g_LogMutex);
 

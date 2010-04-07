@@ -10,25 +10,22 @@
 #include <framework/base/registry.h>
 #include "guisystem.h"
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_ImageBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_ImageBox : public CGTK_Element
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_ImageBox
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_ImageBox : public CGTK_Element
-	{
-		F_CLASS_DECLARE(CGTK_ImageBox, CGTK_Element);
+	F_CLASS_DECLARE(CGTK_ImageBox, CGTK_Element);
 
-	public:
-		void			Initialize();
-		void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
-		void			SetProperties(const CRegistry &);
-		void			Draw();
+public:
+	void			Initialize();
+	void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
+	void			SetProperties(const FRegistry &);
+	void			Draw();
 
-	private:
-		CTextureSP		m_Texture;
-	};
-}
+private:
+	CTextureSP		m_Texture;
+};
 
 #endif

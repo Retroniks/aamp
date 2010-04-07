@@ -8,8 +8,6 @@
 
 #ifdef NOT_WORKING
 
-using namespace NFramework;
-
 CFreeverb::CFreeverb()
 {
 	freeverb.setdry(0.5f);

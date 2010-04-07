@@ -9,8 +9,6 @@
 #include "sample.h"
 #include "wav.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CStreamSample
 // Description: N/A
@@ -38,7 +36,7 @@ CStreamSample::~CStreamSample()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CStreamSample::Load(CInputStream &rStream)
+bool CStreamSample::Load(FInputStream &rStream)
 {
 	if (!rStream.IsReady())
 		return false;

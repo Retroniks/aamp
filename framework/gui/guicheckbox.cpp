@@ -8,9 +8,6 @@
 #include <framework/render/canvas.h>
 #include "guicheckbox.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_CheckBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,7 +25,7 @@ CGTK_CheckBox::CGTK_CheckBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_CheckBox::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("CheckBox");
+	const FRegistry &Container = m_pSkin->GetElementContainer("CheckBox");
 
 	ivec4 CheckedRect;
 	ivec4 UncheckedRect;
@@ -46,7 +43,7 @@ void CGTK_CheckBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_CheckBox::SetProperties(const CRegistry &Reg)
+void CGTK_CheckBox::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

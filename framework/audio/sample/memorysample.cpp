@@ -9,8 +9,6 @@
 #include "sample.h"
 #include "wav.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CMemorySample
 // Description: N/A
@@ -95,7 +93,7 @@ void CMemorySample::Play(CVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan
 // Function:	LoadWAV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMemorySample::LoadWAV(CInputStream &rStream)
+bool CMemorySample::LoadWAV(FInputStream &rStream)
 {
 	if (!rStream.IsReady())
 		return false;

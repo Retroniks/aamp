@@ -5,51 +5,128 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
-#include <framework/base/staticstring.h>
 #include "string.h"
 
-using namespace NFramework;
+FStaticString::FStaticString()
+{
+	m_pString = 0x0;
+}
+
+FStaticString::FStaticString(const char *pString)
+{
+	m_pString = pString;
+	F_ASSERT(m_pString != 0x0);
+}
+
+FStaticString::FStaticString(const FStaticString &String)
+{
+	m_pString = String.GetPtr();
+	F_ASSERT(m_pString != 0x0);
+}
+
+void FStaticString::operator = (const char *pString)
+{
+	m_pString = pString;
+	F_ASSERT(m_pString != 0x0);
+}
+
+void FStaticString::operator = (const FStaticString &String)
+{
+	m_pString = String.GetPtr();
+	F_ASSERT(m_pString != 0x0);
+}
+
+bool FStaticString::operator == (const FStaticString &String) const
+{
+	F_ASSERT(m_pString != 0x0);
+	return FStringCompare(m_pString, String.m_pString) == 0;
+}
+
+bool FStaticString::operator != (const FStaticString &String) const
+{
+	F_ASSERT(m_pString != 0x0);
+	return FStringCompare(m_pString, String.m_pString) != 0;
+}
+
+char FStaticString::operator [] (int i) const
+{
+	F_ASSERT(m_pString != 0x0);
+	F_ASSERT(i >= 0 && i < GetLength());
+
+	return m_pString[i];
+}
+
+int FStaticString::GetInt() const
+{
+	F_ASSERT(m_pString != 0x0);
+	return FStringToInt(m_pString);
+}
+
+fp32 FStaticString::GetFloat() const
+{
+	F_ASSERT(m_pString != 0x0);
+	return FStringToFloat(m_pString);
+}
+
+bool FStaticString::GetBool() const
+{
+	F_ASSERT(m_pString != 0x0);
+	if (*this == "true")
+		return true;
+	else if (*this == "false")
+		return false;
+	else
+		return GetInt() != 0;
+}
+
+int FStaticString::GetLength() const
+{
+	F_ASSERT(m_pString != 0x0);
+	return FStringLength(m_pString);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CString
+// Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString::CString()
+FString::FString()
 {
 	m_Array.PushBack(0); // Insert trailing zero
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CString
+// Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString::CString(const char *pString)
+FString::FString(const char *pString)
 {
 	m_Array.Append(pString, FStringLength(pString)+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CString
+// Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString::CString(const CString &String) : m_Array(String.m_Array)
+FString::FString(const FString &String) : m_Array(String.m_Array)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CString
+// Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CString::CString(const CStaticString &String)
+FString::FString(const FStaticString &String)
 {
 	m_Array.Append(String.GetPtr(), String.GetLength()+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CString
+// Function:	~FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString::~CString()
+FString::~FString()
 {
 }
 
@@ -57,7 +134,7 @@ CString::~CString()
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::operator = (const CString &String)
+void FString::operator = (const FString &String)
 {
 	m_Array = String.m_Array;
 }
@@ -66,7 +143,7 @@ void CString::operator = (const CString &String)
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::operator == (const char *s) const
+bool FString::operator == (const char *s) const
 {
 	return FStringCompare(GetPtr(), s) == 0;
 }
@@ -75,7 +152,7 @@ bool CString::operator == (const char *s) const
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::operator == (const CString &s) const
+bool FString::operator == (const FString &s) const
 {
 	if (GetLength() != s.GetLength())
 		return false;
@@ -87,7 +164,7 @@ bool CString::operator == (const CString &s) const
 // Function:	operator !=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::operator != (const CString &String) const
+bool FString::operator != (const FString &String) const
 {
 	return !(*this == String);
 }
@@ -96,7 +173,7 @@ bool CString::operator != (const CString &String) const
 // Function:	operator <
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::operator < (const CString &s) const
+bool FString::operator < (const FString &s) const
 {
 	return FStringCompare(GetPtr(), s.GetPtr()) < 0;
 }
@@ -105,7 +182,7 @@ bool CString::operator < (const CString &s) const
 // Function:	operator >
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::operator > (const CString &s) const
+bool FString::operator > (const FString &s) const
 {
 	return FStringCompare(GetPtr(), s.GetPtr()) > 0;
 }
@@ -114,9 +191,9 @@ bool CString::operator > (const CString &s) const
 // Function:	operator +
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::operator + (char Char) const
+FString FString::operator + (char Char) const
 {
-	CString Copy = *this;
+	FString Copy = *this;
 
 	Copy.m_Array.PopBack();
 	Copy.m_Array.PushBack(Char);
@@ -129,9 +206,9 @@ CString CString::operator + (char Char) const
 // Function:	operator +
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::operator + (const CString &String) const
+FString FString::operator + (const FString &String) const
 {
-	CString Copy = *this;
+	FString Copy = *this;
 
 	Copy.m_Array.PopBack();
 	Copy.m_Array.Append(String.m_Array);
@@ -143,7 +220,7 @@ CString CString::operator + (const CString &String) const
 // Function:	operator +=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::operator += (char Char)
+void FString::operator += (char Char)
 {
 	m_Array.PopBack(); // Remove traling zero
 	m_Array.PushBack(Char);
@@ -154,7 +231,7 @@ void CString::operator += (char Char)
 // Function:	operator +=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::operator += (const CString &String)
+void FString::operator += (const FString &String)
 {
 	m_Array.PopBack(); // Remove traling zero
 	m_Array.Append(String.m_Array);
@@ -164,7 +241,7 @@ void CString::operator += (const CString &String)
 // Function:	operator []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char& CString::operator [] (int i)
+char& FString::operator [] (int i)
 {
 	F_ASSERT(i >= 0 && i < GetLength());
 
@@ -175,7 +252,7 @@ char& CString::operator [] (int i)
 // Function:	operator []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char CString::operator [] (int i) const
+char FString::operator [] (int i) const
 {
 	F_ASSERT(i >= 0 && i < GetLength());
 
@@ -186,7 +263,7 @@ char CString::operator [] (int i) const
 // Function:	BeginsWith
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::BeginsWith(const CString &String) const
+bool FString::BeginsWith(const FString &String) const
 {
 	if (String.GetLength() > GetLength())
 		return false;
@@ -202,7 +279,7 @@ bool CString::BeginsWith(const CString &String) const
 // Function:	InsertAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CString::InsertAt(int Index, int Char)
+void FString::InsertAt(int Index, int Char)
 {
 	m_Array.InsertAt(Index, Char);
 }
@@ -211,7 +288,7 @@ void NFramework::CString::InsertAt(int Index, int Char)
 // Function:	RemoveAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::RemoveAt(int i)
+void FString::RemoveAt(int i)
 {
 	F_ASSERT(i >= 0 && i < GetLength());
 
@@ -222,7 +299,7 @@ void CString::RemoveAt(int i)
 // Function:	PopBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::PopBack()
+void FString::PopBack()
 {
 	if (GetLength() > 0)
 	{
@@ -236,7 +313,7 @@ void CString::PopBack()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::Clear()
+void FString::Clear()
 {
 	m_Array.Clear();
 	m_Array.PushBack(0);
@@ -246,7 +323,7 @@ void CString::Clear()
 // Function:	SetLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::SetLength(int Size)
+void FString::SetLength(int Size)
 {
 	m_Array.PopBack();
 	m_Array.SetSize(Size);
@@ -257,7 +334,7 @@ void CString::SetLength(int Size)
 // Function:	IsEmpty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::IsEmpty() const
+bool FString::IsEmpty() const
 {
 	return GetLength() == 0;
 }
@@ -266,7 +343,7 @@ bool CString::IsEmpty() const
 // Function:	IsNotEmpty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::IsNotEmpty() const
+bool FString::IsNotEmpty() const
 {
 	return GetLength() > 0;
 }
@@ -275,7 +352,7 @@ bool CString::IsNotEmpty() const
 // Function:	IsValidIndex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CString::IsValidIndex(int Index) const
+bool FString::IsValidIndex(int Index) const
 {
 	return Index >= 0 && Index < GetLength();
 }
@@ -284,7 +361,7 @@ bool NFramework::CString::IsValidIndex(int Index) const
 // Function:	Reserve
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CString::Reserve(int Size)
+void FString::Reserve(int Size)
 {
 	m_Array.Reserve(Size);
 }
@@ -293,7 +370,7 @@ void NFramework::CString::Reserve(int Size)
 // Function:	ToLowerCase
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CString::ToLowerCase()
+void FString::ToLowerCase()
 {
 	for (int i = m_Array.GetSize(); i--;)
 		m_Array[i] = FToLower(m_Array[i]);
@@ -303,7 +380,7 @@ void NFramework::CString::ToLowerCase()
 // Function:	ToUpperCase
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CString::ToUpperCase()
+void FString::ToUpperCase()
 {
 	for (int i = m_Array.GetSize(); i--;)
 		m_Array[i] = FToUpper(m_Array[i]);
@@ -313,7 +390,7 @@ void NFramework::CString::ToUpperCase()
 // Function:	Format
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CString& CString::Format(const char *pFormat,...)
+const FString& FString::Format(const char *pFormat,...)
 {
 	char pBuffer[1024];
 
@@ -331,7 +408,7 @@ const CString& CString::Format(const char *pFormat,...)
 // Function:	Trim
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::Trim()
+void FString::Trim()
 {
 	while (GetLength() > 0 && (GetFirst() == ' ' || GetFirst() == '\t'))
 		RemoveAt(0);
@@ -344,7 +421,7 @@ void CString::Trim()
 // Function:	Find
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CString::Find(char Char, int Start) const
+int FString::Find(char Char, int Start) const
 {
 	if (IsValidIndex(Start))
 	{
@@ -360,7 +437,7 @@ int CString::Find(char Char, int Start) const
 // Function:	FindReverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CString::FindReverse(char Char, int Start) const
+int FString::FindReverse(char Char, int Start) const
 {
 	if (Start == -1)
 		Start = GetLength() - 1;
@@ -379,7 +456,7 @@ int CString::FindReverse(char Char, int Start) const
 // Function:	Find
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CString::Find(const CString &String, int Start) const
+int FString::Find(const FString &String, int Start) const
 {
 	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
 	{
@@ -403,7 +480,7 @@ int CString::Find(const CString &String, int Start) const
 // Function:	Replace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::Replace(const CString &Replace, const CString &With)
+bool FString::Replace(const FString &Replace, const FString &With)
 {
 	bool bReplaced = false;
 
@@ -434,7 +511,7 @@ bool CString::Replace(const CString &Replace, const CString &With)
 // Function:	RemoveAll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::RemoveAll(char Char)
+void FString::RemoveAll(char Char)
 {
 	for (int i = 0; i < GetLength(); i++)
 		if (m_Array[i] == Char)
@@ -445,7 +522,7 @@ void CString::RemoveAll(char Char)
 // Function:	GetInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CString::GetInt() const
+int FString::GetInt() const
 {
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
@@ -457,7 +534,7 @@ int CString::GetInt() const
 // Function:	GetFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 CString::GetFloat() const
+fp32 FString::GetFloat() const
 {
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
@@ -469,9 +546,9 @@ fp32 CString::GetFloat() const
 // Function:	GetBool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CString::GetBool() const
+bool FString::GetBool() const
 {
-	CString Lowered = GetLowerCase();
+	FString Lowered = GetLowerCase();
 	if (Lowered == "true")
 		return true;
 	else if (Lowered == "false")
@@ -484,9 +561,9 @@ bool CString::GetBool() const
 // Function:	GetLowerCase
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::GetLowerCase() const
+FString FString::GetLowerCase() const
 {
-	CString String = *this;
+	FString String = *this;
 	String.ToLowerCase();
 	return String;
 }
@@ -495,9 +572,9 @@ CString CString::GetLowerCase() const
 // Function:	GetUpperCase
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::GetUpperCase() const
+FString FString::GetUpperCase() const
 {
-	CString String = *this;
+	FString String = *this;
 	String.ToUpperCase();
 	return String;
 }
@@ -506,9 +583,9 @@ CString CString::GetUpperCase() const
 // Function:	GetSubString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString CString::GetSubString(int iStart, int iEnd) const
+FString FString::GetSubString(int iStart, int iEnd) const
 {
-	CString SubString;
+	FString SubString;
 
 	int Length = GetLength();
 
@@ -525,7 +602,7 @@ CString CString::GetSubString(int iStart, int iEnd) const
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
+void FString::Split(FArray<FString> &rSubStrings, char Seperator) const
 {
 	int Index = 0;			
 
@@ -535,7 +612,7 @@ void CString::Split(TArray<CString> &rSubStrings, char Seperator) const
 			if (++Index >= GetLength())
 				return;
 
-		CString SubString;
+		FString SubString;
 
 		while (Index < GetLength() && m_Array[Index] != Seperator)
 			SubString += m_Array[Index++];

@@ -6,8 +6,6 @@
 
 #include "threadpool.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	WorkerThread
 // Description: N/A
@@ -66,7 +64,7 @@ void CThreadPool::WorkerThread(void *pData)
 // Function:	CThreadPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CThreadPool::CThreadPool(int nWorkerThreads)
+CThreadPool::CThreadPool(int nWorkerThreads)
 {
 	m_hNextHandle = 0;
 	m_bTerminating = false;
@@ -92,7 +90,7 @@ NFramework::CThreadPool::CThreadPool(int nWorkerThreads)
 // Function:	~CThreadPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CThreadPool::~CThreadPool()
+CThreadPool::~CThreadPool()
 {
 	m_Mutex.Lock();
 
@@ -122,7 +120,7 @@ NFramework::CThreadPool::~CThreadPool()
 // Function:	AddJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
+int CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
@@ -152,7 +150,7 @@ int NFramework::CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priorit
 // Function:	IsJobDone
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CThreadPool::IsJobDone(int32 hJob)
+bool CThreadPool::IsJobDone(int32 hJob)
 {
 	if (hJob == CONC_INVALID_JOB)
 		return true;
@@ -178,7 +176,7 @@ bool NFramework::CThreadPool::IsJobDone(int32 hJob)
 // Function:	WaitJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CThreadPool::WaitJob(int32 hJob)
+void CThreadPool::WaitJob(int32 hJob)
 {
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
 
@@ -200,7 +198,7 @@ void NFramework::CThreadPool::WaitJob(int32 hJob)
 // Function:	WaitAllJobs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CThreadPool::WaitAllJobs()
+void CThreadPool::WaitAllJobs()
 {
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
 

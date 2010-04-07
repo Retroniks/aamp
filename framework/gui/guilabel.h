@@ -9,24 +9,21 @@
 
 #include "guisystem.h"
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_Label
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_Label : public CGTK_Element
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_Label
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_Label : public CGTK_Element
-	{
-		F_CLASS_DECLARE(CGTK_Label, CGTK_Element);
+	F_CLASS_DECLARE(CGTK_Label, CGTK_Element);
 
-	public:
-		void SetText(const CString &Text) { m_Text = Text; }
-		void SetProperties(const CRegistry &);
-		void Draw();
+public:
+	void SetText(const FString &Text) { m_Text = Text; }
+	void SetProperties(const FRegistry &);
+	void Draw();
 
-	private:
-		CString m_Text;
-	};
-}
+private:
+	FString m_Text;
+};
 
 #endif

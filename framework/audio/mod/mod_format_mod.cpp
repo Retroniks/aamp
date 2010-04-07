@@ -15,8 +15,6 @@
 #include "mod_tables.h"
 #include "mod.h"
 
-using namespace NFramework;
-
 // Constants
 enum
 {
@@ -95,7 +93,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 	{
 		// 10CH - 32CH, 31 instruments
 		Signature[2] = 0;
-		int Channels = CString(Signature).GetInt();
+		int Channels = FString(Signature).GetInt();
 
 		if (Channels < 10 || Channels > 32)
 			return false;
@@ -118,7 +116,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 // Function:	LoadMODSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
+static bool LoadMODSample(FInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -132,7 +130,7 @@ static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
 	CMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 	// Read
-	rStream.Seek(CInputStream::S_OFFSET, 22); // Name
+	rStream.Seek(FInputStream::S_OFFSET, 22); // Name
 	rStream.ReadBE(Length);
 	rStream.ReadBE(FineTune);
 	rStream.ReadBE(Volume);
@@ -168,14 +166,14 @@ static bool LoadMODSample(CInputStream &rStream, CMod::CInstrument &rInstrument)
 // Function:	LoadMODPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODPattern(CInputStream &rStream, CMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool LoadMODPattern(FInputStream &rStream, CMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
 	int NumNotes = rPattern.m_Length * NumChannels;
 
 	CMod::CNote Note;
-	TArray<CMod::CNote> Notes;
+	FArray<CMod::CNote> Notes;
 
 	for (int i = 0; i < NumNotes; i++)
 	{
@@ -209,7 +207,7 @@ static bool LoadMODPattern(CInputStream &rStream, CMod::CPattern &rPattern, int 
 					if (NoteNumber == -1)
 					{
 						// FIXME: no note found
-						F_TRACE("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+						FTraceMsg("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
 						return false;
 					}
 					else
@@ -246,7 +244,7 @@ static bool LoadMODPattern(CInputStream &rStream, CMod::CPattern &rPattern, int 
 // Function:	LoadMOD
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadMOD(CInputStream &rStream, CModInfo *pModuleInfo)
+bool CMod::LoadMOD(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -260,7 +258,7 @@ bool CMod::LoadMOD(CInputStream &rStream, CModInfo *pModuleInfo)
 	// Signature
 	char Signature[4] = { 0 };
 
-	rStream.Seek(CInputStream::S_SET, 1080);
+	rStream.Seek(FInputStream::S_SET, 1080);
 	rStream.Read(Signature, 4);
 
 	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
@@ -272,7 +270,7 @@ bool CMod::LoadMOD(CInputStream &rStream, CModInfo *pModuleInfo)
 	// Song name
 	char SongName[21] = { 0 };
 
-	rStream.Seek(CInputStream::S_SET, 0);
+	rStream.Seek(FInputStream::S_SET, 0);
 	rStream.Read(SongName, 20);
 
 	// Read samples

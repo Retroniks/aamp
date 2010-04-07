@@ -12,8 +12,6 @@
 #include "mod_screamtracker3.h"
 #include "mod.h"
 
-using namespace NFramework;
-
 // Constants
 enum
 {
@@ -61,7 +59,7 @@ struct SS3M_Sample
 // Function:	LoadS3MInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrument)
+static bool LoadS3MInstrument(FInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -79,11 +77,11 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 		rStream.ReadLE(Sample.m_LoopStart);
 		rStream.ReadLE(Sample.m_LoopEnd);
 		rStream.ReadLE(Sample.m_Volume);
-		rStream.Seek(CInputStream::S_OFFSET, 1);
+		rStream.Seek(FInputStream::S_OFFSET, 1);
 		rStream.ReadLE(Sample.m_Pack);
 		rStream.ReadLE(Sample.m_Flags);
 		rStream.ReadLE(Sample.m_C4Freq);
-		rStream.Seek(CInputStream::S_OFFSET, 12);
+		rStream.Seek(FInputStream::S_OFFSET, 12);
 		rStream.Read(Sample.m_SampleName, 28);
 		rStream.ReadLE(Sample.m_ID);
 
@@ -92,7 +90,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 
 		if (Sample.m_Pack != 0)
 		{
-			F_TRACE("DEBUG: sample packing not implemented");
+			FTraceMsg("DEBUG: sample packing not implemented");
 			return false;
 		}
 
@@ -114,7 +112,7 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 		rSample.AllocateData();
 
 		if (rSample.m_nSamples > 64000)
-			F_TRACE("DEBUG: sample length > 64000, non-standard S3M\n");
+			FTraceMsg("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
 		if (Sample.m_Flags & SAMPLEFLAG_LOOP)
@@ -123,11 +121,11 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
 
 		// Read sample data
-		rStream.Seek(CInputStream::S_SET, (uint32(Sample.m_MemSegHigh) << 16 | Sample.m_MemSegLow) << 4);
+		rStream.Seek(FInputStream::S_SET, (uint32(Sample.m_MemSegHigh) << 16 | Sample.m_MemSegLow) << 4);
 
 		if (Sample.m_Flags & SAMPLEFLAG_STEREO)
 		{
-			F_TRACE("DEBUG: stereo samples not implemented\n");
+			FTraceMsg("DEBUG: stereo samples not implemented\n");
 			return false;
 		}
 
@@ -154,14 +152,14 @@ static bool LoadS3MInstrument(CInputStream &rStream, CMod::CInstrument &rInstrum
 // Function:	LoadS3MPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadS3MPattern(FInputStream &rStream, CMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
 	uint8 Row = 0;
 	uint8 Data;
 
-	TArray<CMod::CNote> Notes;
+	FArray<CMod::CNote> Notes;
 
 	while (Row < 64)
 	{
@@ -259,7 +257,7 @@ static bool LoadS3MPattern(CInputStream &rStream, CMod::CPattern &rPattern, int8
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
+bool CMod::LoadS3M(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -272,7 +270,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	if (rStream.ReadLE<uint16>() != 0x101A)
 		return false;
 
-	rStream.Seek(CInputStream::S_SET, 0x20);
+	rStream.Seek(FInputStream::S_SET, 0x20);
 
 	uint16 NumOrders, NumInstruments, NumPatterns;
 	uint16 Flags, CreatedWith, FileFormatInfo;
@@ -300,15 +298,15 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 		m_FormatFlags |= FLAG_ST300_VOLUMESLIDES;
 
 	if (Flags & FLAG_ST2_VIBRATO)
-		F_TRACE("DEBUG: \"st2vibrato\" not implemented\n");
+		FTraceMsg("DEBUG: \"st2vibrato\" not implemented\n");
 	if (Flags & FLAG_ST2_TEMPO)
-		F_TRACE("DEBUG: \"st2tempo\" not implemented\n");
+		FTraceMsg("DEBUG: \"st2tempo\" not implemented\n");
 	if (Flags & FLAG_AMIGA_SLIDES)
-		F_TRACE("DEBUG: \"amigaslides\" not implemented\n");
+		FTraceMsg("DEBUG: \"amigaslides\" not implemented\n");
 	if (Flags & FLAG_AMIGA_LIMITS)
-		F_TRACE("DEBUG: \"amiga limits\" not implemented\n");
+		FTraceMsg("DEBUG: \"amiga limits\" not implemented\n");
 	if (Flags & FLAG_SB_FILTER)
-		F_TRACE("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
+		FTraceMsg("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
 	uint8 GlobalVolume, MasterVolume, InitialBPM, InitialSpeed;
@@ -319,7 +317,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	rStream.ReadLE(InitialSpeed);
 	rStream.ReadLE(InitialBPM);
 	rStream.ReadLE(MasterVolume);
-	rStream.Seek(CInputStream::S_SET, 0x40);
+	rStream.Seek(FInputStream::S_SET, 0x40);
 	rStream.Read(ChannelSettings, 32);
 
 	int NumChannels = 0;
@@ -328,7 +326,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	{
 		if (ChannelSettings[i] >= 16 && ChannelSettings[i] <= 31)
 		{
-			F_TRACE("DEBUG: adlib instruments not implemented\n");
+			FTraceMsg("DEBUG: adlib instruments not implemented\n");
 			return false;
 		}
 
@@ -364,8 +362,8 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 	F_SAFEARRAYDELETE(pOrders);
 
 	// Read parapointers
-	TFixedArray<uint16> InstrumentPointers(NumInstruments);
-	TFixedArray<uint16> PatternPointers(NumPatterns);
+	FFixedArray<uint16> InstrumentPointers(NumInstruments);
+	FFixedArray<uint16> PatternPointers(NumPatterns);
 
 	for (int i = 0; i < NumInstruments; i++)
 		rStream.ReadLE(InstrumentPointers[i]);
@@ -382,7 +380,7 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 
 	for (int i = 0; i < NumInstruments; i++)
 	{
-		rStream.Seek(CInputStream::S_SET, InstrumentPointers[i] * 16);
+		rStream.Seek(FInputStream::S_SET, InstrumentPointers[i] * 16);
 
 		if (!LoadS3MInstrument(rStream, m_pInstruments[i]))
 			return false;
@@ -395,13 +393,13 @@ bool CMod::LoadS3M(CInputStream &rStream, CModInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		rStream.Seek(CInputStream::S_SET, PatternPointers[i] * 16 + 2);
+		rStream.Seek(FInputStream::S_SET, PatternPointers[i] * 16 + 2);
 		
 		if (!LoadS3MPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;
 	}
 
-//	F_TRACE("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
+//	FTraceMsg("DEBUG: %i unused channels\n", NumChannels - NumUsedChannels);
 
 	// Pan positions
 	for (int i = 0; i < NumChannels; i++)

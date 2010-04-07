@@ -11,13 +11,11 @@
 #include <framework/base/filepath.h>
 #include "file.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetFormatFromFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static const char* GetFormatFromFilename(const CString &Filename)
+static const char* GetFormatFromFilename(const FString &Filename)
 {
 	int Pos = Filename.FindReverse('.');
 	if (Pos == -1)
@@ -27,36 +25,36 @@ static const char* GetFormatFromFilename(const CString &Filename)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileReader
+// Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileReader::CFileReader() : m_pHandle(0x0), m_Size(0)
+FFileReader::FFileReader() : m_pHandle(0x0), m_Size(0)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileReader
+// Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileReader::CFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(pFilename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileReader
+// Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileReader::CFileReader(const CString &Filename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const FString &Filename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(Filename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CFileReader
+// Function:	~FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileReader::~CFileReader()
+FFileReader::~FFileReader()
 {
 	Close();
 }
@@ -65,17 +63,17 @@ NFramework::CFileReader::~CFileReader()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileReader::Open(const char *pFilename)
+bool FFileReader::Open(const char *pFilename)
 {
 	Close();
 
 	// Compute hash values
-	CString Source = pFilename;
+	FString Source = pFilename;
 	Source.ToLowerCase();
 
 	m_Filename = pFilename;
-	m_SourceHash = Hash32(Source);
-	m_FormatHash = Hash32(GetFormatFromFilename(Source));
+	m_SourceHash = FHash32(Source);
+	m_FormatHash = FHash32(GetFormatFromFilename(Source));
 
 	// Open file
 	m_pHandle = fopen(pFilename, "rb");
@@ -94,7 +92,7 @@ bool NFramework::CFileReader::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileReader::Open(const CString &Filename)
+bool FFileReader::Open(const FString &Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -103,7 +101,7 @@ bool NFramework::CFileReader::Open(const CString &Filename)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFileReader::Close()
+void FFileReader::Close()
 {
 	if (m_pHandle)
 		fclose((FILE*)m_pHandle);
@@ -117,7 +115,7 @@ void NFramework::CFileReader::Close()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileReader::Read(void *pDest, int nBytes)
+int FFileReader::Read(void *pDest, int nBytes)
 {
 	F_ASSERT(IsReady());
 	return fread(pDest, 1, nBytes, (FILE*)m_pHandle);
@@ -127,7 +125,7 @@ int NFramework::CFileReader::Read(void *pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
+void FFileReader::Seek(ESeekOrigin Origin, int Offset)
 {
 	F_ASSERT(IsReady());
 
@@ -141,7 +139,7 @@ void NFramework::CFileReader::Seek(ESeekOrigin Origin, int Offset)
 // Function:	IsReady
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileReader::IsReady() const
+bool FFileReader::IsReady() const
 {
 	return m_pHandle != 0x0;
 }
@@ -150,7 +148,7 @@ bool NFramework::CFileReader::IsReady() const
 // Function:	GetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileReader::GetSize() const
+int FFileReader::GetSize() const
 {
 	return m_Size;
 }
@@ -159,7 +157,7 @@ int NFramework::CFileReader::GetSize() const
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileReader::GetPosition() const
+int FFileReader::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);
@@ -169,7 +167,7 @@ int NFramework::CFileReader::GetPosition() const
 // Function:	GetDebugName
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
+FStaticString FFileReader::GetDebugName() const
 {
 	return m_Filename.GetPtr();
 }
@@ -177,27 +175,27 @@ NFramework::CStaticString NFramework::CFileReader::GetDebugName() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBlockFileReader
+// Function:	FBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBlockFileReader::CBlockFileReader() : CBlockReader(m_File)
+FBlockFileReader::FBlockFileReader() : FBlockReader(m_File)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBlockFileReader
+// Function:	FBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBlockFileReader::CBlockFileReader(const char *pFilename) : CBlockReader(m_File)
+FBlockFileReader::FBlockFileReader(const char *pFilename) : FBlockReader(m_File)
 {
 	Open(pFilename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CBlockFileReader
+// Function:	FBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CBlockFileReader::CBlockFileReader(const CString &Filename) : CBlockReader(m_File)
+FBlockFileReader::FBlockFileReader(const FString &Filename) : FBlockReader(m_File)
 {
 	Open(Filename);
 }
@@ -206,7 +204,7 @@ NFramework::CBlockFileReader::CBlockFileReader(const CString &Filename) : CBlock
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBlockFileReader::Open(const char *pFilename)
+bool FBlockFileReader::Open(const char *pFilename)
 {
 	return m_File.Open(pFilename);
 }
@@ -215,7 +213,7 @@ bool NFramework::CBlockFileReader::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CBlockFileReader::Open(const CString &Filename)
+bool FBlockFileReader::Open(const FString &Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -224,7 +222,7 @@ bool NFramework::CBlockFileReader::Open(const CString &Filename)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CBlockFileReader::Close()
+void FBlockFileReader::Close()
 {
 	m_File.Close();
 }
@@ -232,36 +230,36 @@ void NFramework::CBlockFileReader::Close()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileWriter
+// Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileWriter::CFileWriter() : m_pHandle(0x0)
+FFileWriter::FFileWriter() : m_pHandle(0x0)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileWriter
+// Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileWriter::CFileWriter(const char *pFilename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const char *pFilename) : m_pHandle(0x0)
 {
 	Open(pFilename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFileWriter
+// Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileWriter::CFileWriter(const CString &Filename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const FString &Filename) : m_pHandle(0x0)
 {
 	Open(Filename);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CFileWriter
+// Function:	~FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFileWriter::~CFileWriter()
+FFileWriter::~FFileWriter()
 {
 	Close();
 }
@@ -270,7 +268,7 @@ NFramework::CFileWriter::~CFileWriter()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileWriter::Open(const char *pFilename)
+bool FFileWriter::Open(const char *pFilename)
 {
 	Close();
 
@@ -282,7 +280,7 @@ bool NFramework::CFileWriter::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileWriter::Open(const CString &Filename)
+bool FFileWriter::Open(const FString &Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -291,7 +289,7 @@ bool NFramework::CFileWriter::Open(const CString &Filename)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileWriter::Write(const void *pSrc, int nBytes)
+int FFileWriter::Write(const void *pSrc, int nBytes)
 {
  	F_ASSERT(IsReady());
 	return fwrite(pSrc, 1, nBytes, (FILE*)m_pHandle);
@@ -301,7 +299,7 @@ int NFramework::CFileWriter::Write(const void *pSrc, int nBytes)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileWriter::Write(const char *pString, bool bNullTerminate)
+int FFileWriter::Write(const char *pString, bool bNullTerminate)
 {
 	int Length = FStringLength(pString) + (int)bNullTerminate;
 	return Write((const void*)pString, Length);
@@ -311,7 +309,7 @@ int NFramework::CFileWriter::Write(const char *pString, bool bNullTerminate)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFileWriter::Close()
+void FFileWriter::Close()
 {
 	if (m_pHandle)
 		fclose((FILE*)m_pHandle);
@@ -321,7 +319,7 @@ void NFramework::CFileWriter::Close()
 // Function:	IsReady
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFileWriter::IsReady() const
+bool FFileWriter::IsReady() const
 {
 	return m_pHandle != 0x0;
 }
@@ -330,7 +328,7 @@ bool NFramework::CFileWriter::IsReady() const
 // Function:	GetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CFileWriter::GetPosition() const
+int FFileWriter::GetPosition() const
 {
 	F_ASSERT(IsReady());
 	return ftell((FILE*)m_pHandle);

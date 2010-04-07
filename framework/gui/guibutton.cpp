@@ -8,8 +8,6 @@
 #include <framework/render/canvas.h>
 #include "guibutton.h"
 
-using namespace NFramework;
-
 F_CLASS_REGISTER(CGTK_Button);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -18,11 +16,11 @@ F_CLASS_REGISTER(CGTK_Button);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_ButtonLook_Standard> Look;
+	static FScopePtr<CGTK_ButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
-		const CRegistry &Container = pSkin->GetElementContainer("Button");
+		const FRegistry &Container = pSkin->GetElementContainer("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -56,7 +54,7 @@ void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	// Draw text
 	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
-	const CString &Text = pButton->GetText();
+	const FString &Text = pButton->GetText();
 
 	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, GTK_FONTSIZE, Text) / 2, Size.y / 2 - pFont->GetHeight() / 2);
 
@@ -74,11 +72,11 @@ void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_ButtonLook_Toggle> Look;
+	static FScopePtr<CGTK_ButtonLook_Toggle> Look;
 
 	if (Look.IsNullPtr())
 	{
-		const CRegistry &Container = pSkin->GetElementContainer("ToggleButton");
+		const FRegistry &Container = pSkin->GetElementContainer("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -112,7 +110,7 @@ void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 	// Draw text
 	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
-	const CString &Text = pButton->GetText();
+	const FString &Text = pButton->GetText();
 
 	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight() / 2);
 
@@ -127,11 +125,11 @@ void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_ButtonLook_Standard> Look;
+	static FScopePtr<CGTK_ButtonLook_Standard> Look;
 
 	if (Look.IsNullPtr())
 	{
-		const CRegistry &Container = pSkin->GetElementContainer("TabButton");
+		const FRegistry &Container = pSkin->GetElementContainer("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
@@ -186,7 +184,7 @@ void CGTK_Button::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::SetProperties(const CRegistry &Reg)
+void CGTK_Button::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -278,7 +276,7 @@ void CGTK_Button::OnMouseLeave(const CMouse &)
 // Function:	CreateLook
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_Button::CreateLook()
+void CGTK_Button::CreateLook()
 {
 	if (m_Type == TYPE_STANDARD)
 		m_pLook = CGTK_ButtonLook_Standard::Create(m_pSkin);

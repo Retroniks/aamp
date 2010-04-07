@@ -8,9 +8,6 @@
 #include <framework/render/canvas.h>
 #include "guitextbox.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_TextBox);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,7 +31,7 @@ CGTK_TextBox::CGTK_TextBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TextBox::Initialize()
 {
-	const CRegistry &Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry &Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -49,7 +46,7 @@ void CGTK_TextBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetProperties(const CRegistry &Reg)
+void CGTK_TextBox::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -244,7 +241,7 @@ bool CGTK_TextBox::OnMouseMove(const CMouse &)
 // Function:	SetText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetText(const CString &Text)
+void CGTK_TextBox::SetText(const FString &Text)
 {
 	m_Text = Text;
 	SetCursorPos(m_Text.GetLength());
@@ -254,7 +251,7 @@ void CGTK_TextBox::SetText(const CString &Text)
 // Function:	SetCursorPos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_TextBox::SetCursorPos(int CursorPos)
+void CGTK_TextBox::SetCursorPos(int CursorPos)
 {
 	CursorPos = Clamp(CursorPos, 0, m_Text.GetLength());
 	m_CursorPos = CursorPos;

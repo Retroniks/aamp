@@ -12,38 +12,35 @@
 #include <framework/base/registry.h>
 #include "guisystem.h"
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_CheckBox
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_CheckBox : public CGTK_Element
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_CheckBox
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_CheckBox : public CGTK_Element
-	{
-		F_CLASS_DECLARE(CGTK_CheckBox, CGTK_Element);
+	F_CLASS_DECLARE(CGTK_CheckBox, CGTK_Element);
 
-	public:
-		CGTK_CheckBox();
+public:
+	CGTK_CheckBox();
 
-		void			Initialize();
-		void			SetProperties(const CRegistry &);
-		void			Draw();
+	void			Initialize();
+	void			SetProperties(const FRegistry &);
+	void			Draw();
 
-		void			SetChecked(bool b)			{ m_bChecked = b;}
-		bool			IsChecked()			const	{ return m_bChecked; }
+	void			SetChecked(bool b)			{ m_bChecked = b;}
+	bool			IsChecked()			const	{ return m_bChecked; }
 
-		TSignal1<bool>	Signal_OnChange;
+	TSignal1<bool>	Signal_OnChange;
 
-	private:
-		bool			OnMouseClick(const CMouse &, int Button);
+private:
+	bool			OnMouseClick(const CMouse &, int Button);
 
-	private:
-		bool			m_bChecked;
-		CString			m_Text;
+private:
+	bool			m_bChecked;
+	FString			m_Text;
 
-		CGTK_SkinPart	m_SkinPart_Checked;
-		CGTK_SkinPart	m_SkinPart_Unchecked;
-	};
-}
+	CGTK_SkinPart	m_SkinPart_Checked;
+	CGTK_SkinPart	m_SkinPart_Unchecked;
+};
 
 #endif

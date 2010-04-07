@@ -15,8 +15,6 @@
 #include "mod_tables.h"
 #include "mod.h"
 
-using namespace NFramework;
-
 // Structs
 struct SMTM_Header
 {
@@ -54,7 +52,7 @@ struct SMTM_Track
 // Function:	LoadMTMSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument, bool &rIs16Bit)
+static bool LoadMTMSample(FInputStream &rStream, CMod::CInstrument &rInstrument, bool &rIs16Bit)
 {
 	SMTM_Sample s;
 	FMemZero(&s, sizeof(s));
@@ -107,7 +105,7 @@ static bool LoadMTMSample(CInputStream &rStream, CMod::CInstrument &rInstrument,
 // Function:	LoadMTMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, const TFixedArray<SMTM_Track>& Tracks, int NumChannels)
+static bool LoadMTMPattern(FInputStream &rStream, CMod::CPattern &rPattern, const FFixedArray<SMTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -116,7 +114,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, cons
 		rStream.ReadLE(TrackSeqData[j]);
 
 	CMod::CNote Note;
-	TArray<CMod::CNote> Notes;
+	FArray<CMod::CNote> Notes;
 
 	for (int j = 0; j < 64; j++)
 	{
@@ -153,7 +151,7 @@ static bool LoadMTMPattern(CInputStream &rStream, CMod::CPattern &rPattern, cons
 // Function:	LoadMTM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
+bool CMod::LoadMTM(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -204,7 +202,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
-	TFixedArray<SMTM_Track> Tracks(h.m_NumTracks + 1);
+	FFixedArray<SMTM_Track> Tracks(h.m_NumTracks + 1);
 	FMemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetSize(); i++)
@@ -227,7 +225,7 @@ bool CMod::LoadMTM(CInputStream &rStream, CModInfo *pModuleInfo)
 		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.m_CommentSize);
 	}
 	else
-		rStream.Seek(CInputStream::S_OFFSET, h.m_CommentSize);
+		rStream.Seek(FInputStream::S_OFFSET, h.m_CommentSize);
 
 	// Load samples
 	for (int i = 0; i < m_nInstruments; i++)

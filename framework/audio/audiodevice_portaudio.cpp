@@ -12,15 +12,10 @@
 #include "mixer/mixer.h"
 #include "audiodevice.h"
 
-using namespace NFramework;
-
-namespace NFramework
+struct SAD_ImplData
 {
-	struct SAD_ImplData
-	{
-		PaStream* m_pStream;	// PortAudio stream
-	};
-}
+	PaStream* m_pStream;	// PortAudio stream
+};
 
 F_CLASS_REGISTER_EX(CAudioDevice_PortAudio, "AudioDevice.PortAudio");
 
@@ -56,7 +51,7 @@ CAudioDevice::~CAudioDevice()
 
 	F_SAFEDELETE(m_pImplData);
 
-	TDeleteFunction<CVoicePool> Function;
+	FDeleteFunction<CVoicePool> Function;
 	m_Mixers.ApplyFunction(Function);
 	m_Mixers.Clear();
 }
@@ -69,7 +64,7 @@ bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
 
-	F_TRACE("Initializing Audio Device: ");
+	FTraceMsg("Initializing Audio Device: ");
 
 	m_Format = Format;
 	m_SampleRate = SampleRate;
@@ -84,7 +79,7 @@ bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		F_TRACE("Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		FTraceMsg("Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -104,7 +99,7 @@ bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 
 	if (Status != paNoError)
 	{
-		F_TRACE("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
+		FTraceMsg("  Failed: \"%s\"\n", Pa_GetErrorText(Status));
 		return false;
 	}
 
@@ -112,7 +107,7 @@ bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pImplData->m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
-	F_TRACE("%s running %s at %i Hz, 16-bit %s with %i ms latency\n", pDeviceInfo->name, pHostAPI->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
+	FTraceMsg("%s running %s at %i Hz, 16-bit %s with %i ms latency\n", pDeviceInfo->name, pHostAPI->name, SampleRate, "Stereo", int(1000*pStreamInfo->outputLatency));
 
 	// Initialize Mixer
 	m_MixVolumeReduction = 2;

@@ -11,66 +11,63 @@
 #include "array.h"
 #include "stream.h"
 
-namespace NFramework
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FCodec
+// Description: Coder/decoder base class
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FCodec : public FClass
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCodec
-	// Description: Coder/decoder base class
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodec : public CClass
-	{
-		F_CLASS_DECLARE(CCodec, CClass);
+	F_CLASS_DECLARE(FCodec, FClass);
 
-	public:
-		virtual bool Encode(CInputStream &, COutputStream &) pure;
-		virtual bool Decode(CInputStream &, COutputStream &) pure;
+public:
+	virtual bool Encode(FInputStream &, FOutputStream &) pure;
+	virtual bool Decode(FInputStream &, FOutputStream &) pure;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FCodecRLE
+// Description: Run-length compressor
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FCodecRLE : public FCodec
+{
+	F_CLASS_DECLARE(FCodecRLE, FCodec);
+
+public:
+	virtual bool Encode(FInputStream &, FOutputStream &);
+	virtual bool Decode(FInputStream &, FOutputStream &);
+
+private:
+	void EncodeWriteRun(FOutputStream &, uint8 Byte, uint8 Count);
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FCodecHuffman
+// Description: Huffman compressor
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FCodecHuffman : public FCodec
+{
+	F_CLASS_DECLARE(FCodecHuffman, FCodec);
+
+	struct FHuffmanNode
+	{
+		FHuffmanNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = 0x0; }
+		FHuffmanNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
+		~FHuffmanNode() { delete m_pChilds[0]; delete m_pChilds[1]; }
+
+		void ReadTable(FBitReader &);
+		void WriteTable(FBitWriter &) const;
+		void BuildBitCodes(FString pBitCodes[256], FString &rCurrent) const;
+
+		static bool Compare(FHuffmanNode* const &pA, FHuffmanNode* const &pB, void *) { return pA->m_Count > pB->m_Count; }
+
+		FHuffmanNode* m_pChilds[2];
+		uint32 m_Count;
+		uint8 m_Byte;
 	};
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCodecRLE
-	// Description: Run-length compressor
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodecRLE : public CCodec
-	{
-		F_CLASS_DECLARE(CCodecRLE, CCodec);
-
-	public:
-		virtual bool Encode(CInputStream &, COutputStream &);
-		virtual bool Decode(CInputStream &, COutputStream &);
-
-	private:
-		void EncodeWriteRun(COutputStream &, uint8 Byte, uint8 Count);
-	};
-
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CCodecHuffman
-	// Description: Huffman compressor
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CCodecHuffman : public CCodec
-	{
-		F_CLASS_DECLARE(CCodecHuffman, CCodec);
-
-		struct SNode
-		{
-			SNode() : m_Byte(0), m_Count(0) { m_pChilds[0] = m_pChilds[1] = 0x0; }
-			SNode(uint8 Byte, uint32 Count) : m_Byte(Byte), m_Count(Count) { m_pChilds[0] = m_pChilds[1] = 0x0; }
-			~SNode() { delete m_pChilds[0]; delete m_pChilds[1]; }
-
-			void ReadTable(CBitReader &);
-			void WriteTable(CBitWriter &) const;
-			void BuildBitCodes(CString pBitCodes[256], CString &rCurrent) const;
-
-			static bool Compare(SNode* const &pA, SNode* const &pB, void *) { return pA->m_Count > pB->m_Count; }
-
-			SNode* m_pChilds[2];
-			uint32 m_Count;
-			uint8 m_Byte;
-		};
-
-	public:
-		virtual bool Encode(CInputStream &, COutputStream &);
-		virtual bool Decode(CInputStream &, COutputStream &);
-	};
-}
+public:
+	virtual bool Encode(FInputStream &, FOutputStream &);
+	virtual bool Decode(FInputStream &, FOutputStream &);
+};
 
 #endif

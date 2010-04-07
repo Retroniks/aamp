@@ -11,7 +11,7 @@
 // Function:	MeasureText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CCanvas::MeasureText(CFont *pFont, int FontSize, const CString &Text)
+int CCanvas::MeasureText(CFont *pFont, int FontSize, const FString &Text)
 {
 	return MeasureText(pFont, FontSize, Text, 0, Text.GetLength());
 }
@@ -20,7 +20,7 @@ int NFramework::CCanvas::MeasureText(CFont *pFont, int FontSize, const CString &
 // Function:	MeasureText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CCanvas::MeasureText(CFont *pFont, int FontSize, const CString &Text, int iBegin, int iEnd)
+int CCanvas::MeasureText(CFont *pFont, int FontSize, const FString &Text, int iBegin, int iEnd)
 {
 	iEnd = Clamp(iEnd, 0, Text.GetLength());
 

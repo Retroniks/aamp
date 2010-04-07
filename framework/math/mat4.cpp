@@ -8,8 +8,6 @@
 #include "quaternion.h"
 #include "mat4.h"
 
-using namespace NFramework;
-
 const fp64 MAT4_INVERSE_EPSILON = 1e-14;
 
 mat4 mat4::ms_Identity(vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1));
@@ -96,7 +94,7 @@ vec4 mat4::operator * (const vec4 &v) const
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 NFramework::operator * (const vec3 &v, const mat4 &m)
+vec3 operator * (const vec3 &v, const mat4 &m)
 {
 	return vec3(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
 				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
@@ -107,7 +105,7 @@ vec3 NFramework::operator * (const vec3 &v, const mat4 &m)
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec4 NFramework::operator * (const vec4 &v, const mat4 &m)
+vec4 operator * (const vec4 &v, const mat4 &m)
 {
 	return vec4(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
 				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],

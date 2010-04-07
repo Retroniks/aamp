@@ -9,16 +9,13 @@
 
 #include "base.h"
 
-namespace NFramework
-{
-	// Hash functions
-	int32 Hash32(const char *pString);
-	int32 Hash32(const class CString &String);
-	int32 Hash32(const class CStaticString &String);
+// Hash functions
+int32 FHash32(const char *pString);
+int32 FHash32(const class FString &);
+int32 FHash32(const class FStaticString &);
 
-	int64 Hash64(const char *pString);
-	int64 Hash64(const class CString &String);
-	int64 Hash64(const class CStaticString &String);
-}
+int64 FHash64(const char *pString);
+int64 FHash64(const class FString &);
+int64 FHash64(const class FStaticString &);
 
 #endif

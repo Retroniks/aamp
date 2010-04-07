@@ -13,8 +13,6 @@
 #include "mod_tables.h"
 #include "mod.h"
 
-using namespace NFramework;
-
 // Structs
 struct SXM_Sample
 {
@@ -109,7 +107,7 @@ static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uin
 // Function:	LoadXMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMPattern(CInputStream &rStream, CMod::CPattern &rPattern, int NumChannels)
+static bool LoadXMPattern(FInputStream &rStream, CMod::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -131,7 +129,7 @@ static bool LoadXMPattern(CInputStream &rStream, CMod::CPattern &rPattern, int N
 		int NumNotes = PatternLength * NumChannels;
 
 		CMod::CNote Note;
-		TArray<CMod::CNote> Notes;
+		FArray<CMod::CNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -173,7 +171,7 @@ static bool LoadXMPattern(CInputStream &rStream, CMod::CPattern &rPattern, int N
 
 			if (Instrument >= 0x80)
 			{
-				F_TRACE("DEBUG: bad instrument number\n");
+				FTraceMsg("DEBUG: bad instrument number\n");
 				Instrument = -1;
 			}
 
@@ -203,7 +201,7 @@ static bool LoadXMPattern(CInputStream &rStream, CMod::CPattern &rPattern, int N
 // Function:	LoadXMInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrument)
+static bool LoadXMInstrument(FInputStream &rStream, CMod::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -213,7 +211,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);
-	rStream.Seek(CInputStream::S_OFFSET, 1);
+	rStream.Seek(FInputStream::S_OFFSET, 1);
 	rStream.ReadLE(NumSamples);
 
 	if (NumSamples > MOD_MAX_SAMPLES)
@@ -261,7 +259,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 
 		if (rInstrument.m_VibType > 3)
 		{
-			F_TRACE("DEBUG: invalid instrument vibrato type\n");
+			FTraceMsg("DEBUG: invalid instrument vibrato type\n");
 			rInstrument.m_VibType = 0;
 		}
 
@@ -270,7 +268,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		{
 			if (NumVolEnvelopePoints > 12)
 			{
-				F_TRACE("Invalid .xm-file: Too many envelope points\n");
+				FTraceMsg("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -288,7 +286,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		{
 			if (NumPanEnvelopePoints > 12)
 			{
-				F_TRACE("Invalid .xm-file: Too many envelope points\n");
+				FTraceMsg("Invalid .xm-file: Too many envelope points\n");
 				//return false;
 			}
 
@@ -305,7 +303,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 		SXM_Sample *pXMSamples = FNew SXM_Sample [NumSamples];
 
 		// Seek to sample data
-		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);
+		rStream.Seek(FInputStream::S_SET, StreamSampleOffset);
 
 		// Allocate samples
 		rInstrument.AllocateSamples(NumSamples);
@@ -321,7 +319,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 			rStream.ReadLE(pXMSamples[j].m_Flags);
 			rStream.ReadLE(pXMSamples[j].m_Pan);
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
-			rStream.Seek(CInputStream::S_OFFSET, 23);
+			rStream.Seek(FInputStream::S_OFFSET, 23);
 
 			CMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
@@ -389,7 +387,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 	else
 	{
 		rInstrument.m_bValid = false;
-		rStream.Seek(CInputStream::S_SET, StreamSampleOffset);
+		rStream.Seek(FInputStream::S_SET, StreamSampleOffset);
 	}
 
 	return true;
@@ -399,7 +397,7 @@ static bool LoadXMInstrument(CInputStream &rStream, CMod::CInstrument &rInstrume
 // Function:	LoadXM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
+bool CMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -428,12 +426,12 @@ bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
 
 	if (Version != 0x0104)
 	{
-		F_TRACE("DEBUG: old unsupported xm format (0x%X)\n", Version);
+		FTraceMsg("DEBUG: old unsupported xm format (0x%X)\n", Version);
 		return false;
 	}
 
 	// Header
-	rStream.Seek(CInputStream::S_SET, 60);
+	rStream.Seek(FInputStream::S_SET, 60);
 
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
@@ -476,7 +474,7 @@ bool CMod::LoadXM(CInputStream &rStream, CModInfo *pModuleInfo)
 		return false;
 
 	// Read pattern data
-	rStream.Seek(CInputStream::S_SET, 60 + MainHeaderSize);
+	rStream.Seek(FInputStream::S_SET, 60 + MainHeaderSize);
 
 	AllocatePatterns( Max(NumPatterns, NumRealPatterns) );
 

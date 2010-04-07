@@ -6,8 +6,6 @@
 
 #include "linesegment.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CLineSegment
 // Description: N/A
@@ -24,7 +22,7 @@ CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
 // Function:	GetPointAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 NFramework::CLineSegment::GetPointAt(fp32 t) const
+vec3 CLineSegment::GetPointAt(fp32 t) const
 {
 	return m_Start + t * (m_End - m_Start);
 }
@@ -33,7 +31,7 @@ vec3 NFramework::CLineSegment::GetPointAt(fp32 t) const
 // Function:	GetClosestApproach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const
+void CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const
 {
 	vec3 d0 = m_End - m_Start;
 	vec3 d1 = Other.m_End - Other.m_Start;

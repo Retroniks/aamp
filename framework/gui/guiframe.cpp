@@ -9,9 +9,6 @@
 #include "guibutton.h"
 #include "guiframe.h"
 
-using namespace NFramework;
-
-
 F_CLASS_REGISTER(CGTK_Frame);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -20,11 +17,11 @@ F_CLASS_REGISTER(CGTK_Frame);
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_FrameLook_Default> Look;
+	static FScopePtr<CGTK_FrameLook_Default> Look;
 
 	if (Look.IsNullPtr())
 	{
-		const CRegistry &Container = pSkin->GetElementContainer("Frame");
+		const FRegistry &Container = pSkin->GetElementContainer("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -56,11 +53,11 @@ void CGTK_FrameLook_Default::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 {
-	static TScopePtr<CGTK_FrameLook_Fold> Look;
+	static FScopePtr<CGTK_FrameLook_Fold> Look;
 
 	if (Look.IsNullPtr())
 	{
-		const CRegistry &Container = pSkin->GetElementContainer("ExpandFrame");
+		const FRegistry &Container = pSkin->GetElementContainer("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -109,7 +106,7 @@ void CGTK_Frame::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::SetProperties(const CRegistry &Reg)
+void CGTK_Frame::SetProperties(const FRegistry &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -132,9 +129,9 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 
 	if (m_Type == TYPE_FOLD)
 	{
-		CString Title;
-		TSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TOGGLE));
-		TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = FNew TMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
+		FString Title;
+		FSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TOGGLE));
+		FFunction1<CGTK_ButtonEvent_Click> *pClickFunction = FNew FMemberFunction1<CGTK_Frame, CGTK_ButtonEvent_Click>(this, &CGTK_Frame::OnClickTabButton);
 
 		bool bFolded = false;
 
@@ -163,8 +160,8 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 	// Read tabs
 	{
 		int iActiveTab;
-		CString TabKey;
-		CString TabName;
+		FString TabKey;
+		FString TabName;
 
 		for (int iTab = 0; ; iTab++)
 		{
@@ -187,13 +184,13 @@ void CGTK_Frame::SetProperties(const CRegistry &Reg)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_Frame::AddTab(const CString &Text)
+int CGTK_Frame::AddTab(const FString &Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
-	TSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TAB));
-	TSharedPtr<CGTK_Element> Frame(FNew CGTK_ElementContainer);
-	TFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
+	FSharedPtr<CGTK_Button> Button(FNew CGTK_Button(CGTK_Button::TYPE_TAB));
+	FSharedPtr<CGTK_Element> Frame(FNew CGTK_ElementContainer);
+	FFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
 
 	if (IsFlagSet(FLAG_TAB_OUTSIDE))
 	{
@@ -325,7 +322,7 @@ void CGTK_Frame::CreateLook()
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CGTK_Frame::Draw()
+void CGTK_Frame::Draw()
 {
 	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 

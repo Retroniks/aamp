@@ -10,87 +10,84 @@
 #include "stream.h"
 #include "string.h"
 
-namespace NFramework
+class FString;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFileReader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FFileReader : public FInputStream
 {
-	class CString;
+public:
+	FFileReader();
+	FFileReader(const char *pFilename);
+	FFileReader(const FString &Filename);
+	~FFileReader();
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CFileReader
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFileReader : public CInputStream
-	{
-	public:
-		CFileReader();
-		CFileReader(const char *pFilename);
-		CFileReader(const CString &Filename);
-		~CFileReader();
+	bool			Open(const char *pFilename);
+	bool			Open(const FString &Filename);
+	int				Read(void *pDest, int nBytes);
+	void			Seek(ESeekOrigin, int Offset);
+	void			Close();
 
-		bool			Open(const char *pFilename);
-		bool			Open(const CString &Filename);
-		int				Read(void *pDest, int nBytes);
-		void			Seek(ESeekOrigin, int Offset);
-		void			Close();
+	bool			IsReady()			const;
+	int				GetSize()			const;
+	int				GetPosition()		const;
+	int32			GetSourceHash()		const	{ return m_SourceHash; }
+	int32			GetFormatHash()		const	{ return m_FormatHash; }
+	FStaticString	GetDebugName()		const;
 
-		bool			IsReady()			const;
-		int				GetSize()			const;
-		int				GetPosition()		const;
-		int32			GetSourceHash()		const	{ return m_SourceHash; }
-		int32			GetFormatHash()		const	{ return m_FormatHash; }
-		CStaticString	GetDebugName()		const;
+private:
+	void*			m_pHandle;
+	int32			m_Size;
+	int32			m_SourceHash;
+	int32			m_FormatHash;
 
-	private:
-		void*			m_pHandle;
-		int32			m_Size;
-		int32			m_SourceHash;
-		int32			m_FormatHash;
+	FString			m_Filename;
+};
 
-		CString			m_Filename;
-	};
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FBlockFileReader
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FBlockFileReader : public FBlockReader
+{
+public:
+	FBlockFileReader();
+	FBlockFileReader(const char *pFilename);
+	FBlockFileReader(const FString &Filename);
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CBlockFileReader
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CBlockFileReader : public CBlockReader
-	{
-	public:
-		CBlockFileReader();
-		CBlockFileReader(const char *pFilename);
-		CBlockFileReader(const CString &Filename);
+	bool			Open(const char *pFilename);
+	bool			Open(const FString &Filename);
+	void			Close();
 
-		bool			Open(const char *pFilename);
-		bool			Open(const CString &Filename);
-		void			Close();
+private:
+	FFileReader 	m_File;
+};
 
-	private:
-		CFileReader 	m_File;
-	};
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFileWriter
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FFileWriter : public FOutputStream
+{
+public:
+	FFileWriter();
+	FFileWriter(const char *pFilename);
+	FFileWriter(const FString &Filename);
+	~FFileWriter();
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CFileWriter
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFileWriter : public COutputStream
-	{
-	public:
-		CFileWriter();
-		CFileWriter(const char *pFilename);
-		CFileWriter(const CString &Filename);
-		~CFileWriter();
+	bool			Open(const char *pFilename);
+	bool			Open(const FString &Filename);
+	int				Write(const void *pSrc, int nBytes);
+	int				Write(const char *pString, bool bNullTerminate = false);
+	void			Close();
 
-		bool			Open(const char *pFilename);
-		bool			Open(const CString &Filename);
-		int				Write(const void *pSrc, int nBytes);
-		int				Write(const char *pString, bool bNullTerminate = false);
-		void			Close();
+	bool			IsReady()		const;
+	int				GetPosition()	const;
 
-		bool			IsReady()		const;
-		int				GetPosition()	const;
-
-	private:
-		void*			m_pHandle;
-	};
-}
+private:
+	void*			m_pHandle;
+};
 
 #endif

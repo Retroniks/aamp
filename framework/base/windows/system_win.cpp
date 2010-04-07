@@ -23,41 +23,36 @@
 #include <signal.h>
 #include <windows.h>
 
-using namespace NFramework;
-
 int main(int nArgs, char **ppArgs);
 
-namespace NFramework
-{
 //	int64 g_TimeStart;
-	CSignal0 g_AbortSignal;
+CSignal0 g_AbortSignal;
 
-	struct SSignalHandler
+struct SSignalHandler
+{
+	static void AbortSignalCallback(int)
 	{
-		static void AbortSignalCallback(int)
-		{
-			g_AbortSignal();
-			exit(1);
-		}
+		g_AbortSignal();
+		exit(1);
+	}
 
-		SSignalHandler()
-		{
-			signal(SIGINT, AbortSignalCallback);
-			signal(SIGBREAK, AbortSignalCallback);
-		}
-	} SignalHandler;
-}
+	SSignalHandler()
+	{
+		signal(SIGINT, AbortSignalCallback);
+		signal(SIGBREAK, AbortSignalCallback);
+	}
+} SignalHandler;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
 {
 	if (!Directory.IsDirectory())
 		return false;
 
-	CString Path = Directory.GetString() + "*.*";
+	FString Path = Directory.GetString() + "*.*";
 
 	WIN32_FIND_DATA File;
 	HANDLE Handle = FindFirstFileA(Path.GetPtr(), &File);
@@ -75,11 +70,11 @@ bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive,
 
 				if (bRecursive)
 				{
-					CString SubDirectory;
+					FString SubDirectory;
 					SubDirectory += File.cFileName;
 					SubDirectory += "/";
 
-					CFilePath NewDirectory = Directory;
+					FFilePath NewDirectory = Directory;
 					NewDirectory.Concat(SubDirectory);
 
 					FTraverseDirectory(NewDirectory, true, pCallback);
@@ -102,7 +97,7 @@ bool NFramework::FTraverseDirectory(const CFilePath &Directory, bool bRecursive,
 // Function:	FFileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FFileCopy(const CString &SourceFile, const CString &DestFile)
+bool FFileCopy(const FString &SourceFile, const FString &DestFile)
 {
 	return CopyFileA(SourceFile.GetPtr(), DestFile.GetPtr(), false) != 0;
 }
@@ -111,7 +106,7 @@ bool NFramework::FFileCopy(const CString &SourceFile, const CString &DestFile)
 // Function:	FCreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FCreateDirectory(const CString &Directory)
+bool FCreateDirectory(const FString &Directory)
 {
 	return CreateDirectoryA(Directory.GetPtr(), 0x0) != 0;
 }
@@ -120,7 +115,7 @@ bool NFramework::FCreateDirectory(const CString &Directory)
 // Function:	FSetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSetCurrentDirectory(const CString &Path)
+void FSetCurrentDirectory(const FString &Path)
 {
 	SetCurrentDirectoryA(Path.GetPtr());
 }
@@ -129,7 +124,7 @@ void NFramework::FSetCurrentDirectory(const CString &Path)
 // Function:	FTraceMsg
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FTraceMsg(const char *pFmt, ...)
+void FTraceMsg(const char *pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
@@ -148,7 +143,7 @@ void NFramework::FTraceMsg(const char *pFmt, ...)
 // Function:	FSystemInitilize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSystemInitilize()
+void FSystemInitilize()
 {
 //	QueryPerformanceCounter((LARGE_INTEGER *)&g_TimeStart);
 }
@@ -157,7 +152,7 @@ void NFramework::FSystemInitilize()
 // Function:	FSystemFinalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FSystemFinalize()
+void FSystemFinalize()
 {																			
 }
 
@@ -165,7 +160,7 @@ void NFramework::FSystemFinalize()
 //// Function:	OS_Sleep
 //// Description: N/A
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//void NFramework::OS_Sleep(fp32 Seconds)
+//void OS_Sleep(fp32 Seconds)
 //{
 //	DWORD t;
 //
@@ -185,7 +180,7 @@ void NFramework::FSystemFinalize()
 //// Function:	OS_GetTime32
 //// Description: N/A
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//fp32 NFramework::OS_GetTime32()
+//fp32 OS_GetTime32()
 //{
 //	int64 Time;
 //	int64 Freq;
@@ -200,7 +195,7 @@ void NFramework::FSystemFinalize()
 //// Function:	OS_GetTime64
 //// Description: N/A
 //// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//fp64 NFramework::OS_GetTime64()
+//fp64 OS_GetTime64()
 //{
 //	int64 Time;
 //	int64 Freq;
@@ -216,7 +211,7 @@ void NFramework::FSystemFinalize()
 // Function:	Mutex_Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-MutexT NFramework::Mutex_Create()
+MutexT Mutex_Create()
 {
 	CRITICAL_SECTION *pCS;
 
@@ -236,7 +231,7 @@ MutexT NFramework::Mutex_Create()
 // Function:	Mutex_Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Destroy(MutexT hMutex)
+void Mutex_Destroy(MutexT hMutex)
 {
 	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
 
@@ -248,7 +243,7 @@ void NFramework::Mutex_Destroy(MutexT hMutex)
 // Function:	Mutex_Lock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Lock(MutexT hMutex)
+void Mutex_Lock(MutexT hMutex)
 {
 	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
 	EnterCriticalSection((CRITICAL_SECTION *)hMutex);
@@ -258,7 +253,7 @@ void NFramework::Mutex_Lock(MutexT hMutex)
 // Function:	Mutex_Unlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::Mutex_Unlock(MutexT hMutex)
+void Mutex_Unlock(MutexT hMutex)
 {
 	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
 	LeaveCriticalSection((CRITICAL_SECTION *)hMutex);
@@ -271,10 +266,10 @@ void NFramework::Mutex_Unlock(MutexT hMutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd)
 {
-	TArray<CString> Args;
-	TInplaceArray<char*, 16, true> ArgsPtr;
+	FArray<FString> Args;
+	FInplaceArray<char*, 16, true> ArgsPtr;
 	{
-		CString ArgString = GetCommandLine();
+		FString ArgString = GetCommandLine();
 		ArgString.Split(Args);
 	}
 

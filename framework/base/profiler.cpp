@@ -9,18 +9,16 @@
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 
-using namespace NFramework;
-
 bool					CProfiler::ms_bDumpToLog = false;
 SScope					CProfiler::ms_RootScope("Root", 0);
 SScope*					CProfiler::ms_pScope = &CProfiler::ms_RootScope;
-TArrayPOD<SScopeInfo>	CProfiler::ms_TopList;
+FArrayPOD<SScopeInfo>	CProfiler::ms_TopList;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::Reset()
+void CProfiler::Reset()
 {
 	F_ASSERT2(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
 
@@ -41,7 +39,7 @@ void NFramework::CProfiler::Reset()
 // Function:	PushScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::PushScope(SScope *pScope)
+void CProfiler::PushScope(SScope *pScope)
 {
 	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes reached");
 
@@ -80,7 +78,7 @@ void NFramework::CProfiler::PushScope(SScope *pScope)
 // Function:	PopScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::PopScope(fp64 TimeSec)
+void CProfiler::PopScope(fp64 TimeSec)
 {
 	if (ms_pScope->m_CurrentCall-- == 1)
 	{
@@ -93,7 +91,7 @@ void NFramework::CProfiler::PopScope(fp64 TimeSec)
 // Function:	GetRootScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SScope* NFramework::CProfiler::GetRootScope()
+SScope* CProfiler::GetRootScope()
 {
 	return &ms_RootScope;
 }
@@ -102,7 +100,7 @@ SScope* NFramework::CProfiler::GetRootScope()
 // Function:	GetLeafTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
+int32 CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
 {
 	int32 nScopes = Min(MaxScopes, ms_TopList.GetSize());
 
@@ -116,16 +114,16 @@ int32 NFramework::CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
 // Function:	DumpToLog
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
+void CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 
 	if (pScope != 0x0)
 	{
 		for (int i = 0; i < CurrentIndent; i++)
-			F_TRACE(" ");
+			FTraceMsg(" ");
 
-		F_TRACE("%s : x%i : %f ms\n", pScope->m_pName, pScope->m_nCalls, pScope->m_Time * 1000);
+		FTraceMsg("%s : x%i : %f ms\n", pScope->m_pName, pScope->m_nCalls, pScope->m_Time * 1000);
 
 		NewIndent += 2;
 	}
@@ -141,7 +139,7 @@ void NFramework::CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 // Function:	DumpToLogOnReset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::DumpToLogOnReset()
+void CProfiler::DumpToLogOnReset()
 {
 	ms_bDumpToLog = true;
 }
@@ -150,7 +148,7 @@ void NFramework::CProfiler::DumpToLogOnReset()
 // Function:	CollectScopeInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
+static void CollectScopeInfo(FMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
 {
 	bool bLeaf = pScope->m_nScopes == 0;
 
@@ -173,17 +171,17 @@ static void CollectScopeInfo(TMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 // Function:	UpdateTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CProfiler::UpdateTopList(int MaxSize)
+void CProfiler::UpdateTopList(int MaxSize)
 {
 	// Collect info
-	static TMap<int32, SScopeInfo> ScopeInfos;
+	static FMap<int32, SScopeInfo> ScopeInfos;
 
 	ScopeInfos.Clear();
 	CollectScopeInfo(ScopeInfos, &ms_RootScope);
 
 	// Sort
-	static TArrayPOD<SScopeInfo*> SortedArray;
-	TMap<int32, SScopeInfo>::CIterator It = ScopeInfos.GetIterator();
+	static FArrayPOD<SScopeInfo*> SortedArray;
+	FMap<int32, SScopeInfo>::FIterator It = ScopeInfos.GetIterator();
 
 	SortedArray.Clear();
 

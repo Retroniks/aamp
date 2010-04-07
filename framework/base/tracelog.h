@@ -10,29 +10,26 @@
 #include "base.h"
 #include "smartptr.h"
 
-namespace NFramework
-{
-	class CString;
+class FString;
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CTraceLog
-	// Description: For logging trace output
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CTraceLog
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CTraceLog
+// Description: For logging trace output
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CTraceLog
+{
+public:
+	class CTraceCallback
 	{
 	public:
-		class CTraceCallback
-		{
-		public:
-			virtual ~CTraceCallback() { }
-			virtual void OnTrace(const char *) pure;
-		};
-
-		static void Attach(const TSharedPtr<CTraceCallback> &);
-		static void Detach(const TSharedPtr<CTraceCallback> &);
-		static void DetachAll();
-		static void OnTrace(const char *);
+		virtual ~CTraceCallback() { }
+		virtual void OnTrace(const char *) pure;
 	};
-}
+
+	static void Attach(const FSharedPtr<CTraceCallback> &);
+	static void Detach(const FSharedPtr<CTraceCallback> &);
+	static void DetachAll();
+	static void OnTrace(const char *);
+};
 
 #endif

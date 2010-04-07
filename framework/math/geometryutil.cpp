@@ -7,32 +7,29 @@
 #include "geometryutil.h"
 
 // Local symbols
-namespace NFramework
-{
-	void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
 
-	template <typename T2>
-	T2& Fetch(T2 *pBuf, int iIndex, int Stride)
-	{
-		if (Stride == 0)
-			Stride = sizeof(T2);
-		return *(T2*)((int8*)pBuf + iIndex*Stride);
-	}
+template <typename T2>
+static T2& Fetch(T2 *pBuf, int iIndex, int Stride)
+{
+	if (Stride == 0)
+		Stride = sizeof(T2);
+	return *(T2*)((int8*)pBuf + iIndex*Stride);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TangentSpace_Compute
+// Function:	TangentSpace_Compute_fp32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride)
+void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride)
 {
 	int nTriangles = nIndices / 3;
 
-	TArray<vec3> TangentsU;
-	TArray<vec3> TangentsV;
-	TArray<vec3> DirsU;
-	TArray<vec3> DirsV;
-	TArray<int8> Handedness;
+	FArray<vec3> TangentsU;
+	FArray<vec3> TangentsV;
+	FArray<vec3> DirsU;
+	FArray<vec3> DirsV;
+	FArray<int8> Handedness;
 
 	DirsU.SetSize(nTriangles);
 	DirsV.SetSize(nTriangles);
@@ -71,7 +68,7 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 
 		if (n == 0.0)
 		{
-			//F_TRACE("Warning: Illegal UV mapping found when computing tangent space\n");
+			//FTraceMsg("Warning: Illegal UV mapping found when computing tangent space\n");
 
 			DirsU[i] = vec3(0, 0, 0);
 			DirsV[i] = vec3(0, 0, 0);
@@ -125,7 +122,7 @@ void NFramework::TangentSpace_Compute(int nIndices, int nVertices, const uint16 
 			Fetch(pNormals, i, Stride) = vec3(0, 0, 0);
 			Fetch(pTangents, i, Stride) = vec4(1, 0, 0, 1);
 
-			//F_TRACE("Warning: Invalid tangent space computed for vertex\n");
+			//FTraceMsg("Warning: Invalid tangent space computed for vertex\n");
 		}
 	}
 }

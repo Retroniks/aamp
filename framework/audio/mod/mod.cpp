@@ -8,8 +8,6 @@
 #include <framework/base/stream.h>
 #include "mod.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	IsEmpty
 // Description: N/A
@@ -182,25 +180,25 @@ void CMod::AllocateInstruments(int n)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::Load(CInputStream &rStream, CModInfo *pModuleInfo)
+bool CMod::Load(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	if (!rStream.IsReady())
 		return false;
 
 #ifdef MODULE_MOD
-	if (rStream.GetFormatHash() == Hash32("mod"))
+	if (rStream.GetFormatHash() == FHash32("mod"))
 		return LoadMOD(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_MTM
-	if (rStream.GetFormatHash() == Hash32("mtm"))
+	if (rStream.GetFormatHash() == FHash32("mtm"))
 		return LoadMTM(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_S3M
-	if (rStream.GetFormatHash() == Hash32("s3m"))
+	if (rStream.GetFormatHash() == FHash32("s3m"))
 		return LoadS3M(rStream, pModuleInfo);
 #endif
 #ifdef MODULE_XM
-	if (rStream.GetFormatHash() == Hash32("xm"))
+	if (rStream.GetFormatHash() == FHash32("xm"))
 		return LoadXM(rStream, pModuleInfo);
 #endif
 

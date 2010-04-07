@@ -9,8 +9,6 @@
 #include "mixer/mixer.h"
 #include "audiodevice.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CreateMixerBoard
 // Description: N/A
@@ -77,7 +75,7 @@ int32 CAudioDevice::GetFramesFromTime(fp32 ms) const
 // Function:	GetNumberOfChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 NFramework::CAudioDevice::GetNumberOfChannels() const
+int32 CAudioDevice::GetNumberOfChannels() const
 {
 	return (int)m_Format;
 }

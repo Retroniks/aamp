@@ -9,24 +9,21 @@
 
 #include <framework/audio/mixer/mixerdsp.h>
 
-namespace NFramework
-{	
-	//
-	// Simple Distortion
-	//
-	class CFoldBackDistortion : public CMixerDSP
-	{
-	public:
-		CFoldBackDistortion(CAudioDevice *, int Threshold);
+//
+// Simple Distortion
+//
+class CFoldBackDistortion : public CMixerDSP
+{
+public:
+	CFoldBackDistortion(CAudioDevice *, int Threshold);
 
-		void	Reset() { }
-		void	Process(int32 Input, int32 &rOutput);
-		void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
-		bool	IsDone(int Position, int Length) { return true; }
+	void	Reset() { }
+	void	Process(int32 Input, int32 &rOutput);
+	void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+	bool	IsDone(int Position, int Length) { return true; }
 
-	private:
-		int32	m_Threshold;
-	};
-}
+private:
+	int32	m_Threshold;
+};
 
 #endif

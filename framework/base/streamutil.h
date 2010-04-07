@@ -9,32 +9,29 @@
 
 #include <framework/base/base.h>
 
-namespace NFramework
+class FString;
+class FInputStream;
+class FOutputStream;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CStreamUtil
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CStreamUtil
 {
-	class CString;
-	class CInputStream;
-	class COutputStream;
+public:
+	static void ReadLine(FInputStream &, FString &);
+	static void ReadStream(FInputStream &, FString &);
+	static void ReadStreamAsText(FInputStream &, FString &);
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CStreamUtil
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CStreamUtil
-	{
-	public:
-		static void ReadLine(CInputStream &, CString &);
-		static void ReadStream(CInputStream &, CString &);
-		static void ReadStreamAsText(CInputStream &, CString &);
+	static void WriteLine(FOutputStream &, const FString &);
+	static void WriteString(FOutputStream &, const char *);
+	static void WriteString(FOutputStream &, const FString &);
+	static void WriteNewLine(FOutputStream &);
 
-		static void WriteLine(COutputStream &, const CString &);
-		static void WriteString(COutputStream &, const char *);
-		static void WriteString(COutputStream &, const CString &);
-		static void WriteNewLine(COutputStream &);
-
-		static void WriteStringBinary(COutputStream &, const char *);
-		static void WriteStringBinary(COutputStream &, const CString &);
-		static void ReadStringBinary(CInputStream &, CString &);
-	};
-}
+	static void WriteStringBinary(FOutputStream &, const char *);
+	static void WriteStringBinary(FOutputStream &, const FString &);
+	static void ReadStringBinary(FInputStream &, FString &);
+};
 
 #endif

@@ -12,8 +12,6 @@
 #include "mod_replayer.h"
 #include "mod_track.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CModReplayer
 // Description: N/A

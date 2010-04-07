@@ -9,9 +9,6 @@
 #include "guielement.h"
 #include "guisystem.h"
 
-using namespace NFramework;
-
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CGTK_Element
 // Description: N/A
@@ -40,7 +37,7 @@ CGTK_Element::~CGTK_Element()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetProperties(const CRegistry &Reg)
+void CGTK_Element::SetProperties(const FRegistry &Reg)
 {
 	const char *ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
@@ -164,7 +161,7 @@ void CGTK_Element::SetSize(const ivec2 &Size)
 
 	m_Size = Size;
 
-	while (Parent.IsValidPtr() && CClass::RTC_IsClass<CGTK_ElementContainer>(Parent))
+	while (Parent.IsValidPtr() && FClass::RTC_IsClass<CGTK_ElementContainer>(Parent))
 		Parent = Parent->GetParent().Lock();
 
 	if (Parent.IsValidPtr())
@@ -183,7 +180,7 @@ void CGTK_Element::SetSize(const ivec2 &Size)
 
 	for (int i = 0; i < Elements.GetSize(); i++)
 	{
-		if (CClass::RTC_IsClass<CGTK_ElementContainer>(Elements[i]))
+		if (FClass::RTC_IsClass<CGTK_ElementContainer>(Elements[i]))
 		{
 			Elements.Append(Elements[i]->m_Elements);
 			Elements.RemoveAt(i--);

@@ -7,13 +7,11 @@
 #include <framework/base/string.h>
 #include "filepath.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFilePath
+// Function:	FFilePath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFilePath::CFilePath(const CString &Path, bool bForcePath)
+FFilePath::FFilePath(const FString &Path, bool bForcePath)
 {
 	m_Path = Path;
 
@@ -28,10 +26,10 @@ NFramework::CFilePath::CFilePath(const CString &Path, bool bForcePath)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFilePath
+// Function:	FFilePath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFilePath::CFilePath(const char *pPath, bool bForcePath)
+FFilePath::FFilePath(const char *pPath, bool bForcePath)
 {
 	m_Path = pPath;
 
@@ -46,10 +44,10 @@ NFramework::CFilePath::CFilePath(const char *pPath, bool bForcePath)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CFilePath
+// Function:	~FFilePath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CFilePath::~CFilePath()
+FFilePath::~FFilePath()
 {
 }
 
@@ -57,7 +55,7 @@ NFramework::CFilePath::~CFilePath()
 // Function:	Concat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::Concat(const CFilePath &Path)
+void FFilePath::Concat(const FFilePath &Path)
 {
 	F_ASSERT(IsDirectory());
 
@@ -71,19 +69,19 @@ void NFramework::CFilePath::Concat(const CFilePath &Path)
 // Function:	StripPath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::StripPath()
+void FFilePath::StripPath()
 {
 	int i = m_Path.FindReverse('/');
 
 	if (i != -1)
-		m_Path = CString(m_Path.GetPtr() + i + 1);
+		m_Path = FString(m_Path.GetPtr() + i + 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	StripFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::StripFilename()
+void FFilePath::StripFilename()
 {
 	if (IsDirectory())
 		return;
@@ -104,7 +102,7 @@ void NFramework::CFilePath::StripFilename()
 // Function:	StripExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::StripExtension()
+void FFilePath::StripExtension()
 {
 	if (IsDirectory())
 		return;
@@ -123,7 +121,7 @@ void NFramework::CFilePath::StripExtension()
 // Function:	StripLastDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::StripLastDirectory()
+void FFilePath::StripLastDirectory()
 {
 	int Last = m_Path.FindReverse('/');
 	int First = m_Path.FindReverse('/', Last - 1);
@@ -141,7 +139,7 @@ void NFramework::CFilePath::StripLastDirectory()
 // Function:	SetFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::SetFilename(const CString &Filename)
+void FFilePath::SetFilename(const FString &Filename)
 {
 	F_ASSERT(Filename.GetLength() > 0);
 
@@ -155,7 +153,7 @@ void NFramework::CFilePath::SetFilename(const CString &Filename)
 // Function:	SetExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CFilePath::SetExtension(const CString &Ext)
+void FFilePath::SetExtension(const FString &Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
 
@@ -172,7 +170,7 @@ void NFramework::CFilePath::SetExtension(const CString &Ext)
 // Function:	GetFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::CFilePath::GetFile() const
+FString FFilePath::GetFile() const
 {
 	if (IsDirectory())
 		return "";
@@ -187,7 +185,7 @@ CString NFramework::CFilePath::GetFile() const
 // Function:	GetFileNoExt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::CFilePath::GetFileNoExt() const
+FString FFilePath::GetFileNoExt() const
 {
 	if (IsDirectory())
 		return "";
@@ -202,7 +200,7 @@ CString NFramework::CFilePath::GetFileNoExt() const
 // Function:	GetExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::CFilePath::GetExtension() const
+FString FFilePath::GetExtension() const
 {
 	if (IsDirectory())
 		return "";
@@ -211,14 +209,14 @@ CString NFramework::CFilePath::GetExtension() const
 	if (Pos == -1)
 		return "";
 
-	return CString(m_Path.GetPtr() + Pos + 1);
+	return FString(m_Path.GetPtr() + Pos + 1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetPath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CString NFramework::CFilePath::GetPath() const
+FString FFilePath::GetPath() const
 {
 	int i = m_Path.FindReverse('/');
 
@@ -232,7 +230,7 @@ CString NFramework::CFilePath::GetPath() const
 // Function:	IsFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFilePath::IsFile() const
+bool FFilePath::IsFile() const
 {
 	return !IsDirectory();
 }
@@ -241,7 +239,7 @@ bool NFramework::CFilePath::IsFile() const
 // Function:	IsDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFilePath::IsDirectory() const
+bool FFilePath::IsDirectory() const
 {
 	return EndsWithSlash() || m_Path.IsEmpty();
 }
@@ -250,7 +248,7 @@ bool NFramework::CFilePath::IsDirectory() const
 // Function:	BeginsWithSlash
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFilePath::BeginsWithSlash() const
+bool FFilePath::BeginsWithSlash() const
 {
 	return m_Path.GetLength() > 0 && m_Path.GetFirst() == '/';
 }
@@ -259,7 +257,7 @@ bool NFramework::CFilePath::BeginsWithSlash() const
 // Function:	EndsWithSlash
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CFilePath::EndsWithSlash() const
+bool FFilePath::EndsWithSlash() const
 {
 	return m_Path.GetLength() > 0 && m_Path.GetLast() == '/';
 }

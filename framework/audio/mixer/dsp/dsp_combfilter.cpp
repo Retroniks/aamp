@@ -10,8 +10,6 @@
 #include <framework/audio/audiodevice.h>
 #include "reverb.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CCombFilter
 // Description: N/A

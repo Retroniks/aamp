@@ -25,7 +25,7 @@ int vsscanf(const char* str, const char *format, va_list arglist);
 // Function:	FAbs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FAbs(int v)
+int FAbs(int v)
 {
 	return abs(v);
 }
@@ -34,7 +34,7 @@ int NFramework::FAbs(int v)
 // Function:	FAbs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FAbs(fp32 v)
+fp32 FAbs(fp32 v)
 {
 	return abs(v);
 }
@@ -43,7 +43,7 @@ fp32 NFramework::FAbs(fp32 v)
 // Function:	FAbs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 NFramework::FAbs(fp64 v)
+fp64 FAbs(fp64 v)
 {
 	return abs(v);
 }
@@ -52,7 +52,7 @@ fp64 NFramework::FAbs(fp64 v)
 // Function:	FSin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FSin(fp32 v)
+fp32 FSin(fp32 v)
 {
 	return sin(v);
 }
@@ -61,7 +61,7 @@ fp32 NFramework::FSin(fp32 v)
 // Function:	FCos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FCos(fp32 v)
+fp32 FCos(fp32 v)
 {
 	return cos(v);
 }
@@ -70,7 +70,7 @@ fp32 NFramework::FCos(fp32 v)
 // Function:	FTan
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FTan(fp32 v)
+fp32 FTan(fp32 v)
 {
 	return tan(v);
 }
@@ -79,7 +79,7 @@ fp32 NFramework::FTan(fp32 v)
 // Function:	FArcSin
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FArcSin(fp32 v)
+fp32 FArcSin(fp32 v)
 {
 	return asin(v);
 }
@@ -88,7 +88,7 @@ fp32 NFramework::FArcSin(fp32 v)
 // Function:	FArcCos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FArcCos(fp32 v)
+fp32 FArcCos(fp32 v)
 {
 	return acos(v);
 }
@@ -97,7 +97,7 @@ fp32 NFramework::FArcCos(fp32 v)
 // Function:	FArcTan
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FArcTan(fp32 v)
+fp32 FArcTan(fp32 v)
 {
 	return atan(v);
 }
@@ -106,7 +106,7 @@ fp32 NFramework::FArcTan(fp32 v)
 // Function:	FArcTan2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FArcTan2(fp32 y, fp32 x)
+fp32 FArcTan2(fp32 y, fp32 x)
 {
 	return atan2(y, x);
 }
@@ -115,7 +115,7 @@ fp32 NFramework::FArcTan2(fp32 y, fp32 x)
 // Function:	FPow
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FPow(fp32 v, fp32 e)
+fp32 FPow(fp32 v, fp32 e)
 {
 	return pow(v, e);
 }
@@ -124,7 +124,7 @@ fp32 NFramework::FPow(fp32 v, fp32 e)
 // Function:	FSqrt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FSqrt(fp32 v)
+fp32 FSqrt(fp32 v)
 {
 	return sqrt(v);
 }
@@ -133,7 +133,7 @@ fp32 NFramework::FSqrt(fp32 v)
 // Function:	FSqrtInv
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FSqrtInv(fp32 v)
+fp32 FSqrtInv(fp32 v)
 {
 	return 1.0f / sqrt(v);
 }
@@ -142,7 +142,7 @@ fp32 NFramework::FSqrtInv(fp32 v)
 // Function:	FLog2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FLog2(fp32 v)
+fp32 FLog2(fp32 v)
 {
 	return log(v) * 1.442695041f;
 }
@@ -151,7 +151,7 @@ fp32 NFramework::FLog2(fp32 v)
 // Function:	FLog10
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FLog10(fp32 v)
+fp32 FLog10(fp32 v)
 {
 	return log(v);
 }
@@ -160,7 +160,7 @@ fp32 NFramework::FLog10(fp32 v)
 // Function:	FCeil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FCeil(fp32 v)
+fp32 FCeil(fp32 v)
 {
 	return ceil(v);
 }
@@ -169,7 +169,7 @@ fp32 NFramework::FCeil(fp32 v)
 // Function:	FFloor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FFloor(fp32 v)
+fp32 FFloor(fp32 v)
 {
 	return floor(v);
 }
@@ -178,7 +178,7 @@ fp32 NFramework::FFloor(fp32 v)
 // Function:	FSign
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FSign(fp32 v)
+fp32 FSign(fp32 v)
 {
 	return v >= 0.0f ? 1.0f : -1.0f;
 }
@@ -187,7 +187,7 @@ fp32 NFramework::FSign(fp32 v)
 // Function:	FRound
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FRound(fp32 v)
+fp32 FRound(fp32 v)
 {
 	return (v > 0.0f) ? floor(v + 0.5f) : ceil(v - 0.5f);
 }
@@ -196,7 +196,7 @@ fp32 NFramework::FRound(fp32 v)
 // Function:	FRoundToGreaterPow2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint32 NFramework::FRoundToGreaterPow2(uint32 n)
+uint32 FRoundToGreaterPow2(uint32 n)
 {
 	n--;
 	n |= n >> 1;
@@ -212,7 +212,7 @@ uint32 NFramework::FRoundToGreaterPow2(uint32 n)
 // Function:	FIsPow2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FIsPow2(int x)
+bool FIsPow2(int x)
 {
 	return x && !(x & (x-1));
 }
@@ -221,7 +221,7 @@ bool NFramework::FIsPow2(int x)
 // Function:	FStringCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FStringCopy(char *pDest, const char *pSrc, int BufferSize)
+void FStringCopy(char *pDest, const char *pSrc, int BufferSize)
 {
 	strncpy(pDest, pSrc, BufferSize);
 }
@@ -230,7 +230,7 @@ void NFramework::FStringCopy(char *pDest, const char *pSrc, int BufferSize)
 // Function:	FStringConcat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FStringConcat(char *pDest, const char *pSrc, int BufferSize)
+void FStringConcat(char *pDest, const char *pSrc, int BufferSize)
 {
 	strncat(pDest, pSrc, BufferSize);
 }
@@ -239,7 +239,7 @@ void NFramework::FStringConcat(char *pDest, const char *pSrc, int BufferSize)
 // Function:	FStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringFind(const char *pStr, char ToFind)
+int FStringFind(const char *pStr, char ToFind)
 {
 	const char *pRes = strchr(pStr, ToFind);
 
@@ -253,7 +253,7 @@ int NFramework::FStringFind(const char *pStr, char ToFind)
 // Function:	FStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringFind(const char *pStr, const char *pToFind)
+int FStringFind(const char *pStr, const char *pToFind)
 {
 	const char *pRes = strstr(pStr, pToFind);
 
@@ -267,7 +267,7 @@ int NFramework::FStringFind(const char *pStr, const char *pToFind)
 // Function:	FStringLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringLength(const char *pSrc)
+int FStringLength(const char *pSrc)
 {
 	return strlen(pSrc);
 }
@@ -276,7 +276,7 @@ int NFramework::FStringLength(const char *pSrc)
 // Function:	FStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringCompare(const char *pStr0, const char *pStr1)
+int FStringCompare(const char *pStr0, const char *pStr1)
 {
 	return strcmp(pStr0, pStr1);
 }
@@ -285,7 +285,7 @@ int NFramework::FStringCompare(const char *pStr0, const char *pStr1)
 // Function:	FStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringCompare(const char *pStr0, const char *pStr1, int Max)
+int FStringCompare(const char *pStr0, const char *pStr1, int Max)
 {
 	return strncmp(pStr0, pStr1, Max);
 }
@@ -294,7 +294,7 @@ int NFramework::FStringCompare(const char *pStr0, const char *pStr1, int Max)
 // Function:	FStringToInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringToInt(const char *pStr)
+int FStringToInt(const char *pStr)
 {
 	return atoi(pStr);
 }
@@ -303,7 +303,7 @@ int NFramework::FStringToInt(const char *pStr)
 // Function:	FStringToFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 NFramework::FStringToFloat(const char *pStr)
+fp32 FStringToFloat(const char *pStr)
 {
 	return (fp32)atof(pStr);
 }
@@ -312,7 +312,7 @@ fp32 NFramework::FStringToFloat(const char *pStr)
 // Function:	FStringFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* NFramework::FStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
+char* FStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);
@@ -325,7 +325,7 @@ char* NFramework::FStringFormat(char *pDest, int BufferSize, const char *pFormat
 // Function:	FStringFormatPtr
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* NFramework::FStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
+char* FStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
 {
 	//va_list Args;
 	//va_start(Args, *ppFormatsAndArgs);
@@ -339,7 +339,7 @@ char* NFramework::FStringFormatPtr(char *pDest, int BufferSize, const char **ppF
 // Function:	FStringParse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::FStringParse(const char *pStr, const char *pFormat, ...)
+int FStringParse(const char *pStr, const char *pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);
@@ -352,7 +352,7 @@ int NFramework::FStringParse(const char *pStr, const char *pFormat, ...)
 // Function:	FMemZero
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMemZero(void *pDest, int Size)
+void FMemZero(void *pDest, int Size)
 {
 	memset(pDest, 0, Size);
 }
@@ -361,7 +361,7 @@ void NFramework::FMemZero(void *pDest, int Size)
 // Function:	FMemFill
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMemFill(void *pDest, int Size, uint8 Pattern)
+void FMemFill(void *pDest, int Size, uint8 Pattern)
 {
 	memset(pDest, Pattern, Size);
 }
@@ -370,7 +370,7 @@ void NFramework::FMemFill(void *pDest, int Size, uint8 Pattern)
 // Function:	FMemCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::FMemCopy(void *pDest, const void *pSrc, int Size)
+void FMemCopy(void *pDest, const void *pSrc, int Size)
 {
 	memcpy(pDest, pSrc, Size);
 }
@@ -379,7 +379,7 @@ void NFramework::FMemCopy(void *pDest, const void *pSrc, int Size)
 // Function:	FMemEqual
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FMemEqual(void *pPtr0, const void *pPtr1, int Size)
+bool FMemEqual(void *pPtr0, const void *pPtr1, int Size)
 {
 	return memcmp(pPtr0, pPtr1, Size) == 0;
 }
@@ -388,7 +388,7 @@ bool NFramework::FMemEqual(void *pPtr0, const void *pPtr1, int Size)
 // Function:	FIsAlpha
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FIsAlpha(char Char)
+bool FIsAlpha(char Char)
 {
 	return isalpha(Char);
 }
@@ -397,7 +397,7 @@ bool NFramework::FIsAlpha(char Char)
 // Function:	FIsNumeric
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::FIsNumeric(char Char)
+bool FIsNumeric(char Char)
 {
 	return isdigit(Char);
 }
@@ -406,7 +406,7 @@ bool NFramework::FIsNumeric(char Char)
 // Function:	FToUpper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char NFramework::FToUpper(char Char)
+char FToUpper(char Char)
 {
 	return toupper(Char);
 }
@@ -415,7 +415,7 @@ char NFramework::FToUpper(char Char)
 // Function:	FToLower
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char NFramework::FToLower(char Char)
+char FToLower(char Char)
 {
 	return tolower(Char);
 }
@@ -424,7 +424,7 @@ char NFramework::FToLower(char Char)
 // Function:	FGetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 NFramework::FGetLocalTime()
+int64 FGetLocalTime()
 {
 	return (int64)time(0x0);
 }
@@ -433,9 +433,9 @@ int64 NFramework::FGetLocalTime()
 // Function:	FGenerateGUID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 NFramework::FGenerateGUID()
+uint64 FGenerateGUID()
 {
-	uint32 a = CRandom::ms_Global.RandomInt32();
+	uint32 a = FRandom::ms_Global.RandomInt32();
 	uint32 b = (uint32)FGetLocalTime();
 	return ((uint64)a << (uint64)32) | (uint64)b;
 }
@@ -444,9 +444,9 @@ uint64 NFramework::FGenerateGUID()
 // Function:	FGetStringFromGUID
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CString NFramework::FGetStringFromGUID(uint64 GUID)
+FString FGetStringFromGUID(uint64 GUID)
 {
-	CString Str;
+	FString Str;
 	Str.Format("%.8x%.8x", uint32(GUID >> 32), uint32(GUID & 0xFFFFFFFF));
 	return Str;
 }

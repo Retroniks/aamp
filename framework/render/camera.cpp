@@ -8,8 +8,6 @@
 #include <framework/math/math.h>
 #include "camera.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CCamera
 // Description: N/A
@@ -43,7 +41,7 @@ void CCamera::SetPosition(const vec3 &Position)
 // Function:	SetUpVector
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::SetUpVector(const vec3 &v)
+void CCamera::SetUpVector(const vec3 &v)
 {
 	m_Up = v;
 	m_bViewMatrixDirty = true;
@@ -53,7 +51,7 @@ void NFramework::CCamera::SetUpVector(const vec3 &v)
 // Function:	SetProjectionProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
+void CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
 {
 	m_FieldOfView = Fov;
 	m_AspectRatio = Aspect;
@@ -187,7 +185,7 @@ void CCamera::GetClipVolumePoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Asp
 // Function:	UpdateMatrices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CCamera::UpdateMatrices()
+void CCamera::UpdateMatrices()
 {
 	if (m_bViewMatrixDirty)
 	{
@@ -215,7 +213,7 @@ void NFramework::CCamera::UpdateMatrices()
 // Function:	GetViewMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& NFramework::CCamera::GetViewMatrix()
+const mat4& CCamera::GetViewMatrix()
 {
 	UpdateMatrices();
 	return m_ViewMatrix;
@@ -225,7 +223,7 @@ const mat4& NFramework::CCamera::GetViewMatrix()
 // Function:	GetViewMatrixInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& NFramework::CCamera::GetViewMatrixInverse()
+const mat4& CCamera::GetViewMatrixInverse()
 {
 	UpdateMatrices();
 	return m_ViewMatrixInverse;
@@ -235,7 +233,7 @@ const mat4& NFramework::CCamera::GetViewMatrixInverse()
 // Function:	GetViewProjectionMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& NFramework::CCamera::GetViewProjectionMatrix()
+const mat4& CCamera::GetViewProjectionMatrix()
 {
 	UpdateMatrices();
 	return m_ViewProjectionMatrix;
@@ -245,7 +243,7 @@ const mat4& NFramework::CCamera::GetViewProjectionMatrix()
 // Function:	GetProjectionMatrix
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& NFramework::CCamera::GetProjectionMatrix()
+const mat4& CCamera::GetProjectionMatrix()
 {
 	UpdateMatrices();
 	return m_ProjectionMatrix;
@@ -255,7 +253,7 @@ const mat4& NFramework::CCamera::GetProjectionMatrix()
 // Function:	GetProjectionMatrixInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& NFramework::CCamera::GetProjectionMatrixInverse()
+const mat4& CCamera::GetProjectionMatrixInverse()
 {
 	UpdateMatrices();
 	return m_ProjectionMatrixInverse;
@@ -265,7 +263,7 @@ const mat4& NFramework::CCamera::GetProjectionMatrixInverse()
 // Function:	GetClipVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CClipVolume& NFramework::CCamera::GetClipVolume()
+const CClipVolume& CCamera::GetClipVolume()
 {
 	UpdateMatrices();
 	return m_ClipVolume;

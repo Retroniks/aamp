@@ -9,8 +9,6 @@
 #include <framework/audio/audiodevice.h>
 #include "dsp_statefilter.h"
 
-using namespace NFramework;
-
 const int32 PrecisionBits = 10;
 
 #define DOUBLE_SAMPLED

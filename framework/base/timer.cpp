@@ -7,8 +7,6 @@
 #include "system.h"
 #include "timer.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTimer
 // Description: N/A
@@ -60,5 +58,5 @@ CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CScopeTimer::~CScopeTimer()
 {
-	F_TRACE("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
+	FTraceMsg("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
 }

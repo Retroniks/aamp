@@ -10,9 +10,6 @@
 #include <framework/render/canvas.h>
 #include "guiskin.h"
 
-using namespace NFramework;
-
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CGTK_SkinPart
 // Description: N/A
@@ -69,16 +66,16 @@ CGTK_Skin::~CGTK_Skin()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Skin::Load(CInputStream &Stream)
+bool CGTK_Skin::Load(FInputStream &Stream)
 {
-	CRegistry Container;
+	FRegistry Container;
 
-	if (!CRegistryUtil::LoadText(Stream, Container))
+	if (!FRegistryUtil::LoadText(Stream, Container))
 		return false;
 
-	CString Icons16Filename;
-	CString Icons32Filename;
-	CString TextureFilename;
+	FString Icons16Filename;
+	FString Icons32Filename;
+	FString TextureFilename;
 
 	Container.GetValue("Texture", TextureFilename);
 	Container.GetValue("Icons16x16", Icons16Filename);
@@ -86,10 +83,10 @@ bool CGTK_Skin::Load(CInputStream &Stream)
 
 	// Read color palette
 	{
-		CRegistry& Palette = Container.GetContainer("ColorPalette");
-		CRegistry::CVariantIterator It = Palette.GetVariantIterator();
+		FRegistry& Palette = Container.GetContainer("ColorPalette");
+		FRegistry::FPropertyIterator It = Palette.GetPropertyIterator();
 
-		m_Palette.Reserve(Palette.GetNumVariants());
+		m_Palette.Reserve(Palette.GetNumProperties());
 
 		for (int i = 0; It; ++It, ++i)
 		{
@@ -128,9 +125,9 @@ bool CGTK_Skin::Load(CInputStream &Stream)
 
 	// Create fonts
 	{
-		const CRegistry &FontReg = Container.GetContainer("Fonts");
+		const FRegistry &FontReg = Container.GetContainer("Fonts");
 
-		CString Filename;
+		FString Filename;
 
 		FontReg.GetValue("Default", Filename);
 		m_FontContainer.Add(Filename);

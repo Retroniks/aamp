@@ -12,9 +12,7 @@
 #include <framework/render/rendertarget.h>
 #include <framework/render/renderdevice.h>
 
-using namespace NFramework;
-
-int NFramework::CRenderTarget::ms_TotalMemoryUsage = 0;
+int CRenderTarget::ms_TotalMemoryUsage = 0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CRenderTarget
@@ -247,7 +245,7 @@ bool CRenderTarget::AddDepthBuffer(EFmtDepth Fmt)
 // Function:	ShareDepthBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
+bool CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
 {
 	if (m_glRenderTarget == 0 || Rt.m_DepthFmt == -1)
 		return false;
@@ -285,7 +283,7 @@ bool NFramework::CRenderTarget::AddSharedDepthBuffer(CRenderTarget &Rt)
 // Function:	AddStencilBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CRenderTarget::AddStencilBuffer()
+bool CRenderTarget::AddStencilBuffer()
 {
 	if (m_glRenderTarget == 0)
 		return false;
@@ -313,7 +311,7 @@ bool NFramework::CRenderTarget::AddStencilBuffer()
 // Function:	GenerateMipmaps
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderTarget::GenerateMipmaps()
+void CRenderTarget::GenerateMipmaps()
 {
 	for (int i = 0; i < m_nColorTextures; i++)
 	{
@@ -353,7 +351,7 @@ bool CRenderTarget::Destroy()
 // Function:	GetBytesPerPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderTarget::GetBytesPerPixel(EFmtColor f)
+int CRenderTarget::GetBytesPerPixel(EFmtColor f)
 {
 	switch (f)
 	{
@@ -372,7 +370,7 @@ int NFramework::CRenderTarget::GetBytesPerPixel(EFmtColor f)
 // Function:	GetBytesPerPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderTarget::GetBytesPerPixel(EFmtDepth f)
+int CRenderTarget::GetBytesPerPixel(EFmtDepth f)
 {
 	switch (f)
 	{
@@ -388,7 +386,7 @@ int NFramework::CRenderTarget::GetBytesPerPixel(EFmtDepth f)
 // Function:	GetTotalMemoryUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::CRenderTarget::GetTotalMemoryUsage()
+int CRenderTarget::GetTotalMemoryUsage()
 {
 	return ms_TotalMemoryUsage;
 }
@@ -397,7 +395,7 @@ int NFramework::CRenderTarget::GetTotalMemoryUsage()
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CRenderTarget::Reset()
+void CRenderTarget::Reset()
 {
 	m_bReady = false;
 	m_Width = 0;
@@ -418,7 +416,7 @@ void NFramework::CRenderTarget::Reset()
 // Function:	GetColorTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture* NFramework::CRenderTarget::GetColorTexture(int iIndex)
+CTexture* CRenderTarget::GetColorTexture(int iIndex)
 {
 	if (iIndex >= m_nColorTextures)
 		return 0x0;
@@ -435,7 +433,7 @@ CTexture* NFramework::CRenderTarget::GetColorTexture(int iIndex)
 // Function:	GetDepthTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture* NFramework::CRenderTarget::GetDepthTexture()
+CTexture* CRenderTarget::GetDepthTexture()
 {
 	if (m_glDepthTexture == 0)
 		return 0x0;

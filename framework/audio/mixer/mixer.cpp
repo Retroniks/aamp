@@ -11,8 +11,6 @@
 #include "mixerdsp.h"
 #include "mixer.h"
 
-using namespace NFramework;
-
 // Limits
 const int32		ClipMin				= -0x8000;
 const int32		ClipMax				= 0x7FFF;
@@ -629,7 +627,7 @@ int CVoicePool::GetFreeVoiceIndex()
 // Function:	CSoftwareMixer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CSoftwareMixer::CSoftwareMixer()
+CSoftwareMixer::CSoftwareMixer()
 {
 	m_SampleRateFactor = 0;
 	m_pfnMixFunction = 0x0;
@@ -639,7 +637,7 @@ NFramework::CSoftwareMixer::CSoftwareMixer()
 // Function:	~CSoftwareMixer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CSoftwareMixer::~CSoftwareMixer()
+CSoftwareMixer::~CSoftwareMixer()
 {
 }
 
@@ -707,7 +705,7 @@ void CSoftwareMixer::Init(CAudioDevice *pAudioDevice, int nSamples)
 // Function:	MixerCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
+void MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 {
 	// Music player
 	CMusicCallback *pMusicCallback = pAudioDevice->m_pMusicCallback;

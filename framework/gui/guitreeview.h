@@ -12,109 +12,106 @@
 #include "guisystem.h"
 #include "guievent.h"
 
-namespace NFramework
+class CCanvas;
+
+class CGTK_Skin;
+class CGTK_ScrollBar;
+class CGTK_TreeView;
+class CGTK_TreeViewItem;
+class CGTK_VerticalScrollBar;
+
+typedef FWeakPtr<CGTK_TreeView> CGTK_TreeViewWP;
+typedef FSharedPtr<CGTK_TreeView> CGTK_TreeViewSP;
+typedef FWeakPtr<CGTK_TreeViewItem> CGTK_TreeViewItemWP;
+typedef FSharedPtr<CGTK_TreeViewItem> CGTK_TreeViewItemSP;
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_TreeViewItem
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_TreeViewItem : public CGTK_ListViewItem
 {
-	class CCanvas;
+	F_CLASS_DECLARE(CGTK_TreeViewItem, CGTK_ListViewItem);
 
-	class CGTK_Skin;
-	class CGTK_ScrollBar;
-	class CGTK_TreeView;
-	class CGTK_TreeViewItem;
-	class CGTK_VerticalScrollBar;
+	friend class CGTK_TreeView;
 
-	typedef TWeakPtr<CGTK_TreeView> CGTK_TreeViewWP;
-	typedef TSharedPtr<CGTK_TreeView> CGTK_TreeViewSP;
-	typedef TWeakPtr<CGTK_TreeViewItem> CGTK_TreeViewItemWP;
-	typedef TSharedPtr<CGTK_TreeViewItem> CGTK_TreeViewItemSP;
+public:
+	CGTK_TreeViewItem(const FString &Text, int IconIndex);
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_TreeViewItem
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TreeViewItem : public CGTK_ListViewItem
-	{
-		F_CLASS_DECLARE(CGTK_TreeViewItem, CGTK_ListViewItem);
+	void						Initialize();
+	void						Draw();
 
-		friend class CGTK_TreeView;
+	bool						TryDragAndDrop(CDragAndDropSP &);
 
-	public:
-		CGTK_TreeViewItem(const CString &Text, int IconIndex);
+	bool						OnMouseClick(const CMouse &, int Button);
+	bool						OnMouseDblClick(const CMouse &, int Button);
 
-		void						Initialize();
-		void						Draw();
+	void						SetText(const FString &Text)				{ m_Text = Text; }
+	void						SetOwner(const FWeakPtr<CGTK_TreeView> &Owner)	{ m_Owner = Owner; }
+	void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
 
-		bool						TryDragAndDrop(CDragAndDropSP &);
+	const FString&				GetText() const								{ return m_Text; }
+	ivec2						GetIconOffset() const;
+	ivec2						GetTextOffset() const;
+	bool						IsUnfolded() const							{ return m_bUnfolded; }
 
-		bool						OnMouseClick(const CMouse &, int Button);
-		bool						OnMouseDblClick(const CMouse &, int Button);
+private:
+	void						RebuildItemList();
 
-		void						SetText(const CString &Text)				{ m_Text = Text; }
-		void						SetOwner(const TWeakPtr<CGTK_TreeView> &Owner)	{ m_Owner = Owner; }
-		void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
+private:
+	bool						m_bUnfolded;
+	int							m_IconIndex;
+	int							m_Indentation;
 
-		const CString&				GetText() const								{ return m_Text; }
-		ivec2						GetIconOffset() const;
-		ivec2						GetTextOffset() const;
-		bool						IsUnfolded() const							{ return m_bUnfolded; }
+	FString						m_Text;
+	CGTK_SkinPart				m_SkinPart_Expand;
+	CGTK_SkinPart				m_SkinPart_Contract;
+	FWeakPtr<CGTK_TreeView> 	m_Owner;
+	FArray<CGTK_TreeViewItemSP>	m_Items;
+};
 
-	private:
-		void						RebuildItemList();
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		CGTK_TreeView
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class CGTK_TreeView : public CGTK_Element
+{
+	F_CLASS_DECLARE(CGTK_TreeView, CGTK_Element);
 
-	private:
-		bool						m_bUnfolded;
-		int							m_IconIndex;
-		int							m_Indentation;
+	typedef FSharedPtr<CGTK_ListView> CListViewSP;
+	typedef TSignal1<CGTK_SelectEvent> CSignalSelect;
+	typedef const FArray<CGTK_TreeViewItemWP> CTreeViewItemConstArray;
 
-		CString						m_Text;
-		CGTK_SkinPart				m_SkinPart_Expand;
-		CGTK_SkinPart				m_SkinPart_Contract;
-		TWeakPtr<CGTK_TreeView> 	m_Owner;
-		TArray<CGTK_TreeViewItemSP>	m_Items;
-	};
+public:
+	CGTK_TreeView();
+	~CGTK_TreeView();
 
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CGTK_TreeView
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CGTK_TreeView : public CGTK_Element
-	{
-		F_CLASS_DECLARE(CGTK_TreeView, CGTK_Element);
+	void						Initialize();
+	void						SetProperties(const FRegistry &);
 
-		typedef TSharedPtr<CGTK_ListView> CListViewSP;
-		typedef TSignal1<CGTK_SelectEvent> CSignalSelect;
-		typedef const TArray<CGTK_TreeViewItemWP> CTreeViewItemConstArray;
+	void						Clear();
+	void						Select(const CGTK_TreeViewItemSP &);
+	void						RebuildItemList();
 
-	public:
-		CGTK_TreeView();
-		~CGTK_TreeView();
+	void						AddItem(const CGTK_TreeViewItemSP &Item, CGTK_TreeViewItemSP Parent = CGTK_TreeViewItemSP());
+	void						RemoveItem(int Index);
+	void						RemoveItem(const CGTK_TreeViewItemSP &Parent, int Index);
 
-		void						Initialize();
-		void						SetProperties(const CRegistry &);
+	void						SetSize(const ivec2 &Size);
+	
+	CGTK_TreeViewItemWP				GetSelectedItem();
+	CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
-		void						Clear();
-		void						Select(const CGTK_TreeViewItemSP &);
-		void						RebuildItemList();
+	CSignalSelect				Signal_OnSelect;
+	CSignalSelect				Signal_OnDeselect;
 
-		void						AddItem(const CGTK_TreeViewItemSP &Item, CGTK_TreeViewItemSP Parent = CGTK_TreeViewItemSP());
-		void						RemoveItem(int Index);
-		void						RemoveItem(const CGTK_TreeViewItemSP &Parent, int Index);
+private:
+	void						RebuildItemList(const CGTK_TreeViewItemSP &, int Indentation);
 
-		void						SetSize(const ivec2 &Size);
-		
-		CGTK_TreeViewItemWP				GetSelectedItem();
-		CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
-
-		CSignalSelect				Signal_OnSelect;
-		CSignalSelect				Signal_OnDeselect;
-
-	private:
-		void						RebuildItemList(const CGTK_TreeViewItemSP &, int Indentation);
-
-	private:
-		CListViewSP					m_ListView;
-		TArray<CGTK_TreeViewItemSP>		m_RootItems;
-		TArray<CGTK_TreeViewItemWP>		m_AllItems;
-	};
-}
+private:
+	CListViewSP					m_ListView;
+	FArray<CGTK_TreeViewItemSP>		m_RootItems;
+	FArray<CGTK_TreeViewItemWP>		m_AllItems;
+};
 
 #endif

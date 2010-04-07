@@ -11,8 +11,6 @@
 #include "sphere.h"
 #include "math.h"
 
-using namespace NFramework;
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CTriangle
 // Description: N/A
@@ -32,7 +30,7 @@ CTriangle::CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CTriangle::Rebuild()
 {
-	m_Plane = CPlane(m_Vertices[0], m_Vertices[1], m_Vertices[2]);
+	m_Plane = FPlane(m_Vertices[0], m_Vertices[1], m_Vertices[2]);
 
 	m_EdgeNormals[0] = Cross(m_Plane.GetNormal(), m_Vertices[1] - m_Vertices[0]);
 	m_EdgeNormals[1] = Cross(m_Plane.GetNormal(), m_Vertices[2] - m_Vertices[1]);
@@ -41,7 +39,7 @@ void CTriangle::Rebuild()
 	m_EdgeNormals[1].Normalize();
 	m_EdgeNormals[2].Normalize();
 
-	F_ASSERT2(m_Plane.Classify(*this) == CPlane::CLASS_INFRONT, "Floating point precision issues");
+	F_ASSERT2(m_Plane.Classify(*this) == FPlane::CLASS_INFRONT, "Floating point precision issues");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,27 +163,27 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<vec3> &rNegConvexPoly) const
+void CTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
 {
-	CPlane::EClass PolyClass = Plane.Classify(*this);
+	FPlane::EClass PolyClass = Plane.Classify(*this);
 
-	if (PolyClass == CPlane::CLASS_INFRONT)
+	if (PolyClass == FPlane::CLASS_INFRONT)
 	{
 		rPosConvexPoly.PushBack(m_Vertices[0]);
 		rPosConvexPoly.PushBack(m_Vertices[1]);
 		rPosConvexPoly.PushBack(m_Vertices[2]);
 	}
-	else if (PolyClass == CPlane::CLASS_BEHIND)
+	else if (PolyClass == FPlane::CLASS_BEHIND)
 	{
 		rNegConvexPoly.PushBack(m_Vertices[0]);
 		rNegConvexPoly.PushBack(m_Vertices[1]);
 		rNegConvexPoly.PushBack(m_Vertices[2]);
 	}
-	else if (PolyClass != CPlane::CLASS_CUTS)
+	else if (PolyClass != FPlane::CLASS_CUTS)
 		return;
 
 	SRayIntersection Intersection;
-	CPlane::EClass pVertexClass[3];
+	FPlane::EClass pVertexClass[3];
 
 	for (int i = 0; i < 3; i++)
 		pVertexClass[i] = Plane.Classify(m_Vertices[i]);
@@ -197,13 +195,13 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		int i1 = (i + 1) % 3;
 
 		// Edge In Front
-		if (pVertexClass[i0] == CPlane::CLASS_INFRONT && pVertexClass[i1] == CPlane::CLASS_INFRONT)
+		if (pVertexClass[i0] == FPlane::CLASS_INFRONT && pVertexClass[i1] == FPlane::CLASS_INFRONT)
 		{
 			InsertUnique(rPosConvexPoly, m_Vertices[i0]);
 			InsertUnique(rPosConvexPoly, m_Vertices[i1]);
 		}
 		// Edge Behind
-		else if (pVertexClass[i0] == CPlane::CLASS_BEHIND && pVertexClass[i1] == CPlane::CLASS_BEHIND)
+		else if (pVertexClass[i0] == FPlane::CLASS_BEHIND && pVertexClass[i1] == FPlane::CLASS_BEHIND)
 		{
 			InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 			InsertUnique(rNegConvexPoly, m_Vertices[i1]);
@@ -213,7 +211,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 		{
 			F_ASSERT(pVertexClass[i0] != pVertexClass[i1]);
 
-			if (pVertexClass[i0] == CPlane::CLASS_INFRONT)
+			if (pVertexClass[i0] == FPlane::CLASS_INFRONT)
 				InsertUnique(rPosConvexPoly, m_Vertices[i0]);
 			else
 				InsertUnique(rNegConvexPoly, m_Vertices[i0]);
@@ -227,14 +225,14 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 				//// Avoid creating too narrow polygons
 				//if (Weight < 1e-3f)
 				//{
-				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
+				//	if (VertexClassification[i0] == FPlane::CLASS_INFRONT)
 				//		InsertUnique(rNegConvexPoly, Intersection.m_Position);
 				//	else
 				//		InsertUnique(rPosConvexPoly, Intersection.m_Position);
 				//}
 				//else if (Weight > 1.0f - 1e-3f)
 				//{
-				//	if (VertexClassification[i0] == CPlane::CLASS_INFRONT)
+				//	if (VertexClassification[i0] == FPlane::CLASS_INFRONT)
 				//		InsertUnique(rPosConvexPoly, Intersection.m_Position);
 				//	else
 				//		InsertUnique(rNegConvexPoly, Intersection.m_Position);
@@ -255,7 +253,7 @@ void CTriangle::Split(const CPlane &Plane, TArray<vec3> &rPosConvexPoly, TArray<
 // Function:	InsertUnique
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::InsertUnique(TArray<vec3> &v, const vec3& e) const
+bool CTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
 {
 	if (v.Find(e) != -1)
 		return false;

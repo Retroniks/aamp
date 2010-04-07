@@ -10,7 +10,7 @@
 #include "registry.h"
 
 // Names of all types in EValueType. Must match!
-static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
+static const char *pTypeNames[FProperty::T_MAX_TYPES] = {
 	"unassigned",
 	"bool",
 	"int",
@@ -23,27 +23,27 @@ static const char *pTypeNames[NFramework::CVariant::T_MAX_TYPES] = {
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CVariant
+// Function:	FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CVariant::CVariant() : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
+FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CVariant
+// Function:	FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CVariant::CVariant(const CVariant &Other) : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
+FProperty::FProperty(const FProperty &Other) : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
 {
 	*this = Other;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CVariant
+// Function:	~FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CVariant::~CVariant()
+FProperty::~FProperty()
 {
 	Clear();
 }
@@ -52,7 +52,7 @@ NFramework::CVariant::~CVariant()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::Clear()
+void FProperty::Clear()
 {
 	switch (m_Type)
 	{
@@ -79,7 +79,7 @@ void NFramework::CVariant::Clear()
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(bool bValue)
+void FProperty::SetValue(bool bValue)
 {
 	Clear();
 
@@ -91,7 +91,7 @@ void NFramework::CVariant::SetValue(bool bValue)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(int32 Value)
+void FProperty::SetValue(int32 Value)
 {
 	Clear();
 
@@ -103,7 +103,7 @@ void NFramework::CVariant::SetValue(int32 Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(fp32 Value)
+void FProperty::SetValue(fp32 Value)
 {
 	Clear();
 
@@ -115,7 +115,7 @@ void NFramework::CVariant::SetValue(fp32 Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const vec2 &Value)
+void FProperty::SetValue(const vec2 &Value)
 {
 	Clear();
 
@@ -128,7 +128,7 @@ void NFramework::CVariant::SetValue(const vec2 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const vec3 &Value)
+void FProperty::SetValue(const vec3 &Value)
 {
 	Clear();
 
@@ -142,7 +142,7 @@ void NFramework::CVariant::SetValue(const vec3 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const vec4 &Value)
+void FProperty::SetValue(const vec4 &Value)
 {
 	Clear();
 
@@ -157,7 +157,7 @@ void NFramework::CVariant::SetValue(const vec4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const ivec2 &Value)
+void FProperty::SetValue(const ivec2 &Value)
 {
 	Clear();
 
@@ -170,7 +170,7 @@ void NFramework::CVariant::SetValue(const ivec2 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const ivec3 &Value)
+void FProperty::SetValue(const ivec3 &Value)
 {
 	Clear();
 
@@ -184,7 +184,7 @@ void NFramework::CVariant::SetValue(const ivec3 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const ivec4 &Value)
+void FProperty::SetValue(const ivec4 &Value)
 {
 	Clear();
 
@@ -199,7 +199,7 @@ void NFramework::CVariant::SetValue(const ivec4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const mat4 &Value)
+void FProperty::SetValue(const mat4 &Value)
 {
 	Clear();
 
@@ -211,7 +211,7 @@ void NFramework::CVariant::SetValue(const mat4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const char *pValue)
+void FProperty::SetValue(const char *pValue)
 {
 	F_ASSERT(pValue != 0x0);
 
@@ -229,7 +229,7 @@ void NFramework::CVariant::SetValue(const char *pValue)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::SetValue(const CString &Value)
+void FProperty::SetValue(const FString &Value)
 {
 	SetValue(Value.GetPtr());
 }
@@ -238,7 +238,7 @@ void NFramework::CVariant::SetValue(const CString &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::SetValue(EType Type, const CString &String)
+bool FProperty::SetValue(EType Type, const FString &String)
 {
 	Clear();
 
@@ -305,7 +305,7 @@ bool NFramework::CVariant::SetValue(EType Type, const CString &String)
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(bool &rValue) const
+bool FProperty::GetValue(bool &rValue) const
 {
 	if (m_Type == T_BOOL)
 	{
@@ -320,7 +320,7 @@ bool NFramework::CVariant::GetValue(bool &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(int8 &rValue) const
+bool FProperty::GetValue(int8 &rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -336,7 +336,7 @@ bool NFramework::CVariant::GetValue(int8 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(int16 &rValue) const
+bool FProperty::GetValue(int16 &rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -352,7 +352,7 @@ bool NFramework::CVariant::GetValue(int16 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(int32 &rValue) const
+bool FProperty::GetValue(int32 &rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -367,7 +367,7 @@ bool NFramework::CVariant::GetValue(int32 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(fp32 &rValue) const
+bool FProperty::GetValue(fp32 &rValue) const
 {
 	if (m_Type == T_FLOAT32)
 	{
@@ -382,7 +382,7 @@ bool NFramework::CVariant::GetValue(fp32 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(vec2 &rValue) const
+bool FProperty::GetValue(vec2 &rValue) const
 {
 	if (m_Type == T_VEC2)
 	{
@@ -398,7 +398,7 @@ bool NFramework::CVariant::GetValue(vec2 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(vec3 &rValue) const
+bool FProperty::GetValue(vec3 &rValue) const
 {
 	if (m_Type == T_VEC3)
 	{
@@ -415,7 +415,7 @@ bool NFramework::CVariant::GetValue(vec3 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(vec4 &rValue) const
+bool FProperty::GetValue(vec4 &rValue) const
 {
 	if (m_Type == T_VEC4)
 	{
@@ -433,7 +433,7 @@ bool NFramework::CVariant::GetValue(vec4 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(ivec2 &rValue) const
+bool FProperty::GetValue(ivec2 &rValue) const
 {
 	if (m_Type == T_VEC2)
 	{
@@ -449,7 +449,7 @@ bool NFramework::CVariant::GetValue(ivec2 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(ivec3 &rValue) const
+bool FProperty::GetValue(ivec3 &rValue) const
 {
 	if (m_Type == T_VEC3)
 	{
@@ -466,7 +466,7 @@ bool NFramework::CVariant::GetValue(ivec3 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(ivec4 &rValue) const
+bool FProperty::GetValue(ivec4 &rValue) const
 {
 	if (m_Type == T_VEC4)
 	{
@@ -484,7 +484,7 @@ bool NFramework::CVariant::GetValue(ivec4 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(mat4 &rValue) const
+bool FProperty::GetValue(mat4 &rValue) const
 {
 	if (m_Type == T_MAT4)
 	{
@@ -499,7 +499,7 @@ bool NFramework::CVariant::GetValue(mat4 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(const char *&rValue) const
+bool FProperty::GetValue(const char *&rValue) const
 {
 	if (m_Type == T_STRING)
 	{
@@ -515,7 +515,7 @@ bool NFramework::CVariant::GetValue(const char *&rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValue(CString &rValue) const
+bool FProperty::GetValue(FString &rValue) const
 {
 	const char *pString;
 	if (GetValue(pString))
@@ -530,7 +530,7 @@ bool NFramework::CVariant::GetValue(CString &rValue) const
 // Function:	GetValueAsString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::GetValueAsString(CString &rValue) const
+bool FProperty::GetValueAsString(FString &rValue) const
 {
 	const int BufferSize = 512;
 	char pBuf[BufferSize];
@@ -588,7 +588,7 @@ bool NFramework::CVariant::GetValueAsString(CString &rValue) const
 // Function:	GetTypeAsString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const char* NFramework::CVariant::GetTypeAsString() const
+const char* FProperty::GetTypeAsString() const
 {
 	return pTypeNames[m_Type];
 }
@@ -597,7 +597,7 @@ const char* NFramework::CVariant::GetTypeAsString() const
 // Function:	GetTypeFromString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CString &TypeName)
+FProperty::EType FProperty::GetTypeFromString(const FString &TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
 		if (TypeName == pTypeNames[i])
@@ -610,7 +610,7 @@ NFramework::CVariant::EType NFramework::CVariant::GetTypeFromString(const CStrin
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::CVariant::operator = (const CVariant &Other)
+void FProperty::operator = (const FProperty &Other)
 {
 	switch (Other.m_Type)
 	{
@@ -649,7 +649,7 @@ void NFramework::CVariant::operator = (const CVariant &Other)
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::operator == (const CVariant &Other) const
+bool FProperty::operator == (const FProperty &Other) const
 {
 	if (m_Type != Other.m_Type)
 		return false;
@@ -697,7 +697,7 @@ bool NFramework::CVariant::operator == (const CVariant &Other) const
 // Function:	operator !=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::CVariant::operator != (const CVariant &Other) const
+bool FProperty::operator != (const FProperty &Other) const
 {
 	return !(*this == Other);
 }

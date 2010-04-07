@@ -12,7 +12,6 @@
 
 #ifdef F_ENABLE_MEMDEBUG
 
-using namespace NFramework;
 using namespace NMemoryManager;
 
 namespace
@@ -235,9 +234,9 @@ void operator delete []	(void *pPtr)
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NMemoryManager::Initialize()
+void NMemoryManager::Initialize()
 {
-	g_MemMutex = NFramework::FMutexCreate();
+	g_MemMutex = FMutexCreate();
 
 //	int nBytes = 40*1024*1024;
 //	void *pMem = malloc(nBytes);
@@ -248,16 +247,16 @@ void NFramework::NMemoryManager::Initialize()
 // Function:	Finalize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NMemoryManager::Finalize()
+void NMemoryManager::Finalize()
 {
-	NFramework::FMutexDestroy(g_MemMutex);
+	FMutexDestroy(g_MemMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetMemoryStats
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
+void NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 {
 	rStats = g_MemoryStats;
 }
@@ -266,7 +265,7 @@ void NFramework::NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // Function:	DumpAllocations
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NFramework::NMemoryManager::DumpAllocations()
+int NMemoryManager::DumpAllocations()
 {
 	F_LOCK(g_MemMutex);
 
@@ -298,7 +297,7 @@ int NFramework::NMemoryManager::DumpAllocations()
 // Function:	ValidateMemory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool NFramework::NMemoryManager::ValidateMemory()
+bool NMemoryManager::ValidateMemory()
 {
 	F_SCOPE(NMemoryManager::ValidateMemory);
 	F_LOCK(g_MemMutex);
