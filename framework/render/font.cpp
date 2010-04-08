@@ -103,7 +103,7 @@ bool CBitmapFont::Load(FInputStream &rStream)
 {
 	Clear();
 
-	FRegistry Reg;
+	FRegistry<> Reg;
 
 	if (!FRegistryUtil::LoadText(rStream, Reg))
 		return false;

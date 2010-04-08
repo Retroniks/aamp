@@ -25,7 +25,7 @@ CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 	{
 		Look.Reset(FNew CGTK_WindowLook_Standard);
 
-		const FRegistry &Container = pSkin->GetElementContainer("Window");
+		const FRegistry<> &Container = pSkin->GetElementContainer("Window");
 
 		ivec4 Form;
 		ivec4 TitleBar;
@@ -118,7 +118,7 @@ void CGTK_Window::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::SetProperties(const FRegistry &Reg)
+void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 {
 	const char *ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 

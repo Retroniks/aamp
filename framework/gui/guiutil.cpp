@@ -13,7 +13,7 @@
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CreateElements(CGTK_Element* pRoot, const FRegistry &Container)
+static void CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container)
 {
 	FString ClassName;
 
@@ -34,7 +34,7 @@ static void CreateElements(CGTK_Element* pRoot, const FRegistry &Container)
 			Element->SetProperties(Container);
 
 			// Recursively
-			FRegistry::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
+			FRegistry<>::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 			while (ContainerIt)
 			{
@@ -51,7 +51,7 @@ static void CreateElements(CGTK_Element* pRoot, const FRegistry &Container)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const FString &Filename)
 {
-	FRegistry Reg;
+	FRegistry<> Reg;
 	FBlockFileReader Stream(Filename);
 
 	if (FRegistryUtil::LoadText(Stream, Reg))

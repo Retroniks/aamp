@@ -23,7 +23,7 @@ void CGTK_ImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::SetProperties(const FRegistry &Reg)
+void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

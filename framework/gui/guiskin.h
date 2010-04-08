@@ -91,8 +91,8 @@ public:
 
 	CFont*						GetFont(EGTK_Font Font);
 	const CTextureSP&			GetTexture()								const	{ return m_Texture; }
-	const FRegistry&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
-	const CColor&				GetPaletteColor(EGTK_Color Color)				const	{ return m_ColorPalette[Color]; }
+	const FRegistry<>&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
+	const CColor&				GetPaletteColor(EGTK_Color Color)			const	{ return m_ColorPalette[Color]; }
 	bool						IsLoaded()									const	{ return m_bLoaded; }
 
 protected:
@@ -105,7 +105,7 @@ protected:
 	CTextureSP					m_Icons16;
 	CTextureSP					m_Icons32;
 	CTextureSP					m_Texture;
-	FRegistry					m_Container;
+	FRegistry<>					m_Container;
 	CFontContainer				m_FontContainer;
 };
 

@@ -65,11 +65,11 @@ public:
 	static bool 	LoadINI(FInputStream &, FRegistryStr &);
 	static bool 	SaveINI(FOutputStream &, const FRegistryStr &);
 
-	static bool		LoadBinary(FInputStream &, FRegistry &);
-	static bool		SaveBinary(FOutputStream &, const FRegistry &);
+	static bool		LoadBinary(FInputStream &, FRegistry<> &);
+	static bool		SaveBinary(FOutputStream &, const FRegistry<> &);
 
-	static void		ConvertStringToHashKey(const FRegistryStr &In, FRegistry &rOut);
-	static void		ConvertHashToStringKey(const FRegistry &In, FRegistryStr &rOut);
+	static void		ConvertStringToHashKey(const FRegistryStr &In, FRegistry<> &rOut);
+	static void		ConvertHashToStringKey(const FRegistry<> &In, FRegistry<FString> &rOut);
 
 	template <typename T> static bool LoadText(FInputStream &, FRegistry<T> &);
 	template <typename T> static bool SaveText(FOutputStream &, const FRegistry<T> &, int Indentation = 0);

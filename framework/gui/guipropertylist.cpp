@@ -359,7 +359,7 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_PropertyList::Initialize()
 {
-	const FRegistry &Container = m_pSkin->GetElementContainer("PropertyFile");
+	const FRegistry<> &Container = m_pSkin->GetElementContainer("PropertyFile");
 
 	ivec4 CellRect;
 	ivec2 CellBorderSize;
@@ -378,7 +378,7 @@ void CGTK_PropertyList::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetProperties(const FRegistry &Reg)
+void CGTK_PropertyList::SetProperties(const FRegistry<> &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

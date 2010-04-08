@@ -14,7 +14,7 @@ F_CLASS_REGISTER(CGTK_Label);
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Label::SetProperties(const FRegistry &Reg)
+void CGTK_Label::SetProperties(const FRegistry<> &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

@@ -68,7 +68,7 @@ CGTK_Skin::~CGTK_Skin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_Skin::Load(FInputStream &Stream)
 {
-	FRegistry Container;
+	FRegistry<> Container;
 
 	if (!FRegistryUtil::LoadText(Stream, Container))
 		return false;
@@ -83,10 +83,10 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 
 	// Read color palette
 	{
-		FRegistry& Palette = Container.GetContainer("ColorPalette");
-		FRegistry::FPropertyIterator It = Palette.GetPropertyIterator();
+		FRegistry<> &rPalette = Container.GetContainer("ColorPalette");
+		FRegistry<>::FPropertyIterator It = rPalette.GetPropertyIterator();
 
-		m_Palette.Reserve(Palette.GetNumProperties());
+		m_Palette.Reserve(rPalette.GetNumProperties());
 
 		for (int i = 0; It; ++It, ++i)
 		{
@@ -94,7 +94,7 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 			FStringFormat(pKey, 16, "Color%i", i);
 			ivec3 Color;
 
-			if (Palette.GetValue(pKey, Color))
+			if (rPalette.GetValue(pKey, Color))
 				m_Palette.PushBack(CColor(Color));
 		}
 
@@ -125,7 +125,7 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 
 	// Create fonts
 	{
-		const FRegistry &FontReg = Container.GetContainer("Fonts");
+		const FRegistry<> &FontReg = Container.GetContainer("Fonts");
 
 		FString Filename;
 

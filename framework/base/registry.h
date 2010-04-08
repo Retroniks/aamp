@@ -125,7 +125,7 @@ public:
 // Class:		FRegistry
 // Description: Container with keys and values
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename TKey>
+template <typename TKey = FHashKey>
 class FRegistry
 {
 public:
@@ -137,7 +137,7 @@ public:
 
 public:
 	FRegistry();
-	FRegistry(const FRegistry &);
+	FRegistry(const FRegistry<TKey> &);
 	~FRegistry();
 
 	void 							Clear();
@@ -170,7 +170,7 @@ public:
 	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
 	bool							GetValueAsString(KeyCRef Key, FString &rValue)	const;
 
-	void operator = (const FRegistry &);
+	void operator = (const FRegistry<TKey> &);
 
 private:
 	FMap<TKey, FProperty*> m_Properties;
@@ -199,7 +199,7 @@ FRegistry<TKey>::FRegistry()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-FRegistry<TKey>::FRegistry(const FRegistry &Other)
+FRegistry<TKey>::FRegistry(const FRegistry<TKey> &Other)
 {
 	*this = Other;
 }
@@ -232,7 +232,7 @@ void FRegistry<TKey>::Clear()
 template <typename TKey>
 void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty *pProperty)
 {
-	TPropertyIterator It = m_Properties.Find(Key);
+	FPropertyIterator It = m_Properties.Find(Key);
 
 	if (It)
 	{
@@ -268,7 +268,7 @@ void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry *pContainer)
 template <typename TKey>
 void FRegistry<TKey>::RemoveProperty(KeyCRef Key)
 {
-	TPropertyIterator It = m_Properties.Find(Key);
+	FPropertyIterator It = m_Properties.Find(Key);
 
 	if (It)
 	{
@@ -333,7 +333,7 @@ bool FRegistry<TKey>::IsContainerKeyUsed(KeyCRef Key) const
 template <typename TKey>
 FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key)
 {
-	TPropertyIterator It = m_Properties.Find(Key);
+	FPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return **It;
 

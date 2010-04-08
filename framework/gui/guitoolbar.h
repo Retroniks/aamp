@@ -38,7 +38,7 @@ public:
 	~CGTK_ToolBar();
 
 	void Initialize();
-	void SetProperties(const FRegistry &);
+	void SetProperties(const FRegistry<> &);
 	void AddButton(int iIcon, int Width = 32);
 	void Draw();
 

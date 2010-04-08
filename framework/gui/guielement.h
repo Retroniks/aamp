@@ -95,7 +95,7 @@ public:
 	virtual ~CGTK_Element();
 
 	virtual void			Initialize()														{ }
-	virtual void			SetProperties(const FRegistry &);
+	virtual void			SetProperties(const FRegistry<> &);
 	virtual void			Draw();
 	virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 

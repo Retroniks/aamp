@@ -48,7 +48,7 @@ class CGTK_PropertyList : public CGTK_Element
 
 public:
 	void				Initialize();
-	void				SetProperties(const FRegistry &);
+	void				SetProperties(const FRegistry<> &);
 	void				SetContainer(const CContainer &Template, const CContainer &Properties);
 	void				SetSize(const ivec2 &Size);
 

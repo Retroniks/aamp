@@ -24,7 +24,7 @@ CGTK_LevelControl::CGTK_LevelControl()
 void CGTK_LevelControl::Initialize()
 {
 	ivec4 Coords;
-	const FRegistry &Container = m_pSkin->GetElementContainer("LevelControl");
+	const FRegistry<> &Container = m_pSkin->GetElementContainer("LevelControl");
 	Container.GetValue("Coords", Coords);
 
 	m_SkinPart = CGTK_SkinPart(Coords);

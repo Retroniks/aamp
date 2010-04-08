@@ -40,7 +40,7 @@ void CGTK_ToolBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::SetProperties(const FRegistry &)
+void CGTK_ToolBar::SetProperties(const FRegistry<> &)
 {
 }
 

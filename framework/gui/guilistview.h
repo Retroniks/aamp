@@ -100,7 +100,7 @@ public:
 	~CGTK_ListView();
 
 	void							Initialize();
-	void							SetProperties(const FRegistry &);
+	void							SetProperties(const FRegistry<> &);
 
 	void							Draw();
 	void							DrawHierarchy(ivec2);

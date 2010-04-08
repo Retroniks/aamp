@@ -37,7 +37,7 @@ CGTK_Element::~CGTK_Element()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetProperties(const FRegistry &Reg)
+void CGTK_Element::SetProperties(const FRegistry<> &Reg)
 {
 	const char *ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",

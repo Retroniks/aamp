@@ -21,7 +21,7 @@ class CGTK_ImageBox : public CGTK_Element
 public:
 	void			Initialize();
 	void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
-	void			SetProperties(const FRegistry &);
+	void			SetProperties(const FRegistry<> &);
 	void			Draw();
 
 private:

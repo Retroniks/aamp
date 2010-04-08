@@ -92,7 +92,7 @@ public:
 	virtual ~CGTK_Button() { }
 
 	void			Initialize();
-	void			SetProperties(const FRegistry &);
+	void			SetProperties(const FRegistry<> &);
 	void			Draw();
 
 	void			SetText(const FString &Text)	{ m_Text = Text; }

@@ -21,7 +21,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry &Container = pSkin->GetElementContainer("Frame");
+		const FRegistry<> &Container = pSkin->GetElementContainer("Frame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -57,7 +57,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry &Container = pSkin->GetElementContainer("ExpandFrame");
+		const FRegistry<> &Container = pSkin->GetElementContainer("ExpandFrame");
 
 		ivec4 FrameRect;
 		ivec2 BorderSize;
@@ -106,7 +106,7 @@ void CGTK_Frame::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::SetProperties(const FRegistry &Reg)
+void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

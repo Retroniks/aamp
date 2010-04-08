@@ -42,7 +42,7 @@ public:
 	CGTK_TextBox();
 
 	void			Initialize();
-	void			SetProperties(const FRegistry &);
+	void			SetProperties(const FRegistry<> &);
 	void			Draw();
 
 	void			OnKeyEvent(const CInputDevice::SEvent &);
