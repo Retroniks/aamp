@@ -47,7 +47,7 @@ struct SSignalHandler
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, FTraverseCallback *pCallback)
 {
 	if (!Directory.IsDirectory())
 		return false;
@@ -134,7 +134,7 @@ void FTraceMsg(const char *pFmt, ...)
 	printf(pBuffer);
 	OutputDebugStringA(pBuffer);
 
-	CTraceLog::OnTrace(pBuffer);
+	FTraceLog::OnTrace(pBuffer);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -41,7 +41,7 @@ bool FRegistryUtil::FScanner::ParseNext(FInputStream &rStream)
 			if (rStream.IsEOF())
 				return false;
 
-			CStreamUtil::ReadLine(rStream, m_Line);
+			FStreamUtil::ReadLine(rStream, m_Line);
 
 			m_iChar = 0;
 			m_LineNumber++;
@@ -175,10 +175,10 @@ void FRegistryUtil::LoadText_ReportError(FInputStream &rStream, const FString &M
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRegistryUtil::SaveText_NewLine(FOutputStream &rStream, int Indentation)
 {
-	CStreamUtil::WriteNewLine(rStream);
+	FStreamUtil::WriteNewLine(rStream);
 
 	for (int i = 0; i < Indentation; i++)
-		CStreamUtil::WriteString(rStream, "\t");
+		FStreamUtil::WriteString(rStream, "\t");
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -252,7 +252,7 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 	FRegistryStr::FConstContainerIterator ContainerIt = Reg.GetContainerIterator();
 	while (ContainerIt.IsValid())
 	{
-		CStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
+		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
 		
 		FRegistryStr::FPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
@@ -260,15 +260,15 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 			bool bValueOK = (*PropertyIt)->GetValueAsString(Value);
 			F_ASSERT(bValueOK);
 
-			CStreamUtil::WriteString(rStream, PropertyIt.GetKey());
-			CStreamUtil::WriteString(rStream, "=");
-			CStreamUtil::WriteString(rStream, Value);
-			CStreamUtil::WriteNewLine(rStream);
+			FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
+			FStreamUtil::WriteString(rStream, "=");
+			FStreamUtil::WriteString(rStream, Value);
+			FStreamUtil::WriteNewLine(rStream);
 
 			++PropertyIt;
 		}
 
-		CStreamUtil::WriteNewLine(rStream);
+		FStreamUtil::WriteNewLine(rStream);
 
 		++ContainerIt;
 	}

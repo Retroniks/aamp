@@ -84,10 +84,10 @@ private:
 	int32 m_hNextHandle;
 	FThreadHandle m_hMainThread;
 
-	CCond m_Cond;
-	CCond m_CondWait;
-	CMutex m_Mutex;
-	CMutex m_MutexWait;
+	FCond m_Cond;
+	FCond m_CondWait;
+	FMutex m_Mutex;
+	FMutex m_MutexWait;
 
 	FArrayPOD<SJob> m_Jobs;
 	FArrayPOD<SThreadContext> m_Threads;

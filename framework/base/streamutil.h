@@ -14,10 +14,10 @@ class FInputStream;
 class FOutputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CStreamUtil
+// Class:		FStreamUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CStreamUtil
+class FStreamUtil
 {
 public:
 	static void ReadLine(FInputStream &, FString &);

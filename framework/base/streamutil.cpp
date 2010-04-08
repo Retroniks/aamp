@@ -13,7 +13,7 @@
 // Function:	ReadLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::ReadLine(FInputStream &rStream, FString &rString)
+void FStreamUtil::ReadLine(FInputStream &rStream, FString &rString)
 {
 	char Char;
 	rString.Clear();
@@ -44,7 +44,7 @@ void CStreamUtil::ReadLine(FInputStream &rStream, FString &rString)
 // Function:	ReadStream
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::ReadStream(FInputStream &rStream, FString &rString)
+void FStreamUtil::ReadStream(FInputStream &rStream, FString &rString)
 {
 	int Size = rStream.GetSize() - rStream.GetPosition();
 
@@ -56,7 +56,7 @@ void CStreamUtil::ReadStream(FInputStream &rStream, FString &rString)
 // Function:	ReadStreamAsText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::ReadStreamAsText(FInputStream &rStream, FString &rString)
+void FStreamUtil::ReadStreamAsText(FInputStream &rStream, FString &rString)
 {
 	FString Line;
 	rString.Clear();
@@ -73,7 +73,7 @@ void CStreamUtil::ReadStreamAsText(FInputStream &rStream, FString &rString)
 // Function:	WriteLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteLine(FOutputStream &rStream, const FString &String)
+void FStreamUtil::WriteLine(FOutputStream &rStream, const FString &String)
 {
 	WriteString(rStream, String);
 	WriteNewLine(rStream);
@@ -83,7 +83,7 @@ void CStreamUtil::WriteLine(FOutputStream &rStream, const FString &String)
 // Function:	WriteString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteString(FOutputStream &rStream, const char *pString)
+void FStreamUtil::WriteString(FOutputStream &rStream, const char *pString)
 {
 	rStream.Write(pString, FStringLength(pString));
 }
@@ -92,7 +92,7 @@ void CStreamUtil::WriteString(FOutputStream &rStream, const char *pString)
 // Function:	WriteString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteString(FOutputStream &rStream, const FString &String)
+void FStreamUtil::WriteString(FOutputStream &rStream, const FString &String)
 {
 	rStream.Write(String.GetPtr(), String.GetLength());
 }
@@ -101,7 +101,7 @@ void CStreamUtil::WriteString(FOutputStream &rStream, const FString &String)
 // Function:	WriteNewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteNewLine(FOutputStream &rStream)
+void FStreamUtil::WriteNewLine(FOutputStream &rStream)
 {
 	rStream.Write('\n');													   
 }
@@ -110,7 +110,7 @@ void CStreamUtil::WriteNewLine(FOutputStream &rStream)
 // Function:	WriteStringBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteStringBinary(FOutputStream &rStream, const char *pString)
+void FStreamUtil::WriteStringBinary(FOutputStream &rStream, const char *pString)
 {
 	int16 Len = FStringLength(pString);
 
@@ -122,7 +122,7 @@ void CStreamUtil::WriteStringBinary(FOutputStream &rStream, const char *pString)
 // Function:	WriteStringBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::WriteStringBinary(FOutputStream &rStream, const FString &String)
+void FStreamUtil::WriteStringBinary(FOutputStream &rStream, const FString &String)
 {
 	int16 Len = String.GetLength();
 
@@ -134,7 +134,7 @@ void CStreamUtil::WriteStringBinary(FOutputStream &rStream, const FString &Strin
 // Function:	ReadStringBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamUtil::ReadStringBinary(FInputStream &rStream, FString &rString)
+void FStreamUtil::ReadStringBinary(FInputStream &rStream, FString &rString)
 {
 	int16 Len = rStream.ReadLE<int16>();
 

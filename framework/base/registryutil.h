@@ -283,12 +283,12 @@ bool FRegistryUtil::SaveText(FOutputStream &rStream, const FRegistry<T> &Contain
 		F_ASSERT(bValueOK);
 
 		SaveText_NewLine(rStream, Indentation);
-		CStreamUtil::WriteString(rStream, pTypeStr);
-		CStreamUtil::WriteString(rStream, " ");
-		CStreamUtil::WriteString(rStream, PropertyIt.GetKey());
-		CStreamUtil::WriteString(rStream, " \"");
-		CStreamUtil::WriteString(rStream, ValueStr);
-		CStreamUtil::WriteString(rStream, "\""); 
+		FStreamUtil::WriteString(rStream, pTypeStr);
+		FStreamUtil::WriteString(rStream, " ");
+		FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
+		FStreamUtil::WriteString(rStream, " \"");
+		FStreamUtil::WriteString(rStream, ValueStr);
+		FStreamUtil::WriteString(rStream, "\""); 
 
 		++PropertyIt;
 
@@ -299,19 +299,19 @@ bool FRegistryUtil::SaveText(FOutputStream &rStream, const FRegistry<T> &Contain
 	typename FRegistry<T>::FConstContainerIterator ContainerIt = Container.GetContainerIterator();
 
 	if (bExtraNewline && Container.GetNumContainers() > 0)
-		CStreamUtil::WriteNewLine(rStream);
+		FStreamUtil::WriteNewLine(rStream);
 
 	while (ContainerIt)
 	{
 		SaveText_NewLine(rStream, Indentation);
-		CStreamUtil::WriteString(rStream, "container " + ContainerIt.GetKey());
+		FStreamUtil::WriteString(rStream, "container " + ContainerIt.GetKey());
 		SaveText_NewLine(rStream, Indentation);
-		CStreamUtil::WriteString(rStream, "{");
+		FStreamUtil::WriteString(rStream, "{");
 
 		SaveText(rStream, **ContainerIt, Indentation + 1);
 
 		SaveText_NewLine(rStream, Indentation);
-		CStreamUtil::WriteString(rStream, "}");
+		FStreamUtil::WriteString(rStream, "}");
 
 		++ContainerIt;
 	}

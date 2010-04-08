@@ -14,7 +14,7 @@
 // Class:		CShaderContext_GL
 // Description: OpenGL Shader Context
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CShaderContext_GL : public CTraverseCallback
+class CShaderContext_GL : public FTraverseCallback
 {
 	enum ESection
 	{
@@ -404,7 +404,7 @@ void CShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path
 	// Read file
 	while (!rStream.IsEOF())
 	{
-		CStreamUtil::ReadLine(rStream, Line);
+		FStreamUtil::ReadLine(rStream, Line);
 
 		// #include
 		if (Line.BeginsWith("#include "))

@@ -25,7 +25,7 @@ F_STATICASSERT(sizeof(uint32) == 4);
 F_STATICASSERT(sizeof(uint64) == 8);
 F_STATICASSERT(sizeof(pint) == sizeof(void*));
 
-CSignal0 CSignalContext::ms_AbortSignal;
+CSignal0 FSignalContext::ms_AbortSignal;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		SSystemInit
@@ -296,40 +296,40 @@ void FMutexUnlock(FMutexHandle hMutex)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMutex
+// Function:	FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMutex::CMutex()
+FMutex::FMutex()
 {
 	m_hMutex = FMutexCreate();
 	m_bOwner = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMutex
+// Function:	FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMutex::CMutex(FMutexHandle hMutex)
+FMutex::FMutex(FMutexHandle hMutex)
 {
 	m_hMutex = hMutex;
 	m_bOwner = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CMutex
+// Function:	FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMutex::CMutex(const CMutex &Mutex)
+FMutex::FMutex(const FMutex &Mutex)
 {
 	m_hMutex = Mutex;
 	m_bOwner = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CMutex
+// Function:	~FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CMutex::~CMutex()
+FMutex::~FMutex()
 {
 	if (m_bOwner)
 		FMutexDestroy(m_hMutex);
@@ -341,7 +341,7 @@ CMutex::~CMutex()
 // Function:	Lock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CMutex::Lock()
+void FMutex::Lock()
 {
 	if (m_hMutex != F_MUTEX_INVALID)
 		FMutexLock(m_hMutex);
@@ -351,7 +351,7 @@ void CMutex::Lock()
 // Function:	Unlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CMutex::Unlock()
+void FMutex::Unlock()
 {
 	if (m_hMutex != F_MUTEX_INVALID)
 		FMutexUnlock(m_hMutex);
@@ -360,19 +360,19 @@ void CMutex::Unlock()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CCond
+// Function:	FCond
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCond::CCond()
+FCond::FCond()
 {
 	m_hCond = FCondCreate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CCond
+// Function:	~FCond
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCond::~CCond()
+FCond::~FCond()
 {
 	FCondDestroy(m_hCond);
 }
@@ -381,7 +381,7 @@ CCond::~CCond()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCond::Wait(const CMutex &Mutex)
+void FCond::Wait(const FMutex &Mutex)
 {
 	FCondWait(m_hCond, Mutex);
 }
@@ -390,7 +390,7 @@ void CCond::Wait(const CMutex &Mutex)
 // Function:	Signal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCond::Signal()
+void FCond::Signal()
 {
 	FCondSignal(m_hCond);
 }
@@ -399,7 +399,7 @@ void CCond::Signal()
 // Function:	Broadcast
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCond::Broadcast()
+void FCond::Broadcast()
 {
 	FCondBroadcast(m_hCond);
 }

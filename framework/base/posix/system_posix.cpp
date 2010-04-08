@@ -40,7 +40,7 @@ struct SSignalHandler
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, CTraverseCallback *pCallback)
+bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, FTraverseCallback *pCallback)
 {
 	DIR *pDir;
 	struct stat Info;

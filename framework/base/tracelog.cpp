@@ -11,15 +11,15 @@
 
 namespace
 {
-	CMutex g_LogMutex;
-	FArray< FSharedPtr<CTraceLog::CTraceCallback> > g_TraceCallbacks;
+	FMutex g_LogMutex;
+	FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Attach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTraceLog::Attach(const FSharedPtr<CTraceCallback> &Logger)
+void FTraceLog::Attach(const FSharedPtr<FTraceCallback> &Logger)
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
@@ -29,7 +29,7 @@ void CTraceLog::Attach(const FSharedPtr<CTraceCallback> &Logger)
 // Function:	Detach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTraceLog::Detach(const FSharedPtr<CTraceCallback> &Logger)
+void FTraceLog::Detach(const FSharedPtr<FTraceCallback> &Logger)
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.Remove(Logger);
@@ -39,7 +39,7 @@ void CTraceLog::Detach(const FSharedPtr<CTraceCallback> &Logger)
 // Function:	DetachAll
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTraceLog::DetachAll()
+void FTraceLog::DetachAll()
 {
 	F_LOCK(g_LogMutex);
 	g_TraceCallbacks.ClearAndDeallocate();
@@ -49,7 +49,7 @@ void CTraceLog::DetachAll()
 // Function:	OnTrace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTraceLog::OnTrace(const char *pMsg)
+void FTraceLog::OnTrace(const char *pMsg)
 {
 	F_LOCK(g_LogMutex);
 

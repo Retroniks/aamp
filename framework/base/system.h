@@ -50,7 +50,7 @@ bool FCreateDirectory(const FString &Directory);
 // Set current working directory
 void FSetCurrentDirectory(const FString &Path);
 // Traverse all files in a directory and subdirectories
-bool FTraverseDirectory(const class FFilePath &, bool bRecursive, class CTraverseCallback *);
+bool FTraverseDirectory(const class FFilePath &, bool bRecursive, class FTraverseCallback *);
 
 // ----------------------------------------------------------------
 // Threading
@@ -100,10 +100,10 @@ template <class T> void	FByteSwapCPUtoBE(T &v);
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTraverseCallback
+// Class:		FTraverseCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTraverseCallback
+class FTraverseCallback
 {
 public:
 	virtual void OnFile(const FFilePath &ParentDirectory, const char *pName) { }
@@ -112,33 +112,33 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CSignalContext
+// Class:		FSignalContext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CSignalContext
+class FSignalContext
 {
 public:
 	static CSignal0 ms_AbortSignal;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CMutex
+// Class:		FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CMutex
+class FMutex
 {
 public:
-	CMutex();
-	CMutex(FMutexHandle hMutex);
-	CMutex(const CMutex &);
-	~CMutex();
+	FMutex();
+	FMutex(FMutexHandle hMutex);
+	FMutex(const FMutex &);
+	~FMutex();
 
 	void	Lock();
 	void	Unlock();
 	operator FMutexHandle	() const { return m_hMutex; }
 
 private:
-	void operator = (const CMutex &) {}
+	void operator = (const FMutex &) {}
 
 private:
 	FMutexHandle m_hMutex;
@@ -146,18 +146,18 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CCond
+// Class:		FCond
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CCond
+class FCond
 {
-	F_CLASS_COPYPROTECT(CCond);
+	F_CLASS_COPYPROTECT(FCond);
 
 public:
-	CCond();
-	~CCond();
+	FCond();
+	~FCond();
 
-	void Wait(const CMutex &);
+	void Wait(const FMutex &);
 	void Signal();
 	void Broadcast();
 
@@ -172,19 +172,19 @@ private:
 class CLock
 {
 public:
-	CLock(CMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
+	CLock(FMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
 	~CLock()								{ m_Mutex.Unlock(); }
 
 private:
-	CMutex m_Mutex;
+	FMutex m_Mutex;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TByteSwapper
+// Class:		FByteSwapper
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, int TSIZE>
-class TByteSwapper
+class FByteSwapper
 {
 public:
 	static void Swap(T &v)
@@ -200,44 +200,44 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TByteSwapper
+// Class:		FByteSwapper
 // Description: 8-bit
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class TByteSwapper<T, 1>
+class FByteSwapper<T, 1>
 {
 public:
 	static void Swap(T &v) { }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TByteSwapper
+// Class:		FByteSwapper
 // Description: 16-bit integer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class TByteSwapper<T, 2>
+class FByteSwapper<T, 2>
 {
 public:
 	static void Swap(T &v) { v = (v>>8)|((v&0xFF)<<8); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TByteSwapper
+// Class:		FByteSwapper
 // Description: 32-bit integer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <>
-class TByteSwapper<int32, 4>
+class FByteSwapper<int32, 4>
 {
 public:
 	static void Swap(int32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TByteSwapper
+// Class:		FByteSwapper
 // Description: 32-bit integer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <>
-class TByteSwapper<uint32, 4>
+class FByteSwapper<uint32, 4>
 {
 public:
 	static void Swap(uint32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
@@ -245,13 +245,13 @@ public:
 
 #if defined F_CPU_ENDIAN_LITTLE
 	template<class T> void FByteSwapLEtoCPU(T &v) { }
-	template<class T> void FByteSwapBEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapBEtoCPU(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void FByteSwapCPUtoLE(T &v) { }
-	template<class T> void FByteSwapCPUtoBE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoBE(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-	template<class T> void FByteSwapLEtoCPU(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapLEtoCPU(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void FByteSwapBEtoCPU(T &v) { }
-	template<class T> void FByteSwapCPUtoLE(T &v) { TByteSwapper<T, sizeof(T)>::Swap(v); }
+	template<class T> void FByteSwapCPUtoLE(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 	template<class T> void FByteSwapCPUtoBE(T &v) { }
 #else
 	#error "CPU endian not defined"

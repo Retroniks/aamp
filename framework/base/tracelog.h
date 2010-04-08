@@ -13,21 +13,21 @@
 class FString;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTraceLog
+// Class:		FTraceLog
 // Description: For logging trace output
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTraceLog
+class FTraceLog
 {
 public:
-	class CTraceCallback
+	class FTraceCallback
 	{
 	public:
-		virtual ~CTraceCallback() { }
+		virtual ~FTraceCallback() { }
 		virtual void OnTrace(const char *) pure;
 	};
 
-	static void Attach(const FSharedPtr<CTraceCallback> &);
-	static void Detach(const FSharedPtr<CTraceCallback> &);
+	static void Attach(const FSharedPtr<FTraceCallback> &);
+	static void Detach(const FSharedPtr<FTraceCallback> &);
 	static void DetachAll();
 	static void OnTrace(const char *);
 };
