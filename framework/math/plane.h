@@ -38,10 +38,11 @@ public:
 
 	void			Flip();
 
-	fp32			GetDistance(const vec3 &Point)		const;
-	vec3			GetClosestPoint(const vec3 &Point)	const;
 	vec3			GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
 	fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
+	fp32			GetDistance(const vec3 &Point)		const	{ return Dot(m_PlaneCoeff, vec4(Point)); }
+	vec3			GetClosestPoint(const vec3 &Point)	const;
+
 	operator		vec4& ()									{ return m_PlaneCoeff; }
 	operator		const vec4& ()						const	{ return m_PlaneCoeff; }
 	fp32			operator [] (int i)					const	{ return m_PlaneCoeff[i]; }
