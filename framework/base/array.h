@@ -111,9 +111,10 @@ private:
 
 private:
 	T*		m_pData;
-	int32	m_Capacity;
-	int32	m_Size : 31;
-	bool	m_bUserAllocated : 1;
+	int32	m_Size;
+	int32	m_Capacity : 30;
+	bool	m_bUserAllocated : 1; // m_pData is user allocated
+	bool	m_bUserAllowGrow : 1; // If user allocated, array may grow beyond user memory by swtiching to heap memory
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,6 +128,7 @@ FArray<T, TMemCopy>::FArray()
 	m_pData = 0x0;
 	m_Capacity = 0;
 	m_bUserAllocated = false;
+	m_bUserAllowGrow = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,6 +141,7 @@ FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy> &v)
 	m_Size = v.m_Size;
 	m_Capacity = v.m_Size;
 	m_bUserAllocated = false;
+	m_bUserAllowGrow = false;
 
 	if (m_Capacity > 0)
 	{
@@ -160,6 +163,7 @@ FArray<T, TMemCopy>::FArray(void *pMem, int nBytes)
 	m_Capacity = nBytes / sizeof(T);
 	m_pData = (T*)pMem;
 	m_bUserAllocated = true;
+	m_bUserAllowGrow = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -323,11 +327,11 @@ void FArray<T, TMemCopy>::ClearAndDeallocate()
 	Clear();
 
 	if (!m_bUserAllocated)
+	{
 		delete [] (int8*)m_pData;
-
-	m_bUserAllocated = false;
-	m_Capacity = 0;
-	m_pData = 0x0;
+		m_Capacity = 0;
+		m_pData = 0x0;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -647,10 +651,10 @@ void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 		if (m_bUserAllocated || !bAllocShrink || Capacity == m_Capacity)
 			return;
 	}
-	else if (m_bUserAllocated)
+	else if (m_bUserAllocated && !m_bUserAllowGrow)
 	{
-//			FTraceMsgALWAYS("ARRAY OUT OF USER-MEMORY. HALTING!\n");
-//			F_BREAKPOINT;
+		FTraceMsg("ARRAY OUT OF USER-MEMORY. HALTING!\n");
+		F_BREAKPOINT;
 	}
 
 	m_Capacity = Capacity;
