@@ -17,7 +17,7 @@ enum
 	CONC_MAX_DEPENDENCIES = 2,
 };
 
-enum EConcPriority
+enum FJobPriority
 {
 	CONC_PRIORITY_LOWEST,
 	CONC_PRIORITY_LOW,
@@ -27,18 +27,18 @@ enum EConcPriority
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CThreadPoolJob
+// Class:		FThreadPoolJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CThreadPoolJob : public FFunction0<void>
+class FThreadPoolJob : public FFunction0<void>
 {
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CThreadPool
+// Class:		FThreadPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CThreadPool
+class FThreadPool
 {
 	typedef FFunction0<void> ThreadFuncT;
 
@@ -48,7 +48,7 @@ class CThreadPool
 	{
 		int32 			m_Priority;
 		int32			m_hJob;
-		CThreadPoolJob*	m_pFunc;
+		FThreadPoolJob*	m_pFunc;
 	};
 
 	struct SThreadContext
@@ -58,15 +58,15 @@ class CThreadPool
 		int32			m_hRunningJob;
 		int16			m_iThread;
 		FThreadHandle	m_hThread;
-		CThreadPool*	m_pThreadPool;
+		FThreadPool*	m_pThreadPool;
 	};
 
 public:
-	CThreadPool(int nWorkerThreads);
-	~CThreadPool();
+	FThreadPool(int nWorkerThreads);
+	~FThreadPool();
 
 	// Adds a new job and returns a handle to it
-	int32 AddJob(CThreadPoolJob *, EConcPriority Priority = CONC_PRIORITY_MED);
+	int32 AddJob(FThreadPoolJob *, FJobPriority Priority = CONC_PRIORITY_MED);
 	// Returns true if job is done
 	bool IsJobDone(int32 hJob);
 	// Wait for job to complete

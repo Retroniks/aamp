@@ -140,7 +140,7 @@ bool CGTK_ListViewItem::IsSelected() const
 // Function:	GetSelectionColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CColor& CGTK_ListViewItem::GetSelectionColor() const
+const FColor& CGTK_ListViewItem::GetSelectionColor() const
 {
 	F_ASSERT(IsSelected());
 
@@ -158,7 +158,7 @@ const CColor& CGTK_ListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ListViewItem_String::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	if (IsSelected())
 	{

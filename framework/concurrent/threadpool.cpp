@@ -10,10 +10,10 @@
 // Function:	WorkerThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CThreadPool::WorkerThread(void *pData)
+void FThreadPool::WorkerThread(void *pData)
 {
 	SThreadContext *pContext = (SThreadContext*)pData;
-	CThreadPool *pThreadPool = pContext->m_pThreadPool;
+	FThreadPool *pThreadPool = pContext->m_pThreadPool;
 
 	while (1)
 	{
@@ -28,7 +28,7 @@ void CThreadPool::WorkerThread(void *pData)
 		if (pThreadPool->m_Jobs.IsEmpty())
 			pThreadPool->m_Cond.Wait(pThreadPool->m_Mutex);
 
-		CThreadPoolJob *pJobFunc;
+		FThreadPoolJob *pJobFunc;
 
 		do
 		{
@@ -61,10 +61,10 @@ void CThreadPool::WorkerThread(void *pData)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CThreadPool
+// Function:	FThreadPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CThreadPool::CThreadPool(int nWorkerThreads)
+FThreadPool::FThreadPool(int nWorkerThreads)
 {
 	m_hNextHandle = 0;
 	m_bTerminating = false;
@@ -87,10 +87,10 @@ CThreadPool::CThreadPool(int nWorkerThreads)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CThreadPool
+// Function:	~FThreadPool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CThreadPool::~CThreadPool()
+FThreadPool::~FThreadPool()
 {
 	m_Mutex.Lock();
 
@@ -120,7 +120,7 @@ CThreadPool::~CThreadPool()
 // Function:	AddJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
+int FThreadPool::AddJob(FThreadPoolJob *pFunc, FJobPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
@@ -150,7 +150,7 @@ int CThreadPool::AddJob(CThreadPoolJob *pFunc, EConcPriority Priority)
 // Function:	IsJobDone
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CThreadPool::IsJobDone(int32 hJob)
+bool FThreadPool::IsJobDone(int32 hJob)
 {
 	if (hJob == CONC_INVALID_JOB)
 		return true;
@@ -176,7 +176,7 @@ bool CThreadPool::IsJobDone(int32 hJob)
 // Function:	WaitJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CThreadPool::WaitJob(int32 hJob)
+void FThreadPool::WaitJob(int32 hJob)
 {
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
 
@@ -198,7 +198,7 @@ void CThreadPool::WaitJob(int32 hJob)
 // Function:	WaitAllJobs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CThreadPool::WaitAllJobs()
+void FThreadPool::WaitAllJobs()
 {
 	F_ASSERT(m_hMainThread == FThreadGetHandle());
 

@@ -9,18 +9,18 @@
 
 #include <framework/math/vec2.h>
 
-class CImage;
+class FImage;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CAtlasPacker
+// Class:		FAtlasPacker
 // Description: Texture Atlas Packer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CAtlasPacker
+class FAtlasPacker
 {
 public:
-	CAtlasPacker(int x, int y, int w, int h);
-	CAtlasPacker(const CImage &);
-	~CAtlasPacker();
+	FAtlasPacker(int x, int y, int w, int h);
+	FAtlasPacker(const FImage &);
+	~FAtlasPacker();
 
 	bool			Pack(int Width, int Height, ivec2 &rPos);
 
@@ -30,7 +30,7 @@ private:
 	bool			m_bOccupied;
 	ivec2			m_RectPos;
 	ivec2			m_RectSize;
-	CAtlasPacker*	m_pChilds[2];
+	FAtlasPacker*	m_pChilds[2];
 };
 
 #endif

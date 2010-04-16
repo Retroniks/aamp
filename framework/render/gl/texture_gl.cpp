@@ -41,7 +41,7 @@ CTexture_OpenGL::~CTexture_OpenGL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CTexture_OpenGL::Create(const FString &Filename, ETexFilter Filter, ETexClamp Clamp)
 {
-	CImage Image;
+	FImage Image;
 	FBlockFileReader FileStream(Filename);
 
 	if (Image.Load(FileStream))
@@ -54,7 +54,7 @@ bool CTexture_OpenGL::Create(const FString &Filename, ETexFilter Filter, ETexCla
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTexture_OpenGL::Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp)
+bool CTexture_OpenGL::Create(const FImage &Image, ETexFilter Filter, ETexClamp Clamp)
 {
 	return Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), ChooseInternalFormat(Image), Filter, Clamp);
 }
@@ -165,7 +165,7 @@ void CTexture_OpenGL::SetClamp(ETexClamp Clamp)
 // Function:	ChooseInternalFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ERenderDeviceFmtColor CTexture_OpenGL::ChooseInternalFormat(const CImage &Image)
+ERenderDeviceFmtColor CTexture_OpenGL::ChooseInternalFormat(const FImage &Image)
 {
 	switch (Image.GetBitsPerPixel())
 	{

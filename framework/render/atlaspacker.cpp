@@ -8,10 +8,10 @@
 #include "image.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAtlasPacker
+// Function:	FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAtlasPacker::CAtlasPacker(int x, int y, int w, int h)
+FAtlasPacker::FAtlasPacker(int x, int y, int w, int h)
 {
 	F_ASSERT(x >= 0 && y >= 0 && w >= 0 && h >= 0);
 
@@ -25,10 +25,10 @@ CAtlasPacker::CAtlasPacker(int x, int y, int w, int h)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAtlasPacker
+// Function:	FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAtlasPacker::CAtlasPacker(const CImage &Image)
+FAtlasPacker::FAtlasPacker(const FImage &Image)
 {
 	m_bOccupied		= false;
 	m_RectPos.x		= 0;
@@ -40,10 +40,10 @@ CAtlasPacker::CAtlasPacker(const CImage &Image)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CAtlasPacker
+// Function:	~FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAtlasPacker::~CAtlasPacker()
+FAtlasPacker::~FAtlasPacker()
 {
 	F_SAFEDELETE(m_pChilds[0]);
 	F_SAFEDELETE(m_pChilds[1]);
@@ -53,7 +53,7 @@ CAtlasPacker::~CAtlasPacker()
 // Function:	Pack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
+bool FAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
 {
 	F_ASSERT(Width >= 0 && Height >= 0);
 
@@ -75,13 +75,13 @@ bool CAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
 
 		if (dh >= dw)
 		{
-			m_pChilds[0] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y, m_RectSize.x, Height);
-			m_pChilds[1] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y + Height, m_RectSize.x, m_RectSize.y - Height);
+			m_pChilds[0] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y, m_RectSize.x, Height);
+			m_pChilds[1] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y + Height, m_RectSize.x, m_RectSize.y - Height);
 		}
 		else
 		{
-			m_pChilds[0] = FNew CAtlasPacker(m_RectPos.x, m_RectPos.y, Width, m_RectSize.y);
-			m_pChilds[1] = FNew CAtlasPacker(m_RectPos.x + Width, m_RectPos.y, m_RectSize.x - Width, m_RectSize.y);
+			m_pChilds[0] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y, Width, m_RectSize.y);
+			m_pChilds[1] = FNew FAtlasPacker(m_RectPos.x + Width, m_RectPos.y, m_RectSize.x - Width, m_RectSize.y);
 		}
 
 		return m_pChilds[0]->Pack(Width, Height, rPos);

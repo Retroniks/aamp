@@ -21,7 +21,7 @@ class CGTK_WindowLook_Standard : public CGTK_ElementLook
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
 
 	ivec2 m_CaptionOffset;
 
@@ -38,7 +38,7 @@ class CGTK_Window : public CGTK_Element
 {
 	F_CLASS_DECLARE(CGTK_Window, CGTK_Element);
 
-	typedef TSignal1<CGTK_ButtonEvent_Click> CSignalClick;
+	typedef FSignal1<CGTK_ButtonEvent_Click> CSignalClick;
 
 public:
 	enum EState
@@ -48,7 +48,7 @@ public:
 		STATE_RESIZING
 	};
 
-	enum EFlag
+	enum LFlag
 	{
 		FLAG_CENTERED	= F_BIT(USERFLAGS_BIT+0),
 		FLAG_MOVABLE	= F_BIT(USERFLAGS_BIT+1),

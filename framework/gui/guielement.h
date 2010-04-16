@@ -17,7 +17,7 @@
 #include <framework/input/inputkit.h>
 #include "guievent.h"
 
-class CCanvas;
+class FCanvas;
 class CGTK_Skin;
 class CGTK_Element;
 class CGTK_System;
@@ -37,7 +37,7 @@ class CGTK_DragAndDrop : public FClass
 	F_CLASS_DECLARE(CGTK_DragAndDrop, FClass);
 
 public:
-	virtual void Draw(CCanvas *, const CGTK_Skin *, const ivec2 &Position) pure;
+	virtual void Draw(FCanvas *, const CGTK_Skin *, const ivec2 &Position) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,7 +59,7 @@ class CGTK_ElementLook
 {
 public:
 	virtual ~CGTK_ElementLook() { }
-	virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data = 0) pure;
+	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data = 0) pure;
 	virtual ivec2 GetSize() const { return ivec2(0, 0); }
 };
 
@@ -75,7 +75,7 @@ class CGTK_Element : public FClass
 	typedef FArray<CGTK_ElementSP> CElementArray;
 
 public:
-	enum EFlag
+	enum LFlag
 	{
 		FLAG_ALWAYS_ON_TOP		= 0x0001,
 		FLAG_ALWAYS_ON_BOTTOM	= 0x0002,
@@ -162,8 +162,8 @@ public:
 	template <typename T>
 	FSharedPtr<T>			FindElement(const FString &Id);
 
-	TSignal1<CGTK_FocusEvent> Signal_OnFocusChanged;
-	TSignal1<CGTK_DragAndDropEvent> Signal_OnDragAndDrop;
+	FSignal1<CGTK_FocusEvent> Signal_OnFocusChanged;
+	FSignal1<CGTK_DragAndDropEvent> Signal_OnDragAndDrop;
 
 private:
 	CGTK_ElementSP			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
@@ -186,7 +186,7 @@ protected:
 	CGTK_Skin*				m_pSkin;
 	CGTK_ElementLook*		m_pLook;
 	CGTK_System*			m_pSystem;
-	CCanvas*				m_pCanvas;
+	FCanvas*				m_pCanvas;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

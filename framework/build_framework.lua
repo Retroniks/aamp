@@ -34,7 +34,7 @@ files_per_batch			= 10
 batch_exception			= "agent_win.cpp system_win.cpp terminalutil_win.cpp vsscanf.cpp dpp_mesh.cpp"
 build_path				= ""
 
-local libpaths			= { _bam_path }
+local libpaths			= { _bam_path .. "." }
 local includepaths 		= {	path .. "..",
 							path .. ".",
 							path .. "sdk/glfw/lib",

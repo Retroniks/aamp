@@ -13,7 +13,7 @@
 #include <framework/render/color.h>
 #include <framework/render/texture.h>
 
-class CCanvas;
+class FCanvas;
 class FInputStream;
 
 // Fonts
@@ -78,35 +78,35 @@ public:
 
 	bool						Load(FInputStream &);
 
-	void						Draw16x16Icon(CCanvas *, const ivec2 &Position, int iIcon) const;
-	void						Draw32x32Icon(CCanvas *, const ivec2 &Position, int iIcon) const;
+	void						Draw16x16Icon(FCanvas *, const ivec2 &Position, int iIcon) const;
+	void						Draw32x32Icon(FCanvas *, const ivec2 &Position, int iIcon) const;
 
-	void						Draw(CCanvas *, const CGTK_SkinPart &, int x, int y) const;
-	void						Draw(CCanvas *, const CGTK_SkinPart &, const ivec2 &Position) const;
-	void						DrawTiled(CCanvas *, const CGTK_SkinPart &, const ivec2 &Position, const ivec2 &Size) const;
-	void						DrawTiledH(CCanvas *, const CGTK_SkinPart &, int x, int y, int Width) const;
-	void						DrawTiledV(CCanvas *, const CGTK_SkinPart &, int x, int u, int Height) const;
-	void						DrawTiledH(CCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Width) const;
-	void						DrawTiledV(CCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Height) const;
+	void						Draw(FCanvas *, const CGTK_SkinPart &, int x, int y) const;
+	void						Draw(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position) const;
+	void						DrawTiled(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, const ivec2 &Size) const;
+	void						DrawTiledH(FCanvas *, const CGTK_SkinPart &, int x, int y, int Width) const;
+	void						DrawTiledV(FCanvas *, const CGTK_SkinPart &, int x, int u, int Height) const;
+	void						DrawTiledH(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Width) const;
+	void						DrawTiledV(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Height) const;
 
-	CFont*						GetFont(EGTK_Font Font);
+	FFont*						GetFont(EGTK_Font Font);
 	const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 	const FRegistry<>&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
-	const CColor&				GetPaletteColor(EGTK_Color Color)			const	{ return m_ColorPalette[Color]; }
+	const FColor&				GetPaletteColor(EGTK_Color Color)			const	{ return m_ColorPalette[Color]; }
 	bool						IsLoaded()									const	{ return m_bLoaded; }
 
 protected:
 	bool						m_bLoaded;
 
-	CColor						m_ColorPalette[MAX_COLORS];
+	FColor						m_ColorPalette[MAX_COLORS];
 
-	FArrayPOD<CColor>			m_Palette;
+	FArrayPOD<FColor>			m_Palette;
 
 	CTextureSP					m_Icons16;
 	CTextureSP					m_Icons32;
 	CTextureSP					m_Texture;
 	FRegistry<>					m_Container;
-	CFontContainer				m_FontContainer;
+	FFontContainer				m_FontContainer;
 };
 
 #endif

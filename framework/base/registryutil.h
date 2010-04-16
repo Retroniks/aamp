@@ -95,7 +95,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 	FScanner Scanner;
 
 	FString LastIdentifier;
-	FProperty::EType LastType;
+	FProperty::LType LastType;
 	FArray<FString> JoinList;
 	FArray<FRegistry<T>*> RegStack;
 

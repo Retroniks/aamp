@@ -238,7 +238,7 @@ void FProperty::SetValue(const FString &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::SetValue(EType Type, const FString &String)
+bool FProperty::SetValue(LType Type, const FString &String)
 {
 	Clear();
 
@@ -597,11 +597,11 @@ const char* FProperty::GetTypeAsString() const
 // Function:	GetTypeFromString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FProperty::EType FProperty::GetTypeFromString(const FString &TypeName)
+FProperty::LType FProperty::GetTypeFromString(const FString &TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
 		if (TypeName == pTypeNames[i])
-			return (EType)i;
+			return (LType)i;
 
 	return T_UNASSIGNED;
 }

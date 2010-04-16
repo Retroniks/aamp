@@ -54,7 +54,7 @@ namespace
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
 	uint8 g_CharFlags[128];
 
-	TSet<CInputDevice*> g_Controllers;
+	FSet<CInputDevice*> g_Controllers;
 
 	void KeyCallback(int Key, int Action)
 	{
@@ -103,7 +103,7 @@ CGamePad::~CGamePad()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGamePad::Update(const CStepInfo &)
+void CGamePad::Update(const FStepInfo &)
 {
 	F_SCOPE(CGamePad::Update);
 
@@ -185,7 +185,7 @@ void CMouse::OnAdd()
 	m_OldY = y;	
 }
 
-void CMouse::Update(const CStepInfo &)
+void CMouse::Update(const FStepInfo &)
 {
 	F_SCOPE(CMouse::Update);
 
@@ -297,7 +297,7 @@ CKeyboard::CKeyboard()
 	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void CKeyboard::Update(const CStepInfo &StepInfo)
+void CKeyboard::Update(const FStepInfo &StepInfo)
 {
 	F_SCOPE(CKeyboard::Update);
 
@@ -503,7 +503,7 @@ bool NInputKit::Finalize()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::Update(const CStepInfo &StepInfo)
+void NInputKit::Update(const FStepInfo &StepInfo)
 {
 	F_SCOPE(NInputKit::Update);
 

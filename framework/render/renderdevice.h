@@ -14,7 +14,7 @@
 #include <framework/math/vec4.h>
 #include <framework/math/mat4.h>
 
-class CImage;
+class FImage;
 class CTexture;
 class CIndexBuffer;
 class CVertexBuffer;
@@ -401,7 +401,7 @@ public:
 	static CRenderDevice* GetPrimary();
 
 	// Resize signal
-	TSignal1<CRenderDevice*> Signal_OnResize;
+	FSignal1<CRenderDevice*> Signal_OnResize;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -420,7 +420,7 @@ public:
 	// Creates a texture from a filename
 	virtual bool Create(const FString &Filename, ETexFilter Filter, ETexClamp Clamp) pure;
 	// Creates a texture from an image
-	virtual bool Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp) pure;
+	virtual bool Create(const FImage &Image, ETexFilter Filter, ETexClamp Clamp) pure;
 	// Creates a texture from raw data
 	virtual bool Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp) pure;
 	// Destroys the texture

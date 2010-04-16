@@ -40,7 +40,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Default::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_FrameLook_Default::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -76,7 +76,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Fold::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_FrameLook_Fold::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -121,7 +121,7 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 		if (Reg.GetValue("Type", Type))
 		{
 			F_ASSERT(Type >= 0 && Type < MAX_TYPES);
-			m_Type = EType(Type);
+			m_Type = LType(Type);
 
 			CreateLook();
 		}
@@ -324,7 +324,7 @@ void CGTK_Frame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Frame::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{

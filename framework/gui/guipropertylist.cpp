@@ -33,7 +33,7 @@ public:
 
 	void Draw()
 	{
-		CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+		FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
 		const int Width = m_Size.x;
 
@@ -54,7 +54,7 @@ public:
 		if (m_bChanged)
 		{
 //				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
-//				m_pCanvas->DrawRect(CCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), CColor(230, 255, 212), RD_BLENDMODE_MODULATE);
+//				m_pCanvas->DrawRect(CCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), FColor(230, 255, 212), RD_BLENDMODE_MODULATE);
 			m_pSkin->DrawTiledH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 //				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 		}
@@ -146,7 +146,7 @@ public:
 
 	void Draw()
 	{
-		CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
+		FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
 
 		int TextWidth = m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Text);
 		int TextPos = m_Size.x/2 - TextWidth/2;
@@ -198,7 +198,7 @@ public:
 	{
 		CGTK_PropertyItem::Draw();
 
-		CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+		FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
 
 		m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));
@@ -427,7 +427,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 		}
 		else
 		{
-			FProperty::EType PropertyType = FProperty::GetTypeFromString(Type);
+			FProperty::LType PropertyType = FProperty::GetTypeFromString(Type);
 
 			if (PropertyType != FProperty::T_UNASSIGNED)
 			{
@@ -481,7 +481,7 @@ void CGTK_PropertyList::SetSize(const ivec2 &Size)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ListViewItemSP CGTK_PropertyList::CreatePropertyItem(const FString &Key, FProperty *pProperty, const FString &TemplateValue, bool bReadOnly)
 {
-	FProperty::EType Type = pProperty->GetType();
+	FProperty::LType Type = pProperty->GetType();
 
 	switch (Type)
 	{

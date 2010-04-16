@@ -12,8 +12,8 @@
 #include "guielement.h"
 #include "guiskin.h"
 
-class CCanvas;
-class CStepInfo;
+class FCanvas;
+class FStepInfo;
 class CRenderDevice;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,10 +34,10 @@ public:
 	CGTK_System();
 	~CGTK_System();
 
-	bool						Initialize(CRenderDevice *, CCanvas *, const ivec2 &GuiSize);
+	bool						Initialize(CRenderDevice *, FCanvas *, const ivec2 &GuiSize);
 	void						Enable();
 	void						Disable();
-	void						Update(const CStepInfo &);
+	void						Update(const FStepInfo &);
 
 	void						AddElement(const CGTK_ElementSP &);
 	void						RemoveElement(const CGTK_ElementSP &);
@@ -58,7 +58,7 @@ public:
 	const CGTK_ElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
 	const CGTK_ElementSP&		GetRoot()												const	{ return m_RootElement; }
 	CGTK_Skin*					GetSkin()														{ return m_pSkin; }
-	CCanvas*					GetCanvas()														{ return m_pCanvas; }
+	FCanvas*					GetCanvas()														{ return m_pCanvas; }
 	bool						IsEnabled()												const	{ return m_bEnabled; }
 	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
@@ -92,7 +92,7 @@ private:
 	ivec2						m_DragAndDropDrawOffset;
 
 	// Rendering
-	CCanvas*					m_pCanvas;
+	FCanvas*					m_pCanvas;
 
 	// Mouse handling
 	ivec2						m_MouseDelta;

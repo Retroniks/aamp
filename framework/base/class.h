@@ -96,10 +96,10 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CClassFactory
+// Class:		FClassFactory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CClassFactory
+class FClassFactory
 {
 	enum 
 	{
@@ -110,15 +110,15 @@ class CClassFactory
 public:
 	typedef FClass* (*CreateClassFunc)();
 
-	struct SClass
+	struct LClassCreate
 	{
 		int32 m_Hash;
 		CreateClassFunc m_pfnCreate;
 	};
 
 public:
-	CClassFactory();
-	~CClassFactory();
+	FClassFactory();
+	~FClassFactory();
 
 	// Returns a raw pointer to a class created from from hash
 	static FClass* CreateRaw(int32 Hash);
@@ -142,7 +142,7 @@ public:
 
 private:
 	static int32 m_nClasses;
-	static SClass m_pClasses[MAX_CLASSES];
+	static LClassCreate m_pClasses[MAX_CLASSES];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -150,7 +150,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FSharedPtr<T> CClassFactory::Create()
+FSharedPtr<T> FClassFactory::Create()
 {
 	FClass *pClass = FNew T;
 	FClassSP Class(pClass);
@@ -170,7 +170,7 @@ FSharedPtr<T> CClassFactory::Create()
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = FHash32(#Class);										\
+			static int32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
@@ -189,7 +189,7 @@ FSharedPtr<T> CClassFactory::Create()
 		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
 		static int32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = FHash32(#Class);										\
+			static int32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
 		virtual bool IsClass(int32 OtherClassHash) const							\
@@ -205,11 +205,11 @@ FSharedPtr<T> CClassFactory::Create()
 #define F_CLASS_REGISTER(Class)														\
 	FClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
 	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
-	struct SClassRegister_##Class													\
+	struct FClassRegister_##Class													\
 	{																				\
-		SClassRegister_##Class()													\
+		FClassRegister_##Class()													\
 		{																			\
-			CClassFactory::Register(#Class, ClassCreate_##Class);					\
+			FClassFactory::Register(#Class, ClassCreate_##Class);					\
 		}																			\
 	} g_ClassRegister_##Class;
 
@@ -217,21 +217,21 @@ FSharedPtr<T> CClassFactory::Create()
 #define F_CLASS_REGISTER_EX(Class, Tag)												\
 	FClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
 	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
-	struct SClassRegister_##Class													\
+	struct FClassRegister_##Class													\
 	{																				\
-		SClassRegister_##Class()													\
+		FClassRegister_##Class()													\
 		{																			\
-			CClassFactory::Register(Tag, ClassCreate_##Class);						\
-			CClassFactory::Register(#Class, ClassCreate_##Class);					\
+			FClassFactory::Register(Tag, ClassCreate_##Class);						\
+			FClassFactory::Register(#Class, ClassCreate_##Class);					\
 		}																			\
 	} g_ClassRegister_##Class;
 
 // Makes sure that the class is not stripped by the optimizer
 #define F_CLASS_LINK(Class)															\
 	extern void ClassReference_##Class();											\
-	struct SClassReference_##Class													\
+	struct FClassReference_##Class													\
 	{																				\
-		SClassReference_##Class()													\
+		FClassReference_##Class()													\
 		{																			\
 			ClassReference_##Class();												\
 		}																			\

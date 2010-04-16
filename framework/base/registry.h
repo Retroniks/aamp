@@ -44,7 +44,7 @@ private:
 class FProperty
 {
 public:
-	enum EType
+	enum LType
 	{
 		T_UNASSIGNED,
 		T_BOOL,
@@ -77,7 +77,7 @@ public:
 	void				SetValue(const ivec4 &Value);
 	void				SetValue(const char *pValue);
 	void				SetValue(const FString &Value);
-	bool				SetValue(EType, const FString &);
+	bool				SetValue(LType, const FString &);
 
 	bool				GetValue(bool &rValue) const;
 	bool 				GetValue(int8 &rValue) const;
@@ -96,10 +96,10 @@ public:
 
 	const char*			GetTypeAsString() const;
 	bool				GetValueAsString(FString &rValue) const;
-	static EType		GetTypeFromString(const FString &);
+	static LType		GetTypeFromString(const FString &);
 
-	bool				IsType(EType Type)	const	{ return m_Type == Type; }
-	EType				GetType()			const	{ return EType(m_Type); }
+	bool				IsType(LType Type)	const	{ return m_Type == Type; }
+	LType				GetType()			const	{ return LType(m_Type); }
 
 	void				operator = (const FProperty &);
 	bool				operator == (const FProperty &) const;
@@ -118,7 +118,7 @@ public:
 		char*			m_Value_pString;
 	};
 
-	EType				m_Type : 8;
+	LType				m_Type : 8;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

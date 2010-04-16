@@ -12,7 +12,7 @@
 #include <framework/math/vec2.h>
 
 class FString;
-class CStepInfo;
+class FStepInfo;
 
 // Keyboard buttons
 enum EKey
@@ -96,7 +96,7 @@ public:
 
 	virtual void 	OnAdd()						{ }
 	virtual void 	OnRemove()					{ }
-	virtual void 	Update(const CStepInfo &)	{ }
+	virtual void 	Update(const FStepInfo &)	{ }
 
 	void			ClearEvents()				{ m_Events.Clear(); }
 	bool			GetEvent(SEvent &rEvent);
@@ -126,7 +126,7 @@ public:
 
 	void			OnAdd();
 	void			OnRemove();
-	void 			Update(const CStepInfo &);
+	void 			Update(const FStepInfo &);
 
 	fp32			GetAxis(int iAxis) const;
 	int				GetButton(int iButton) const;
@@ -156,7 +156,7 @@ public:
 	CMouse();
 
 	void			OnAdd();
-	void			Update(const CStepInfo &);
+	void			Update(const FStepInfo &);
 
 	bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
 	ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
@@ -185,7 +185,7 @@ class CKeyboard : public CInputDevice
 public:
 	CKeyboard();
 
-	void			Update(const CStepInfo &);
+	void			Update(const FStepInfo &);
 
 	bool			IsKeyDown(int Key)				const;
 	bool			IsKeyPressed(int Key)			const;
@@ -221,7 +221,7 @@ namespace NInputKit
 	public:
 		bool Initialize();
 		bool Finalize();
-		void Update(const CStepInfo &);
+		void Update(const FStepInfo &);
 		void AddController(CInputDevice *);
 		void RemoveController(CInputDevice *);
 
@@ -236,7 +236,7 @@ namespace NInputKit
 	// Functions
 	bool Initialize();
 	bool Finalize();
-	void Update(const CStepInfo &);
+	void Update(const FStepInfo &);
 	void AddController(CInputDevice *);
 	void RemoveController(CInputDevice *);
 

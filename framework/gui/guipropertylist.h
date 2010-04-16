@@ -11,7 +11,7 @@
 #include "guilistview.h"
 #include "guisystem.h"
 
-class CCanvas;
+class FCanvas;
 class FProperty;
 class CGTK_Skin;
 class CGTK_ListView;
@@ -44,7 +44,7 @@ class CGTK_PropertyList : public CGTK_Element
 
 	typedef FRegistryStr CContainer;
 	typedef FSharedPtr<CGTK_ListView> CGTK_ListViewSP;
-	typedef TSignal1<CGTK_PropertyListChangeEvent> CSignalChange;
+	typedef FSignal1<CGTK_PropertyListChangeEvent> CSignalChange;
 
 public:
 	void				Initialize();

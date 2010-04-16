@@ -11,13 +11,13 @@
 #include <framework/base/timer.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CStepInfo
+// Class:		FStepInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CStepInfo
+class FStepInfo
 {
 public:
-	CStepInfo() : m_DeltaTime(0.0f), m_DeltaTimeInverse(0.0f), m_RunningTime(0.0f) { }
+	FStepInfo() : m_DeltaTime(0.0f), m_DeltaTimeInverse(0.0f), m_RunningTime(0.0f) { }
 
 	inline void Reset()
 	{

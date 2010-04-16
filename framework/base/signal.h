@@ -12,15 +12,15 @@
 #include <framework/base/function.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TSignalBase
+// Class:		FSignalBase
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class TSignalBase
+class FSignalBase
 {
 public:
-	TSignalBase()				{ }
-	virtual ~TSignalBase()
+	FSignalBase()				{ }
+	virtual ~FSignalBase()
 	{
 		for (int i = 0; i < m_Connections.GetSize(); i++)
 			delete m_Connections[i];
@@ -30,66 +30,66 @@ public:
 	void RemoveListener(T* pFunc)	{ m_Connections.RemoveElement(pFunc); }
 
 protected:
-	TSignalBase(const TSignalBase &) { }
-	void operator = (const TSignalBase &) { }
+	FSignalBase(const FSignalBase &) { }
+	void operator = (const FSignalBase &) { }
 
 protected:
 	FArrayPOD<T*> m_Connections;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CSignal0
+// Class:		FSignal0
 // Description: 0 argument signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CSignal0 : public TSignalBase< FFunction0<> >, public FFunction0<>
+class FSignal0 : public FSignalBase< FFunction0<> >, public FFunction0<>
 {
 public:
 	void operator() ()
 	{
-		for (int i = 0; i < TSignalBase< FFunction0<> >::m_Connections.GetSize(); i++)
-			(*TSignalBase< FFunction0<> >::m_Connections[i])();
+		for (int i = 0; i < FSignalBase< FFunction0<> >::m_Connections.GetSize(); i++)
+			(*FSignalBase< FFunction0<> >::m_Connections[i])();
 	}
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TSignal1
+// Class:		FSignal1
 // Description: 1 argument signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TArg0>
-class TSignal1 : public TSignalBase< FFunction1<TArg0> >, public FFunction1<TArg0>
+class FSignal1 : public FSignalBase< FFunction1<TArg0> >, public FFunction1<TArg0>
 {
 public:
 	void operator() (TArg0 Arg0)
 	{
-		for (int i = 0; i < TSignalBase< FFunction1<TArg0> >::m_Connections.GetSize(); i++)
-			(*TSignalBase< FFunction1<TArg0> >::m_Connections[i])(Arg0);
+		for (int i = 0; i < FSignalBase< FFunction1<TArg0> >::m_Connections.GetSize(); i++)
+			(*FSignalBase< FFunction1<TArg0> >::m_Connections[i])(Arg0);
 	}
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TSignal2
+// Class:		FSignal2
 // Description: 2 argument signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TArg0, typename TArg1>
-class TSignal2 : public TSignalBase< FFunction2<TArg0, TArg1> >, public FFunction2<TArg0, TArg1>
+class FSignal2 : public FSignalBase< FFunction2<TArg0, TArg1> >, public FFunction2<TArg0, TArg1>
 {
 public:
 	void operator() (TArg0 Arg0, TArg1 Arg1)
 	{
-		for (int i = 0; i < TSignalBase< FFunction2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
-			(*TSignalBase< FFunction2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
+		for (int i = 0; i < FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections.GetSize(); i++)
+			(*FSignalBase< FFunction2<TArg0, TArg1> >::m_Connections[i])(Arg0, Arg1);
 	}
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TSignalFunction1
+// Class:		FSignalFunction1
 // Description: Used to connect a signal to another signal
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TArg0>
-class TSignalFunction1 : public FFunction1<TArg0>
+class FSignalFunction1 : public FFunction1<TArg0>
 {
 public:
-	TSignalFunction1(TSignal1<TArg0> &Signal) : m_pSignal(&Signal)
+	FSignalFunction1(FSignal1<TArg0> &Signal) : m_pSignal(&Signal)
 	{
 	}
 
@@ -99,7 +99,7 @@ public:
 	}
 
 private:
-	TSignal1<TArg0>* m_pSignal;
+	FSignal1<TArg0>* m_pSignal;
 };
 
 #endif

@@ -11,11 +11,11 @@
 #include "array.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TSet
+// Class:		FSet
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class TSet
+class FSet
 {
 public:
 	void				Clear();
@@ -36,7 +36,7 @@ public:
 
 	T&					operator [] (int i)							{ return m_Array[i]; }
 	const T&			operator [] (int i)					const	{ return m_Array[i]; }
-	void				operator = (const TSet<T> &Set)				{ m_Array = Set.m_Array; }
+	void				operator = (const FSet<T> &Set)				{ m_Array = Set.m_Array; }
 
 private:
 	FArray<T>			m_Array;
@@ -47,7 +47,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void ::TSet<T>::Clear()
+void ::FSet<T>::Clear()
 {
 	m_Array.Clear();
 }
@@ -57,7 +57,7 @@ void ::TSet<T>::Clear()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool ::TSet<T>::Insert(const T &Elem)
+bool ::FSet<T>::Insert(const T &Elem)
 {
 	// FIXME: Use binary search as TMap do
 	if (m_Array.IsNotEmpty())
@@ -84,7 +84,7 @@ bool ::TSet<T>::Insert(const T &Elem)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool ::TSet<T>::Remove(const T &Elem)
+bool ::FSet<T>::Remove(const T &Elem)
 {
 	return m_Array.Remove(Elem);
 }
@@ -94,7 +94,7 @@ bool ::TSet<T>::Remove(const T &Elem)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void ::TSet<T>::DeleteClear()
+void ::FSet<T>::DeleteClear()
 {
 	m_Array.DeleteClear();
 }
@@ -104,7 +104,7 @@ void ::TSet<T>::DeleteClear()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void ::TSet<T>::ArrayDeleteClear()
+void ::FSet<T>::ArrayDeleteClear()
 {
 	m_Array.ArrayDeleteClear();
 }

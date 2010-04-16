@@ -11,7 +11,7 @@
 #include <framework/base/smartptr.h>
 #include <framework/render/renderdevice.h>
 
-class CImage;
+class FImage;
 class FInputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -36,7 +36,7 @@ public:
 	// Creates a texture from a filename
 	bool Create(const FString &Filename, ETexFilter Filter, ETexClamp Clamp);
 	// Creates a texture from an image
-	bool Create(const CImage &Image, ETexFilter Filter, ETexClamp Clamp);
+	bool Create(const FImage &Image, ETexFilter Filter, ETexClamp Clamp);
 	// Creates a texture from raw data
 	bool Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp);
 	// Destroys the texture
@@ -57,7 +57,7 @@ private:
 
 	uint ChooseFormat(int InternalFormat);	
 	uint ChooseType(int InternalFormat);	
-	EFmtColor ChooseInternalFormat(const CImage &);
+	EFmtColor ChooseInternalFormat(const FImage &);
 
 private:
 	uint m_glTarget;

@@ -9,16 +9,16 @@
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 
-bool					CProfiler::ms_bDumpToLog = false;
-SScope					CProfiler::ms_RootScope("Root", 0);
-SScope*					CProfiler::ms_pScope = &CProfiler::ms_RootScope;
-FArrayPOD<SScopeInfo>	CProfiler::ms_TopList;
+bool					FProfiler::ms_bDumpToLog = false;
+FScope					FProfiler::ms_RootScope("Root", 0);
+FScope*					FProfiler::ms_pScope = &FProfiler::ms_RootScope;
+FArrayPOD<FScopeInfo>	FProfiler::ms_TopList;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::Reset()
+void FProfiler::Reset()
 {
 	F_ASSERT2(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
 
@@ -39,7 +39,7 @@ void CProfiler::Reset()
 // Function:	PushScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::PushScope(SScope *pScope)
+void FProfiler::PushScope(FScope *pScope)
 {
 	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes reached");
 
@@ -78,7 +78,7 @@ void CProfiler::PushScope(SScope *pScope)
 // Function:	PopScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::PopScope(fp64 TimeSec)
+void FProfiler::PopScope(fp64 TimeSec)
 {
 	if (ms_pScope->m_CurrentCall-- == 1)
 	{
@@ -91,7 +91,7 @@ void CProfiler::PopScope(fp64 TimeSec)
 // Function:	GetRootScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SScope* CProfiler::GetRootScope()
+FScope* FProfiler::GetRootScope()
 {
 	return &ms_RootScope;
 }
@@ -100,7 +100,7 @@ SScope* CProfiler::GetRootScope()
 // Function:	GetLeafTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
+int32 FProfiler::GetLeafTopList(FScopeInfo *pTopList, int MaxScopes)
 {
 	int32 nScopes = Min(MaxScopes, ms_TopList.GetSize());
 
@@ -114,7 +114,7 @@ int32 CProfiler::GetLeafTopList(SScopeInfo *pTopList, int MaxScopes)
 // Function:	DumpToLog
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
+void FProfiler::DumpToLog(FScope *pScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 
@@ -139,7 +139,7 @@ void CProfiler::DumpToLog(SScope *pScope, int CurrentIndent)
 // Function:	DumpToLogOnReset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::DumpToLogOnReset()
+void FProfiler::DumpToLogOnReset()
 {
 	ms_bDumpToLog = true;
 }
@@ -148,13 +148,13 @@ void CProfiler::DumpToLogOnReset()
 // Function:	CollectScopeInfo
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CollectScopeInfo(FMap<int32, SScopeInfo> &rScopeInfos, SScope *pScope)
+static void CollectScopeInfo(FMap<int32, FScopeInfo> &rScopeInfos, FScope *pScope)
 {
 	bool bLeaf = pScope->m_nScopes == 0;
 
 //	if (bLeaf)
 	{
-		SScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
+		FScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
 
 		if (rScopeInfo.m_pName == 0x0)
 			rScopeInfo.m_pName = pScope->m_pName;
@@ -171,17 +171,17 @@ static void CollectScopeInfo(FMap<int32, SScopeInfo> &rScopeInfos, SScope *pScop
 // Function:	UpdateTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CProfiler::UpdateTopList(int MaxSize)
+void FProfiler::UpdateTopList(int MaxSize)
 {
 	// Collect info
-	static FMap<int32, SScopeInfo> ScopeInfos;
+	static FMap<int32, FScopeInfo> ScopeInfos;
 
 	ScopeInfos.Clear();
 	CollectScopeInfo(ScopeInfos, &ms_RootScope);
 
 	// Sort
-	static FArrayPOD<SScopeInfo*> SortedArray;
-	FMap<int32, SScopeInfo>::FIterator It = ScopeInfos.GetIterator();
+	static FArrayPOD<FScopeInfo*> SortedArray;
+	FMap<int32, FScopeInfo>::FIterator It = ScopeInfos.GetIterator();
 
 	SortedArray.Clear();
 

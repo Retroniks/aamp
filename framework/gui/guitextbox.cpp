@@ -59,7 +59,7 @@ void CGTK_TextBox::SetProperties(const FRegistry<> &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TextBox::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
 
@@ -192,7 +192,7 @@ void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;

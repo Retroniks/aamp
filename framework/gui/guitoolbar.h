@@ -31,7 +31,7 @@ class CGTK_ToolBar : public CGTK_Element
 		int m_Width;
 	};
 
-	typedef TSignal1<CGTK_ToolBarEvent> CSignalClick;
+	typedef FSignal1<CGTK_ToolBarEvent> CSignalClick;
 
 public:
 	CGTK_ToolBar();

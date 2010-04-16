@@ -8,22 +8,22 @@
 #include <framework/base/string.h>
 #include "class.h"
 
-int CClassFactory::m_nClasses = 0;
-CClassFactory::SClass CClassFactory::m_pClasses[MAX_CLASSES];
+int FClassFactory::m_nClasses = 0;
+FClassFactory::LClassCreate FClassFactory::m_pClasses[MAX_CLASSES];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CClassFactory
+// Function:	FClassFactory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CClassFactory::CClassFactory()
+FClassFactory::FClassFactory()
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CClassFactory
+// Function:	FClassFactory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CClassFactory::~CClassFactory()
+FClassFactory::~FClassFactory()
 {
 }
 
@@ -31,7 +31,7 @@ CClassFactory::~CClassFactory()
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* CClassFactory::CreateRaw(int32 Hash)
+FClass* FClassFactory::CreateRaw(int32 Hash)
 {
 	for (int i = m_nClasses; i--;)
 	{
@@ -46,7 +46,7 @@ FClass* CClassFactory::CreateRaw(int32 Hash)
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* CClassFactory::CreateRaw(const char *pClassName)
+FClass* FClassFactory::CreateRaw(const char *pClassName)
 {
 	return CreateRaw(FHash32(pClassName));
 }
@@ -55,7 +55,7 @@ FClass* CClassFactory::CreateRaw(const char *pClassName)
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* CClassFactory::CreateRaw(const FString &ClassName)
+FClass* FClassFactory::CreateRaw(const FString &ClassName)
 {
 	return CreateRaw(FHash32(ClassName.GetPtr()));
 }
@@ -64,7 +64,7 @@ FClass* CClassFactory::CreateRaw(const FString &ClassName)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP CClassFactory::Create(int32 Hash)
+FClassSP FClassFactory::Create(int32 Hash)
 {
 	FClass *pClass = CreateRaw(Hash);
 	FClassSP Class;
@@ -82,7 +82,7 @@ FClassSP CClassFactory::Create(int32 Hash)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP CClassFactory::Create(const char *pClassName)
+FClassSP FClassFactory::Create(const char *pClassName)
 {
 	return Create(FHash32(pClassName));
 }
@@ -91,7 +91,7 @@ FClassSP CClassFactory::Create(const char *pClassName)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP CClassFactory::Create(const FString &ClassName)
+FClassSP FClassFactory::Create(const FString &ClassName)
 {
 	return Create(FHash32(ClassName.GetPtr()));
 }
@@ -100,13 +100,13 @@ FClassSP CClassFactory::Create(const FString &ClassName)
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
+void FClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 {
 	F_ASSERT(m_nClasses < MAX_CLASSES);
 	for (int i = 0; i < m_nClasses; i++)
 		F_ASSERT(m_pClasses[i].m_Hash != Hash);
 
-	SClass Creator;
+	LClassCreate Creator;
 	Creator.m_Hash = Hash;
 	Creator.m_pfnCreate = pfnCreateFunc;
 
@@ -117,7 +117,7 @@ void CClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
+void FClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
 {
 	Register(FHash32(pClassName), pfnCreateFunc);
 }

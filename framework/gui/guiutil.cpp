@@ -19,7 +19,7 @@ static void CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container)
 
 	if (Container.GetValue("ClassName", ClassName))
 	{
-		FClassSP Class = CClassFactory::Create(ClassName);
+		FClassSP Class = FClassFactory::Create(ClassName);
 		CGTK_ElementSP Element = Class;
 
 		if (Element.IsValidPtr())

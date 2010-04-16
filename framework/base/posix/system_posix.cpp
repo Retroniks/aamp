@@ -18,7 +18,7 @@
 #include <framework/base/system.h>
 #include <framework/base/filepath.h>
 
-CSignal0 g_AbortSignal;
+FSignal0 g_AbortSignal;
 
 struct SSignalHandler
 {

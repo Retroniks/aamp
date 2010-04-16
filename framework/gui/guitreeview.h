@@ -12,7 +12,7 @@
 #include "guisystem.h"
 #include "guievent.h"
 
-class CCanvas;
+class FCanvas;
 
 class CGTK_Skin;
 class CGTK_ScrollBar;
@@ -79,7 +79,7 @@ class CGTK_TreeView : public CGTK_Element
 	F_CLASS_DECLARE(CGTK_TreeView, CGTK_Element);
 
 	typedef FSharedPtr<CGTK_ListView> CListViewSP;
-	typedef TSignal1<CGTK_SelectEvent> CSignalSelect;
+	typedef FSignal1<CGTK_SelectEvent> CSignalSelect;
 	typedef const FArray<CGTK_TreeViewItemWP> CTreeViewItemConstArray;
 
 public:

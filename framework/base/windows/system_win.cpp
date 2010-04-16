@@ -26,7 +26,7 @@
 int main(int nArgs, char **ppArgs);
 
 //	int64 g_TimeStart;
-CSignal0 g_AbortSignal;
+FSignal0 g_AbortSignal;
 
 struct SSignalHandler
 {

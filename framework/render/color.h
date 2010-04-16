@@ -12,38 +12,38 @@
 const fp32 COLOR_I2F = 1.0f / 255.0f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CColor
+// Class:		FColor
 // Description: Color representation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CColor
+class FColor
 {
 public:
 	// Constructs a black color
-	CColor() : m_R(0), m_G(0), m_B(0), m_A(0) { }
+	FColor() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 	// Construct from a single value ranging from 0 to 1
-	CColor(fp32 X) : m_R(X), m_G(X), m_B(X), m_A(X) { }
+	FColor(fp32 X) : m_R(X), m_G(X), m_B(X), m_A(X) { }
 	// Construct from four RGBA values ranging from 0 to 1
-	CColor(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
+	FColor(fp32 R, fp32 G, fp32 B, fp32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from a single value ranging from 0 to 255
-	CColor(uint8 X) : m_R(X*COLOR_I2F), m_G(X*COLOR_I2F), m_B(X*COLOR_I2F), m_A(X*COLOR_I2F) { }
+	FColor(uint8 X) : m_R(X*COLOR_I2F), m_G(X*COLOR_I2F), m_B(X*COLOR_I2F), m_A(X*COLOR_I2F) { }
 	// Construct from a single value ranging from 0 to 255
-	CColor(uint32 X) : m_R((X>>24)*COLOR_I2F), m_G(((X>>16)&0xFF)*COLOR_I2F), m_B(((X>>8)&0xFF)*COLOR_I2F), m_A((X&0xFF)*COLOR_I2F) { }
+	FColor(uint32 X) : m_R((X>>24)*COLOR_I2F), m_G(((X>>16)&0xFF)*COLOR_I2F), m_B(((X>>8)&0xFF)*COLOR_I2F), m_A((X&0xFF)*COLOR_I2F) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	CColor(int R, int G, int B, int A = 255) : m_R(R*COLOR_I2F), m_G(G*COLOR_I2F), m_B(B*COLOR_I2F), m_A(A*COLOR_I2F) { }
+	FColor(int R, int G, int B, int A = 255) : m_R(R*COLOR_I2F), m_G(G*COLOR_I2F), m_B(B*COLOR_I2F), m_A(A*COLOR_I2F) { }
 	// Construct from a existing color but with a new alpha
-	CColor(const CColor &RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
+	FColor(const FColor &RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from a vec3 ranging from 0 to 1
-	explicit CColor(const vec3 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
+	explicit FColor(const vec3 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
 	// Construct from a vec3 and a fp32 ranging from 0 to 1
-	explicit CColor(const vec3 &v, fp32 a) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(a) { }
+	explicit FColor(const vec3 &v, fp32 a) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(a) { }
 	// Construct from a vec4 ranging from 0 to 1
-	explicit CColor(const vec4 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
+	explicit FColor(const vec4 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
 	// Construct from a ivec3 ranging from 0 to 255
-	explicit CColor(const ivec3 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(1.0f) { }
+	explicit FColor(const ivec3 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(1.0f) { }
 	// Construct from a ivec3 and an int ranging from 0 to 255
-	explicit CColor(const ivec3 &v, int a) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(a*COLOR_I2F) { }
+	explicit FColor(const ivec3 &v, int a) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(a*COLOR_I2F) { }
 	// Construct from a ivec4 ranging from 0 to 255
-	explicit CColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
+	explicit FColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
 
 	// Make this a white color
 	void SetWhite() { m_R = m_G = m_B = m_A = 1.0f; }
@@ -52,7 +52,7 @@ public:
 	// Clamp RGBA from 0 to 1
 	void Saturate();
 	// Clamp RGBA from 0 to 1
-	CColor GetSaturated() const;
+	FColor GetSaturated() const;
 	// Gamam correct color
 	void GammaCorrect(fp32 Gamma);
 
@@ -76,17 +76,17 @@ public:
 	
 	uint32 GetUint32() const { return (GetRi()<<24) | (GetGi()<<16) | (GetBi()<<8) | GetAi(); }
 
-	CColor operator + (const CColor &c) const { return CColor(m_R+c.m_R, m_G+c.m_G, m_B+c.m_B, m_A+c.m_A); }
-	CColor operator - (const CColor &c) const { return CColor(m_R-c.m_R, m_G-c.m_G, m_B-c.m_B, m_A-c.m_A); }
-	CColor operator * (const CColor &c) const { return CColor(m_R*c.m_R, m_G*c.m_G, m_B*c.m_B, m_A*c.m_A); }
+	FColor operator + (const FColor &c) const { return FColor(m_R+c.m_R, m_G+c.m_G, m_B+c.m_B, m_A+c.m_A); }
+	FColor operator - (const FColor &c) const { return FColor(m_R-c.m_R, m_G-c.m_G, m_B-c.m_B, m_A-c.m_A); }
+	FColor operator * (const FColor &c) const { return FColor(m_R*c.m_R, m_G*c.m_G, m_B*c.m_B, m_A*c.m_A); }
 
 	void operator *= (fp32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
 	void operator /= (fp32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
-	void operator *= (const CColor &c) { m_R *= c.m_R; m_G *= c.m_G; m_B *= c.m_B; m_A *= c.m_A; }
-	void operator += (const CColor &c) { m_R += c.m_R; m_G += c.m_G; m_B += c.m_B; m_A += c.m_A; }
-	void operator -= (const CColor &c) { m_R -= c.m_R; m_G -= c.m_G; m_B -= c.m_B; m_A -= c.m_A; }
-	bool operator == (const CColor &c) const { return m_R == c.m_R && m_G == c.m_G && m_B == c.m_B && m_A == c.m_A; }
-	bool operator != (const CColor &c) const { return !(*this == c); }
+	void operator *= (const FColor &c) { m_R *= c.m_R; m_G *= c.m_G; m_B *= c.m_B; m_A *= c.m_A; }
+	void operator += (const FColor &c) { m_R += c.m_R; m_G += c.m_G; m_B += c.m_B; m_A += c.m_A; }
+	void operator -= (const FColor &c) { m_R -= c.m_R; m_G -= c.m_G; m_B -= c.m_B; m_A -= c.m_A; }
+	bool operator == (const FColor &c) const { return m_R == c.m_R && m_G == c.m_G && m_B == c.m_B && m_A == c.m_A; }
+	bool operator != (const FColor &c) const { return !(*this == c); }
 
 	operator vec4 () const { return vec4(m_R, m_G, m_B, m_A); }
 	operator vec3 () const { return vec3(m_R, m_G, m_B); }
@@ -107,8 +107,8 @@ public:
 };
 
 // Basic colors
-const CColor COLOR_BLACK(0, 0, 0, 255);
-const CColor COLOR_GREY(128, 128, 128, 255);
-const CColor COLOR_WHITE(255, 255, 255, 255);
+const FColor COLOR_BLACK(0, 0, 0, 255);
+const FColor COLOR_GREY(128, 128, 128, 255);
+const FColor COLOR_WHITE(255, 255, 255, 255);
 
 #endif

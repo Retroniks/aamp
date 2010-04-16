@@ -345,7 +345,7 @@ bool FRegistryUtil::SaveBinary(FOutputStream &rStream, const FRegistry<> &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRegistryUtil::LoadBinaryProperty(FInputStream &rStream, FProperty *pProperty)
 {
-	pProperty->m_Type = (FProperty::EType)rStream.ReadLE<int32>();
+	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
 	switch (pProperty->m_Type)
 	{
@@ -410,7 +410,7 @@ void FRegistryUtil::LoadBinaryProperty(FInputStream &rStream, FProperty *pProper
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRegistryUtil::SaveBinaryProperty(FOutputStream &rStream, const FProperty *pProperty)
 {
-	FProperty::EType Type = pProperty->GetType();
+	FProperty::LType Type = pProperty->GetType();
 
 	rStream.WriteLE<int32>(Type);
 

@@ -24,7 +24,7 @@ public:
 		m_Item = TreeViewItem;
 	}
 
-	void Draw(CCanvas *pCanvas, const CGTK_Skin *pSkin, const ivec2 &Position)
+	void Draw(FCanvas *pCanvas, const CGTK_Skin *pSkin, const ivec2 &Position)
 	{
 		pCanvas->SetTranslation(Position);
 		m_Item.Lock()->Draw();
@@ -70,7 +70,7 @@ void CGTK_TreeViewItem::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TreeViewItem::Draw()
 {
-	CFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
 
 	ivec2 Position = ivec2(m_Indentation, 4);
 
@@ -217,8 +217,8 @@ void CGTK_TreeView::SetProperties(const FRegistry<> &Reg)
 	m_ListView->SetTileSize(ivec2(m_Size.x, 16));
 	m_ListView->SetHorizontalTiling(false);
 
-	m_ListView->Signal_OnSelect.AddListener(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
-	m_ListView->Signal_OnDeselect.AddListener(FNew TSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
+	m_ListView->Signal_OnSelect.AddListener(FNew FSignalFunction1<CGTK_SelectEvent>(Signal_OnSelect));
+	m_ListView->Signal_OnDeselect.AddListener(FNew FSignalFunction1<CGTK_SelectEvent>(Signal_OnDeselect));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

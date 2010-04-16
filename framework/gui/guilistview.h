@@ -44,7 +44,7 @@ public:
 	void				OnLostFocus();
 
 	bool				IsSelected() const;
-	const CColor&		GetSelectionColor() const;
+	const FColor&		GetSelectionColor() const;
 
 protected:
 	CGTK_ListViewSP			GetListView() const;
@@ -93,7 +93,7 @@ class CGTK_ListView : public CGTK_Element
 {
 	F_CLASS_DECLARE(CGTK_ListView, CGTK_Element);
 
-	typedef TSignal1<CGTK_SelectEvent> CSignalSelect;
+	typedef FSignal1<CGTK_SelectEvent> CSignalSelect;
 
 public:
 	CGTK_ListView();

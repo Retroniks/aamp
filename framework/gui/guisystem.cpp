@@ -40,7 +40,7 @@ CGTK_System::~CGTK_System()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, CCanvas *pCanvas, const ivec2 &GuiSize)
+bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, FCanvas *pCanvas, const ivec2 &GuiSize)
 {
 	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
@@ -166,7 +166,7 @@ void CGTK_System::UnlockElement()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_System::Update(const CStepInfo &StepInfo)
+void CGTK_System::Update(const FStepInfo &StepInfo)
 {
 	F_SCOPE(CGTK_System::Update);
 

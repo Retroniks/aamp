@@ -118,7 +118,7 @@ public:
 class FSignalContext
 {
 public:
-	static CSignal0 ms_AbortSignal;
+	static FSignal0 ms_AbortSignal;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

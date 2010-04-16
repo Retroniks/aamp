@@ -10,15 +10,15 @@
 #include <framework/base/base.h>
 #include <framework/math/vec2.h>
 
-class CColor;
+class FColor;
 class FInputStream;
 class FOutputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CImage
+// Class:		FImage
 // Description: Graphical image representation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CImage
+class FImage
 {
 public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,35 +55,35 @@ public:
 	};
 
 public:
-	CImage();
-	CImage(const CImage &);
-	~CImage();
+	FImage();
+	FImage(const FImage &);
+	~FImage();
 
 	bool			Create(EFormat Format, int Width, int Height, void *pData = 0x0);
 	void			Destroy();
 
 	bool			Load(FInputStream &);
-	bool			Load(const char *pFilename);
-	bool			Save(const char *pFilename) const;
+	bool			Load(const FString &Filename);
+	bool			Save(const FString &Filename) const;
 
 	void			ClearToBlack();
-	void			ClearToColor(const CColor &Color);
+	void			ClearToColor(const FColor &Color);
 
-	void			Blit(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
-	void			BlitSafe(CImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
+	void			Blit(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
+	void			BlitSafe(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
 
 	void			SetRawData(uint8 *pData);
-	void			SetPixel(int x, int y, const CColor &Color);
-	void			SetPixelSafe(int x, int y, const CColor &Color);
-	CColor			GetPixel(int x, int y) const;
-	CColor			GetPixelSafe(int x, int y) const;
-	CColor			MakeColor(int r, int g, int b, int a = 255);
+	void			SetPixel(int x, int y, const FColor &Color);
+	void			SetPixelSafe(int x, int y, const FColor &Color);
+	FColor			GetPixel(int x, int y) const;
+	FColor			GetPixelSafe(int x, int y) const;
+	FColor			MakeColor(int r, int g, int b, int a = 255);
 
 	void			ApplyFilter(const CFilter &Filter);
-	void			ApplyFilter(const CFilter &Filter, CImage &rOutput);
+	void			ApplyFilter(const CFilter &Filter, FImage &rOutput);
 
-	void			GenerateMipMap(CImage &rDest, int MipLevel);
-	void			GenerateNormalMap(CImage &rDest, fp32 Slope = 255.0f);
+	void			GenerateMipMap(FImage &rDest, int MipLevel);
+	void			GenerateNormalMap(FImage &rDest, fp32 Slope = 255.0f);
 
 	bool			IsValid()			const;
 	int				GetWidth()			const	{ return m_Width; }
@@ -95,7 +95,7 @@ public:
 	const uint8*	GetDataPtr()		const	{ return m_pData; }
 	uint8*			GetDataPtr()				{ return m_pData; }
 
-	void operator = (const CImage &);
+	void operator = (const FImage &);
 
 private:
 	void			RepeatPosition(int &rX, int &rY);

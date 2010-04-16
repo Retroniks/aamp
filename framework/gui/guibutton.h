@@ -24,7 +24,7 @@ class CGTK_ButtonLook_Standard : public CGTK_ElementLook
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
 	ivec2 GetSize() const { return m_SkinPart_ButtonUp.GetSize(); }
 
 	CGTK_SkinPart m_SkinPart_ButtonUp;
@@ -39,7 +39,7 @@ class CGTK_ButtonLook_Toggle : public CGTK_ButtonLook_Standard
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,7 +50,7 @@ class CGTK_ButtonLook_Tab : public CGTK_ButtonLook_Standard
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(CCanvas *, CGTK_Skin *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+	void Draw(FCanvas *, CGTK_Skin *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,7 +76,7 @@ class CGTK_Button : public CGTK_Element
 {
 	F_CLASS_DECLARE(CGTK_Button, CGTK_Element);
 
-	typedef TSignal1<CGTK_ButtonEvent_Click> CSignalClick;
+	typedef FSignal1<CGTK_ButtonEvent_Click> CSignalClick;
 
 public:
 	enum EType

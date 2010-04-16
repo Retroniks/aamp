@@ -30,7 +30,7 @@ public:
 	void			SetChecked(bool b)			{ m_bChecked = b;}
 	bool			IsChecked()			const	{ return m_bChecked; }
 
-	TSignal1<bool>	Signal_OnChange;
+	FSignal1<bool>	Signal_OnChange;
 
 private:
 	bool			OnMouseClick(const CMouse &, int Button);

@@ -52,7 +52,7 @@ CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_WindowLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	CGTK_Window *pWnd = static_cast<CGTK_Window*>(pElement);
 
@@ -61,7 +61,7 @@ void CGTK_WindowLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 
 	// Draw title bar
 	{
-		CFont *pCaptionFont = pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
+		FFont *pCaptionFont = pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
 		int TitleBarWidth = Min(pCanvas->MeasureText(pCaptionFont, GTK_FONTSIZE, Caption) + 48, Size.x);
 
 		if (Data)

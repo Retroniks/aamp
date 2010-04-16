@@ -36,7 +36,7 @@ class CGTK_TextBox : public CGTK_Element
 {
 	F_CLASS_DECLARE(CGTK_TextBox, CGTK_Element);
 
-	typedef TSignal1<CGTK_TypeEvent> CSignalType;
+	typedef FSignal1<CGTK_TypeEvent> CSignalType;
 
 public:
 	CGTK_TextBox();

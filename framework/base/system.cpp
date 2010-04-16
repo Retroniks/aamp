@@ -25,7 +25,7 @@ F_STATICASSERT(sizeof(uint32) == 4);
 F_STATICASSERT(sizeof(uint64) == 8);
 F_STATICASSERT(sizeof(pint) == sizeof(void*));
 
-CSignal0 FSignalContext::ms_AbortSignal;
+FSignal0 FSignalContext::ms_AbortSignal;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		SSystemInit

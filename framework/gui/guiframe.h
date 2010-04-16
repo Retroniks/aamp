@@ -36,7 +36,7 @@ class CGTK_FrameLook_Default : public CGTK_ElementLook
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
 
 private:
 	CGTK_SkinPart m_SkinPart;
@@ -50,7 +50,7 @@ class CGTK_FrameLook_Fold : public CGTK_ElementLook
 {
 public:
 	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	virtual void Draw(CCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
 
 private:
 	CGTK_SkinPart m_SkinPart;
@@ -63,19 +63,19 @@ private:
 class CGTK_Frame : public CGTK_Element
 {
 	typedef FSharedPtr<CGTK_Button> CButtonSP;
-	typedef TSignal1<CGTK_FrameEvent_ChangeTab> CSignalOnChangeTab;
+	typedef FSignal1<CGTK_FrameEvent_ChangeTab> CSignalOnChangeTab;
 
 	F_CLASS_DECLARE(CGTK_Frame, CGTK_Element);
 
 public:
-	enum EType
+	enum LType
 	{
 		TYPE_TAB,
 		TYPE_FOLD,
 		MAX_TYPES
 	};
 
-	enum EFlag
+	enum LFlag
 	{
 		FLAG_TAB_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
 		FLAG_TAB_OUTSIDE		= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
@@ -109,7 +109,7 @@ private:
 	int16				m_UnfoldedHeight;
 	ivec2				m_TabOffset;
 
-	EType				m_Type;
+	LType				m_Type;
 
 	FArray<CButtonSP>	m_Buttons;
 	FArray<CGTK_ElementSP>	m_TabFrames;

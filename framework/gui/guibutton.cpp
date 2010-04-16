@@ -42,7 +42,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_ButtonLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
@@ -52,7 +52,7 @@ void CGTK_ButtonLook_Standard::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const FString &Text = pButton->GetText();
 
@@ -98,7 +98,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_ButtonLook_Toggle::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
 	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
@@ -108,7 +108,7 @@ void CGTK_ButtonLook_Toggle::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	CFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
 	const ivec2 &Size = pButton->GetSize();
 	const FString &Text = pButton->GetText();
 
@@ -151,7 +151,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Tab::Draw(CCanvas *pCanvas, CGTK_Skin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CGTK_ButtonLook_Tab::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
 		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);

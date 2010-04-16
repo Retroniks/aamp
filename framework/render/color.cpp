@@ -10,7 +10,7 @@
 // Function:	Saturate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CColor::Saturate()
+void FColor::Saturate()
 {
 	m_R = ::Saturate(m_R);
 	m_G = ::Saturate(m_G);
@@ -22,9 +22,9 @@ void CColor::Saturate()
 // Function:	GetSaturated
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CColor CColor::GetSaturated() const
+FColor FColor::GetSaturated() const
 {
-	CColor Copy = *this;
+	FColor Copy = *this;
 	Copy.Saturate();
 	return Copy;
 }
@@ -33,7 +33,7 @@ CColor CColor::GetSaturated() const
 // Function:	GammaCorrect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CColor::GammaCorrect(fp32 Gamma)
+void FColor::GammaCorrect(fp32 Gamma)
 {
 	m_R = FPow(m_R, Gamma);
 	m_G = FPow(m_G, Gamma);

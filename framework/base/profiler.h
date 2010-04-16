@@ -23,12 +23,12 @@ enum
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		SScope
+// Class:		FScope
 // Description: Profiler scope
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct SScope
+struct FScope
 {
-	SScope(const char *pName, int32 Hash) : 
+	FScope(const char *pName, int32 Hash) : 
 		m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nCalls(0), m_CurrentCall(0) { }
 
 	int32					m_Hash;							// Hash value of name
@@ -36,18 +36,18 @@ struct SScope
 	int16					m_nCalls;						// Number of calls
 	int16					m_CurrentCall;					// Current call
 	fp64					m_Time;							// Execution time in seconds
-	SScope*					m_pParentScope;					// Pointer to parent scope
-	SScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
+	FScope*					m_pParentScope;					// Pointer to parent scope
+	FScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
 	const char*				m_pName;						// Name of scope
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		SScopeInfo
+// Class:		FScopeInfo
 // Description: Collected information about a scope
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct SScopeInfo
+struct FScopeInfo
 {
-	SScopeInfo() : m_pName(0x0), m_Time(0.0f), m_nCalls(0) { }
+	FScopeInfo() : m_pName(0x0), m_Time(0.0f), m_nCalls(0) { }
 
 	const char*				m_pName;						// Name of scope
 	fp64					m_Time;							// Total execution time
@@ -55,20 +55,20 @@ struct SScopeInfo
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CProfiler
+// Class:		FProfiler
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CProfiler
+class FProfiler
 {
 public:
 	static void				Reset();
 
-	static void				PushScope(SScope *);
+	static void				PushScope(FScope *);
 	static void				PopScope(fp64 TimeSec);
 
-	static SScope*			GetRootScope();
-	static int32			GetLeafTopList(SScopeInfo *pTopList, int NumberOf);
-	static void				DumpToLog(SScope *pScope = 0x0, int CurrentIndent = 0);
+	static FScope*			GetRootScope();
+	static int32			GetLeafTopList(FScopeInfo *pTopList, int NumberOf);
+	static void				DumpToLog(FScope *pScope = 0x0, int CurrentIndent = 0);
 	static void				DumpToLogOnReset();
 
 private:
@@ -76,28 +76,28 @@ private:
 
 private:
 	static bool				ms_bDumpToLog;
-	static SScope*			ms_pScope;						// Active scope
-	static SScope			ms_RootScope;					// Root scope
-	static FArrayPOD<SScopeInfo> ms_TopList;
+	static FScope*			ms_pScope;						// Active scope
+	static FScope			ms_RootScope;					// Root scope
+	static FArrayPOD<FScopeInfo> ms_TopList;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CProfilerMeassureScope
-// Description: Utility class that meassure the execution
+// Class:		FProfilerMeasureScope
+// Description: Utility class to measure the execution
 //				time of a given scope
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CProfilerMeassureScope
+class FProfilerMeasureScope
 {
 public:
-	F_FORCEINLINE CProfilerMeassureScope(SScope *pScope)
+	F_FORCEINLINE FProfilerMeasureScope(FScope *pScope)
 	{
-		CProfiler::PushScope(pScope);
+		FProfiler::PushScope(pScope);
 		m_StartTime = FGetTime64();
 	}
 
-	F_FORCEINLINE ~CProfilerMeassureScope()
+	F_FORCEINLINE ~FProfilerMeasureScope()
 	{
-		CProfiler::PopScope(FGetTime64() - m_StartTime);
+		FProfiler::PopScope(FGetTime64() - m_StartTime);
 	}
 
 private:
@@ -106,8 +106,8 @@ private:
 
 // Profiler macros
 #define F_SCOPE(ScopeSym)														\
-	static SScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\
-	CProfilerMeassureScope ProfilerMeassureScope(&__Scope);
+	static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\
+	FProfilerMeasureScope ProfilerMeassureScope(&__Scope);
 
 #else
 	
