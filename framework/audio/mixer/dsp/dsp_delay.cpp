@@ -12,7 +12,7 @@
 // Function:	CDelay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CDelay::CDelay(CAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
+CDelay::CDelay(FAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 96;

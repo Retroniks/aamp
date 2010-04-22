@@ -11,7 +11,7 @@
 #include "mod_replayer.h"
 
 class CVoice;
-class CModReplayer;
+class FModReplayer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CModTrack
@@ -24,7 +24,7 @@ public:
 	virtual ~CModTrack() { }
 
 	virtual void				OnReset()									pure;
-	virtual void				HandleNote(const CMod::CNote &)			pure;
+	virtual void				HandleNote(const FMod::CNote &)			pure;
 	virtual void				UpdateEffects(int Tick)						pure;
 
 	virtual int					ComputePeriod(int Note, int FineTune)		pure;
@@ -33,7 +33,7 @@ public:
 	virtual int					ComputeChannelPan()							pure;
 
 	// Non-abstract functions
-	void						Initialize(CMod *pModule, CModReplayer *pPlayer, CVoice *pVoice, int DefaultPan);
+	void						Initialize(FMod *pModule, FModReplayer *pPlayer, CVoice *pVoice, int DefaultPan);
 	void						ResetPatternRepeat();
 	void						ApplyMixerChanges();
 	void						StopSample();
@@ -78,13 +78,13 @@ protected:
 	// Flags
 	bool						m_bMuted;
 
-	CMod*						m_pModule;					// Pointer to module
-	CModReplayer*				m_pPlayer;					// Pointer to player
+	FMod*						m_pModule;					// Pointer to module
+	FModReplayer*				m_pPlayer;					// Pointer to player
 	uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
 
-	CMod::CNote					m_Note;						// Current note
-	CMod::CSample*				m_pSample;					// Active sample
-	CMod::CInstrument*			m_pInstrument;				// Active instrument
+	FMod::CNote					m_Note;						// Current note
+	FMod::CSample*				m_pSample;					// Active sample
+	FMod::CInstrument*			m_pInstrument;				// Active instrument
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number

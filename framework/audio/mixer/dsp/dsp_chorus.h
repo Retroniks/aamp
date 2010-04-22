@@ -15,7 +15,7 @@
 class CChorus : public CMixerDSP
 {
 public:
-	CChorus(CAudioDevice *, int Delay = 30, int Depth = 5, int Rate = 5000); // In milliseconds
+	CChorus(FAudioDevice *, int Delay = 30, int Depth = 5, int Rate = 5000); // In milliseconds
 	~CChorus();
 
 	void	Reset();

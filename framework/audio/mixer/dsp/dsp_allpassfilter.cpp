@@ -37,7 +37,7 @@ CAllPassFilter::~CAllPassFilter()
 // Function:	AllocateBuffers
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAllPassFilter::AllocateBuffers(CAudioDevice *pAudioDevice, fp32 ms)
+void CAllPassFilter::AllocateBuffers(FAudioDevice *pAudioDevice, fp32 ms)
 {
 	m_BufferSize = pAudioDevice->GetFramesFromTime(ms);
 

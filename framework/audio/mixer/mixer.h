@@ -25,7 +25,7 @@ class CMixerDSP;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class CVoice
 {
-	friend class CAudioDevice;
+	friend class FAudioDevice;
 	friend class CSoftwareMixer;
 
 public:
@@ -153,7 +153,7 @@ public:
 	CSoftwareMixer();
 	~CSoftwareMixer();
 
-	void Init(CAudioDevice *, int nSamples);
+	void Init(FAudioDevice *, int nSamples);
 
 private:
 	void MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int nVoices);

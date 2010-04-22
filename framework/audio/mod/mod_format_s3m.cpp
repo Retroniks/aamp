@@ -59,7 +59,7 @@ struct SS3M_Sample
 // Function:	LoadS3MInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MInstrument(FInputStream &rStream, CMod::CInstrument &rInstrument)
+static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -97,7 +97,7 @@ static bool LoadS3MInstrument(FInputStream &rStream, CMod::CInstrument &rInstrum
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		CMod::CSample &rSample = rInstrument.GetSampleRef(0);
+		FMod::CSample &rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -152,14 +152,14 @@ static bool LoadS3MInstrument(FInputStream &rStream, CMod::CInstrument &rInstrum
 // Function:	LoadS3MPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MPattern(FInputStream &rStream, CMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool LoadS3MPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
 	uint8 Row = 0;
 	uint8 Data;
 
-	FArray<CMod::CNote> Notes;
+	FArray<FMod::CNote> Notes;
 
 	while (Row < 64)
 	{
@@ -176,7 +176,7 @@ static bool LoadS3MPattern(FInputStream &rStream, CMod::CPattern &rPattern, int8
 				if ((Data & (32 | 64 | 128)) && Channel+1 > rNumUsedChannels)
 					rNumUsedChannels = Channel+1;
 
-				CMod::CNote Note;
+				FMod::CNote Note;
 				Note.m_Index = Row * NumChannels + Channel;
 
 				// Has note
@@ -257,7 +257,7 @@ static bool LoadS3MPattern(FInputStream &rStream, CMod::CPattern &rPattern, int8
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadS3M(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadS3M(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 

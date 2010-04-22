@@ -34,12 +34,12 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CAudioDevice
+// Class:		FAudioDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CAudioDevice : public FClass
+class FAudioDevice : public FClass
 {
-	F_CLASS_DECLARE(CAudioDevice, FClass);
+	F_CLASS_DECLARE(FAudioDevice, FClass);
 
 public:
 	virtual bool				Open(EAudioDeviceFormat Format, int SampleRate) pure;
@@ -58,9 +58,9 @@ public:
 // Class:		CAudioDevice_PortAudio
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CAudioDevice_PortAudio : public CAudioDevice
+class CAudioDevice_PortAudio : public FAudioDevice
 {
-	F_CLASS_DECLARE(CAudioDevice_PortAudio, CAudioDevice);
+	F_CLASS_DECLARE(CAudioDevice_PortAudio, FAudioDevice);
 
 public:
 							CAudioDevice_PortAudio();
@@ -83,7 +83,7 @@ public:
 	int32					GetFramesFromTime(fp32 ms)				const;
 
 private:
-	friend void				MixerCallback(CAudioDevice *, int16 *pOutput, int Frames);
+	friend void				MixerCallback(FAudioDevice *, int16 *pOutput, int Frames);
 
 private:
 	int32					m_SampleRate;
@@ -96,6 +96,6 @@ private:
 	struct SAD_ImplData*	m_pImplData;
 };
 
-void MixerCallback(CAudioDevice *, int16 *pOutput, int Frames);
+void MixerCallback(FAudioDevice *, int16 *pOutput, int Frames);
 
 #endif

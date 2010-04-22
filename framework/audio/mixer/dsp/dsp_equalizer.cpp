@@ -10,7 +10,7 @@
 // Function:	CEqualizer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CEqualizer::CEqualizer(CAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
+CEqualizer::CEqualizer(FAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 {
 	int16 BandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 

@@ -25,15 +25,15 @@ F_CLASS_REGISTER_EX(CAudioDevice_PortAudio, "AudioDevice.PortAudio");
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
 {
-	MixerCallback((CAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
+	MixerCallback((FAudioDevice*)pData, (int16 *)pOutputBuffer, Frames);
     return 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAudioDevice
+// Function:	FAudioDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAudioDevice::CAudioDevice()
+FAudioDevice::FAudioDevice()
 {
 	m_Format = AD_FMT_INVALID;
 	m_SampleRate = 0;
@@ -42,10 +42,10 @@ CAudioDevice::CAudioDevice()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CAudioDevice
+// Function:	~FAudioDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAudioDevice::~CAudioDevice()
+FAudioDevice::~FAudioDevice()
 {
 	Close();
 
@@ -60,7 +60,7 @@ CAudioDevice::~CAudioDevice()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
+bool FAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 {
 	F_ASSERT2(Format == AD_FMT_STEREO, "Only stereo format are supported.");
 
@@ -123,7 +123,7 @@ bool CAudioDevice::Open(EAudioDeviceFormat Format, int SampleRate)
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::Close()
+bool FAudioDevice::Close()
 {
 	Pa_StopStream(m_pImplData->m_pStream);
 	Pa_CloseStream(m_pImplData->m_pStream);

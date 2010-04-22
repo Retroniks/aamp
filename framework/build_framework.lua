@@ -1,4 +1,4 @@
-local path = Path(PathPath(_bam_modulefilename)) .. "/"
+local path = Path(PathDir(_bam_modulefilename)) .. "/"
 
 ---- helper funcions -------------------
 local function CreateSubproject(src, defines, libs, batchable)

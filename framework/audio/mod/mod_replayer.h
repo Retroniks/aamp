@@ -13,20 +13,20 @@
 class CModTrack;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CModReplayer
+// Class:		FModReplayer
 // Description: Module replayer main class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModReplayer : public CMusicCallback
+class FModReplayer : public CMusicCallback
 {
 public:
 	friend class CModTrack;
 
 public:
-	CModReplayer(CAudioDevice *);
-	~CModReplayer();
+	FModReplayer(FAudioDevice *);
+	~FModReplayer();
 
 	// Play control
-	void			StartPlayback(CMod *, bool bLooped);				// Start playing
+	void			StartPlayback(FMod *, bool bLooped);				// Start playing
 	void			StopPlayback();										// Stop playing
 	void			PausePlayback();									// Toggle pause on/off
 	void			JumpToNextPattern();								// Jump to next pattern
@@ -77,13 +77,13 @@ private:
 	uint16			m_PatternEffectParam;
 	uint8			m_PatternDelay;				// Current Pattern Delay        
 
-	CMod*			m_pMod;						// Current module
+	FMod*			m_pMod;						// Current module
 	CModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	uint8			m_nTracks;					// Number of tracks allocated
 
 	// Internal
 	CVoicePool*	m_pMixer;
-	CAudioDevice* 	m_pAudioDevice;
+	FAudioDevice* 	m_pAudioDevice;
 };
 
 #endif

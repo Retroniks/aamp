@@ -15,7 +15,7 @@
 class CDelay : public CMixerDSP
 {
 public:
-	CDelay(CAudioDevice *, int ms);
+	CDelay(FAudioDevice *, int ms);
 	~CDelay();
 
 	void	Reset();

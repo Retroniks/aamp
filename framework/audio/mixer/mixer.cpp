@@ -685,7 +685,7 @@ void CSoftwareMixer::MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int 
 // Function:	Init
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CSoftwareMixer::Init(CAudioDevice *pAudioDevice, int nSamples)
+void CSoftwareMixer::Init(FAudioDevice *pAudioDevice, int nSamples)
 {
 	m_MixBuffer.SetSize(nSamples);
 	m_pfnMixFunction = 0x0;
@@ -705,7 +705,7 @@ void CSoftwareMixer::Init(CAudioDevice *pAudioDevice, int nSamples)
 // Function:	MixerCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void MixerCallback(CAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
+void MixerCallback(FAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 {
 	// Music player
 	CMusicCallback *pMusicCallback = pAudioDevice->m_pMusicCallback;

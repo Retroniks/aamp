@@ -9,13 +9,13 @@
 
 #include <framework/base/base.h>
 
-class CAudioDevice;
+class FAudioDevice;
 
 class CMixerDSP
 {
 public:
 	// Old:
-	CMixerDSP(CAudioDevice *pAudioDevice) : m_pAudioDevice(pAudioDevice) { }
+	CMixerDSP(FAudioDevice *pAudioDevice) : m_pAudioDevice(pAudioDevice) { }
 	virtual ~CMixerDSP() { }
 	virtual void Reset() pure;
 	virtual void Process(int32 Input, int32 &rOutput) pure;
@@ -26,7 +26,7 @@ public:
 	//virtual void Process(int32 *pSamples, int32 nSamples) pure;
 
 protected:
-	CAudioDevice* m_pAudioDevice;
+	FAudioDevice* m_pAudioDevice;
 };
 
 #endif

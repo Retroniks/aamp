@@ -15,7 +15,7 @@
 class CFoldBackDistortion : public CMixerDSP
 {
 public:
-	CFoldBackDistortion(CAudioDevice *, int Threshold);
+	CFoldBackDistortion(FAudioDevice *, int Threshold);
 
 	void	Reset() { }
 	void	Process(int32 Input, int32 &rOutput);

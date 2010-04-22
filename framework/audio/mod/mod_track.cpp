@@ -14,7 +14,7 @@
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::Initialize(CMod *pModule, CModReplayer *pPlayer, CVoice *pChannel, int DefaultPan)
+void CModTrack::Initialize(FMod *pModule, FModReplayer *pPlayer, CVoice *pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;

@@ -13,7 +13,7 @@
 // Function:	CreateMixerBoard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVoicePool* CAudioDevice::CreateMixerBoard(int Channels)
+CVoicePool* FAudioDevice::CreateMixerBoard(int Channels)
 {
 	CVoicePool *pMixer = FNew CVoicePool(Channels);
 
@@ -26,7 +26,7 @@ CVoicePool* CAudioDevice::CreateMixerBoard(int Channels)
 // Function:	DestroyMixerBoard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAudioDevice::DestroyMixerBoard(CVoicePool *pMixer)
+bool FAudioDevice::DestroyMixerBoard(CVoicePool *pMixer)
 {
 	int i = m_Mixers.Find(pMixer);
 
@@ -45,7 +45,7 @@ bool CAudioDevice::DestroyMixerBoard(CVoicePool *pMixer)
 // Function:	SetMusicCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAudioDevice::SetMusicCallback(CMusicCallback *pCallback)
+void FAudioDevice::SetMusicCallback(CMusicCallback *pCallback)
 {
 	if (pCallback)
 		m_pMusicCallback = pCallback;
@@ -57,7 +57,7 @@ void CAudioDevice::SetMusicCallback(CMusicCallback *pCallback)
 // Function:	GetFramesFromTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 CAudioDevice::GetFramesFromTime(int ms) const
+int32 FAudioDevice::GetFramesFromTime(int ms) const
 {
 	return m_SampleRate * ms / 1000;
 }
@@ -66,7 +66,7 @@ int32 CAudioDevice::GetFramesFromTime(int ms) const
 // Function:	GetFramesFromTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 CAudioDevice::GetFramesFromTime(fp32 ms) const
+int32 FAudioDevice::GetFramesFromTime(fp32 ms) const
 {
 	return int(m_SampleRate * ms / 1000 + 0.5f);
 }
@@ -75,7 +75,7 @@ int32 CAudioDevice::GetFramesFromTime(fp32 ms) const
 // Function:	GetNumberOfChannels
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 CAudioDevice::GetNumberOfChannels() const
+int32 FAudioDevice::GetNumberOfChannels() const
 {
 	return (int)m_Format;
 }
@@ -84,7 +84,7 @@ int32 CAudioDevice::GetNumberOfChannels() const
 // Function:	GetNumberOfPlayingVoices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 CAudioDevice::GetNumberOfPlayingVoices() const
+int32 FAudioDevice::GetNumberOfPlayingVoices() const
 {
 	int n = 0;
 

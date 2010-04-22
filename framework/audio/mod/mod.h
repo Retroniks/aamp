@@ -56,12 +56,12 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CMod
+// Class:		FMod
 // Description: Mod container object
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CMod
+class FMod
 {
-	friend class CModReplayer;
+	friend class FModReplayer;
 
 public:
 	// Note
@@ -176,8 +176,8 @@ public:
 	friend class				CModTrack;
 
 public:
-	CMod();
-	~CMod();
+	FMod();
+	~FMod();
 
 	void						CleanUp();
 	bool						Load(FInputStream &, CModInfo * = 0x0);		// Loads any supported format

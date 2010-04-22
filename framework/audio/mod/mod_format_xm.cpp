@@ -36,7 +36,7 @@ struct SXM_EnvelopePoint
 // Function:	ConvertDPCMToPCM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ConvertDPCMToPCM(CMod::CSample &rSample)
+static void ConvertDPCMToPCM(FMod::CSample &rSample)
 {
 	int16 PCM = 0;
 
@@ -107,7 +107,7 @@ static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uin
 // Function:	LoadXMPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMPattern(FInputStream &rStream, CMod::CPattern &rPattern, int NumChannels)
+static bool LoadXMPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -128,8 +128,8 @@ static bool LoadXMPattern(FInputStream &rStream, CMod::CPattern &rPattern, int N
 	{
 		int NumNotes = PatternLength * NumChannels;
 
-		CMod::CNote Note;
-		FArray<CMod::CNote> Notes;
+		FMod::CNote Note;
+		FArray<FMod::CNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -201,7 +201,7 @@ static bool LoadXMPattern(FInputStream &rStream, CMod::CPattern &rPattern, int N
 // Function:	LoadXMInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMInstrument(FInputStream &rStream, CMod::CInstrument &rInstrument)
+static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -321,7 +321,7 @@ static bool LoadXMInstrument(FInputStream &rStream, CMod::CInstrument &rInstrume
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(FInputStream::S_OFFSET, 23);
 
-			CMod::CSample &rSample = rInstrument.GetSampleRef(j);
+			FMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
@@ -352,7 +352,7 @@ static bool LoadXMInstrument(FInputStream &rStream, CMod::CInstrument &rInstrume
 			{
 				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
 
-				CMod::CSample &rSample = rInstrument.GetSampleRef(j);
+				FMod::CSample &rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{
@@ -397,7 +397,7 @@ static bool LoadXMInstrument(FInputStream &rStream, CMod::CInstrument &rInstrume
 // Function:	LoadXM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
 {
 	CleanUp();
 

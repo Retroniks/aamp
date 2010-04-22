@@ -424,7 +424,7 @@ void FTrueTypeFont::PrepareRender()
 		{
 			for (int x = Width; x--;)
 			{
-				int Alpha = m_CacheImage.GetDataPtr()[y * Height + x];
+				int Alpha = m_CacheImage.GetDataPtr()[y * Width + x];
 
 				ImageRGBA.SetPixel(x, y, FColor(255, 255, 255, Alpha));
 			}
@@ -433,8 +433,8 @@ void FTrueTypeFont::PrepareRender()
 		m_CacheTexture->Destroy();
 		m_CacheTexture->Create(ImageRGBA, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
-		FString DebugFile = FString().Format("e:/fontcache_%x.tga", (int32)this);
-		m_CacheImage.Save(DebugFile);
+//		FString DebugFile = FString().Format("e:/fontcache_%x.tga", (int32)this);
+//		m_CacheImage.Save(DebugFile);
 	}
 
 	for (int iSize = 0; iSize < TTF_MAX_SIZE; iSize++)

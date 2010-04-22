@@ -10,7 +10,7 @@
 // Function:	CFoldBackDistortion
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFoldBackDistortion::CFoldBackDistortion(CAudioDevice *pAudioDevice, int Threshold) : CMixerDSP(pAudioDevice)
+CFoldBackDistortion::CFoldBackDistortion(FAudioDevice *pAudioDevice, int Threshold) : CMixerDSP(pAudioDevice)
 {
 	m_Threshold = Threshold;
 }
