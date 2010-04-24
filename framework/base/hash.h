@@ -10,12 +10,12 @@
 #include "base.h"
 
 // Hash functions
-int32 FHash32(const char *pString);
-int32 FHash32(const class FString &);
-int32 FHash32(const class FStaticString &);
+uint32 FHash32(const char *pString);
+uint32 FHash32(const class FString &);
+uint32 FHash32(const class FStaticString &);
 
-int64 FHash64(const char *pString);
-int64 FHash64(const class FString &);
-int64 FHash64(const class FStaticString &);
+uint64 FHash64(const char *pString);
+uint64 FHash64(const class FString &);
+uint64 FHash64(const class FStaticString &);
 
 #endif

@@ -190,7 +190,7 @@ function CreateBasicConf()
 	end
 
 	if family == "windows" then
-		conf.cc.flags:Add("/W2")					-- set warning level
+		conf.cc.flags:Add("/W3")					-- set warning level
 		conf.cc.flags:Add("/GF")					-- enable string pooling
 		conf.cc.flags:Add("/GA")					-- optimize for windows
 		conf.cc.flags:Add("/GR-")					-- disable rtti

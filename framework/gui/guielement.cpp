@@ -369,7 +369,7 @@ bool CGTK_Element::HasFocus() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Element::SetFlag(int32 Flag, bool bOn)
 {
-	bool bSet = m_Flags & Flag;
+	int bSet = m_Flags & Flag;
 
 	if (bOn && !bSet)
 	{

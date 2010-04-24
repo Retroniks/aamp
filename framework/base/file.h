@@ -33,15 +33,15 @@ public:
 	bool			IsReady()			const;
 	int				GetSize()			const;
 	int				GetPosition()		const;
-	int32			GetSourceHash()		const	{ return m_SourceHash; }
-	int32			GetFormatHash()		const	{ return m_FormatHash; }
+	uint32			GetSourceHash()		const	{ return m_SourceHash; }
+	uint32			GetFormatHash()		const	{ return m_FormatHash; }
 	FStaticString	GetDebugName()		const;
 
 private:
 	void*			m_pHandle;
 	int32			m_Size;
-	int32			m_SourceHash;
-	int32			m_FormatHash;
+	uint32			m_SourceHash;
+	uint32			m_FormatHash;
 
 	FString			m_Filename;
 };

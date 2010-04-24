@@ -31,7 +31,7 @@ FClassFactory::~FClassFactory()
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* FClassFactory::CreateRaw(int32 Hash)
+FClass* FClassFactory::CreateRaw(uint32 Hash)
 {
 	for (int i = m_nClasses; i--;)
 	{
@@ -64,7 +64,7 @@ FClass* FClassFactory::CreateRaw(const FString &ClassName)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP FClassFactory::Create(int32 Hash)
+FClassSP FClassFactory::Create(uint32 Hash)
 {
 	FClass *pClass = CreateRaw(Hash);
 	FClassSP Class;
@@ -100,7 +100,7 @@ FClassSP FClassFactory::Create(const FString &ClassName)
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClassFactory::Register(int32 Hash, CreateClassFunc pfnCreateFunc)
+void FClassFactory::Register(uint32 Hash, CreateClassFunc pfnCreateFunc)
 {
 	F_ASSERT(m_nClasses < MAX_CLASSES);
 	for (int i = 0; i < m_nClasses; i++)

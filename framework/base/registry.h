@@ -23,7 +23,7 @@ class FHashKey
 {
 public:
 	F_FORCEINLINE FHashKey() { }
-	F_FORCEINLINE FHashKey(int32 Key) : m_Key(Key) { }
+	F_FORCEINLINE FHashKey(uint32 Key) : m_Key(Key) { }
 	F_FORCEINLINE FHashKey(const char *pStr) { m_Key = FHash32(pStr); }
 	F_FORCEINLINE FHashKey(const FString &Str) { m_Key = FHash32(Str); }
 
@@ -34,7 +34,7 @@ public:
 	F_FORCEINLINE bool operator == (const FHashKey &Other)	const	{ return m_Key == Other.m_Key; }
 
 private:
-	int32 m_Key;
+	uint32 m_Key;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

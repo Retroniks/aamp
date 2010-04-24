@@ -453,7 +453,8 @@ void FTrueTypeFont::PrepareRender()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset)
 {
-	F_ASSERT(m_Glyphs[Size][iGlyph].m_bCached);
+	CacheGlyph(iGlyph, Size);
+
 	const LGlyph &Glyph = m_Glyphs[Size][iGlyph];
 
 	rMinUV.x = Glyph.m_x0;
@@ -472,7 +473,7 @@ bool FTrueTypeFont::GetGlyphCoords(uint8 iGlyph, int Size, ivec2 &rMinUV, ivec2 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FTrueTypeFont::GetGlyphMetrics(uint8 iGlyph, int Size, int &rAdvance)
 {
-	F_ASSERT(m_Glyphs[Size][iGlyph].m_bCached);
+	CacheGlyph(iGlyph, Size);
 
 	rAdvance = (int)(m_Glyphs[Size][iGlyph].m_AdvanceX + 0.5f);
 

@@ -34,21 +34,21 @@ public:
 	}
 
 	// Returns the hash value of the class name
-	virtual int32 GetClassHash() const
+	virtual uint32 GetClassHash() const
 	{
 		return FClass::s_GetClassHash();
 	}
 
 	// Returns true if the specified class is the same or a base class
-	virtual bool IsClass(int32 OtherClassHash) const
+	virtual bool IsClass(uint32 OtherClassHash) const
 	{
 		return OtherClassHash == FClass::s_GetClassHash();
 	}
 
 	// Returns the hash value of the class name
-	static int32 s_GetClassHash()
+	static uint32 s_GetClassHash()
 	{
-		static int32 Hash = FHash32("FClass");
+		static uint32 Hash = FHash32("FClass");
 		return Hash;
 	}
 
@@ -112,7 +112,7 @@ public:
 
 	struct LClassCreate
 	{
-		int32 m_Hash;
+		uint32 m_Hash;
 		CreateClassFunc m_pfnCreate;
 	};
 
@@ -121,13 +121,13 @@ public:
 	~FClassFactory();
 
 	// Returns a raw pointer to a class created from from hash
-	static FClass* CreateRaw(int32 Hash);
+	static FClass* CreateRaw(uint32 Hash);
 	// Returns a raw pointer to a class created from from class name
 	static FClass* CreateRaw(const char *pClassName);
 	// Returns a raw pointer to a class created from from class name
 	static FClass* CreateRaw(const FString &ClassName);
 	// Returns a smart pointer to a class created from from hash
-	static FClassSP Create(int32 Hash);
+	static FClassSP Create(uint32 Hash);
 	// Returns a smart pointer to a class created from from class name
 	static FClassSP Create(const char *pClassName);
 	// Returns a smart pointer to a class created from from class name
@@ -136,7 +136,7 @@ public:
 	template <typename T> static FSharedPtr<T> Create();
 
 	// Register a class to the class factory
-	static void Register(int32 Hash, CreateClassFunc pfnCreateFunc);
+	static void Register(uint32 Hash, CreateClassFunc pfnCreateFunc);
 	// Register a class to the class factory
 	static void Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
 
@@ -167,13 +167,13 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																			\
 		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
-		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
-		static int32 s_GetClassHash()												\
+		uint32 GetClassHash() const { return Class::s_GetClassHash(); }				\
+		static uint32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = FHash32(#Class);									\
+			static uint32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
-		virtual bool IsClass(int32 OtherClassHash) const							\
+		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
 			if (OtherClassHash == ThisClass::s_GetClassHash())						\
 				return true;														\
@@ -186,13 +186,13 @@ FSharedPtr<T> FClassFactory::Create()
 	public:																			\
 		typedef Class ThisClass;													\
 		const char* GetClassName() const { return #Class; }							\
-		int32 GetClassHash() const { return Class::s_GetClassHash(); }				\
-		static int32 s_GetClassHash()												\
+		uint32 GetClassHash() const { return Class::s_GetClassHash(); }				\
+		static uint32 s_GetClassHash()												\
 		{																			\
-			static int32 Hash = FHash32(#Class);									\
+			static uint32 Hash = FHash32(#Class);									\
 			return Hash;															\
 		}																			\
-		virtual bool IsClass(int32 OtherClassHash) const							\
+		virtual bool IsClass(uint32 OtherClassHash) const							\
 		{																			\
 			if (OtherClassHash == ThisClass::s_GetClassHash())						\
 				return true;														\

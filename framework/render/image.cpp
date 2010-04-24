@@ -16,11 +16,11 @@
 
 static int8 g_pFormatToBPP[FImage::MAX_FORMATS] = { 0, 1, 3, 4 };
 
-static int32 g_Hash_BMP = FHash32("bmp");
-static int32 g_Hash_TGA = FHash32("tga");
-static int32 g_Hash_PNG = FHash32("png");
-static int32 g_Hash_JPG = FHash32("jpg");
-static int32 g_Hash_JPEG = FHash32("jpeg");
+static uint32 g_Hash_BMP = FHash32("bmp");
+static uint32 g_Hash_TGA = FHash32("tga");
+static uint32 g_Hash_PNG = FHash32("png");
+static uint32 g_Hash_JPG = FHash32("jpg");
+static uint32 g_Hash_JPEG = FHash32("jpeg");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CFilter
@@ -101,7 +101,7 @@ bool FImage::Load(FInputStream &rStream)
 	if (!rStream.IsReady())
 		return false;
 
-	int32 FormatHash = rStream.GetFormatHash();
+	uint32 FormatHash = rStream.GetFormatHash();
 
 	if (FormatHash == g_Hash_BMP || FormatHash == g_Hash_TGA || FormatHash == g_Hash_PNG || FormatHash == g_Hash_JPG || FormatHash == g_Hash_JPEG)
 	{

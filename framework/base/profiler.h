@@ -12,7 +12,7 @@
 
 // We cannot include other headers here so we have to declare all needed symbols
 fp64 FGetTime64();
-int32 FHash32(const char *);
+uint32 FHash32(const char *);
 
 template <typename T> class FArrayPOD;
 
@@ -28,10 +28,10 @@ enum
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FScope
 {
-	FScope(const char *pName, int32 Hash) : 
+	FScope(const char *pName, uint32 Hash) : 
 		m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nCalls(0), m_CurrentCall(0) { }
 
-	int32					m_Hash;							// Hash value of name
+	uint32					m_Hash;							// Hash value of name
 	int16					m_nScopes;						// Number of subscopes
 	int16					m_nCalls;						// Number of calls
 	int16					m_CurrentCall;					// Current call

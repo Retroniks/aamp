@@ -703,25 +703,25 @@ uint32 hashbig( const void *key, size_t length, uint32 initval)
 // Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FHash32(const char *pString)
+uint32 FHash32(const char *pString)
 {
-	return (int32)hashlittle(pString, FStringLength(pString), 0);
+	return hashlittle(pString, FStringLength(pString), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FHash32(const FString &String)
+uint32 FHash32(const FString &String)
 {
-	return (int32)hashlittle(String.GetPtr(), String.GetLength(), 0);
+	return hashlittle(String.GetPtr(), String.GetLength(), 0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FHash32(const class FStaticString &String)
+uint32 FHash32(const class FStaticString &String)
 {
 	return FHash32(String.GetPtr());
 }
@@ -730,35 +730,35 @@ int32 FHash32(const class FStaticString &String)
 // Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 FHash64(const char *pString)
+uint64 FHash64(const char *pString)
 {
 	uint32 Hash0;
 	uint32 Hash1;
 
 	hashlittle2(pString, FStringLength(pString), &Hash0, &Hash1);
 
-	return int64((uint64(Hash0)<<32) | uint64(Hash1));
+	return (uint64(Hash0)<<32) | uint64(Hash1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 FHash64(const class FString &String)
+uint64 FHash64(const class FString &String)
 {
 	uint32 Hash0;
 	uint32 Hash1;
 
 	hashlittle2(String.GetPtr(), String.GetLength(), &Hash0, &Hash1);
 
-	return int64((uint64(Hash0)<<32) | uint64(Hash1));
+	return (uint64(Hash0)<<32) | uint64(Hash1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FHash64
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int64 FHash64(const class FStaticString &String)
+uint64 FHash64(const class FStaticString &String)
 {
 	return FHash64(String.GetPtr());
 }

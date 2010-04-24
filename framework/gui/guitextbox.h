@@ -18,14 +18,14 @@
 class CGTK_TypeEvent : public CGTK_Event
 {
 public:
-	CGTK_TypeEvent(CGTK_ElementSP Source, int Key, char Char) : CGTK_Event(Source), m_Key(Key), m_Char(Char) { }
+	CGTK_TypeEvent(CGTK_ElementSP Source, int Key, int Char) : CGTK_Event(Source), m_Key(Key), m_Char(Char) { }
 
 	int GetKey() const { return m_Key; }
-	char GetChar() const { return m_Char; }
+	int GetChar() const { return m_Char; }
 
 private:
 	int m_Key;
-	char m_Char;
+	int m_Char;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -36,8 +36,8 @@ public:
 	virtual bool						IsReady()				const	pure;			// Ready to use
 	virtual int							GetSize()				const	pure;			// Size left in stream
 	virtual int							GetPosition()			const	pure;			// Position in the stream
-	virtual int32						GetSourceHash()			const	{ return 0; }	// Hash of the source filename or similar
-	virtual int32						GetFormatHash()			const	{ return 0; }	// Hash of the extension of the source filename
+	virtual uint32						GetSourceHash()			const	{ return 0; }	// Hash of the source filename or similar
+	virtual uint32						GetFormatHash()			const	{ return 0; }	// Hash of the extension of the source filename
 	virtual FStaticString				GetDebugName()			const	{ return ""; }	// Source filename for debugging purposes
 
 	void								Pipe(class FOutputStream &);
@@ -113,8 +113,8 @@ public:
 	bool								IsEOF()					const	{ return m_rStream.IsEOF(); }
 	int									GetSize()				const	{ return m_rStream.GetSize(); }
 	int									GetPosition()			const	{ return m_rStream.GetPosition(); }
-	int32								GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
-	int32								GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
+	uint32								GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
+	uint32								GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
 	FStaticString						GetDebugName()			const	{ return m_rStream.GetDebugName(); }
 
 private:
@@ -222,15 +222,15 @@ public:
 	bool								IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
 	int									GetSize()		const	{ return m_Size; }
 	int									GetPosition()	const	{ return m_Position; }
-	int32								GetSourceHash()	const	{ return m_SourceHash; }
-	int32								GetFormatHash()	const	{ return m_FormatHash; }
+	uint32								GetSourceHash()	const	{ return m_SourceHash; }
+	uint32								GetFormatHash()	const	{ return m_FormatHash; }
 
 private:
 	const uint8*						m_pData;
 	int32								m_Size;
 	int32								m_Position;
-	int32								m_SourceHash;
-	int32								m_FormatHash;
+	uint32								m_SourceHash;
+	uint32								m_FormatHash;
 };
 
 #endif

@@ -201,7 +201,7 @@ bool CShaderContext_GL::LoadShader(const FFilePath &Filename)
 	HashName.StripExtension();
 	HashName.StripPath();
 
-	int32 Hash = FHash32(HashName);
+	uint32 Hash = FHash32(HashName);
 
 	// Return if this shader already is loaded
 	if (m_Shaders.Find(GetKey(Hash, 0)).IsValid())

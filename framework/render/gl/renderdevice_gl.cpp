@@ -261,7 +261,7 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(int32 Hash, int32 Variation)
+void CRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
 {
 	m_Shader = Hash;
 	m_ShaderVariation = Variation;
@@ -271,7 +271,7 @@ void CRenderAttrib::SetShader(int32 Hash, int32 Variation)
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(const char *pName, int32 Variation)
+void CRenderAttrib::SetShader(const char *pName, uint32 Variation)
 {
 	SetShader(FHash32(pName), Variation);
 

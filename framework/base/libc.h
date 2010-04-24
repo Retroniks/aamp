@@ -36,8 +36,12 @@ fp32 FArcTan2(fp32, fp32);
 fp32 FPow(fp32, fp32);
 // Square root
 fp32 FSqrt(fp32);
+// Square root
+fp64 FSqrt(fp64);
 // 1 / square root
 fp32 FSqrtInv(fp32);
+// 1 / square root
+fp64 FSqrtInv(fp64);
 // 1 / square root approximation
 fp32 FSqrtInvFast(fp32);
 // Log 2

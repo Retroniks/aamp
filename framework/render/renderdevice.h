@@ -239,9 +239,9 @@ public:
 	~CRenderAttrib();
 
 	// Set shader from hash
-	void SetShader(int32 Hash, int32 Variation = 0);
+	void SetShader(uint32 Hash, uint32 Variation = 0);
 	// Set shader from name (REMOVE)
-	void SetShader(const char *pName, int32 Variation = 0);
+	void SetShader(const char *pName, uint32 Variation = 0);
 	// Set texture
 	void SetTexture(int iSlot, CTexture *);
 	// Sets depth-test mode
@@ -530,10 +530,10 @@ private:
 	void ReplicateAttrib(const CRenderAttrib &, int VertexAttribOffset, bool bForce = false);
 
 private:
+	bool m_bAlive;
 	int16 m_Width;
 	int16 m_Height;
 	int16 m_Vendor;
-	int16 m_bAlive;
 
 	CRenderAttrib m_Attrib;
 	CRenderDeviceStat m_Stat;

@@ -127,7 +127,7 @@ void CGamePad::Update(const FStepInfo &)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGamePad::OnAdd()
 {
-	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT);
+	m_bConnected = glfwGetJoystickParam(m_iGamePad, GLFW_PRESENT) != 0;
 	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
 	m_nButtons = glfwGetJoystickParam(m_iGamePad, GLFW_BUTTONS);
 
