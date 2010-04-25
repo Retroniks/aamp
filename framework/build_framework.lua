@@ -1,4 +1,4 @@
-local path = Path(PathDir(_bam_modulefilename)) .. "/"
+local path = Path(PathDir(ModuleFilename())) .. "/"
 
 ---- helper funcions -------------------
 local function CreateSubproject(src, defines, libs, batchable)
@@ -113,14 +113,14 @@ end
 
 function BuildFramework(conf, projects)
 	local source = NewTable()
-	local batchable_source = NewTable()
+	local batch_source = NewTable()
 
 	for i,v in ipairs(projects) do
 		local subproj = subprojects[v]
 
 		if subproj[4] then
 			for i,v in ipairs(subproj[1]) do
-				table.insert(batchable_source, v)
+				table.insert(batch_source, v)
 			end
 		else
 			source:Merge(subproj[1])
@@ -130,7 +130,7 @@ function BuildFramework(conf, projects)
 		conf.link.libs:Merge(subproj[3])
 	end
 
-	source:Merge( Batch(batchable_source, "framework") )
+	source:Merge( Batch(batch_source, "framework") )
 
 	-- add include paths
 	for i,v in ipairs(includepaths) do
