@@ -88,6 +88,7 @@ public:
 	bool			IsValid()			const;
 	int				GetWidth()			const	{ return m_Width; }
 	int				GetHeight()			const	{ return m_Height; }
+	ivec2			GetDimensions()		const	{ return ivec2(m_Width, m_Height); }
 	int				GetBitsPerPixel()	const	{ return m_BytesPerPixel << 3; }
 	int				GetBytesPerPixel()	const	{ return m_BytesPerPixel; }
 	int				GetDataSize()		const	{ return m_Width * m_Height * m_BytesPerPixel; }

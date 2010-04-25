@@ -35,7 +35,7 @@ namespace NMemoryManager
 	struct SMemoryStats
 	{
 		uint32		m_HeapSize;
-		uint32		m_NumAllocations;
+		uint32		m_nAllocations;
 	};
 
 #ifdef F_ENABLE_MEMDEBUG
@@ -53,15 +53,9 @@ namespace NMemoryManager
 #endif
 }
 
-// Define operators
-//inline void* operator new			(size_t Size, void *pPtr)						{ return pPtr; }
-//inline void* operator new []		(size_t Size, void *pPtr)						{ return pPtr; }
-
 #ifdef F_ENABLE_MEMDEBUG
-#ifndef F_PERMIT_NEW_OPERATOR
-	inline void* operator new		(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
-	inline void* operator new []	(size_t Size)									{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
-#endif
+	inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+	inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
 
 	void* operator new				(size_t Size, const char *pFile, int Line);
 	void* operator new []			(size_t Size, const char *pFile, int Line);

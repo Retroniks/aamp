@@ -35,7 +35,7 @@ void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
 	FBlockFileReader Stream(Filename);
 
 //	m_Texture = CResourceFactory::Load<CTexture>(Stream);
-	m_Size = m_Texture->GetSize();
+	m_Size = m_Texture->GetDimensions();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -45,5 +45,5 @@ void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
 void CGTK_ImageBox::Draw()
 {
 	if (m_Texture.IsValidPtr())
-		m_pCanvas->DrawTexture(CCanvasRect(m_Position, m_Position + m_Texture->GetSize()), m_Texture, COLOR_WHITE);
+		m_pCanvas->DrawTexture(CCanvasRect(m_Position, m_Position + m_Texture->GetDimensions()), m_Texture, COLOR_WHITE);
 }

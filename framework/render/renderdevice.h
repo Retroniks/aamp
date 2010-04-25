@@ -433,7 +433,7 @@ public:
 	// Returns the height of the texture
 	virtual int	GetHeight()	const pure;
 	// Returns the dimensions of the texture
-	virtual ivec2 GetSize()	const pure;
+	virtual ivec2 GetDimensions() const pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

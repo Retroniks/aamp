@@ -155,7 +155,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 	AddBlock(pBlock);
 
 	g_MemoryStats.m_HeapSize += Size;
-	g_MemoryStats.m_NumAllocations++;
+	g_MemoryStats.m_nAllocations++;
 
 	return pPtr + BLOCK_SIZE;
 }
@@ -187,7 +187,7 @@ static void DebugFree(void *pPtr, bool bArray)
 		return;
 
 	g_MemoryStats.m_HeapSize -= pBlock->m_Size;
-	g_MemoryStats.m_NumAllocations--;
+	g_MemoryStats.m_nAllocations--;
 
 	FMemFill(pPtr, pBlock->m_Size, 0xFE);
 	free(pBlock);

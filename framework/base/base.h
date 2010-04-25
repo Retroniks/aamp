@@ -79,7 +79,7 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #endif
 
 // Compiler specifics
-#ifdef F_CONF_DEBUG
+#ifdef F_CONF_DEBUG__
 #	define F_FORCEINLINE						inline
 #else
 #	if defined F_COMPILER_GCC

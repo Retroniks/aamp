@@ -49,7 +49,7 @@ public:
 	// Returns the height of the texture
 	int	GetHeight()	const { return m_Height; }
 	// Returns the dimensions of the texture
-	ivec2 GetSize()	const { return ivec2(m_Width, m_Height); }
+	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
 
 private:
 	void SetClamp(ETexClamp Clamp);
