@@ -85,7 +85,7 @@ void FStreamUtil::WriteLine(FOutputStream &rStream, const FString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStreamUtil::WriteString(FOutputStream &rStream, const char *pString)
 {
-	rStream.Write(pString, FStringLength(pString));
+	rStream.Write(pString, FCStringLength(pString));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,7 +112,7 @@ void FStreamUtil::WriteNewLine(FOutputStream &rStream)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FStreamUtil::WriteStringBinary(FOutputStream &rStream, const char *pString)
 {
-	int16 Len = FStringLength(pString);
+	int16 Len = FCStringLength(pString);
 
 	rStream.WriteLE(Len);
 	rStream.Write(pString, Len);

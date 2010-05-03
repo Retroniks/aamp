@@ -217,10 +217,10 @@ void FProperty::SetValue(const char *pValue)
 
 	Clear();
 
-	int Length = FStringLength(pValue)+1;
+	int Length = FCStringLength(pValue)+1;
 
 	m_Value_pString = FNew char [Length];
-	FStringCopy(m_Value_pString, pValue, Length);
+	FCStringCopy(m_Value_pString, pValue, Length);
 
 	m_Type = T_STRING;
 }
@@ -261,28 +261,28 @@ bool FProperty::SetValue(LType Type, const FString &String)
 		case T_VEC2:
 		{
 			float k[2] = { 0.0f };
-			bSuccess = FStringParse(pStr, "%g,%g", &k[0], &k[1]) == 2;
+			bSuccess = FCStringParse(pStr, "%g,%g", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
 			float k[3] = { 0.0f };
-			bSuccess = FStringParse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
+			bSuccess = FCStringParse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
 			float k[4] = { 0.0f };
-			bSuccess = FStringParse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
+			bSuccess = FCStringParse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
 		case T_MAT4:
 		{
 			float k[16] = { 0.0f };
-			bSuccess = FStringParse(pStr,
+			bSuccess = FCStringParse(pStr,
 				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
 				&k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
@@ -541,31 +541,31 @@ bool FProperty::GetValueAsString(FString &rValue) const
 			rValue = "?";
 			return false;
 		case T_BOOL:
-			FStringFormat(pBuf, BufferSize, "%i", m_Value_Bool);
+			FCStringFormat(pBuf, BufferSize, "%i", m_Value_Bool);
 			rValue = pBuf;
 			break;
 		case T_INT32:
-			FStringFormat(pBuf, BufferSize, "%i", m_Value_Int);
+			FCStringFormat(pBuf, BufferSize, "%i", m_Value_Int);
 			rValue = pBuf;
 			break;
 		case T_FLOAT32:
-			FStringFormat(pBuf, BufferSize, "%g", m_Value_Float);
+			FCStringFormat(pBuf, BufferSize, "%g", m_Value_Float);
 			rValue = pBuf;
 			break;
 		case T_VEC2:
-			FStringFormat(pBuf, BufferSize, "%g, %g", m_Value_Vec2[0], m_Value_Vec2[1]);
+			FCStringFormat(pBuf, BufferSize, "%g, %g", m_Value_Vec2[0], m_Value_Vec2[1]);
 			rValue = pBuf;
 			break;
 		case T_VEC3:
-			FStringFormat(pBuf, BufferSize, "%g, %g, %g", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
+			FCStringFormat(pBuf, BufferSize, "%g, %g, %g", m_Value_Vec3[0], m_Value_Vec3[1], m_Value_Vec3[2]);
 			rValue = pBuf;
 			break;
 		case T_VEC4:
-			FStringFormat(pBuf, BufferSize, "%g, %g, %g, %g", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
+			FCStringFormat(pBuf, BufferSize, "%g, %g, %g, %g", m_Value_Vec4[0], m_Value_Vec4[1], m_Value_Vec4[2], m_Value_Vec4[3]);
 			rValue = pBuf;
 			break;
 		case T_MAT4:
-			FStringFormat(pBuf, BufferSize,
+			FCStringFormat(pBuf, BufferSize,
 				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
 				m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
@@ -684,7 +684,7 @@ bool FProperty::operator == (const FProperty &Other) const
 			}
 			return true;
 		case T_STRING:
-			return FStringCompare(m_Value_pString, Other.m_Value_pString) == 0;
+			return FCStringCompare(m_Value_pString, Other.m_Value_pString) == 0;
 			break;
 		default:
 			F_BREAKPOINT;

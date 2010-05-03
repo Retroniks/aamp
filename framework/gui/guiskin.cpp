@@ -91,7 +91,7 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 		for (int i = 0; It; ++It, ++i)
 		{
 			char pKey[16];
-			FStringFormat(pKey, 16, "Color%i", i);
+			FCStringFormat(pKey, 16, "Color%i", i);
 			ivec3 Color;
 
 			if (rPalette.GetValue(pKey, Color))

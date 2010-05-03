@@ -471,11 +471,11 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 	// Check vendor
 	const char *pVendorString = (const char *)glGetString(GL_VENDOR);
 
-	if (FStringFind(pVendorString, "NVIDIA") != -1)
+	if (FCStringFind(pVendorString, "NVIDIA") != -1)
 		m_Vendor = RD_VENDOR_NVIDIA;
-	else if (FStringFind(pVendorString, "Intel") != -1)
+	else if (FCStringFind(pVendorString, "Intel") != -1)
 		m_Vendor = RD_VENDOR_INTEL;
-	else if (FStringFind(pVendorString, "ATI") != -1)
+	else if (FCStringFind(pVendorString, "ATI") != -1)
 		m_Vendor = RD_VENDOR_ATI;
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;

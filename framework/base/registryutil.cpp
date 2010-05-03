@@ -131,8 +131,6 @@ FRegistryUtil::EToken FRegistryUtil::FScanner::IdentifyToken(bool bIniFile) cons
 		return T_CONTAINER;
 	if (m_Output == "join")
 		return T_JOIN;
-	if (m_Output == "join_file")
-		return T_JOIN_FILE;
 	if (FProperty::GetTypeFromString(m_Output) != FProperty::T_UNASSIGNED)
 		return T_PROPERTY_TYPE;
 
@@ -163,7 +161,7 @@ FRegistryUtil::~FRegistryUtil()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRegistryUtil::LoadText_ReportError(FInputStream &rStream, const FString &Msg, int LineNumber)
 {
-	FString ErrorString;	
+	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
 
 	FTraceMsg(ErrorString.GetPtr());
@@ -460,7 +458,7 @@ void FRegistryUtil::SaveBinaryProperty(FOutputStream &rStream, const FProperty *
 			break;
 		case FProperty::T_STRING:
 		{
-			int Len = FStringLength(pProperty->m_Value_pString);
+			int Len = FCStringLength(pProperty->m_Value_pString);
 			rStream.WriteLE<int32>(Len);
 			rStream.Write(pProperty->m_Value_pString, Len);
 			break;

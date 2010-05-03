@@ -147,7 +147,7 @@ void FTraceMsg(const char *pFmt, ...)
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];
 
-	FStringFormatPtr(pBuffer, BufferSize, &pFmt);
+	FCStringFormatPtr(pBuffer, BufferSize, &pFmt);
 
 	printf("%s", pBuffer);
 }

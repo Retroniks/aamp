@@ -301,7 +301,7 @@ int FFileWriter::Write(const void *pSrc, int nBytes)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FFileWriter::Write(const char *pString, bool bNullTerminate)
 {
-	int Length = FStringLength(pString) + (int)bNullTerminate;
+	int Length = FCStringLength(pString) + (int)bNullTerminate;
 	return Write((const void*)pString, Length);
 }
 

@@ -283,7 +283,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter &Writer, const char *pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FStringFind(pFilename, '.');
+	int Pos = FCStringFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else
@@ -301,7 +301,7 @@ FMemoryReader::FMemoryReader(const void *pData, int Size, const char *pFilename)
 	m_Position = 0;
 	m_SourceHash = FHash32(pFilename);
 
-	int Pos = FStringFind(pFilename, '.');
+	int Pos = FCStringFind(pFilename, '.');
 	if (Pos != -1)
 		m_FormatHash = FHash32(pFilename+Pos);
 	else

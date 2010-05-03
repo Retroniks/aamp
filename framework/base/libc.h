@@ -71,29 +71,29 @@ char FToUpper(char Char);
 char FToLower(char Char);
 
 // Copy c-string from pSrc to pDest
-void FStringCopy(char *pDest, const char *pSrc, int BufferSize);
+void FCStringCopy(char *pDest, const char *pSrc, int BufferSize);
 // Concatenate c-string pStc to pDest
-void FStringConcat(char *pDest, const char *pSrc, int BufferSize);
+void FCStringConcat(char *pDest, const char *pSrc, int BufferSize);
 //
-int FStringFind(const char *pStr, char ToFind);
+int FCStringFind(const char *pStr, char ToFind);
 //
-int FStringFind(const char *pStr, const char *pToFind);
+int FCStringFind(const char *pStr, const char *pToFind);
 //
-int FStringLength(const char *pSrc);
+int FCStringLength(const char *pSrc);
 //
-int FStringCompare(const char *pStr0, const char *pStr1);
+int FCStringCompare(const char *pStr0, const char *pStr1);
 //
-int FStringCompare(const char *pStr0, const char *pStr1, int Max);
+int FCStringCompare(const char *pStr0, const char *pStr1, int Max);
 //
-int FStringToInt(const char *pStr);
+int FCStringToInt(const char *pStr);
 //
-fp32 FStringToFloat(const char *pStr);
+fp32 FCStringToFloat(const char *pStr);
 //
-char* FStringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
+int FCStringParse(const char *pStr, const char *pFormat, ...);
 //
-char* FStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs);
+char* FCStringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
 //
-int FStringParse(const char *pStr, const char *pFormat, ...);
+char* FCStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs);
 
 // Fill memory range with zeros
 void FMemZero(void *pDest, int Size);

@@ -139,4 +139,6 @@ protected:
 	FInplaceArray<char, 32, true> m_Array;
 };
 
+#define FStringFormat FString().Format
+
 #endif

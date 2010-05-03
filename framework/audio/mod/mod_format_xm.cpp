@@ -413,7 +413,7 @@ bool FMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
 	// ID text
 	rStream.Read(ID, 17);
 
-	if (FStringCompare(ID, "Extended Module: ", 17))
+	if (FCStringCompare(ID, "Extended Module: ", 17))
 		return false;
 
 	rStream.Read(SongName, 20);

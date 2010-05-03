@@ -227,28 +227,28 @@ bool FIsPow2(int x)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringCopy
+// Function:	FCStringCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStringCopy(char *pDest, const char *pSrc, int BufferSize)
+void FCStringCopy(char *pDest, const char *pSrc, int BufferSize)
 {
 	strncpy(pDest, pSrc, BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringConcat
+// Function:	FCStringConcat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStringConcat(char *pDest, const char *pSrc, int BufferSize)
+void FCStringConcat(char *pDest, const char *pSrc, int BufferSize)
 {
 	strncat(pDest, pSrc, BufferSize);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringFind
+// Function:	FCStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringFind(const char *pStr, char ToFind)
+int FCStringFind(const char *pStr, char ToFind)
 {
 	const char *pRes = strchr(pStr, ToFind);
 
@@ -259,10 +259,10 @@ int FStringFind(const char *pStr, char ToFind)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringFind
+// Function:	FCStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringFind(const char *pStr, const char *pToFind)
+int FCStringFind(const char *pStr, const char *pToFind)
 {
 	const char *pRes = strstr(pStr, pToFind);
 
@@ -273,55 +273,55 @@ int FStringFind(const char *pStr, const char *pToFind)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringLength
+// Function:	FCStringLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringLength(const char *pSrc)
+int FCStringLength(const char *pSrc)
 {
 	return strlen(pSrc);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringCompare
+// Function:	FCStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringCompare(const char *pStr0, const char *pStr1)
+int FCStringCompare(const char *pStr0, const char *pStr1)
 {
 	return strcmp(pStr0, pStr1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringCompare
+// Function:	FCStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringCompare(const char *pStr0, const char *pStr1, int Max)
+int FCStringCompare(const char *pStr0, const char *pStr1, int Max)
 {
 	return strncmp(pStr0, pStr1, Max);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringToInt
+// Function:	FCStringToInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringToInt(const char *pStr)
+int FCStringToInt(const char *pStr)
 {
 	return atoi(pStr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringToFloat
+// Function:	FCStringToFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FStringToFloat(const char *pStr)
+fp32 FCStringToFloat(const char *pStr)
 {
 	return (fp32)atof(pStr);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringFormat
+// Function:	FCStringFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
+char* FCStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);
@@ -331,10 +331,10 @@ char* FStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringFormatPtr
+// Function:	FCStringFormatPtr
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
+char* FCStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
 {
 	//va_list Args;
 	//va_start(Args, *ppFormatsAndArgs);
@@ -345,10 +345,10 @@ char* FStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArg
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FStringParse
+// Function:	FCStringParse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FStringParse(const char *pStr, const char *pFormat, ...)
+int FCStringParse(const char *pStr, const char *pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);

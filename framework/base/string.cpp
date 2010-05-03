@@ -39,13 +39,13 @@ void FStaticString::operator = (const FStaticString &String)
 bool FStaticString::operator == (const FStaticString &String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FStringCompare(m_pString, String.m_pString) == 0;
+	return FCStringCompare(m_pString, String.m_pString) == 0;
 }
 
 bool FStaticString::operator != (const FStaticString &String) const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FStringCompare(m_pString, String.m_pString) != 0;
+	return FCStringCompare(m_pString, String.m_pString) != 0;
 }
 
 char FStaticString::operator [] (int i) const
@@ -59,13 +59,13 @@ char FStaticString::operator [] (int i) const
 int FStaticString::GetInt() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FStringToInt(m_pString);
+	return FCStringToInt(m_pString);
 }
 
 fp32 FStaticString::GetFloat() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FStringToFloat(m_pString);
+	return FCStringToFloat(m_pString);
 }
 
 bool FStaticString::GetBool() const
@@ -82,7 +82,7 @@ bool FStaticString::GetBool() const
 int FStaticString::GetLength() const
 {
 	F_ASSERT(m_pString != 0x0);
-	return FStringLength(m_pString);
+	return FCStringLength(m_pString);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -102,7 +102,7 @@ FString::FString()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FString::FString(const char *pString)
 {
-	m_Array.Append(pString, FStringLength(pString)+1);
+	m_Array.Append(pString, FCStringLength(pString)+1);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -145,7 +145,7 @@ void FString::operator = (const FString &String)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator == (const char *s) const
 {
-	return FStringCompare(GetPtr(), s) == 0;
+	return FCStringCompare(GetPtr(), s) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +157,7 @@ bool FString::operator == (const FString &s) const
 	if (GetLength() != s.GetLength())
 		return false;
 
-	return FStringCompare(GetPtr(), s.GetPtr()) == 0;
+	return FCStringCompare(GetPtr(), s.GetPtr()) == 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,7 +175,7 @@ bool FString::operator != (const FString &String) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator < (const FString &s) const
 {
-	return FStringCompare(GetPtr(), s.GetPtr()) < 0;
+	return FCStringCompare(GetPtr(), s.GetPtr()) < 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -184,7 +184,7 @@ bool FString::operator < (const FString &s) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FString::operator > (const FString &s) const
 {
-	return FStringCompare(GetPtr(), s.GetPtr()) > 0;
+	return FCStringCompare(GetPtr(), s.GetPtr()) > 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -395,10 +395,10 @@ const FString& FString::Format(const char *pFormat,...)
 	char pBuffer[1024];
 
 	Clear();
-	FStringFormatPtr(pBuffer, 1024, &pFormat);
+	FCStringFormatPtr(pBuffer, 1024, &pFormat);
 
 	m_Array.PopBack();
-	m_Array.Append(pBuffer, FStringLength(pBuffer));
+	m_Array.Append(pBuffer, FCStringLength(pBuffer));
 	m_Array.PushBack(0);
 
 	return *this;
@@ -527,7 +527,7 @@ int FString::GetInt() const
 	if (m_Array.IsEmpty())
 		return 0; // Hmm
 
-	return FStringToInt(GetPtr());
+	return FCStringToInt(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -539,7 +539,7 @@ fp32 FString::GetFloat() const
 	if (m_Array.IsEmpty())
 		return 0.0f; // Hmm
 
-	return FStringToFloat(GetPtr());
+	return FCStringToFloat(GetPtr());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

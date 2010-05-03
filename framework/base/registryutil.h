@@ -30,8 +30,7 @@ class FRegistryUtil
 		T_ASSIGN_OPERATOR		= F_BIT(5),
 		T_CONTAINER				= F_BIT(6),
 		T_JOIN					= F_BIT(7),
-		T_JOIN_FILE				= F_BIT(8),
-		T_UNASSIGNED			= F_BIT(9)
+		T_UNASSIGNED			= F_BIT(8)
 	};
 
 	// Poor mans scanner
@@ -102,7 +101,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 	EToken Token = T_UNASSIGNED;
 	EToken LastToken = T_UNASSIGNED;
 
-	int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE;
+	int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN;
 	int GeneratedKey = 0;
 
 	rReg.Clear();
@@ -114,8 +113,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 		if (!(ExpectedTokens & Token))
 		{
-			FString Error;
-			Error.Format("unexpected token '%s': expected 0x%X, got 0x%X", Scanner.GetOutput().GetPtr(), ExpectedTokens, Token);
+			FString Error = FStringFormat("unexpected token '%s': expected 0x%X, got 0x%X", Scanner.GetOutput().GetPtr(), ExpectedTokens, Token);
 			LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 			return false;
 		}
@@ -152,7 +150,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 			case T_PROPERTY_VALUE:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				FString ValueData = Scanner.GetOutput();
 				ValueData.RemoveAll('"');
@@ -164,14 +162,9 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 					if (!pProperty->SetValue(LastType, ValueData))
 					{
-						FString Error;
-						Error.Format("property value '%s' is not nice", ValueData.GetPtr());
+						FString Error = FStringFormat("property value '%s' is not nice", ValueData.GetPtr());
 						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
 					}
-				}
-				else if (LastToken == T_JOIN_FILE)
-				{
-					F_ASSERT2(0, "join_file not yet implemented");
 				}
 				else if (LastToken == T_JOIN)
 				{
@@ -182,7 +175,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 			case T_CURLYBRACKET_BEGIN:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				if (LastToken == T_CONTAINER)
 				{
@@ -199,13 +192,11 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 			case T_CURLYBRACKET_END:
 			{
-				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_JOIN_FILE | T_CURLYBRACKET_END;
+				ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN | T_CURLYBRACKET_END;
 
 				if (RegStack.GetSize() <= 1)
 				{
-					FString Error;
-					Error.Format("too many '}'?");
-					LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
+					LoadText_ReportError(rStream, "too many '}'?", Scanner.GetLineNumber());
 					return false;
 				}
 
@@ -217,7 +208,10 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 						rReg.Join(BaseContainer);
 					}
 					else
-						LoadText_ReportError(rStream, "join: Container not found", Scanner.GetLineNumber());
+					{
+						FString Error = FStringFormat("join: '%s' not found", JoinList[i]);
+						LoadText_ReportError(rStream, Error, Scanner.GetLineNumber());
+					}
 				}
 
 				JoinList.Clear();
@@ -232,12 +226,6 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 			}
 
 			case T_JOIN:
-			{
-				ExpectedTokens = T_PROPERTY_VALUE;
-				break;
-			}
-
-			case T_JOIN_FILE:
 			{
 				ExpectedTokens = T_PROPERTY_VALUE;
 				break;
