@@ -58,25 +58,25 @@ F_FORCEINLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
-	case RD_ZTEST_LESS:
+	case RD_TEST_LESS:
 		glDepthFunc(GL_LESS);
 		break;
-	case RD_ZTEST_LESS_EQUAL:
+	case RD_TEST_LESS_EQUAL:
 		glDepthFunc(GL_LEQUAL);
 		break;
-	case RD_ZTEST_EQUAL:
+	case RD_TEST_EQUAL:
 		glDepthFunc(GL_EQUAL);
 		break;
-	case RD_ZTEST_NOT_EQUAL:
+	case RD_TEST_NOT_EQUAL:
 		glDepthFunc(GL_NOTEQUAL);
 		break;
-	case RD_ZTEST_GREATER:
+	case RD_TEST_GREATER:
 		glDepthFunc(GL_GREATER);
 		break;
-	case RD_ZTEST_GREATER_EQUAL:
+	case RD_TEST_GREATER_EQUAL:
 		glDepthFunc(GL_GEQUAL);
 		break;
-	case RD_ZTEST_ALWAYS:
+	case RD_TEST_ALWAYS:
 		glDepthFunc(GL_ALWAYS);
 		break;
 	}
@@ -167,7 +167,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CRenderAttrib::CRenderAttrib()
 {
-	m_ZTest = RD_ZTEST_LESS;
+	m_ZTest = RD_TEST_LESS;
 	m_CullMode = RD_CULLMODE_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
@@ -205,7 +205,7 @@ CRenderAttrib::~CRenderAttrib()
 // Function:	SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask)
+void CRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -215,7 +215,7 @@ void CRenderAttrib::SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int M
 // Function:	SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask)
+void CRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -224,7 +224,7 @@ void CRenderAttrib::SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, i
 // Function:	SetStencilTestFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask)
+void CRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -791,7 +791,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			int Ref = (m_Attrib.m_StencilTestBack >> 4) & 0xFF;
 			int Mask = (m_Attrib.m_StencilTestBack >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDeviceStencilTest(Test));
+			Test = TranslateStencilTest(ERenderDeviceTest(Test));
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
@@ -804,7 +804,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			int Ref = (m_Attrib.m_StencilTestFront >> 4) & 0xFF;
 			int Mask = (m_Attrib.m_StencilTestFront >> 12) & 0xFF;
 
-			Test = TranslateStencilTest(ERenderDeviceStencilTest(Test));
+			Test = TranslateStencilTest(ERenderDeviceTest(Test));
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
@@ -1073,17 +1073,17 @@ int CRenderDevice_OpenGL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 // Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceStencilTest StencilTest)
+int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceTest StencilTest)
 {
 	switch (StencilTest)
 	{
-		case RD_STENCILTEST_LESS:			return GL_LESS;
-		case RD_STENCILTEST_LESS_EQUAL:		return GL_LEQUAL;
-		case RD_STENCILTEST_EQUAL:			return GL_EQUAL;
-		case RD_STENCILTEST_NOT_EQUAL:		return GL_NOTEQUAL;
-		case RD_STENCILTEST_GREATER:		return GL_GREATER;
-		case RD_STENCILTEST_GREATER_EQUAL:	return GL_GEQUAL;
-		case RD_STENCILTEST_ALWAYS:			return GL_ALWAYS;
+		case RD_TEST_LESS:			return GL_LESS;
+		case RD_TEST_LESS_EQUAL:	return GL_LEQUAL;
+		case RD_TEST_EQUAL:			return GL_EQUAL;
+		case RD_TEST_NOT_EQUAL:		return GL_NOTEQUAL;
+		case RD_TEST_GREATER:		return GL_GREATER;
+		case RD_TEST_GREATER_EQUAL:	return GL_GEQUAL;
+		case RD_TEST_ALWAYS:		return GL_ALWAYS;
 	}
 
 	F_BREAKPOINT;

@@ -133,28 +133,16 @@ enum ERenderDeviceRasterMode
 	RD_RASTERMODE_FILL,
 };
 
-// Z-test
-enum ERenderDeviceZTest
+// Tests
+enum ERenderDeviceTest
 {
-	RD_ZTEST_LESS,
-	RD_ZTEST_LESS_EQUAL,
-	RD_ZTEST_EQUAL,
-	RD_ZTEST_NOT_EQUAL,
-	RD_ZTEST_GREATER,
-	RD_ZTEST_GREATER_EQUAL,
-	RD_ZTEST_ALWAYS,
-};
-
-// Stencil functions
-enum ERenderDeviceStencilTest
-{
-	RD_STENCILTEST_LESS,
-	RD_STENCILTEST_LESS_EQUAL,
-	RD_STENCILTEST_EQUAL,
-	RD_STENCILTEST_NOT_EQUAL,
-	RD_STENCILTEST_GREATER,
-	RD_STENCILTEST_GREATER_EQUAL,
-	RD_STENCILTEST_ALWAYS,
+	RD_TEST_LESS,
+	RD_TEST_LESS_EQUAL,
+	RD_TEST_EQUAL,
+	RD_TEST_NOT_EQUAL,
+	RD_TEST_GREATER,
+	RD_TEST_GREATER_EQUAL,
+	RD_TEST_ALWAYS,
 };
 
 // Stencil operations
@@ -170,7 +158,22 @@ enum ERenderDeviceStencilOp
 	RD_STENCILOP_INVERT,
 };
 
-// Blend functions
+// Blend operations
+enum ERenderDeviceBlend
+{
+	RD_BLEND_ZERO,
+	RD_BLEND_ONE,
+	RD_BLEND_SRCCOLOR,
+	RD_BLEND_INVSRCCOLOR,
+	RD_BLEND_SRCALPHA,
+	RD_BLEND_INVSRCALPHA,
+	RD_BLEND_DESTCOLOR,
+	RD_BLEND_INVDESTCOLOR,
+	RD_BLEND_DESTALPHA,
+	RD_BLEND_INVDESTALPHA,
+};
+
+// Blend modes
 enum ERenderDeviceBlendMode
 {
 	RD_BLENDMODE_REPLACE,								// sc
@@ -245,7 +248,7 @@ public:
 	// Set texture
 	void SetTexture(int iSlot, CTexture *);
 	// Sets depth-test mode
-	void SetZTest(ERenderDeviceZTest ZTest)						{ m_ZTest = ZTest; }
+	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
 	void SetCullMode(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
 	// Sets blend mode
@@ -263,11 +266,11 @@ public:
 	// Sets stencil mask to	enable and disable writing of individual bits
 	void SetStencilMask(uint8 Mask)								{ m_StencilMask = Mask; }
 	// Sets stencil test mode for both back and front faces
-	void SetStencilTest(ERenderDeviceStencilTest Test, int Ref, int Mask);
+	void SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask);
 	// Sets stencil test mode for back faces
-	void SetStencilTestBack(ERenderDeviceStencilTest Test, int Ref, int Mask);
+	void SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask);
 	// Sets stencil test mode for front faces
-	void SetStencilTestFront(ERenderDeviceStencilTest Test, int Ref, int Mask);
+	void SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask);
 	// Sets stencil operation for both back and front faces
 	void SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 	// Sets stencil operator for back faces
@@ -517,7 +520,7 @@ public:
 	static int TranslateDataType(ERenderDeviceDataType);
 	static int TranslateClearFlags(int);
 	static int TranslateStencilOp(ERenderDeviceStencilOp);
-	static int TranslateStencilTest(ERenderDeviceStencilTest);
+	static int TranslateStencilTest(ERenderDeviceTest);
 	static int TranslateAccessMode(ERenderDeviceMap);
 	static int TranslateFmtColor(ERenderDeviceFmtColor);
 	static int TranslateFmtDepth(ERenderDeviceFmtDepth);
