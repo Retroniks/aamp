@@ -19,26 +19,22 @@ class FInputStream;
 // Fonts
 enum EGTK_Font
 {
-	GTK_FNT_DEFAULT,
-	GTK_FNT_DEFAULT_BOLD,
-	GTK_FNT_CUSTOM0,
-	GTK_FNT_CUSTOM1,
-	GTK_FNT_CUSTOM2,
-	GTK_FNT_CUSTOM3,
+	GTK_FONT_DEFAULT,
+	GTK_FONT_DEFAULT_BOLD,
+	GTK_FONT_CUSTOM0,
+	GTK_FONT_CUSTOM1,
+	GTK_FONT_CUSTOM2,
+	GTK_FONT_CUSTOM3,
 	GTK_MAX_FONTS
 };
 
 // Color palette
 enum EGTK_Color
 {
-	GTK_COLOR_SELECTED,
-	GTK_COLOR_SELECTED_OUT_OF_FOCUS,
+	GTK_COLOR_TEXT,
+	GTK_COLOR_HIGHLIGHT,
+	GTK_COLOR_HIGHLIGHT_INACTIVE,
 	MAX_COLORS,
-};
-
-enum
-{
-	GTK_FONTSIZE = 16, // TODO: Should live in CGTK_Skin as a variable
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,29 +74,26 @@ public:
 
 	bool						Load(FInputStream &);
 
-	void						Draw16x16Icon(FCanvas *, const ivec2 &Position, int iIcon) const;
-	void						Draw32x32Icon(FCanvas *, const ivec2 &Position, int iIcon) const;
+	void						PaintIcon16(FCanvas *, const ivec2 &Position, int iIcon) const;
+	void						PaintIcon32(FCanvas *, const ivec2 &Position, int iIcon) const;
 
-	void						Draw(FCanvas *, const CGTK_SkinPart &, int x, int y) const;
-	void						Draw(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position) const;
-	void						DrawTiled(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, const ivec2 &Size) const;
-	void						DrawTiledH(FCanvas *, const CGTK_SkinPart &, int x, int y, int Width) const;
-	void						DrawTiledV(FCanvas *, const CGTK_SkinPart &, int x, int u, int Height) const;
-	void						DrawTiledH(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Width) const;
-	void						DrawTiledV(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Height) const;
+	void						Paint(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTile(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, const ivec2 &Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileH(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileV(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
 
 	FFont*						GetFont(EGTK_Font Font);
+	int							GetFontSize()								const	{ return m_FontSize; }
 	const CTextureSP&			GetTexture()								const	{ return m_Texture; }
 	const FRegistry<>&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
-	const FColor&				GetPaletteColor(EGTK_Color Color)			const	{ return m_ColorPalette[Color]; }
+	const FColor&				GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
 	bool						IsLoaded()									const	{ return m_bLoaded; }
 
 protected:
 	bool						m_bLoaded;
+	int							m_FontSize;
 
 	FColor						m_ColorPalette[MAX_COLORS];
-
-	FArrayPOD<FColor>			m_Palette;
 
 	CTextureSP					m_Icons16;
 	CTextureSP					m_Icons32;

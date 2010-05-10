@@ -12,10 +12,10 @@
 #include <framework/math/plane.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CClipVolume
+// Class:		FClipVolume
 // Description: View clip volume / frustum
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CClipVolume
+class FClipVolume
 {
 	enum
 	{
@@ -23,20 +23,20 @@ class CClipVolume
 	};
 
 public:
-	enum EPlaneTag
+	enum LPlaneTag
 	{
 		PLANETAG_FAR,
 		PLANETAG_NEAR,
 		PLANETAG_SIDE
 	};
 
-	CClipVolume();
-	~CClipVolume() {}
+	FClipVolume();
+	~FClipVolume() {}
 
 	void Extract(const mat4 &MVP, const vec3 &Origin = vec3(0, 0, 0), bool bNear = true, bool bFar = true);
 
 	void SetViewPos(const vec3 &ViewPos) { m_ViewPos = ViewPos; }
-	void AddPlane(const FPlane &Plane, EPlaneTag);
+	void AddPlane(const FPlane &Plane, LPlaneTag);
 	void ClearPlanes();
 
 	bool OverlapsPoint(const vec3 &Point) const;
@@ -47,7 +47,7 @@ public:
 	int GetNumPlanes()									const { return m_nPlanes; }
 	const vec3& GetViewPos()							const { return m_ViewPos; }
 	const FPlane& GetPlane(int i)						const { return m_Planes[i]; }
-	const FPlane& GetPlane(int i, EPlaneTag &rType)		const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
+	const FPlane& GetPlane(int i, LPlaneTag &rType)		const { rType = m_PlaneTypes[i]; return m_Planes[i]; }
 	const FPlane* GetFarPlane()							const;
 	const FPlane* GetNearPlane()						const;
 
@@ -55,7 +55,7 @@ private:
 	vec3 m_ViewPos;
 	uint8 m_nPlanes;
 	FPlane m_Planes[MAX_PLANES];
-	EPlaneTag m_PlaneTypes[MAX_PLANES];
+	LPlaneTag m_PlaneTypes[MAX_PLANES];
 };
 
 #endif

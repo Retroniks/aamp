@@ -45,19 +45,19 @@ void CGTK_ToolBar::SetProperties(const FRegistry<> &)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::Draw()
+void CGTK_ToolBar::OnPaint()
 {
 	int x = m_Margin.x;
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
 		if (i == m_iPushedButton)
-			m_pSkin->Draw32x32Icon(m_pCanvas, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
+			m_pSkin->PaintIcon32(m_pCanvas, ivec2(x+1, 1), m_Buttons[i].m_iIcon);
 		else
-			m_pSkin->Draw32x32Icon(m_pCanvas, ivec2(x, 0), m_Buttons[i].m_iIcon);
+			m_pSkin->PaintIcon32(m_pCanvas, ivec2(x, 0), m_Buttons[i].m_iIcon);
 
 		x += m_Buttons[i].m_Width + m_Spacing;
 	}

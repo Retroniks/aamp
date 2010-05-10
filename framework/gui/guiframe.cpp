@@ -42,7 +42,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_FrameLook_Default::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
-	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
+	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,7 +78,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_FrameLook_Fold::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
 {
-	pSkin->DrawTiled(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
+	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -112,7 +112,7 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 
 	// Parse flags
 	const char *ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
-	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
+	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	// Frame type
 	{
@@ -145,6 +145,7 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 		Button->SetText(Title);
 		Button->SetSizeY(m_FoldedHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
+		Button->AddStyle(CGTK_Element::STYLE_TEXT_BOLD);
 		Button->Signal_OnClick.AddListener(pClickFunction);
 		m_Buttons.PushBack(Button);
 
@@ -192,7 +193,7 @@ int CGTK_Frame::AddTab(const FString &Text)
 	FSharedPtr<CGTK_Element> Frame(FNew CGTK_ElementContainer);
 	FFunction1<CGTK_ButtonEvent_Click> *pClickFunction = F_MEMBERFUNCTOR1(OnClickTabButton, CGTK_ButtonEvent_Click);
 
-	if (IsFlagSet(FLAG_TAB_OUTSIDE))
+	if (HasStyle(STYLE_TAB_OUTSIDE))
 	{
 		AddElement(Frame);
 		m_Parent.Lock()->AddElement(Button);
@@ -215,7 +216,7 @@ int CGTK_Frame::AddTab(const FString &Text)
 	m_TabFrames.PushBack(Frame);
 	m_Buttons.PushBack(Button);
 
-	Frame->SetFlag(FLAG_VISIBLE, false);
+	Frame->RemoveStyle(STYLE_VISIBLE);
 	SetActiveTab(m_Buttons.GetSize() - 1);
 
 	return m_TabFrames.GetSize() - 1;
@@ -246,11 +247,11 @@ void CGTK_Frame::SetActiveTab(int iTab)
 
 	for (int i = 0; i < m_Buttons.GetSize(); i++)
 	{
-		m_TabFrames[i]->SetFlag(FLAG_VISIBLE, false);
+		m_TabFrames[i]->RemoveStyle(STYLE_VISIBLE);
 		m_Buttons[i]->SetDown(false);
 	}
 
-	m_TabFrames[iTab]->SetFlag(FLAG_VISIBLE, true);
+	m_TabFrames[iTab]->AddStyle(STYLE_VISIBLE);
 	m_Buttons[iTab]->SetDown(true);
 	m_iActiveTab = iTab;
 
@@ -300,7 +301,7 @@ void CGTK_Frame::OnClickTabButton(CGTK_ButtonEvent_Click Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ivec2 CGTK_Frame::GetInnerSize() const
 {
-	if (m_Type == TYPE_TAB && !IsFlagSet(FLAG_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
+	if (m_Type == TYPE_TAB && !HasStyle(STYLE_TAB_OUTSIDE) && m_Buttons.IsNotEmpty())
 		return ivec2(m_Size.x, m_Size.y - m_Buttons[0]->GetSize().y - m_TabOffset.y);
 
 	return CGTK_Element::GetInnerSize();
@@ -319,24 +320,24 @@ void CGTK_Frame::CreateLook()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::Draw()
+void CGTK_Frame::OnPaint()
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			int SizeX = m_pCanvas->MeasureText(pFont, GTK_FONTSIZE, m_Buttons[i]->GetText()) + 36;
+			int SizeX = m_pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
 		}
 
 		// Update tab position
-		if (IsFlagSet(FLAG_TAB_ALIGN_RIGHT))
+		if (HasStyle(STYLE_TAB_ALIGN_RIGHT))
 		{
 			int PosX = m_TabOffset.x + m_Size.x - 2;
 
@@ -358,5 +359,5 @@ void CGTK_Frame::Draw()
 		}
 	}
 
-	CGTK_Element::Draw();
+	CGTK_Element::OnPaint();
 }

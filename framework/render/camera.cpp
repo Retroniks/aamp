@@ -12,11 +12,10 @@
 // Function:	CCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCamera::CCamera() : m_bViewMatrixDirty(true), m_bProjectionMatrixDirty(true)
+CCamera::CCamera() : m_bViewMatrixDirty(true)
 {
-	SetUpVector(vec3(0, 1, 0));
-	SetForwardVector(vec3(0, 0, -1));
-	SetProjection(DegToRad(75.0f), 16.0f/9.0f, 1.0f, 1000.0f);
+	SetUp(vec3(0, 1, 0));
+	SetForward(vec3(0, 0, -1));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -38,26 +37,13 @@ void CCamera::SetPosition(const vec3 &Position)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetUpVector
+// Function:	SetUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetUpVector(const vec3 &v)
+void CCamera::SetUp(const vec3 &v)
 {
 	m_Up = v;
 	m_bViewMatrixDirty = true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetProjectionProperties
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetProjection(fp32 Fov, fp32 Aspect, fp32 Near, fp32 Far)
-{
-	m_FieldOfView = Fov;
-	m_AspectRatio = Aspect;
-	m_FarClip = Far;
-	m_NearClip = Near;
-	m_bProjectionMatrixDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,10 +72,10 @@ void CCamera::LookAt(const vec3 &Point)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetForwardVector
+// Function:	SetForward
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetForwardVector(const vec3 &View)
+void CCamera::SetForward(const vec3 &View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
@@ -111,10 +97,10 @@ void CCamera::SetForwardVector(const vec3 &View)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Displace
+// Function:	Move
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::Displace(const vec3 &Velocity)
+void CCamera::Move(const vec3 &Velocity)
 {
 	m_Position += Velocity;
 	m_bViewMatrixDirty = true;
@@ -150,38 +136,6 @@ void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetClipVolumePoints
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::GetClipVolumePoints(vec3 pPoints[8], fp32 Near, fp32 Far, fp32 Aspect) const
-{
-	vec3 z = m_Forward;
-	vec3 x = Cross(z, m_Up); x.Normalize();
-	vec3 y = Cross(x, z);
-
-	fp32 TanFovHalf = FTan(m_FieldOfView * 0.5f);
-
-	fp32 NearPlaneHeight = TanFovHalf * Near;
-	fp32 NearPlaneWidth = NearPlaneHeight * Aspect;
-
-	fp32 FarPlaneHeight = TanFovHalf * Far;
-	fp32 FarPlaneWidth = FarPlaneHeight * Aspect;
-
-	vec3 NearPlaneCenter = m_Position + z * Near;
-	vec3 FarPlaneCenter = m_Position + z * Far;
-
-	pPoints[0] = vec3(NearPlaneCenter - x*NearPlaneWidth - y*NearPlaneHeight);
-	pPoints[1] = vec3(NearPlaneCenter - x*NearPlaneWidth + y*NearPlaneHeight);
-	pPoints[2] = vec3(NearPlaneCenter + x*NearPlaneWidth + y*NearPlaneHeight);
-	pPoints[3] = vec3(NearPlaneCenter + x*NearPlaneWidth - y*NearPlaneHeight);
-
-	pPoints[4] = vec3(FarPlaneCenter - x*FarPlaneWidth - y*FarPlaneHeight);
-	pPoints[5] = vec3(FarPlaneCenter - x*FarPlaneWidth + y*FarPlaneHeight);
-	pPoints[6] = vec3(FarPlaneCenter + x*FarPlaneWidth + y*FarPlaneHeight);
-	pPoints[7] = vec3(FarPlaneCenter + x*FarPlaneWidth - y*FarPlaneHeight);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateMatrices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -191,21 +145,8 @@ void CCamera::UpdateMatrices()
 	{
 		m_ViewMatrix.LoadLookAt(m_Position, m_Forward, m_Up);
 		m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
-	}
-
-	if (m_bProjectionMatrixDirty)
-	{
-		m_ProjectionMatrix.LoadPerspectiveProjection(m_FieldOfView, m_AspectRatio, m_NearClip, m_FarClip);
-		m_ProjectionMatrixInverse = m_ProjectionMatrix.GetInverse();
-	}
-
-	if (m_bViewMatrixDirty || m_bProjectionMatrixDirty)
-	{
-		m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
-		m_ClipVolume.Extract(m_ViewProjectionMatrix, m_Position);
 
 		m_bViewMatrixDirty = false;
-		m_bProjectionMatrixDirty = true;
 	}
 }
 
@@ -227,44 +168,4 @@ const mat4& CCamera::GetViewMatrixInverse()
 {
 	UpdateMatrices();
 	return m_ViewMatrixInverse;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewProjectionMatrix
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& CCamera::GetViewProjectionMatrix()
-{
-	UpdateMatrices();
-	return m_ViewProjectionMatrix;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetProjectionMatrix
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& CCamera::GetProjectionMatrix()
-{
-	UpdateMatrices();
-	return m_ProjectionMatrix;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetProjectionMatrixInverse
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& CCamera::GetProjectionMatrixInverse()
-{
-	UpdateMatrices();
-	return m_ProjectionMatrixInverse;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetClipVolume
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const CClipVolume& CCamera::GetClipVolume()
-{
-	UpdateMatrices();
-	return m_ClipVolume;
 }

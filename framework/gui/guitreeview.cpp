@@ -27,7 +27,7 @@ public:
 	void Draw(FCanvas *pCanvas, const CGTK_Skin *pSkin, const ivec2 &Position)
 	{
 		pCanvas->SetTranslation(Position);
-		m_Item.Lock()->Draw();
+		m_Item.Lock()->OnPaint();
 	}
 
 	CGTK_TreeViewItemWP m_Item;
@@ -65,38 +65,38 @@ void CGTK_TreeViewItem::Initialize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeViewItem::Draw()
+void CGTK_TreeViewItem::OnPaint()
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = GetDefaultFont();
 
 	ivec2 Position = ivec2(m_Indentation, 4);
 
-	// Draw +/-
+	// Paint +/-
 	if (m_Items.IsNotEmpty())
 	{
 		if (m_bUnfolded)
-			m_pSkin->Draw(m_pCanvas, m_SkinPart_Contract, Position);
+			m_pSkin->Paint(m_pCanvas, m_SkinPart_Contract, Position);
 		else
-			m_pSkin->Draw(m_pCanvas, m_SkinPart_Expand, Position);
+			m_pSkin->Paint(m_pCanvas, m_SkinPart_Expand, Position);
 	}
 
-	// Draw icon
+	// Paint icon
 	Position = GetIconOffset();
 
 	if (IsSelected())
 	{
-		m_pCanvas->DrawRect(CCanvasRect(Position, m_Size), GetSelectionColor());
+		m_pCanvas->PaintRect(FCanvasRect(Position, m_Size), GetSelectionColor());
 	}
 
-	m_pSkin->Draw16x16Icon(m_pCanvas, Position, m_IconIndex);
+	m_pSkin->PaintIcon16(m_pCanvas, Position, m_IconIndex);
 
-	// Draw text
+	// Paint text
 	Position = GetTextOffset();
 
-	m_pCanvas->DrawText(pFont, Position, COLOR_BLACK, m_Text);
+	m_pCanvas->PaintText(pFont, Position, m_pSkin->GetColor(GTK_COLOR_TEXT), m_Text, GetDefaultFontSize());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

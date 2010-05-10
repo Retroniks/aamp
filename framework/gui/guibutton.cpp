@@ -47,21 +47,22 @@ void CGTK_ButtonLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
 	if (Data)
-		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
 	else
-		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	FFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
+	int FontSize = pElement->GetDefaultFontSize();
+	FFont *pFont = pElement->GetDefaultFont();
 	const ivec2 &Size = pButton->GetSize();
 	const FString &Text = pButton->GetText();
 
-	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, GTK_FONTSIZE, Text) / 2, Size.y / 2 - pFont->GetHeight() / 2);
+	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, FontSize, Text) / 2, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
 
 	if (Data)
-		pCanvas->DrawText(pFont, TextPosition + ivec2(1, 1), COLOR_BLACK, Text);
+		pCanvas->PaintText(pFont, TextPosition + ivec2(1, 1), pSkin->GetColor(GTK_COLOR_TEXT), Text, FontSize);
 	else
-		pCanvas->DrawText(pFont, TextPosition, COLOR_BLACK, Text);
+		pCanvas->PaintText(pFont, TextPosition, pSkin->GetColor(GTK_COLOR_TEXT), Text, FontSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -103,18 +104,19 @@ void CGTK_ButtonLook_Toggle::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 	CGTK_Button *pButton = (CGTK_Button*)pElement;
 
 	if (Data)
-		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
 	else
-		pSkin->DrawTiled(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
+		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonUp, ivec2(0, 0), pElement->GetSize());
 
 	// Draw text
-	FFont *pFont = pSkin->GetFont(GTK_FNT_DEFAULT);
+	int FontSize = pElement->GetDefaultFontSize();
+	FFont *pFont = pElement->GetDefaultFont();
 	const ivec2 &Size = pButton->GetSize();
 	const FString &Text = pButton->GetText();
 
-	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight() / 2);
+	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
 
-	pCanvas->DrawText(pFont, TextPosition + ivec2(0, 1), COLOR_BLACK, Text);
+	pCanvas->PaintText(pFont, TextPosition + ivec2(0, 1), pSkin->GetColor(GTK_COLOR_TEXT), Text, FontSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -154,9 +156,9 @@ CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 void CGTK_ButtonLook_Tab::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
 {
 	if (Data)
-		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
+		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
 	else
-		pSkin->DrawTiledH(pCanvas, m_SkinPart_ButtonUp, Position, Size.x);
+		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonUp, Position, Size.x);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -201,10 +203,10 @@ void CGTK_Button::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::Draw()
+void CGTK_Button::OnPaint()
 {
 	m_pLook->Draw(m_pCanvas, m_pSkin, this, m_bDown);
 }

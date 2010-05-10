@@ -48,11 +48,11 @@ public:
 		STATE_RESIZING
 	};
 
-	enum LFlag
+	enum LStyle
 	{
-		FLAG_CENTERED	= F_BIT(USERFLAGS_BIT+0),
-		FLAG_MOVABLE	= F_BIT(USERFLAGS_BIT+1),
-		FLAG_RESIZABLE	= F_BIT(USERFLAGS_BIT+2)
+		STYLE_CENTERED	= F_BIT(STYLE_EXTENDED_BIT+0),
+		STYLE_MOVABLE	= F_BIT(STYLE_EXTENDED_BIT+1),
+		STYLE_RESIZABLE	= F_BIT(STYLE_EXTENDED_BIT+2)
 	};
 	
 public:
@@ -61,7 +61,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			Draw();
+	void			OnPaint();
 
 	void			Close();
 

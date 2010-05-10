@@ -20,7 +20,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRegistryUtil
 {
-	enum EToken
+	enum LToken
 	{
 		T_IDENTIFIER			= F_BIT(0),
 		T_PROPERTY_TYPE			= F_BIT(1),
@@ -34,14 +34,14 @@ class FRegistryUtil
 	};
 
 	// Poor mans scanner
-	class FScanner
+	class LScanner
 	{
 	public:
-		FScanner() : m_iChar(0), m_LineNumber(0) { }
+		LScanner() : m_iChar(0), m_LineNumber(0) { }
 
 		bool ParseNext(FInputStream &);
 		bool ParseNextLine(FInputStream &);
-		EToken IdentifyToken(bool bIniFile) const;
+		LToken IdentifyToken(bool bIniFile) const;
 
 		int GetLineNumber() const { return m_LineNumber; }
 		const FString& GetOutput() const { return m_Output; }
@@ -68,7 +68,7 @@ public:
 	static bool		SaveBinary(FOutputStream &, const FRegistry<> &);
 
 	static void		ConvertStringToHashKey(const FRegistryStr &In, FRegistry<> &rOut);
-	static void		ConvertHashToStringKey(const FRegistry<> &In, FRegistry<FString> &rOut);
+	static void		ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr &rOut);
 
 	template <typename T> static bool LoadText(FInputStream &, FRegistry<T> &);
 	template <typename T> static bool SaveText(FOutputStream &, const FRegistry<T> &, int Indentation = 0);
@@ -91,15 +91,15 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 	if (!rStream.IsReady())
 		return false;
 
-	FScanner Scanner;
+	LScanner Scanner;
 
 	FString LastIdentifier;
 	FProperty::LType LastType;
 	FArray<FString> JoinList;
 	FArray<FRegistry<T>*> RegStack;
 
-	EToken Token = T_UNASSIGNED;
-	EToken LastToken = T_UNASSIGNED;
+	LToken Token = T_UNASSIGNED;
+	LToken LastToken = T_UNASSIGNED;
 
 	int ExpectedTokens = T_CONTAINER | T_PROPERTY_TYPE | T_JOIN;
 	int GeneratedKey = 0;
@@ -202,10 +202,18 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 				for (int i = 0; i < JoinList.GetSize(); i++)
 				{
+					F_BREAKPOINT; // Fix this
 					if (rReg.IsContainerKeyUsed(JoinList[i]))
 					{
-						const FRegistry<T> &BaseContainer = rReg.GetContainer(JoinList[i]);
-						rReg.Join(BaseContainer);
+						const FRegistry<T> &Super = rReg.GetContainer(JoinList[i]);
+						rReg.Join(Super);
+					}
+					else if (FFileExist(JoinList[i]))
+					{
+						FRegistry<T> Super;
+						FBlockFileReader Reader(JoinList[i]);
+						if (LoadText(Reader, Super))
+							rReg.Join(Super);
 					}
 					else
 					{

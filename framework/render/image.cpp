@@ -336,7 +336,7 @@ FColor FImage::GetPixelSafe(int x, int y) const
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 		return GetPixel(x, y);
 
-	return COLOR_BLACK;
+	return F_COLOR_BLACK;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

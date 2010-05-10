@@ -40,7 +40,7 @@ public:
 	void Initialize();
 	void SetProperties(const FRegistry<> &);
 	void AddButton(int iIcon, int Width = 32);
-	void Draw();
+	void OnPaint();
 
 	bool OnMouseClick(const CMouse &, int Button);
 	bool OnMouseRelease(const CMouse &, int Button);

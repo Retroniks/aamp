@@ -39,7 +39,7 @@ public:
 	CGTK_TreeViewItem(const FString &Text, int IconIndex);
 
 	void						Initialize();
-	void						Draw();
+	void						OnPaint();
 
 	bool						TryDragAndDrop(CDragAndDropSP &);
 
@@ -47,7 +47,7 @@ public:
 	bool						OnMouseDblClick(const CMouse &, int Button);
 
 	void						SetText(const FString &Text)				{ m_Text = Text; }
-	void						SetOwner(const FWeakPtr<CGTK_TreeView> &Owner)	{ m_Owner = Owner; }
+	void						SetOwner(const CGTK_TreeViewWP &Owner)		{ m_Owner = Owner; }
 	void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
 
 	const FString&				GetText() const								{ return m_Text; }
@@ -99,7 +99,7 @@ public:
 
 	void						SetSize(const ivec2 &Size);
 	
-	CGTK_TreeViewItemWP				GetSelectedItem();
+	CGTK_TreeViewItemWP			GetSelectedItem();
 	CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
 	CSignalSelect				Signal_OnSelect;
@@ -110,8 +110,8 @@ private:
 
 private:
 	CListViewSP					m_ListView;
-	FArray<CGTK_TreeViewItemSP>		m_RootItems;
-	FArray<CGTK_TreeViewItemWP>		m_AllItems;
+	FArray<CGTK_TreeViewItemSP>	m_RootItems;
+	FArray<CGTK_TreeViewItemWP>	m_AllItems;
 };
 
 #endif

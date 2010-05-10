@@ -37,12 +37,12 @@ void CGTK_LevelControl::Initialize()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_LevelControl::Draw()
+void CGTK_LevelControl::OnPaint()
 {
-	m_pSkin->Draw(m_pCanvas, m_SkinPart, m_Position);
+	m_pSkin->Paint(m_pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;
@@ -61,7 +61,7 @@ void CGTK_LevelControl::Draw()
 //	NGraphics::SetLineWidth(1);
 //	NGraphics::PopTransform();
 
-	// Draw text
+	// Paint text
 //	int tx = m_Position.x + m_Size.x / 2 - m_pSkin->GetFont(GTK_FNT_DEFAULT)->MeasureString(m_Text) / 2;
 //	int ty = m_Position.y + m_Size.y;
 

@@ -117,7 +117,7 @@ void CGTK_System::RemoveElement(const CGTK_ElementSP &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_System::MakeElementOnTop(const CGTK_ElementSP &Element, CGTK_Element *pRootElement)
 {
-	if (Element->IsFlagSet(CGTK_Element::FLAG_ALWAYS_ON_BOTTOM))
+	if (Element->HasStyle(CGTK_Element::STYLE_ALWAYS_ON_BOTTOM))
 		return false;
 
 	if (pRootElement == 0x0)
@@ -130,7 +130,7 @@ bool CGTK_System::MakeElementOnTop(const CGTK_ElementSP &Element, CGTK_Element *
 	{
 		if (rChildElements[i] == Element || MakeElementOnTop(Element, rChildElements[i].GetPtr()))
 		{
-			if (rChildElements[i]->IsFlagSet(CGTK_Element::FLAG_ALWAYS_ON_BOTTOM))
+			if (rChildElements[i]->HasStyle(CGTK_Element::STYLE_ALWAYS_ON_BOTTOM))
 				return false;
 
 			CGTK_ElementSP Temp = rChildElements[i];
@@ -185,7 +185,7 @@ void CGTK_System::Update(const FStepInfo &StepInfo)
 
 	m_MousePosition += m_MouseDelta;
 
-	Draw();
+	Paint();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -372,19 +372,19 @@ void CGTK_System::SetFocusElement(const CGTK_ElementSP &Element)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_System::Draw()
+void CGTK_System::Paint()
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_RootElement->DrawHierarchy();
+	m_RootElement->OnPainHierarchy();
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_pSkin->Draw(m_pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
+		m_pSkin->Paint(m_pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
 
 	m_pCanvas->SetTranslation(ivec2(0, 0));
 }

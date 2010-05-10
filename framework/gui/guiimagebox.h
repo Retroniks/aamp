@@ -22,7 +22,7 @@ public:
 	void			Initialize();
 	void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
 	void			SetProperties(const FRegistry<> &);
-	void			Draw();
+	void			OnPaint();
 
 private:
 	CTextureSP		m_Texture;

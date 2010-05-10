@@ -13,7 +13,7 @@
 // Function:	ParseNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::FScanner::ParseNext(FInputStream &rStream)
+bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
 {
 	bool bQuotation = false;
 	bool bIgnoreTokens = false;
@@ -98,7 +98,7 @@ bool FRegistryUtil::FScanner::ParseNext(FInputStream &rStream)
 // Function:	ParseNextLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::FScanner::ParseNextLine(FInputStream &rStream)
+bool FRegistryUtil::LScanner::ParseNextLine(FInputStream &rStream)
 {
 	m_OutputPrev = m_Output;
 	m_Output = m_Line.GetSubString(m_iChar);
@@ -110,7 +110,7 @@ bool FRegistryUtil::FScanner::ParseNextLine(FInputStream &rStream)
 // Function:	IdentifyToken
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRegistryUtil::EToken FRegistryUtil::FScanner::IdentifyToken(bool bIniFile) const
+FRegistryUtil::LToken FRegistryUtil::LScanner::IdentifyToken(bool bIniFile) const
 {
 	if (bIniFile)
 	{
@@ -190,11 +190,11 @@ bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
 
 	rReg.Clear();
 
-	FScanner Scanner;
 	FRegistryStr *pSection = 0x0;
 
-	EToken Token = T_UNASSIGNED;
-	EToken LastToken = T_UNASSIGNED;
+	LScanner Scanner;
+	LToken Token = T_UNASSIGNED;
+	LToken LastToken = T_UNASSIGNED;
 
 	int LineNumber = 0;
 	int ExpectedTokens = T_IDENTIFIER;
@@ -246,8 +246,8 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 		return false;
 
 	FString Value;
-
 	FRegistryStr::FConstContainerIterator ContainerIt = Reg.GetContainerIterator();
+
 	while (ContainerIt.IsValid())
 	{
 		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");

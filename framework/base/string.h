@@ -27,11 +27,11 @@ public:
 	char		operator [] (int) const;
 	operator	bool ()					{ return m_pString != 0x0; }
 
-	const char*	GetPtr()		const	{ return m_pString; }
-	int			GetLength()		const;
-	int			GetInt()		const;
-	bool		GetBool()		const;
-	fp32		GetFloat()		const;
+	const char*	GetPtr() const			{ return m_pString; }
+	int			GetLength() const;
+	int			GetInt() const;
+	bool		GetBool() const;
+	fp32		GetFloat() const;
 
 private:
 	const char*	m_pString;
@@ -52,7 +52,7 @@ public:
 	FString(const FString &String);
 	// Creates a copy of another string
 	FString(const FStaticString &String);
-	// Deallocates memory
+	// Destruct string
 	~FString();
 
 	// Remove heading and trailing spaces/tabs
@@ -112,31 +112,49 @@ public:
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 
-	// Operators
-	void			operator = (const FString &);
-	bool			operator == (const char *) 											const;
-	bool			operator == (const FString &) 										const;
-	bool			operator != (const FString &) 										const;
-	bool			operator < (const FString &) 										const;
-	bool			operator > (const FString &) 										const;
-	char			operator [] (int)													const;
-	void 			operator += (char);
-	void 			operator += (const FString &);
-	char&			operator [] (int);
-	FString			operator + (char)													const;
-	FString			operator + (const FString &)										const;
-	friend FString	operator + (const char *pString1, const FString &String2)					{ return FString(pString1) + String2; }
+	void						operator = (const FString &);
+	bool						operator == (const char *) const;
+	bool						operator == (const FString &) const;
+	bool						operator != (const FString &) const;
+	bool						operator < (const FString &) const;
+	bool						operator > (const FString &) const;
+	char						operator [] (int) const;
+	void 						operator += (char);
+	void 						operator += (const FString &);
+	char&						operator [] (int);
+	FString						operator + (char) const;
+	FString						operator + (const FString &) const;
+	friend FString				operator + (const char *pString1, const FString &String2)		{ return FString(pString1) + String2; }
 
 	F_FORCEINLINE char&			GetFirst()														{ return m_Array.GetFirst(); }
 	F_FORCEINLINE char&			GetLast()														{ return m_Array[GetLength()-1]; }
-	F_FORCEINLINE const char&	GetFirst()												const	{ return m_Array.GetFirst(); }
-	F_FORCEINLINE const char&	GetLast()												const	{ return m_Array[GetLength()-1]; }
-	F_FORCEINLINE int			GetLength()												const	{ return m_Array.GetSize()-1; }
-	F_FORCEINLINE const char*	GetPtr()												const	{ return m_Array.GetPtr(); }
+	F_FORCEINLINE const char&	GetFirst() const												{ return m_Array.GetFirst(); }
+	F_FORCEINLINE const char&	GetLast() const													{ return m_Array[GetLength()-1]; }
+	F_FORCEINLINE int			GetLength() const												{ return m_Array.GetSize()-1; }
+	F_FORCEINLINE const char*	GetPtr() const													{ return m_Array.GetPtr(); }
 	F_FORCEINLINE char*			GetPtr()														{ return m_Array.GetPtr(); }
 
 protected:
 	FInplaceArray<char, 32, true> m_Array;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FStringLower
+// Description: String that always constructs in lower case
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FStringLower : public FString
+{
+public:
+	// Creates a zero-length string
+	FStringLower() { }
+	// Creates a string from a null terminated char array
+	FStringLower(const char *pString) : FString(pString) { this->ToLowerCase(); }
+	// Creates a copy of another string
+	FStringLower(const FString &String) : FString(String) { this->ToLowerCase(); }
+	// Creates a copy of another string
+	FStringLower(const FStaticString &String) : FString(String) { this->ToLowerCase(); }
+	// Destruct string
+	~FStringLower() { m_Array.ClearAndDeallocate(); }	 
 };
 
 #define FStringFormat FString().Format

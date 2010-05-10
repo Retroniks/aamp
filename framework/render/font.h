@@ -31,7 +31,7 @@ public:
 	virtual bool			RasterString(FImage &rDest, const FString &, int Size) { return false; }
 
 	virtual ivec2			GetOffset() const { return ivec2(0, 0); }
-	virtual int				GetHeight(int Size = 16) const pure;
+	virtual int				GetHeight(int Size) const pure;
 	virtual CTextureSP		GetTexture() const pure;
 	virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset) pure;
 	virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance) pure;

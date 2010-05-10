@@ -75,10 +75,10 @@ public:
 		MAX_TYPES
 	};
 
-	enum LFlag
+	enum LStyle
 	{
-		FLAG_TAB_ALIGN_RIGHT	= F_BIT(USERFLAGS_BIT+0),	// Tabs will be aligned to the right instead of left
-		FLAG_TAB_OUTSIDE		= F_BIT(USERFLAGS_BIT+1),	// Tabs will be added to the parent instead of this frame
+		STYLE_TAB_ALIGN_RIGHT	= F_BIT(STYLE_EXTENDED_BIT+0),	// Tabs will be aligned to the right instead of left
+		STYLE_TAB_OUTSIDE		= F_BIT(STYLE_EXTENDED_BIT+1),	// Tabs will be added to the parent instead of this frame
 	};
 
 public:
@@ -87,7 +87,7 @@ public:
 
 	void				Initialize();
 	void				SetProperties(const FRegistry<> &);
-	void				Draw();
+	void				OnPaint();
 
 	int 				AddTab(const FString &);
 	void 				AddElement(const CGTK_ElementSP &, int iTab = -1);

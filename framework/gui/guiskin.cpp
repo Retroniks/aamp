@@ -52,6 +52,7 @@ CGTK_SkinPart::CGTK_SkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPa
 CGTK_Skin::CGTK_Skin()
 {
 	m_bLoaded = false;
+	m_FontSize = 16;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,39 +69,33 @@ CGTK_Skin::~CGTK_Skin()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_Skin::Load(FInputStream &Stream)
 {
-	FRegistry<> Container;
+	FRegistry<> SkinReg;
 
-	if (!FRegistryUtil::LoadText(Stream, Container))
+	if (!FRegistryUtil::LoadText(Stream, SkinReg))
 		return false;
 
 	FString Icons16Filename;
 	FString Icons32Filename;
 	FString TextureFilename;
 
-	Container.GetValue("Texture", TextureFilename);
-	Container.GetValue("Icons16x16", Icons16Filename);
-	Container.GetValue("Icons32x32", Icons32Filename);
+	SkinReg.GetValue("Texture", TextureFilename);
+	SkinReg.GetValue("Icons16x16", Icons16Filename);
+	SkinReg.GetValue("Icons32x32", Icons32Filename);
 
 	// Read color palette
 	{
-		FRegistry<> &rPalette = Container.GetContainer("ColorPalette");
-		FRegistry<>::FPropertyIterator It = rPalette.GetPropertyIterator();
+		const FRegistry<> &Palette = SkinReg.GetContainer("ColorPalette");
 
-		m_Palette.Reserve(rPalette.GetNumProperties());
+		ivec3 Color;
 
-		for (int i = 0; It; ++It, ++i)
-		{
-			char pKey[16];
-			FCStringFormat(pKey, 16, "Color%i", i);
-			ivec3 Color;
+		Palette.GetValue("Text", Color); 
+		m_ColorPalette[GTK_COLOR_TEXT] = Color;
 
-			if (rPalette.GetValue(pKey, Color))
-				m_Palette.PushBack(FColor(Color));
-		}
+		Palette.GetValue("Highlight", Color); 
+		m_ColorPalette[GTK_COLOR_HIGHLIGHT] = Color;
 
-		// !!! TEMP !!!
-		m_ColorPalette[0] = m_Palette[0];
-		m_ColorPalette[1] = m_Palette[1];
+		Palette.GetValue("HighlightInactive", Color); 
+		m_ColorPalette[GTK_COLOR_HIGHLIGHT_INACTIVE] = Color;
 	}
 
 	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
@@ -125,7 +120,7 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 
 	// Create fonts
 	{
-		const FRegistry<> &FontReg = Container.GetContainer("Fonts");
+		const FRegistry<> &FontReg = SkinReg.GetContainer("Fonts");
 
 		FString Filename;
 
@@ -143,9 +138,11 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 
 		FontReg.GetValue("Custom3", Filename);
 		m_FontContainer.Add(Filename);
+
+		FontReg.GetValue("DefaultSize", m_FontSize);
 	}
 
-	m_Container = Container.GetContainer("Elements");
+	m_Container = SkinReg.GetContainer("Elements");
 	m_bLoaded = true;
 
 	return true;
@@ -161,66 +158,48 @@ FFont* CGTK_Skin::GetFont(EGTK_Font Font)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw16x16Icon
+// Function:	PaintIcon16
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::Draw16x16Icon(FCanvas *pCanvas, const ivec2 &Position, int iIcon) const
+void CGTK_Skin::PaintIcon16(FCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons16->GetWidth() / 16;
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	pCanvas->DrawTexture(CCanvasRect(Position, Position + ivec2(16)), CCanvasRect(u, v, u+16, v+16), m_Icons16);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), m_Icons16);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw32x32Icon
+// Function:	PaintIcon32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::Draw32x32Icon(FCanvas *pCanvas, const ivec2 &Position, int iIcon) const
+void CGTK_Skin::PaintIcon32(FCanvas *pCanvas, const ivec2 &Position, int iIcon) const
 {
 	int w = m_Icons32->GetWidth() / 32;
 	int u = 32 * (iIcon % w);
 	int v = 32 * (iIcon / w);
 
-	pCanvas->DrawTexture(CCanvasRect(Position, Position + ivec2(32)), CCanvasRect(u, v, u+32, v+32), m_Icons32);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(32)), FCanvasRect(u, v, u+32, v+32), m_Icons32);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::Draw(FCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y) const
-{
-	Draw(pCanvas, Part, ivec2(x, y));
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::Draw(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position) const
+void CGTK_Skin::Paint(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, ERenderDeviceBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
 
-	pCanvas->DrawTexture(CCanvasRect(Position, Position+Part.GetSize()), CCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), m_Texture);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position+Part.GetSize()), FCanvasRect(Part.u0, Part.v0, Part.u1, Part.v1), m_Texture, F_COLOR_WHITE, BlendMode);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawTiledH
+// Function:	PaintTileH
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::DrawTiledH(FCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y, int w) const
-{
-	DrawTiledH(pCanvas, Part, ivec2(x, y), w);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawTiledH
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::DrawTiledH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int w) const
+void CGTK_Skin::PaintTileH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int w, ERenderDeviceBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -237,11 +216,11 @@ void CGTK_Skin::DrawTiledH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 	// Start and end parts
 	if (cw)
 	{
-		pCanvas->DrawTexture(CCanvasRect(x, y, x + cw, y + h), CCanvasRect(u0, v0, u0 + cw, v1), m_Texture);
-		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y, x + w, y + h), CCanvasRect(u1 - cw, v0, u1, v1), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + h), FCanvasRect(u0, v0, u0 + cw, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + h), FCanvasRect(u1 - cw, v0, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 	}
 
-	// Draw the middle as tiled rects
+	// Paint the middle as tiled rects
 	int Start = x + cw;
 	int Left = w - 2*cw;
 	int MaxBlockSize = u1 - u0 - 2*cw;
@@ -250,7 +229,7 @@ void CGTK_Skin::DrawTiledH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas->DrawTexture(CCanvasRect(Start, y, Start + BlockSize, y + h), CCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -258,19 +237,10 @@ void CGTK_Skin::DrawTiledH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawTiledV
+// Function:	PaintTileV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::DrawTiledV(FCanvas *pCanvas, const CGTK_SkinPart &Part, int x, int y, int h) const
-{
-	DrawTiledV(pCanvas, Part, ivec2(x, y), h);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawTiledV
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::DrawTiledV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int h) const
+void CGTK_Skin::PaintTileV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, int h, ERenderDeviceBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -287,11 +257,11 @@ void CGTK_Skin::DrawTiledV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 	// Start and end parts
 	if (ch)
 	{
-		pCanvas->DrawTexture(CCanvasRect(x, y, x + w, y + ch), CCanvasRect(u0, v0, u1, v0 + ch), m_Texture);
-		pCanvas->DrawTexture(CCanvasRect(x, y + h - ch, x + w, y + h), CCanvasRect(u0, v1 - ch, u1, v1), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + w, y + ch), FCanvasRect(u0, v0, u1, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + w, y + h), FCanvasRect(u0, v1 - ch, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 	}
 
-	// Draw the middle as tiled rects
+	// Paint the middle as tiled rects
 	int Start = y + ch;
 	int Left = h - 2*ch;
 	int MaxBlockSize = v1 - v0 - 2*ch;
@@ -300,7 +270,7 @@ void CGTK_Skin::DrawTiledV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 	{
 		int BlockSize = Min(MaxBlockSize, Left);
 
-		pCanvas->DrawTexture(CCanvasRect(x, Start, x + w, Start + BlockSize), CCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), m_Texture, F_COLOR_WHITE, BlendMode);
 
 		Left -= BlockSize;
 		Start += BlockSize;
@@ -308,10 +278,10 @@ void CGTK_Skin::DrawTiledV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawTiled
+// Function:	PaintTile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Skin::DrawTiled(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, const ivec2 &Size) const
+void CGTK_Skin::PaintTile(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ivec2 &Position, const ivec2 &Size, ERenderDeviceBlendMode BlendMode) const
 {
 	if (!Part.m_bValid)
 		return;
@@ -330,11 +300,11 @@ void CGTK_Skin::DrawTiled(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 	// Start and end parts
 	if (cw && ch)
 	{
-		pCanvas->DrawTexture(CCanvasRect(x, y, x + cw, y + ch), CCanvasRect(u0, v0, u0 + cw, v0 + ch), m_Texture);
-		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y, x + w, y + ch), CCanvasRect(u1 - cw, v0, u1, v0 + ch), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x, y, x + cw, y + ch), FCanvasRect(u0, v0, u0 + cw, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y, x + w, y + ch), FCanvasRect(u1 - cw, v0, u1, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
 
-		pCanvas->DrawTexture(CCanvasRect(x, y + h - ch, x + cw, y + h), CCanvasRect(u0, v1 - ch, u0 + cw, v1), m_Texture);
-		pCanvas->DrawTexture(CCanvasRect(x + w - cw, y + h - ch, x + w, y + h), CCanvasRect(u1 - cw, v1 - ch, u1, v1), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x, y + h - ch, x + cw, y + h), FCanvasRect(u0, v1 - ch, u0 + cw, v1), m_Texture, F_COLOR_WHITE, BlendMode);
+		pCanvas->PaintTexture(FCanvasRect(x + w - cw, y + h - ch, x + w, y + h), FCanvasRect(u1 - cw, v1 - ch, u1, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 	}
 
 	// Horizontal tile
@@ -347,8 +317,8 @@ void CGTK_Skin::DrawTiled(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas->DrawTexture(CCanvasRect(Start, y, Start + BlockSize, y + ch), CCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_Texture);
-			pCanvas->DrawTexture(CCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), CCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_Texture, COLOR_WHITE);
+			pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
+			pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -365,8 +335,8 @@ void CGTK_Skin::DrawTiled(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 		{
 			int BlockSize = Min(MaxBlockSize, Left);
 
-			pCanvas->DrawTexture(CCanvasRect(x, Start, x + cw, Start + BlockSize), CCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_Texture);
-			pCanvas->DrawTexture(CCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), CCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
+			pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_Texture);
+			pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);
 
 			Left -= BlockSize;
 			Start += BlockSize;
@@ -375,6 +345,6 @@ void CGTK_Skin::DrawTiled(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 
 	// Central part
 	{
-		pCanvas->DrawTexture(CCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), CCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_Texture);
+		pCanvas->PaintTexture(FCanvasRect(x + cw, y + ch, x + w - cw, y + h - ch), FCanvasRect(u0 + cw, v0 + ch, u1 - cw, v1 - ch), m_Texture);
 	}
 }

@@ -62,6 +62,9 @@ namespace
 			g_KeyFlags[Key] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
 		else
 			g_KeyFlags[Key] = INPUTFLAG_RELEASED;
+
+		if (Action == GLFW_RELEASE && FIsGraph(Key))
+			g_CharFlags[Key] = INPUTFLAG_RELEASED;
 	}
 
 	void CharCallback(int Char, int Action)
@@ -291,8 +294,8 @@ CKeyboard::CKeyboard()
 	m_LastPressedKey = -1;
 	m_LastPressedChar = -1;
 
-	SetKeyRepeatRate(0.0175f);
-	SetKeyRepeatDelay(0.2f);
+	SetKeyRepeatRate(0.025f);
+	SetKeyRepeatDelay(0.3f);
 
 	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
@@ -355,6 +358,11 @@ void CKeyboard::Update(const FStepInfo &StepInfo)
 					m_LastPressedKey = -1;
 					m_LastPressedChar = i;
 					break;
+				}
+				else if (g_CharFlags[i] & INPUTFLAG_RELEASED)
+				{
+					m_LastPressedKey = -1;
+					m_LastPressedChar = -1;
 				}
 			}
 		}

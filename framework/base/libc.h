@@ -61,9 +61,11 @@ uint32 FRoundToGreaterPow2(uint32);
 // Returns true if the specified integer is a power of two
 bool FIsPow2(int);
 
-// Returns true if a characters is a alphabetic character
+// Returns true if input is any printable character other than a space
+bool FIsGraph(int Char);
+// Returns true if input is a alphabetic character
 bool FIsAlpha(char Char);
-// Returns true if a characters is a numeric character
+// Returns true if inputis a numeric character
 bool FIsNumeric(char Char);
 // Converts parameter c to its uppercase equivalent
 char FToUpper(char Char);

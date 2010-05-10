@@ -22,12 +22,12 @@ void CGTK_Label::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Label::Draw()
+void CGTK_Label::OnPaint()
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
-	m_pCanvas->DrawText(pFont, ivec2(0, 0), COLOR_BLACK, m_Text);
+	m_pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 }

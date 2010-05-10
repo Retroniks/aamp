@@ -142,36 +142,34 @@ bool CGTK_ListViewItem::IsSelected() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const FColor& CGTK_ListViewItem::GetSelectionColor() const
 {
-	F_ASSERT(IsSelected());
-
 	if (HasFocus())
-		return m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED);
+		return m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT);
 	else
-		return m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED_OUT_OF_FOCUS);
+		return m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT_INACTIVE);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem_String::Draw()
+void CGTK_ListViewItem_String::OnPaint()
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	if (IsSelected())
 	{
-		m_pCanvas->DrawRect(CCanvasRect(ivec2(0), m_Size), GetSelectionColor());
+		m_pCanvas->PaintRect(FCanvasRect(ivec2(0), m_Size), GetSelectionColor());
 	}
 
 	if (m_iIcon >= 0)
 	{
-		m_pSkin->Draw16x16Icon(m_pCanvas, ivec2(0, 0), m_iIcon);
-		m_pCanvas->DrawText(pFont, ivec2(20, 0), COLOR_BLACK, m_Text);
+		m_pSkin->PaintIcon16(m_pCanvas, ivec2(0, 0), m_iIcon);
+		m_pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 	else
-		m_pCanvas->DrawText(pFont, ivec2(0, 0), COLOR_BLACK, m_Text);
+		m_pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -238,41 +236,41 @@ void CGTK_ListView::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::Draw()
+void CGTK_ListView::OnPaint()
 {
-	if (IsFlagSet(FLAG_NO_DRAW))
+	if (HasStyle(STYLE_NO_DRAW))
 		return;
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+	m_pSkin->PaintTile(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawHierarchy
+// Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::DrawHierarchy(ivec2 AbsolutePosition)
+void CGTK_ListView::OnPainHierarchy(ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
 
 	m_pCanvas->SetTranslation(Translation);
 
-	Draw();
+	OnPaint();
 
-	// Draw scrollbar
-	m_ScrollElement->DrawHierarchy(Translation);
+	// Paint scrollbar
+	m_ScrollElement->OnPainHierarchy(Translation);
 
-	// Draw items
+	// Paint items
 	{
 		ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
 		m_pCanvas->SetTranslation(Translation);
-		m_pCanvas->PushScissor(ClipMin, ClipMax);
+		m_pCanvas->PushClipRect(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -284,9 +282,9 @@ void CGTK_ListView::DrawHierarchy(ivec2 AbsolutePosition)
 		LastItem = Min(LastItem, m_Items.GetSize());
 
 		for (int i = FirstItem; i < LastItem; i++)
-			m_Items[i]->DrawHierarchy(Translation);
+			m_Items[i]->OnPainHierarchy(Translation);
 
-		m_pCanvas->PopScissor();
+		m_pCanvas->PopClipRect();
 	}
 }
 

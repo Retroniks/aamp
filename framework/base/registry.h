@@ -22,16 +22,16 @@
 class FHashKey
 {
 public:
-	F_FORCEINLINE FHashKey() { }
-	F_FORCEINLINE FHashKey(uint32 Key) : m_Key(Key) { }
-	F_FORCEINLINE FHashKey(const char *pStr) { m_Key = FHash32(pStr); }
-	F_FORCEINLINE FHashKey(const FString &Str) { m_Key = FHash32(Str); }
+	F_FORCEINLINE FHashKey()										{ }
+	F_FORCEINLINE FHashKey(uint32 Key) : m_Key(Key)					{ }
+	F_FORCEINLINE FHashKey(const char *pKey)						{ m_Key = FHash32(FString(pKey).GetLowerCase()); }
+	F_FORCEINLINE FHashKey(const FString &Key)						{ m_Key = FHash32(Key.GetLowerCase()); }
 
 	F_FORCEINLINE operator int ()									{ return m_Key; }
-	F_FORCEINLINE operator int ()	const							{ return m_Key; }
+	F_FORCEINLINE operator int () const								{ return m_Key; }
 	F_FORCEINLINE void operator = (const FHashKey &Other)			{ m_Key = Other.m_Key; }
-	F_FORCEINLINE bool operator < (const FHashKey &Other)	const	{ return m_Key < Other.m_Key; }
-	F_FORCEINLINE bool operator == (const FHashKey &Other)	const	{ return m_Key == Other.m_Key; }
+	F_FORCEINLINE bool operator < (const FHashKey &Other) const		{ return m_Key < Other.m_Key; }
+	F_FORCEINLINE bool operator == (const FHashKey &Other) const	{ return m_Key == Other.m_Key; }
 
 private:
 	uint32 m_Key;
@@ -179,8 +179,7 @@ private:
 
 // ----------------------------------------------------------------
 // Type definitions
-typedef FRegistry<FHashKey>	FRegistryH;
-typedef FRegistry<FString>	FRegistryStr;
+typedef FRegistry<FStringLower> FRegistryStr;
 
 // ----------------------------------------------------------------
 // Function definitions
@@ -530,11 +529,11 @@ bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString &rValue) const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-void FRegistry<TKey>::Join(const FRegistry<TKey> &Other)
+void FRegistry<TKey>::Join(const FRegistry<TKey> &Super)
 {
 	// Copy properties
 	{
-		FConstPropertyIterator It = Other.GetPropertyIterator();
+		FConstPropertyIterator It = Super.GetPropertyIterator();
 
 		while (It)
 		{
@@ -545,7 +544,7 @@ void FRegistry<TKey>::Join(const FRegistry<TKey> &Other)
 
 	// Copy containers
 	{
-		FConstContainerIterator It = Other.GetContainerIterator();
+		FConstContainerIterator It = Super.GetContainerIterator();
 
 		while (It)
 		{

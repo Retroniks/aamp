@@ -39,11 +39,11 @@ void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::Draw()
+void CGTK_ImageBox::OnPaint()
 {
 	if (m_Texture.IsValidPtr())
-		m_pCanvas->DrawTexture(CCanvasRect(m_Position, m_Position + m_Texture->GetDimensions()), m_Texture, COLOR_WHITE);
+		m_pCanvas->PaintTexture(FCanvasRect(m_Position, m_Position + m_Texture->GetDimensions()), m_Texture, F_COLOR_WHITE);
 }

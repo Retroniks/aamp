@@ -366,7 +366,7 @@ void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Invert
-// Description: N/A
+// Description: Code from DOOM 3 SDK
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool mat4::Invert()
 {

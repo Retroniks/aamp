@@ -33,17 +33,17 @@ public:
 	// Construct from a existing color but with a new alpha
 	FColor(const FColor &RGB, fp32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from a vec3 ranging from 0 to 1
-	explicit FColor(const vec3 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
+	FColor(const vec3 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
 	// Construct from a vec3 and a fp32 ranging from 0 to 1
-	explicit FColor(const vec3 &v, fp32 a) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(a) { }
+	FColor(const vec3 &v, fp32 a) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(a) { }
 	// Construct from a vec4 ranging from 0 to 1
-	explicit FColor(const vec4 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
+	FColor(const vec4 &v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(v.w) { }
 	// Construct from a ivec3 ranging from 0 to 255
-	explicit FColor(const ivec3 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(1.0f) { }
+	FColor(const ivec3 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(1.0f) { }
 	// Construct from a ivec3 and an int ranging from 0 to 255
-	explicit FColor(const ivec3 &v, int a) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(a*COLOR_I2F) { }
+	FColor(const ivec3 &v, int a) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(a*COLOR_I2F) { }
 	// Construct from a ivec4 ranging from 0 to 255
-	explicit FColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
+	FColor(const ivec4 &v) : m_R(v.x*COLOR_I2F), m_G(v.y*COLOR_I2F), m_B(v.z*COLOR_I2F), m_A(v.w*COLOR_I2F) { }
 
 	// Make this a white color
 	void SetWhite() { m_R = m_G = m_B = m_A = 1.0f; }
@@ -53,7 +53,7 @@ public:
 	void Saturate();
 	// Clamp RGBA from 0 to 1
 	FColor GetSaturated() const;
-	// Gamam correct color
+	// Gamma correct color
 	void GammaCorrect(fp32 Gamma);
 
 	void SetRi(int R) { m_R = R*COLOR_I2F; }
@@ -107,8 +107,8 @@ public:
 };
 
 // Basic colors
-const FColor COLOR_BLACK(0, 0, 0, 255);
-const FColor COLOR_GREY(128, 128, 128, 255);
-const FColor COLOR_WHITE(255, 255, 255, 255);
+const FColor F_COLOR_BLACK(0, 0, 0, 255);
+const FColor F_COLOR_GREY(128, 128, 128, 255);
+const FColor F_COLOR_WHITE(255, 255, 255, 255);
 
 #endif

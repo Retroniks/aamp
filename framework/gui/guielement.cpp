@@ -15,7 +15,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_Element::CGTK_Element()
 {
-	m_Flags = FLAG_VISIBLE;
+	m_Styles = STYLE_VISIBLE;
 	m_pSkin = 0x0;
 	m_pLook = 0x0;
 	m_pSystem = 0x0;
@@ -53,7 +53,7 @@ void CGTK_Element::SetProperties(const FRegistry<> &Reg)
 	Reg.GetValue("Margin", m_Margin);
 	Reg.GetValue("PercentualSize", m_PercentualSize);
 	Reg.GetValue("PercentualPosition", m_PercentualPosition);
-	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl);
+	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl);
 
 	if (Reg.GetValue("Position", Position))
 		SetPosition(Position);
@@ -87,7 +87,7 @@ void CGTK_Element::AddElement(const CGTK_ElementSP &Element, int iTab)
 		Element->m_This = Element;
 		Element->Initialize();
 
-		if (Element->IsFlagSet(FLAG_ALWAYS_ON_BOTTOM))
+		if (Element->HasStyle(STYLE_ALWAYS_ON_BOTTOM))
 			m_Elements.InsertAt(0, Element);
 		else
 			m_Elements.PushBack(Element);
@@ -198,19 +198,19 @@ void CGTK_Element::SetSize(const ivec2 &Size)
 		ivec2 PercentualPos = pElement->m_PercentualPosition;
 
 		// Handle anchors
-		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_LEFT))
+		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_LEFT))
 		{
 			ChildSize.x -= Delta.x;
 			ChildPosition.x += Delta.x;
 		}
-		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_TOP))
+		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_TOP))
 		{
 			ChildSize.y -= Delta.y;
 			ChildPosition.y += Delta.y;
 		}
-		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_RIGHT))
+		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_RIGHT))
 			ChildSize.x += Delta.x;
-		if (pElement->IsFlagSet(CGTK_Element::FLAG_ANCHOR_BOTTOM))
+		if (pElement->HasStyle(CGTK_Element::STYLE_ANCHOR_BOTTOM))
 			ChildSize.y += Delta.y;
 
 		// Handle percentual size
@@ -267,7 +267,7 @@ void CGTK_Element::OnLostFocus()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
 {
-	if (!IsFlagSet(FLAG_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
+	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return CGTK_ElementSP();
 
 	ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -284,22 +284,22 @@ CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2 &MousePosition, ivec2
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::Draw()
+void CGTK_Element::OnPaint()
 {
-	if (m_pLook && !IsFlagSet(FLAG_NO_DRAW))
+	if (m_pLook && !HasStyle(STYLE_NO_DRAW))
 		m_pLook->Draw(m_pCanvas, m_pSkin, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DrawHierarchy
+// Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::DrawHierarchy(ivec2 AbsolutePosition)
+void CGTK_Element::OnPainHierarchy(ivec2 AbsolutePosition)
 {
-	if (!IsFlagSet(FLAG_VISIBLE))
+	if (!HasStyle(STYLE_VISIBLE))
 		return;
 
 	int DrawBuffer = GetDrawBuffer();
@@ -310,10 +310,10 @@ void CGTK_Element::DrawHierarchy(ivec2 AbsolutePosition)
 
 		//m_pCanvas->SetDrawBuffer(DrawBuffer);
 
-		//Draw();
+		//OnPaint();
 
 		//for (int i = 0; i < m_Elements.GetSize(); i++)
-		//	m_Elements[i]->DrawHierarchy(ChildPosition);
+		//	m_Elements[i]->OnPainHierarchy(ChildPosition);
 
 		//m_pCanvas->SetMainDrawBuffer();
 	}
@@ -321,27 +321,27 @@ void CGTK_Element::DrawHierarchy(ivec2 AbsolutePosition)
 	{
 		m_pCanvas->SetTranslation(AbsolutePosition + m_Position);
 
-		Draw();
+		OnPaint();
 
-		if (IsFlagSet(FLAG_CLIP))
+		if (HasStyle(STYLE_CLIP))
 		{
 			ivec2 ClipMin = m_Margin;
 			ivec2 ClipMax = m_Size - m_Margin;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				m_pCanvas->PushScissor(ClipMin, ClipMax);
+				m_pCanvas->PushClipRect(ClipMin, ClipMax);
 		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
 
-		if (!IsFlagSet(FLAG_NO_DRAW_CHILDREN))
+		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
-				m_Elements[i]->DrawHierarchy(ChildPosition);
+				m_Elements[i]->OnPainHierarchy(ChildPosition);
 		}
 
-		if (IsFlagSet(FLAG_CLIP))
-			m_pCanvas->PopScissor();
+		if (HasStyle(STYLE_CLIP))
+			m_pCanvas->PopClipRect();
 	}
 }
 
@@ -364,32 +364,38 @@ bool CGTK_Element::HasFocus() const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFlag
+// Function:	AddStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetFlag(int32 Flag, bool bOn)
+void CGTK_Element::AddStyle(int Style)
 {
-	int bSet = m_Flags & Flag;
-
-	if (bOn && !bSet)
+	if (!(m_Styles & Style))
 	{
-		m_Flags |= Flag;
-		OnFlagChanged(Flag, bOn);
-	}
-	else if (!bOn && bSet)
-	{
-		m_Flags &= ~Flag;
-		OnFlagChanged(Flag, bOn);
+		m_Styles |= Style;
+		OnStyleChanged(Style, true);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OnFlagChanged
+// Function:	RemoveStyle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnFlagChanged(int32 Flag, bool bOn)
+void CGTK_Element::RemoveStyle(int Style)
 {
-	if (Flag == FLAG_VISIBLE)
+	if (m_Styles & Style)
+	{
+		m_Styles &= ~Style;
+		OnStyleChanged(Style, false);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnStyleChanged
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CGTK_Element::OnStyleChanged(int Style, bool bOn)
+{
+	if (Style == STYLE_VISIBLE)
 	{
 		if (IsVisible())
 			OnShow();
@@ -406,7 +412,7 @@ void CGTK_Element::OnHide()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		if (m_Elements[i]->IsFlagSet(FLAG_VISIBLE))
+		if (m_Elements[i]->HasStyle(STYLE_VISIBLE))
 			m_Elements[i]->OnHide();
 	}
 }
@@ -419,7 +425,7 @@ void CGTK_Element::OnShow()
 {
 	for (int i = m_Elements.GetSize(); i--;)
 	{
-		if (m_Elements[i]->IsFlagSet(FLAG_VISIBLE))
+		if (m_Elements[i]->HasStyle(STYLE_VISIBLE))
 			m_Elements[i]->OnShow();
 	}
 }
@@ -430,7 +436,7 @@ void CGTK_Element::OnShow()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_Element::IsVisible() const
 {
-	if (IsFlagSet(FLAG_VISIBLE))
+	if (HasStyle(STYLE_VISIBLE))
 	{
 		if (m_Parent.IsValidPtr())
 			return m_Parent.Lock()->IsVisible();
@@ -439,6 +445,27 @@ bool CGTK_Element::IsVisible() const
 	}
 
 	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetDefaultFont
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FFont* CGTK_Element::GetDefaultFont()
+{
+	if (m_Styles & STYLE_TEXT_BOLD)
+		return m_pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
+	else
+		return m_pSkin->GetFont(GTK_FONT_DEFAULT);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetDefaultFontSize
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int CGTK_Element::GetDefaultFontSize() const
+{
+	return m_pSkin->GetFontSize();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

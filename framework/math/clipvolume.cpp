@@ -9,10 +9,10 @@
 #include "clipvolume.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CClipVolume
+// Function:	FClipVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CClipVolume::CClipVolume()
+FClipVolume::FClipVolume()
 {
 	m_nPlanes = 0;
 }
@@ -21,7 +21,7 @@ CClipVolume::CClipVolume()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
+void FClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
 {
 	const fp32 *pMVP = MVP.GetPtr();
 
@@ -44,7 +44,7 @@ void CClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool 
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CClipVolume::OverlapsPoint(const vec3 &Point) const
+bool FClipVolume::OverlapsPoint(const vec3 &Point) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -59,7 +59,7 @@ bool CClipVolume::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsPointCloud
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
+bool FClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -85,7 +85,7 @@ bool CClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
+bool FClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -100,7 +100,7 @@ bool CClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 // Function:	OverlapsAABB
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CClipVolume::OverlapsAABB(const CAABB &AABB) const
+bool FClipVolume::OverlapsAABB(const CAABB &AABB) const
 {
 	vec3 v[8];
 	AABB.GetPoints(v);
@@ -125,7 +125,7 @@ bool CClipVolume::OverlapsAABB(const CAABB &AABB) const
 // Function:	AddPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CClipVolume::AddPlane(const FPlane &Plane, EPlaneTag PlaneType)
+void FClipVolume::AddPlane(const FPlane &Plane, LPlaneTag PlaneType)
 {
 	F_ASSERT(m_nPlanes < MAX_PLANES);
 	m_Planes[m_nPlanes] = Plane;
@@ -137,7 +137,7 @@ void CClipVolume::AddPlane(const FPlane &Plane, EPlaneTag PlaneType)
 // Function:	ClearPlanes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CClipVolume::ClearPlanes()
+void FClipVolume::ClearPlanes()
 {
 	m_nPlanes = 0;
 }
@@ -146,7 +146,7 @@ void CClipVolume::ClearPlanes()
 // Function:	GetFarPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FPlane* CClipVolume::GetFarPlane() const
+const FPlane* FClipVolume::GetFarPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_FAR)
@@ -159,7 +159,7 @@ const FPlane* CClipVolume::GetFarPlane() const
 // Function:	GetNearPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FPlane* CClipVolume::GetNearPlane() const
+const FPlane* FClipVolume::GetNearPlane() const
 {
 	for (int i = m_nPlanes; i--;)
 		if (m_PlaneTypes[i] == PLANETAG_NEAR)

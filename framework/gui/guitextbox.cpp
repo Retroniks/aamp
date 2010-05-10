@@ -22,7 +22,6 @@ CGTK_TextBox::CGTK_TextBox()
 	m_bDoSelect = false;
 	m_CursorPos = 0;
 	m_SelectionPos = 0;
-	m_TextSize = GTK_FONTSIZE;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +39,7 @@ void CGTK_TextBox::Initialize()
 	Container.GetValue("BorderSize", BorderSize);
 
 	m_SkinPart = CGTK_SkinPart(Coords, BorderSize);
+	m_TextSize = GetDefaultFontSize();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,18 +54,18 @@ void CGTK_TextBox::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::Draw()
+void CGTK_TextBox::OnPaint()
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
-	m_pCanvas->PushScissor(ivec2(0, 0), m_Size);
+	m_pCanvas->PushClipRect(ivec2(0, 0), m_Size);
 
 	if (!m_bEmbeddedMode)
 	{
-		m_pSkin->DrawTiled(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+		m_pSkin->PaintTile(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
 		m_pCanvas->SetTranslation(GetAbsolutePosition() + ivec2(4, 2));
 	}
 
@@ -81,10 +81,10 @@ void CGTK_TextBox::Draw()
 			int x0 = OffsetX + m_pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
 			int x1 = OffsetX + m_pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
 
-			m_pCanvas->DrawRect(CCanvasRect(x0, 0, x1, pFont->GetHeight() - 2), m_pSkin->GetPaletteColor(GTK_COLOR_SELECTED));
+			m_pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT));
 		}
 
-		m_pCanvas->DrawText(pFont, ivec2(OffsetX, 0), COLOR_BLACK, m_Text, m_TextSize);
+		m_pCanvas->PaintText(pFont, ivec2(OffsetX, 0), F_COLOR_BLACK, m_Text, m_TextSize);
 
 		if (!m_bReadOnly && HasFocus())
 		{
@@ -100,11 +100,11 @@ void CGTK_TextBox::Draw()
 				CursorPixelPos += Advance;
 			}
 
-			m_pCanvas->DrawText(pFont, ivec2(CursorPixelPos+OffsetX, -2), COLOR_BLACK, "|", m_TextSize);
+			m_pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
 		}
 	}
 
-	m_pCanvas->PopScissor();
+	m_pCanvas->PopClipRect();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -167,6 +167,7 @@ void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 
 		if (Event.m_Char != -1)
 		{
+			m_bDoSelect = false;
 			m_Text.InsertAt(m_CursorPos, Event.m_Char);
 			SetCursorPos(m_CursorPos + 1);
 		}
@@ -192,7 +193,7 @@ void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FNT_DEFAULT);
+	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;
@@ -244,6 +245,8 @@ bool CGTK_TextBox::OnMouseMove(const CMouse &)
 void CGTK_TextBox::SetText(const FString &Text)
 {
 	m_Text = Text;
+	m_bDoSelect = false;
+
 	SetCursorPos(m_Text.GetLength());
 }
 
@@ -251,11 +254,11 @@ void CGTK_TextBox::SetText(const FString &Text)
 // Function:	SetCursorPos
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetCursorPos(int CursorPos)
+void CGTK_TextBox::SetCursorPos(int Pos)
 {
-	CursorPos = Clamp(CursorPos, 0, m_Text.GetLength());
-	m_CursorPos = CursorPos;
+	Pos = Clamp(Pos, 0, m_Text.GetLength());
+	m_CursorPos = Pos;
 
 	if (!m_bDoSelect)
-		m_SelectionPos = CursorPos;
+		m_SelectionPos = Pos;
 }

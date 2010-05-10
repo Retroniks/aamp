@@ -277,10 +277,8 @@ public:
 	void SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 	// Sets stencil operator for front faces
 	void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
-	// Set scissor box
-	void SetScissor(const ivec2 &Min, const ivec2 &Max);
-	// Disables scissor box
-	void SetScissorDisabled();
+	// Set clip rect
+	void SetClipRect(const ivec2 &Min, const ivec2 &Max);
 
 	// Set vertex attribute stride
 	void SetVertexStride(int Stride);
@@ -293,6 +291,8 @@ public:
 	void ClearTextures();
 	// Clear all vertex attributes
 	void ClearVertexAttribs();
+	// Disables clip rect test
+	void ClearClipRect();
 
 public:
 	CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
@@ -301,7 +301,7 @@ public:
 	int32			m_Shader				: 32;
 	int32			m_ShaderVariation		: 32;
 	uint16			m_VertexStride			: 12;
-	uint64			m_Scissor				: 48;
+	uint64			m_ClipRect				: 48;
 	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint16 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)

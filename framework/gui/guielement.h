@@ -72,22 +72,26 @@ class CGTK_Element : public FClass
 	F_CLASS_DECLARE(CGTK_Element, FClass);
 
 	friend class CGTK_System;
+	
 	typedef FArray<CGTK_ElementSP> CElementArray;
+	typedef FSignal1<CGTK_FocusEvent> LSignalFocus;
+	typedef FSignal1<CGTK_DragAndDropEvent> LSignalDragAndDrop;
 
 public:
-	enum LFlag
+	enum LStyle
 	{
-		FLAG_ALWAYS_ON_TOP		= 0x0001,
-		FLAG_ALWAYS_ON_BOTTOM	= 0x0002,
-		FLAG_ANCHOR_TOP			= 0x0004,
-		FLAG_ANCHOR_LEFT		= 0x0008,
-		FLAG_ANCHOR_RIGHT		= 0x0010,
-		FLAG_ANCHOR_BOTTOM		= 0x0020,
-		FLAG_VISIBLE			= 0x0040,
-		FLAG_NO_DRAW			= 0x0080,
-		FLAG_NO_DRAW_CHILDREN	= 0x0100,
-		FLAG_CLIP				= 0x0200,
-		USERFLAGS_BIT			= 16,
+		STYLE_ALWAYS_ON_TOP		= F_BIT(0),
+		STYLE_ALWAYS_ON_BOTTOM	= F_BIT(1),
+		STYLE_ANCHOR_TOP		= F_BIT(2),
+		STYLE_ANCHOR_LEFT		= F_BIT(3),
+		STYLE_ANCHOR_RIGHT		= F_BIT(4),
+		STYLE_ANCHOR_BOTTOM		= F_BIT(5),
+		STYLE_VISIBLE			= F_BIT(6),
+		STYLE_NO_DRAW			= F_BIT(7),
+		STYLE_NO_DRAW_CHILDREN	= F_BIT(8),
+		STYLE_CLIP				= F_BIT(9),
+		STYLE_TEXT_BOLD			= F_BIT(10),
+		STYLE_EXTENDED_BIT		= 16,
 	};
 
 public:
@@ -96,8 +100,8 @@ public:
 
 	virtual void			Initialize()														{ }
 	virtual void			SetProperties(const FRegistry<> &);
-	virtual void			Draw();
-	virtual void			DrawHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
+	virtual void			OnPaint();
+	virtual void			OnPainHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
 
 	virtual void			SetSize(const ivec2 &Size);
 	virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
@@ -112,12 +116,12 @@ public:
 	virtual void 			OnMouseEnter(const CMouse &)										{ }
 	virtual void 			OnMouseLeave(const CMouse &)										{ }
 	virtual bool			OnMouseClick(const CMouse &, int Button)							{ return false; }
-	virtual bool			OnMouseDblClick(const CMouse &, int Button)							{ return false; }
+	virtual bool			OnMouseDblClick(const CMouse &Mouse, int Button)					{ return OnMouseClick(Mouse, Button); }
 	virtual bool			OnMouseRelease(const CMouse &, int Button)							{ return false; }
 	virtual bool 			OnMouseMove(const CMouse &)											{ return false; }
 	virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
 	virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
-	virtual void			OnFlagChanged(int32 Flag, bool bOn);
+	virtual void			OnStyleChanged(int Style, bool bOn);
 	virtual void			OnGotFocus();
 	virtual void			OnLostFocus();
 	virtual void			OnHide();
@@ -139,8 +143,9 @@ public:
 	void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
 	void					SetGuiSystem(CGTK_System *pGUI);
 
-	void					SetFlag(int32 Flag, bool bOn);
-	bool					IsFlagSet(int32 Flag)										const	{ return (m_Flags & Flag) != 0; }
+	void					AddStyle(int Style);
+	void					RemoveStyle(int Style);
+	bool					HasStyle(int Style)											const	{ return (m_Styles & Style) != 0;}
 
 	const FString&			GetId()														const	{ return m_Id; }
 	const CGTK_ElementWP&	GetParent()													const	{ return m_Parent; }
@@ -149,6 +154,8 @@ public:
 	CElementArray&			GetElements()														{ return m_Elements; }
 	int64					GetUserData()														{ return m_UserData; }
 	const int64				GetUserData()												const	{ return m_UserData; }
+	class FFont*			GetDefaultFont();
+	int						GetDefaultFontSize()										const;
 
 	const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 	ivec2					GetAbsolutePosition()										const;
@@ -162,14 +169,14 @@ public:
 	template <typename T>
 	FSharedPtr<T>			FindElement(const FString &Id);
 
-	FSignal1<CGTK_FocusEvent> Signal_OnFocusChanged;
-	FSignal1<CGTK_DragAndDropEvent> Signal_OnDragAndDrop;
+	LSignalFocus			Signal_OnFocusChanged;
+	LSignalDragAndDrop		Signal_OnDragAndDrop;
 
 private:
 	CGTK_ElementSP			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
 
 protected:
-	uint32					m_Flags;
+	uint32					m_Styles;
 	int64					m_UserData;
 
 	ivec2					m_Size;

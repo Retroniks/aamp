@@ -63,7 +63,7 @@ inline fp32 RadToDeg(fp32 Rad)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Lerp
-// Description: Linear Interpolation
+// Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 inline T Lerp(const T &a, const T &b, fp32 t)

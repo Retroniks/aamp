@@ -63,7 +63,7 @@ public:
 	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
 private:
-	void						Draw();
+	void						Paint();
 	void						UpdateAllElements();
 	void						UpdateLockedElement();
 	void						HandleDragAndDrop();

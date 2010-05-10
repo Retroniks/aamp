@@ -43,7 +43,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			Draw();
+	void			OnPaint();
 
 	void			OnKeyEvent(const CInputDevice::SEvent &);
 	bool			OnMouseClick(const CMouse &, int Button);
@@ -60,7 +60,7 @@ public:
 	CSignalType		Signal_OnType;
 
 private:
-	void			SetCursorPos(int);
+	void			SetCursorPos(int Pos);
 
 private:
 	bool			m_bReadOnly;

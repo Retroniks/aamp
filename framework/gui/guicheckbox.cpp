@@ -51,20 +51,20 @@ void CGTK_CheckBox::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_CheckBox::Draw()
+void CGTK_CheckBox::OnPaint()
 {
 	if (m_bChecked)
-		m_pSkin->Draw(m_pCanvas, m_SkinPart_Checked, ivec2(0, 0));
+		m_pSkin->Paint(m_pCanvas, m_SkinPart_Checked, ivec2(0, 0));
 	else
-		m_pSkin->Draw(m_pCanvas, m_SkinPart_Unchecked, ivec2(0, 0));
+		m_pSkin->Paint(m_pCanvas, m_SkinPart_Unchecked, ivec2(0, 0));
 
 	if (!m_Text.IsEmpty())
 	{
 		ivec2 TextOffset(2 + m_Size.x, 2);
-		m_pCanvas->DrawText(m_pSkin->GetFont(GTK_FNT_DEFAULT), TextOffset, COLOR_BLACK, m_Text);
+		m_pCanvas->PaintText(m_pSkin->GetFont(GTK_FONT_DEFAULT), TextOffset, F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 }
 

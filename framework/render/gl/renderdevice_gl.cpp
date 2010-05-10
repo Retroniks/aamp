@@ -173,7 +173,7 @@ CRenderAttrib::CRenderAttrib()
 	m_RasterMode = RD_RASTERMODE_FILL;
 	m_DepthOffset = 0;
 	m_Shader = 0;
-	m_Scissor = 0;
+	m_ClipRect = 0;
 	m_StencilMask = 0xFF;
 	m_StencilOpBack = 0;
 	m_StencilOpFront = 0;
@@ -327,29 +327,29 @@ void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetScissor
+// Function:	SetClipRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetScissor(const ivec2 &Min, const ivec2 &Max)
+void CRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
 {
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
-	m_Scissor |= Max.y;
-	m_Scissor <<= 12;
-	m_Scissor |= Max.x;
-	m_Scissor <<= 12;
-	m_Scissor |= Min.y;
-	m_Scissor <<= 12;
-	m_Scissor |= Min.x;
+	m_ClipRect |= Max.y;
+	m_ClipRect <<= 12;
+	m_ClipRect |= Max.x;
+	m_ClipRect <<= 12;
+	m_ClipRect |= Min.y;
+	m_ClipRect <<= 12;
+	m_ClipRect |= Min.x;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetScissorDisabled
+// Function:	ClearClipRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetScissorDisabled()
+void CRenderAttrib::ClearClipRect()
 {
-	m_Scissor = 0;
+	m_ClipRect = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -597,7 +597,7 @@ void CRenderDevice_OpenGL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
-	bool bScissorSet = m_Attrib.m_Scissor != 0;
+	bool bScissorSet = m_Attrib.m_ClipRect != 0;
 	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_Attrib.m_bWriteZ;
 	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_Attrib.m_bWriteColor;
 
@@ -749,15 +749,15 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			glColorMask(0, 0, 0, 0);
 	}
 	// Scissor
-	if (m_Attrib.m_Scissor != Attrib.m_Scissor || bForce)
+	if (m_Attrib.m_ClipRect != Attrib.m_ClipRect || bForce)
 	{
-		m_Attrib.m_Scissor = Attrib.m_Scissor;
-		if (m_Attrib.m_Scissor)
+		m_Attrib.m_ClipRect = Attrib.m_ClipRect;
+		if (m_Attrib.m_ClipRect)
 		{
-			int MinX = (m_Attrib.m_Scissor      ) & 0xFFF;
-			int MinY = (m_Attrib.m_Scissor >> 12) & 0xFFF;
-			int MaxX = (m_Attrib.m_Scissor >> 24) & 0xFFF;
-			int MaxY = (m_Attrib.m_Scissor >> 36) & 0xFFF;
+			int MinX = (m_Attrib.m_ClipRect      ) & 0xFFF;
+			int MinY = (m_Attrib.m_ClipRect >> 12) & 0xFFF;
+			int MaxX = (m_Attrib.m_ClipRect >> 24) & 0xFFF;
+			int MaxY = (m_Attrib.m_ClipRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
 			glScissor(MinX, m_Height-MaxY, MaxX-MinX, MaxY-MinY);

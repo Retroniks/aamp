@@ -59,25 +59,27 @@ void CGTK_WindowLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 	ivec2 Size = pWnd->GetSize();
 	const FString &Caption = pWnd->GetCaption();
 
-	// Draw title bar
+	// Paint title bar
 	{
-		FFont *pCaptionFont = pSkin->GetFont(GTK_FNT_DEFAULT_BOLD);
-		int TitleBarWidth = Min(pCanvas->MeasureText(pCaptionFont, GTK_FONTSIZE, Caption) + 48, Size.x);
+		int FontSize = pElement->GetDefaultFontSize();
+		FFont *pFont = pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
+
+		int TitleBarWidth = Min(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
 
 		if (Data)
-			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);
+			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);
 		else
-			pSkin->DrawTiledH(pCanvas, m_SkinPart_TitleBar, ivec2(0, 0), TitleBarWidth);
+			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBar, ivec2(0, 0), TitleBarWidth);
 
-		// Draw text
+		// Paint text
 		ivec2 TextPosition = m_CaptionOffset;
-		pCanvas->DrawText(pCaptionFont, TextPosition, COLOR_BLACK, Caption);
+		pCanvas->PaintText(pFont, TextPosition, F_COLOR_BLACK, Caption, FontSize);
 	}
 
-	// Draw form
+	// Paint form
 	{
 		ivec2 FormOffset(0, m_SkinPart_TitleBar.GetHeight());
-		pSkin->DrawTiled(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
+		pSkin->PaintTile(pCanvas, m_SkinPart_Form, FormOffset, Size - FormOffset);
 	}
 }
 
@@ -93,7 +95,7 @@ CGTK_Window::CGTK_Window()
 	m_State			= STATE_DEFAULT;
 	m_MinSize		= ivec2(100, 100);
 	m_DrawBuffer	= -1;
-	m_Flags			|= FLAG_MOVABLE | FLAG_RESIZABLE;
+	m_Styles		|= STYLE_MOVABLE | STYLE_RESIZABLE;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,7 +109,7 @@ void CGTK_Window::Initialize()
 
 	SetMargin(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
-	if (IsFlagSet(FLAG_CENTERED))
+	if (HasStyle(STYLE_CENTERED))
 	{
 		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
@@ -127,9 +129,9 @@ void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 	Reg.GetValue("Caption", m_Caption);
 	Reg.GetValue("Margin", m_Margin);
 	Reg.GetValue("MinSize", m_MinSize);
-	Reg.ParseFlags("Flags", m_Flags, ppFlagTbl, USERFLAGS_BIT);
+	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
-	if (IsFlagSet(FLAG_CENTERED))
+	if (HasStyle(STYLE_CENTERED))
 	{
 		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
@@ -137,12 +139,12 @@ void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Draw
+// Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::Draw()
+void CGTK_Window::OnPaint()
 {
-	if (!IsFlagSet(FLAG_NO_DRAW))
+	if (!HasStyle(STYLE_NO_DRAW))
 	{
 		m_pLook->Draw(m_pCanvas, m_pSkin, this, IsTopElement());
 	}
@@ -171,10 +173,10 @@ bool CGTK_Window::OnMouseClick(const CMouse &Mouse, int Button)
 
 		if (MousePosition.x >= ResizeBorder.x && MousePosition.y >= ResizeBorder.y)
 		{
-			if (IsFlagSet(FLAG_RESIZABLE))
+			if (HasStyle(STYLE_RESIZABLE))
 				m_State = STATE_RESIZING;
 		}
-		else if (IsFlagSet(FLAG_MOVABLE))
+		else if (HasStyle(STYLE_MOVABLE))
 		{
 			m_State = STATE_MOVING;
 		}

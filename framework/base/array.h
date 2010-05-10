@@ -84,15 +84,15 @@ public:
 
 	F_FORCEINLINE T&		GetFirst();
 	F_FORCEINLINE T&		GetLast();
-	F_FORCEINLINE const T&	GetFirst()					const;
-	F_FORCEINLINE const T&	GetLast()					const;
-	F_FORCEINLINE const T*	GetPtr()					const	{ return m_pData; }
-	F_FORCEINLINE T*		GetPtr()							{ return m_pData; }
-	F_FORCEINLINE int		GetSize()					const	{ return m_Size; }
-	F_FORCEINLINE int		GetCapacity()				const	{ return m_Capacity; }
-	F_FORCEINLINE bool		IsEmpty()					const	{ return m_Size == 0; }
-	F_FORCEINLINE bool		IsNotEmpty()				const	{ return m_Size > 0; }
-	F_FORCEINLINE bool		IsValidIndex(int iIndex)	const	{ return iIndex >= 0 && iIndex < m_Size; }
+	F_FORCEINLINE const T&	GetFirst() const;
+	F_FORCEINLINE const T&	GetLast() const;
+	F_FORCEINLINE const T*	GetPtr() const					{ return m_pData; }
+	F_FORCEINLINE T*		GetPtr()						{ return m_pData; }
+	F_FORCEINLINE int		GetSize() const					{ return m_Size; }
+	F_FORCEINLINE int		GetCapacity() const				{ return m_Capacity; }
+	F_FORCEINLINE bool		IsEmpty() const					{ return m_Size == 0; }
+	F_FORCEINLINE bool		IsNotEmpty() const				{ return m_Size > 0; }
+	F_FORCEINLINE bool		IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
 	F_FORCEINLINE int		GetCapacityFromSize(int Size);
@@ -833,18 +833,18 @@ public:
 	}
 
 	F_FORCEINLINE T* GetPtr()							{ return m_pData; }
-	F_FORCEINLINE int GetSize()					const	{ return m_Size; }
-	F_FORCEINLINE const T* GetPtr()				const	{ return m_pData; }
-	F_FORCEINLINE T& operator [](int i)					{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE const T& operator [](int i)	const	{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_FORCEINLINE int GetSize() const					{ return m_Size; }
+	F_FORCEINLINE const T* GetPtr() const				{ return m_pData; }
+	F_FORCEINLINE T& operator [] (int i)				{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_FORCEINLINE const T& operator [] (int i) const	{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
 	F_FORCEINLINE bool IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
 	FFixedArray(const FFixedArray<T> &v) { }
 	void operator = (const FFixedArray<T> &) { }
 
-	int32	m_Size;
-	T*		m_pData;
+	T* m_pData;
+	int32 m_Size;
 };
 
 #endif

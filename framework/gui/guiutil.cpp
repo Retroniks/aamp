@@ -10,10 +10,10 @@
 #include "guiutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CreateElementsFromFile
+// Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container)
+void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container)
 {
 	FString ClassName;
 
