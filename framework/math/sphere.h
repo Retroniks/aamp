@@ -10,14 +10,14 @@
 #include "vec3.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CSphere
+// Class:		FSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CSphere
+class FSphere
 {
 public:
-	CSphere() { }
-	CSphere(const vec3 &Position, fp32 Radius) : m_Position(Position), m_Radius(Radius) { }
+	FSphere() { }
+	FSphere(const vec3 &Position, fp32 Radius) : m_Position(Position), m_Radius(Radius) { }
 
 	void		SetPosition(const vec3 &Position)			{ m_Position = Position; }
 	void		Displace(const vec3 &Direction)				{ m_Position += Direction; }

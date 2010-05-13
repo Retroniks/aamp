@@ -12,10 +12,10 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FColor::Saturate()
 {
-	m_R = ::Saturate(m_R);
-	m_G = ::Saturate(m_G);
-	m_B = ::Saturate(m_B);
-	m_A = ::Saturate(m_A);
+	m_R = ::FSaturate(m_R);
+	m_G = ::FSaturate(m_G);
+	m_B = ::FSaturate(m_B);
+	m_A = ::FSaturate(m_A);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

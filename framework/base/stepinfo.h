@@ -17,13 +17,13 @@
 class FStepInfo
 {
 public:
-	FStepInfo() : m_DeltaTime(0.0f), m_DeltaTimeInverse(0.0f), m_RunningTime(0.0f) { }
+	FStepInfo() : m_dT(0.0f), m_dTRcp(0.0f), m_Time(0.0f) { }
 
 	inline void Reset()
 	{
-		m_DeltaTime = 0.0f;
-		m_DeltaTimeInverse = 0.0f;
-		m_RunningTime = 0.0f;
+		m_dT = 0.0f;
+		m_dTRcp = 0.0f;
+		m_Time = 0.0f;
 
 		m_Timer.Reset();
 	}
@@ -33,21 +33,17 @@ public:
 		fp32 dt = m_Timer.GetElapsedTime();
 		m_Timer.Reset();
 
-		m_DeltaTime = dt;
-		m_DeltaTimeInverse = 1.0f / dt;
-		m_RunningTime += dt;
+		m_dT = dt;
+		m_dTRcp = 1.0f / dt;
+		m_Time += dt;
 	}
 
-	inline fp32 GetDeltaTime()			const	{ return m_DeltaTime; }
-	inline fp32 GetFPS()	const	{ return m_DeltaTimeInverse; }
-	inline fp32 GetInterpolationTime()	const	{ return 0.0f; }
-	inline fp32 GetRunningTime()		const	{ return m_RunningTime; }
+public:
+	fp32 m_dT;
+	fp32 m_dTRcp;
+	fp32 m_Time;
 
 private:
-	fp32 m_DeltaTime;
-	fp32 m_DeltaTimeInverse;
-	fp32 m_RunningTime;
-
 	CTimer m_Timer;
 };
 

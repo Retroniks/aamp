@@ -73,7 +73,7 @@ FPlane::EClass FPlane::Classify(const vec3 &Point) const
 // Function:	Classify
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::EClass FPlane::Classify(const CTriangle &Triangle) const
+FPlane::EClass FPlane::Classify(const FTriangle &Triangle) const
 {
 	int NumPositive = 0, NumNegative = 0;
 
@@ -101,10 +101,10 @@ FPlane::EClass FPlane::Classify(const CTriangle &Triangle) const
 // Function:	Classify
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FPlane::EClass FPlane::Classify(const CAABB &AABB) const
+FPlane::EClass FPlane::Classify(const FBoundBox &BoundBox) const
 {
 	vec3 v[8];
-	AABB.GetPoints(v);
+	BoundBox.GetPoints(v);
 
 	int NumPositive = 0, NumNegative = 0;
 

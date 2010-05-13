@@ -10,13 +10,13 @@
 #include <framework/base/base.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTerminalUtil
+// Class:		FTerminalUtil
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTerminalUtil
+class FTerminalUtil
 {
 public:
-	enum EColor
+	enum LColor
 	{
 		COLOR_BLACK,
 		COLOR_DBLUE,
@@ -45,7 +45,7 @@ public:
 
 	static void SetCursorColumn(int x);
 	static void SetCursorPosition(int x, int y);
-	static void SetColor(EColor Fore, EColor Back = COLOR_BLACK);
+	static void SetColor(LColor Fore, LColor Back = COLOR_BLACK);
 };
 
 #endif

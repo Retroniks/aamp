@@ -10,17 +10,17 @@
 #include "vec3.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CLineSegment
+// Class:		FLineSegment
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CLineSegment
+class FLineSegment
 {
 public:
-	CLineSegment() { }
-	CLineSegment(const vec3 &Start, const vec3 &End);
+	FLineSegment() { }
+	FLineSegment(const vec3 &Start, const vec3 &End);
 
 	vec3 GetPointAt(fp32 t) const; // t = [0, 1]
-	void GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const;
+	void GetClosestApproach(const FLineSegment &Other, vec3 &p0, vec3 &p1) const;
 
 	fp32 GetLength()				const	{ return m_Start.GetDistanceTo(m_End); }
 	const vec3& GetDirection()		const	{ return m_Direction; }

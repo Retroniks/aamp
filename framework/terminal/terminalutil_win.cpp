@@ -15,7 +15,7 @@
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Reset()
+void FTerminalUtil::Reset()
 {
 	SetColor(COLOR_DWHITE, COLOR_BLACK);
 	ShowCursor();
@@ -25,7 +25,7 @@ void CTerminalUtil::Reset()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Clear()
+void FTerminalUtil::Clear()
 {
 	COORD coordScreen = { 0, 0 }; 
 	DWORD cCharsWritten; 
@@ -45,7 +45,7 @@ void CTerminalUtil::Clear()
 // Function:	Flush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Flush()
+void FTerminalUtil::Flush()
 {
 	fflush(stdout);
 }
@@ -54,7 +54,7 @@ void CTerminalUtil::Flush()
 // Function:	ShowCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::ShowCursor()
+void FTerminalUtil::ShowCursor()
 {
 	CONSOLE_CURSOR_INFO CursorInfo;
 	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
@@ -67,7 +67,7 @@ void CTerminalUtil::ShowCursor()
 // Function:	HideCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::HideCursor()
+void FTerminalUtil::HideCursor()
 {
 	CONSOLE_CURSOR_INFO CursorInfo;
 	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
@@ -80,7 +80,7 @@ void CTerminalUtil::HideCursor()
 // Function:	SetCursorColumn
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetCursorColumn(int x)
+void FTerminalUtil::SetCursorColumn(int x)
 {
 	CONSOLE_SCREEN_BUFFER_INFO info;
 	GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
@@ -95,7 +95,7 @@ void CTerminalUtil::SetCursorColumn(int x)
 // Function:	SetCursorPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetCursorPosition(int x, int y)
+void FTerminalUtil::SetCursorPosition(int x, int y)
 {
 	COORD point;
 	point.X = x; 
@@ -107,7 +107,7 @@ void CTerminalUtil::SetCursorPosition(int x, int y)
 // Function:	SetColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetColor(EColor Fore, EColor Back)
+void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 {
 	int BackFlags = 0;
 	if (Back & 0x1) BackFlags |= BACKGROUND_BLUE;

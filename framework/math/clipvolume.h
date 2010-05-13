@@ -42,7 +42,7 @@ public:
 	bool OverlapsPoint(const vec3 &Point) const;
 	bool OverlapsPointCloud(const vec3 *pPoints, int nPoints) const;
 	bool OverlapsSphere(const vec3 &Center, fp32 Radius) const;
-	bool OverlapsAABB(const class CAABB &AABB) const;
+	bool OverlapsBoundBox(const class FBoundBox &BoundBox) const;
 
 	int GetNumPlanes()									const { return m_nPlanes; }
 	const vec3& GetViewPos()							const { return m_ViewPos; }

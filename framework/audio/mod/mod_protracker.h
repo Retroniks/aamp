@@ -134,7 +134,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelVolume()
 	{
-		return Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
+		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -397,7 +397,7 @@ public:
 				/*if (EffectParam == 0)
 					m_pPlayer->StopPlayback();
 				else*/ if (EffectParam <= 0x1F)
-					SetPlayerSpeed( Max(EffectParam, 1) );
+					SetPlayerSpeed( FMax(EffectParam, 1) );
 				else
 					SetPlayerBPM(EffectParam);
 				break;

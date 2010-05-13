@@ -505,7 +505,7 @@ bool FTrueTypeFont::RasterString(FImage &rDest, const FString &Str, int Size)
 		int GlyphHeight = MaxUV.y - MinUV.y;
 
 		ImageSize.x += Advance;
-		ImageSize.y = Max(ImageSize.y, GlyphHeight+Offset.y);
+		ImageSize.y = FMax(ImageSize.y, GlyphHeight+Offset.y);
 	}
 
 	// Create image

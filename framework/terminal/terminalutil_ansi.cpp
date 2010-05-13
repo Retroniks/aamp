@@ -13,7 +13,7 @@
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Reset()
+void FTerminalUtil::Reset()
 {
 	printf("\033[0m");
 	
@@ -24,7 +24,7 @@ void CTerminalUtil::Reset()
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Clear()
+void FTerminalUtil::Clear()
 {
 	SetCursorPosition(0, 0);
 	printf("\033[2J");
@@ -34,7 +34,7 @@ void CTerminalUtil::Clear()
 // Function:	Flush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::Flush()
+void FTerminalUtil::Flush()
 {
 	fflush(stdout);
 }
@@ -43,7 +43,7 @@ void CTerminalUtil::Flush()
 // Function:	ShowCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::ShowCursor()
+void FTerminalUtil::ShowCursor()
 {
 	printf("\033[?25h");
 }
@@ -52,7 +52,7 @@ void CTerminalUtil::ShowCursor()
 // Function:	HideCursor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::HideCursor()
+void FTerminalUtil::HideCursor()
 {
 	printf("\033[?25l");
 }
@@ -61,7 +61,7 @@ void CTerminalUtil::HideCursor()
 // Function:	SetCursorColumn
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetCursorColumn(int x)
+void FTerminalUtil::SetCursorColumn(int x)
 {
 	printf("\033[%iG", x+1);
 }
@@ -70,7 +70,7 @@ void CTerminalUtil::SetCursorColumn(int x)
 // Function:	SetCursorPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetCursorPosition(int x, int y)
+void FTerminalUtil::SetCursorPosition(int x, int y)
 {
 	printf("\033[%i;%iH", y+1, x+1);
 }
@@ -79,7 +79,7 @@ void CTerminalUtil::SetCursorPosition(int x, int y)
 // Function:	SetColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTerminalUtil::SetColor(EColor Fore, EColor Back)
+void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 {
 	const char* pForeColorCode = 0x0;
 	const char* pBackColorCode = 0x0;

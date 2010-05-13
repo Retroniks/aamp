@@ -21,21 +21,21 @@ FClipVolume::FClipVolume()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClipVolume::Extract(const mat4 &MVP, const vec3 &Origin, bool bNear, bool bFar)
+void FClipVolume::Extract(const mat4 &VPMat, const vec3 &Origin, bool bNear, bool bFar)
 {
-	const fp32 *pMVP = MVP.GetPtr();
+	const fp32 *pVPMat = VPMat.GetPtr();
 
 	ClearPlanes();
 
-	AddPlane(FPlane(pMVP[3] - pMVP[0], pMVP[7] - pMVP[4], pMVP[11] - pMVP[8], pMVP[15] - pMVP[12]), PLANETAG_SIDE); // Right
-	AddPlane(FPlane(pMVP[3] + pMVP[0], pMVP[7] + pMVP[4], pMVP[11] + pMVP[8], pMVP[15] + pMVP[12]), PLANETAG_SIDE); // Left
-	AddPlane(FPlane(pMVP[3] + pMVP[1], pMVP[7] + pMVP[5], pMVP[11] + pMVP[9], pMVP[15] + pMVP[13]), PLANETAG_SIDE); // Bottom
-	AddPlane(FPlane(pMVP[3] - pMVP[1], pMVP[7] - pMVP[5], pMVP[11] - pMVP[9], pMVP[15] - pMVP[13]), PLANETAG_SIDE); // Top
+	AddPlane(FPlane(pVPMat[3] - pVPMat[0], pVPMat[7] - pVPMat[4], pVPMat[11] - pVPMat[8], pVPMat[15] - pVPMat[12]), PLANETAG_SIDE); // Right
+	AddPlane(FPlane(pVPMat[3] + pVPMat[0], pVPMat[7] + pVPMat[4], pVPMat[11] + pVPMat[8], pVPMat[15] + pVPMat[12]), PLANETAG_SIDE); // Left
+	AddPlane(FPlane(pVPMat[3] + pVPMat[1], pVPMat[7] + pVPMat[5], pVPMat[11] + pVPMat[9], pVPMat[15] + pVPMat[13]), PLANETAG_SIDE); // Bottom
+	AddPlane(FPlane(pVPMat[3] - pVPMat[1], pVPMat[7] - pVPMat[5], pVPMat[11] - pVPMat[9], pVPMat[15] - pVPMat[13]), PLANETAG_SIDE); // Top
 
 	if (bNear)
-		AddPlane(FPlane(pMVP[3] + pMVP[2], pMVP[7] + pMVP[6], pMVP[11] + pMVP[10], pMVP[15] + pMVP[14]), PLANETAG_NEAR); // Near
+		AddPlane(FPlane(pVPMat[3] + pVPMat[2], pVPMat[7] + pVPMat[6], pVPMat[11] + pVPMat[10], pVPMat[15] + pVPMat[14]), PLANETAG_NEAR); // Near
 	if (bFar)
-		AddPlane(FPlane(pMVP[3] - pMVP[2], pMVP[7] - pMVP[6], pMVP[11] - pMVP[10], pMVP[15] - pMVP[14]), PLANETAG_FAR); // Far
+		AddPlane(FPlane(pVPMat[3] - pVPMat[2], pVPMat[7] - pVPMat[6], pVPMat[11] - pVPMat[10], pVPMat[15] - pVPMat[14]), PLANETAG_FAR); // Far
 
 	m_ViewPos = Origin;
 }
@@ -97,13 +97,13 @@ bool FClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OverlapsAABB
+// Function:	OverlapsBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FClipVolume::OverlapsAABB(const CAABB &AABB) const
+bool FClipVolume::OverlapsBoundBox(const FBoundBox &BoundBox) const
 {
 	vec3 v[8];
-	AABB.GetPoints(v);
+	BoundBox.GetPoints(v);
 
 	for (int i = 0; i < m_nPlanes; i++)
 	{

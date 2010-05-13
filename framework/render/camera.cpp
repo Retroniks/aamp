@@ -9,20 +9,20 @@
 #include "camera.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CCamera
+// Function:	UCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCamera::CCamera() : m_bViewMatrixDirty(true)
+UCamera::UCamera() : m_bViewMatDirty(true)
 {
 	SetUp(vec3(0, 1, 0));
 	SetForward(vec3(0, 0, -1));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CCamera
+// Function:	~UCamera
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCamera::~CCamera()
+UCamera::~UCamera()
 {
 }
 
@@ -30,31 +30,31 @@ CCamera::~CCamera()
 // Function:	SetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetPosition(const vec3 &Position)
+void UCamera::SetPosition(const vec3 &Position)
 {
 	m_Position = Position;
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetUp(const vec3 &v)
+void UCamera::SetUp(const vec3 &v)
 {
 	m_Up = v;
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::LookAt(const vec3 &Point)
+void UCamera::LookAt(const vec3 &Point)
 {
 	m_Forward = Point - m_Position;
 	m_Forward.Normalize();
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 
 	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
@@ -75,11 +75,11 @@ void CCamera::LookAt(const vec3 &Point)
 // Function:	SetForward
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::SetForward(const vec3 &View)
+void UCamera::SetForward(const vec3 &View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 
 	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
 
@@ -100,24 +100,24 @@ void CCamera::SetForward(const vec3 &View)
 // Function:	Move
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::Move(const vec3 &Velocity)
+void UCamera::Move(const vec3 &Velocity)
 {
 	m_Position += Velocity;
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Look
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
+void UCamera::Look(const vec2 &Delta)
 {
-	if (DeltaX == 0.0f && DeltaY == 0.0f)
+	if (Delta.x == 0.0f && Delta.y == 0.0f)
 		return;
 
-	m_HAngle += DeltaX;
-	m_VAngle -= DeltaY;
-	m_VAngle = Clamp(m_VAngle, -FP32_PIHALF + 0.01f, FP32_PIHALF - 0.01f);
+	m_HAngle += Delta.x;
+	m_VAngle -= Delta.y;
+	m_VAngle = FClamp(m_VAngle, -FP32_PIHALF + 0.01f, FP32_PIHALF - 0.01f);
 
 	if (m_HAngle > FP32_PI2)
 		m_HAngle -= FP32_PI2;
@@ -132,40 +132,40 @@ void CCamera::Look(fp32 DeltaX, fp32 DeltaY)
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;
 	m_Forward.z = SinYaw * CosPitch;
-	m_bViewMatrixDirty = true;
+	m_bViewMatDirty = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateMatrices
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCamera::UpdateMatrices()
+void UCamera::UpdateMatrices()
 {
-	if (m_bViewMatrixDirty)
+	if (m_bViewMatDirty)
 	{
-		m_ViewMatrix.LoadLookAt(m_Position, m_Forward, m_Up);
-		m_ViewMatrixInverse = m_ViewMatrix.GetOrthogonalInverse();
+		m_ViewMat.LoadLookAt(m_Position, m_Forward, m_Up);
+		m_ViewMatInverse = m_ViewMat.InverseOrthogonal();
 
-		m_bViewMatrixDirty = false;
+		m_bViewMatDirty = false;
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewMatrix
+// Function:	GetViewMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& CCamera::GetViewMatrix()
+const mat4& UCamera::GetViewMat()
 {
 	UpdateMatrices();
-	return m_ViewMatrix;
+	return m_ViewMat;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewMatrixInverse
+// Function:	GetViewMatInverse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& CCamera::GetViewMatrixInverse()
+const mat4& UCamera::GetViewMatInverse()
 {
 	UpdateMatrices();
-	return m_ViewMatrixInverse;
+	return m_ViewMatInverse;
 }

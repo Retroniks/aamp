@@ -129,8 +129,8 @@ void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 			case KEY_DELETE:
 			case KEY_BACKSPACE:
 			{
-				int i0 = Min(m_CursorPos, m_SelectionPos);
-				int i1 = Max(m_CursorPos, m_SelectionPos);
+				int i0 = FMin(m_CursorPos, m_SelectionPos);
+				int i1 = FMax(m_CursorPos, m_SelectionPos);
 
 				if (i0 == i1)
 				{
@@ -140,8 +140,8 @@ void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
 						i0--;
 				}
 
-				i0 = Clamp(i0, 0, m_Text.GetLength());
-				i1 = Clamp(i1, 0, m_Text.GetLength());
+				i0 = FClamp(i0, 0, m_Text.GetLength());
+				i1 = FClamp(i1, 0, m_Text.GetLength());
 
 				for (int i = i0; i < i1; i++)
 					m_Text.RemoveAt(i0);
@@ -256,7 +256,7 @@ void CGTK_TextBox::SetText(const FString &Text)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TextBox::SetCursorPos(int Pos)
 {
-	Pos = Clamp(Pos, 0, m_Text.GetLength());
+	Pos = FClamp(Pos, 0, m_Text.GetLength());
 	m_CursorPos = Pos;
 
 	if (!m_bDoSelect)

@@ -11,23 +11,23 @@
 #include "plane.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTriangle
+// Class:		FTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTriangle
+class FTriangle
 {
 public:
-	CTriangle() { }
-	CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2);
+	FTriangle() { }
+	FTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 
 	void			Rebuild();
 	void			Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const;
 
 	// Overlapping tests
 	bool			OverlapsPoint(const vec3 &Point) const;
-	bool			OverlapsRay(const class CLineSegment &Ray) const;
-	bool			OverlapsRay(const class CLineSegment &Ray, vec3 &rIntersectionPoint) const;
-	bool			OverlapsSphere(const class CSphere &Sphere) const;
+	bool			OverlapsRay(const class FLineSegment &Ray) const;
+	bool			OverlapsRay(const class FLineSegment &Ray, vec3 &rIntersectionPoint) const;
+	bool			OverlapsSphere(const class FSphere &Sphere) const;
 
 	void			SetVertex(int i, const vec3 &v)				{ m_Vertices[i] = v; }
 	const vec3&		GetVertex(int i)					const	{ return m_Vertices[i]; }
@@ -36,7 +36,7 @@ public:
 
 private:
 	bool			InsertUnique(FArray<vec3> &v, const vec3& e) const;
-	bool			EdgesOverlapsSphere(const class CSphere &_Sphere) const;
+	bool			EdgesOverlapsSphere(const class FSphere &_Sphere) const;
 
 	vec3			m_Vertices[3];
 	vec3			m_EdgeNormals[3];

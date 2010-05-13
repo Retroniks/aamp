@@ -198,7 +198,7 @@ inline CQuaternion Slerp(const CQuaternion &q0, CQuaternion q1, fp32 t)
 		q1.Negate();
 	}
 
-	CosTheta = Clamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
+	CosTheta = FClamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
 	fp32 Theta = FArcCos(CosTheta) * t;			// Theta = angle between v0 and result 
 
 	CQuaternion q2 = q1 - q0 * CosTheta;

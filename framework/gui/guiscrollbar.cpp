@@ -127,7 +127,7 @@ int CGTK_HorizontalScrollBar::GetValueFromPoint(int p)
 	const int w = m_Size.x - 2*ButtonsWidth - SliderWidth;
 	const int half = w / (m_MaxValue * 2);
 
-	return Clamp(m_MaxValue * (p - ButtonsWidth - SliderWidth/2 + half) / w, 0, m_MaxValue);
+	return FClamp(m_MaxValue * (p - ButtonsWidth - SliderWidth/2 + half) / w, 0, m_MaxValue);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -364,7 +364,7 @@ int CGTK_VerticalScrollBar::GetValueFromPoint(int p)
 	const int h = m_Size.y - 2*ButtonsHeight - SliderHeight;
 	const int half = h / (m_MaxValue * 2);
 
-	return Clamp(m_MaxValue * (p - ButtonsHeight - SliderHeight/2 + half) / h, 0, m_MaxValue);
+	return FClamp(m_MaxValue * (p - ButtonsHeight - SliderHeight/2 + half) / h, 0, m_MaxValue);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -536,7 +536,7 @@ void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse &)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ScrollBar::SetValue(int Value)
 {
-	m_Value = Clamp(Value, 0, m_MaxValue);
+	m_Value = FClamp(Value, 0, m_MaxValue);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -545,6 +545,6 @@ void CGTK_ScrollBar::SetValue(int Value)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ScrollBar::SetMaxValue(int MaxValue)
 {
-	m_MaxValue = Max(MaxValue, 0);
-	m_Value = Clamp(m_Value, 0, m_MaxValue);
+	m_MaxValue = FMax(MaxValue, 0);
+	m_Value = FClamp(m_Value, 0, m_MaxValue);
 }

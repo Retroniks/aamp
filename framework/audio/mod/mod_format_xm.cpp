@@ -79,7 +79,7 @@ static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uin
 
 	for (int i = StartX; i < Size; i++)
 	{
-		Point1 = Min(Point0 + 1, nPoints - 1);
+		Point1 = FMin(Point0 + 1, nPoints - 1);
 
 		if (i >= pPoints[Point1].x)
 		{
@@ -476,7 +476,7 @@ bool FMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
 	// Read pattern data
 	rStream.Seek(FInputStream::S_SET, 60 + MainHeaderSize);
 
-	AllocatePatterns( Max(NumPatterns, NumRealPatterns) );
+	AllocatePatterns( FMax(NumPatterns, NumRealPatterns) );
 
 	for (int i = 0; i < NumPatterns; i++)
 	{

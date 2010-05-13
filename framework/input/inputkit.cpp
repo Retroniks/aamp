@@ -134,8 +134,8 @@ void CGamePad::OnAdd()
 	m_nAxes = glfwGetJoystickParam(m_iGamePad, GLFW_AXES);
 	m_nButtons = glfwGetJoystickParam(m_iGamePad, GLFW_BUTTONS);
 
-	m_nAxes = Min(m_nAxes, MAX_AXES);
-	m_nButtons = Min(m_nButtons, MAX_BUTTONS);
+	m_nAxes = FMin(m_nAxes, MAX_AXES);
+	m_nButtons = FMin(m_nButtons, MAX_BUTTONS);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -376,7 +376,7 @@ void CKeyboard::Update(const FStepInfo &StepInfo)
 
 		if (Flags & INPUTFLAG_DOWN)
 		{
-			m_TimeLeft -= StepInfo.GetDeltaTime();
+			m_TimeLeft -= StepInfo.m_dT;
 
 			if (m_TimeLeft <= 0.0f)
 			{

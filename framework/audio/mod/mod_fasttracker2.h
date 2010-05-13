@@ -217,7 +217,7 @@ public:
 		int32 ChannelVolume;
 
 		if (m_VolumeAdd)
-			ChannelVolume = Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
+			ChannelVolume = FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 		else
 			ChannelVolume = m_Volume;
 
@@ -331,14 +331,14 @@ public:
 			m_pInstrument = &m_pModule->GetInstrumentRef(m_iInstrument);
 			m_pSample = m_pInstrument->GetSampleForNote(m_NoteNumber);
 
-			m_InstVolEnvelopePosition = Min((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTableSize - 1);
-			m_InstPanEnvelopePosition = Min((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTableSize - 1);
+			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, m_pInstrument->m_VolEnvelopeTableSize - 1);
+			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, m_pInstrument->m_PanEnvelopeTableSize - 1);
 		}
 
 		if (m_pSample)
 		{
 			// Note to play
-			int SampleNote = Clamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
+			int SampleNote = FClamp(m_NoteNumber + m_pSample->m_RelativeNote, 0, 118);
 
 			// Calculate period value from note number and finetune
 			Period = ComputePeriod(SampleNote, GetFineTune());
@@ -602,7 +602,7 @@ public:
 					/*if (EffectParam == 0)
 						m_pPlayer->StopPlayback();
 					else*/ if (EffectParam <= 0x1F)
-						SetPlayerSpeed( Max(EffectParam, 1) );
+						SetPlayerSpeed( FMax(EffectParam, 1) );
 					else
 						SetPlayerBPM(EffectParam);
 					break;
@@ -626,7 +626,7 @@ public:
 
 				case EFFECT_SET_ENVELOPE_POSITION:
 					if (m_pInstrument)
-						m_InstVolEnvelopePosition = Min((int)EffectParam, m_pInstrument->m_VolEnvelopeTableSize - 1);
+						m_InstVolEnvelopePosition = FMin((int)EffectParam, m_pInstrument->m_VolEnvelopeTableSize - 1);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -1102,7 +1102,7 @@ public:
 		if (Speed)
 			m_FinePortaUpSpeed = Speed << 2;
 
-		SetPeriod( Max(1, m_Period - m_FinePortaUpSpeed) );
+		SetPeriod( FMax(1, m_Period - m_FinePortaUpSpeed) );
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1114,7 +1114,7 @@ public:
 		if (Speed)
 			m_FinePortaDownSpeed = Speed << 2;
 
-		SetPeriod( Max(1, m_Period + m_FinePortaDownSpeed) );
+		SetPeriod( FMax(1, m_Period + m_FinePortaDownSpeed) );
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1126,7 +1126,7 @@ public:
 		if (Speed)
 			m_ExtraFinePortaUpSpeed = Speed;
 
-		SetPeriod( Max(1, m_Period - m_ExtraFinePortaUpSpeed) );
+		SetPeriod( FMax(1, m_Period - m_ExtraFinePortaUpSpeed) );
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1138,7 +1138,7 @@ public:
 		if (Speed)
 			m_ExtraFinePortaDownSpeed = Speed;
 
-		SetPeriod( Max(1, m_Period + m_ExtraFinePortaDownSpeed) );
+		SetPeriod( FMax(1, m_Period + m_ExtraFinePortaDownSpeed) );
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -12,10 +12,10 @@
 #include "math.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTriangle
+// Function:	FTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTriangle::CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
+FTriangle::FTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 {
 	m_Vertices[0] = v0;
 	m_Vertices[1] = v1;
@@ -28,7 +28,7 @@ CTriangle::CTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
 // Function:	Rebuild
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTriangle::Rebuild()
+void FTriangle::Rebuild()
 {
 	m_Plane = FPlane(m_Vertices[0], m_Vertices[1], m_Vertices[2]);
 
@@ -46,7 +46,7 @@ void CTriangle::Rebuild()
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::OverlapsPoint(const vec3 &Point) const
+bool FTriangle::OverlapsPoint(const vec3 &Point) const
 {
 	vec3 v = Point - m_Vertices[0];
 
@@ -70,7 +70,7 @@ bool CTriangle::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsRay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::OverlapsRay(const CLineSegment &Ray) const
+bool FTriangle::OverlapsRay(const FLineSegment &Ray) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
@@ -92,7 +92,7 @@ bool CTriangle::OverlapsRay(const CLineSegment &Ray) const
 // Function:	OverlapsRay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) const
+bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
@@ -113,7 +113,7 @@ bool CTriangle::OverlapsRay(const CLineSegment &Ray, vec3 &rIntersectionPoint) c
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
+bool FTriangle::OverlapsSphere(const FSphere &Sphere) const
 {
 	fp32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
 
@@ -140,7 +140,7 @@ bool CTriangle::OverlapsSphere(const CSphere &Sphere) const
 // Function:	EdgesOverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
+bool FTriangle::EdgesOverlapsSphere(const FSphere &Sphere) const
 {
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
@@ -163,7 +163,7 @@ bool CTriangle::EdgesOverlapsSphere(const CSphere &Sphere) const
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
+void FTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
 {
 	FPlane::EClass PolyClass = Plane.Classify(*this);
 
@@ -182,7 +182,7 @@ void CTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<
 	else if (PolyClass != FPlane::CLASS_CUTS)
 		return;
 
-	SRayIntersection Intersection;
+	FRayIntersection Intersection;
 	FPlane::EClass pVertexClass[3];
 
 	for (int i = 0; i < 3; i++)
@@ -216,7 +216,7 @@ void CTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<
 			else
 				InsertUnique(rNegConvexPoly, m_Vertices[i0]);
 
-			CLineSegment LineSegment(m_Vertices[i0], m_Vertices[i1]);
+			FLineSegment LineSegment(m_Vertices[i0], m_Vertices[i1]);
 
 			if (QueryIntersection(LineSegment, Plane, Intersection))
 			{
@@ -253,7 +253,7 @@ void CTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<
 // Function:	InsertUnique
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
+bool FTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
 {
 	if (v.Find(e) != -1)
 		return false;

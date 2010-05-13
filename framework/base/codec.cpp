@@ -20,7 +20,7 @@ enum { RLE_LEAD = 5 };
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCodecRLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
 {
-	for (int i = Min(Count, RLE_LEAD); i--;)
+	for (int i = FMin(Count, RLE_LEAD); i--;)
 		rOut << Byte;
 
 	if (Count >= RLE_LEAD)

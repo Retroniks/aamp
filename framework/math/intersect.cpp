@@ -13,7 +13,7 @@
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool QueryIntersection(const CLineSegment &Line, const FPlane &Plane, SRayIntersection &rIntersect)
+bool QueryIntersection(const FLineSegment &Line, const FPlane &Plane, FRayIntersection &rIntersect)
 {
 	const vec4 &p = Plane;
 
@@ -37,7 +37,7 @@ bool QueryIntersection(const CLineSegment &Line, const FPlane &Plane, SRayInters
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool QueryIntersection(const CLineSegment &Line, const CSphere &Sphere, SRayIntersection &rIntersect)
+bool QueryIntersection(const FLineSegment &Line, const FSphere &Sphere, FRayIntersection &rIntersect)
 {
 	fp32 r = Sphere.GetRadius();
 	vec3 Dist = Line.GetStartPoint() - Sphere.GetPosition();

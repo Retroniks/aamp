@@ -24,7 +24,7 @@ public:
 	void			Initialize();
 	void			OnPaint();
 
-	void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = Max(MaxValue, 1); }
+	void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = FMax(MaxValue, 1); }
 	void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
 
 	int16			GetMaxValue()												const	{ return m_MaxValue; }

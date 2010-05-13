@@ -184,7 +184,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelVolume()
 	{
-		return Clamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
+		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -335,7 +335,7 @@ public:
 				/*if (EffectParam == 0)
 					m_pPlayer->StopPlayback();
 				else*/
-					SetPlayerSpeed( Max(1, EffectParam) );
+					SetPlayerSpeed( FMax(1, EffectParam) );
 				break;
 
 			case EFFECT_JUMP_TO_ORDER:
@@ -938,7 +938,7 @@ public:
 			while (m_SampleOffset >= m_pSample->m_LoopEnd)
 				m_SampleOffset -= m_pSample->m_LoopEnd - m_pSample->m_LoopStart;
 
-			m_SampleOffset = Clamp(m_SampleOffset, 0u, m_pSample->m_nSamples);
+			m_SampleOffset = FClamp(m_SampleOffset, 0u, m_pSample->m_nSamples);
 		}
 		else if (m_SampleOffset >= m_pSample->m_nSamples)
 		{

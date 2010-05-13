@@ -58,7 +58,7 @@ void CModTrack::SetPlayerGlobalVolume(int v)
 	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
 		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
 
-	m_pPlayer->m_GlobalVolume = Clamp(v, 0, 64);
+	m_pPlayer->m_GlobalVolume = FClamp(v, 0, 64);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,7 +100,7 @@ void CModTrack::SetPeriodAdd(int Add)
 void CModTrack::SetVolume(int Volume)
 {
 	m_bMuted = false;
-	m_Volume = Clamp(Volume, 0, 64);
+	m_Volume = FClamp(Volume, 0, 64);
 	m_Changes |= CHANGE_VOLUME;
 }
 
@@ -120,7 +120,7 @@ void CModTrack::SetVolumeAdd(int Add)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CModTrack::SetPan(int Pan)
 {
-	m_Pan = Clamp(Pan, 0, 255);
+	m_Pan = FClamp(Pan, 0, 255);
 	m_Changes |= CHANGE_PAN;
 }
 
@@ -133,7 +133,7 @@ void CModTrack::ApplyMixerChanges()
 	// Period
 	if (m_Changes & CHANGE_PERIOD && m_Period > 0)
 	{
-		int Period = Max(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
+		int Period = FMax(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
 
 		m_pMixerVoice->SetSampleRate(ComputeFrequency(Period));
 	}

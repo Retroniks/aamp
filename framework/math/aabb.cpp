@@ -10,39 +10,39 @@
 #include "aabb.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAABB
+// Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAABB::CAABB()
+FBoundBox::FBoundBox()
 {
 	Invalidate();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAABB
+// Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAABB::CAABB(const vec3 *pP, int nP)
+FBoundBox::FBoundBox(const vec3 *pP, int nP)
 {
 	Invalidate();
 	Union(pP, nP);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAABB
+// Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAABB::CAABB(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
+FBoundBox::FBoundBox(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
 {
 	m_Center = (Min + Max) * 0.5f;
 	m_Extent = Max - m_Center;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CAABB
+// Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
+FBoundBox::FBoundBox(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
 {
 	m_Min = m_Center - m_Extent;
 	m_Max = m_Center + m_Extent;
@@ -52,7 +52,7 @@ CAABB::CAABB(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_C
 // Function:	SetInifinite
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::SetInifinite()
+void FBoundBox::SetInifinite()
 {
 	m_Max = vec3(FP32_MAX);
 	m_Min = -m_Max;
@@ -62,7 +62,7 @@ void CAABB::SetInifinite()
 // Function:	Invalidate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Invalidate()
+void FBoundBox::Invalidate()
 {
 	m_Min = vec3(FP32_MAX);
 	m_Max = -m_Min;
@@ -72,7 +72,7 @@ void CAABB::Invalidate()
 // Function:	Enlarge
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Enlarge(fp32 Amount)
+void FBoundBox::Enlarge(fp32 Amount)
 {
 	m_Extent += vec3(Amount);
 	m_Min -= vec3(Amount);
@@ -83,7 +83,7 @@ void CAABB::Enlarge(fp32 Amount)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Union(const vec3 &P)
+void FBoundBox::Union(const vec3 &P)
 {
 	if (m_Min.x > P.x)
 		m_Min.x = P.x;
@@ -107,7 +107,7 @@ void CAABB::Union(const vec3 &P)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Union(const vec3 *pP, int nP)
+void FBoundBox::Union(const vec3 *pP, int nP)
 {
 	for (int i = nP; i--;)
 	{
@@ -136,7 +136,7 @@ void CAABB::Union(const vec3 *pP, int nP)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Union(const CAABB &a)
+void FBoundBox::Union(const FBoundBox &a)
 {
 	if (m_Min.x > a.m_Min.x)
 		m_Min.x = a.m_Min.x;
@@ -160,7 +160,7 @@ void CAABB::Union(const CAABB &a)
 // Function:	Translate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::Translate(const vec3 &d)
+void FBoundBox::Translate(const vec3 &d)
 {
 	m_Min += d;
 	m_Max += d;
@@ -171,7 +171,7 @@ void CAABB::Translate(const vec3 &d)
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAABB::OverlapsPoint(const vec3 &Point) const
+bool FBoundBox::OverlapsPoint(const vec3 &Point) const
 {
 	return	Point.x >= m_Min.x && Point.x < m_Max.x &&
 			Point.y >= m_Min.y && Point.y < m_Max.y &&
@@ -182,7 +182,7 @@ bool CAABB::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
+bool FBoundBox::OverlapsTriangle(const FTriangle &Triangle) const
 {
 	/*======================== X-tests ========================*/
 	#define AXISTEST_X01(a,  b,  fa,  fb)							    \
@@ -268,22 +268,22 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 	// 1.
 
 	// Test in X-direction
-	Min_ = Min(v0.x, Min(v1.x, v2.x));
-	Max_ = Max(v0.x, Max(v1.x, v2.x));
+	Min_ = FMin(v0.x, FMin(v1.x, v2.x));
+	Max_ = FMax(v0.x, FMax(v1.x, v2.x));
 
 	if (Min_ > m_Extent.x || Max_ < -m_Extent.x)
 		return false;
 
 	// Test in Y-direction
-	Min_ = Min(v0.y, Min(v1.y, v2.y));
-	Max_ = Max(v0.y, Max(v1.y, v2.y));
+	Min_ = FMin(v0.y, FMin(v1.y, v2.y));
+	Max_ = FMax(v0.y, FMax(v1.y, v2.y));
 
 	if (Min_ > m_Extent.y || Max_ < -m_Extent.y)
 		return false;
 
 	// Test in Z-direction
-	Min_ = Min(v0.z, Min(v1.z, v2.z));
-	Max_ = Max(v0.z, Max(v1.z, v2.z));
+	Min_ = FMin(v0.z, FMin(v1.z, v2.z));
+	Max_ = FMax(v0.z, FMax(v1.z, v2.z));
 
 	if (Min_ > m_Extent.z || Max_ < -m_Extent.z)
 		return false;
@@ -337,23 +337,23 @@ bool CAABB::OverlapsTriangle(const CTriangle &Triangle) const
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	OverlapsAABB
+// Function:	OverlapsBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAABB::OverlapsAABB(const CAABB &AABB) const
+bool FBoundBox::OverlapsBoundBox(const FBoundBox &BoundBox) const
 {
-	const vec3 v = m_Center - AABB.m_Center;
+	const vec3 v = m_Center - BoundBox.m_Center;
 
-	return	FAbs(v.x) <= m_Extent.x + AABB.m_Extent.x &&
-			FAbs(v.y) <= m_Extent.y + AABB.m_Extent.y &&
-			FAbs(v.z) <= m_Extent.z + AABB.m_Extent.z;
+	return	FAbs(v.x) <= m_Extent.x + BoundBox.m_Extent.x &&
+			FAbs(v.y) <= m_Extent.y + BoundBox.m_Extent.y &&
+			FAbs(v.z) <= m_Extent.z + BoundBox.m_Extent.z;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OverlapsSphere
 // Description: Arvo's Algorithm
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CAABB::OverlapsSphere(const CSphere &Sphere) const
+bool FBoundBox::OverlapsSphere(const FSphere &Sphere) const
 {
 	fp32 d = 0, a;
 
@@ -402,7 +402,7 @@ bool CAABB::OverlapsSphere(const CSphere &Sphere) const
 // Function:	GetPoints
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAABB::GetPoints(vec3 pPoints[8]) const
+void FBoundBox::GetPoints(vec3 pPoints[8]) const
 {
 	pPoints[0] = vec3(m_Min.x, m_Min.y, m_Min.z);
 	pPoints[1] = vec3(m_Max.x, m_Min.y, m_Min.z);
@@ -416,10 +416,10 @@ void CAABB::GetPoints(vec3 pPoints[8]) const
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetTransformedAABB
+// Function:	Transform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CAABB CAABB::GetTransformedAABB(const mat4 &M) const
+FBoundBox FBoundBox::Transform(const mat4 &M) const
 {
 	vec3 pP[8];
 
@@ -428,5 +428,5 @@ CAABB CAABB::GetTransformedAABB(const mat4 &M) const
 	for (int i = 8; i--;)
 		pP[i] = M * pP[i];
 
-	return CAABB(pP, 8);
+	return FBoundBox(pP, 8);
 }

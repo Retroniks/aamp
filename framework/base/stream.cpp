@@ -91,7 +91,7 @@ int FBlockReader::Read(void *pDest, int nBytes)
 		m_pBufferEnd = m_pBuffer + m_BufferLeft;
 
 		// Copy
-		int nBytesToCopy = Min(nBytes, m_BufferLeft);
+		int nBytesToCopy = FMin(nBytes, m_BufferLeft);
 		FMemCopy((int8*)pDest + nBytesRead, m_pBuffer, nBytesToCopy);
 
 		nBytes -= nBytesToCopy;

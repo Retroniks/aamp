@@ -102,7 +102,7 @@ FScope* FProfiler::GetRootScope()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int32 FProfiler::GetLeafTopList(FScopeInfo *pTopList, int MaxScopes)
 {
-	int32 nScopes = Min(MaxScopes, ms_TopList.GetSize());
+	int32 nScopes = FMin(MaxScopes, ms_TopList.GetSize());
 
 	for (int i = 0; i < nScopes; i++)
 		pTopList[i] = ms_TopList[i];
@@ -208,7 +208,7 @@ void FProfiler::UpdateTopList(int MaxSize)
 	}
 
 	// Copy info
-	int nScopesToCopy = Min(MaxSize, SortedArray.GetSize());
+	int nScopesToCopy = FMin(MaxSize, SortedArray.GetSize());
 	ms_TopList.SetSize(nScopesToCopy);
 
 	for (int i = 0; i < nScopesToCopy; i++)

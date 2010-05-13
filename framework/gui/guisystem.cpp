@@ -174,7 +174,7 @@ void CGTK_System::Update(const FStepInfo &StepInfo)
 		return;
 
 	m_MouseDelta = m_MouseController.GetMovement();
-	m_DblClickTimer += StepInfo.GetDeltaTime();
+	m_DblClickTimer += StepInfo.m_dT;
 
 	if (m_LockedElement.Expired())
 		UpdateAllElements();

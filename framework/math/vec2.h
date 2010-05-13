@@ -75,7 +75,7 @@ public:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector2<T> Normalize(const TVector2<T> &v)
+F_INLINE TVector2<T> Normalize(const TVector2<T> &v)
 {
 	TVector2<T> Copy(v);
 	Copy.Normalize();
@@ -87,21 +87,21 @@ F_FORCEINLINE TVector2<T> Normalize(const TVector2<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
+F_INLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
 {
 	return a.x*b.x + a.y*b.y;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Clamp
+// Function:	FClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-TVector2<T> Clamp(const TVector2<T> &v, T Min, T Max)
+TVector2<T> FClamp(const TVector2<T> &v, T Min, T Max)
 {
 	return TVector2<T>(
-		Clamp(v.x, Min, Max),
-		Clamp(v.y, Min, Max));
+		FClamp(v.x, Min, Max),
+		FClamp(v.y, Min, Max));
 }
 
 // Type definitions

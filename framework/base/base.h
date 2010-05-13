@@ -80,14 +80,14 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 
 // Compiler specifics
 #ifdef F_CONF_DEBUG__
-#	define F_FORCEINLINE						inline
+#	define F_INLINE								inline
 #else
 #	if defined F_COMPILER_GCC
-#		define F_FORCEINLINE					__attribute__((always_inline))
+#		define F_INLINE							__attribute__((always_inline))
 #	elif defined F_COMPILER_CL
-#		define F_FORCEINLINE					__forceinline
+#		define F_INLINE							__forceinline
 #	else
-#		define F_FORCEINLINE					inline
+#		define F_INLINE							inline
 #	endif
 #endif
 
@@ -107,23 +107,13 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 
 // ----------------------------------------------------------------
 // Common functions
-template <typename T0, typename T1> F_FORCEINLINE T0 Min(const T0& x, const T1& y)
-{ return (x <= y ? x : y); }
-
-template <typename T0, typename T1> F_FORCEINLINE T0 Max(const T0& x, const T1& y)
-{ return (x >= y ? x : y); }
-
-template <typename T0, typename T1, typename T2> F_FORCEINLINE T0 Clamp(T0 Value, T1 Min, T2 Max)
-{ return Value < Min ? Min : (Value > Max ? Max : Value); }
-
-template <typename T> F_FORCEINLINE T Saturate(T Value)
-{ return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
-
-template <typename T> F_FORCEINLINE void Swap(T &a, T &b)
-{ T c = a; a = b; b = c; }
+template <typename T0, typename T1> F_INLINE T0 FMin(const T0& x, const T1& y) { return (x <= y ? x : y); }
+template <typename T0, typename T1> F_INLINE T0 FMax(const T0& x, const T1& y) { return (x >= y ? x : y); }
+template <typename T0, typename T1, typename T2> F_INLINE T0 FClamp(T0 Value, T1 Min, T2 Max) { return Value < Min ? Min : (Value > Max ? Max : Value); }
+template <typename T> F_INLINE T FSaturate(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
+template <typename T> F_INLINE void FSwap(T &a, T &b) { T c = a; a = b; b = c; }
 
 void FTraceMsg(const char *pFmt, ...);
-
 
 // ----------------------------------------------------------------
 // Standard includes

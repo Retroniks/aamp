@@ -7,10 +7,10 @@
 #include "linesegment.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CLineSegment
+// Function:	FLineSegment
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
+FLineSegment::FLineSegment(const vec3 &Start, const vec3 &End)
 {
 	m_End = End;
 	m_Start = Start;
@@ -22,7 +22,7 @@ CLineSegment::CLineSegment(const vec3 &Start, const vec3 &End)
 // Function:	GetPointAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 CLineSegment::GetPointAt(fp32 t) const
+vec3 FLineSegment::GetPointAt(fp32 t) const
 {
 	return m_Start + t * (m_End - m_Start);
 }
@@ -31,7 +31,7 @@ vec3 CLineSegment::GetPointAt(fp32 t) const
 // Function:	GetClosestApproach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 &p1) const
+void FLineSegment::GetClosestApproach(const FLineSegment &Other, vec3 &p0, vec3 &p1) const
 {
 	vec3 d0 = m_End - m_Start;
 	vec3 d1 = Other.m_End - Other.m_Start;
@@ -46,8 +46,8 @@ void CLineSegment::GetClosestApproach(const CLineSegment &Other, vec3 &p0, vec3 
 
 	if (FAbs(Denomenator) > 1e-5f)
 	{
-		fp32 s = Saturate((b*e - c*d) / Denomenator);
-		fp32 t = Saturate((a*e - b*d) / Denomenator);
+		fp32 s = FSaturate((b*e - c*d) / Denomenator);
+		fp32 t = FSaturate((a*e - b*d) / Denomenator);
 
 		p0 = GetPointAt(s);
 		p1 = Other.GetPointAt(t);

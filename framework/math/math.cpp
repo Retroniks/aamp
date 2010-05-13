@@ -11,6 +11,17 @@ const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetCameraVectors
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMathUtil::GetCameraVectors(const mat4 &VMat, vec3 &rFwd, vec3 &rRight, vec3 &rUp)
+{
+	rUp = VMat.GetRow(1);
+	rFwd = -VMat.GetRow(2);
+	rRight = VMat.GetRow(0);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ComputeBarycentricCoordinates
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -789,22 +800,22 @@ bool BoxFaceIntersectionTest(const vec3 &_BoxCenter, fp32 _BoxXSize, fp32 _BoxYS
 	// 1.
 
 	// Test in X-direction
-	Min_ = Min(v0.x, Min(v1.x, v2.x));
-	Max_ = Max(v0.x, Max(v1.x, v2.x));
+	Min_ = FMin(v0.x, FMin(v1.x, v2.x));
+	Max_ = FMax(v0.x, FMax(v1.x, v2.x));
 
 	if (Min_ > _BoxXSize || Max_ < -_BoxXSize)
 		return false;
 
 	// Test in Y-direction
-	Min_ = Min(v0.y, Min(v1.y, v2.y));
-	Max_ = Max(v0.y, Max(v1.y, v2.y));
+	Min_ = FMin(v0.y, FMin(v1.y, v2.y));
+	Max_ = FMax(v0.y, FMax(v1.y, v2.y));
 
 	if (Min_ > _BoxYSize || Max_ < -_BoxYSize)
 		return false;
 
 	// Test in Z-direction
-	Min_ = Min(v0.z, Min(v1.z, v2.z));
-	Max_ = Max(v0.z, Max(v1.z, v2.z));
+	Min_ = FMin(v0.z, FMin(v1.z, v2.z));
+	Max_ = FMax(v0.z, FMax(v1.z, v2.z));
 
 	if (Min_ > _BoxZSize || Max_ < -_BoxZSize)
 		return false;

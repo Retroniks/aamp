@@ -259,7 +259,7 @@ int32 CVoice::GetOutputLevel()
 	Output = Output >> VolumeBits;
   #endif
 
-	return Clamp(Output / Samples, 0, ClipMax);
+	return FClamp(Output / Samples, 0, ClipMax);
 #else
 	return 0;
 #endif
@@ -751,7 +751,7 @@ void MixerCallback(FAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 			for (int i = 0; i < nSamples; i++)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i]);
-				*pOutput++ = (int16)Clamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
+				*pOutput++ = (int16)FClamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
 			}
 		}
 		else
@@ -759,19 +759,19 @@ void MixerCallback(FAudioDevice *pAudioDevice, int16 *pOutput, int nFrames)
 			for (int i = 0; i < nSamples; i += 2)
 			{
 				g_pGlobalPostEffect->Process(pMixBuffer[i], pMixBuffer[i+1], pMixBuffer[i], pMixBuffer[i+1]);
-				*pOutput++ = (int16)Clamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
-				*pOutput++ = (int16)Clamp(pMixBuffer[i+1] >> VolumeReduction, ClipMin, ClipMax);
+				*pOutput++ = (int16)FClamp(pMixBuffer[i] >> VolumeReduction, ClipMin, ClipMax);
+				*pOutput++ = (int16)FClamp(pMixBuffer[i+1] >> VolumeReduction, ClipMin, ClipMax);
 			}
 		}
 	}
 	else
 	*/
 		for (int i = 0; i < nSamples; i++)
-			*pOutput++ = (int16)Clamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
+			*pOutput++ = (int16)FClamp(*pMixBuffer++ >> VolumeReduction, ClipMin, ClipMax);
 #else
 	int BitShift = VolumeReduction + VolumeBits;
 
 	for (int i = 0; i < nSamples; i++)
-		*pOutput++ = (int16)Clamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
+		*pOutput++ = (int16)FClamp(*pMixBuffer++ >> BitShift, ClipMin, ClipMax);
 #endif
 }

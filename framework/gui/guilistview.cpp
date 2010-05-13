@@ -279,7 +279,7 @@ void CGTK_ListView::OnPainHierarchy(ivec2 AbsolutePosition)
 		int FirstItem = m_nHorizontalItems * (-ItemLayerPosition.y / m_TileSize.y);
 		int LastItem = FirstItem + m_nHorizontalItems * (1 + m_DisplayArea.w / m_TileSize.y);
 
-		LastItem = Min(LastItem, m_Items.GetSize());
+		LastItem = FMin(LastItem, m_Items.GetSize());
 
 		for (int i = FirstItem; i < LastItem; i++)
 			m_Items[i]->OnPainHierarchy(Translation);
@@ -431,15 +431,15 @@ void CGTK_ListView::OnChanged()
 
  	m_DisplayArea.x = 2+2;
  	m_DisplayArea.y = 2+2;
- 	m_DisplayArea.z = Max(2+m_Size.x - m_DisplayArea.x*2 - m_ScrollElement->GetSize().x, 0);
- 	m_DisplayArea.w = Max(2+m_Size.y - m_DisplayArea.y*2, 0);
+ 	m_DisplayArea.z = FMax(2+m_Size.x - m_DisplayArea.x*2 - m_ScrollElement->GetSize().x, 0);
+ 	m_DisplayArea.w = FMax(2+m_Size.y - m_DisplayArea.y*2, 0);
 
 	if (nItems > 0)
 	{
 		if (m_bHorizontalTiling)
 		{
-			m_nHorizontalItems = Max(m_DisplayArea.z / m_TileSize.x, 1);
-			m_nHorizontalItems = Min(m_nHorizontalItems, nItems);
+			m_nHorizontalItems = FMax(m_DisplayArea.z / m_TileSize.x, 1);
+			m_nHorizontalItems = FMin(m_nHorizontalItems, nItems);
 		}
 		else
 			m_nHorizontalItems = 1;
@@ -453,7 +453,7 @@ void CGTK_ListView::OnChanged()
 	}
 
 	// Update scrollbar
-	int ScrollSize = Max(m_TileSize.y * m_nVerticalItems - m_DisplayArea.w, 0);
+	int ScrollSize = FMax(m_TileSize.y * m_nVerticalItems - m_DisplayArea.w, 0);
 
 	m_ScrollElement->SetSizeY(m_Size.y - 2);
 	m_ScrollElement->SetPosition(ivec2(m_Size.x - m_ScrollElement->GetSize().x, 1));

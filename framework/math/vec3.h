@@ -98,7 +98,7 @@ void TVector3<T>::NormalizeSafe()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector3<T> Normalize(const TVector3<T> &v)
+F_INLINE TVector3<T> Normalize(const TVector3<T> &v)
 {
 	TVector3<T> Copy(v);
 	Copy.Normalize();
@@ -110,7 +110,7 @@ F_FORCEINLINE TVector3<T> Normalize(const TVector3<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
+F_INLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
 {
 	TVector3<T> Copy(v);
 	Copy.NormalizeSafe();
@@ -122,7 +122,7 @@ F_FORCEINLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
+F_INLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z;
 }
@@ -132,7 +132,7 @@ F_FORCEINLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector3<T> Cross(const TVector3<T> &a, const TVector3<T> &b)
+F_INLINE TVector3<T> Cross(const TVector3<T> &a, const TVector3<T> &b)
 {
 	return TVector3<T>(a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x);
 }
@@ -176,16 +176,16 @@ void Reflect(const TVector3<T> &v, const TVector3<T> &n)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Clamp
+// Function:	FClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T0, typename T1, typename T2>
-TVector3<T0> Clamp(const TVector3<T0> &v, T1 Min, T2 Max)
+TVector3<T0> FClamp(const TVector3<T0> &v, T1 Min, T2 Max)
 {
 	return TVector3<T0>(
-		Clamp(v.x, Min, Max),
-		Clamp(v.y, Min, Max),
-		Clamp(v.z, Min, Max));
+		FClamp(v.x, Min, Max),
+		FClamp(v.y, Min, Max),
+		FClamp(v.z, Min, Max));
 }
 
 // Type definitions

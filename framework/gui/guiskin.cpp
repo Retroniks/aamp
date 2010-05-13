@@ -227,7 +227,7 @@ void CGTK_Skin::PaintTileH(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 
 	while (Left > 0)
 	{
-		int BlockSize = Min(MaxBlockSize, Left);
+		int BlockSize = FMin(MaxBlockSize, Left);
 
 		pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
 
@@ -268,7 +268,7 @@ void CGTK_Skin::PaintTileV(FCanvas *pCanvas, const CGTK_SkinPart &Part, const iv
 
 	while (Left > 0)
 	{
-		int BlockSize = Min(MaxBlockSize, Left);
+		int BlockSize = FMin(MaxBlockSize, Left);
 
 		pCanvas->PaintTexture(FCanvasRect(x, Start, x + w, Start + BlockSize), FCanvasRect(u0, v0 + ch, u1, v0 + ch + BlockSize), m_Texture, F_COLOR_WHITE, BlendMode);
 
@@ -315,7 +315,7 @@ void CGTK_Skin::PaintTile(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 
 		while (Left > 0)
 		{
-			int BlockSize = Min(MaxBlockSize, Left);
+			int BlockSize = FMin(MaxBlockSize, Left);
 
 			pCanvas->PaintTexture(FCanvasRect(Start, y, Start + BlockSize, y + ch), FCanvasRect(u0 + cw, v0, u0 + cw + BlockSize, v0 + ch), m_Texture, F_COLOR_WHITE, BlendMode);
 			pCanvas->PaintTexture(FCanvasRect(Start, y + h - ch, Start + BlockSize, y + h), FCanvasRect(u0 + cw, v1 - ch, u0 + cw + BlockSize, v1), m_Texture, F_COLOR_WHITE, BlendMode);
@@ -333,7 +333,7 @@ void CGTK_Skin::PaintTile(FCanvas *pCanvas, const CGTK_SkinPart &Part, const ive
 
 		while (Left > 0)
 		{
-			int BlockSize = Min(MaxBlockSize, Left);
+			int BlockSize = FMin(MaxBlockSize, Left);
 
 			pCanvas->PaintTexture(FCanvasRect(x, Start, x + cw, Start + BlockSize), FCanvasRect(u0, v0 + ch, u0 + cw, v0 + ch + BlockSize), m_Texture);
 			pCanvas->PaintTexture(FCanvasRect(x + w - cw, Start, x + w, Start + BlockSize), FCanvasRect(u1 - cw, v0 + ch, u1, v0 + ch + BlockSize), m_Texture);

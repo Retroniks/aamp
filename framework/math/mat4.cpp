@@ -365,10 +365,10 @@ void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Invert
+// Function:	InverseSelf
 // Description: Code from DOOM 3 SDK
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool mat4::Invert()
+bool mat4::InverseSelf()
 {
 	fp32 det, invDet;
 
@@ -449,51 +449,112 @@ bool mat4::Invert()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetInverse
+// Function:	InverseOrthogonalSelf
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 mat4::GetInverse() const
+void mat4::InverseOrthogonalSelf()
+{
+	vec3 Translation = GetTranslation();
+	vec3 NewTranslation(
+		-Dot(Translation, GetColumn(0)),
+		-Dot(Translation, GetColumn(1)),
+		-Dot(Translation, GetColumn(2)));
+
+	Transpose3x3Self();
+	SetTranslation(NewTranslation);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TransposeSelf
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void mat4::TransposeSelf()
+{
+	fp32 Tmp;
+
+	for (int i = 0; i < 4; i++)
+	{
+		for (int j = i+1; j < 4; j++)
+		{
+			Tmp = k[i][j];
+			k[i][j] = k[j][i];
+			k[j][i] = Tmp;
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Transpose3x3Self
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void mat4::Transpose3x3Self()
+{
+	fp32 Tmp;
+
+	for (int i = 0; i < 3; i++)
+	{
+		for (int j = i+1; j < 3; j++)
+		{
+			Tmp = k[i][j];
+			k[i][j] = k[j][i];
+			k[j][i] = Tmp;
+		}
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Inverse
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 mat4::Inverse() const
 {
 	mat4 M = *this;
 
-	bool bInverted = M.Invert();
-	F_ASSERT2(bInverted, "Matrix not invertable")
+	bool bInverted = M.InverseSelf();
+	F_ASSERT2(bInverted, "Matrix not invertible")
 
 	return M;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetTranspose
+// Function:	InverseOrthogonal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 mat4::GetTranspose() const
+mat4 mat4::InverseOrthogonal() const
 {
-	mat4 Result;
-
-	for (int i = 0; i < 4; i++)
-		for (int j = 0; j < 4; j++)
-			Result.k[i][j] = k[j][i];
-
-	return Result;
+	mat4 M = *this;
+	M.InverseOrthogonalSelf();
+	return M;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetOrthogonalInverse
+// Function:	Transpose
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 mat4::GetOrthogonalInverse() const
+mat4 mat4::Transpose() const
 {
-	mat4 Inverse;
+	mat4 M;
 
-	Inverse.LoadIdentity();
+	for (int i = 0; i < 4; i++)
+	{
+		for (int j = 0; j < 4; j++)
+		{
+			M.k[i][j] = k[j][i];
+		}
+	}
 
-	for (int i = 0; i < 3; i++)
-		for (int j = 0; j < 3; j++)
-			Inverse.k[i][j] = k[j][i];
+	return M;
+}
 
-	Inverse.Translate(-GetTranslation());
-
-    return Inverse;
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Transpose3x3
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mat4 mat4::Transpose3x3() const
+{
+	mat4 M = *this;
+	M.Transpose3x3Self();
+	return M;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

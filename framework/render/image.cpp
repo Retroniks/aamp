@@ -373,8 +373,8 @@ void FImage::GenerateMipMap(FImage &rDest, int MipLevel)
 	}
 
 	int MipScale = 1 << MipLevel;
-	int MipWidth = Max(1, m_Width/MipScale);
-	int MipHeight = Max(1, m_Height/MipScale);
+	int MipWidth = FMax(1, m_Width/MipScale);
+	int MipHeight = FMax(1, m_Height/MipScale);
 
 	rDest.Create(m_Format, MipWidth, MipHeight);
 

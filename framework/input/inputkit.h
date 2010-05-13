@@ -160,6 +160,7 @@ public:
 
 	bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
 	ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
+	vec2			GetMovementf()							const	{ return vec2((fp32)m_MovementX, (fp32)m_MovementY); }
 	bool			IsButtonDown(EMouseButton Button)		const;
 	bool			IsButtonPressed(EMouseButton Button)	const;
 	bool			IsButtonReleased(EMouseButton Button)	const;

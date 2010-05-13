@@ -33,8 +33,8 @@ public:
 	FPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2);
 
 	EClass 			Classify(const vec3 &Point) const;
-	EClass 			Classify(const class CTriangle &Triangle) const;
-	EClass 			Classify(const class CAABB &AABB) const;
+	EClass 			Classify(const class FTriangle &Triangle) const;
+	EClass 			Classify(const class FBoundBox &BoundBox) const;
 
 	void			Flip();
 

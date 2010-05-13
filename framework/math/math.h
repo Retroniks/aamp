@@ -11,6 +11,42 @@
 #include <framework/base/libc.h>
 #include "vec2.h"
 #include "vec3.h"
+#include "mat4.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FMathUtil
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FMathUtil
+{
+public:
+	// Degrees to radians
+	F_INLINE static fp32 DegToRad(fp32 Deg);
+	// Radians to degrees
+	F_INLINE static fp32 RadToDeg(fp32 Rad);
+
+	// Returns the world-space forward, right, and up vectors from a view matrix
+	static void GetCameraVectors(const mat4 &VMat, vec3 &rFwd, vec3 &rRight, vec3 &rUp);
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	DegToRad
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 FMathUtil::DegToRad(fp32 Deg)
+{
+	return Deg * 0.01745329251f;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RadToDeg
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 FMathUtil::RadToDeg(fp32 Rad)
+{
+	return Rad * 57.29577951f;
+}
+
 
 bool	ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2, fp32 eps = 0);
 vec3	ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);
@@ -41,24 +77,6 @@ template <typename T>
 inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 {
 	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DegToRad
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline fp32 DegToRad(fp32 Deg)
-{
-	return Deg * 0.01745329251f;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	RadToDeg
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline fp32 RadToDeg(fp32 Rad)
-{
-	return Rad * 57.29577951f;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -104,7 +104,7 @@ bool CGTK_LevelControl::OnMouseRelease(const CMouse &, int Button)
 bool CGTK_LevelControl::OnMouseMove(const CMouse &Mouse)
 {
 	if (m_ButtonStatus)
-		m_CurValue = Clamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);
+		m_CurValue = FClamp(m_CurValue - Mouse.GetMovement().y, 0, m_MaxValue);
 
 	return true;
 }

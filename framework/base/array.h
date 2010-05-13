@@ -62,7 +62,7 @@ public:
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T &, const T &, void *), void *pContext = 0x0);
 	// Swap two values in the array
-	F_FORCEINLINE void Swap(int i0, int i1);
+	F_INLINE void Swap(int i0, int i1);
 
 	// Set the size of the array
 	void SetSize(int Size);
@@ -78,30 +78,30 @@ public:
 	// Compares this array with the other array
 	bool operator == (const FArray<T, TMemCopy> &);
 	// Returns a reference to the i'th element
-	F_FORCEINLINE T& operator [] (int i);
+	F_INLINE T& operator [] (int i);
 	// Returns a const reference to the i'th element
-	F_FORCEINLINE const T& operator [] (int i) const;
+	F_INLINE const T& operator [] (int i) const;
 
-	F_FORCEINLINE T&		GetFirst();
-	F_FORCEINLINE T&		GetLast();
-	F_FORCEINLINE const T&	GetFirst() const;
-	F_FORCEINLINE const T&	GetLast() const;
-	F_FORCEINLINE const T*	GetPtr() const					{ return m_pData; }
-	F_FORCEINLINE T*		GetPtr()						{ return m_pData; }
-	F_FORCEINLINE int		GetSize() const					{ return m_Size; }
-	F_FORCEINLINE int		GetCapacity() const				{ return m_Capacity; }
-	F_FORCEINLINE bool		IsEmpty() const					{ return m_Size == 0; }
-	F_FORCEINLINE bool		IsNotEmpty() const				{ return m_Size > 0; }
-	F_FORCEINLINE bool		IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
+	F_INLINE T&			GetFirst();
+	F_INLINE T&			GetLast();
+	F_INLINE const T&	GetFirst() const;
+	F_INLINE const T&	GetLast() const;
+	F_INLINE const T*	GetPtr() const					{ return m_pData; }
+	F_INLINE T*			GetPtr()						{ return m_pData; }
+	F_INLINE int		GetSize() const					{ return m_Size; }
+	F_INLINE int		GetCapacity() const				{ return m_Capacity; }
+	F_INLINE bool		IsEmpty() const					{ return m_Size == 0; }
+	F_INLINE bool		IsNotEmpty() const				{ return m_Size > 0; }
+	F_INLINE bool		IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
-	F_FORCEINLINE int		GetCapacityFromSize(int Size);
-	F_FORCEINLINE void 		Construct(T *pPtr, int iIndex, const T &Value);
-	F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T &Value);
-	F_FORCEINLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T *pValues);
-	F_FORCEINLINE void 		Destruct(T *pPtr, int iIndex);
-	F_FORCEINLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
-	F_FORCEINLINE void		Copy(T &rDst, const T &rSrc);
+	F_INLINE int		GetCapacityFromSize(int Size);
+	F_INLINE void 		Construct(T *pPtr, int iIndex, const T &Value);
+	F_INLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T &Value);
+	F_INLINE void 		Construct(T *pPtr, int iStart, int iEnd, const T *pValues);
+	F_INLINE void 		Destruct(T *pPtr, int iIndex);
+	F_INLINE void 		Destruct(T *pPtr, int iStart, int iEnd);
+	F_INLINE void		Copy(T &rDst, const T &rSrc);
 
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T &, const T &, void *), void *pContext);
 
@@ -687,7 +687,7 @@ template <typename T, bool TMemCopy>
 int FArray<T, TMemCopy>::GetCapacityFromSize(int n)
 {	
 	const int MinSize = 1 << 3;
-	return Max(MinSize, FRoundToGreaterPow2(n));
+	return FMax(MinSize, FRoundToGreaterPow2(n));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -832,12 +832,12 @@ public:
 		F_SAFEARRAYDELETE(m_pData);
 	}
 
-	F_FORCEINLINE T* GetPtr()							{ return m_pData; }
-	F_FORCEINLINE int GetSize() const					{ return m_Size; }
-	F_FORCEINLINE const T* GetPtr() const				{ return m_pData; }
-	F_FORCEINLINE T& operator [] (int i)				{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE const T& operator [] (int i) const	{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
-	F_FORCEINLINE bool IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
+	F_INLINE T* GetPtr()							{ return m_pData; }
+	F_INLINE int GetSize() const					{ return m_Size; }
+	F_INLINE const T* GetPtr() const				{ return m_pData; }
+	F_INLINE T& operator [] (int i)					{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_INLINE const T& operator [] (int i) const		{ F_ASSERT(IsValidIndex(i)); return m_pData[i]; }
+	F_INLINE bool IsValidIndex(int iIndex) const	{ return iIndex >= 0 && iIndex < m_Size; }
 
 private:
 	FFixedArray(const FFixedArray<T> &v) { }

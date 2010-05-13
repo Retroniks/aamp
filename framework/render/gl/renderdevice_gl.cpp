@@ -54,7 +54,7 @@ static int OnContextDestroy()
 // Function:	ReplicateZTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_FORCEINLINE static void ReplicateZTest(int ZTest)
+F_INLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
@@ -86,7 +86,7 @@ F_FORCEINLINE static void ReplicateZTest(int ZTest)
 // Function:	ReplicateCullMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_FORCEINLINE static void ReplicateCullMode(int CullMode)
+F_INLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
@@ -108,7 +108,7 @@ F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 // Function:	ReplicateBlendMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
+F_INLINE static void ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
@@ -146,7 +146,7 @@ F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 // Function:	ReplicateRasterMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
+F_INLINE static void ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{

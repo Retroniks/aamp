@@ -95,7 +95,7 @@ void TVector4<T>::HomogenousNormalize()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector4<T> Normalize(const TVector4<T> &v)
+F_INLINE TVector4<T> Normalize(const TVector4<T> &v)
 {
 	TVector4<T> Copy(v);
 	Copy.Normalize();
@@ -107,7 +107,7 @@ F_FORCEINLINE TVector4<T> Normalize(const TVector4<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE T Dot(const TVector4<T> &a, const TVector4<T> &b)
+F_INLINE T Dot(const TVector4<T> &a, const TVector4<T> &b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
 }

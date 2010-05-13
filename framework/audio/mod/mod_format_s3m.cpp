@@ -207,7 +207,7 @@ static bool LoadS3MPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8
 				// Has volume
 				if (Data & 64)
 				{
-					Note.m_VolumeColumn = Clamp(rStream.ReadLE<uint8>(), 0, 64) + 1; // 0 = no volume change, that's why +1 is needed
+					Note.m_VolumeColumn = FClamp(rStream.ReadLE<uint8>(), 0, 64) + 1; // 0 = no volume change, that's why +1 is needed
 				}
 
 				// Has command

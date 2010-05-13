@@ -64,7 +64,7 @@ void CGTK_WindowLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 		int FontSize = pElement->GetDefaultFontSize();
 		FFont *pFont = pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
 
-		int TitleBarWidth = Min(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
+		int TitleBarWidth = FMin(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
 
 		if (Data)
 			pSkin->PaintTileH(pCanvas, m_SkinPart_TitleBarActive, ivec2(0, 0), TitleBarWidth);
@@ -223,8 +223,8 @@ bool CGTK_Window::OnMouseMove(const CMouse &Mouse)
 
 		case STATE_RESIZING:
 		{
-			int x = Max(m_Size.x + MouseMovement.x, m_MinSize.x);
-			int y = Max(m_Size.y + MouseMovement.y, m_MinSize.y);
+			int x = FMax(m_Size.x + MouseMovement.x, m_MinSize.x);
+			int y = FMax(m_Size.y + MouseMovement.y, m_MinSize.y);
 			SetSize(ivec2(x, y));
 			break;
 		}

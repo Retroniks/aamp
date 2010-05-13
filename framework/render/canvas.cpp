@@ -24,7 +24,7 @@ int FCanvas::MeasureText(FFont *pFont, int FontSize, const FString &Text, int iB
 {
 	pFont->CacheString(Text, FontSize);
 
-	iEnd = Clamp(iEnd, 0, Text.GetLength());
+	iEnd = FClamp(iEnd, 0, Text.GetLength());
 
 	F_ASSERT(iBegin <= iEnd);
 

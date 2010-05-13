@@ -11,14 +11,14 @@
 #include <framework/math/vec3.h>
 
 // Forward declarations
-class CAABB;
+class FBoundBox;
 class FPlane;
-class CSphere;
-class CTriangle;
-class CLineSegment;
+class FSphere;
+class FTriangle;
+class FLineSegment;
 
 // Structures
-struct SRayIntersection
+struct FRayIntersection
 {
 	vec3 m_Position;
 	vec3 m_Normal;
@@ -26,8 +26,8 @@ struct SRayIntersection
 };
 
 // Intersection functions
-bool QueryIntersection(const CLineSegment &, const FPlane &, SRayIntersection &);
-bool QueryIntersection(const CLineSegment &, const CSphere &, SRayIntersection &);
-bool QueryIntersection(const CLineSegment &, const CTriangle &, SRayIntersection &);
+bool QueryIntersection(const FLineSegment &, const FPlane &, FRayIntersection &);
+bool QueryIntersection(const FLineSegment &, const FSphere &, FRayIntersection &);
+bool QueryIntersection(const FLineSegment &, const FTriangle &, FRayIntersection &);
 
 #endif
