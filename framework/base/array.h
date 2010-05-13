@@ -797,18 +797,18 @@ public:
 // Class:		FInplaceArray
 // Description: Array using inplace memory (stack)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, int SIZE, bool TMemCopy = false>
+template <typename T, int TSize, bool TMemCopy = false>
 class FInplaceArray : public FArray<T, TMemCopy>
 {
 public:
 	FInplaceArray() : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData)) { }
-	FInplaceArray(const FInplaceArray<T, SIZE, TMemCopy> &Array) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData)) { FArray<T, TMemCopy>::operator = (Array); }
+	FInplaceArray(const FInplaceArray<T, TSize, TMemCopy> &Array) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData)) { FArray<T, TMemCopy>::operator = (Array); }
 	~FInplaceArray() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
 
-	void operator = (const FInplaceArray<T, SIZE, TMemCopy> &Array) { FArray<T, TMemCopy>::operator = (Array); }
+	void operator = (const FInplaceArray<T, TSize, TMemCopy> &Array) { FArray<T, TMemCopy>::operator = (Array); }
 
 private:
-	int8 m_StaticData[SIZE*sizeof(T)];
+	int8 m_StaticData[TSize*sizeof(T)];
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

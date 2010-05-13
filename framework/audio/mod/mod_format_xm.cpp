@@ -7,7 +7,7 @@
 #ifdef MODULE_XM
 
 #include <framework/base/stream.h>
-#include <framework/math/math.h>
+#include <framework/math/mathutil.h>
 #include <framework/audio/audiodevice.h>
 #include "mod_fasttracker2.h"
 #include "mod_tables.h"

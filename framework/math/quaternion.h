@@ -13,19 +13,20 @@
 
 // TODO:: Needs refactoring
 
-// Quaternion
-class CQuaternion
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FQuaternion
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FQuaternion
 {
 public:
-	//
-	CQuaternion()
+	FQuaternion()
 	{
 		x = y = z = 0;
 		w = 1;
 	}
 
-	//
-	CQuaternion(fp32 x, fp32 y, fp32 z, fp32 w)
+	FQuaternion(fp32 x, fp32 y, fp32 z, fp32 w)
 	{
 		this->x = x;
 		this->y = y;
@@ -33,26 +34,22 @@ public:
 		this->w = w;
 	}
 
-	//
-	CQuaternion(const vec3 &Axis, fp32 Angle)
+	FQuaternion(const vec3 &Axis, fp32 Angle)
 	{
 		Build(Axis, Angle);
 	}
 
-	//
-	CQuaternion operator + (const CQuaternion &q) const { return CQuaternion(x+q.x, y+q.y, z+q.z, w+q.w); }
-	CQuaternion operator - (const CQuaternion &q) const { return CQuaternion(x-q.x, y-q.y, z-q.z, w-q.w); }
+	FQuaternion operator + (const FQuaternion &q) const { return FQuaternion(x+q.x, y+q.y, z+q.z, w+q.w); }
+	FQuaternion operator - (const FQuaternion &q) const { return FQuaternion(x-q.x, y-q.y, z-q.z, w-q.w); }
 
-	//
-	CQuaternion operator * (const CQuaternion &q) const
+	FQuaternion operator * (const FQuaternion &q) const
 	{
-		return CQuaternion(	w*q.x + x*q.w	+ y*q.z - z*q.y,
+		return FQuaternion(	w*q.x + x*q.w	+ y*q.z - z*q.y,
 							w*q.y + y*q.w	+ z*q.x - x*q.z,
 							w*q.z + z*q.w	+ x*q.y - y*q.x,
 							w*q.w - x*q.x	- y*q.y - z*q.z);
 	}
 
-	//
 	vec3 operator * (const vec3 &v) const
 	{
 		fp32 VScale = 2 * (x*v.x + y*v.y + z*v.z);
@@ -64,11 +61,9 @@ public:
 							PScale*v.z + VScale*z + CScale*(x*v.y - y*v.x) );
 	}
 
-	//
-	friend CQuaternion operator * (const CQuaternion &q, fp32 v) { return CQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
-	friend CQuaternion operator * (fp32 v, const CQuaternion &q) { return CQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
+	friend FQuaternion operator * (const FQuaternion &q, fp32 v) { return FQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
+	friend FQuaternion operator * (fp32 v, const FQuaternion &q) { return FQuaternion(q.x*v, q.y*v, q.z*v, q.w*v); }
 
-	//
 	void Build(const vec3 &Axis, fp32 Angle)
 	{
 		fp32 a = Angle * 0.5f;
@@ -81,37 +76,32 @@ public:
 		w = cosa;
 	}
 
-	//
 	void LoadEuler(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 	{
 		fp32 a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
 
-		CQuaternion Rx(FSin(a[0]), 0, 0, FCos(a[0]));
-		CQuaternion Ry(0, FSin(a[1]), 0, FCos(a[1]));
-		CQuaternion Rz(0, 0, FSin(a[2]), FCos(a[2]));
+		FQuaternion Rx(FSin(a[0]), 0, 0, FCos(a[0]));
+		FQuaternion Ry(0, FSin(a[1]), 0, FCos(a[1]));
+		FQuaternion Rz(0, 0, FSin(a[2]), FCos(a[2]));
 
 		*this = Rx*Ry*Rz;
 	}
 
-	//
-	fp32 Dot(const CQuaternion &q) const
+	fp32 Dot(const FQuaternion &q) const
 	{
 		return x*q.x + y*q.y + z*q.z + w*q.w;
 	}
 
-	//
-	CQuaternion GetConjugate() const
+	FQuaternion GetConjugate() const
 	{
-		return CQuaternion(-x, -y, -z, w);
+		return FQuaternion(-x, -y, -z, w);
 	}
 
-	//
 	fp32 GetMagnitude() const
 	{
 		return FSqrt(x*x + y*y + z*z + w*w);
 	}
 
-	//
 	void Negate()
 	{
 		x = -x;
@@ -120,7 +110,6 @@ public:
 		w = -w;
 	}
 
-	//
 	void Normalize()
 	{
 		fp32 InvMag = 1 / GetMagnitude();
@@ -130,15 +119,13 @@ public:
 		w *= InvMag;
 	}
 
-	//
-	CQuaternion GetNormalized() const
+	FQuaternion GetNormalized() const
 	{
-		CQuaternion Q = *this;
+		FQuaternion Q = *this;
 		Q.Normalize();
 		return Q;
 	}
 
-	//
 	mat4 GetMatrix() const
 	{
 		fp32 xx = x * x;
@@ -180,14 +167,14 @@ public:
 // Function:	Slerp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline CQuaternion Slerp(const CQuaternion &q0, CQuaternion q1, fp32 t)
+inline FQuaternion Slerp(const FQuaternion &q0, FQuaternion q1, fp32 t)
 {
 	fp32 CosTheta = q0.Dot(q1);
 
 	if (CosTheta > 0.9995f)
 	{
 		// If the inputs are too close for comfort, linearly interpolate and normalize the result.
-		CQuaternion Result = q0 + t * (q1 - q0);
+		FQuaternion Result = q0 + t * (q1 - q0);
 		Result.Normalize();
 		return Result;
 	}
@@ -201,13 +188,13 @@ inline CQuaternion Slerp(const CQuaternion &q0, CQuaternion q1, fp32 t)
 	CosTheta = FClamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
 	fp32 Theta = FArcCos(CosTheta) * t;			// Theta = angle between v0 and result 
 
-	CQuaternion q2 = q1 - q0 * CosTheta;
+	FQuaternion q2 = q1 - q0 * CosTheta;
 	q2.Normalize();								// (v0, v2) is now an orthonormal basis
 
 	return q0 * FCos(Theta) + q2 * FSin(Theta);
 }
 
-inline void Slerp( const CQuaternion &q0, const CQuaternion &q1, fp32 t, CQuaternion &result )
+inline void Slerp( const FQuaternion &q0, const FQuaternion &q1, fp32 t, FQuaternion &result )
 { 
 	fp32 cosom, absCosom, sinom, sinSqr, omega, scale0, scale1; 
  
@@ -230,6 +217,6 @@ inline void Slerp( const CQuaternion &q0, const CQuaternion &q1, fp32 t, CQuater
 	result.w = scale0 * q0.w + scale1 * q1.w; 
 }
 
-typedef CQuaternion quat;
+typedef FQuaternion quat;
 
 #endif

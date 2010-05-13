@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: math.h
+// File: mathutil.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH
-#define FRAMEWORK_MATH
+#ifndef FRAMEWORK_MATHUTIL_H
+#define FRAMEWORK_MATHUTIL_H
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>

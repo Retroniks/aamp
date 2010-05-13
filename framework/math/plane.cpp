@@ -8,8 +8,8 @@
 #include "linesegment.h"
 #include "triangle.h"
 #include "plane.h"
-#include "aabb.h"
-#include "math.h"
+#include "boundbox.h"
+#include "mathutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FPlane

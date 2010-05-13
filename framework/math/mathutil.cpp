@@ -1,11 +1,11 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: math.cpp
+// File: mathutil.cpp
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include "mat4.h"
-#include "math.h"
+#include "mathutil.h"
 
 const fp32 MATCH_FACTOR = 0.999999f;
 const fp32 EPSILON = 0.000001f;

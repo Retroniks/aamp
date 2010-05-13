@@ -9,7 +9,7 @@
 
 #if defined MODULE_XM || defined MODULE_MOD
 
-#include <framework/math/math.h>
+#include <framework/math/mathutil.h>
 #include "mod_tables.h"
 #include "mod_track.h"
 

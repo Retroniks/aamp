@@ -9,7 +9,7 @@
 #include "intersect.h"
 #include "triangle.h"
 #include "sphere.h"
-#include "math.h"
+#include "mathutil.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTriangle

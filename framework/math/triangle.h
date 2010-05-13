@@ -23,7 +23,6 @@ public:
 	void			Rebuild();
 	void			Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const;
 
-	// Overlapping tests
 	bool			OverlapsPoint(const vec3 &Point) const;
 	bool			OverlapsRay(const class FLineSegment &Ray) const;
 	bool			OverlapsRay(const class FLineSegment &Ray, vec3 &rIntersectionPoint) const;

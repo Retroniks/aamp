@@ -78,19 +78,19 @@ private:
 	static void WorkerThread(void*);
 
 private:
-	bool m_bTerminating;
-	bool m_bSingleThread;
-
-	int32 m_hNextHandle;
-	FThreadHandle m_hMainThread;
-
-	FCond m_Cond;
-	FCond m_CondWait;
-	FMutex m_Mutex;
-	FMutex m_MutexWait;
-
 	FArrayPOD<SJob> m_Jobs;
 	FArrayPOD<SThreadContext> m_Threads;
+
+	FMutex m_Mutex;
+	FMutex m_MutexWait;
+	FCond m_Cond;
+	FCond m_CondWait;
+
+	FThreadHandle m_hMainThread;
+	int32 m_hNextHandle;
+
+	bool m_bTerminating;
+	bool m_bSingleThread;
 };
 
 #endif
