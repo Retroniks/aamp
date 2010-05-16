@@ -14,7 +14,7 @@
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::Initialize(FMod *pModule, FModReplayer *pPlayer, CVoice *pChannel, int DefaultPan)
+void FModTrack::Initialize(FMod *pModule, FModReplayer *pPlayer, FVoice *pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;
@@ -28,7 +28,7 @@ void CModTrack::Initialize(FMod *pModule, FModReplayer *pPlayer, CVoice *pChanne
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::Reset()
+void FModTrack::Reset()
 {
 	m_NoteNumber	= -1;
 	m_iInstrument	= -1;
@@ -53,7 +53,7 @@ void CModTrack::Reset()
 // Function:	SetPlayerGlobalVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetPlayerGlobalVolume(int v)
+void FModTrack::SetPlayerGlobalVolume(int v)
 {
 	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
 		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
@@ -65,7 +65,7 @@ void CModTrack::SetPlayerGlobalVolume(int v)
 // Function:	StopSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::StopSample()
+void FModTrack::StopSample()
 {
 	if (m_pMixerVoice)
 		m_pMixerVoice->Disable();
@@ -77,7 +77,7 @@ void CModTrack::StopSample()
 // Function:	SetPeriod
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetPeriod(int Period)
+void FModTrack::SetPeriod(int Period)
 {
 	m_Period = Period;
 	m_Changes |= CHANGE_PERIOD;
@@ -87,7 +87,7 @@ void CModTrack::SetPeriod(int Period)
 // Function:	SetPeriodAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetPeriodAdd(int Add)
+void FModTrack::SetPeriodAdd(int Add)
 {
 	m_PeriodAdd = Add;
 	m_Changes |= CHANGE_PERIOD;
@@ -97,7 +97,7 @@ void CModTrack::SetPeriodAdd(int Add)
 // Function:	SetVolume
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetVolume(int Volume)
+void FModTrack::SetVolume(int Volume)
 {
 	m_bMuted = false;
 	m_Volume = FClamp(Volume, 0, 64);
@@ -108,7 +108,7 @@ void CModTrack::SetVolume(int Volume)
 // Function:	SetVolumeAdd
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetVolumeAdd(int Add)
+void FModTrack::SetVolumeAdd(int Add)
 {
 	m_VolumeAdd = Add;
 	m_Changes |= CHANGE_VOLUME;
@@ -118,7 +118,7 @@ void CModTrack::SetVolumeAdd(int Add)
 // Function:	SetPan
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::SetPan(int Pan)
+void FModTrack::SetPan(int Pan)
 {
 	m_Pan = FClamp(Pan, 0, 255);
 	m_Changes |= CHANGE_PAN;
@@ -128,7 +128,7 @@ void CModTrack::SetPan(int Pan)
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::ApplyMixerChanges()
+void FModTrack::ApplyMixerChanges()
 {
 	// Period
 	if (m_Changes & CHANGE_PERIOD && m_Period > 0)
@@ -168,7 +168,7 @@ void CModTrack::ApplyMixerChanges()
 	{
 		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_nSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
-		m_pMixerVoice->SetPlayMode((CVoice::EPlayMode)m_pSample->m_PlayMode);
+		m_pMixerVoice->SetPlayMode((FVoice::EPlayMode)m_pSample->m_PlayMode);
 		m_pMixerVoice->SetPosition(m_TrigPosition);
 		m_pMixerVoice->Enable();
 
@@ -182,7 +182,7 @@ void CModTrack::ApplyMixerChanges()
 // Function:	ResetPatternRepeat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CModTrack::ResetPatternRepeat()
+void FModTrack::ResetPatternRepeat()
 {
 	m_PatternRepeatStart = -1;
 	m_PatternRepeatCount = -1;
@@ -192,7 +192,7 @@ void CModTrack::ResetPatternRepeat()
 // Function:	IsPlaying
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CModTrack::IsPlaying() const
+bool FModTrack::IsPlaying() const
 {
 	return m_pMixerVoice && m_pMixerVoice->IsEnabled();
 }
@@ -201,7 +201,7 @@ bool CModTrack::IsPlaying() const
 // Function:	GetMixerVoice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVoice* CModTrack::GetMixerVoice() const
+FVoice* FModTrack::GetMixerVoice() const
 {
 	return m_pMixerVoice;
 }

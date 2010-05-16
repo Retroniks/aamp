@@ -408,6 +408,51 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FTexture
+{
+public:
+	FTexture();
+	~FTexture();
+
+	void SetData(const FImage &);
+	void SetData(const uint8 *pData, int Width, int Height);
+
+	int32 GetTextureID() const { return m_TextureID; }
+
+private:
+	int32 m_TextureID;
+//	atomic* m_pTextureStatus;
+
+	int16 m_Width;
+	int16 m_Height;
+	int16 m_Format;
+	int16 m_Flags;
+
+	const void* m_pData;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderBuffer
+{
+public:
+	bool IsDirty() const { return m_pData != 0x0; }
+
+private:
+	int32 m_BufferID;
+	int32 m_nDataBytes;
+	const void* m_pData;
+
+	ERenderDeviceUsage m_Usage;
+	//ERenderDeviceBufferType m_Type;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -502,7 +547,7 @@ public:
 	bool IsAlive() const { return m_bAlive; }
 	// Returns the dimensions of the backbuffer
 	ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
-	// Returns the number of draw calls since the last page flip
+	// Returns info struct
 	const CRenderDeviceStat& GetStat() const { return m_Stat; }
 	// Returns the backend vendor
 	ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };

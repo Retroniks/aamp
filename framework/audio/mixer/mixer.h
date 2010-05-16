@@ -17,16 +17,16 @@
 #define MIXER_DSP
 #define MIXER_STATISTICS
 
-class CMixerDSP;
+class FMixerDSP;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CVoice
+// Class:		FVoice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CVoice
+class FVoice
 {
 	friend class FAudioDevice;
-	friend class CSoftwareMixer;
+	friend class FVoiceMixer;
 
 public:
 	enum EPlayMode
@@ -36,8 +36,8 @@ public:
 		PLAYMODE_PINGPONG
 	};
 
-	CVoice();
-	~CVoice();
+	FVoice();
+	~FVoice();
 
 	void					Enable();
 	void					Disable();
@@ -50,7 +50,7 @@ public:
 	void					SetPan(int);
 	void					SetSampleRate(uint32);
 	void					SetPosition(uint32);
-	void					SetEffect(CMixerDSP *);
+	void					SetEffect(FMixerDSP *);
 	void					SetData(const int16 *pData0, const int16 *pData1, int Length);
 
 	bool					IsEnabled()													const	{ return m_bEnabled; }
@@ -88,7 +88,7 @@ private:
 	int64					m_ScaledLoopEnd;
 
 #ifdef MIXER_STATISTICS
-	volatile uint64			m_StatsOutputLevel;
+	volatile uint32			m_StatsOutputLevel;
 	volatile uint16			m_StatsOutputSamples;
 #endif
 
@@ -103,64 +103,63 @@ private:
 #endif
 
 #ifdef MIXER_DSP
-	CMixerDSP*				m_pDSP;
+	FMixerDSP*				m_pDSP;
 #endif
 
-	static CSoftwareMixer*	ms_pMixer;
+public:
+	static FVoiceMixer*		ms_pMixer;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CVoicePool
+// Class:		FVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CVoicePool
+class FVoicePool
 {
-	F_CLASS_COPYPROTECT(CVoicePool);
+	F_CLASS_COPYPROTECT(FVoicePool);
 
 public:
-	CVoicePool(int nVoices);
-	~CVoicePool();
+	FVoicePool(int nVoices);
+	~FVoicePool();
 
-	void					SetDSP(CMixerDSP *);
+	void					SetDSP(FMixerDSP *);
 	void					SetGain(int Gain);
 
 	int						GetGain()													const	{ return m_Gain; }
-	int						GetNumberOfVoices()											const	{ return m_nVoices; }
-	int						GetNumberOfPlayingVoices()									const;
-	CVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
-	CVoice*					GetVoiceArray()														{ return m_pVoices; }
+	int						GetNumVoices()												const	{ return m_nVoices; }
+	int						GetNumPlayingVoices()										const;
+	FVoice&					GetVoice(int i)														{ return m_pVoices[i]; }
+	FVoice*					GetVoiceArray()														{ return m_pVoices; }
 	int						GetFreeVoiceIndex();
 
 private:
 	int16					m_Gain;
 	int16					m_nVoices;
-	CVoice*					m_pVoices;
+	FVoice*					m_pVoices;
 
 #ifdef MIXER_DSP
-	CMixerDSP*				m_pDSP;
+	FMixerDSP*				m_pDSP;
 #endif
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CSoftwareMixer
+// Class:		FVoiceMixer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CSoftwareMixer
+class FVoiceMixer
 {
-	typedef void (CSoftwareMixer::*MixFunction)(int32 *pOutput, int Length, CVoice *pVoices, int NumVoices);
+	typedef void (FVoiceMixer::*MixFunction)(int32 *pOutput, int Length, FVoice *pVoices, int NumVoices);
 
 public:
-	CSoftwareMixer();
-	~CSoftwareMixer();
+	FVoiceMixer();
+	~FVoiceMixer();
 
-	void Init(FAudioDevice *, int nSamples);
-
-private:
-	void MixStereo(int32 *pOutput, int Length, CVoice *pVoices, int nVoices);
+	void Init(int nSamples, int SampleRate);
+	void MixStereo(int32 *pOutput, int Length, FVoice *pVoices, int nVoices);
+	void ClipOutput();
 
 public:
 	uint64 m_SampleRateFactor;
-	MixFunction m_pfnMixFunction;
 	FArrayPOD<int32> m_MixBuffer;
 };
 

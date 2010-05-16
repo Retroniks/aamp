@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if 0
+
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
 #include "dsp_delay.h"
@@ -98,3 +100,5 @@ void CDelay::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutput
 	m_pBuffers[1][m_BufferIndex] = (InputR*m_DelayMix >> 8) + (RBufferOutput*m_Feedback >> 8);
 	m_BufferIndex = (m_BufferIndex + 1) % m_BufferSize;
 }
+
+#endif

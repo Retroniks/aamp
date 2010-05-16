@@ -45,7 +45,7 @@ public:
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint();
 
-	void			OnKeyEvent(const CInputDevice::SEvent &);
+	void			OnKeyEvent(const FInputDevice::LEvent &);
 	bool			OnMouseClick(const CMouse &, int Button);
 	bool			OnMouseRelease(const CMouse &, int Button);
 	bool			OnMouseMove(const CMouse &);

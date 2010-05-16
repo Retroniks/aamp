@@ -10,16 +10,16 @@
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
 
-class CModTrack;
+class FModTrack;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FModReplayer
 // Description: Module replayer main class
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FModReplayer : public CMusicCallback
+class FModReplayer : public FMusic
 {
 public:
-	friend class CModTrack;
+	friend class FModTrack;
 
 public:
 	FModReplayer(FAudioDevice *);
@@ -32,7 +32,7 @@ public:
 	void			JumpToNextPattern();								// Jump to next pattern
 
 	// Player core
-	void			PlayTick();											// Player code
+	void			OnTick();											// Player code
 
 	// Inlines
 	void			SetBPM(int BPM)												{ m_BPM = BPM; }
@@ -44,7 +44,7 @@ public:
 	int				GetCurrentRow()										const	{ return m_CurrentRow; }
 	int				GetCurrentPosition()								const	{ return m_iCurrentPosition; }
 	int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_iCurrentPattern].m_Length; }
-	CVoicePool*	GetMixerBoard()												{ return m_pMixer; }
+	FVoicePool*		GetVoicePool()												{ return m_pMixer; }
 
 private:
 	void			AllocateTracks();
@@ -78,11 +78,11 @@ private:
 	uint8			m_PatternDelay;				// Current Pattern Delay        
 
 	FMod*			m_pMod;						// Current module
-	CModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
+	FModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks
 	uint8			m_nTracks;					// Number of tracks allocated
 
 	// Internal
-	CVoicePool*	m_pMixer;
+	FVoicePool*		m_pMixer;
 	FAudioDevice* 	m_pAudioDevice;
 };
 

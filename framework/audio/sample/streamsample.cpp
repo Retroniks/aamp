@@ -74,7 +74,7 @@ bool CStreamSample::Load(FInputStream &rStream)
 // Function:	Play
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamSample::Play(CVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CStreamSample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;
@@ -82,14 +82,14 @@ void CStreamSample::Play(CVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan
 	if (Channel < 0)
 		Channel = pMixer->GetFreeVoiceIndex();
 
-	CVoice &rVoice = pMixer->GetVoice(Channel);
+	FVoice &rVoice = pMixer->GetVoice(Channel);
 
 	rVoice.Disable();
 	rVoice.SetData(m_pData[0], m_pData[1], EBufferSize);
 	rVoice.SetSampleRate(m_SampleRate);
 	rVoice.SetVolume(Volume);
 	rVoice.SetPan(Pan);
-	rVoice.SetPlayMode(CVoice::PLAYMODE_LOOP);
+	rVoice.SetPlayMode(FVoice::PLAYMODE_LOOP);
 	rVoice.SetLoopParams(0, EBufferSize);
 	rVoice.ResetPosition();
 
@@ -114,7 +114,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			FMemZero(m_pTempBuffer, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CVoice::PLAYMODE_NORMAL);
+			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -133,7 +133,7 @@ void CStreamSample::FillFirstHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			FMemZero(pBuffer + BytesRead, 2 * m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CVoice::PLAYMODE_NORMAL);
+			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 	}
 }
@@ -152,7 +152,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			FMemZero(m_pTempBuffer, m_BufferFillBytes);
-			m_pVoice->SetPlayMode(CVoice::PLAYMODE_NORMAL);
+			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 
 		for (int i = 0; i < EBufferSize / 2; i++)
@@ -173,7 +173,7 @@ void CStreamSample::FillSecondHalf()
 		{
 			// End of sample. Fill with zeros and disable looping
 			FMemZero(pBuffer + BytesRead, m_BufferFillBytes - BytesRead);
-			m_pVoice->SetPlayMode(CVoice::PLAYMODE_NORMAL);
+			m_pVoice->SetPlayMode(FVoice::PLAYMODE_NORMAL);
 		}
 	}
 }

@@ -244,7 +244,7 @@ static bool LoadMODPattern(FInputStream &rStream, FMod::CPattern &rPattern, int 
 // Function:	LoadMOD
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadMOD(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -364,7 +364,7 @@ bool FMod::LoadMOD(FInputStream &rStream, CModInfo *pModuleInfo)
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
-	m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | CModTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
+	m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | FModTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
 	m_bReady = true;
 
 	// Module info

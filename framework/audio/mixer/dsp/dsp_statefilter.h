@@ -12,7 +12,7 @@
 //
 // State Filter
 //
-class CStateFilter  : public CMixerDSP
+class CStateFilter  : public FMixerDSP
 {
 public:
 	enum EFilter

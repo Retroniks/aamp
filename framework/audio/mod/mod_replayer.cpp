@@ -51,17 +51,17 @@ void FModReplayer::AllocateTracks()
 
 #if defined MODULE_MOD || defined MODULE_MTM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_PT)
-			m_Tracks[i] = FNew CModTrack_ProTracker;
+			m_Tracks[i] = FNew FModTrack_ProTracker;
 #endif
 
 #ifdef MODULE_S3M
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_ST3)
-			m_Tracks[i] = FNew CModTrack_ScreamTracker3;
+			m_Tracks[i] = FNew FModTrack_ScreamTracker3;
 #endif
 
 #if defined MODULE_MOD || defined MODULE_XM
 		if (m_pMod->m_PlayerEmulation == MOD_EMULATION_FT2)
-			m_Tracks[i] = FNew CModTrack_FastTracker2;
+			m_Tracks[i] = FNew FModTrack_FastTracker2;
 #endif
 
 		F_ASSERT(m_Tracks[i] != 0x0);
@@ -87,7 +87,7 @@ void FModReplayer::ReleaseTracks()
 void FModReplayer::AllocateInternalChannels()
 {
 	F_ASSERT(m_pMixer == 0x0);
-	m_pMixer = m_pAudioDevice->CreateMixerBoard(m_nTracks);
+	m_pMixer = m_pAudioDevice->CreateVoicePool(m_nTracks);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,7 +98,7 @@ void FModReplayer::ReleaseInternalChannels()
 {
 	if (m_pMixer)
 	{
-		m_pAudioDevice->DestroyMixerBoard(m_pMixer);
+		m_pAudioDevice->DestroyVoicePool(m_pMixer);
 		m_pMixer = 0x0;
 	}
 }
@@ -140,7 +140,7 @@ void FModReplayer::StartPlayback(FMod *pModule, bool bLooped)
 
 		m_bPlaying = true;
 
-		m_pAudioDevice->SetMusicCallback(this);
+		m_pAudioDevice->SetMusic(this);
 	}
 }
 
@@ -154,7 +154,7 @@ void FModReplayer::StopPlayback()
 	
 	if (m_pMixer)
 	{
-		m_pAudioDevice->SetMusicCallback(0x0);
+		m_pAudioDevice->SetMusic(0x0);
 
 		for (int i = 0; i < m_nTracks; i++)
 			m_Tracks[i]->StopSample();
@@ -202,10 +202,10 @@ void FModReplayer::JumpToNextPattern()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PlayTick
+// Function:	OnTick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::PlayTick()
+void FModReplayer::OnTick()
 {
 	if (m_bPlaying)
 	{

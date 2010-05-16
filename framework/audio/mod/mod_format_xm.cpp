@@ -397,7 +397,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 // Function:	LoadXM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadXM(FInputStream &rStream, FModInfo *pModuleInfo)
 {
 	CleanUp();
 
@@ -501,18 +501,18 @@ bool FMod::LoadXM(FInputStream &rStream, CModInfo *pModuleInfo)
 	// Initialize
 	Prepare();
 
-	m_nTracks = NumChannels;
-	m_InitialBPM = BPM;
-	m_InitialSpeed = Speed;
+	m_nTracks = (uint8)NumChannels;
+	m_InitialBPM = (uint8)BPM;
+	m_InitialSpeed = (uint8)Speed;
 	m_InitialGlobalVolume = 64;
 	m_PlayerEmulation = MOD_EMULATION_FT2;
 	m_iRestartPosition = RestartPosition;
 	m_bReady = true;
 
 	if (Flags & 1)
-		m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
+		m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_LINEAR;
 	else
-		m_FormatFlags = CModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
+		m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA;
 
 	// Module info
 	if (pModuleInfo)

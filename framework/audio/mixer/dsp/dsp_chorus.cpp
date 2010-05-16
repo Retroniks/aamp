@@ -4,6 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if 0
+
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
 #include "dsp_chorus.h"
@@ -111,3 +113,5 @@ void CChorus::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutpu
 	if (++m_SinTableIndex >= m_SinTableLength)
 		m_SinTableIndex = 0;
 }
+
+#endif

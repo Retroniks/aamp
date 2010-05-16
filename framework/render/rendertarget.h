@@ -46,8 +46,6 @@ public:
 	bool AddSharedDepthBuffer(CRenderTarget &);
 	// Adds a stencil target
 	bool AddStencilBuffer();
-	// Generates mipmaps for all color targets
-	void GenerateMipmaps();
 	// Destroys the render target
 	bool Destroy();
 

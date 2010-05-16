@@ -11,8 +11,8 @@
 
 class FInputStream;
 
-class CVoice;
-class CVoicePool;
+class FVoice;
+class FVoicePool;
 
 //
 // Sample
@@ -37,7 +37,7 @@ public:
 	bool					LoadOGG(const int8 *);
 	bool					LoadRAW(const int16 *, uint32);
 
-	void					Play(CVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+	void					Play(FVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 	void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 	const int16*			GetData(int i)		const	{ return m_pData[i]; }
@@ -51,7 +51,7 @@ private:
 	uint32					m_DataLength;
 	int16*					m_pData[2];
 
-	CVoice*					m_pVoice;
+	FVoice*					m_pVoice;
 };
 
 //
@@ -69,7 +69,7 @@ public:
 	~CStreamSample();
 
 	bool					Load(FInputStream &);
-	void					Play(CVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+	void					Play(FVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 	void					Poll();
 
 private:
@@ -85,7 +85,7 @@ private:
 
 	int16*					m_pTempBuffer;
 
-	CVoice*			m_pVoice;
+	FVoice*			m_pVoice;
 };
 
 #endif

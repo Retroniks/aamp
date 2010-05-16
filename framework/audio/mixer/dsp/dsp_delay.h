@@ -12,7 +12,7 @@
 //
 // Delay
 //
-class CDelay : public CMixerDSP
+class CDelay : public FMixerDSP
 {
 public:
 	CDelay(FAudioDevice *, int ms);

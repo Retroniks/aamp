@@ -4,13 +4,15 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if 0
+
 #include "dsp_equalizer.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	CEqualizer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CEqualizer::CEqualizer(FAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
+CEqualizer::CEqualizer(FAudioDevice *pAudioDevice) : FMixerDSP(pAudioDevice)
 {
 	int16 BandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 
@@ -115,3 +117,5 @@ void CEqualizer::ProcessStereoBuffer(int32 *pBuffer, int32 Length)
 	}
 }
 */
+
+#endif

@@ -14,10 +14,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CModTrack_FastTracker2
+// Class:		FModTrack_FastTracker2
 // Description: Fast Tracker II emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_FastTracker2 : public CModTrack
+class FModTrack_FastTracker2 : public FModTrack
 {
 public:
 	enum
@@ -166,7 +166,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputePeriod(int Note, int FineTune)
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		if (m_pModule->HasFormatFlag(FLAG_PERIOD_SCALE_AMIGA))
 		{
@@ -198,7 +198,7 @@ public:
 	// Function:	ComputeFrequency
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeFrequency(int Period)
+	int ComputeFrequency(int Period) const
 	{
 		// Period = ((Period + 32)&~63);         Glissando test
 
@@ -212,7 +212,7 @@ public:
 	// Function:	ComputeChannelVolume
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelVolume()
+	int ComputeChannelVolume() const
 	{
 		int32 ChannelVolume;
 
@@ -228,7 +228,7 @@ public:
 	// Function:	ComputeChannelPan
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelPan()
+	int ComputeChannelPan() const
 	{
 		return m_Pan + ((m_EnvelopePanning - 32) * (128 - FAbs(m_Pan - 128)) >> 5);
 	}

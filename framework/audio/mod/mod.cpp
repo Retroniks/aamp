@@ -180,7 +180,7 @@ void FMod::AllocateInstruments(int n)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::Load(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::Load(FInputStream &rStream, FModInfo *pModuleInfo)
 {
 	if (!rStream.IsReady())
 		return false;

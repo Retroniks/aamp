@@ -5,6 +5,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if 0
+
 #include <framework/base/libc.h>
 #include <framework/audio/audiodevice.h>
 #include "dsp_statefilter.h"
@@ -17,7 +19,7 @@ const int32 PrecisionBits = 10;
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDevice *pAudioDevice) : FMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(FILTER_BANDPASS);
@@ -29,7 +31,7 @@ CStateFilter::CStateFilter(FAudioDevice *pAudioDevice) : CMixerDSP(pAudioDevice)
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : CMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : FMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(Filter);
@@ -137,3 +139,5 @@ void CStateFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &r
 	rOutputL = (m_Low + m_iSelectedOutput)[0];
 	rOutputR = (m_Low + m_iSelectedOutput)[1];
 }
+
+#endif

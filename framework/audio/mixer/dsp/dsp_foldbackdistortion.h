@@ -12,7 +12,7 @@
 //
 // Simple Distortion
 //
-class CFoldBackDistortion : public CMixerDSP
+class CFoldBackDistortion : public FMixerDSP
 {
 public:
 	CFoldBackDistortion(FAudioDevice *, int Threshold);

@@ -12,7 +12,7 @@
 //
 // 10-Band Equalizer
 //
-class CEqualizer  : public CMixerDSP
+class CEqualizer  : public FMixerDSP
 {
 public:
 	CEqualizer(FAudioDevice *);

@@ -111,7 +111,7 @@ void CGTK_TextBox::OnPaint()
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnKeyEvent(const CInputDevice::SEvent &Event)
+void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent &Event)
 {
 	if (m_bReadOnly)
 		return;

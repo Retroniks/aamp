@@ -112,7 +112,7 @@ public:
 	virtual int				GetDrawBuffer()												const	{ return -1; }
 	virtual bool			IsPointInside(const ivec2 &p)								const;
 
-	virtual void			OnKeyEvent(const CInputDevice::SEvent &)								{ }
+	virtual void			OnKeyEvent(const FInputDevice::LEvent &)								{ }
 	virtual void 			OnMouseEnter(const CMouse &)										{ }
 	virtual void 			OnMouseLeave(const CMouse &)										{ }
 	virtual bool			OnMouseClick(const CMouse &, int Button)							{ return false; }

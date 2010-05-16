@@ -13,10 +13,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CModTrack_ProTracker
+// Class:		FModTrack_ProTracker
 // Description: Pro Tracker emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_ProTracker : public CModTrack
+class FModTrack_ProTracker : public FModTrack
 {
 public:
 	enum
@@ -114,7 +114,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputePeriod(int Note, int FineTune)
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		return g_ModTable_AmigaPeriod[FineTune][Note];
 	}
@@ -123,7 +123,7 @@ public:
 	// Function:	ComputeFrequency
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeFrequency(int Period)
+	int ComputeFrequency(int Period) const
 	{
 		return MOD_RATE_PAL / Period;
 	}
@@ -132,7 +132,7 @@ public:
 	// Function:	ComputeChannelVolume
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelVolume()
+	int ComputeChannelVolume() const
 	{
 		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
@@ -141,7 +141,7 @@ public:
 	// Function:	ComputeChannelPan
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelPan()
+	int ComputeChannelPan()	const
 	{
 		return m_Pan;
 	}

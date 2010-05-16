@@ -257,7 +257,7 @@ static bool LoadS3MPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadS3M(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 {
 	CleanUp();
 

@@ -11,22 +11,24 @@
 
 class FAudioDevice;
 
-class CMixerDSP
+class FMixerDSPContext
+{
+public:
+};
+
+class FMixerDSP
 {
 public:
 	// Old:
-	CMixerDSP(FAudioDevice *pAudioDevice) : m_pAudioDevice(pAudioDevice) { }
-	virtual ~CMixerDSP() { }
+	FMixerDSP(FAudioDevice *pAudioDevice) { }
+	virtual ~FMixerDSP() { }
 	virtual void Reset() pure;
 	virtual void Process(int32 Input, int32 &rOutput) pure;
 	virtual void Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR) pure;
 	virtual bool IsDone(int Position, int Length) pure;
 
 	// New interface goes here:
-	//virtual void Process(int32 *pSamples, int32 nSamples) pure;
-
-protected:
-	FAudioDevice* m_pAudioDevice;
+	//virtual void Process(FMixerDSPContext *, int32 *pSamples, int32 nSamples) pure;
 };
 
 #endif

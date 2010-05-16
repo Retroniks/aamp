@@ -9,6 +9,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/array.h>
+#include <framework/base/smartptr.h>
 #include <framework/math/vec2.h>
 
 class FString;
@@ -77,13 +78,13 @@ enum EInputFlag
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CInputDevice
+// Class:		FInputDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CInputDevice
+class FInputDevice
 {
 public:
-	struct SEvent
+	struct LEvent
 	{
 		int16		m_Key;			// Key code
 		int16		m_Char;			// ASCII character (can be -1)
@@ -92,27 +93,26 @@ public:
 	};
 
 public:
-	virtual ~CInputDevice();
-
+	virtual ~FInputDevice();
 	virtual void 	OnAdd()						{ }
 	virtual void 	OnRemove()					{ }
 	virtual void 	Update(const FStepInfo &)	{ }
 
 	void			ClearEvents()				{ m_Events.Clear(); }
-	bool			GetEvent(SEvent &rEvent);
+	bool			GetEvent(LEvent &rEvent);
 
 protected:
 	void			AddEvent(int Key, int Char, int Flags, int Value = 0);
 
 protected:
-	FArray<SEvent>	m_Events;
+	FArray<LEvent>	m_Events;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CGamePad
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CGamePad : public CInputDevice
+class CGamePad : public FInputDevice
 {
 	enum
 	{
@@ -150,7 +150,7 @@ private:
 // Class:		CMouse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CMouse : public CInputDevice
+class CMouse : public FInputDevice
 {
 public:
 	CMouse();
@@ -181,7 +181,7 @@ private:
 // Class:		CKeyboard
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CKeyboard : public CInputDevice
+class CKeyboard : public FInputDevice
 {
 public:
 	CKeyboard();
@@ -211,35 +211,28 @@ private:
 	int				m_LastPressedChar;
 };
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInputDeviceManager
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FInputDeviceManager
+{
+public:
+	void AddDevice(const FSharedPtr<FInputDevice> &);
+	void RemoveDevice(const FSharedPtr<FInputDevice> &);
+
+private:
+	FArray< FWeakPtr<FInputDevice> > m_Devices;
+};
+
 namespace NInputKit
 {
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CInputDevice
-	// Description: N/A
-	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CInputKit
-	{
-	public:
-		bool Initialize();
-		bool Finalize();
-		void Update(const FStepInfo &);
-		void AddController(CInputDevice *);
-		void RemoveController(CInputDevice *);
-
-		EKey TranslateKey(const FString &pName);
-
-		void ShowSystemCursor();
-		void HideSystemCursor();
-
-	private:
-	};
-
 	// Functions
 	bool Initialize();
 	bool Finalize();
 	void Update(const FStepInfo &);
-	void AddController(CInputDevice *);
-	void RemoveController(CInputDevice *);
+	void AddController(FInputDevice *);
+	void RemoveController(FInputDevice *);
 
 	int TranslateKey(const FString &Name);
 

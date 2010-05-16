@@ -308,19 +308,6 @@ bool CRenderTarget::AddStencilBuffer()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GenerateMipmaps
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderTarget::GenerateMipmaps()
-{
-	for (int i = 0; i < m_nColorTextures; i++)
-	{
-		glBindTexture(GL_TEXTURE_2D, m_glColorTextures[i]);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

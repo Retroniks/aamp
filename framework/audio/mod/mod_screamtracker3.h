@@ -14,10 +14,10 @@
 #include "mod_track.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CModTrack_ScreamTracker3
+// Class:		FModTrack_ScreamTracker3
 // Description: Scream Tracker 3 emulation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack_ScreamTracker3 : public CModTrack
+class FModTrack_ScreamTracker3 : public FModTrack
 {
 public:
 	enum
@@ -164,7 +164,7 @@ public:
 	// Function:	ComputePeriod
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputePeriod(int Note, int FineTune)
+	int ComputePeriod(int Note, int FineTune) const
 	{
 		return (8363 * 16 * g_ModTable_AmigaPeriod[0][Note % 12] >> (Note / 12)) / FineTune;
 	}
@@ -173,7 +173,7 @@ public:
 	// Function:	ComputeFrequency
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeFrequency(int Period)
+	int ComputeFrequency(int Period) const
 	{
 		return 1712*8363 / Period;
 	}
@@ -182,7 +182,7 @@ public:
 	// Function:	ComputeChannelVolume
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelVolume()
+	int ComputeChannelVolume() const
 	{
 		return FClamp(int(m_Volume) + int(m_VolumeAdd), 0, 64);
 	}
@@ -191,7 +191,7 @@ public:
 	// Function:	ComputeChannelPan
 	// Description: N/A 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	int ComputeChannelPan()
+	int ComputeChannelPan() const
 	{
 		return m_Pan;
 	}

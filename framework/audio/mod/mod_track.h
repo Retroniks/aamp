@@ -10,36 +10,36 @@
 #include "mod.h"
 #include "mod_replayer.h"
 
-class CVoice;
+class FVoice;
 class FModReplayer;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CModTrack
+// Class:		FModTrack
 // Description: Mod replayer track
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CModTrack
+class FModTrack
 {
 public:
 	// Abstract functions that should be implemented by a tracker emulation layer
-	virtual ~CModTrack() { }
+	virtual ~FModTrack() { }
 
 	virtual void				OnReset()									pure;
-	virtual void				HandleNote(const FMod::CNote &)			pure;
+	virtual void				HandleNote(const FMod::CNote &)				pure;
 	virtual void				UpdateEffects(int Tick)						pure;
 
-	virtual int					ComputePeriod(int Note, int FineTune)		pure;
-	virtual int					ComputeFrequency(int Period)				pure;
-	virtual int					ComputeChannelVolume()						pure;
-	virtual int					ComputeChannelPan()							pure;
+	virtual int					ComputePeriod(int Note, int FineTune) const	pure;
+	virtual int					ComputeFrequency(int Period) const			pure;
+	virtual int					ComputeChannelVolume() const				pure;
+	virtual int					ComputeChannelPan() const					pure;
 
 	// Non-abstract functions
-	void						Initialize(FMod *pModule, FModReplayer *pPlayer, CVoice *pVoice, int DefaultPan);
+	void						Initialize(FMod *pModule, FModReplayer *pPlayer, FVoice *pVoice, int DefaultPan);
 	void						ResetPatternRepeat();
 	void						ApplyMixerChanges();
 	void						StopSample();
 
 	bool						IsPlaying() 		const;
-	CVoice*						GetMixerVoice() 	const;
+	FVoice*						GetMixerVoice() 	const;
 
 protected:
 	enum
@@ -104,7 +104,7 @@ protected:
 private:
 	int32						m_TrigPosition;
 
-	CVoice*						m_pMixerVoice;				// Pointer to a internal channel
+	FVoice*						m_pMixerVoice;				// Pointer to a internal channel
 };
 
 #endif

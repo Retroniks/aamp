@@ -13,7 +13,7 @@
 //
 // Chain Effect
 //
-class CChainEffect : public CMixerDSP
+class CChainEffect : public FMixerDSP
 {
 public:
 	void	Reset();
@@ -21,10 +21,10 @@ public:
 	void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
 	bool	IsDone(int Position, int Length);
 
-	void	AddEffect(CMixerDSP *);
+	void	AddEffect(FMixerDSP *);
 
 private:
-	FArray<CMixerDSP*> m_Effects;
+	FArray<FMixerDSP*> m_Effects;
 };
 
 #endif

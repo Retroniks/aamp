@@ -151,7 +151,7 @@ static bool LoadMTMPattern(FInputStream &rStream, FMod::CPattern &rPattern, cons
 // Function:	LoadMTM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadMTM(FInputStream &rStream, CModInfo *pModuleInfo)
+bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 {
 	CleanUp();
 

@@ -54,7 +54,7 @@ namespace
 	uint8 g_KeyFlags[GLFW_KEY_LAST];
 	uint8 g_CharFlags[128];
 
-	FSet<CInputDevice*> g_Controllers;
+	FSet<FInputDevice*> g_Controllers;
 
 	void KeyCallback(int Key, int Action)
 	{
@@ -440,10 +440,10 @@ void CKeyboard::SetKeyRepeatDelay(fp32 t)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CInputDevice
+// Function:	~FInputDevice
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CInputDevice::~CInputDevice()
+FInputDevice::~FInputDevice()
 {
 	NInputKit::RemoveController(this);
 }
@@ -452,9 +452,9 @@ CInputDevice::~CInputDevice()
 // Function:	AddEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
+void FInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 {
-	SEvent Event;
+	LEvent Event;
 
 	Event.m_Key = Key;
 	Event.m_Char = Char;
@@ -468,7 +468,7 @@ void CInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 // Function:	GetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CInputDevice::GetEvent(SEvent &rEvent)
+bool FInputDevice::GetEvent(LEvent &rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -545,7 +545,7 @@ void NInputKit::Update(const FStepInfo &StepInfo)
 // Function:	AddController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::AddController(CInputDevice *pController)
+void NInputKit::AddController(FInputDevice *pController)
 {
 	if (g_Controllers.Insert(pController))
 		pController->OnAdd();
@@ -555,7 +555,7 @@ void NInputKit::AddController(CInputDevice *pController)
 // Function:	RemoveController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::RemoveController(CInputDevice *pController)
+void NInputKit::RemoveController(FInputDevice *pController)
 {
 	if (g_Controllers.Remove(pController))
 		pController->OnRemove();
