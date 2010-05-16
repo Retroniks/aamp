@@ -24,9 +24,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -r n -s ../../bam.lua debug"
+				BuildCommandLine="bam -s ../../bam.lua debug -n"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -r n -s ../../bam.lua debug"
+				CleanCommandLine="bam -s ../../bam.lua debug -c -n"
 				Output="aamp_d.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""

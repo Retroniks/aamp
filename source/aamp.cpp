@@ -10,8 +10,6 @@
 #include <framework/audio/mod/mod_replayer.h>
 #include <framework/terminal/terminalutil.h>
 
-using namespace NFramework;
-
 const char *OPTION_CHORUS = "--chorus";
 const char *OPTION_SAMPLE_RATE = "--sample-rate";
 
@@ -20,50 +18,50 @@ class CApplication
 public:
 	void Initialize()
 	{
-		CSignalContext::ms_AbortSignal.AddListener(new TMemberFunction0<CApplication>(this, &CApplication::Finalize));
+		FSignalContext::ms_AbortSignal.AddListener(new FMemberFunction0<CApplication>(this, &CApplication::Finalize));
 	}
 
 	void Finalize()
 	{
-		m_AudioDevice.Close();
+		m_AudioDevice->Close();
 
-		CTerminalUtil::Reset();
+		FTerminalUtil::Reset();
 	}
 
-	void PrintLayout(const CMod &Module, const CModInfo &Info)
+	void PrintLayout(const FMod &Module, const FModInfo &Info)
 	{
-		CTerminalUtil::Clear();
-		CTerminalUtil::HideCursor();
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+		FTerminalUtil::Clear();
+		FTerminalUtil::HideCursor();
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 
 		printf("An Accurate Module Player (aamp) by Markus Buretorp\n\n");
 
 		for (int i = 0; i < Module.GetNumTracks(); i++)
 		{
-			CTerminalUtil::SetColor(CTerminalUtil::COLOR_YELLOW);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
 			printf("  %.02i", i + 1);
-			CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 			printf(":\n");
 		}
 
 		printf("\n");
 
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 		printf("  Name: ");
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 		printf("%s\n", Info.m_Name.GetPtr());
 
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 		printf("  Format: ");
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 		printf("%s\n", Info.m_pFormat);
 
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_WHITE);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 		printf("  Tracker: ");
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_GREEN);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
 		printf("%s\n", Info.m_TrackerName.GetPtr());
 
-		CTerminalUtil::SetColor(CTerminalUtil::COLOR_DWHITE);
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 	}
 
 	void Execute(int nArgs, char **pArgs)
@@ -74,25 +72,26 @@ public:
 
 		for (int i = 1; i < nArgs - 1; i++)
 		{
-			if (StringFind(pArgs[i], OPTION_CHORUS))
+			if (FCStringFind(pArgs[i], OPTION_CHORUS))
 				bChorus = true;
-			else if (StringFind(pArgs[i], OPTION_SAMPLE_RATE))
-				SampleRate = StringGetInt(pArgs[i] + StringLength(OPTION_SAMPLE_RATE) + 1);
+			else if (FCStringFind(pArgs[i], OPTION_SAMPLE_RATE))
+				SampleRate = FCStringToInt(pArgs[i] + FCStringLength(OPTION_SAMPLE_RATE) + 1);
 		}
 
 		// Initialize Audio Kit
-		if (!m_AudioDevice.Open(AD_FMT_STEREO, SampleRate))
+		m_AudioDevice = FClassFactory::Create("AudioDevice.PortAudio");
+		if (!m_AudioDevice->Open(AD_FMT_STEREO, SampleRate))
 		{
 			printf("Failed to initialize audio stream\n");
 			return;
 		}
 
 		// Load module
-		CMod Module;
-		CModInfo Info;
-		CModReplayer Player(&m_AudioDevice);
+		FMod Module;
+		FModInfo Info;
+		FModReplayer Player(m_AudioDevice.GetPtr());
 
-		CBlockFileReader Reader(pArgs[nArgs-1]);
+		FBlockFileReader Reader(pArgs[nArgs-1]);
 
 		if (!Reader.IsReady())
 		{
@@ -109,7 +108,7 @@ public:
 		//if (bChorus)
 		{
 			//static CChorus Chorus(&m_AudioDevice, 3, 5000);
-			//Player.GetMixerBoard()->SetDSP(&Chorus);
+			//Player.GetVoicePool()->SetDSP(&Chorus);
 		}
 
 		// Print layout
@@ -126,10 +125,11 @@ public:
 			int MaxRows		= Player.GetCurrentPatternLength();
 			int Position	= Player.GetCurrentPosition();
 			int nOrders		= Module.GetNumOrders();
-			int nVoices		= m_AudioDevice.GetNumberOfPlayingVoices();
 			int nMaxVoices	= Module.GetNumTracks();
 
-			CVoicePool* pMixer = Player.GetMixerBoard();
+			FAudioDeviceInfo Info = m_AudioDevice->GetInfo();
+
+			FVoicePool* pMixer = Player.GetVoicePool();
 
 			for (int i = 0; i < nMaxVoices; i++)
 			{
@@ -139,7 +139,7 @@ public:
 				if (Sample > AverageOutput[i])
 					AverageOutput[i] = Sample;
 				else if (AverageOutput[i] > 0)
-					AverageOutput[i] = Max(0, AverageOutput[i] - 1000);
+					AverageOutput[i] = FMax(0, AverageOutput[i] - 1000);
 
 				int CurrentVisualLevel = MaxVisualLevels  * AverageOutput[i] / 0x7FFF;
 
@@ -155,20 +155,20 @@ public:
 				pChar = "#";
 #endif
 
-				CTerminalUtil::SetCursorPosition(6, 2 + i);
+				FTerminalUtil::SetCursorPosition(6, 2 + i);
 
 				for (int j = 0; j < MaxVisualLevels; j++)
 					printf(j < CurrentVisualLevel ? pChar : " ");
 			}
 
-			CTerminalUtil::Flush();
+			FTerminalUtil::Flush();
 
-			Sys_Sleep(1.0f / 15.0f);
+			FThreadSleep(1.0f / 15.0f);
 		}
 	}
 
 private:
-	CAudioDevice m_AudioDevice;
+	FSharedPtr<FAudioDevice> m_AudioDevice;
 };
 
 bool SystemMain(int, char **)
