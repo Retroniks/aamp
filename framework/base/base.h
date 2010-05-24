@@ -10,60 +10,6 @@
 #include <cfloat>
 
 // ----------------------------------------------------------------
-// Types
-typedef signed char             				int8;
-typedef signed short int        				int16;
-typedef signed int              				int32;
-typedef signed long long int    				int64;
-typedef unsigned int            				uint;
-typedef unsigned char           				uint8;
-typedef unsigned short int      				uint16;
-typedef unsigned int            				uint32;
-typedef unsigned long long int  				uint64;
-typedef unsigned int 							pint;		// Pointer-sized integer
-typedef float									fp32;		// 32-bit floating point
-typedef double									fp64;		// 64-bit floating point
-#if defined F_PLATFORM_LINUX
-typedef unsigned int							size_t;		// STD C++ type
-#elif defined F_PLATFORM_OSX
-typedef unsigned long							size_t;		// STD C++ type
-#endif
-
-
-// ----------------------------------------------------------------
-// Global constants
-const fp32 		FP32_PI							= 3.1415926535897932384626433832795f;
-const fp32 		FP32_PI2						= 6.2831853071795864769252867665590f;
-const fp32 		FP32_PIHALF						= 1.5707963267948966192313216916398f;
-const fp64 		FP64_PI							= 3.1415926535897932384626433832795;
-const fp64		FP64_PI2						= 6.2831853071795864769252867665590;
-const fp64 		FP64_PIHALF						= 1.5707963267948966192313216916398;
-
-const fp32 		FP32_MIN						= FLT_MIN;
-const fp32 		FP32_MAX						= FLT_MAX;
-const fp32 		FP32_EPSILON					= FLT_EPSILON;
-const fp32		FP32_INF						= (fp32)DBL_MAX;
-const fp32		FP32_NINF						= (fp32)-DBL_MAX;
-const fp64 		FP64_MIN						= DBL_MIN;
-const fp64 		FP64_MAX						= DBL_MAX;
-const fp64 		FP64_EPSILON					= DBL_EPSILON;
-
-const int8		INT8_MIN						= (int8)0x80;
-const int8		INT8_MAX						= (int8)0x7F;
-const int16		INT16_MIN						= (int16)0x8000;
-const int16		INT16_MAX						= (int16)0x7FFF;
-const int32		INT32_MIN						= (int32)0x80000000;
-const int32		INT32_MAX						= (int32)0x7FFFFFFF;
-const int64		INT64_MIN						= (int64)0x8000000000000000LL;
-const int64		INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFFLL;
-
-const uint8		UINT8_MAX						= 0xFF;
-const uint16	UINT16_MAX						= 0xFFFF;
-const uint32	UINT32_MAX						= 0xFFFFFFFF;
-const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
-
-
-// ----------------------------------------------------------------
 // Macros and defines
 #define pure									= 0
 #define F_BIT(i)								(1 << (i))
@@ -104,6 +50,89 @@ const uint64	UINT64_MAX						= 0xFFFFFFFFFFFFFFFFLL;
 #if defined F_COMPILER_CL
 #	pragma warning(disable : 4018)
 #endif
+
+
+// ----------------------------------------------------------------
+// Types
+
+// pint		- Pointer-sized unsigned integer
+// fp32		- 32-bit floating point
+// fp64		- 64-bit floating point
+
+#if defined F_COMPILER_CL
+	typedef signed __int8             				int8;
+	typedef signed __int16			  				int16;
+	typedef signed __int32             				int32;
+	typedef signed __int64		    				int64;
+	typedef unsigned int            				uint;
+	typedef unsigned __int8           				uint8;
+	typedef unsigned __int16	      				uint16;
+	typedef unsigned __int32           				uint32;
+	typedef unsigned __int64		  				uint64;
+	typedef unsigned int 							pint;
+	typedef float									fp32;
+	typedef double									fp64;
+
+	//typedef F_ALIGN(4) volatile int32				int32_atomic;
+	//typedef F_ALIGN(4) volatile uint32				uint32_atomic;
+
+#elif defined F_COMPILER_GCC
+	typedef signed int8_t             				int8;
+	typedef signed int16_t			  				int16;
+	typedef signed int32_t             				int32;
+	typedef signed int64_t		    				int64;
+	typedef unsigned int            				uint;
+	typedef unsigned int8_t           				uint8;
+	typedef unsigned int16_t      					uint16;
+	typedef unsigned int32_t           				uint32;
+	typedef unsigned int64_t	  					uint64;
+	typedef unsigned int 							pint;
+	typedef float									fp32;
+	typedef double									fp64;
+
+	//typedef F_ALIGN(4) int32 						int32_atomic;
+	//typedef F_ALIGN(4) uint32 						uint32_atomic;
+#endif
+
+#if defined F_PLATFORM_LINUX
+	typedef unsigned int							size_t;		// STD C++ type
+#elif defined F_PLATFORM_OSX
+	typedef unsigned long							size_t;		// STD C++ type
+#endif
+
+
+// ----------------------------------------------------------------
+// Global constants
+const fp32 		F_FP32_PI						= 3.1415926535897932384626433832795f;
+const fp32 		F_FP32_PI2						= 6.2831853071795864769252867665590f;
+const fp32 		F_FP32_PIHALF					= 1.5707963267948966192313216916398f;
+const fp64 		F_FP64_PI						= 3.1415926535897932384626433832795;
+const fp64		F_FP64_PI2						= 6.2831853071795864769252867665590;
+const fp64 		F_FP64_PIHALF					= 1.5707963267948966192313216916398;
+
+const fp32 		F_FP32_MIN						= FLT_MIN;
+const fp32 		F_FP32_MAX						= FLT_MAX;
+const fp32 		F_FP32_EPSILON					= FLT_EPSILON;
+const fp32		F_FP32_INF						= (fp32)DBL_MAX;
+const fp32		F_FP32_NINF						= (fp32)-DBL_MAX;
+const fp64 		F_FP64_MIN						= DBL_MIN;
+const fp64 		F_FP64_MAX						= DBL_MAX;
+const fp64 		F_FP64_EPSILON					= DBL_EPSILON;
+
+const int8		F_INT8_MIN						= (int8)0x80;
+const int8		F_INT8_MAX						= (int8)0x7F;
+const int16		F_INT16_MIN						= (int16)0x8000;
+const int16		F_INT16_MAX						= (int16)0x7FFF;
+const int32		F_INT32_MIN						= (int32)0x80000000;
+const int32		F_INT32_MAX						= (int32)0x7FFFFFFF;
+const int64		F_INT64_MIN						= (int64)0x8000000000000000LL;
+const int64		F_INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFFLL;
+
+const uint8		F_UINT8_MAX						= 0xFF;
+const uint16	F_UINT16_MAX					= 0xFFFF;
+const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
+const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
+
 
 // ----------------------------------------------------------------
 // Common functions

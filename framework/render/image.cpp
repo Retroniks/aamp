@@ -23,10 +23,10 @@ static uint32 g_Hash_JPG = FHash32("jpg");
 static uint32 g_Hash_JPEG = FHash32("jpeg");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CFilter
+// Function:	LFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FImage::CFilter::CFilter()
+FImage::LFilter::LFilter()
 {
 	FMemZero(m_pKernel, sizeof(m_pKernel));
 
@@ -422,7 +422,7 @@ void FImage::operator = (const FImage &Image)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FImage::GenerateNormalMap(FImage &rDest, fp32 Slope)
 {
-	CFilter dx,dy;
+	LFilter dx,dy;
 
 	dx[0][0] = -1; dx[0][2] = 1;
 	dx[1][0] = -2; dx[1][2] = 2;

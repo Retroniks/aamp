@@ -77,7 +77,7 @@ void CStateFilter::SetCutOffFrequency(fp32 CutOff)
 	SampleRate <<= 1;
 #endif
 
-	m_F = (int32)((1 << PrecisionBits) * 2 * FSin(FP32_PI * CutOff / SampleRate));
+	m_F = (int32)((1 << PrecisionBits) * 2 * FSin(F_FP32_PI * CutOff / SampleRate));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

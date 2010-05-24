@@ -1121,26 +1121,26 @@ F_INLINE v128 vConvfloats32(v128 v)
 F_INLINE v128 vInf()
 {
 #if defined(SIMD_ALTIVEC)
-	return vScalar(FP32_INF);
+	return vScalar(F_FP32_INF);
 #elif defined(SIMD_SPU)
-	return vScalar(FP32_INF);
+	return vScalar(F_FP32_INF);
 #elif defined(SIMD_SSE)
-	return vScalar(FP32_INF);
+	return vScalar(F_FP32_INF);
 #else
-	return v128(FP32_INF);
+	return v128(F_FP32_INF);
 #endif
 }
 
 F_INLINE v128 vNInf()
 {
 #if defined(SIMD_ALTIVEC)
-	return vScalar(FP32_NINF);
+	return vScalar(F_FP32_NINF);
 #elif defined(SIMD_SPU)
-	return vScalar(FP32_NINF);
+	return vScalar(F_FP32_NINF);
 #elif defined(SIMD_SSE)
-	return vScalar(FP32_NINF);
+	return vScalar(F_FP32_NINF);
 #else
-	return v128(FP32_NINF);
+	return v128(F_FP32_NINF);
 #endif
 }
 

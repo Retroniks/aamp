@@ -22,14 +22,14 @@ class FImage
 {
 public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	// Class:		CFilter
+	// Class:		LFilter
 	// Description: 3x3 kernel filter
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	class CFilter
+	class LFilter
 	{
 	public:
-		CFilter();
-		~CFilter() { }
+		LFilter();
+		~LFilter() { }
 
 		fp32* operator [] (int32 y) { return m_pKernel[y]; }
 		const fp32* operator [] (int32 y) const { return m_pKernel[y]; }
@@ -79,8 +79,8 @@ public:
 	FColor			GetPixelSafe(int x, int y) const;
 	FColor			MakeColor(int r, int g, int b, int a = 255);
 
-	void			ApplyFilter(const CFilter &Filter);
-	void			ApplyFilter(const CFilter &Filter, FImage &rOutput);
+	void			ApplyFilter(const LFilter &Filter);
+	void			ApplyFilter(const LFilter &Filter, FImage &rOutput);
 
 	void			GenerateMipMap(FImage &rDest, int MipLevel);
 	void			GenerateNormalMap(FImage &rDest, fp32 Slope = 255.0f);

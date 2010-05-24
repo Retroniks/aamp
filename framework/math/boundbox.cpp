@@ -54,7 +54,7 @@ FBoundBox::FBoundBox(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 Extent
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FBoundBox::SetInifinite()
 {
-	m_Max = vec3(FP32_MAX);
+	m_Max = vec3(F_FP32_MAX);
 	m_Min = -m_Max;
 }
 
@@ -64,7 +64,7 @@ void FBoundBox::SetInifinite()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FBoundBox::Invalidate()
 {
-	m_Min = vec3(FP32_MAX);
+	m_Min = vec3(F_FP32_MAX);
 	m_Max = -m_Min;
 }
 

@@ -417,7 +417,23 @@
 				>
 			</File>
 			<File
+				RelativePath="..\render\renderdevice.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\render\renderdevice.h"
+				>
+			</File>
+			<File
+				RelativePath="..\render\renderdevice_rendertarget.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\render\renderdevice_texture.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\render\renderdevice_vertexbuffer.cpp"
 				>
 			</File>
 			<File
@@ -942,6 +958,14 @@
 			</File>
 			<File
 				RelativePath="..\concurrent\threadpool.h"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="system"
+			>
+			<File
+				RelativePath="..\system\atomic.h"
 				>
 			</File>
 		</Filter>

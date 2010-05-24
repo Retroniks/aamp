@@ -117,12 +117,12 @@ void UCamera::Look(const vec2 &Delta)
 
 	m_HAngle += Delta.x;
 	m_VAngle -= Delta.y;
-	m_VAngle = FClamp(m_VAngle, -FP32_PIHALF + 0.01f, FP32_PIHALF - 0.01f);
+	m_VAngle = FClamp(m_VAngle, -F_FP32_PIHALF + 0.01f, F_FP32_PIHALF - 0.01f);
 
-	if (m_HAngle > FP32_PI2)
-		m_HAngle -= FP32_PI2;
+	if (m_HAngle > F_FP32_PI2)
+		m_HAngle -= F_FP32_PI2;
 	else if (m_VAngle < 0)
-		m_HAngle += FP32_PI2;
+		m_HAngle += F_FP32_PI2;
 
 	fp32 CosYaw		= FCos(m_HAngle);
 	fp32 SinYaw		= FSin(m_HAngle);

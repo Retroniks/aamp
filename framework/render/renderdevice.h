@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RENDERDEVICE
-#define FRAMEWORK_RENDERDEVICE
+#ifndef FRAMEWORK_RENDERDEVICE_H
+#define FRAMEWORK_RENDERDEVICE_H
 
 #include <framework/base/class.h>
 #include <framework/base/signal.h>
@@ -13,6 +13,7 @@
 #include <framework/math/vec3.h>
 #include <framework/math/vec4.h>
 #include <framework/math/mat4.h>
+#include <framework/system/atomic.h>
 
 class FImage;
 class CTexture;
@@ -197,14 +198,6 @@ enum ERenderDeviceDataType
 	RD_DATATYPE_FLOAT32,
 };
 
-// Buffer map mode
-enum ERenderDeviceMap
-{
-	RD_MAP_READ,										// Read only
-	RD_MAP_WRITE,										// Write only
-	RD_MAP_READWRITE,									// Read and write
-};
-
 // Buffer usage
 enum ERenderDeviceUsage
 {
@@ -227,8 +220,131 @@ enum ERenderDeviceVertexAttrib
 // Misc constants
 enum
 {
-	RD_MAX_TEXTURES						= 8,			// Maximum number of textures in a render attrib
-	RD_MAX_UNIFORMBUFFERS				= 2,			// Maximum number of uniform buffers in a render attrib
+	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
+	RD_MAX_UNIFORMBINDINGS				= 2,			// Maximum number of uniform blocks in a attrib
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTextureHandle
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderResource
+{
+public:
+	virtual ~FRenderResource() { }
+	virtual void OnDestory() F_ATOMIC_POSTFN { }
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FTexture
+{
+	F_CLASS_COPYPROTECT(FTexture);
+
+public:
+	FTexture();
+	virtual ~FTexture();
+
+	// Creates a color texture
+	void Create(const FImage &, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	// Creates a color texture
+	void Create(int Width, int Height, const void *pData, ERenderDeviceFmtColor Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	// Creates a depth texture
+	void CreateDepth(int Width, int Height, ERenderDeviceFmtDepth Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	// Creates a shadow map
+	void CreateShadowMap(int Width, int Height, ERenderDeviceFmtDepth Format, ERenderDeviceTexFilter Filter);
+
+	// TBA
+	int GetWidth() const { return m_Width; }
+	// TBA
+	int GetHeight() const { return m_Height; }
+	// TBA
+	ERenderDeviceFmtColor GetFormat() const { return (ERenderDeviceFmtColor)m_Format; }
+
+	// ---------------------------------------------------------------~
+	F_ATOMIC FRenderResource* m_pHandle;
+	F_ATOMIC const void* m_pData;
+	F_ATOMIC int32 m_bDirty;
+
+private:
+	int16 m_Width;
+	int16 m_Height;
+
+	ERenderDeviceTexClamp m_Clamp : 8;
+	ERenderDeviceFmtColor m_Format : 8;
+	ERenderDeviceTexFilter m_Filter : 8;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderTarget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderTarget
+{
+	F_CLASS_COPYPROTECT(FRenderTarget);
+
+	enum
+	{
+		MAX_COLORATTACHMENTS = 8
+	};
+
+	struct LAttachment
+	{
+		FSharedPtr<FTexture> m_Texture;
+	};
+
+public:
+	FRenderTarget();
+	virtual ~FRenderTarget();
+
+	// TBA
+	void Create(int Width, int Height);
+	// TBA
+	void AddColorTexture(const FSharedPtr<FTexture> &);
+	// TBA
+	void AddDepthTexture(const FSharedPtr<FTexture> &);
+	// TBA
+	void AddDepthBuffer(ERenderDeviceFmtDepth);
+	// TBA
+	void AddStencilBuffer();
+
+	F_ATOMIC int32 m_bDirty;
+
+private:
+	LAttachment m_ColorAttachments[MAX_COLORATTACHMENTS];
+	LAttachment m_DepthAttachment;
+
+	int32 m_Width;
+	int32 m_Height;
+	int32 m_nColorAttachments;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FVertexBuffer
+{
+	F_CLASS_COPYPROTECT(FVertexBuffer);
+
+public:
+	FVertexBuffer();
+	virtual ~FVertexBuffer();
+
+	// Set vertex attribute stride
+	void SetVertexStride(int Stride);
+	// Set vertex attribute
+	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+
+private:
+	int32 m_BufferID;
+	int32 m_nDataBytes;
+	const void* m_pData;
+
+	ERenderDeviceUsage m_Usage;
+	//ERenderDeviceBufferType m_Type;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,7 +362,9 @@ public:
 	// Set shader from name (REMOVE)
 	void SetShader(const char *pName, uint32 Variation = 0);
 	// Set texture
-	void SetTexture(int iSlot, CTexture *);
+	void SetTextureOld(int iSlot, CTexture *);
+	// Set texture
+	void SetTexture(int iBinding, FTexture *);
 	// Sets depth-test mode
 	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
@@ -295,8 +413,9 @@ public:
 	void ClearClipRect();
 
 public:
-	CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBUFFERS];
-	CTexture*		m_Textures[RD_MAX_TEXTURES];
+	CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBINDINGS];
+	CTexture*		m_TexturesOld[RD_MAX_TEXTUREBINDINGS];
+	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
 	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 	int32			m_Shader				: 32;
 	int32			m_ShaderVariation		: 32;
@@ -362,7 +481,7 @@ public:
 	virtual void ReloadShaders() pure;
 
 	// Set viewport size
-	virtual void SetViewport(const ivec2 &Pos, const ivec2 &Size) pure;
+	virtual void SetViewport(const ivec2 &Position, const ivec2 &Dimensions) pure;
 	// Set active render target
 	virtual void SetRenderTarget(const CRenderTarget &) pure;
 	// Set backbuffer as active render target
@@ -374,10 +493,9 @@ public:
 
 	// Clear buffers
 	virtual void Clear(int ClearFlags) pure;
-
-	// Render a vertex buffer
+	// Render vertex buffer
 	virtual void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount) pure;
-	// Render a vertex buffer using a index buffer
+	// Render indexed vertex buffer
 	virtual void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount) pure;
 
 	// Allocates a new texture
@@ -405,51 +523,6 @@ public:
 
 	// Resize signal
 	FSignal1<CRenderDevice*> Signal_OnResize;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FTexture
-{
-public:
-	FTexture();
-	~FTexture();
-
-	void SetData(const FImage &);
-	void SetData(const uint8 *pData, int Width, int Height);
-
-	int32 GetTextureID() const { return m_TextureID; }
-
-private:
-	int32 m_TextureID;
-//	atomic* m_pTextureStatus;
-
-	int16 m_Width;
-	int16 m_Height;
-	int16 m_Format;
-	int16 m_Flags;
-
-	const void* m_pData;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderBuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderBuffer
-{
-public:
-	bool IsDirty() const { return m_pData != 0x0; }
-
-private:
-	int32 m_BufferID;
-	int32 m_nDataBytes;
-	const void* m_pData;
-
-	ERenderDeviceUsage m_Usage;
-	//ERenderDeviceBufferType m_Type;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -499,74 +572,46 @@ public:
 	CRenderDevice_OpenGL();
 	~CRenderDevice_OpenGL();
 
-	// Initialize
 	bool Open(int Flags, int Width, int Height, const char *pName);
-	// Finalize
 	void Close();
-	// Wait for command buffer to be empty (for debugging purposes only)
 	void Wait();
-	// Page flip double buffers
 	void PageFlip();
 
-	// Loads all shaders from the specified path
 	void LoadShaders(const char *pPath);
-	// Reloads all loaded shaders
 	void ReloadShaders();
 
-	// Set viewport size
-	void SetViewport(const ivec2 &Pos, const ivec2 &Size);
-	// Set active render target
+	void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
 	void SetRenderTarget(const CRenderTarget &);
-	// Set backbuffer as active render target
 	void SetBackbuffer();
-	// Set color clear value
 	void SetColorClear(const vec4 &ClearColor);
-	// Set stencil clear value
 	void SetStencilClear(int Value);
 
-	// Clear buffers
 	void Clear(int ClearFlags);
 
-	// Render a vertex buffer
 	void Render(const CVertexBuffer *, const CRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
-	// Render a vertex buffer using a index buffer
 	void Render(const CVertexBuffer *, const CIndexBuffer *, const CRenderAttrib &, int iFirst, int nCount);
 
-	// Allocates a new texture
 	CTexture* NewTexture();
-	// Allocates a new index buffer
 	CIndexBuffer* NewIndexBuffer();
-	// Allocates a new vertex buffer
 	CVertexBuffer* NewVertexBuffer();
-	// Allocates a new uniform buffer
 	CUniformBuffer* NewUniformBuffer();
-	// Allocates a new render target
 	CRenderTarget* NewRenderTarget();
 
-	// Returns true if the device is alive
 	bool IsAlive() const { return m_bAlive; }
-	// Returns the dimensions of the backbuffer
 	ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
-	// Returns info struct
 	const CRenderDeviceStat& GetStat() const { return m_Stat; }
-	// Returns the backend vendor
 	ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
 
-	// Returns the primary render device
 	static CRenderDevice_OpenGL* GetPrimary();
 
-	// Called when the rendering context is resized
 	void OnContextResize(const ivec2 &Size);
-	// Called when the rendering context is destroyed
 	void OnContextDestroy();
 
-	// Internal functions only
 	static int TranslateUsage(ERenderDeviceUsage);
 	static int TranslateDataType(ERenderDeviceDataType);
 	static int TranslateClearFlags(int);
 	static int TranslateStencilOp(ERenderDeviceStencilOp);
 	static int TranslateStencilTest(ERenderDeviceTest);
-	static int TranslateAccessMode(ERenderDeviceMap);
 	static int TranslateFmtColor(ERenderDeviceFmtColor);
 	static int TranslateFmtDepth(ERenderDeviceFmtDepth);
 	static int TranslateTexClamp(ERenderDeviceTexClamp);

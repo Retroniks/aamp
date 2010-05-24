@@ -17,18 +17,6 @@
 F_CLASS_REGISTER_EX(CRenderDevice_OpenGL, "RenderDevice.OpenGL");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		COpenGLContext
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class COpenGLContext
-{
-public:
-	uint m_hShader;
-	uint m_hIndexBuffer;
-	uint m_hVertexBuffer;
-} g_OpenGLContext;
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize
 // Description: GLFW callback
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,219 +145,6 @@ F_INLINE static void ReplicateRasterMode(int RasterMode)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		break;
 	}
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRenderAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderAttrib::CRenderAttrib()
-{
-	m_ZTest = RD_TEST_LESS;
-	m_CullMode = RD_CULLMODE_BACKFACE;
-	m_BlendMode = RD_BLENDMODE_REPLACE;
-	m_RasterMode = RD_RASTERMODE_FILL;
-	m_DepthOffset = 0;
-	m_Shader = 0;
-	m_ClipRect = 0;
-	m_StencilMask = 0xFF;
-	m_StencilOpBack = 0;
-	m_StencilOpFront = 0;
-	m_StencilTestBack = 0;
-	m_StencilTestFront = 0;
-	m_bWriteZ = true;
-	m_bWriteColor = true;
-	m_bStencil = false;
-	m_VertexStride = 0;
-
-	FMemZero(m_Uniforms, sizeof(m_Uniforms));
-	FMemZero(m_Textures, sizeof(m_Textures));
-	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
-
-#ifdef F_CONF_DEBUG
-	m_pShaderName = "";
-#endif
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CRenderAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderAttrib::~CRenderAttrib()
-{
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilTest
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
-{
-	SetStencilTestBack(Test, Ref, Mask);
-	SetStencilTestFront(Test, Ref, Mask);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilTestBack
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask)
-{
-	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilTestFront
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask)
-{
-	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilOp
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
-{
-	SetStencilOpBack(StencilFail, ZFail, ZPass);
-	SetStencilOpFront(StencilFail, ZFail, ZPass);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilOpBack
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
-{
-	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetStencilOpFront
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
-{
-	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShader
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
-{
-	m_Shader = Hash;
-	m_ShaderVariation = Variation;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShader
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(const char *pName, uint32 Variation)
-{
-	SetShader(FHash32(pName), Variation);
-
-#ifdef F_CONF_DEBUG
-	m_pShaderName = pName;
-#endif
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetUniformBuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
-{
-	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_UNIFORMBUFFERS, "Index out of range");
-	m_Uniforms[iIndex] = pUB;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetVertexStride
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetVertexStride(int Stride)
-{
-	F_ASSERT2(Stride < (1<<12), "Vertex stride to large");
-	m_VertexStride = Stride;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetVertexAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
-{
-	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
-
-	uint32 Attrib = 0;
-	Attrib |= uint32(ByteOffset);
-	Attrib |= uint32(nComp) << 24;
-	Attrib |= uint32(Type) << 28;
-
-	m_VertexAttribs[iAttrib] = Attrib;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetTexture(int iSlot, CTexture *pTexture)
-{
-	F_ASSERT(iSlot >= 0 && iSlot < RD_MAX_TEXTURES);
-	m_Textures[iSlot] = pTexture;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetClipRect
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
-{
-	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
-
-	m_ClipRect |= Max.y;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Max.x;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Min.y;
-	m_ClipRect <<= 12;
-	m_ClipRect |= Min.x;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearClipRect
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearClipRect()
-{
-	m_ClipRect = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearTextures
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearTextures()
-{
-	for (int i = RD_MAX_TEXTURES; i--;)
-		m_Textures[i] = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearVertexAttribs
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearVertexAttribs()
-{
-	for (int i = RD_MAX_VERTEXATTRIB; i--;)
-		m_VertexAttribs[i] = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -845,7 +620,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 		if (bNewShader)
 			glUseProgram(pShader->m_hProgram);
 
-		for (int i = 0; i < RD_MAX_UNIFORMBUFFERS; i++)
+		for (int i = 0; i < RD_MAX_UNIFORMBINDINGS; i++)
 		{
 			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
 			if (pUB)
@@ -875,17 +650,29 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			glDisableVertexAttribArray(i);
 	}
 	// Textures
-	for (int i = 0; i < RD_MAX_TEXTURES; i++)
+	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
 	{
 		if (m_Attrib.m_Textures[i] != Attrib.m_Textures[i] || bForce)
 		{
-			m_Attrib.m_Textures[i] = Attrib.m_Textures[i];
+			FTexture *pTexture = Attrib.m_Textures[i];
+			m_Attrib.m_Textures[i] = pTexture;
+
+			int32 bDirty = FAtomicExchange(pTexture->m_bDirty, false);
+			if (bDirty)
+				CreateGLTexture(pTexture);
+
+			glActiveTexture(GL_TEXTURE0 + i);
+		}
+
+		if (m_Attrib.m_TexturesOld[i] != Attrib.m_TexturesOld[i] || bForce)
+		{
+			m_Attrib.m_TexturesOld[i] = Attrib.m_TexturesOld[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 
-			if (m_Attrib.m_Textures[i])
+			if (m_Attrib.m_TexturesOld[i])
 			{
-				CTexture_OpenGL *pT = (CTexture_OpenGL*)m_Attrib.m_Textures[i];
+				CTexture_OpenGL *pT = (CTexture_OpenGL*)m_Attrib.m_TexturesOld[i];
 				glBindTexture(pT->m_glTarget, pT->m_glTexture);
 			}
 			else
@@ -900,9 +687,9 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 // Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetViewport(const ivec2 &Pos, const ivec2 &Size)
+void CRenderDevice_OpenGL::SetViewport(const ivec2 &Position, const ivec2 &Dimensions)
 {
-	glViewport(Pos.x, m_Height-Pos.y-Size.y, Size.x, Size.y);
+	glViewport(Position.x, m_Height-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1084,23 +871,6 @@ int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceTest StencilTest)
 		case RD_TEST_GREATER:		return GL_GREATER;
 		case RD_TEST_GREATER_EQUAL:	return GL_GEQUAL;
 		case RD_TEST_ALWAYS:		return GL_ALWAYS;
-	}
-
-	F_BREAKPOINT;
-	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateAccessMode
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateAccessMode(ERenderDeviceMap AccessMode)
-{
-	switch (AccessMode)
-	{
-		case RD_MAP_READ:			return GL_READ_ONLY;
-		case RD_MAP_WRITE:			return GL_WRITE_ONLY;
-		case RD_MAP_READWRITE:		return GL_READ_WRITE;
 	}
 
 	F_BREAKPOINT;
