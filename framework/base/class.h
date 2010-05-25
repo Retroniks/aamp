@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CLASS
-#define FRAMEWORK_CLASS
+#ifndef FRAMEWORK_CLASS_H
+#define FRAMEWORK_CLASS_H
 
 #include <framework/base/base.h>
 #include <framework/base/hash.h>

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_THREAD_ATOMIC_H
-#define FRAMEWORK_THREAD_ATOMIC_H
+#ifndef FRAMEWORK_ATOMIC_H
+#define FRAMEWORK_ATOMIC_H
 
 #include <framework/base/base.h>
 

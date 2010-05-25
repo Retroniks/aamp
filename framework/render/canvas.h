@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_CANVAS
-#define FRAMEWORK_CANVAS
+#ifndef FRAMEWORK_CANVAS_H
+#define FRAMEWORK_CANVAS_H
 
 #include <framework/math/rect.h>
 #include <framework/render/color.h>

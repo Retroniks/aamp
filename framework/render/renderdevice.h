@@ -622,6 +622,9 @@ public:
 private:
 	void ReplicateAttrib(const CRenderAttrib &, int VertexAttribOffset, bool bForce = false);
 
+	void GL_CreateFBO(FRenderTarget *);
+	void GL_CreateTexture(FTexture *);
+
 private:
 	bool m_bAlive;
 	int16 m_Width;

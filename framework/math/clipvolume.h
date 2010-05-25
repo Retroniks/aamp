@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_CLIPVOLUME
-#define FRAMEWORK_MATH_CLIPVOLUME
+#ifndef FRAMEWORK_CLIPVOLUME_H
+#define FRAMEWORK_CLIPVOLUME_H
 
 #include <framework/math/vec3.h>
 #include <framework/math/mat4.h>

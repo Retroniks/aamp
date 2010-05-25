@@ -659,7 +659,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 
 			int32 bDirty = FAtomicExchange(pTexture->m_bDirty, false);
 			if (bDirty)
-				CreateGLTexture(pTexture);
+				GL_CreateTexture(pTexture);
 
 			glActiveTexture(GL_TEXTURE0 + i);
 		}
@@ -1051,4 +1051,20 @@ CUniformBuffer* CRenderDevice_OpenGL::NewUniformBuffer()
 CRenderTarget* CRenderDevice_OpenGL::NewRenderTarget()
 {
 	return FNew CRenderTarget;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GL_CreateFBO
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderDevice_OpenGL::GL_CreateFBO(FRenderTarget *pRenderTarget)
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GL_CreateTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void CRenderDevice_OpenGL::GL_CreateTexture(FTexture *pTexture)
+{
 }
