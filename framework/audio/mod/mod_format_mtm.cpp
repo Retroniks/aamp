@@ -16,7 +16,7 @@
 #include "mod.h"
 
 // Structs
-struct SMTM_Header
+struct MTM_Header
 {
 	uint8	m_ID[3];			// MTM file marker
 	uint8	m_Version;			// upper major, lower nibble minor version number
@@ -32,7 +32,7 @@ struct SMTM_Header
 	uint8	m_PanPositions[32];	// voice pan positions
 };
 
-struct SMTM_Sample
+struct MTM_Sample
 {
 	char	m_SampleName[23];
 	uint32	m_Length;
@@ -43,18 +43,18 @@ struct SMTM_Sample
 	uint8	m_Attribute;
 };
 
-struct SMTM_Track
+struct MTM_Track
 {
 	uint8	m_Data[64][3];
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadMTMSample
+// Function:	MTM_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMSample(FInputStream &rStream, FMod::CInstrument &rInstrument, bool &rIs16Bit)
+static bool MTM_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument, bool &rIs16Bit)
 {
-	SMTM_Sample s;
+	MTM_Sample s;
 	FMemZero(&s, sizeof(s));
 
 	// All mtm-instruments has one sample
@@ -102,10 +102,10 @@ static bool LoadMTMSample(FInputStream &rStream, FMod::CInstrument &rInstrument,
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadMTMPattern
+// Function:	MTM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMTMPattern(FInputStream &rStream, FMod::CPattern &rPattern, const FFixedArray<SMTM_Track>& Tracks, int NumChannels)
+static bool MTM_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -158,7 +158,7 @@ bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 	if (rStream.IsReady() == false)
 		return false;
 
-	SMTM_Header h;
+	MTM_Header h;
 	FMemZero(&h, sizeof(h));
 
 	// Read header
@@ -188,7 +188,7 @@ bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		if (!LoadMTMSample(rStream, m_pInstruments[i], Sample16Bit[i]))
+		if (!MTM_LoadSample(rStream, m_pInstruments[i], Sample16Bit[i]))
 			return false;
 
 		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
@@ -202,8 +202,8 @@ bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 		m_PatternOrders[i] = Orders[i];
 
 	// Tracks
-	FFixedArray<SMTM_Track> Tracks(h.m_NumTracks + 1);
-	FMemZero(&Tracks[0], sizeof(SMTM_Track)); // Track 0 is the empty track
+	FFixedArray<MTM_Track> Tracks(h.m_NumTracks + 1);
+	FMemZero(&Tracks[0], sizeof(MTM_Track)); // Track 0 is the empty track
 
 	for (int i = 1; i < Tracks.GetSize(); i++)
 		for (int j = 0; j < 64; j++)
@@ -214,7 +214,7 @@ bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadMTMPattern(rStream, m_pPatterns[i], Tracks, h.m_NumChannels))
+		if (!MTM_LoadPattern(rStream, m_pPatterns[i], Tracks, h.m_NumChannels))
 			return false;
 	}
 

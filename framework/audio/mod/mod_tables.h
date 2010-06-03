@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_TABLES
-#define FRAMEWORK_MOD_TABLES
+#ifndef FRAMEWORK_MOD_TABLES_H
+#define FRAMEWORK_MOD_TABLES_H
 
 // Period Tables
 extern int16		g_ModTable_AmigaPeriod[16][60];			// Note + Finetune -> Period

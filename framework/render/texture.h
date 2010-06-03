@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TEXTURE
-#define FRAMEWORK_TEXTURE
+#ifndef FRAMEWORK_TEXTURE_H
+#define FRAMEWORK_TEXTURE_H
 
 #include <framework/base/array.h>
 #include <framework/base/smartptr.h>
@@ -15,59 +15,49 @@ class FImage;
 class FInputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTexture_OpenGL
+// Class:		FTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTexture_OpenGL : public CTexture
+class FTexture : public FClass
 {
-	F_CLASS_DECLARE(CTexture_OpenGL, CTexture);
-
-	friend class CRenderTarget;
-	friend class CRenderDevice_OpenGL;
-
-	typedef ERenderDeviceFmtColor EFmtColor;
-	typedef ERenderDeviceTexClamp ETexClamp;
-	typedef ERenderDeviceTexFilter ETexFilter;
+	F_CLASS_DECLARE(FTexture, FClass);
 
 public:
-	CTexture_OpenGL();
-	~CTexture_OpenGL();
+	FTexture();
+	virtual ~FTexture();
 
-	// Creates a texture from a filename
-	bool Create(const FString &Filename, ETexFilter Filter, ETexClamp Clamp);
-	// Creates a texture from an image
-	bool Create(const FImage &Image, ETexFilter Filter, ETexClamp Clamp);
-	// Creates a texture from raw data
-	bool Create(int Width, int Height, const void *pData, EFmtColor Format, ETexFilter Filter, ETexClamp Clamp);
-	// Destroys the texture
+	// Creates a color texture
+	bool Create(const FImage &, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	// Creates a color texture from file
+	bool Create(const FString &Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	// Creates a texture
+	void Create(int Width, int Height, const void *pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags = 0);
+	// Destroys texture
 	void Destroy();
 
-	// Returns true if the texture is valid
-	bool IsValid() const { return m_glTexture != 0; }
-	// Returns the width of the texture
-	int GetWidth()	const { return m_Width; }
-	// Returns the height of the texture
-	int	GetHeight()	const { return m_Height; }
-	// Returns the dimensions of the texture
+	// Returns texture width
+	int GetWidth() const { return m_Width; }
+	// Returns texture height
+	int GetHeight() const { return m_Height; }
+	// Returns texture dimensions
 	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	// Returns true if this is a depth texture
+	bool IsDepthTexture() const { return (m_Format & RD_ZFMT_BIT) != 0; }
 
-private:
-	void SetClamp(ETexClamp Clamp);
-	void SetFilter(ETexFilter Minification);
+public:
+	FRenderResource F_ALIGN(4)* m_pHandle;
+	atomic_voidp m_pData;
 
-	uint ChooseFormat(int InternalFormat);	
-	uint ChooseType(int InternalFormat);	
-	EFmtColor ChooseInternalFormat(const FImage &);
+	int16 m_Width;
+	int16 m_Height;
+	int16 m_Flags;
 
-private:
-	uint m_glTarget;
-	uint m_glTexture;
-	uint16 m_Width;
-	uint16 m_Height;
-	bool m_bOwner : 1;
+	ERenderDeviceTexFormat m_Format : 16;
+	ERenderDeviceTexFilter m_Filter : 8;
+	ERenderDeviceTexClamp m_Clamp : 8;
 };
 
-typedef FWeakPtr<CTexture> CTextureWP;
-typedef FSharedPtr<CTexture> CTextureSP;
+typedef FWeakPtr<FTexture> FTextureWP;
+typedef FSharedPtr<FTexture> FTextureSP;
 
 #endif

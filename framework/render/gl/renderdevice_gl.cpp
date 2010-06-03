@@ -14,7 +14,222 @@
 
 #include "shadercontext_gl.h"
 
-F_CLASS_REGISTER_EX(CRenderDevice_OpenGL, "RenderDevice.OpenGL");
+F_CLASS_REGISTER_EX(FRenderDevice_OpenGL, "RenderDevice.OpenGL");
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderGL_Texture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderGL_Texture : public FRenderResource
+{
+public:
+	FRenderGL_Texture(FTexture *pTexture, const void *pTextureData)
+	{
+		F_ASSERT(pTexture != 0x0);
+
+		int TexFlags = pTexture->m_Flags;
+		int bShadowMap = TexFlags & RD_TEXTUREFLAG_SHADOWMAP;
+
+		glActiveTexture(GL_TEXTURE0);
+		glGenTextures(1, &m_hTexture);
+		glBindTexture(GL_TEXTURE_2D, m_hTexture);
+
+		SetGLClamp(pTexture->m_Clamp);
+		SetGLFilter(pTexture->m_Filter);
+
+		int GLType = GetGLType(pTexture->m_Format);
+		int GLFormat = GetGLFormat(pTexture->m_Format);
+		int GLInternalFormat = FRenderDevice_OpenGL::TranslateTexFormat(pTexture->m_Format);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, GLInternalFormat, pTexture->m_Width, pTexture->m_Height, 0, GLFormat, GLType, pTextureData);
+
+		if (TexFlags & RD_TEXTUREFLAG_SHADOWMAP)
+		{
+			F_ASSERT2(pTexture->m_Format & RD_ZFMT_BIT, "Shadow texture must have depth format");
+			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+		}
+
+		if (pTexture->m_Filter == RD_FILTER_TRILINEAR)
+			glGenerateMipmap(GL_TEXTURE_2D);
+	}
+
+	~FRenderGL_Texture()
+	{
+		glDeleteTextures(1, &m_hTexture);
+	}
+
+	void OnDestroy()
+	{
+		FRenderDevice_OpenGL *pRenderGL = FRenderDevice_OpenGL::GetInstance();
+		pRenderGL->AddToDeleteQueue(this);
+	}
+
+	void SetGLClamp(ERenderDeviceTexClamp Clamp)
+	{
+		switch (Clamp)
+		{
+			case RD_CLAMP_NONE:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_REPEAT);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+				break;
+			case RD_CLAMP_EDGE:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+				break;
+			default:
+				F_BREAKPOINT;
+		}
+	}
+
+	void SetGLFilter(ERenderDeviceTexFilter Filter)
+	{
+		switch (Filter)
+		{
+			case RD_FILTER_NEAREST:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				break;
+			case RD_FILTER_BILINEAR:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+				break;
+			case RD_FILTER_TRILINEAR:
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+				break;
+			default:
+				F_BREAKPOINT;
+		}
+	}
+
+	int GetGLType(ERenderDeviceTexFormat Fmt)
+	{
+		switch (Fmt)
+		{
+			case RD_FMT_R16F:
+			case RD_FMT_R32F:
+				return GL_FLOAT;
+
+			case RD_ZFMT_Z24_S8:
+				return GL_UNSIGNED_INT_24_8;
+
+			default:
+				return GL_UNSIGNED_BYTE;
+		}
+	}
+
+	int GetGLFormat(ERenderDeviceTexFormat Fmt)
+	{
+		switch (Fmt)
+		{
+			case RD_FMT_R8:
+			case RD_FMT_R16F:
+			case RD_FMT_R32F:
+				return GL_RED;
+
+			case RD_FMT_RGB8:
+			case RD_FMT_SRGB8:
+				return GL_RGB;
+
+			case RD_FMT_RGBA8:
+			case RD_FMT_RGB10_A2:
+			case RD_FMT_RGBA16F:
+			case RD_FMT_RGBA32F:
+			case RD_FMT_SRGB8_A8:
+				return GL_RGBA;
+
+			case RD_ZFMT_Z16:
+			case RD_ZFMT_Z24:
+			case RD_ZFMT_Z32:
+				return GL_DEPTH_COMPONENT;
+
+			case RD_ZFMT_Z24_S8:
+				return GL_DEPTH_STENCIL;
+		}
+
+		F_BREAKPOINT;
+		return 0;
+	}
+
+	GLuint m_hTexture;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderGL_RenderTarget
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderGL_RenderTarget : public FRenderResource
+{
+public:
+	FRenderGL_RenderTarget(FRenderTarget *pRenderTarget)
+	{
+		glGenFramebuffers(1, &m_hFBO);
+		glBindFramebuffer(GL_FRAMEBUFFER, m_hFBO);
+
+		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+
+		// Attach color textures
+		for (int i = 0; i < nColorAttachments; i++)
+		{
+			FTexture* pTexture = pRenderTarget->GetColorAttachment(i);
+			FRenderGL_Texture* pGLTexture = (FRenderGL_Texture*)pTexture->m_pHandle;
+
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+		}
+
+		// Attach depth texture
+		if (pRenderTarget->GetDepthAttachment())
+		{
+			FTexture* pTexture = pRenderTarget->GetDepthAttachment();
+			FRenderGL_Texture* pGLTexture = (FRenderGL_Texture*)pTexture->m_pHandle;
+
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+			if (pTexture->m_Format == RD_ZFMT_Z24_S8)
+				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+		}
+
+		// Verify
+		if (nColorAttachments == 0)
+		{
+			glDrawBuffer(GL_NONE);
+			glReadBuffer(GL_NONE);
+		}
+
+		CheckStatus();
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		if (nColorAttachments == 0)
+		{
+			glDrawBuffer(GL_BACK);
+			glReadBuffer(GL_BACK);
+		}
+	}
+
+	~FRenderGL_RenderTarget()
+	{
+		glDeleteFramebuffers(1, &m_hFBO);
+	}
+
+	void OnDestroy()
+	{
+		FRenderDevice_OpenGL *pRenderGL = FRenderDevice_OpenGL::GetInstance();
+		pRenderGL->AddToDeleteQueue(this);
+	}
+
+	void CheckStatus()
+	{
+		RD_CHECKERRORS;
+		int Status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+		F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
+	}
+
+	GLuint m_hFBO;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnContextResize
@@ -22,7 +237,7 @@ F_CLASS_REGISTER_EX(CRenderDevice_OpenGL, "RenderDevice.OpenGL");
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	CRenderDevice_OpenGL *pDevice = CRenderDevice_OpenGL::GetPrimary();
+	FRenderDevice_OpenGL *pDevice = FRenderDevice_OpenGL::GetInstance();
 	pDevice->OnContextResize(ivec2(w, h));
 }
 
@@ -32,7 +247,7 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	CRenderDevice_OpenGL *pDevice = CRenderDevice_OpenGL::GetPrimary();
+	FRenderDevice_OpenGL *pDevice = FRenderDevice_OpenGL::GetInstance();
 	pDevice->OnContextDestroy();
 
 	return 0;
@@ -42,7 +257,7 @@ static int OnContextDestroy()
 // Function:	ReplicateZTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_INLINE static void ReplicateZTest(int ZTest)
+F_FORCEINLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
@@ -74,7 +289,7 @@ F_INLINE static void ReplicateZTest(int ZTest)
 // Function:	ReplicateCullMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_INLINE static void ReplicateCullMode(int CullMode)
+F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
@@ -96,7 +311,7 @@ F_INLINE static void ReplicateCullMode(int CullMode)
 // Function:	ReplicateBlendMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_INLINE static void ReplicateBlendMode(int BlendMode)
+F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
@@ -134,7 +349,7 @@ F_INLINE static void ReplicateBlendMode(int BlendMode)
 // Function:	ReplicateRasterMode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-F_INLINE static void ReplicateRasterMode(int RasterMode)
+F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{
@@ -161,22 +376,13 @@ struct SRD_ImplData
 	CShaderContext_GL::SShader* m_pLastShader;
 };
 
-CRenderDevice_OpenGL* CRenderDevice_OpenGL::ms_pPrimaryDeivce = 0x0;
+FRenderDevice_OpenGL* FRenderDevice_OpenGL::ms_pPrimaryDeivce = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPrimary
+// Function:	FRenderDevice_OpenGL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice* CRenderDevice::GetPrimary()
-{
-	return CRenderDevice_OpenGL::GetPrimary();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRenderDevice_OpenGL
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice_OpenGL::CRenderDevice_OpenGL()
+FRenderDevice_OpenGL::FRenderDevice_OpenGL()
 {
 	m_Stat.Reset();
 
@@ -188,19 +394,20 @@ CRenderDevice_OpenGL::CRenderDevice_OpenGL()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CRenderDevice_OpenGL
+// Function:	~FRenderDevice_OpenGL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice_OpenGL::~CRenderDevice_OpenGL()
+FRenderDevice_OpenGL::~FRenderDevice_OpenGL()
 {
 	F_SAFEDELETE(m_pImplData);
+	ms_pPrimaryDeivce = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pName)
+bool FRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pName)
 {
 	FTraceMsg("Initializing OpenGL Render Device\n");
 
@@ -276,7 +483,7 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 	glEnable(GL_DEPTH_TEST);
 	glViewport(0, 0, Width, Height);
 	
- 	ReplicateAttrib(m_Attrib, 0, true);
+ 	ReplicateAttrib(m_MirrorState, 0, true);
 
 	RD_CHECKERRORS;
 
@@ -287,8 +494,10 @@ bool CRenderDevice_OpenGL::Open(int Flags, int Width, int Height, const char *pN
 // Function:	Close
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::Close()
+void FRenderDevice_OpenGL::Close()
 {
+	ProcessDeleteQueue();
+
 	m_pImplData->m_ShaderContext.UnloadShaders();
 
 	glfwCloseWindow();
@@ -298,7 +507,7 @@ void CRenderDevice_OpenGL::Close()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::Wait()
+void FRenderDevice_OpenGL::Wait()
 {
 	glFlush();
 	glFinish();
@@ -308,22 +517,24 @@ void CRenderDevice_OpenGL::Wait()
 // Function:	PageFlip
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::PageFlip()
+void FRenderDevice_OpenGL::PageFlip()
 {
-	F_SCOPE(CRenderDevice_OpenGL::PageFlip);
+	F_SCOPE(FRenderDevice_OpenGL::PageFlip);
 
 	RD_CHECKERRORS;
 
 	glfwSwapBuffers();
 
 	m_Stat.Reset();
+
+	ProcessDeleteQueue();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::LoadShaders(const char *pPath)
+void FRenderDevice_OpenGL::LoadShaders(const char *pPath)
 {
 	m_pImplData->m_ShaderContext.LoadShaders(pPath);
 }
@@ -332,16 +543,16 @@ void CRenderDevice_OpenGL::LoadShaders(const char *pPath)
 // Function:	ReloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::ReloadShaders()
+void FRenderDevice_OpenGL::ReloadShaders()
 {
 	m_pImplData->m_ShaderContext.ReloadShaders();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetPrimary
+// Function:	GetInstance
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderDevice_OpenGL* CRenderDevice_OpenGL::GetPrimary()
+FRenderDevice_OpenGL* FRenderDevice_OpenGL::GetInstance()
 {
 	return ms_pPrimaryDeivce;
 }
@@ -350,7 +561,7 @@ CRenderDevice_OpenGL* CRenderDevice_OpenGL::GetPrimary()
 // Function:	SetColorClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetColorClear(const vec4 &ClearColor)
+void FRenderDevice_OpenGL::SetColorClear(const vec4 &ClearColor)
 {
 	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
 }
@@ -359,7 +570,7 @@ void CRenderDevice_OpenGL::SetColorClear(const vec4 &ClearColor)
 // Function:	SetStencilClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetStencilClear(int Value)
+void FRenderDevice_OpenGL::SetStencilClear(int Value)
 {
 	glClearStencil(Value);
 }
@@ -368,13 +579,13 @@ void CRenderDevice_OpenGL::SetStencilClear(int Value)
 // Function:	Clear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::Clear(int ClearFlags)
+void FRenderDevice_OpenGL::Clear(int ClearFlags)
 {
 	int glClearFlags = TranslateClearFlags(ClearFlags);
 
-	bool bScissorSet = m_Attrib.m_ClipRect != 0;
-	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_Attrib.m_bWriteZ;
-	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_Attrib.m_bWriteColor;
+	bool bScissorSet = m_MirrorState.m_ClipRect != 0;
+	bool bSetDepthMask = (ClearFlags & RD_CLEARFLAG_DEPTH) && !m_MirrorState.m_bWriteZ;
+	bool bSetColorMask = (ClearFlags & RD_CLEARFLAG_COLOR) && !m_MirrorState.m_bWriteColor;
 
 	if (bScissorSet)
 		glDisable(GL_SCISSOR_TEST);
@@ -397,7 +608,7 @@ void CRenderDevice_OpenGL::Clear(int ClearFlags)
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
+void FRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const FRenderAttrib &Attrib, ERenderDevicePrim Prim, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 
@@ -417,7 +628,7 @@ void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CRenderAttrib 
 // Function:	Render
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const CRenderAttrib &Attrib, int iFirst, int nCount)
+void FRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const FRenderAttrib &Attrib, int iFirst, int nCount)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
@@ -438,17 +649,17 @@ void CRenderDevice_OpenGL::Render(const CVertexBuffer *pVB, const CIndexBuffer *
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
+void FRenderDevice_OpenGL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
 {
 	CShaderContext_GL::SShader *pShader = m_pImplData->m_pLastShader;
 
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == 0x0 || m_Attrib.m_Shader != Attrib.m_Shader || m_Attrib.m_ShaderVariation != Attrib.m_ShaderVariation)
+	if (pShader == 0x0 || m_MirrorState.m_Shader != Attrib.m_Shader || m_MirrorState.m_ShaderVariation != Attrib.m_ShaderVariation)
 	{
-		m_Attrib.m_Shader = Attrib.m_Shader;
-		m_Attrib.m_ShaderVariation = Attrib.m_ShaderVariation;
+		m_MirrorState.m_Shader = Attrib.m_Shader;
+		m_MirrorState.m_ShaderVariation = Attrib.m_ShaderVariation;
 
 		pShader = m_pImplData->m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
 		m_pImplData->m_pLastShader = pShader;
@@ -467,72 +678,72 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 		glUseProgram(pShader->m_hProgram);
 
 	// Vertex format
-	m_Attrib.m_VertexStride = Attrib.m_VertexStride;
+	m_MirrorState.m_VertexStride = Attrib.m_VertexStride;
 
 	// Z-Test
-	if (m_Attrib.m_ZTest != Attrib.m_ZTest || bForce)
+	if (m_MirrorState.m_ZTest != Attrib.m_ZTest || bForce)
 	{
-		m_Attrib.m_ZTest = Attrib.m_ZTest;
-		ReplicateZTest(m_Attrib.m_ZTest);
+		m_MirrorState.m_ZTest = Attrib.m_ZTest;
+		ReplicateZTest(m_MirrorState.m_ZTest);
 	}
 	// Cull mode
-	if (m_Attrib.m_CullMode != Attrib.m_CullMode || bForce)
+	if (m_MirrorState.m_CullMode != Attrib.m_CullMode || bForce)
 	{
-		m_Attrib.m_CullMode = Attrib.m_CullMode;
-		ReplicateCullMode(m_Attrib.m_CullMode);
+		m_MirrorState.m_CullMode = Attrib.m_CullMode;
+		ReplicateCullMode(m_MirrorState.m_CullMode);
 	}
 	// Blend mode
-	if (m_Attrib.m_BlendMode != Attrib.m_BlendMode || bForce)
+	if (m_MirrorState.m_BlendMode != Attrib.m_BlendMode || bForce)
 	{
-		m_Attrib.m_BlendMode = Attrib.m_BlendMode;
-		ReplicateBlendMode(m_Attrib.m_BlendMode);
+		m_MirrorState.m_BlendMode = Attrib.m_BlendMode;
+		ReplicateBlendMode(m_MirrorState.m_BlendMode);
 	}
 	// Raster mode
-	if (m_Attrib.m_RasterMode != Attrib.m_RasterMode || bForce)
+	if (m_MirrorState.m_RasterMode != Attrib.m_RasterMode || bForce)
 	{
-		m_Attrib.m_RasterMode = Attrib.m_RasterMode;
-		ReplicateRasterMode(m_Attrib.m_RasterMode);
+		m_MirrorState.m_RasterMode = Attrib.m_RasterMode;
+		ReplicateRasterMode(m_MirrorState.m_RasterMode);
 	}
 	// Depth offset
-	if (m_Attrib.m_DepthOffset != Attrib.m_DepthOffset || bForce)
+	if (m_MirrorState.m_DepthOffset != Attrib.m_DepthOffset || bForce)
 	{
-		m_Attrib.m_DepthOffset = Attrib.m_DepthOffset;
-		if (m_Attrib.m_DepthOffset)
+		m_MirrorState.m_DepthOffset = Attrib.m_DepthOffset;
+		if (m_MirrorState.m_DepthOffset)
 		{
 			glEnable(GL_POLYGON_OFFSET_FILL);
-			glPolygonOffset(fp32(m_Attrib.m_DepthOffset >> 4), fp32(m_Attrib.m_DepthOffset & 0xF));
+			glPolygonOffset(fp32(m_MirrorState.m_DepthOffset >> 4), fp32(m_MirrorState.m_DepthOffset & 0xF));
 		}
 		else
 			glDisable(GL_POLYGON_OFFSET_FILL);
 	}
 	// Z-Write
-	if (m_Attrib.m_bWriteZ != Attrib.m_bWriteZ || bForce)
+	if (m_MirrorState.m_bWriteZ != Attrib.m_bWriteZ || bForce)
 	{
-		m_Attrib.m_bWriteZ = Attrib.m_bWriteZ;
-		if (m_Attrib.m_bWriteZ)
+		m_MirrorState.m_bWriteZ = Attrib.m_bWriteZ;
+		if (m_MirrorState.m_bWriteZ)
 			glDepthMask(1);
 		else
 			glDepthMask(0);
 	}
 	// Color write
-	if (m_Attrib.m_bWriteColor != Attrib.m_bWriteColor || bForce)
+	if (m_MirrorState.m_bWriteColor != Attrib.m_bWriteColor || bForce)
 	{
-		m_Attrib.m_bWriteColor = Attrib.m_bWriteColor;
-		if (m_Attrib.m_bWriteColor)
+		m_MirrorState.m_bWriteColor = Attrib.m_bWriteColor;
+		if (m_MirrorState.m_bWriteColor)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
 	}
 	// Scissor
-	if (m_Attrib.m_ClipRect != Attrib.m_ClipRect || bForce)
+	if (m_MirrorState.m_ClipRect != Attrib.m_ClipRect || bForce)
 	{
-		m_Attrib.m_ClipRect = Attrib.m_ClipRect;
-		if (m_Attrib.m_ClipRect)
+		m_MirrorState.m_ClipRect = Attrib.m_ClipRect;
+		if (m_MirrorState.m_ClipRect)
 		{
-			int MinX = (m_Attrib.m_ClipRect      ) & 0xFFF;
-			int MinY = (m_Attrib.m_ClipRect >> 12) & 0xFFF;
-			int MaxX = (m_Attrib.m_ClipRect >> 24) & 0xFFF;
-			int MaxY = (m_Attrib.m_ClipRect >> 36) & 0xFFF;
+			int MinX = (m_MirrorState.m_ClipRect      ) & 0xFFF;
+			int MinY = (m_MirrorState.m_ClipRect >> 12) & 0xFFF;
+			int MaxX = (m_MirrorState.m_ClipRect >> 24) & 0xFFF;
+			int MaxY = (m_MirrorState.m_ClipRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
 			glScissor(MinX, m_Height-MaxY, MaxX-MinX, MaxY-MinY);
@@ -541,56 +752,56 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			glDisable(GL_SCISSOR_TEST);
 	}
 	// Stencil
-	if (m_Attrib.m_bStencil != Attrib.m_bStencil || bForce)
+	if (m_MirrorState.m_bStencil != Attrib.m_bStencil || bForce)
 	{
-		m_Attrib.m_bStencil = Attrib.m_bStencil;
-		if (m_Attrib.m_bStencil)
+		m_MirrorState.m_bStencil = Attrib.m_bStencil;
+		if (m_MirrorState.m_bStencil)
 			glEnable(GL_STENCIL_TEST);
 		else
 			glDisable(GL_STENCIL_TEST);
 	}
-	if (m_Attrib.m_bStencil)
+	if (m_MirrorState.m_bStencil)
 	{
 		// Stencil mask
-		if (m_Attrib.m_StencilMask != Attrib.m_StencilMask || bForce)
+		if (m_MirrorState.m_StencilMask != Attrib.m_StencilMask || bForce)
 		{
-			m_Attrib.m_StencilMask = Attrib.m_StencilMask;
-			glStencilMask(m_Attrib.m_StencilMask);
+			m_MirrorState.m_StencilMask = Attrib.m_StencilMask;
+			glStencilMask(m_MirrorState.m_StencilMask);
 		}
 		// Stencil test back
-		if (m_Attrib.m_StencilTestBack != Attrib.m_StencilTestBack || bForce)
+		if (m_MirrorState.m_StencilTestBack != Attrib.m_StencilTestBack || bForce)
 		{
-			m_Attrib.m_StencilTestBack = Attrib.m_StencilTestBack;
+			m_MirrorState.m_StencilTestBack = Attrib.m_StencilTestBack;
 
-			int Test = (m_Attrib.m_StencilTestBack) & 0x0F;
-			int Ref = (m_Attrib.m_StencilTestBack >> 4) & 0xFF;
-			int Mask = (m_Attrib.m_StencilTestBack >> 12) & 0xFF;
+			int Test = (m_MirrorState.m_StencilTestBack) & 0x0F;
+			int Ref = (m_MirrorState.m_StencilTestBack >> 4) & 0xFF;
+			int Mask = (m_MirrorState.m_StencilTestBack >> 12) & 0xFF;
 
 			Test = TranslateStencilTest(ERenderDeviceTest(Test));
 
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
 		// Stencil test front
-		if (m_Attrib.m_StencilTestFront != Attrib.m_StencilTestFront || bForce)
+		if (m_MirrorState.m_StencilTestFront != Attrib.m_StencilTestFront || bForce)
 		{
-			m_Attrib.m_StencilTestFront = Attrib.m_StencilTestFront;
+			m_MirrorState.m_StencilTestFront = Attrib.m_StencilTestFront;
 
-			int Test = (m_Attrib.m_StencilTestFront) & 0x0F;
-			int Ref = (m_Attrib.m_StencilTestFront >> 4) & 0xFF;
-			int Mask = (m_Attrib.m_StencilTestFront >> 12) & 0xFF;
+			int Test = (m_MirrorState.m_StencilTestFront) & 0x0F;
+			int Ref = (m_MirrorState.m_StencilTestFront >> 4) & 0xFF;
+			int Mask = (m_MirrorState.m_StencilTestFront >> 12) & 0xFF;
 
 			Test = TranslateStencilTest(ERenderDeviceTest(Test));
 
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
 		// Stencil operation back
-		if (m_Attrib.m_StencilOpBack != Attrib.m_StencilOpBack || bForce)
+		if (m_MirrorState.m_StencilOpBack != Attrib.m_StencilOpBack || bForce)
 		{
-			m_Attrib.m_StencilOpBack = Attrib.m_StencilOpBack;
+			m_MirrorState.m_StencilOpBack = Attrib.m_StencilOpBack;
 
-			int StencilFail	= (m_Attrib.m_StencilOpBack) & 0xF;
-			int ZFail = (m_Attrib.m_StencilOpBack >> 4)  & 0xF;
-			int ZPass = (m_Attrib.m_StencilOpBack >> 8)  & 0xF;
+			int StencilFail	= (m_MirrorState.m_StencilOpBack) & 0xF;
+			int ZFail = (m_MirrorState.m_StencilOpBack >> 4)  & 0xF;
+			int ZPass = (m_MirrorState.m_StencilOpBack >> 8)  & 0xF;
 
 			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
 			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
@@ -599,13 +810,13 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
 		// Stencil operation front
-		if (m_Attrib.m_StencilOpFront != Attrib.m_StencilOpFront || bForce)
+		if (m_MirrorState.m_StencilOpFront != Attrib.m_StencilOpFront || bForce)
 		{
-			m_Attrib.m_StencilOpFront = Attrib.m_StencilOpFront;
+			m_MirrorState.m_StencilOpFront = Attrib.m_StencilOpFront;
 
-			int StencilFail	= (m_Attrib.m_StencilOpFront) & 0xF;
-			int ZFail = (m_Attrib.m_StencilOpFront >> 4)  & 0xF;
-			int ZPass = (m_Attrib.m_StencilOpFront >> 8)  & 0xF;
+			int StencilFail	= (m_MirrorState.m_StencilOpFront) & 0xF;
+			int ZFail = (m_MirrorState.m_StencilOpFront >> 4)  & 0xF;
+			int ZPass = (m_MirrorState.m_StencilOpFront >> 8)  & 0xF;
 
 			StencilFail = TranslateStencilOp(ERenderDeviceStencilOp(StencilFail));
 			ZFail = TranslateStencilOp(ERenderDeviceStencilOp(ZFail));
@@ -630,11 +841,11 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 	// Vertex attributes
 	for (int i = 0; i < RD_MAX_VERTEXATTRIB; i++)
 	{
-		m_Attrib.m_VertexAttribs[i] = Attrib.m_VertexAttribs[i];
+		m_MirrorState.m_VertexAttribs[i] = Attrib.m_VertexAttribs[i];
 
-		if (m_Attrib.m_VertexAttribs[i] > 0)
+		if (m_MirrorState.m_VertexAttribs[i] > 0)
 		{
-			uint64 ShaderAttrib = m_Attrib.m_VertexAttribs[i];
+			uint64 ShaderAttrib = m_MirrorState.m_VertexAttribs[i];
 
 			int Offset = (ShaderAttrib) & 0xFFFFFF;
 			int nComp = (ShaderAttrib >> 24) & 0xF;
@@ -644,7 +855,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 			Offset += VertexAttribOffset;
 
 			glEnableVertexAttribArray(i);
-			glVertexAttribPointer(i, nComp, Type, GL_FALSE, m_Attrib.m_VertexStride, (void*)Offset);
+			glVertexAttribPointer(i, nComp, Type, GL_FALSE, m_MirrorState.m_VertexStride, (void*)Offset);
 		}
 		else
 			glDisableVertexAttribArray(i);
@@ -652,28 +863,18 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 	// Textures
 	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
 	{
-		if (m_Attrib.m_Textures[i] != Attrib.m_Textures[i] || bForce)
+		if (m_MirrorState.m_Textures[i] != Attrib.m_Textures[i] || bForce)
 		{
-			FTexture *pTexture = Attrib.m_Textures[i];
-			m_Attrib.m_Textures[i] = pTexture;
-
-			int32 bDirty = FAtomicExchange(pTexture->m_bDirty, false);
-			if (bDirty)
-				GL_CreateTexture(pTexture);
-
-			glActiveTexture(GL_TEXTURE0 + i);
-		}
-
-		if (m_Attrib.m_TexturesOld[i] != Attrib.m_TexturesOld[i] || bForce)
-		{
-			m_Attrib.m_TexturesOld[i] = Attrib.m_TexturesOld[i];
+			FTexture *pTexture = m_MirrorState.m_Textures[i] = Attrib.m_Textures[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 
-			if (m_Attrib.m_TexturesOld[i])
+			if (pTexture)
 			{
-				CTexture_OpenGL *pT = (CTexture_OpenGL*)m_Attrib.m_TexturesOld[i];
-				glBindTexture(pT->m_glTarget, pT->m_glTexture);
+				RefreshTexture(pTexture);
+				FRenderGL_Texture* pGLTexture = (FRenderGL_Texture*)pTexture->m_pHandle;
+
+				glBindTexture(GL_TEXTURE_2D, pGLTexture->m_hTexture);
 			}
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
@@ -687,7 +888,7 @@ void CRenderDevice_OpenGL::ReplicateAttrib(const CRenderAttrib &Attrib, int Vert
 // Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetViewport(const ivec2 &Position, const ivec2 &Dimensions)
+void FRenderDevice_OpenGL::SetViewport(const ivec2 &Position, const ivec2 &Dimensions)
 {
 	glViewport(Position.x, m_Height-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 }
@@ -696,9 +897,9 @@ void CRenderDevice_OpenGL::SetViewport(const ivec2 &Position, const ivec2 &Dimen
 // Function:	SetRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetRenderTarget(const CRenderTarget &Rt)
+void FRenderDevice_OpenGL::SetRenderTarget(FRenderTarget* pRenderTarget)
 {
-	F_SCOPE(CRenderDevice_OpenGL::SetRenderTarget);
+	F_SCOPE(FRenderDevice_OpenGL::SetRenderTarget);
 
 	const uint DrawBuffersConstants[] =
 	{
@@ -708,11 +909,17 @@ void CRenderDevice_OpenGL::SetRenderTarget(const CRenderTarget &Rt)
 		GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
 	};
 
- 	glViewport(0, 0, Rt.GetWidth(), Rt.GetHeight());
-	glBindFramebuffer(GL_FRAMEBUFFER, Rt.m_glRenderTarget);
-	if (Rt.HasColorTexture())
+	RefreshRenderTarget(pRenderTarget);
+	FRenderGL_RenderTarget* pGLRenderTarget = (FRenderGL_RenderTarget*)pRenderTarget->m_pHandle;
+
+	int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+
+ 	glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
+	glBindFramebuffer(GL_FRAMEBUFFER, pGLRenderTarget->m_hFBO);
+
+	if (nColorAttachments > 0)
 	{
-		glDrawBuffers(Rt.GetNumColorTextures(), DrawBuffersConstants);
+		glDrawBuffers(nColorAttachments, DrawBuffersConstants);
 		glReadBuffer(GL_COLOR_ATTACHMENT0);
 	}
 	else
@@ -722,7 +929,7 @@ void CRenderDevice_OpenGL::SetRenderTarget(const CRenderTarget &Rt)
 	}
 
 	// ATI workaround
-	glStencilMask(m_Attrib.m_StencilMask);
+	glStencilMask(m_MirrorState.m_StencilMask);
 
 	RD_CHECKERRORS;
 }
@@ -731,9 +938,9 @@ void CRenderDevice_OpenGL::SetRenderTarget(const CRenderTarget &Rt)
 // Function:	SetBackbuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::SetBackbuffer()
+void FRenderDevice_OpenGL::SetBackbuffer()
 {
-	F_SCOPE(CRenderDevice_OpenGL::SetBackbuffer);
+	F_SCOPE(FRenderDevice_OpenGL::SetBackbuffer);
 
 	glViewport(0, 0, m_Width, m_Height);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -742,7 +949,7 @@ void CRenderDevice_OpenGL::SetBackbuffer()
 	glReadBuffer(GL_BACK);
 
 	// ATI workaround
-	glStencilMask(m_Attrib.m_StencilMask);
+	glStencilMask(m_MirrorState.m_StencilMask);
 
 	RD_CHECKERRORS;
 }
@@ -783,7 +990,7 @@ void RD_CheckErrors(const char *pFile, int Line)
 // Function:	TranslateUsage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateUsage(ERenderDeviceUsage VBType)
+int FRenderDevice_OpenGL::TranslateUsage(ERenderDeviceUsage VBType)
 {
 	switch (VBType)
 	{
@@ -799,7 +1006,7 @@ int CRenderDevice_OpenGL::TranslateUsage(ERenderDeviceUsage VBType)
 // Function:	TranslateDataType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateDataType(ERenderDeviceDataType DataType)
+int FRenderDevice_OpenGL::TranslateDataType(ERenderDeviceDataType DataType)
 {
 	switch (DataType)
 	{
@@ -820,7 +1027,7 @@ int CRenderDevice_OpenGL::TranslateDataType(ERenderDeviceDataType DataType)
 // Function:	TranslateClearFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateClearFlags(int ClearFlags)
+int FRenderDevice_OpenGL::TranslateClearFlags(int ClearFlags)
 {
 	int glClearFlags = 0;
 
@@ -838,7 +1045,7 @@ int CRenderDevice_OpenGL::TranslateClearFlags(int ClearFlags)
 // Function:	TranslateStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
+int FRenderDevice_OpenGL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 {
 	switch (StencilOp)
 	{
@@ -860,7 +1067,7 @@ int CRenderDevice_OpenGL::TranslateStencilOp(ERenderDeviceStencilOp StencilOp)
 // Function:	TranslateStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceTest StencilTest)
+int FRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceTest StencilTest)
 {
 	switch (StencilTest)
 	{
@@ -878,10 +1085,10 @@ int CRenderDevice_OpenGL::TranslateStencilTest(ERenderDeviceTest StencilTest)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateFmtColor
+// Function:	TranslateTexFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
+int FRenderDevice_OpenGL::TranslateTexFormat(ERenderDeviceTexFormat FmtColor)
 {
 	switch (FmtColor)
 	{
@@ -890,25 +1097,12 @@ int CRenderDevice_OpenGL::TranslateFmtColor(ERenderDeviceFmtColor FmtColor)
 		case RD_FMT_RGBA8:			return GL_RGBA8;
 		case RD_FMT_RGB10_A2:		return GL_RGB10_A2;
 		case RD_FMT_SRGB8:			return GL_SRGB8;
-		case RD_FMT_SRGB8_A8:			return GL_SRGB8_ALPHA8;
+		case RD_FMT_SRGB8_A8:		return GL_SRGB8_ALPHA8;
 		case RD_FMT_R16F:			return GL_R16F;
 		case RD_FMT_R32F:			return GL_R32F;
 		case RD_FMT_RGBA16F:		return GL_RGBA16F;
 		case RD_FMT_RGBA32F:		return GL_RGBA32F;
-	}
 
-	F_BREAKPOINT;
-	return 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	TranslateFmtDepth
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
-{
-	switch (FmtDepth)
-	{
 		case RD_ZFMT_Z16:			return GL_DEPTH_COMPONENT16;
 		case RD_ZFMT_Z24:			return GL_DEPTH_COMPONENT24;
 		case RD_ZFMT_Z32:			return GL_DEPTH_COMPONENT32;
@@ -923,7 +1117,7 @@ int CRenderDevice_OpenGL::TranslateFmtDepth(ERenderDeviceFmtDepth FmtDepth)
 // Function:	TranslateTexClamp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
+int FRenderDevice_OpenGL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
@@ -939,7 +1133,7 @@ int CRenderDevice_OpenGL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 // Function:	TranslateTexFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
+int FRenderDevice_OpenGL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
@@ -956,7 +1150,7 @@ int CRenderDevice_OpenGL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 // Function:	TranslateTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslateTexture(ERenderDeviceTexture Tex)
+int FRenderDevice_OpenGL::TranslateTexture(ERenderDeviceTexType Tex)
 {
 	switch (Tex)
 	{
@@ -974,7 +1168,7 @@ int CRenderDevice_OpenGL::TranslateTexture(ERenderDeviceTexture Tex)
 // Function:	TranslatePrimitive
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CRenderDevice_OpenGL::TranslatePrimitive(ERenderDevicePrim Prim)
+int FRenderDevice_OpenGL::TranslatePrimitive(ERenderDevicePrim Prim)
 {
 	switch (Prim)
 	{
@@ -991,7 +1185,7 @@ int CRenderDevice_OpenGL::TranslatePrimitive(ERenderDevicePrim Prim)
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
+void FRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
 {
 	m_Width = Size.x;
 	m_Height = Size.y;
@@ -1003,68 +1197,75 @@ void CRenderDevice_OpenGL::OnContextResize(const ivec2 &Size)
 // Function:	OnContextDestroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::OnContextDestroy()
+void FRenderDevice_OpenGL::OnContextDestroy()
 {
 	m_bAlive = false;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NewTexture
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTexture* CRenderDevice_OpenGL::NewTexture()
-{
-	return FNew CTexture_OpenGL;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NewIndexBuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* CRenderDevice_OpenGL::NewIndexBuffer()
-{
-	return FNew CIndexBuffer;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NewVertexBuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CVertexBuffer* CRenderDevice_OpenGL::NewVertexBuffer()
-{
-	return FNew CVertexBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	NewUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* CRenderDevice_OpenGL::NewUniformBuffer()
+CUniformBuffer* FRenderDevice_OpenGL::NewUniformBuffer()
 {
 	return FNew CUniformBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NewRenderTarget
+// Function:	RefreshTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderTarget* CRenderDevice_OpenGL::NewRenderTarget()
+void FRenderDevice_OpenGL::RefreshTexture(FTexture *pTexture)
 {
-	return FNew CRenderTarget;
+	void* pData = FAtomicExchange(pTexture->m_pData, 0x0);
+
+	if (pData || !pTexture->m_pHandle)
+	{
+		FDelete pTexture->m_pHandle;
+		pTexture->m_pHandle = FNew FRenderGL_Texture(pTexture, pData);
+		FDelete [] pData;
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GL_CreateFBO
+// Function:	RefreshRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::GL_CreateFBO(FRenderTarget *pRenderTarget)
+void FRenderDevice_OpenGL::RefreshRenderTarget(FRenderTarget *pRenderTarget)
 {
+	if (!pRenderTarget->m_pHandle)
+	{
+		if (pRenderTarget->m_DepthAttachment)
+			RefreshTexture(pRenderTarget->m_DepthAttachment);
+
+		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
+			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
+
+		pRenderTarget->m_pHandle = FNew FRenderGL_RenderTarget(pRenderTarget);
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GL_CreateTexture
+// Function:	AddToDeleteQueue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderDevice_OpenGL::GL_CreateTexture(FTexture *pTexture)
+void FRenderDevice_OpenGL::AddToDeleteQueue(FRenderResource *pResource)
 {
+	F_ASSERT2(this != 0x0, "Please free resources before destroying the render device");
+
+	// FIXME: Needs lock
+	m_DeleteQueue.PushBack(pResource);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	ProcessDeleteQueue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRenderDevice_OpenGL::ProcessDeleteQueue()
+{
+	// FIXME: Needs lock
+	for (int i = m_DeleteQueue.GetSize(); i--;)
+		FDelete m_DeleteQueue[i];
+
+	m_DeleteQueue.Clear();
 }

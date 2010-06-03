@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_TRACK
-#define FRAMEWORK_MOD_TRACK
+#ifndef FRAMEWORK_MOD_TRACK_H
+#define FRAMEWORK_MOD_TRACK_H
 
 #include "mod.h"
 #include "mod_replayer.h"

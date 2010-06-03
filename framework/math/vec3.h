@@ -98,7 +98,7 @@ void TVector3<T>::NormalizeSafe()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE TVector3<T> Normalize(const TVector3<T> &v)
+F_FORCEINLINE TVector3<T> Normalize(const TVector3<T> &v)
 {
 	TVector3<T> Copy(v);
 	Copy.Normalize();
@@ -110,7 +110,7 @@ F_INLINE TVector3<T> Normalize(const TVector3<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
+F_FORCEINLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
 {
 	TVector3<T> Copy(v);
 	Copy.NormalizeSafe();
@@ -122,7 +122,7 @@ F_INLINE TVector3<T> NormalizeSafe(const TVector3<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
+F_FORCEINLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
 {
 	return a.x*b.x + a.y*b.y + a.z*b.z;
 }
@@ -132,7 +132,7 @@ F_INLINE T Dot(const TVector3<T> &a, const TVector3<T> &b)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE TVector3<T> Cross(const TVector3<T> &a, const TVector3<T> &b)
+F_FORCEINLINE TVector3<T> Cross(const TVector3<T> &a, const TVector3<T> &b)
 {
 	return TVector3<T>(a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x);
 }

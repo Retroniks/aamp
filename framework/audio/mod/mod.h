@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD
-#define FRAMEWORK_MOD
+#ifndef FRAMEWORK_MOD_H
+#define FRAMEWORK_MOD_H
 
 #include <framework/base/string.h>
 

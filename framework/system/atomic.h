@@ -16,14 +16,10 @@
 	typedef F_ALIGN(4) volatile int32	atomic_int32;
 	typedef F_ALIGN(4) volatile uint32	atomic_uint32;
 	typedef F_ALIGN(4) volatile void*	atomic_voidp;
-	#define F_ATOMIC					F_ALIGN(4) volatile
-	#define F_ATOMIC_POSTFN				volatile
 #else
 	typedef F_ALIGN(4) int32 			atomic_int32;
 	typedef F_ALIGN(4) uint32 			atomic_uint32;
 	typedef F_ALIGN(4) void*			atomic_voidp;
-	#define F_ATOMIC					F_ALIGN(4) volatile
-	#define F_ATOMIC_POSTFN
 #endif
 
 int32 FAtomicAdd(atomic_int32 &rDst, int32 Add);

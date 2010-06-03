@@ -1,11 +1,14 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: mod_fasttracker2.h
 //
+// Todo: Emulate FT2 E60 bug
+//       Glissando
+//
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_FASTTRACKER2
-#define FRAMEWORK_MOD_FASTTRACKER2
+#ifndef FRAMEWORK_MOD_FASTTRACKER2_H
+#define FRAMEWORK_MOD_FASTTRACKER2_H
 
 #if defined MODULE_XM || defined MODULE_MOD
 

@@ -14,7 +14,7 @@
 #include "mod.h"
 
 // Structs
-struct SXM_Sample
+struct XM_Sample
 {
 	uint32	m_DataLength;
 	int32	m_LoopStart;
@@ -26,17 +26,17 @@ struct SXM_Sample
 	uint8	m_RelativeNote;
 };
 
-struct SXM_EnvelopePoint
+struct XM_EnvelopePoint
 {
 	uint16	x;
 	uint16	y;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ConvertDPCMToPCM
+// Function:	XM_ConvertDPCMToPCM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ConvertDPCMToPCM(FMod::CSample &rSample)
+static void XM_ConvertDPCMToPCM(FMod::CSample &rSample)
 {
 	int16 PCM = 0;
 
@@ -48,10 +48,10 @@ static void ConvertDPCMToPCM(FMod::CSample &rSample)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ComputeEnvelopeTable
+// Function:	XM_ComputeEnvelopeTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
+static void XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16 &rTableSize, uint8 *&pTable)
 {
 	int Size = -1;
 
@@ -104,10 +104,10 @@ static void ComputeEnvelopeTable(int nPoints, SXM_EnvelopePoint pPoints[12], uin
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadXMPattern
+// Function:	XM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels)
+static bool XM_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -198,10 +198,10 @@ static bool LoadXMPattern(FInputStream &rStream, FMod::CPattern &rPattern, int N
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadXMInstrument
+// Function:	XM_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
+static bool XM_LoadInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -223,7 +223,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 	{
 		uint32 SampleHeaderSize;
 		uint8  NumVolEnvelopePoints, NumPanEnvelopePoints;
-		SXM_EnvelopePoint VolEnvelopePoints[12], PanEnvelopePoints[12];
+		XM_EnvelopePoint VolEnvelopePoints[12], PanEnvelopePoints[12];
 
 		rStream.ReadLE(SampleHeaderSize);
 		rStream.Read(rInstrument.m_SampleTable, 96);
@@ -272,7 +272,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 				//return false;
 			}
 
-			ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints, rInstrument.m_VolEnvelopeTableSize, rInstrument.m_pVolEnvelopeTable);
+			XM_ComputeEnvelopeTable(NumVolEnvelopePoints, VolEnvelopePoints, rInstrument.m_VolEnvelopeTableSize, rInstrument.m_pVolEnvelopeTable);
 
 			rInstrument.m_VolSustainPoint = VolEnvelopePoints[rInstrument.m_VolSustainPoint].x;
 			rInstrument.m_VolLoopStart = VolEnvelopePoints[rInstrument.m_VolLoopStart].x;
@@ -290,7 +290,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 				//return false;
 			}
 
-			ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints, rInstrument.m_PanEnvelopeTableSize, rInstrument.m_pPanEnvelopeTable);
+			XM_ComputeEnvelopeTable(NumPanEnvelopePoints, PanEnvelopePoints, rInstrument.m_PanEnvelopeTableSize, rInstrument.m_pPanEnvelopeTable);
 
 			rInstrument.m_PanSustainPoint = PanEnvelopePoints[rInstrument.m_PanSustainPoint].x;
 			rInstrument.m_PanLoopStart = PanEnvelopePoints[rInstrument.m_PanLoopStart].x;
@@ -300,7 +300,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 			rInstrument.m_PanEnvelopeFlags = 0;
 
 		// Load samples
-		SXM_Sample *pXMSamples = FNew SXM_Sample [NumSamples];
+		XM_Sample *pXMSamples = FNew XM_Sample [NumSamples];
 
 		// Seek to sample data
 		rStream.Seek(FInputStream::S_SET, StreamSampleOffset);
@@ -378,7 +378,7 @@ static bool LoadXMInstrument(FInputStream &rStream, FMod::CInstrument &rInstrume
 				}
 
 				// Convert to PCM data
-				ConvertDPCMToPCM(rSample);
+				XM_ConvertDPCMToPCM(rSample);
 			}
 		}
 
@@ -480,7 +480,7 @@ bool FMod::LoadXM(FInputStream &rStream, FModInfo *pModuleInfo)
 
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadXMPattern(rStream, m_pPatterns[i], NumChannels))
+		if (!XM_LoadPattern(rStream, m_pPatterns[i], NumChannels))
 			return false;
 	}
 
@@ -491,7 +491,7 @@ bool FMod::LoadXM(FInputStream &rStream, FModInfo *pModuleInfo)
 	AllocateInstruments(NumInstruments);
 
 	for (int i = 0; i < NumInstruments; i++)
-		if (!LoadXMInstrument(rStream, m_pInstruments[i]))
+		if (!XM_LoadInstrument(rStream, m_pInstruments[i]))
 			return false;
 
 	// m_Pan positions (not really used)

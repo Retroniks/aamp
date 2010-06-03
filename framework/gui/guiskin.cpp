@@ -98,23 +98,21 @@ bool CGTK_Skin::Load(FInputStream &Stream)
 		m_ColorPalette[GTK_COLOR_HIGHLIGHT_INACTIVE] = Color;
 	}
 
-	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
-
 	// Create icons
 	if (Icons16Filename.IsNotEmpty())
 	{
-		m_Icons16.Reset(pDevice->NewTexture());
+		m_Icons16.Reset(FNew FTexture);
 		m_Icons16->Create(Icons16Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 	if (Icons32Filename.IsNotEmpty())
 	{
-		m_Icons32.Reset(pDevice->NewTexture());
+		m_Icons32.Reset(FNew FTexture);
 		m_Icons32->Create(Icons32Filename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 
 	// Create skin texture
 	{
-		m_Texture.Reset(pDevice->NewTexture());
+		m_Texture.Reset(FNew FTexture);
 		m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 	}
 

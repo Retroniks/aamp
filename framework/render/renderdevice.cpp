@@ -7,10 +7,10 @@
 #include "renderdevice.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CRenderAttrib
+// Function:	FRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderAttrib::CRenderAttrib()
+FRenderAttrib::FRenderAttrib()
 {
 	m_ZTest = RD_TEST_LESS;
 	m_CullMode = RD_CULLMODE_BACKFACE;
@@ -31,7 +31,6 @@ CRenderAttrib::CRenderAttrib()
 
 	FMemZero(m_Uniforms, sizeof(m_Uniforms));
 	FMemZero(m_Textures, sizeof(m_Textures));
-	FMemZero(m_TexturesOld, sizeof(m_TexturesOld));
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 
 #ifdef F_CONF_DEBUG
@@ -40,10 +39,10 @@ CRenderAttrib::CRenderAttrib()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CRenderAttrib
+// Function:	~FRenderAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CRenderAttrib::~CRenderAttrib()
+FRenderAttrib::~FRenderAttrib()
 {
 }
 
@@ -51,7 +50,7 @@ CRenderAttrib::~CRenderAttrib()
 // Function:	SetStencilTest
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	SetStencilTestBack(Test, Ref, Mask);
 	SetStencilTestFront(Test, Ref, Mask);
@@ -61,7 +60,7 @@ void CRenderAttrib::SetStencilTest(ERenderDeviceTest Test, int Ref, int Mask)
 // Function:	SetStencilTestBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	m_StencilTestBack = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -70,7 +69,7 @@ void CRenderAttrib::SetStencilTestBack(ERenderDeviceTest Test, int Ref, int Mask
 // Function:	SetStencilTestFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask)
+void FRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mask)
 {
 	m_StencilTestFront = (Test) | (Ref << 4) | (Mask << 12);
 }
@@ -79,7 +78,7 @@ void CRenderAttrib::SetStencilTestFront(ERenderDeviceTest Test, int Ref, int Mas
 // Function:	SetStencilOp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	SetStencilOpBack(StencilFail, ZFail, ZPass);
 	SetStencilOpFront(StencilFail, ZFail, ZPass);
@@ -89,7 +88,7 @@ void CRenderAttrib::SetStencilOp(ERenderDeviceStencilOp StencilFail, ERenderDevi
 // Function:	SetStencilOpBack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	m_StencilOpBack = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -98,7 +97,7 @@ void CRenderAttrib::SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERender
 // Function:	SetStencilOpFront
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
+void FRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass)
 {
 	m_StencilOpFront = (StencilFail) | (ZFail << 4) | (ZPass << 8);
 }
@@ -107,7 +106,7 @@ void CRenderAttrib::SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERende
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
+void FRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
 {
 	m_Shader = Hash;
 	m_ShaderVariation = Variation;
@@ -117,7 +116,7 @@ void CRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetShader(const char *pName, uint32 Variation)
+void FRenderAttrib::SetShader(const char *pName, uint32 Variation)
 {
 	SetShader(FHash32(pName), Variation);
 
@@ -130,7 +129,7 @@ void CRenderAttrib::SetShader(const char *pName, uint32 Variation)
 // Function:	SetUniformBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
+void FRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
 {
 	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_UNIFORMBINDINGS, "Index out of range");
 	m_Uniforms[iIndex] = pUB;
@@ -140,7 +139,7 @@ void CRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
 // Function:	SetVertexStride
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetVertexStride(int Stride)
+void FRenderAttrib::SetVertexStride(int Stride)
 {
 	F_ASSERT2(Stride < (1<<12), "Vertex stride to large");
 	m_VertexStride = Stride;
@@ -150,7 +149,7 @@ void CRenderAttrib::SetVertexStride(int Stride)
 // Function:	SetVertexAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
+void FRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 
@@ -166,27 +165,17 @@ void CRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteO
 // Function:	SetTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetTexture(int iBinding, FTexture *pTexture)
+void FRenderAttrib::SetTexture(int iBinding, FTexture *pTexture)
 {
 	F_ASSERT(iBinding >= 0 && iBinding < RD_MAX_TEXTUREBINDINGS);
 	m_Textures[iBinding] = pTexture;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetTextureOld
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetTextureOld(int iSlot, CTexture *pTexture)
-{
-	F_ASSERT(iSlot >= 0 && iSlot < RD_MAX_TEXTUREBINDINGS);
-	m_TexturesOld[iSlot] = pTexture;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetClipRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
+void FRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
 {
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
@@ -203,7 +192,7 @@ void CRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
 // Function:	ClearClipRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearClipRect()
+void FRenderAttrib::ClearClipRect()
 {
 	m_ClipRect = 0;
 }
@@ -212,18 +201,44 @@ void CRenderAttrib::ClearClipRect()
 // Function:	ClearTextures
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearTextures()
+void FRenderAttrib::ClearTextures()
 {
 	for (int i = RD_MAX_TEXTUREBINDINGS; i--;)
-		m_TexturesOld[i] = 0;
+		m_Textures[i] = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ClearVertexAttribs
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CRenderAttrib::ClearVertexAttribs()
+void FRenderAttrib::ClearVertexAttribs()
 {
 	for (int i = RD_MAX_VERTEXATTRIB; i--;)
 		m_VertexAttribs[i] = 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetFormatBytesPerPixel
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FRenderDevice::GetFormatBytesPerPixel(ERenderDeviceTexFormat Fmt)
+{
+	switch (Fmt)
+	{
+		case RD_FMT_R8:			return 1;
+		case RD_FMT_RGB8:		return 3;
+		case RD_FMT_RGBA8:		return 4;
+		case RD_FMT_RGB10_A2:	return 4;
+		case RD_FMT_SRGB8:		return 3;
+		case RD_FMT_SRGB8_A8:	return 4;
+		case RD_FMT_R16F:		return 2;
+		case RD_FMT_R32F:		return 4;
+		case RD_FMT_RGBA16F:	return 4*2;
+		case RD_FMT_RGBA32F:	return 4*4;
+	}
+
+	F_BREAKPOINT;
+	return 0;
 }

@@ -10,7 +10,6 @@
 #include <framework/math/rect.h>
 #include <framework/render/color.h>
 #include <framework/render/texture.h>
-#include <framework/render/renderdevice.h>
 
 class FFont;
 class FString;
@@ -34,8 +33,8 @@ public:
 	virtual void PaintText(FFont *, const ivec2 &Position, const FColor &Color, const FString &Text, int Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintLine(const ivec2 &p0, const ivec2 &p1, const FColor &Color, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintRect(const FCanvasRect &Rect, const FColor &, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
-	virtual void PaintTexture(const FCanvasRect &Rect, const CTextureSP &, const FColor & = F_COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
-	virtual void PaintTexture(const FCanvasRect &Rect, const FCanvasRect &UvRect, const CTextureSP &, const FColor & = F_COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTexture(const FCanvasRect &Rect, const FTextureSP &, const FColor & = F_COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintTexture(const FCanvasRect &Rect, const FCanvasRect &UvRect, const FTextureSP &, const FColor & = F_COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 
 	int MeasureText(FFont *, int FontSize, const FString &);
 	int MeasureText(FFont *, int FontSize, const FString &, int iBegin, int iEnd);

@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_REPLAYER
-#define FRAMEWORK_MOD_REPLAYER
+#ifndef FRAMEWORK_MOD_REPLAYER_H
+#define FRAMEWORK_MOD_REPLAYER_H
 
 #include <framework/audio/audiodevice.h>
 #include "mod.h"
@@ -29,7 +29,7 @@ public:
 	void			StartPlayback(FMod *, bool bLooped);				// Start playing
 	void			StopPlayback();										// Stop playing
 	void			PausePlayback();									// Toggle pause on/off
-	void			JumpToNextPattern();								// Jump to next pattern
+	void			NextPattern();								// Jump to next pattern
 
 	// Player core
 	void			OnTick();											// Player code

@@ -22,16 +22,16 @@
 class FHashKey
 {
 public:
-	F_INLINE FHashKey()											{ }
-	F_INLINE FHashKey(uint32 Key) : m_Key(Key)					{ }
-	F_INLINE FHashKey(const char *pKey)							{ m_Key = FHash32(FString(pKey).GetLowerCase()); }
-	F_INLINE FHashKey(const FString &Key)						{ m_Key = FHash32(Key.GetLowerCase()); }
+	F_FORCEINLINE FHashKey()										{ }
+	F_FORCEINLINE FHashKey(uint32 Key) : m_Key(Key)					{ }
+	F_FORCEINLINE FHashKey(const char *pKey)						{ m_Key = FHash32(FString(pKey).GetLowerCase()); }
+	F_FORCEINLINE FHashKey(const FString &Key)						{ m_Key = FHash32(Key.GetLowerCase()); }
 
-	F_INLINE operator int ()									{ return m_Key; }
-	F_INLINE operator int () const								{ return m_Key; }
-	F_INLINE void operator = (const FHashKey &Other)			{ m_Key = Other.m_Key; }
-	F_INLINE bool operator < (const FHashKey &Other) const		{ return m_Key < Other.m_Key; }
-	F_INLINE bool operator == (const FHashKey &Other) const		{ return m_Key == Other.m_Key; }
+	F_FORCEINLINE operator int ()									{ return m_Key; }
+	F_FORCEINLINE operator int () const								{ return m_Key; }
+	F_FORCEINLINE void operator = (const FHashKey &Other)			{ m_Key = Other.m_Key; }
+	F_FORCEINLINE bool operator < (const FHashKey &Other) const		{ return m_Key < Other.m_Key; }
+	F_FORCEINLINE bool operator == (const FHashKey &Other) const	{ return m_Key == Other.m_Key; }
 
 private:
 	uint32 m_Key;

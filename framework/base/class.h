@@ -24,7 +24,10 @@ typedef FSharedPtr<FClass> FClassSP;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FClass
 {
+	F_CLASS_COPYPROTECT(FClass);
+
 public:
+	FClass() { }
 	virtual ~FClass() { }
 
 	// Returns the class name

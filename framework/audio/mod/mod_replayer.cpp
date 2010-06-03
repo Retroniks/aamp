@@ -175,10 +175,10 @@ void FModReplayer::PausePlayback()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	JumpToNextPattern
+// Function:	NextPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::JumpToNextPattern()
+void FModReplayer::NextPattern()
 {
 	// End of song?
 	int LastPosition = m_pMod->m_nOrders;
@@ -234,7 +234,7 @@ void FModReplayer::ProcessRow()
 
 	// End of pattern?
 	if (m_CurrentRow >= m_pMod->m_pPatterns[m_iCurrentPattern].m_Length)
-		JumpToNextPattern();
+		NextPattern();
 
 	if (!m_bPlaying)
 		return;
@@ -276,7 +276,7 @@ void FModReplayer::ProcessRow()
 				m_iCurrentPattern = m_pMod->m_PatternOrders[0];
 			}
 			else
-				JumpToNextPattern();
+				NextPattern();
 
 			m_CurrentRow = m_PatternEffectParam;
 			break;

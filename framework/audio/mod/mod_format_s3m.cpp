@@ -12,34 +12,33 @@
 #include "mod_screamtracker3.h"
 #include "mod.h"
 
-// Constants
 enum
 {
-	ID_SCRM					= 0x4D524353,
-	ID_SCRS					= 0x53524353,
+	S3M_ID_SCRM					= 0x4D524353,
+	S3M_ID_SCRS					= 0x53524353,
 
-	FLAG_ST2_VIBRATO		= 1,
-	FLAG_ST2_TEMPO			= 2,
-	FLAG_AMIGA_SLIDES		= 4,
-	FLAG_0VOL_OPTIMIZATION	= 8,
-	FLAG_AMIGA_LIMITS		= 16,
-	FLAG_SB_FILTER			= 32,
-	FLAG_ST300_VOLUMESLIDES	= 64,
+	S3M_FLAG_ST2_VIBRATO		= 1,
+	S3M_FLAG_ST2_TEMPO			= 2,
+	S3M_FLAG_AMIGA_SLIDES		= 4,
+	S3M_FLAG_0VOL_OPTIMIZATION	= 8,
+	S3M_FLAG_AMIGA_LIMITS		= 16,
+	S3M_FLAG_SB_FILTER			= 32,
+	S3M_FLAG_ST300_VOLUMESLIDES	= 64,
 
-	SAMPLETYPE_SAMPLE		= 1,
-	SAMPLETYPE_ADLIB_MELODY	= 2,
-	SAMPLETYPE_ADLIB_DRUM	= 3,
-	SAMPLETYPE_ADLIB_SNARE	= 4,
-	SAMPLETYPE_ADLIB_TOM	= 5,
-	SAMPLETYPE_ADLIB_CYMBAL	= 6,
-	SAMPLETYPE_ADLIB_HIHAT	= 7,
+	S3M_SAMPLETYPE_SAMPLE		= 1,
+	S3M_SAMPLETYPE_ADLIB_MELODY	= 2,
+	S3M_SAMPLETYPE_ADLIB_DRUM	= 3,
+	S3M_SAMPLETYPE_ADLIB_SNARE	= 4,
+	S3M_SAMPLETYPE_ADLIB_TOM	= 5,
+	S3M_SAMPLETYPE_ADLIB_CYMBAL	= 6,
+	S3M_SAMPLETYPE_ADLIB_HIHAT	= 7,
 
-	SAMPLEFLAG_LOOP			= 1,
-	SAMPLEFLAG_STEREO		= 2,
-	SAMPLEFLAG_16BIT		= 4,
+	S3M_SAMPLEFLAG_LOOP			= 1,
+	S3M_SAMPLEFLAG_STEREO		= 2,
+	S3M_SAMPLEFLAG_16BIT		= 4,
 };
 
-struct SS3M_Sample
+struct S3M_Sample
 {
 	uint8  	m_Filename[12];
 	uint8  	m_MemSegHigh;
@@ -56,18 +55,18 @@ struct SS3M_Sample
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadS3MInstrument
+// Function:	S3M_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
+static bool S3M_LoadInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
 {
 	// Read sample type
 	uint8 Type;
 	rStream.ReadLE(Type);
 
-	if (Type == SAMPLETYPE_SAMPLE)
+	if (Type == S3M_SAMPLETYPE_SAMPLE)
 	{
-		SS3M_Sample Sample;
+		S3M_Sample Sample;
 
 		// Read sample
 		rStream.Read(Sample.m_Filename, 12);
@@ -85,7 +84,7 @@ static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrum
 		rStream.Read(Sample.m_SampleName, 28);
 		rStream.ReadLE(Sample.m_ID);
 
-		if (Sample.m_ID != ID_SCRS)
+		if (Sample.m_ID != S3M_ID_SCRS)
 			return false;
 
 		if (Sample.m_Pack != 0)
@@ -115,7 +114,7 @@ static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrum
 			FTraceMsg("DEBUG: sample length > 64000, non-standard S3M\n");
 
 		// Looping
-		if (Sample.m_Flags & SAMPLEFLAG_LOOP)
+		if (Sample.m_Flags & S3M_SAMPLEFLAG_LOOP)
 			rSample.m_PlayMode = MOD_PLAYMODE_LOOP;
 		else
 			rSample.m_PlayMode = MOD_PLAYMODE_NORMAL;
@@ -123,13 +122,13 @@ static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrum
 		// Read sample data
 		rStream.Seek(FInputStream::S_SET, (uint32(Sample.m_MemSegHigh) << 16 | Sample.m_MemSegLow) << 4);
 
-		if (Sample.m_Flags & SAMPLEFLAG_STEREO)
+		if (Sample.m_Flags & S3M_SAMPLEFLAG_STEREO)
 		{
 			FTraceMsg("DEBUG: stereo samples not implemented\n");
 			return false;
 		}
 
-		if (Sample.m_Flags & SAMPLEFLAG_16BIT)
+		if (Sample.m_Flags & S3M_SAMPLEFLAG_16BIT)
 		{
 			// 16-bit sample data
 			for (uint i = 0; i < rSample.m_nSamples; i++)
@@ -149,10 +148,10 @@ static bool LoadS3MInstrument(FInputStream &rStream, FMod::CInstrument &rInstrum
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadS3MPattern
+// Function:	S3M_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadS3MPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool S3M_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -282,7 +281,7 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 	rStream.ReadLE(CreatedWith);
 	rStream.ReadLE(FileFormatInfo);
 
-	if (rStream.ReadLE<uint32>() != ID_SCRM)
+	if (rStream.ReadLE<uint32>() != S3M_ID_SCRM)
 		return false;
 
 	if (NumOrders > MOD_MAX_ORDERS || NumPatterns > MOD_MAX_PATTERNS || NumInstruments > MOD_MAX_INSTRUMENTS)
@@ -295,17 +294,17 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 	m_FormatFlags = Flags;
 
 	if (CreatedWith == 0x1300)
-		m_FormatFlags |= FLAG_ST300_VOLUMESLIDES;
+		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
-	if (Flags & FLAG_ST2_VIBRATO)
+	if (Flags & S3M_FLAG_ST2_VIBRATO)
 		FTraceMsg("DEBUG: \"st2vibrato\" not implemented\n");
-	if (Flags & FLAG_ST2_TEMPO)
+	if (Flags & S3M_FLAG_ST2_TEMPO)
 		FTraceMsg("DEBUG: \"st2tempo\" not implemented\n");
-	if (Flags & FLAG_AMIGA_SLIDES)
+	if (Flags & S3M_FLAG_AMIGA_SLIDES)
 		FTraceMsg("DEBUG: \"amigaslides\" not implemented\n");
-	if (Flags & FLAG_AMIGA_LIMITS)
+	if (Flags & S3M_FLAG_AMIGA_LIMITS)
 		FTraceMsg("DEBUG: \"amiga limits\" not implemented\n");
-	if (Flags & FLAG_SB_FILTER)
+	if (Flags & S3M_FLAG_SB_FILTER)
 		FTraceMsg("DEBUG: \"enable filter/sfx with sb\" not implemented\n");
 
 	// Module parameters
@@ -382,7 +381,7 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 	{
 		rStream.Seek(FInputStream::S_SET, InstrumentPointers[i] * 16);
 
-		if (!LoadS3MInstrument(rStream, m_pInstruments[i]))
+		if (!S3M_LoadInstrument(rStream, m_pInstruments[i]))
 			return false;
 	}
 
@@ -395,7 +394,7 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 	{
 		rStream.Seek(FInputStream::S_SET, PatternPointers[i] * 16 + 2);
 		
-		if (!LoadS3MPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
+		if (!S3M_LoadPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;
 	}
 

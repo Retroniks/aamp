@@ -4,13 +4,16 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#include <framework/base/file.h>
+#include <framework/render/image.h>
 #include "renderdevice.h"
+#include "texture.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	TranslateImageFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static ERenderDeviceFmtColor RD_TranslateImageFormat(const FImage &Image)
+static ERenderDeviceTexFormat RD_TranslateImageFormat(const FImage &Image)
 {
 	switch (Image.GetFormat())
 	{
@@ -32,11 +35,11 @@ static ERenderDeviceFmtColor RD_TranslateImageFormat(const FImage &Image)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FTexture::FTexture()
 {
+	m_Flags = 0;
 	m_Width = 0;
 	m_Height = 0;
 	m_pData = 0x0;
 	m_pHandle = 0x0;
-	m_bDirty = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -45,41 +48,73 @@ FTexture::FTexture()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FTexture::~FTexture()
 {
-	FDelete [] m_pData;
-	m_pData = 0x0;
-
-	if (m_pHandle)
-		m_pHandle->OnDestory();
+	Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTexture::Create(const FImage &Image, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FImage &Image, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
 {
 	F_ASSERT(Image.IsValid());
-
-	// FIXME: Remove this memory allocation
-	int nBytes = Image.GetDataSize();
-	void *pData = new uint8 [nBytes];
-	FMemCopy(pData, Image.GetDataPtr(), nBytes);
-
-	Create(Image.GetWidth(), Image.GetHeight(), pData, RD_TranslateImageFormat(Image), Filter, Clamp);
+	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), RD_TranslateImageFormat(Image), Filter, Clamp);
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTexture::Create(int Width, int Height, const void *pData, ERenderDeviceFmtColor Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FString &Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
 {
-	m_pData = pData;
+	FImage Image;
+	FBlockFileReader Reader(Filename);
+
+	if (Image.Load(Reader))
+		return Create(Image, Filter, Clamp);
+
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTexture::Create(int Width, int Height, const void *pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags)
+{
+	Destroy();
+
+	void *pDataCopy = 0x0;
+
+	if (pData)
+	{
+		int nBytes = Width * Height * FRenderDevice::GetFormatBytesPerPixel(Format);
+		pDataCopy = FNew uint8 [nBytes];
+		FMemCopy(pDataCopy, pData, nBytes);
+	}
+
 	m_Width = Width;
 	m_Height = Height;
 	m_Format = Format;
 	m_Filter = Filter;
 	m_Clamp = Clamp;
+	m_Flags = Flags;
 
-	FAtomicExchange(m_bDirty, true);
+	FAtomicExchange(m_pData, pDataCopy);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Destroy
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTexture::Destroy()
+{
+	FDelete [] FAtomicExchange(m_pData, 0x0);
+	
+	if (m_pHandle)
+	{
+		m_pHandle->OnDestroy();
+		m_pHandle = 0x0;
+	}
 }

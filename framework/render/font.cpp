@@ -116,9 +116,7 @@ bool FBitmapFont::Load(FInputStream &rStream)
 	Reg.GetValue("Offset", m_Offset);
 
 	// Read texture
-	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
-
-	m_Texture.Reset(pDevice->NewTexture());
+	m_Texture.Reset(FNew FTexture);
 	m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
@@ -190,9 +188,7 @@ struct { int w, h; } g_FontCacheSizes[] =
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FTrueTypeFont::FTrueTypeFont() : m_bDirty(false), m_pFont(0x0), m_iCacheSize(0)
 {
-	CRenderDevice *pDevice = CRenderDevice::GetPrimary();
-
-	m_CacheTexture.Reset(pDevice->NewTexture());
+	m_CacheTexture.Reset(FNew FTexture);
 
 	FMemZero(m_Glyphs, sizeof(m_Glyphs));
 }

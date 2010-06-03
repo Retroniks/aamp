@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_PROTRACKER
-#define FRAMEWORK_MOD_PROTRACKER
+#ifndef FRAMEWORK_MOD_PROTRACKER_H
+#define FRAMEWORK_MOD_PROTRACKER_H
 
 #if defined MODULE_MOD || defined MODULE_MTM
 

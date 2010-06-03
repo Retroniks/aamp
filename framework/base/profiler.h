@@ -89,13 +89,13 @@ private:
 class FProfilerMeasureScope
 {
 public:
-	F_INLINE FProfilerMeasureScope(FScope *pScope)
+	F_FORCEINLINE FProfilerMeasureScope(FScope *pScope)
 	{
 		FProfiler::PushScope(pScope);
 		m_StartTime = FGetTime64();
 	}
 
-	F_INLINE ~FProfilerMeasureScope()
+	F_FORCEINLINE ~FProfilerMeasureScope()
 	{
 		FProfiler::PopScope(FGetTime64() - m_StartTime);
 	}

@@ -75,7 +75,7 @@ public:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE TVector2<T> Normalize(const TVector2<T> &v)
+F_FORCEINLINE TVector2<T> Normalize(const TVector2<T> &v)
 {
 	TVector2<T> Copy(v);
 	Copy.Normalize();
@@ -87,7 +87,7 @@ F_INLINE TVector2<T> Normalize(const TVector2<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_INLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
+F_FORCEINLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
 {
 	return a.x*b.x + a.y*b.y;
 }

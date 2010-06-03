@@ -21,9 +21,9 @@ class FMathUtil
 {
 public:
 	// Degrees to radians
-	F_INLINE static fp32 DegToRad(fp32 Deg);
+	F_FORCEINLINE static fp32 DegToRad(fp32 Deg);
 	// Radians to degrees
-	F_INLINE static fp32 RadToDeg(fp32 Rad);
+	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad);
 
 	// Returns the world-space forward, right, and up vectors from a view matrix
 	static void GetCameraVectors(const mat4 &VMat, vec3 &rFwd, vec3 &rRight, vec3 &rUp);

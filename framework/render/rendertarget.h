@@ -4,92 +4,70 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_RENDERTARGET
-#define FRAMEWORK_RENDERTARGET
+#ifndef FRAMEWORK_RENDERTARGET_H
+#define FRAMEWORK_RENDERTARGET_H
 
+#include <framework/base/smartptr.h>
 #include "renderdevice.h"
 #include "texture.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CRenderTarget
+// Class:		FRenderTarget
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CRenderTarget
+class FRenderTarget
 {
-	F_CLASS_COPYPROTECT(CRenderTarget);
-
-	friend class CRenderDevice_OpenGL;
-
-	typedef ERenderDeviceFmtColor EFmtColor;
-	typedef ERenderDeviceFmtDepth EFmtDepth;
-	typedef ERenderDeviceTexClamp ETexClamp;
-	typedef ERenderDeviceTexFilter ETexFilter;
+	F_CLASS_COPYPROTECT(FRenderTarget);
 
 	enum
 	{
-		MAX_COLOR_TEXTURES = 4
+		MAX_COLORATTACHMENTS = 8
+	};
+
+	struct LDepthAttachment
+	{
+		FRenderTarget* m_RenderTarget;
+		FSharedPtr<FTexture> m_Texture;
 	};
 
 public:
-	CRenderTarget();
-	~CRenderTarget();
+	FRenderTarget();
+	virtual ~FRenderTarget();
 
-	// Creates an empty rendertarget
-	bool Create(int Width, int Height);
-	// Adds a color target
-	bool AddColorTexture(EFmtColor Fmt, ETexFilter Filter, ETexClamp Clamp);
-	// Adds a depth target
-	bool AddDepthTexture(EFmtDepth Fmt, ETexFilter Filter, ETexClamp Clamp, bool bShadowMap);
-	// Adds a depth target
-	bool AddDepthBuffer(EFmtDepth Fmt);
-	// Share depth target with another render target
-	bool AddSharedDepthBuffer(CRenderTarget &);
-	// Adds a stencil target
-	bool AddStencilBuffer();
-	// Destroys the render target
-	bool Destroy();
+	// Create render target
+	void Create(int Width, int Height);
+	// Destroy render target
+	void Destroy();
+	// Attach a texture (color/depth/stencil)
+	void AttachTexture(const FTextureSP &);
+	// Attach a texture (color/depth/stencil)
+	void AttachTexture(ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int TextureFlags = 0);
 
-	// Returns a color texture 
-	CTexture* GetColorTexture(int iIndex);
-	// Returns the depth texture 
-	CTexture* GetDepthTexture();
+	// Returns render target width
+	int GetWidth() const { return m_Width; }
+	// Returns render target height
+	int GetHeight() const { return m_Height; }
+	// Returns the number of color attachments
+	int GetNumColorAttachments() const { return m_nColorAttachments; }
+	// Returns render target dimensions
+	ivec2 GetDimensions() const { return ivec2(m_Width, m_Height); }
+	// Returns the color texture with specified index
+	FTexture* GetColorAttachment(int iIndex);
+	// Returns the depth texture if available
+	FTexture* GetDepthAttachment();
 
-	// Inline functions
-	bool		IsReady()					const	{ return m_bReady; }
-	bool		HasColorTexture()			const	{ return m_glColorTextures[0] != 0; }
-	bool		HasDepthTexture()			const	{ return m_glDepthTexture != 0; }
-	bool		HasDepthBuffer()			const	{ return m_glDepthBuffer != 0; }
-	int			GetWidth()					const	{ return m_Width; }
-	int			GetHeight()					const	{ return m_Height; }
-	int			GetNumColorTextures()		const	{ return m_nColorTextures; }
-	int			GetMemoryUsage()			const	{ return m_MemoryUsage; }
-	static int	GetTotalMemoryUsage();
+public:
+	FRenderResource F_ALIGN(4)* m_pHandle;
 
-private:
-	void		Reset();
-	bool		CheckStatus();
-	int			GetBytesPerPixel(EFmtColor);
-	int			GetBytesPerPixel(EFmtDepth);
+	FTextureSP m_ColorAttachments[MAX_COLORATTACHMENTS];
+	FTextureSP m_DepthAttachment;
 
-private:
-	bool		m_bReady;
-
-	uint		m_glRenderTarget;
-	uint		m_glColorTextures[MAX_COLOR_TEXTURES];
-	uint		m_glDepthTexture;
-	uint		m_glDepthBuffer;
-	uint		m_glStencilBuffer;
-
-	int16		m_Width;
-	int16		m_Height;
-	int16		m_nColorTextures;
-	int16		m_DepthFmt;
-
-	CTexture_OpenGL	m_ColorTextures[MAX_COLOR_TEXTURES];
-	CTexture_OpenGL	m_DepthTexture;
-
-	int32		m_MemoryUsage;
-	static int	ms_TotalMemoryUsage;
+	int32 m_Width;
+	int32 m_Height;
+	int32 m_nColorAttachments;
 };
+
+typedef FWeakPtr<FRenderTarget> FRenderTargetWP;
+typedef FSharedPtr<FRenderTarget> FRenderTargetSP;
 
 #endif

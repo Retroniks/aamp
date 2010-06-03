@@ -32,7 +32,7 @@ public:
 
 	virtual ivec2			GetOffset() const { return ivec2(0, 0); }
 	virtual int				GetHeight(int Size) const pure;
-	virtual CTextureSP		GetTexture() const pure;
+	virtual FTextureSP		GetTexture() const pure;
 	virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset) pure;
 	virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance) pure;
 };
@@ -69,7 +69,7 @@ public:
 	bool					Load(FInputStream &);
 
 	ivec2					GetOffset() const { return m_Offset; }
-	CTextureSP				GetTexture() const { return m_Texture; }
+	FTextureSP				GetTexture() const { return m_Texture; }
 	int						GetHeight(int Size) const { return m_CharHeight; }
 
 	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
@@ -85,7 +85,7 @@ private:
 	int						m_Spacing;
 	ivec2					m_Offset;
 
-	CTextureSP				m_Texture;
+	FTextureSP				m_Texture;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -148,7 +148,7 @@ public:
 
 	int						GetHeight(int Size) const { return Size; }
 	const FImage&			GetImage() const { return m_CacheImage; }
-	CTextureSP				GetTexture() const { return m_CacheTexture; }
+	FTextureSP				GetTexture() const { return m_CacheTexture; }
 	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
 	bool					GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance);
 
@@ -162,7 +162,7 @@ private:
 	int						m_iCacheSize;
 
 	FImage					m_CacheImage;
-	CTextureSP				m_CacheTexture;
+	FTextureSP				m_CacheTexture;
 	FMemoryWriter			m_FontData;
 	FScopePtr<FAtlasPacker> m_Packer;
 	LGlyph*					m_Glyphs[TTF_MAX_SIZE];

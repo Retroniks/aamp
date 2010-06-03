@@ -8,6 +8,7 @@
 #define FRAMEWORK_GTK_IMAGEBOX
 
 #include <framework/base/registry.h>
+#include <framework/render/texture.h>
 #include "guisystem.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -20,12 +21,12 @@ class CGTK_ImageBox : public CGTK_Element
 
 public:
 	void			Initialize();
-	void			SetImage(const CTextureSP &Image) { m_Texture = Image; }
+	void			SetImage(const FTextureSP &Image) { m_Texture = Image; }
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint();
 
 private:
-	CTextureSP		m_Texture;
+	FTextureSP		m_Texture;
 };
 
 #endif

@@ -112,27 +112,27 @@ public:
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 
-	void					operator = (const FString &);
-	bool					operator == (const char *) const;
-	bool					operator == (const FString &) const;
-	bool					operator != (const FString &) const;
-	bool					operator < (const FString &) const;
-	bool					operator > (const FString &) const;
-	char					operator [] (int) const;
-	void 					operator += (char);
-	void 					operator += (const FString &);
-	char&					operator [] (int);
-	FString					operator + (char) const;
-	FString					operator + (const FString &) const;
-	friend FString			operator + (const char *pString1, const FString &String2)		{ return FString(pString1) + String2; }
+	void			operator = (const FString &);
+	bool			operator == (const char *) const;
+	bool			operator == (const FString &) const;
+	bool			operator != (const FString &) const;
+	bool			operator < (const FString &) const;
+	bool			operator > (const FString &) const;
+	char			operator [] (int) const;
+	void 			operator += (char);
+	void 			operator += (const FString &);
+	char&			operator [] (int);
+	FString			operator + (char) const;
+	FString			operator + (const FString &) const;
+	friend FString	operator + (const char *pString1, const FString &String2)		{ return FString(pString1) + String2; }
 
-	F_INLINE char&			GetFirst()														{ return m_Array.GetFirst(); }
-	F_INLINE char&			GetLast()														{ return m_Array[GetLength()-1]; }
-	F_INLINE const char&	GetFirst() const												{ return m_Array.GetFirst(); }
-	F_INLINE const char&	GetLast() const													{ return m_Array[GetLength()-1]; }
-	F_INLINE int			GetLength() const												{ return m_Array.GetSize()-1; }
-	F_INLINE const char*	GetPtr() const													{ return m_Array.GetPtr(); }
-	F_INLINE char*			GetPtr()														{ return m_Array.GetPtr(); }
+	F_FORCEINLINE char&			GetFirst()											{ return m_Array.GetFirst(); }
+	F_FORCEINLINE char&			GetLast()											{ return m_Array[GetLength()-1]; }
+	F_FORCEINLINE const char&	GetFirst() const									{ return m_Array.GetFirst(); }
+	F_FORCEINLINE const char&	GetLast() const										{ return m_Array[GetLength()-1]; }
+	F_FORCEINLINE int			GetLength() const									{ return m_Array.GetSize()-1; }
+	F_FORCEINLINE const char*	GetPtr() const										{ return m_Array.GetPtr(); }
+	F_FORCEINLINE char*			GetPtr()											{ return m_Array.GetPtr(); }
 
 protected:
 	FInplaceArray<char, 32, true> m_Array;

@@ -40,7 +40,7 @@ CGTK_System::~CGTK_System()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, FCanvas *pCanvas, const ivec2 &GuiSize)
+bool CGTK_System::Initialize(FRenderDevice *pRenderDevice, FCanvas *pCanvas, const ivec2 &GuiSize)
 {
 	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
@@ -60,7 +60,7 @@ bool CGTK_System::Initialize(CRenderDevice *pRenderDevice, FCanvas *pCanvas, con
 	Enable();
 
 	// Resize signal
-	pRenderDevice->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, CRenderDevice*));
+	pRenderDevice->Signal_OnResize.AddListener(F_MEMBERFUNCTOR1(OnResize, FRenderDevice*));
 
 	return true;
 }
@@ -403,7 +403,7 @@ bool CGTK_Element::IsPointInside(const ivec2 &p) const
 // Function:	OnResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_System::OnResize(CRenderDevice *pRenderDevice)
+void CGTK_System::OnResize(FRenderDevice *pRenderDevice)
 {
 	m_RootElement->SetSize(pRenderDevice->GetBackbufferSize());
 }

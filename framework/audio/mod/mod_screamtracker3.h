@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MOD_SCREAMTRACKER3
-#define FRAMEWORK_MOD_SCREAMTRACKER3
+#ifndef FRAMEWORK_MOD_SCREAMTRACKER3_H
+#define FRAMEWORK_MOD_SCREAMTRACKER3_H
 
 #ifdef MODULE_S3M
 

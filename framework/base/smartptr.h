@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SMARTPTR
-#define FRAMEWORK_SMARTPTR
+#ifndef FRAMEWORK_SMARTPTR_H
+#define FRAMEWORK_SMARTPTR_H
 
 #include "base.h"
 
@@ -41,7 +41,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FSharedPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 	}
 
@@ -49,7 +49,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE explicit FSharedPtr(T *p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
+	F_FORCEINLINE explicit FSharedPtr(T *p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
 	{
 		F_ASSERT(p != 0x0);
 	}
@@ -58,7 +58,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE explicit FSharedPtr(T *p, FReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+	F_FORCEINLINE explicit FSharedPtr(T *p, FReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
 		F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -69,7 +69,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE explicit FSharedPtr(const FWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
+	F_FORCEINLINE explicit FSharedPtr(const FWeakPtr<T> &w) : m_pPtr(w.m_pPtr), m_pRefCount(w.m_pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
 		F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -80,7 +80,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FSharedPtr(const FSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FSharedPtr(const FSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.IsValidPtr())
 		{
@@ -95,7 +95,7 @@ public:
 	// Description: Copy-construct with Class checks
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_INLINE FSharedPtr(const FSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FSharedPtr(const FSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.m_pPtr && p.m_pRefCount)
 		{
@@ -189,18 +189,19 @@ public:
 			return FSharedPtr<T2>();
 	}
 
-	F_INLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
-	F_INLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
-	F_INLINE T* 	GetPtr()								const 	{ return m_pPtr; }
-	F_INLINE T&		operator * ()							const	{ return *m_pPtr; }
-	F_INLINE T* 	operator -> ()							const 	{ return m_pPtr; }
-	F_INLINE bool 	operator <  (const FWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
-	F_INLINE bool 	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
-	F_INLINE bool 	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-	F_INLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
-	F_INLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
-	F_INLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
-//	F_INLINE operator T* ()									const	{ return m_pPtr; }
+	F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || GetUseCount() == 0; }
+	F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && GetUseCount() > 0; }
+	F_FORCEINLINE T*	GetPtr()								const 	{ return m_pPtr; }
+	F_FORCEINLINE T&	operator * ()							const	{ return *m_pPtr; }
+	F_FORCEINLINE T* 	operator -> ()							const 	{ return m_pPtr; }
+	F_FORCEINLINE bool 	operator <  (const FWeakPtr<T>& o)		const 	{ return m_pPtr < o.m_pPtr; }
+	F_FORCEINLINE bool 	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+	F_FORCEINLINE bool 	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
+	F_FORCEINLINE bool 	operator <  (const FSharedPtr<T>& o)	const 	{ return m_pPtr < o.m_pPtr; }
+	F_FORCEINLINE bool 	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && GetUseCount() > 0; }
+	F_FORCEINLINE bool 	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr || GetUseCount() == 0; }
+	F_FORCEINLINE operator T* ()										{ return m_pPtr; }
+	F_FORCEINLINE operator const T* ()							const	{ return m_pPtr; }
 
 private:
 	T* m_pPtr;
@@ -221,7 +222,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr() : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 	}
 
@@ -229,7 +230,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FWeakPtr(const FWeakPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr(const FWeakPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.IsValidPtr())
 		{
@@ -244,7 +245,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_INLINE FWeakPtr(const FWeakPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr(const FWeakPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		FSharedPtr<T> p2 = p.Lock();
 
@@ -260,7 +261,7 @@ public:
 	// Function:	FWeakPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FWeakPtr(const FSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr(const FSharedPtr<T> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		if (p.IsValidPtr())
 		{
@@ -275,7 +276,7 @@ public:
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	template <typename T2>
-	F_INLINE FWeakPtr(const FSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
+	F_FORCEINLINE FWeakPtr(const FSharedPtr<T2> &p) : m_pPtr(0x0), m_pRefCount(0x0)
 	{
 		FSharedPtr<T> p2 = p;
 
@@ -318,7 +319,7 @@ public:
 	// Function:	Lock
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_INLINE FSharedPtr<T> Lock() const
+	F_FORCEINLINE FSharedPtr<T> Lock() const
 	{
 		if (Expired())
 			return FSharedPtr<T>();
@@ -368,12 +369,12 @@ public:
 		return *this;
 	}
 
-	F_INLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
-	F_INLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
-	F_INLINE bool	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-	F_INLINE bool	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
-	F_INLINE bool	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
-	F_INLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+	F_FORCEINLINE bool	IsNullPtr()								const	{ return m_pPtr == 0x0 || Expired(); }
+	F_FORCEINLINE bool	IsValidPtr()							const	{ return m_pPtr != 0x0 && !Expired(); }
+	F_FORCEINLINE bool	operator == (const FWeakPtr<T>& o)		const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+	F_FORCEINLINE bool	operator != (const FWeakPtr<T>& o)		const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
+	F_FORCEINLINE bool	operator == (const FSharedPtr<T>& o)	const 	{ return m_pPtr == o.m_pPtr && !Expired(); }
+	F_FORCEINLINE bool	operator != (const FSharedPtr<T>& o)	const 	{ return m_pPtr != o.m_pPtr ||  Expired(); }
 
 private:
 	T* m_pPtr;
@@ -394,18 +395,18 @@ public:
 
 	void Reset(T *p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
 
-	F_INLINE bool IsNullPtr()				const	{ return m_pPtr == 0x0; }
-	F_INLINE bool IsValidPtr()				const	{ return m_pPtr != 0x0; }
+	F_FORCEINLINE bool IsNullPtr()			const	{ return m_pPtr == 0x0; }
+	F_FORCEINLINE bool IsValidPtr()			const	{ return m_pPtr != 0x0; }
 
-	F_INLINE T* GetPtr()		 					{ return m_pPtr; }
-	F_INLINE T& operator * ()						{ return *m_pPtr; }
-	F_INLINE T* operator -> ()						{ return m_pPtr; }
-	F_INLINE const T* GetPtr()				const 	{ return m_pPtr; }
-	F_INLINE const T* operator -> ()		const	{ return m_pPtr; }
-	F_INLINE const T& operator * ()			const 	{ return *m_pPtr; }
+	F_FORCEINLINE T* GetPtr()		 				{ return m_pPtr; }
+	F_FORCEINLINE T& operator * ()					{ return *m_pPtr; }
+	F_FORCEINLINE T* operator -> ()					{ return m_pPtr; }
+	F_FORCEINLINE const T* GetPtr()			const 	{ return m_pPtr; }
+	F_FORCEINLINE const T* operator -> ()	const	{ return m_pPtr; }
+	F_FORCEINLINE const T& operator * ()	const 	{ return *m_pPtr; }
 
-	F_INLINE operator T* ()							{ return m_pPtr; }
-	F_INLINE operator const T* ()			const	{ return m_pPtr; }
+	F_FORCEINLINE operator T* ()					{ return m_pPtr; }
+	F_FORCEINLINE operator const T* ()		const	{ return m_pPtr; }
 
 private:
 	FScopePtr(const FScopePtr<T> &) { }

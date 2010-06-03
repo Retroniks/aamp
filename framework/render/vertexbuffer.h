@@ -4,10 +4,51 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_VERTEXBUFFER
-#define FRAMEWORK_VERTEXBUFFER
+#ifndef FRAMEWORK_VERTEXBUFFER_H
+#define FRAMEWORK_VERTEXBUFFER_H
 
 #include "renderdevice.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderBuffer
+{
+	F_CLASS_COPYPROTECT(FRenderBuffer);
+
+public:
+	FRenderResource F_ALIGN(4)* m_pHandle;
+	atomic_voidp m_pData;
+	int32 m_nDataBytes;
+	int16 m_Flags;
+	ERenderDeviceUsage m_Usage;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FVertexBuffer
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FVertexBuffer
+{
+public:
+	FVertexBuffer();																  
+	virtual ~FVertexBuffer();
+
+	// TBA
+	void SetVertexData(void *pData);
+	// Set vertex attribute stride
+	void SetVertexStride(int Stride);
+	// Set vertex attribute
+	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+
+private:
+	FRenderBuffer* m_pVBData;
+	FRenderBuffer* m_pIBData;
+
+	uint32 m_VertexAttribs[RD_MAX_VERTEXATTRIB];
+	uint16 m_Stride;
+};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CIndexBuffer
@@ -17,7 +58,7 @@ class CIndexBuffer
 {
 	F_CLASS_COPYPROTECT(CIndexBuffer);
 
-	friend class CRenderDevice_OpenGL;
+	friend class FRenderDevice_OpenGL;
 
 public:
 	// Constructs an empty buffer
@@ -53,7 +94,7 @@ class CVertexBuffer
 {
 	F_CLASS_COPYPROTECT(CVertexBuffer);
 
-	friend class CRenderDevice_OpenGL;
+	friend class FRenderDevice_OpenGL;
 
 public:
 	// Constructs an empty buffer
@@ -94,7 +135,7 @@ class CUniformBuffer
 {
 	F_CLASS_COPYPROTECT(CUniformBuffer);
 
-	friend class CRenderDevice_OpenGL;
+	friend class FRenderDevice_OpenGL;
 
 public:
 	// Constructs an empty buffer

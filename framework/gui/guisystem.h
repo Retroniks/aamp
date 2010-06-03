@@ -14,7 +14,7 @@
 
 class FCanvas;
 class FStepInfo;
-class CRenderDevice;
+class FRenderDevice;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CGTK_System
@@ -34,7 +34,7 @@ public:
 	CGTK_System();
 	~CGTK_System();
 
-	bool						Initialize(CRenderDevice *, FCanvas *, const ivec2 &GuiSize);
+	bool						Initialize(FRenderDevice *, FCanvas *, const ivec2 &GuiSize);
 	void						Enable();
 	void						Disable();
 	void						Update(const FStepInfo &);
@@ -71,7 +71,7 @@ private:
 	void						HandleMouseDown(const CGTK_ElementSP &, int Button);
 	void						HandleMouseUp(const CGTK_ElementSP &, int Button);
 	void						HandleMouseWheel(const CGTK_ElementSP &, int Value);
-	void						OnResize(CRenderDevice *);
+	void						OnResize(FRenderDevice *);
 
 private:
 	int							m_Flags;

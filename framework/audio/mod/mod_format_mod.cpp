@@ -18,17 +18,17 @@
 // Constants
 enum
 {
-	MODE_PROTRACKER,
-	MODE_FASTTRACKER
+	MOD_MODE_PROTRACKER,
+	MOD_MODE_FASTTRACKER
 };
 
 const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CheckType
+// Function:	MOD_CheckType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
+static bool MOD_CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
 {
 	/*
     "M.K."  Protracker 4 channel
@@ -45,7 +45,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
     "    "  15-instrument 4 channel
 	*/
 
-	rPlaybackMode = MODE_PROTRACKER;
+	rPlaybackMode = MOD_MODE_PROTRACKER;
 
 	if(!FCStringCompare(Signature, "M.K.", 4) ||
 			!FCStringCompare(Signature, "M!K!", 4) ||
@@ -60,28 +60,28 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 		// 2 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 2;
-		rPlaybackMode = MODE_FASTTRACKER;
+		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
 	else if(!FCStringCompare(Signature, "4CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 4;
-		rPlaybackMode = MODE_FASTTRACKER;
+		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
 	else if(!FCStringCompare(Signature, "6CHN", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 6;
-		rPlaybackMode = MODE_FASTTRACKER;
+		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
 	else if(!FCStringCompare(Signature, "8CHN", 4))
 	{
 		// 8 channels, 31 instruments
 		rNumSamples = 31;
 		rNumChannels = 8;
-		rPlaybackMode = MODE_FASTTRACKER;
+		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
 	else if(!FCStringCompare(Signature, "CD81", 4))
 	{
@@ -100,7 +100,7 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 
 		rNumSamples = 31;
 		rNumChannels = Channels;
-		rPlaybackMode = MODE_FASTTRACKER;
+		rPlaybackMode = MOD_MODE_FASTTRACKER;
 	}
 	else
 	{
@@ -113,10 +113,10 @@ static bool CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, in
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadMODSample
+// Function:	MOD_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODSample(FInputStream &rStream, FMod::CInstrument &rInstrument)
+static bool MOD_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -163,10 +163,10 @@ static bool LoadMODSample(FInputStream &rStream, FMod::CInstrument &rInstrument)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	LoadMODPattern
+// Function:	MOD_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool LoadMODPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
@@ -189,7 +189,7 @@ static bool LoadMODPattern(FInputStream &rStream, FMod::CPattern &rPattern, int 
 		Note.m_Index			= i;
 
 		// Convert Amiga periods to notes
-		if (PlaybackMode == MODE_PROTRACKER)
+		if (PlaybackMode == MOD_MODE_PROTRACKER)
 		{
 			// ProTracker
 			if (Period > 0)
@@ -261,7 +261,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 	rStream.Seek(FInputStream::S_SET, 1080);
 	rStream.Read(Signature, 4);
 
-	if (!CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
+	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
 		return false;
 
 	if (NumChannels > MOD_MAX_TRACKS || NumSamples > MOD_MAX_INSTRUMENTS)
@@ -278,7 +278,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		if (!LoadMODSample(rStream, m_pInstruments[i]))
+		if (!MOD_LoadSample(rStream, m_pInstruments[i]))
 			return false;
 
 		m_pInstruments[i].m_bValid = m_pInstruments[i].GetSampleRef(0).m_bValid;
@@ -319,7 +319,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 	// Read pattern data
 	for (int i = 0; i < NumPatterns; i++)
 	{
-		if (!LoadMODPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
+		if (!MOD_LoadPattern(rStream, m_pPatterns[i], NumChannels, PlaybackMode))
 			return false;
 	}
 
@@ -332,7 +332,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 			continue;
 
 		// Convert fine tune if in FastTracker mode
-		if (PlaybackMode == MODE_FASTTRACKER)
+		if (PlaybackMode == MOD_MODE_FASTTRACKER)
 		{
 			if (rSample.m_FineTune > 7)
 				rSample.m_FineTune = (rSample.m_FineTune-16) * 256/16; // Negative
@@ -363,7 +363,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 	m_InitialBPM = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
-	m_PlayerEmulation = PlaybackMode == MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
+	m_PlayerEmulation = PlaybackMode == MOD_MODE_PROTRACKER ? MOD_EMULATION_PT : MOD_EMULATION_FT2;
 	m_FormatFlags = FModTrack_FastTracker2::FLAG_PERIOD_SCALE_AMIGA | FModTrack_FastTracker2::FLAG_NO_PAN_POSITION_RESET;
 	m_bReady = true;
 
