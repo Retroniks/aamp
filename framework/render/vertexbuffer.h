@@ -18,37 +18,59 @@ class FRenderBuffer
 	F_CLASS_COPYPROTECT(FRenderBuffer);
 
 public:
+	FRenderBuffer();
+	~FRenderBuffer();
+
+	// Create buffer
+	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags);
+	// Destory buffer
+	void Destory();
+	// Set system memory data
+	void SetData(void* pData, int nBytes);
+
+public:
 	FRenderResource F_ALIGN(4)* m_pHandle;
 	atomic_voidp m_pData;
 	int32 m_nDataBytes;
 	int16 m_Flags;
+	FRD_BufferType m_Type;
 	ERenderDeviceUsage m_Usage;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FVertexBuffer
+// Class:		FRenderGeometry
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FVertexBuffer
+class FRenderGeometry
 {
 public:
-	FVertexBuffer();																  
-	virtual ~FVertexBuffer();
+	FRenderGeometry();																  
+	~FRenderGeometry();
 
-	// TBA
-	void SetVertexData(void *pData);
+	// Set geometry and primitive topology
+	void Create(ERenderDevicePrimitive, FRenderBuffer* pVB, int iFirst, int nCount);
+	// Set geometry and primitive topology
+	void Create(ERenderDevicePrimitive, FRenderBuffer* pVB, FRenderBuffer* pIB, int iFirst, int nCount);
 	// Set vertex attribute stride
 	void SetVertexStride(int Stride);
 	// Set vertex attribute
 	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 
-private:
-	FRenderBuffer* m_pVBData;
-	FRenderBuffer* m_pIBData;
+//private:
+	ERenderDevicePrimitive m_Primitive;
+
+	FRenderBuffer* m_pIB; // Index buffer
+	FRenderBuffer* m_pVB; // Vertex buffer
 
 	uint32 m_VertexAttribs[RD_MAX_VERTEXATTRIB];
+	uint32 m_iFirst;
+	uint32 m_nCount;
 	uint16 m_Stride;
 };
+
+
+
+
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		CIndexBuffer
@@ -58,18 +80,18 @@ class CIndexBuffer
 {
 	F_CLASS_COPYPROTECT(CIndexBuffer);
 
-	friend class FRenderDevice_OpenGL;
+	friend class FRenderDevice_GL;
 
 public:
 	// Constructs an empty buffer
 	CIndexBuffer();
 	// Constructs a shared buffer
-	CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim, int BaseOffset, int nIndices);
+	CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrimitive, int BaseOffset, int nIndices);
 	// Destructor
 	~CIndexBuffer();
 
 	// Creates buffer
-	void Create(ERenderDeviceUsage, ERenderDevicePrim, int nIndices, const uint16 *pData);
+	void Create(ERenderDeviceUsage, ERenderDevicePrimitive, int nIndices, const uint16 *pData);
 	// Destroy buffer
 	void Destroy();
 	// Updates the content of the buffer
@@ -94,7 +116,7 @@ class CVertexBuffer
 {
 	F_CLASS_COPYPROTECT(CVertexBuffer);
 
-	friend class FRenderDevice_OpenGL;
+	friend class FRenderDevice_GL;
 
 public:
 	// Constructs an empty buffer
@@ -135,7 +157,7 @@ class CUniformBuffer
 {
 	F_CLASS_COPYPROTECT(CUniformBuffer);
 
-	friend class FRenderDevice_OpenGL;
+	friend class FRenderDevice_GL;
 
 public:
 	// Constructs an empty buffer
@@ -180,7 +202,7 @@ public:
 	// Clear memory
 	void Clear();
 	// Allocate a dynamic index buffer
-	CIndexBuffer* AllocIndexBuffer(ERenderDevicePrim, int nIndices);
+	CIndexBuffer* AllocIndexBuffer(ERenderDevicePrimitive, int nIndices);
 	// Allocate a dynamic vertex buffer
 	CVertexBuffer* AllocVertexBuffer(int nBytes);
 	// Allocate a dynamic uniform buffer

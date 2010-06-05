@@ -460,15 +460,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\render\gl\rendertarget_gl.cpp"
-					>
-				</File>
-				<File
 					RelativePath="..\render\gl\shadercontext_gl.h"
-					>
-				</File>
-				<File
-					RelativePath="..\render\gl\texture_gl.cpp"
 					>
 				</File>
 				<File

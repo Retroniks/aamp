@@ -166,14 +166,14 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CLock
+// Class:		FLock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CLock
+class FLock
 {
 public:
-	CLock(FMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
-	~CLock()								{ m_Mutex.Unlock(); }
+	FLock(FMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
+	~FLock()								{ m_Mutex.Unlock(); }
 
 private:
 	FMutex m_Mutex;
@@ -259,6 +259,6 @@ public:
 
 // ----------------------------------------------------------------
 // Macros
-#define F_LOCK(x) CLock Lock__(x)
+#define F_LOCK(x) FLock Lock__(x)
 
 #endif

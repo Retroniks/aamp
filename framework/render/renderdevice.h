@@ -17,7 +17,9 @@
 
 class FImage;
 class FTexture;
+class FRenderBuffer;
 class FRenderTarget;
+class FRenderGeometry;
 
 class CIndexBuffer;
 class CVertexBuffer;
@@ -36,7 +38,7 @@ enum ERenderDeviceFlag
 // Render capabilities
 enum ERenderDeviceCaps
 {
-	RD_CAPS_TESSELATOR					= F_BIT(0),
+	RD_CAPS_TESSELATION					= F_BIT(0),
 };
 
 // Device vendor
@@ -46,14 +48,6 @@ enum ERenderDeviceVendor
 	RD_VENDOR_INTEL,
 	RD_VENDOR_NVIDIA,
 	RD_VENDOR_UNKNOWN,
-};
-
-// Random constants
-enum
-{
-	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
-	RD_MAX_UNIFORMBINDINGS				= 2,			// Maximum number of uniform blocks in a attrib
-	RD_ZFMT_BIT							= 0x40
 };
 
 // Clear flags
@@ -70,6 +64,14 @@ enum ERenderDeviceCullMode
 	RD_CULLMODE_NEVER,
 	RD_CULLMODE_BACKFACE,
 	RD_CULLMODE_FRONTFACE,
+};
+
+// Random constants
+enum
+{
+	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
+	RD_MAX_CONSTANTBINDINGS				= 2,			// Maximum number of constant buffer in a attrib
+	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
 };
 
 // Color formats
@@ -125,11 +127,11 @@ enum ERenderDeviceTexCompress
 };
 
 // Primitives
-enum ERenderDevicePrim
+enum ERenderDevicePrimitive
 {
-	RD_PRIM_LINE,
-	RD_PRIM_TRIANGLE,
-	RD_PRIM_TRIANGLE_STRIP,
+	RD_PRIMITIVE_LINE_LIST,
+	RD_PRIMITIVE_TRIANGLE_LIST,
+	RD_PRIMITIVE_TRIANGLE_STRIP,
 };
 
 // Raster modes
@@ -223,9 +225,23 @@ enum ERenderDeviceVertexAttrib
 };
 
 // Texture flags
-enum
+enum FRD_TextureFlag
 {
 	RD_TEXTUREFLAG_SHADOWMAP			= F_BIT(0),		// Texture is shadow map
+};
+
+// Buffer flags
+enum FRD_BufferFlag
+{
+	RD_BUFFERFLAG_FREESYSMEM			= F_BIT(0),		// Will automatically free system side memory after uploaded to adapter
+};
+
+// Buffer types
+enum FRD_BufferType
+{
+	RD_BUFFER_INDEX,									// Index buffer
+	RD_BUFFER_VERTEX,									// Vertex buffer
+	RD_BUFFER_PARAMETER									// Shader parameters buffer
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -306,7 +322,7 @@ public:
 	void ClearClipRect();
 
 public:
-	CUniformBuffer* m_Uniforms[RD_MAX_UNIFORMBINDINGS];
+	CUniformBuffer* m_Uniforms[RD_MAX_CONSTANTBINDINGS];
 	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
 	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 	int32			m_Shader				: 32;
@@ -386,9 +402,11 @@ public:
 	// Clear buffers
 	virtual void Clear(int ClearFlags) pure;
 	// Render vertex buffer
-	virtual void Render(const CVertexBuffer *, const FRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount) pure;
+	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure;
+	// Render vertex buffer
+	virtual void Render(const CVertexBuffer *, const FRenderAttrib *, ERenderDevicePrimitive, int iFirst, int nCount) pure;
 	// Render indexed vertex buffer
-	virtual void Render(const CVertexBuffer *, const CIndexBuffer *, const FRenderAttrib &, int iFirst, int nCount) pure;
+	virtual void Render(const CVertexBuffer *, const CIndexBuffer *, const FRenderAttrib *, int iFirst, int nCount) pure;
 
 	// Allocates a new uniform buffer
 	virtual CUniformBuffer* NewUniformBuffer() pure;
@@ -412,13 +430,13 @@ public:
 // Class:		FRenderDevice
 // Description: Render device abstraction layer
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDevice_OpenGL : public FRenderDevice
+class FRenderDevice_GL : public FRenderDevice
 {
-	F_CLASS_DECLARE(FRenderDevice_OpenGL, FRenderDevice);
+	F_CLASS_DECLARE(FRenderDevice_GL, FRenderDevice);
 
 public:
-	FRenderDevice_OpenGL();
-	~FRenderDevice_OpenGL();
+	FRenderDevice_GL();
+	~FRenderDevice_GL();
 
 	bool Open(int Flags, int Width, int Height, const char *pName);
 	void Close();
@@ -436,8 +454,9 @@ public:
 
 	void Clear(int ClearFlags);
 
-	void Render(const CVertexBuffer *, const FRenderAttrib &, ERenderDevicePrim, int iFirst, int nCount);
-	void Render(const CVertexBuffer *, const CIndexBuffer *, const FRenderAttrib &, int iFirst, int nCount);
+	void Render(const FRenderGeometry*, const FRenderAttrib*);
+	void Render(const CVertexBuffer*, const FRenderAttrib*, ERenderDevicePrimitive, int iFirst, int nCount);
+	void Render(const CVertexBuffer*, const CIndexBuffer*, const FRenderAttrib*, int iFirst, int nCount);
 
 	CUniformBuffer* NewUniformBuffer();
 
@@ -452,7 +471,7 @@ public:
 	void AddToDeleteQueue(FRenderResource *);
 	void ProcessDeleteQueue();
 
-	static FRenderDevice_OpenGL* GetInstance();
+	static FRenderDevice_GL* GetInstance();
 	static int TranslateUsage(ERenderDeviceUsage);
 	static int TranslateDataType(ERenderDeviceDataType);
 	static int TranslateClearFlags(int);
@@ -462,13 +481,15 @@ public:
 	static int TranslateTexClamp(ERenderDeviceTexClamp);
 	static int TranslateTexFilter(ERenderDeviceTexFilter);
 	static int TranslateTexture(ERenderDeviceTexType);
-	static int TranslatePrimitive(ERenderDevicePrim);
+	static int TranslatePrimitive(ERenderDevicePrimitive);
+	static int TranslateBufferType(FRD_BufferType);
 
 private:
 	void ReplicateAttrib(const FRenderAttrib &, int VertexAttribOffset, bool bForce = false);
 
-	void RefreshTexture(FTexture *);
-	void RefreshRenderTarget(FRenderTarget *);
+	void RefreshBuffer(FRenderBuffer*);
+	void RefreshTexture(FTexture*);
+	void RefreshRenderTarget(FRenderTarget*);
 
 private:
 	FArray<FRenderResource*> m_DeleteQueue;
@@ -482,7 +503,7 @@ private:
 	bool m_bAlive;
 
 	struct SRD_ImplData* m_pImplData;
-	static FRenderDevice_OpenGL* ms_pPrimaryDeivce;
+	static FRenderDevice_GL* ms_pPrimaryDeivce;
 };
 
 // ----------------------------------------------------------------

@@ -26,14 +26,14 @@ CIndexBuffer::CIndexBuffer()
 // Function:	CIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer::CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrim Primitive, int BaseOffset, int nIndices)
+CIndexBuffer::CIndexBuffer(CIndexBuffer &rIB, ERenderDevicePrimitive Primitive, int BaseOffset, int nIndices)
 {
 	m_Size = nIndices;
 	m_Usage = RD_USAGE_DYNAMIC;
 	m_BaseOffset = BaseOffset;
 	m_bShared = true;
 	m_glIB = rIB.m_glIB;
-	m_glPrimitive = FRenderDevice_OpenGL::TranslatePrimitive(Primitive);
+	m_glPrimitive = FRenderDevice_GL::TranslatePrimitive(Primitive);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,7 +49,7 @@ CIndexBuffer::~CIndexBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive, int nIndices, const uint16 *pData)
+void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrimitive Primitive, int nIndices, const uint16 *pData)
 {
 	F_ASSERT(m_glIB == 0 && !m_bShared);
 
@@ -57,7 +57,7 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 
 	m_Usage = Usage;
 	m_Size = nIndices;
-	m_glPrimitive = FRenderDevice_OpenGL::TranslatePrimitive(Primitive);
+	m_glPrimitive = FRenderDevice_GL::TranslatePrimitive(Primitive);
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -66,7 +66,7 @@ void CIndexBuffer::Create(ERenderDeviceUsage Usage, ERenderDevicePrim Primitive,
 
 	glGenBuffers(1, &m_glIB);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, pData, FRenderDevice_OpenGL::TranslateUsage(Usage));
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, nBytes, pData, FRenderDevice_GL::TranslateUsage(Usage));
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -105,7 +105,7 @@ void CIndexBuffer::Destroy()
 //	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 //
 //	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_glIB);
-//	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, FRenderDevice_OpenGL::TranslateAccessMode(Mode));
+//	uint16 *pPtr = (uint16*)glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, FRenderDevice_GL::TranslateAccessMode(Mode));
 //
 //	RD_CHECKERRORS;
 //
@@ -210,7 +210,7 @@ void CVertexBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pDa
 
 	glGenBuffers(1, &m_glVB);
 	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, FRenderDevice_OpenGL::TranslateUsage(Usage));
+	glBufferData(GL_ARRAY_BUFFER, nBytes, pData, FRenderDevice_GL::TranslateUsage(Usage));
 
 #ifdef D_MEMORYDEBUG_GPU
 	if (Usage == RD_USAGE_DYNAMIC)
@@ -249,7 +249,7 @@ void CVertexBuffer::Destroy()
 //	F_ASSERT2(m_Usage == RD_USAGE_DYNAMIC, "Can not map a buffer with dynamic usage");
 //
 //	glBindBuffer(GL_ARRAY_BUFFER, m_glVB);
-//	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, FRenderDevice_OpenGL::TranslateAccessMode(Mode));
+//	void *pPtr = glMapBufferRange(GL_ARRAY_BUFFER, m_BaseOffset, m_Size, FRenderDevice_GL::TranslateAccessMode(Mode));
 //
 //	RD_CHECKERRORS;
 //
@@ -350,7 +350,7 @@ void CUniformBuffer::Create(ERenderDeviceUsage Usage, int nBytes, const void *pD
 
 	glGenBuffers(1, &m_glUB);
 	glBindBuffer(GL_UNIFORM_BUFFER, m_glUB);
-	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, FRenderDevice_OpenGL::TranslateUsage(Usage));
+	glBufferData(GL_UNIFORM_BUFFER, nBytes, pData, FRenderDevice_GL::TranslateUsage(Usage));
 
 	RD_CHECKERRORS;
 }
@@ -400,8 +400,8 @@ CRenderBufferPool::CRenderBufferPool(int MaxBuffers, int VBSize, int IBSize, int
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Alignment);
 	m_Alignment = FMax(m_Alignment, 4)-1;
 
-	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
-	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIM_TRIANGLE, IBSize, 0x0);
+	m_IB[0].Create(RD_USAGE_DYNAMIC, RD_PRIMITIVE_TRIANGLE_LIST, IBSize, 0x0);
+	m_IB[1].Create(RD_USAGE_DYNAMIC, RD_PRIMITIVE_TRIANGLE_LIST, IBSize, 0x0);
 
 	m_VB[0].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
 	m_VB[1].Create(RD_USAGE_DYNAMIC, VBSize, 0x0);
@@ -451,7 +451,7 @@ void CRenderBufferPool::Clear()
 // Function:	AllocIndexBuffer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CIndexBuffer* CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrim Prim, int nIndices)
+CIndexBuffer* CRenderBufferPool::AllocIndexBuffer(ERenderDevicePrimitive Prim, int nIndices)
 {
 	int nBytes = nIndices*2;
 	int Size = nBytes + m_Alignment;

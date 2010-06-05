@@ -155,7 +155,7 @@ bool FThreadPool::IsJobDone(int32 hJob)
 	if (hJob == CONC_INVALID_JOB)
 		return true;
 
-	CLock Lock(m_Mutex);
+	FLock Lock(m_Mutex);
 
 	for (int i = m_Jobs.GetSize(); i--;)
 	{

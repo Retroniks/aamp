@@ -11,10 +11,10 @@
 #include <framework/base/streamutil.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CShaderContext_GL
+// Class:		FShaderContext_GL
 // Description: OpenGL Shader Context
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CShaderContext_GL : public FTraverseCallback
+class FShaderContext_GL : public FTraverseCallback
 {
 	enum ESection
 	{
@@ -41,8 +41,8 @@ public:
 		uint m_hProgram;
 	};
 
-	CShaderContext_GL();
-	~CShaderContext_GL();
+	FShaderContext_GL();
+	~FShaderContext_GL();
 
 	void LoadShaders(const char *pPath);
 	void ReloadShaders();
@@ -73,19 +73,19 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Name:		CShaderContext_GL
+// Name:		FShaderContext_GL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CShaderContext_GL::CShaderContext_GL()
+FShaderContext_GL::FShaderContext_GL()
 {
 	m_Shaders.Reserve(512);
 }
 			  
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CShaderContext_GL
+// Function:	~FShaderContext_GL
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CShaderContext_GL::~CShaderContext_GL()
+FShaderContext_GL::~FShaderContext_GL()
 {
 	DeleteShaderPrograms();
 }
@@ -94,7 +94,7 @@ CShaderContext_GL::~CShaderContext_GL()
 // Function:	DeleteShaderPrograms
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::DeleteShaderPrograms()
+void FShaderContext_GL::DeleteShaderPrograms()
 {
 	FMap<uint64, SShader>::FIterator It = m_Shaders.GetIterator();
 
@@ -111,7 +111,7 @@ void CShaderContext_GL::DeleteShaderPrograms()
 // Name:		LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::LoadShaders(const char *pPath)
+void FShaderContext_GL::LoadShaders(const char *pPath)
 {
 	FTraverseDirectory(pPath, false, this);
 }
@@ -120,7 +120,7 @@ void CShaderContext_GL::LoadShaders(const char *pPath)
 // Function:	ReloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::ReloadShaders()
+void FShaderContext_GL::ReloadShaders()
 {
 #ifndef F_CONF_RELEASE
 	DeleteShaderPrograms();
@@ -134,7 +134,7 @@ void CShaderContext_GL::ReloadShaders()
 // Function:	UnloadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::UnloadShaders()
+void FShaderContext_GL::UnloadShaders()
 {
 	DeleteShaderPrograms();
 	m_ShaderFilenames.Clear();
@@ -144,7 +144,7 @@ void CShaderContext_GL::UnloadShaders()
 // Function:	GetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CShaderContext_GL::SShader* CShaderContext_GL::GetShader(int32 Shader, int32 Variation)
+FShaderContext_GL::SShader* FShaderContext_GL::GetShader(int32 Shader, int32 Variation)
 {
 	uint64 Key = GetKey(Shader, Variation);
 
@@ -160,7 +160,7 @@ CShaderContext_GL::SShader* CShaderContext_GL::GetShader(int32 Shader, int32 Var
 // Name:		OnFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::OnFile(const FFilePath &ParentDirectory, const char *pName)
+void FShaderContext_GL::OnFile(const FFilePath &ParentDirectory, const char *pName)
 {
 	FFilePath CompletePath = ParentDirectory;
 	CompletePath.SetFilename(pName);
@@ -185,14 +185,14 @@ void CShaderContext_GL::OnFile(const FFilePath &ParentDirectory, const char *pNa
 // Name:		LoadShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CShaderContext_GL::LoadShader(const FFilePath &Filename)
+bool FShaderContext_GL::LoadShader(const FFilePath &Filename)
 {
 	// Read shader
 	FBlockFileReader File;
 
 	if (!File.Open(Filename))
 	{
-		FTraceMsg("CShaderContext_GL: '%s' not found\n", Filename.GetString().GetPtr());
+		FTraceMsg("FShaderContext_GL: '%s' not found\n", Filename.GetString().GetPtr());
 		return false;
 	}
 
@@ -267,7 +267,7 @@ bool CShaderContext_GL::LoadShader(const FFilePath &Filename)
 // Function:	CompileCombination
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CShaderContext_GL::CompileCombination(SShader &rShader, const SShaderContent &ShaderContent, const FArray<FString> *pFlagCombination)
+bool FShaderContext_GL::CompileCombination(SShader &rShader, const SShaderContent &ShaderContent, const FArray<FString> *pFlagCombination)
 {
 	FString VertexProgramSource;
 	FString FragmentProgramSource;
@@ -396,7 +396,7 @@ bool CShaderContext_GL::CompileCombination(SShader &rShader, const SShaderConten
 // Name:		ParseShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path, SShaderContent &rOutput, ESection InitialSection)
+void FShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path, SShaderContent &rOutput, ESection InitialSection)
 {
 	FString Line;
 	ESection Section = InitialSection;
@@ -473,7 +473,7 @@ void CShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path
 // Name:		CompileProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CShaderContext_GL::CompileProgram(int hProgram)
+bool FShaderContext_GL::CompileProgram(int hProgram)
 {
 	int Status = 0;
 	int LogLength = 0;
@@ -503,7 +503,7 @@ bool CShaderContext_GL::CompileProgram(int hProgram)
 // Function:	ParseVariationFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::ParseVariationFlags(const SShaderContent &ShaderContent, FArray<FString> &rVariationFlags)
+void FShaderContext_GL::ParseVariationFlags(const SShaderContent &ShaderContent, FArray<FString> &rVariationFlags)
 {
 	char pName[256];
 
@@ -529,7 +529,7 @@ void CShaderContext_GL::ParseVariationFlags(const SShaderContent &ShaderContent,
 // Function:	SetupShaderProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CShaderContext_GL::SetupShaderProgram(SShader &rShader, const SShaderContent &ShaderContent)
+void FShaderContext_GL::SetupShaderProgram(SShader &rShader, const SShaderContent &ShaderContent)
 {
 	int hProgram = rShader.m_hProgram;
 	char pName[256];
@@ -575,7 +575,7 @@ void CShaderContext_GL::SetupShaderProgram(SShader &rShader, const SShaderConten
 // Function:	GenCombination
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FArray< FArrayPOD<int> > CShaderContext_GL::GenCombination(int n)
+FArray< FArrayPOD<int> > FShaderContext_GL::GenCombination(int n)
 {
 	// Horrible horrible code
 

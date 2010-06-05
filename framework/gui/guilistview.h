@@ -47,7 +47,7 @@ public:
 	const FColor&		GetSelectionColor() const;
 
 protected:
-	CGTK_ListViewSP			GetListView() const;
+	CGTK_ListViewSP		GetListView() const;
 
 protected:
 	bool				m_bTryDragAndDrop;
@@ -64,6 +64,10 @@ public:
 	CGTK_ListViewItem_String(const FString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
 	void OnPaint();
+
+	void SetIcon(int iIcon)				{ m_iIcon = iIcon; }
+	void SetText(const FString &Text)	{ m_Text = Text; }
+	const FString& GetText()			{ return m_Text; }
 
 private:
 	int m_iIcon;
@@ -117,6 +121,7 @@ public:
 	void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 	int								GetNumItems()							const	{ return m_Items.GetSize(); }
+	CGTK_ListViewItemSP&			GetItem(int i)									{ return m_Items[i]; }
 	const CGTK_ListViewItemSP&		GetItem(int i)							const	{ return m_Items[i]; }
 	const ivec4&					GetDisplayArea()						const	{ return m_DisplayArea; }
 	const CGTK_ListViewItemWP		GetSelectedItem()						const	{ return m_SelectedItem; }

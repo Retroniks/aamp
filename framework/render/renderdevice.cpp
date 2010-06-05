@@ -131,7 +131,7 @@ void FRenderAttrib::SetShader(const char *pName, uint32 Variation)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
 {
-	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_UNIFORMBINDINGS, "Index out of range");
+	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_CONSTANTBINDINGS, "Index out of range");
 	m_Uniforms[iIndex] = pUB;
 }
 
