@@ -14,8 +14,8 @@ FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
 	m_pData = 0x0;
-	m_pHandle = 0x0;
-	m_nDataBytes = 0;
+	m_pResource = 0x0;
+	m_Size = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,13 +31,15 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags)
+void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags, int nBytes)
 {
 	Destory();
 
+	m_Size = nBytes;
 	m_Type = BufferType;
 	m_Flags = BufferFlags;
 	m_Usage = Usage;
+	m_pData = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,20 +51,19 @@ void FRenderBuffer::Destory()
 	if (m_Flags & RD_BUFFERFLAG_FREESYSMEM)
 		FDelete [] FAtomicExchange(m_pData, 0x0);
 
-	if (m_pHandle)
-		m_pHandle->OnDestroy();
+	if (m_pResource)
+		m_pResource->OnDestroy();
 
-	m_pHandle = 0x0;
-	m_nDataBytes = 0;
+	m_pResource = 0x0;
+	m_Size = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::SetData(void* pData, int nBytes)
+void FRenderBuffer::SetData(void* pData)
 {
-	m_nDataBytes = nBytes;
 	FAtomicExchange(m_pData, pData);
 }
 

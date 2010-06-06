@@ -28,19 +28,19 @@ public:
 	void			SetUp(const vec3 &v);
 	void			SetForward(const vec3 &);
 	void			SetPosition(const vec3 &);
+	void			SetMat(const mat4 &);
 
+	const mat4&		GetMat();
+	const mat4&		GetViewMat();
 	const vec3&		GetForward()					const	{ return m_Forward; }
 	const vec3&		GetPosition()					const	{ return m_Position; }
-	const mat4&		GetCameraMat()							{ return GetViewMatInverse(); }
-	const mat4&		GetViewMatInverse();
-	const mat4&		GetViewMat();
 
 private:
 	void			UpdateMatrices();
 
 protected:
+	mat4			m_Mat;
 	mat4			m_ViewMat;
-	mat4			m_ViewMatInverse;
 
 	vec3			m_Up;
 	vec3			m_Forward;

@@ -40,9 +40,10 @@ void UCamera::SetPosition(const vec3 &Position)
 // Function:	SetUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetUp(const vec3 &v)
+void UCamera::SetUp(const vec3 &Up)
 {
-	m_Up = v;
+	m_Up = Up;
+	m_Up.Normalize();
 	m_bViewMatDirty = true;
 }
 
@@ -56,7 +57,7 @@ void UCamera::LookAt(const vec3 &Point)
 	m_Forward.Normalize();
 	m_bViewMatDirty = true;
 
-	vec3 Vector = vec3(m_Forward.x,0,m_Forward.z);
+	vec3 Vector = vec3(m_Forward.x, 0, m_Forward.z);
 
 	// Horizontal angle
 	if (Vector.z < 0)
@@ -135,6 +136,19 @@ void UCamera::Look(const vec2 &Delta)
 	m_bViewMatDirty = true;
 }
 
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetMat
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void UCamera::SetMat(const mat4 &Mat)
+{
+	SetUp(Mat.GetYAxis());
+	SetForward(Mat.GetZAxis());
+	SetPosition(Mat.GetTranslation());
+	UpdateMatrices();
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	UpdateMatrices
 // Description: N/A
@@ -144,10 +158,20 @@ void UCamera::UpdateMatrices()
 	if (m_bViewMatDirty)
 	{
 		m_ViewMat.LoadLookAt(m_Position, m_Forward, m_Up);
-		m_ViewMatInverse = m_ViewMat.InverseOrthogonal();
+		m_Mat = m_ViewMat.InverseOrthogonal();
 
 		m_bViewMatDirty = false;
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetMat
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+const mat4& UCamera::GetMat()
+{
+	UpdateMatrices();
+	return m_Mat;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -158,14 +182,4 @@ const mat4& UCamera::GetViewMat()
 {
 	UpdateMatrices();
 	return m_ViewMat;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetViewMatInverse
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& UCamera::GetViewMatInverse()
-{
-	UpdateMatrices();
-	return m_ViewMatInverse;
 }

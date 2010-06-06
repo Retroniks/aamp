@@ -70,7 +70,7 @@ enum ERenderDeviceCullMode
 enum
 {
 	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
-	RD_MAX_CONSTANTBINDINGS				= 2,			// Maximum number of constant buffer in a attrib
+	RD_MAX_PARAMETERBINDINGS				= 2,			// Maximum number of constant buffer in a attrib
 	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
 };
 
@@ -313,6 +313,8 @@ public:
 	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 	// Set uniform buffer (shader parameters)
 	void SetUniformBuffer(int iIndex, CUniformBuffer *);
+	// Set shader parameter buffer
+	void SetShaderParameters(int iBinding, FRenderBuffer*);
 
 	// Clear all texture slots
 	void ClearTextures();
@@ -322,7 +324,8 @@ public:
 	void ClearClipRect();
 
 public:
-	CUniformBuffer* m_Uniforms[RD_MAX_CONSTANTBINDINGS];
+	CUniformBuffer* m_Uniforms[RD_MAX_PARAMETERBINDINGS];
+	FRenderBuffer*	m_ParameterBuffers[RD_MAX_PARAMETERBINDINGS];
 	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
 	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 	int32			m_Shader				: 32;

@@ -157,6 +157,25 @@ public:
 	~FStringLower() { m_Array.ClearAndDeallocate(); }	 
 };
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FStringUpper
+// Description: String that always constructs in upper case
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FStringUpper : public FString
+{
+public:
+	// Creates a zero-length string
+	FStringUpper() { }
+	// Creates a string from a null terminated char array
+	FStringUpper(const char *pString) : FString(pString) { this->ToUpperCase(); }
+	// Creates a copy of another string
+	FStringUpper(const FString &String) : FString(String) { this->ToUpperCase(); }
+	// Creates a copy of another string
+	FStringUpper(const FStaticString &String) : FString(String) { this->ToUpperCase(); }
+	// Destruct string
+	~FStringUpper() { m_Array.ClearAndDeallocate(); }	 
+};
+
 #define FStringFormat FString().Format
 
 #endif

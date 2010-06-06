@@ -22,16 +22,16 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags);
+	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags, int nBytes);
 	// Destory buffer
 	void Destory();
 	// Set system memory data
-	void SetData(void* pData, int nBytes);
+	void SetData(void* pData);
 
 public:
-	FRenderResource F_ALIGN(4)* m_pHandle;
+	FRenderResource F_ALIGN(4)* m_pResource;
 	atomic_voidp m_pData;
-	int32 m_nDataBytes;
+	int32 m_Size;
 	int16 m_Flags;
 	FRD_BufferType m_Type;
 	ERenderDeviceUsage m_Usage;
@@ -56,7 +56,7 @@ public:
 	// Set vertex attribute
 	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 
-//private:
+public:
 	ERenderDevicePrimitive m_Primitive;
 
 	FRenderBuffer* m_pIB; // Index buffer
@@ -67,8 +67,6 @@ public:
 	uint32 m_nCount;
 	uint16 m_Stride;
 };
-
-
 
 
 

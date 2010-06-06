@@ -45,7 +45,7 @@ public:
 
 		glGenBuffers(1, &m_hBuffer);
 		glBindBuffer(m_Target, m_hBuffer);
-		glBufferData(m_Target, pBuffer->m_nDataBytes, pBufferData, Usage);
+		glBufferData(m_Target, pBuffer->m_Size, pBufferData, Usage);
 	}
 
 	~FRenderGL_Buffer()
@@ -647,8 +647,11 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 		RefreshBuffer(pGeometry->m_pIB);
 		RefreshBuffer(pGeometry->m_pVB);
 
-		glBindBuffer(GL_ARRAY_BUFFER, static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pHandle)->m_hBuffer);
-		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, static_cast<FRenderGL_Buffer*>(pGeometry->m_pIB->m_pHandle)->m_hBuffer);
+		FRenderGL_Buffer* pIBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pIB->m_pResource);
+		FRenderGL_Buffer* pVBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pResource);
+
+		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBuffer);
 
 		ReplicateAttrib(*pAttrib, 0);
 
@@ -658,7 +661,9 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 	{
 		RefreshBuffer(pGeometry->m_pVB);
 
-		glBindBuffer(GL_ARRAY_BUFFER, static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pHandle)->m_hBuffer);
+		FRenderGL_Buffer* pVBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pResource);
+
+		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 
 		ReplicateAttrib(*pAttrib, 0);
 
@@ -902,11 +907,22 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 		if (bNewShader)
 			glUseProgram(pShader->m_hProgram);
 
-		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
+		for (int i = 0; i < RD_MAX_PARAMETERBINDINGS; i++)
 		{
 			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
 			if (pUB)
 				glBindBufferRange(GL_UNIFORM_BUFFER, i, pUB->m_glUB, pUB->m_BaseOffset, pUB->m_Size);
+		}
+		for (int i = 0; i < RD_MAX_PARAMETERBINDINGS; i++)
+		{
+			FRenderBuffer* pBuffer = Attrib.m_ParameterBuffers[i];
+			if (pBuffer)
+			{
+				RefreshBuffer(pBuffer);
+
+				FRenderGL_Buffer* pBufferGL = static_cast<FRenderGL_Buffer*>(pBuffer->m_pResource);
+				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBuffer, pBufferGL->m_BaseOffset, pBuffer->m_Size);
+			}
 		}
 	}
 	// Vertex attributes
@@ -1304,9 +1320,9 @@ void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
 	void* pData = FAtomicExchange(pBuffer->m_pData, 0x0);
 
-	if (pData && !pBuffer->m_pHandle)
+	if (pData && !pBuffer->m_pResource)
 	{
-		pBuffer->m_pHandle = FNew FRenderGL_Buffer(pBuffer, pData);
+		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pData);
 
 		if (pBuffer->m_Flags & RD_BUFFERFLAG_FREESYSMEM)
 			FDelete [] pData;
