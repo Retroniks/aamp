@@ -14,8 +14,10 @@ FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
 	m_pData = 0x0;
+	m_pShare = 0x0;
 	m_pResource = 0x0;
-	m_Size = 0;
+	m_ByteWidth = 0;
+	m_ByteOffset = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,15 +33,33 @@ FRenderBuffer::~FRenderBuffer()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags, int nBytes)
+void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth)
 {
 	Destory();
 
-	m_Size = nBytes;
 	m_Type = BufferType;
-	m_Flags = BufferFlags;
+	m_Flags = Flags;
 	m_Usage = Usage;
-	m_pData = 0x0;
+	m_ByteWidth = ByteWidth;
+	m_ByteOffset = 0;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Create
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int ByteWidth)
+{
+	F_ASSERT(pSharedBuffer->m_ByteWidth > 0);
+
+	Destory();
+
+	m_Type = pSharedBuffer->m_Type;
+	m_Flags = pSharedBuffer->m_Flags;
+	m_Usage = pSharedBuffer->m_Usage;
+	m_pShare = pSharedBuffer;
+	m_ByteWidth = ByteWidth;
+	m_ByteOffset = ByteOffset;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,8 +74,10 @@ void FRenderBuffer::Destory()
 	if (m_pResource)
 		m_pResource->OnDestroy();
 
+	m_pShare = 0x0;
 	m_pResource = 0x0;
-	m_Size = 0;
+	m_ByteWidth = 0;
+	m_ByteOffset = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

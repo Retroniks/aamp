@@ -22,7 +22,9 @@ public:
 	~FRenderBuffer();
 
 	// Create buffer
-	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int BufferFlags, int nBytes);
+	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth);
+	// Create shared buffer
+	void Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int ByteWidth);
 	// Destory buffer
 	void Destory();
 	// Set system memory data
@@ -30,11 +32,15 @@ public:
 
 public:
 	FRenderResource F_ALIGN(4)* m_pResource;
+	FRenderBuffer* m_pShare;
 	atomic_voidp m_pData;
-	int32 m_Size;
-	int16 m_Flags;
-	FRD_BufferType m_Type;
+
 	ERenderDeviceUsage m_Usage;
+	FRD_BufferType m_Type;
+
+	int32 m_ByteOffset;
+	int32 m_ByteWidth;
+	int16 m_Flags;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
