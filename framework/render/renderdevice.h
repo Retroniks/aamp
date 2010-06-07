@@ -70,7 +70,7 @@ enum ERenderDeviceCullMode
 enum
 {
 	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
-	RD_MAX_PARAMETERBINDINGS				= 2,			// Maximum number of constant buffer in a attrib
+	RD_MAX_PARAMETERBINDINGS			= 2,			// Maximum number of constant buffer in a attrib
 	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
 };
 
@@ -245,7 +245,7 @@ enum FRD_BufferType
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FTextureHandle
+// Class:		FRenderResource
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderResource
@@ -429,9 +429,10 @@ public:
 	// Resize signal
 	FSignal1<FRenderDevice*> Signal_OnResize;
 };
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDevice
-// Description: Render device abstraction layer
+// Class:		FRenderDevice_GL
+// Description: OpenGL implementation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderDevice_GL : public FRenderDevice
 {

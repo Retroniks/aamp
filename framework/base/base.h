@@ -56,6 +56,7 @@
 // Types
 
 // pint		- Pointer-sized unsigned integer
+// bint		- Boolean integer
 // fp32		- 32-bit floating point
 // fp64		- 64-bit floating point
 
@@ -70,11 +71,9 @@
 	typedef unsigned __int32           			uint32;
 	typedef unsigned __int64		  			uint64;
 	typedef unsigned int 						pint;
-	typedef float								fp32;
-	typedef double								fp64;
 
 	//typedef F_ALIGN(4) volatile int32			int32_atomic;
-	//typedef F_ALIGN(4) volatile uint32			uint32_atomic;
+	//typedef F_ALIGN(4) volatile uint32		uint32_atomic;
 
 #elif defined F_COMPILER_GCC
 	typedef signed int8_t             			int8;
@@ -87,12 +86,14 @@
 	typedef unsigned int32_t           			uint32;
 	typedef unsigned int64_t	  				uint64;
 	typedef unsigned int 						pint;
-	typedef float								fp32;
-	typedef double								fp64;
 
 	//typedef F_ALIGN(4) int32 					int32_atomic;
-	//typedef F_ALIGN(4) uint32 					uint32_atomic;
+	//typedef F_ALIGN(4) uint32 				uint32_atomic;
 #endif
+
+typedef int										bint;
+typedef float									fp32;
+typedef double									fp64;
 
 #if defined F_PLATFORM_LINUX
 	typedef unsigned int						size_t;		// STD C++ type
