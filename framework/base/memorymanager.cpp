@@ -42,7 +42,7 @@ namespace
 
 	SMemoryBlock*	g_pFirst			= 0x0;
 	SMemoryStats	g_MemoryStats;
-	FMutexHandle			g_MemMutex;
+	FMutexHandle	g_MemMutex;
 }
 
 //tlsf_pool g_hPool;

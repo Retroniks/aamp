@@ -39,6 +39,8 @@ class FRenderGL_Buffer : public FRenderGL_Resource
 public:
 	FRenderGL_Buffer(FRenderBuffer* pBuffer, const void* pBufferData)
 	{
+		F_ASSERT(!pBuffer->m_pSuper);
+
 		GLenum Usage = FRenderDevice_GL::TranslateUsage(pBuffer->m_Usage);
 		m_Target = FRenderDevice_GL::TranslateBufferType(pBuffer->m_Type);
 
@@ -50,6 +52,25 @@ public:
 	~FRenderGL_Buffer()
 	{
 		glDeleteBuffers(1, &m_hBuffer);
+	}
+
+	void Update(void* pData, int ByteOffset, int ByteWidth)
+	{
+		glBindBuffer(m_Target, m_hBuffer);
+		glBufferSubData(m_Target, ByteOffset, ByteWidth, 0x0);
+		glBufferSubData(m_Target, ByteOffset, ByteWidth, pData);
+	}
+
+	static FRenderGL_Buffer* Get(FRenderBuffer* pBuffer)
+	{
+		FRenderResource* pResource;
+		
+		if (pBuffer->m_pSuper)
+			pResource = pBuffer->m_pSuper->m_pResource;
+		else
+			pResource = pBuffer->m_pResource;
+
+		return static_cast<FRenderGL_Buffer*>(pResource);
 	}
 
 	GLuint m_Target;
@@ -210,20 +231,20 @@ public:
 		for (int i = 0; i < nColorAttachments; i++)
 		{
 			FTexture* pTexture = pRenderTarget->GetColorAttachment(i);
-			FRenderGL_Texture* pGLTexture = (FRenderGL_Texture*)pTexture->m_pHandle;
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
 		}
 
 		// Attach depth texture
 		if (pRenderTarget->GetDepthAttachment())
 		{
 			FTexture* pTexture = pRenderTarget->GetDepthAttachment();
-			FRenderGL_Texture* pGLTexture = (FRenderGL_Texture*)pTexture->m_pHandle;
+			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
 			if (pTexture->m_Format == RD_ZFMT_Z24_S8)
-				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pGLTexture->m_hTexture, 0);
+				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
 		}
 
 		// Verify
@@ -427,6 +448,8 @@ FRenderDevice_GL::FRenderDevice_GL()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderDevice_GL::~FRenderDevice_GL()
 {
+	Close();
+
 	F_SAFEDELETE(m_pImplData);
 	ms_pPrimaryDeivce = 0x0;
 }
@@ -645,8 +668,8 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 		RefreshBuffer(pGeometry->m_pIB);
 		RefreshBuffer(pGeometry->m_pVB);
 
-		FRenderGL_Buffer* pIBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pIB->m_pResource);
-		FRenderGL_Buffer* pVBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pResource);
+		FRenderGL_Buffer* pIBGL = FRenderGL_Buffer::Get(pGeometry->m_pIB);
+		FRenderGL_Buffer* pVBGL = FRenderGL_Buffer::Get(pGeometry->m_pVB);
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBuffer);
@@ -659,7 +682,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 	{
 		RefreshBuffer(pGeometry->m_pVB);
 
-		FRenderGL_Buffer* pVBGL = static_cast<FRenderGL_Buffer*>(pGeometry->m_pVB->m_pResource);
+		FRenderGL_Buffer* pVBGL = FRenderGL_Buffer::Get(pGeometry->m_pVB);
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 
@@ -918,7 +941,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			{
 				RefreshBuffer(pBuffer);
 
-				FRenderGL_Buffer* pBufferGL = static_cast<FRenderGL_Buffer*>(pBuffer->m_pResource);
+				FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
 				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBuffer, pBuffer->m_ByteOffset, pBuffer->m_ByteWidth);
 			}
 		}
@@ -1316,18 +1339,23 @@ CUniformBuffer* FRenderDevice_GL::NewUniformBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 {
-	void* pData = FAtomicExchange(pBuffer->m_pData, 0x0);
+	void* pData = FAtomicExchange(pBuffer->m_BufferData.m_pSysMem, 0x0);
 
-	if (!pBuffer->m_pResource)
+	if (!pBuffer->m_pSuper && !pBuffer->m_pResource)
 	{
-		if (pBuffer->m_pShare)
-			RefreshBuffer(pBuffer->m_pShare);
-
 		pBuffer->m_pResource = FNew FRenderGL_Buffer(pBuffer, pData);
-
-		if (pBuffer->m_Flags & RD_BUFFERFLAG_FREESYSMEM)
-			FDelete [] pData;
 	}
+	else if (pData)
+	{
+		if (pBuffer->m_pSuper)
+			RefreshBuffer(pBuffer->m_pSuper);
+
+		FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
+		pBufferGL->Update(pData, pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
+	}
+
+	if (pData && (pBuffer->m_Flags & RD_BUFFERFLAG_FREESYSMEM))
+		FDelete [] pData;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

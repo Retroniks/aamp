@@ -17,23 +17,30 @@ class FRenderBuffer
 {
 	F_CLASS_COPYPROTECT(FRenderBuffer);
 
+	struct LBufferData
+	{
+		atomic_voidp m_pSysMem;
+		int32 m_ByteOffset;
+		int32 m_ByteWidth;
+	};
+
 public:
 	FRenderBuffer();
 	~FRenderBuffer();
 
 	// Create buffer
 	void Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth);
-	// Create shared buffer
-	void Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int ByteWidth);
-	// Destory buffer
-	void Destory();
-	// Set system memory data
-	void SetData(void* pData);
+	// Create a subset buffer
+	void Create(FRenderBuffer* pSuperBuffer, int ByteOffset, int ByteWidth);
+	// Destroy buffer
+	void Destroy();
+	// Update buffer with some system memory data
+	void Update(void* pData, int ByteOffset = 0, int ByteWidth = -1);
 
 public:
 	FRenderResource F_ALIGN(4)* m_pResource;
-	FRenderBuffer* m_pShare;
-	atomic_voidp m_pData;
+	FRenderBuffer* m_pSuper; // If non-zero this is a subset to a larger buffer
+	LBufferData m_BufferData; // Used to update buffer content
 
 	ERenderDeviceUsage m_Usage;
 	FRD_BufferType m_Type;

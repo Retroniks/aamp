@@ -13,11 +13,11 @@
 FRenderBuffer::FRenderBuffer()
 {
 	m_Flags = 0;
-	m_pData = 0x0;
-	m_pShare = 0x0;
+	m_pSuper = 0x0;
 	m_pResource = 0x0;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
+	m_BufferData.m_pSysMem = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -26,7 +26,7 @@ FRenderBuffer::FRenderBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderBuffer::~FRenderBuffer()
 {
-	Destory();
+	Destroy();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,7 +35,7 @@ FRenderBuffer::~FRenderBuffer()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderBuffer::Create(FRD_BufferType BufferType, ERenderDeviceUsage Usage, int Flags, int ByteWidth)
 {
-	Destory();
+	Destroy();
 
 	m_Type = BufferType;
 	m_Flags = Flags;
@@ -52,41 +52,49 @@ void FRenderBuffer::Create(FRenderBuffer* pSharedBuffer, int ByteOffset, int Byt
 {
 	F_ASSERT(pSharedBuffer->m_ByteWidth > 0);
 
-	Destory();
+	Destroy();
 
 	m_Type = pSharedBuffer->m_Type;
 	m_Flags = pSharedBuffer->m_Flags;
 	m_Usage = pSharedBuffer->m_Usage;
-	m_pShare = pSharedBuffer;
+	m_pSuper = pSharedBuffer;
 	m_ByteWidth = ByteWidth;
 	m_ByteOffset = ByteOffset;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Destory
+// Function:	Destroy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::Destory()
+void FRenderBuffer::Destroy()
 {
 	if (m_Flags & RD_BUFFERFLAG_FREESYSMEM)
-		FDelete [] FAtomicExchange(m_pData, 0x0);
+		FDelete [] FAtomicExchange(m_BufferData.m_pSysMem, 0x0);
 
 	if (m_pResource)
 		m_pResource->OnDestroy();
 
-	m_pShare = 0x0;
+	m_pSuper = 0x0;
 	m_pResource = 0x0;
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetData
+// Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderBuffer::SetData(void* pData)
+void FRenderBuffer::Update(void* pData, int ByteOffset, int ByteWidth)
 {
-	FAtomicExchange(m_pData, pData);
+	if (ByteWidth < 0)
+		ByteWidth = m_ByteWidth;
+
+	F_ASSERT2(ByteOffset >= 0 && ByteOffset+ByteWidth <= m_ByteWidth, "Out of bounds");
+
+	m_BufferData.m_ByteWidth = ByteWidth;
+	m_BufferData.m_ByteOffset = ByteOffset;
+
+	FAtomicExchange(m_BufferData.m_pSysMem, pData);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
