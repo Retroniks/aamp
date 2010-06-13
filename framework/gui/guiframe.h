@@ -87,7 +87,7 @@ public:
 
 	void				Initialize();
 	void				SetProperties(const FRegistry<> &);
-	void				OnPaint();
+	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString &);
 	void 				AddElement(const CGTK_ElementSP &, int iTab = -1);

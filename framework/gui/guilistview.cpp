@@ -154,22 +154,22 @@ const FColor& CGTK_ListViewItem::GetSelectionColor() const
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListViewItem_String::OnPaint()
+void CGTK_ListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
 	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	if (IsSelected())
 	{
-		m_pCanvas->PaintRect(FCanvasRect(ivec2(0), m_Size), GetSelectionColor());
+		pCanvas->PaintRect(FCanvasRect(ivec2(0), m_Size), GetSelectionColor());
 	}
 
 	if (m_iIcon >= 0)
 	{
-		m_pSkin->PaintIcon16(m_pCanvas, ivec2(0, 0), m_iIcon);
-		m_pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		m_pSkin->PaintIcon16(pCanvas, ivec2(0, 0), m_iIcon);
+		pCanvas->PaintText(pFont, ivec2(20, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 	else
-		m_pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -239,38 +239,38 @@ void CGTK_ListView::SetProperties(const FRegistry<> &Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnPaint()
+void CGTK_ListView::OnPaint(FCanvas* pCanvas)
 {
 	if (HasStyle(STYLE_NO_DRAW))
 		return;
 
 	m_ItemLayer->SetPosition(ivec2(0, -m_ScrollElement->GetValue()));
 
-	m_pSkin->PaintTile(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+	m_pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnPainHierarchy(ivec2 AbsolutePosition)
+void CGTK_ListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	ivec2 Translation = AbsolutePosition + m_Position;
 
-	m_pCanvas->SetTranslation(Translation);
+	pCanvas->SetTranslation(Translation);
 
-	OnPaint();
+	OnPaint(pCanvas);
 
 	// Paint scrollbar
-	m_ScrollElement->OnPainHierarchy(Translation);
+	m_ScrollElement->OnPainHierarchy(pCanvas, Translation);
 
 	// Paint items
 	{
 		ivec2 ClipMin(m_DisplayArea.x, m_DisplayArea.y);
 		ivec2 ClipMax(m_DisplayArea.x + m_DisplayArea.z, m_DisplayArea.y + m_DisplayArea.w);
 
-		m_pCanvas->SetTranslation(Translation);
-		m_pCanvas->PushClipRect(ClipMin, ClipMax);
+		pCanvas->SetTranslation(Translation);
+		pCanvas->PushClipRect(ClipMin, ClipMax);
 
 		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
@@ -282,9 +282,9 @@ void CGTK_ListView::OnPainHierarchy(ivec2 AbsolutePosition)
 		LastItem = FMin(LastItem, m_Items.GetSize());
 
 		for (int i = FirstItem; i < LastItem; i++)
-			m_Items[i]->OnPainHierarchy(Translation);
+			m_Items[i]->OnPainHierarchy(pCanvas, Translation);
 
-		m_pCanvas->PopClipRect();
+		pCanvas->PopClipRect();
 	}
 }
 

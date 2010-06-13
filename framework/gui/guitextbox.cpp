@@ -57,34 +57,34 @@ void CGTK_TextBox::SetProperties(const FRegistry<> &Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnPaint()
+void CGTK_TextBox::OnPaint(FCanvas* pCanvas)
 {
 	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
-	m_pCanvas->PushClipRect(ivec2(0, 0), m_Size);
+	pCanvas->PushClipRect(ivec2(0, 0), m_Size);
 
 	if (!m_bEmbeddedMode)
 	{
-		m_pSkin->PaintTile(m_pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
-		m_pCanvas->SetTranslation(GetAbsolutePosition() + ivec2(4, 2));
+		m_pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), m_Size);
+		pCanvas->SetTranslation(GetAbsolutePosition() + ivec2(4, 2));
 	}
 
 	{
 		int OffsetX = 0;
-		int CursorPixelPos = m_pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);
+		int CursorPixelPos = pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos + 1);
 
 		if (CursorPixelPos > m_Size.x-4)
 			OffsetX = m_Size.x-4 - CursorPixelPos;
 
 		if (m_SelectionPos != m_CursorPos)
 		{
-			int x0 = OffsetX + m_pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
-			int x1 = OffsetX + m_pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
+			int x0 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_CursorPos);
+			int x1 = OffsetX + pCanvas->MeasureText(pFont, m_TextSize, m_Text, 0, m_SelectionPos);
 
-			m_pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT));
+			pCanvas->PaintRect(FCanvasRect(x0, 0, x1, pFont->GetHeight(GetDefaultFontSize()) - 2), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT));
 		}
 
-		m_pCanvas->PaintText(pFont, ivec2(OffsetX, 0), F_COLOR_BLACK, m_Text, m_TextSize);
+		pCanvas->PaintText(pFont, ivec2(OffsetX, 0), F_COLOR_BLACK, m_Text, m_TextSize);
 
 		if (!m_bReadOnly && HasFocus())
 		{
@@ -100,11 +100,11 @@ void CGTK_TextBox::OnPaint()
 				CursorPixelPos += Advance;
 			}
 
-			m_pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
+			pCanvas->PaintText(pFont, ivec2(CursorPixelPos+OffsetX, -2), F_COLOR_BLACK, "|", m_TextSize);
 		}
 	}
 
-	m_pCanvas->PopClipRect();
+	pCanvas->PopClipRect();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

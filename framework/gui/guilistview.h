@@ -63,7 +63,7 @@ class CGTK_ListViewItem_String : public CGTK_ListViewItem
 public:
 	CGTK_ListViewItem_String(const FString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
-	void OnPaint();
+	void OnPaint(FCanvas* pCanvas);
 
 	void SetIcon(int iIcon)				{ m_iIcon = iIcon; }
 	void SetText(const FString &Text)	{ m_Text = Text; }
@@ -106,8 +106,8 @@ public:
 	void							Initialize();
 	void							SetProperties(const FRegistry<> &);
 
-	void							OnPaint();
-	void							OnPainHierarchy(ivec2);
+	void							OnPaint(FCanvas* pCanvas);
+	void							OnPainHierarchy(FCanvas* pCanvas, ivec2);
 
 	void							Select(const CGTK_ListViewItemSP &);
 

@@ -21,7 +21,6 @@ CGTK_System::CGTK_System()
 	m_bEnabled = false;
 	m_DblClickSpeed = 0.25f;
 	m_DblClickTimer = 0.0f;
-	m_pCanvas = 0x0;
 	m_pSkin = 0x0;
 }
 
@@ -31,7 +30,7 @@ CGTK_System::CGTK_System()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 CGTK_System::~CGTK_System()
 {
-	m_RootElement.Reset();
+	m_Root.Reset();
 
 	Disable();
 }
@@ -40,16 +39,15 @@ CGTK_System::~CGTK_System()
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_System::Initialize(FRenderDevice *pRenderDevice, FCanvas *pCanvas, const ivec2 &GuiSize)
+bool CGTK_System::Initialize(FRenderDevice *pRenderDevice, const ivec2 &GuiSize)
 {
-	m_pCanvas = pCanvas;
 	m_MousePosition = m_MouseController.GetCursorPosition();
 
-	m_RootElement.Reset(FNew CGTK_Element);
-	m_RootElement->Initialize();
-	m_RootElement->SetGuiSystem(this);
-	m_RootElement->SetSize(GuiSize);
-	m_RootElement->m_This = m_RootElement;
+	m_Root.Reset(FNew CGTK_Element);
+	m_Root->Initialize();
+	m_Root->SetGuiSystem(this);
+	m_Root->SetSize(GuiSize);
+	m_Root->m_This = m_Root;
 
 	// Initialize controllers
 	m_MouseController.SetButtonEvents(true);
@@ -99,7 +97,7 @@ void CGTK_System::Disable()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_System::AddElement(const CGTK_ElementSP &Element)
 {
-	m_RootElement->AddElement(Element);
+	m_Root->AddElement(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -108,7 +106,7 @@ void CGTK_System::AddElement(const CGTK_ElementSP &Element)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_System::RemoveElement(const CGTK_ElementSP &Element)
 {
-	m_RootElement->RemoveElement(Element);
+	m_Root->RemoveElement(Element);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,7 +119,7 @@ bool CGTK_System::MakeElementOnTop(const CGTK_ElementSP &Element, CGTK_Element *
 		return false;
 
 	if (pRootElement == 0x0)
-		pRootElement = m_RootElement.GetPtr();
+		pRootElement = m_Root.GetPtr();
 
 	FArray<CGTK_ElementSP>& rChildElements = pRootElement->GetElements();
 	int Size = rChildElements.GetSize();
@@ -181,11 +179,19 @@ void CGTK_System::Update(const FStepInfo &StepInfo)
 	else
 		UpdateLockedElement();
 
-	HandleDragAndDrop();
+	// Drag and drop
+	if (m_DragAndDrop.IsValidPtr())
+	{
+		if (m_MouseController.IsButtonReleased(MOUSEBUTTON_LEFT))
+		{
+			if (m_HotElement.IsValidPtr())
+				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
+
+			m_DragAndDrop.Reset();
+		}
+	}
 
 	m_MousePosition += m_MouseDelta;
-
-	Paint();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -194,7 +200,7 @@ void CGTK_System::Update(const FStepInfo &StepInfo)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_System::UpdateAllElements()
 {
-	CGTK_ElementSP CurHotElement = m_RootElement->GetFocusedElement(m_MousePosition);
+	CGTK_ElementSP CurHotElement = m_Root->GetFocusedElement(m_MousePosition);
 	CGTK_ElementSP PrevHotElement = m_HotElement.Lock();
 
 	if (CurHotElement != PrevHotElement)
@@ -336,27 +342,6 @@ void CGTK_System::HandleMouseWheel(const CGTK_ElementSP &Element, int Value)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	HandleDragAndDrop
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_System::HandleDragAndDrop()
-{
-	if (m_DragAndDrop.IsValidPtr())
-	{
-		m_pCanvas->SetTranslation(ivec2(0, 0));
-		m_DragAndDrop->Draw(m_pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
-
-		if (m_MouseController.IsButtonReleased(MOUSEBUTTON_LEFT))
-		{
-			if (m_HotElement.IsValidPtr())
-				m_HotElement.Lock()->OnDragAndDrop(m_DragAndDrop);
-
-			m_DragAndDrop.Reset();
-		}
-	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetFocusElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -375,18 +360,25 @@ void CGTK_System::SetFocusElement(const CGTK_ElementSP &Element)
 // Function:	Paint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_System::Paint()
+void CGTK_System::Paint(FCanvas* pCanvas)
 {
 	if (!m_bEnabled || m_pSkin == 0x0)
 		return;
 
-	m_RootElement->OnPainHierarchy();
+	m_Root->OnPainHierarchy(pCanvas);
 
 	// Mouse Cursor
 	if (m_Flags & FLAG_SHOW_CURSOR)
-		m_pSkin->Paint(m_pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
+		m_pSkin->Paint(pCanvas, m_SkinPart_MouseCursor, m_MousePosition);
 
-	m_pCanvas->SetTranslation(ivec2(0, 0));
+	// Drag and drop
+	if (m_DragAndDrop.IsValidPtr())
+	{
+		pCanvas->SetTranslation(ivec2(0, 0));
+		m_DragAndDrop->OnPaint(pCanvas, m_pSkin, m_MousePosition - m_DragAndDropDrawOffset);
+	}
+
+	pCanvas->SetTranslation(ivec2(0, 0));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -405,5 +397,5 @@ bool CGTK_Element::IsPointInside(const ivec2 &p) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_System::OnResize(FRenderDevice *pRenderDevice)
 {
-	m_RootElement->SetSize(pRenderDevice->GetBackbufferSize());
+	m_Root->SetSize(pRenderDevice->GetBackbufferSize());
 }

@@ -61,7 +61,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 	void			Close();
 

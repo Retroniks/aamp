@@ -43,7 +43,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 	void			OnKeyEvent(const FInputDevice::LEvent &);
 	bool			OnMouseClick(const CMouse &, int Button);

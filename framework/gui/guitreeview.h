@@ -39,7 +39,7 @@ public:
 	CGTK_TreeViewItem(const FString &Text, int IconIndex);
 
 	void						Initialize();
-	void						OnPaint();
+	void						OnPaint(FCanvas* pCanvas);
 
 	bool						TryDragAndDrop(CDragAndDropSP &);
 

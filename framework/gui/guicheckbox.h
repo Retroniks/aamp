@@ -25,7 +25,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetChecked(bool b)			{ m_bChecked = b;}
 	bool			IsChecked()			const	{ return m_bChecked; }

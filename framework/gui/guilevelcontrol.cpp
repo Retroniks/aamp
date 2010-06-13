@@ -40,9 +40,9 @@ void CGTK_LevelControl::Initialize()
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_LevelControl::OnPaint()
+void CGTK_LevelControl::OnPaint(FCanvas* pCanvas)
 {
-	m_pSkin->Paint(m_pCanvas, m_SkinPart, m_Position);
+	m_pSkin->Paint(pCanvas, m_SkinPart, m_Position);
 //	m_pSkin->DrawElement(m_pElement, 0, m_Position);
 //
 //	int x0 = m_Position.x + m_Size.x/2;

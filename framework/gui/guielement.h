@@ -37,7 +37,7 @@ class CGTK_DragAndDrop : public FClass
 	F_CLASS_DECLARE(CGTK_DragAndDrop, FClass);
 
 public:
-	virtual void Draw(FCanvas *, const CGTK_Skin *, const ivec2 &Position) pure;
+	virtual void OnPaint(FCanvas *, const CGTK_Skin *, const ivec2 &Position) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,8 +100,8 @@ public:
 
 	virtual void			Initialize()														{ }
 	virtual void			SetProperties(const FRegistry<> &);
-	virtual void			OnPaint();
-	virtual void			OnPainHierarchy(ivec2 AbsolutePosition = ivec2(0,0));
+	virtual void			OnPaint(FCanvas* pCanvas);
+	virtual void			OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 
 	virtual void			SetSize(const ivec2 &Size);
 	virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
@@ -193,7 +193,6 @@ protected:
 	CGTK_Skin*				m_pSkin;
 	CGTK_ElementLook*		m_pLook;
 	CGTK_System*			m_pSystem;
-	FCanvas*				m_pCanvas;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -323,7 +323,7 @@ void CGTK_Frame::CreateLook()
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::OnPaint()
+void CGTK_Frame::OnPaint(FCanvas* pCanvas)
 {
 	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
@@ -332,7 +332,7 @@ void CGTK_Frame::OnPaint()
 		// Update tab size
 		for (int i = 0; i < m_Buttons.GetSize(); i++)
 		{
-			int SizeX = m_pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
+			int SizeX = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Buttons[i]->GetText()) + 36;
 			m_Buttons[i]->SetSizeX(SizeX);
 		}
 
@@ -359,5 +359,5 @@ void CGTK_Frame::OnPaint()
 		}
 	}
 
-	CGTK_Element::OnPaint();
+	CGTK_Element::OnPaint(pCanvas);
 }

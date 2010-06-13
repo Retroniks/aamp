@@ -23,7 +23,7 @@ public:
 	void			Initialize();
 	void			SetImage(const FTextureSP &Image) { m_Texture = Image; }
 	void			SetProperties(const FRegistry<> &);
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 private:
 	FTextureSP		m_Texture;

@@ -206,9 +206,9 @@ void CGTK_Button::SetProperties(const FRegistry<> &Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::OnPaint()
+void CGTK_Button::OnPaint(FCanvas* pCanvas)
 {
-	m_pLook->Draw(m_pCanvas, m_pSkin, this, m_bDown);
+	m_pLook->Draw(pCanvas, m_pSkin, this, m_bDown);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -25,9 +25,9 @@ void CGTK_Label::SetProperties(const FRegistry<> &Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Label::OnPaint()
+void CGTK_Label::OnPaint(FCanvas* pCanvas)
 {
 	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
-	m_pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+	pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 }

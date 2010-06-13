@@ -23,8 +23,8 @@ public:
 	FArray();
 	// Creates a copy of another array
 	FArray(const FArray<T, TMemCopy> &v);
-	// Creates a zero length array from user allocated memory. Growing is not possible
-	FArray(void *pMem, int nBytes);
+	// Creates a zero length array from user allocated memory
+	FArray(void *pMem, int nBytes, bool bAllowGrow);
 	// Deallocates array memory
 	~FArray();
 
@@ -157,13 +157,13 @@ FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(void *pMem, int nBytes)
+FArray<T, TMemCopy>::FArray(void *pMem, int nBytes, bool bAllowGrow)
 {
 	m_Size = 0;
 	m_Capacity = nBytes / sizeof(T);
 	m_pData = (T*)pMem;
 	m_bUserAllocated = true;
-	m_bUserAllowGrow = true;
+	m_bUserAllowGrow = bAllowGrow;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -801,8 +801,8 @@ template <typename T, int TSize, bool TMemCopy = false>
 class FInplaceArray : public FArray<T, TMemCopy>
 {
 public:
-	FInplaceArray() : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData)) { }
-	FInplaceArray(const FInplaceArray<T, TSize, TMemCopy> &Array) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData)) { FArray<T, TMemCopy>::operator = (Array); }
+	FInplaceArray() : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), true) { }
+	FInplaceArray(const FInplaceArray<T, TSize, TMemCopy> &Array) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), true) { FArray<T, TMemCopy>::operator = (Array); }
 	~FInplaceArray() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
 
 	void operator = (const FInplaceArray<T, TSize, TMemCopy> &Array) { FArray<T, TMemCopy>::operator = (Array); }

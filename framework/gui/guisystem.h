@@ -34,10 +34,11 @@ public:
 	CGTK_System();
 	~CGTK_System();
 
-	bool						Initialize(FRenderDevice *, FCanvas *, const ivec2 &GuiSize);
+	bool						Initialize(FRenderDevice *, const ivec2 &GuiSize);
 	void						Enable();
 	void						Disable();
 	void						Update(const FStepInfo &);
+	void						Paint(FCanvas* pCanvas);
 
 	void						AddElement(const CGTK_ElementSP &);
 	void						RemoveElement(const CGTK_ElementSP &);
@@ -56,17 +57,14 @@ public:
 	const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 	const CGTK_ElementWP&		GetHotElement()											const	{ return m_HotElement; }
 	const CGTK_ElementWP&		GetFocusElement()										const	{ return m_FocusElement; }
-	const CGTK_ElementSP&		GetRoot()												const	{ return m_RootElement; }
+	const CGTK_ElementSP&		GetRoot()												const	{ return m_Root; }
 	CGTK_Skin*					GetSkin()														{ return m_pSkin; }
-	FCanvas*					GetCanvas()														{ return m_pCanvas; }
 	bool						IsEnabled()												const	{ return m_bEnabled; }
 	bool						IsDragAndDropping()										const	{ return m_DragAndDrop.IsValidPtr(); }
 
 private:
-	void						Paint();
 	void						UpdateAllElements();
 	void						UpdateLockedElement();
-	void						HandleDragAndDrop();
 	void						HandleMouseMove(const CGTK_ElementSP &);
 	void						HandleMouseDown(const CGTK_ElementSP &, int Button);
 	void						HandleMouseUp(const CGTK_ElementSP &, int Button);
@@ -82,7 +80,7 @@ private:
 	CGTK_Skin*					m_pSkin;
 
 	// Elements
-	CGTK_ElementSP				m_RootElement;
+	CGTK_ElementSP				m_Root;
 	CGTK_ElementWP				m_LockedElement;
 	CGTK_ElementWP				m_HotElement;
 	CGTK_ElementWP				m_FocusElement;
@@ -90,9 +88,6 @@ private:
 	// Drag and drop
 	CDragAndDropSP				m_DragAndDrop;
 	ivec2						m_DragAndDropDrawOffset;
-
-	// Rendering
-	FCanvas*					m_pCanvas;
 
 	// Mouse handling
 	ivec2						m_MouseDelta;

@@ -93,7 +93,7 @@ public:
 
 	void			Initialize();
 	void			SetProperties(const FRegistry<> &);
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetText(const FString &Text)	{ m_Text = Text; }
 	void			SetDown(bool bDown)				{ m_bDown = bDown; }

@@ -142,11 +142,11 @@ void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::OnPaint()
+void CGTK_Window::OnPaint(FCanvas* pCanvas)
 {
 	if (!HasStyle(STYLE_NO_DRAW))
 	{
-		m_pLook->Draw(m_pCanvas, m_pSkin, this, IsTopElement());
+		m_pLook->Draw(pCanvas, m_pSkin, this, IsTopElement());
 	}
 }
 
@@ -261,7 +261,7 @@ void CGTK_Window::SetSize(const ivec2 &Size)
 void CGTK_Window::CreateDrawBuffer()
 {
 	//if (m_DrawBuffer != -1)
-	//	m_pCanvas->DestroyDrawBuffer(m_DrawBuffer);
+	//	pCanvas->DestroyDrawBuffer(m_DrawBuffer);
 
-	//m_DrawBuffer = m_pCanvas->CreateDrawBuffer(m_Size);
+	//m_DrawBuffer = pCanvas->CreateDrawBuffer(m_Size);
 }

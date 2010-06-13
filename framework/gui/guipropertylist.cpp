@@ -31,37 +31,37 @@ public:
 		UpdateChangedFlag();
 	}
 
-	void OnPaint()
+	void OnPaint(FCanvas* pCanvas)
 	{
 		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
 		const int Width = m_Size.x;
 
 		if (m_bReadOnly)
-			m_pSkin->PaintIcon16(m_pCanvas, ivec2(SeparatorX-16, 0), 12);
+			m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 12);
 		else if (m_bChanged)
-			m_pSkin->PaintIcon16(m_pCanvas, ivec2(SeparatorX-16, 0), 13);
+			m_pSkin->PaintIcon16(pCanvas, ivec2(SeparatorX-16, 0), 13);
 
 		if (!m_bReadOnly && IsSelected())
 		{
-//				m_pCanvas->SetAddColor(m_pSkin->GetColor(COLOR_SELECTED));
-			m_pSkin->PaintTileH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
-//				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+//				pCanvas->SetAddColor(m_pSkin->GetColor(COLOR_SELECTED));
+			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
+//				pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 		}
 		else
-			m_pSkin->PaintTileH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
+			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), SeparatorX);
 
 		if (m_bChanged)
 		{
-//				m_pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
-//				m_pCanvas->PaintRect(FCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), FColor(230, 255, 212), RD_BLENDMODE_MODULATE);
-			m_pSkin->PaintTileH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
-//				m_pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
+//				pCanvas->SetAddColor(ivec4(230, 255, 212, 255));
+//				pCanvas->PaintRect(FCanvasRect(SeparatorX, 0, Width, m_pOwner->GetCellPart().GetHeight()), FColor(230, 255, 212), RD_BLENDMODE_MODULATE);
+			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
+//				pCanvas->SetAddColor(ivec4(0, 0, 0, 0));
 		}
 		else
-			m_pSkin->PaintTileH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
+			m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(SeparatorX, 0), Width-SeparatorX);
 
-		m_pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
+		pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
 	}
 
 	bool OnMouseDblClick(const CMouse &Mouse, int Button)
@@ -144,16 +144,16 @@ public:
 	{
 	}
 
-	void OnPaint()
+	void OnPaint(FCanvas* pCanvas)
 	{
 		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
 
-		int TextWidth = m_pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
+		int TextWidth = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
 		int TextPos = m_Size.x/2 - TextWidth/2;
 
-		m_pCanvas->PaintRect(FCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT_INACTIVE));
-		m_pSkin->PaintTileH(m_pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
-		m_pCanvas->PaintText(pFont, ivec2(TextPos, 1), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
+		pCanvas->PaintRect(FCanvasRect(0, 0, m_Size.x-1, m_Size.y-1), m_pSkin->GetColor(GTK_COLOR_HIGHLIGHT_INACTIVE));
+		m_pSkin->PaintTileH(pCanvas, m_pOwner->GetCellPart(), ivec2(0, 0), m_Size.x);
+		pCanvas->PaintText(pFont, ivec2(TextPos, 1), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 
 	void SetSize(const ivec2 &Size)
@@ -194,9 +194,9 @@ public:
 		AddElement(m_CheckBox);
 	}
 
-	void OnPaint()
+	void OnPaint(FCanvas* pCanvas)
 	{
-		CGTK_PropertyItem::OnPaint();
+		CGTK_PropertyItem::OnPaint(pCanvas);
 
 		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
@@ -252,7 +252,7 @@ public:
 		AddElement(m_TextBox);
 	}
 
-	void OnPaint()
+	void OnPaint(FCanvas* pCanvas)
 	{
 		const ivec2 Offset(1, 1);
 		const int SeparatorX = GetSeparatorPosition();
@@ -260,7 +260,7 @@ public:
 		m_TextBox->SetPosition(Offset + ivec2(SeparatorX, 0));
 		m_TextBox->SetSize(ivec2(m_Size.x - SeparatorX, m_Size.y) - Offset);
 
-		CGTK_PropertyItem::OnPaint();
+		CGTK_PropertyItem::OnPaint(pCanvas);
 	}
 
 	void OnType(CGTK_TypeEvent Event)

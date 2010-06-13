@@ -134,7 +134,7 @@ int CGTK_HorizontalScrollBar::GetValueFromPoint(int p)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnPaint()
+void CGTK_HorizontalScrollBar::OnPaint(FCanvas* pCanvas)
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -143,12 +143,12 @@ void CGTK_HorizontalScrollBar::OnPaint()
 	const int RightButtonWidth = m_SkinPart_RightButtonUp.GetWidth();
 	const int ButtonsWidth = LeftButtonWidth + RightButtonWidth;
 
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_LeftButtonUp, ivec2(0, 0));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_RightButtonUp, ivec2(LeftButtonWidth, 0));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_LeftButtonUp, ivec2(m_Size.x - ButtonsWidth, 0));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_RightButtonUp, ivec2(m_Size.x - RightButtonWidth, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_LeftButtonUp, ivec2(0, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_RightButtonUp, ivec2(LeftButtonWidth, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_LeftButtonUp, ivec2(m_Size.x - ButtonsWidth, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_RightButtonUp, ivec2(m_Size.x - RightButtonWidth, 0));
 
-	m_pSkin->PaintTileH(m_pCanvas, m_SkinPart_Fill, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
+	m_pSkin->PaintTileH(pCanvas, m_SkinPart_Fill, ivec2(ButtonsWidth, 0), m_Size.x - 2*ButtonsWidth);
 
 	int x = ButtonsWidth;
 
@@ -158,26 +158,26 @@ void CGTK_HorizontalScrollBar::OnPaint()
 		x += w * m_Value / m_MaxValue;
 	}
 
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_SliderUp, ivec2(x, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_SliderUp, ivec2(x, 0));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_LEFT:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_LeftButtonDown, ivec2(0, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_LeftButtonDown, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_RIGHT:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_RightButtonDown, ivec2(LeftButtonWidth, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_RightButtonDown, ivec2(LeftButtonWidth, 0));
 			break;
 		case BUTTON_SECOND_LEFT:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_LeftButtonDown, ivec2(m_Size.x - ButtonsWidth, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_LeftButtonDown, ivec2(m_Size.x - ButtonsWidth, 0));
 			break;
 		case BUTTON_SECOND_RIGHT:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_RightButtonDown, ivec2(m_Size.x - RightButtonWidth, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_RightButtonDown, ivec2(m_Size.x - RightButtonWidth, 0));
 			break;
 		case BUTTON_SLIDER:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_SliderDown, ivec2(x, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_SliderDown, ivec2(x, 0));
 			break;
 	}
 }
@@ -371,7 +371,7 @@ int CGTK_VerticalScrollBar::GetValueFromPoint(int p)
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnPaint()
+void CGTK_VerticalScrollBar::OnPaint(FCanvas* pCanvas)
 {
 	if (m_Value > m_MaxValue)
 		m_Value = m_MaxValue;
@@ -380,12 +380,12 @@ void CGTK_VerticalScrollBar::OnPaint()
 	const int DownButtonHeight = m_SkinPart_DownButtonUp.GetHeight();
 	const int ButtonsHeight = UpButtonHeight + DownButtonHeight;
 
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_UpButtonUp, ivec2(0, 0));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_DownButtonUp, ivec2(0, UpButtonHeight));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_UpButtonUp, ivec2(0, m_Size.y - ButtonsHeight));
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_DownButtonUp, ivec2(0, m_Size.y - DownButtonHeight));
+	m_pSkin->Paint(pCanvas, m_SkinPart_UpButtonUp, ivec2(0, 0));
+	m_pSkin->Paint(pCanvas, m_SkinPart_DownButtonUp, ivec2(0, UpButtonHeight));
+	m_pSkin->Paint(pCanvas, m_SkinPart_UpButtonUp, ivec2(0, m_Size.y - ButtonsHeight));
+	m_pSkin->Paint(pCanvas, m_SkinPart_DownButtonUp, ivec2(0, m_Size.y - DownButtonHeight));
 
-	m_pSkin->PaintTileV(m_pCanvas, m_SkinPart_Fill, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
+	m_pSkin->PaintTileV(pCanvas, m_SkinPart_Fill, ivec2(0, ButtonsHeight), m_Size.y - 2*ButtonsHeight);
 
 	int y = ButtonsHeight;
 
@@ -395,26 +395,26 @@ void CGTK_VerticalScrollBar::OnPaint()
 		y += h * m_Value / m_MaxValue;
 	}
 
-	m_pSkin->Paint(m_pCanvas, m_SkinPart_SliderUp, ivec2(0, y));
+	m_pSkin->Paint(pCanvas, m_SkinPart_SliderUp, ivec2(0, y));
 
 	switch (m_PressedButton)
 	{
 		case BUTTON_NONE:
 			break;
 		case BUTTON_FIRST_UP:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_UpButtonDown, ivec2(0, 0));
+			m_pSkin->Paint(pCanvas, m_SkinPart_UpButtonDown, ivec2(0, 0));
 			break;
 		case BUTTON_FIRST_DOWN:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_DownButtonDown,  ivec2(0, UpButtonHeight));
+			m_pSkin->Paint(pCanvas, m_SkinPart_DownButtonDown,  ivec2(0, UpButtonHeight));
 			break;
 		case BUTTON_SECOND_UP:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_UpButtonDown, ivec2(0, m_Size.y - ButtonsHeight));
+			m_pSkin->Paint(pCanvas, m_SkinPart_UpButtonDown, ivec2(0, m_Size.y - ButtonsHeight));
 			break;
 		case BUTTON_SECOND_DOWN:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_DownButtonDown, ivec2(0, m_Size.y - DownButtonHeight));
+			m_pSkin->Paint(pCanvas, m_SkinPart_DownButtonDown, ivec2(0, m_Size.y - DownButtonHeight));
 			break;
 		case BUTTON_SLIDER:
-			m_pSkin->Paint(m_pCanvas, m_SkinPart_SliderDown, ivec2(0, y));
+			m_pSkin->Paint(pCanvas, m_SkinPart_SliderDown, ivec2(0, y));
 			break;
 	}
 }

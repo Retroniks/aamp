@@ -20,7 +20,6 @@ CGTK_Element::CGTK_Element()
 	m_pLook = 0x0;
 	m_pSystem = 0x0;
 	m_UserData = 0;
-	m_pCanvas = 0x0;
 	m_PercentualSize = ivec2(-1, -1);
 	m_PercentualPosition = ivec2(-1, -1);
 }
@@ -69,7 +68,6 @@ void CGTK_Element::SetGuiSystem(CGTK_System *pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
-	m_pCanvas = pGuiSystem->m_pCanvas;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,7 +80,6 @@ void CGTK_Element::AddElement(const CGTK_ElementSP &Element, int iTab)
 	{
 		Element->m_pSkin = m_pSystem->GetSkin();
 		Element->m_pSystem = m_pSystem;
-		Element->m_pCanvas = m_pCanvas;
 		Element->m_Parent = m_This;
 		Element->m_This = Element;
 		Element->Initialize();
@@ -287,17 +284,17 @@ CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2 &MousePosition, ivec2
 // Function:	OnPaint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnPaint()
+void CGTK_Element::OnPaint(FCanvas* pCanvas)
 {
 	if (m_pLook && !HasStyle(STYLE_NO_DRAW))
-		m_pLook->Draw(m_pCanvas, m_pSkin, this);
+		m_pLook->Draw(pCanvas, m_pSkin, this);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OnPainHierarchy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::OnPainHierarchy(ivec2 AbsolutePosition)
+void CGTK_Element::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE))
 		return;
@@ -308,20 +305,20 @@ void CGTK_Element::OnPainHierarchy(ivec2 AbsolutePosition)
 	{
 		//ivec2 ChildPosition = m_Margin;
 
-		//m_pCanvas->SetDrawBuffer(DrawBuffer);
+		//pCanvas->SetDrawBuffer(DrawBuffer);
 
-		//OnPaint();
+		//OnPaint(FCanvas* pCanvas);
 
 		//for (int i = 0; i < m_Elements.GetSize(); i++)
 		//	m_Elements[i]->OnPainHierarchy(ChildPosition);
 
-		//m_pCanvas->SetMainDrawBuffer();
+		//pCanvas->SetMainDrawBuffer();
 	}
 	else
 	{
-		m_pCanvas->SetTranslation(AbsolutePosition + m_Position);
+		pCanvas->SetTranslation(AbsolutePosition + m_Position);
 
-		OnPaint();
+		OnPaint(pCanvas);
 
 		if (HasStyle(STYLE_CLIP))
 		{
@@ -329,7 +326,7 @@ void CGTK_Element::OnPainHierarchy(ivec2 AbsolutePosition)
 			ivec2 ClipMax = m_Size - m_Margin;
 
 			if (ClipMax.x > ClipMin.x && ClipMax.y > ClipMin.y)
-				m_pCanvas->PushClipRect(ClipMin, ClipMax);
+				pCanvas->PushClipRect(ClipMin, ClipMax);
 		}
 
 		ivec2 ChildPosition = AbsolutePosition + m_Position + m_Margin;
@@ -337,11 +334,11 @@ void CGTK_Element::OnPainHierarchy(ivec2 AbsolutePosition)
 		if (!HasStyle(STYLE_NO_DRAW_CHILDREN))
 		{
 			for (int i = 0; i < m_Elements.GetSize(); i++)
-				m_Elements[i]->OnPainHierarchy(ChildPosition);
+				m_Elements[i]->OnPainHierarchy(pCanvas, ChildPosition);
 		}
 
 		if (HasStyle(STYLE_CLIP))
-			m_pCanvas->PopClipRect();
+			pCanvas->PopClipRect();
 	}
 }
 

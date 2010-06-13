@@ -22,7 +22,7 @@ public:
 	CGTK_LevelControl();
 
 	void			Initialize();
-	void			OnPaint();
+	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetMaxValue(int16 MaxValue)											{ m_MaxValue = FMax(MaxValue, 1); }
 	void			SetCurValue(int16 CurValue)											{ m_CurValue = CurValue; }
