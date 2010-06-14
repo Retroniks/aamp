@@ -5,15 +5,12 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/array.h>
-#include <framework/base/system.h>
 #include <framework/base/smartptr.h>
+#include <framework/system/thread.h>
 #include "tracelog.h"
 
-namespace
-{
-	FMutex g_LogMutex;
-	FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
-}
+static FMutex g_LogMutex;
+static FArray< FSharedPtr<FTraceLog::FTraceCallback> > g_TraceCallbacks;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Attach
@@ -21,7 +18,7 @@ namespace
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::Attach(const FSharedPtr<FTraceCallback> &Logger)
 {
-	F_LOCK(g_LogMutex);
+	FMutexLock Lock(g_LogMutex);
 	g_TraceCallbacks.PushBack(Logger);
 }
 
@@ -31,7 +28,7 @@ void FTraceLog::Attach(const FSharedPtr<FTraceCallback> &Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::Detach(const FSharedPtr<FTraceCallback> &Logger)
 {
-	F_LOCK(g_LogMutex);
+	FMutexLock Lock(g_LogMutex);
 	g_TraceCallbacks.Remove(Logger);
 }
 
@@ -41,7 +38,7 @@ void FTraceLog::Detach(const FSharedPtr<FTraceCallback> &Logger)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::DetachAll()
 {
-	F_LOCK(g_LogMutex);
+	FMutexLock Lock(g_LogMutex);
 	g_TraceCallbacks.ClearAndDeallocate();
 }
 
@@ -51,7 +48,7 @@ void FTraceLog::DetachAll()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTraceLog::OnTrace(const char *pMsg)
 {
-	F_LOCK(g_LogMutex);
+	FMutexLock Lock(g_LogMutex);
 
 	for (int i = g_TraceCallbacks.GetSize(); i--;)
 		g_TraceCallbacks[i]->OnTrace(pMsg);

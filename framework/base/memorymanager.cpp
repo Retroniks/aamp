@@ -119,7 +119,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 {
-	F_LOCK(g_MemMutex);
+	FMutexLock Lock(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
@@ -169,7 +169,7 @@ static void DebugFree(void *pPtr, bool bArray)
 	if (pPtr == 0x0)
 		return;
 
-	F_LOCK(g_MemMutex);
+	FMutexLock Lock(g_MemMutex);
 
 	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
@@ -236,7 +236,7 @@ void operator delete []	(void *pPtr)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NMemoryManager::Initialize()
 {
-	g_MemMutex = FMutexCreate();
+	g_MemMutex = FMutex_Create();
 
 //	int nBytes = 40*1024*1024;
 //	void *pMem = malloc(nBytes);
@@ -249,7 +249,7 @@ void NMemoryManager::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void NMemoryManager::Finalize()
 {
-	FMutexDestroy(g_MemMutex);
+	FMutex_Destroy(g_MemMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -267,7 +267,7 @@ void NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int NMemoryManager::DumpAllocations()
 {
-	F_LOCK(g_MemMutex);
+	FMutexLock Lock(g_MemMutex);
 
 	const int BufferSize = 1024;
 	char Buffer[BufferSize];
@@ -300,7 +300,7 @@ int NMemoryManager::DumpAllocations()
 bool NMemoryManager::ValidateMemory()
 {
 	F_SCOPE(NMemoryManager::ValidateMemory);
-	F_LOCK(g_MemMutex);
+	FMutexLock Lock(g_MemMutex);
 
 	SMemoryBlock *pCurrentBlock = g_pFirst;
 

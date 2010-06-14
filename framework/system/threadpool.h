@@ -4,12 +4,13 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_THREADPOOL
-#define FRAMEWORK_THREADPOOL
+#ifndef FRAMEWORK_THREADPOOL_H
+#define FRAMEWORK_THREADPOOL_H
 
 #include <framework/base/array.h>
 #include <framework/base/system.h>
 #include <framework/base/function.h>
+#include <framework/system/thread.h>
 
 enum
 {

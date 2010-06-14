@@ -79,11 +79,11 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 		{
 			m_Threads[i].m_iThread = i;
 			m_Threads[i].m_pThreadPool = this;
-			m_Threads[i].m_hThread = FThreadCreate(WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_hThread = FThread_Create(WorkerThread, &m_Threads[i]);
 		}
 	}
 
-	m_hMainThread = FThreadGetHandle();
+	m_hMainThread = FThread_GetHandle();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,7 +110,7 @@ FThreadPool::~FThreadPool()
 		m_Cond.Broadcast();
 
 		for (int i = 0; i < m_Threads.GetSize(); i++)
-			FThreadWait(m_Threads[i].m_hThread);
+			FThread_Wait(m_Threads[i].m_hThread);
 	}
 
 	m_Threads.Clear();
@@ -123,7 +123,7 @@ FThreadPool::~FThreadPool()
 int FThreadPool::AddJob(FThreadPoolJob *pFunc, FJobPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
-	F_ASSERT(m_hMainThread == FThreadGetHandle());
+	F_ASSERT(m_hMainThread == FThread_GetHandle());
 
 	if (m_bSingleThread)
 	{
@@ -155,7 +155,7 @@ bool FThreadPool::IsJobDone(int32 hJob)
 	if (hJob == CONC_INVALID_JOB)
 		return true;
 
-	FLock Lock(m_Mutex);
+	FMutexLock Lock(m_Mutex);
 
 	for (int i = m_Jobs.GetSize(); i--;)
 	{
@@ -178,7 +178,7 @@ bool FThreadPool::IsJobDone(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThreadPool::WaitJob(int32 hJob)
 {
-	F_ASSERT(m_hMainThread == FThreadGetHandle());
+	F_ASSERT(m_hMainThread == FThread_GetHandle());
 
 	if (m_bSingleThread || hJob == CONC_INVALID_JOB)
 		return;
@@ -200,7 +200,7 @@ void FThreadPool::WaitJob(int32 hJob)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThreadPool::WaitAllJobs()
 {
-	F_ASSERT(m_hMainThread == FThreadGetHandle());
+	F_ASSERT(m_hMainThread == FThread_GetHandle());
 
 	if (m_bSingleThread)
 		return;

@@ -10,16 +10,6 @@
 #include "base.h"
 #include "signal.h"
 
-typedef void*			FCondHandle;
-typedef void*			FMutexHandle;
-typedef pint			FThreadHandle;
-typedef int				FAtomic;
-typedef void			(*FThreadFunc)(void *);
-
-const FCondHandle		F_COND_INVALID		= 0;
-const FMutexHandle		F_MUTEX_INVALID		= 0;
-const FThreadHandle		F_THREAD_INVALID	= -1;
-
 // ----------------------------------------------------------------
 // System initialization
 
@@ -52,42 +42,6 @@ void FSetCurrentDirectory(const FString &Path);
 // Traverse all files in a directory and subdirectories
 bool FTraverseDirectory(const class FFilePath &, bool bRecursive, class FTraverseCallback *);
 
-// ----------------------------------------------------------------
-// Threading
-
-// Create a new thread
-FThreadHandle	FThreadCreate(FThreadFunc pfnFunc, void *pData = 0x0);
-// Returns the handle of the current thread
-FThreadHandle	FThreadGetHandle();
-// Destroy the specified thread
-void FThreadDestroy(FThreadHandle hThread);
-// Wait for the specified thread to finish
-void FThreadWait(FThreadHandle hThread);
-// Returns true if the specified thread is running
-bool FThreadIsActive(FThreadHandle hThread);
-// Suspend thread execution for the time specified
-void FThreadSleep(fp32 Seconds);
-// Yield execution in favor for threads
-void FThreadYield();
-
-// POSIX condition variables
-FCondHandle	FCondCreate();
-void	FCondDestroy(FCondHandle);
-void	FCondWait(FCondHandle, FMutexHandle);
-void	FCondSignal(FCondHandle);
-void	FCondBroadcast(FCondHandle);
-
-// ----------------------------------------------------------------
-// Mutex
-FMutexHandle	FMutexCreate(bool bLock = false);
-void	FMutexDestroy(FMutexHandle hMutex);
-void	FMutexLock(FMutexHandle hMutex);
-void	FMutexUnlock(FMutexHandle hMutex);
-
-// ----------------------------------------------------------------
-// Atomics
-void	FAtomicIncr(FAtomic &);
-void	FAtomicDecr(FAtomic &);
 
 // ----------------------------------------------------------------
 // CPU
@@ -119,64 +73,6 @@ class FSignalContext
 {
 public:
 	static FSignal0 ms_AbortSignal;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMutex
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FMutex
-{
-public:
-	FMutex();
-	FMutex(FMutexHandle hMutex);
-	FMutex(const FMutex &);
-	~FMutex();
-
-	void	Lock();
-	void	Unlock();
-	operator FMutexHandle	() const { return m_hMutex; }
-
-private:
-	void operator = (const FMutex &) {}
-
-private:
-	FMutexHandle m_hMutex;
-	bool m_bOwner : 1;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCond
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCond
-{
-	F_CLASS_COPYPROTECT(FCond);
-
-public:
-	FCond();
-	~FCond();
-
-	void Wait(const FMutex &);
-	void Signal();
-	void Broadcast();
-
-private:
-	FCondHandle m_hCond;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FLock
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FLock
-{
-public:
-	FLock(FMutex Mutex) : m_Mutex(Mutex)	{ m_Mutex.Lock(); }
-	~FLock()								{ m_Mutex.Unlock(); }
-
-private:
-	FMutex m_Mutex;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,9 +152,5 @@ public:
 #else
 	#error "CPU endian not defined"
 #endif
-
-// ----------------------------------------------------------------
-// Macros
-#define F_LOCK(x) FLock Lock__(x)
 
 #endif

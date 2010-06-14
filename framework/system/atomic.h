@@ -9,9 +9,6 @@
 
 #include <framework/base/base.h>
 
-// ----------------------------------------------------------------
-// Types definitions
-//
 #ifdef F_COMPILER_CL
 	typedef F_ALIGN(4) volatile int32	atomic_int32;
 	typedef F_ALIGN(4) volatile uint32	atomic_uint32;
@@ -22,6 +19,7 @@
 	typedef F_ALIGN(4) void*			atomic_voidp;
 #endif
 
+// int32
 int32 FAtomicAdd(atomic_int32 &rDst, int32 Add);
 int32 FAtomicSub(atomic_int32 &rDst, int32 Sub);
 int32 FAtomicExchange(atomic_int32 &rDst, int32 Val);
@@ -29,6 +27,7 @@ int32 FAtomicIncrement(atomic_int32 &rDst);
 int32 FAtomicDecrement(atomic_int32 &rDst);
 int32 FAtomicCompareExchange(atomic_int32 &rDst, int32 Cmp, int32 Val);
 
+// uint32
 uint32 FAtomicAdd(atomic_uint32 &rDst, uint32 Add);
 uint32 FAtomicSub(atomic_uint32 &rDst, uint32 Sub);
 uint32 FAtomicExchange(atomic_uint32 &rDst, uint32 Val);
@@ -36,6 +35,7 @@ uint32 FAtomicIncrement(atomic_uint32 &rDst);
 uint32 FAtomicDecrement(atomic_uint32 &rDst);
 uint32 FAtomicCompareExchange(atomic_uint32 &rDst, uint32 Cmp, uint32 Val);
 
+// void*
 void* FAtomicExchange(atomic_voidp &rDst, void* Val);
 void* FAtomicCompareExchange(atomic_voidp &rDst, void* Cmp, void* Val);
 

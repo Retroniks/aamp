@@ -45,6 +45,7 @@ local includepaths 		= {	path .. "..",
 
 local subprojects = {}
 subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
+subprojects["system"	] = CreateSubproject( CollectRecursive(path .. "system/*.cpp"), {}, {}, true )
 subprojects["math"		] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
 subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
 subprojects["audio"		] = CreateSubproject( CollectRecursive(path .. "audio/*.cpp"), {"AUDIO_USE_PORTAUDIO", "MODULE_MOD", "MODULE_MTM", "MODULE_S3M", "MODULE_XM"}, {}, true )
