@@ -5,8 +5,8 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <cstdlib>
+#include <framework/system/thread.h>
 //#include <sdk/tlsf/tlsf.h>
-#include "system.h"
 #include "libc.h"
 #include "base.h"
 
@@ -119,6 +119,8 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 {
+	F_ASSERT(Size > 0);
+
 	FMutexLock Lock(g_MemMutex);
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;

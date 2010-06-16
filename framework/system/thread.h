@@ -41,7 +41,7 @@ void FCond_Signal(FCondHandle);
 void FCond_Broadcast(FCondHandle);
 
 // Mutex
-FMutexHandle FMutex_Create(bool bLock = false);
+FMutexHandle FMutex_Create();
 void FMutex_Destroy(FMutexHandle hMutex);
 void FMutex_Lock(FMutexHandle hMutex);
 void FMutex_Unlock(FMutexHandle hMutex);
@@ -100,11 +100,11 @@ class FMutexLock
 	F_CLASS_COPYPROTECT(FMutexLock);
 
 public:
-	F_FORCEINLINE FMutexLock(FMutex Mutex) : m_pMutex(&Mutex)	{ m_pMutex->Lock(); }
-	F_FORCEINLINE ~FMutexLock()									{ m_pMutex->Unlock(); }
+	F_FORCEINLINE FMutexLock(FMutex Mutex) : m_Mutex(Mutex) { m_Mutex.Lock(); }
+	F_FORCEINLINE ~FMutexLock() { m_Mutex.Unlock(); }
 
 private:
-	FMutex* m_pMutex;
+	FMutex m_Mutex;
 };
 
 #endif

@@ -117,7 +117,7 @@ bool FBitmapFont::Load(FInputStream &rStream)
 
 	// Read texture
 	m_Texture.Reset(FNew FTexture);
-	m_Texture->Create(TextureFilename, RD_FILTER_NEAREST, RD_CLAMP_NONE);
+	m_Texture->Create(TextureFilename, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_NONE);
 
 //	if (m_Texture->GetWidth() % m_CharWidth || m_Texture->GetHeight() % m_CharHeight)
 //		return false;
@@ -427,7 +427,7 @@ void FTrueTypeFont::PrepareRender()
 		}
 
 		m_CacheTexture->Destroy();
-		m_CacheTexture->Create(ImageRGBA, RD_FILTER_NEAREST, RD_CLAMP_NONE);
+		m_CacheTexture->Create(ImageRGBA, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_NONE);
 
 //		FString DebugFile = FString().Format("e:/fontcache_%x.tga", (int32)this);
 //		m_CacheImage.Save(DebugFile);

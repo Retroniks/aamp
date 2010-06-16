@@ -105,25 +105,16 @@ enum ERenderDeviceTexType
 // Texture clamp
 enum ERenderDeviceTexClamp
 {
-	RD_CLAMP_NONE,										// No clamping so texture will repeat
-	RD_CLAMP_EDGE,										// Clamp texcoords to edges
+	RD_TEXTURE_CLAMP_NONE,								// No clamping so texture will repeat
+	RD_TEXTURE_CLAMP_EDGE,								// Clamp texcoords to edges
 };
 
 // Texture filters
 enum ERenderDeviceTexFilter
 {
-	RD_FILTER_NEAREST,									// Simple point sampling
-	RD_FILTER_BILINEAR,									// Bilinear sampling (four samples interpolated)
-	RD_FILTER_TRILINEAR,								// Bilinear with linear mipmap interpolation
-};
-
-// Texture compression
-enum ERenderDeviceTexCompress
-{
-	RD_COMPRESS_NONE,									// Uncompressed texture
-	RD_COMPRESS_DXT1,									// DXT1 compression
-	RD_COMPRESS_DXT5,									// DXT5 compression
-	RD_COMPRESS_3DC,									// 3DC normal compression
+	RD_TEXTURE_FILTER_NEAREST,							// Simple point sampling
+	RD_TEXTURE_FILTER_BILINEAR,							// Bilinear sampling (four samples interpolated)
+	RD_TEXTURE_FILTER_TRILINEAR,						// Bilinear with linear mipmap interpolation
 };
 
 // Primitives
@@ -227,13 +218,19 @@ enum ERenderDeviceVertexAttrib
 // Texture flags
 enum FRD_TextureFlag
 {
-	RD_TEXTUREFLAG_SHADOWMAP			= F_BIT(0),		// Texture is shadow map
+	RD_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),		// Texture is shadow map
+};
+
+// Geometry flags
+enum FRD_GeomeryFlag
+{
+	RD_GEOMETRY_FLAG_FREEBUFFERS		= F_BIT(0),		// Will free render buffers when destructed
 };
 
 // Buffer flags
 enum FRD_BufferFlag
 {
-	RD_BUFFERFLAG_FREESYSMEM			= F_BIT(0),		// Will automatically free system side memory after uploaded to adapter
+	RD_BUFFER_FLAG_FREESYSMEM			= F_BIT(0),		// Will free system side memory after uploaded to device
 };
 
 // Buffer types

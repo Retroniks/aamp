@@ -120,14 +120,9 @@ void FCond_Broadcast(FCondHandle Cond)
 // Function:	FMutex_Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutexHandle FMutex_Create(bool bLock)
+FMutexHandle FMutex_Create()
 {
-	FMutexHandle hMutex = glfwCreateMutex();
-
-	if (bLock)
-		FMutex_Lock(hMutex);
-
-	return hMutex;
+	return glfwCreateMutex();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

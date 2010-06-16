@@ -89,7 +89,7 @@ public:
 		F_ASSERT(pTexture != 0x0);
 
 		int TexFlags = pTexture->m_Flags;
-		int bShadowMap = TexFlags & RD_TEXTUREFLAG_SHADOWMAP;
+		int bShadowMap = TexFlags & RD_TEXTURE_FLAG_SHADOWMAP;
 
 		glActiveTexture(GL_TEXTURE0);
 		glGenTextures(1, &m_hTexture);
@@ -104,7 +104,7 @@ public:
 
 		glTexImage2D(GL_TEXTURE_2D, 0, GLInternalFormat, pTexture->m_Width, pTexture->m_Height, 0, GLFormat, GLType, pTextureData);
 
-		if (TexFlags & RD_TEXTUREFLAG_SHADOWMAP)
+		if (TexFlags & RD_TEXTURE_FLAG_SHADOWMAP)
 		{
 			F_ASSERT2(pTexture->m_Format & RD_ZFMT_BIT, "Shadow texture must have depth format");
 			//glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
@@ -112,7 +112,7 @@ public:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
 		}
 
-		if (pTexture->m_Filter == RD_FILTER_TRILINEAR)
+		if (pTexture->m_Filter == RD_TEXTURE_FILTER_TRILINEAR)
 			glGenerateMipmap(GL_TEXTURE_2D);
 	}
 
@@ -125,12 +125,12 @@ public:
 	{
 		switch (Clamp)
 		{
-			case RD_CLAMP_NONE:
+			case RD_TEXTURE_CLAMP_NONE:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_REPEAT);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 				break;
-			case RD_CLAMP_EDGE:
+			case RD_TEXTURE_CLAMP_EDGE:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -144,15 +144,15 @@ public:
 	{
 		switch (Filter)
 		{
-			case RD_FILTER_NEAREST:
+			case RD_TEXTURE_FILTER_NEAREST:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 				break;
-			case RD_FILTER_BILINEAR:
+			case RD_TEXTURE_FILTER_BILINEAR:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
-			case RD_FILTER_TRILINEAR:
+			case RD_TEXTURE_FILTER_TRILINEAR:
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				break;
@@ -676,7 +676,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 
 		ReplicateAttrib(*pAttrib, pGeometry->m_pVB->m_ByteOffset);
 
-		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(/*pIB->m_BaseOffset +*/ pGeometry->m_iFirst*2));
+		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));
 	}
 	else
 	{
@@ -1226,8 +1226,8 @@ int FRenderDevice_GL::TranslateTexClamp(ERenderDeviceTexClamp TexClamp)
 {
 	switch (TexClamp)
 	{
-		case RD_CLAMP_NONE:			return GL_REPEAT;
-		case RD_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
+		case RD_TEXTURE_CLAMP_NONE:			return GL_REPEAT;
+		case RD_TEXTURE_CLAMP_EDGE:			return GL_CLAMP_TO_EDGE;
 	}
 
 	F_BREAKPOINT;
@@ -1242,9 +1242,9 @@ int FRenderDevice_GL::TranslateTexFilter(ERenderDeviceTexFilter TexFilter)
 {
 	switch (TexFilter)
 	{
-		case RD_FILTER_NEAREST:		return GL_NEAREST;
-		case RD_FILTER_BILINEAR:	return GL_LINEAR;
-		case RD_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
+		case RD_TEXTURE_FILTER_NEAREST:		return GL_NEAREST;
+		case RD_TEXTURE_FILTER_BILINEAR:	return GL_LINEAR;
+		case RD_TEXTURE_FILTER_TRILINEAR:	return GL_LINEAR_MIPMAP_LINEAR;
 	}
 
 	F_BREAKPOINT;
@@ -1354,7 +1354,7 @@ void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 		pBufferGL->Update(pData, pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
 	}
 
-	if (pData && (pBuffer->m_Flags & RD_BUFFERFLAG_FREESYSMEM))
+	if (pData && (pBuffer->m_Flags & RD_BUFFER_FLAG_FREESYSMEM))
 		FDelete [] pData;
 }
 
