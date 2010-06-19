@@ -145,7 +145,6 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 		Button->SetText(Title);
 		Button->SetSizeY(m_FoldedHeight);
 		Button->SetPercentualSize(ivec2(100, -1));
-		Button->AddStyle(CGTK_Element::STYLE_TEXT_BOLD);
 		Button->Signal_OnClick.AddListener(pClickFunction);
 		m_Buttons.PushBack(Button);
 

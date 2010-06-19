@@ -113,8 +113,8 @@ private:
 	T*		m_pData;
 	int32	m_Size;
 	int32	m_Capacity : 30;
-	bool	m_bUserAllocated : 1; // m_pData is user allocated
-	bool	m_bUserAllowGrow : 1; // If user allocated, array may grow beyond user memory by swtiching to heap memory
+	int32	m_bUserAllocated : 1; // m_pData is user allocated
+	int32	m_bUserAllowGrow : 1; // If user allocated, array may grow beyond user memory by swtiching to heap memory
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

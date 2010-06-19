@@ -29,10 +29,9 @@ FRenderAttrib::FRenderAttrib()
 	m_bStencil = false;
 	m_VertexStride = 0;
 
-	FMemZero(m_Uniforms, sizeof(m_Uniforms));
 	FMemZero(m_Textures, sizeof(m_Textures));
 	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
-	FMemZero(m_ParameterBuffers, sizeof(m_ParameterBuffers));
+	FMemZero(m_ShaderConstants, sizeof(m_ShaderConstants));
 
 #ifdef F_CONF_DEBUG
 	m_pShaderName = "";
@@ -127,24 +126,14 @@ void FRenderAttrib::SetShader(const char *pName, uint32 Variation)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetUniformBuffer
+// Function:	SetShaderConstants
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetUniformBuffer(int iIndex, CUniformBuffer *pUB)
+void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
 {
-	F_ASSERT2(iIndex >= 0 && iIndex < RD_MAX_PARAMETERBINDINGS, "Index out of range");
-	m_Uniforms[iIndex] = pUB;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetShaderParameters
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetShaderParameters(int iBinding, FRenderBuffer* pBuffer)
-{
-	F_ASSERT(pBuffer->m_Type == RD_BUFFER_PARAMETER);
-	F_ASSERT2(iBinding >= 0 && iBinding < RD_MAX_PARAMETERBINDINGS, "Index out of range");
-	m_ParameterBuffers[iBinding] = pBuffer;
+	F_ASSERT(pBuffer->m_Type == RD_BUFFER_CONSTANT);
+	F_ASSERT2(iBinding >= 0 && iBinding < RD_MAX_CONSTANTBINDINGS, "Index out of range");
+	m_ShaderConstants[iBinding] = pBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -232,10 +221,10 @@ void FRenderAttrib::ClearVertexAttribs()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetFormatBytesPerPixel
+// Function:	GetFormatTexelSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRenderDevice::GetFormatBytesPerPixel(ERenderDeviceTexFormat Fmt)
+int FRenderDevice::GetFormatTexelSize(ERenderDeviceTexFormat Fmt)
 {
 	switch (Fmt)
 	{

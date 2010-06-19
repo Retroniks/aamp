@@ -211,8 +211,9 @@ function CreateDebugConf()
 	conf.config_ext = "_d"
 	conf.debug = 1
 	conf.optimize = 0
-	conf.cc.defines:Add("F_ENABLE_ASSERT")
 	conf.cc.defines:Add("F_CONF_DEBUG")
+	conf.cc.defines:Add("F_ENABLE_ASSERT")
+	conf.cc.defines:Add("F_ENABLE_PROFILER")
 	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then
@@ -228,8 +229,9 @@ function CreateProfileConf()
 	conf.config_ext = "_p"
 	conf.debug = 0
 	conf.optimize = 1
-	conf.cc.defines:Add("F_ENABLE_ASSERT")
 	conf.cc.defines:Add("F_CONF_PROFILE")
+	conf.cc.defines:Add("F_ENABLE_ASSERT")
+	conf.cc.defines:Add("F_ENABLE_PROFILER")
 --	conf.cc.defines:Add("F_ENABLE_MEMDEBUG")
 
 	if family == "windows" then

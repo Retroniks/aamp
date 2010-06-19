@@ -135,7 +135,7 @@ public:
 	F_FORCEINLINE char*			GetPtr()											{ return m_Array.GetPtr(); }
 
 protected:
-	FInplaceArray<char, 32, true> m_Array;
+	FInplaceArray<char, 64-sizeof(FArray<char, true>), true> m_Array;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

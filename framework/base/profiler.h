@@ -8,19 +8,14 @@
 #error "Included from base.h only"
 #endif
 
-#ifdef F_CONF_PROFILE
+#ifdef F_ENABLE_PROFILER
 
 // We cannot include other headers here so we have to declare all needed symbols
 fp64 FGetTime64();
 uint32 FHash32(const char *);
 
 template <typename T> class FArrayPOD;
-
-// Constants
-enum
-{
-	PROF_MAX_SUBSCOPES = 32
-};
+template <typename T, bool TMemCopy> class FArray;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FScope
@@ -28,31 +23,15 @@ enum
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FScope
 {
-	FScope(const char *pName, uint32 Hash) : 
-		m_pName(pName), m_Hash(Hash), m_nScopes(0), m_nCalls(0), m_CurrentCall(0) { }
+	FScope() : m_pName(0x0), m_iSuper(-1) { }
+	FScope(const char* pName) : m_pName(pName), m_iSuper(-1) { }
 
-	uint32					m_Hash;							// Hash value of name
-	int16					m_nScopes;						// Number of subscopes
-	int16					m_nCalls;						// Number of calls
-	int16					m_CurrentCall;					// Current call
 	fp64					m_Time;							// Execution time in seconds
-	FScope*					m_pParentScope;					// Pointer to parent scope
-	FScope*					m_pScopes[PROF_MAX_SUBSCOPES];	// Pointers to subscopes
 	const char*				m_pName;						// Name of scope
+	int32					m_iSuper;						// Index to super-scope
 };
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FScopeInfo
-// Description: Collected information about a scope
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct FScopeInfo
-{
-	FScopeInfo() : m_pName(0x0), m_Time(0.0f), m_nCalls(0) { }
-
-	const char*				m_pName;						// Name of scope
-	fp64					m_Time;							// Total execution time
-	int32					m_nCalls;						// Number of times executed
-};
+typedef FArray<struct FScopeLink, false> FScopeGraph;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FProfiler
@@ -65,20 +44,24 @@ public:
 
 	static void				PushScope(FScope *);
 	static void				PopScope(fp64 TimeSec);
+	static FScope*			AllocScope() { return ms_Heap.New<FScope>(); }
 
-	static FScope*			GetRootScope();
-	static int32			GetLeafTopList(FScopeInfo *pTopList, int NumberOf);
-	static void				DumpToLog(FScope *pScope = 0x0, int CurrentIndent = 0);
 	static void				DumpToLogOnReset();
+	static const FArrayPOD<FScope>& GetTopScopes() { return ms_TopScopes; }
 
 private:
-	static void				UpdateTopList(int MaxSize);
+	static FScope*			GetActiveScope();
+	static void				CompileGraph(FScopeGraph&, bool bCollapse);
+	static void				CompileTopList(FScopeGraph&, int MaxSize);
+	static void				DumpToLog(FScopeGraph&, int iScope = 0, int CurrentIndent = 0);
 
 private:
 	static bool				ms_bDumpToLog;
-	static FScope*			ms_pScope;						// Active scope
+	static int32			ms_iActiveScope;				// Active scope
 	static FScope			ms_RootScope;					// Root scope
-	static FArrayPOD<FScopeInfo> ms_TopList;
+	static FArrayPOD<FScope> ms_TopScopes;
+	static FArrayPOD<FScope*> ms_AllScopes;
+	static FMemHeap_Incremental<> ms_Heap;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -105,12 +88,14 @@ private:
 };
 
 // Profiler macros
-#define F_SCOPE(ScopeSym)														\
-	static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\
-	FProfilerMeasureScope ProfilerMeassureScope(&__Scope);
+#define F_SCOPE(ScopeSym)											\
+	FScope* pScope_ = FProfiler::AllocScope();						\
+	pScope_->m_pName = #ScopeSym;									\
+	FProfilerMeasureScope ProfilerMeassureScope(pScope_);
 
 #else
 	
 #define F_SCOPE(Scope)
 
 #endif
+	//static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\

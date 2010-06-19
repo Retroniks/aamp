@@ -14,6 +14,83 @@
 
 #include "shadercontext_gl.h"
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FRenderDevice_GL
+// Description: OpenGL implementation
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FRenderDevice_GL : public FRenderDevice
+{
+	F_CLASS_DECLARE(FRenderDevice_GL, FRenderDevice);
+
+public:
+	FRenderDevice_GL();
+	~FRenderDevice_GL();
+
+	bool Open(int Flags, int Width, int Height, const char *pName);
+	void Close();
+	void Wait();
+	void PageFlip();
+
+	void LoadShaders(const char *pPath);
+	void ReloadShaders();
+
+	void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
+	void SetRenderTarget(FRenderTarget *);
+	void SetBackbuffer();
+	void SetColorClear(const vec4 &ClearColor);
+	void SetStencilClear(int Value);
+
+	void Clear(int ClearFlags);
+	void Render(const FRenderGeometry*, const FRenderAttrib*);
+
+	bool IsAlive() const { return m_bAlive; }
+	ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
+	const FRenderDeviceStat& GetStat() const { return m_Stat; }
+	ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
+
+ 	void OnContextResize(const ivec2 &Size);
+	void OnContextDestroy();
+
+	void AddToDeleteQueue(FRenderResource *);
+	void ProcessDeleteQueue();
+
+	static FRenderDevice_GL* GetInstance();
+	static int TranslateUsage(ERenderDeviceUsage);
+	static int TranslateDataType(ERenderDeviceDataType);
+	static int TranslateClearFlags(int);
+	static int TranslateStencilOp(ERenderDeviceStencilOp);
+	static int TranslateStencilTest(ERenderDeviceTest);
+	static int TranslateTexFormat(ERenderDeviceTexFormat);
+	static int TranslateTexClamp(ERenderDeviceTexClamp);
+	static int TranslateTexFilter(ERenderDeviceTexFilter);
+	static int TranslateTexture(ERenderDeviceTexType);
+	static int TranslatePrimitive(ERenderDevicePrimitive);
+	static int TranslateBufferType(FRD_BufferType);
+
+private:
+	void ReplicateAttrib(const FRenderAttrib &, int VertexAttribOffset, bool bForce = false);
+
+	void RefreshBuffer(FRenderBuffer*);
+	void RefreshTexture(FTexture*);
+	void RefreshRenderTarget(FRenderTarget*);
+
+private:
+	FArray<FRenderResource*> m_DeleteQueue;
+
+	FShaderContext_GL m_ShaderContext;
+	FShaderContext_GL::LShader* m_pLastShader;
+
+	FRenderDeviceStat m_Stat;
+	FRenderAttrib m_MirrorState;
+
+	int16 m_Width;
+	int16 m_Height;
+	int16 m_Vendor;
+	bool m_bAlive;
+
+	static FRenderDevice_GL* ms_pInstance;
+};
+
 F_CLASS_REGISTER_EX(FRenderDevice_GL, "RenderDevice.OpenGL");
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -413,19 +490,7 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		SRD_ImplData
-// Description: Implementation specific data for OpenGL device
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-struct SRD_ImplData
-{
-	SRD_ImplData() : m_pLastShader(0x0) { }
-
-	FShaderContext_GL m_ShaderContext;
-	FShaderContext_GL::LShader* m_pLastShader;
-};
-
-FRenderDevice_GL* FRenderDevice_GL::ms_pPrimaryDeivce = 0x0;
+FRenderDevice_GL* FRenderDevice_GL::ms_pInstance = 0x0;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FRenderDevice_GL
@@ -436,10 +501,8 @@ FRenderDevice_GL::FRenderDevice_GL()
 	m_Stat.Reset();
 
 	m_bAlive = false;
-	m_pImplData = FNew SRD_ImplData;
-
-	if (ms_pPrimaryDeivce == 0x0)
-		ms_pPrimaryDeivce = this;
+	m_pLastShader = 0x0;
+	ms_pInstance = this;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -450,8 +513,7 @@ FRenderDevice_GL::~FRenderDevice_GL()
 {
 	Close();
 
-	F_SAFEDELETE(m_pImplData);
-	ms_pPrimaryDeivce = 0x0;
+	ms_pInstance = 0x0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -549,7 +611,7 @@ void FRenderDevice_GL::Close()
 {
 	ProcessDeleteQueue();
 
-	m_pImplData->m_ShaderContext.UnloadShaders();
+	m_ShaderContext.UnloadShaders();
 
 	glfwCloseWindow();
 }
@@ -587,7 +649,7 @@ void FRenderDevice_GL::PageFlip()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::LoadShaders(const char *pPath)
 {
-	m_pImplData->m_ShaderContext.LoadShaders(pPath);
+	m_ShaderContext.LoadShaders(pPath);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -596,7 +658,7 @@ void FRenderDevice_GL::LoadShaders(const char *pPath)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::ReloadShaders()
 {
-	m_pImplData->m_ShaderContext.ReloadShaders();
+	m_ShaderContext.ReloadShaders();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -605,7 +667,7 @@ void FRenderDevice_GL::ReloadShaders()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderDevice_GL* FRenderDevice_GL::GetInstance()
 {
-	return ms_pPrimaryDeivce;
+	return ms_pInstance;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -702,53 +764,12 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Render
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Render(const CVertexBuffer *pVB, const FRenderAttrib *pAttrib, ERenderDevicePrimitive Prim, int iFirst, int nCount)
-{
-	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
-
-	ReplicateAttrib(*pAttrib, pVB->m_BaseOffset);
-
-	glDrawArrays(TranslatePrimitive(Prim), iFirst, nCount);
-
-	// Stats
-	m_Stat.m_nBatches++;
-	if (Prim == RD_PRIMITIVE_TRIANGLE_LIST)
-		m_Stat.m_nTriangles += nCount / 3;
-	else if (Prim == RD_PRIMITIVE_TRIANGLE_STRIP)
-		m_Stat.m_nTriangles += nCount - 2;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Render
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::Render(const CVertexBuffer *pVB, const CIndexBuffer *pIB, const FRenderAttrib *pAttrib, int iFirst, int nCount)
-{
-	glBindBuffer(GL_ARRAY_BUFFER, pVB->m_glVB);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIB->m_glIB);
-
-	ReplicateAttrib(*pAttrib, pVB->m_BaseOffset);
-
-	glDrawElements(pIB->m_glPrimitive, nCount, GL_UNSIGNED_SHORT, (void*)(pIB->m_BaseOffset + iFirst*2));
-
-	// Stats
-	m_Stat.m_nBatches++;
-	if (pIB->m_glPrimitive == GL_TRIANGLES)
-		m_Stat.m_nTriangles += nCount / 3;
-	else if (pIB->m_glPrimitive == GL_TRIANGLE_STRIP)
-		m_Stat.m_nTriangles += nCount - 2;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
 {
-	FShaderContext_GL::LShader *pShader = m_pImplData->m_pLastShader;
+	FShaderContext_GL::LShader *pShader = m_pLastShader;
 
 	bool bNewShader = false;
 
@@ -758,8 +779,8 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 		m_MirrorState.m_Shader = Attrib.m_Shader;
 		m_MirrorState.m_ShaderVariation = Attrib.m_ShaderVariation;
 
-		pShader = m_pImplData->m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
-		m_pImplData->m_pLastShader = pShader;
+		pShader = m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
+		m_pLastShader = pShader;
 		bNewShader = true;
 
 #ifdef F_CONF_DEBUG
@@ -928,15 +949,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 		if (bNewShader)
 			glUseProgram(pShader->m_hProgram);
 
-		for (int i = 0; i < RD_MAX_PARAMETERBINDINGS; i++)
+		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
 		{
-			CUniformBuffer *pUB = Attrib.m_Uniforms[i];
-			if (pUB)
-				glBindBufferRange(GL_UNIFORM_BUFFER, i, pUB->m_glUB, pUB->m_BaseOffset, pUB->m_Size);
-		}
-		for (int i = 0; i < RD_MAX_PARAMETERBINDINGS; i++)
-		{
-			FRenderBuffer* pBuffer = Attrib.m_ParameterBuffers[i];
+			FRenderBuffer* pBuffer = Attrib.m_ShaderConstants[i];
 			if (pBuffer)
 			{
 				RefreshBuffer(pBuffer);
@@ -1296,7 +1311,7 @@ int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
 	{
 		case RD_BUFFER_INDEX:		return GL_ELEMENT_ARRAY_BUFFER;
 		case RD_BUFFER_VERTEX:		return GL_ARRAY_BUFFER;
-		case RD_BUFFER_PARAMETER:	return GL_UNIFORM_BUFFER;
+		case RD_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 	}
 	
 	F_BREAKPOINT;
@@ -1322,15 +1337,6 @@ void FRenderDevice_GL::OnContextResize(const ivec2 &Size)
 void FRenderDevice_GL::OnContextDestroy()
 {
 	m_bAlive = false;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	NewUniformBuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CUniformBuffer* FRenderDevice_GL::NewUniformBuffer()
-{
-	return FNew CUniformBuffer;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

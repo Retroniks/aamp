@@ -4,15 +4,27 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifdef F_CONF_PROFILE
+#ifdef F_ENABLE_PROFILER
 
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 
 bool					FProfiler::ms_bDumpToLog = false;
-FScope					FProfiler::ms_RootScope("Root", 0);
-FScope*					FProfiler::ms_pScope = &FProfiler::ms_RootScope;
-FArrayPOD<FScopeInfo>	FProfiler::ms_TopList;
+FScope					FProfiler::ms_RootScope("ROOT");
+int32					FProfiler::ms_iActiveScope = 0;
+FMemHeap_Incremental<>	FProfiler::ms_Heap(128*1024);
+FArrayPOD<FScope>		FProfiler::ms_TopScopes;
+FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
+
+struct FScopeLink
+{
+	FArrayPOD<int16>	m_iSubScopes;
+};
+
+static bool Compare(FScope* const &A, FScope* const &B, void* pContext)
+{
+	return A->m_Time > B->m_Time;
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
@@ -20,19 +32,26 @@ FArrayPOD<FScopeInfo>	FProfiler::ms_TopList;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::Reset()
 {
-	F_ASSERT2(ms_pScope->m_pParentScope == 0x0, "Not a good idea to run this function inside a scope");
+	F_ASSERT(ms_RootScope.m_iSuper == -1);
+	F_ASSERT2(ms_iActiveScope == 0, "Not a good idea to run this function inside a scope");
 
-	if (ms_bDumpToLog)
+	if (!ms_AllScopes.IsEmpty() && ms_AllScopes[0]->m_iSuper == -1)
 	{
-		ms_bDumpToLog = false;
-		DumpToLog();
+		FScopeGraph Graph;
+		CompileGraph(Graph, false);
+		CompileTopList(Graph, 16);
+
+		if (ms_bDumpToLog)
+		{
+			ms_bDumpToLog = false;
+			DumpToLog(Graph);
+		}
 	}
 
-	// Update top list
-	UpdateTopList(10);
-
-	ms_RootScope.m_nScopes = 0;
-	ms_pScope = &ms_RootScope;
+	ms_iActiveScope = 0;
+	ms_AllScopes.Clear();
+	ms_AllScopes.PushBack(&ms_RootScope);
+	ms_Heap.Rewind();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -41,37 +60,11 @@ void FProfiler::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::PushScope(FScope *pScope)
 {
-	F_ASSERT2(ms_pScope->m_nScopes < PROF_MAX_SUBSCOPES, "Maximum number of subscopes reached");
+	pScope->m_Time = 0.0f;
+	pScope->m_iSuper = ms_iActiveScope;
 
-	if (pScope != ms_pScope)
-	{
-		for (int i = ms_pScope->m_nScopes; i--;)
-		{
-			if (ms_pScope->m_pScopes[i]->m_Hash == pScope->m_Hash)
-			{
-				pScope->m_nScopes = 0;
-				pScope->m_nCalls++;
-				pScope->m_CurrentCall++;
-				pScope->m_pParentScope = ms_pScope;
-				ms_pScope = pScope;
-				return;
-			}
-		}
-
-		pScope->m_Time = 0.0f;
-		pScope->m_nScopes = 0;
-		pScope->m_nCalls = 1;
-		pScope->m_CurrentCall = 1;
-		pScope->m_pParentScope = ms_pScope;
-
-		ms_pScope->m_pScopes[ms_pScope->m_nScopes++] = pScope;
-		ms_pScope = pScope;
-	}
-	else
-	{
-		pScope->m_nCalls++;
-		pScope->m_CurrentCall++;
-	}
+	ms_iActiveScope = ms_AllScopes.GetSize();
+	ms_AllScopes.PushBack(pScope);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,60 +73,52 @@ void FProfiler::PushScope(FScope *pScope)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FProfiler::PopScope(fp64 TimeSec)
 {
-	if (ms_pScope->m_CurrentCall-- == 1)
+	FScope* pActiveScope = GetActiveScope();
+	pActiveScope->m_Time += TimeSec;
+	ms_iActiveScope = pActiveScope->m_iSuper;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	CompileGraph
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
+{
+	int nScopes = ms_AllScopes.GetSize();
+
+	rGraph.SetSize(nScopes);
+
+	for (int iScope = 0; iScope < nScopes; iScope++)
 	{
-		ms_pScope->m_Time += TimeSec;
-		ms_pScope = ms_pScope->m_pParentScope;
+		int iSuper = ms_AllScopes[iScope]->m_iSuper;
+		if (iSuper != -1)
+			rGraph[iSuper].m_iSubScopes.PushBack(iScope);
 	}
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetRootScope
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FScope* FProfiler::GetRootScope()
-{
-	return &ms_RootScope;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetLeafTopList
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int32 FProfiler::GetLeafTopList(FScopeInfo *pTopList, int MaxScopes)
-{
-	int32 nScopes = FMin(MaxScopes, ms_TopList.GetSize());
-
-	for (int i = 0; i < nScopes; i++)
-		pTopList[i] = ms_TopList[i];
-
-	return nScopes;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DumpToLog
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProfiler::DumpToLog(FScope *pScope, int CurrentIndent)
+void FProfiler::DumpToLog(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
+	for (int i = 0; i < CurrentIndent; i++)
+		FTraceMsg(" ");
 
-	if (pScope != 0x0)
+	FScope* pScope = ms_AllScopes[iScope];
+
+	FTraceMsg("%s : %f ms\n", pScope->m_pName, pScope->m_Time * 1000);
+	NewIndent += 2;
+
+	int nSubScopes = rGraph[iScope].m_iSubScopes.GetSize();
+
+	for (int i = 0; i < nSubScopes; i++)
 	{
-		for (int i = 0; i < CurrentIndent; i++)
-			FTraceMsg(" ");
-
-		FTraceMsg("%s : x%i : %f ms\n", pScope->m_pName, pScope->m_nCalls, pScope->m_Time * 1000);
-
-		NewIndent += 2;
+		int iSubScope = rGraph[iScope].m_iSubScopes[i];
+		DumpToLog(rGraph, iSubScope, NewIndent);
 	}
-	else
-		pScope = &ms_RootScope;
-
-	for (int i = 0; i < pScope->m_nScopes; i++)
-		DumpToLog(pScope->m_pScopes[i], NewIndent);
 }
-
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DumpToLogOnReset
@@ -145,74 +130,32 @@ void FProfiler::DumpToLogOnReset()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CollectScopeInfo
+// Function:	CompileTopList
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void CollectScopeInfo(FMap<int32, FScopeInfo> &rScopeInfos, FScope *pScope)
+void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 {
-	bool bLeaf = pScope->m_nScopes == 0;
+	FArrayPOD<FScope*> SortedScopes;
+	
+	// Append all scopes except the root
+	SortedScopes.Append(ms_AllScopes.GetPtr()+1, ms_AllScopes.GetSize()-1);
+	SortedScopes.Sort(Compare);
 
-//	if (bLeaf)
-	{
-		FScopeInfo &rScopeInfo = rScopeInfos[pScope->m_Hash];
+	// Copy info
+	int nScopesToCopy = FMin(MaxSize, SortedScopes.GetSize());
+	ms_TopScopes.SetSize(nScopesToCopy);
 
-		if (rScopeInfo.m_pName == 0x0)
-			rScopeInfo.m_pName = pScope->m_pName;
-
-		rScopeInfo.m_Time += pScope->m_Time;
-		rScopeInfo.m_nCalls += pScope->m_nCalls;
-	}
-
-	for (int i = 0; i < pScope->m_nScopes; i++)
-		CollectScopeInfo(rScopeInfos, pScope->m_pScopes[i]);
+	for (int i = 0; i < nScopesToCopy; i++)
+		ms_TopScopes[i] = *SortedScopes[i];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	UpdateTopList
+// Function:	GetActiveScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProfiler::UpdateTopList(int MaxSize)
+FScope* FProfiler::GetActiveScope()
 {
-	// Collect info
-	static FMap<int32, FScopeInfo> ScopeInfos;
-
-	ScopeInfos.Clear();
-	CollectScopeInfo(ScopeInfos, &ms_RootScope);
-
-	// Sort
-	static FArrayPOD<FScopeInfo*> SortedArray;
-	FMap<int32, FScopeInfo>::FIterator It = ScopeInfos.GetIterator();
-
-	SortedArray.Clear();
-
-	while (It)
-	{
-		int InsertionIndex = -1;
-
-		for (int i = 0; i < SortedArray.GetSize(); i++)
-		{
-			if (It->m_Time > SortedArray[i]->m_Time)
-			//if (It->m_nCalls > SortedArray[i]->m_nCalls)
-			{
-				InsertionIndex = i;
-				break;
-			}
-		}
-
-		if (InsertionIndex != -1)
-			SortedArray.InsertAt(InsertionIndex, &*It);
-		else
-			SortedArray.PushBack(&*It);
-
-		++It;
-	}
-
-	// Copy info
-	int nScopesToCopy = FMin(MaxSize, SortedArray.GetSize());
-	ms_TopList.SetSize(nScopesToCopy);
-
-	for (int i = 0; i < nScopesToCopy; i++)
-		ms_TopList[i] = *SortedArray[i];
+	return ms_AllScopes[ms_iActiveScope];
 }
 
 #endif

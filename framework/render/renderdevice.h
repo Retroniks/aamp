@@ -70,7 +70,7 @@ enum ERenderDeviceCullMode
 enum
 {
 	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
-	RD_MAX_PARAMETERBINDINGS			= 2,			// Maximum number of constant buffer in a attrib
+	RD_MAX_CONSTANTBINDINGS			= 2,			// Maximum number of constant buffer in a attrib
 	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
 };
 
@@ -238,7 +238,7 @@ enum FRD_BufferType
 {
 	RD_BUFFER_INDEX,									// Index buffer
 	RD_BUFFER_VERTEX,									// Vertex buffer
-	RD_BUFFER_PARAMETER									// Shader parameters buffer
+	RD_BUFFER_CONSTANT									// Shader constant buffer
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -308,10 +308,8 @@ public:
 	void SetVertexStride(int Stride);
 	// Set vertex attribute
 	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
-	// Set uniform buffer (shader parameters)
-	void SetUniformBuffer(int iIndex, CUniformBuffer *);
-	// Set shader parameter buffer
-	void SetShaderParameters(int iBinding, FRenderBuffer*);
+	// Set shader constants
+	void SetShaderConstants(int iBinding, FRenderBuffer*);
 
 	// Clear all texture slots
 	void ClearTextures();
@@ -321,8 +319,7 @@ public:
 	void ClearClipRect();
 
 public:
-	CUniformBuffer* m_Uniforms[RD_MAX_PARAMETERBINDINGS];
-	FRenderBuffer*	m_ParameterBuffers[RD_MAX_PARAMETERBINDINGS];
+	FRenderBuffer*	m_ShaderConstants[RD_MAX_CONSTANTBINDINGS];
 	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
 	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 	int32			m_Shader				: 32;
@@ -403,13 +400,6 @@ public:
 	virtual void Clear(int ClearFlags) pure;
 	// Render vertex buffer
 	virtual void Render(const FRenderGeometry*, const FRenderAttrib*) pure;
-	// Render vertex buffer
-	virtual void Render(const CVertexBuffer *, const FRenderAttrib *, ERenderDevicePrimitive, int iFirst, int nCount) pure;
-	// Render indexed vertex buffer
-	virtual void Render(const CVertexBuffer *, const CIndexBuffer *, const FRenderAttrib *, int iFirst, int nCount) pure;
-
-	// Allocates a new uniform buffer
-	virtual CUniformBuffer* NewUniformBuffer() pure;
 
 	// Returns true if the device is alive
 	virtual bool IsAlive() const pure;
@@ -420,91 +410,11 @@ public:
 	// Returns the backend vendor
 	virtual ERenderDeviceVendor GetVendor() const pure;
 
-	// Returns the number of bytes per pixel of specific color format
-	static int GetFormatBytesPerPixel(ERenderDeviceTexFormat);
+	// Returns the number of bytes per texel of specific color format
+	static int GetFormatTexelSize(ERenderDeviceTexFormat);
 
 	// Resize signal
 	FSignal1<FRenderDevice*> Signal_OnResize;
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderDevice_GL
-// Description: OpenGL implementation
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderDevice_GL : public FRenderDevice
-{
-	F_CLASS_DECLARE(FRenderDevice_GL, FRenderDevice);
-
-public:
-	FRenderDevice_GL();
-	~FRenderDevice_GL();
-
-	bool Open(int Flags, int Width, int Height, const char *pName);
-	void Close();
-	void Wait();
-	void PageFlip();
-
-	void LoadShaders(const char *pPath);
-	void ReloadShaders();
-
-	void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
-	void SetRenderTarget(FRenderTarget *);
-	void SetBackbuffer();
-	void SetColorClear(const vec4 &ClearColor);
-	void SetStencilClear(int Value);
-
-	void Clear(int ClearFlags);
-
-	void Render(const FRenderGeometry*, const FRenderAttrib*);
-	void Render(const CVertexBuffer*, const FRenderAttrib*, ERenderDevicePrimitive, int iFirst, int nCount);
-	void Render(const CVertexBuffer*, const CIndexBuffer*, const FRenderAttrib*, int iFirst, int nCount);
-
-	CUniformBuffer* NewUniformBuffer();
-
-	bool IsAlive() const { return m_bAlive; }
-	ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
-	const FRenderDeviceStat& GetStat() const { return m_Stat; }
-	ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
-
- 	void OnContextResize(const ivec2 &Size);
-	void OnContextDestroy();
-
-	void AddToDeleteQueue(FRenderResource *);
-	void ProcessDeleteQueue();
-
-	static FRenderDevice_GL* GetInstance();
-	static int TranslateUsage(ERenderDeviceUsage);
-	static int TranslateDataType(ERenderDeviceDataType);
-	static int TranslateClearFlags(int);
-	static int TranslateStencilOp(ERenderDeviceStencilOp);
-	static int TranslateStencilTest(ERenderDeviceTest);
-	static int TranslateTexFormat(ERenderDeviceTexFormat);
-	static int TranslateTexClamp(ERenderDeviceTexClamp);
-	static int TranslateTexFilter(ERenderDeviceTexFilter);
-	static int TranslateTexture(ERenderDeviceTexType);
-	static int TranslatePrimitive(ERenderDevicePrimitive);
-	static int TranslateBufferType(FRD_BufferType);
-
-private:
-	void ReplicateAttrib(const FRenderAttrib &, int VertexAttribOffset, bool bForce = false);
-
-	void RefreshBuffer(FRenderBuffer*);
-	void RefreshTexture(FTexture*);
-	void RefreshRenderTarget(FRenderTarget*);
-
-private:
-	FArray<FRenderResource*> m_DeleteQueue;
-
-	FRenderDeviceStat m_Stat;
-	FRenderAttrib m_MirrorState;
-
-	int16 m_Width;
-	int16 m_Height;
-	int16 m_Vendor;
-	bool m_bAlive;
-
-	struct SRD_ImplData* m_pImplData;
-	static FRenderDevice_GL* ms_pPrimaryDeivce;
 };
 
 // ----------------------------------------------------------------

@@ -89,7 +89,7 @@ void FTexture::Create(int Width, int Height, const void *pData, ERenderDeviceTex
 
 	if (pData)
 	{
-		int nBytes = Width * Height * FRenderDevice::GetFormatBytesPerPixel(Format);
+		int nBytes = Width * Height * FRenderDevice::GetFormatTexelSize(Format);
 		pDataCopy = FNew uint8 [nBytes];
 		FMemCopy(pDataCopy, pData, nBytes);
 	}

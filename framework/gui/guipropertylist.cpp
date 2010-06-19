@@ -146,7 +146,7 @@ public:
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT_BOLD);
+		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 		int TextWidth = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
 		int TextPos = m_Size.x/2 - TextWidth/2;
