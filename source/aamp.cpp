@@ -1,13 +1,13 @@
 #include <cstdio>
 #include <framework/base/libc.h>
 #include <framework/base/file.h>
-#include <framework/base/system.h>
 #include <framework/base/string.h>
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
 #include <framework/audio/mixer/dsp/dsp_chorus.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
+#include <framework/system/thread.h>
 #include <framework/terminal/terminalutil.h>
 
 const char *OPTION_CHORUS = "--chorus";
@@ -18,7 +18,7 @@ class CApplication
 public:
 	void Initialize()
 	{
-		FSignalContext::ms_AbortSignal.AddListener(new FMemberFunction0<CApplication>(this, &CApplication::Finalize));
+		FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<CApplication>(this, &CApplication::Finalize));
 	}
 
 	void Finalize()
@@ -163,7 +163,7 @@ public:
 
 			FTerminalUtil::Flush();
 
-			FThreadSleep(1.0f / 15.0f);
+			FThread_Sleep(1.0f / 15.0f);
 		}
 	}
 
