@@ -419,14 +419,14 @@ F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
-	case RD_CULLMODE_NEVER:
+	case RD_CULL_NEVER:
 		glDisable(GL_CULL_FACE);
 		break;
-	case RD_CULLMODE_BACKFACE:
+	case RD_CULL_BACKFACE:
 		glEnable(GL_CULL_FACE);
 		glCullFace(GL_BACK);
 		break;
-	case RD_CULLMODE_FRONTFACE:
+	case RD_CULL_FRONTFACE:
 		glEnable(GL_CULL_FACE);
 		glCullFace(GL_FRONT);
 		break;
@@ -783,7 +783,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 		m_pLastShader = pShader;
 		bNewShader = true;
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONF_DEBUG2
 		if (!bForce && !pShader)
 		{
 			FTraceMsg("Shader '%s' was not found\n", Attrib.m_pShaderName);
@@ -1353,11 +1353,16 @@ void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 	}
 	else if (pData)
 	{
+		int RealByteOffset = pBuffer->m_ByteOffset;;
+
 		if (pBuffer->m_pSuper)
+		{
 			RefreshBuffer(pBuffer->m_pSuper);
+			RealByteOffset += pBuffer->m_pSuper->m_ByteOffset; 
+		}
 
 		FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
-		pBufferGL->Update(pData, pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
+		pBufferGL->Update(pData, RealByteOffset + pBuffer->m_BufferData.m_ByteOffset, pBuffer->m_BufferData.m_ByteWidth);
 	}
 
 	if (pData && (pBuffer->m_Flags & RD_BUFFER_FLAG_FREESYSMEM))

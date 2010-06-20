@@ -21,10 +21,6 @@ class FRenderBuffer;
 class FRenderTarget;
 class FRenderGeometry;
 
-class CIndexBuffer;
-class CVertexBuffer;
-class CUniformBuffer;
-
 // Flags
 enum ERenderDeviceFlag
 {
@@ -59,18 +55,18 @@ enum ERenderDeviceClearFlag
 };
 
 // Cull mode
-enum ERenderDeviceCullMode
+enum ERenderDeviceCull
 {
-	RD_CULLMODE_NEVER,
-	RD_CULLMODE_BACKFACE,
-	RD_CULLMODE_FRONTFACE,
+	RD_CULL_NEVER,
+	RD_CULL_BACKFACE,
+	RD_CULL_FRONTFACE,
 };
 
 // Random constants
 enum
 {
-	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib
-	RD_MAX_CONSTANTBINDINGS			= 2,			// Maximum number of constant buffer in a attrib
+	RD_MAX_TEXTUREBINDINGS				= 8,			// Maximum number of textures in a attrib struct
+	RD_MAX_CONSTANTBINDINGS				= 2,			// Maximum number of constant buffers in a attrib struct
 	RD_ZFMT_BIT							= 0x40			// Bit to indicate depth format
 };
 
@@ -274,7 +270,7 @@ public:
 	// Sets depth-test mode
 	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetCullMode(ERenderDeviceCullMode CullMode)			{ m_CullMode = CullMode; }
+	void SetCullMode(ERenderDeviceCull CullMode)				{ m_CullMode = CullMode; }
 	// Sets blend mode
 	void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 	// Sets raster mode
@@ -322,25 +318,25 @@ public:
 	FRenderBuffer*	m_ShaderConstants[RD_MAX_CONSTANTBINDINGS];
 	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
 	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
-	int32			m_Shader				: 32;
-	int32			m_ShaderVariation		: 32;
-	uint16			m_VertexStride			: 12;
 	uint64			m_ClipRect				: 48;
+	uint32			m_Shader				: 32;
+	uint32			m_ShaderVariation		: 32;
+	uint32			m_VertexStride			: 12;
 	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-	uint16 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint16 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint8			m_StencilMask			: 8;
-	uint8			m_DepthOffset			: 8;
-	uint8 			m_BlendMode				: 4;
-	uint8 			m_ZTest					: 3;
-	uint8 			m_CullMode				: 2;
-	uint8 			m_RasterMode			: 2;
-	uint8 			m_bWriteZ				: 1;
-	uint8 			m_bWriteColor			: 1;
-	uint8 			m_bStencil				: 1;
+	uint32 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint32			m_StencilMask			: 8;
+	uint32			m_DepthOffset			: 8;
+	uint32 			m_BlendMode				: 4;
+	uint32 			m_ZTest					: 3;
+	uint32 			m_CullMode				: 2;
+	uint32 			m_RasterMode			: 2;
+	uint32 			m_bWriteZ				: 1;
+	uint32 			m_bWriteColor			: 1;
+	uint32 			m_bStencil				: 1;
 
-#ifdef F_CONF_DEBUG
+#ifdef F_CONF_DEBUG2
 	const char *m_pShaderName;
 #endif
 };
