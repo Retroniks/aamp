@@ -80,7 +80,7 @@ FShaderContext_GL::FShaderContext_GL()
 {
 	m_Shaders.Reserve(512);
 }
-			  
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	~FShaderContext_GL
 // Description: N/A
