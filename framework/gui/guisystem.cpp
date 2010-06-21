@@ -397,5 +397,5 @@ bool CGTK_Element::IsPointInside(const ivec2 &p) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_System::OnResize(FRenderDevice *pRenderDevice)
 {
-	m_Root->SetSize(pRenderDevice->GetBackbufferSize());
+	m_Root->SetSize(pRenderDevice->GetBackbufferDimensions());
 }

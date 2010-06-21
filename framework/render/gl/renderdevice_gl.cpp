@@ -26,27 +26,28 @@ public:
 	FRenderDevice_GL();
 	~FRenderDevice_GL();
 
-	bool Open(int Flags, int Width, int Height, const char *pName);
-	void Close();
-	void Wait();
-	void PageFlip();
+	virtual bool Open(int Flags, int Width, int Height, const char *pName);
+	virtual void Close();
+	virtual void Wait();
+	virtual void PageFlip();
 
-	void LoadShaders(const char *pPath);
-	void ReloadShaders();
+	virtual void LoadShaders(const char *pPath);
+	virtual void ReloadShaders();
 
-	void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
-	void SetRenderTarget(FRenderTarget *);
-	void SetBackbuffer();
-	void SetColorClear(const vec4 &ClearColor);
-	void SetStencilClear(int Value);
+	virtual void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
+	virtual void SetRenderTarget(FRenderTarget *);
+	virtual void SetBackbuffer();
+	virtual void SetColorClear(const vec4 &ClearColor);
+	virtual void SetStencilClear(int Value);
 
-	void Clear(int ClearFlags);
-	void Render(const FRenderGeometry*, const FRenderAttrib*);
+	virtual void Clear(int ClearFlags);
+	virtual void Render(const FRenderGeometry*, const FRenderAttrib*);
 
-	bool IsAlive() const { return m_bAlive; }
-	ivec2 GetBackbufferSize() const { return ivec2(m_Width, m_Height); }
-	const FRenderDeviceStat& GetStat() const { return m_Stat; }
-	ERenderDeviceVendor GetVendor() const { return ERenderDeviceVendor(m_Vendor); };
+	virtual bool IsAlive()							const { return m_bAlive; }
+	virtual int GetCapability(ERenderDeviceCaps);
+	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_Width, m_Height); }
+	virtual ERenderDeviceVendor GetVendor()			const { return ERenderDeviceVendor(m_Vendor); };
+ 	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
 
  	void OnContextResize(const ivec2 &Size);
 	void OnContextDestroy();
@@ -83,9 +84,12 @@ private:
 	FRenderDeviceStat m_Stat;
 	FRenderAttrib m_MirrorState;
 
-	int16 m_Width;
-	int16 m_Height;
-	int16 m_Vendor;
+	GLint m_UniformBufferAlignment;
+
+	int32 m_Width;
+	int32 m_Height;
+	int32 m_Vendor;
+	
 	bool m_bAlive;
 
 	static FRenderDevice_GL* ms_pInstance;
@@ -579,7 +583,7 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	FTraceMsg("GL_VERSION: %s\n", glGetString(GL_VERSION));
 	FTraceMsg("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
-	// Initialize OpenGL
+	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
 	glClearStencil(0);
@@ -598,6 +602,10 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	
  	ReplicateAttrib(m_MirrorState, 0, true);
 
+	// Check capabilities
+	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
+
+	// Check errros
 	RD_CHECKERRORS;
 
 	return true;
@@ -1426,4 +1434,27 @@ void FRenderDevice_GL::ProcessDeleteQueue()
 		FDelete m_DeleteQueue[i];
 
 	m_DeleteQueue.Clear();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetCapability
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+int FRenderDevice_GL::GetCapability(ERenderDeviceCaps Cap)
+{
+	switch (Cap)
+	{
+		case RD_CAPS_TESSELATION:
+			return 0;
+		case RD_CAPS_ALIGNMENT_INDEXBUFFER:
+			return 32;
+		case RD_CAPS_ALIGNMENT_VERTEXBUFFER:
+			return 32;
+		case RD_CAPS_ALIGNMENT_CONSTANTBUFFER:
+			return m_UniformBufferAlignment;
+		default:
+			F_BREAKPOINT;
+	}
+
+	return 0;
 }

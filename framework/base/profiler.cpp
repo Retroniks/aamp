@@ -9,7 +9,7 @@
 #include <framework/base/map.h>
 #include <framework/base/array.h>
 
-bool					FProfiler::ms_bDumpToLog = false;
+bool					FProfiler::ms_bTrace = false;
 FScope					FProfiler::ms_RootScope("ROOT");
 int32					FProfiler::ms_iActiveScope = 0;
 FMemHeap_Incremental<>	FProfiler::ms_Heap(128*1024);
@@ -41,10 +41,10 @@ void FProfiler::Reset()
 		CompileGraph(Graph, false);
 		CompileTopList(Graph, 16);
 
-		if (ms_bDumpToLog)
+		if (ms_bTrace)
 		{
-			ms_bDumpToLog = false;
-			DumpToLog(Graph);
+			ms_bTrace = false;
+			TraceScopes(Graph);
 		}
 	}
 
@@ -97,10 +97,10 @@ void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DumpToLog
+// Function:	TraceScopes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProfiler::DumpToLog(FScopeGraph& rGraph, int iScope, int CurrentIndent)
+void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
 	int NewIndent = CurrentIndent;
 	for (int i = 0; i < CurrentIndent; i++)
@@ -116,17 +116,17 @@ void FProfiler::DumpToLog(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 	for (int i = 0; i < nSubScopes; i++)
 	{
 		int iSubScope = rGraph[iScope].m_iSubScopes[i];
-		DumpToLog(rGraph, iSubScope, NewIndent);
+		TraceScopes(rGraph, iSubScope, NewIndent);
 	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	DumpToLogOnReset
+// Function:	TraceScopes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProfiler::DumpToLogOnReset()
+void FProfiler::TraceScopes()
 {
-	ms_bDumpToLog = true;
+	ms_bTrace = true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

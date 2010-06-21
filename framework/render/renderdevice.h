@@ -35,6 +35,9 @@ enum ERenderDeviceFlag
 enum ERenderDeviceCaps
 {
 	RD_CAPS_TESSELATION					= F_BIT(0),
+	RD_CAPS_ALIGNMENT_INDEXBUFFER,						// All index buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_VERTEXBUFFER,						// All vertex buffers must be aligned to this value
+	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,					// All constant buffers must be aligned to this value
 };
 
 // Device vendor
@@ -399,12 +402,14 @@ public:
 
 	// Returns true if the device is alive
 	virtual bool IsAlive() const pure;
+	// Returns the value of the specified capability
+	virtual int GetCapability(ERenderDeviceCaps) pure;
 	// Returns the dimensions of the backbuffer
-	virtual ivec2 GetBackbufferSize() const pure;
-	// Returns the number of draw calls since the last page flip
-	virtual const FRenderDeviceStat& GetStat() const pure;
+	virtual ivec2 GetBackbufferDimensions() const pure;
 	// Returns the backend vendor
 	virtual ERenderDeviceVendor GetVendor() const pure;
+	// Returns the number of draw calls since the last page flip
+	virtual const FRenderDeviceStat& GetStat() const pure;
 
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatTexelSize(ERenderDeviceTexFormat);

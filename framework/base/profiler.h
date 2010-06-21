@@ -26,9 +26,9 @@ struct FScope
 	FScope() : m_pName(0x0), m_iSuper(-1) { }
 	FScope(const char* pName) : m_pName(pName), m_iSuper(-1) { }
 
-	fp64					m_Time;							// Execution time in seconds
-	const char*				m_pName;						// Name of scope
-	int32					m_iSuper;						// Index to super-scope
+	const char*	m_pName;					// Name of scope
+	int32 m_iSuper;							// Index to super-scope
+	fp64 m_Time;							// Execution time in seconds
 };
 
 typedef FArray<struct FScopeLink, false> FScopeGraph;
@@ -40,25 +40,24 @@ typedef FArray<struct FScopeLink, false> FScopeGraph;
 class FProfiler
 {
 public:
-	static void				Reset();
+	static void Reset();
+	static void PushScope(FScope *);
+	static void PopScope(fp64 TimeSec);
+	static FScope* AllocScope() { return ms_Heap.New<FScope>(); }
 
-	static void				PushScope(FScope *);
-	static void				PopScope(fp64 TimeSec);
-	static FScope*			AllocScope() { return ms_Heap.New<FScope>(); }
-
-	static void				DumpToLogOnReset();
+	static void TraceScopes();
 	static const FArrayPOD<FScope>& GetTopScopes() { return ms_TopScopes; }
 
 private:
-	static FScope*			GetActiveScope();
-	static void				CompileGraph(FScopeGraph&, bool bCollapse);
-	static void				CompileTopList(FScopeGraph&, int MaxSize);
-	static void				DumpToLog(FScopeGraph&, int iScope = 0, int CurrentIndent = 0);
+	static FScope* GetActiveScope();
+	static void CompileGraph(FScopeGraph&, bool bCollapse);
+	static void CompileTopList(FScopeGraph&, int MaxSize);
+	static void TraceScopes(FScopeGraph&, int iScope = 0, int CurrentIndent = 0);
 
 private:
-	static bool				ms_bDumpToLog;
-	static int32			ms_iActiveScope;				// Active scope
-	static FScope			ms_RootScope;					// Root scope
+	static bool ms_bTrace;
+	static int32 ms_iActiveScope;
+	static FScope ms_RootScope;
 	static FArrayPOD<FScope> ms_TopScopes;
 	static FArrayPOD<FScope*> ms_AllScopes;
 	static FMemHeap_Incremental<> ms_Heap;
