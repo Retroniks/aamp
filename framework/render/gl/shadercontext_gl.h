@@ -355,12 +355,12 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 		glDeleteShader(hFragmentProgram);
 
 		// Bind attrib indices
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_POSITION,	"VPosition");
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_NORMAL,		"VNormal");
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TANGENT,		"VTangent");
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD0,	"VTexCoord0");
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_TEXCOORD1,	"VTexCoord1");
-		glBindAttribLocation(hProgram, RD_VERTEXATTRIB_COLOR,		"VColor");
+		glBindAttribLocation(hProgram, RD_VATTRIB_POSITION,	"VPosition");
+		glBindAttribLocation(hProgram, RD_VATTRIB_NORMAL,		"VNormal");
+		glBindAttribLocation(hProgram, RD_VATTRIB_TANGENT,		"VTangent");
+		glBindAttribLocation(hProgram, RD_VATTRIB_TEXCOORD0,	"VTexCoord0");
+		glBindAttribLocation(hProgram, RD_VATTRIB_TEXCOORD1,	"VTexCoord1");
+		glBindAttribLocation(hProgram, RD_VATTRIB_COLOR,		"VColor");
 
 		// Link
 		glLinkProgram(hProgram);

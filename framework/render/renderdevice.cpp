@@ -12,6 +12,23 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FRenderAttrib::FRenderAttrib()
 {
+	SetDefault();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FRenderAttrib
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FRenderAttrib::~FRenderAttrib()
+{
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetDefault
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FRenderAttrib::SetDefault()
+{
 	m_ZTest = RD_TEST_LESS;
 	m_CullMode = RD_CULL_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
@@ -27,23 +44,14 @@ FRenderAttrib::FRenderAttrib()
 	m_bWriteZ = true;
 	m_bWriteColor = true;
 	m_bStencil = false;
-	m_VertexStride = 0;
+	m_VertexAttribBitMask = 0xFF;
 
 	FMemZero(m_Textures, sizeof(m_Textures));
-	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 	FMemZero(m_ShaderConstants, sizeof(m_ShaderConstants));
 
 #ifdef F_CONF_DEBUG2
 	m_pShaderName = "";
 #endif
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FRenderAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FRenderAttrib::~FRenderAttrib()
-{
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,32 +145,6 @@ void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetVertexStride
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetVertexStride(int Stride)
-{
-	F_ASSERT2(Stride < (1<<12), "Vertex stride to large");
-	m_VertexStride = Stride;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetVertexAttrib
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
-{
-	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
-
-	uint32 Attrib = 0;
-	Attrib |= uint32(ByteOffset);
-	Attrib |= uint32(nComp) << 24;
-	Attrib |= uint32(Type) << 28;
-
-	m_VertexAttribs[iAttrib] = Attrib;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	SetTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -206,16 +188,6 @@ void FRenderAttrib::ClearTextures()
 {
 	for (int i = RD_MAX_TEXTUREBINDINGS; i--;)
 		m_Textures[i] = 0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ClearVertexAttribs
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::ClearVertexAttribs()
-{
-	for (int i = RD_MAX_VERTEXATTRIB; i--;)
-		m_VertexAttribs[i] = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

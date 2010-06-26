@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_ARRAY
-#define FRAMEWORK_ARRAY
+#ifndef FRAMEWORK_ARRAY_H
+#define FRAMEWORK_ARRAY_H
 
 #include "base.h"
 #include "libc.h"
@@ -36,8 +36,6 @@ public:
 	void Append(const T *pElements, int Length);
 	// Insert another array the end of this array
 	void Append(const FArray<T, TMemCopy> &v);
-	// Insert T() at the end of the array and return a reference to it
-	T& PushBackEmpty();
 
 	// Removes the element at the specified index
 	void RemoveAt(int32 iIndex);
@@ -229,17 +227,6 @@ template <typename T, bool TMemCopy>
 void FArray<T, TMemCopy>::Append(const FArray<T, TMemCopy> &v)
 {
 	Append(v.GetPtr(), v.GetSize());
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	PushBackEmpty
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, bool TMemCopy>
-T& FArray<T, TMemCopy>::PushBackEmpty()
-{
-	PushBack(T());
-	return GetLast();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

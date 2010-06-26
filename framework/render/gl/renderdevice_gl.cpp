@@ -69,7 +69,7 @@ public:
 	static int TranslateBufferType(FRD_BufferType);
 
 private:
-	void ReplicateAttrib(const FRenderAttrib &, int VertexAttribOffset, bool bForce = false);
+	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, int VertexAttribOffset, bool bForce = false);
 
 	void RefreshBuffer(FRenderBuffer*);
 	void RefreshTexture(FTexture*);
@@ -600,7 +600,7 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	glEnable(GL_DEPTH_TEST);
 	glViewport(0, 0, Width, Height);
 	
- 	ReplicateAttrib(m_MirrorState, 0, true);
+ 	ReplicateAttrib(0x0, &m_MirrorState, 0, true);
 
 	// Check capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
@@ -744,7 +744,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBuffer);
 
-		ReplicateAttrib(*pAttrib, pGeometry->m_pVB->m_ByteOffset);
+		ReplicateAttrib(pGeometry, pAttrib, pGeometry->m_pVB->m_ByteOffset);
 
 		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));
 	}
@@ -756,7 +756,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 
-		ReplicateAttrib(*pAttrib, 0);
+		ReplicateAttrib(pGeometry, pAttrib, pGeometry->m_pVB->m_ByteOffset);
 
 		glDrawArrays(PrimitiveGL, pGeometry->m_iFirst, pGeometry->m_nCount);
 	}
@@ -775,26 +775,26 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAttribOffset, bool bForce)
+void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, int VertexAttribOffset, bool bForce)
 {
 	FShaderContext_GL::LShader *pShader = m_pLastShader;
 
 	bool bNewShader = false;
 
 	// Shader
-	if (pShader == 0x0 || m_MirrorState.m_Shader != Attrib.m_Shader || m_MirrorState.m_ShaderVariation != Attrib.m_ShaderVariation)
+	if (pShader == 0x0 || m_MirrorState.m_Shader != pAttrib->m_Shader || m_MirrorState.m_ShaderVariation != pAttrib->m_ShaderVariation)
 	{
-		m_MirrorState.m_Shader = Attrib.m_Shader;
-		m_MirrorState.m_ShaderVariation = Attrib.m_ShaderVariation;
+		m_MirrorState.m_Shader = pAttrib->m_Shader;
+		m_MirrorState.m_ShaderVariation = pAttrib->m_ShaderVariation;
 
-		pShader = m_ShaderContext.GetShader(Attrib.m_Shader, Attrib.m_ShaderVariation);
+		pShader = m_ShaderContext.GetShader(pAttrib->m_Shader, pAttrib->m_ShaderVariation);
 		m_pLastShader = pShader;
 		bNewShader = true;
 
 #ifdef F_CONF_DEBUG2
 		if (!bForce && !pShader)
 		{
-			FTraceMsg("Shader '%s' was not found\n", Attrib.m_pShaderName);
+			FTraceMsg("Shader '%s' was not found\n", pAttrib->m_pShaderName);
 			F_BREAKPOINT;
 		}
 #endif
@@ -803,37 +803,34 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 	if (pShader /*&& bNewShader*/)
 		glUseProgram(pShader->m_hProgram);
 
-	// Vertex format
-	m_MirrorState.m_VertexStride = Attrib.m_VertexStride;
-
 	// Z-Test
-	if (m_MirrorState.m_ZTest != Attrib.m_ZTest || bForce)
+	if (m_MirrorState.m_ZTest != pAttrib->m_ZTest || bForce)
 	{
-		m_MirrorState.m_ZTest = Attrib.m_ZTest;
+		m_MirrorState.m_ZTest = pAttrib->m_ZTest;
 		ReplicateZTest(m_MirrorState.m_ZTest);
 	}
 	// Cull mode
-	if (m_MirrorState.m_CullMode != Attrib.m_CullMode || bForce)
+	if (m_MirrorState.m_CullMode != pAttrib->m_CullMode || bForce)
 	{
-		m_MirrorState.m_CullMode = Attrib.m_CullMode;
+		m_MirrorState.m_CullMode = pAttrib->m_CullMode;
 		ReplicateCullMode(m_MirrorState.m_CullMode);
 	}
 	// Blend mode
-	if (m_MirrorState.m_BlendMode != Attrib.m_BlendMode || bForce)
+	if (m_MirrorState.m_BlendMode != pAttrib->m_BlendMode || bForce)
 	{
-		m_MirrorState.m_BlendMode = Attrib.m_BlendMode;
+		m_MirrorState.m_BlendMode = pAttrib->m_BlendMode;
 		ReplicateBlendMode(m_MirrorState.m_BlendMode);
 	}
 	// Raster mode
-	if (m_MirrorState.m_RasterMode != Attrib.m_RasterMode || bForce)
+	if (m_MirrorState.m_RasterMode != pAttrib->m_RasterMode || bForce)
 	{
-		m_MirrorState.m_RasterMode = Attrib.m_RasterMode;
+		m_MirrorState.m_RasterMode = pAttrib->m_RasterMode;
 		ReplicateRasterMode(m_MirrorState.m_RasterMode);
 	}
 	// Depth offset
-	if (m_MirrorState.m_DepthOffset != Attrib.m_DepthOffset || bForce)
+	if (m_MirrorState.m_DepthOffset != pAttrib->m_DepthOffset || bForce)
 	{
-		m_MirrorState.m_DepthOffset = Attrib.m_DepthOffset;
+		m_MirrorState.m_DepthOffset = pAttrib->m_DepthOffset;
 		if (m_MirrorState.m_DepthOffset)
 		{
 			glEnable(GL_POLYGON_OFFSET_FILL);
@@ -843,27 +840,27 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			glDisable(GL_POLYGON_OFFSET_FILL);
 	}
 	// Z-Write
-	if (m_MirrorState.m_bWriteZ != Attrib.m_bWriteZ || bForce)
+	if (m_MirrorState.m_bWriteZ != pAttrib->m_bWriteZ || bForce)
 	{
-		m_MirrorState.m_bWriteZ = Attrib.m_bWriteZ;
+		m_MirrorState.m_bWriteZ = pAttrib->m_bWriteZ;
 		if (m_MirrorState.m_bWriteZ)
 			glDepthMask(1);
 		else
 			glDepthMask(0);
 	}
 	// Color write
-	if (m_MirrorState.m_bWriteColor != Attrib.m_bWriteColor || bForce)
+	if (m_MirrorState.m_bWriteColor != pAttrib->m_bWriteColor || bForce)
 	{
-		m_MirrorState.m_bWriteColor = Attrib.m_bWriteColor;
+		m_MirrorState.m_bWriteColor = pAttrib->m_bWriteColor;
 		if (m_MirrorState.m_bWriteColor)
 			glColorMask(1, 1, 1, 1);
 		else
 			glColorMask(0, 0, 0, 0);
 	}
 	// Scissor
-	if (m_MirrorState.m_ClipRect != Attrib.m_ClipRect || bForce)
+	if (m_MirrorState.m_ClipRect != pAttrib->m_ClipRect || bForce)
 	{
-		m_MirrorState.m_ClipRect = Attrib.m_ClipRect;
+		m_MirrorState.m_ClipRect = pAttrib->m_ClipRect;
 		if (m_MirrorState.m_ClipRect)
 		{
 			int MinX = (m_MirrorState.m_ClipRect      ) & 0xFFF;
@@ -878,9 +875,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			glDisable(GL_SCISSOR_TEST);
 	}
 	// Stencil
-	if (m_MirrorState.m_bStencil != Attrib.m_bStencil || bForce)
+	if (m_MirrorState.m_bStencil != pAttrib->m_bStencil || bForce)
 	{
-		m_MirrorState.m_bStencil = Attrib.m_bStencil;
+		m_MirrorState.m_bStencil = pAttrib->m_bStencil;
 		if (m_MirrorState.m_bStencil)
 			glEnable(GL_STENCIL_TEST);
 		else
@@ -889,15 +886,15 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 	if (m_MirrorState.m_bStencil)
 	{
 		// Stencil mask
-		if (m_MirrorState.m_StencilMask != Attrib.m_StencilMask || bForce)
+		if (m_MirrorState.m_StencilMask != pAttrib->m_StencilMask || bForce)
 		{
-			m_MirrorState.m_StencilMask = Attrib.m_StencilMask;
+			m_MirrorState.m_StencilMask = pAttrib->m_StencilMask;
 			glStencilMask(m_MirrorState.m_StencilMask);
 		}
 		// Stencil test back
-		if (m_MirrorState.m_StencilTestBack != Attrib.m_StencilTestBack || bForce)
+		if (m_MirrorState.m_StencilTestBack != pAttrib->m_StencilTestBack || bForce)
 		{
-			m_MirrorState.m_StencilTestBack = Attrib.m_StencilTestBack;
+			m_MirrorState.m_StencilTestBack = pAttrib->m_StencilTestBack;
 
 			int Test = (m_MirrorState.m_StencilTestBack) & 0x0F;
 			int Ref = (m_MirrorState.m_StencilTestBack >> 4) & 0xFF;
@@ -908,9 +905,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			glStencilFuncSeparate(GL_BACK, Test, Ref, Mask);
 		}
 		// Stencil test front
-		if (m_MirrorState.m_StencilTestFront != Attrib.m_StencilTestFront || bForce)
+		if (m_MirrorState.m_StencilTestFront != pAttrib->m_StencilTestFront || bForce)
 		{
-			m_MirrorState.m_StencilTestFront = Attrib.m_StencilTestFront;
+			m_MirrorState.m_StencilTestFront = pAttrib->m_StencilTestFront;
 
 			int Test = (m_MirrorState.m_StencilTestFront) & 0x0F;
 			int Ref = (m_MirrorState.m_StencilTestFront >> 4) & 0xFF;
@@ -921,9 +918,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			glStencilFuncSeparate(GL_FRONT, Test, Ref, Mask);
 		}
 		// Stencil operation back
-		if (m_MirrorState.m_StencilOpBack != Attrib.m_StencilOpBack || bForce)
+		if (m_MirrorState.m_StencilOpBack != pAttrib->m_StencilOpBack || bForce)
 		{
-			m_MirrorState.m_StencilOpBack = Attrib.m_StencilOpBack;
+			m_MirrorState.m_StencilOpBack = pAttrib->m_StencilOpBack;
 
 			int StencilFail	= (m_MirrorState.m_StencilOpBack) & 0xF;
 			int ZFail = (m_MirrorState.m_StencilOpBack >> 4)  & 0xF;
@@ -936,9 +933,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 			glStencilOpSeparate(GL_BACK, StencilFail, ZFail, ZPass);
 		}
 		// Stencil operation front
-		if (m_MirrorState.m_StencilOpFront != Attrib.m_StencilOpFront || bForce)
+		if (m_MirrorState.m_StencilOpFront != pAttrib->m_StencilOpFront || bForce)
 		{
-			m_MirrorState.m_StencilOpFront = Attrib.m_StencilOpFront;
+			m_MirrorState.m_StencilOpFront = pAttrib->m_StencilOpFront;
 
 			int StencilFail	= (m_MirrorState.m_StencilOpFront) & 0xF;
 			int ZFail = (m_MirrorState.m_StencilOpFront >> 4)  & 0xF;
@@ -959,7 +956,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 
 		for (int i = 0; i < RD_MAX_CONSTANTBINDINGS; i++)
 		{
-			FRenderBuffer* pBuffer = Attrib.m_ShaderConstants[i];
+			FRenderBuffer* pBuffer = pAttrib->m_ShaderConstants[i];
 			if (pBuffer)
 			{
 				RefreshBuffer(pBuffer);
@@ -970,33 +967,36 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderAttrib &Attrib, int VertexAt
 		}
 	}
 	// Vertex attributes
-	for (int i = 0; i < RD_MAX_VERTEXATTRIB; i++)
+	if (pGeometry)
 	{
-		m_MirrorState.m_VertexAttribs[i] = Attrib.m_VertexAttribs[i];
+		uint32 VertexAttribBitMask = pAttrib->m_VertexAttribBitMask;
 
-		if (m_MirrorState.m_VertexAttribs[i] > 0)
+		for (int i = 0; i < RD_MAX_VATTRIB; i++)
 		{
-			uint64 ShaderAttrib = m_MirrorState.m_VertexAttribs[i];
+			uint32 VertexAttrib = pGeometry->m_VertexAttribs[i];
 
-			int Offset = (ShaderAttrib) & 0xFFFFFF;
-			int nComp = (ShaderAttrib >> 24) & 0xF;
-			int Type = (ShaderAttrib >> 28) & 0xF;
+			if (VertexAttrib > 0 && (VertexAttribBitMask & (1<<i)))
+			{
+				int Offset = (VertexAttrib) & 0xFFFFFF;
+				int nComp = (VertexAttrib >> 24) & 0xF;
+				int Type = (VertexAttrib >> 28) & 0xF;
 
-			Type = TranslateDataType((ERenderDeviceDataType)Type);
-			Offset += VertexAttribOffset;
+				Type = TranslateDataType((ERenderDeviceDataType)Type);
+				Offset += pGeometry->GetVertexBuffer()->m_ByteOffset;
 
-			glEnableVertexAttribArray(i);
-			glVertexAttribPointer(i, nComp, Type, GL_FALSE, m_MirrorState.m_VertexStride, (void*)Offset);
+				glEnableVertexAttribArray(i);
+				glVertexAttribPointer(i, nComp, Type, GL_FALSE, pGeometry->m_Stride, (void*)Offset);
+			}
+			else
+				glDisableVertexAttribArray(i);
 		}
-		else
-			glDisableVertexAttribArray(i);
 	}
 	// Textures
 	for (int i = 0; i < RD_MAX_TEXTUREBINDINGS; i++)
 	{
-		if (m_MirrorState.m_Textures[i] != Attrib.m_Textures[i] || bForce)
+		if (m_MirrorState.m_Textures[i] != pAttrib->m_Textures[i] || bForce)
 		{
-			FTexture *pTexture = m_MirrorState.m_Textures[i] = Attrib.m_Textures[i];
+			FTexture *pTexture = m_MirrorState.m_Textures[i] = pAttrib->m_Textures[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 

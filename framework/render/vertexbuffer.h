@@ -61,18 +61,20 @@ public:
 	~FRenderGeometry();
 
 	// Set geometry and primitive topology
-	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, int iFirst, int nCount);
+	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int iFirst, int nCount);
-	// Set vertex attribute stride
-	void SetVertexStride(int Stride);
+	void Create(ERenderDevicePrimitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount);
 	// Set vertex attribute
-	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
 
 	// Returns pointer to index buffer
 	FRenderBuffer* GetIndexBuffer() { return m_pIB; }
 	// Returns pointer to vertex buffer
 	FRenderBuffer* GetVertexBuffer() { return m_pVB; }
+	// Returns pointer to index buffer
+	const FRenderBuffer* GetIndexBuffer() const { return m_pIB; }
+	// Returns pointer to vertex buffer
+	const FRenderBuffer* GetVertexBuffer() const { return m_pVB; }
 
 public:
 	ERenderDevicePrimitive m_Primitive;
@@ -80,7 +82,7 @@ public:
 	FRenderBuffer* m_pIB; // Index buffer
 	FRenderBuffer* m_pVB; // Vertex buffer
 
-	uint32 m_VertexAttribs[RD_MAX_VERTEXATTRIB];
+	uint32 m_VertexAttribs[RD_MAX_VATTRIB];
 	uint32 m_iFirst;
 	uint32 m_nCount;
 	uint16 m_Stride;

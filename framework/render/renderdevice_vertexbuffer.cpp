@@ -132,13 +132,14 @@ FRenderGeometry::~FRenderGeometry()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, int iFirst, int nCount)
+void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
 
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
+	m_Stride = Stride;
 	m_Flags = Flags;
 	m_pIB = 0x0;
 	m_pVB = pVB;
@@ -148,7 +149,7 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int iFirst, int nCount)
+void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRenderBuffer* pVB, FRenderBuffer* pIB, int Stride, int iFirst, int nCount)
 {
 	F_ASSERT(pIB->m_Type == RD_BUFFER_INDEX);
 	F_ASSERT(pVB->m_Type == RD_BUFFER_VERTEX);
@@ -156,6 +157,7 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
+	m_Stride = Stride;
 	m_Flags = Flags;
 	m_pIB = pIB;
 	m_pVB = pVB;
@@ -165,13 +167,13 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 // Function:	SetVertexAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderGeometry::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType Type)
+void FRenderGeometry::SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComponents, ERenderDeviceDataType Type)
 {
 	F_ASSERT2(ByteOffset < (1<<24), "Byte offset to large");
 
 	uint32 Attrib = 0;
 	Attrib |= uint32(ByteOffset);
-	Attrib |= uint32(nComp) << 24;
+	Attrib |= uint32(nComponents) << 24;
 	Attrib |= uint32(Type) << 28;
 
 	m_VertexAttribs[iAttrib] = Attrib;

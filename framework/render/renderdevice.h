@@ -202,16 +202,27 @@ enum ERenderDeviceUsage
 	RD_USAGE_DYNAMIC									// Dynamic usage. Fill many render many
 };
 
-// Vertex attributes (replace with strings?)
+// Vertex attributes
 enum ERenderDeviceVertexAttrib
 {
-	RD_VERTEXATTRIB_POSITION,							// "VPosition"
-	RD_VERTEXATTRIB_NORMAL,								// "VNormal"
-	RD_VERTEXATTRIB_TANGENT,							// "VTangent"
-	RD_VERTEXATTRIB_TEXCOORD0,							// "VTexCoord0"
-	RD_VERTEXATTRIB_TEXCOORD1,							// "VTexCoord1"
-	RD_VERTEXATTRIB_COLOR,								// "VColor"
-	RD_MAX_VERTEXATTRIB,
+	RD_VATTRIB_POSITION,								// "VPosition"
+	RD_VATTRIB_NORMAL,									// "VNormal"
+	RD_VATTRIB_TANGENT,									// "VTangent"
+	RD_VATTRIB_TEXCOORD0,								// "VTexCoord0"
+	RD_VATTRIB_TEXCOORD1,								// "VTexCoord1"
+	RD_VATTRIB_COLOR,									// "VColor"
+	RD_MAX_VATTRIB,
+};
+
+// Vertex attributes bits
+enum ERenderDeviceVertexAttribBit
+{
+	RD_VATTRIB_BIT_POSITION				= F_BIT(0),
+	RD_VATTRIB_BIT_NORMAL				= F_BIT(1),
+	RD_VATTRIB_BIT_TANGENT				= F_BIT(2),
+	RD_VATTRIB_BIT_TEXCOORD0			= F_BIT(3),
+	RD_VATTRIB_BIT_TEXCOORD1			= F_BIT(4),
+	RD_VATTRIB_BIT_COLOR				= F_BIT(5)
 };
 
 // Texture flags
@@ -264,6 +275,8 @@ public:
 	FRenderAttrib();
 	~FRenderAttrib();
 
+	// Set default values
+	void SetDefault();
 	// Set shader from hash
 	void SetShader(uint32 Hash, uint32 Variation = 0);
 	// Set shader from name (REMOVE)
@@ -300,37 +313,32 @@ public:
 	void SetStencilOpBack(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 	// Sets stencil operator for front faces
 	void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
-	// Set clip rect
+	// Set clip rectangle
 	void SetClipRect(const ivec2 &Min, const ivec2 &Max);
 
-	// Set vertex attribute stride
-	void SetVertexStride(int Stride);
-	// Set vertex attribute
-	void SetVertexAttrib(ERenderDeviceVertexAttrib iAttrib, int ByteOffset, int nComp, ERenderDeviceDataType = RD_DATATYPE_FLOAT32);
+	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
+	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
 	// Set shader constants
 	void SetShaderConstants(int iBinding, FRenderBuffer*);
 
 	// Clear all texture slots
 	void ClearTextures();
-	// Clear all vertex attributes
-	void ClearVertexAttribs();
-	// Disables clip rect test
+	// Disables clip rectangle test
 	void ClearClipRect();
 
 public:
 	FRenderBuffer*	m_ShaderConstants[RD_MAX_CONSTANTBINDINGS];
 	FTexture*		m_Textures[RD_MAX_TEXTUREBINDINGS];
-	uint32			m_VertexAttribs[RD_MAX_VERTEXATTRIB];
 	uint64			m_ClipRect				: 48;
 	uint32			m_Shader				: 32;
 	uint32			m_ShaderVariation		: 32;
-	uint32			m_VertexStride			: 12;
 	uint32 			m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint32 			m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 	uint32 			m_StencilOpFront		: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
 	uint32			m_StencilMask			: 8;
 	uint32			m_DepthOffset			: 8;
+	uint32			m_VertexAttribBitMask	: 8;
 	uint32 			m_BlendMode				: 4;
 	uint32 			m_ZTest					: 3;
 	uint32 			m_CullMode				: 2;

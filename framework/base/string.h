@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STRING
-#define FRAMEWORK_STRING
+#ifndef FRAMEWORK_STRING_H
+#define FRAMEWORK_STRING_H
 
 #include "array.h"
 
