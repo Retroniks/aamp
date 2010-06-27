@@ -496,6 +496,19 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 
 FRenderDevice_GL* FRenderDevice_GL::ms_pInstance = 0x0;
 
+static void APIENTRY GL_DebugMessage(GLuint id, GLenum category, GLenum severity, GLsizei length, const GLchar* message, GLvoid* userParam)
+{
+	const char* pSeverity;
+	if (severity == GL_DEBUG_SEVERITY_HIGH_AMD)
+		pSeverity = "HIGH";
+	else if (severity == GL_DEBUG_SEVERITY_MEDIUM_AMD)
+		pSeverity = "MEDIUM";
+	else if (severity == GL_DEBUG_SEVERITY_LOW_AMD)
+		pSeverity = "LOW";
+
+	FTraceMsg("FRenderDevice_GL: Debug Message (%s) '%s'\n", pSeverity, message);
+}
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FRenderDevice_GL
 // Description: N/A
@@ -528,13 +541,18 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 {
 	FTraceMsg("Initializing OpenGL Render Device\n");
 
+#ifdef F_CONF_RELEASE
+	bool bDebugContext = false;
+#else
+	bool bDebugContext = true;
+#endif
+
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MAJOR, 3);
 	glfwOpenWindowHint(GLFW_OPENGL_VERSION_MINOR, 2);
 	glfwOpenWindowHint(GLFW_OPENGL_FORWARD_COMPAT, 0);
 	glfwOpenWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
-#ifdef F_CONF_DEBUG
-	glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
-#endif
+	if (bDebugContext)
+		glfwOpenWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, 1);
 
 	if (Flags & RD_FLAG_MSAA_X1)
 		glfwOpenWindowHint(GLFW_FSAA_SAMPLES, 1);
@@ -579,9 +597,9 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	else
 		m_Vendor = RD_VENDOR_UNKNOWN;
 
-	FTraceMsg("GL_VENDOR: %s\n", pVendorString);
-	FTraceMsg("GL_VERSION: %s\n", glGetString(GL_VERSION));
-	FTraceMsg("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+	FTraceMsg("FRenderDevice_GL: GL_VENDOR: %s\n", pVendorString);
+	FTraceMsg("FRenderDevice_GL: GL_VERSION: %s\n", glGetString(GL_VERSION));
+	FTraceMsg("FRenderDevice_GL: GL_RENDERER: %s\n", glGetString(GL_RENDERER));
 
 	// Initialize
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -602,12 +620,15 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	
  	ReplicateAttrib(0x0, &m_MirrorState, true);
 
-	// Temp
-	glEnable(GL_POINT_SPRITE);
-	glEnable(GL_PROGRAM_POINT_SIZE);
-
-	// Check capabilities
+	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
+
+	// Enable debug output
+	if (bDebugContext && GLEW_AMD_debug_output)
+	{
+		glDebugMessageCallbackAMD(GL_DebugMessage, 0x0);
+		glDebugMessageEnableAMD(0, 0, 0, 0x0, true);
+	}
 
 	// Check errros
 	RD_CHECKERRORS;
