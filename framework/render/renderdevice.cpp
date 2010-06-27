@@ -30,7 +30,7 @@ FRenderAttrib::~FRenderAttrib()
 void FRenderAttrib::SetDefault()
 {
 	m_ZTest = RD_TEST_LESS;
-	m_CullMode = RD_CULL_BACKFACE;
+	m_FaceCull = RD_CULL_BACKFACE;
 	m_BlendMode = RD_BLENDMODE_REPLACE;
 	m_RasterMode = RD_RASTERMODE_FILL;
 	m_DepthOffset = 0;
@@ -49,7 +49,7 @@ void FRenderAttrib::SetDefault()
 	FMemZero(m_Textures, sizeof(m_Textures));
 	FMemZero(m_ShaderConstants, sizeof(m_ShaderConstants));
 
-#ifdef F_CONF_DEBUG2
+#ifdef F_CONF_DEBUG
 	m_pShaderName = "";
 #endif
 }
@@ -128,7 +128,7 @@ void FRenderAttrib::SetShader(const char *pName, uint32 Variation)
 {
 	SetShader(FHash32(pName), Variation);
 
-#ifdef F_CONF_DEBUG2
+#ifdef F_CONF_DEBUG
 	m_pShaderName = pName;
 #endif
 }

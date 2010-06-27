@@ -23,12 +23,14 @@ public:
 		SECTION_SETUP,
 		SECTION_ALLPROGRAM,
 		SECTION_VERTEXPROGRAM,
+		SECTION_GEOMETRYPROGRAM,
 		SECTION_FRAGMENTPROGRAM
 	};
 
 	struct LShaderContent
 	{
 		FString m_VertexProgramSource;		// #vertexprogram block
+		FString m_GeometryProgramSource;	// #fragmentprogram block
 		FString m_FragmentProgramSource;	// #fragmentprogram block
 		FArray<FString> m_Setup;			// #setup block
 	};
@@ -270,38 +272,71 @@ bool FShaderContext_GL::LoadShader(const FFilePath &Filename)
 bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderContent &ShaderContent, const FArray<FString> *pFlagCombination)
 {
 	FString VertexProgramSource;
+	FString GeometryProgramSource;
 	FString FragmentProgramSource;
 
-	VertexProgramSource += "#version 150\n";
-	VertexProgramSource += "#define VERTEXPROGRAM\n";
-	VertexProgramSource += "layout(std140) uniform;\n";
-	VertexProgramSource += "precision highp float;\n";
+	bool bVertexProgramPresent = ShaderContent.m_VertexProgramSource.GetLength() > 0;
+	bool bGeometryProgramPresent = ShaderContent.m_GeometryProgramSource.GetLength() > 0;
+	bool bFragmentProgramPresent = ShaderContent.m_FragmentProgramSource.GetLength() > 0;
 
-	FragmentProgramSource += "#version 150\n";
-	FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
-	FragmentProgramSource += "layout(std140) uniform;\n";
-	FragmentProgramSource += "precision highp float;\n";
+	if (bVertexProgramPresent)
+	{
+		VertexProgramSource += "#version 150\n";
+		VertexProgramSource += "#define VERTEXPROGRAM\n";
+		VertexProgramSource += "layout(std140) uniform;\n";
+		VertexProgramSource += "precision highp float;\n";
+	}
+	if (bGeometryProgramPresent)
+	{
+		GeometryProgramSource += "#version 150\n";
+		GeometryProgramSource += "#define GEOMETRYPROGRAM\n";
+		GeometryProgramSource += "layout(std140) uniform;\n";
+		GeometryProgramSource += "precision highp float;\n";
+	}
+	if (bFragmentProgramPresent)
+	{
+		FragmentProgramSource += "#version 150\n";
+		FragmentProgramSource += "#define FRAGMENTPROGRAM\n";
+		FragmentProgramSource += "layout(std140) uniform;\n";
+		FragmentProgramSource += "precision highp float;\n";
+	}
 
 	if (pFlagCombination)
 	{
 		for (int i = pFlagCombination->GetSize(); i--;)
 		{
-			VertexProgramSource += "#define ";
-			VertexProgramSource += (*pFlagCombination)[i];
-			VertexProgramSource += "\n";
-			FragmentProgramSource += "#define ";
-			FragmentProgramSource += (*pFlagCombination)[i];
-			FragmentProgramSource += "\n";
+			if (bVertexProgramPresent)
+			{
+				VertexProgramSource += "#define ";
+				VertexProgramSource += (*pFlagCombination)[i];
+				VertexProgramSource += "\n";
+			}
+			if (bGeometryProgramPresent)
+			{
+				GeometryProgramSource += "#define ";
+				GeometryProgramSource += (*pFlagCombination)[i];
+				GeometryProgramSource += "\n";
+			}
+			if (bFragmentProgramPresent)
+			{
+				FragmentProgramSource += "#define ";
+				FragmentProgramSource += (*pFlagCombination)[i];
+				FragmentProgramSource += "\n";
+			}
 		}
 	}
 
-	VertexProgramSource += ShaderContent.m_VertexProgramSource;
-	FragmentProgramSource += ShaderContent.m_FragmentProgramSource;
+	if (bVertexProgramPresent)
+		VertexProgramSource += ShaderContent.m_VertexProgramSource;
+	if (bGeometryProgramPresent)
+		GeometryProgramSource += ShaderContent.m_GeometryProgramSource;
+	if (bFragmentProgramPresent)
+		FragmentProgramSource += ShaderContent.m_FragmentProgramSource;
 
 	// Compile vertex program
 	int hVertexProgram = 0;
 
-	if (VertexProgramSource.GetLength() > 0)
+	if (bVertexProgramPresent)
 	{
 		const char *pSource = VertexProgramSource.GetPtr();
 		const int Length = VertexProgramSource.GetLength();
@@ -316,10 +351,27 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 		}
 	}
 
+	// Compile geometry program
+	int hGeometryProgram = 0;
+
+	if (bGeometryProgramPresent)
+	{
+		const char *pSource = GeometryProgramSource.GetPtr();
+		const int Length = GeometryProgramSource.GetLength();
+
+		hGeometryProgram = glCreateShader(GL_GEOMETRY_SHADER);
+		glShaderSource(hGeometryProgram, 1, &pSource, &Length);
+
+		if (!CompileProgram(hGeometryProgram))
+		{
+			glDeleteShader(hGeometryProgram);
+			return false;
+		}
+	}
 	// Compile fragment program
 	int hFragmentProgram = 0;
 
-	if (FragmentProgramSource.GetLength() > 0)
+	if (bFragmentProgramPresent)
 	{
 		const char *pSource = FragmentProgramSource.GetPtr();
 		const int Length = FragmentProgramSource.GetLength();
@@ -343,19 +395,18 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 		// Attach programs
 		if (hVertexProgram != 0)
 			glAttachShader(hProgram, hVertexProgram);
+		if (hGeometryProgram != 0)
+			glAttachShader(hProgram, hGeometryProgram);
 		if (hFragmentProgram != 0)
 			glAttachShader(hProgram, hFragmentProgram);
-		//for (int i = 0; i < VertexProgramDeps.GetSize(); i++)
-		//	glAttachShader(hProgram, VertexProgramDeps[i]);
-		//for (int i = 0; i < FragmentProgramDeps.GetSize(); i++)
-		//	glAttachShader(hProgram, FragmentProgramDeps[i]);
 
 		// Delete unused objects
 		glDeleteShader(hVertexProgram);
+		glDeleteShader(hGeometryProgram);
 		glDeleteShader(hFragmentProgram);
 
 		// Bind attrib indices
-		glBindAttribLocation(hProgram, RD_VATTRIB_POSITION,	"VPosition");
+		glBindAttribLocation(hProgram, RD_VATTRIB_POSITION,		"VPosition");
 		glBindAttribLocation(hProgram, RD_VATTRIB_NORMAL,		"VNormal");
 		glBindAttribLocation(hProgram, RD_VATTRIB_TANGENT,		"VTangent");
 		glBindAttribLocation(hProgram, RD_VATTRIB_TEXCOORD0,	"VTexCoord0");
@@ -401,6 +452,8 @@ void FShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path
 	FString Line;
 	LSection Section = InitialSection;
 
+	bool bGeometryProgramPresent = false;
+
 	// Read file
 	while (!rStream.IsEOF())
 	{
@@ -443,6 +496,12 @@ void FShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path
 		{
 			Section = SECTION_VERTEXPROGRAM;
 		}
+		// Vertex Shader
+		else if (Line == "#geometryprogram")
+		{
+			Section = SECTION_GEOMETRYPROGRAM;
+			bGeometryProgramPresent = true;
+		}
 		// Fragment Shader
 		else if (Line == "#fragmentprogram")
 		{
@@ -459,14 +518,20 @@ void FShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path
 			if (Section == SECTION_ALLPROGRAM)
 			{
 				rOutput.m_VertexProgramSource += Line;
+				rOutput.m_GeometryProgramSource += Line;
 				rOutput.m_FragmentProgramSource += Line;
 			}
 			else if (Section == SECTION_VERTEXPROGRAM)
 				rOutput.m_VertexProgramSource += Line;
+			else if (Section == SECTION_GEOMETRYPROGRAM)
+				rOutput.m_GeometryProgramSource += Line;
 			else if (Section == SECTION_FRAGMENTPROGRAM)
 				rOutput.m_FragmentProgramSource += Line;
 		}
 	}
+
+	if (!bGeometryProgramPresent)
+		rOutput.m_GeometryProgramSource.Clear();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

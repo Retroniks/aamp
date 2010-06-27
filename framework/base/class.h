@@ -206,39 +206,39 @@ FSharedPtr<T> FClassFactory::Create()
 
 // Register a class in the factory
 #define F_CLASS_REGISTER(Class)														\
-	FClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
-	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
+	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
+	void FClassReference_##Class() { Class *pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\
 		FClassRegister_##Class()													\
 		{																			\
-			FClassFactory::Register(#Class, ClassCreate_##Class);					\
+			FClassFactory::Register(#Class, FClassCreate_##Class);					\
 		}																			\
 	} g_ClassRegister_##Class;
 
 // Register a class in the factory, extended version
 #define F_CLASS_REGISTER_EX(Class, Tag)												\
-	FClass* ClassCreate_##Class() { return FNew Class::ThisClass; }					\
-	void ClassReference_##Class() { Class *pInstance = 0x0; }						\
+	FClass* FClassCreate_##Class() { return FNew Class::ThisClass; }				\
+	void FClassReference_##Class() { Class *pInstance = 0x0; }						\
 	struct FClassRegister_##Class													\
 	{																				\
 		FClassRegister_##Class()													\
 		{																			\
-			FClassFactory::Register(Tag, ClassCreate_##Class);						\
-			FClassFactory::Register(#Class, ClassCreate_##Class);					\
+			FClassFactory::Register(Tag, FClassCreate_##Class);						\
+			FClassFactory::Register(#Class, FClassCreate_##Class);					\
 		}																			\
 	} g_ClassRegister_##Class;
 
 // Makes sure that the class is not stripped by the optimizer
 #define F_CLASS_LINK(Class)															\
-	extern void ClassReference_##Class();											\
-	struct FClassReference_##Class													\
+	extern void FClassReference_##Class();											\
+	struct FClassReferencer_##Class													\
 	{																				\
-		FClassReference_##Class()													\
+		FClassReferencer_##Class()													\
 		{																			\
-			ClassReference_##Class();												\
+			FClassReference_##Class();												\
 		}																			\
-	} g_ClassReference_##Class;
+	} g_ClassReferencer_##Class;
 
 // Does not really belong here anymore
 #define F_TYPEHASH(Type) FHash32(#Type)

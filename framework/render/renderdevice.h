@@ -120,6 +120,7 @@ enum ERenderDeviceTexFilter
 enum ERenderDevicePrimitive
 {
 	RD_PRIMITIVE_LINE_LIST,
+	RD_PRIMITIVE_POINT_LIST,
 	RD_PRIMITIVE_TRIANGLE_LIST,
 	RD_PRIMITIVE_TRIANGLE_STRIP,
 };
@@ -286,7 +287,7 @@ public:
 	// Sets depth-test mode
 	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
-	void SetCullMode(ERenderDeviceCull CullMode)				{ m_CullMode = CullMode; }
+	void SetFaceCull(ERenderDeviceCull FaceCull)				{ m_FaceCull = FaceCull; }
 	// Sets blend mode
 	void SetBlendMode(ERenderDeviceBlendMode BlendMode)			{ m_BlendMode = BlendMode;}
 	// Sets raster mode
@@ -341,13 +342,13 @@ public:
 	uint32			m_VertexAttribBitMask	: 8;
 	uint32 			m_BlendMode				: 4;
 	uint32 			m_ZTest					: 3;
-	uint32 			m_CullMode				: 2;
+	uint32 			m_FaceCull				: 2;
 	uint32 			m_RasterMode			: 2;
 	uint32 			m_bWriteZ				: 1;
 	uint32 			m_bWriteColor			: 1;
 	uint32 			m_bStencil				: 1;
 
-#ifdef F_CONF_DEBUG2
+#ifdef F_CONF_DEBUG
 	const char *m_pShaderName;
 #endif
 };

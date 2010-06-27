@@ -69,7 +69,7 @@ public:
 	static int TranslateBufferType(FRD_BufferType);
 
 private:
-	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, int VertexAttribOffset, bool bForce = false);
+	void ReplicateAttrib(const FRenderGeometry*, const FRenderAttrib*, bool bForce = false);
 
 	void RefreshBuffer(FRenderBuffer*);
 	void RefreshTexture(FTexture*);
@@ -600,7 +600,11 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	glEnable(GL_DEPTH_TEST);
 	glViewport(0, 0, Width, Height);
 	
- 	ReplicateAttrib(0x0, &m_MirrorState, 0, true);
+ 	ReplicateAttrib(0x0, &m_MirrorState, true);
+
+	// Temp
+	glEnable(GL_POINT_SPRITE);
+	glEnable(GL_PROGRAM_POINT_SIZE);
 
 	// Check capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
@@ -744,7 +748,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBuffer);
 
-		ReplicateAttrib(pGeometry, pAttrib, pGeometry->m_pVB->m_ByteOffset);
+		ReplicateAttrib(pGeometry, pAttrib);
 
 		glDrawElements(PrimitiveGL, pGeometry->m_nCount, GL_UNSIGNED_SHORT, (void*)(pGeometry->m_pIB->m_ByteOffset + pGeometry->m_iFirst*2));
 	}
@@ -756,7 +760,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
 
-		ReplicateAttrib(pGeometry, pAttrib, pGeometry->m_pVB->m_ByteOffset);
+		ReplicateAttrib(pGeometry, pAttrib);
 
 		glDrawArrays(PrimitiveGL, pGeometry->m_iFirst, pGeometry->m_nCount);
 	}
@@ -775,7 +779,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 // Function:	ReplicateAttrib
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, int VertexAttribOffset, bool bForce)
+void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, bool bForce)
 {
 	FShaderContext_GL::LShader *pShader = m_pLastShader;
 
@@ -791,7 +795,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 		m_pLastShader = pShader;
 		bNewShader = true;
 
-#ifdef F_CONF_DEBUG2
+#ifdef F_CONF_DEBUG
 		if (!bForce && !pShader)
 		{
 			FTraceMsg("Shader '%s' was not found\n", pAttrib->m_pShaderName);
@@ -810,10 +814,10 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 		ReplicateZTest(m_MirrorState.m_ZTest);
 	}
 	// Cull mode
-	if (m_MirrorState.m_CullMode != pAttrib->m_CullMode || bForce)
+	if (m_MirrorState.m_FaceCull != pAttrib->m_FaceCull || bForce)
 	{
-		m_MirrorState.m_CullMode = pAttrib->m_CullMode;
-		ReplicateCullMode(m_MirrorState.m_CullMode);
+		m_MirrorState.m_FaceCull = pAttrib->m_FaceCull;
+		ReplicateCullMode(m_MirrorState.m_FaceCull);
 	}
 	// Blend mode
 	if (m_MirrorState.m_BlendMode != pAttrib->m_BlendMode || bForce)
@@ -1291,7 +1295,6 @@ int FRenderDevice_GL::TranslateTexture(ERenderDeviceTexType Tex)
 	return 0;
 }
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	TranslatePrimitive
 // Description: N/A
@@ -1301,6 +1304,7 @@ int FRenderDevice_GL::TranslatePrimitive(ERenderDevicePrimitive Prim)
 	switch (Prim)
 	{
 		case RD_PRIMITIVE_LINE_LIST:		return GL_LINES;
+		case RD_PRIMITIVE_POINT_LIST:		return GL_POINTS;
 		case RD_PRIMITIVE_TRIANGLE_LIST:	return GL_TRIANGLES;
 		case RD_PRIMITIVE_TRIANGLE_STRIP:	return GL_TRIANGLE_STRIP;
 	}

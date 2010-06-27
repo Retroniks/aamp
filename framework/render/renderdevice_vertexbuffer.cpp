@@ -143,6 +143,8 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 	m_Flags = Flags;
 	m_pIB = 0x0;
 	m_pVB = pVB;
+
+	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,6 +163,8 @@ void FRenderGeometry::Create(ERenderDevicePrimitive Primitive, int Flags, FRende
 	m_Flags = Flags;
 	m_pIB = pIB;
 	m_pVB = pVB;
+
+	FMemZero(m_VertexAttribs, sizeof(m_VertexAttribs));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
