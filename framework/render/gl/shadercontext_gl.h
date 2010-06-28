@@ -289,6 +289,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 	if (bGeometryProgramPresent)
 	{
 		GeometryProgramSource += "#version 150\n";
+		GeometryProgramSource += "#extension GL_EXT_geometry_shader4 : enable\n";
 		GeometryProgramSource += "#define GEOMETRYPROGRAM\n";
 		GeometryProgramSource += "layout(std140) uniform;\n";
 		GeometryProgramSource += "precision highp float;\n";
