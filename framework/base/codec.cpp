@@ -122,7 +122,6 @@ bool FCodecHuffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 
 	// Create nodes
 	FInplaceArray<FHuffmanNode*, 256, true> Nodes;
-	FString pBitCodes[256];
 
 	for (int i = 0; i < 256; i++)
 	{
@@ -155,6 +154,8 @@ bool FCodecHuffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 
 	// Build bitcodes
 	FString EmptyStr;
+	FString pBitCodes[256];
+
 	pRoot->BuildBitCodes(pBitCodes, EmptyStr);
 
 	// Write table
