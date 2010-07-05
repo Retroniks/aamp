@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_STREAM
-#define FRAMEWORK_STREAM
+#ifndef FRAMEWORK_STREAM_H
+#define FRAMEWORK_STREAM_H
 
 #include <framework/base/array.h>
 #include <framework/base/system.h>
@@ -106,19 +106,19 @@ public:
 	explicit FInputStreamChain(FInputStream &rStream) : m_rStream(rStream) { }
 	explicit FInputStreamChain(FInputStream *pStream) : m_rStream(*pStream) { }
 
-	int									Read(void *pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
-	void								Seek(ESeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
+	int				Read(void *pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
+	void			Seek(ESeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
 
-	bool								IsReady()				const	{ return m_rStream.IsReady(); }
-	bool								IsEOF()					const	{ return m_rStream.IsEOF(); }
-	int									GetSize()				const	{ return m_rStream.GetSize(); }
-	int									GetPosition()			const	{ return m_rStream.GetPosition(); }
-	uint32								GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
-	uint32								GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
-	FStaticString						GetDebugName()			const	{ return m_rStream.GetDebugName(); }
+	bool			IsReady()				const	{ return m_rStream.IsReady(); }
+	bool			IsEOF()					const	{ return m_rStream.IsEOF(); }
+	int				GetSize()				const	{ return m_rStream.GetSize(); }
+	int				GetPosition()			const	{ return m_rStream.GetPosition(); }
+	uint32			GetSourceHash()			const	{ return m_rStream.GetSourceHash(); }
+	uint32			GetFormatHash()			const	{ return m_rStream.GetFormatHash(); }
+	FStaticString	GetDebugName()			const	{ return m_rStream.GetDebugName(); }
 
 private:
-	FInputStream&						m_rStream;
+	FInputStream&	m_rStream;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -131,17 +131,17 @@ public:
 	explicit FBlockReader(FInputStream &rStream, int BufferSize = 4*1024);
 	virtual ~FBlockReader();
 
-	int									Read(void *pDest, int nBytes);
-	void								Seek(ESeekOrigin, int Offset);
+	int			Read(void *pDest, int nBytes);
+	void		Seek(ESeekOrigin, int Offset);
 
-	bool								IsEOF()					const;
-	int									GetPosition()			const;
+	bool		IsEOF()					const;
+	int			GetPosition()			const;
 
 private:
-	const int							m_BufferSize;
-	int									m_BufferLeft;
-	int8*								m_pBuffer;
-	int8*								m_pBufferEnd;
+	const int	m_BufferSize;
+	int32		m_BufferLeft;
+	int8*		m_pBuffer;
+	int8*		m_pBufferEnd;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,16 +154,16 @@ public:
 	// nTrailBits is the number of unused bits at end of the last byte
 	explicit FBitReader(FInputStream &rStream, uint8 nTrailBits);
 
-	int									Read(void *pDest, int nBytes);
-	int									ReadBit();
-	uint8								ReadByte();
+	int		Read(void *pDest, int nBytes);
+	int		ReadBit();
+	uint8	ReadByte();
 
-	bool								IsEOF() const;
+	bool	IsEOF() const;
 
 private:
-	uint8								m_Byte;
-	uint8								m_iBit;
-	uint8								m_nTrailBits;
+	uint8	m_Byte;
+	uint8	m_iBit;
+	uint8	m_nTrailBits;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,17 +175,17 @@ class FBitWriter : public FOutputStream
 public:
 	FBitWriter();
 
-	int									Write(const void *pSrc, int nBytes);
-	void								WriteBit(int Bit);
-	void								WriteByte(uint8 Byte);
-	void								Flush(FOutputStream &, bool bWriteTrailBits);
+	int				Write(const void *pSrc, int nBytes);
+	void			WriteBit(int Bit);
+	void			WriteByte(uint8 Byte);
+	void			Flush(FOutputStream &, bool bWriteTrailBits);
 
-	bool								IsReady() const { return true; }
-	int									GetPosition() const { return m_Bytes.GetSize(); }
+	bool			IsReady() const { return true; }
+	int				GetPosition() const { return m_Bytes.GetSize(); }
 
 private:
-	FArray<uint8>						m_Bytes;
-	uint32								m_iBit;
+	FArray<uint8>	m_Bytes;
+	uint32			m_iBit;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,11 +195,11 @@ private:
 class FMemoryWriter : public FOutputStream
 {
 public:
-	int									Write(const void *pSrc, int nBytes);
-	bool								IsReady()		const	{ return true; }
-	int									GetSize()		const	{ return m_Mem.GetSize(); }
-	int									GetPosition()	const	{ return m_Mem.GetSize(); }
-	const uint8*						GetPtr()		const	{ return m_Mem.GetPtr(); }
+	int				Write(const void *pSrc, int nBytes);
+	bool			IsReady()		const	{ return true; }
+	int				GetSize()		const	{ return m_Mem.GetSize(); }
+	int				GetPosition()	const	{ return m_Mem.GetSize(); }
+	const uint8*	GetPtr()		const	{ return m_Mem.GetPtr(); }
 
 private:
 	FArrayPOD<uint8> m_Mem;
@@ -216,21 +216,21 @@ public:
 	FMemoryReader(const void *pData, int Size, const char *pFilename = "");
 	~FMemoryReader();
 
-	int									Read(void *pDest, int nBytes);
-	void								Seek(ESeekOrigin, int Offset);
+	int				Read(void *pDest, int nBytes);
+	void			Seek(ESeekOrigin, int Offset);
 
-	bool								IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
-	int									GetSize()		const	{ return m_Size; }
-	int									GetPosition()	const	{ return m_Position; }
-	uint32								GetSourceHash()	const	{ return m_SourceHash; }
-	uint32								GetFormatHash()	const	{ return m_FormatHash; }
+	bool			IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
+	int				GetSize()		const	{ return m_Size; }
+	int				GetPosition()	const	{ return m_Position; }
+	uint32			GetSourceHash()	const	{ return m_SourceHash; }
+	uint32			GetFormatHash()	const	{ return m_FormatHash; }
 
 private:
-	const uint8*						m_pData;
-	int32								m_Size;
-	int32								m_Position;
-	uint32								m_SourceHash;
-	uint32								m_FormatHash;
+	const uint8*	m_pData;
+	int32			m_Size;
+	int32			m_Position;
+	uint32			m_SourceHash;
+	uint32			m_FormatHash;
 };
 
 #endif

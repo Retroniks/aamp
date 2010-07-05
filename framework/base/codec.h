@@ -25,12 +25,12 @@ public:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCodecRLE
+// Class:		FCodec_RLE
 // Description: Run-length compressor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCodecRLE : public FCodec
+class FCodec_RLE : public FCodec
 {
-	F_CLASS_DECLARE(FCodecRLE, FCodec);
+	F_CLASS_DECLARE(FCodec_RLE, FCodec);
 
 public:
 	virtual bool Encode(FInputStream &, FOutputStream &);
@@ -41,12 +41,12 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCodecHuffman
+// Class:		FCodec_Huffman
 // Description: Huffman compressor
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCodecHuffman : public FCodec
+class FCodec_Huffman : public FCodec
 {
-	F_CLASS_DECLARE(FCodecHuffman, FCodec);
+	F_CLASS_DECLARE(FCodec_Huffman, FCodec);
 
 	struct FHuffmanNode
 	{

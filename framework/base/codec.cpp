@@ -8,9 +8,9 @@
 #include "codec.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FCodecRLE
+// FCodec_RLE
 //
-F_CLASS_REGISTER(FCodecRLE);
+F_CLASS_REGISTER(FCodec_RLE);
 
 enum { RLE_LEAD = 5 };
 
@@ -18,7 +18,7 @@ enum { RLE_LEAD = 5 };
 // Function:	EncodeWriteRun
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodecRLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
+void FCodec_RLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
 {
 	for (int i = FMin(Count, RLE_LEAD); i--;)
 		rOut << Byte;
@@ -31,7 +31,7 @@ void FCodecRLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodecRLE::Encode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_RLE::Encode(FInputStream &rIn, FOutputStream &rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -63,7 +63,7 @@ bool FCodecRLE::Encode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodecRLE::Decode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_RLE::Decode(FInputStream &rIn, FOutputStream &rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -98,14 +98,14 @@ bool FCodecRLE::Decode(FInputStream &rIn, FOutputStream &rOut)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FCodecHuffman
+// FCodec_Huffman
 //
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodecHuffman::Encode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 {
 	int SavedPos = rIn.GetPosition();
 
@@ -186,7 +186,7 @@ bool FCodecHuffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodecHuffman::Decode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_Huffman::Decode(FInputStream &rIn, FOutputStream &rOut)
 {
 	FHuffmanNode Root;
 	FHuffmanNode *pNode;
@@ -211,7 +211,7 @@ bool FCodecHuffman::Decode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	ReadTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodecHuffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
+void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
 {
 	int bLeaf = rBitReader.ReadBit();
 
@@ -230,7 +230,7 @@ void FCodecHuffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
 // Function:	WriteTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodecHuffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
+void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
 {
 	int bLeaf = m_pChilds[0] == 0x0;
 	rBitWriter.WriteBit(bLeaf);
@@ -248,7 +248,7 @@ void FCodecHuffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
 // Function:	BuildBitCodes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodecHuffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString &rCurrent) const
+void FCodec_Huffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString &rCurrent) const
 {
 	if (m_pChilds[0] == 0x0)
 	{

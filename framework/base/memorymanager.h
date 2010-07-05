@@ -35,6 +35,11 @@
 
 #endif
 
+enum
+{
+	F_MEMHEAP_DEFAULT_ALIGN			= 4
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMemHeap
 // Description: N/A
@@ -42,111 +47,102 @@
 class FMemHeap
 {
 public:
-	FMemHeap(int nMegaBytes);
+	FMemHeap(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 	~FMemHeap();
-
-	// Allocates a memory chunk
-	void* Alloc(int nBytes);
-	// Free memory allocated with Alloc
-	void Free(void *);
-	// Check for corruptions, memory overruns etc
-	bool Check();
-
-private:
-};
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FMemHeap_Incremental
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <int TDefaultAlignment = 2>
-class FMemHeap_Incremental
-{
-public:
-	FMemHeap_Incremental(int Size, void* pStorage = 0x0);
-	~FMemHeap_Incremental();
 
 	// Allocates n bytes of memory
 	void* Alloc(int Size, int Alignment = 0);
-	// Invalidates all allocated memory
-	void Rewind() { m_Cursor = 0; }
-	// Allocates any object
+	// Free memory
+	void Free(void*);
+	// Allocate object
 	template <typename T> T* New(int Alignment = 0);
-
-	// Returns allocated size
-	int32 GetBytesFree() const { return m_Size - m_Cursor; }
-	// Returns allocated size
-	int32 GetBytesAllocated() const { return m_Cursor; }
-	// Returns total size
-	int32 GetTotalSize() const { return m_Size; }
+	// Delete object
+	template <typename T> void Delete(T* pObj);
 
 private:
-	int8* m_pStorage;
-	int32 m_Size;
-	int32 m_Cursor;
-	bool m_bFreeStorage;
+	void* m_hPool;
+	void* m_pSystemStorage;
+	uint32 m_DefaultAlignment;
 };
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMemHeap_Incremental
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <int TDefaultAlignment>
-FMemHeap_Incremental<TDefaultAlignment>::FMemHeap_Incremental(int Size, void* pStorage)
-{
-	m_Size = Size;
-	m_Cursor = 0;
-	m_pStorage = pStorage ? (int8*)pStorage : FNew int8 [Size];
-	m_bFreeStorage = pStorage == 0x0;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FMemHeap_Incremental
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <int TDefaultAlignment>
-FMemHeap_Incremental<TDefaultAlignment>::~FMemHeap_Incremental()
-{
-	if (m_bFreeStorage)
-		FDelete [] m_pStorage;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Alloc
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <int TDefaultAlignment>
-void* FMemHeap_Incremental<TDefaultAlignment>::Alloc(int Size, int Alignment)
-{
-	if (m_Cursor + Size > m_Size)
-	{
-		F_BREAKPOINT; // Out-of-memory
-		return 0x0;
-	}
-
-	void *pMem = m_pStorage + m_Cursor;
-
-	Alignment = FMax(Alignment, TDefaultAlignment);
-
-	m_Cursor += Size;
-	m_Cursor = (m_Cursor + (Alignment-1)) & ~(Alignment-1);
-
-	return pMem;
-}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	New
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <int TDefaultAlignment>
 template <typename T>
-T* FMemHeap_Incremental<TDefaultAlignment>::New(int Alignment)
+T* FMemHeap::New(int Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew (pMem) T;
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Delete
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FMemHeap::Delete(T* pObj)
+{
+	pObj->~T();
+	Free(pObj);
+}
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FMemHeap_Incremental
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FMemHeap_Incremental
+{
+public:
+	FMemHeap_Incremental(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
+	~FMemHeap_Incremental();
+
+	// Allocates n bytes of memory
+	void* Alloc(int Size, int Alignment = 0);
+	// Free function defined for consistency
+	void Free(void*) { }
+	// Invalidates all allocated memory
+	void Rewind() { m_Cursor = 0; }
+	// Allocate object
+	template <typename T> T* New(int Alignment = 0);
+	// Delete object
+	template <typename T> void Delete(T* pObj);
+
+	// Returns total size in bytes
+	uint32 GetSize() const { return m_Size; }
+	// Returns allocated size in bytes
+	uint32 GetBytesFree() const { return m_Size - m_Cursor; }
+	// Returns allocated size in bytes
+	uint32 GetBytesAllocated() const { return m_Cursor; }
+
+private:
+	uint8* m_pStorage;
+	uint32 m_Size;
+	uint32 m_Cursor;
+	uint16 m_DefaultAlignment;
+	uint16 m_bSystemStorage;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	New
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+T* FMemHeap_Incremental::New(int Alignment)
+{
+	void* pMem = Alloc(sizeof(T), Alignment);
+	return FPlacementNew (pMem) T;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Delete
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T>
+void FMemHeap_Incremental::Delete(T* pObj)
+{
+	pObj->~T();
+}
 
 
 namespace NMemoryManager

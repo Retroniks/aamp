@@ -60,7 +60,7 @@ private:
 	static FScope ms_RootScope;
 	static FArrayPOD<FScope> ms_TopScopes;
 	static FArrayPOD<FScope*> ms_AllScopes;
-	static FMemHeap_Incremental<> ms_Heap;
+	static FMemHeap_Incremental ms_Heap;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

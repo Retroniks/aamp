@@ -6,9 +6,115 @@
 
 #include <cstdlib>
 #include <framework/system/thread.h>
-//#include <sdk/tlsf/tlsf.h>
+#include <sdk/tlsf/tlsf.h>
 #include "libc.h"
 #include "base.h"
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FMemHeap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemHeap::FMemHeap(int Size, void* pStorage, int DefaultAlignment)
+{
+	if (!pStorage)
+		pStorage = m_pSystemStorage = malloc(Size);
+
+	m_hPool = tlsf_create(pStorage, Size);
+	m_DefaultAlignment = DefaultAlignment;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FMemHeap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemHeap::~FMemHeap()
+{
+	if (m_pSystemStorage)
+		free(m_pSystemStorage);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Alloc
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void* FMemHeap::Alloc(int Size, int Alignment)
+{
+	void* pMem;
+	Alignment = FMax(Alignment, m_DefaultAlignment);
+
+	if (Alignment > 4)
+		pMem = tlsf_memalign(m_hPool, Alignment, Size);
+	else
+		pMem = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
+
+	if (!pMem)
+	{
+		FTraceMsg("FMemHeap: OUT OF MEMORY. HALTING!");
+		F_BREAKPOINT; // Out-of-memory
+		return 0x0;
+	}
+
+	return pMem;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Free
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FMemHeap::Free(void* pMem)
+{
+	tlsf_free(m_hPool, pMem);
+}
+
+
+
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FMemHeap_Incremental
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemHeap_Incremental::FMemHeap_Incremental(int Size, void* pStorage, int DefaultAlignment)
+{
+	m_Size = Size;
+	m_Cursor = 0;
+	m_pStorage = pStorage ? (uint8*)pStorage : (uint8*)malloc(Size);
+	m_bSystemStorage = pStorage == 0x0;
+	m_DefaultAlignment = DefaultAlignment;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	~FMemHeap_Incremental
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FMemHeap_Incremental::~FMemHeap_Incremental()
+{
+	if (m_bSystemStorage)
+		free(m_pStorage);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Alloc
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void* FMemHeap_Incremental::Alloc(int Size, int Alignment)
+{
+	if (m_Cursor + Size > m_Size)
+	{
+		FTraceMsg("FMemHeap_Incremental: OUT OF MEMORY. HALTING!");
+		F_BREAKPOINT; // Out-of-memory
+		return 0x0;
+	}
+
+	void *pMem = m_pStorage + m_Cursor;
+
+	Alignment = FMax(Alignment, m_DefaultAlignment);
+
+	m_Cursor += Size;
+	m_Cursor = (m_Cursor + (Alignment-1)) & ~(Alignment-1);
+
+	return pMem;
+}
+
 
 #ifdef F_ENABLE_MEMDEBUG
 
