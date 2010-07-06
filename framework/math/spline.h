@@ -16,7 +16,7 @@ template <typename T>
 class TBSpline
 {
 public:
-	static T Evaluate(fp32 t, const T &p0, const T &p1, const T &p2, const T &p3)
+	static T Evaluate(fp32 t, const T& p0, const T& p1, const T& p2, const T& p3)
 	{
 		fp32 t2 = t * t;
 		fp32 t3 = t2 * t;
@@ -35,17 +35,17 @@ template <typename T>
 class TCatmullRomSpline
 {
 public:
-	static T Evaluate(fp32 t, const T &p0, const T &p1, const T &p2, const T &p3)
+	static T Evaluate(fp32 t, const T& p0, const T& p1, const T& p2, const T& p3)
 	{
 		fp32 t2 = t * t;
 		fp32 t3 = t2 * t;
 
-		return 0.5f * (	2 * p1 + 
-						(-p0 + p2) * t +
-						(2 * p0  - 5 * p1 +
-						4 * p2 - p3) * t2 +
-						(-p0 + 3 * p1 -
-						3 * p2 + p3) * t3);
+		return 0.5f * (	2 * p1 +
+		                (-p0 + p2) * t +
+		                (2 * p0  - 5 * p1 +
+		                 4 * p2 - p3) * t2 +
+		                (-p0 + 3 * p1 -
+		                 3 * p2 + p3) * t3);
 
 	}
 };
@@ -59,7 +59,7 @@ class TSpline
 public:
 	T				Evaluate(fp32)													const;
 
-	void			AddControlPoint(const T &);
+	void			AddControlPoint(const T&);
 	void			Clear();
 	int				GetNumControlPoints()											const	{ return m_ControlPoints.GetLength(); }
 	const T&		GetControlPoint(int i)											const	{ return m_ControlPoints[i]; }
@@ -76,7 +76,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TSPLINE, typename T>
-void TSpline<TSPLINE,T>::AddControlPoint(const T &ControlPoint)
+void TSpline<TSPLINE,T>::AddControlPoint(const T& ControlPoint)
 {
 	m_ControlPoints.PushBack(ControlPoint);
 }
@@ -101,10 +101,10 @@ T TSpline<TSPLINE,T>::EvaluateArc(int Arc, fp32 t) const
 	int Len = m_ControlPoints.GetLength();
 
 	return TSPLINE::Evaluate(t,
-							m_ControlPoints[Wrap(Arc - 1, Len)],
-							m_ControlPoints[Wrap(Arc,     Len)],
-							m_ControlPoints[Wrap(Arc + 1, Len)],
-							m_ControlPoints[Wrap(Arc + 2, Len)]);
+	                         m_ControlPoints[Wrap(Arc - 1, Len)],
+	                         m_ControlPoints[Wrap(Arc,     Len)],
+	                         m_ControlPoints[Wrap(Arc + 1, Len)],
+	                         m_ControlPoints[Wrap(Arc + 2, Len)]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

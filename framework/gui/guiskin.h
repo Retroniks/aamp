@@ -47,8 +47,8 @@ class CGTK_SkinPart
 
 public:
 	CGTK_SkinPart();
-	CGTK_SkinPart(const ivec4 &Rect, int iPaletteColor = 0);
-	CGTK_SkinPart(const ivec4 &Rect, const ivec2 &BorderSize, int iPaletteColor = 0);
+	CGTK_SkinPart(const ivec4& Rect, int iPaletteColor = 0);
+	CGTK_SkinPart(const ivec4& Rect, const ivec2& BorderSize, int iPaletteColor = 0);
 
 	int						GetWidth()		const	{ return u1-u0; }
 	int						GetHeight()		const	{ return v1-v0; }
@@ -72,20 +72,20 @@ public:
 	CGTK_Skin();
 	~CGTK_Skin();
 
-	bool						Load(FInputStream &);
+	bool						Load(FInputStream&);
 
-	void						PaintIcon16(FCanvas *, const ivec2 &Position, int iIcon) const;
-	void						PaintIcon32(FCanvas *, const ivec2 &Position, int iIcon) const;
+	void						PaintIcon16(FCanvas*, const ivec2& Position, int iIcon) const;
+	void						PaintIcon32(FCanvas*, const ivec2& Position, int iIcon) const;
 
-	void						Paint(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTile(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, const ivec2 &Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileH(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
-	void						PaintTileV(FCanvas *, const CGTK_SkinPart &, const ivec2 &Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						Paint(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTile(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, const ivec2& Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileH(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, int Width, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
+	void						PaintTileV(FCanvas*, const CGTK_SkinPart&, const ivec2& Position, int Height, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) const;
 
 	FFont*						GetFont(EGTK_Font Font);
 	int							GetFontSize()								const	{ return m_FontSize; }
 	const FTextureSP&			GetTexture()								const	{ return m_Texture; }
-	const FRegistry<>&			GetElementContainer(const char *pName)		const	{ return m_Container.GetContainer(pName); }
+	const FRegistry<>&			GetElementContainer(const char* pName)		const	{ return m_Container.GetContainer(pName); }
 	const FColor&				GetColor(EGTK_Color Color)					const	{ return m_ColorPalette[Color]; }
 	bool						IsLoaded()									const	{ return m_bLoaded; }
 

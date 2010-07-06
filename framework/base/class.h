@@ -56,7 +56,7 @@ public:
 	}
 
 	template <typename TClass>
-	static bool RTC_IsClass(const FClass *pClass)
+	static bool RTC_IsClass(const FClass* pClass)
 	{
 		return pClass && pClass->IsClass(TClass::s_GetClassHash());
 	}
@@ -68,7 +68,7 @@ public:
 	}
 
 	template <typename TClass>
-	static TClass* RTC_Cast(FClass *pClass)
+	static TClass* RTC_Cast(FClass* pClass)
 	{
 		if (pClass && RTC_IsClass<TClass>(pClass))
 			return static_cast<TClass*>(pClass);
@@ -77,7 +77,7 @@ public:
 	}
 
 	template <typename TClass>
-	static const TClass* RTC_Cast(const FClass *pClass)
+	static const TClass* RTC_Cast(const FClass* pClass)
 	{
 		if (pClass && RTC_IsClass<TClass>(pClass))
 			return static_cast<const TClass*>(pClass);
@@ -104,7 +104,7 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FClassFactory
 {
-	enum 
+	enum
 	{
 		// Maximum number of registered classes
 		MAX_CLASSES = 512
@@ -126,22 +126,22 @@ public:
 	// Returns a raw pointer to a class created from from hash
 	static FClass* CreateRaw(uint32 Hash);
 	// Returns a raw pointer to a class created from from class name
-	static FClass* CreateRaw(const char *pClassName);
+	static FClass* CreateRaw(const char* pClassName);
 	// Returns a raw pointer to a class created from from class name
-	static FClass* CreateRaw(const FString &ClassName);
+	static FClass* CreateRaw(const FString& ClassName);
 	// Returns a smart pointer to a class created from from hash
 	static FClassSP Create(uint32 Hash);
 	// Returns a smart pointer to a class created from from class name
-	static FClassSP Create(const char *pClassName);
+	static FClassSP Create(const char* pClassName);
 	// Returns a smart pointer to a class created from from class name
-	static FClassSP Create(const FString &ClassName);
+	static FClassSP Create(const FString& ClassName);
 	// Returns a smart pointer to a class created from C++ class type
 	template <typename T> static FSharedPtr<T> Create();
 
 	// Register a class to the class factory
 	static void Register(uint32 Hash, CreateClassFunc pfnCreateFunc);
 	// Register a class to the class factory
-	static void Register(const char *pClassName, CreateClassFunc pfnCreateFunc);
+	static void Register(const char* pClassName, CreateClassFunc pfnCreateFunc);
 
 private:
 	static int32 m_nClasses;
@@ -155,7 +155,7 @@ private:
 template <typename T>
 FSharedPtr<T> FClassFactory::Create()
 {
-	FClass *pClass = FNew T;
+	FClass* pClass = FNew T;
 	FClassSP Class(pClass);
 
 	Class->m_This = Class;

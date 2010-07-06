@@ -48,7 +48,7 @@ fp32 CTimer::GetElapsedTime()
 // Function:	CScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CScopeTimer::CScopeTimer(const char *pName) : m_pName(pName)
+CScopeTimer::CScopeTimer(const char* pName) : m_pName(pName)
 {
 }
 

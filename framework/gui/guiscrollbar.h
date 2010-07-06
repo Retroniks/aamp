@@ -70,12 +70,12 @@ public:
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint(FCanvas* pCanvas);
 
-private:			
-	bool			OnMouseClick(const CMouse &, int);
-	bool			OnMouseRelease(const CMouse &, int);
-	bool			OnMouseMove(const CMouse &);
-	void			OnMouseEnter(const CMouse &);
-	void			OnMouseLeave(const CMouse &);
+private:
+	bool			OnMouseClick(const CMouse&, int);
+	bool			OnMouseRelease(const CMouse&, int);
+	bool			OnMouseMove(const CMouse&);
+	void			OnMouseEnter(const CMouse&);
+	void			OnMouseLeave(const CMouse&);
 
 	int				GetValueFromPoint(int p);
 
@@ -116,12 +116,12 @@ public:
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint(FCanvas* pCanvas);
 
-private:			
-	bool			OnMouseClick(const CMouse &, int);
-	bool			OnMouseRelease(const CMouse &, int);
-	bool			OnMouseMove(const CMouse &);
-	void			OnMouseEnter(const CMouse &);
-	void			OnMouseLeave(const CMouse &);
+private:
+	bool			OnMouseClick(const CMouse&, int);
+	bool			OnMouseRelease(const CMouse&, int);
+	bool			OnMouseMove(const CMouse&);
+	void			OnMouseEnter(const CMouse&);
+	void			OnMouseLeave(const CMouse&);
 
 	int				GetValueFromPoint(int p);
 

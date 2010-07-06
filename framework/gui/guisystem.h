@@ -34,25 +34,25 @@ public:
 	CGTK_System();
 	~CGTK_System();
 
-	bool						Initialize(FRenderDevice *, const ivec2 &GuiSize);
+	bool						Initialize(FRenderDevice*, const ivec2& GuiSize);
 	void						Enable();
 	void						Disable();
-	void						Update(const FStepInfo &);
+	void						Update(const FStepInfo&);
 	void						Paint(FCanvas* pCanvas);
 
-	void						AddElement(const CGTK_ElementSP &);
-	void						RemoveElement(const CGTK_ElementSP &);
-	void						LockElement(const CGTK_ElementSP &);
+	void						AddElement(const CGTK_ElementSP&);
+	void						RemoveElement(const CGTK_ElementSP&);
+	void						LockElement(const CGTK_ElementSP&);
 	void						UnlockElement();
-	bool						MakeElementOnTop(const CGTK_ElementSP &, CGTK_Element* = 0x0);
+	bool						MakeElementOnTop(const CGTK_ElementSP&, CGTK_Element* = 0x0);
 
 	void						SetFlag(int Flag)												{ m_Flags |= Flag; }
 	void						ClearFlag(int Flag)												{ m_Flags &= ~Flag; }
 
-	void						SetSkin(CGTK_Skin *pSkin)										{ m_pSkin = pSkin; }
-	void						SetDragAndDrop(const CDragAndDropSP &d, const ivec2 &Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
-	void						SetMouseCursor(const CGTK_SkinPart &Image)						{ m_SkinPart_MouseCursor = Image; }
-	void						SetFocusElement(const CGTK_ElementSP &Element);
+	void						SetSkin(CGTK_Skin* pSkin)										{ m_pSkin = pSkin; }
+	void						SetDragAndDrop(const CDragAndDropSP& d, const ivec2& Off)		{ m_DragAndDrop = d; m_DragAndDropDrawOffset = Off; }
+	void						SetMouseCursor(const CGTK_SkinPart& Image)						{ m_SkinPart_MouseCursor = Image; }
+	void						SetFocusElement(const CGTK_ElementSP& Element);
 
 	const ivec2&				GetMousePosition()												{ return m_MousePosition; }
 	const CGTK_ElementWP&		GetHotElement()											const	{ return m_HotElement; }
@@ -65,11 +65,11 @@ public:
 private:
 	void						UpdateAllElements();
 	void						UpdateLockedElement();
-	void						HandleMouseMove(const CGTK_ElementSP &);
-	void						HandleMouseDown(const CGTK_ElementSP &, int Button);
-	void						HandleMouseUp(const CGTK_ElementSP &, int Button);
-	void						HandleMouseWheel(const CGTK_ElementSP &, int Value);
-	void						OnResize(FRenderDevice *);
+	void						HandleMouseMove(const CGTK_ElementSP&);
+	void						HandleMouseDown(const CGTK_ElementSP&, int Button);
+	void						HandleMouseUp(const CGTK_ElementSP&, int Button);
+	void						HandleMouseWheel(const CGTK_ElementSP&, int Value);
+	void						OnResize(FRenderDevice*);
 
 private:
 	int							m_Flags;

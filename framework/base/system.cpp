@@ -85,7 +85,7 @@ int FGetNumProcessors()
 // Function:	FGetLocalTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGetLocalTime(int &rHour, int &rMin, int &rSec)
+void FGetLocalTime(int& rHour, int& rMin, int& rSec)
 {
 	time_t t;
 	tm* tinfo;
@@ -102,7 +102,7 @@ void FGetLocalTime(int &rHour, int &rMin, int &rSec)
 // Function:	FGetLocalDate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGetLocalDate(int &rYear, int &rMonth, int &rDay)
+void FGetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
 	time_t t;
 	tm* tinfo;
@@ -137,7 +137,7 @@ fp64 FGetTime64()
 // Function:	FFileExist
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileExist(const FString &Filename)
+bool FFileExist(const FString& Filename)
 {
 	FFileReader FileReader;
 	return FileReader.Open(Filename);

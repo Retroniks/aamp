@@ -72,7 +72,7 @@ void CGTK_CheckBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_CheckBox::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_CheckBox::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{

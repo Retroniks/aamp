@@ -35,7 +35,7 @@ FVoiceMixer* FVoice::ms_pMixer = 0x0;
 // Function:	SampleMonoData
 // Description: Sample from a mono signal. Supports interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const volatile int64 &Position)
+inline void SampleMonoData(int32& rOutput, const volatile int16* pData, const volatile int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	int32 iSample	= int32(Position >> FracBits);
@@ -53,7 +53,7 @@ inline void SampleMonoData(int32 &rOutput, const volatile int16 *pData, const vo
 // Function:	SampleStereoData
 // Description: Sample from a stereo signal. Supports interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-inline void SampleStereoData(int32 &rOutputL, int32 &rOutputR, const volatile int16 *pData[], const volatile int64 &Position)
+inline void SampleStereoData(int32& rOutputL, int32& rOutputR, const volatile int16* pData[], const volatile int64& Position)
 {
 #ifdef MIXER_INTERPOLATION
 	int32 iSample = int32(Position >> FracBits);
@@ -99,26 +99,26 @@ void FVoice::EnableRetrigRamping()
 	// Stereo sample?
 	if (IsStereo())
 	{
- #ifdef MIXER_DSP
+#ifdef MIXER_DSP
 		if (FAbs((m_pData[0][m_Position >> FracBits] * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
- #else
+		        FAbs((m_pData[1][m_Position >> FracBits] * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+#else
 		if (FAbs(m_pData[0][m_Position >> FracBits] * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
- #endif
+		        FAbs(m_pData[1][m_Position >> FracBits] * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+#endif
 			EnableRamping();
 	}
 	else
 	{
 		int16 Data = m_pData[0][m_Position >> FracBits];
 
- #ifdef MIXER_DSP
+#ifdef MIXER_DSP
 		if (FAbs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-			FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
- #else
+		        FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+#else
 		if (FAbs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-			FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
- #endif
+		        FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+#endif
 			EnableRamping();
 	}
 }
@@ -257,9 +257,9 @@ int32 FVoice::GetOutputLevel()
 	m_StatsOutputLevel = 0;
 	m_StatsOutputSamples = 0;
 
-  #ifndef MIXER_DSP
+#ifndef MIXER_DSP
 	Output = Output >> VolumeBits;
-  #endif
+#endif
 
 	return FClamp(Output / Samples, 0, ClipMax);
 #else
@@ -316,7 +316,7 @@ void FVoice::SetPan(int Pan)
 // Function:	SetEffect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoice::SetEffect(FMixerDSP *pEffect)
+void FVoice::SetEffect(FMixerDSP* pEffect)
 {
 #ifdef MIXER_DSP
 	m_pDSP = pEffect;
@@ -327,7 +327,7 @@ void FVoice::SetEffect(FMixerDSP *pEffect)
 // Function:	SetData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoice::SetData(const int16 *pData0, const int16 *pData1, int Length)
+void FVoice::SetData(const int16* pData0, const int16* pData1, int Length)
 {
 	m_pData[0] = pData0;
 	m_pData[1] = pData1;
@@ -377,7 +377,7 @@ void FVoice::SetSampleRate(uint32 SampleRate)
 // Function:	GetMonoData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoice::GetMonoData(int32 &Output)
+void FVoice::GetMonoData(int32& Output)
 {
 	if (IsStereo())
 	{
@@ -453,7 +453,7 @@ void FVoice::GetMonoData(int32 &Output)
 // Function:	GetStereoData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoice::GetStereoData(int32 &LOutput, int32 &ROutput)
+void FVoice::GetStereoData(int32& LOutput, int32& ROutput)
 {
 	if (IsStereo())
 	{
@@ -646,21 +646,21 @@ FVoiceMixer::~FVoiceMixer()
 // Function:	MixStereo
 // Description: Stereo mixing
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FVoiceMixer::MixStereo(int32 *pOutput, int Length, FVoice *pVoices, int nVoices)
+void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVoices)
 {
 	int32 LData, RData;
-	int32 *pOut;
+	int32* pOut;
 
 	for (int i = 0; i < nVoices; i++)
 	{
 		if (pVoices[i].m_bEnabled)
 		{
 #ifdef MIXER_ZEROVOL_OPT
-  #ifdef MIXER_VOLUME_RAMPING
+#ifdef MIXER_VOLUME_RAMPING
 			if (!pVoices[i].m_bRamping && !pVoices[i].m_Volume)
-  #else
+#else
 			if (!pVoices[i].m_Volume)
-  #endif
+#endif
 			{
 				for (int j = 0; j < Length; j += 2)
 					pVoices[i].Step();

@@ -124,7 +124,7 @@ void FRenderAttrib::SetShader(uint32 Hash, uint32 Variation)
 // Function:	SetShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetShader(const char *pName, uint32 Variation)
+void FRenderAttrib::SetShader(const char* pName, uint32 Variation)
 {
 	SetShader(FHash32(pName), Variation);
 
@@ -148,7 +148,7 @@ void FRenderAttrib::SetShaderConstants(int iBinding, FRenderBuffer* pBuffer)
 // Function:	SetTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetTexture(int iBinding, FTexture *pTexture)
+void FRenderAttrib::SetTexture(int iBinding, FTexture* pTexture)
 {
 	F_ASSERT(iBinding >= 0 && iBinding < RD_MAX_TEXTUREBINDINGS);
 	m_Textures[iBinding] = pTexture;
@@ -158,7 +158,7 @@ void FRenderAttrib::SetTexture(int iBinding, FTexture *pTexture)
 // Function:	SetClipRect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderAttrib::SetClipRect(const ivec2 &Min, const ivec2 &Max)
+void FRenderAttrib::SetClipRect(const ivec2& Min, const ivec2& Max)
 {
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 

@@ -35,8 +35,8 @@ public:
 class CGTK_FrameLook_Default : public CGTK_ElementLook
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	static CGTK_ElementLook* Create(const CGTK_Skin*);
+	virtual void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
 
 private:
 	CGTK_SkinPart m_SkinPart;
@@ -49,8 +49,8 @@ private:
 class CGTK_FrameLook_Fold : public CGTK_ElementLook
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	static CGTK_ElementLook* Create(const CGTK_Skin*);
+	virtual void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
 
 private:
 	CGTK_SkinPart m_SkinPart;
@@ -89,11 +89,11 @@ public:
 	void				SetProperties(const FRegistry<> &);
 	void				OnPaint(FCanvas* pCanvas);
 
-	int 				AddTab(const FString &);
-	void 				AddElement(const CGTK_ElementSP &, int iTab = -1);
+	int 				AddTab(const FString&);
+	void 				AddElement(const CGTK_ElementSP&, int iTab = -1);
 
 	void 				SetActiveTab(int TabIndex);
-	void 				SetTabOffset(const ivec2 &p)		{ m_TabOffset = p; }
+	void 				SetTabOffset(const ivec2& p)		{ m_TabOffset = p; }
 	ivec2				GetInnerSize() const;
 	CButtonSP			GetTabButton(int i) const			{ return m_Buttons[i]; }
 

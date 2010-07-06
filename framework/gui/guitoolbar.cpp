@@ -76,7 +76,7 @@ void CGTK_ToolBar::AddButton(int iIcon, int Spacing)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ToolBar::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_ToolBar::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	int iHotButton = GetHotButton(Mouse.GetCursorPosition());
 
@@ -89,7 +89,7 @@ bool CGTK_ToolBar::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ToolBar::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_ToolBar::OnMouseRelease(const CMouse&, int Button)
 {
 	if (m_iPushedButton >= 0)
 		Signal_OnClick(CGTK_ToolBarEvent(m_This.Lock(), m_iPushedButton));
@@ -103,7 +103,7 @@ bool CGTK_ToolBar::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ToolBar::OnMouseLeave(const CMouse &)
+void CGTK_ToolBar::OnMouseLeave(const CMouse&)
 {
 	m_iPushedButton = -1;
 }
@@ -112,7 +112,7 @@ void CGTK_ToolBar::OnMouseLeave(const CMouse &)
 // Function:	GetHotButton
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_ToolBar::GetHotButton(const ivec2 &Position)
+int CGTK_ToolBar::GetHotButton(const ivec2& Position)
 {
 	if (Position.x < m_Margin.x)
 		return -1;

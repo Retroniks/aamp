@@ -33,7 +33,7 @@ public:
 	FSignal1<bool>	Signal_OnChange;
 
 private:
-	bool			OnMouseClick(const CMouse &, int Button);
+	bool			OnMouseClick(const CMouse&, int Button);
 
 private:
 	bool			m_bChecked;

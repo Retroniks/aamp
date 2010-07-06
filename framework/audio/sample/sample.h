@@ -33,11 +33,11 @@ public:
 	CMemorySample();
 	~CMemorySample();
 
-	bool					LoadWAV(FInputStream &);
-	bool					LoadOGG(const int8 *);
-	bool					LoadRAW(const int16 *, uint32);
+	bool					LoadWAV(FInputStream&);
+	bool					LoadOGG(const int8*);
+	bool					LoadRAW(const int16*, uint32);
 
-	void					Play(FVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+	void					Play(FVoicePool*, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 	void					EnableLooping(int32 Start = -1, int32 End = -1);
 
 	const int16*			GetData(int i)		const	{ return m_pData[i]; }
@@ -68,8 +68,8 @@ public:
 	CStreamSample();
 	~CStreamSample();
 
-	bool					Load(FInputStream &);
-	void					Play(FVoicePool *, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
+	bool					Load(FInputStream&);
+	void					Play(FVoicePool*, int Channel = -1, uint8 Volume = 128, int8 Panning = 0);
 	void					Poll();
 
 private:

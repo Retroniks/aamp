@@ -73,38 +73,38 @@ char FToUpper(char Char);
 char FToLower(char Char);
 
 // Copy c-string from pSrc to pDest
-void FCStringCopy(char *pDest, const char *pSrc, int BufferSize);
+void FCStringCopy(char* pDest, const char* pSrc, int BufferSize);
 // Concatenate c-string pStc to pDest
-void FCStringConcat(char *pDest, const char *pSrc, int BufferSize);
+void FCStringConcat(char* pDest, const char* pSrc, int BufferSize);
 //
-int FCStringFind(const char *pStr, char ToFind);
+int FCStringFind(const char* pStr, char ToFind);
 //
-int FCStringFind(const char *pStr, const char *pToFind);
+int FCStringFind(const char* pStr, const char* pToFind);
 //
-int FCStringLength(const char *pSrc);
+int FCStringLength(const char* pSrc);
 //
-int FCStringCompare(const char *pStr0, const char *pStr1);
+int FCStringCompare(const char* pStr0, const char* pStr1);
 //
-int FCStringCompare(const char *pStr0, const char *pStr1, int Max);
+int FCStringCompare(const char* pStr0, const char* pStr1, int Max);
 //
-int FCStringToInt(const char *pStr);
+int FCStringToInt(const char* pStr);
 //
-fp32 FCStringToFloat(const char *pStr);
+fp32 FCStringToFloat(const char* pStr);
 //
-int FCStringParse(const char *pStr, const char *pFormat, ...);
+int FCStringParse(const char* pStr, const char* pFormat, ...);
 //
-char* FCStringFormat(char *pDest, int BufferSize, const char *pFormat, ...);
+char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...);
 //
-char* FCStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs);
+char* FCStringFormatPtr(char* pDest, int BufferSize, const char** ppFormatsAndArgs);
 
 // Fill memory range with zeros
-void FMemZero(void *pDest, int Size);
+void FMemZero(void* pDest, int Size);
 // Fill memory range with the specified byte value
-void FMemFill(void *pDest, int Size, uint8 Pattern);
+void FMemFill(void* pDest, int Size, uint8 Pattern);
 // Copy memory range from pSrc to pDest
-void FMemCopy(void *pDest, const void *pSrc, int Size);
+void FMemCopy(void* pDest, const void* pSrc, int Size);
 // Compares two memory ranges
-bool FMemEqual(void *pPtr0, const void *pPtr1, int Size);
+bool FMemEqual(void* pPtr0, const void* pPtr1, int Size);
 
 // Returns the local time in seconds since 1970
 int64 FGetLocalTime();

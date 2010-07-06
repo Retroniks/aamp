@@ -18,7 +18,7 @@ enum { RLE_LEAD = 5 };
 // Function:	EncodeWriteRun
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_RLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
+void FCodec_RLE::EncodeWriteRun(FOutputStream& rOut, uint8 Byte, uint8 Count)
 {
 	for (int i = FMin(Count, RLE_LEAD); i--;)
 		rOut << Byte;
@@ -31,7 +31,7 @@ void FCodec_RLE::EncodeWriteRun(FOutputStream &rOut, uint8 Byte, uint8 Count)
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodec_RLE::Encode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_RLE::Encode(FInputStream& rIn, FOutputStream& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -63,7 +63,7 @@ bool FCodec_RLE::Encode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodec_RLE::Decode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_RLE::Decode(FInputStream& rIn, FOutputStream& rOut)
 {
 	if (!rIn.IsReady() || !rOut.IsReady())
 		return false;
@@ -105,7 +105,7 @@ bool FCodec_RLE::Decode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	Encode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 {
 	int SavedPos = rIn.GetPosition();
 
@@ -137,7 +137,7 @@ bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 	{
 		Nodes.Sort(FHuffmanNode::Compare);
 
-		FHuffmanNode *pNode = FNew FHuffmanNode;
+		FHuffmanNode* pNode = FNew FHuffmanNode;
 
 		pNode->m_Count = Nodes.GetLast()->m_Count;
 		pNode->m_pChilds[0] = Nodes.GetLast();
@@ -150,7 +150,7 @@ bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 		Nodes.PushBack(pNode);
 	}
 
-	FHuffmanNode *pRoot = Nodes[0];
+	FHuffmanNode* pRoot = Nodes[0];
 
 	// Build bitcodes
 	FString EmptyStr;
@@ -166,7 +166,7 @@ bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte = rIn.Read<uint8>();
-		const FString &BitCode = pBitCodes[Byte];
+		const FString& BitCode = pBitCodes[Byte];
 		int BitCodeLength = BitCode.GetLength();
 
 		for (int i = 0; i < BitCodeLength; i++)
@@ -186,10 +186,10 @@ bool FCodec_Huffman::Encode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	Decode
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCodec_Huffman::Decode(FInputStream &rIn, FOutputStream &rOut)
+bool FCodec_Huffman::Decode(FInputStream& rIn, FOutputStream& rOut)
 {
 	FHuffmanNode Root;
-	FHuffmanNode *pNode;
+	FHuffmanNode* pNode;
 
 	FBitReader BitReader(rIn, rIn.Read<uint8>());
 	if (BitReader.IsEOF())
@@ -211,7 +211,7 @@ bool FCodec_Huffman::Decode(FInputStream &rIn, FOutputStream &rOut)
 // Function:	ReadTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
+void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader& rBitReader)
 {
 	int bLeaf = rBitReader.ReadBit();
 
@@ -230,7 +230,7 @@ void FCodec_Huffman::FHuffmanNode::ReadTable(FBitReader &rBitReader)
 // Function:	WriteTable
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
+void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
 	int bLeaf = m_pChilds[0] == 0x0;
 	rBitWriter.WriteBit(bLeaf);
@@ -248,7 +248,7 @@ void FCodec_Huffman::FHuffmanNode::WriteTable(FBitWriter &rBitWriter) const
 // Function:	BuildBitCodes
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCodec_Huffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString &rCurrent) const
+void FCodec_Huffman::FHuffmanNode::BuildBitCodes(FString pBitCodes[256], FString& rCurrent) const
 {
 	if (m_pChilds[0] == 0x0)
 	{

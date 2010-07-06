@@ -28,7 +28,7 @@ FAtlasPacker::FAtlasPacker(int x, int y, int w, int h)
 // Function:	FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAtlasPacker::FAtlasPacker(const FImage &Image)
+FAtlasPacker::FAtlasPacker(const FImage& Image)
 {
 	m_bOccupied		= false;
 	m_RectPos.x		= 0;
@@ -53,7 +53,7 @@ FAtlasPacker::~FAtlasPacker()
 // Function:	Pack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
+bool FAtlasPacker::Pack(int Width, int Height, ivec2& rPos)
 {
 	F_ASSERT(Width >= 0 && Height >= 0);
 
@@ -65,7 +65,7 @@ bool FAtlasPacker::Pack(int Width, int Height, ivec2 &rPos)
 		if (m_RectSize.x == Width && m_RectSize.y == Height)
 		{
 			m_bOccupied = true;
-			rPos = m_RectPos; 
+			rPos = m_RectPos;
 			return true;
 		}
 

@@ -19,19 +19,19 @@ class FFilePath
 {
 public:
 	FFilePath() { }
-	FFilePath(const FString &, bool bForcePath = false);
-	FFilePath(const char *, bool bForcePath = false);
+	FFilePath(const FString&, bool bForcePath = false);
+	FFilePath(const char*, bool bForcePath = false);
 	~FFilePath();
 
-	void			Concat(const FFilePath &);
+	void			Concat(const FFilePath&);
 
 	void			StripPath();
 	void			StripFilename();
 	void			StripExtension();
 	void			StripLastDirectory();
 
-	void			SetFilename(const FString &);
-	void			SetExtension(const FString &);
+	void			SetFilename(const FString&);
+	void			SetExtension(const FString&);
 
 	FString 		GetPath() 			const;
 	FString 		GetFile()			const;

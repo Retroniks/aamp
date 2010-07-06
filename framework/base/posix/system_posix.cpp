@@ -36,32 +36,32 @@ struct SSignalHandler
 	}
 } g_SignalHandler;
 
-int32 FAtomicIncrement    	 	(atomic_int32 &rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
-int32 FAtomicDecrement    	 	(atomic_int32 &rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
-int32 FAtomicAdd          	 	(atomic_int32 &rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
-int32 FAtomicSub          	 	(atomic_int32 &rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
-int32 FAtomicExchange     	 	(atomic_int32 &rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
-int32 FAtomicCompareExchange	(atomic_int32 &rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
+int32 FAtomicIncrement    	 	(atomic_int32& rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
+int32 FAtomicDecrement    	 	(atomic_int32& rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
+int32 FAtomicAdd          	 	(atomic_int32& rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
+int32 FAtomicSub          	 	(atomic_int32& rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
+int32 FAtomicExchange     	 	(atomic_int32& rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
+int32 FAtomicCompareExchange	(atomic_int32& rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
 
-uint32 FAtomicIncrement     	(atomic_uint32 &rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
-uint32 FAtomicDecrement     	(atomic_uint32 &rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
-uint32 FAtomicAdd           	(atomic_uint32 &rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
-uint32 FAtomicSub           	(atomic_uint32 &rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
-uint32 FAtomicExchange      	(atomic_uint32 &rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
-uint32 FAtomicCompareExchange	(atomic_uint32 &rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
+uint32 FAtomicIncrement     	(atomic_uint32& rDst)							{ return __sync_fetch_and_add(&rDst, 1); }
+uint32 FAtomicDecrement     	(atomic_uint32& rDst)							{ return __sync_fetch_and_sub(&rDst, 1); }
+uint32 FAtomicAdd           	(atomic_uint32& rDst, uint32 Add)				{ return __sync_fetch_and_add(&rDst, Add); }
+uint32 FAtomicSub           	(atomic_uint32& rDst, uint32 Sub)				{ return __sync_fetch_and_sub(&rDst, Sub); }
+uint32 FAtomicExchange      	(atomic_uint32& rDst, uint32 Val)				{ return __sync_lock_test_and_set(&rDst, 0); }
+uint32 FAtomicCompareExchange	(atomic_uint32& rDst, uint32 Cmp, uint32 Val)	{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
 
-void* FAtomicExchange		 	(atomic_voidp &rDst, void* Val)					{ return __sync_lock_test_and_set(&rDst, 0); }
-void* FAtomicCompareExchange	(atomic_voidp &rDst, void* Cmp, void* Val)		{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
+void* FAtomicExchange		 	(atomic_voidp& rDst, void* Val)					{ return __sync_lock_test_and_set(&rDst, 0); }
+void* FAtomicCompareExchange	(atomic_voidp& rDst, void* Cmp, void* Val)		{ return __sync_val_compare_and_swap(&rDst, Cmp, Val); }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, FTraverseCallback *pCallback)
+bool FTraverseDirectory(const FFilePath& Directory, bool bRecursive, FTraverseCallback* pCallback)
 {
-	DIR *pDir;
+	DIR* pDir;
 	struct stat Info;
-	struct dirent *pEntry;
+	struct dirent* pEntry;
 
 	FString Path;
 	FString StatPath;
@@ -77,14 +77,14 @@ bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, FTraverseCa
 		return false;
 
 	while ((pEntry = readdir(pDir)) != 0x0)
-	{		
+	{
 		if (pEntry->d_name[0] == '.')
 			continue;
 
 		StatPath.Clear();
 		StatPath += Path;
 		StatPath += pEntry->d_name;
-	
+
 		stat(StatPath.GetPtr(), &Info);
 
 		if (S_ISDIR(Info.st_mode))
@@ -118,7 +118,7 @@ bool FTraverseDirectory(const FFilePath &Directory, bool bRecursive, FTraverseCa
 // Function:	FFileCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileCopy(const FString &SourceFile, const FString &DestFile)
+bool FFileCopy(const FString& SourceFile, const FString& DestFile)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "cp ";
@@ -133,12 +133,12 @@ bool FFileCopy(const FString &SourceFile, const FString &DestFile)
 // Function:	FCreateDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FCreateDirectory(const FString &Directory)
+bool FCreateDirectory(const FString& Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "mkdir ";
 	cmd += Directory;
-	
+
 	return system(cmd.GetPtr()) == 0;
 }
 
@@ -146,7 +146,7 @@ bool FCreateDirectory(const FString &Directory)
 // Function:	FSetCurrentDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FSetCurrentDirectory(const FString &Directory)
+void FSetCurrentDirectory(const FString& Directory)
 {
 	// Ugly but I didn't have any time looking for an API function
 	FString cmd = "chdir ";
@@ -159,7 +159,7 @@ void FSetCurrentDirectory(const FString &Directory)
 // Function:	FTraceMsg
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceMsg(const char *pFmt, ...)
+void FTraceMsg(const char* pFmt, ...)
 {
 	const int BufferSize = 4096;
 	static char pBuffer[BufferSize];

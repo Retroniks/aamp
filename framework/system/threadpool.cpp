@@ -10,10 +10,10 @@
 // Function:	WorkerThread
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThreadPool::WorkerThread(void *pData)
+void FThreadPool::WorkerThread(void* pData)
 {
-	SThreadContext *pContext = (SThreadContext*)pData;
-	FThreadPool *pThreadPool = pContext->m_pThreadPool;
+	SThreadContext* pContext = (SThreadContext*)pData;
+	FThreadPool* pThreadPool = pContext->m_pThreadPool;
 
 	while (1)
 	{
@@ -28,12 +28,12 @@ void FThreadPool::WorkerThread(void *pData)
 		if (pThreadPool->m_Jobs.IsEmpty())
 			pThreadPool->m_Cond.Wait(pThreadPool->m_Mutex);
 
-		FThreadPoolJob *pJobFunc;
+		FThreadPoolJob* pJobFunc;
 
 		do
 		{
 			pJobFunc = 0x0;
-			
+
 			// Get new job
 			if (pThreadPool->m_Jobs.IsNotEmpty())
 			{
@@ -54,7 +54,7 @@ void FThreadPool::WorkerThread(void *pData)
 				pThreadPool->m_Mutex.Lock();
 				pContext->m_hRunningJob = CONC_INVALID_JOB;
 				pThreadPool->m_CondWait.Broadcast();
-			}	
+			}
 		}
 		while (pJobFunc);
 	}
@@ -120,7 +120,7 @@ FThreadPool::~FThreadPool()
 // Function:	AddJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FThreadPool::AddJob(FThreadPoolJob *pFunc, FJobPriority Priority)
+int FThreadPool::AddJob(FThreadPoolJob* pFunc, FJobPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
 	F_ASSERT(m_hMainThread == FThread_GetHandle());
@@ -140,7 +140,7 @@ int FThreadPool::AddJob(FThreadPoolJob *pFunc, FJobPriority Priority)
 	m_Mutex.Lock();
 	m_Jobs.PushBack(Job);
 	m_Mutex.Unlock();
-	
+
 	m_Cond.Signal();
 
 	return Job.m_hJob;

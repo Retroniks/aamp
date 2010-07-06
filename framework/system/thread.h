@@ -12,14 +12,14 @@
 typedef void* FCondHandle;
 typedef void* FMutexHandle;
 typedef pint FThreadHandle;
-typedef void (*FThreadFunc)(void *);
+typedef void (*FThreadFunc)(void*);
 
 const FCondHandle F_COND_INVALID = 0;
 const FMutexHandle F_MUTEX_INVALID = 0;
 const FThreadHandle F_THREAD_INVALID = -1;
 
 // Creates a new thread
-FThreadHandle FThread_Create(FThreadFunc pfnFunc, void *pData = 0x0);
+FThreadHandle FThread_Create(FThreadFunc pfnFunc, void* pData = 0x0);
 // Returns the current thread
 FThreadHandle FThread_GetHandle();
 // Destroys the specified thread
@@ -55,7 +55,7 @@ class FMutex
 public:
 	FMutex();
 	FMutex(FMutexHandle hMutex);
-	FMutex(const FMutex &);
+	FMutex(const FMutex&);
 	~FMutex();
 
 	void Lock();
@@ -64,7 +64,7 @@ public:
 	operator FMutexHandle () const { return m_hMutex; }
 
 private:
-	void operator = (const FMutex &) {}
+	void operator = (const FMutex&) {}
 
 private:
 	FMutexHandle m_hMutex;
@@ -83,7 +83,7 @@ public:
 	FCond();
 	~FCond();
 
-	void Wait(const FMutex &);
+	void Wait(const FMutex&);
 	void Signal();
 	void Broadcast();
 

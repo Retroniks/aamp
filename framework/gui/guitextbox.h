@@ -45,12 +45,12 @@ public:
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			OnKeyEvent(const FInputDevice::LEvent &);
-	bool			OnMouseClick(const CMouse &, int Button);
-	bool			OnMouseRelease(const CMouse &, int Button);
-	bool			OnMouseMove(const CMouse &);
+	void			OnKeyEvent(const FInputDevice::LEvent&);
+	bool			OnMouseClick(const CMouse&, int Button);
+	bool			OnMouseRelease(const CMouse&, int Button);
+	bool			OnMouseMove(const CMouse&);
 
-	void			SetText(const FString &Text);
+	void			SetText(const FString& Text);
 	void			SetTextSize(int TextSize)		{ m_TextSize = TextSize; }
 	void			SetReadOnly(bool b)				{ m_bReadOnly = b; }
 	void			SetMultiLine(bool b)			{ m_bMultiLine = b; }

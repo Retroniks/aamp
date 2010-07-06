@@ -58,7 +58,7 @@ struct S3M_Sample
 // Function:	S3M_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool S3M_LoadInstrument(FInputStream &rStream, FMod::CInstrument &rInstrument)
+static bool S3M_LoadInstrument(FInputStream& rStream, FMod::CInstrument& rInstrument)
 {
 	// Read sample type
 	uint8 Type;
@@ -96,7 +96,7 @@ static bool S3M_LoadInstrument(FInputStream &rStream, FMod::CInstrument &rInstru
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(1);
 
-		FMod::CSample &rSample = rInstrument.GetSampleRef(0);
+		FMod::CSample& rSample = rInstrument.GetSampleRef(0);
 
 		// Assign
 		rSample.m_bValid		= true;
@@ -151,7 +151,7 @@ static bool S3M_LoadInstrument(FInputStream &rStream, FMod::CInstrument &rInstru
 // Function:	S3M_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool S3M_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int8 ChannelMap[32], int NumChannels, int &rNumUsedChannels)
+static bool S3M_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int8 ChannelMap[32], int NumChannels, int& rNumUsedChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -256,7 +256,7 @@ static bool S3M_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int
 // Function:	LoadS3M
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
+bool FMod::LoadS3M(FInputStream& rStream, FModInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -339,7 +339,7 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	uint8 *pOrders = FNew uint8 [NumOrders];
+	uint8* pOrders = FNew uint8 [NumOrders];
 	rStream.Read(pOrders, NumOrders);
 
 	int NumRealOrders = 0;
@@ -393,7 +393,7 @@ bool FMod::LoadS3M(FInputStream &rStream, FModInfo *pModuleInfo)
 	for (int i = 0; i < NumPatterns; i++)
 	{
 		rStream.Seek(FInputStream::S_SET, PatternPointers[i] * 16 + 2);
-		
+
 		if (!S3M_LoadPattern(rStream, m_pPatterns[i], ChannelMap, NumChannels, NumUsedChannels))
 			return false;
 	}

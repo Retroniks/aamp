@@ -15,7 +15,7 @@
 // Function:	FTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FTriangle::FTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2)
+FTriangle::FTriangle(const vec3& v0, const vec3& v1, const vec3& v2)
 {
 	m_Vertices[0] = v0;
 	m_Vertices[1] = v1;
@@ -46,7 +46,7 @@ void FTriangle::Rebuild()
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTriangle::OverlapsPoint(const vec3 &Point) const
+bool FTriangle::OverlapsPoint(const vec3& Point) const
 {
 	vec3 v = Point - m_Vertices[0];
 
@@ -113,7 +113,7 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) c
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTriangle::OverlapsSphere(const FSphere &Sphere) const
+bool FTriangle::OverlapsSphere(const FSphere& Sphere) const
 {
 	fp32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
 
@@ -140,7 +140,7 @@ bool FTriangle::OverlapsSphere(const FSphere &Sphere) const
 // Function:	EdgesOverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTriangle::EdgesOverlapsSphere(const FSphere &Sphere) const
+bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 {
 	vec3 IntersectionNormals[3];
 	fp32 Distances[3];
@@ -163,7 +163,7 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere &Sphere) const
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTriangle::Split(const FPlane &Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
+void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
 {
 	FPlane::EClass PolyClass = Plane.Classify(*this);
 

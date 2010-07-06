@@ -28,28 +28,28 @@ const uint8 ProtrackerPanTable[4] =  { 16, 255-16, 255-16, 16 };
 // Function:	MOD_CheckType
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MOD_CheckType(char Signature[4], int &rNumSamples, int &rNumChannels, int &rPlaybackMode)
+static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels, int& rPlaybackMode)
 {
 	/*
-    "M.K."  Protracker 4 channel
-    "M!K!"  Protracker 4 channel
-    "FLT4"  Startracker 4 channel
-    "FLT8"  Startracker 8 channel
-    "4CHN"  Fasttracker 4 channel
-    "6CHN"  Fasttracker 6 channel
-    "8CHN"  Fasttracker 8 channel
-    "CD81"  Atari oktalyzer 8 channel
-    "OKTA"  Atari oktalyzer 8 channel
-    "16CN"  Taketracker 16 channel
-    "32CN"  Taketracker 32 channel
-    "    "  15-instrument 4 channel
+	"M.K."  Protracker 4 channel
+	"M!K!"  Protracker 4 channel
+	"FLT4"  Startracker 4 channel
+	"FLT8"  Startracker 8 channel
+	"4CHN"  Fasttracker 4 channel
+	"6CHN"  Fasttracker 6 channel
+	"8CHN"  Fasttracker 8 channel
+	"CD81"  Atari oktalyzer 8 channel
+	"OKTA"  Atari oktalyzer 8 channel
+	"16CN"  Taketracker 16 channel
+	"32CN"  Taketracker 32 channel
+	"    "  15-instrument 4 channel
 	*/
 
 	rPlaybackMode = MOD_MODE_PROTRACKER;
 
 	if(!FCStringCompare(Signature, "M.K.", 4) ||
-			!FCStringCompare(Signature, "M!K!", 4) ||
-			!FCStringCompare(Signature, "FLT4", 4))
+	        !FCStringCompare(Signature, "M!K!", 4) ||
+	        !FCStringCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
@@ -116,7 +116,7 @@ static bool MOD_CheckType(char Signature[4], int &rNumSamples, int &rNumChannels
 // Function:	MOD_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MOD_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument)
+static bool MOD_LoadSample(FInputStream& rStream, FMod::CInstrument& rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -127,7 +127,7 @@ static bool MOD_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FMod::CSample &rSample = rInstrument.GetSampleRef(0);
+	FMod::CSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read
 	rStream.Seek(FInputStream::S_OFFSET, 22); // Name
@@ -137,7 +137,7 @@ static bool MOD_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument
 	rStream.ReadBE(LoopStart);
 	rStream.ReadBE(LoopLength);
 
-    // Assign
+	// Assign
 	rSample.m_bValid		= true;
 	rSample.m_FineTune		= FineTune & 0xF;
 	rSample.m_Volume		= Volume;
@@ -166,7 +166,7 @@ static bool MOD_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument
 // Function:	MOD_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MOD_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
@@ -204,14 +204,14 @@ static bool MOD_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int
 						break;
 					}
 
-					if (NoteNumber == -1)
-					{
-						// FIXME: no note found
-						FTraceMsg("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
-						return false;
-					}
-					else
-						Note.m_Note = NoteNumber;
+				if (NoteNumber == -1)
+				{
+					// FIXME: no note found
+					FTraceMsg("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+					return false;
+				}
+				else
+					Note.m_Note = NoteNumber;
 			}
 			else
 				Note.m_Note = -1;
@@ -244,7 +244,7 @@ static bool MOD_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, int
 // Function:	LoadMOD
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
+bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -326,7 +326,7 @@ bool FMod::LoadMOD(FInputStream &rStream, FModInfo *pModuleInfo)
 	// Read sample data
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
+		CSample& rSample = m_pInstruments[i].GetSampleRef(0);
 
 		if (rSample.m_nSamples == 0)
 			continue;

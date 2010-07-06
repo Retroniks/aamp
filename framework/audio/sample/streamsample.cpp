@@ -36,7 +36,7 @@ CStreamSample::~CStreamSample()
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CStreamSample::Load(FInputStream &rStream)
+bool CStreamSample::Load(FInputStream& rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -74,7 +74,7 @@ bool CStreamSample::Load(FInputStream &rStream)
 // Function:	Play
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStreamSample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CStreamSample::Play(FVoicePool* pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (!m_pStream)
 		return;
@@ -82,7 +82,7 @@ void CStreamSample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan
 	if (Channel < 0)
 		Channel = pMixer->GetFreeVoiceIndex();
 
-	FVoice &rVoice = pMixer->GetVoice(Channel);
+	FVoice& rVoice = pMixer->GetVoice(Channel);
 
 	rVoice.Disable();
 	rVoice.SetData(m_pData[0], m_pData[1], EBufferSize);
@@ -125,7 +125,7 @@ void CStreamSample::FillFirstHalf()
 	}
 	else
 	{
-		int8 *pBuffer = (int8 *)m_pData[0];
+		int8* pBuffer = (int8*)m_pData[0];
 
 		int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
 
@@ -165,7 +165,7 @@ void CStreamSample::FillSecondHalf()
 	}
 	else
 	{
-		int8 *pBuffer = (int8 *)(m_pData[0] + EBufferSize / 2);
+		int8* pBuffer = (int8*)(m_pData[0] + EBufferSize / 2);
 
 		int BytesRead = m_pStream->Read(pBuffer, m_BufferFillBytes);
 
@@ -199,7 +199,7 @@ void CStreamSample::Poll()
 	else
 	{
 		// First half
-        if (m_pVoice->GetPosition() >= EBufferSize / 2)
+		if (m_pVoice->GetPosition() >= EBufferSize / 2)
 		{
 			FillFirstHalf();
 			m_BufferToFill ^= 1;

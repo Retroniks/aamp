@@ -12,7 +12,7 @@
 #include <framework/base/stepinfo.h>
 #include "inputkit.h"
 
-struct STranslateKey { const char *m_pName; int16 m_Key; } g_pTranslateKey[] = {
+struct STranslateKey { const char* m_pName; int16 m_Key; } g_pTranslateKey[] = {
 	"space", 		KEY_SPACE,
 	"esc", 			KEY_ESC,
 	"f1",			KEY_F1,
@@ -51,33 +51,33 @@ struct STranslateKey { const char *m_pName; int16 m_Key; } g_pTranslateKey[] = {
 
 namespace
 {
-	uint8 g_KeyFlags[GLFW_KEY_LAST];
-	uint8 g_CharFlags[128];
+uint8 g_KeyFlags[GLFW_KEY_LAST];
+uint8 g_CharFlags[128];
 
-	FSet<FInputDevice*> g_Controllers;
+FSet<FInputDevice*> g_Controllers;
 
-	void KeyCallback(int Key, int Action)
-	{
-		if (Action == GLFW_PRESS)
-			g_KeyFlags[Key] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
-		else
-			g_KeyFlags[Key] = INPUTFLAG_RELEASED;
+void KeyCallback(int Key, int Action)
+{
+	if (Action == GLFW_PRESS)
+		g_KeyFlags[Key] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
+	else
+		g_KeyFlags[Key] = INPUTFLAG_RELEASED;
 
-		if (Action == GLFW_RELEASE && FIsGraph(Key))
-			g_CharFlags[Key] = INPUTFLAG_RELEASED;
-	}
+	if (Action == GLFW_RELEASE && FIsGraph(Key))
+		g_CharFlags[Key] = INPUTFLAG_RELEASED;
+}
 
-	void CharCallback(int Char, int Action)
-	{
-		char Upper = FToUpper(Char);
-		char Lower = FToLower(Char);
+void CharCallback(int Char, int Action)
+{
+	char Upper = FToUpper(Char);
+	char Lower = FToLower(Char);
 
-		g_CharFlags[Upper] = INPUTFLAG_RELEASED;
-		g_CharFlags[Lower] = INPUTFLAG_RELEASED;
+	g_CharFlags[Upper] = INPUTFLAG_RELEASED;
+	g_CharFlags[Lower] = INPUTFLAG_RELEASED;
 
-		if (Action == GLFW_PRESS)
-			g_CharFlags[Char] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
-	}
+	if (Action == GLFW_PRESS)
+		g_CharFlags[Char] = INPUTFLAG_PRESSED | INPUTFLAG_DOWN;
+}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -106,7 +106,7 @@ CGamePad::~CGamePad()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGamePad::Update(const FStepInfo &)
+void CGamePad::Update(const FStepInfo&)
 {
 	F_SCOPE(CGamePad::Update);
 
@@ -185,10 +185,10 @@ void CMouse::OnAdd()
 	glfwGetMousePos(&x, &y);
 
 	m_OldX = x;
-	m_OldY = y;	
+	m_OldY = y;
 }
 
-void CMouse::Update(const FStepInfo &)
+void CMouse::Update(const FStepInfo&)
 {
 	F_SCOPE(CMouse::Update);
 
@@ -300,7 +300,7 @@ CKeyboard::CKeyboard()
 	FMemZero(g_KeyFlags, sizeof(g_KeyFlags));
 }
 
-void CKeyboard::Update(const FStepInfo &StepInfo)
+void CKeyboard::Update(const FStepInfo& StepInfo)
 {
 	F_SCOPE(CKeyboard::Update);
 
@@ -468,7 +468,7 @@ void FInputDevice::AddEvent(int Key, int Char, int Flags, int Value)
 // Function:	GetEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FInputDevice::GetEvent(LEvent &rEvent)
+bool FInputDevice::GetEvent(LEvent& rEvent)
 {
 	if (m_Events.IsEmpty())
 		return false;
@@ -511,7 +511,7 @@ bool NInputKit::Finalize()
 // Function:	Update
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::Update(const FStepInfo &StepInfo)
+void NInputKit::Update(const FStepInfo& StepInfo)
 {
 	F_SCOPE(NInputKit::Update);
 
@@ -545,7 +545,7 @@ void NInputKit::Update(const FStepInfo &StepInfo)
 // Function:	AddController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::AddController(FInputDevice *pController)
+void NInputKit::AddController(FInputDevice* pController)
 {
 	if (g_Controllers.Insert(pController))
 		pController->OnAdd();
@@ -555,7 +555,7 @@ void NInputKit::AddController(FInputDevice *pController)
 // Function:	RemoveController
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NInputKit::RemoveController(FInputDevice *pController)
+void NInputKit::RemoveController(FInputDevice* pController)
 {
 	if (g_Controllers.Remove(pController))
 		pController->OnRemove();
@@ -583,14 +583,14 @@ void NInputKit::HideSystemCursor()
 // Function:	TranslateKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int NInputKit::TranslateKey(const FString &Name)
+int NInputKit::TranslateKey(const FString& Name)
 {
 	int Len = Name.GetLength();
 
 	if (Len > 1)
 	{
 		FString NameLower = Name.GetLowerCase();
-		STranslateKey *pT = g_pTranslateKey;
+		STranslateKey* pT = g_pTranslateKey;
 
 		while (pT)
 		{

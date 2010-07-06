@@ -18,40 +18,40 @@ template <typename T>
 class TVector3
 {
 public:
-						TVector3()																	{ x = y = z = 0; }
+	TVector3()																	{ x = y = z = 0; }
 	explicit			TVector3(T a)																{ x = a; y = a; z = a; }
 	explicit			TVector3(T* p)																{ x = *p++; y = *p++; z = *p; }
-						TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
+	TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
 	template <class T2> TVector3(const TVector3<T2> &a)											{ x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
-	bool				operator == (const TVector3 &a)										const	{ return (x == a.x && y == a.y && z == a.z); }
-	bool				operator != (const TVector3 &a)										const	{ return (x != a.x || y != a.y || z != a.z); }
-	const TVector3&		operator =  (const TVector3 &a)												{ x = a.x; y = a.y; z = a.z; return *this; }
-	void				operator += (const TVector3 &a)												{ x += a.x; y += a.y; z += a.z; }
-	void				operator -= (const TVector3 &a)												{ x -= a.x; y -= a.y; z -= a.z; }
+	bool				operator == (const TVector3& a)										const	{ return (x == a.x && y == a.y && z == a.z); }
+	bool				operator != (const TVector3& a)										const	{ return (x != a.x || y != a.y || z != a.z); }
+	const TVector3&		operator =  (const TVector3& a)												{ x = a.x; y = a.y; z = a.z; return *this; }
+	void				operator += (const TVector3& a)												{ x += a.x; y += a.y; z += a.z; }
+	void				operator -= (const TVector3& a)												{ x -= a.x; y -= a.y; z -= a.z; }
 	void				operator *= (T v)															{ x *= v; y *= v; z *= v; }
 	void				operator /= (T v)															{ x /= v; y /= v; z /= v; }
 
 	TVector3			operator - ()														const	{ return TVector3(-x, -y, -z); }
-	TVector3			operator + (const TVector3 &a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
-	TVector3			operator - (const TVector3 &a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
-	TVector3			operator * (const TVector3 &a)										const	{ return TVector3(x * a.x, y - a.y, z * a.z); }
-	TVector3			operator / (const TVector3 &a)										const	{ return TVector3(x / a.x, y / a.y, z / a.z); }
+	TVector3			operator + (const TVector3& a)										const	{ return TVector3(x + a.x, y + a.y, z + a.z); }
+	TVector3			operator - (const TVector3& a)										const	{ return TVector3(x - a.x, y - a.y, z - a.z); }
+	TVector3			operator * (const TVector3& a)										const	{ return TVector3(x * a.x, y - a.y, z * a.z); }
+	TVector3			operator / (const TVector3& a)										const	{ return TVector3(x / a.x, y / a.y, z / a.z); }
 
 	T&					operator [] (int i)															{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 	const T&			operator [] (int i)													const	{ F_ASSERT(i >= 0 && i < 3); return *(&x + i);  }
 
-	friend TVector3 	operator * (const TVector3 &a, const T &b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
-	friend TVector3 	operator * (const T &b, const TVector3 &a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
-	friend TVector3 	operator / (const TVector3 &a, const T &b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
+	friend TVector3 	operator * (const TVector3& a, const T& b)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+	friend TVector3 	operator * (const T& b, const TVector3& a)									{ return TVector3(a.x * b, a.y * b, a.z * b); }
+	friend TVector3 	operator / (const TVector3& a, const T& b)									{ return TVector3(a.x / b, a.y / b, a.z / b); }
 
 //		friend FInputStream& operator >> (FInputStream &s, TVector3 &v) { return s >> v.x >> v.y >> v.z; }
 //		friend FOutputStream& operator << (FOutputStream &s, const TVector3 &v) { return s << v.x << v.y << v.z; }
 
 	T 					GetLength()															const	{ return (T)FSqrt(x * x + y * y + z * z); }
 	T 					GetSquareLength()													const	{ return x * x + y * y + z * z; }
-	T 					GetDistanceTo(const TVector3 &Other)								const	{ return (*this - Other).GetLength(); }
-	T 					GetSquareDistanceTo(const TVector3 &Other)							const	{ return (*this - Other).GetSquareLength(); }
+	T 					GetDistanceTo(const TVector3& Other)								const	{ return (*this - Other).GetLength(); }
+	T 					GetSquareDistanceTo(const TVector3& Other)							const	{ return (*this - Other).GetSquareLength(); }
 	void				Normalize();
 	void				NormalizeSafe();
 
@@ -151,7 +151,7 @@ F_FORCEINLINE TVector3<T> Cross(const TVector3<T> &a, const TVector3<T> &b)
 template <typename T>
 TVector3<T> ProjectVector(const TVector3<T> &a, const TVector3<T> &b)
 {
-	F_ASSERT2(FAbs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");  
+	F_ASSERT2(FAbs(b.GetSquareLength() - 1) < 0.001f, "Vector not normalized");
 	return a * Dot(a, b);
 }
 
@@ -183,9 +183,9 @@ template <typename T0, typename T1, typename T2>
 TVector3<T0> FClamp(const TVector3<T0> &v, T1 Min, T2 Max)
 {
 	return TVector3<T0>(
-		FClamp(v.x, Min, Max),
-		FClamp(v.y, Min, Max),
-		FClamp(v.z, Min, Max));
+	           FClamp(v.x, Min, Max),
+	           FClamp(v.y, Min, Max),
+	           FClamp(v.z, Min, Max));
 }
 
 // Type definitions

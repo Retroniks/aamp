@@ -12,7 +12,7 @@
 
 // We cannot include other headers here so we have to declare all needed symbols
 fp64 FGetTime64();
-uint32 FHash32(const char *);
+uint32 FHash32(const char*);
 
 template <typename T> class FArrayPOD;
 template <typename T, bool TMemCopy> class FArray;
@@ -41,7 +41,7 @@ class FProfiler
 {
 public:
 	static void Reset();
-	static void PushScope(FScope *);
+	static void PushScope(FScope*);
 	static void PopScope(fp64 TimeSec);
 	static FScope* AllocScope() { return ms_Heap.New<FScope>(); }
 
@@ -71,7 +71,7 @@ private:
 class FProfilerMeasureScope
 {
 public:
-	F_FORCEINLINE FProfilerMeasureScope(FScope *pScope)
+	F_FORCEINLINE FProfilerMeasureScope(FScope* pScope)
 	{
 		FProfiler::PushScope(pScope);
 		m_StartTime = FGetTime64();
@@ -93,8 +93,8 @@ private:
 	FProfilerMeasureScope ProfilerMeassureScope(pScope_);
 
 #else
-	
+
 #define F_SCOPE(Scope)
 
 #endif
-	//static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\
+//static FScope __Scope(#ScopeSym, FHash32(#ScopeSym));			\

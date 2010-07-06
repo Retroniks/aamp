@@ -14,7 +14,7 @@
 // Function:	Initialize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModTrack::Initialize(FMod *pModule, FModReplayer *pPlayer, FVoice *pChannel, int DefaultPan)
+void FModTrack::Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pChannel, int DefaultPan)
 {
 	m_pModule = pModule;
 	m_pPlayer = pPlayer;
@@ -176,7 +176,7 @@ void FModTrack::ApplyMixerChanges()
 	}
 
 	m_Changes = 0;
-}			
+}
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	ResetPatternRepeat

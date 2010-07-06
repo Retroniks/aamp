@@ -14,7 +14,7 @@
 // Function:	CDelay
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CDelay::CDelay(FAudioDevice *pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
+CDelay::CDelay(FAudioDevice* pAudioDevice, int ms) : CMixerDSP(pAudioDevice)
 {
 	m_BufferIndex = 0;
 	m_DelayMix = 96;
@@ -74,7 +74,7 @@ void CDelay::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CDelay::Process(int32 Input, int32 &rOutput)
+void CDelay::Process(int32 Input, int32& rOutput)
 {
 	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
 
@@ -88,7 +88,7 @@ void CDelay::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CDelay::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CDelay::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int32 LBufferOutput = m_pBuffers[0][m_BufferIndex];
 	int32 RBufferOutput = m_pBuffers[1][m_BufferIndex];

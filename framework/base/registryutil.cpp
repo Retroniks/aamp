@@ -13,7 +13,7 @@
 // Function:	ParseNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
+bool FRegistryUtil::LScanner::ParseNext(FInputStream& rStream)
 {
 	bool bQuotation = false;
 	bool bIgnoreTokens = false;
@@ -21,9 +21,9 @@ bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
 	m_OutputPrev = m_Output;
 	m_Output.Clear();
 
-	const FString &CommendStart = "/*";
-	const FString &CommendEnd	= "*/";
-	const FString &LineComment	= "//";
+	const FString& CommendStart = "/*";
+	const FString& CommendEnd	= "*/";
+	const FString& LineComment	= "//";
 
 	do
 	{
@@ -54,7 +54,7 @@ bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
 
 			while (m_iChar < m_Line.GetLength() && (m_Line[m_iChar] == ' ' || m_Line[m_iChar] == '\t'))
 				m_iChar++;
-		}	
+		}
 
 		F_ASSERT(m_iChar < m_Line.GetLength());
 
@@ -70,11 +70,11 @@ bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
 
 			default:
 				while (m_iChar < m_Line.GetLength() && (bQuotation || (
-					m_Line[m_iChar] != '=' && 
-					m_Line[m_iChar] != '{' && 
-					m_Line[m_iChar] != '}' && 
-					m_Line[m_iChar] != ' ' && 
-					m_Line[m_iChar] != '\t')))
+				        m_Line[m_iChar] != '=' &&
+				        m_Line[m_iChar] != '{' &&
+				        m_Line[m_iChar] != '}' &&
+				        m_Line[m_iChar] != ' ' &&
+				        m_Line[m_iChar] != '\t')))
 				{
 					char Char = m_Line[m_iChar++];
 
@@ -98,7 +98,7 @@ bool FRegistryUtil::LScanner::ParseNext(FInputStream &rStream)
 // Function:	ParseNextLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LScanner::ParseNextLine(FInputStream &rStream)
+bool FRegistryUtil::LScanner::ParseNextLine(FInputStream& rStream)
 {
 	m_OutputPrev = m_Output;
 	m_Output = m_Line.GetSubString(m_iChar);
@@ -159,7 +159,7 @@ FRegistryUtil::~FRegistryUtil()
 // Function:	LoadText_ReportError
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::LoadText_ReportError(FInputStream &rStream, const FString &Msg, int LineNumber)
+void FRegistryUtil::LoadText_ReportError(FInputStream& rStream, const FString& Msg, int LineNumber)
 {
 	FString ErrorString;
 	ErrorString.Format("%s(%i) : error : %s\n", rStream.GetDebugName().GetPtr(), LineNumber + 1, Msg.GetPtr());
@@ -171,7 +171,7 @@ void FRegistryUtil::LoadText_ReportError(FInputStream &rStream, const FString &M
 // Function:	SaveText_NewLine
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::SaveText_NewLine(FOutputStream &rStream, int Indentation)
+void FRegistryUtil::SaveText_NewLine(FOutputStream& rStream, int Indentation)
 {
 	FStreamUtil::WriteNewLine(rStream);
 
@@ -183,14 +183,14 @@ void FRegistryUtil::SaveText_NewLine(FOutputStream &rStream, int Indentation)
 // Name:		LoadINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
+bool FRegistryUtil::LoadINI(FInputStream& rStream, FRegistryStr& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
 
 	rReg.Clear();
 
-	FRegistryStr *pSection = 0x0;
+	FRegistryStr* pSection = 0x0;
 
 	LScanner Scanner;
 	LToken Token = T_UNASSIGNED;
@@ -201,7 +201,7 @@ bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
 
 	while (Scanner.ParseNext(rStream))
 	{
-		Token = Scanner.IdentifyToken(true); 
+		Token = Scanner.IdentifyToken(true);
 
 		switch (Token)
 		{
@@ -219,10 +219,10 @@ bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
 				}
 				break;
 			}
-			
+
 			case T_ASSIGN_OPERATOR:
 			{
-				FProperty *pProperty = &pSection->GetProperty(Scanner.GetOutputPrev());
+				FProperty* pProperty = &pSection->GetProperty(Scanner.GetOutputPrev());
 				Scanner.ParseNextLine(rStream);
 				pProperty->SetValue(Scanner.GetOutput());
 				ExpectedTokens = T_IDENTIFIER;
@@ -232,7 +232,7 @@ bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
 
 		LastToken = Token;
 	}
-		
+
 	return true;
 }
 
@@ -240,7 +240,7 @@ bool FRegistryUtil::LoadINI(FInputStream &rStream, FRegistryStr &rReg)
 // Name:		SaveINI
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
+bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FRegistryStr& Reg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -251,7 +251,7 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 	while (ContainerIt.IsValid())
 	{
 		FStreamUtil::WriteLine(rStream, "[" + ContainerIt.GetKey() + "]");
-		
+
 		FRegistryStr::FPropertyIterator PropertyIt = (*ContainerIt)->GetPropertyIterator();
 		while (PropertyIt.IsValid())
 		{
@@ -270,7 +270,7 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 
 		++ContainerIt;
 	}
-		
+
 	return true;
 }
 
@@ -278,7 +278,7 @@ bool FRegistryUtil::SaveINI(FOutputStream &rStream, const FRegistryStr &Reg)
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadBinary(FInputStream &rStream, FRegistry<> &rReg)
+bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<> &rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -292,7 +292,7 @@ bool FRegistryUtil::LoadBinary(FInputStream &rStream, FRegistry<> &rReg)
 	{
 		int32 Key = rStream.ReadLE<int32>();
 
-		FProperty *pProperty = &rReg.GetProperty(Key);
+		FProperty* pProperty = &rReg.GetProperty(Key);
 		LoadBinaryProperty(rStream, pProperty);
 	}
 
@@ -303,7 +303,7 @@ bool FRegistryUtil::LoadBinary(FInputStream &rStream, FRegistry<> &rReg)
 		FRegistry<> *pProp = &rReg.GetContainer(Key);
 		LoadBinary(rStream, *pProp);
 	}
-	
+
 	return true;
 }
 
@@ -311,7 +311,7 @@ bool FRegistryUtil::LoadBinary(FInputStream &rStream, FRegistry<> &rReg)
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveBinary(FOutputStream &rStream, const FRegistry<> &Reg)
+bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FRegistry<> &Reg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -333,7 +333,7 @@ bool FRegistryUtil::SaveBinary(FOutputStream &rStream, const FRegistry<> &Reg)
 		rStream.WriteLE<int32>(ContainerIt.GetKey());
 		SaveBinary(rStream, **ContainerIt);
 	}
-	
+
 	return true;
 }
 
@@ -341,55 +341,55 @@ bool FRegistryUtil::SaveBinary(FOutputStream &rStream, const FRegistry<> &Reg)
 // Name:		LoadBinaryProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::LoadBinaryProperty(FInputStream &rStream, FProperty *pProperty)
+void FRegistryUtil::LoadBinaryProperty(FInputStream& rStream, FProperty* pProperty)
 {
 	pProperty->m_Type = (FProperty::LType)rStream.ReadLE<int32>();
 
 	switch (pProperty->m_Type)
 	{
-	case FProperty::T_BOOL:
-		pProperty->m_Value_Bool = rStream.ReadLE<int8>() != 0;
-		break;
-	case FProperty::T_INT32:
-		pProperty->m_Value_Int = rStream.ReadLE<int32>();
-		break;
-	case FProperty::T_FLOAT32:
-		rStream.ReadLE<fp32>(pProperty->m_Value_Float);
-		break;
-	case FProperty::T_VEC2:
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[0]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[1]);
-		break;
-	case FProperty::T_VEC3:
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[0]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[1]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[2]);
-		break;
-	case FProperty::T_VEC4:
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[0]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[1]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[2]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[3]);
-		break;
-	case FProperty::T_MAT4:
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[0]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[1]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[2]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[3]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[4]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[5]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[6]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[7]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[8]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[9]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[10]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[11]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[12]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[13]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[14]);
-		rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[15]);
-		break;
-	case FProperty::T_STRING:
+		case FProperty::T_BOOL:
+			pProperty->m_Value_Bool = rStream.ReadLE<int8>() != 0;
+			break;
+		case FProperty::T_INT32:
+			pProperty->m_Value_Int = rStream.ReadLE<int32>();
+			break;
+		case FProperty::T_FLOAT32:
+			rStream.ReadLE<fp32>(pProperty->m_Value_Float);
+			break;
+		case FProperty::T_VEC2:
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[0]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec2[1]);
+			break;
+		case FProperty::T_VEC3:
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[0]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[1]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec3[2]);
+			break;
+		case FProperty::T_VEC4:
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[0]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[1]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[2]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Vec4[3]);
+			break;
+		case FProperty::T_MAT4:
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[0]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[1]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[2]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[3]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[4]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[5]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[6]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[7]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[8]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[9]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[10]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[11]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[12]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[13]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[14]);
+			rStream.ReadLE<fp32>(pProperty->m_Value_Mat4[15]);
+			break;
+		case FProperty::T_STRING:
 		{
 			FString String;
 			String.SetLength(rStream.ReadLE<int32>());
@@ -397,8 +397,8 @@ void FRegistryUtil::LoadBinaryProperty(FInputStream &rStream, FProperty *pProper
 			pProperty->SetValue(String);
 			break;
 		}
-	default:
-		F_BREAKPOINT;
+		default:
+			F_BREAKPOINT;
 	}
 }
 
@@ -406,7 +406,7 @@ void FRegistryUtil::LoadBinaryProperty(FInputStream &rStream, FProperty *pProper
 // Name:		SaveBinaryProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::SaveBinaryProperty(FOutputStream &rStream, const FProperty *pProperty)
+void FRegistryUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* pProperty)
 {
 	FProperty::LType Type = pProperty->GetType();
 
@@ -472,7 +472,7 @@ void FRegistryUtil::SaveBinaryProperty(FOutputStream &rStream, const FProperty *
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr &In, FRegistry<> &rOut)
+void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<> &rOut)
 {
 	rOut.Clear();
 
@@ -499,7 +499,7 @@ void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr &In, FRegistry<> &
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr &rOut)
+void FRegistryUtil::ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr& rOut)
 {
 	rOut.Clear();
 
@@ -519,7 +519,7 @@ void FRegistryUtil::ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr &
 	{
 		Key.Format("%x", (int)ContainerIt.GetKey());
 
-		FRegistryStr *pPC = FNew FRegistryStr;
+		FRegistryStr* pPC = FNew FRegistryStr;
 		rOut.SetContainer(Key, pPC);
 
 		ConvertHashToStringKey(**ContainerIt, *pPC);

@@ -10,7 +10,7 @@
 #include "registry.h"
 
 // Names of all types in EValueType. Must match!
-static const char *pTypeNames[FProperty::T_MAX_TYPES] = {
+static const char* pTypeNames[FProperty::T_MAX_TYPES] = {
 	"unassigned",
 	"bool",
 	"int",
@@ -34,7 +34,7 @@ FProperty::FProperty() : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
 // Function:	FProperty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FProperty::FProperty(const FProperty &Other) : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
+FProperty::FProperty(const FProperty& Other) : m_Type(T_UNASSIGNED), m_Value_pString(0x0)
 {
 	*this = Other;
 }
@@ -115,7 +115,7 @@ void FProperty::SetValue(fp32 Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const vec2 &Value)
+void FProperty::SetValue(const vec2& Value)
 {
 	Clear();
 
@@ -128,7 +128,7 @@ void FProperty::SetValue(const vec2 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const vec3 &Value)
+void FProperty::SetValue(const vec3& Value)
 {
 	Clear();
 
@@ -142,7 +142,7 @@ void FProperty::SetValue(const vec3 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const vec4 &Value)
+void FProperty::SetValue(const vec4& Value)
 {
 	Clear();
 
@@ -157,7 +157,7 @@ void FProperty::SetValue(const vec4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const ivec2 &Value)
+void FProperty::SetValue(const ivec2& Value)
 {
 	Clear();
 
@@ -170,7 +170,7 @@ void FProperty::SetValue(const ivec2 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const ivec3 &Value)
+void FProperty::SetValue(const ivec3& Value)
 {
 	Clear();
 
@@ -184,7 +184,7 @@ void FProperty::SetValue(const ivec3 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const ivec4 &Value)
+void FProperty::SetValue(const ivec4& Value)
 {
 	Clear();
 
@@ -199,7 +199,7 @@ void FProperty::SetValue(const ivec4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const mat4 &Value)
+void FProperty::SetValue(const mat4& Value)
 {
 	Clear();
 
@@ -211,7 +211,7 @@ void FProperty::SetValue(const mat4 &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const char *pValue)
+void FProperty::SetValue(const char* pValue)
 {
 	F_ASSERT(pValue != 0x0);
 
@@ -229,7 +229,7 @@ void FProperty::SetValue(const char *pValue)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::SetValue(const FString &Value)
+void FProperty::SetValue(const FString& Value)
 {
 	SetValue(Value.GetPtr());
 }
@@ -238,12 +238,12 @@ void FProperty::SetValue(const FString &Value)
 // Function:	SetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::SetValue(LType Type, const FString &String)
+bool FProperty::SetValue(LType Type, const FString& String)
 {
 	Clear();
 
 	bool bSuccess = true;
-	const char *pStr = String.GetPtr();
+	const char* pStr = String.GetPtr();
 
 	switch (Type)
 	{
@@ -283,9 +283,9 @@ bool FProperty::SetValue(LType Type, const FString &String)
 		{
 			float k[16] = { 0.0f };
 			bSuccess = FCStringParse(pStr,
-				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
-				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
-				&k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
+			                         "%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
+			                         &k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
+			                         &k[8], &k[9], &k[10], &k[11], &k[12], &k[13], &k[14], &k[15]) == 16;
 			SetValue(mat4(k));
 			break;
 		}
@@ -305,7 +305,7 @@ bool FProperty::SetValue(LType Type, const FString &String)
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(bool &rValue) const
+bool FProperty::GetValue(bool& rValue) const
 {
 	if (m_Type == T_BOOL)
 	{
@@ -320,7 +320,7 @@ bool FProperty::GetValue(bool &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(int8 &rValue) const
+bool FProperty::GetValue(int8& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -336,7 +336,7 @@ bool FProperty::GetValue(int8 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(int16 &rValue) const
+bool FProperty::GetValue(int16& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -352,7 +352,7 @@ bool FProperty::GetValue(int16 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(int32 &rValue) const
+bool FProperty::GetValue(int32& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
@@ -367,7 +367,7 @@ bool FProperty::GetValue(int32 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(fp32 &rValue) const
+bool FProperty::GetValue(fp32& rValue) const
 {
 	if (m_Type == T_FLOAT32)
 	{
@@ -382,7 +382,7 @@ bool FProperty::GetValue(fp32 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(vec2 &rValue) const
+bool FProperty::GetValue(vec2& rValue) const
 {
 	if (m_Type == T_VEC2)
 	{
@@ -398,7 +398,7 @@ bool FProperty::GetValue(vec2 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(vec3 &rValue) const
+bool FProperty::GetValue(vec3& rValue) const
 {
 	if (m_Type == T_VEC3)
 	{
@@ -415,7 +415,7 @@ bool FProperty::GetValue(vec3 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(vec4 &rValue) const
+bool FProperty::GetValue(vec4& rValue) const
 {
 	if (m_Type == T_VEC4)
 	{
@@ -433,7 +433,7 @@ bool FProperty::GetValue(vec4 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(ivec2 &rValue) const
+bool FProperty::GetValue(ivec2& rValue) const
 {
 	if (m_Type == T_VEC2)
 	{
@@ -449,7 +449,7 @@ bool FProperty::GetValue(ivec2 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(ivec3 &rValue) const
+bool FProperty::GetValue(ivec3& rValue) const
 {
 	if (m_Type == T_VEC3)
 	{
@@ -466,7 +466,7 @@ bool FProperty::GetValue(ivec3 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(ivec4 &rValue) const
+bool FProperty::GetValue(ivec4& rValue) const
 {
 	if (m_Type == T_VEC4)
 	{
@@ -484,7 +484,7 @@ bool FProperty::GetValue(ivec4 &rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(mat4 &rValue) const
+bool FProperty::GetValue(mat4& rValue) const
 {
 	if (m_Type == T_MAT4)
 	{
@@ -515,9 +515,9 @@ bool FProperty::GetValue(const char *&rValue) const
 // Function:	GetValue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValue(FString &rValue) const
+bool FProperty::GetValue(FString& rValue) const
 {
-	const char *pString;
+	const char* pString;
 	if (GetValue(pString))
 	{
 		rValue = pString;
@@ -530,7 +530,7 @@ bool FProperty::GetValue(FString &rValue) const
 // Function:	GetValueAsString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::GetValueAsString(FString &rValue) const
+bool FProperty::GetValueAsString(FString& rValue) const
 {
 	const int BufferSize = 512;
 	char pBuf[BufferSize];
@@ -566,11 +566,11 @@ bool FProperty::GetValueAsString(FString &rValue) const
 			break;
 		case T_MAT4:
 			FCStringFormat(pBuf, BufferSize,
-				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
-				m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
-				m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
-				m_Value_Mat4[8], m_Value_Mat4[9], m_Value_Mat4[10], m_Value_Mat4[11],
-				m_Value_Mat4[12], m_Value_Mat4[13], m_Value_Mat4[14], m_Value_Mat4[15]);
+			               "%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
+			               m_Value_Mat4[0], m_Value_Mat4[1], m_Value_Mat4[2], m_Value_Mat4[3],
+			               m_Value_Mat4[4], m_Value_Mat4[5], m_Value_Mat4[6], m_Value_Mat4[7],
+			               m_Value_Mat4[8], m_Value_Mat4[9], m_Value_Mat4[10], m_Value_Mat4[11],
+			               m_Value_Mat4[12], m_Value_Mat4[13], m_Value_Mat4[14], m_Value_Mat4[15]);
 			rValue = pBuf;
 			break;
 		case T_STRING:
@@ -597,7 +597,7 @@ const char* FProperty::GetTypeAsString() const
 // Function:	GetTypeFromString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FProperty::LType FProperty::GetTypeFromString(const FString &TypeName)
+FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
 		if (TypeName == pTypeNames[i])
@@ -610,7 +610,7 @@ FProperty::LType FProperty::GetTypeFromString(const FString &TypeName)
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProperty::operator = (const FProperty &Other)
+void FProperty::operator = (const FProperty& Other)
 {
 	switch (Other.m_Type)
 	{
@@ -649,7 +649,7 @@ void FProperty::operator = (const FProperty &Other)
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::operator == (const FProperty &Other) const
+bool FProperty::operator == (const FProperty& Other) const
 {
 	if (m_Type != Other.m_Type)
 		return false;
@@ -666,16 +666,16 @@ bool FProperty::operator == (const FProperty &Other) const
 			return	m_Value_Float == Other.m_Value_Float;
 		case T_VEC2:
 			return	m_Value_Vec2[0] == Other.m_Value_Vec2[0] &&
-					m_Value_Vec2[1] == Other.m_Value_Vec2[1];
+			        m_Value_Vec2[1] == Other.m_Value_Vec2[1];
 		case T_VEC3:
 			return	m_Value_Vec3[0] == Other.m_Value_Vec3[0] &&
-					m_Value_Vec3[1] == Other.m_Value_Vec3[1] &&
-					m_Value_Vec3[2] == Other.m_Value_Vec3[2];
+			        m_Value_Vec3[1] == Other.m_Value_Vec3[1] &&
+			        m_Value_Vec3[2] == Other.m_Value_Vec3[2];
 		case T_VEC4:
 			return	m_Value_Vec4[0] == Other.m_Value_Vec4[0] &&
-					m_Value_Vec4[1] == Other.m_Value_Vec4[1] &&
-					m_Value_Vec4[2] == Other.m_Value_Vec4[2] &&
-					m_Value_Vec4[3] == Other.m_Value_Vec4[3];
+			        m_Value_Vec4[1] == Other.m_Value_Vec4[1] &&
+			        m_Value_Vec4[2] == Other.m_Value_Vec4[2] &&
+			        m_Value_Vec4[3] == Other.m_Value_Vec4[3];
 		case T_MAT4:
 			for (int i = 16; i--;)
 			{
@@ -697,7 +697,7 @@ bool FProperty::operator == (const FProperty &Other) const
 // Function:	operator !=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FProperty::operator != (const FProperty &Other) const
+bool FProperty::operator != (const FProperty& Other) const
 {
 	return !(*this == Other);
 }

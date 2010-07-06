@@ -10,7 +10,7 @@
 // Function:	CFoldBackDistortion
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CFoldBackDistortion::CFoldBackDistortion(FAudioDevice *pAudioDevice, int Threshold) : FMixerDSP(pAudioDevice)
+CFoldBackDistortion::CFoldBackDistortion(FAudioDevice* pAudioDevice, int Threshold) : FMixerDSP(pAudioDevice)
 {
 	m_Threshold = Threshold;
 }
@@ -19,7 +19,7 @@ CFoldBackDistortion::CFoldBackDistortion(FAudioDevice *pAudioDevice, int Thresho
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFoldBackDistortion::Process(int32 Input, int32 &rOutput)
+void CFoldBackDistortion::Process(int32 Input, int32& rOutput)
 {
 	if (Input > m_Threshold)
 		rOutput = m_Threshold*2 - Input;
@@ -49,7 +49,7 @@ int32 DoCubicAmp(int32 Input)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFoldBackDistortion::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CFoldBackDistortion::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	if (InputL > m_Threshold)
 		rOutputL = m_Threshold*2 - InputL;

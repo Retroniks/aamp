@@ -46,7 +46,7 @@ FClass* FClassFactory::CreateRaw(uint32 Hash)
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* FClassFactory::CreateRaw(const char *pClassName)
+FClass* FClassFactory::CreateRaw(const char* pClassName)
 {
 	return CreateRaw(FHash32(pClassName));
 }
@@ -55,7 +55,7 @@ FClass* FClassFactory::CreateRaw(const char *pClassName)
 // Function:	CreateRaw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClass* FClassFactory::CreateRaw(const FString &ClassName)
+FClass* FClassFactory::CreateRaw(const FString& ClassName)
 {
 	return CreateRaw(FHash32(ClassName.GetPtr()));
 }
@@ -66,7 +66,7 @@ FClass* FClassFactory::CreateRaw(const FString &ClassName)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FClassSP FClassFactory::Create(uint32 Hash)
 {
-	FClass *pClass = CreateRaw(Hash);
+	FClass* pClass = CreateRaw(Hash);
 	FClassSP Class;
 
 	if (pClass)
@@ -82,7 +82,7 @@ FClassSP FClassFactory::Create(uint32 Hash)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP FClassFactory::Create(const char *pClassName)
+FClassSP FClassFactory::Create(const char* pClassName)
 {
 	return Create(FHash32(pClassName));
 }
@@ -91,7 +91,7 @@ FClassSP FClassFactory::Create(const char *pClassName)
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FClassSP FClassFactory::Create(const FString &ClassName)
+FClassSP FClassFactory::Create(const FString& ClassName)
 {
 	return Create(FHash32(ClassName.GetPtr()));
 }
@@ -117,7 +117,7 @@ void FClassFactory::Register(uint32 Hash, CreateClassFunc pfnCreateFunc)
 // Function:	Register
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClassFactory::Register(const char *pClassName, CreateClassFunc pfnCreateFunc)
+void FClassFactory::Register(const char* pClassName, CreateClassFunc pfnCreateFunc)
 {
 	Register(FHash32(pClassName), pfnCreateFunc);
 }

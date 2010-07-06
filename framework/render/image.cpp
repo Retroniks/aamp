@@ -53,7 +53,7 @@ FImage::FImage()
 // Function:	FImage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FImage::FImage(const FImage &Image)
+FImage::FImage(const FImage& Image)
 {
 	*this = Image;
 }
@@ -71,7 +71,7 @@ FImage::~FImage()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FImage::Create(EFormat Format, int Width, int Height, void *pData)
+bool FImage::Create(EFormat Format, int Width, int Height, void* pData)
 {
 	Destroy();
 
@@ -96,7 +96,7 @@ bool FImage::Create(EFormat Format, int Width, int Height, void *pData)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FImage::Load(FInputStream &rStream)
+bool FImage::Load(FInputStream& rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -111,7 +111,7 @@ bool FImage::Load(FInputStream &rStream)
 
 		rStream.Read(Data.GetPtr(), Size);
 
-		uint8 *pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
+		uint8* pImageData = stbi_load_from_memory(Data.GetPtr(), Size, &Width, &Height, &BytesPerPixel, STBI_default);
 
 		if (pImageData)
 		{
@@ -140,7 +140,7 @@ bool FImage::Load(FInputStream &rStream)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FImage::Load(const FString &Filename)
+bool FImage::Load(const FString& Filename)
 {
 	FBlockFileReader Reader(Filename);
 	return Load(Reader);
@@ -150,7 +150,7 @@ bool FImage::Load(const FString &Filename)
 // Function:	Save
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FImage::Save(const FString &Filename) const
+bool FImage::Save(const FString& Filename) const
 {
 	if (Filename.GetLowerCase().Find(".tga") != -1)
 	{
@@ -165,7 +165,7 @@ bool FImage::Save(const FString &Filename) const
 
 		return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
 	}
-	
+
 	return false;
 }
 
@@ -194,7 +194,7 @@ void FImage::ClearToBlack()
 // Function:	ClearToColor
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::ClearToColor(const FColor &Color)
+void FImage::ClearToColor(const FColor& Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -205,7 +205,7 @@ void FImage::ClearToColor(const FColor &Color)
 // Function:	Blit
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::Blit(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
+void FImage::Blit(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size)
 {
 	F_ASSERT(m_Format == rDstImage.m_Format);
 	F_ASSERT(SrcPos.x >= 0 && SrcPos.x+Size.x <= m_Width && SrcPos.y >= 0 && SrcPos.y+Size.y <= m_Height);
@@ -220,8 +220,8 @@ void FImage::Blit(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, c
 
 	for (int y = Size.y; --y; SrcY++, DstY++)
 	{
-		void *pSrc = m_pData + SrcY*SrcWidth + SrcPos.x;
-		void *pDst = rDstImage.m_pData + DstY*DstWidth + DstPos.x;
+		void* pSrc = m_pData + SrcY*SrcWidth + SrcPos.x;
+		void* pDst = rDstImage.m_pData + DstY*DstWidth + DstPos.x;
 		FMemCopy(pDst, pSrc, ScanlineSize);
 	}
 }
@@ -230,7 +230,7 @@ void FImage::Blit(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, c
 // Function:	BlitSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::BlitSafe(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size)
+void FImage::BlitSafe(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size)
 {
 	if (Size.x <= 0 || Size.y <= 0)
 		return;
@@ -251,11 +251,11 @@ void FImage::BlitSafe(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPo
 // Function:	SetPixel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::SetPixel(int x, int y, const FColor &Color)
+void FImage::SetPixel(int x, int y, const FColor& Color)
 {
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
-	uint8 *pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
+	uint8* pDest = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8)
 	{
@@ -280,7 +280,7 @@ void FImage::SetPixel(int x, int y, const FColor &Color)
 // Function:	SetPixelSafe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::SetPixelSafe(int x, int y, const FColor &Color)
+void FImage::SetPixelSafe(int x, int y, const FColor& Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
 	{
@@ -300,7 +300,7 @@ FColor FImage::GetPixel(int x, int y) const
 	F_ASSERT(m_pData != 0x0 && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	FColor Color;
-	uint8 *pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
+	uint8* pSrc = m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8)
 	{
@@ -352,7 +352,7 @@ bool FImage::IsValid() const
 // Function:	SetRawData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::SetRawData(uint8 *pData)
+void FImage::SetRawData(uint8* pData)
 {
 	F_ASSERT(m_pData != 0x0 && pData != 0x0);
 	FMemCopy(m_pData, pData, m_Width * m_Height * m_BytesPerPixel);
@@ -362,7 +362,7 @@ void FImage::SetRawData(uint8 *pData)
 // Function:	GenerateMipMap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::GenerateMipMap(FImage &rDest, int MipLevel)
+void FImage::GenerateMipMap(FImage& rDest, int MipLevel)
 {
 	const fp32 Gamma = 2.2f;
 
@@ -408,7 +408,7 @@ void FImage::GenerateMipMap(FImage &rDest, int MipLevel)
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::operator = (const FImage &Image)
+void FImage::operator = (const FImage& Image)
 {
 	Destroy();
 	Create(Image.GetFormat(), Image.GetWidth(), Image.GetHeight());
@@ -420,7 +420,7 @@ void FImage::operator = (const FImage &Image)
 // Function:	GenerateNormalMap
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::GenerateNormalMap(FImage &rDest, fp32 Slope)
+void FImage::GenerateNormalMap(FImage& rDest, fp32 Slope)
 {
 	LFilter dx,dy;
 
@@ -467,7 +467,7 @@ void FImage::GenerateNormalMap(FImage &rDest, fp32 Slope)
 // Function:	RepeatPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FImage::RepeatPosition(int &rX, int &rY)
+void FImage::RepeatPosition(int& rX, int& rY)
 {
 	if (rX >= m_Width)
 		rX -= m_Width;

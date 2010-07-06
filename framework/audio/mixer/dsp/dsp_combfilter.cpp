@@ -64,7 +64,7 @@ void CCombFilter::Reset()
 
 	if (m_pBuffers[0])
 		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
-	
+
 	if (m_pBuffers[1])
 		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 }
@@ -73,7 +73,7 @@ void CCombFilter::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCombFilter::Process(int32 Input, int32 &rOutput)
+void CCombFilter::Process(int32 Input, int32& rOutput)
 {
 	rOutput = m_pBuffers[0][m_BufferIndex];
 
@@ -87,7 +87,7 @@ void CCombFilter::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CCombFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CCombFilter::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	rOutputL = m_pBuffers[0][m_BufferIndex];
 	rOutputR = m_pBuffers[1][m_BufferIndex];

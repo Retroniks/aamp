@@ -27,14 +27,14 @@ void FTerminalUtil::Reset()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FTerminalUtil::Clear()
 {
-	COORD coordScreen = { 0, 0 }; 
-	DWORD cCharsWritten; 
-	CONSOLE_SCREEN_BUFFER_INFO csbi; 
-	DWORD dwConSize; 
+	COORD coordScreen = { 0, 0 };
+	DWORD cCharsWritten;
+	CONSOLE_SCREEN_BUFFER_INFO csbi;
+	DWORD dwConSize;
 	HANDLE hConsole = GetStdHandle( STD_OUTPUT_HANDLE );
-  
+
 	GetConsoleScreenBufferInfo( hConsole, &csbi );
-	dwConSize = csbi.dwSize.X * csbi.dwSize.Y; 
+	dwConSize = csbi.dwSize.X * csbi.dwSize.Y;
 	FillConsoleOutputCharacter( hConsole, TEXT(' '), dwConSize, coordScreen, &cCharsWritten );
 	GetConsoleScreenBufferInfo( hConsole, &csbi );
 	FillConsoleOutputAttribute( hConsole, csbi.wAttributes, dwConSize, coordScreen, &cCharsWritten );
@@ -86,7 +86,7 @@ void FTerminalUtil::SetCursorColumn(int x)
 	GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
 
 	COORD point;
-	point.X = x; 
+	point.X = x;
 	point.Y = info.dwCursorPosition.Y;
 	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
 }
@@ -98,7 +98,7 @@ void FTerminalUtil::SetCursorColumn(int x)
 void FTerminalUtil::SetCursorPosition(int x, int y)
 {
 	COORD point;
-	point.X = x; 
+	point.X = x;
 	point.Y = y;
 	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
 }

@@ -106,7 +106,7 @@ public:
 			return m_Note.GetEffectParam1();
 		else if (m_pSample)
 			return m_pSample->m_FineTune;
-		
+
 		return 0; // ?
 	}
 
@@ -121,7 +121,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeFrequency
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeFrequency(int Period) const
 	{
@@ -130,7 +130,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelVolume
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelVolume() const
 	{
@@ -139,7 +139,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelPan
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelPan()	const
 	{
@@ -158,8 +158,8 @@ public:
 		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
 			SetPeriodAdd(0);
 		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
-				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
-				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
+		         (m_Note.m_Effect != EFFECT_ARPEGGIO ||
+		          (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
 			SetPeriodAdd(0);
 	}
 
@@ -247,7 +247,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote &Note)
+	void HandleNote(const FMod::CNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -562,7 +562,7 @@ public:
 
 		m_Changes |= CHANGE_PERIOD;
 	}
-	
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	DoNoteCut
 	// Description: N/A

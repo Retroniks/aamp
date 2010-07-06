@@ -171,7 +171,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeFrequency
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeFrequency(int Period) const
 	{
@@ -180,7 +180,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelVolume
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelVolume() const
 	{
@@ -189,7 +189,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelPan
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelPan() const
 	{
@@ -270,7 +270,7 @@ public:
 				m_TrigPeriod = Period;
 			}
 		}
-		
+
 		return Period;
 	}
 
@@ -278,7 +278,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote &Note)
+	void HandleNote(const FMod::CNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -335,7 +335,7 @@ public:
 				/*if (EffectParam == 0)
 					m_pPlayer->StopPlayback();
 				else*/
-					SetPlayerSpeed( FMax(1, EffectParam) );
+				SetPlayerSpeed( FMax(1, EffectParam) );
 				break;
 
 			case EFFECT_JUMP_TO_ORDER:
@@ -484,7 +484,7 @@ public:
 			case EFFECT_VOLUME_SLIDE:
 				DoVolumeSlide();
 				break;
-	
+
 			case EFFECT_PORTA_DOWN:
 				DoPortaDown();
 				break;
@@ -612,14 +612,14 @@ public:
 
 		if (a != 0x0 && b == 0xF)
 		{
-			if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO && 
-				m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+			if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
+			        m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
 				SetVolume(m_Volume + a);	// Fine Volume Slide Up
 		}
 		else if (a == 0xF && b != 0x0)
 		{
-			if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO && 
-				m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
+			if (m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO &&
+			        m_Note.m_Effect != EFFECT_VOLSLIDE_TONE_PORTA) // ST3 bug
 				SetVolume(m_Volume - b);	// Fine Volume Slide Down
 		}
 
@@ -981,7 +981,7 @@ public:
 
 			if (m_RetrigVol)
 			{
-				switch (m_RetrigVol) 
+				switch (m_RetrigVol)
 				{
 					case 1:
 						m_Volume--;

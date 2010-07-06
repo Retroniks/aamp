@@ -30,8 +30,8 @@ public:
 	void RemoveListener(T* pFunc)	{ m_Connections.RemoveElement(pFunc); }
 
 protected:
-	FSignalBase(const FSignalBase &) { }
-	void operator = (const FSignalBase &) { }
+	FSignalBase(const FSignalBase&) { }
+	void operator = (const FSignalBase&) { }
 
 protected:
 	FArrayPOD<T*> m_Connections;

@@ -17,7 +17,7 @@ F_CLASS_REGISTER(CGTK_Window);
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_WindowLook_Standard> Look;
 
@@ -52,17 +52,17 @@ CGTK_ElementLook* CGTK_WindowLook_Standard::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_WindowLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_WindowLook_Standard::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
 {
-	CGTK_Window *pWnd = static_cast<CGTK_Window*>(pElement);
+	CGTK_Window* pWnd = static_cast<CGTK_Window*>(pElement);
 
 	ivec2 Size = pWnd->GetSize();
-	const FString &Caption = pWnd->GetCaption();
+	const FString& Caption = pWnd->GetCaption();
 
 	// Paint title bar
 	{
 		int FontSize = pElement->GetDefaultFontSize();
-		FFont *pFont = pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = pSkin->GetFont(GTK_FONT_DEFAULT);
 
 		int TitleBarWidth = FMin(pCanvas->MeasureText(pFont, FontSize, Caption) + 48, Size.x);
 
@@ -105,13 +105,13 @@ CGTK_Window::CGTK_Window()
 void CGTK_Window::Initialize()
 {
 	m_pLook = CGTK_WindowLook_Standard::Create(m_pSkin);
-	CGTK_WindowLook_Standard *pLook = static_cast<CGTK_WindowLook_Standard*>(m_pLook);
+	CGTK_WindowLook_Standard* pLook = static_cast<CGTK_WindowLook_Standard*>(m_pLook);
 
 	SetMargin(pLook->m_SkinPart_Form.GetBorderSize() + ivec2(0, pLook->m_SkinPart_TitleBar.GetHeight()));
 
 	if (HasStyle(STYLE_CENTERED))
 	{
-		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
+		const ivec2& ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
@@ -122,7 +122,7 @@ void CGTK_Window::Initialize()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 {
-	const char *ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
+	const char* ppFlagTbl[] = { "centered", "movable", "resizable", 0x0 };
 
 	CGTK_Element::SetProperties(Reg);
 
@@ -133,7 +133,7 @@ void CGTK_Window::SetProperties(const FRegistry<> &Reg)
 
 	if (HasStyle(STYLE_CENTERED))
 	{
-		const ivec2 &ParentSize = m_pSystem->GetRoot()->GetSize();
+		const ivec2& ParentSize = m_pSystem->GetRoot()->GetSize();
 		m_Position = ParentSize / 2 - m_Size / 2;
 	}
 }
@@ -154,7 +154,7 @@ void CGTK_Window::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::OnMouseLeave(const CMouse &)
+void CGTK_Window::OnMouseLeave(const CMouse&)
 {
 	m_State = STATE_DEFAULT;
 }
@@ -163,7 +163,7 @@ void CGTK_Window::OnMouseLeave(const CMouse &)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Window::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_Window::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	ivec2 MousePosition = Mouse.GetCursorPosition();
 
@@ -194,7 +194,7 @@ bool CGTK_Window::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Window::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_Window::OnMouseRelease(const CMouse&, int Button)
 {
 	if (m_State == STATE_RESIZING)
 		CreateDrawBuffer();
@@ -208,7 +208,7 @@ bool CGTK_Window::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Window::OnMouseMove(const CMouse &Mouse)
+bool CGTK_Window::OnMouseMove(const CMouse& Mouse)
 {
 	ivec2 MouseMovement = Mouse.GetMovement();
 
@@ -246,7 +246,7 @@ void CGTK_Window::Close()
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Window::SetSize(const ivec2 &Size)
+void CGTK_Window::SetSize(const ivec2& Size)
 {
 	CGTK_Element::SetSize(Size);
 

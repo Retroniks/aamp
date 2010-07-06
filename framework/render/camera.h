@@ -21,14 +21,14 @@ public:
 	UCamera();
 	virtual ~UCamera();
 
-	void			Move(const vec3 &Delta);
-	void			Look(const vec2 &Delta);
-	void			LookAt(const vec3 &Position);
+	void			Move(const vec3& Delta);
+	void			Look(const vec2& Delta);
+	void			LookAt(const vec3& Position);
 
-	void			SetUp(const vec3 &v);
-	void			SetForward(const vec3 &);
-	void			SetPosition(const vec3 &);
-	void			SetMat(const mat4 &);
+	void			SetUp(const vec3& v);
+	void			SetForward(const vec3&);
+	void			SetPosition(const vec3&);
+	void			SetMat(const mat4&);
 
 	const mat4&		GetMat();
 	const mat4&		GetViewMat();

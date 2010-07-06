@@ -24,7 +24,7 @@ class TList
 		// Function:	CNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CNode(CNode *pPrevNode, CNode *pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		CNode(CNode* pPrevNode, CNode* pNextNode) : m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -37,7 +37,7 @@ class TList
 		// Function:	CNode
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CNode(const T &Item, CNode *pPrevNode, CNode *pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
+		CNode(const T& Item, CNode* pPrevNode, CNode* pNextNode) : m_Item(Item), m_pPrevNode(pPrevNode), m_pNextNode(pNextNode)
 		{
 			if (m_pPrevNode)
 				m_pPrevNode->m_pNextNode = this;
@@ -84,7 +84,7 @@ class TList
 		// Function:	CIterator
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		CIterator(CNode *pNode) : m_pCurrentNode(pNode)
+		CIterator(CNode* pNode) : m_pCurrentNode(pNode)
 		{
 		}
 
@@ -100,7 +100,7 @@ class TList
 		// Function:	operator =
 		// Description: Assign
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		void operator =(const CIterator &Iterator)
+		void operator =(const CIterator& Iterator)
 		{
 			m_pCurrentNode = Iterator.m_pCurrentNode;
 		}
@@ -109,7 +109,7 @@ class TList
 		// Function:	operator ==
 		// Description: Compare
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		bool operator ==(const CIterator &Iterator) const
+		bool operator ==(const CIterator& Iterator) const
 		{
 			return m_pCurrentNode == Iterator.m_pCurrentNode;
 		}
@@ -171,7 +171,7 @@ class TList
 			if (_N < 0)
 				return operator -(_N);
 
-			CNode *pNode = m_pCurrentNode;
+			CNode* pNode = m_pCurrentNode;
 
 			while (_N-- > 0)
 			{
@@ -193,7 +193,7 @@ class TList
 			if (n < 0)
 				return operator +(n);
 
-			CNode *pNode = m_pCurrentNode;
+			CNode* pNode = m_pCurrentNode;
 
 			while (n-- > 0)
 			{
@@ -228,16 +228,16 @@ class TList
 		// Function:	operator !=
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		bool operator !=(const void *pPtr)
+		bool operator !=(const void* pPtr)
 		{
-			return m_pCurrentNode != (CNode *)pPtr;
+			return m_pCurrentNode != (CNode*)pPtr;
 		}
 
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 		// Function:	operator !=
 		// Description: N/A
 		// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-		bool operator !=(const CIterator &Iterator)
+		bool operator !=(const CIterator& Iterator)
 		{
 			return m_pCurrentNode != Iterator.m_pCurrentNode;
 		}
@@ -264,7 +264,7 @@ public:
 	// Function:	TList
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TList(const Iterator &Iterator)
+	TList(const Iterator& Iterator)
 	{
 		m_pFirstNode	= FNew CNode(-1,0,0);
 		m_pLastNode		= m_pFirstNode;
@@ -304,9 +304,9 @@ public:
 	// Function:	Insert
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator Insert(const Iterator &Iterator, const T &Item)
+	CIterator Insert(const Iterator& Iterator, const T& Item)
 	{
-		CNode *pNode = FNew CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
+		CNode* pNode = FNew CNode(Item, Iterator.m_pCurrentNode->m_pPrevNode, Iterator.m_pCurrentNode);
 
 		if (Iterator.m_pCurrentNode == m_pFirstNode)
 			m_pFirstNode = Iterator.m_pCurrentNode->m_pPrevNode;
@@ -320,7 +320,7 @@ public:
 	// Function:	InsertFirst
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator InsertFirst(const T &Item)
+	CIterator InsertFirst(const T& Item)
 	{
 		return Insert(GetBegin(), Item);
 	}
@@ -329,7 +329,7 @@ public:
 	// Function:	PushBack
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	CIterator PushBack(const T &Item)
+	CIterator PushBack(const T& Item)
 	{
 		return Insert(GetEnd(), Item);
 	}
@@ -338,7 +338,7 @@ public:
 	// Function:	Remove
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool Remove(const Iterator &Iterator)
+	bool Remove(const Iterator& Iterator)
 	{
 		if (Iterator == GetEnd())
 			return false;
@@ -378,7 +378,7 @@ public:
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	void Clear()
 	{
-		CNode *pNode = m_pFirstNode;
+		CNode* pNode = m_pFirstNode;
 
 		while (pNode && pNode->m_pNextNode)
 		{
@@ -388,7 +388,7 @@ public:
 
 			m_pFirstNode = pNode;
 		}
-		
+
 		m_ItemCount = 0;
 	}
 
@@ -459,7 +459,7 @@ public:
 				T Temp = *i;
 				*i = *(i + 1);
 				*(i + 1) = Temp;
-				
+
 				i = GetBegin();
 			}
 			else

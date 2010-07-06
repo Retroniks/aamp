@@ -31,9 +31,9 @@ public:
 	int16			GetCurValue()												const	{ return m_CurValue; }
 
 protected:
-	bool			OnMouseClick(const CMouse &, int);
-	bool			OnMouseRelease(const CMouse &, int);
-	bool			OnMouseMove(const CMouse &);
+	bool			OnMouseClick(const CMouse&, int);
+	bool			OnMouseRelease(const CMouse&, int);
+	bool			OnMouseMove(const CMouse&);
 
 private:
 	int16			m_MaxValue;

@@ -15,12 +15,12 @@
 class CDelay : public FMixerDSP
 {
 public:
-	CDelay(FAudioDevice *, int ms);
+	CDelay(FAudioDevice*, int ms);
 	~CDelay();
 
 	void	Reset();
-	void	Process(int32 Input, int32 &rOutput);
-	void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+	void	Process(int32 Input, int32& rOutput);
+	void	Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR);
 	bool	IsDone(int Position, int Length);
 
 	void	SetDelayMix(fp32 DelayMix)	{ m_DelayMix = uint8(256 * DelayMix); }

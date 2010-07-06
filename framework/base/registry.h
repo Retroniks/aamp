@@ -24,14 +24,14 @@ class FHashKey
 public:
 	F_FORCEINLINE FHashKey()										{ }
 	F_FORCEINLINE FHashKey(uint32 Key) : m_Key(Key)					{ }
-	F_FORCEINLINE FHashKey(const char *pKey)						{ m_Key = FHash32(FString(pKey).GetUpperCase()); }
-	F_FORCEINLINE FHashKey(const FString &Key)						{ m_Key = FHash32(Key.GetUpperCase()); }
+	F_FORCEINLINE FHashKey(const char* pKey)						{ m_Key = FHash32(FString(pKey).GetUpperCase()); }
+	F_FORCEINLINE FHashKey(const FString& Key)						{ m_Key = FHash32(Key.GetUpperCase()); }
 
 	F_FORCEINLINE operator int ()									{ return m_Key; }
 	F_FORCEINLINE operator int () const								{ return m_Key; }
-	F_FORCEINLINE void operator = (const FHashKey &Other)			{ m_Key = Other.m_Key; }
-	F_FORCEINLINE bool operator < (const FHashKey &Other) const		{ return m_Key < Other.m_Key; }
-	F_FORCEINLINE bool operator == (const FHashKey &Other) const	{ return m_Key == Other.m_Key; }
+	F_FORCEINLINE void operator = (const FHashKey& Other)			{ m_Key = Other.m_Key; }
+	F_FORCEINLINE bool operator < (const FHashKey& Other) const		{ return m_Key < Other.m_Key; }
+	F_FORCEINLINE bool operator == (const FHashKey& Other) const	{ return m_Key == Other.m_Key; }
 
 private:
 	uint32 m_Key;
@@ -60,7 +60,7 @@ public:
 
 public:
 	FProperty();
-	FProperty(const FProperty &);
+	FProperty(const FProperty&);
 	~FProperty();
 
 	void				Clear();
@@ -68,42 +68,42 @@ public:
 	void				SetValue(bool bValue);
 	void				SetValue(int32 Value);
 	void				SetValue(fp32 Value);
-	void				SetValue(const vec2 &Value);
-	void				SetValue(const vec3 &Value);
-	void				SetValue(const vec4 &Value);
-	void				SetValue(const mat4 &Value);
-	void				SetValue(const ivec2 &Value);
-	void				SetValue(const ivec3 &Value);
-	void				SetValue(const ivec4 &Value);
-	void				SetValue(const char *pValue);
-	void				SetValue(const FString &Value);
-	bool				SetValue(LType, const FString &);
+	void				SetValue(const vec2& Value);
+	void				SetValue(const vec3& Value);
+	void				SetValue(const vec4& Value);
+	void				SetValue(const mat4& Value);
+	void				SetValue(const ivec2& Value);
+	void				SetValue(const ivec3& Value);
+	void				SetValue(const ivec4& Value);
+	void				SetValue(const char* pValue);
+	void				SetValue(const FString& Value);
+	bool				SetValue(LType, const FString&);
 
-	bool				GetValue(bool &rValue) const;
-	bool 				GetValue(int8 &rValue) const;
-	bool 				GetValue(int16 &rValue) const;
-	bool 				GetValue(int32 &rValue) const;
-	bool 				GetValue(fp32 &rValue) const;
-	bool				GetValue(vec2 &rValue) const;
-	bool				GetValue(vec3 &rValue) const;
-	bool				GetValue(vec4 &rValue) const;
-	bool				GetValue(mat4 &rValue) const;
-	bool				GetValue(ivec2 &rValue) const;
-	bool				GetValue(ivec3 &rValue) const;
-	bool				GetValue(ivec4 &rValue) const;
+	bool				GetValue(bool& rValue) const;
+	bool 				GetValue(int8& rValue) const;
+	bool 				GetValue(int16& rValue) const;
+	bool 				GetValue(int32& rValue) const;
+	bool 				GetValue(fp32& rValue) const;
+	bool				GetValue(vec2& rValue) const;
+	bool				GetValue(vec3& rValue) const;
+	bool				GetValue(vec4& rValue) const;
+	bool				GetValue(mat4& rValue) const;
+	bool				GetValue(ivec2& rValue) const;
+	bool				GetValue(ivec3& rValue) const;
+	bool				GetValue(ivec4& rValue) const;
 	bool 				GetValue(const char *&rValue) const;
-	bool				GetValue(FString &rValue) const;
+	bool				GetValue(FString& rValue) const;
 
 	const char*			GetTypeAsString() const;
-	bool				GetValueAsString(FString &rValue) const;
-	static LType		GetTypeFromString(const FString &);
+	bool				GetValueAsString(FString& rValue) const;
+	static LType		GetTypeFromString(const FString&);
 
 	bool				IsType(LType Type)	const	{ return m_Type == Type; }
 	LType				GetType()			const	{ return LType(m_Type); }
 
-	void				operator = (const FProperty &);
-	bool				operator == (const FProperty &) const;
-	bool				operator != (const FProperty &) const;
+	void				operator = (const FProperty&);
+	bool				operator == (const FProperty&) const;
+	bool				operator != (const FProperty&) const;
 
 public:
 	union
@@ -165,10 +165,10 @@ public:
 	int								GetNumContainers()								const	{ return m_Containers.GetSize(); }
 	bool							IsEmpty()										const	{ return m_Properties.IsEmpty() && m_Containers.IsEmpty(); }
 
-	template <typename TValue> void SetValue(KeyCRef Key, const TValue &rValue);
-	template <typename TValue> bool GetValue(KeyCRef Key, TValue &rValue) const;
-	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit = 0) const;
-	bool							GetValueAsString(KeyCRef Key, FString &rValue)	const;
+	template <typename TValue> void SetValue(KeyCRef Key, const TValue& rValue);
+	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue) const;
+	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl, int BaseBit = 0) const;
+	bool							GetValueAsString(KeyCRef Key, FString& rValue)	const;
 
 	void operator = (const FRegistry<TKey> &);
 
@@ -229,7 +229,7 @@ void FRegistry<TKey>::Clear()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty *pProperty)
+void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty* pProperty)
 {
 	FPropertyIterator It = m_Properties.Find(Key);
 
@@ -247,7 +247,7 @@ void FRegistry<TKey>::SetProperty(KeyCRef Key, FProperty *pProperty)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry *pContainer)
+void FRegistry<TKey>::SetContainer(KeyCRef Key, FRegistry* pContainer)
 {
 	FContainerIterator It = m_Containers.Find(Key);
 
@@ -336,7 +336,7 @@ FProperty& FRegistry<TKey>::GetProperty(KeyCRef Key)
 	if (It)
 		return **It;
 
-	FProperty *pEmptyProperty = FNew FProperty;
+	FProperty* pEmptyProperty = FNew FProperty;
 	SetProperty(Key, pEmptyProperty);
 	return *pEmptyProperty;
 }
@@ -401,7 +401,7 @@ void FRegistry<TKey>::operator = (const FRegistry<TKey> &Other)
 
 	while (PropertyIt)
 	{
-		FProperty *pPropertyCopy = FNew FProperty(**PropertyIt);
+		FProperty* pPropertyCopy = FNew FProperty(**PropertyIt);
 		SetProperty(PropertyIt.GetKey(), pPropertyCopy);
 		++PropertyIt;
 	}
@@ -423,9 +423,9 @@ void FRegistry<TKey>::operator = (const FRegistry<TKey> &Other)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
 template <typename TValue>
-void FRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
+void FRegistry<TKey>::SetValue(KeyCRef Key, const TValue& rValue)
 {
-	FProperty *pProperty = FNew FProperty;
+	FProperty* pProperty = FNew FProperty;
 	pProperty->SetValue(rValue);
 	SetProperty(Key, pProperty);
 }
@@ -436,7 +436,7 @@ void FRegistry<TKey>::SetValue(KeyCRef Key, const TValue &rValue)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
 template <typename TValue>
-bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
+bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue) const
 {
 	FConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)
@@ -450,7 +450,7 @@ bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue &rValue) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
 template <typename TValue>
-bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl, int BaseBit) const
+bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl, int BaseBit) const
 {
 	FString Str;
 	FString FlagStr;
@@ -516,7 +516,7 @@ bool FRegistry<TKey>::ParseFlags(KeyCRef Key, TValue &rValue, const char **ppTbl
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename TKey>
-bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString &rValue) const
+bool FRegistry<TKey>::GetValueAsString(KeyCRef Key, FString& rValue) const
 {
 	FConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)

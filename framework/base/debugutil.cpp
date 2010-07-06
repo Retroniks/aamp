@@ -12,7 +12,7 @@
 // Function:	FAssertMessage
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAssertMessage(const char *pStatement, const char *pMessage, const char *pFile, const char *pFunc, int Line)
+void FAssertMessage(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line)
 {
 	if (pMessage == 0x0)
 		pMessage = "No message";

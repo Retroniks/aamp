@@ -49,7 +49,7 @@ void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container
 // Function:	CreateElementsFromFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const FString &Filename)
+bool CGTK_Util::CreateElementsFromFile(CGTK_Element* pRoot, const FString& Filename)
 {
 	FRegistry<> Reg;
 	FBlockFileReader Stream(Filename);

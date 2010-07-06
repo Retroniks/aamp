@@ -15,12 +15,12 @@
 class CEqualizer  : public FMixerDSP
 {
 public:
-	CEqualizer(FAudioDevice *);
+	CEqualizer(FAudioDevice*);
 	~CEqualizer();
 
 	void			Reset();
-	void			Process(int32 Input, int32 &rOutput);
-	void			Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+	void			Process(int32 Input, int32& rOutput);
+	void			Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR);
 	bool			IsDone(int Position, int Length) { return true; }
 
 	void			SetBandGain(int Index, int Level);

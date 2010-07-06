@@ -10,11 +10,11 @@
 
 namespace
 {
-	uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
-	uint32 	loBit(uint32 u)							{ return u & 0x00000001UL; }
-	uint32 	loBits(uint32 u)						{ return u & 0x7fffffffUL; }
-	uint32 	mixBits(uint32 u, uint32 v)				{ return hiBit(u) | loBits(v); }
-	uint32 	twist(uint32 m, uint32 s0, uint32 s1)	{ return m ^ (mixBits(s0,s1)>>1) ^ (uint32(-int32(loBit(s1))) & 0x9908b0dfUL); }
+uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
+uint32 	loBit(uint32 u)							{ return u & 0x00000001UL; }
+uint32 	loBits(uint32 u)						{ return u & 0x7fffffffUL; }
+uint32 	mixBits(uint32 u, uint32 v)				{ return hiBit(u) | loBits(v); }
+uint32 	twist(uint32 m, uint32 s0, uint32 s1)	{ return m ^ (mixBits(s0,s1)>>1) ^ (uint32(-int32(loBit(s1))) & 0x9908b0dfUL); }
 }
 
 FRandom FRandom::ms_Global;
@@ -109,12 +109,12 @@ uint32 FRandom::RandomInt32()
 {
 	// Pull a 32-bit integer from the generator m_pState
 	// Every other access function simply transforms the numbers extracted here
-	
+
 	if (m_Left == 0)
 		Reload();
 
 	m_Left--;
-		
+
 	register uint32 s1;
 	s1 = *m_pNext++;
 	s1 ^= (s1 >> 11);
@@ -137,7 +137,7 @@ uint32 FRandom::RandomInt32(uint32 n)
 	used |= used >> 4;
 	used |= used >> 8;
 	used |= used >> 16;
-	
+
 	// Draw numbers until one is found in [0,n]
 	uint32 i;
 	do
@@ -176,8 +176,8 @@ void FRandom::Initialize(uint32 seed)
 	// See Knuth TAOCP Vol 2, 3rd Ed, p.106 for multiplier.
 	// In previous versions, most significant bits (MSBs) of the seed affect
 	// only MSBs of the m_pState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
-	register uint32 *s = m_pState;
-	register uint32 *r = m_pState;
+	register uint32* s = m_pState;
+	register uint32* r = m_pState;
 	register int i = 1;
 	*s++ = seed & 0xffffffffUL;
 	for( ; i < N; ++i )
@@ -195,7 +195,7 @@ void FRandom::Reload()
 {
 	// Generate N new values in m_pState
 	// Made clearer and faster by Matthew Bellew (matthew.bellew@home.com)
-	register uint32 *p = m_pState;
+	register uint32* p = m_pState;
 	register int i;
 	for( i = N - M; i--; ++p )
 		*p = twist( p[M], p[0], p[1] );

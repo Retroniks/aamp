@@ -27,7 +27,7 @@ void CGTK_Label::SetProperties(const FRegistry<> &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Label::OnPaint(FCanvas* pCanvas)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	pCanvas->PaintText(pFont, ivec2(0, 0), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 }

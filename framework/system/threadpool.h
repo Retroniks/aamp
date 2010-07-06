@@ -43,7 +43,7 @@ class FThreadPool
 {
 	typedef FFunction0<void> ThreadFuncT;
 
-	friend void WorkerThread(void *);
+	friend void WorkerThread(void*);
 
 	struct SJob
 	{
@@ -67,7 +67,7 @@ public:
 	~FThreadPool();
 
 	// Adds a new job and returns a handle to it
-	int32 AddJob(FThreadPoolJob *, FJobPriority Priority = CONC_PRIORITY_MED);
+	int32 AddJob(FThreadPoolJob*, FJobPriority Priority = CONC_PRIORITY_MED);
 	// Returns true if job is done
 	bool IsJobDone(int32 hJob);
 	// Wait for job to complete

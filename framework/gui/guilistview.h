@@ -35,11 +35,11 @@ public:
 	virtual bool		AcquireSelection();
 	virtual void		ReleaseSelection();
 	virtual void 		ConfirmSelection();
-	virtual bool 		TryDragAndDrop(CDragAndDropSP &) { return false; }
+	virtual bool 		TryDragAndDrop(CDragAndDropSP&) { return false; }
 
-	bool				OnMouseMove(const CMouse &);
-	bool				OnMouseClick(const CMouse &, int Button);
-	bool				OnMouseRelease(const CMouse &, int Button);
+	bool				OnMouseMove(const CMouse&);
+	bool				OnMouseClick(const CMouse&, int Button);
+	bool				OnMouseRelease(const CMouse&, int Button);
 	void				OnGotFocus();
 	void				OnLostFocus();
 
@@ -61,12 +61,12 @@ protected:
 class CGTK_ListViewItem_String : public CGTK_ListViewItem
 {
 public:
-	CGTK_ListViewItem_String(const FString &Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
+	CGTK_ListViewItem_String(const FString& Text, int iIcon = -1) : m_Text(Text), m_iIcon(iIcon) { }
 
 	void OnPaint(FCanvas* pCanvas);
 
 	void SetIcon(int iIcon)				{ m_iIcon = iIcon; }
-	void SetText(const FString &Text)	{ m_Text = Text; }
+	void SetText(const FString& Text)	{ m_Text = Text; }
 	const FString& GetText()			{ return m_Text; }
 
 private:
@@ -109,15 +109,15 @@ public:
 	void							OnPaint(FCanvas* pCanvas);
 	void							OnPainHierarchy(FCanvas* pCanvas, ivec2);
 
-	void							Select(const CGTK_ListViewItemSP &);
+	void							Select(const CGTK_ListViewItemSP&);
 
 	void							Clear();
-	void							AddItem(const CGTK_ListViewItemSP &);
-	void							RemoveItem(const CGTK_ListViewItemSP &);
+	void							AddItem(const CGTK_ListViewItemSP&);
+	void							RemoveItem(const CGTK_ListViewItemSP&);
 	void							RemoveItem(int iItem);
 
-	void							SetSize(const ivec2 &);
-	void							SetTileSize(const ivec2 &);
+	void							SetSize(const ivec2&);
+	void							SetTileSize(const ivec2&);
 	void							SetHorizontalTiling(bool bTiling)				{ m_bHorizontalTiling = bTiling; }
 
 	int								GetNumItems()							const	{ return m_Items.GetSize(); }
@@ -132,10 +132,10 @@ public:
 	CSignalSelect					Signal_OnDeselect;
 
 private:
-	bool							OnMouseClick(const CMouse &, int);
-	bool							OnMouseRelease(const CMouse &, int);
-	bool							OnMouseWheel(const ivec2 &, int Delta);
-	void							OnMouseLeave(const CMouse &);
+	bool							OnMouseClick(const CMouse&, int);
+	bool							OnMouseRelease(const CMouse&, int);
+	bool							OnMouseWheel(const ivec2&, int Delta);
+	void							OnMouseLeave(const CMouse&);
 	void							OnChanged();
 
 	ivec2							GetItemPosition(int Index);

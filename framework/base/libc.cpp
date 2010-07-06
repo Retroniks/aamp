@@ -16,7 +16,7 @@
 #include "libc.h"
 
 #ifdef F_COMPILER_CL
-int vsscanf(const char* str, const char *format, va_list arglist);
+int vsscanf(const char* str, const char* format, va_list arglist);
 #define snprintf sprintf_s
 #define vsnprintf vsprintf_s
 #endif
@@ -230,7 +230,7 @@ bool FIsPow2(int x)
 // Function:	FCStringCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCStringCopy(char *pDest, const char *pSrc, int BufferSize)
+void FCStringCopy(char* pDest, const char* pSrc, int BufferSize)
 {
 	strncpy(pDest, pSrc, BufferSize);
 }
@@ -239,7 +239,7 @@ void FCStringCopy(char *pDest, const char *pSrc, int BufferSize)
 // Function:	FCStringConcat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCStringConcat(char *pDest, const char *pSrc, int BufferSize)
+void FCStringConcat(char* pDest, const char* pSrc, int BufferSize)
 {
 	strncat(pDest, pSrc, BufferSize);
 }
@@ -248,9 +248,9 @@ void FCStringConcat(char *pDest, const char *pSrc, int BufferSize)
 // Function:	FCStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringFind(const char *pStr, char ToFind)
+int FCStringFind(const char* pStr, char ToFind)
 {
-	const char *pRes = strchr(pStr, ToFind);
+	const char* pRes = strchr(pStr, ToFind);
 
 	if (pRes)
 		return pStr - pRes;
@@ -262,9 +262,9 @@ int FCStringFind(const char *pStr, char ToFind)
 // Function:	FCStringFind
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringFind(const char *pStr, const char *pToFind)
+int FCStringFind(const char* pStr, const char* pToFind)
 {
-	const char *pRes = strstr(pStr, pToFind);
+	const char* pRes = strstr(pStr, pToFind);
 
 	if (pRes)
 		return pStr - pRes;
@@ -276,7 +276,7 @@ int FCStringFind(const char *pStr, const char *pToFind)
 // Function:	FCStringLength
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringLength(const char *pSrc)
+int FCStringLength(const char* pSrc)
 {
 	return strlen(pSrc);
 }
@@ -285,7 +285,7 @@ int FCStringLength(const char *pSrc)
 // Function:	FCStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringCompare(const char *pStr0, const char *pStr1)
+int FCStringCompare(const char* pStr0, const char* pStr1)
 {
 	return strcmp(pStr0, pStr1);
 }
@@ -294,7 +294,7 @@ int FCStringCompare(const char *pStr0, const char *pStr1)
 // Function:	FCStringCompare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringCompare(const char *pStr0, const char *pStr1, int Max)
+int FCStringCompare(const char* pStr0, const char* pStr1, int Max)
 {
 	return strncmp(pStr0, pStr1, Max);
 }
@@ -303,7 +303,7 @@ int FCStringCompare(const char *pStr0, const char *pStr1, int Max)
 // Function:	FCStringToInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringToInt(const char *pStr)
+int FCStringToInt(const char* pStr)
 {
 	return atoi(pStr);
 }
@@ -312,7 +312,7 @@ int FCStringToInt(const char *pStr)
 // Function:	FCStringToFloat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FCStringToFloat(const char *pStr)
+fp32 FCStringToFloat(const char* pStr)
 {
 	return (fp32)atof(pStr);
 }
@@ -321,7 +321,7 @@ fp32 FCStringToFloat(const char *pStr)
 // Function:	FCStringFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FCStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
+char* FCStringFormat(char* pDest, int BufferSize, const char* pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);
@@ -334,7 +334,7 @@ char* FCStringFormat(char *pDest, int BufferSize, const char *pFormat, ...)
 // Function:	FCStringFormatPtr
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-char* FCStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndArgs)
+char* FCStringFormatPtr(char* pDest, int BufferSize, const char** ppFormatsAndArgs)
 {
 	//va_list Args;
 	//va_start(Args, *ppFormatsAndArgs);
@@ -348,7 +348,7 @@ char* FCStringFormatPtr(char *pDest, int BufferSize, const char **ppFormatsAndAr
 // Function:	FCStringParse
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FCStringParse(const char *pStr, const char *pFormat, ...)
+int FCStringParse(const char* pStr, const char* pFormat, ...)
 {
 	va_list Args;
 	va_start(Args, pFormat);
@@ -361,7 +361,7 @@ int FCStringParse(const char *pStr, const char *pFormat, ...)
 // Function:	FMemZero
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemZero(void *pDest, int Size)
+void FMemZero(void* pDest, int Size)
 {
 	memset(pDest, 0, Size);
 }
@@ -370,7 +370,7 @@ void FMemZero(void *pDest, int Size)
 // Function:	FMemFill
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemFill(void *pDest, int Size, uint8 Pattern)
+void FMemFill(void* pDest, int Size, uint8 Pattern)
 {
 	memset(pDest, Pattern, Size);
 }
@@ -379,7 +379,7 @@ void FMemFill(void *pDest, int Size, uint8 Pattern)
 // Function:	FMemCopy
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemCopy(void *pDest, const void *pSrc, int Size)
+void FMemCopy(void* pDest, const void* pSrc, int Size)
 {
 	memcpy(pDest, pSrc, Size);
 }
@@ -388,7 +388,7 @@ void FMemCopy(void *pDest, const void *pSrc, int Size)
 // Function:	FMemEqual
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMemEqual(void *pPtr0, const void *pPtr1, int Size)
+bool FMemEqual(void* pPtr0, const void* pPtr1, int Size)
 {
 	return memcmp(pPtr0, pPtr1, Size) == 0;
 }

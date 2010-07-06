@@ -15,7 +15,7 @@ F_CLASS_REGISTER(CGTK_Frame);
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_FrameLook_Default> Look;
 
@@ -40,7 +40,7 @@ CGTK_ElementLook* CGTK_FrameLook_Default::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Default::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_FrameLook_Default::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -51,7 +51,7 @@ void CGTK_FrameLook_Default::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_FrameLook_Fold> Look;
 
@@ -76,7 +76,7 @@ CGTK_ElementLook* CGTK_FrameLook_Fold::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_FrameLook_Fold::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_FrameLook_Fold::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
 {
 	pSkin->PaintTile(pCanvas, m_SkinPart, ivec2(0, 0), pElement->GetSize());
 }
@@ -111,7 +111,7 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 	CGTK_Element::SetProperties(Reg);
 
 	// Parse flags
-	const char *ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
+	const char* ppFlagTbl[] = { "tabalignright", "taboutside", "tabinvisible", 0x0 };
 	Reg.ParseFlags("Flags", m_Styles, ppFlagTbl, STYLE_EXTENDED_BIT);
 
 	// Frame type
@@ -184,7 +184,7 @@ void CGTK_Frame::SetProperties(const FRegistry<> &Reg)
 // Function:	AddTab
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int CGTK_Frame::AddTab(const FString &Text)
+int CGTK_Frame::AddTab(const FString& Text)
 {
 	F_ASSERT(m_Type == TYPE_TAB);
 
@@ -225,7 +225,7 @@ int CGTK_Frame::AddTab(const FString &Text)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Frame::AddElement(const CGTK_ElementSP &Element, int iTab)
+void CGTK_Frame::AddElement(const CGTK_ElementSP& Element, int iTab)
 {
 	if (m_Type == TYPE_TAB && m_TabFrames.IsValidIndex(iTab))
 		m_TabFrames[iTab]->AddElement(Element);
@@ -324,7 +324,7 @@ void CGTK_Frame::CreateLook()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Frame::OnPaint(FCanvas* pCanvas)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	if (m_Type == TYPE_TAB)
 	{

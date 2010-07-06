@@ -96,10 +96,10 @@ public:
 	virtual ~FInputDevice();
 	virtual void 	OnAdd()						{ }
 	virtual void 	OnRemove()					{ }
-	virtual void 	Update(const FStepInfo &)	{ }
+	virtual void 	Update(const FStepInfo&)	{ }
 
 	void			ClearEvents()				{ m_Events.Clear(); }
-	bool			GetEvent(LEvent &rEvent);
+	bool			GetEvent(LEvent& rEvent);
 
 protected:
 	void			AddEvent(int Key, int Char, int Flags, int Value = 0);
@@ -126,7 +126,7 @@ public:
 
 	void			OnAdd();
 	void			OnRemove();
-	void 			Update(const FStepInfo &);
+	void 			Update(const FStepInfo&);
 
 	fp32			GetAxis(int iAxis) const;
 	int				GetButton(int iButton) const;
@@ -156,7 +156,7 @@ public:
 	CMouse();
 
 	void			OnAdd();
-	void			Update(const FStepInfo &);
+	void			Update(const FStepInfo&);
 
 	bool			HasMoved()								const	{ return m_MovementX != 0 || m_MovementY != 0; }
 	ivec2			GetMovement()							const	{ return ivec2(m_MovementX, m_MovementY); }
@@ -186,7 +186,7 @@ class CKeyboard : public FInputDevice
 public:
 	CKeyboard();
 
-	void			Update(const FStepInfo &);
+	void			Update(const FStepInfo&);
 
 	bool			IsKeyDown(int Key)				const;
 	bool			IsKeyPressed(int Key)			const;
@@ -227,17 +227,17 @@ private:
 
 namespace NInputKit
 {
-	// Functions
-	bool Initialize();
-	bool Finalize();
-	void Update(const FStepInfo &);
-	void AddController(FInputDevice *);
-	void RemoveController(FInputDevice *);
+// Functions
+bool Initialize();
+bool Finalize();
+void Update(const FStepInfo&);
+void AddController(FInputDevice*);
+void RemoveController(FInputDevice*);
 
-	int TranslateKey(const FString &Name);
+int TranslateKey(const FString& Name);
 
-	void ShowSystemCursor();
-	void HideSystemCursor();
+void ShowSystemCursor();
+void HideSystemCursor();
 };
 
 #endif

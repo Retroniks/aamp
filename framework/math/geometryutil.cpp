@@ -7,10 +7,10 @@
 #include "geometryutil.h"
 
 // Local symbols
-void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
 template <typename T2>
-static T2& Fetch(T2 *pBuf, int iIndex, int Stride)
+static T2& Fetch(T2* pBuf, int iIndex, int Stride)
 {
 	if (Stride == 0)
 		Stride = sizeof(T2);
@@ -21,7 +21,7 @@ static T2& Fetch(T2 *pBuf, int iIndex, int Stride)
 // Function:	TangentSpace_Compute_fp32
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride)
+void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
 {
 	int nTriangles = nIndices / 3;
 
@@ -44,13 +44,13 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndic
 		int i1 = pIndices[i*3+1];
 		int i2 = pIndices[i*3+2];
 
-		const vec3 &v0 = Fetch(pPos, i0, Stride);
-		const vec3 &v1 = Fetch(pPos, i1, Stride);
-		const vec3 &v2 = Fetch(pPos, i2, Stride);
+		const vec3& v0 = Fetch(pPos, i0, Stride);
+		const vec3& v1 = Fetch(pPos, i1, Stride);
+		const vec3& v2 = Fetch(pPos, i2, Stride);
 
-		const vec2 &uv0 = Fetch(pTexCoords, i0, Stride);
-		const vec2 &uv1 = Fetch(pTexCoords, i1, Stride);
-		const vec2 &uv2 = Fetch(pTexCoords, i2, Stride);
+		const vec2& uv0 = Fetch(pTexCoords, i0, Stride);
+		const vec2& uv1 = Fetch(pTexCoords, i1, Stride);
+		const vec2& uv2 = Fetch(pTexCoords, i2, Stride);
 
 		fp64 x0 = v1.x - v0.x;
 		fp64 x1 = v2.x - v0.x;
@@ -105,8 +105,8 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndic
 	// Compute orthonormalized tangent vector
 	for (int i = 0; i < nVertices; i++)
 	{
-		const vec3 &Normal = Fetch(pNormals, i, Stride);
-		const vec3 &uTangent = TangentsU[i];
+		const vec3& Normal = Fetch(pNormals, i, Stride);
+		const vec3& uTangent = TangentsU[i];
 
 		if (Normal.GetSquareLength() > 0 && uTangent.GetSquareLength() > 0)
 		{

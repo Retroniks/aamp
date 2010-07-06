@@ -199,7 +199,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeFrequency
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeFrequency(int Period) const
 	{
@@ -213,7 +213,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelVolume
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelVolume() const
 	{
@@ -229,7 +229,7 @@ public:
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	ComputeChannelPan
-	// Description: N/A 
+	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	int ComputeChannelPan() const
 	{
@@ -248,8 +248,8 @@ public:
 		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
 			SetPeriodAdd(0);
 		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
-				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
-				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
+		         (m_Note.m_Effect != EFFECT_ARPEGGIO ||
+		          (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
 			SetPeriodAdd(0);
 	}
 
@@ -265,7 +265,7 @@ public:
 		if (m_pSample)
 		{
 			SetVolume(m_pSample->m_Volume);
-		
+
 			if (m_pModule->HasFormatFlag(FLAG_NO_PAN_POSITION_RESET) == false)
 				SetPan(m_pSample->m_Pan);
 		}
@@ -366,7 +366,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote &Note)
+	void HandleNote(const FMod::CNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -665,7 +665,7 @@ public:
 							DoExtraFinePortaDown(EffectParam1);
 							break;
 					}
-					break;		
+					break;
 			}
 		}
 
@@ -849,22 +849,22 @@ public:
 
 		switch (m_pInstrument->m_VibType)
 		{
-			// Sine
+				// Sine
 			case 0:
 				Depth = g_ModTable_XMInstSinVibrato[m_InstVibPosition];
 				break;
 
-			// Square
+				// Square
 			case 1:
 				Depth = m_InstVibPosition < 128 ? 64 : -64;
 				break;
 
-			//
+				//
 			case 2:
 				Depth = (128 - ((m_InstVibPosition + 128) & 0xFF)) >> 1;
 				break;
 
-			//
+				//
 			case 3:
 				Depth = (128 - (((256 - m_InstVibPosition) + 128) & 0xFF)) >> 1;
 				break;
@@ -900,11 +900,11 @@ public:
 		int SustainPoint	= m_pInstrument->m_VolSustainPoint;
 		int TableSize		= m_pInstrument->m_VolEnvelopeTableSize;
 
-		uint16 &rPosition	= m_InstVolEnvelopePosition;
-		const uint8 *pTable = m_pInstrument->m_pVolEnvelopeTable;
+		uint16& rPosition	= m_InstVolEnvelopePosition;
+		const uint8* pTable = m_pInstrument->m_pVolEnvelopeTable;
 
 		// Loop End
-		if (Flags & MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags& MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Value
@@ -924,7 +924,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
+		if (Flags& MOD_ENVELOPE_LOOP && rPosition == LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -940,8 +940,8 @@ public:
 		int SustainPoint	= m_pInstrument->m_PanSustainPoint;
 		int TableSize		= m_pInstrument->m_PanEnvelopeTableSize;
 
-		uint16 &rPosition	= m_InstPanEnvelopePosition;
-		const uint8 *pTable = m_pInstrument->m_pPanEnvelopeTable;
+		uint16& rPosition	= m_InstPanEnvelopePosition;
+		const uint8* pTable = m_pInstrument->m_pPanEnvelopeTable;
 
 		// Value
 		m_EnvelopePanning = pTable[rPosition];
@@ -960,7 +960,7 @@ public:
 			rPosition = TableSize - 1;
 
 		// Loop End
-		if (Flags & MOD_ENVELOPE_LOOP && rPosition >= LoopEnd)
+		if (Flags& MOD_ENVELOPE_LOOP && rPosition >= LoopEnd)
 			rPosition = LoopStart;
 	}
 
@@ -1170,7 +1170,7 @@ public:
 
 		m_Changes |= CHANGE_PERIOD;
 	}
-	
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// Function:	DoNoteCut
 	// Description: N/A
@@ -1399,7 +1399,7 @@ public:
 
 			if (m_MultiRetrigVol)
 			{
-				switch (m_MultiRetrigVol) 
+				switch (m_MultiRetrigVol)
 				{
 					case 1:
 						m_Volume--;

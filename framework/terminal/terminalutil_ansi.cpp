@@ -16,7 +16,7 @@
 void FTerminalUtil::Reset()
 {
 	printf("\033[0m");
-	
+
 	ShowCursor();
 }
 

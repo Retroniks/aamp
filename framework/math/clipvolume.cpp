@@ -21,9 +21,9 @@ FClipVolume::FClipVolume()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClipVolume::Extract(const mat4 &VPMat, const vec3 &Origin, bool bNear, bool bFar)
+void FClipVolume::Extract(const mat4& VPMat, const vec3& Origin, bool bNear, bool bFar)
 {
-	const fp32 *pVPMat = VPMat.GetPtr();
+	const fp32* pVPMat = VPMat.GetPtr();
 
 	ClearPlanes();
 
@@ -44,7 +44,7 @@ void FClipVolume::Extract(const mat4 &VPMat, const vec3 &Origin, bool bNear, boo
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FClipVolume::OverlapsPoint(const vec3 &Point) const
+bool FClipVolume::OverlapsPoint(const vec3& Point) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -59,7 +59,7 @@ bool FClipVolume::OverlapsPoint(const vec3 &Point) const
 // Function:	OverlapsPointCloud
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
+bool FClipVolume::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -85,7 +85,7 @@ bool FClipVolume::OverlapsPointCloud(const vec3 *pPoints, int nPoints) const
 // Function:	OverlapsSphere
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
+bool FClipVolume::OverlapsSphere(const vec3& Center, fp32 Radius) const
 {
 	for (int i = 0; i < m_nPlanes; i++)
 	{
@@ -100,7 +100,7 @@ bool FClipVolume::OverlapsSphere(const vec3 &Center, fp32 Radius) const
 // Function:	OverlapsBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FClipVolume::OverlapsBoundBox(const FBoundBox &BoundBox) const
+bool FClipVolume::OverlapsBoundBox(const FBoundBox& BoundBox) const
 {
 	vec3 v[8];
 	BoundBox.GetPoints(v);
@@ -125,7 +125,7 @@ bool FClipVolume::OverlapsBoundBox(const FBoundBox &BoundBox) const
 // Function:	AddPlane
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClipVolume::AddPlane(const FPlane &Plane, LPlaneTag PlaneType)
+void FClipVolume::AddPlane(const FPlane& Plane, LPlaneTag PlaneType)
 {
 	F_ASSERT(m_nPlanes < MAX_PLANES);
 	m_Planes[m_nPlanes] = Plane;

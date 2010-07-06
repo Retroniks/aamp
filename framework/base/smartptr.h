@@ -49,7 +49,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE explicit FSharedPtr(T *p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
+	F_FORCEINLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(FNew FReferenceCount)
 	{
 		F_ASSERT(p != 0x0);
 	}
@@ -58,7 +58,7 @@ public:
 	// Function:	FSharedPtr
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	F_FORCEINLINE explicit FSharedPtr(T *p, FReferenceCount *pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+	F_FORCEINLINE explicit FSharedPtr(T* p, FReferenceCount* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
 		F_ASSERT(m_pPtr && m_pRefCount);
 		F_ASSERT(m_pRefCount->m_UseCount > 0);
@@ -119,7 +119,7 @@ public:
 	// Function:	Reset
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void Reset(T *pPtr = 0x0)
+	void Reset(T* pPtr = 0x0)
 	{
 		if (m_pRefCount)
 		{
@@ -390,10 +390,10 @@ class FScopePtr
 {
 public:
 	FScopePtr() : m_pPtr(0x0)						{ }
-	FScopePtr(T *p) : m_pPtr(p)						{ }
+	FScopePtr(T* p) : m_pPtr(p)						{ }
 	~FScopePtr() 									{ delete m_pPtr; }
 
-	void Reset(T *p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
+	void Reset(T* p = 0x0)							{ delete m_pPtr; m_pPtr = p; }
 
 	F_FORCEINLINE bool IsNullPtr()			const	{ return m_pPtr == 0x0; }
 	F_FORCEINLINE bool IsValidPtr()			const	{ return m_pPtr != 0x0; }

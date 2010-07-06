@@ -57,7 +57,7 @@ public:
 class FRenderGeometry
 {
 public:
-	FRenderGeometry();																  
+	FRenderGeometry();
 	~FRenderGeometry();
 
 	// Set geometry and primitive topology

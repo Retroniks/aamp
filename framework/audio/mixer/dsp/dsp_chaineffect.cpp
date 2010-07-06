@@ -33,7 +33,7 @@ void CChainEffect::Reset()
 // Function:	AddEffect
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChainEffect::AddEffect(FMixerDSP *pEffect)
+void CChainEffect::AddEffect(FMixerDSP* pEffect)
 {
 	m_Effects.PushBack(pEffect);
 }
@@ -42,7 +42,7 @@ void CChainEffect::AddEffect(FMixerDSP *pEffect)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChainEffect::Process(int32 Input, int32 &rOutput)
+void CChainEffect::Process(int32 Input, int32& rOutput)
 {
 	int32 Temp = Input;
 
@@ -56,7 +56,7 @@ void CChainEffect::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChainEffect::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CChainEffect::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int32 LTemp = InputL;
 	int32 RTemp = InputR;

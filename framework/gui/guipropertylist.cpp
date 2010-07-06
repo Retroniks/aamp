@@ -25,7 +25,7 @@ class CGTK_PropertyItem : public CGTK_ListViewItem
 	F_CLASS_DECLARE(CGTK_PropertyItem, CGTK_ListViewItem);
 
 public:
-	CGTK_PropertyItem(CGTK_PropertyList *pOwner, const FString &Key, FProperty *pProperty, const FString &TemplateValue, bool bReadOnly = false)
+	CGTK_PropertyItem(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly = false)
 		: m_pOwner(pOwner), m_Key(Key), m_pProperty(pProperty), m_TemplateValue(TemplateValue), m_bReadOnly(bReadOnly)
 	{
 		UpdateChangedFlag();
@@ -33,7 +33,7 @@ public:
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
 		const int Width = m_Size.x;
 
@@ -64,7 +64,7 @@ public:
 		pCanvas->PaintText(pFont, ivec2(2, 1), F_COLOR_BLACK, m_Key, GetDefaultFontSize());
 	}
 
-	bool OnMouseDblClick(const CMouse &Mouse, int Button)
+	bool OnMouseDblClick(const CMouse& Mouse, int Button)
 	{
 		if (Button == MOUSEBUTTON_LEFT && m_bChanged)
 		{
@@ -86,7 +86,7 @@ protected:
 	virtual void OnPropertyChanged()
 	{
 		CGTK_ElementSP Owner = m_pOwner->m_This.Lock();
-		const FRegistryStr &Container = m_pOwner->GetContainer();
+		const FRegistryStr& Container = m_pOwner->GetContainer();
 
 		CGTK_PropertyListChangeEvent Event(Owner, &Container, "");
 		m_pOwner->Signal_OnChange(Event);
@@ -140,13 +140,13 @@ class CGTK_CategoryItem : public CGTK_ListViewItem
 	F_CLASS_DECLARE(CGTK_CategoryItem, CGTK_ListViewItem);
 
 public:
-	CGTK_CategoryItem(CGTK_PropertyList *pOwner, const FString &Text) : m_Text(Text), m_pOwner(pOwner)
+	CGTK_CategoryItem(CGTK_PropertyList* pOwner, const FString& Text) : m_Text(Text), m_pOwner(pOwner)
 	{
 	}
 
 	void OnPaint(FCanvas* pCanvas)
 	{
-		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 		int TextWidth = pCanvas->MeasureText(pFont, GetDefaultFontSize(), m_Text);
 		int TextPos = m_Size.x/2 - TextWidth/2;
@@ -156,7 +156,7 @@ public:
 		pCanvas->PaintText(pFont, ivec2(TextPos, 1), F_COLOR_BLACK, m_Text, GetDefaultFontSize());
 	}
 
-	void SetSize(const ivec2 &Size)
+	void SetSize(const ivec2& Size)
 	{
 		CGTK_Element::SetSize(Size);
 	}
@@ -175,7 +175,7 @@ class CGTK_PropertyItem_CheckBox : public CGTK_PropertyItem
 	F_CLASS_DECLARE(CGTK_PropertyItem_CheckBox, CGTK_PropertyItem);
 
 public:
-	CGTK_PropertyItem_CheckBox(CGTK_PropertyList *pOwner, const FString &Key, FProperty *pProperty, const FString &TemplateValue)
+	CGTK_PropertyItem_CheckBox(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
 		: CGTK_PropertyItem(pOwner, Key, pProperty, TemplateValue)
 	{
 	}
@@ -198,7 +198,7 @@ public:
 	{
 		CGTK_PropertyItem::OnPaint(pCanvas);
 
-		FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+		FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 		const int SeparatorX = GetSeparatorPosition();
 
 		m_CheckBox->SetPosition(ivec2(SeparatorX+4, 1));
@@ -235,7 +235,7 @@ class CGTK_PropertyItem_TextBox : public CGTK_PropertyItem
 	F_CLASS_DECLARE(CGTK_PropertyItem_TextBox, CGTK_PropertyItem);
 
 public:
-	CGTK_PropertyItem_TextBox(CGTK_PropertyList *pOwner, const FString &Key, FProperty *pProperty, const FString &TemplateValue, bool bReadOnly)
+	CGTK_PropertyItem_TextBox(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
 		: CGTK_PropertyItem(pOwner, Key, pProperty, TemplateValue, bReadOnly)
 	{
 	}
@@ -310,19 +310,19 @@ class CGTK_PropertyItem_Slider : public CGTK_PropertyItem_TextBox
 	F_CLASS_DECLARE(CGTK_PropertyItem_Slider, CGTK_PropertyItem);
 
 public:
-	CGTK_PropertyItem_Slider(CGTK_PropertyList *pOwner, const FString &Key, FProperty *pProperty, const FString &TemplateValue)
+	CGTK_PropertyItem_Slider(CGTK_PropertyList* pOwner, const FString& Key, FProperty* pProperty, const FString& TemplateValue)
 		: CGTK_PropertyItem_TextBox(pOwner, Key, pProperty, TemplateValue, false), m_bLocked(false)
 	{
 	}
 
-	bool OnMouseClick(const CMouse &, int Button)
+	bool OnMouseClick(const CMouse&, int Button)
 	{
 		m_bLocked = true;
 		m_pSystem->LockElement(m_This.Lock());
 		return true;
 	}
 
-	bool OnMouseRelease(const CMouse &, int Button)
+	bool OnMouseRelease(const CMouse&, int Button)
 	{
 		m_bLocked = false;
 		m_pSystem->UnlockElement();
@@ -330,14 +330,14 @@ public:
 		return true;
 	}
 
-	bool OnMouseMove(const CMouse &Mouse)
+	bool OnMouseMove(const CMouse& Mouse)
 	{
 		if (!m_bLocked)
 			return true;
 
 		fp32 Delta = (fp32)Mouse.GetMovement().y;
 		fp32 Value;
-		
+
 		m_pProperty->GetValue(Value);
 		m_pProperty->SetValue(Value - 0.01f * FSign(Delta)*Delta*Delta);
 		m_TextBox->SetText(GetValueAsString());
@@ -393,7 +393,7 @@ void CGTK_PropertyList::SetProperties(const FRegistry<> &Reg)
 // Function:	SetContainer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContainer &Properties)
+void CGTK_PropertyList::SetContainer(const CContainer& Template, const CContainer& Properties)
 {
 	m_ListView->Clear();
 	m_PropertyContainer.Clear();
@@ -441,7 +441,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 				(*It)->GetValue("bReadOnly", bReadOnly);
 
 				// Create property
-				FProperty *pProperty = FNew FProperty;
+				FProperty* pProperty = FNew FProperty;
 				m_PropertyContainer.SetProperty(Key, pProperty);
 
 				if (!pProperty->SetValue(FProperty::GetTypeFromString(Type), Value))
@@ -469,7 +469,7 @@ void CGTK_PropertyList::SetContainer(const CContainer &Template, const CContaine
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_PropertyList::SetSize(const ivec2 &Size)
+void CGTK_PropertyList::SetSize(const ivec2& Size)
 {
 	CGTK_Element::SetSize(Size);
 	m_ListView->SetSize(m_Size);
@@ -479,7 +479,7 @@ void CGTK_PropertyList::SetSize(const ivec2 &Size)
 // Function:	CreatePropertyItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ListViewItemSP CGTK_PropertyList::CreatePropertyItem(const FString &Key, FProperty *pProperty, const FString &TemplateValue, bool bReadOnly)
+CGTK_ListViewItemSP CGTK_PropertyList::CreatePropertyItem(const FString& Key, FProperty* pProperty, const FString& TemplateValue, bool bReadOnly)
 {
 	FProperty::LType Type = pProperty->GetType();
 

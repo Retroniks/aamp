@@ -21,7 +21,7 @@ struct FScopeLink
 	FArrayPOD<int16>	m_iSubScopes;
 };
 
-static bool Compare(FScope* const &A, FScope* const &B, void* pContext)
+static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
 {
 	return A->m_Time > B->m_Time;
 }
@@ -58,7 +58,7 @@ void FProfiler::Reset()
 // Function:	PushScope
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FProfiler::PushScope(FScope *pScope)
+void FProfiler::PushScope(FScope* pScope)
 {
 	pScope->m_Time = 0.0f;
 	pScope->m_iSuper = ms_iActiveScope;
@@ -136,7 +136,7 @@ void FProfiler::TraceScopes()
 void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 {
 	FArrayPOD<FScope*> SortedScopes;
-	
+
 	// Append all scopes except the root
 	SortedScopes.Append(ms_AllScopes.GetPtr()+1, ms_AllScopes.GetSize()-1);
 	SortedScopes.Sort(Compare);

@@ -4,6 +4,10 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+#if defined PLATFORM_IPHONE
+	#define RD_OPENGL_ES2 // OpenGL ES 2.0
+#endif
+
 #include <sdk/glew/glew.h>
 #include <sdk/glfw/include/GL/glfw.h>
 
@@ -26,18 +30,18 @@ public:
 	FRenderDevice_GL();
 	~FRenderDevice_GL();
 
-	virtual bool Open(int Flags, int Width, int Height, const char *pName);
+	virtual bool Open(int Flags, int Width, int Height, const char* pName);
 	virtual void Close();
 	virtual void Wait();
 	virtual void PageFlip();
 
-	virtual void LoadShaders(const char *pPath);
+	virtual void LoadShaders(const char* pPath);
 	virtual void ReloadShaders();
 
-	virtual void SetViewport(const ivec2 &Position, const ivec2 &Dimensions);
-	virtual void SetRenderTarget(FRenderTarget *);
+	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
+	virtual void SetRenderTarget(FRenderTarget*);
 	virtual void SetBackbuffer();
-	virtual void SetColorClear(const vec4 &ClearColor);
+	virtual void SetColorClear(const vec4& ClearColor);
 	virtual void SetStencilClear(int Value);
 
 	virtual void Clear(int ClearFlags);
@@ -47,12 +51,12 @@ public:
 	virtual int GetCapability(ERenderDeviceCaps);
 	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_Width, m_Height); }
 	virtual ERenderDeviceVendor GetVendor()			const { return ERenderDeviceVendor(m_Vendor); };
- 	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
+	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
 
- 	void OnContextResize(const ivec2 &Size);
+	void OnContextResize(const ivec2& Size);
 	void OnContextDestroy();
 
-	void AddToDeleteQueue(FRenderResource *);
+	void AddToDeleteQueue(FRenderResource*);
 	void ProcessDeleteQueue();
 
 	static FRenderDevice_GL* GetInstance();
@@ -89,7 +93,7 @@ private:
 	int32 m_Width;
 	int32 m_Height;
 	int32 m_Vendor;
-	
+
 	bool m_bAlive;
 
 	static FRenderDevice_GL* ms_pInstance;
@@ -106,7 +110,7 @@ class FRenderGL_Resource : public FRenderResource
 public:
 	void OnDestroy()
 	{
-		FRenderDevice_GL *pRenderGL = FRenderDevice_GL::GetInstance();
+		FRenderDevice_GL* pRenderGL = FRenderDevice_GL::GetInstance();
 		pRenderGL->AddToDeleteQueue(this);
 	}
 };
@@ -145,7 +149,7 @@ public:
 	static FRenderGL_Buffer* Get(FRenderBuffer* pBuffer)
 	{
 		FRenderResource* pResource;
-		
+
 		if (pBuffer->m_pSuper)
 			pResource = pBuffer->m_pSuper->m_pResource;
 		else
@@ -157,7 +161,7 @@ public:
 	GLuint m_Target;
 	GLuint m_hBuffer;
 };
-	
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Texture
 // Description: N/A
@@ -367,7 +371,7 @@ public:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static void OnContextResize(int w, int h)
 {
-	FRenderDevice_GL *pDevice = FRenderDevice_GL::GetInstance();
+	FRenderDevice_GL* pDevice = FRenderDevice_GL::GetInstance();
 	pDevice->OnContextResize(ivec2(w, h));
 }
 
@@ -377,7 +381,7 @@ static void OnContextResize(int w, int h)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 static int OnContextDestroy()
 {
-	FRenderDevice_GL *pDevice = FRenderDevice_GL::GetInstance();
+	FRenderDevice_GL* pDevice = FRenderDevice_GL::GetInstance();
 	pDevice->OnContextDestroy();
 
 	return 0;
@@ -391,27 +395,27 @@ F_FORCEINLINE static void ReplicateZTest(int ZTest)
 {
 	switch (ZTest)
 	{
-	case RD_TEST_LESS:
-		glDepthFunc(GL_LESS);
-		break;
-	case RD_TEST_LESS_EQUAL:
-		glDepthFunc(GL_LEQUAL);
-		break;
-	case RD_TEST_EQUAL:
-		glDepthFunc(GL_EQUAL);
-		break;
-	case RD_TEST_NOT_EQUAL:
-		glDepthFunc(GL_NOTEQUAL);
-		break;
-	case RD_TEST_GREATER:
-		glDepthFunc(GL_GREATER);
-		break;
-	case RD_TEST_GREATER_EQUAL:
-		glDepthFunc(GL_GEQUAL);
-		break;
-	case RD_TEST_ALWAYS:
-		glDepthFunc(GL_ALWAYS);
-		break;
+		case RD_TEST_LESS:
+			glDepthFunc(GL_LESS);
+			break;
+		case RD_TEST_LESS_EQUAL:
+			glDepthFunc(GL_LEQUAL);
+			break;
+		case RD_TEST_EQUAL:
+			glDepthFunc(GL_EQUAL);
+			break;
+		case RD_TEST_NOT_EQUAL:
+			glDepthFunc(GL_NOTEQUAL);
+			break;
+		case RD_TEST_GREATER:
+			glDepthFunc(GL_GREATER);
+			break;
+		case RD_TEST_GREATER_EQUAL:
+			glDepthFunc(GL_GEQUAL);
+			break;
+		case RD_TEST_ALWAYS:
+			glDepthFunc(GL_ALWAYS);
+			break;
 	}
 }
 
@@ -423,17 +427,17 @@ F_FORCEINLINE static void ReplicateCullMode(int CullMode)
 {
 	switch (CullMode)
 	{
-	case RD_CULL_NEVER:
-		glDisable(GL_CULL_FACE);
-		break;
-	case RD_CULL_BACKFACE:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_BACK);
-		break;
-	case RD_CULL_FRONTFACE:
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_FRONT);
-		break;
+		case RD_CULL_NEVER:
+			glDisable(GL_CULL_FACE);
+			break;
+		case RD_CULL_BACKFACE:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
+			break;
+		case RD_CULL_FRONTFACE:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_FRONT);
+			break;
 	}
 }
 
@@ -445,33 +449,33 @@ F_FORCEINLINE static void ReplicateBlendMode(int BlendMode)
 {
 	switch (BlendMode)
 	{
-	case RD_BLENDMODE_REPLACE:
-		glDisable(GL_BLEND);
-		break;
-	case RD_BLENDMODE_ADD:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE);
-		break;
-	case RD_BLENDMODE_SCREEN:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
-		break;
-	case RD_BLENDMODE_MODULATE:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ZERO, GL_SRC_COLOR);
-		break;
-	case RD_BLENDMODE_ALPHAADD:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-		break;
-	case RD_BLENDMODE_ALPHABLEND:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		break;
-	case RD_BLENDMODE_ALPHABLEND_PREMULT:
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-		break;
+		case RD_BLENDMODE_REPLACE:
+			glDisable(GL_BLEND);
+			break;
+		case RD_BLENDMODE_ADD:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_ONE, GL_ONE);
+			break;
+		case RD_BLENDMODE_SCREEN:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+			break;
+		case RD_BLENDMODE_MODULATE:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_ZERO, GL_SRC_COLOR);
+			break;
+		case RD_BLENDMODE_ALPHAADD:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+			break;
+		case RD_BLENDMODE_ALPHABLEND:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			break;
+		case RD_BLENDMODE_ALPHABLEND_PREMULT:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+			break;
 	}
 }
 
@@ -483,12 +487,12 @@ F_FORCEINLINE static void ReplicateRasterMode(int RasterMode)
 {
 	switch (RasterMode)
 	{
-	case RD_RASTERMODE_WIRE:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		break;
-	case RD_RASTERMODE_FILL:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
+		case RD_RASTERMODE_WIRE:
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			break;
+		case RD_RASTERMODE_FILL:
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			break;
 	}
 }
 
@@ -537,7 +541,7 @@ FRenderDevice_GL::~FRenderDevice_GL()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
+bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
 {
 	FTraceMsg("Initializing OpenGL Render Device\n");
 
@@ -586,7 +590,7 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	RD_CHECKERRORS;
 
 	// Check vendor
-	const char *pVendorString = (const char *)glGetString(GL_VENDOR);
+	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
 	if (FCStringFind(pVendorString, "NVIDIA") != -1)
 		m_Vendor = RD_VENDOR_NVIDIA;
@@ -605,7 +609,7 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClearDepth(1);
 	glClearStencil(0);
-	
+
 	glDepthMask(1);
 	glColorMask(1,1,1,1);
 	glStencilMask(~0);
@@ -617,8 +621,8 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char *pName)
 
 	glEnable(GL_DEPTH_TEST);
 	glViewport(0, 0, Width, Height);
-	
- 	ReplicateAttrib(0x0, &m_MirrorState, true);
+
+	ReplicateAttrib(0x0, &m_MirrorState, true);
 
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
@@ -680,7 +684,7 @@ void FRenderDevice_GL::PageFlip()
 // Function:	LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::LoadShaders(const char *pPath)
+void FRenderDevice_GL::LoadShaders(const char* pPath)
 {
 	m_ShaderContext.LoadShaders(pPath);
 }
@@ -707,7 +711,7 @@ FRenderDevice_GL* FRenderDevice_GL::GetInstance()
 // Function:	SetColorClear
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetColorClear(const vec4 &ClearColor)
+void FRenderDevice_GL::SetColorClear(const vec4& ClearColor)
 {
 	glClearColor(ClearColor[0], ClearColor[1], ClearColor[2], ClearColor[3]);
 }
@@ -802,7 +806,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const FRenderAttrib* pAttrib, bool bForce)
 {
-	FShaderContext_GL::LShader *pShader = m_pLastShader;
+	FShaderContext_GL::LShader* pShader = m_pLastShader;
 
 	bool bNewShader = false;
 
@@ -1021,7 +1025,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 	{
 		if (m_MirrorState.m_Textures[i] != pAttrib->m_Textures[i] || bForce)
 		{
-			FTexture *pTexture = m_MirrorState.m_Textures[i] = pAttrib->m_Textures[i];
+			FTexture* pTexture = m_MirrorState.m_Textures[i] = pAttrib->m_Textures[i];
 
 			glActiveTexture(GL_TEXTURE0 + i);
 
@@ -1042,7 +1046,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 // Function:	SetViewport
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetViewport(const ivec2 &Position, const ivec2 &Dimensions)
+void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
 	glViewport(Position.x, m_Height-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 }
@@ -1067,7 +1071,7 @@ void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 
 	int nColorAttachments = pRenderTarget->GetNumColorAttachments();
 
- 	glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
+	glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
 	glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_RenderTarget*>(pRenderTarget->m_pHandle)->m_hFBO);
 
 	if (nColorAttachments > 0)
@@ -1112,7 +1116,7 @@ void FRenderDevice_GL::SetBackbuffer()
 // Function:	RD_CheckErrors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void RD_CheckErrors(const char *pFile, int Line)
+void RD_CheckErrors(const char* pFile, int Line)
 {
 #ifndef F_CONF_RELEASE
 	int Error;
@@ -1346,7 +1350,7 @@ int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
 		case RD_BUFFER_VERTEX:		return GL_ARRAY_BUFFER;
 		case RD_BUFFER_CONSTANT:	return GL_UNIFORM_BUFFER;
 	}
-	
+
 	F_BREAKPOINT;
 	return 0;
 }
@@ -1355,7 +1359,7 @@ int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
 // Function:	OnContextResize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::OnContextResize(const ivec2 &Size)
+void FRenderDevice_GL::OnContextResize(const ivec2& Size)
 {
 	m_Width = Size.x;
 	m_Height = Size.y;
@@ -1391,7 +1395,7 @@ void FRenderDevice_GL::RefreshBuffer(FRenderBuffer* pBuffer)
 		if (pBuffer->m_pSuper)
 		{
 			RefreshBuffer(pBuffer->m_pSuper);
-			RealByteOffset += pBuffer->m_pSuper->m_ByteOffset; 
+			RealByteOffset += pBuffer->m_pSuper->m_ByteOffset;
 		}
 
 		FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
@@ -1440,7 +1444,7 @@ void FRenderDevice_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 // Function:	AddToDeleteQueue
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::AddToDeleteQueue(FRenderResource *pResource)
+void FRenderDevice_GL::AddToDeleteQueue(FRenderResource* pResource)
 {
 	F_ASSERT2(this != 0x0, "Please free resources before destroying the render device");
 
@@ -1469,8 +1473,16 @@ int FRenderDevice_GL::GetCapability(ERenderDeviceCaps Cap)
 {
 	switch (Cap)
 	{
-		case RD_CAPS_TESSELATION:
+#if defined RS_OPENGL_ES2
+		case RD_CAPS_GEOMETRY_PROGRAM:
+		case RD_CAPS_TESSELLATION_PROGRAM:
 			return 0;
+#else
+		case RD_CAPS_GEOMETRY_PROGRAM:
+			return 1;
+		case RD_CAPS_TESSELLATION_PROGRAM:
+			return 0;
+#endif
 		case RD_CAPS_ALIGNMENT_INDEXBUFFER:
 			return 32;
 		case RD_CAPS_ALIGNMENT_VERTEXBUFFER:

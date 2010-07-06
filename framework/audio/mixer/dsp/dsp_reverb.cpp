@@ -35,7 +35,7 @@ void CFreeverb::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFreeverb::Process(int32 Input, int32 &rOutput)
+void CFreeverb::Process(int32 Input, int32& rOutput)
 {
 }
 
@@ -43,7 +43,7 @@ void CFreeverb::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CFreeverb::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	fp32 inputL = fp32(InputL) / 0x10000;
 	fp32 inputR = fp32(InputR) / 0x10000;
@@ -52,7 +52,7 @@ void CFreeverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOut
 
 	freeverb.processreplace(&inputL, &inputR, &outputL, &outputR, 1, 1);
 
-    rOutputL = int(0x10000 * outputL);
+	rOutputL = int(0x10000 * outputL);
 	rOutputR = int(0x10000 * outputR);
 }
 
@@ -177,7 +177,7 @@ void CReverb::SetRoomSize(fp32 RoomSize)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CReverb::Process(int32 Input, int32 &rOutput)
+void CReverb::Process(int32 Input, int32& rOutput)
 {
 }
 
@@ -185,7 +185,7 @@ void CReverb::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CReverb::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CReverb::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int32 LOutput = 0, ROutput = 0, LTemp = 0, RTemp = 0;
 

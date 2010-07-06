@@ -27,21 +27,21 @@ public:
 	};
 
 	FPlane() { }
-	FPlane(const vec4 &Plane) : m_PlaneCoeff(Plane) { }
+	FPlane(const vec4& Plane) : m_PlaneCoeff(Plane) { }
 	FPlane(fp32 a, fp32 b, fp32 c, fp32 d);
-	FPlane(const vec3 &Origin, const vec3 &Normal);
-	FPlane(const vec3 &v0, const vec3 &v1, const vec3 &v2);
+	FPlane(const vec3& Origin, const vec3& Normal);
+	FPlane(const vec3& v0, const vec3& v1, const vec3& v2);
 
-	EClass 			Classify(const vec3 &Point) const;
-	EClass 			Classify(const class FTriangle &Triangle) const;
-	EClass 			Classify(const class FBoundBox &BoundBox) const;
+	EClass 			Classify(const vec3& Point) const;
+	EClass 			Classify(const class FTriangle& Triangle) const;
+	EClass 			Classify(const class FBoundBox& BoundBox) const;
 
 	void			Flip();
 
 	vec3			GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
 	fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
-	fp32			GetDistance(const vec3 &Point)		const	{ return Dot(m_PlaneCoeff, vec4(Point)); }
-	vec3			GetClosestPoint(const vec3 &Point)	const;
+	fp32			GetDistance(const vec3& Point)		const	{ return Dot(m_PlaneCoeff, vec4(Point)); }
+	vec3			GetClosestPoint(const vec3& Point)	const;
 
 	operator		vec4& ()									{ return m_PlaneCoeff; }
 	operator		const vec4& ()						const	{ return m_PlaneCoeff; }

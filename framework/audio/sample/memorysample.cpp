@@ -69,7 +69,7 @@ void CMemorySample::EnableLooping(int32 Start, int32 End)
 // Function:	Play
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CMemorySample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan)
+void CMemorySample::Play(FVoicePool* pMixer, int Channel, uint8 Volume, int8 Pan)
 {
 	if (m_DataLength == 0)
 		return;
@@ -77,7 +77,7 @@ void CMemorySample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan
 	if (Channel < 0)
 		Channel = pMixer->GetFreeVoiceIndex();
 
-	FVoice &rVoice = pMixer->GetVoice(Channel);
+	FVoice& rVoice = pMixer->GetVoice(Channel);
 
 	rVoice.Disable();
 	rVoice.SetData(m_pData[0], m_pData[1], m_DataLength);
@@ -93,7 +93,7 @@ void CMemorySample::Play(FVoicePool *pMixer, int Channel, uint8 Volume, int8 Pan
 // Function:	LoadWAV
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMemorySample::LoadWAV(FInputStream &rStream)
+bool CMemorySample::LoadWAV(FInputStream& rStream)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -123,7 +123,7 @@ bool CMemorySample::LoadWAV(FInputStream &rStream)
 	if (Header.FmtSpecific == 8)
 	{
 		// 8-bit data
-		uint8 *pData = FNew uint8 [Header.DataLength];
+		uint8* pData = FNew uint8 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
 		if (m_pData[1]) // If Stereo
@@ -145,7 +145,7 @@ bool CMemorySample::LoadWAV(FInputStream &rStream)
 	else if (Header.FmtSpecific == 16)
 	{
 		// 16-bit data
-		int16 *pData = FNew int16 [Header.DataLength];
+		int16* pData = FNew int16 [Header.DataLength];
 		rStream.Read(pData, Header.DataLength);
 
 		if (m_pData[1]) // If Stereo
@@ -175,25 +175,25 @@ bool CMemorySample::LoadWAV(FInputStream &rStream)
 // Function:	LoadOGG
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CMemorySample::LoadOGG(const int8 *pFilename)
+bool CMemorySample::LoadOGG(const int8* pFilename)
 {
 	/*
-    FILE *pFile = fopen(pFilename, "rb");
+	FILE *pFile = fopen(pFilename, "rb");
 
 	if (!pFile)
-        return false;
+	    return false;
 
 	OggVorbis_File vf;
-    int current_section = 0;
-   
-    if (ov_open(pFile, &vf, NULL, 0) < 0)
+	int current_section = 0;
+
+	if (ov_open(pFile, &vf, NULL, 0) < 0)
 		return false;
 
 	// Info
 	vorbis_info *pInfo = ov_info(&vf, -1);
 
 	m_DataLength = ov_pcm_total(&vf, -1);
-	
+
 	int32 NumSamples = m_DataLength * pInfo->channels;
 	int32 NumBytes = NumSamples * 2; // 16 bit
 
@@ -214,10 +214,10 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 	// Data
 	int16 *pTempData = FNew int16 [NumSamples];
 	int8 *pDst = (int8*)pTempData;
-    int32 BytesRemaining = NumBytes;
- 
-    while(1)
-    {
+	int32 BytesRemaining = NumBytes;
+
+	while(1)
+	{
 		int Ret = ov_read(&vf, pDst, BytesRemaining, 0, 2, 1, &current_section); // little endian
 
 		if (Ret == 0)
@@ -247,8 +247,8 @@ bool CMemorySample::LoadOGG(const int8 *pFilename)
 
 	F_SAFEARRAYDELETE(pTempData);
 
-    ov_clear(&vf);
-    fclose(pFile);
+	ov_clear(&vf);
+	fclose(pFile);
 
 	DoPadding();
 	*/

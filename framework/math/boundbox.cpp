@@ -22,7 +22,7 @@ FBoundBox::FBoundBox()
 // Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBoundBox::FBoundBox(const vec3 *pP, int nP)
+FBoundBox::FBoundBox(const vec3* pP, int nP)
 {
 	Invalidate();
 	Union(pP, nP);
@@ -32,7 +32,7 @@ FBoundBox::FBoundBox(const vec3 *pP, int nP)
 // Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBoundBox::FBoundBox(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
+FBoundBox::FBoundBox(const vec3& Min, const vec3& Max) : m_Min(Min), m_Max(Max)
 {
 	m_Center = (Min + Max) * 0.5f;
 	m_Extent = Max - m_Center;
@@ -42,7 +42,7 @@ FBoundBox::FBoundBox(const vec3 &Min, const vec3 &Max) : m_Min(Min), m_Max(Max)
 // Function:	FBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBoundBox::FBoundBox(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
+FBoundBox::FBoundBox(const vec3& Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ) : m_Center(Center), m_Extent(ExtentX, ExtentY, ExtentZ)
 {
 	m_Min = m_Center - m_Extent;
 	m_Max = m_Center + m_Extent;
@@ -83,7 +83,7 @@ void FBoundBox::Enlarge(fp32 Amount)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBoundBox::Union(const vec3 &P)
+void FBoundBox::Union(const vec3& P)
 {
 	if (m_Min.x > P.x)
 		m_Min.x = P.x;
@@ -107,11 +107,11 @@ void FBoundBox::Union(const vec3 &P)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBoundBox::Union(const vec3 *pP, int nP)
+void FBoundBox::Union(const vec3* pP, int nP)
 {
 	for (int i = nP; i--;)
 	{
-		const vec3 &P = pP[i];
+		const vec3& P = pP[i];
 
 		if (m_Min.x > P.x)
 			m_Min.x = P.x;
@@ -136,7 +136,7 @@ void FBoundBox::Union(const vec3 *pP, int nP)
 // Function:	Union
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBoundBox::Union(const FBoundBox &a)
+void FBoundBox::Union(const FBoundBox& a)
 {
 	if (m_Min.x > a.m_Min.x)
 		m_Min.x = a.m_Min.x;
@@ -160,7 +160,7 @@ void FBoundBox::Union(const FBoundBox &a)
 // Function:	Translate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBoundBox::Translate(const vec3 &d)
+void FBoundBox::Translate(const vec3& d)
 {
 	m_Min += d;
 	m_Max += d;
@@ -171,28 +171,28 @@ void FBoundBox::Translate(const vec3 &d)
 // Function:	OverlapsPoint
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBoundBox::OverlapsPoint(const vec3 &Point) const
+bool FBoundBox::OverlapsPoint(const vec3& Point) const
 {
 	return	Point.x >= m_Min.x && Point.x < m_Max.x &&
-			Point.y >= m_Min.y && Point.y < m_Max.y &&
-			Point.z >= m_Min.z && Point.z < m_Max.z;
+	        Point.y >= m_Min.y && Point.y < m_Max.y &&
+	        Point.z >= m_Min.z && Point.z < m_Max.z;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OverlapsTriangle
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBoundBox::OverlapsTriangle(const FTriangle &Triangle) const
+bool FBoundBox::OverlapsTriangle(const FTriangle& Triangle) const
 {
 	/*======================== X-tests ========================*/
-	#define AXISTEST_X01(a,  b,  fa,  fb)							    \
+#define AXISTEST_X01(a,  b,  fa,  fb)							    \
 		p0 = a*v0.y - b*v0.z;										\
 		p2 = a*v2.y - b*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
 		rad = fa * m_Extent.y + fb * m_Extent.z;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-	#define AXISTEST_X2(a,  b,  fa,  fb)								\
+#define AXISTEST_X2(a,  b,  fa,  fb)								\
 		p0 = a*v0.y - b*v0.z;										\
 		p1 = a*v1.y - b*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
@@ -200,14 +200,14 @@ bool FBoundBox::OverlapsTriangle(const FTriangle &Triangle) const
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	/*======================== Y-tests ========================*/
-	#define AXISTEST_Y02(a,  b,  fa,  fb)								\
+#define AXISTEST_Y02(a,  b,  fa,  fb)								\
 		p0 = -a*v0.x + b*v0.z;										\
 		p2 = -a*v2.x + b*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\
 		rad = fa * m_Extent.x + fb * m_Extent.z;						\
 		if ( Min_ > rad || Max_ < -rad) return 0;
 
-	#define AXISTEST_Y1(a,  b,  fa,  fb)								\
+#define AXISTEST_Y1(a,  b,  fa,  fb)								\
 		p0 = -a*v0.x + b*v0.z;										\
 		p1 = -a*v1.x + b*v1.z;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
@@ -215,14 +215,14 @@ bool FBoundBox::OverlapsTriangle(const FTriangle &Triangle) const
 		if (Min_ > rad || Max_ < -rad) return 0;
 
 	/*======================== Z-tests ========================*/
-	#define AXISTEST_Z12(a,  b,  fa,  fb)								\
+#define AXISTEST_Z12(a,  b,  fa,  fb)								\
 		p1 = a*v1.x - b*v1.y;										\
 		p2 = a*v2.x - b*v2.y;										\
 		if (p2 < p1) { Min_=p2; Max_=p1; } else { Min_=p1; Max_=p2; }	\
 		rad = fa * m_Extent.x + fb * m_Extent.y;						\
 		if (Min_ > rad || Max_ < -rad) return 0;
 
-	#define AXISTEST_Z0(a,  b,  fa,  fb)								\
+#define AXISTEST_Z0(a,  b,  fa,  fb)								\
 		p0 = a*v0.x - b*v0.y;										\
 		p1 = a*v1.x - b*v1.y;										\
 		if (p0 < p1) { Min_=p0; Max_=p1; } else { Min_=p1; Max_=p0; }	\
@@ -340,20 +340,20 @@ bool FBoundBox::OverlapsTriangle(const FTriangle &Triangle) const
 // Function:	OverlapsBoundBox
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBoundBox::OverlapsBoundBox(const FBoundBox &BoundBox) const
+bool FBoundBox::OverlapsBoundBox(const FBoundBox& BoundBox) const
 {
 	const vec3 v = m_Center - BoundBox.m_Center;
 
 	return	FAbs(v.x) <= m_Extent.x + BoundBox.m_Extent.x &&
-			FAbs(v.y) <= m_Extent.y + BoundBox.m_Extent.y &&
-			FAbs(v.z) <= m_Extent.z + BoundBox.m_Extent.z;
+	        FAbs(v.y) <= m_Extent.y + BoundBox.m_Extent.y &&
+	        FAbs(v.z) <= m_Extent.z + BoundBox.m_Extent.z;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	OverlapsSphere
 // Description: Arvo's Algorithm
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBoundBox::OverlapsSphere(const FSphere &Sphere) const
+bool FBoundBox::OverlapsSphere(const FSphere& Sphere) const
 {
 	fp32 d = 0, a;
 
@@ -419,7 +419,7 @@ void FBoundBox::GetPoints(vec3 pPoints[8]) const
 // Function:	Transform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBoundBox FBoundBox::Transform(const mat4 &M) const
+FBoundBox FBoundBox::Transform(const mat4& M) const
 {
 	vec3 pP[8];
 

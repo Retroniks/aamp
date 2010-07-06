@@ -54,7 +54,7 @@ void CGTK_ListViewItem::ConfirmSelection()
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseMove(const CMouse &Mouse)
+bool CGTK_ListViewItem::OnMouseMove(const CMouse& Mouse)
 {
 	// Handle drag and drop
 	if (m_bTryDragAndDrop && !m_pSystem->IsDragAndDropping())
@@ -77,7 +77,7 @@ bool CGTK_ListViewItem::OnMouseMove(const CMouse &Mouse)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_ListViewItem::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	m_bTryDragAndDrop = Button == MOUSEBUTTON_LEFT;
 	ConfirmSelection();
@@ -88,7 +88,7 @@ bool CGTK_ListViewItem::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListViewItem::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_ListViewItem::OnMouseRelease(const CMouse&, int Button)
 {
 	m_bTryDragAndDrop = false;
 
@@ -156,7 +156,7 @@ const FColor& CGTK_ListViewItem::GetSelectionColor() const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ListViewItem_String::OnPaint(FCanvas* pCanvas)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	if (IsSelected())
 	{
@@ -272,7 +272,7 @@ void CGTK_ListView::OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition)
 		pCanvas->SetTranslation(Translation);
 		pCanvas->PushClipRect(ClipMin, ClipMax);
 
-		const ivec2 &ItemLayerPosition = m_ItemLayer->GetRelativePosition();
+		const ivec2& ItemLayerPosition = m_ItemLayer->GetRelativePosition();
 		Translation += ItemLayerPosition;
 
 		// Find out first and last visible item to draw
@@ -316,7 +316,7 @@ void CGTK_ListView::Clear()
 // Function:	AddItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::AddItem(const CGTK_ListViewItemSP &Item)
+void CGTK_ListView::AddItem(const CGTK_ListViewItemSP& Item)
 {
 	bool bAtEnd = m_ScrollElement->GetValue() == m_ScrollElement->GetMaxValue();
 
@@ -333,7 +333,7 @@ void CGTK_ListView::AddItem(const CGTK_ListViewItemSP &Item)
 // Function:	RemoveItem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::RemoveItem(const CGTK_ListViewItemSP &Item)
+void CGTK_ListView::RemoveItem(const CGTK_ListViewItemSP& Item)
 {
 	m_ItemLayer->RemoveElement(Item);
 	m_Items.Remove(Item);
@@ -361,7 +361,7 @@ void CGTK_ListView::RemoveItem(int iItem)
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetSize(const ivec2 &Size)
+void CGTK_ListView::SetSize(const ivec2& Size)
 {
 	CGTK_Element::SetSize(Size);
 	OnChanged();
@@ -371,7 +371,7 @@ void CGTK_ListView::SetSize(const ivec2 &Size)
 // Function:	SetTileSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetTileSize(const ivec2 &TileSize)
+void CGTK_ListView::SetTileSize(const ivec2& TileSize)
 {
 	m_TileSize = TileSize;
 	F_ASSERT(m_TileSize.x >= 0 && m_TileSize.y > 0);
@@ -382,7 +382,7 @@ void CGTK_ListView::SetTileSize(const ivec2 &TileSize)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_ListView::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = true;
@@ -394,7 +394,7 @@ bool CGTK_ListView::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_ListView::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 		m_bButtonPressed = false;
@@ -406,7 +406,7 @@ bool CGTK_ListView::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseWheel
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ListView::OnMouseWheel(const ivec2 &, int Delta)
+bool CGTK_ListView::OnMouseWheel(const ivec2&, int Delta)
 {
 	m_ScrollElement->Scroll(-Delta);
 	return m_ScrollElement->GetMaxValue() > 0;
@@ -416,7 +416,7 @@ bool CGTK_ListView::OnMouseWheel(const ivec2 &, int Delta)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::OnMouseLeave(const CMouse &)
+void CGTK_ListView::OnMouseLeave(const CMouse&)
 {
 	m_bButtonPressed = false;
 }
@@ -429,10 +429,10 @@ void CGTK_ListView::OnChanged()
 {
 	int nItems = m_Items.GetSize();
 
- 	m_DisplayArea.x = 2+2;
- 	m_DisplayArea.y = 2+2;
- 	m_DisplayArea.z = FMax(2+m_Size.x - m_DisplayArea.x*2 - m_ScrollElement->GetSize().x, 0);
- 	m_DisplayArea.w = FMax(2+m_Size.y - m_DisplayArea.y*2, 0);
+	m_DisplayArea.x = 2+2;
+	m_DisplayArea.y = 2+2;
+	m_DisplayArea.z = FMax(2+m_Size.x - m_DisplayArea.x*2 - m_ScrollElement->GetSize().x, 0);
+	m_DisplayArea.w = FMax(2+m_Size.y - m_DisplayArea.y*2, 0);
 
 	if (nItems > 0)
 	{
@@ -513,7 +513,7 @@ ivec2 CGTK_ListView::GetItemPosition(int Index)
 // Function:	Select
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::Select(const CGTK_ListViewItemSP &Item)
+void CGTK_ListView::Select(const CGTK_ListViewItemSP& Item)
 {
 	CGTK_ListViewItemSP PrevSelected = m_SelectedItem.Lock();
 	m_SelectedItem = Item;

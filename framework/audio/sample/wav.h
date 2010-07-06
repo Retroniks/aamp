@@ -27,7 +27,7 @@ struct SWavHeader
 	uint32		DataLength;
 };
 
-static bool ReadWavHeader(FInputStream &rStream, SWavHeader &rHeader)
+static bool ReadWavHeader(FInputStream& rStream, SWavHeader& rHeader)
 {
 	rStream.Read(rHeader.RiffID, 4);
 	rStream.ReadLE(rHeader.RiffLength);
@@ -44,11 +44,11 @@ static bool ReadWavHeader(FInputStream &rStream, SWavHeader &rHeader)
 	rStream.ReadLE(rHeader.DataLength);
 
 	if (FCStringCompare(rHeader.RiffID, "RIFF", 4) ||
-		FCStringCompare(rHeader.WaveID, "WAVE", 4) ||
-		FCStringCompare(rHeader.DataID, "data", 4) ||
-		!rHeader.DataID || rHeader.FormatTag != 1)
+	        FCStringCompare(rHeader.WaveID, "WAVE", 4) ||
+	        FCStringCompare(rHeader.DataID, "data", 4) ||
+	        !rHeader.DataID || rHeader.FormatTag != 1)
 		return false;
-	
+
 	return true;
 }
 

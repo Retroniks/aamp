@@ -19,8 +19,8 @@ class FSet
 {
 public:
 	void				Clear();
-	bool				Insert(const T &Elem);
-	bool				Remove(const T &Elem);
+	bool				Insert(const T& Elem);
+	bool				Remove(const T& Elem);
 	void				PopBack()									{ m_Array.PopBack(); }
 
 	void				DeleteClear();
@@ -57,7 +57,7 @@ void ::FSet<T>::Clear()
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool ::FSet<T>::Insert(const T &Elem)
+bool ::FSet<T>::Insert(const T& Elem)
 {
 	// FIXME: Use binary search as TMap do
 	if (m_Array.IsNotEmpty())
@@ -84,7 +84,7 @@ bool ::FSet<T>::Insert(const T &Elem)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool ::FSet<T>::Remove(const T &Elem)
+bool ::FSet<T>::Remove(const T& Elem)
 {
 	return m_Array.Remove(Elem);
 }

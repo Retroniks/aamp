@@ -39,8 +39,8 @@ class FRegistryUtil
 	public:
 		LScanner() : m_iChar(0), m_LineNumber(0) { }
 
-		bool ParseNext(FInputStream &);
-		bool ParseNextLine(FInputStream &);
+		bool ParseNext(FInputStream&);
+		bool ParseNextLine(FInputStream&);
 		LToken IdentifyToken(bool bIniFile) const;
 
 		int GetLineNumber() const { return m_LineNumber; }
@@ -61,24 +61,24 @@ public:
 	~FRegistryUtil();
 
 	// .ini file
-	static bool 	LoadINI(FInputStream &, FRegistryStr &);
-	static bool 	SaveINI(FOutputStream &, const FRegistryStr &);
+	static bool 	LoadINI(FInputStream&, FRegistryStr&);
+	static bool 	SaveINI(FOutputStream&, const FRegistryStr&);
 
-	static bool		LoadBinary(FInputStream &, FRegistry<> &);
-	static bool		SaveBinary(FOutputStream &, const FRegistry<> &);
+	static bool		LoadBinary(FInputStream&, FRegistry<> &);
+	static bool		SaveBinary(FOutputStream&, const FRegistry<> &);
 
-	static void		ConvertStringToHashKey(const FRegistryStr &In, FRegistry<> &rOut);
-	static void		ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr &rOut);
+	static void		ConvertStringToHashKey(const FRegistryStr& In, FRegistry<> &rOut);
+	static void		ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr& rOut);
 
-	template <typename T> static bool LoadText(FInputStream &, FRegistry<T> &);
-	template <typename T> static bool SaveText(FOutputStream &, const FRegistry<T> &, int Indentation = 0);
+	template <typename T> static bool LoadText(FInputStream&, FRegistry<T> &);
+	template <typename T> static bool SaveText(FOutputStream&, const FRegistry<T> &, int Indentation = 0);
 
 private:
-	static void		LoadText_ReportError(FInputStream &, const FString &, int LineNumber);
-	static void		SaveText_NewLine(FOutputStream &, int Indentation = 0);
+	static void		LoadText_ReportError(FInputStream&, const FString&, int LineNumber);
+	static void		SaveText_NewLine(FOutputStream&, int Indentation = 0);
 
-	static void		LoadBinaryProperty(FInputStream &, FProperty *);
-	static void		SaveBinaryProperty(FOutputStream &, const FProperty *);
+	static void		LoadBinaryProperty(FInputStream&, FProperty*);
+	static void		SaveBinaryProperty(FOutputStream&, const FProperty*);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,7 +86,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
+bool FRegistryUtil::LoadText(FInputStream& rStream, FRegistry<T> &rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -109,7 +109,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 	while (Scanner.ParseNext(rStream))
 	{
-		Token = Scanner.IdentifyToken(false); 
+		Token = Scanner.IdentifyToken(false);
 
 		if (!(ExpectedTokens & Token))
 		{
@@ -157,7 +157,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 
 				if (LastToken == T_ASSIGN_OPERATOR || LastToken == T_IDENTIFIER)
 				{
-					FProperty *pProperty = FNew FProperty;
+					FProperty* pProperty = FNew FProperty;
 					RegStack.GetLast()->SetProperty(LastIdentifier, pProperty);
 
 					if (!pProperty->SetValue(LastType, ValueData))
@@ -260,7 +260,7 @@ bool FRegistryUtil::LoadText(FInputStream &rStream, FRegistry<T> &rReg)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-bool FRegistryUtil::SaveText(FOutputStream &rStream, const FRegistry<T> &Container, int Indentation)
+bool FRegistryUtil::SaveText(FOutputStream& rStream, const FRegistry<T> &Container, int Indentation)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -274,7 +274,7 @@ bool FRegistryUtil::SaveText(FOutputStream &rStream, const FRegistry<T> &Contain
 	{
 		FString ValueStr;
 		const FProperty* pProperty = *PropertyIt;
-		const char *pTypeStr = pProperty->GetTypeAsString();
+		const char* pTypeStr = pProperty->GetTypeAsString();
 		bool bValueOK = pProperty->GetValueAsString(ValueStr);
 		F_ASSERT(bValueOK);
 
@@ -284,7 +284,7 @@ bool FRegistryUtil::SaveText(FOutputStream &rStream, const FRegistry<T> &Contain
 		FStreamUtil::WriteString(rStream, PropertyIt.GetKey());
 		FStreamUtil::WriteString(rStream, " \"");
 		FStreamUtil::WriteString(rStream, ValueStr);
-		FStreamUtil::WriteString(rStream, "\""); 
+		FStreamUtil::WriteString(rStream, "\"");
 
 		++PropertyIt;
 

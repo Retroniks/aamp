@@ -17,7 +17,7 @@
 //	namespace NAudioKit
 //	{
 //		class CAudioDevice;
-//	
+//
 //		//
 //		// All Pass Filter
 //		//

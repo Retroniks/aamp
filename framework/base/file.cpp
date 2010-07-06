@@ -15,12 +15,12 @@
 // Function:	GetFormatFromFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static const char* GetFormatFromFilename(const FString &Filename)
+static const char* GetFormatFromFilename(const FString& Filename)
 {
 	int Pos = Filename.FindReverse('.');
 	if (Pos == -1)
 		return "";
-	
+
 	return Filename.GetPtr() + Pos + 1;
 }
 
@@ -36,7 +36,7 @@ FFileReader::FFileReader() : m_pHandle(0x0), m_Size(0)
 // Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileReader::FFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const char* pFilename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(pFilename);
 }
@@ -45,7 +45,7 @@ FFileReader::FFileReader(const char *pFilename) : m_pHandle(0x0), m_Size(0), m_S
 // Function:	FFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileReader::FFileReader(const FString &Filename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
+FFileReader::FFileReader(const FString& Filename) : m_pHandle(0x0), m_Size(0), m_SourceHash(0), m_FormatHash(0)
 {
 	Open(Filename);
 }
@@ -63,7 +63,7 @@ FFileReader::~FFileReader()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileReader::Open(const char *pFilename)
+bool FFileReader::Open(const char* pFilename)
 {
 	Close();
 
@@ -92,7 +92,7 @@ bool FFileReader::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileReader::Open(const FString &Filename)
+bool FFileReader::Open(const FString& Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -115,7 +115,7 @@ void FFileReader::Close()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileReader::Read(void *pDest, int nBytes)
+int FFileReader::Read(void* pDest, int nBytes)
 {
 	F_ASSERT(IsReady());
 	return fread(pDest, 1, nBytes, (FILE*)m_pHandle);
@@ -186,7 +186,7 @@ FBlockFileReader::FBlockFileReader() : FBlockReader(m_File)
 // Function:	FBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBlockFileReader::FBlockFileReader(const char *pFilename) : FBlockReader(m_File)
+FBlockFileReader::FBlockFileReader(const char* pFilename) : FBlockReader(m_File)
 {
 	Open(pFilename);
 }
@@ -195,7 +195,7 @@ FBlockFileReader::FBlockFileReader(const char *pFilename) : FBlockReader(m_File)
 // Function:	FBlockFileReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBlockFileReader::FBlockFileReader(const FString &Filename) : FBlockReader(m_File)
+FBlockFileReader::FBlockFileReader(const FString& Filename) : FBlockReader(m_File)
 {
 	Open(Filename);
 }
@@ -204,7 +204,7 @@ FBlockFileReader::FBlockFileReader(const FString &Filename) : FBlockReader(m_Fil
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBlockFileReader::Open(const char *pFilename)
+bool FBlockFileReader::Open(const char* pFilename)
 {
 	return m_File.Open(pFilename);
 }
@@ -213,7 +213,7 @@ bool FBlockFileReader::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FBlockFileReader::Open(const FString &Filename)
+bool FBlockFileReader::Open(const FString& Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -241,7 +241,7 @@ FFileWriter::FFileWriter() : m_pHandle(0x0)
 // Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileWriter::FFileWriter(const char *pFilename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const char* pFilename) : m_pHandle(0x0)
 {
 	Open(pFilename);
 }
@@ -250,7 +250,7 @@ FFileWriter::FFileWriter(const char *pFilename) : m_pHandle(0x0)
 // Function:	FFileWriter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFileWriter::FFileWriter(const FString &Filename) : m_pHandle(0x0)
+FFileWriter::FFileWriter(const FString& Filename) : m_pHandle(0x0)
 {
 	Open(Filename);
 }
@@ -268,7 +268,7 @@ FFileWriter::~FFileWriter()
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileWriter::Open(const char *pFilename)
+bool FFileWriter::Open(const char* pFilename)
 {
 	Close();
 
@@ -280,7 +280,7 @@ bool FFileWriter::Open(const char *pFilename)
 // Function:	Open
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FFileWriter::Open(const FString &Filename)
+bool FFileWriter::Open(const FString& Filename)
 {
 	return Open(Filename.GetPtr());
 }
@@ -289,9 +289,9 @@ bool FFileWriter::Open(const FString &Filename)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileWriter::Write(const void *pSrc, int nBytes)
+int FFileWriter::Write(const void* pSrc, int nBytes)
 {
- 	F_ASSERT(IsReady());
+	F_ASSERT(IsReady());
 	return fwrite(pSrc, 1, nBytes, (FILE*)m_pHandle);
 }
 
@@ -299,7 +299,7 @@ int FFileWriter::Write(const void *pSrc, int nBytes)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FFileWriter::Write(const char *pString, bool bNullTerminate)
+int FFileWriter::Write(const char* pString, bool bNullTerminate)
 {
 	int Length = FCStringLength(pString) + (int)bNullTerminate;
 	return Write((const void*)pString, Length);

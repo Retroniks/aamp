@@ -26,8 +26,8 @@ struct FRayIntersection
 };
 
 // Intersection functions
-bool QueryIntersection(const FLineSegment &, const FPlane &, FRayIntersection &);
-bool QueryIntersection(const FLineSegment &, const FSphere &, FRayIntersection &);
-bool QueryIntersection(const FLineSegment &, const FTriangle &, FRayIntersection &);
+bool QueryIntersection(const FLineSegment&, const FPlane&, FRayIntersection&);
+bool QueryIntersection(const FLineSegment&, const FSphere&, FRayIntersection&);
+bool QueryIntersection(const FLineSegment&, const FTriangle&, FRayIntersection&);
 
 #endif

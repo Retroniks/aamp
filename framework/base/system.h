@@ -22,34 +22,34 @@ void FSystemFinalize();
 // Operating System
 
 // Returns the local time
-void FGetLocalTime(int &rHour, int &rMin, int &rSec);
+void FGetLocalTime(int& rHour, int& rMin, int& rSec);
 // Returns the local date
-void FGetLocalDate(int &rYear, int &rMonth, int &rDay);
+void FGetLocalDate(int& rYear, int& rMonth, int& rDay);
 // Returns the elapsed time since program start in 32-bit precision
 fp32 FGetTime32();
 // Returns the elapsed time since program start in 64-bit precision
 fp64 FGetTime64();
 // Trace a message (to stdout, loggers etc)
-void FTraceMsg(const char *pFmt, ...);
+void FTraceMsg(const char* pFmt, ...);
 // Copy a file
-bool FFileCopy(const FString &SourceFile, const FString &DestFile);
+bool FFileCopy(const FString& SourceFile, const FString& DestFile);
 // Checks if a file exists
-bool FFileExist(const FString &Filename);
+bool FFileExist(const FString& Filename);
 // Creates a new directory
-bool FCreateDirectory(const FString &Directory);
+bool FCreateDirectory(const FString& Directory);
 // Set current working directory
-void FSetCurrentDirectory(const FString &Path);
+void FSetCurrentDirectory(const FString& Path);
 // Traverse all files in a directory and subdirectories
-bool FTraverseDirectory(const class FFilePath &, bool bRecursive, class FTraverseCallback *);
+bool FTraverseDirectory(const class FFilePath&, bool bRecursive, class FTraverseCallback*);
 
 
 // ----------------------------------------------------------------
 // CPU
 int						FGetNumProcessors();
-template <class T> void	FByteSwapLEtoCPU(T &v);
-template <class T> void	FByteSwapBEtoCPU(T &v);
-template <class T> void	FByteSwapCPUtoLE(T &v);
-template <class T> void	FByteSwapCPUtoBE(T &v);
+template <class T> void	FByteSwapLEtoCPU(T& v);
+template <class T> void	FByteSwapBEtoCPU(T& v);
+template <class T> void	FByteSwapCPUtoLE(T& v);
+template <class T> void	FByteSwapCPUtoBE(T& v);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -60,8 +60,8 @@ template <class T> void	FByteSwapCPUtoBE(T &v);
 class FTraverseCallback
 {
 public:
-	virtual void OnFile(const FFilePath &ParentDirectory, const char *pName) { }
-	virtual void OnDirectory(const FFilePath &ParentDirectory, const char *pName) { }
+	virtual void OnFile(const FFilePath& ParentDirectory, const char* pName) { }
+	virtual void OnDirectory(const FFilePath& ParentDirectory, const char* pName) { }
 	virtual void OnLeaveDirectory() { }
 };
 
@@ -83,12 +83,12 @@ template <typename T, int TSIZE>
 class FByteSwapper
 {
 public:
-	static void Swap(T &v)
+	static void Swap(T& v)
 	{
 		T Copy = v;
 
-		int8 *pSrc = (int8*)&Copy + TSIZE - 1;
-		int8 *pDst = (int8*)&v;
+		int8* pSrc = (int8*)&Copy + TSIZE - 1;
+		int8* pDst = (int8*)&v;
 
 		for (int i = 0; i < TSIZE; i++)
 			*pDst++ = *pSrc--;
@@ -103,7 +103,7 @@ template <typename T>
 class FByteSwapper<T, 1>
 {
 public:
-	static void Swap(T &v) { }
+	static void Swap(T& v) { }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,7 +114,7 @@ template <typename T>
 class FByteSwapper<T, 2>
 {
 public:
-	static void Swap(T &v) { v = (v>>8)|((v&0xFF)<<8); }
+	static void Swap(T& v) { v = (v>>8)|((v&0xFF)<<8); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,7 +125,7 @@ template <>
 class FByteSwapper<int32, 4>
 {
 public:
-	static void Swap(int32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
+	static void Swap(int32& v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,21 +136,21 @@ template <>
 class FByteSwapper<uint32, 4>
 {
 public:
-	static void Swap(uint32 &v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
+	static void Swap(uint32& v) { v = ((v>>24)|((v&0xFF0000)>>8)|((v&0xFF00)<<8)|((v&0xFF)<<24)); }
 };
 
 #if defined F_CPU_ENDIAN_LITTLE
-	template<class T> void FByteSwapLEtoCPU(T &v) { }
-	template<class T> void FByteSwapBEtoCPU(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapCPUtoLE(T &v) { }
-	template<class T> void FByteSwapCPUtoBE(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+template<class T> void FByteSwapLEtoCPU(T& v) { }
+template<class T> void FByteSwapBEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+template<class T> void FByteSwapCPUtoLE(T& v) { }
+template<class T> void FByteSwapCPUtoBE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
 #elif defined F_CPU_ENDIAN_BIG
-	template<class T> void FByteSwapLEtoCPU(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapBEtoCPU(T &v) { }
-	template<class T> void FByteSwapCPUtoLE(T &v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
-	template<class T> void FByteSwapCPUtoBE(T &v) { }
+template<class T> void FByteSwapLEtoCPU(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+template<class T> void FByteSwapBEtoCPU(T& v) { }
+template<class T> void FByteSwapCPUtoLE(T& v) { FByteSwapper<T, sizeof(T)>::Swap(v); }
+template<class T> void FByteSwapCPUtoBE(T& v) { }
 #else
-	#error "CPU endian not defined"
+#error "CPU endian not defined"
 #endif
 
 #endif

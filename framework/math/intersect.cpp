@@ -13,9 +13,9 @@
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool QueryIntersection(const FLineSegment &Line, const FPlane &Plane, FRayIntersection &rIntersect)
+bool QueryIntersection(const FLineSegment& Line, const FPlane& Plane, FRayIntersection& rIntersect)
 {
-	const vec4 &p = Plane;
+	const vec4& p = Plane;
 
 	// If both ends are on the same side, not intersecting
 	fp32 a = Dot(p, vec4(Line.GetStartPoint(), 1.0f)) * Dot(p, vec4(Line.GetEndPoint(), 1.0f));
@@ -37,7 +37,7 @@ bool QueryIntersection(const FLineSegment &Line, const FPlane &Plane, FRayInters
 // Function:	QueryIntersection
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool QueryIntersection(const FLineSegment &Line, const FSphere &Sphere, FRayIntersection &rIntersect)
+bool QueryIntersection(const FLineSegment& Line, const FSphere& Sphere, FRayIntersection& rIntersect)
 {
 	fp32 r = Sphere.GetRadius();
 	vec3 Dist = Line.GetStartPoint() - Sphere.GetPosition();

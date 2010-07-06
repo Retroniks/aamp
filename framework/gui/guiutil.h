@@ -18,7 +18,7 @@ class FString;
 class CGTK_Util
 {
 public:
-	static bool CreateElementsFromFile(CGTK_Element* pRoot, const FString &Filename);
+	static bool CreateElementsFromFile(CGTK_Element* pRoot, const FString& Filename);
 
 private:
 	static void CreateElements(CGTK_Element* pRoot, const FRegistry<> &);

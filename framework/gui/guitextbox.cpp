@@ -59,7 +59,7 @@ void CGTK_TextBox::SetProperties(const FRegistry<> &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TextBox::OnPaint(FCanvas* pCanvas)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	pCanvas->PushClipRect(ivec2(0, 0), m_Size);
 
@@ -111,7 +111,7 @@ void CGTK_TextBox::OnPaint(FCanvas* pCanvas)
 // Function:	OnKeyEvent
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent &Event)
+void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent& Event)
 {
 	if (m_bReadOnly)
 		return;
@@ -191,9 +191,9 @@ void CGTK_TextBox::OnKeyEvent(const FInputDevice::LEvent &Event)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_TextBox::OnMouseClick(const CMouse& Mouse, int Button)
 {
-	FFont *pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
+	FFont* pFont = m_pSkin->GetFont(GTK_FONT_DEFAULT);
 
 	int TextX = 0;
 	int MouseX = GetRelativePosition(Mouse.GetCursorPosition()).x;
@@ -224,7 +224,7 @@ bool CGTK_TextBox::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_TextBox::OnMouseRelease(const CMouse&, int Button)
 {
 	return false;
 }
@@ -233,7 +233,7 @@ bool CGTK_TextBox::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_TextBox::OnMouseMove(const CMouse &)
+bool CGTK_TextBox::OnMouseMove(const CMouse&)
 {
 	return false;
 }
@@ -242,7 +242,7 @@ bool CGTK_TextBox::OnMouseMove(const CMouse &)
 // Function:	SetText
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetText(const FString &Text)
+void CGTK_TextBox::SetText(const FString& Text)
 {
 	m_Text = Text;
 	m_bDoSelect = false;

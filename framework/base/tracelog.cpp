@@ -46,7 +46,7 @@ void FTraceLog::DetachAll()
 // Function:	OnTrace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTraceLog::OnTrace(const char *pMsg)
+void FTraceLog::OnTrace(const char* pMsg)
 {
 	FMutexLock Lock(g_LogMutex);
 

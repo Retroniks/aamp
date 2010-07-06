@@ -18,7 +18,7 @@ enum
 	GEOMUTIL_MAXVERTICES = 32
 };
 
-void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+void TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		TGeometryUtil
@@ -34,15 +34,15 @@ class TGeometryUtil
 
 public:
 	// Polygon
-	static void Polygon_Clip(const TVec4 &ClipPlane, const TVec3 *pPos, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon = 1e-8);
-	static vec3 Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, const TVec3 &v2);
+	static void Polygon_Clip(const TVec4& ClipPlane, const TVec3* pPos, int nVertices, TVec3Array& rPolygonPos, TVec3Array& rPolygonNeg, T Epsilon = 1e-8);
+	static vec3 Polygon_ComputeNormal(const TVec3& v0, const TVec3& v1, const TVec3& v2);
 
 	// Tangent-Space
-	static void TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+	static void TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 
 private:
-	static void Polygon_AddVertex(TVec3Array &rPolygon, const TVec3 &Vertex);
-	friend void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride);
+	static void Polygon_AddVertex(TVec3Array& rPolygon, const TVec3& Vertex);
+	friend void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,7 +50,7 @@ private:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16 *pIndices, const vec3 *pPos, const vec2 *pTexCoords, vec3 *pNormals, vec4 *pTangents, int Stride)
+void TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, const vec3* pPos, const vec2* pTexCoords, vec3* pNormals, vec4* pTangents, int Stride)
 {
 	TangentSpace_Compute_fp32(nIndices, nVertices, pIndices, pPos, pTexCoords, pNormals, pTangents, Stride);
 }
@@ -60,7 +60,7 @@ void TGeometryUtil<T>::TangentSpace_Compute(int nIndices, int nVertices, const u
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-vec3 TGeometryUtil<T>::Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, const TVec3 &v2)
+vec3 TGeometryUtil<T>::Polygon_ComputeNormal(const TVec3& v0, const TVec3& v1, const TVec3& v2)
 {
 	TVec3 c = Cross(v1 - v0, v2 - v0);
 
@@ -78,7 +78,7 @@ vec3 TGeometryUtil<T>::Polygon_ComputeNormal(const TVec3 &v0, const TVec3 &v1, c
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void TGeometryUtil<T>::Polygon_Clip(const TVec4 &ClipPlane, const TVec3 *pPos, int nVertices, TVec3Array &rPolygonPos, TVec3Array &rPolygonNeg, T Epsilon)
+void TGeometryUtil<T>::Polygon_Clip(const TVec4& ClipPlane, const TVec3* pPos, int nVertices, TVec3Array& rPolygonPos, TVec3Array& rPolygonNeg, T Epsilon)
 {
 	F_ASSERT2(nVertices > 2 && nVertices < GEOMUTIL_MAXVERTICES, "Too few/many vertices in convex polygon input");
 
@@ -149,7 +149,7 @@ void TGeometryUtil<T>::Polygon_Clip(const TVec4 &ClipPlane, const TVec3 *pPos, i
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-void TGeometryUtil<T>::Polygon_AddVertex(TVec3Array &rPolygon, const TVec3 &Vertex)
+void TGeometryUtil<T>::Polygon_AddVertex(TVec3Array& rPolygon, const TVec3& Vertex)
 {
 	for (int i = rPolygon.GetSize(); i--;)
 	{

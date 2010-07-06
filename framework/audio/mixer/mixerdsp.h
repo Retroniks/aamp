@@ -20,11 +20,11 @@ class FMixerDSP
 {
 public:
 	// Old:
-	FMixerDSP(FAudioDevice *pAudioDevice) { }
+	FMixerDSP(FAudioDevice* pAudioDevice) { }
 	virtual ~FMixerDSP() { }
 	virtual void Reset() pure;
-	virtual void Process(int32 Input, int32 &rOutput) pure;
-	virtual void Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR) pure;
+	virtual void Process(int32 Input, int32& rOutput) pure;
+	virtual void Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR) pure;
 	virtual bool IsDone(int Position, int Length) pure;
 
 	// New interface goes here:

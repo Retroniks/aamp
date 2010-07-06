@@ -56,34 +56,34 @@ public:
 
 public:
 	FImage();
-	FImage(const FImage &);
+	FImage(const FImage&);
 	~FImage();
 
-	bool			Create(EFormat Format, int Width, int Height, void *pData = 0x0);
+	bool			Create(EFormat Format, int Width, int Height, void* pData = 0x0);
 	void			Destroy();
 
-	bool			Load(FInputStream &);
-	bool			Load(const FString &Filename);
-	bool			Save(const FString &Filename) const;
+	bool			Load(FInputStream&);
+	bool			Load(const FString& Filename);
+	bool			Save(const FString& Filename) const;
 
 	void			ClearToBlack();
-	void			ClearToColor(const FColor &Color);
+	void			ClearToColor(const FColor& Color);
 
-	void			Blit(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
-	void			BlitSafe(FImage &rDstImage, const ivec2 &SrcPos, const ivec2 &DstPos, const ivec2 &Size);
+	void			Blit(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size);
+	void			BlitSafe(FImage& rDstImage, const ivec2& SrcPos, const ivec2& DstPos, const ivec2& Size);
 
-	void			SetRawData(uint8 *pData);
-	void			SetPixel(int x, int y, const FColor &Color);
-	void			SetPixelSafe(int x, int y, const FColor &Color);
+	void			SetRawData(uint8* pData);
+	void			SetPixel(int x, int y, const FColor& Color);
+	void			SetPixelSafe(int x, int y, const FColor& Color);
 	FColor			GetPixel(int x, int y) const;
 	FColor			GetPixelSafe(int x, int y) const;
 	FColor			MakeColor(int r, int g, int b, int a = 255);
 
-	void			ApplyFilter(const LFilter &Filter);
-	void			ApplyFilter(const LFilter &Filter, FImage &rOutput);
+	void			ApplyFilter(const LFilter& Filter);
+	void			ApplyFilter(const LFilter& Filter, FImage& rOutput);
 
-	void			GenerateMipMap(FImage &rDest, int MipLevel);
-	void			GenerateNormalMap(FImage &rDest, fp32 Slope = 255.0f);
+	void			GenerateMipMap(FImage& rDest, int MipLevel);
+	void			GenerateNormalMap(FImage& rDest, fp32 Slope = 255.0f);
 
 	bool			IsValid()			const;
 	int				GetWidth()			const	{ return m_Width; }
@@ -96,10 +96,10 @@ public:
 	const uint8*	GetDataPtr()		const	{ return m_pData; }
 	uint8*			GetDataPtr()				{ return m_pData; }
 
-	void operator = (const FImage &);
+	void operator = (const FImage&);
 
 private:
-	void			RepeatPosition(int &rX, int &rY);
+	void			RepeatPosition(int& rX, int& rY);
 
 	EFormat			m_Format : 8;
 	int8			m_BytesPerPixel;

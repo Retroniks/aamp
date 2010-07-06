@@ -136,9 +136,9 @@ void FMod::Prepare()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 bool FMod::IsValidNote(int iInst, int Note) const
 {
-	return IsValidInstrument(iInst) && 
-           m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
-           m_pInstruments[iInst].GetSampleForNote(Note)->m_bValid;
+	return IsValidInstrument(iInst) &&
+	       m_pInstruments[iInst].IsValidSample(m_pInstruments[iInst].m_SampleTable[Note]) &&
+	       m_pInstruments[iInst].GetSampleForNote(Note)->m_bValid;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +180,7 @@ void FMod::AllocateInstruments(int n)
 // Function:	Load
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::Load(FInputStream &rStream, FModInfo *pModuleInfo)
+bool FMod::Load(FInputStream& rStream, FModInfo* pModuleInfo)
 {
 	if (!rStream.IsReady())
 		return false;

@@ -12,37 +12,37 @@ FStaticString::FStaticString()
 	m_pString = 0x0;
 }
 
-FStaticString::FStaticString(const char *pString)
+FStaticString::FStaticString(const char* pString)
 {
 	m_pString = pString;
 	F_ASSERT(m_pString != 0x0);
 }
 
-FStaticString::FStaticString(const FStaticString &String)
+FStaticString::FStaticString(const FStaticString& String)
 {
 	m_pString = String.GetPtr();
 	F_ASSERT(m_pString != 0x0);
 }
 
-void FStaticString::operator = (const char *pString)
+void FStaticString::operator = (const char* pString)
 {
 	m_pString = pString;
 	F_ASSERT(m_pString != 0x0);
 }
 
-void FStaticString::operator = (const FStaticString &String)
+void FStaticString::operator = (const FStaticString& String)
 {
 	m_pString = String.GetPtr();
 	F_ASSERT(m_pString != 0x0);
 }
 
-bool FStaticString::operator == (const FStaticString &String) const
+bool FStaticString::operator == (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != 0x0);
 	return FCStringCompare(m_pString, String.m_pString) == 0;
 }
 
-bool FStaticString::operator != (const FStaticString &String) const
+bool FStaticString::operator != (const FStaticString& String) const
 {
 	F_ASSERT(m_pString != 0x0);
 	return FCStringCompare(m_pString, String.m_pString) != 0;
@@ -100,7 +100,7 @@ FString::FString()
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const char *pString)
+FString::FString(const char* pString)
 {
 	m_Array.Append(pString, FCStringLength(pString)+1);
 }
@@ -109,7 +109,7 @@ FString::FString(const char *pString)
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const FString &String) : m_Array(String.m_Array)
+FString::FString(const FString& String) : m_Array(String.m_Array)
 {
 }
 
@@ -117,7 +117,7 @@ FString::FString(const FString &String) : m_Array(String.m_Array)
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const FStaticString &String)
+FString::FString(const FStaticString& String)
 {
 	m_Array.Append(String.GetPtr(), String.GetLength()+1);
 }
@@ -134,7 +134,7 @@ FString::~FString()
 // Function:	operator =
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::operator = (const FString &String)
+void FString::operator = (const FString& String)
 {
 	m_Array = String.m_Array;
 }
@@ -143,7 +143,7 @@ void FString::operator = (const FString &String)
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::operator == (const char *s) const
+bool FString::operator == (const char* s) const
 {
 	return FCStringCompare(GetPtr(), s) == 0;
 }
@@ -152,7 +152,7 @@ bool FString::operator == (const char *s) const
 // Function:	operator ==
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::operator == (const FString &s) const
+bool FString::operator == (const FString& s) const
 {
 	if (GetLength() != s.GetLength())
 		return false;
@@ -164,7 +164,7 @@ bool FString::operator == (const FString &s) const
 // Function:	operator !=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::operator != (const FString &String) const
+bool FString::operator != (const FString& String) const
 {
 	return !(*this == String);
 }
@@ -173,7 +173,7 @@ bool FString::operator != (const FString &String) const
 // Function:	operator <
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::operator < (const FString &s) const
+bool FString::operator < (const FString& s) const
 {
 	return FCStringCompare(GetPtr(), s.GetPtr()) < 0;
 }
@@ -182,7 +182,7 @@ bool FString::operator < (const FString &s) const
 // Function:	operator >
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::operator > (const FString &s) const
+bool FString::operator > (const FString& s) const
 {
 	return FCStringCompare(GetPtr(), s.GetPtr()) > 0;
 }
@@ -206,7 +206,7 @@ FString FString::operator + (char Char) const
 // Function:	operator +
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FString::operator + (const FString &String) const
+FString FString::operator + (const FString& String) const
 {
 	FString Copy = *this;
 
@@ -231,7 +231,7 @@ void FString::operator += (char Char)
 // Function:	operator +=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::operator += (const FString &String)
+void FString::operator += (const FString& String)
 {
 	m_Array.PopBack(); // Remove traling zero
 	m_Array.Append(String.m_Array);
@@ -263,7 +263,7 @@ char FString::operator [] (int i) const
 // Function:	BeginsWith
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::BeginsWith(const FString &String) const
+bool FString::BeginsWith(const FString& String) const
 {
 	if (String.GetLength() > GetLength())
 		return false;
@@ -390,7 +390,7 @@ void FString::ToUpperCase()
 // Function:	Format
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FString& FString::Format(const char *pFormat,...)
+const FString& FString::Format(const char* pFormat,...)
 {
 	char pBuffer[1024];
 
@@ -456,7 +456,7 @@ int FString::FindReverse(char Char, int Start) const
 // Function:	Find
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FString::Find(const FString &String, int Start) const
+int FString::Find(const FString& String, int Start) const
 {
 	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
 	{
@@ -480,7 +480,7 @@ int FString::Find(const FString &String, int Start) const
 // Function:	Replace
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FString::Replace(const FString &Replace, const FString &With)
+bool FString::Replace(const FString& Replace, const FString& With)
 {
 	bool bReplaced = false;
 
@@ -554,7 +554,7 @@ bool FString::GetBool() const
 	else if (Lowered == "false")
 		return false;
 	else
-        return GetInt() != 0;
+		return GetInt() != 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -604,7 +604,7 @@ FString FString::GetSubString(int iStart, int iEnd) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FString::Split(FArray<FString> &rSubStrings, char Seperator) const
 {
-	int Index = 0;			
+	int Index = 0;
 
 	while (Index < GetLength())
 	{

@@ -46,23 +46,23 @@ public:
 	FShaderContext_GL();
 	~FShaderContext_GL();
 
-	void LoadShaders(const char *pPath);
+	void LoadShaders(const char* pPath);
 	void ReloadShaders();
 	void UnloadShaders();
 
 	LShader* GetShader(int32 Shader, int32 Variation);
 
 private:
-	void OnFile(const FFilePath &ParentDirectory, const char *pName);
+	void OnFile(const FFilePath& ParentDirectory, const char* pName);
 
-	bool LoadShader(const FFilePath &Filename);
-	void ParseShader(FInputStream &, const FFilePath &, LShaderContent &, LSection = SECTION_VOID);
-	void ParseVariationFlags(const LShaderContent &, FArray<FString> &rVariationFlags);
+	bool LoadShader(const FFilePath& Filename);
+	void ParseShader(FInputStream&, const FFilePath&, LShaderContent&, LSection = SECTION_VOID);
+	void ParseVariationFlags(const LShaderContent&, FArray<FString> &rVariationFlags);
 
 	bool CompileProgram(int hProgram);
-	bool CompileCombination(LShader &, const LShaderContent &, const FArray<FString> *pFlagCombination);
+	bool CompileCombination(LShader&, const LShaderContent&, const FArray<FString> *pFlagCombination);
 
-	void SetupShaderProgram(LShader &, const LShaderContent &);
+	void SetupShaderProgram(LShader&, const LShaderContent&);
 	void DeleteShaderPrograms();
 
 	FArray< FArrayPOD<int> > GenCombination(int n);
@@ -113,7 +113,7 @@ void FShaderContext_GL::DeleteShaderPrograms()
 // Name:		LoadShaders
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::LoadShaders(const char *pPath)
+void FShaderContext_GL::LoadShaders(const char* pPath)
 {
 	FTraverseDirectory(pPath, false, this);
 }
@@ -162,7 +162,7 @@ FShaderContext_GL::LShader* FShaderContext_GL::GetShader(int32 Shader, int32 Var
 // Name:		OnFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::OnFile(const FFilePath &ParentDirectory, const char *pName)
+void FShaderContext_GL::OnFile(const FFilePath& ParentDirectory, const char* pName)
 {
 	FFilePath CompletePath = ParentDirectory;
 	CompletePath.SetFilename(pName);
@@ -187,7 +187,7 @@ void FShaderContext_GL::OnFile(const FFilePath &ParentDirectory, const char *pNa
 // Name:		LoadShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FShaderContext_GL::LoadShader(const FFilePath &Filename)
+bool FShaderContext_GL::LoadShader(const FFilePath& Filename)
 {
 	// Read shader
 	FBlockFileReader File;
@@ -269,7 +269,7 @@ bool FShaderContext_GL::LoadShader(const FFilePath &Filename)
 // Function:	CompileCombination
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderContent &ShaderContent, const FArray<FString> *pFlagCombination)
+bool FShaderContext_GL::CompileCombination(LShader& rShader, const LShaderContent& ShaderContent, const FArray<FString> *pFlagCombination)
 {
 	FString VertexProgramSource;
 	FString GeometryProgramSource;
@@ -339,7 +339,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 
 	if (bVertexProgramPresent)
 	{
-		const char *pSource = VertexProgramSource.GetPtr();
+		const char* pSource = VertexProgramSource.GetPtr();
 		const int Length = VertexProgramSource.GetLength();
 
 		hVertexProgram = glCreateShader(GL_VERTEX_SHADER);
@@ -357,7 +357,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 
 	if (bGeometryProgramPresent)
 	{
-		const char *pSource = GeometryProgramSource.GetPtr();
+		const char* pSource = GeometryProgramSource.GetPtr();
 		const int Length = GeometryProgramSource.GetLength();
 
 		hGeometryProgram = glCreateShader(GL_GEOMETRY_SHADER);
@@ -374,7 +374,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 
 	if (bFragmentProgramPresent)
 	{
-		const char *pSource = FragmentProgramSource.GetPtr();
+		const char* pSource = FragmentProgramSource.GetPtr();
 		const int Length = FragmentProgramSource.GetLength();
 
 		hFragmentProgram = glCreateShader(GL_FRAGMENT_SHADER);
@@ -423,7 +423,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 
 		if (!Status && LogLength > 0)
 		{
-			char *pLog = FNew char [LogLength + 1];
+			char* pLog = FNew char [LogLength + 1];
 
 			glGetProgramInfoLog(hProgram, LogLength, 0x0, pLog);
 			glDeleteProgram(hProgram);
@@ -448,7 +448,7 @@ bool FShaderContext_GL::CompileCombination(LShader &rShader, const LShaderConten
 // Name:		ParseShader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::ParseShader(FInputStream &rStream, const FFilePath &Path, LShaderContent &rOutput, LSection InitialSection)
+void FShaderContext_GL::ParseShader(FInputStream& rStream, const FFilePath& Path, LShaderContent& rOutput, LSection InitialSection)
 {
 	FString Line;
 	LSection Section = InitialSection;
@@ -552,7 +552,7 @@ bool FShaderContext_GL::CompileProgram(int hProgram)
 
 	if (!Status && LogLength > 0)
 	{
-		char *pLog = FNew char [LogLength + 1];
+		char* pLog = FNew char [LogLength + 1];
 
 		glGetShaderInfoLog(hProgram, LogLength, 0x0, pLog);
 
@@ -569,13 +569,13 @@ bool FShaderContext_GL::CompileProgram(int hProgram)
 // Function:	ParseVariationFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::ParseVariationFlags(const LShaderContent &ShaderContent, FArray<FString> &rVariationFlags)
+void FShaderContext_GL::ParseVariationFlags(const LShaderContent& ShaderContent, FArray<FString> &rVariationFlags)
 {
 	char pName[256];
 
 	for (int i = 0; i < ShaderContent.m_Setup.GetSize(); i++)
 	{
-		const FString &Line = ShaderContent.m_Setup[i];
+		const FString& Line = ShaderContent.m_Setup[i];
 
 		F_ASSERT(Line.GetLength() < 255);
 
@@ -595,14 +595,14 @@ void FShaderContext_GL::ParseVariationFlags(const LShaderContent &ShaderContent,
 // Function:	SetupShaderProgram
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::SetupShaderProgram(LShader &rShader, const LShaderContent &ShaderContent)
+void FShaderContext_GL::SetupShaderProgram(LShader& rShader, const LShaderContent& ShaderContent)
 {
 	int hProgram = rShader.m_hProgram;
 	char pName[256];
 
 	for (int i = 0; i < ShaderContent.m_Setup.GetSize(); i++)
 	{
-		const FString &Line = ShaderContent.m_Setup[i];
+		const FString& Line = ShaderContent.m_Setup[i];
 
 		F_ASSERT(Line.GetLength() < 255);
 
@@ -673,7 +673,7 @@ FArray< FArrayPOD<int> > FShaderContext_GL::GenCombination(int n)
 			res.Append(k);
 		}
 
-   		return res;
+		return res;
 	}
 	else if (n == 1)
 	{

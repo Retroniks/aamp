@@ -14,7 +14,7 @@ F_CLASS_REGISTER(CGTK_Button);
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_ButtonLook_Standard> Look;
 
@@ -42,9 +42,9 @@ CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_ButtonLook_Standard::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
 {
-	CGTK_Button *pButton = (CGTK_Button*)pElement;
+	CGTK_Button* pButton = (CGTK_Button*)pElement;
 
 	if (Data)
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
@@ -53,9 +53,9 @@ void CGTK_ButtonLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 
 	// Draw text
 	int FontSize = pElement->GetDefaultFontSize();
-	FFont *pFont = pElement->GetDefaultFont();
-	const ivec2 &Size = pButton->GetSize();
-	const FString &Text = pButton->GetText();
+	FFont* pFont = pElement->GetDefaultFont();
+	const ivec2& Size = pButton->GetSize();
+	const FString& Text = pButton->GetText();
 
 	ivec2 TextPosition(Size.x / 2 - pCanvas->MeasureText(pFont, FontSize, Text) / 2, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
 
@@ -71,7 +71,7 @@ void CGTK_ButtonLook_Standard::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Ele
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_ButtonLook_Toggle> Look;
 
@@ -99,9 +99,9 @@ CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Toggle::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Element *pElement, uint32 Data)
+void CGTK_ButtonLook_Toggle::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, CGTK_Element* pElement, uint32 Data)
 {
-	CGTK_Button *pButton = (CGTK_Button*)pElement;
+	CGTK_Button* pButton = (CGTK_Button*)pElement;
 
 	if (Data)
 		pSkin->PaintTile(pCanvas, m_SkinPart_ButtonDown, ivec2(0, 0), pElement->GetSize());
@@ -110,9 +110,9 @@ void CGTK_ButtonLook_Toggle::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 
 	// Draw text
 	int FontSize = pElement->GetDefaultFontSize();
-	FFont *pFont = pElement->GetDefaultFont();
-	const ivec2 &Size = pButton->GetSize();
-	const FString &Text = pButton->GetText();
+	FFont* pFont = pElement->GetDefaultFont();
+	const ivec2& Size = pButton->GetSize();
+	const FString& Text = pButton->GetText();
 
 	ivec2 TextPosition(12, Size.y / 2 - pFont->GetHeight(FontSize) / 2);
 
@@ -125,7 +125,7 @@ void CGTK_ButtonLook_Toggle::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, CGTK_Eleme
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
+CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin* pSkin)
 {
 	static FScopePtr<CGTK_ButtonLook_Standard> Look;
 
@@ -153,7 +153,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin *pSkin)
 // Function:	Draw
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ButtonLook_Tab::Draw(FCanvas *pCanvas, CGTK_Skin *pSkin, const ivec2 &Position, const ivec2 &Size, uint32 Data)
+void CGTK_ButtonLook_Tab::Draw(FCanvas* pCanvas, CGTK_Skin* pSkin, const ivec2& Position, const ivec2& Size, uint32 Data)
 {
 	if (Data)
 		pSkin->PaintTileH(pCanvas, m_SkinPart_ButtonDown, Position, Size.x);
@@ -215,7 +215,7 @@ void CGTK_Button::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Button::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_Button::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT)
 	{
@@ -242,7 +242,7 @@ bool CGTK_Button::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_Button::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_Button::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button == MOUSEBUTTON_LEFT && m_bDown)
 	{
@@ -260,7 +260,7 @@ bool CGTK_Button::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::OnMouseEnter(const CMouse &)
+void CGTK_Button::OnMouseEnter(const CMouse&)
 {
 }
 
@@ -268,7 +268,7 @@ void CGTK_Button::OnMouseEnter(const CMouse &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::OnMouseLeave(const CMouse &)
+void CGTK_Button::OnMouseLeave(const CMouse&)
 {
 	if (m_bDown && m_Type == TYPE_STANDARD)
 		m_bDown = false;

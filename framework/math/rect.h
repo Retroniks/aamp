@@ -21,7 +21,7 @@ class FRect
 public:
 	FRect() { }
 	FRect(T x0, T y0, T x1, T y1) : m_Min(x0, y0), m_Max(x1, y1) { }
-	FRect(const CVec2 &Min, const CVec2 &Max) : m_Min(Min), m_Max(Max) { }
+	FRect(const CVec2& Min, const CVec2& Max) : m_Min(Min), m_Max(Max) { }
 
 	T		GetWidth()	const { return m_Max.x - m_Min.x; }
 	T		GetHeight()	const { return m_Max.y - m_Min.y; }

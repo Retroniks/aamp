@@ -52,7 +52,7 @@ struct MTM_Track
 // Function:	MTM_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MTM_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument, bool &rIs16Bit)
+static bool MTM_LoadSample(FInputStream& rStream, FMod::CInstrument& rInstrument, bool& rIs16Bit)
 {
 	MTM_Sample s;
 	FMemZero(&s, sizeof(s));
@@ -60,7 +60,7 @@ static bool MTM_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument
 	// All mtm-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FMod::CSample &rSample = rInstrument.GetSampleRef(0);
+	FMod::CSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read sample
 	rStream.Read(s.m_SampleName, 22);
@@ -105,7 +105,7 @@ static bool MTM_LoadSample(FInputStream &rStream, FMod::CInstrument &rInstrument
 // Function:	MTM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MTM_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
+static bool MTM_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int NumChannels)
 {
 	rPattern.m_Length = 64;
 
@@ -120,7 +120,7 @@ static bool MTM_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, con
 	{
 		for (int k = 0; k < NumChannels; k++)
 		{
-			const uint8 *b = Tracks[TrackSeqData[k]].m_Data[j];
+			const uint8* b = Tracks[TrackSeqData[k]].m_Data[j];
 
 			Note.m_Note			= (b[0] >> 2) - 1;
 			Note.m_iInstrument	= (((b[0] & 3) << 4) | (b[1] >> 4)) - 1;
@@ -151,7 +151,7 @@ static bool MTM_LoadPattern(FInputStream &rStream, FMod::CPattern &rPattern, con
 // Function:	LoadMTM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
+bool FMod::LoadMTM(FInputStream& rStream, FModInfo* pModuleInfo)
 {
 	CleanUp();
 
@@ -230,14 +230,14 @@ bool FMod::LoadMTM(FInputStream &rStream, FModInfo *pModuleInfo)
 	// Load samples
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		CSample &rSample = m_pInstruments[i].GetSampleRef(0);
+		CSample& rSample = m_pInstruments[i].GetSampleRef(0);
 
 		if (rSample.m_nSamples == 0)
 			continue;
 
 		rSample.AllocateData();
 
-        // Read
+		// Read
 		if (Sample16Bit[i])
 		{
 			// 16-bit

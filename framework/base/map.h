@@ -21,10 +21,10 @@ class FMap
 	{
 	public:
 		CKeyValue() { }
-		CKeyValue(const TKey &Key, const TValue &Value) : m_Key(Key), m_Value(Value) { }
+		CKeyValue(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
 
-		bool operator <  (const CKeyValue &Other) const { return m_Key < Other.m_Key; }
-		bool operator == (const CKeyValue &Other) const { return m_Key == Other.m_Key; }
+		bool operator <  (const CKeyValue& Other) const { return m_Key < Other.m_Key; }
+		bool operator == (const CKeyValue& Other) const { return m_Key == Other.m_Key; }
 
 		TKey m_Key;
 		TValue m_Value;
@@ -171,7 +171,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FIterator Find(const TKey &Key)
+	FIterator Find(const TKey& Key)
 	{
 		int i;
 
@@ -185,7 +185,7 @@ public:
 	// Function:	Find
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FConstIterator Find(const TKey &Key) const
+	FConstIterator Find(const TKey& Key) const
 	{
 		int i;
 
@@ -199,7 +199,7 @@ public:
 	// Function:	IsKeyUsed
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool IsKeyUsed(const TKey &Key) const
+	bool IsKeyUsed(const TKey& Key) const
 	{
 		int i;
 		return BinarySearch(Key, i);
@@ -209,7 +209,7 @@ public:
 	// Function:	Remove
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	FIterator Remove(const FIterator &It)
+	FIterator Remove(const FIterator& It)
 	{
 		int i = m_Array.Find(*It.m_pCurrent);
 		m_Array.RemoveAt(i);
@@ -224,7 +224,7 @@ public:
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TValue& operator [] (const TKey &Key)
+	TValue& operator [] (const TKey& Key)
 	{
 		int i;
 
@@ -238,7 +238,7 @@ public:
 	// Function:	operator []
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	const TValue& operator [] (const TKey &Key) const
+	const TValue& operator [] (const TKey& Key) const
 	{
 		int i;
 
@@ -272,7 +272,7 @@ private:
 	// Function:	InsertAt
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	TValue& InsertAt(int Index, const CKeyValue &KeyValue)
+	TValue& InsertAt(int Index, const CKeyValue& KeyValue)
 	{
 		m_Array.InsertAt(Index, KeyValue);
 		return m_Array[Index].m_Value;
@@ -282,7 +282,7 @@ private:
 	// Function:	BinarySearch
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	bool BinarySearch(const TKey &Key, int &rIndex) const
+	bool BinarySearch(const TKey& Key, int& rIndex) const
 	{
 		int nSize = m_Array.GetSize();
 		int iHigh = nSize;

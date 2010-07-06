@@ -105,7 +105,7 @@ void* FMemHeap_Incremental::Alloc(int Size, int Alignment)
 		return 0x0;
 	}
 
-	void *pMem = m_pStorage + m_Cursor;
+	void* pMem = m_pStorage + m_Cursor;
 
 	Alignment = FMax(Alignment, m_DefaultAlignment);
 
@@ -122,33 +122,33 @@ using namespace NMemoryManager;
 
 namespace
 {
-	enum 
-	{
-		MEMFLAG_ARRAY = F_BIT(0),
-	};
+enum
+{
+	MEMFLAG_ARRAY = F_BIT(0),
+};
 
-	// ____________________________________________________
-	// |                    |                |            |
-	// | MemoryBlock struct | Allocated data | Tail guard |
-	// |                    |                |            |
-	// ----------------------------------------------------
-	struct SMemoryBlock
-	{
-		const char*		m_pFile;			// Filename in which the allocation was invoked
-		SMemoryBlock*	m_pNext;			// Pointer to next memory block
-		uint32			m_Size	: 24;		// m_Size of allocation
-		uint32			m_Flags : 8;		// Flags
-		uint16			m_Line;				// Line number in filename
-		uint16			m_HeadGuard;		// Head guard bytes
-	};
+// ____________________________________________________
+// |                    |                |            |
+// | MemoryBlock struct | Allocated data | Tail guard |
+// |                    |                |            |
+// ----------------------------------------------------
+struct SMemoryBlock
+{
+	const char*		m_pFile;			// Filename in which the allocation was invoked
+	SMemoryBlock*	m_pNext;			// Pointer to next memory block
+	uint32			m_Size	: 24;		// m_Size of allocation
+	uint32			m_Flags : 8;		// Flags
+	uint16			m_Line;				// Line number in filename
+	uint16			m_HeadGuard;		// Head guard bytes
+};
 
-	const int 		BLOCK_SIZE			= sizeof(SMemoryBlock);
-	const int 		GUARD_PATTERN		= 0xBABE;
-	const int 		GUARD_SIZE			= 2;
+const int 		BLOCK_SIZE			= sizeof(SMemoryBlock);
+const int 		GUARD_PATTERN		= 0xBABE;
+const int 		GUARD_SIZE			= 2;
 
-	SMemoryBlock*	g_pFirst			= 0x0;
-	SMemoryStats	g_MemoryStats;
-	FMutexHandle	g_MemMutex;
+SMemoryBlock*	g_pFirst			= 0x0;
+SMemoryStats	g_MemoryStats;
+FMutexHandle	g_MemMutex;
 }
 
 //tlsf_pool g_hPool;
@@ -157,7 +157,7 @@ namespace
 // Function:	AddBlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void AddBlock(SMemoryBlock *pBlock)
+static void AddBlock(SMemoryBlock* pBlock)
 {
 	pBlock->m_pNext = g_pFirst;
 	g_pFirst = pBlock;
@@ -167,10 +167,10 @@ static void AddBlock(SMemoryBlock *pBlock)
 // Function:	RemoveBlock
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool RemoveBlock(SMemoryBlock *pBlock)
+static bool RemoveBlock(SMemoryBlock* pBlock)
 {
-	SMemoryBlock *pPrevBlock = 0x0;
-	SMemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock* pPrevBlock = 0x0;
+	SMemoryBlock* pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
@@ -195,7 +195,7 @@ static bool RemoveBlock(SMemoryBlock *pBlock)
 // Function:	ValidateBlock
 // Description: Check guard bytes of a memory block
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool ValidateBlock(SMemoryBlock *pBlock)
+static bool ValidateBlock(SMemoryBlock* pBlock)
 {
 	if (pBlock->m_HeadGuard != GUARD_PATTERN)
 	{
@@ -206,7 +206,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 	}
 
 	// Read tail guard as bytes as we can't read unaligned words/halfwords
-	uint8 *pTailGuard = (uint8*)pBlock + BLOCK_SIZE + pBlock->m_Size;
+	uint8* pTailGuard = (uint8*)pBlock + BLOCK_SIZE + pBlock->m_Size;
 
 	if (pTailGuard[0] != (GUARD_PATTERN >> 8) || pTailGuard[1] != (GUARD_PATTERN & 0xFF))
 	{
@@ -223,7 +223,7 @@ static bool ValidateBlock(SMemoryBlock *pBlock)
 // Function:	DebugAlloc
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
+static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
 
@@ -231,7 +231,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 
 	int TotalSize = BLOCK_SIZE + Size + GUARD_SIZE;
 
-	uint8 *pPtr = (uint8*)malloc(TotalSize);
+	uint8* pPtr = (uint8*)malloc(TotalSize);
 	//uint8 *pPtr = (uint8*)tlsf_malloc(g_hPool, TotalSize);
 
 	if (pPtr == 0x0)
@@ -241,7 +241,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 		return 0x0;
 	}
 
-	SMemoryBlock *pBlock = (SMemoryBlock*)pPtr;
+	SMemoryBlock* pBlock = (SMemoryBlock*)pPtr;
 
 	pBlock->m_Size = Size;
 	pBlock->m_Line = Line;
@@ -255,7 +255,7 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 	pBlock->m_HeadGuard = GUARD_PATTERN;
 
 	// Write tail guard as bytes as we can't write unaligned words/halfwords
-	uint8 *pTailGuard = pPtr + BLOCK_SIZE + Size;
+	uint8* pTailGuard = pPtr + BLOCK_SIZE + Size;
 	pTailGuard[0] = GUARD_PATTERN >> 8;
 	pTailGuard[1] = GUARD_PATTERN & 0xFF;
 
@@ -272,14 +272,14 @@ static void* DebugAlloc(uint Size, const char *pFile, int Line, bool bArray)
 // Function:	DebugFree
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void DebugFree(void *pPtr, bool bArray)
+static void DebugFree(void* pPtr, bool bArray)
 {
 	if (pPtr == 0x0)
 		return;
 
 	FMutexLock Lock(g_MemMutex);
 
-	SMemoryBlock *pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
+	SMemoryBlock* pBlock = (SMemoryBlock*)((uint8*)pPtr - BLOCK_SIZE);
 
 	if (!RemoveBlock(pBlock))
 	{
@@ -306,7 +306,7 @@ static void DebugFree(void *pPtr, bool bArray)
 // Function:	new
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void *operator new (size_t Size, const char *pFile, int Line)
+void* operator new (size_t Size, const char* pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line, false);
 }
@@ -315,7 +315,7 @@ void *operator new (size_t Size, const char *pFile, int Line)
 // Function:	new []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void *operator new [] (size_t Size, const char *pFile, int Line)
+void* operator new [] (size_t Size, const char* pFile, int Line)
 {
 	return DebugAlloc(Size, pFile, Line, true);
 }
@@ -324,7 +324,7 @@ void *operator new [] (size_t Size, const char *pFile, int Line)
 // Function:	delete
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void operator delete (void *pPtr)
+void operator delete (void* pPtr)
 {
 	DebugFree(pPtr, false);
 }
@@ -333,7 +333,7 @@ void operator delete (void *pPtr)
 // Function:	delete []
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void operator delete []	(void *pPtr)
+void operator delete []	(void* pPtr)
 {
 	DebugFree(pPtr, true);
 }
@@ -364,7 +364,7 @@ void NMemoryManager::Finalize()
 // Function:	GetMemoryStats
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void NMemoryManager::GetMemoryStats(SMemoryStats &rStats)
+void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 {
 	rStats = g_MemoryStats;
 }
@@ -381,14 +381,14 @@ int NMemoryManager::DumpAllocations()
 	char Buffer[BufferSize];
 
 	int TotalLeakedBytes = 0;
-	SMemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock* pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{
 		FCStringFormat(Buffer, BufferSize, "  %s(%i): %i bytes leaked\n", pCurrentBlock->m_pFile, pCurrentBlock->m_Line, pCurrentBlock->m_Size);
 		FTraceMsg(Buffer);
 
-		TotalLeakedBytes += pCurrentBlock->m_Size;	
+		TotalLeakedBytes += pCurrentBlock->m_Size;
 		pCurrentBlock = pCurrentBlock->m_pNext;
 	}
 
@@ -410,7 +410,7 @@ bool NMemoryManager::ValidateMemory()
 	F_SCOPE(NMemoryManager::ValidateMemory);
 	FMutexLock Lock(g_MemMutex);
 
-	SMemoryBlock *pCurrentBlock = g_pFirst;
+	SMemoryBlock* pCurrentBlock = g_pFirst;
 
 	while (pCurrentBlock)
 	{

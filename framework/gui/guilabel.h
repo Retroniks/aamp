@@ -18,7 +18,7 @@ class CGTK_Label : public CGTK_Element
 	F_CLASS_DECLARE(CGTK_Label, CGTK_Element);
 
 public:
-	void SetText(const FString &Text) { m_Text = Text; }
+	void SetText(const FString& Text) { m_Text = Text; }
 	void SetProperties(const FRegistry<> &);
 	void OnPaint(FCanvas* pCanvas);
 

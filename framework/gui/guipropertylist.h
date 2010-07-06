@@ -23,7 +23,7 @@ class CGTK_ListView;
 class CGTK_PropertyListChangeEvent : public CGTK_Event
 {
 public:
-	CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const FRegistryStr *pContainer, const FString &Key)
+	CGTK_PropertyListChangeEvent(CGTK_ElementSP Source, const FRegistryStr* pContainer, const FString& Key)
 		: CGTK_Event(Source), m_pContainer(pContainer), m_Key(Key) { }
 
 	const FString& GetKey() const { return m_Key; }
@@ -49,8 +49,8 @@ class CGTK_PropertyList : public CGTK_Element
 public:
 	void				Initialize();
 	void				SetProperties(const FRegistry<> &);
-	void				SetContainer(const CContainer &Template, const CContainer &Properties);
-	void				SetSize(const ivec2 &Size);
+	void				SetContainer(const CContainer& Template, const CContainer& Properties);
+	void				SetSize(const ivec2& Size);
 
 	CGTK_SkinPart&		GetCellPart()					{ return m_SkinPart_Cell; }
 	CGTK_ListViewSP&	GetListView()					{ return m_ListView; }
@@ -59,7 +59,7 @@ public:
 	CSignalChange		Signal_OnChange;
 
 private:
-	CGTK_ListViewItemSP	CreatePropertyItem(const FString &Key, FProperty *, const FString &TemplateValue, bool bReadOnly);
+	CGTK_ListViewItemSP	CreatePropertyItem(const FString& Key, FProperty*, const FString& TemplateValue, bool bReadOnly);
 	ivec2				GetItemPosition(int Index);
 	ivec2				GetItemAbsolutePosition(int Index);
 

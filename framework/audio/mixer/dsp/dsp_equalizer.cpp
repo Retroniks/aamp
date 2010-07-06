@@ -12,7 +12,7 @@
 // Function:	CEqualizer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CEqualizer::CEqualizer(FAudioDevice *pAudioDevice) : FMixerDSP(pAudioDevice)
+CEqualizer::CEqualizer(FAudioDevice* pAudioDevice) : FMixerDSP(pAudioDevice)
 {
 	int16 BandFreqs[10] = { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000 };
 
@@ -61,7 +61,7 @@ void CEqualizer::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CEqualizer::Process(int32 Input, int32 &rOutput)
+void CEqualizer::Process(int32 Input, int32& rOutput)
 {
 	int32 FilterOutput;
 
@@ -71,14 +71,14 @@ void CEqualizer::Process(int32 Input, int32 &rOutput)
 	{
 		m_aBand[i]->Process(Input, FilterOutput);
 		rOutput += m_aBandGain[i] * FilterOutput >> 8;
-	}	
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CEqualizer::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int32 FilterOutput[2];
 
@@ -90,7 +90,7 @@ void CEqualizer::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOu
 		m_aBand[i]->Process(InputL, InputR, FilterOutput[0], FilterOutput[1]);
 		rOutputL += m_aBandGain[i] * FilterOutput[0] >> 8;
 		rOutputR += m_aBandGain[i] * FilterOutput[1] >> 8;
-	}	
+	}
 }
 
 /*

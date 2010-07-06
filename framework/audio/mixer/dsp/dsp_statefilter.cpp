@@ -19,7 +19,7 @@ const int32 PrecisionBits = 10;
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice *pAudioDevice) : FMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDevice* pAudioDevice) : FMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(FILTER_BANDPASS);
@@ -31,7 +31,7 @@ CStateFilter::CStateFilter(FAudioDevice *pAudioDevice) : FMixerDSP(pAudioDevice)
 // Function:	CStateFilter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CStateFilter::CStateFilter(FAudioDevice *pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : FMixerDSP(pAudioDevice)
+CStateFilter::CStateFilter(FAudioDevice* pAudioDevice, fp32 CutOffFrequency, EFilter Filter) : FMixerDSP(pAudioDevice)
 {
 	Reset();
 	SetFilter(Filter);
@@ -93,7 +93,7 @@ void CStateFilter::SetResonance(fp32 q)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStateFilter::Process(int32 Input, int32 &rOutput)
+void CStateFilter::Process(int32 Input, int32& rOutput)
 {
 	m_Low[0] = m_Low[0] + (m_F*m_Band[0] >> PrecisionBits);
 	m_High[0] = Input - m_Band[0] - m_Low[0] - (m_Q * m_Band[0] >> PrecisionBits);
@@ -114,7 +114,7 @@ void CStateFilter::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CStateFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CStateFilter::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	m_Low[0] = m_Low[0] + (m_F*m_Band[0] >> PrecisionBits);
 	m_Low[1] = m_Low[1] + (m_F*m_Band[1] >> PrecisionBits);

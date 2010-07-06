@@ -34,7 +34,7 @@ mat4::mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ)
 // Function:	mat4
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
+mat4::mat4(const vec3& X, const vec3& Y, const vec3& Z)
 {
 	LoadIdentity();
 	SetColumn(0, X);
@@ -46,7 +46,7 @@ mat4::mat4(const vec3 &X, const vec3 &Y, const vec3 &Z)
 // Function:	mat4
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4::mat4(const vec4 &X, const vec4 &Y, const vec4 &Z, const vec4 &W)
+mat4::mat4(const vec4& X, const vec4& Y, const vec4& Z, const vec4& W)
 {
 	SetColumn(0, X);
 	SetColumn(1, Y);
@@ -58,7 +58,7 @@ mat4::mat4(const vec4 &X, const vec4 &Y, const vec4 &Z, const vec4 &W)
 // Function:	mat4
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4::mat4(const fp32 *pMatrix)
+mat4::mat4(const fp32* pMatrix)
 {
 	int i = 0;
 
@@ -71,53 +71,53 @@ mat4::mat4(const fp32 *pMatrix)
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 mat4::operator * (const vec3 &v) const
+vec3 mat4::operator * (const vec3& v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + k[3][0],
-				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
-				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
+	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + k[3][1],
+	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + k[3][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec4 mat4::operator * (const vec4 &v) const
+vec4 mat4::operator * (const vec4& v) const
 {
 	return vec4(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0] + v.w*k[3][0],
-				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
-				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
-				v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
+	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1] + v.w*k[3][1],
+	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2] + v.w*k[3][2],
+	            v.x*k[0][3] + v.y*k[1][3] + v.z*k[2][3] + v.w*k[3][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 operator * (const vec3 &v, const mat4 &m)
+vec3 operator * (const vec3& v, const mat4& m)
 {
 	return vec3(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + m.k[0][3],
-				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
-				v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
+	            v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + m.k[1][3],
+	            v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + m.k[2][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec4 operator * (const vec4 &v, const mat4 &m)
+vec4 operator * (const vec4& v, const mat4& m)
 {
 	return vec4(v.x*m.k[0][0] + v.y*m.k[0][1] + v.z*m.k[0][2] + v.w*m.k[0][3],
-				v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
-				v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + v.w*m.k[2][3],
-				v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
+	            v.x*m.k[1][0] + v.y*m.k[1][1] + v.z*m.k[1][2] + v.w*m.k[1][3],
+	            v.x*m.k[2][0] + v.y*m.k[2][1] + v.z*m.k[2][2] + v.w*m.k[2][3],
+	            v.x*m.k[3][0] + v.y*m.k[3][1] + v.z*m.k[3][2] + v.w*m.k[3][3]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	operator *
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-mat4 mat4::operator * (const mat4 &m) const
+mat4 mat4::operator * (const mat4& m) const
 {
 	mat4 Result;
 
@@ -137,7 +137,7 @@ mat4 mat4::operator * (const mat4 &m) const
 // Function:	operator *=
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::operator *= (const mat4 &m)
+void mat4::operator *= (const mat4& m)
 {
 	*this = *this * m;
 }
@@ -146,22 +146,22 @@ void mat4::operator *= (const mat4 &m)
 // Function:	Multiply3x3
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 mat4::Multiply3x3(const vec3 &v) const
+vec3 mat4::Multiply3x3(const vec3& v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[1][0] + v.z*k[2][0],
-				v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
-				v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
+	            v.x*k[0][1] + v.y*k[1][1] + v.z*k[2][1],
+	            v.x*k[0][2] + v.y*k[1][2] + v.z*k[2][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Multiply3x3Transpose
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-vec3 mat4::Multiply3x3Transpose(const vec3 &v) const
+vec3 mat4::Multiply3x3Transpose(const vec3& v) const
 {
 	return vec3(v.x*k[0][0] + v.y*k[0][1] + v.z*k[0][2],
-				v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
-				v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
+	            v.x*k[1][0] + v.y*k[1][1] + v.z*k[1][2],
+	            v.x*k[2][0] + v.y*k[2][1] + v.z*k[2][2]);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -211,7 +211,7 @@ void mat4::LoadTranslation(fp32 x, fp32 y, fp32 z)
 // Function:	LoadTranslate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::LoadTranslation(const vec3 &v)
+void mat4::LoadTranslation(const vec3& v)
 {
 	LoadIdentity();
 	SetTranslation(v);
@@ -291,7 +291,7 @@ void mat4::Translate(fp32 x, fp32 y, fp32 z)
 // Function:	Translate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::Translate(const vec3 &v)
+void mat4::Translate(const vec3& v)
 {
 	mat4 m;
 	m.LoadTranslation(v);
@@ -351,7 +351,7 @@ void mat4::RotateZ(fp32 Angle)
 // Function:	Rotate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::Rotate(const vec3 &Origin, const vec3 &Axis, fp32 Angle)
+void mat4::Rotate(const vec3& Origin, const vec3& Axis, fp32 Angle)
 {
 	quat Q(Axis, Angle);
 
@@ -456,9 +456,9 @@ void mat4::InverseOrthogonalSelf()
 {
 	vec3 Translation = GetTranslation();
 	vec3 NewTranslation(
-		-Dot(Translation, GetColumn(0)),
-		-Dot(Translation, GetColumn(1)),
-		-Dot(Translation, GetColumn(2)));
+	    -Dot(Translation, GetColumn(0)),
+	    -Dot(Translation, GetColumn(1)),
+	    -Dot(Translation, GetColumn(2)));
 
 	Transpose3x3Self();
 	SetTranslation(NewTranslation);
@@ -561,7 +561,7 @@ mat4 mat4::Transpose3x3() const
 // Function:	LoadLookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::LoadLookAt(const vec3 &View, const vec3 &Up)
+void mat4::LoadLookAt(const vec3& View, const vec3& Up)
 {
 	vec3 z = View;
 	vec3 x = Cross(z, Up); x.Normalize();
@@ -577,7 +577,7 @@ void mat4::LoadLookAt(const vec3 &View, const vec3 &Up)
 // Function:	LoadLookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void mat4::LoadLookAt(const vec3 &Position, const vec3 &View, const vec3 &Up)
+void mat4::LoadLookAt(const vec3& Position, const vec3& View, const vec3& Up)
 {
 	LoadLookAt(View, Up);
 	Translate(-Position);

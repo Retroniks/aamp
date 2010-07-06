@@ -10,7 +10,7 @@
 // Function:	FLineSegment
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FLineSegment::FLineSegment(const vec3 &Start, const vec3 &End)
+FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 {
 	m_End = End;
 	m_Start = Start;
@@ -31,7 +31,7 @@ vec3 FLineSegment::GetPointAt(fp32 t) const
 // Function:	GetClosestApproach
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FLineSegment::GetClosestApproach(const FLineSegment &Other, vec3 &p0, vec3 &p1) const
+void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3& p1) const
 {
 	vec3 d0 = m_End - m_Start;
 	vec3 d1 = Other.m_End - Other.m_Start;

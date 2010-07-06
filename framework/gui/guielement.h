@@ -37,7 +37,7 @@ class CGTK_DragAndDrop : public FClass
 	F_CLASS_DECLARE(CGTK_DragAndDrop, FClass);
 
 public:
-	virtual void OnPaint(FCanvas *, const CGTK_Skin *, const ivec2 &Position) pure;
+	virtual void OnPaint(FCanvas*, const CGTK_Skin*, const ivec2& Position) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -59,7 +59,7 @@ class CGTK_ElementLook
 {
 public:
 	virtual ~CGTK_ElementLook() { }
-	virtual void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data = 0) pure;
+	virtual void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data = 0) pure;
 	virtual ivec2 GetSize() const { return ivec2(0, 0); }
 };
 
@@ -72,7 +72,7 @@ class CGTK_Element : public FClass
 	F_CLASS_DECLARE(CGTK_Element, FClass);
 
 	friend class CGTK_System;
-	
+
 	typedef FArray<CGTK_ElementSP> CElementArray;
 	typedef FSignal1<CGTK_FocusEvent> LSignalFocus;
 	typedef FSignal1<CGTK_DragAndDropEvent> LSignalDragAndDrop;
@@ -103,45 +103,45 @@ public:
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 
-	virtual void			SetSize(const ivec2 &Size);
-	virtual void			SetMargin(const ivec2 &Margin)										{ m_Margin = Margin; }
-	virtual void			SetPosition(const ivec2 &Position)									{ m_Position = Position; }
+	virtual void			SetSize(const ivec2& Size);
+	virtual void			SetMargin(const ivec2& Margin)										{ m_Margin = Margin; }
+	virtual void			SetPosition(const ivec2& Position)									{ m_Position = Position; }
 	virtual ivec2			GetSize()													const	{ return m_Size; }
 	virtual ivec2			GetMargin()													const	{ return m_Margin; }
 	virtual ivec2			GetInnerSize()												const	{ return m_Size - 2*m_Margin; }
 	virtual int				GetDrawBuffer()												const	{ return -1; }
-	virtual bool			IsPointInside(const ivec2 &p)								const;
+	virtual bool			IsPointInside(const ivec2& p)								const;
 
-	virtual void			OnKeyEvent(const FInputDevice::LEvent &)								{ }
-	virtual void 			OnMouseEnter(const CMouse &)										{ }
-	virtual void 			OnMouseLeave(const CMouse &)										{ }
-	virtual bool			OnMouseClick(const CMouse &, int Button)							{ return false; }
-	virtual bool			OnMouseDblClick(const CMouse &Mouse, int Button)					{ return OnMouseClick(Mouse, Button); }
-	virtual bool			OnMouseRelease(const CMouse &, int Button)							{ return false; }
-	virtual bool 			OnMouseMove(const CMouse &)											{ return false; }
-	virtual bool 			OnMouseWheel(const ivec2 &MousePosition, int Delta)					{ return false; }
-	virtual bool			OnDragAndDrop(const CDragAndDropSP &)								{ return false; }
+	virtual void			OnKeyEvent(const FInputDevice::LEvent&)								{ }
+	virtual void 			OnMouseEnter(const CMouse&)										{ }
+	virtual void 			OnMouseLeave(const CMouse&)										{ }
+	virtual bool			OnMouseClick(const CMouse&, int Button)							{ return false; }
+	virtual bool			OnMouseDblClick(const CMouse& Mouse, int Button)					{ return OnMouseClick(Mouse, Button); }
+	virtual bool			OnMouseRelease(const CMouse&, int Button)							{ return false; }
+	virtual bool 			OnMouseMove(const CMouse&)											{ return false; }
+	virtual bool 			OnMouseWheel(const ivec2& MousePosition, int Delta)					{ return false; }
+	virtual bool			OnDragAndDrop(const CDragAndDropSP&)								{ return false; }
 	virtual void			OnStyleChanged(int Style, bool bOn);
 	virtual void			OnGotFocus();
 	virtual void			OnLostFocus();
 	virtual void			OnHide();
 	virtual void			OnShow();
 
-	virtual void			AddElement(const CGTK_ElementSP &Element, int iTab = -1);
-	virtual void			RemoveElement(const CGTK_ElementSP &);
+	virtual void			AddElement(const CGTK_ElementSP& Element, int iTab = -1);
+	virtual void			RemoveElement(const CGTK_ElementSP&);
 	virtual void			RemoveAllElements();
 	virtual bool			IsTopElement() const;
 
-	void					SetId(const FString &Id)											{ m_Id = Id; }
-	void					SetLook(CGTK_ElementLook *pLook)									{ m_pLook = pLook; }
+	void					SetId(const FString& Id)											{ m_Id = Id; }
+	void					SetLook(CGTK_ElementLook* pLook)									{ m_pLook = pLook; }
 	void					SetSizeX(const int x)												{ SetSize(ivec2(x, m_Size.y)); }
 	void					SetSizeY(const int y)												{ SetSize(ivec2(m_Size.x, y)); }
 	void					SetPositionX(const int x)											{ SetPosition(ivec2(x, m_Position.y)); }
 	void					SetPositionY(const int y)											{ SetPosition(ivec2(m_Position.x, y)); }
-	void					SetPercentualSize(const ivec2 &s)									{ m_PercentualSize = s; }
-	void					SetPercentualPosition(const ivec2 &p)								{ m_PercentualPosition = p; }
+	void					SetPercentualSize(const ivec2& s)									{ m_PercentualSize = s; }
+	void					SetPercentualPosition(const ivec2& p)								{ m_PercentualPosition = p; }
 	void					SetUserData(int64 UserData)											{ m_UserData = UserData; }
-	void					SetGuiSystem(CGTK_System *pGUI);
+	void					SetGuiSystem(CGTK_System* pGUI);
 
 	void					AddStyle(int Style);
 	void					RemoveStyle(int Style);
@@ -159,21 +159,21 @@ public:
 
 	const ivec2&			GetRelativePosition()										const	{ return m_Position; }
 	ivec2					GetAbsolutePosition()										const;
-	ivec2					GetAbsolutePosition(const ivec2 &RelativePosition)			const;
-	ivec2					GetRelativePosition(const ivec2 &AbsolutePosition)			const;
+	ivec2					GetAbsolutePosition(const ivec2& RelativePosition)			const;
+	ivec2					GetRelativePosition(const ivec2& AbsolutePosition)			const;
 
 	bool					IsHot()														const;
 	bool					IsVisible()													const;
 	bool					HasFocus()													const;
 
 	template <typename T>
-	FSharedPtr<T>			FindElement(const FString &Id);
+	FSharedPtr<T>			FindElement(const FString& Id);
 
 	LSignalFocus			Signal_OnFocusChanged;
 	LSignalDragAndDrop		Signal_OnDragAndDrop;
 
 private:
-	CGTK_ElementSP			GetFocusedElement(const ivec2 &, ivec2 = ivec2(0,0));
+	CGTK_ElementSP			GetFocusedElement(const ivec2&, ivec2 = ivec2(0,0));
 
 protected:
 	uint32					m_Styles;
@@ -204,7 +204,7 @@ class CGTK_ElementContainer : public CGTK_Element
 	F_CLASS_DECLARE(CGTK_ElementContainer, CGTK_Element);
 
 public:
-	bool IsPointInside(const ivec2 &p) const;
+	bool IsPointInside(const ivec2& p) const;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -212,7 +212,7 @@ public:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-FSharedPtr<T> CGTK_Element::FindElement(const FString &Id)
+FSharedPtr<T> CGTK_Element::FindElement(const FString& Id)
 {
 	for (int i = 0; i < m_Elements.GetSize(); i++)
 	{

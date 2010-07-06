@@ -11,7 +11,7 @@
 // Function:	FThread_Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FThreadHandle FThread_Create(FThreadFunc pfnFunc, void *pData)
+FThreadHandle FThread_Create(FThreadFunc pfnFunc, void* pData)
 {
 	return glfwCreateThread(pfnFunc, pData);
 }
@@ -178,7 +178,7 @@ FMutex::FMutex(FMutexHandle hMutex)
 // Function:	FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutex::FMutex(const FMutex &Mutex)
+FMutex::FMutex(const FMutex& Mutex)
 {
 	m_hMutex = Mutex;
 	m_bOwner = false;
@@ -240,7 +240,7 @@ FCond::~FCond()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond::Wait(const FMutex &Mutex)
+void FCond::Wait(const FMutex& Mutex)
 {
 	FCond_Wait(m_hCond, Mutex);
 }

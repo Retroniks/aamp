@@ -19,10 +19,10 @@ class FAtlasPacker
 {
 public:
 	FAtlasPacker(int x, int y, int w, int h);
-	FAtlasPacker(const FImage &);
+	FAtlasPacker(const FImage&);
 	~FAtlasPacker();
 
-	bool			Pack(int Width, int Height, ivec2 &rPos);
+	bool			Pack(int Width, int Height, ivec2& rPos);
 
 private:
 	bool			IsLeaf() const { return m_pChilds[0] == 0x0 && m_pChilds[1] == 0x0; }

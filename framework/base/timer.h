@@ -33,11 +33,11 @@ private:
 class CScopeTimer : public CTimer
 {
 public:
-	CScopeTimer(const char *pName);
+	CScopeTimer(const char* pName);
 	~CScopeTimer();
 
 private:
-	const char *m_pName;
+	const char* m_pName;
 };
 
 #endif

@@ -23,8 +23,8 @@ typedef FSharedPtr<CGTK_Button> CButtonSP;
 class CGTK_ButtonLook_Standard : public CGTK_ElementLook
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	static CGTK_ElementLook* Create(const CGTK_Skin*);
+	void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
 	ivec2 GetSize() const { return m_SkinPart_ButtonUp.GetSize(); }
 
 	CGTK_SkinPart m_SkinPart_ButtonUp;
@@ -38,8 +38,8 @@ public:
 class CGTK_ButtonLook_Toggle : public CGTK_ButtonLook_Standard
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(FCanvas *, CGTK_Skin *, CGTK_Element *, uint32 Data);
+	static CGTK_ElementLook* Create(const CGTK_Skin*);
+	void Draw(FCanvas*, CGTK_Skin*, CGTK_Element*, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,8 +49,8 @@ public:
 class CGTK_ButtonLook_Tab : public CGTK_ButtonLook_Standard
 {
 public:
-	static CGTK_ElementLook* Create(const CGTK_Skin *);
-	void Draw(FCanvas *, CGTK_Skin *, const ivec2 &Position, const ivec2 &Size, uint32 Data);
+	static CGTK_ElementLook* Create(const CGTK_Skin*);
+	void Draw(FCanvas*, CGTK_Skin*, const ivec2& Position, const ivec2& Size, uint32 Data);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,7 +95,7 @@ public:
 	void			SetProperties(const FRegistry<> &);
 	void			OnPaint(FCanvas* pCanvas);
 
-	void			SetText(const FString &Text)	{ m_Text = Text; }
+	void			SetText(const FString& Text)	{ m_Text = Text; }
 	void			SetDown(bool bDown)				{ m_bDown = bDown; }
 	EType			GetType()				const	{ return m_Type; }
 	const FString&	GetText()				const	{ return m_Text; }
@@ -105,10 +105,10 @@ public:
 protected:
 	void			CreateLook();
 
-	bool			OnMouseClick(const CMouse &, int);
-	bool			OnMouseRelease(const CMouse &, int);
-	void			OnMouseEnter(const CMouse &);
-	void			OnMouseLeave(const CMouse &);
+	bool			OnMouseClick(const CMouse&, int);
+	bool			OnMouseRelease(const CMouse&, int);
+	void			OnMouseEnter(const CMouse&);
+	void			OnMouseLeave(const CMouse&);
 
 protected:
 	bool			m_bDown;

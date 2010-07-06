@@ -50,8 +50,8 @@ public:
 	void					SetPan(int);
 	void					SetSampleRate(uint32);
 	void					SetPosition(uint32);
-	void					SetEffect(FMixerDSP *);
-	void					SetData(const int16 *pData0, const int16 *pData1, int Length);
+	void					SetEffect(FMixerDSP*);
+	void					SetData(const int16* pData0, const int16* pData1, int Length);
 
 	bool					IsEnabled()													const	{ return m_bEnabled; }
 	bool					IsStereo()													const	{ return m_pData[1] != 0x0; }
@@ -63,8 +63,8 @@ public:
 	int32					GetOutputLevel();
 
 private:
-	void					GetMonoData(int32 &);
-	void					GetStereoData(int32 &, int32 &);
+	void					GetMonoData(int32&);
+	void					GetStereoData(int32&, int32&);
 	void					Step();
 
 private:
@@ -122,7 +122,7 @@ public:
 	FVoicePool(int nVoices);
 	~FVoicePool();
 
-	void					SetDSP(FMixerDSP *);
+	void					SetDSP(FMixerDSP*);
 	void					SetGain(int Gain);
 
 	int						GetGain()													const	{ return m_Gain; }
@@ -148,14 +148,14 @@ private:
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FVoiceMixer
 {
-	typedef void (FVoiceMixer::*MixFunction)(int32 *pOutput, int Length, FVoice *pVoices, int NumVoices);
+	typedef void (FVoiceMixer::*MixFunction)(int32* pOutput, int Length, FVoice* pVoices, int NumVoices);
 
 public:
 	FVoiceMixer();
 	~FVoiceMixer();
 
 	void Init(int nSamples, int SampleRate);
-	void MixStereo(int32 *pOutput, int Length, FVoice *pVoices, int nVoices);
+	void MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVoices);
 	void ClipOutput();
 
 public:

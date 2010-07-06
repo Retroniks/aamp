@@ -11,7 +11,7 @@
 // Function:	FFilePath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFilePath::FFilePath(const FString &Path, bool bForcePath)
+FFilePath::FFilePath(const FString& Path, bool bForcePath)
 {
 	m_Path = Path;
 
@@ -20,7 +20,7 @@ FFilePath::FFilePath(const FString &Path, bool bForcePath)
 		if (m_Path[i] == '\\')
 			m_Path[i] = '/';
 	}
-	
+
 	if (bForcePath && !IsDirectory())
 		m_Path += "/";
 }
@@ -29,7 +29,7 @@ FFilePath::FFilePath(const FString &Path, bool bForcePath)
 // Function:	FFilePath
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FFilePath::FFilePath(const char *pPath, bool bForcePath)
+FFilePath::FFilePath(const char* pPath, bool bForcePath)
 {
 	m_Path = pPath;
 
@@ -55,7 +55,7 @@ FFilePath::~FFilePath()
 // Function:	Concat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::Concat(const FFilePath &Path)
+void FFilePath::Concat(const FFilePath& Path)
 {
 	F_ASSERT(IsDirectory());
 
@@ -139,7 +139,7 @@ void FFilePath::StripLastDirectory()
 // Function:	SetFilename
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::SetFilename(const FString &Filename)
+void FFilePath::SetFilename(const FString& Filename)
 {
 	F_ASSERT(Filename.GetLength() > 0);
 
@@ -153,7 +153,7 @@ void FFilePath::SetFilename(const FString &Filename)
 // Function:	SetExtension
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::SetExtension(const FString &Ext)
+void FFilePath::SetExtension(const FString& Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
 

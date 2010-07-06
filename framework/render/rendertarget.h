@@ -39,7 +39,7 @@ public:
 	// Destroy render target
 	void Destroy();
 	// Attach a texture (color/depth/stencil)
-	void AttachTexture(const FTextureSP &);
+	void AttachTexture(const FTextureSP&);
 	// Attach a texture (color/depth/stencil)
 	void AttachTexture(ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int TextureFlags = 0);
 

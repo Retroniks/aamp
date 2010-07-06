@@ -26,9 +26,9 @@ struct SImagePrecache
 	int* m_pThreadHandle;
 };
 
-static void LoadImageAsync(void *pData)
+static void LoadImageAsync(void* pData)
 {
-	SImagePrecache *pPrecache = (SImagePrecache*)pData;
+	SImagePrecache* pPrecache = (SImagePrecache*)pData;
 	CFileReader Stream(pPrecache->m_pFilename);
 
 	pPrecache->m_Mutex.Lock();
@@ -41,14 +41,14 @@ static void LoadImageAsync(void *pData)
 class CApplication : public CTraverseCallback
 {
 public:
-	CApplication(const char *pPath)
+	CApplication(const char* pPath)
 	{
 		// Init
 		InitializeDisplay();
 
 		NInputKit::Initialize();
 		//if (m_RenderDevice.IsFullscreen() == false)
-			NInputKit::ShowSystemCursor();
+		NInputKit::ShowSystemCursor();
 
 		m_hThread = SYS_THREAD_INVALID;
 		m_iLoadImage = 0;
@@ -96,7 +96,7 @@ public:
 		m_RenderDevice.Destroy();
 	}
 
-	void OnFile(const CFilePath &ParentDirectory, const char *pName)
+	void OnFile(const CFilePath& ParentDirectory, const char* pName)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;
@@ -227,7 +227,7 @@ public:
 			m_Order[i] = i;
 	}
 
-	void DrawTexture(const CTexture &Texture)
+	void DrawTexture(const CTexture& Texture)
 	{
 		uint glTexture = *((uint*)&Texture+3);
 
@@ -310,7 +310,7 @@ private:
 	TArrayPOD<int32> m_Order;
 };
 
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
 	//if (argc < 2)
 	//{

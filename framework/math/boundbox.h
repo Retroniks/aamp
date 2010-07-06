@@ -18,28 +18,28 @@ class FBoundBox
 {
 public:
 	FBoundBox();
-	FBoundBox(const vec3 *pP, int nP);
-	FBoundBox(const vec3 &Min, const vec3 &Max);
-	FBoundBox(const vec3 &Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
+	FBoundBox(const vec3* pP, int nP);
+	FBoundBox(const vec3& Min, const vec3& Max);
+	FBoundBox(const vec3& Center, fp32 ExtentX, fp32 ExtentY, fp32 ExtentZ);
 
 	void			SetInifinite();
 	void			Invalidate();
-	void			Union(const vec3 &P);
-	void			Union(const vec3 *pP, int nP);
-	void			Union(const FBoundBox &);
-	void			Translate(const vec3 &);
+	void			Union(const vec3& P);
+	void			Union(const vec3* pP, int nP);
+	void			Union(const FBoundBox&);
+	void			Translate(const vec3&);
 	void			Enlarge(fp32 Amount);
 
-	bool			OverlapsPoint(const vec3 &Point) const;
-	bool			OverlapsTriangle(const class FTriangle &Triangle) const;
-	bool			OverlapsRay(const class FLineSegment &Ray) const;
-	bool			OverlapsSphere(const class FSphere &) const;
-	bool			OverlapsBoundBox(const FBoundBox &BoundBox) const;
+	bool			OverlapsPoint(const vec3& Point) const;
+	bool			OverlapsTriangle(const class FTriangle& Triangle) const;
+	bool			OverlapsRay(const class FLineSegment& Ray) const;
+	bool			OverlapsSphere(const class FSphere&) const;
+	bool			OverlapsBoundBox(const FBoundBox& BoundBox) const;
 
-	bool			EnclosesTriangle(const class FTriangle &Triangle) const;
-	bool			EnclosesBoundBox(const FBoundBox &BoundBox) const;
+	bool			EnclosesTriangle(const class FTriangle& Triangle) const;
+	bool			EnclosesBoundBox(const FBoundBox& BoundBox) const;
 
-	FBoundBox		Transform(const mat4 &) const;
+	FBoundBox		Transform(const mat4&) const;
 
 	void			GetPoints(vec3 pPoints[8]) const;
 	const vec3&		GetCenter() const { return m_Center; }

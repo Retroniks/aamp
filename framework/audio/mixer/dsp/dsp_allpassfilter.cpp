@@ -37,7 +37,7 @@ CAllPassFilter::~CAllPassFilter()
 // Function:	AllocateBuffers
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAllPassFilter::AllocateBuffers(FAudioDevice *pAudioDevice, fp32 ms)
+void CAllPassFilter::AllocateBuffers(FAudioDevice* pAudioDevice, fp32 ms)
 {
 	m_BufferSize = pAudioDevice->GetFramesFromTime(ms);
 
@@ -68,7 +68,7 @@ void CAllPassFilter::Reset()
 
 	if (m_pBuffers[0])
 		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
-	
+
 	if (m_pBuffers[1])
 		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
 }
@@ -77,10 +77,10 @@ void CAllPassFilter::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAllPassFilter::Process(int32 Input, int32 &rOutput)
+void CAllPassFilter::Process(int32 Input, int32& rOutput)
 {
 	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
-	
+
 	rOutput = -Input + BufferOutput;
 
 	m_pBuffers[0][m_BufferIndex] = Input + (BufferOutput*m_Feedback>>8);
@@ -93,7 +93,7 @@ void CAllPassFilter::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CAllPassFilter::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CAllPassFilter::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int32 LTemp = m_pBuffers[0][m_BufferIndex];
 	int32 RTemp = m_pBuffers[1][m_BufferIndex];

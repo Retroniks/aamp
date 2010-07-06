@@ -34,7 +34,8 @@ enum ERenderDeviceFlag
 // Render capabilities
 enum ERenderDeviceCaps
 {
-	RD_CAPS_TESSELATION					= F_BIT(0),
+	RD_CAPS_GEOMETRY_PROGRAM,							// "Geometry shader" support
+	RD_CAPS_TESSELLATION_PROGRAM,						// "Tessellation shader" support 
 	RD_CAPS_ALIGNMENT_INDEXBUFFER,						// All index buffers must be aligned to this value
 	RD_CAPS_ALIGNMENT_VERTEXBUFFER,						// All vertex buffers must be aligned to this value
 	RD_CAPS_ALIGNMENT_CONSTANTBUFFER,					// All constant buffers must be aligned to this value
@@ -281,9 +282,9 @@ public:
 	// Set shader from hash
 	void SetShader(uint32 Hash, uint32 Variation = 0);
 	// Set shader from name (REMOVE)
-	void SetShader(const char *pName, uint32 Variation = 0);
+	void SetShader(const char* pName, uint32 Variation = 0);
 	// Set texture
-	void SetTexture(int iBinding, FTexture *);
+	void SetTexture(int iBinding, FTexture*);
 	// Sets depth-test mode
 	void SetZTest(ERenderDeviceTest ZTest)						{ m_ZTest = ZTest; }
 	// Sets face culling mode
@@ -315,7 +316,7 @@ public:
 	// Sets stencil operator for front faces
 	void SetStencilOpFront(ERenderDeviceStencilOp StencilFail, ERenderDeviceStencilOp ZFail, ERenderDeviceStencilOp ZPass);
 	// Set clip rectangle
-	void SetClipRect(const ivec2 &Min, const ivec2 &Max);
+	void SetClipRect(const ivec2& Min, const ivec2& Max);
 
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
 	void SetVertexAttribBitMask(int BitMask)					{ m_VertexAttribBitMask = BitMask; }
@@ -349,7 +350,7 @@ public:
 	uint32 			m_bStencil				: 1;
 
 #ifdef F_CONF_DEBUG
-	const char *m_pShaderName;
+	const char* m_pShaderName;
 #endif
 };
 
@@ -380,7 +381,7 @@ class FRenderDevice : public FClass
 
 public:
 	// Initialize
-	virtual bool Open(int Flags, int Width, int Height, const char *pName) pure;
+	virtual bool Open(int Flags, int Width, int Height, const char* pName) pure;
 	// Finalize
 	virtual void Close() pure;
 	// Wait for command buffer to be empty (for debugging purposes only)
@@ -389,18 +390,18 @@ public:
 	virtual void PageFlip() pure;
 
 	// Loads all shaders from the specified path
-	virtual void LoadShaders(const char *pPath) pure;
+	virtual void LoadShaders(const char* pPath) pure;
 	// Reloads all loaded shaders
 	virtual void ReloadShaders() pure;
 
 	// Set viewport size
-	virtual void SetViewport(const ivec2 &Position, const ivec2 &Dimensions) pure;
+	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
 	// Set active render target
-	virtual void SetRenderTarget(FRenderTarget *) pure;
+	virtual void SetRenderTarget(FRenderTarget*) pure;
 	// Set backbuffer as active render target
 	virtual void SetBackbuffer() pure;
 	// Set color clear value
-	virtual void SetColorClear(const vec4 &ClearColor) pure;
+	virtual void SetColorClear(const vec4& ClearColor) pure;
 	// Set stencil clear value
 	virtual void SetStencilClear(int Value) pure;
 
@@ -430,10 +431,10 @@ public:
 // ----------------------------------------------------------------
 // Debugging
 #ifdef F_CONF_RELEASE
-	#define RD_CHECKERRORS
+#define RD_CHECKERRORS
 #else
-	void RD_CheckErrors(const char *pFile, int Line);
-	#define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
+void RD_CheckErrors(const char* pFile, int Line);
+#define RD_CHECKERRORS RD_CheckErrors(__FILE__, __LINE__)
 #endif
 
 #endif

@@ -4,7 +4,7 @@
 
 using namespace NFramework;
 
-int main(int nArgs, char **ppArgs)
+int main(int nArgs, char** ppArgs)
 {
 	if (nArgs < 3)
 	{
@@ -14,10 +14,10 @@ int main(int nArgs, char **ppArgs)
 		Sys_Trace("\n");
 		return 1;
 	}
-	
+
 	CBlockFileReader Reader(ppArgs[2]);
 	CFileWriter Writer(ppArgs[3]);
-	CString Options = ppArgs[1];	
+	CString Options = ppArgs[1];
 
 	if (!Reader.IsReady())
 	{
@@ -30,7 +30,7 @@ int main(int nArgs, char **ppArgs)
 		Sys_Trace("Failed to open '%s' for writing\n\n", ppArgs[3]);
 		return 1;
 	}
-	
+
 	CCodecHuffman Codec;
 
 	if (Options.Find('e') != -1)

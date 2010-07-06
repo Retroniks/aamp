@@ -60,10 +60,10 @@ public:
 	// Allocates a new voice poll
 	virtual FVoicePool* CreateVoicePool(int nChannels) pure;
 	// Destrorys a voice pool
-	virtual bool DestroyVoicePool(FVoicePool *) pure;
+	virtual bool DestroyVoicePool(FVoicePool*) pure;
 
 	// Set music player, null to disable
-	virtual void SetMusic(FMusic *) pure;
+	virtual void SetMusic(FMusic*) pure;
 	// Retruns info struct
 	virtual FAudioDeviceInfo GetInfo() const pure;
 };

@@ -13,7 +13,7 @@
 // Function:	TranslateImageFormat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static ERenderDeviceTexFormat RD_TranslateImageFormat(const FImage &Image)
+static ERenderDeviceTexFormat RD_TranslateImageFormat(const FImage& Image)
 {
 	switch (Image.GetFormat())
 	{
@@ -55,7 +55,7 @@ FTexture::~FTexture()
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FImage &Image, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FImage& Image, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
 {
 	F_ASSERT(Image.IsValid());
 	Create(Image.GetWidth(), Image.GetHeight(), Image.GetDataPtr(), RD_TranslateImageFormat(Image), Filter, Clamp);
@@ -66,7 +66,7 @@ bool FTexture::Create(const FImage &Image, ERenderDeviceTexFilter Filter, ERende
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTexture::Create(const FString &Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
+bool FTexture::Create(const FString& Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp)
 {
 	FImage Image;
 	FBlockFileReader Reader(Filename);
@@ -81,11 +81,11 @@ bool FTexture::Create(const FString &Filename, ERenderDeviceTexFilter Filter, ER
 // Function:	Create
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FTexture::Create(int Width, int Height, const void *pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags)
+void FTexture::Create(int Width, int Height, const void* pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags)
 {
 	Destroy();
 
-	void *pDataCopy = 0x0;
+	void* pDataCopy = 0x0;
 
 	if (pData)
 	{
@@ -111,7 +111,7 @@ void FTexture::Create(int Width, int Height, const void *pData, ERenderDeviceTex
 void FTexture::Destroy()
 {
 	FDelete [] FAtomicExchange(m_pData, 0x0);
-	
+
 	if (m_pHandle)
 	{
 		m_pHandle->OnDestroy();

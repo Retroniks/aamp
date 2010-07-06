@@ -24,7 +24,7 @@ bool FInputStream::IsEOF() const
 // Function:	Pipe
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FInputStream::Pipe(FOutputStream &rOut)
+void FInputStream::Pipe(FOutputStream& rOut)
 {
 	if (IsReady() && rOut.IsReady())
 	{
@@ -46,7 +46,7 @@ void FInputStream::Pipe(FOutputStream &rOut)
 // Function:	FBlockReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBlockReader::FBlockReader(FInputStream &rStream, int BufferSize) :
+FBlockReader::FBlockReader(FInputStream& rStream, int BufferSize) :
 	FInputStreamChain(rStream),	m_BufferSize(BufferSize), m_BufferLeft(0)
 {
 	m_pBuffer = FNew int8 [m_BufferSize];
@@ -66,7 +66,7 @@ FBlockReader::~FBlockReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBlockReader::Read(void *pDest, int nBytes)
+int FBlockReader::Read(void* pDest, int nBytes)
 {
 	if (m_BufferLeft >= nBytes)
 	{
@@ -143,7 +143,7 @@ int FBlockReader::GetPosition() const
 // Function:	FBitReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBitReader::FBitReader(FInputStream &rStream, uint8 nTrailBits) : FInputStreamChain(rStream), m_Byte(0), m_iBit(255), m_nTrailBits(nTrailBits)
+FBitReader::FBitReader(FInputStream& rStream, uint8 nTrailBits) : FInputStreamChain(rStream), m_Byte(0), m_iBit(255), m_nTrailBits(nTrailBits)
 {
 	F_ASSERT(rStream.IsReady());
 }
@@ -152,9 +152,9 @@ FBitReader::FBitReader(FInputStream &rStream, uint8 nTrailBits) : FInputStreamCh
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBitReader::Read(void *pDest, int nBytes)
+int FBitReader::Read(void* pDest, int nBytes)
 {
-	uint8 *pBytes = (uint8*)pDest;
+	uint8* pBytes = (uint8*)pDest;
 	int nRead;
 
 	for (nRead = 0; nRead < nBytes && !IsEOF(); nRead++)
@@ -211,7 +211,7 @@ bool FBitReader::IsEOF() const
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FBitWriter::FBitWriter()
-: m_iBit(255)
+	: m_iBit(255)
 {
 }
 
@@ -219,9 +219,9 @@ FBitWriter::FBitWriter()
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FBitWriter::Write(const void *pSrc, int nBytes)
+int FBitWriter::Write(const void* pSrc, int nBytes)
 {
-	uint8 *pBytes = (uint8*)pSrc;
+	uint8* pBytes = (uint8*)pSrc;
 	for (int i = 0; i < nBytes; i++)
 		WriteByte(pBytes[i]);
 
@@ -260,7 +260,7 @@ void FBitWriter::WriteByte(uint8 Byte)
 // Function:	Flush
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBitWriter::Flush(FOutputStream &rStream, bool bWriteTrailBits)
+void FBitWriter::Flush(FOutputStream& rStream, bool bWriteTrailBits)
 {
 	if (bWriteTrailBits)
 		rStream.Write<uint8>(8 - m_iBit);
@@ -276,7 +276,7 @@ void FBitWriter::Flush(FOutputStream &rStream, bool bWriteTrailBits)
 // Function:	FMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemoryReader::FMemoryReader(const FMemoryWriter &Writer, const char *pFilename)
+FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 {
 	m_Size = Writer.GetSize();
 	m_pData = Writer.GetPtr();
@@ -294,7 +294,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter &Writer, const char *pFilename)
 // Function:	FMemoryReader
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMemoryReader::FMemoryReader(const void *pData, int Size, const char *pFilename)
+FMemoryReader::FMemoryReader(const void* pData, int Size, const char* pFilename)
 {
 	m_Size = Size;
 	m_pData = (const uint8*)pData;
@@ -320,7 +320,7 @@ FMemoryReader::~FMemoryReader()
 // Function:	Read
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FMemoryReader::Read(void *pDest, int nBytes)
+int FMemoryReader::Read(void* pDest, int nBytes)
 {
 	int Left = m_Size - m_Position;
 	F_ASSERT(Left > 0);
@@ -342,12 +342,12 @@ void FMemoryReader::Seek(ESeekOrigin Origin, int Offset)
 {
 	switch (Origin)
 	{
-	case S_SET:
-		m_Position = Offset;
-		break;
-	case S_OFFSET:
-		m_Position += Offset;
-		break;
+		case S_SET:
+			m_Position = Offset;
+			break;
+		case S_OFFSET:
+			m_Position += Offset;
+			break;
 	}
 
 	F_ASSERT(m_Position >= 0 && m_Position < m_Size);
@@ -361,7 +361,7 @@ void FMemoryReader::Seek(ESeekOrigin Origin, int Offset)
 // Function:	Write
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FMemoryWriter::Write(const void *pSrc, int nBytes)
+int FMemoryWriter::Write(const void* pSrc, int nBytes)
 {
 	m_Mem.Append((uint8*)pSrc, nBytes);
 	return nBytes;

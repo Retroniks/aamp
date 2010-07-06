@@ -26,7 +26,7 @@ public:
 	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad);
 
 	// Returns the world-space forward, right, and up vectors from a view matrix
-	static void GetCameraVectors(const mat4 &VMat, vec3 &rFwd, vec3 &rRight, vec3 &rUp);
+	static void GetCameraVectors(const mat4& VMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,16 +48,16 @@ fp32 FMathUtil::RadToDeg(fp32 Rad)
 }
 
 
-bool	ComputeBarycentricCoordinates(const vec2 &p0, const vec2 &p1, const vec2 &p2, const vec2 &p, fp32 &w0, fp32 &w1, fp32 &w2, fp32 eps = 0);
+bool	ComputeBarycentricCoordinates(const vec2& p0, const vec2& p1, const vec2& p2, const vec2& p, fp32& w0, fp32& w1, fp32& w2, fp32 eps = 0);
 vec3	ComputeSphericalCoordinate(fp32 Radius, fp32 Phi, fp32 Theta);
 
-vec2	ClosestPointOnLine(const vec2 &Point, const vec2 &LineStartPoint, const vec2 &LineEndPoint);
-vec3	ClosestPointOnLine(const vec3 &Point, const vec3 &LineStartPoint, const vec3 &LineEndPoint);
-vec3	ClosestPointOnPlane(const vec3 &Point, const vec3 &PlaneOrigin, const vec3 &PlaneNormal);
-bool	IsPointInsideTriangle(const vec2 &p, const vec2 &v0, const vec2 &v1, const vec2 &v2, fp32 Epsilon);
-bool	IsPointInsideTriangle(const vec3 &p, const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec3 &n, fp32 Epsilon);
+vec2	ClosestPointOnLine(const vec2& Point, const vec2& LineStartPoint, const vec2& LineEndPoint);
+vec3	ClosestPointOnLine(const vec3& Point, const vec3& LineStartPoint, const vec3& LineEndPoint);
+vec3	ClosestPointOnPlane(const vec3& Point, const vec3& PlaneOrigin, const vec3& PlaneNormal);
+bool	IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const vec2& v2, fp32 Epsilon);
+bool	IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const vec3& v2, const vec3& n, fp32 Epsilon);
 
-bool	LineSegmentIntersectionTest(const vec2 &s0, const vec2 &e0, const vec2 &s1, const vec2 &e1);
+bool	LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1, const vec2& e1);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	GetAngle
@@ -84,7 +84,7 @@ inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 // Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-inline T Lerp(const T &a, const T &b, fp32 t)
+inline T Lerp(const T& a, const T& b, fp32 t)
 {
 	return T(a + t * (b - a));
 }

@@ -28,9 +28,9 @@ public:
 	bool Close();
 
 	FVoicePool* CreateVoicePool(int nChannels);
-	bool DestroyVoicePool(FVoicePool *);
+	bool DestroyVoicePool(FVoicePool*);
 
-	void SetMusic(FMusic *);
+	void SetMusic(FMusic*);
 
 	int32 GetNumChannels() const;
 	int32 GetNumPlayingVoices() const;
@@ -38,7 +38,7 @@ public:
 	int32 GetFramesFromTime(fp32 ms) const;
 	FAudioDeviceInfo GetInfo() const;
 
-	void MixerCallback(int16 *pOutput, int nFrames);
+	void MixerCallback(int16* pOutput, int nFrames);
 
 private:
 	FArrayPOD<FVoicePool*>	m_VoicePools;
@@ -57,10 +57,10 @@ F_CLASS_REGISTER_EX(FAudioDevice_PortAudio, "AudioDevice.PortAudio");
 // Function:	PortAudioCallback
 // Description: Heart
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static int PortAudioCallback(const void *pInputBuffer, void *pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void *pData)
+static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long Frames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pData)
 {
-	static_cast<FAudioDevice_PortAudio*>(pData)->MixerCallback((int16 *)pOutputBuffer, Frames);
-    return 0;
+	static_cast<FAudioDevice_PortAudio*>(pData)->MixerCallback((int16*)pOutputBuffer, Frames);
+	return 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -133,7 +133,7 @@ bool FAudioDevice_PortAudio::Open(FAudioDeviceFmt Format, int SampleRate)
 		return false;
 	}
 
-	const PaHostApiInfo *pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
+	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo( Pa_GetDefaultHostApi() );
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo( Pa_GetDefaultOutputDevice() );
 
@@ -169,7 +169,7 @@ bool FAudioDevice_PortAudio::Close()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FVoicePool* FAudioDevice_PortAudio::CreateVoicePool(int nChannels)
 {
-	FVoicePool *pVoicePool = FNew FVoicePool(nChannels);
+	FVoicePool* pVoicePool = FNew FVoicePool(nChannels);
 
 	m_VoicePools.PushBack(pVoicePool);
 
@@ -180,7 +180,7 @@ FVoicePool* FAudioDevice_PortAudio::CreateVoicePool(int nChannels)
 // Function:	DestroyVoicePool
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool *pVoicePool)
+bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool* pVoicePool)
 {
 	int i = m_VoicePools.Find(pVoicePool);
 
@@ -199,7 +199,7 @@ bool FAudioDevice_PortAudio::DestroyVoicePool(FVoicePool *pVoicePool)
 // Function:	SetMusic
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAudioDevice_PortAudio::SetMusic(FMusic *pCallback)
+void FAudioDevice_PortAudio::SetMusic(FMusic* pCallback)
 {
 	if (pCallback)
 		m_pMusic = pCallback;
@@ -256,7 +256,7 @@ int32 FAudioDevice_PortAudio::GetNumPlayingVoices() const
 // Function:	MixerCallback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FAudioDevice_PortAudio::MixerCallback(int16 *pOutput, int nFrames)
+void FAudioDevice_PortAudio::MixerCallback(int16* pOutput, int nFrames)
 {
 	const int ClipMin = -0x8000;
 	const int ClipMax = 0x7FFF;
@@ -280,8 +280,8 @@ void FAudioDevice_PortAudio::MixerCallback(int16 *pOutput, int nFrames)
 	int nSamples = nFrames * GetNumChannels();
 	F_ASSERT(nSamples <= m_Mixer.m_MixBuffer.GetSize());
 
-	int32 *pMixBuffer = m_Mixer.m_MixBuffer.GetPtr();
-	FVoicePool **ppVoicePools = m_VoicePools.GetPtr();
+	int32* pMixBuffer = m_Mixer.m_MixBuffer.GetPtr();
+	FVoicePool** ppVoicePools = m_VoicePools.GetPtr();
 
 	// Make silence
 	FMemZero(pMixBuffer, sizeof(*pMixBuffer) * nSamples);

@@ -16,7 +16,7 @@
 // Function:	FModReplayer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FModReplayer::FModReplayer(FAudioDevice *pAudioDevice)
+FModReplayer::FModReplayer(FAudioDevice* pAudioDevice)
 {
 	m_bPlaying = false;
 	m_nTracks = 0;
@@ -107,7 +107,7 @@ void FModReplayer::ReleaseInternalChannels()
 // Function:	StartPlayback
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FModReplayer::StartPlayback(FMod *pModule, bool bLooped)
+void FModReplayer::StartPlayback(FMod* pModule, bool bLooped)
 {
 	StopPlayback();
 	ReleaseTracks();
@@ -151,7 +151,7 @@ void FModReplayer::StartPlayback(FMod *pModule, bool bLooped)
 void FModReplayer::StopPlayback()
 {
 	m_bPlaying = false;
-	
+
 	if (m_pMixer)
 	{
 		m_pAudioDevice->SetMusic(0x0);
@@ -244,7 +244,7 @@ void FModReplayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const FMod::CNote &Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
+		const FMod::CNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 

@@ -14,7 +14,7 @@
 // Function:	CChorus
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CChorus::CChorus(FAudioDevice *pAudioDevice, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDevice)
+CChorus::CChorus(FAudioDevice* pAudioDevice, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDevice)
 {
 	F_ASSERT(Depth < Delay);
 
@@ -77,7 +77,7 @@ void CChorus::Reset()
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChorus::Process(int32 Input, int32 &rOutput)
+void CChorus::Process(int32 Input, int32& rOutput)
 {
 	int32 BufferOutput = m_pBuffers[0][m_BufferIndex];
 
@@ -91,7 +91,7 @@ void CChorus::Process(int32 Input, int32 &rOutput)
 // Function:	Process
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CChorus::Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR)
+void CChorus::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
 {
 	int i = m_BufferIndex + (m_pSinTable[m_SinTableIndex] * m_BufferDepth >> 8);
 	int j = m_BufferIndex + (m_pSinTable[(m_SinTableIndex + m_SinStereoSeparation) % m_SinTableLength] * m_BufferDepth >> 8);

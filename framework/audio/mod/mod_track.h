@@ -24,7 +24,7 @@ public:
 	virtual ~FModTrack() { }
 
 	virtual void				OnReset()									pure;
-	virtual void				HandleNote(const FMod::CNote &)				pure;
+	virtual void				HandleNote(const FMod::CNote&)				pure;
 	virtual void				UpdateEffects(int Tick)						pure;
 
 	virtual int					ComputePeriod(int Note, int FineTune) const	pure;
@@ -33,7 +33,7 @@ public:
 	virtual int					ComputeChannelPan() const					pure;
 
 	// Non-abstract functions
-	void						Initialize(FMod *pModule, FModReplayer *pPlayer, FVoice *pVoice, int DefaultPan);
+	void						Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
 	void						ResetPatternRepeat();
 	void						ApplyMixerChanges();
 	void						StopSample();
@@ -67,9 +67,9 @@ protected:
 	void						SetPlayerPatternDelay(int v)								{ m_pPlayer->m_PatternDelay = v; }
 	void						SetPlayerGlobalVolume(int v);
 	int							GetPlayerGlobalVolume()								const	{ return m_pPlayer->m_GlobalVolume; }
-	int							GetPlayerCurrentRow()								const	{ return m_pPlayer->m_CurrentRow; }		
-	int							GetPlayerSpeed()									const	{ return m_pPlayer->m_Speed; }		
-	int							GetPlayerTick()										const	{ return m_pPlayer->m_Tick; }		
+	int							GetPlayerCurrentRow()								const	{ return m_pPlayer->m_CurrentRow; }
+	int							GetPlayerSpeed()									const	{ return m_pPlayer->m_Speed; }
+	int							GetPlayerTick()										const	{ return m_pPlayer->m_Tick; }
 
 	void						ReportChange(int b)											{ m_Changes |= b; }
 	bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }

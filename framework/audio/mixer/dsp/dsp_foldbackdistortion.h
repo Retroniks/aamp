@@ -15,11 +15,11 @@
 class CFoldBackDistortion : public FMixerDSP
 {
 public:
-	CFoldBackDistortion(FAudioDevice *, int Threshold);
+	CFoldBackDistortion(FAudioDevice*, int Threshold);
 
 	void	Reset() { }
-	void	Process(int32 Input, int32 &rOutput);
-	void	Process(int32 InputL, int32 InputR, int32 &rOutputL, int32 &rOutputR);
+	void	Process(int32 Input, int32& rOutput);
+	void	Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR);
 	bool	IsDone(int Position, int Length) { return true; }
 
 private:

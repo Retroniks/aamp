@@ -11,27 +11,27 @@
 #include <new>
 
 #ifdef F_ENABLE_MEMDEBUG
-	inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
-	inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+inline void* operator new		(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
+inline void* operator new []	(size_t Size)	{ F_BREAKPOINT; return 0x0; } // !!! Use 'FNew' not 'new' !!!
 
-	void* operator new				(size_t Size, const char *pFile, int Line);
-	void* operator new []			(size_t Size, const char *pFile, int Line);
+void* operator new				(size_t Size, const char* pFile, int Line);
+void* operator new []			(size_t Size, const char* pFile, int Line);
 
-	void operator delete			(void *pPtr);
-	void operator delete []			(void *pPtr);
+void operator delete			(void* pPtr);
+void operator delete []			(void* pPtr);
 
-	#undef							new
-	#undef							delete
+#undef							new
+#undef							delete
 
-	#define FNew					new (__FILE__, __LINE__)
-	#define FPlacementNew			new
-	#define FDelete					delete
+#define FNew					new (__FILE__, __LINE__)
+#define FPlacementNew			new
+#define FDelete					delete
 
 #else
 
-	#define FNew					new
-	#define FPlacementNew			new
-	#define FDelete					delete
+#define FNew					new
+#define FPlacementNew			new
+#define FDelete					delete
 
 #endif
 
@@ -147,23 +147,23 @@ void FMemHeap_Incremental::Delete(T* pObj)
 
 namespace NMemoryManager
 {
-	struct SMemoryStats
-	{
-		uint32		m_HeapSize;
-		uint32		m_nAllocations;
-	};
+struct SMemoryStats
+{
+	uint32		m_HeapSize;
+	uint32		m_nAllocations;
+};
 
 #ifdef F_ENABLE_MEMDEBUG
-	void			Initialize();
-	void			Finalize();
-	void 			GetMemoryStats(SMemoryStats &rStats);
-	int  			DumpAllocations();
-	bool			ValidateMemory();
+void			Initialize();
+void			Finalize();
+void 			GetMemoryStats(SMemoryStats& rStats);
+int  			DumpAllocations();
+bool			ValidateMemory();
 #else
-	inline void		Initialize() { }
-	inline void		Finalize() { }
-	inline void		GetMemoryStats(int &rAllocations, int &rHeapSize) { rAllocations = rHeapSize = 0; }
-	inline int	 	DumpAllocations() { return 0; }
-	inline bool 	ValidateMemory() { return true; }
+inline void		Initialize() { }
+inline void		Finalize() { }
+inline void		GetMemoryStats(int& rAllocations, int& rHeapSize) { rAllocations = rHeapSize = 0; }
+inline int	 	DumpAllocations() { return 0; }
+inline bool 	ValidateMemory() { return true; }
 #endif
 }

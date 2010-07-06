@@ -24,17 +24,17 @@ class FFont
 public:
 	virtual ~FFont() { }
 
-	virtual bool 			Load(FInputStream &) pure;
+	virtual bool 			Load(FInputStream&) pure;
 	virtual void			PrepareRender() { }
 
-	virtual bool 			CacheString(const FString &, int Size) { return true; }
-	virtual bool			RasterString(FImage &rDest, const FString &, int Size) { return false; }
+	virtual bool 			CacheString(const FString&, int Size) { return true; }
+	virtual bool			RasterString(FImage& rDest, const FString&, int Size) { return false; }
 
 	virtual ivec2			GetOffset() const { return ivec2(0, 0); }
 	virtual int				GetHeight(int Size) const pure;
 	virtual FTextureSP		GetTexture() const pure;
-	virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset) pure;
-	virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance) pure;
+	virtual bool			GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset) pure;
+	virtual bool			GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance) pure;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,8 +47,8 @@ public:
 	FFontContainer();
 	~FFontContainer();
 
-	void					Add(const FString &Filename);
-	void					Add(FInputStream &rStream);
+	void					Add(const FString& Filename);
+	void					Add(FInputStream& rStream);
 	FFont*					Get(int iFont) { return m_Fonts[iFont]; }
 
 private:
@@ -66,20 +66,20 @@ public:
 	~FBitmapFont();
 
 	void					Clear();
-	bool					Load(FInputStream &);
+	bool					Load(FInputStream&);
 
 	ivec2					GetOffset() const { return m_Offset; }
 	FTextureSP				GetTexture() const { return m_Texture; }
 	int						GetHeight(int Size) const { return m_CharHeight; }
 
-	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
-	bool					GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance);
+	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
+	bool					GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
 
 private:
 	bool					m_bReady;
 
 	int						m_CharWidth;
-	int						m_CharHeight;								 
+	int						m_CharHeight;
 	int						m_CharCountX;
 	int						m_CharCountY;
 	int						m_Spacing;
@@ -119,13 +119,13 @@ class FTrueTypeFont : public FFont
 
 	struct LSortContext
 	{
-		LSortContext(LGlyph *pGlyphs) : m_pGlyphs(pGlyphs) { }
+		LSortContext(LGlyph* pGlyphs) : m_pGlyphs(pGlyphs) { }
 
-		static bool Compare(const uint8 &iGlyph0, const uint8 &iGlyph1, void *pContext)
+		static bool Compare(const uint8& iGlyph0, const uint8& iGlyph1, void* pContext)
 		{
-			LSortContext *pSortContext = (LSortContext*)pContext;
-			LGlyph *pGlyph0 = pSortContext->m_pGlyphs + iGlyph0;
-			LGlyph *pGlyph1 = pSortContext->m_pGlyphs + iGlyph1;
+			LSortContext* pSortContext = (LSortContext*)pContext;
+			LGlyph* pGlyph0 = pSortContext->m_pGlyphs + iGlyph0;
+			LGlyph* pGlyph1 = pSortContext->m_pGlyphs + iGlyph1;
 
 			int32 Area0 = (pGlyph0->m_x1 - pGlyph0->m_x0) * (pGlyph0->m_y1 - pGlyph0->m_y0);
 			int32 Area1 = (pGlyph1->m_x1 - pGlyph1->m_x0) * (pGlyph1->m_y1 - pGlyph1->m_y0);
@@ -140,17 +140,17 @@ public:
 	FTrueTypeFont();
 	~FTrueTypeFont();
 
-	bool					Load(FInputStream &);
+	bool					Load(FInputStream&);
 	void					PrepareRender();
 
-	bool					CacheString(const FString &, int Size);
-	bool					RasterString(FImage &rDest, const FString &, int Size);
+	bool					CacheString(const FString&, int Size);
+	bool					RasterString(FImage& rDest, const FString&, int Size);
 
 	int						GetHeight(int Size) const { return Size; }
 	const FImage&			GetImage() const { return m_CacheImage; }
 	FTextureSP				GetTexture() const { return m_CacheTexture; }
-	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2 &rMinUV, ivec2 &rMaxUV, ivec2 &rOffset);
-	bool					GetGlyphMetrics(uint8 Glyph, int Size, int &rAdvance);
+	bool					GetGlyphCoords(uint8 Glyph, int Size, ivec2& rMinUV, ivec2& rMaxUV, ivec2& rOffset);
+	bool					GetGlyphMetrics(uint8 Glyph, int Size, int& rAdvance);
 
 private:
 	bool 					CacheGlyph(uint8 Glyph, int Size);

@@ -36,18 +36,18 @@ class CGTK_TreeViewItem : public CGTK_ListViewItem
 	friend class CGTK_TreeView;
 
 public:
-	CGTK_TreeViewItem(const FString &Text, int IconIndex);
+	CGTK_TreeViewItem(const FString& Text, int IconIndex);
 
 	void						Initialize();
 	void						OnPaint(FCanvas* pCanvas);
 
-	bool						TryDragAndDrop(CDragAndDropSP &);
+	bool						TryDragAndDrop(CDragAndDropSP&);
 
-	bool						OnMouseClick(const CMouse &, int Button);
-	bool						OnMouseDblClick(const CMouse &, int Button);
+	bool						OnMouseClick(const CMouse&, int Button);
+	bool						OnMouseDblClick(const CMouse&, int Button);
 
-	void						SetText(const FString &Text)				{ m_Text = Text; }
-	void						SetOwner(const CGTK_TreeViewWP &Owner)		{ m_Owner = Owner; }
+	void						SetText(const FString& Text)				{ m_Text = Text; }
+	void						SetOwner(const CGTK_TreeViewWP& Owner)		{ m_Owner = Owner; }
 	void						SetUnfolded(bool bUnfolded)					{ m_bUnfolded = bUnfolded; }
 
 	const FString&				GetText() const								{ return m_Text; }
@@ -90,15 +90,15 @@ public:
 	void						SetProperties(const FRegistry<> &);
 
 	void						Clear();
-	void						Select(const CGTK_TreeViewItemSP &);
+	void						Select(const CGTK_TreeViewItemSP&);
 	void						RebuildItemList();
 
-	void						AddItem(const CGTK_TreeViewItemSP &Item, CGTK_TreeViewItemSP Parent = CGTK_TreeViewItemSP());
+	void						AddItem(const CGTK_TreeViewItemSP& Item, CGTK_TreeViewItemSP Parent = CGTK_TreeViewItemSP());
 	void						RemoveItem(int Index);
-	void						RemoveItem(const CGTK_TreeViewItemSP &Parent, int Index);
+	void						RemoveItem(const CGTK_TreeViewItemSP& Parent, int Index);
 
-	void						SetSize(const ivec2 &Size);
-	
+	void						SetSize(const ivec2& Size);
+
 	CGTK_TreeViewItemWP			GetSelectedItem();
 	CTreeViewItemConstArray&	GetItemArray() const { return m_AllItems; }
 
@@ -106,7 +106,7 @@ public:
 	CSignalSelect				Signal_OnDeselect;
 
 private:
-	void						RebuildItemList(const CGTK_TreeViewItemSP &, int Indentation);
+	void						RebuildItemList(const CGTK_TreeViewItemSP&, int Indentation);
 
 private:
 	CListViewSP					m_ListView;

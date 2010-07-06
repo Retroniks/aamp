@@ -30,7 +30,7 @@ UCamera::~UCamera()
 // Function:	SetPosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetPosition(const vec3 &Position)
+void UCamera::SetPosition(const vec3& Position)
 {
 	m_Position = Position;
 	m_bViewMatDirty = true;
@@ -40,7 +40,7 @@ void UCamera::SetPosition(const vec3 &Position)
 // Function:	SetUp
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetUp(const vec3 &Up)
+void UCamera::SetUp(const vec3& Up)
 {
 	m_Up = Up;
 	m_Up.Normalize();
@@ -51,7 +51,7 @@ void UCamera::SetUp(const vec3 &Up)
 // Function:	LookAt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::LookAt(const vec3 &Point)
+void UCamera::LookAt(const vec3& Point)
 {
 	m_Forward = Point - m_Position;
 	m_Forward.Normalize();
@@ -76,7 +76,7 @@ void UCamera::LookAt(const vec3 &Point)
 // Function:	SetForward
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetForward(const vec3 &View)
+void UCamera::SetForward(const vec3& View)
 {
 	m_Forward = View;
 	m_Forward.Normalize();
@@ -101,7 +101,7 @@ void UCamera::SetForward(const vec3 &View)
 // Function:	Move
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::Move(const vec3 &Velocity)
+void UCamera::Move(const vec3& Velocity)
 {
 	m_Position += Velocity;
 	m_bViewMatDirty = true;
@@ -111,7 +111,7 @@ void UCamera::Move(const vec3 &Velocity)
 // Function:	Look
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::Look(const vec2 &Delta)
+void UCamera::Look(const vec2& Delta)
 {
 	if (Delta.x == 0.0f && Delta.y == 0.0f)
 		return;
@@ -141,7 +141,7 @@ void UCamera::Look(const vec2 &Delta)
 // Function:	SetMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetMat(const mat4 &Mat)
+void UCamera::SetMat(const mat4& Mat)
 {
 	SetUp(Mat.GetYAxis());
 	SetForward(Mat.GetZAxis());

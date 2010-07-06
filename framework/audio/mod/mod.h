@@ -180,7 +180,7 @@ public:
 	~FMod();
 
 	void						CleanUp();
-	bool						Load(FInputStream &, FModInfo * = 0x0);		// Loads any supported format
+	bool						Load(FInputStream&, FModInfo * = 0x0);		// Loads any supported format
 
 	bool						IsReady()											const	{ return m_bReady; }
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
@@ -196,10 +196,10 @@ private:
 	void						AllocatePatterns(int n);
 	void						AllocateInstruments(int n);
 
-	bool						LoadMOD(FInputStream &, FModInfo * = 0x0);	// Loads a .mod module
-	bool						LoadMTM(FInputStream &, FModInfo * = 0x0);	// Loads a .mtm module
-	bool						LoadS3M(FInputStream &, FModInfo * = 0x0);	// Loads a .s3m module
-	bool						LoadXM (FInputStream &, FModInfo * = 0x0);	// Loads a .xm module
+	bool						LoadMOD(FInputStream&, FModInfo * = 0x0);	// Loads a .mod module
+	bool						LoadMTM(FInputStream&, FModInfo * = 0x0);	// Loads a .mtm module
+	bool						LoadS3M(FInputStream&, FModInfo * = 0x0);	// Loads a .s3m module
+	bool						LoadXM (FInputStream&, FModInfo * = 0x0);	// Loads a .xm module
 
 private:
 	bool						m_bReady;									// If loaded

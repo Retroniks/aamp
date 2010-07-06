@@ -38,7 +38,7 @@ CGTK_Element::~CGTK_Element()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_Element::SetProperties(const FRegistry<> &Reg)
 {
-	const char *ppFlagTbl[] = {
+	const char* ppFlagTbl[] = {
 		"alwaysontop", "alwaysonbottom",
 		"anchortop", "anchorleft",
 		"anchorright", "anchorbottom",
@@ -64,7 +64,7 @@ void CGTK_Element::SetProperties(const FRegistry<> &Reg)
 // Function:	SetGuiSystem
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetGuiSystem(CGTK_System *pGuiSystem)
+void CGTK_Element::SetGuiSystem(CGTK_System* pGuiSystem)
 {
 	m_pSkin = pGuiSystem->GetSkin();
 	m_pSystem = pGuiSystem;
@@ -74,7 +74,7 @@ void CGTK_Element::SetGuiSystem(CGTK_System *pGuiSystem)
 // Function:	AddElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::AddElement(const CGTK_ElementSP &Element, int iTab)
+void CGTK_Element::AddElement(const CGTK_ElementSP& Element, int iTab)
 {
 	if (m_pSystem && Element.IsValidPtr())
 	{
@@ -103,7 +103,7 @@ void CGTK_Element::AddElement(const CGTK_ElementSP &Element, int iTab)
 // Function:	RemoveElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::RemoveElement(const CGTK_ElementSP &Element)
+void CGTK_Element::RemoveElement(const CGTK_ElementSP& Element)
 {
 	m_Elements.Remove(Element);
 }
@@ -133,7 +133,7 @@ ivec2 CGTK_Element::GetAbsolutePosition() const
 // Function:	GetAbsolutePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Element::GetAbsolutePosition(const ivec2 &RelativePosition) const
+ivec2 CGTK_Element::GetAbsolutePosition(const ivec2& RelativePosition) const
 {
 	return GetAbsolutePosition() + RelativePosition;
 }
@@ -142,7 +142,7 @@ ivec2 CGTK_Element::GetAbsolutePosition(const ivec2 &RelativePosition) const
 // Function:	GetRelativePosition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ivec2 CGTK_Element::GetRelativePosition(const ivec2 &AbsolutePosition) const
+ivec2 CGTK_Element::GetRelativePosition(const ivec2& AbsolutePosition) const
 {
 	return AbsolutePosition - GetAbsolutePosition();
 }
@@ -151,7 +151,7 @@ ivec2 CGTK_Element::GetRelativePosition(const ivec2 &AbsolutePosition) const
 // Function:	SetSize
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Element::SetSize(const ivec2 &Size)
+void CGTK_Element::SetSize(const ivec2& Size)
 {
 	CGTK_ElementSP Parent = m_Parent.Lock();
 	ivec2 Delta = Size - m_Size;
@@ -187,7 +187,7 @@ void CGTK_Element::SetSize(const ivec2 &Size)
 	// Resize anchored children
 	for (int i = Elements.GetSize(); i--;)
 	{
-		CGTK_Element *pElement = Elements[i].GetPtr();
+		CGTK_Element* pElement = Elements[i].GetPtr();
 
 		ivec2 ChildSize = pElement->GetSize();
 		ivec2 ChildPosition = pElement->GetRelativePosition();
@@ -262,7 +262,7 @@ void CGTK_Element::OnLostFocus()
 // Function:	GetFocusedElement
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2 &MousePosition, ivec2 AbsolutePosition)
+CGTK_ElementSP CGTK_Element::GetFocusedElement(const ivec2& MousePosition, ivec2 AbsolutePosition)
 {
 	if (!HasStyle(STYLE_VISIBLE) || !IsPointInside(MousePosition - AbsolutePosition))
 		return CGTK_ElementSP();
@@ -473,7 +473,7 @@ F_CLASS_REGISTER(CGTK_ElementContainer);
 // Function:	IsPointInside
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_ElementContainer::IsPointInside(const ivec2 &p) const
+bool CGTK_ElementContainer::IsPointInside(const ivec2& p) const
 {
 	ivec2 p2 = p - (m_Position + m_Margin);
 

@@ -17,13 +17,13 @@ class FStaticString
 {
 public:
 	FStaticString();
-	FStaticString(const char *pString);
-	FStaticString(const FStaticString &String);
+	FStaticString(const char* pString);
+	FStaticString(const FStaticString& String);
 
-	void		operator = (const char *pString);
-	void		operator = (const FStaticString &String);
-	bool		operator == (const FStaticString &) const;
-	bool		operator != (const FStaticString &) const;
+	void		operator = (const char* pString);
+	void		operator = (const FStaticString& String);
+	bool		operator == (const FStaticString&) const;
+	bool		operator != (const FStaticString&) const;
 	char		operator [] (int) const;
 	operator	bool ()					{ return m_pString != 0x0; }
 
@@ -47,11 +47,11 @@ public:
 	// Creates a zero-length string
 	FString();
 	// Creates a string from a null terminated char array
-	FString(const char *pString);
+	FString(const char* pString);
 	// Creates a copy of another string
-	FString(const FString &String);
+	FString(const FString& String);
 	// Creates a copy of another string
-	FString(const FStaticString &String);
+	FString(const FStaticString& String);
 	// Destruct string
 	~FString();
 
@@ -66,16 +66,16 @@ public:
 	// Removes the last char
 	void PopBack();
 	// Format string using printf syntax
-	const FString& Format(const char *pFormat, ...);
+	const FString& Format(const char* pFormat, ...);
 
 	// Find the specified char, returns -1 if not found
 	int Find(char Char, int Start = 0) const;
 	// Find the specified substring, returns -1 if not found
-	int Find(const FString &String, int Start = 0) const;
+	int Find(const FString& String, int Start = 0) const;
 	// Find the specified char beginning from the end, returns -1 if not found
 	int FindReverse(char Char, int Start = -1) const;
 	// Replace the specified substring with a new one
-	bool Replace(const FString &Replace, const FString &With);
+	bool Replace(const FString& Replace, const FString& With);
 	// Split string into multiple substrings separated by a char
 	void Split(FArray<FString> &SubStrings, char Seperator = ' ') const;
 	// Removes all occurrences of a specified char
@@ -103,8 +103,8 @@ public:
 	// Returns the substring [iStart, iEnd)
 	FString GetSubString(int iStart, int iEnd = -1) const;
 
-	// Returns true if this string begins with the specified substring 
-	bool BeginsWith(const FString &String) const;
+	// Returns true if this string begins with the specified substring
+	bool BeginsWith(const FString& String) const;
 	// Returns true if the string is empty otherwise false
 	bool IsEmpty() const;
 	// Returns false if the string is empty otherwise true
@@ -112,19 +112,19 @@ public:
 	// Return true if the specified index is valid
 	bool IsValidIndex(int Index) const;
 
-	void			operator = (const FString &);
-	bool			operator == (const char *) const;
-	bool			operator == (const FString &) const;
-	bool			operator != (const FString &) const;
-	bool			operator < (const FString &) const;
-	bool			operator > (const FString &) const;
+	void			operator = (const FString&);
+	bool			operator == (const char*) const;
+	bool			operator == (const FString&) const;
+	bool			operator != (const FString&) const;
+	bool			operator < (const FString&) const;
+	bool			operator > (const FString&) const;
 	char			operator [] (int) const;
 	void 			operator += (char);
-	void 			operator += (const FString &);
+	void 			operator += (const FString&);
 	char&			operator [] (int);
 	FString			operator + (char) const;
-	FString			operator + (const FString &) const;
-	friend FString	operator + (const char *pString1, const FString &String2)		{ return FString(pString1) + String2; }
+	FString			operator + (const FString&) const;
+	friend FString	operator + (const char* pString1, const FString& String2)		{ return FString(pString1) + String2; }
 
 	F_FORCEINLINE char&			GetFirst()											{ return m_Array.GetFirst(); }
 	F_FORCEINLINE char&			GetLast()											{ return m_Array[GetLength()-1]; }
@@ -148,13 +148,13 @@ public:
 	// Creates a zero-length string
 	FStringLower() { }
 	// Creates a string from a null terminated char array
-	FStringLower(const char *pString) : FString(pString) { this->ToLowerCase(); }
+	FStringLower(const char* pString) : FString(pString) { this->ToLowerCase(); }
 	// Creates a copy of another string
-	FStringLower(const FString &String) : FString(String) { this->ToLowerCase(); }
+	FStringLower(const FString& String) : FString(String) { this->ToLowerCase(); }
 	// Creates a copy of another string
-	FStringLower(const FStaticString &String) : FString(String) { this->ToLowerCase(); }
+	FStringLower(const FStaticString& String) : FString(String) { this->ToLowerCase(); }
 	// Destruct string
-	~FStringLower() { m_Array.ClearAndDeallocate(); }	 
+	~FStringLower() { m_Array.ClearAndDeallocate(); }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -167,13 +167,13 @@ public:
 	// Creates a zero-length string
 	FStringUpper() { }
 	// Creates a string from a null terminated char array
-	FStringUpper(const char *pString) : FString(pString) { this->ToUpperCase(); }
+	FStringUpper(const char* pString) : FString(pString) { this->ToUpperCase(); }
 	// Creates a copy of another string
-	FStringUpper(const FString &String) : FString(String) { this->ToUpperCase(); }
+	FStringUpper(const FString& String) : FString(String) { this->ToUpperCase(); }
 	// Creates a copy of another string
-	FStringUpper(const FStaticString &String) : FString(String) { this->ToUpperCase(); }
+	FStringUpper(const FStaticString& String) : FString(String) { this->ToUpperCase(); }
 	// Destruct string
-	~FStringUpper() { m_Array.ClearAndDeallocate(); }	 
+	~FStringUpper() { m_Array.ClearAndDeallocate(); }
 };
 
 #define FStringFormat FString().Format

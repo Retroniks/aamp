@@ -186,7 +186,7 @@ void CGTK_HorizontalScrollBar::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_HorizontalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button != MOUSEBUTTON_LEFT)
 		return true;
@@ -243,7 +243,7 @@ bool CGTK_HorizontalScrollBar::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseMove(const CMouse &Mouse)
+bool CGTK_HorizontalScrollBar::OnMouseMove(const CMouse& Mouse)
 {
 	if (m_PressedButton != BUTTON_SLIDER)
 		return true;
@@ -259,13 +259,13 @@ bool CGTK_HorizontalScrollBar::OnMouseMove(const CMouse &Mouse)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_HorizontalScrollBar::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_HorizontalScrollBar::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button != MOUSEBUTTON_LEFT)
 		return true;
 
 	m_PressedButton = BUTTON_NONE;
-	
+
 	m_pSystem->UnlockElement();
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
 
@@ -276,7 +276,7 @@ bool CGTK_HorizontalScrollBar::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnMouseEnter(const CMouse &)
+void CGTK_HorizontalScrollBar::OnMouseEnter(const CMouse&)
 {
 }
 
@@ -284,7 +284,7 @@ void CGTK_HorizontalScrollBar::OnMouseEnter(const CMouse &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::OnMouseLeave(const CMouse &)
+void CGTK_HorizontalScrollBar::OnMouseLeave(const CMouse&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_Y, false);
@@ -423,7 +423,7 @@ void CGTK_VerticalScrollBar::OnPaint(FCanvas* pCanvas)
 // Function:	OnMouseClick
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseClick(const CMouse &Mouse, int Button)
+bool CGTK_VerticalScrollBar::OnMouseClick(const CMouse& Mouse, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -482,7 +482,7 @@ bool CGTK_VerticalScrollBar::OnMouseClick(const CMouse &Mouse, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseRelease(const CMouse &, int Button)
+bool CGTK_VerticalScrollBar::OnMouseRelease(const CMouse&, int Button)
 {
 	if (Button != 0)
 		return true;
@@ -499,7 +499,7 @@ bool CGTK_VerticalScrollBar::OnMouseRelease(const CMouse &, int Button)
 // Function:	OnMouseMove
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool CGTK_VerticalScrollBar::OnMouseMove(const CMouse &Mouse)
+bool CGTK_VerticalScrollBar::OnMouseMove(const CMouse& Mouse)
 {
 	if (m_PressedButton != 5)
 		return true;
@@ -516,7 +516,7 @@ bool CGTK_VerticalScrollBar::OnMouseMove(const CMouse &Mouse)
 // Function:	OnMouseEnter
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnMouseEnter(const CMouse &)
+void CGTK_VerticalScrollBar::OnMouseEnter(const CMouse&)
 {
 }
 
@@ -524,7 +524,7 @@ void CGTK_VerticalScrollBar::OnMouseEnter(const CMouse &)
 // Function:	OnMouseLeave
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse &)
+void CGTK_VerticalScrollBar::OnMouseLeave(const CMouse&)
 {
 	m_PressedButton = BUTTON_NONE;
 	//m_pGuiSystem->SetFlag(CSystem::FLAG_LOCK_MOUSE_X, false);

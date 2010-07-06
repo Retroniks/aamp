@@ -22,11 +22,11 @@ public:
 	friend class FModTrack;
 
 public:
-	FModReplayer(FAudioDevice *);
+	FModReplayer(FAudioDevice*);
 	~FModReplayer();
 
 	// Play control
-	void			StartPlayback(FMod *, bool bLooped);				// Start playing
+	void			StartPlayback(FMod*, bool bLooped);				// Start playing
 	void			StopPlayback();										// Stop playing
 	void			PausePlayback();									// Toggle pause on/off
 	void			NextPattern();								// Jump to next pattern
@@ -75,7 +75,7 @@ private:
 	// Pattern Effects
 	int8			m_PatternEffect;
 	uint16			m_PatternEffectParam;
-	uint8			m_PatternDelay;				// Current Pattern Delay        
+	uint8			m_PatternDelay;				// Current Pattern Delay
 
 	FMod*			m_pMod;						// Current module
 	FModTrack*		m_Tracks[MOD_MAX_TRACKS];	// All tracks

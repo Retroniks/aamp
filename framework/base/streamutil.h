@@ -20,18 +20,18 @@ class FOutputStream;
 class FStreamUtil
 {
 public:
-	static void ReadLine(FInputStream &, FString &);
-	static void ReadStream(FInputStream &, FString &);
-	static void ReadStreamAsText(FInputStream &, FString &);
+	static void ReadLine(FInputStream&, FString&);
+	static void ReadStream(FInputStream&, FString&);
+	static void ReadStreamAsText(FInputStream&, FString&);
 
-	static void WriteLine(FOutputStream &, const FString &);
-	static void WriteString(FOutputStream &, const char *);
-	static void WriteString(FOutputStream &, const FString &);
-	static void WriteNewLine(FOutputStream &);
+	static void WriteLine(FOutputStream&, const FString&);
+	static void WriteString(FOutputStream&, const char*);
+	static void WriteString(FOutputStream&, const FString&);
+	static void WriteNewLine(FOutputStream&);
 
-	static void WriteStringBinary(FOutputStream &, const char *);
-	static void WriteStringBinary(FOutputStream &, const FString &);
-	static void ReadStringBinary(FInputStream &, FString &);
+	static void WriteStringBinary(FOutputStream&, const char*);
+	static void WriteStringBinary(FOutputStream&, const FString&);
+	static void ReadStringBinary(FInputStream&, FString&);
 };
 
 #endif

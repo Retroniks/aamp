@@ -27,11 +27,11 @@ public:
 	virtual ~FTexture();
 
 	// Creates a color texture
-	bool Create(const FImage &, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	bool Create(const FImage&, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
 	// Creates a color texture from file
-	bool Create(const FString &Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
+	bool Create(const FString& Filename, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp);
 	// Creates a texture
-	void Create(int Width, int Height, const void *pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags = 0);
+	void Create(int Width, int Height, const void* pData, ERenderDeviceTexFormat Format, ERenderDeviceTexFilter Filter, ERenderDeviceTexClamp Clamp, int Flags = 0);
 	// Destroys texture
 	void Destroy();
 

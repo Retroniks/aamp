@@ -47,7 +47,7 @@ public:
 };
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FGlobalFunction0
 // Description: Global function with 0 arguments
@@ -66,7 +66,7 @@ public:
 	{
 		return m_pfnFn();
 	}
-	
+
 private:
 	Function m_pfnFn;
 };
@@ -83,7 +83,7 @@ class FMemberFunction0 : public FFunction0<TReturnType>
 	typedef TReturnType (TClass::*MemberFn)();
 
 public:
-	FMemberFunction0(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+	FMemberFunction0(TClass* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
 	}
 
@@ -107,7 +107,7 @@ class FMemberFunction1 : public FFunction1<TArg0, TReturnType>
 	typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 public:
-	FMemberFunction1(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+	FMemberFunction1(TClass* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
 	}
 
@@ -131,7 +131,7 @@ class FMemberFunction2 : public FFunction2<TArg0, TArg1, TReturnType>
 	typedef TReturnType (TClass::*MemberFn)(TArg0, TArg1);
 
 public:
-	FMemberFunction2(TClass *pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn) 
+	FMemberFunction2(TClass* pObject, MemberFn pfnFn) : m_pObject(pObject), m_pfnFn(pfnFn)
 	{
 	}
 
@@ -158,7 +158,7 @@ class FMemberFunction0_Safe : public FFunction0<TReturnType>
 	typedef TReturnType (TClass::*MemberFn)();
 
 public:
-	FMemberFunction0_Safe(FWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+	FMemberFunction0_Safe(FWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn)
 	{
 	}
 
@@ -186,7 +186,7 @@ class FMemberFunction1_Safe : public FFunction1<TArg0, TReturnType>
 	typedef TReturnType (TClass::*MemberFn)(TArg0);
 
 public:
-	FMemberFunction1_Safe(FWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn) 
+	FMemberFunction1_Safe(FWeakPtr<TClass> Object, MemberFn pfnFn) : m_Object(Object), m_pfnFn(pfnFn)
 	{
 	}
 
