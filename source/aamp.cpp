@@ -10,8 +10,8 @@
 #include <framework/system/thread.h>
 #include <framework/terminal/terminalutil.h>
 
-const char *OPTION_CHORUS = "--chorus";
-const char *OPTION_SAMPLE_RATE = "--sample-rate";
+const char* OPTION_CHORUS = "--chorus";
+const char* OPTION_SAMPLE_RATE = "--sample-rate";
 
 class CApplication
 {
@@ -28,7 +28,7 @@ public:
 		FTerminalUtil::Reset();
 	}
 
-	void PrintLayout(const FMod &Module, const FModInfo &Info)
+	void PrintLayout(const FMod& Module, const FModInfo& Info)
 	{
 		FTerminalUtil::Clear();
 		FTerminalUtil::HideCursor();
@@ -64,7 +64,7 @@ public:
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 	}
 
-	void Execute(int nArgs, char **pArgs)
+	void Execute(int nArgs, char** pArgs)
 	{
 		// Parse command line
 		int SampleRate = 44100;
@@ -135,7 +135,7 @@ public:
 			{
 				const int MaxVisualLevels = 30;
 				int Sample = pMixer->GetVoice(i).GetOutputLevel();
- 
+
 				if (Sample > AverageOutput[i])
 					AverageOutput[i] = Sample;
 				else if (AverageOutput[i] > 0)
@@ -143,7 +143,7 @@ public:
 
 				int CurrentVisualLevel = MaxVisualLevels  * AverageOutput[i] / 0x7FFF;
 
-				const char *pChar;
+				const char* pChar;
 				if (CurrentVisualLevel < MaxVisualLevels * 1/3)
 					pChar = "\xB0";
 				else if (CurrentVisualLevel < MaxVisualLevels * 2/3)
@@ -171,12 +171,12 @@ private:
 	FSharedPtr<FAudioDevice> m_AudioDevice;
 };
 
-bool SystemMain(int, char **)
+bool SystemMain(int, char**)
 {
 	return true;
 }
 
-int main(int nArgs, char **pArgs)
+int main(int nArgs, char** pArgs)
 {
 	if (nArgs < 2)
 	{
