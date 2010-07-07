@@ -10,6 +10,8 @@
 #include <framework/system/thread.h>
 #include <framework/terminal/terminalutil.h>
 
+F_CLASS_LINK(FAudioDevice_PortAudio);
+
 const char* OPTION_CHORUS = "--chorus";
 const char* OPTION_SAMPLE_RATE = "--sample-rate";
 
