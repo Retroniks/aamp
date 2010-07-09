@@ -4,37 +4,45 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_TIMER
-#define FRAMEWORK_TIMER
+#ifndef FRAMEWORK_TIMER_H
+#define FRAMEWORK_TIMER_H
 
 #include "base.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CTimer
+// Class:		FTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CTimer
+class FTimer
 {
 public:
-	CTimer();
-	~CTimer();
+	FTimer();
+	~FTimer();
 
-	void	Reset();
-	fp32	GetElapsedTime();
+	// Start timer
+	void Start();
+	// Stop and return current time
+	fp32 Stop();
+	// Stop, return current time and reset to zero
+	fp32 Reset();
+	// Return current time
+	fp32 GetTime() const;
 
 private:
-	fp32	m_StartTime;
+	fp32 m_StartTime;
+	fp32 m_StopTime;
+	bool m_bStarted;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		CScopeTimer
+// Class:		FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class CScopeTimer : public CTimer
+class FScopeTimer : public FTimer
 {
 public:
-	CScopeTimer(const char* pName);
-	~CScopeTimer();
+	FScopeTimer(const char* pName);
+	~FScopeTimer();
 
 private:
 	const char* m_pName;

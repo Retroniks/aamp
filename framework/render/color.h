@@ -74,7 +74,10 @@ public:
 	int  GetBi() const { return int(m_B*255); }
 	int  GetAi() const { return int(m_A*255); }
 
-	uint32 GetUint32() const { return (GetRi()<<24) | (GetGi()<<16) | (GetBi()<<8) | GetAi(); }
+	uint32 GetRGBA32() const { return (GetRi()<<24) | (GetGi()<<16) | (GetBi()<<8) | GetAi(); }
+	uint32 GetBGRA32() const { return (GetBi()<<24) | (GetGi()<<16) | (GetRi()<<8) | GetAi(); }
+	uint32 GetARGB32() const { return (GetAi()<<24) | (GetRi()<<16) | (GetGi()<<8) | GetBi(); }
+	uint32 GetABGR32() const { return (GetAi()<<24) | (GetBi()<<16) | (GetGi()<<8) | GetRi(); }
 
 	FColor operator + (const FColor& c) const { return FColor(m_R+c.m_R, m_G+c.m_G, m_B+c.m_B, m_A+c.m_A); }
 	FColor operator - (const FColor& c) const { return FColor(m_R-c.m_R, m_G-c.m_G, m_B-c.m_B, m_A-c.m_A); }

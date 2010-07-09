@@ -84,7 +84,7 @@ inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 // Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-inline T Lerp(const T& a, const T& b, fp32 t)
+F_FORCEINLINE T Lerp(const T& a, const T& b, fp32 t)
 {
 	return T(a + t * (b - a));
 }
@@ -94,7 +94,7 @@ inline T Lerp(const T& a, const T& b, fp32 t)
 // Description: Smooth step function from 0 to 1
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-inline T SmoothStep(T t)
+F_FORCEINLINE T SmoothStep(T t)
 {
 	return t*t*(3.0f-2.0f*t);
 }

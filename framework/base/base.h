@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_BASE
-#define FRAMEWORK_BASE
+#ifndef FRAMEWORK_BASE_H
+#define FRAMEWORK_BASE_H
 
 #include <cfloat>
 

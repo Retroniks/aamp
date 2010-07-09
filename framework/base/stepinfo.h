@@ -24,14 +24,12 @@ public:
 		m_dT = 0.0f;
 		m_dTRcp = 0.0f;
 		m_Time = 0.0f;
-
-		m_Timer.Reset();
 	}
 
 	inline void Step()
 	{
-		fp32 dt = m_Timer.GetElapsedTime();
-		m_Timer.Reset();
+		fp32 dt = m_Timer.Reset();
+		m_Timer.Start();
 
 		m_dT = dt;
 		m_dTRcp = 1.0f / dt;
@@ -44,7 +42,7 @@ public:
 	fp32 m_Time;
 
 private:
-	CTimer m_Timer;
+	FTimer m_Timer;
 };
 
 #endif

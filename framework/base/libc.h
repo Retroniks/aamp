@@ -18,6 +18,10 @@ int FAbs(int);
 fp32 FAbs(fp32);
 // Absolute value
 fp64 FAbs(fp64);
+// Fraction
+fp32 FFract(fp32);
+// Fraction
+fp64 FFract(fp64);
 // Sinus in radians
 fp32 FSin(fp32);
 // Cosinus in radians
@@ -56,6 +60,8 @@ fp32 FFloor(fp32);
 fp32 FSign(fp32);
 // Round to nearest integer value
 fp32 FRound(fp32);
+// Round to nearest integer value
+int FRoundInt(fp32);
 // Round to the smallest power-of-two that is greater than the specified value
 uint32 FRoundToGreaterPow2(uint32);
 // Returns true if the specified integer is a power of two

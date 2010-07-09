@@ -8,55 +8,86 @@
 #include "timer.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CTimer
+// Function:	FTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTimer::CTimer()
+FTimer::FTimer() : m_bStarted(false)
 {
 	Reset();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CTimer
+// Function:	~FTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CTimer::~CTimer()
+FTimer::~FTimer()
 {
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Start
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FTimer::Start()
+{
+	F_ASSERT(!m_bStarted);
+	m_bStarted = true;
+	m_StartTime = FGetTime32();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Stop
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fp32 FTimer::Stop()
+{
+	if (m_bStarted)
+	{
+		m_StopTime = FGetTime32();
+		m_bStarted = false;
+	}
+	return m_StopTime - m_StartTime;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Reset
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CTimer::Reset()
+fp32 FTimer::Reset()
 {
-	m_StartTime = FGetTime32();
+	fp32 Time = Stop();
+	m_StartTime = m_StopTime = 0.0f;
+	return Time;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	GetElapsedTime
+// Function:	GetTime
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 CTimer::GetElapsedTime()
+fp32 FTimer::GetTime() const
 {
-	return FGetTime32() - m_StartTime;
+	if (m_bStarted)
+		return FGetTime32() - m_StartTime;
+	else
+		return m_StopTime - m_StartTime;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CScopeTimer
+// Function:	FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CScopeTimer::CScopeTimer(const char* pName) : m_pName(pName)
+FScopeTimer::FScopeTimer(const char* pName) : m_pName(pName)
 {
+	FTimer::Start();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CScopeTimer
+// Function:	~FScopeTimer
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CScopeTimer::~CScopeTimer()
+FScopeTimer::~FScopeTimer()
 {
-	FTraceMsg("%s: %.04f ms\n", m_pName, GetElapsedTime() * 1000.0f);
+	FTraceMsg("%s: %.04f ms\n", m_pName, FTimer::Stop() * 1000.0f);
 }
