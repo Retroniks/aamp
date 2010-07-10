@@ -1,4 +1,5 @@
 
+#include <framework/base/fix.h>
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
 #include <framework/base/random.h>
