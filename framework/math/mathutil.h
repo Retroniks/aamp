@@ -83,10 +83,10 @@ inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 // Function:	Lerp
 // Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T>
-F_FORCEINLINE T Lerp(const T& a, const T& b, fp32 t)
+template <typename T1, typename T2>
+F_FORCEINLINE T1 Lerp(const T1& a, const T1& b, T2 t)
 {
-	return T(a + t * (b - a));
+	return T1(a + t * (b - a));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

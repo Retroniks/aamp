@@ -10,12 +10,10 @@
 #include "base.h"
 #include "libc.h"
 
-const int 	FIX_FRACBITS 	= 12;
-const int 	FIX_FRACMASK 	= (1<<FIX_FRACBITS)-1;
-const int32 FIX_MAX			= 0x7FFFFFFF;
-const int32 FIX_ONE			= 1 << FIX_FRACBITS;
-
-#define float2fix(f)		fix32(int32(FIX_ONE * f))
+const int32	FIX32_FRACBITS 	= 16;
+const int32	FIX32_FRACMASK 	= (1<<FIX32_FRACBITS)-1;
+const int32 FIX32_MAX		= 0x7FFFFFFF;
+const int32 FIX32_ONE		= 1 << FIX32_FRACBITS;
 
 // int32 fixed point class
 class fix32
@@ -24,15 +22,16 @@ public:
 	F_FORCEINLINE fix32()													{ }
 	F_FORCEINLINE fix32(const fix32& f)										{ n = f.n; }
 	F_FORCEINLINE fix32(const int32 f)										{ n = f; }
+	F_FORCEINLINE explicit fix32(const fp32 f)								{ n = int32(FIX32_ONE * f); }
 
-	F_FORCEINLINE void operator += (int i)									{ n += i; }
+	F_FORCEINLINE void operator += (int i)									{ n += i << FIX32_FRACBITS; }
 	F_FORCEINLINE void operator += (const fix32& f)							{ n += f.n; }
-	F_FORCEINLINE void operator -= (const int i)							{ n -= i; }
+	F_FORCEINLINE void operator -= (const int i)							{ n -= i << FIX32_FRACBITS; }
 	F_FORCEINLINE void operator -= (const fix32& f)							{ n -= f.n; }
 	F_FORCEINLINE void operator *= (const int i)							{ n *= i; }
-	F_FORCEINLINE void operator *= (const fix32& f)							{ n = (int64)n * f.n >> FIX_FRACBITS; }
+	F_FORCEINLINE void operator *= (const fix32& f)							{ n = (int64)n * f.n >> FIX32_FRACBITS; }
 	F_FORCEINLINE void operator /= (const int i)							{ n = n / i; }
-	F_FORCEINLINE void operator /= (const fix32& f)							{ n = ((int64)n<<FIX_FRACBITS)/f.n; }
+	F_FORCEINLINE void operator /= (const fix32& f)							{ n = ((int64)n << FIX32_FRACBITS)/f.n; }
 	F_FORCEINLINE void operator >>= (const int i)							{ n >>= i; }
 	F_FORCEINLINE void operator <<= (const int i)							{ n <<= i; }
 
@@ -47,33 +46,59 @@ public:
 	F_FORCEINLINE fix32 operator - ()								const	{ fix32 a; a.n = -n; return a; }
 	F_FORCEINLINE fix32 operator + (const fix32& f)					const	{ fix32 a; a.n = n + f.n; return a; }
 	F_FORCEINLINE fix32 operator - (const fix32& f)					const	{ fix32 a; a.n = n - f.n; return a; }
-	F_FORCEINLINE fix32 operator * (const fix32& f)					const	{ fix32 a; a.n = (int64)n * f.n >> FIX_FRACBITS; return a; }
-	F_FORCEINLINE fix32 operator / (const fix32& f)					const	{ fix32 a; a.n = ((int64)n<<FIX_FRACBITS)/f.n; return a; }
+	F_FORCEINLINE fix32 operator * (const fix32& f)					const	{ fix32 a; a.n = (int64)n * f.n >> FIX32_FRACBITS; return a; }
+	F_FORCEINLINE fix32 operator / (const fix32& f)					const	{ fix32 a; a.n = ((int64)n << FIX32_FRACBITS)/f.n; return a; }
 	F_FORCEINLINE fix32 operator >> (const int i)					const	{ fix32 a; a.n = n >> i; return a; }
 	F_FORCEINLINE fix32 operator << (const int i)					const	{ fix32 a; a.n = n << i; return a; }
 
-	F_FORCEINLINE friend fix32 operator + (const fix32& f, const int i)		{ fix32 a; a.n = f.n + i; return a; }
-	F_FORCEINLINE friend fix32 operator + (const int i, const fix32& f)		{ fix32 a; a.n = f.n + i; return a; }
-	F_FORCEINLINE friend fix32 operator - (const fix32& f, const int i) 	{ fix32 a; a.n = f.n - i; return a; }
-	F_FORCEINLINE friend fix32 operator - (const int i, const fix32& f) 	{ fix32 a; a.n = i - f.n; return a; }
+	F_FORCEINLINE friend fix32 operator + (const fix32& f, const int i)		{ fix32 a; a.n = f.n + (i<<FIX32_FRACBITS); return a; }
+	F_FORCEINLINE friend fix32 operator + (const int i, const fix32& f)		{ fix32 a; a.n = f.n + (i<<FIX32_FRACBITS); return a; }
+	F_FORCEINLINE friend fix32 operator - (const fix32& f, const int i) 	{ fix32 a; a.n = f.n - (i<<FIX32_FRACBITS); return a; }
+	F_FORCEINLINE friend fix32 operator - (const int i, const fix32& f) 	{ fix32 a; a.n = (i<<FIX32_FRACBITS) - f.n; return a; }
 	F_FORCEINLINE friend fix32 operator * (const fix32& f, const int i) 	{ fix32 a; a.n = f.n * i; return a; }
 	F_FORCEINLINE friend fix32 operator * (const int i, const fix32& f) 	{ fix32 a; a.n = f.n * i; return a; }
-	F_FORCEINLINE friend fix32 operator / (const fix32& f, const int i) 	{ fix32 a; a.n = ((int64)f.n<<FIX_FRACBITS)/i; return a; }
-	F_FORCEINLINE friend fix32 operator / (const int i, const fix32& f) 	{ fix32 a; a.n = ((int64)i<<2*FIX_FRACBITS)/f.n; return a; }
+	F_FORCEINLINE friend fix32 operator / (const fix32& f, const int i) 	{ fix32 a; a.n = f.n/i; return a; }
+	F_FORCEINLINE friend fix32 operator / (const int i, const fix32& f) 	{ fix32 a; a.n = ((int64)i<<2*FIX32_FRACBITS)/f.n; return a; }
 
-	F_FORCEINLINE int32 GetInt()									const	{ return (n + FIX_ONE/2) >> FIX_FRACBITS; }
-	F_FORCEINLINE int32 GetFrac()									const	{ return n & FIX_FRACMASK; }
-	F_FORCEINLINE float GetFloat()									const	{ return n * (1.0f/float(1<<FIX_FRACBITS)); }
+	F_FORCEINLINE int32 GetTruncInt()								const	{ return n >> FIX32_FRACBITS; }
+	F_FORCEINLINE int32 GetRoundInt()								const	{ return (n + FIX32_ONE/2) >> FIX32_FRACBITS; }
+	F_FORCEINLINE int32 GetFrac()									const	{ return n & FIX32_FRACMASK; }
+	F_FORCEINLINE float GetFloat()									const	{ return n * (1.0f/float(1<<FIX32_FRACBITS)); }
 
 	int32 n;
 };
 
-const fix32 FIX_PI = float2fix(3.141592f);
+const fix32 FIX_PI = fix32(3.141592f);
 
-inline fix32 FAbs(const fix32& f)
+F_FORCEINLINE fix32 FAbs(const fix32& f)
 {
 	return (int32)FAbs(f.n);
 }
+
+F_FORCEINLINE fix32 FFract(const fix32& f)
+{
+	return fix32(f.n & FIX32_FRACMASK);
+}
+
+F_FORCEINLINE fix32 FFloor(const fix32& f)
+{
+	fix32 f2 = f;
+	f2.n &= ~FIX32_FRACMASK;
+	return f2;
+}
+
+F_FORCEINLINE fix32 FCeil(const fix32& f)
+{
+	fix32 f2 = f;
+	f2.n += FIX32_FRACMASK;
+	f2.n &= ~FIX32_FRACMASK;
+	return f2;
+}
+
+//F_FORCEINLINE fix32 Lerp(const fix32& a, const fix32& b, const fix32& t)
+//{
+//	return 
+//}
 
 //inline fix32 FSqrt(const fix32& f)
 //{

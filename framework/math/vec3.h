@@ -18,11 +18,11 @@ template <typename T>
 class TVector3
 {
 public:
-	TVector3()																	{ x = y = z = 0; }
+						TVector3()																	{ x = y = z = 0; }
 	explicit			TVector3(T a)																{ x = a; y = a; z = a; }
 	explicit			TVector3(T* p)																{ x = *p++; y = *p++; z = *p; }
-	TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
-	template <class T2> TVector3(const TVector3<T2> &a)											{ x = (T)a.x; y = (T)a.y; z = (T)a.z; }
+						TVector3(T a, T b, T c)														{ x = a; y = b; z = c; }
+	template <class T2> TVector3(const TVector3<T2>& a)												{ x = (T)a.x; y = (T)a.y; z = (T)a.z; }
 
 	bool				operator == (const TVector3& a)										const	{ return (x == a.x && y == a.y && z == a.z); }
 	bool				operator != (const TVector3& a)										const	{ return (x != a.x || y != a.y || z != a.z); }
