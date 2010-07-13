@@ -283,7 +283,7 @@ void R_RenderColumn(DViewContext& View, uint8* piInitialMapData, int iColumn, in
 	fvec2 RayDirection(CosAngle, -SinAngle);
 
 	// Calc horizontal step
-	if (SinAngle != 0)
+	if (SinAngle.n != 0)
 	{
 		fix32 SinAngleRcp = 1 / SinAngle;
 		fix32 y = Angle < ANGLE_180 ? RayYInt : RayYInt+1;
@@ -293,21 +293,21 @@ void R_RenderColumn(DViewContext& View, uint8* piInitialMapData, int iColumn, in
 	else
 	{
 		HDist = FIX32_MAX;
-		HDistStep = 0;
+		HDistStep.n = 0;
 	}
 
 	// Calc vertical step
-	if (CosAngle != 0)
+	if (CosAngle.n != 0)
 	{
 		fix32 CosAngleRcp = 1 / CosAngle;
-		fix32 x = CosAngle > 0 ? RayXInt+1 : RayXInt;
+		fix32 x = CosAngle > fix32(0) ? RayXInt+1 : RayXInt;
 		VDist = FAbs((RayX - x) * CosAngleRcp);
 		VDistStep = FAbs(CosAngleRcp);
 	}
 	else
 	{
 		VDist = FIX32_MAX;
-		VDistStep = 0;
+		VDistStep.n = 0;
 	}
 
 	int MapX = RayXInt.GetTruncInt();
@@ -381,8 +381,8 @@ void R_RenderColumn(DViewContext& View, uint8* piInitialMapData, int iColumn, in
 
 			if (bFloorVisible | bCeilingVisible)
 			{
-				//fix32 FloorTexU0 = FFract(View.m_Pos.x + ForeDist*RayDirection.x);
-				//fix32 FloorTexV0 = FFract(View.m_Pos.y + ForeDist*RayDirection.y);
+				fix32 FloorTexU0 = FFract(View.m_Pos.x + ForeDist*RayDirection.x);
+				fix32 FloorTexV0 = FFract(View.m_Pos.y + ForeDist*RayDirection.y);
 
 				if (bFloorVisible)
 				{
@@ -521,8 +521,8 @@ int main()
 
 	const fix32 WalkSpeed(0.35f);
 	const fix32 WalkDamping(5.0f);
-	const fix32 LookSpeed(0.20f);
-	const fix32 LookDamping(15.0f);
+	const fix32 LookSpeed(0.15f);
+	const fix32 LookDamping(10.0f);
 
 	do
 	{
@@ -578,7 +578,7 @@ int main()
 					PlayerPos = NewPos;
 			}
 
-			if (PlayerAngleVel.n)
+			if (PlayerAngleVel != 0)
 				PlayerAngle += dT * PlayerAngleVel;
 		}
 
