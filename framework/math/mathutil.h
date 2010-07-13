@@ -80,21 +80,21 @@ inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	Lerp
+// Function:	FLerp
 // Description: Linear interpolation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T1, typename T2>
-F_FORCEINLINE T1 Lerp(const T1& a, const T1& b, T2 t)
+F_FORCEINLINE T1 FLerp(const T1& a, const T1& b, T2 t)
 {
 	return T1(a + t * (b - a));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SmoothStep
+// Function:	FSmoothStep
 // Description: Smooth step function from 0 to 1
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE T SmoothStep(T t)
+F_FORCEINLINE T FSmoothStep(T t)
 {
 	return t*t*(3.0f-2.0f*t);
 }

@@ -6,6 +6,7 @@ Import(PathJoin(path, "../../build_framework.lua"))
 build_path = PathJoin(path, "build") .. "/"
 
 local debug_conf 	= CreateDebugConf()
+local profile_conf 	= CreateProfileConf()
 local release_conf 	= CreateReleaseConf()
 
 ---- functions ------------------------
@@ -23,4 +24,5 @@ end
 
 ---- build ----------------------------
 Build(debug_conf)
+Build(profile_conf)
 DefaultTarget(Build(release_conf))

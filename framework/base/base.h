@@ -91,9 +91,9 @@ typedef unsigned int 						pint;
 //typedef F_ALIGN(4) uint32 				uint32_atomic;
 #endif
 
-typedef int										bint;
-typedef float									fp32;
-typedef double									fp64;
+typedef int									bint;
+typedef float								fp32;
+typedef double								fp64;
 
 #if defined F_PLATFORM_LINUX
 typedef unsigned int						size_t;		// STD C++ type
