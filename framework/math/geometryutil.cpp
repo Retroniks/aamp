@@ -108,7 +108,7 @@ void TangentSpace_Compute_fp32(int nIndices, int nVertices, const uint16* pIndic
 		const vec3& Normal = Fetch(pNormals, i, Stride);
 		const vec3& uTangent = TangentsU[i];
 
-		if (Normal.GetSquareLength() > 0 && uTangent.GetSquareLength() > 0)
+		if (Normal.GetLengthSqr() > 0 && uTangent.GetLengthSqr() > 0)
 		{
 			vec3 Tangent = NormalizeSafe(uTangent - Normal * Dot(Normal, uTangent)); // Gram-Schmidt orthogonalize
 			float Handedness = Dot(Cross(Normal, uTangent), TangentsV[i]) < 0.0f ? -1.0f : 1.0f;

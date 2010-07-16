@@ -32,24 +32,24 @@ public:
 	FPlane(const vec3& Origin, const vec3& Normal);
 	FPlane(const vec3& v0, const vec3& v1, const vec3& v2);
 
-	EClass 			Classify(const vec3& Point) const;
-	EClass 			Classify(const class FTriangle& Triangle) const;
-	EClass 			Classify(const class FBoundBox& BoundBox) const;
+	EClass 		Classify(const vec3& Point) const;
+	EClass 		Classify(const class FTriangle& Triangle) const;
+	EClass 		Classify(const class FBoundBox& BoundBox) const;
 
-	void			Flip();
+	void		Flip();
 
-	vec3			GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
-	fp32			GetDistance()						const	{ return m_PlaneCoeff.w; }
-	fp32			GetDistance(const vec3& Point)		const	{ return Dot(m_PlaneCoeff, vec4(Point)); }
-	vec3			GetClosestPoint(const vec3& Point)	const;
+	vec3		GetNormal()							const	{ return m_PlaneCoeff.GetVec3(); }
+	fp32		GetDistance()						const	{ return m_PlaneCoeff.w; }
+	fp32		GetDistance(const vec3& Point)		const	{ return Dot(m_PlaneCoeff, vec4(Point)); }
+	vec3		GetClosestPoint(const vec3& Point)	const;
 
-	operator		vec4& ()									{ return m_PlaneCoeff; }
-	operator		const vec4& ()						const	{ return m_PlaneCoeff; }
-	fp32			operator [] (int i)					const	{ return m_PlaneCoeff[i]; }
-	fp32&			operator [] (int i)							{ return m_PlaneCoeff[i]; }
+	operator	vec4& ()									{ return m_PlaneCoeff; }
+	operator	const vec4& ()						const	{ return m_PlaneCoeff; }
+	fp32		operator [] (int i)					const	{ return m_PlaneCoeff[i]; }
+	fp32&		operator [] (int i)							{ return m_PlaneCoeff[i]; }
 
 public:
-	vec4			m_PlaneCoeff;
+	vec4		m_PlaneCoeff;
 };
 
 #endif

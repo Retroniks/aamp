@@ -16,7 +16,7 @@
 template <typename T>
 class FRect
 {
-	typedef TVector2<T> CVec2;
+	typedef FVector2<T> CVec2;
 
 public:
 	FRect() { }

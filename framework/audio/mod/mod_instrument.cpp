@@ -9,10 +9,10 @@
 #include "mod.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CSample
+// Function:	LSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CSample::CSample()
+FMod::LSample::LSample()
 {
 	m_bValid = false;
 	m_pData = 0x0;
@@ -20,10 +20,10 @@ FMod::CSample::CSample()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CSample
+// Function:	~LSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CSample::~CSample()
+FMod::LSample::~LSample()
 {
 	F_SAFEARRAYDELETE(m_pData);
 }
@@ -32,7 +32,7 @@ FMod::CSample::~CSample()
 // Function:	Prepare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMod::CSample::Prepare()
+void FMod::LSample::Prepare()
 {
 	if (!m_bValid || !m_pData || m_nSamples == 0)
 	{
@@ -69,7 +69,7 @@ void FMod::CSample::Prepare()
 // Function:	AllocateData
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::CSample::AllocateData()
+bool FMod::LSample::AllocateData()
 {
 	F_ASSERT(m_pData == 0x0);
 
@@ -87,10 +87,10 @@ bool FMod::CSample::AllocateData()
 
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CInstrument
+// Function:	LInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CInstrument::CInstrument()
+FMod::LInstrument::LInstrument()
 {
 	m_bValid			= false;
 	m_VolEnvelopeFlags	= 0;
@@ -112,10 +112,10 @@ FMod::CInstrument::CInstrument()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CInstrument
+// Function:	~LInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CInstrument::~CInstrument()
+FMod::LInstrument::~LInstrument()
 {
 	F_SAFEARRAYDELETE(m_pSamples);
 	F_SAFEARRAYDELETE(m_pVolEnvelopeTable);
@@ -126,7 +126,7 @@ FMod::CInstrument::~CInstrument()
 // Function:	Prepare
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMod::CInstrument::Prepare()
+void FMod::LInstrument::Prepare()
 {
 	if (m_bValid)
 	{
@@ -141,20 +141,20 @@ void FMod::CInstrument::Prepare()
 // Function:	AllocateSamples
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMod::CInstrument::AllocateSamples(int n)
+void FMod::LInstrument::AllocateSamples(int n)
 {
 	F_ASSERT(m_pSamples == 0x0);
 	F_ASSERT(n > 0 && n <= MOD_MAX_SAMPLES);
 
 	m_nSamples = n;
-	m_pSamples = FNew CSample [n];
+	m_pSamples = FNew LSample [n];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	DestroySamples
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMod::CInstrument::DestroySamples()
+void FMod::LInstrument::DestroySamples()
 {
 	m_nSamples = 0;
 	F_SAFEARRAYDELETE(m_pSamples);

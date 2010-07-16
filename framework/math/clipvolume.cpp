@@ -21,7 +21,7 @@ FClipVolume::FClipVolume()
 // Function:	Extract
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FClipVolume::Extract(const mat4& VPMat, const vec3& Origin, bool bNear, bool bFar)
+void FClipVolume::Extract(const FMatrix4& VPMat, const vec3& Origin, bool bNear, bool bFar)
 {
 	const fp32* pVPMat = VPMat.GetPtr();
 

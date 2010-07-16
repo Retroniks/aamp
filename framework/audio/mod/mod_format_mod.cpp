@@ -116,7 +116,7 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 // Function:	MOD_LoadSample
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MOD_LoadSample(FInputStream& rStream, FMod::CInstrument& rInstrument)
+static bool MOD_LoadSample(FInputStream& rStream, FMod::LInstrument& rInstrument)
 {
 	uint16	Length;
 	uint8	Volume;
@@ -127,7 +127,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FMod::CInstrument& rInstrument
 	// All mod-instruments has one sample
 	rInstrument.AllocateSamples(1);
 
-	FMod::CSample& rSample = rInstrument.GetSampleRef(0);
+	FMod::LSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read
 	rStream.Seek(FInputStream::S_OFFSET, 22); // Name
@@ -166,14 +166,14 @@ static bool MOD_LoadSample(FInputStream& rStream, FMod::CInstrument& rInstrument
 // Function:	MOD_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool MOD_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	rPattern.m_Length = 64;
 
 	int NumNotes = rPattern.m_Length * NumChannels;
 
-	FMod::CNote Note;
-	FArray<FMod::CNote> Notes;
+	FMod::LNote Note;
+	FArray<FMod::LNote> Notes;
 
 	for (int i = 0; i < NumNotes; i++)
 	{
@@ -326,7 +326,7 @@ bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 	// Read sample data
 	for (int i = 0; i < m_nInstruments; i++)
 	{
-		CSample& rSample = m_pInstruments[i].GetSampleRef(0);
+		LSample& rSample = m_pInstruments[i].GetSampleRef(0);
 
 		if (rSample.m_nSamples == 0)
 			continue;

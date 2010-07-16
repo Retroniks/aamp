@@ -126,7 +126,7 @@ public:
 		return Q;
 	}
 
-	mat4 GetMatrix() const
+	FMatrix4 GetMatrix() const
 	{
 		fp32 xx = x * x;
 		fp32 xy = x * y;
@@ -138,7 +138,7 @@ public:
 		fp32 zz = z * z;
 		fp32 zw = z * w;
 
-		mat4 M;
+		FMatrix4 M;
 
 		M[0][0] = 1 - 2 * ( yy + zz );
 		M[1][0] =     2 * ( xy - zw );

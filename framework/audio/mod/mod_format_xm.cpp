@@ -36,7 +36,7 @@ struct XM_EnvelopePoint
 // Function:	XM_ConvertDPCMToPCM
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static void XM_ConvertDPCMToPCM(FMod::CSample& rSample)
+static void XM_ConvertDPCMToPCM(FMod::LSample& rSample)
 {
 	int16 PCM = 0;
 
@@ -107,7 +107,7 @@ static void XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 // Function:	XM_LoadPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool XM_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int NumChannels)
+static bool XM_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int NumChannels)
 {
 	uint32 PatternHeaderSize;
 	uint8  PatternPackingType;
@@ -128,8 +128,8 @@ static bool XM_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int 
 	{
 		int NumNotes = PatternLength * NumChannels;
 
-		FMod::CNote Note;
-		FArray<FMod::CNote> Notes;
+		FMod::LNote Note;
+		FArray<FMod::LNote> Notes;
 
 		for (int j = 0; j < NumNotes; j++)
 		{
@@ -201,7 +201,7 @@ static bool XM_LoadPattern(FInputStream& rStream, FMod::CPattern& rPattern, int 
 // Function:	XM_LoadInstrument
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-static bool XM_LoadInstrument(FInputStream& rStream, FMod::CInstrument& rInstrument)
+static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrument)
 {
 	uint32	InstrumentSize;
 	int8	InstrumentName[22] = { 0 };
@@ -321,7 +321,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::CInstrument& rInstrum
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
 			rStream.Seek(FInputStream::S_OFFSET, 23);
 
-			FMod::CSample& rSample = rInstrument.GetSampleRef(j);
+			FMod::LSample& rSample = rInstrument.GetSampleRef(j);
 
 			if (pXMSamples[j].m_DataLength > 0)
 			{
@@ -352,7 +352,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::CInstrument& rInstrum
 			{
 				int Bits = pXMSamples[j].m_Flags & 16 ? 16 : 8;
 
-				FMod::CSample& rSample = rInstrument.GetSampleRef(j);
+				FMod::LSample& rSample = rInstrument.GetSampleRef(j);
 
 				if (Bits == 8)
 				{

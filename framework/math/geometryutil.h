@@ -27,8 +27,8 @@ void TangentSpace_Compute(int nIndices, int nVertices, const uint16* pIndices, c
 template <typename T>
 class TGeometryUtil
 {
-	typedef TVector3<T> TVec3;
-	typedef TVector4<T> TVec4;
+	typedef FVector3<T> TVec3;
+	typedef FVector4<T> TVec4;
 	typedef FArray<TVec3> TVec3Array;
 	typedef FArray<TVec4> TVec4Array;
 

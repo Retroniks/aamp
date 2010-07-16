@@ -24,7 +24,7 @@ public:
 	virtual ~FModTrack() { }
 
 	virtual void				OnReset()									pure;
-	virtual void				HandleNote(const FMod::CNote&)				pure;
+	virtual void				HandleNote(const FMod::LNote&)				pure;
 	virtual void				UpdateEffects(int Tick)						pure;
 
 	virtual int					ComputePeriod(int Note, int FineTune) const	pure;
@@ -44,10 +44,10 @@ public:
 protected:
 	enum
 	{
-		CHANGE_PERIOD			= 0x1,
-		CHANGE_VOLUME			= 0x2,
-		CHANGE_PAN				= 0x4,
-		CHANGE_RETRIG			= 0x8,
+		MIXERCHANGE_PERIOD		= 0x1,
+		MIXERCHANGE_VOLUME		= 0x2,
+		MIXERCHANGE_PAN			= 0x4,
+		MIXERCHANGE_RETRIG		= 0x8,
 	};
 
 	void						Reset();
@@ -71,20 +71,21 @@ protected:
 	int							GetPlayerSpeed()									const	{ return m_pPlayer->m_Speed; }
 	int							GetPlayerTick()										const	{ return m_pPlayer->m_Tick; }
 
-	void						ReportChange(int b)											{ m_Changes |= b; }
+	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
 	bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }
 	bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
 
+protected:
 	// Flags
 	bool						m_bMuted;
 
 	FMod*						m_pModule;					// Pointer to module
 	FModReplayer*				m_pPlayer;					// Pointer to player
-	uint8						m_Changes;					// Mixer changes made in a tick (period, volume, pan)
+	uint8						m_MixerChanges;				// Mixer changes made in a tick (period, volume, pan)
 
-	FMod::CNote					m_Note;						// Current note
-	FMod::CSample*				m_pSample;					// Active sample
-	FMod::CInstrument*			m_pInstrument;				// Active instrument
+	FMod::LNote					m_Note;						// Current note
+	FMod::LSample*				m_pSample;					// Active sample
+	FMod::LInstrument*			m_pInstrument;				// Active instrument
 	uint8						m_PrevEffect;
 	uint8						m_PrevEffectParam;
 	int16						m_iInstrument;				// Last instrument number

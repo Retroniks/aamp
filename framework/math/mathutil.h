@@ -26,7 +26,7 @@ public:
 	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad);
 
 	// Returns the world-space forward, right, and up vectors from a view matrix
-	static void GetCameraVectors(const mat4& VMat, vec3& rFwd, vec3& rRight, vec3& rUp);
+	static void GetCameraVectors(const FMatrix4& VMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -64,7 +64,7 @@ bool	LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1,
 // Description: Return the angle between two 2-dimensional vectors
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-inline T GetAngle(const TVector2<T> &u, const TVector2<T> &v)
+inline T GetAngle(const FVector2<T> &u, const FVector2<T> &v)
 {
 	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }
@@ -74,7 +74,7 @@ inline T GetAngle(const TVector2<T> &u, const TVector2<T> &v)
 // Description: Return the angle between two 3-dimensional vectors
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-inline T GetAngle(const TVector3<T> &u, const TVector3<T> &v)
+inline T GetAngle(const FVector3<T> &u, const FVector3<T> &v)
 {
 	return FArcCos(Dot(u, v) / (u.GetLength() * v.GetLength()));
 }

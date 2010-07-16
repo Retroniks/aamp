@@ -353,7 +353,7 @@ public:
 			{
 				SetPeriod(Period);
 				SetPeriodAdd(0);
-				ReportChange(CHANGE_RETRIG);
+				FlagMixerChange(MIXERCHANGE_RETRIG);
 
 				m_TrigPeriod = m_Period;
 			}
@@ -366,7 +366,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote& Note)
+	void HandleNote(const FMod::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -576,7 +576,7 @@ public:
 							if (EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								ReportChange(CHANGE_RETRIG);
+								FlagMixerChange(MIXERCHANGE_RETRIG);
 							}
 							break;
 
@@ -758,7 +758,7 @@ public:
 							if (EffectParam1 && Tick % EffectParam1 == 0)
 							{
 								SetPeriod(m_TrigPeriod);
-								ReportChange(CHANGE_RETRIG);
+								FlagMixerChange(MIXERCHANGE_RETRIG);
 							}
 							break;
 
@@ -812,7 +812,7 @@ public:
 		else if (m_PeriodInstAdd)
 		{
 			m_PeriodInstAdd = 0;
-			m_Changes |= CHANGE_PERIOD;
+			m_MixerChanges |= MIXERCHANGE_PERIOD;
 		}
 
 		// Volume Fade Out
@@ -823,7 +823,7 @@ public:
 			else
 				m_FadeOutVolume = 0;
 
-			m_Changes |= CHANGE_VOLUME;
+			m_MixerChanges |= MIXERCHANGE_VOLUME;
 		}
 
 		// Volume Envelope
@@ -885,7 +885,7 @@ public:
 		m_InstVibPosition = (m_InstVibPosition + VibRate) & 0xFF;
 
 		m_PeriodInstAdd = -Depth >> 6;
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -909,7 +909,7 @@ public:
 
 		// Value
 		m_EnvelopeVolume = pTable[rPosition];
-		m_Changes |= CHANGE_VOLUME;
+		m_MixerChanges |= MIXERCHANGE_VOLUME;
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -945,7 +945,7 @@ public:
 
 		// Value
 		m_EnvelopePanning = pTable[rPosition];
-		m_Changes |= CHANGE_PAN;
+		m_MixerChanges |= MIXERCHANGE_PAN;
 
 		// Sustain
 		if ((Flags & MOD_ENVELOPE_SUSTAIN) && !m_bKeyOff)
@@ -1056,7 +1056,7 @@ public:
 		if (m_Period < 1)
 			m_Period = 1;
 
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1080,7 +1080,7 @@ public:
 	{
 		// FIXME: this doesn't sound exactly like FT2 when sliding over variable type limits
 		m_Period += m_PortaDownSpeed;
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1168,7 +1168,7 @@ public:
 				m_Period = 1;
 		}
 
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1395,7 +1395,7 @@ public:
 			m_MultiRetrigTick = 0;
 
 			SetPeriod(m_TrigPeriod);
-			ReportChange(CHANGE_RETRIG);
+			FlagMixerChange(MIXERCHANGE_RETRIG);
 
 			if (m_MultiRetrigVol)
 			{
@@ -1472,12 +1472,12 @@ public:
 		if (m_TremorTick == 0)
 		{
 			m_bMuted = false;
-			ReportChange(CHANGE_VOLUME);
+			FlagMixerChange(MIXERCHANGE_VOLUME);
 		}
 		else if (m_TremorTick == m_TremorOn)
 		{
 			m_bMuted = true;
-			ReportChange(CHANGE_VOLUME);
+			FlagMixerChange(MIXERCHANGE_VOLUME);
 		}
 
 		if (++m_TremorTick >= m_TremorOn + m_TremorOff)

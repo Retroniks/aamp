@@ -20,7 +20,7 @@ public:
 	F_FORCEINLINE fix32()													{ }
 	F_FORCEINLINE fix32(const fix32& f)										{ n = f.n; }
 	F_FORCEINLINE fix32(const int32 f)										{ n = f << FIX32_FRACBITS; }
-	F_FORCEINLINE explicit fix32(const fp32 f)								{ n = int32((1 << FIX32_FRACBITS) * f); }
+	F_FORCEINLINE fix32(const fp32 f)										{ n = int32((1 << FIX32_FRACBITS) * f); }
 
 	F_FORCEINLINE void operator += (int i)									{ n += i << FIX32_FRACBITS; }
 	F_FORCEINLINE void operator += (const fix32& f)							{ n += f.n; }

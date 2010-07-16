@@ -265,7 +265,7 @@ public:
 			if (bPorta == false)
 			{
 				SetPeriod(Period);
-				ReportChange(CHANGE_RETRIG);
+				FlagMixerChange(MIXERCHANGE_RETRIG);
 
 				m_TrigPeriod = Period;
 			}
@@ -278,7 +278,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote& Note)
+	void HandleNote(const FMod::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -675,7 +675,7 @@ public:
 		if (a != 0xF && a != 0xE)
 		{
 			m_Period -= m_PortaSpeed << 2;
-			m_Changes |= CHANGE_PERIOD;
+			m_MixerChanges |= MIXERCHANGE_PERIOD;
 		}
 	}
 
@@ -708,7 +708,7 @@ public:
 		if (a != 0xF && a != 0xE)
 		{
 			m_Period += m_PortaSpeed << 2;
-			m_Changes |= CHANGE_PERIOD;
+			m_MixerChanges |= MIXERCHANGE_PERIOD;
 		}
 	}
 
@@ -719,7 +719,7 @@ public:
 	void DoFinePorta(int Speed)
 	{
 		m_Period += Speed << 2;
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -729,7 +729,7 @@ public:
 	void DoExtraFinePorta(int Speed)
 	{
 		m_Period += Speed;
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -766,7 +766,7 @@ public:
 				m_Period = m_TonePortaPeriod;
 		}
 
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -908,12 +908,12 @@ public:
 		if (m_TremorTick == 0)
 		{
 			m_bMuted = false;
-			ReportChange(CHANGE_VOLUME);
+			FlagMixerChange(MIXERCHANGE_VOLUME);
 		}
 		else if (m_TremorTick == m_TremorOn)
 		{
 			m_bMuted = true;
-			ReportChange(CHANGE_VOLUME);
+			FlagMixerChange(MIXERCHANGE_VOLUME);
 		}
 
 		if (++m_TremorTick >= m_TremorOn + m_TremorOff)
@@ -977,7 +977,7 @@ public:
 		{
 			m_RetrigTick = 1;
 
-			ReportChange(CHANGE_RETRIG);
+			FlagMixerChange(MIXERCHANGE_RETRIG);
 
 			if (m_RetrigVol)
 			{

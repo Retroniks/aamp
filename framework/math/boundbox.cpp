@@ -419,7 +419,7 @@ void FBoundBox::GetPoints(vec3 pPoints[8]) const
 // Function:	Transform
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FBoundBox FBoundBox::Transform(const mat4& M) const
+FBoundBox FBoundBox::Transform(const FMatrix4& M) const
 {
 	vec3 pP[8];
 

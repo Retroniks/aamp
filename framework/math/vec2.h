@@ -4,70 +4,72 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_VEC2
-#define FRAMEWORK_MATH_VEC2
+#ifndef FRAMEWORK_VEC2_H
+#define FRAMEWORK_VEC2_H
 
 #include <framework/base/base.h>
 #include <framework/base/libc.h>
+#include <framework/base/stream.h>
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		TVector2
+// Class:		FVector2
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-class TVector2
+class FVector2
 {
 public:
-	T x,y;
+	F_FORCEINLINE FVector2()												{ x = y = 0; }
+	F_FORCEINLINE FVector2(T a, T b)										{ x = a; y = b; }
+	F_FORCEINLINE FVector2(const FVector2& a)								{ x = a.x; y = a.y; }
+	F_FORCEINLINE explicit FVector2(T a)									{ x = a; y = a; }
+	F_FORCEINLINE explicit FVector2(T* p)									{ x = *p++; y = *p; }
+	template <class T2> FVector2(const FVector2<T2>& a)						{ x = (T)a.x; y = (T)a.y; }
 
-	TVector2()																	{ x = y = 0; }
-	explicit		TVector2(T a)																{ x = a; y = a; }
-	explicit		TVector2(T* p)																{ x = *p++; y = *p; }
-	TVector2(const TVector2& a)													{ x = a.x; y = a.y; }
-	TVector2(T a, T b)															{ x = a; y = b; }
+	F_FORCEINLINE bool operator == (const FVector2& a)				const	{ return (x == a.x && y == a.y); }
+	F_FORCEINLINE bool operator != (const FVector2& a)				const	{ return (x != a.x || y != a.y); }
+	F_FORCEINLINE void operator += (const FVector2& a)						{ x += a.x; y += a.y; }
+	F_FORCEINLINE void operator -= (const FVector2& a)						{ x -= a.x; y -= a.y; }
+	F_FORCEINLINE void operator *= (T a)									{ x *= a; y *= a; }
+	F_FORCEINLINE void operator /= (T a)									{ T Rcp = 1/a; x *= Rcp; y *= Rcp; }
+	F_FORCEINLINE const FVector2& operator = (const FVector2& a)			{ x = a.x; y = a.y; return *this; }
 
-	bool			operator == (const TVector2& a)										const	{ return (x == a.x && y == a.y); }
-	bool			operator != (const TVector2& a)										const	{ return (x != a.x || y != a.y); }
-	const TVector2& operator =	(const TVector2& a)												{ x = a.x; y = a.y; return *this; }
-	void			operator += (const TVector2& a)												{ x += a.x; y += a.y; }
-	void			operator -= (const TVector2& a)												{ x -= a.x; y -= a.y; }
-	void			operator *= (T a)															{ x *= a; y *= a; }
-	void			operator /= (T a)															{ x /= a; y /= a; }
+	F_FORCEINLINE T& operator [] (int i)									{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	F_FORCEINLINE const T& operator [] (int i)						const	{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
 
-	TVector2		operator - ()														const	{ return TVector2(-x, -y); }
-	TVector2		operator + (const TVector2& a)										const	{ return TVector2(x + a.x, y + a.y); }
-	TVector2		operator - (const TVector2& a)										const	{ return TVector2(x - a.x, y - a.y); }
-	TVector2		operator * (const TVector2& a)										const	{ return TVector2(x * a.x, y * a.y); }
-	TVector2		operator / (const TVector2& a)										const	{ return TVector2(x / a.x, y / a.y); }
+	FVector2 operator - ()											const	{ return FVector2(-x, -y); }
+	FVector2 operator + (const FVector2& a)							const	{ return FVector2(x + a.x, y + a.y); }
+	FVector2 operator - (const FVector2& a)							const	{ return FVector2(x - a.x, y - a.y); }
+	FVector2 operator * (const FVector2& a)							const	{ return FVector2(x * a.x, y * a.y); }
+	FVector2 operator / (const FVector2& a)							const	{ return FVector2(x / a.x, y / a.y); }
 
-	T&				operator [] (int i)															{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
-	const T&		operator [] (int i)													const	{ F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	friend FVector2 operator * (const FVector2& a, const T& b)				{ return FVector2(a.x * b, a.y * b); }
+	friend FVector2 operator * (const T& b, const FVector2& a)				{ return FVector2(a.x * b, a.y * b); }
+	friend FVector2 operator / (const FVector2& a, const T& b)				{ return FVector2(a.x / b, a.y / b); }
+	friend FInputStream& operator >> (FInputStream& s, FVector2& v)			{ return s >> v.x >> v.y; }
+	friend FOutputStream& operator << (FOutputStream& s, const FVector2& v) { return s << v.x << v.y; }
 
-	// Friends
-	friend TVector2 operator *(const TVector2& a, const T& b)									{ return TVector2(a.x * b, a.y * b); }
-	friend TVector2 operator *(const T& b, const TVector2& a)									{ return TVector2(a.x * b, a.y * b); }
-	friend TVector2 operator /(const TVector2& a, const T& b)									{ return TVector2(a.x / b, a.y / b); }
+	T GetLength()													const	{ return (T)FSqrt(x * x + y * y); }
+	T GetLengthSqr()												const	{ return x * x + y * y; }
+	T GetDistance(const FVector2& Other)							const	{ return (*this - Other).GetLength(); }
+	T GetDistanceSqr(const FVector2& Other)							const	{ return (*this - Other).GetLengthSqr(); }
+	FVector2 Project(const FVector2& Vector)						const	{ return Vector * (Dot(Vector) / Vector.GetLengthSqr()); }
+	void Reflect(const FVector2& Normal)									{ *this = *this - 2 * Normal * Dot(Normal); }
 
-	// Operations
-	T GetLength()																		const	{ return (T)FSqrt(x * x + y * y); }
-	T GetSquaredLength()																const	{ return x * x + y * y; }
-	T GetDistanceTo(const TVector2& Other)												const	{ return (*this - Other).GetLength(); }
-	TVector2 UnitProject(const TVector2& Vector)										const	{ return Vector * Dot(Vector); }
-	TVector2 Project(const TVector2& Vector)											const	{ return Vector * (Dot(Vector) / Vector.GetSquaredLength()); }
-	void Reflect(const TVector2& Normal)														{ *this = *this - 2.0f * Normal * Dot(Normal); }
-
-	template <typename T2>
-	TVector2<T2> CastTo() const { return TVector2<T2>(x, y); }
+	bool IsNormalized()												const	{ return FAbs(GetLengthSqr() - 1) < 0.001f; }
 
 	void Normalize()
 	{
 		T Length = (T)FSqrt(x * x + y * y);
-		F_ASSERT(Length > 0.0f);
-		T InverseLength = 1 / Length;
+		F_ASSERT(Length > 0);
+		T LenghtRcp = 1 / Length;
 
-		x *= InverseLength;
-		y *= InverseLength;
+		x *= LenghtRcp;
+		y *= LenghtRcp;
 	}
+
+public:
+	T x,y;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -75,9 +77,9 @@ public:
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE TVector2<T> Normalize(const TVector2<T> &v)
+F_FORCEINLINE FVector2<T> Normalize(const FVector2<T> &v)
 {
-	TVector2<T> Copy(v);
+	FVector2<T> Copy(v);
 	Copy.Normalize();
 	return Copy;
 }
@@ -87,7 +89,7 @@ F_FORCEINLINE TVector2<T> Normalize(const TVector2<T> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-F_FORCEINLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
+F_FORCEINLINE T Dot(const FVector2<T> &a, const FVector2<T> &b)
 {
 	return a.x*b.x + a.y*b.y;
 }
@@ -97,18 +99,18 @@ F_FORCEINLINE T Dot(const TVector2<T> &a, const TVector2<T> &b)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
-TVector2<T> FClamp(const TVector2<T> &v, T Min, T Max)
+FVector2<T> FClamp(const FVector2<T> &v, T Min, T Max)
 {
-	return TVector2<T>(
+	return FVector2<T>(
 	           FClamp(v.x, Min, Max),
 	           FClamp(v.y, Min, Max));
 }
 
 // Type definitions
-typedef TVector2<fp32>	vec2;
-typedef TVector2<fp64>	dvec2;
-typedef TVector2<int32>	ivec2;
-typedef TVector2<int8>	bvec2;
-typedef TVector2<uint8>	ubvec2;
+typedef FVector2<fp32>	vec2;
+typedef FVector2<fp64>	dvec2;
+typedef FVector2<int32>	ivec2;
+typedef FVector2<int8>	bvec2;
+typedef FVector2<uint8>	ubvec2;
 
 #endif

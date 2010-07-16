@@ -71,7 +71,7 @@ public:
 	void				SetValue(const vec2& Value);
 	void				SetValue(const vec3& Value);
 	void				SetValue(const vec4& Value);
-	void				SetValue(const mat4& Value);
+	void				SetValue(const FMatrix4& Value);
 	void				SetValue(const ivec2& Value);
 	void				SetValue(const ivec3& Value);
 	void				SetValue(const ivec4& Value);
@@ -87,7 +87,7 @@ public:
 	bool				GetValue(vec2& rValue) const;
 	bool				GetValue(vec3& rValue) const;
 	bool				GetValue(vec4& rValue) const;
-	bool				GetValue(mat4& rValue) const;
+	bool				GetValue(FMatrix4& rValue) const;
 	bool				GetValue(ivec2& rValue) const;
 	bool				GetValue(ivec3& rValue) const;
 	bool				GetValue(ivec4& rValue) const;

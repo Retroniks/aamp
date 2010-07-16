@@ -24,9 +24,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -s ../bam.lua debug -n"
+				BuildCommandLine="bam -s ../bam.lua debug"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -s ../bam.lua debug -c -n"
+				CleanCommandLine="bam -s ../bam.lua debug -c"
 				Output="test_d.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -46,9 +46,9 @@
 			>
 			<Tool
 				Name="VCNMakeTool"
-				BuildCommandLine="bam -s ../bam.lua -n"
+				BuildCommandLine="bam -s ../bam.lua"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam -c -s ../../bam.lua -n"
+				CleanCommandLine="bam -c -s ../bam.lua"
 				Output="test.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""
@@ -70,7 +70,7 @@
 				Name="VCNMakeTool"
 				BuildCommandLine="bam profile -s ../bam.lua -n"
 				ReBuildCommandLine=""
-				CleanCommandLine="bam profile -c -s ../../bam.lua -n"
+				CleanCommandLine="bam profile -c -s ../bam.lua -n"
 				Output="test_p.exe"
 				PreprocessorDefinitions=""
 				IncludeSearchPath=""

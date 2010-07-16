@@ -65,10 +65,10 @@ class FMod
 
 public:
 	// Note
-	class CNote
+	class LNote
 	{
 	public:
-		CNote() : m_Note(-1), m_iInstrument(-1), m_Effect(0), m_EffectParam(0), m_VolumeColumn(0) { }
+		LNote() : m_Note(-1), m_iInstrument(-1), m_Effect(0), m_EffectParam(0), m_VolumeColumn(0) { }
 
 		uint8					GetEffectParam0()									const	{ return m_EffectParam >> 4; }
 		uint8					GetEffectParam1()									const	{ return m_EffectParam & 0xF; }
@@ -85,26 +85,26 @@ public:
 	};
 
 	// Pattern
-	class CPattern
+	class LPattern
 	{
 	public:
-		CPattern();
-		~CPattern();
+		LPattern();
+		~LPattern();
 
 		void					Allocate(int nNotes);
-		const CNote&			GetNote(int Index);
+		const LNote&			GetNote(int Index);
 
-		CNote*					m_pNotes;
+		LNote*					m_pNotes;
 		uint16					m_nNotes;
 		uint16					m_Length;
 	};
 
 	// 16-bit Sample
-	class CSample
+	class LSample
 	{
 	public:
-		CSample();
-		~CSample();
+		LSample();
+		~LSample();
 
 		void					Prepare();
 		bool					AllocateData();
@@ -122,19 +122,19 @@ public:
 	};
 
 	// Instrument
-	class CInstrument
+	class LInstrument
 	{
 	public:
-		CInstrument();
-		~CInstrument();
+		LInstrument();
+		~LInstrument();
 
 		void					Prepare();
 		void					AllocateSamples(int n);
 		void					DestroySamples();
 
-		CSample&				GetSampleRef(int i)											{ return m_pSamples[i]; }
-		CSample*				GetSamplePtr(int i)											{ return &m_pSamples[i]; }
-		CSample*				GetSampleForNote(int Note)									{ return &m_pSamples[m_SampleTable[Note]]; }
+		LSample&				GetSampleRef(int i)											{ return m_pSamples[i]; }
+		LSample*				GetSamplePtr(int i)											{ return &m_pSamples[i]; }
+		LSample*				GetSampleForNote(int Note)									{ return &m_pSamples[m_SampleTable[Note]]; }
 		int						GetNumSamples()												{ return m_nSamples; }
 		bool					IsValidSample(int i)								const	{ return i >= 0 && i < m_nSamples; }
 		bool					HasVolumeEnvelope()									const	{ return m_VolEnvelopeFlags & MOD_ENVELOPE_ON; }
@@ -170,7 +170,7 @@ public:
 
 	private:
 		uint8					m_nSamples;
-		CSample*				m_pSamples;
+		LSample*				m_pSamples;
 	};
 
 	friend class				FModTrack;
@@ -186,7 +186,7 @@ public:
 	bool						HasFormatFlag(int f)								const	{ return (m_FormatFlags & f) != 0; }
 	int							GetNumTracks()										const	{ return m_nTracks; }
 	int							GetNumOrders()										const	{ return m_nOrders; }
-	CInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
+	LInstrument&				GetInstrumentRef(int i)										{ return m_pInstruments[i]; }
 
 private:
 	void						Prepare();
@@ -216,8 +216,8 @@ private:
 	uint16						m_nPatterns;								// Number of patterns
 	uint16						m_iRestartPosition;							// Restart position when looping
 
-	CPattern*					m_pPatterns;
-	CInstrument*				m_pInstruments;
+	LPattern*					m_pPatterns;
+	LInstrument*				m_pInstruments;
 };
 
 #endif

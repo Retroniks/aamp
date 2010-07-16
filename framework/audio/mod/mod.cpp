@@ -12,7 +12,7 @@
 // Function:	IsEmpty
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FMod::CNote::IsEmpty() const
+bool FMod::LNote::IsEmpty() const
 {
 	return m_Note == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
 }
@@ -20,18 +20,18 @@ bool FMod::CNote::IsEmpty() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	CPattern
+// Function:	LPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CPattern::CPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
+FMod::LPattern::LPattern() : m_pNotes(0x0), m_nNotes(0), m_Length(0)
 {
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~CPattern
+// Function:	~LPattern
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMod::CPattern::~CPattern()
+FMod::LPattern::~LPattern()
 {
 	F_SAFEARRAYDELETE(m_pNotes);
 }
@@ -40,9 +40,9 @@ FMod::CPattern::~CPattern()
 // Function:	Allocate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMod::CPattern::Allocate(int nNotes)
+void FMod::LPattern::Allocate(int nNotes)
 {
-	m_pNotes = FNew CNote [nNotes];
+	m_pNotes = FNew LNote [nNotes];
 	m_nNotes = nNotes;
 }
 
@@ -50,10 +50,10 @@ void FMod::CPattern::Allocate(int nNotes)
 // Function:	GetNote
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const FMod::CNote& FMod::CPattern::GetNote(int Index)
+const FMod::LNote& FMod::LPattern::GetNote(int Index)
 {
 	static uint16 CachedIndex; // Cache last note index (the cache will only be wrong when a jump happens)
-	static CNote EmptyNote;
+	static LNote EmptyNote;
 
 	// If the caches index is wrong, begin search from 0
 	if (CachedIndex >= m_nNotes || m_pNotes[CachedIndex].m_Index > Index)
@@ -160,7 +160,7 @@ void FMod::AllocatePatterns(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_PATTERNS);
 
 	m_nPatterns = n;
-	m_pPatterns = FNew CPattern [n];
+	m_pPatterns = FNew LPattern [n];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,7 +173,7 @@ void FMod::AllocateInstruments(int n)
 	F_ASSERT(n > 0 && n <= MOD_MAX_INSTRUMENTS);
 
 	m_nInstruments = n;
-	m_pInstruments = FNew CInstrument [n];
+	m_pInstruments = FNew LInstrument [n];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

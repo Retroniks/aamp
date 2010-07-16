@@ -182,7 +182,7 @@ public:
 		{
 			if (!IsTonePortamento() && m_Period > 0)
 			{
-				ReportChange(CHANGE_RETRIG);
+				FlagMixerChange(MIXERCHANGE_RETRIG);
 			}
 		}
 		else
@@ -236,7 +236,7 @@ public:
 
 			if (IsValidInstrument(m_iInstrument))
 			{
-				ReportChange(CHANGE_RETRIG);
+				FlagMixerChange(MIXERCHANGE_RETRIG);
 			}
 		}
 
@@ -247,7 +247,7 @@ public:
 	// Function:	HandleNote
 	// Description: N/A
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-	void HandleNote(const FMod::CNote& Note)
+	void HandleNote(const FMod::LNote& Note)
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -369,7 +369,7 @@ public:
 
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 == 0)
-							ReportChange(CHANGE_RETRIG);
+							FlagMixerChange(MIXERCHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -462,7 +462,7 @@ public:
 				{
 					case EFFECT_E_RETRIG:
 						if (EffectParam1 && Tick % EffectParam1 == 0)
-							ReportChange(CHANGE_RETRIG);
+							FlagMixerChange(MIXERCHANGE_RETRIG);
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -504,7 +504,7 @@ public:
 		if (m_Period < 1)
 			m_Period = 1;
 
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -517,7 +517,7 @@ public:
 			return;
 
 		m_Period += Speed;
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -560,7 +560,7 @@ public:
 				m_Period = 1;
 		}
 
-		m_Changes |= CHANGE_PERIOD;
+		m_MixerChanges |= MIXERCHANGE_PERIOD;
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

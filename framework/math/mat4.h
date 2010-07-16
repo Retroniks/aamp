@@ -1,28 +1,28 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// File: mat4.h
+// File: FMatrix4.h
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_MATH_MAT4
-#define FRAMEWORK_MATH_MAT4
+#ifndef FRAMEWORK_MAT4_H
+#define FRAMEWORK_MAT4_H
 
 #include <framework/base/base.h>
 #include "vec3.h"
 #include "vec4.h"
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		mat4
+// Class:		FMatrix4
 // Description: 4x4 matrix
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class mat4
+class FMatrix4
 {
 public:
-	mat4();
-	mat4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
-	mat4(const vec3& X, const vec3& Y, const vec3& Z);
-	mat4(const vec4& X, const vec4& Y, const vec4& Z, const vec4& W);
-	explicit mat4(const fp32* pMatrix); // explicit for performance reasons
+	FMatrix4();
+	FMatrix4(fp32 AngleX, fp32 AngleY, fp32 AngleZ);
+	FMatrix4(const vec3& X, const vec3& Y, const vec3& Z);
+	FMatrix4(const vec4& X, const vec4& Y, const vec4& Z, const vec4& W);
+	explicit FMatrix4(const fp32* pMatrix); // explicit for performance reasons
 
 	void LoadZero();
 	void LoadIdentity();
@@ -50,11 +50,12 @@ public:
 	void TransposeSelf();
 	void Transpose3x3Self();
 
-	mat4 Inverse() const;
-	mat4 InverseOrthogonal() const;
-	mat4 Transpose() const;
-	mat4 Transpose3x3() const;
+	FMatrix4 Inverse() const;
+	FMatrix4 InverseOrthogonal() const;
+	FMatrix4 Transpose() const;
+	FMatrix4 Transpose3x3() const;
 
+	// FIXME: Move camera functions to FMathUtil or similar
 	void LoadLookAt(const vec3& View, const vec3& Up);
 	void LoadLookAt(const vec3& Position, const vec3& View, const vec3& Up);
 	void LoadOrthoProjection(fp32 xmin, fp32 xmax, fp32 ymin, fp32 ymax, fp32 zmin, fp32 zmax);
@@ -81,15 +82,17 @@ public:
 	F_FORCEINLINE const fp32* operator [] (int i)				const	{ return k[i]; }
 	vec3 operator * (const vec3& v) const;
 	vec4 operator * (const vec4& v) const;
-	friend vec3 operator * (const vec3& v, const mat4& m);
-	friend vec4 operator * (const vec4& v, const mat4& m);
-	mat4 operator * (const mat4& m) const;
-	void operator *= (const mat4& m);
+	FMatrix4 operator * (const FMatrix4& m) const;
+	void operator *= (const FMatrix4& m);
+	friend vec3 operator * (const vec3& v, const FMatrix4& m);
+	friend vec4 operator * (const vec4& v, const FMatrix4& m);
 
-	static mat4 ms_Identity;
+	static FMatrix4 ms_Identity;
 
 private:
 	fp32 k[4][4];
 };
+
+typedef FMatrix4 mat4;
 
 #endif

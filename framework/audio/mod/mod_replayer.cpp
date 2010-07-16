@@ -244,7 +244,7 @@ void FModReplayer::ProcessRow()
 
 	for (int i = 0; i < m_nTracks; i++)
 	{
-		const FMod::CNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
+		const FMod::LNote& Note = m_pMod->m_pPatterns[m_iCurrentPattern].GetNote(CurrentNote++);
 		m_Tracks[i]->HandleNote(Note);
 	}
 

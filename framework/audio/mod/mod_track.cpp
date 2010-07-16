@@ -41,7 +41,7 @@ void FModTrack::Reset()
 	m_PeriodAdd 	= 0;
 	m_PeriodInstAdd	= 0;
 	m_TrigPosition	= 0;
-	m_Changes		= CHANGE_VOLUME | CHANGE_PAN;
+	m_MixerChanges		= MIXERCHANGE_VOLUME | MIXERCHANGE_PAN;
 	m_bMuted		= false;
 
 	m_pMixerVoice->SetVolume(0);
@@ -56,7 +56,7 @@ void FModTrack::Reset()
 void FModTrack::SetPlayerGlobalVolume(int v)
 {
 	for (int i = 0; i < m_pPlayer->m_nTracks; i++)
-		m_pPlayer->m_Tracks[i]->ReportChange(CHANGE_VOLUME);
+		m_pPlayer->m_Tracks[i]->FlagMixerChange(MIXERCHANGE_VOLUME);
 
 	m_pPlayer->m_GlobalVolume = FClamp(v, 0, 64);
 }
@@ -70,7 +70,7 @@ void FModTrack::StopSample()
 	if (m_pMixerVoice)
 		m_pMixerVoice->Disable();
 
-	m_Changes &= ~CHANGE_RETRIG;
+	m_MixerChanges &= ~MIXERCHANGE_RETRIG;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,7 +80,7 @@ void FModTrack::StopSample()
 void FModTrack::SetPeriod(int Period)
 {
 	m_Period = Period;
-	m_Changes |= CHANGE_PERIOD;
+	m_MixerChanges |= MIXERCHANGE_PERIOD;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,7 +90,7 @@ void FModTrack::SetPeriod(int Period)
 void FModTrack::SetPeriodAdd(int Add)
 {
 	m_PeriodAdd = Add;
-	m_Changes |= CHANGE_PERIOD;
+	m_MixerChanges |= MIXERCHANGE_PERIOD;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,7 +101,7 @@ void FModTrack::SetVolume(int Volume)
 {
 	m_bMuted = false;
 	m_Volume = FClamp(Volume, 0, 64);
-	m_Changes |= CHANGE_VOLUME;
+	m_MixerChanges |= MIXERCHANGE_VOLUME;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -111,7 +111,7 @@ void FModTrack::SetVolume(int Volume)
 void FModTrack::SetVolumeAdd(int Add)
 {
 	m_VolumeAdd = Add;
-	m_Changes |= CHANGE_VOLUME;
+	m_MixerChanges |= MIXERCHANGE_VOLUME;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,7 +121,7 @@ void FModTrack::SetVolumeAdd(int Add)
 void FModTrack::SetPan(int Pan)
 {
 	m_Pan = FClamp(Pan, 0, 255);
-	m_Changes |= CHANGE_PAN;
+	m_MixerChanges |= MIXERCHANGE_PAN;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -131,7 +131,7 @@ void FModTrack::SetPan(int Pan)
 void FModTrack::ApplyMixerChanges()
 {
 	// Period
-	if (m_Changes & CHANGE_PERIOD && m_Period > 0)
+	if (m_MixerChanges & MIXERCHANGE_PERIOD && m_Period > 0)
 	{
 		int Period = FMax(1, m_Period + m_PeriodAdd + m_PeriodInstAdd);
 
@@ -139,7 +139,7 @@ void FModTrack::ApplyMixerChanges()
 	}
 
 	// Volume
-	if (m_Changes & CHANGE_VOLUME)
+	if (m_MixerChanges & MIXERCHANGE_VOLUME)
 	{
 		if (m_bMuted == false)
 		{
@@ -155,7 +155,7 @@ void FModTrack::ApplyMixerChanges()
 	}
 
 	// Pan
-	if (m_Changes & CHANGE_PAN)
+	if (m_MixerChanges & MIXERCHANGE_PAN)
 	{
 		int ChannelPan	= ComputeChannelPan();			// 0 - 255
 		int MixerPan	= ChannelPan * 128 / 255 - 64;	// Convert 0 - 255 to -64 - 64
@@ -164,7 +164,7 @@ void FModTrack::ApplyMixerChanges()
 	}
 
 	// Retrig
-	if (m_Changes & CHANGE_RETRIG && m_pSample)
+	if (m_MixerChanges & MIXERCHANGE_RETRIG && m_pSample)
 	{
 		m_pMixerVoice->SetData(m_pSample->m_pData, 0x0, m_pSample->m_nSamples);
 		m_pMixerVoice->SetLoopParams(m_pSample->m_LoopStart, m_pSample->m_LoopEnd);
@@ -175,7 +175,7 @@ void FModTrack::ApplyMixerChanges()
 		m_TrigPosition = 0;
 	}
 
-	m_Changes = 0;
+	m_MixerChanges = 0;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

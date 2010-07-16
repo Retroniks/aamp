@@ -141,7 +141,7 @@ void UCamera::Look(const vec2& Delta)
 // Function:	SetMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void UCamera::SetMat(const mat4& Mat)
+void UCamera::SetMat(const FMatrix4& Mat)
 {
 	SetUp(Mat.GetYAxis());
 	SetForward(Mat.GetZAxis());
@@ -168,7 +168,7 @@ void UCamera::UpdateMatrices()
 // Function:	GetMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& UCamera::GetMat()
+const FMatrix4& UCamera::GetMat()
 {
 	UpdateMatrices();
 	return m_Mat;
@@ -178,7 +178,7 @@ const mat4& UCamera::GetMat()
 // Function:	GetViewMat
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const mat4& UCamera::GetViewMat()
+const FMatrix4& UCamera::GetViewMat()
 {
 	UpdateMatrices();
 	return m_ViewMat;
