@@ -76,7 +76,7 @@ F_FORCEINLINE fix32 FAbs(const fix32& f)
 	return r;
 }
 
-F_FORCEINLINE fix32 FFract(const fix32& f)
+F_FORCEINLINE fix32 FFrac(const fix32& f)
 {
 	fix32 r;
 	r.n = f.n & FIX32_FRACMASK;

@@ -40,20 +40,20 @@ fp32 FAbs(fp32 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FFract
+// Function:	FFrac
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp32 FFract(fp32 v)
+fp32 FFrac(fp32 v)
 {
 	fp32 i;
 	return modf(v, &i);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FFract
+// Function:	FFrac
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-fp64 FFract(fp64 v)
+fp64 FFrac(fp64 v)
 {
 	fp64 i;
 	return modf(v, &i);

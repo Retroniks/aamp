@@ -89,6 +89,14 @@
 			>
 		</File>
 		<File
+			RelativePath="..\display.cpp"
+			>
+		</File>
+		<File
+			RelativePath="..\display.h"
+			>
+		</File>
+		<File
 			RelativePath="..\test.cpp"
 			>
 		</File>

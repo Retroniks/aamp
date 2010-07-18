@@ -17,7 +17,7 @@
 #include <framework/render/image.h>
 #include <framework/render/color.h>
 #include <framework/system/thread.h>
-#include "tinyptc/tinyptc.h"
+#include "display.h"
 
 const int ANGLE_0		= 0;
 const int ANGLE_90		= 1024;
@@ -36,58 +36,11 @@ const int VP_VFOV		= ANGLE_90;
 const int VP_HFOV		= VP_VFOV * VP_WIDTH / VP_HEIGHT;
 const fix32 VP_ASPECT	= fp32(VP_WIDTH) / fp32(VP_HEIGHT);
 
-const int WALLSCALE		= VP_WIDTH * VP_VFOV/VP_HFOV;
+const int WALLSCALE		= VP_HEIGHT;// * VP_VFOV/VP_HFOV;
 const fix32	FOVSCALE	= 256 * DTan(VP_HFOV/2) / VP_WIDTH; // Scale by 256 for better precision
 
 typedef FVector2<fix32> fvec2;
 typedef FVector3<fix32> fvec3;
-
-class Canvas_t
-{
-public:
-	Canvas_t()
-	{
-		m_pPixels = FNew uint32 [VP_WIDTH * VP_HEIGHT];
-	}
-
-	~Canvas_t()
-	{
-		FDelete [] m_pPixels;
-	}
-
-	void Clear()
-	{
-		FMemZero(m_pPixels, VP_WIDTH*VP_HEIGHT*4);
-	}
-
-	void Display()
-	{
-		ptc_update(m_pPixels);
-	}
-
-	void Rect(int x0, int y0, int x1, int y1, uint32 Color)
-	{
-		for (int y = y0; y < y1; y++)
-			for (int x = x0; x < x1; x++)
-				SetPixel(x, y, Color);
-	}
-
-	F_FORCEINLINE void SetPixel(int x, int y, uint32 Color)
-	{
-		m_pPixels[y*VP_WIDTH+x] = Color;
-	}
-	F_FORCEINLINE void SetPixelSafe(int x, int y, uint32 Color)
-	{
-		if (x >= 0 && x < VP_WIDTH && y >= 0 && y < VP_HEIGHT)
-			m_pPixels[y*VP_WIDTH+x] = Color;
-	}
-	F_FORCEINLINE void SetPixelSafe(int x, int y, int r, int g, int b)
-	{
-		SetPixelSafe(x, y, b | (g<<8) | (r<<16));
-	}
-
-	uint32* m_pPixels;
-} Canvas;
 
 class Texture_t
 {
@@ -242,6 +195,7 @@ Sector_t g_pSectors[] = {
 };
 
 Texture_t g_Textures[8];
+Display_t g_Display;
 
 void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, int x, int y0, int y1, fix32 u, fix32 v0, fix32 v1)
 {
@@ -268,7 +222,7 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	int Stride = VP_WIDTH*4;
 
 	uint32* pTexels = g_Textures[iTexture].m_pData + TexWidth*(TexWidth * u).GetTruncInt();
-	uint8* pScreen = (uint8*)(Canvas.m_pPixels + y0*VP_WIDTH + x);
+	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
 
 	register uint32 Texel;
 
@@ -302,7 +256,7 @@ void R_DrawFlat(int iTexture, int Shade, int x, int y0, int y1, fix32 u0, fix32 
 	int Stride = VP_WIDTH*4;
 
 	uint32* pTexels = g_Textures[iTexture].m_pData;
-	uint8* pScreen = (uint8*)(Canvas.m_pPixels + y0*VP_WIDTH + x);
+	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
 
 	for (int i = y1 - y0; i--;)
 	{
@@ -429,8 +383,8 @@ void R_RenderColumn(ViewContext_t& ViewContext, uint8* piInitialMapData, int iCo
 		{
 			bFloorVisible = ViewContext.m_Pos.z > LastFloorHeight;
 			bCeilingVisible = ViewContext.m_Pos.z < LastCeilingHeight;
-			bLowerWallVisible = LastFloorHeight != Sector.m_FloorHeight;
-			bUpperWallVisible = LastCeilingHeight != Sector.m_CeilingHeight;
+			bLowerWallVisible = LastFloorHeight < Sector.m_FloorHeight;
+			bUpperWallVisible = LastCeilingHeight > Sector.m_CeilingHeight;
 
 			fix32 ForeDepth = ForeDist * DistToDepth;
 			fix32 ForeDepthRcp = WALLSCALE / ForeDepth;
@@ -465,12 +419,7 @@ void R_RenderColumn(ViewContext_t& ViewContext, uint8* piInitialMapData, int iCo
 			}
 			if (bLowerWallVisible | bUpperWallVisible)
 			{
-				//fix32 vx = ForeDepth;
-				//fix32 vy = vx * fix32(2*iColumn - VP_WIDTH) * FOVSCALE >> 8;
-				//fix32 wx = CosAngle*vx - vy*SinAngle + ViewContext.m_Pos.x;
-				//fix32 wy = CosAngle*vy + vx*SinAngle - ViewContext.m_Pos.y;
-				fix32 WallTexU = bYStep ? FFract(ViewContext.m_Pos.x + ForeDist*RayDirection.x) : FFract(ViewContext.m_Pos.y + ForeDist*RayDirection.y);
-				//fix32 WallTexU = bYStep ? FFract(wx) : FFract(wy);
+				fix32 WallTexU = bYStep ? FFrac(ViewContext.m_Pos.x + ForeDist*RayDirection.x) : FFrac(ViewContext.m_Pos.y + ForeDist*RayDirection.y);
 
 				if (bLowerWallVisible)
 				{
@@ -549,12 +498,12 @@ void R_RenderPlanes(ViewContext_t& ViewContext)
 				fix32 wx = CosAngle*vx - vy*SinAngle + ViewContext.m_Pos.x;
 				fix32 wy = CosAngle*vy + vx*SinAngle - ViewContext.m_Pos.y;
 
-				int u = (TexWidth * FFract(wx)).GetTruncInt();
-				int v = (TexHeight * FFract(wy)).GetTruncInt();
+				int u = (TexWidth * FFrac(wx)).GetTruncInt();
+				int v = (TexHeight * FFrac(wy)).GetTruncInt();
 
 				uint32 Texel = pTexData[v*TexWidth + u];
 
-				Canvas.SetPixel(x, y, Color);
+				g_Display.SetPixel(x, y, Color);
 			}
 		}
 	}
@@ -587,11 +536,24 @@ bool IsKeyDown(int Key)
 	return (GetAsyncKeyState(Key) & 0x8000) != 0;
 }
 
+void RenderTest()
+{
+	fix32 f = 1 / DTan(ANGLE_90 / 2);
+	fvec3 v(0.99f, 0, 1);
+
+	fix32 px = v.x * f / v.z; 
+	fix32 py = v.y * f / v.z;
+
+	int sx = ( (px + 1) * (VP_WIDTH/2) ).GetTruncInt();
+	int sy = ( (py + 1) * (VP_HEIGHT/2) ).GetTruncInt();
+
+	g_Display.Clear();
+	g_Display.SetPixelSafe(sx, sy, 0xffffffff);
+}
+
 int main()
 {
-	ptc_open("doom technology test", VP_WIDTH, VP_HEIGHT);
-
-	Canvas.Clear();
+	g_Display.Open(VP_WIDTH, VP_HEIGHT);
 
 	g_Textures[0].Load("redbrick.png");
 	g_Textures[1].Load("eagle.png");
@@ -694,10 +656,12 @@ int main()
 			{
 				for (int x = 0; x < 16; x++)
 				{
-					if (pMapData[y*16+x])
-						Color = 0xff808080;
-					else
-						Color = 0xff101010;
+					const Sector_t& Sector = g_pSectors[g_pMapData[y*16+x]];
+
+					int Height = (64 * (Sector.m_CeilingHeight - Sector.m_FloorHeight)).GetTruncInt();
+					Height = FClamp(Height, 0, 255);
+
+					Color = 0xff000000 | Height | (Height << 8) | (Height << 16);
 					
 					Canvas.Rect(16*x+1, 16*y+1, 16*x+15, 16*y+15, Color);
 				}
@@ -721,7 +685,7 @@ int main()
 			TimerFPS.Stop();
 		}
 
-		Canvas.Display();
+		g_Display.PageFlip();
 
 #ifdef F_ENABLE_PROFILER
 		FProfiler::Reset();
@@ -736,8 +700,6 @@ int main()
 		}
 	}
 	while (!IsKeyDown('P'));
-
-	ptc_close();
 
 	return 0;
 }

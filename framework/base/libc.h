@@ -19,9 +19,9 @@ fp32 FAbs(fp32);
 // Absolute value
 fp64 FAbs(fp64);
 // Fraction
-fp32 FFract(fp32);
+fp32 FFrac(fp32);
 // Fraction
-fp64 FFract(fp64);
+fp64 FFrac(fp64);
 // Sinus in radians
 fp32 FSin(fp32);
 // Cosinus in radians
