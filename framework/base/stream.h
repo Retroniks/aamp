@@ -58,9 +58,11 @@ public:
 	friend FInputStream& operator >> (FInputStream& s, int8& v)			{ s.Read(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, int16& v)		{ s.Read(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, int32& v)		{ s.Read(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int64& v)		{ s.Read(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint8& v)		{ s.Read(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint16& v)		{ s.Read(v); return s; }
 	friend FInputStream& operator >> (FInputStream& s, uint32& v)		{ s.Read(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint64& v)		{ s.Read(v); return s; }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,9 +93,11 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, int8 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, int16 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, int32 v)				{ s.Write(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, int64 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint8 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint16 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint32 v)				{ s.Write(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, uint64 v)				{ s.Write(v); return s; }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

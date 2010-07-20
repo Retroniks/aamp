@@ -13,7 +13,10 @@
 const int32	FIX32_FRACBITS 	= 16;
 const int32	FIX32_FRACMASK 	= (1<<FIX32_FRACBITS)-1;
 
-// int32 fixed point class
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		fix32
+// Description: 32-bit fixed point number
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class fix32
 {
 public:
@@ -58,9 +61,6 @@ public:
 	F_FORCEINLINE friend fix32 operator / (const fix32& f, const int i) 	{ fix32 a; a.n = f.n/i; return a; }
 	F_FORCEINLINE friend fix32 operator / (const int i, const fix32& f) 	{ fix32 a; a.n = ((int64)i<<2*FIX32_FRACBITS)/f.n; return a; }
 
-	F_FORCEINLINE int32 GetTruncInt()								const	{ return n >> FIX32_FRACBITS; }
-//	F_FORCEINLINE int32 GetRoundInt()								const	{ return (n + FIX32_ONE/2) >> FIX32_FRACBITS; }
-	F_FORCEINLINE int32 GetFrac()									const	{ return n & FIX32_FRACMASK; }
 	F_FORCEINLINE float GetFloat()									const	{ return n * (1.0f/float(1<<FIX32_FRACBITS)); }
 
 	int32 n;
@@ -68,6 +68,16 @@ public:
 
 const fix32 FIX_PI		= fix32(F_FP32_PI);
 const fix32 FIX32_MAX	= fix32(F_INT32_MAX >> FIX32_FRACBITS);
+
+F_FORCEINLINE int FTrunc(fix32 f)
+{
+	return f.n >> FIX32_FRACBITS;
+}
+
+F_FORCEINLINE int32 FRound(fix32 f)
+{
+	return f.n >> FIX32_FRACBITS;
+}
 
 F_FORCEINLINE fix32 FAbs(const fix32& f)
 {
@@ -103,9 +113,11 @@ F_FORCEINLINE fix32 FCeil(const fix32& f)
 //	return 
 //}
 
-//inline fix32 FSqrt(const fix32& f)
-//{
-//	return FSqrt(f.n);
-//}
+inline fix32 FSqrt(const fix32& f)
+{
+	fix32 r;
+	r.n = (int32)FSqrt((fp64)(uint64(f.n) << FIX32_FRACBITS)); // bad float-int conversions
+	return r;
+}
 
 #endif

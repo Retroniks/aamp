@@ -176,6 +176,7 @@ public:
 	~FStringUpper() { m_Array.ClearAndDeallocate(); }
 };
 
+// Easy printf style string construction
 #define FStringFormat FString().Format
 
 #endif

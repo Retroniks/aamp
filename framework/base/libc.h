@@ -58,6 +58,8 @@ fp32 FCeil(fp32);
 fp32 FFloor(fp32);
 // Returns the sign of a float value
 fp32 FSign(fp32);
+// Truncate to integer value
+int FTrunc(fp32);
 // Round to nearest integer value
 fp32 FRound(fp32);
 // Round to nearest integer value

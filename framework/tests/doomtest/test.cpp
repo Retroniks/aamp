@@ -19,6 +19,8 @@
 #include <framework/system/thread.h>
 #include "display.h"
 
+#include "world.h"
+
 const int ANGLE_0		= 0;
 const int ANGLE_90		= 1024;
 const int ANGLE_180		= 2*ANGLE_90;
@@ -70,7 +72,7 @@ public:
 	uint32* m_pData;
 };
 
-struct Sector_t
+struct Block_t
 {
 	fix32 m_FloorHeight;
 	fix32 m_CeilingHeight;
@@ -83,9 +85,31 @@ struct Sector_t
 	uint16 m_LightLevel;
 };
 
-class RasterPlane_t
+struct RasterWall_t
 {
-public:
+	const Edge_t* m_pEdge;
+
+	fix32 m_TexVBottom;
+	fix32 m_ZLeftRcp;
+	fix32 m_ZRightRcp;
+
+	int16 m_XMin;
+	int16 m_XMax;
+	int16 m_YMinLeft;
+	int16 m_YMaxLeft;
+	int16 m_YMinRight;
+	int16 m_YMaxRight;
+};
+
+struct RasterPlane_t
+{
+	fix32 m_Height;
+	int16 m_iTexture;
+	int16 m_XMin;
+	int16 m_XMax;
+	int16 m_YMin[VP_WIDTH];
+	int16 m_YMax[VP_WIDTH];
+
 	RasterPlane_t()
 	{
 		m_XMin = VP_WIDTH+1;
@@ -97,13 +121,29 @@ public:
 			m_YMax[i] = -1;
 		}
 	}
+};
 
-	fix32 m_Height;
-	int16 m_iTexture;
-	int16 m_XMin;
-	int16 m_XMax;
-	int16 m_YMin[VP_WIDTH];
-	int16 m_YMax[VP_WIDTH];
+struct ViewTransform_t
+{
+	fvec2 m_Position;
+	int32 m_Angle;
+	fix32 m_AngleSin;
+	fix32 m_AngleCos;
+
+	void Precalc()
+	{
+		m_AngleSin = DSin(m_Angle);
+		m_AngleCos = DCos(m_Angle);
+	}
+
+	fvec2 Transform(const fvec2& WorldPos) const
+	{
+		fvec2 p = WorldPos - m_Position;
+
+		return fvec2(
+			m_AngleCos*p.x - p.y*m_AngleSin,
+			m_AngleCos*p.y + p.x*m_AngleSin);
+	}
 };
 
 class ViewContext_t
@@ -159,7 +199,7 @@ public:
 
 	fvec3 m_Pos;
 	int32 m_Angle;
-	fix32 m_Shearing;
+	int32 m_Shearing;
 };
 
 const int MapWidth = 16;
@@ -183,7 +223,7 @@ uint8 g_pMapData[] = {
 	1,2,1,1,1,1,1,1,1,1,1,1,1,1,2,1
 };
 
-Sector_t g_pSectors[] = {
+Block_t g_pBlocks[] = {
 	{ fix32(1.0f), fix32(3.0f), 0, 0, 0, 5, 256 },
 	{ fix32(3.0f), fix32(3.0f), 0, 0, 0, 5, 256 },
 	{ fix32(3.0f), fix32(3.0f), 0, 0, 1, 5, 256 },
@@ -221,8 +261,8 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	int ModColor = FMax(0, Shade - (TexVGrad >> 8));
 	int Stride = VP_WIDTH*4;
 
-	uint32* pTexels = g_Textures[iTexture].m_pData + TexWidth*(TexWidth * u).GetTruncInt();
-	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
+	uint32* F_RESTRICT pTexels = g_Textures[iTexture].m_pData + TexWidth*FTrunc(TexWidth * u);
+	uint8* F_RESTRICT pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
 
 	register uint32 Texel;
 
@@ -270,188 +310,98 @@ void R_DrawFlat(int iTexture, int Shade, int x, int y0, int y1, fix32 u0, fix32 
 	}
 }
 
-void R_DrawHorizontalSpan(int iTexture, int Shade, int x0, int x1, int y)
+bool R_ProjectWall(const ViewTransform_t& ViewTransform, const Edge_t& Edge, fix32 y0, fix32 y1, RasterWall_t& rWall)
 {
+	// Transform to view-space
+	fvec2 v0 = ViewTransform.Transform(Edge.m_Vertices[0]);
+	fvec2 v1 = ViewTransform.Transform(Edge.m_Vertices[1]);
+
+	fix32 x0 = v0.x;
+	fix32 z0 = v0.y;
+	fix32 x1 = v1.x;
+	fix32 z1 = v1.y;
+
+	if (x1 - x0 < 0)
+		return false;
+
+	if (z0 < 0.001f || z1 < 0.001f)
+		return false;
+
+	// Project
+	fix32 z0Rcp = 1 / z0;
+	fix32 z1Rcp = 1 / z1;
+
+	fix32 px0 = x0 * z0Rcp + 1;
+	fix32 px1 = x1 * z1Rcp + 1;
+	fix32 py00 = 1 - y0 * z0Rcp;
+	fix32 py01 = 1 - y1 * z0Rcp;
+	fix32 py10 = 1 - y0 * z1Rcp;
+	fix32 py11 = 1 - y1 * z1Rcp;
+
+	if (px1 <= px0 || FAbs(px0) > 2 && FAbs(px1) > 2)
+		return false;
+
+	// Scale to screen space and finalize
+	rWall.m_pEdge = &Edge;
+	rWall.m_XMin = FTrunc(px0 * (VP_WIDTH/2));
+	rWall.m_XMax = FTrunc(px1 * (VP_WIDTH/2));
+	rWall.m_YMinLeft = FTrunc(py00 * (VP_HEIGHT/2));
+	rWall.m_YMaxLeft = FTrunc(py01 * (VP_HEIGHT/2));
+	rWall.m_YMinRight = FTrunc(py10 * (VP_HEIGHT/2));
+	rWall.m_YMaxRight = FTrunc(py11 * (VP_HEIGHT/2));
+	rWall.m_ZLeftRcp = z0Rcp;
+	rWall.m_ZRightRcp = z1Rcp;
+	rWall.m_TexVBottom = y0 - y1;
+
+	return rWall.m_XMax > rWall.m_XMin;
 }
 
-void R_RenderColumn(ViewContext_t& ViewContext, uint8* piInitialMapData, int iColumn, int Angle)
+void R_RenderWall(ViewContext_t& ViewContext, const RasterWall_t& Wall)
 {
-	const fix32 NearClip(0.1f);
+	int XMin = Wall.m_XMin;
+	int XMax = Wall.m_XMax;
+	int YMinLeft = Wall.m_YMinLeft;
+	int YMaxLeft = Wall.m_YMaxLeft;
+	int YMinRight = Wall.m_YMinRight;
+	int YMaxRight = Wall.m_YMaxRight;
 
-	if (Angle < 0)
-		Angle = ANGLE_360 - (-Angle & ANGLE_BITMASK);
-	else
-		Angle &= ANGLE_BITMASK;
+	fix32 WidthRcp = 1 / fix32(XMax - XMin);
+	fix32 TexULeft = 0;
+	fix32 TexURight = Wall.m_pEdge->m_Length;// * Wall.m_ZRightRcp;
+	fix32 TexVBottom = Wall.m_TexVBottom;
 
-	fix32 VDist;
-	fix32 VDistStep;
-	fix32 HDist;
-	fix32 HDistStep;
-	fix32 DistToDepth = DCos(ViewContext.m_Angle - Angle);
+	fix32 YMin = YMinLeft;
+	fix32 YMax = YMaxLeft;
+	fix32 YMinGrad = (YMinRight - YMinLeft) * WidthRcp;
+	fix32 YMaxGrad = (YMaxRight - YMaxLeft) * WidthRcp;
 
-	fix32 RayX = ViewContext.m_Pos.x;
-	fix32 RayY = ViewContext.m_Pos.y;
-	fix32 RayXInt = FFloor(RayX);
-	fix32 RayYInt = FFloor(RayY);
+	fix32 ZRcp = Wall.m_ZLeftRcp;
+	fix32 ZRcpGrad = (Wall.m_ZRightRcp - Wall.m_ZLeftRcp) * WidthRcp;
 
-	fix32 SinAngle = DSin(Angle);
-	fix32 CosAngle = DCos(Angle);
-	fvec2 RayDirection(CosAngle, -SinAngle);
+	fix32 TexU = TexULeft;
+	fix32 TexUGrad = (TexURight - TexULeft) * WidthRcp;
 
-	// Calc horizontal step
-	if (SinAngle.n != 0)
+	if (XMin < 0)
 	{
-		fix32 SinAngleRcp = 1 / SinAngle;
-		fix32 y = Angle < ANGLE_180 ? RayYInt : RayYInt+1;
-		HDist = FAbs((RayY - y) * SinAngleRcp);
-		HDistStep = FAbs(SinAngleRcp);
+		YMin -= XMin * YMinGrad;
+		YMax -= XMin * YMaxGrad;
+		ZRcp -= XMin * ZRcpGrad;
+		TexU -= XMin * TexUGrad;
+		XMin = 0;
 	}
-	else
+	else if (XMax > VP_WIDTH)
+		XMax = VP_WIDTH;
+
+	int iTexture = Wall.m_pEdge->m_iLowerTexture;
+
+	for (int x = XMin; x < XMax; x++)
 	{
-		HDist = FIX32_MAX;
-		HDistStep.n = 0;
-	}
+		R_DrawVerticalSpan(0, VP_HEIGHT, iTexture, 256, x, FTrunc(YMin), FTrunc(YMax), FFrac(TexU), 0, TexVBottom);
 
-	// Calc vertical step
-	if (CosAngle.n != 0)
-	{
-		fix32 CosAngleRcp = 1 / CosAngle;
-		fix32 x = CosAngle > fix32(0) ? RayXInt+1 : RayXInt;
-		VDist = FAbs((RayX - x) * CosAngleRcp);
-		VDistStep = FAbs(CosAngleRcp);
-	}
-	else
-	{
-		VDist = FIX32_MAX;
-		VDistStep.n = 0;
-	}
-
-	int MapX = RayXInt.GetTruncInt();
-	int MapY = RayYInt.GetTruncInt();
-	int MapXStep = RayDirection.x > 0 ? 1 : -1;
-	int MapYStep = RayDirection.y > 0 ? 1 : -1;
-	int MapYStride = MapYStep * MapWidth;
-
-	int ClipUpper = 0;
-	int ClipLower = VP_HEIGHT;
-	int HorizonY = (VP_HEIGHT>>1) + ViewContext.m_Shearing.GetTruncInt(); 
-
-	const Sector_t& InitialSector = g_pSectors[*piInitialMapData];
-	fix32 LastFloorHeight = InitialSector.m_FloorHeight;
-	fix32 LastCeilingHeight = InitialSector.m_CeilingHeight;
-
-	uint8* pMapData = piInitialMapData;
-
-	// Declare temp variables
-	bool bFloorVisible;
-	bool bCeilingVisible;
-	bool bLowerWallVisible;
-	bool bUpperWallVisible;
-
-	// Cast ray
-	while (ClipUpper < ClipLower)
-	{
-		bool bYStep = HDist < VDist;
-		fix32 ForeDist = FMin(HDist, VDist);
-
-		// Find out if there was a horizontal or vertical grid intersection
-		if (bYStep)
-		{
-			// Horizontal intersection
-			MapY += MapYStep;
-			HDist += HDistStep;
-			pMapData += MapYStride;
-
-			if (MapY < 0 || MapY >= MapHeight)
-				break;
-		}
-		else
-		{
-			// Vertical intersection
-			MapX += MapXStep;
-			VDist += VDistStep;
-			pMapData += MapXStep;
-
-			if (MapX < 0 || MapX >= MapWidth)
-				break;
-		}
-
-		// Check for intersection
-		const Sector_t& Sector = g_pSectors[*pMapData];
-
-		if (ForeDist > NearClip)
-		{
-			bFloorVisible = ViewContext.m_Pos.z > LastFloorHeight;
-			bCeilingVisible = ViewContext.m_Pos.z < LastCeilingHeight;
-			bLowerWallVisible = LastFloorHeight < Sector.m_FloorHeight;
-			bUpperWallVisible = LastCeilingHeight > Sector.m_CeilingHeight;
-
-			fix32 ForeDepth = ForeDist * DistToDepth;
-			fix32 ForeDepthRcp = WALLSCALE / ForeDepth;
-
-			int LastFloorPixel = ((ViewContext.m_Pos.z - LastFloorHeight) * ForeDepthRcp).GetTruncInt();
-			int LastCeilingPixel = ((ViewContext.m_Pos.z - LastCeilingHeight) * ForeDepthRcp).GetTruncInt();
-
-			if (bFloorVisible | bCeilingVisible)								
-			{
-				if (bFloorVisible)
-				{
-					// Floor visible
-					int y0 = FMax(HorizonY + LastFloorPixel, ClipUpper);
-					int y1 = ClipLower;
-					if (y0 < ClipLower)
-						ClipLower = y0;
-
-					if (y1 > y0)
-						ViewContext.AddPlaneSpan(iColumn, y0, y1, 2, LastFloorHeight);
-				}
-				if (bCeilingVisible)
-				{
-					// Ceiling visible
-					int y0 = ClipUpper;
-					int y1 = FMin(HorizonY + LastCeilingPixel, ClipLower);
-					if (y1 > ClipUpper)
-						ClipUpper = y1;
-
-					if (y1 > y0)
-						ViewContext.AddPlaneSpan(iColumn, y0, y1, 1, LastCeilingHeight);
-				}
-			}
-			if (bLowerWallVisible | bUpperWallVisible)
-			{
-				fix32 WallTexU = bYStep ? FFrac(ViewContext.m_Pos.x + ForeDist*RayDirection.x) : FFrac(ViewContext.m_Pos.y + ForeDist*RayDirection.y);
-
-				if (bLowerWallVisible)
-				{
-					// Lower wall visible				
-					int FloorPixel = ((ViewContext.m_Pos.z - Sector.m_FloorHeight) * ForeDepthRcp).GetTruncInt();
-
-					int y0 = HorizonY + FloorPixel;
-					int y1 = HorizonY + LastFloorPixel;
-
-					R_DrawVerticalSpan(ClipUpper, ClipLower, Sector.m_iLowerWallTexture, 256, iColumn, y0, y1, WallTexU, 0, FAbs(Sector.m_FloorHeight - LastFloorHeight));
-
-					if (y0 < ClipLower)
-						ClipLower = y0;
-				}
-				if (bUpperWallVisible)
-				{
-					// Upper wall visible				
-					int CeilingPixel = ((ViewContext.m_Pos.z - Sector.m_CeilingHeight) * ForeDepthRcp).GetTruncInt();
-
-					int y0 = HorizonY + LastCeilingPixel;
-					int y1 = HorizonY + CeilingPixel;
-
-					R_DrawVerticalSpan(ClipUpper, ClipLower, Sector.m_iUpperWallTexture, 256, iColumn, y0, y1, WallTexU, 0, FAbs(Sector.m_CeilingHeight - LastCeilingHeight));
-
-					if (y1 > ClipUpper)
-						ClipUpper = y1;
-				}
-			}
-		}
-
-		LastCeilingHeight = Sector.m_CeilingHeight;
-		LastFloorHeight = Sector.m_FloorHeight;
+		YMin += YMinGrad;
+		YMax += YMaxGrad;
+		ZRcp += ZRcpGrad;
+		TexU += TexUGrad;
 	}
 }
 
@@ -459,7 +409,7 @@ void R_RenderPlanes(ViewContext_t& ViewContext)
 {
 	// Render floor and ceiling as horizontal spans with constant Z
 
-	int HorizonY = (VP_HEIGHT>>1) + ViewContext.m_Shearing.GetTruncInt();
+	int HorizonY = (VP_HEIGHT>>1) + ViewContext.m_Shearing;
 
 	fix32 SinAngle = DSin(ViewContext.m_Angle);
 	fix32 CosAngle = DCos(ViewContext.m_Angle);
@@ -498,8 +448,8 @@ void R_RenderPlanes(ViewContext_t& ViewContext)
 				fix32 wx = CosAngle*vx - vy*SinAngle + ViewContext.m_Pos.x;
 				fix32 wy = CosAngle*vy + vx*SinAngle - ViewContext.m_Pos.y;
 
-				int u = (TexWidth * FFrac(wx)).GetTruncInt();
-				int v = (TexHeight * FFrac(wy)).GetTruncInt();
+				int u = FTrunc(TexWidth * FFrac(wx));
+				int v = FTrunc(TexHeight * FFrac(wy));
 
 				uint32 Texel = pTexData[v*TexWidth + u];
 
@@ -512,20 +462,51 @@ void R_RenderPlanes(ViewContext_t& ViewContext)
 
 void R_RenderWorld(ViewContext_t& ViewContext)
 {
-	int MapX = ViewContext.m_Pos.x.GetTruncInt();
-	int MapY = ViewContext.m_Pos.y.GetTruncInt();
+	//fix32 f = 1 / DTan(ANGLE_90 / 2);
+	//fvec3 v(0.99f, 0, 1);
 
-	uint8* pInitialMapData = g_pMapData + MapY*MapWidth+MapX;
+	//fix32 px = v.x * f / v.z; 
+	//fix32 py = v.y * f / v.z;
 
-	for (int x = 0; x < VP_WIDTH; x++)
+	//int sx = FTrunc( (px + 1) * (VP_WIDTH/2) );
+	//int sy = FTrunc( (py + 1) * (VP_HEIGHT/2) );
+
+	//g_Display.SetPixelSafe(sx, sy, 0xffffffff);
+
+	ViewTransform_t ViewTransform;
+	ViewTransform.m_Position.x = ViewContext.m_Pos.x;
+	ViewTransform.m_Position.y = ViewContext.m_Pos.y;
+	ViewTransform.m_Angle = ViewContext.m_Angle;
+	ViewTransform.Precalc();
+
+	const int nEdges = 12;
+	Edge_t Edges[nEdges];
+
+	for (int i = 0; i < nEdges; i++)
 	{
-		int Angle = ViewContext.m_Angle + (x - VP_WIDTH/2) * VP_HFOV/VP_WIDTH;
-		R_RenderColumn(ViewContext, pInitialMapData, x, Angle);
+		fp32 a0 = F_FP32_PI2 * i / nEdges;
+		fp32 a1 = F_FP32_PI2 * (i+1) / nEdges;
+		fp32 s0 = FSin(a0);
+		fp32 s1 = FSin(a1);
+		fp32 c0 = FCos(a0);
+		fp32 c1 = FCos(a1);
+		Edges[i].m_Vertices[1] = 4*fvec2(c0, s0);
+		Edges[i].m_Vertices[0] = 4*fvec2(c1, s1);
+		Edges[i].m_iLowerTexture = i % 6;
+		Edges[i].Precalc();
 	}
 
-	R_RenderPlanes(ViewContext);
-}
+	RasterWall_t Wall;
 
+	for (int i = 0; i < nEdges; i++)
+	{
+		if (R_ProjectWall(ViewTransform, Edges[i], 1, -1, Wall))
+			R_RenderWall(ViewContext, Wall);
+	}
+
+	//if (R_ProjectWall(ViewTransform, Edge1, 2, -1, Wall))
+	//	R_RenderWall(ViewContext, Wall);
+}
 
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
@@ -534,21 +515,6 @@ void R_RenderWorld(ViewContext_t& ViewContext)
 bool IsKeyDown(int Key)
 {
 	return (GetAsyncKeyState(Key) & 0x8000) != 0;
-}
-
-void RenderTest()
-{
-	fix32 f = 1 / DTan(ANGLE_90 / 2);
-	fvec3 v(0.99f, 0, 1);
-
-	fix32 px = v.x * f / v.z; 
-	fix32 py = v.y * f / v.z;
-
-	int sx = ( (px + 1) * (VP_WIDTH/2) ).GetTruncInt();
-	int sy = ( (py + 1) * (VP_HEIGHT/2) ).GetTruncInt();
-
-	g_Display.Clear();
-	g_Display.SetPixelSafe(sx, sy, 0xffffffff);
 }
 
 int main()
@@ -568,15 +534,16 @@ int main()
 	FTimer TimerRFPS;
 	fix32 dT = 0;
 
-	fvec3 PlayerPos = vec3(8, 8, 1.5f);
+	fvec3 PlayerPos = vec3(0, 0, 1.5f);
 	fvec3 PlayerVel;
 	fix32 PlayerAngle = 0;
 	fix32 PlayerAngleVel = 0;
+	fix32 PlayerShearing = 0;
 
 	const fix32 WalkSpeed(0.35f);
-	const fix32 WalkDamping(5.0f);
+	const fix32 WalkDamping(15.0f);
 	const fix32 LookSpeed(0.15f);
-	const fix32 LookDamping(10.0f);
+	const fix32 LookDamping(20.0f);
 
 	do
 	{
@@ -592,16 +559,16 @@ int main()
 			PlayerVel -= WalkDamping*dT*PlayerVel;
 			PlayerAngleVel -= LookDamping*dT*PlayerAngleVel;
 
-			int PlayerAngleInt = PlayerAngle.GetTruncInt();
+			int PlayerAngleInt = FTrunc(PlayerAngle);
 
 			if (IsKeyDown('W'))
-				PlayerVel += WalkSpeed * fvec3(DCos(PlayerAngleInt), -DSin(PlayerAngleInt), 0);
+				PlayerVel += WalkSpeed * fvec3(DSin(PlayerAngleInt), DCos(PlayerAngleInt), 0);
 			if (IsKeyDown('S'))
-				PlayerVel -= WalkSpeed * fvec3(DCos(PlayerAngleInt), -DSin(PlayerAngleInt), 0);
+				PlayerVel -= WalkSpeed * fvec3(DSin(PlayerAngleInt), DCos(PlayerAngleInt), 0);
 			if (IsKeyDown('Q'))
-				PlayerVel -= WalkSpeed * fvec3(DCos(PlayerAngleInt+ANGLE_90), -DSin(PlayerAngleInt+ANGLE_90), 0);
+				PlayerVel -= WalkSpeed * fvec3(DSin(PlayerAngleInt+ANGLE_90), DCos(PlayerAngleInt+ANGLE_90), 0);
 			if (IsKeyDown('E'))
-				PlayerVel += WalkSpeed * fvec3(DCos(PlayerAngleInt+ANGLE_90), -DSin(PlayerAngleInt+ANGLE_90), 0);
+				PlayerVel += WalkSpeed * fvec3(DSin(PlayerAngleInt+ANGLE_90), DCos(PlayerAngleInt+ANGLE_90), 0);
 			if (IsKeyDown('R'))
 				PlayerVel.z += fix32(0.25f);
 			if (IsKeyDown('F'))
@@ -615,20 +582,20 @@ int main()
 			if (IsKeyDown('G'))
 				WantedShearing -= 200;
 
-			if (View.m_Shearing != WantedShearing)
-				View.m_Shearing = FLerp(View.m_Shearing, WantedShearing, 5*dT);
+			if (PlayerShearing != WantedShearing)
+				PlayerShearing = FLerp(PlayerShearing, WantedShearing, 5*dT);
 
 			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
 			{
 				fvec3 NewPos = PlayerPos + dT * PlayerVel;
-				int iSector = g_pMapData[NewPos.y.GetTruncInt()*16 + NewPos.x.GetTruncInt()];
-				if (iSector >= 0)
-				{
-					fix32 HeightDiff = g_pSectors[iSector].m_FloorHeight - (PlayerPos.z - fix32(0.5f));
-					if (HeightDiff < fix32(0.4f))
-						PlayerPos = NewPos;
-				}
-				else
+				//int iBlock = g_pMapData[FTrunc(NewPos.y)*16 + FTrunc(NewPos.x)];
+				//if (iBlock >= 0)
+				//{
+				//	fix32 HeightDiff = g_pBlocks[iBlock].m_FloorHeight - (PlayerPos.z - fix32(0.5f));
+				//	if (HeightDiff < fix32(0.4f))
+				//		PlayerPos = NewPos;
+				//}
+				//else
 					PlayerPos = NewPos;
 			}
 
@@ -637,13 +604,13 @@ int main()
 		}
 
 		{
-			int iSector = g_pMapData[(int)PlayerPos.y.GetTruncInt()*16 + (int)PlayerPos.x.GetTruncInt()];
-			fix32 NewZ = fix32(0.5f);
+			//int iBlock = g_pMapData[FTrunc(PlayerPos.y)*16 + FTrunc(PlayerPos.x)];
+			//fix32 NewZ = fix32(0.5f);
 
-			if (iSector >= 0 && g_pSectors[iSector].m_FloorHeight < g_pSectors[iSector].m_CeilingHeight)
-				NewZ = g_pSectors[iSector].m_FloorHeight + fix32(0.5f);
+			//if (iBlock >= 0 && g_pBlocks[iBlock].m_FloorHeight < g_pBlocks[iBlock].m_CeilingHeight)
+			//	NewZ = g_pBlocks[iBlock].m_FloorHeight + fix32(0.5f);
 
-			PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
+			//PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
 			//PlayerPos.z += 0.1f*FSin(2*FGetTime32());
 		}
 
@@ -656,9 +623,9 @@ int main()
 			{
 				for (int x = 0; x < 16; x++)
 				{
-					const Sector_t& Sector = g_pSectors[g_pMapData[y*16+x]];
+					const Block_t& Block = g_pBlocks[g_pMapData[y*16+x]];
 
-					int Height = (64 * (Sector.m_CeilingHeight - Sector.m_FloorHeight)).GetTruncInt();
+					int Height = (64 * (Block.m_CeilingHeight - Block.m_FloorHeight)).GetTruncInt();
 					Height = FClamp(Height, 0, 255);
 
 					Color = 0xff000000 | Height | (Height << 8) | (Height << 16);
@@ -673,12 +640,15 @@ int main()
 		}
 #endif
 
-		// Raycast view
+		g_Display.Clear();
+
+		// Render view
 		{
 			TimerFPS.Start();
 			View.InitFrame();
 			View.m_Pos = PlayerPos;
-			View.m_Angle = PlayerAngle.GetTruncInt();
+			View.m_Angle = FTrunc(PlayerAngle);
+			View.m_Shearing = FTrunc(PlayerShearing);
 
 			R_RenderWorld(View);
 
@@ -696,7 +666,7 @@ int main()
 
 		{
 			fp32 t = TimerFPS.Reset();
-			FTraceMsg("SPF: %.1f ms, FPS: %.0f\n", t*1000, 1.0f/t);
+			//FTraceMsg("SPF: %.1f ms, FPS: %.0f\n", t*1000, 1.0f/t);
 		}
 	}
 	while (!IsKeyDown('P'));
