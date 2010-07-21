@@ -5,8 +5,6 @@
 #include <framework/base/array.h>
 #include <framework/math/vec2.h>
 
-typedef FVector2<fix32> fvec2;
-
 enum
 {
 	SECTOR_MAX_EDGES = 16,
@@ -14,8 +12,8 @@ enum
 
 struct Edge_t
 {
-	fvec2 m_Vertices[2];
-	fix32 m_TexU[2];
+	vec2 m_Vertices[2];
+	fp32 m_TexU[2];
 
 	uint16 m_iUpperTexture;
 	uint16 m_iLowerTexture;
@@ -29,8 +27,8 @@ struct Edge_t
 
 struct Sector_t
 {
-	fix32 m_FloorHeight;
-	fix32 m_CeilingHeight;
+	fp32 m_FloorHeight;
+	fp32 m_CeilingHeight;
 
 	uint16 m_iFloorTexture;
 	uint16 m_iCeilingTexture;

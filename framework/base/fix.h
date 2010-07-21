@@ -66,7 +66,8 @@ public:
 	int32 n;
 };
 
-const fix32 FIX_PI		= fix32(F_FP32_PI);
+const fix32 FIX32_PI	= fix32(F_FP32_PI);
+const fix32 FIX32_ONE	= fix32(1);
 const fix32 FIX32_MAX	= fix32(F_INT32_MAX >> FIX32_FRACBITS);
 
 F_FORCEINLINE fix32 FAbs(const fix32& f)
