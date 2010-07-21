@@ -20,8 +20,8 @@
 #define F_CLASS_FWDDECLARE2(N0, N1, Class)		namespace N0 { namespace N1 { class Class; } }
 #define F_CLASS_COPYPROTECT(Class)				private: Class(const Class &) { } void operator = (const Class &) { }
 
-#define F_KILOBYTE(Bytes)						(Bytes << 10) // Actually kibibyte but kilobyte sounds better
-#define F_MEGABYTE(Bytes)						(Bytes << 20) // Actually mebibyte but megabyte sounds better
+#define F_KILOBYTES(Bytes)						(Bytes << 10) // Actually kibibyte but kilobyte sounds better
+#define F_MEGABYTES(Bytes)						(Bytes << 20) // Actually mebibyte but megabyte sounds better
 
 #ifdef NULL
 #undef NULL // Use 0x0 instead

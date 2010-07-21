@@ -1,4 +1,3 @@
-
 #include <framework/base/fix.h>
 #include <framework/base/libc.h>
 #include <framework/base/string.h>
@@ -18,17 +17,14 @@
 #include <framework/render/color.h>
 #include <framework/system/thread.h>
 #include "display.h"
-
 #include "world.h"
 
-const int VP_WIDTH		= 500;
-const int VP_HEIGHT		= 500;
-//const int VP_VFOV		= ANGLE_90;
-//const int VP_HFOV		= VP_VFOV * VP_WIDTH / VP_HEIGHT;
-const fp32 VP_ASPECT	= fp32(VP_WIDTH) / fp32(VP_HEIGHT);
-
-const int WALLSCALE		= VP_HEIGHT;// * VP_VFOV/VP_HFOV;
-//const fp32	FOVSCALE	= 256 * DTan(VP_HFOV/2) / VP_WIDTH; // Scale by 256 for better precision
+const int VP_WIDTH		= 400;
+const int VP_HEIGHT		= 300;
+const fp32 VP_VFOV		= F_FP32_PI/2;
+const fp32 VP_HFOV		= VP_VFOV * VP_WIDTH / VP_HEIGHT;
+const fp32 PROJ_FH		= FCot(VP_VFOV/2) * VP_HEIGHT / VP_WIDTH;
+const fp32 PROJ_FV		= FCot(VP_VFOV/2);
 
 class Texture_t
 {
@@ -107,7 +103,7 @@ struct ViewTransform_t
 class RenderContext_t
 {
 public:
-	RenderContext_t() : m_Heap(F_KILOBYTE(128))
+	RenderContext_t() : m_Heap(F_KILOBYTES(128))
 	{
 		m_Angle = 0;
 		m_Shearing = 0;
@@ -157,7 +153,7 @@ public:
 
 	vec3 m_Pos;
 	fp32 m_Angle;
-	int32 m_Shearing;
+	fp32 m_Shearing;
 };
 
 Texture_t g_Textures[8];
@@ -277,8 +273,8 @@ void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTra
 	// Project left and right sides
 	fp32 Vz0Rcp = 1 / Vp0.y;
 	fp32 Vz1Rcp = 1 / Vp1.y;
-	fp32 PxLeft = Vp0.x * Vz0Rcp + 1;
-	fp32 PxRight = Vp1.x * Vz1Rcp + 1;
+	fp32 PxLeft = PROJ_FH * Vp0.x * Vz0Rcp + 1;
+	fp32 PxRight = PROJ_FH * Vp1.x * Vz1Rcp + 1;
 
 	if (PxRight <= PxLeft || PxRight <= 0 || PxLeft >= 2)
 		return;
@@ -292,15 +288,21 @@ void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTra
 		return;
 
 	// Project top and bottom sides
-	fp32 PyTopLeft = 1 - WyTop * Vz0Rcp;
-	fp32 PyBottomLeft = 1 - WyBottom * Vz0Rcp;
-	fp32 PyTopRight = 1 - WyTop * Vz1Rcp;
-	fp32 PyBottomRight = 1 - WyBottom * Vz1Rcp;
+	fp32 PyTopLeft = 1 - PROJ_FV * WyTop * Vz0Rcp;
+	fp32 PyBottomLeft = 1 - PROJ_FV * WyBottom * Vz0Rcp;
+	fp32 PyTopRight = 1 - PROJ_FV * WyTop * Vz1Rcp;
+	fp32 PyBottomRight = 1 - PROJ_FV * WyBottom * Vz1Rcp;
 
 	PyTopLeft *= VP_HEIGHT/2;
 	PyTopRight *= VP_HEIGHT/2;
 	PyBottomLeft *= VP_HEIGHT/2;
 	PyBottomRight *= VP_HEIGHT/2;
+	
+	fp32 Shearing = RenderContext.m_Shearing;
+	PyTopLeft -= Shearing;
+	PyTopRight -= Shearing;
+	PyBottomLeft -= Shearing;
+	PyBottomRight -= Shearing;
 
 	Tu0 *= Vz0Rcp;
 	Tu1 *= Vz1Rcp;
@@ -355,7 +357,7 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 {
 	// Render floor and ceiling as horizontal spans with constant Z
 
-	int Shearing = RenderContext.m_Shearing;
+	fp32 Shearing = RenderContext.m_Shearing;
 
 	fp32 SinAngle = FSin(RenderContext.m_Angle);
 	fp32 CosAngle = FCos(RenderContext.m_Angle);
@@ -388,8 +390,8 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 
 			for (int y = y0; y < y1; y++)
 			{
-				fp32 Vx = Height * VP_HEIGHT / (2*(y + Shearing) - VP_HEIGHT);
-				fp32 Vz = Vx * fp32(2*x - VP_WIDTH) * (1.0f / VP_WIDTH);
+				fp32 Vx = Height * VP_HEIGHT * PROJ_FV / (2*(y + Shearing) - VP_HEIGHT);
+				fp32 Vz = Vx * fp32(2*x - VP_WIDTH) * (1.0f / VP_WIDTH) / PROJ_FH;
 
 				fp32 Wx = CosAngle*Vx - Vz*SinAngle - RenderContext.m_Pos.y;
 				fp32 Wz = CosAngle*Vz + Vx*SinAngle - RenderContext.m_Pos.x;
@@ -403,22 +405,10 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 			}
 		}
 	}
-
 }
 
 void R_RenderWorld(RenderContext_t& RenderContext)
 {
-	//fp32 f = 1 / DTan(ANGLE_90 / 2);
-	//vec3 Tv(0.99f, 0, 1);
-
-	//fp32 px = Tv.x * f / Tv.z; 
-	//fp32 py = Tv.y * f / Tv.z;
-
-	//int sx = FTrunci( (px + 1) * (VP_WIDTH/2) );
-	//int sy = FTrunci( (py + 1) * (VP_HEIGHT/2) );
-
-	//g_Display.SetPixelSafe(sx, sy, 0xffffffff);
-
 	ViewTransform_t ViewTransform;
 	ViewTransform.m_Position = RenderContext.m_Pos;
 	ViewTransform.m_Angle = RenderContext.m_Angle;
@@ -443,7 +433,7 @@ void R_RenderWorld(RenderContext_t& RenderContext)
 
 	for (int i = 0; i < nEdges; i++)
 	{
-		R_RenderWall(RenderContext, ViewTransform, Edges[i], 1.0f, -0.5f);
+		R_RenderWall(RenderContext, ViewTransform, Edges[i], 1.5f, -0.5f);
 	}
 
 	R_RenderPlanes(RenderContext);
@@ -539,9 +529,9 @@ int main()
 			if (IsKeyDown('D'))
 				PlayerAngleVel += dT * LookSpeed * F_FP32_PIHALF;
 			if (IsKeyDown('T'))
-				WantedShearing += dT * 200;
+				WantedShearing -= 100;
 			if (IsKeyDown('G'))
-				WantedShearing -= dT * 200;
+				WantedShearing += 100;
 
 			if (PlayerShearing != WantedShearing)
 				PlayerShearing = FLerp(PlayerShearing, WantedShearing, 5*dT);
@@ -609,7 +599,7 @@ int main()
 			View.InitFrame();
 			View.m_Pos = PlayerPos;
 			View.m_Angle = PlayerAngle;
-			View.m_Shearing = FTrunci(PlayerShearing);
+			View.m_Shearing = PlayerShearing;
 
 			R_RenderWorld(View);
 
