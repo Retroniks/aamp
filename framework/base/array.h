@@ -674,7 +674,7 @@ template <typename T, bool TMemCopy>
 int FArray<T, TMemCopy>::GetCapacityFromSize(int n)
 {
 	const int MinSize = 1 << 3;
-	return FMax(MinSize, FRoundToGreaterPow2(n));
+	return FMax(MinSize, FRoundNextPow2(n));
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,16 +1,19 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // File: libc.h
-// Desc: Contains basic libc abstraction to improve compile times
+// Desc: Contains basic libc abstraction
 //
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_LIBC
-#define FRAMEWORK_LIBC
+#ifndef FRAMEWORK_LIBC_H
+#define FRAMEWORK_LIBC_H
 
 #include "base.h"
 
 class FString;
+
+// ----------------------------------------------------------------
+// Basic 
 
 // Absolute value
 int FAbs(int);
@@ -18,16 +21,53 @@ int FAbs(int);
 fp32 FAbs(fp32);
 // Absolute value
 fp64 FAbs(fp64);
+// Returns the sign
+fp32 FSign(fp32);
+// Returns the sign
+fp64 FSign(fp64);
+
+// ----------------------------------------------------------------
+// Truncate, round, floor, ceil etc
+
 // Fraction
 fp32 FFrac(fp32);
 // Fraction
 fp64 FFrac(fp64);
-// Sinus in radians
+// Ceil of a float value
+fp32 FCeil(fp32);
+// Ceil
+fp64 FCeil(fp64);
+// Floor
+fp32 FFloor(fp32);
+// Floor
+fp64 FFloor(fp64);
+// Round to nearest integral value
+fp32 FRound(fp32);
+// Round to nearest integral value
+fp64 FRound(fp64);
+// Truncate to integer
+int FTrunci(fp32);
+// Truncate to integer
+int FTrunci(fp64);
+// Round to nearest integer
+int FRoundi(fp32);
+// Round to nearest integer
+int FRoundi(fp64);
+// Round to the smallest power-of-two that is greater than the specified value
+uint32 FRoundNextPow2(uint32);
+
+
+// ----------------------------------------------------------------
+// Trigonometry
+
+// Sinus of radians
 fp32 FSin(fp32);
-// Cosinus in radians
+// Cosinus of radians
 fp32 FCos(fp32);
-// Tangent in radians
+// Tangent of radians
 fp32 FTan(fp32);
+// Cotangent of radians
+fp32 FCot(fp32);
 // Arc sinus
 fp32 FArcSin(fp32);
 // Arc cosinus
@@ -36,6 +76,7 @@ fp32 FArcCos(fp32);
 fp32 FArcTan(fp32);
 // Arc tangens
 fp32 FArcTan2(fp32, fp32);
+
 // Power of
 fp32 FPow(fp32, fp32);
 // Square root
@@ -52,20 +93,6 @@ fp32 FSqrtInvFast(fp32);
 fp32 FLog2(fp32);
 // Log 10
 fp32 FLog10(fp32);
-// FCeil of a float value
-fp32 FCeil(fp32);
-// FFloor of a float value
-fp32 FFloor(fp32);
-// Returns the sign of a float value
-fp32 FSign(fp32);
-// Truncate to integer value
-int FTrunc(fp32);
-// Round to nearest integer value
-fp32 FRound(fp32);
-// Round to nearest integer value
-int FRoundInt(fp32);
-// Round to the smallest power-of-two that is greater than the specified value
-uint32 FRoundToGreaterPow2(uint32);
 // Returns true if the specified integer is a power of two
 bool FIsPow2(int);
 
@@ -79,6 +106,9 @@ bool FIsNumeric(char Char);
 char FToUpper(char Char);
 // Converts parameter c to its lowercase equivalent
 char FToLower(char Char);
+
+// ----------------------------------------------------------------
+// C-string functions
 
 // Copy c-string from pSrc to pDest
 void FCStringCopy(char* pDest, const char* pSrc, int BufferSize);

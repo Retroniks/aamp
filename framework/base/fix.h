@@ -69,16 +69,6 @@ public:
 const fix32 FIX_PI		= fix32(F_FP32_PI);
 const fix32 FIX32_MAX	= fix32(F_INT32_MAX >> FIX32_FRACBITS);
 
-F_FORCEINLINE int FTrunc(fix32 f)
-{
-	return f.n >> FIX32_FRACBITS;
-}
-
-F_FORCEINLINE int32 FRound(fix32 f)
-{
-	return f.n >> FIX32_FRACBITS;
-}
-
 F_FORCEINLINE fix32 FAbs(const fix32& f)
 {
 	fix32 r;
@@ -86,17 +76,15 @@ F_FORCEINLINE fix32 FAbs(const fix32& f)
 	return r;
 }
 
+F_FORCEINLINE fix32 FSign(const fix32& f)
+{
+	return f.n > 0 ? 1 : -1;
+}
+
 F_FORCEINLINE fix32 FFrac(const fix32& f)
 {
 	fix32 r;
 	r.n = f.n & FIX32_FRACMASK;
-	return r;
-}
-
-F_FORCEINLINE fix32 FFloor(const fix32& f)
-{
-	fix32 r = f;
-	r.n &= ~FIX32_FRACMASK;
 	return r;
 }
 
@@ -108,10 +96,27 @@ F_FORCEINLINE fix32 FCeil(const fix32& f)
 	return r;
 }
 
-//F_FORCEINLINE fix32 Lerp(const fix32& a, const fix32& b, const fix32& t)
-//{
-//	return 
-//}
+F_FORCEINLINE fix32 FFloor(const fix32& f)
+{
+	fix32 r = f;
+	r.n &= ~FIX32_FRACMASK;
+	return r;
+}
+
+F_FORCEINLINE fix32 FRound(fix32 f)
+{
+	return (f.n + (1<<FIX32_FRACBITS)/2) >> FIX32_FRACBITS;
+}
+
+F_FORCEINLINE int FTrunci(fix32 f)
+{
+	return f.n > 0 ? f.n >> FIX32_FRACBITS : (f.n + FIX32_FRACMASK) >> FIX32_FRACBITS;
+}
+
+F_FORCEINLINE int FRoundi(fix32 f)
+{
+	return FRound(f).n >> FIX32_FRACBITS;
+}
 
 inline fix32 FSqrt(const fix32& f)
 {

@@ -15,6 +15,7 @@ public:
 	void Clear();
 	void PageFlip();
 
+	void Line(int x0, int y0, int x1, int y1, uint32 Color);
 	void Rect(int x0, int y0, int x1, int y1, uint32 Color);
 
 	F_FORCEINLINE void SetPixel(int x, int y, uint32 Color)

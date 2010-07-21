@@ -15,14 +15,15 @@ enum
 struct Edge_t
 {
 	fvec2 m_Vertices[2];
-	fix32 m_Length;
+	fix32 m_TexU[2];
 
 	uint16 m_iUpperTexture;
 	uint16 m_iLowerTexture;
 
 	void Precalc()
 	{
-		m_Length = m_Vertices[0].GetDistance(m_Vertices[1]);
+		m_TexU[0] = 0;
+		m_TexU[1] = m_Vertices[0].GetDistance(m_Vertices[1]);
 	}
 };
 
