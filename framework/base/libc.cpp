@@ -16,9 +16,13 @@
 #include "libc.h"
 
 #ifdef F_COMPILER_CL
-int vsscanf(const char* str, const char* format, va_list arglist);
-#define snprintf sprintf_s
-#define vsnprintf vsprintf_s
+	#include <intrin.h>
+	#define snprintf sprintf_s
+	#define vsnprintf vsprintf_s
+	
+	#pragma intrinsic(_BitScanReverse)
+
+	int vsscanf(const char* str, const char* format, va_list arglist);
 #endif
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -145,38 +149,20 @@ fp64 FRound(fp64 v)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTrunci
+// Function:	FRoundInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FTrunci(fp32 v)
-{
-	return (int)v;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FTrunci
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FTrunci(fp64 v)
-{
-	return (int)v;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FRoundi
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRoundi(fp32 v)
+int FRoundInt(fp32 v)
 {
 	// TODO: Can be done really fast on x86
 	return (int)FRound(v);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FRoundi
+// Function:	FRoundInt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FRoundi(fp64 v)
+int FRoundInt(fp64 v)
 {
 	// TODO: Can be done really fast on x86
 	return (int)FRound(v);
@@ -318,6 +304,23 @@ fp64 FSqrtInv(fp64 v)
 fp32 FLog2(fp32 v)
 {
 	return log(v) * 1.442695041f;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	FLog2
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uint32 FLog2(uint32 v)
+{
+#ifdef F_COMPILER_CL
+	unsigned long r;
+	_BitScanReverse(&r, v);
+	return r;
+#else
+	uint32 l = 0;
+	while ((v>>l) > 1) ++l;
+	return l;
+#endif
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -191,12 +191,13 @@ function CreateBasicConf()
 	end
 
 	if family == "windows" then
-		conf.cc.flags:Add("/W3")					-- set warning level
-		conf.cc.flags:Add("/GF")					-- enable string pooling
-		conf.cc.flags:Add("/GA")					-- optimize for windows
-		conf.cc.flags:Add("/GR-")					-- disable rtti
-		conf.cc.flags:Add("/EHs-c-")				-- disable exceptions
-		conf.cc.flags:Add("/fp:fast")				-- fast floating point
+		conf.cc.flags:Add("/W3")			-- set warning level
+		conf.cc.flags:Add("/GF")			-- enable string pooling
+		conf.cc.flags:Add("/GA")			-- optimize for windows
+		conf.cc.flags:Add("/GR-")			-- disable rtti
+		conf.cc.flags:Add("/EHs-c-")		-- disable exceptions
+		conf.cc.flags:Add("/fp:fast")		-- fast floating point
+		conf.cc.flags:Add("/arch:SSE2")		-- SSE required for fast int-float conversions
 		conf.link.libs:Add("ole32")
 		conf.link.libs:Add("gdi32")
 		conf.link.libs:Add("user32")

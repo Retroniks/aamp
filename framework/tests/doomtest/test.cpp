@@ -19,9 +19,9 @@
 #include "display.h"
 #include "world.h"
 
-const int VP_WIDTH		= 400;
-const int VP_HEIGHT		= 300;
-const fp32 VP_VFOV		= F_FP32_PI/2;
+const int VP_WIDTH		= 800;
+const int VP_HEIGHT		= 450;
+const fp32 VP_VFOV		= F_FP32_PI/3;
 const fp32 VP_HFOV		= VP_VFOV * VP_WIDTH / VP_HEIGHT;
 const fp32 PROJ_FH		= FCot(VP_VFOV/2) * VP_HEIGHT / VP_WIDTH;
 const fp32 PROJ_FV		= FCot(VP_VFOV/2);
@@ -32,10 +32,12 @@ public:
 	void Load(const char *pFilename)
 	{
 		FImage Image;
+
 		if (Image.Load(pFilename))
 		{
 			m_Width = Image.GetWidth();
 			m_Height = Image.GetHeight();
+			m_WidthBit = FLog2((uint32)m_Width);
 			m_pData = FNew uint32 [m_Width * m_Height];
 
 			for (int y = 0; y < m_Height; y++)
@@ -50,6 +52,7 @@ public:
 	}
 
 	int16 m_Width;
+	int16 m_WidthBit;
 	int16 m_Height;
 	uint32* m_pData;
 };
@@ -58,20 +61,24 @@ struct RasterPlane_t
 {
 	fp32 m_Height;
 	int16 m_iTexture;
-	int16 m_XMin;
-	int16 m_XMax;
-	int16 m_YMin[VP_WIDTH];
-	int16 m_YMax[VP_WIDTH];
+	int16 m_XMin;					// inclusive
+	int16 m_XMax;					// exclusive
+	int16 m_YMin;					// inclusive
+	int16 m_YMax;					// exclusive
+	int16 m_ColumnYMin[VP_WIDTH];	// inclusive
+	int16 m_ColumnYMax[VP_WIDTH];	// exclisive
 
 	RasterPlane_t()
 	{
 		m_XMin = VP_WIDTH+1;
 		m_XMax = -1;
+		m_YMin = VP_HEIGHT+1;
+		m_YMax = -1;
 
 		for (int i = 0; i < VP_WIDTH; i++)
 		{
-			m_YMin[i] = VP_HEIGHT+1;
-			m_YMax[i] = -1;
+			m_ColumnYMin[i] = VP_HEIGHT+1;
+			m_ColumnYMax[i] = -1;
 		}
 	}
 };
@@ -115,8 +122,10 @@ public:
 		m_Planes.Clear();
 	}
 
-	void AddPlaneSpan(int iColumn, int y0, int y1, int iTexture, fp32 Height)
+	void AddPlaneSpan(int x, int y0, int y1, int iTexture, fp32 Height)
 	{
+		F_ASSERT(x >= 0 && x < VP_WIDTH && y0 < y1 && y0 >= 0 && y1 <= VP_HEIGHT);
+
 		RasterPlane_t* pPlane = 0x0;
 
 		//for (int i = m_Planes.GetSize(); i--;)
@@ -125,9 +134,9 @@ public:
 			RasterPlane_t* pPlane2 = m_Planes[i];
 			if (pPlane2->m_Height == Height &&
 				pPlane2->m_iTexture == iTexture &&
-				(pPlane2->m_YMax[iColumn] < pPlane2->m_YMin[iColumn] || 
-				pPlane2->m_YMax[iColumn] == y0 ||
-				pPlane2->m_YMin[iColumn] == y1))
+				(pPlane2->m_ColumnYMax[x] < pPlane2->m_ColumnYMin[x] || 
+				pPlane2->m_ColumnYMax[x] == y0 ||
+				pPlane2->m_ColumnYMin[x] == y1))
 			{
 				pPlane = pPlane2;
 				break;
@@ -142,10 +151,12 @@ public:
 			m_Planes.PushBack(pPlane);
 		}
 
-		pPlane->m_YMin[iColumn] = FMin(pPlane->m_YMin[iColumn], y0);
-		pPlane->m_YMax[iColumn] = FMax(pPlane->m_YMax[iColumn], y1);
-		pPlane->m_XMin = FMin(pPlane->m_XMin, iColumn);
-		pPlane->m_XMax = FMax(pPlane->m_XMax, iColumn);
+		pPlane->m_ColumnYMin[x] = FMin(pPlane->m_ColumnYMin[x], y0);
+		pPlane->m_ColumnYMax[x] = FMax(pPlane->m_ColumnYMax[x], y1);
+		pPlane->m_XMin = FMin(pPlane->m_XMin, x);
+		pPlane->m_XMax = FMax(pPlane->m_XMax, x+1);
+		pPlane->m_YMin = FMin(pPlane->m_YMin, y0);
+		pPlane->m_YMax = FMax(pPlane->m_YMax, y1);
 	}
 
 	FMemHeap_Incremental m_Heap;
@@ -170,8 +181,8 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	int TexWidth = g_Textures[iTexture].m_Width;
 	int TexHeight = g_Textures[iTexture].m_Height;
 
-	int TexV = FTrunci(FixOne * v0 * TexHeight);
-	int TexVGrad = FTrunci(FixOne * TexHeight * (v1 - v0) / (y1 - y0));
+	int TexV = int(FixOne * v0 * TexHeight);
+	int TexVGrad = int(FixOne * TexHeight * (v1 - v0) / (y1 - y0));
 
 	if (y0 < ClipUpper)
 	{
@@ -181,17 +192,18 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	if (y1 > ClipLower)
 		y1 = ClipLower;
 
-	int RepeatBitmask = TexHeight-1;
 	int Stride = VP_WIDTH*4;
+	int WidthRepeatBitmask = TexWidth-1;
+	int HeightRepeatBitmask = TexHeight-1;
 
 	uint8* F_RESTRICT pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
-	uint32* F_RESTRICT pTexels = g_Textures[iTexture].m_pData + TexWidth*FTrunci(TexWidth * u);
+	uint32* F_RESTRICT pTexels = g_Textures[iTexture].m_pData + TexWidth*(int(TexWidth * u) & WidthRepeatBitmask);
 
 	register uint32 Texel;
 
 	for (int i = y1 - y0; i--;)
 	{
-		Texel = pTexels[(TexV>>FixBits)&RepeatBitmask];
+		Texel = pTexels[(TexV>>FixBits)&HeightRepeatBitmask];
 
 		//pScreen[0] = (Texel & 0xFF) * ModColor >> 8;
 		//pScreen[1] = ((Texel >> 8) & 0xFF) * ModColor >> 8;
@@ -202,9 +214,9 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	}
 }
 
-//void R_DrawFlat(int iTexture, int Shade, int x, int y0, int y1, fp32 u0, fp32 u1, fp32 v0, fp32 v1)
+//void R_DrawFlat(int iTexture, int Shade, int Sx, int SyTop, int SyBottom, fp32 u0, fp32 u1, fp32 v0, fp32 v1)
 //{
-//	if (y0 >= y1)
+//	if (SyTop >= SyBottom)
 //		return;
 //
 //	int TexWidth = g_Textures[iTexture].m_Width;
@@ -212,16 +224,16 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 //
 //	int TexU = FIX32_ONE.n * u0 * TexWidth;
 //	int TexV = v0 * TexHeight;
-//	int TexUGrad = (TexWidth * (u1.n - u0.n)) / (y1 - y0);
-//	int TexVGrad = (TexHeight * (v1.n - v0.n)) / (y1 - y0);
+//	int TexUGrad = (TexWidth * (u1.n - u0.n)) / (SyBottom - SyTop);
+//	int TexVGrad = (TexHeight * (v1.n - v0.n)) / (SyBottom - SyTop);
 //
-//	int RepeatBitmask = TexHeight-1;
+//	int HeightRepeatBitmask = TexHeight-1;
 //	int Stride = VP_WIDTH*4;
 //
-//	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + y0*VP_WIDTH + x);
+//	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + SyTop*VP_WIDTH + Sx);
 //	uint32* pTexels = g_Textures[iTexture].m_pData;
 //
-//	for (int i = y1 - y0; i--;)
+//	for (int i = SyBottom - SyTop; i--;)
 //	{
 //		register uint32 Color = pTexels[(TexV>>fp32_FRACBITS)*TexWidth + (TexU>>fp32_FRACBITS)];
 //
@@ -235,69 +247,91 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 
 void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTransform, const Edge_t& Edge, fp32 WyTop, fp32 WyBottom)
 {
-	const fp32 ZMin = 0.1f;
+	// Convensions:
+	//	Wx = World-space coordinate
+	//	Vz = View-space	coordinate
+	//	Px = Projected coordinate
+	//	Sx = Screen-space coordinate (integral pixel value)
+	//  Tx = Texture coordinate
+
+	const fp32 VzClip = 0.1f;
 
 	// Edge vertices in view-space
 	vec2 Vp0 = ViewTransform.Transform(Edge.m_Vertices[0]);
 	vec2 Vp1 = ViewTransform.Transform(Edge.m_Vertices[1]);
 
-	WyTop -= ViewTransform.m_Position.z;
-	WyBottom -= ViewTransform.m_Position.z;
-
 	// Ignore edge if completely behind clipping plane
-	if (Vp0.y < ZMin && Vp1.y < ZMin)
+	if (Vp0.y < VzClip && Vp1.y < VzClip)
 		return;
 
 	// Texture coordinate
 	fp32 Tu0 = Edge.m_TexU[0];
 	fp32 Tu1 = Edge.m_TexU[1];
 
-	// Perform Z-clipping
-	if (Vp0.y < ZMin)
+	// Perform Z-clipping if necessary
+	if (Vp0.y < VzClip)
 	{
 		vec2 d = Vp1 - Vp0;
 
-		Tu0 = Tu0 + (Tu1 - Tu0) * (ZMin - Vp0.y) / (Vp1.y - Vp0.y);
-		Vp0.x += (ZMin - Vp0.y) * d.x / d.y;
-		Vp0.y = ZMin;
+		// Interpolate texture coordinate
+		Tu0 = Tu0 + (Tu1 - Tu0) * (VzClip - Vp0.y) / (Vp1.y - Vp0.y);
+
+		// Vp0 now lies on the clipping plane
+		Vp0.x += (VzClip - Vp0.y) * d.x / d.y;
+		Vp0.y = VzClip;
 	}
-	else if (Vp1.y < ZMin)
+	else if (Vp1.y < VzClip)
 	{
 		vec2 d = Vp1 - Vp0;
 
-		Tu1 = Tu1 - (Tu1 - Tu0) * (ZMin - Vp1.y) / (Vp0.y - Vp1.y);
-		Vp1.x += (ZMin - Vp1.y) * d.x / d.y;
-		Vp1.y = ZMin;
+		// Interpolate texture coordinate
+		Tu1 = Tu1 - (Tu1 - Tu0) * (VzClip - Vp1.y) / (Vp0.y - Vp1.y);
+		
+		// Vp0 now lies on the clipping plane
+		Vp1.x += (VzClip - Vp1.y) * d.x / d.y;
+		Vp1.y = VzClip;
 	}
 
-	// Project left and right sides
+	// Compute Z reciprocals
 	fp32 Vz0Rcp = 1 / Vp0.y;
 	fp32 Vz1Rcp = 1 / Vp1.y;
+
+	// Project left and right sides
 	fp32 PxLeft = PROJ_FH * Vp0.x * Vz0Rcp + 1;
 	fp32 PxRight = PROJ_FH * Vp1.x * Vz1Rcp + 1;
 
+	// Ignore if outside screen
 	if (PxRight <= PxLeft || PxRight <= 0 || PxLeft >= 2)
 		return;
 
-	// Scale to screen
+	// Scale to screen coordinates
 	PxLeft *= VP_WIDTH/2;
 	PxRight *= VP_WIDTH/2;
 
-	// Must cover at least one pixel
+	// Must cover at least one slice of pixels
 	if (PxRight - PxLeft < 1)
 		return;
 
 	// Project top and bottom sides
+	WyTop -= ViewTransform.m_Position.z;
+	WyBottom -= ViewTransform.m_Position.z;
+
 	fp32 PyTopLeft = 1 - PROJ_FV * WyTop * Vz0Rcp;
-	fp32 PyBottomLeft = 1 - PROJ_FV * WyBottom * Vz0Rcp;
 	fp32 PyTopRight = 1 - PROJ_FV * WyTop * Vz1Rcp;
+	fp32 PyBottomLeft = 1 - PROJ_FV * WyBottom * Vz0Rcp;
 	fp32 PyBottomRight = 1 - PROJ_FV * WyBottom * Vz1Rcp;
 
+	// Ignore if outside screen
+	if (PyTopLeft >= PyBottomLeft || PyTopLeft >= 2 && PyTopRight >= 2 || PyBottomLeft <= 0 && PyBottomRight <= 0)
+		return;
+
+	// Scale to screen coordinates
 	PyTopLeft *= VP_HEIGHT/2;
 	PyTopRight *= VP_HEIGHT/2;
 	PyBottomLeft *= VP_HEIGHT/2;
 	PyBottomRight *= VP_HEIGHT/2;
-	
+
+	// Apply fake look up/down
 	fp32 Shearing = RenderContext.m_Shearing;
 	PyTopLeft -= Shearing;
 	PyTopRight -= Shearing;
@@ -321,6 +355,7 @@ void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTra
 	fp32 TexU = Tu0;
 	fp32 TexUGrad = (Tu1 - Tu0) * WidthRcp;
 
+	// Clip to left and right side of screen
 	if (PxLeft < 0)
 	{
 		ZRcp -= PxLeft * ZRcpGrad;
@@ -332,24 +367,26 @@ void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTra
 	if (PxRight > VP_WIDTH)
 		PxRight = VP_WIDTH;
 
-	int SxLeft = FTrunci(PxLeft);
-	int SxRight = FTrunci(PxRight);
+	int SxLeft = int(PxLeft);
+	int SxRight = int(PxRight);
 	int iTexture = Edge.m_iLowerTexture;
 
-	for (int x = SxLeft; x < SxRight; x++)
+	for (int Sx = SxLeft; Sx < SxRight; Sx++)
 	{
-		int y0 = FTrunci(FCeil(YTop));
-		int y1 = FTrunci(FCeil(YBottom));
+		int SyTop = int(FCeil(YTop));
+		int SyBottom = int(FCeil(YBottom));
 
-		R_DrawVerticalSpan(0, VP_HEIGHT, iTexture, 256, x, y0, y1, FFrac(TexU / ZRcp), 0, TexVBottom);
+		R_DrawVerticalSpan(0, VP_HEIGHT, iTexture, 256, Sx, SyTop, SyBottom, TexU / ZRcp, 0, TexVBottom);
 
 		ZRcp += ZRcpGrad;
 		TexU += TexUGrad;
 		YTop += YTopGrad;
 		YBottom += YBottomGrad;
 
-		RenderContext.AddPlaneSpan(x, 0, y0, 3, WyTop);
-		RenderContext.AddPlaneSpan(x, y1, VP_HEIGHT, 4, WyBottom);
+		if (SyTop-1 > 0)
+			RenderContext.AddPlaneSpan(Sx, 0, SyTop, 3, WyTop);
+		if (SyBottom < VP_HEIGHT-1)
+			RenderContext.AddPlaneSpan(Sx, SyBottom, VP_HEIGHT, 4, WyBottom);
 	}
 }
 
@@ -370,40 +407,92 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 		const RasterPlane_t* pPlane = RenderContext.m_Planes[i];
 
 		int TexWidth = g_Textures[pPlane->m_iTexture].m_Width;
+		int TexWidthBit = g_Textures[pPlane->m_iTexture].m_WidthBit;
 		int TexHeight = g_Textures[pPlane->m_iTexture].m_Height;
 		uint32* F_RESTRICT pTexData = g_Textures[pPlane->m_iTexture].m_pData;
 
-		int x0 = pPlane->m_XMin;
-		int x1 = pPlane->m_XMax;
+		int SxMin = pPlane->m_XMin;
+		int SxMax = pPlane->m_XMax;
+		int SyMin = pPlane->m_YMin;
+		int SyMax = pPlane->m_YMax;
 
 		uint32 Color = Rnd.RandomInt32();
+		fp32 Height = pPlane->m_Height;
 
-		for (int x = x0; x <= x1; x++)
+#if 0
+		for (int Sx = SxMin; Sx < SxMax; Sx++)
 		{
-			int y0 = pPlane->m_YMin[x];
-			int y1 = pPlane->m_YMax[x];
+			int SyColumnMin = pPlane->m_YColumnMin[Sx];
+			int SyColumnMax = pPlane->m_YColumnMax[Sx];
 
-			if (y0 >= y1)
+			if (SyColumnMax <= SyColumnMin)
 				continue;
 
-			fp32 Height = pPlane->m_Height;
+			fp32 CoeffX = fp32(2*Sx - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
 
-			for (int y = y0; y < y1; y++)
+			for (int Sy = SyColumnMin; Sy < SyColumnMax; Sy++)
 			{
-				fp32 Vx = Height * VP_HEIGHT * PROJ_FV / (2*(y + Shearing) - VP_HEIGHT);
-				fp32 Vz = Vx * fp32(2*x - VP_WIDTH) * (1.0f / VP_WIDTH) / PROJ_FH;
+				fp32 Vx = Height * (VP_HEIGHT*PROJ_FV) / (2*(Sy + Shearing) - VP_HEIGHT);
+				fp32 Vz = Vx * CoeffX;
 
 				fp32 Wx = CosAngle*Vx - Vz*SinAngle - RenderContext.m_Pos.y;
 				fp32 Wz = CosAngle*Vz + Vx*SinAngle - RenderContext.m_Pos.x;
 
-				int Tu = FTrunci(TexWidth * Wx) & (TexWidth-1);
-				int Tv = FTrunci(TexHeight * Wz) & (TexHeight-1);
+				int Tu = int(TexWidth * Wx) & (TexWidth-1);
+				int Tv = int(TexHeight * Wz) & (TexHeight-1);
 
 				uint32 Texel = pTexData[Tv*TexWidth + Tu];
 
-				g_Display.SetPixel(x, y, Texel);
+				g_Display.SetPixel(Sx, Sy, Texel);
 			}
 		}
+#else
+		uint32* F_RESTRICT pScreen = (g_Display.GetBuffer() + SyMin*VP_WIDTH + SxMin);
+		int Stride = VP_WIDTH + SxMin - SxMax;
+
+		fp32 ProjXMin = fp32(SxMin*2 - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
+		fp32 ProjXMax = fp32(SxMax*2 - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
+		fp32 WidthRcp = 1.0f / (SxMax - SxMin);
+
+		int TvShift = 16 - TexWidthBit;
+		int TvMask = (TexHeight-1) << TexWidthBit;
+		int TuMask = TexWidth-1;
+
+		for (int Sy = SyMin; Sy < SyMax; Sy++)
+		{
+			fp32 Vz = Height * (VP_HEIGHT*PROJ_FV) / ((Sy + Shearing)*2 - VP_HEIGHT);
+			fp32 VxMin = Vz * ProjXMin;
+			fp32 VxMax = Vz * ProjXMax;
+			fp32 VzGrad = (VxMax - VxMin) * WidthRcp;
+
+			fp32 Wx = CosAngle*Vz - VxMin*SinAngle - RenderContext.m_Pos.y;
+			fp32 Wz = CosAngle*VxMin + Vz*SinAngle - RenderContext.m_Pos.x;
+			fp32 WxGrad = -VzGrad*SinAngle;
+			fp32 WzGrad = VzGrad*CosAngle;
+
+			int Tu = int(0x10000 * TexWidth * Wx);
+			int Tv = int(0x10000 * TexHeight * Wz);
+			int TuGrad = int(0x10000 * TexWidth * WxGrad);
+			int TvGrad = int(0x10000 * TexHeight * WzGrad);
+
+			for (int Sx = SxMin; Sx < SxMax; Sx++)
+			{
+				int SyMin = pPlane->m_ColumnYMin[Sx];
+				int SyMax = pPlane->m_ColumnYMax[Sx];
+
+				if (Sy >= SyMin && Sy < SyMax)
+				{
+					*pScreen = pTexData[((Tv>>TvShift)&TvMask) + ((Tu>>16)&TuMask)];
+				}
+
+				Tu += TuGrad;
+				Tv += TvGrad;
+				pScreen++;
+			}
+
+			pScreen += Stride;
+		}
+#endif
 	}
 }
 
@@ -447,29 +536,7 @@ bool IsKeyDown(int Key)
 {
 	return (GetAsyncKeyState(Key) & 0x8000) != 0;
 }
-
-void Test()
-{
-	fp32 fp = -4.45f;
-	fp32 fx = fp;
-
-	fp32 ceil_fp = FCeil(fp);
-	fp32 floor_fp = FFloor(fp);
-	fp32 round_fp = FRound(fp);
-
-	fp32 ceil_fx = FCeil(fx);
-	fp32 floor_fx = FFloor(fx);
-	fp32 round_fx = FRound(fx);
-
-	int trunci_fp2 = (int)fp;
-	int trunci_fp = FTrunci(fp);
-	int trunci_fx = FTrunci(fx);
-	int roundi_fp = FRoundi(fp);
-	int roundi_fx = FRoundi(fx);
-
-	__asm nop;
-}
-
+#include <cmath>
 int main()
 {
 	g_Display.Open(VP_WIDTH, VP_HEIGHT);
@@ -539,7 +606,7 @@ int main()
 			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
 			{
 				vec3 NewPos = PlayerPos + dT * PlayerVel;
-				//int iBlock = g_pMapData[FTrunci(NewPos.y)*16 + FTrunci(NewPos.x)];
+				//int iBlock = g_pMapData[int(NewPos.Sy)*16 + FTrunc(NewPos.Sx)];
 				//if (iBlock >= 0)
 				//{
 				//	fp32 HeightDiff = g_pBlocks[iBlock].m_FloorHeight - (PlayerPos.z - fp32(0.5f));
@@ -555,7 +622,7 @@ int main()
 		}
 
 		{
-			//int iBlock = g_pMapData[FTrunci(PlayerPos.y)*16 + FTrunci(PlayerPos.x)];
+			//int iBlock = g_pMapData[FTrunc(PlayerPos.Sy)*16 + FTrunc(PlayerPos.Sx)];
 			//fp32 NewZ = fp32(0.5f);
 
 			//if (iBlock >= 0 && g_pBlocks[iBlock].m_FloorHeight < g_pBlocks[iBlock].m_CeilingHeight)

@@ -109,12 +109,12 @@ F_FORCEINLINE fix32 FRound(fix32 f)
 	return (f.n + (1<<FIX32_FRACBITS)/2) >> FIX32_FRACBITS;
 }
 
-F_FORCEINLINE int FTrunci(fix32 f)
+F_FORCEINLINE int FTrunc(fix32 f)
 {
 	return f.n > 0 ? f.n >> FIX32_FRACBITS : (f.n + FIX32_FRACMASK) >> FIX32_FRACBITS;
 }
 
-F_FORCEINLINE int FRoundi(fix32 f)
+F_FORCEINLINE int FRoundInt(fix32 f)
 {
 	return FRound(f).n >> FIX32_FRACBITS;
 }

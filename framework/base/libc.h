@@ -45,14 +45,10 @@ fp64 FFloor(fp64);
 fp32 FRound(fp32);
 // Round to nearest integral value
 fp64 FRound(fp64);
-// Truncate to integer
-int FTrunci(fp32);
-// Truncate to integer
-int FTrunci(fp64);
 // Round to nearest integer
-int FRoundi(fp32);
+int FRoundInt(fp32);
 // Round to nearest integer
-int FRoundi(fp64);
+int FRoundInt(fp64);
 // Round to the smallest power-of-two that is greater than the specified value
 uint32 FRoundNextPow2(uint32);
 
@@ -91,6 +87,8 @@ fp64 FSqrtInv(fp64);
 fp32 FSqrtInvFast(fp32);
 // Log 2
 fp32 FLog2(fp32);
+// Log 2
+uint32 FLog2(uint32);
 // Log 10
 fp32 FLog10(fp32);
 // Returns true if the specified integer is a power of two
