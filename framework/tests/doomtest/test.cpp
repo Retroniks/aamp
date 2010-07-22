@@ -565,32 +565,6 @@ int main()
 			//PlayerPos.z += 0.1f*FSin(2*FGetTime32());
 		}
 
-		// Debug render
-#if 0
-		{
-			uint32 Color;
-
-			for (int y = 0; y < 16; y++)
-			{
-				for (int x = 0; x < 16; x++)
-				{
-					const Block_t& Block = g_pBlocks[g_pMapData[y*16+x]];
-
-					int Height = (64 * (Block.m_CeilingHeight - Block.m_FloorHeight)).GetTruncInt();
-					Height = FClamp(Height, 0, 255);
-
-					Color = 0xff000000 | Height | (Height << 8) | (Height << 16);
-					
-					Canvas.Rect(16*x+1, 16*y+1, 16*x+15, 16*y+15, Color);
-				}
-			}
-
-			int vx = (16*PlayerPos.x).GetTruncInt();
-			int vy = (16*PlayerPos.y).GetTruncInt();
-			Canvas.Rect(vx, vy, vx+1,vy+1, 0xffff0000);
-		}
-#endif
-
 		//g_Display.Clear();
 
 		// Render view
