@@ -22,7 +22,6 @@
 const int VP_WIDTH		= 800;
 const int VP_HEIGHT		= 450;
 const fp32 VP_VFOV		= F_FP32_PI/3;
-const fp32 VP_HFOV		= VP_VFOV * VP_WIDTH / VP_HEIGHT;
 const fp32 PROJ_FH		= FCot(VP_VFOV/2) * VP_HEIGHT / VP_WIDTH;
 const fp32 PROJ_FV		= FCot(VP_VFOV/2);
 
@@ -38,6 +37,7 @@ public:
 			m_Width = Image.GetWidth();
 			m_Height = Image.GetHeight();
 			m_WidthBit = FLog2((uint32)m_Width);
+			m_HeightBit = FLog2((uint32)m_Height);
 			m_pData = FNew uint32 [m_Width * m_Height];
 
 			for (int y = 0; y < m_Height; y++)
@@ -54,6 +54,7 @@ public:
 	int16 m_Width;
 	int16 m_WidthBit;
 	int16 m_Height;
+	int16 m_HeightBit;
 	uint32* m_pData;
 };
 
@@ -214,37 +215,10 @@ void R_DrawVerticalSpan(int ClipUpper, int ClipLower, int iTexture, int Shade, i
 	}
 }
 
-//void R_DrawFlat(int iTexture, int Shade, int Sx, int SyTop, int SyBottom, fp32 u0, fp32 u1, fp32 v0, fp32 v1)
-//{
-//	if (SyTop >= SyBottom)
-//		return;
-//
-//	int TexWidth = g_Textures[iTexture].m_Width;
-//	int TexHeight = g_Textures[iTexture].m_Height;
-//
-//	int TexU = FIX32_ONE.n * u0 * TexWidth;
-//	int TexV = v0 * TexHeight;
-//	int TexUGrad = (TexWidth * (u1.n - u0.n)) / (SyBottom - SyTop);
-//	int TexVGrad = (TexHeight * (v1.n - v0.n)) / (SyBottom - SyTop);
-//
-//	int HeightRepeatBitmask = TexHeight-1;
-//	int Stride = VP_WIDTH*4;
-//
-//	uint8* pScreen = (uint8*)(g_Display.GetBuffer() + SyTop*VP_WIDTH + Sx);
-//	uint32* pTexels = g_Textures[iTexture].m_pData;
-//
-//	for (int i = SyBottom - SyTop; i--;)
-//	{
-//		register uint32 Color = pTexels[(TexV>>fp32_FRACBITS)*TexWidth + (TexU>>fp32_FRACBITS)];
-//
-//		*(uint32*)pScreen = Color;
-//
-//		pScreen += Stride;
-//		TexU += TexUGrad;
-//		TexV += TexVGrad;
-//	}
-//}
-
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	R_RenderWall
+// Description: Render a single wall
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTransform, const Edge_t& Edge, fp32 WyTop, fp32 WyBottom)
 {
 	// Convensions:
@@ -390,12 +364,13 @@ void R_RenderWall(RenderContext_t& RenderContext, const ViewTransform_t& ViewTra
 	}
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	R_RenderPlanes
+// Description: Render floor and ceiling planes
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void R_RenderPlanes(RenderContext_t& RenderContext)
 {
-	// Render floor and ceiling as horizontal spans with constant Z
-
-	fp32 Shearing = RenderContext.m_Shearing;
-
+	fp32 Horizon = RenderContext.m_Shearing - VP_HEIGHT/2;
 	fp32 SinAngle = FSin(RenderContext.m_Angle);
 	fp32 CosAngle = FCos(RenderContext.m_Angle);
 
@@ -405,76 +380,55 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 	for (int i = RenderContext.m_Planes.GetSize(); i--;)
 	{
 		const RasterPlane_t* pPlane = RenderContext.m_Planes[i];
+		const Texture_t& Texture = g_Textures[pPlane->m_iTexture];
 
-		int TexWidth = g_Textures[pPlane->m_iTexture].m_Width;
-		int TexWidthBit = g_Textures[pPlane->m_iTexture].m_WidthBit;
-		int TexHeight = g_Textures[pPlane->m_iTexture].m_Height;
-		uint32* F_RESTRICT pTexData = g_Textures[pPlane->m_iTexture].m_pData;
+		int TexWidth = Texture.m_Width;
+		int TexHeight = Texture.m_Height;
+		int TexHeightBit = Texture.m_HeightBit;
+		uint32* F_RESTRICT pTexData = Texture.m_pData;
 
 		int SxMin = pPlane->m_XMin;
 		int SxMax = pPlane->m_XMax;
 		int SyMin = pPlane->m_YMin;
 		int SyMax = pPlane->m_YMax;
 
-		uint32 Color = Rnd.RandomInt32();
-		fp32 Height = pPlane->m_Height;
-
-#if 0
-		for (int Sx = SxMin; Sx < SxMax; Sx++)
-		{
-			int SyColumnMin = pPlane->m_YColumnMin[Sx];
-			int SyColumnMax = pPlane->m_YColumnMax[Sx];
-
-			if (SyColumnMax <= SyColumnMin)
-				continue;
-
-			fp32 CoeffX = fp32(2*Sx - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
-
-			for (int Sy = SyColumnMin; Sy < SyColumnMax; Sy++)
-			{
-				fp32 Vx = Height * (VP_HEIGHT*PROJ_FV) / (2*(Sy + Shearing) - VP_HEIGHT);
-				fp32 Vz = Vx * CoeffX;
-
-				fp32 Wx = CosAngle*Vx - Vz*SinAngle - RenderContext.m_Pos.y;
-				fp32 Wz = CosAngle*Vz + Vx*SinAngle - RenderContext.m_Pos.x;
-
-				int Tu = int(TexWidth * Wx) & (TexWidth-1);
-				int Tv = int(TexHeight * Wz) & (TexHeight-1);
-
-				uint32 Texel = pTexData[Tv*TexWidth + Tu];
-
-				g_Display.SetPixel(Sx, Sy, Texel);
-			}
-		}
-#else
+		//uint32 Color = Rnd.RandomInt32();
 		uint32* F_RESTRICT pScreen = (g_Display.GetBuffer() + SyMin*VP_WIDTH + SxMin);
-		int Stride = VP_WIDTH + SxMin - SxMax;
+		int ScreenStride = VP_WIDTH + SxMin - SxMax;
 
-		fp32 ProjXMin = fp32(SxMin*2 - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
-		fp32 ProjXMax = fp32(SxMax*2 - VP_WIDTH) * (1.0f / (VP_WIDTH*PROJ_FH));
+		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
+		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 WidthRcp = 1.0f / (SxMax - SxMin);
 
-		int TvShift = 16 - TexWidthBit;
-		int TvMask = (TexHeight-1) << TexWidthBit;
+		fp32 Numenator = pPlane->m_Height * (VP_HEIGHT*PROJ_FV / 2);
+		fp32 CameraX = RenderContext.m_Pos.x;
+		fp32 CameraY = RenderContext.m_Pos.y;
+
+		int TvShift = 16 - TexHeightBit;
+		int TvMask = (TexHeight-1) << TexHeightBit;
 		int TuMask = TexWidth-1;
 
 		for (int Sy = SyMin; Sy < SyMax; Sy++)
 		{
-			fp32 Vz = Height * (VP_HEIGHT*PROJ_FV) / ((Sy + Shearing)*2 - VP_HEIGHT);
+			// Project Sy and SxMin to view-space
+			fp32 Vz = Numenator / (Sy + Horizon);
 			fp32 VxMin = Vz * ProjXMin;
 			fp32 VxMax = Vz * ProjXMax;
 			fp32 VzGrad = (VxMax - VxMin) * WidthRcp;
 
-			fp32 Wx = CosAngle*Vz - VxMin*SinAngle - RenderContext.m_Pos.y;
-			fp32 Wz = CosAngle*VxMin + Vz*SinAngle - RenderContext.m_Pos.x;
+			// Transform to world-space
+			fp32 Wx = CosAngle*Vz - VxMin*SinAngle - CameraY;
+			fp32 Wz = CosAngle*VxMin + Vz*SinAngle - CameraX;
 			fp32 WxGrad = -VzGrad*SinAngle;
 			fp32 WzGrad = VzGrad*CosAngle;
 
+			// Compute initial texture coordinates and gradients in fixed point
 			int Tu = int(0x10000 * TexWidth * Wx);
 			int Tv = int(0x10000 * TexHeight * Wz);
 			int TuGrad = int(0x10000 * TexWidth * WxGrad);
 			int TvGrad = int(0x10000 * TexHeight * WzGrad);
 
+			// Render a horizontal floor/ceiling span
 			for (int Sx = SxMin; Sx < SxMax; Sx++)
 			{
 				int SyMin = pPlane->m_ColumnYMin[Sx];
@@ -490,9 +444,8 @@ void R_RenderPlanes(RenderContext_t& RenderContext)
 				pScreen++;
 			}
 
-			pScreen += Stride;
+			pScreen += ScreenStride;
 		}
-#endif
 	}
 }
 
