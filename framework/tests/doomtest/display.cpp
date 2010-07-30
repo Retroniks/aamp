@@ -2,40 +2,40 @@
 #include "tinyptc/tinyptc.h"
 #include "display.h"
 
-Display_t::Display_t()
+DDisplay::DDisplay()
 {
 	m_pPixels = 0x0;
 }
 
-Display_t::~Display_t()
+DDisplay::~DDisplay()
 {
 	FDelete [] m_pPixels;
 }
 
-void Display_t::Open(int Width, int Height)
+void DDisplay::Open(int Width, int Height)
 {
-	ptc_open("doom technology test", Width, Height);
+	ptc_open("DOOM Technology Test", Width, Height);
 	m_pPixels = FNew uint32 [Width * Height];
 	m_Width = Width;
 	m_Height = Height;
 }
 
-void Display_t::Close()
+void DDisplay::Close()
 {
 	ptc_close();
 }
 
-void Display_t::Clear()
+void DDisplay::Clear()
 {
 	FMemZero(m_pPixels, m_Width*m_Height*4);
 }
 
-void Display_t::PageFlip()
+void DDisplay::PageFlip()
 {
 	ptc_update(m_pPixels);
 }
 
-void Display_t::Line(int startx, int starty, int endx, int endy, uint32 color)
+void DDisplay::Line(int startx, int starty, int endx, int endy, uint32 color)
 {
 	int t, distance;
 	int xerr=0, yerr=0, delta_x, delta_y;
@@ -80,7 +80,7 @@ void Display_t::Line(int startx, int starty, int endx, int endy, uint32 color)
 	}
 }
 
-void Display_t::Rect(int x0, int y0, int x1, int y1, uint32 Color)
+void DDisplay::Rect(int x0, int y0, int x1, int y1, uint32 Color)
 {
 	for (int y = y0; y < y1; y++)
 		for (int x = x0; x < x1; x++)

@@ -29,26 +29,27 @@ public:
 	FInputStream() { }
 	virtual ~FInputStream() { }
 
-	virtual int							Read(void* pDest, int nBytes)	pure;
-	virtual void						Seek(ESeekOrigin, int Offset)	{ F_BREAKPOINT; }
+	virtual int					Read(void* pDest, int nBytes)	pure;
+	virtual void				Seek(ESeekOrigin, int Offset)	{ F_BREAKPOINT; }
 
-	virtual bool						IsEOF()					const;					// End of stream
-	virtual bool						IsReady()				const	pure;			// Ready to use
-	virtual int							GetSize()				const	pure;			// Size left in stream
-	virtual int							GetPosition()			const	pure;			// Position in the stream
-	virtual uint32						GetSourceHash()			const	{ return 0; }	// Hash of the source filename or similar
-	virtual uint32						GetFormatHash()			const	{ return 0; }	// Hash of the extension of the source filename
-	virtual FStaticString				GetDebugName()			const	{ return ""; }	// Source filename for debugging purposes
+	virtual bool				IsEOF()							const;					// End of stream
+	virtual bool				IsReady()						const	pure;			// Ready to use
+	virtual int					GetSize()						const	pure;			// Size left in stream
+	virtual int					GetPosition()					const	pure;			// Position in the stream
+	virtual uint32				GetSourceHash()					const	{ return 0; }	// Hash of the source filename or similar
+	virtual uint32				GetFormatHash()					const	{ return 0; }	// Hash of the extension of the source filename
+	virtual FStaticString		GetDebugName()					const	{ return ""; }	// Source filename for debugging purposes
 
-	void								Pipe(class FOutputStream&);
+	void						Pipe(class FOutputStream&);
 
-	template <typename T> T 			Read()							{ T v; Read(v); return v; }
-	template <typename T> T 			ReadLE() 						{ T v; ReadLE(v); return v; }
-	template <typename T> T 			ReadBE() 						{ T v; ReadBE(v); return v; }
+	// Read function templates
+	template <typename T> T 	Read()									{ T v; Read(v); return v; }
+	template <typename T> T 	ReadLE() 								{ T v; ReadLE(v); return v; }
+	template <typename T> T 	ReadBE() 								{ T v; ReadBE(v); return v; }
 
-	template <typename T> void 			Read(T& v)						{ Read(&v, sizeof(T)); }
-	template <typename T> void 			ReadLE(T& v) 					{ Read(v); FByteSwapLEtoCPU(v); }
-	template <typename T> void 			ReadBE(T& v) 					{ Read(v); FByteSwapBEtoCPU(v); }
+	template <typename T> void 	Read(T& v)								{ Read(&v, sizeof(T)); }
+	template <typename T> void 	ReadLE(T& v) 							{ Read(v); FByteSwapLEtoCPU(v); }
+	template <typename T> void 	ReadBE(T& v) 							{ Read(v); FByteSwapBEtoCPU(v); }
 
 	// Support for C++ serialize syntax
 	friend FInputStream& operator >> (FInputStream& s, bool& v)			{ s.Read(v); return s; }
@@ -77,13 +78,15 @@ public:
 	FOutputStream() { }
 	virtual ~FOutputStream() { }
 
-	virtual int							Write(const void* pSrc, int nBytes)		pure;
-	virtual bool						IsReady()						const	pure;
-	virtual int							GetPosition()					const	pure;
+	virtual int					Write(const void* pSrc, int nBytes)				pure;
+	
+	virtual bool				IsReady()								const	pure;
+	virtual int					GetPosition()							const	pure;
 
-	template <typename T> void			Write(const T& v)						{ Write(&v, sizeof(T)); }
-	template <typename T> void			WriteLE(const T& v)						{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
-	template <typename T> void			WriteBE(const T& v)						{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
+	// Write function templates
+	template <typename T> void	Write(const T& v)								{ Write(&v, sizeof(T)); }
+	template <typename T> void	WriteLE(const T& v)								{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
+	template <typename T> void	WriteBE(const T& v)								{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
 
 	// Support for C++ serialize syntax
 	friend FOutputStream& operator << (FOutputStream& s, bool v)				{ s.Write(v); return s; }
@@ -107,8 +110,8 @@ public:
 class FInputStreamChain : public FInputStream
 {
 public:
-	explicit FInputStreamChain(FInputStream& rStream) : m_rStream(rStream) { }
-	explicit FInputStreamChain(FInputStream* pStream) : m_rStream(*pStream) { }
+	FInputStreamChain(FInputStream& rStream) : m_rStream(rStream) { }
+	FInputStreamChain(FInputStream* pStream) : m_rStream(*pStream) { }
 
 	int				Read(void* pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
 	void			Seek(ESeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
@@ -127,25 +130,25 @@ private:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FBlockReader
-// Description: Reads from source stream in blocks of kilobytes
+// Description: Reads from source stream in large blocks
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FBlockReader : public FInputStreamChain
 {
 public:
-	explicit FBlockReader(FInputStream& rStream, int BufferSize = 4*1024);
+	FBlockReader(FInputStream& rStream, int BufferSize = 4*1024);
 	virtual ~FBlockReader();
 
-	int			Read(void* pDest, int nBytes);
-	void		Seek(ESeekOrigin, int Offset);
+	int		Read(void* pDest, int nBytes);
+	void	Seek(ESeekOrigin, int Offset);
 
-	bool		IsEOF()					const;
-	int			GetPosition()			const;
+	bool	IsEOF()					const;
+	int		GetPosition()			const;
 
 private:
-	const int	m_BufferSize;
-	int32		m_BufferLeft;
-	int8*		m_pBuffer;
-	int8*		m_pBufferEnd;
+	int32	m_BufferSize;
+	int32	m_BufferLeft;
+	int8*	m_pBuffer;
+	int8*	m_pBufferEnd;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -156,7 +159,7 @@ class FBitReader : public FInputStreamChain
 {
 public:
 	// nTrailBits is the number of unused bits at end of the last byte
-	explicit FBitReader(FInputStream& rStream, uint8 nTrailBits);
+	FBitReader(FInputStream& rStream, uint8 nTrailBits);
 
 	int		Read(void* pDest, int nBytes);
 	int		ReadBit();
@@ -179,17 +182,17 @@ class FBitWriter : public FOutputStream
 public:
 	FBitWriter();
 
-	int				Write(const void* pSrc, int nBytes);
-	void			WriteBit(int Bit);
-	void			WriteByte(uint8 Byte);
-	void			Flush(FOutputStream&, bool bWriteTrailBits);
+	int		Write(const void* pSrc, int nBytes);
+	void	WriteBit(int Bit);
+	void	WriteByte(uint8 Byte);
+	void	Flush(FOutputStream&, bool bWriteTrailBits);
 
-	bool			IsReady() const { return true; }
-	int				GetPosition() const { return m_Bytes.GetSize(); }
+	bool	IsReady() const { return true; }
+	int		GetPosition() const { return m_Bytes.GetSize(); }
 
 private:
-	FArray<uint8>	m_Bytes;
-	uint32			m_iBit;
+	FArrayPOD<uint8> m_Bytes;
+	uint32 m_iBit;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -201,12 +204,12 @@ class FMemoryWriter : public FOutputStream
 public:
 	int				Write(const void* pSrc, int nBytes);
 	bool			IsReady()		const	{ return true; }
-	int				GetSize()		const	{ return m_Mem.GetSize(); }
-	int				GetPosition()	const	{ return m_Mem.GetSize(); }
-	const uint8*	GetPtr()		const	{ return m_Mem.GetPtr(); }
+	int				GetSize()		const	{ return m_Bytes.GetSize(); }
+	int				GetPosition()	const	{ return m_Bytes.GetSize(); }
+	const uint8*	GetPtr()		const	{ return m_Bytes.GetPtr(); }
 
 private:
-	FArrayPOD<uint8> m_Mem;
+	FArrayPOD<uint8> m_Bytes;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

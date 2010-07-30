@@ -1,58 +1,95 @@
-#ifndef ENGINE_MAP_H
-#define ENGINE_MAP_H
+#ifndef ENGINE_WORLD_H
+#define ENGINE_WORLD_H
 
-#include <framework/base/fix.h>
 #include <framework/base/array.h>
 #include <framework/math/vec2.h>
+#include "render.h"
 
-enum
+typedef vec2 DVertex;
+
+struct DLine
 {
-	SECTOR_MAX_EDGES = 16,
+	uint16 m_iVertex0;
+	uint16 m_iVertex1;
+	int16 m_iSides[2];
 };
 
-struct Edge_t
+struct DSide
 {
-	vec2 m_Vertices[2];
-	fp32 m_TexU[2];
+	uint16 m_iTextureUpper;
+	uint16 m_iTextureLower;
+	uint16 m_iTextureMiddle;
 
-	uint16 m_iUpperTexture;
-	uint16 m_iLowerTexture;
-
-	void Precalc()
-	{
-		m_TexU[0] = 0;
-		m_TexU[1] = m_Vertices[0].GetDistance(m_Vertices[1]);
-	}
+	uint16 m_iSector;
+	int16 m_OffsetX;
+	int16 m_OffsetY;
 };
 
-struct Sector_t
+struct DSector
 {
 	fp32 m_FloorHeight;
 	fp32 m_CeilingHeight;
 
-	uint16 m_iFloorTexture;
-	uint16 m_iCeilingTexture;
-
-	uint32 m_iEdges[SECTOR_MAX_EDGES];	
+	DTexture* m_pFloorTexture;
+	DTexture* m_pCeilingTexture;
 };
 
-class World_t
+struct DLineSeg
 {
-	FArray<Edge_t> m_Edges;
-	FArray<Sector_t> m_Sectors;
+	uint16 m_iVertex0;
+	uint16 m_iVertex1;
+	uint16 m_iLine;
+	uint16 m_Side;
 };
 
-//
-// BSP definitions
-//
-struct Edge_BSP_t
+struct DNode
 {
-	uint32 m_iEdge;	
+	vec2 m_LinePos;
+	vec2 m_LineNormal;
+
+	uint16 m_iRightChild;
+	uint16 m_iLeftChild;
 };
 
-struct Sector_BSP_t
+struct DLeaf
 {
-	uint16 m_iSector;
+	DSector* m_pSector;
+	
+	uint16 m_nSegs;
+	uint16 m_iFirstSeg;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DWorld
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class DWorld
+{
+	friend class DWad;
+
+public:
+	void Render(DRenderContext*);
+	void RenderBlueprint(DRenderContext*);
+
+	void OnLoad();
+
+private:
+	void RenderNode(DRenderContext*, uint16 iNode);
+	void RenderLeaf(DRenderContext*, uint16 iLeaf);
+	void RenderSegment(DRenderContext*, DLineSeg*);
+
+	int OnRightSide(const DNode& Node, const vec2& Pos);
+
+private:
+	FArray<DLine> m_Lines;
+	FArray<DSide> m_Sides;
+	FArray<DSector> m_Sectors;
+	FArray<DVertex> m_Vertices;
+
+	// BSP
+	FArray<DNode> m_Nodes;
+	FArray<DLeaf> m_Leafs;
+	FArray<DLineSeg> m_Segs;
 };
 
 #endif

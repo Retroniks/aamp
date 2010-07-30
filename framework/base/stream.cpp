@@ -363,6 +363,6 @@ void FMemoryReader::Seek(ESeekOrigin Origin, int Offset)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 int FMemoryWriter::Write(const void* pSrc, int nBytes)
 {
-	m_Mem.Append((uint8*)pSrc, nBytes);
+	m_Bytes.Append((uint8*)pSrc, nBytes);
 	return nBytes;
 }

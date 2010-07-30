@@ -105,39 +105,3 @@ void FStreamUtil::WriteNewLine(FOutputStream& rStream)
 {
 	rStream.Write('\n');
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WriteStringBinary
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStreamUtil::WriteStringBinary(FOutputStream& rStream, const char* pString)
-{
-	int16 Len = FCStringLength(pString);
-
-	rStream.WriteLE(Len);
-	rStream.Write(pString, Len);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WriteStringBinary
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStreamUtil::WriteStringBinary(FOutputStream& rStream, const FString& String)
-{
-	int16 Len = String.GetLength();
-
-	rStream.WriteLE(Len);
-	rStream.Write(String.GetPtr(), Len);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	ReadStringBinary
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FStreamUtil::ReadStringBinary(FInputStream& rStream, FString& rString)
-{
-	int16 Len = rStream.ReadLE<int16>();
-
-	rString.SetLength(Len);
-	rStream.Read(rString.GetPtr(), Len);
-}

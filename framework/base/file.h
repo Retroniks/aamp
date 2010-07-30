@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FILE
-#define FRAMEWORK_FILE
+#ifndef FRAMEWORK_FILE_H
+#define FRAMEWORK_FILE_H
 
 #include "stream.h"
 #include "string.h"
@@ -24,7 +24,6 @@ public:
 	FFileReader(const FString& Filename);
 	~FFileReader();
 
-	bool			Open(const char* pFilename);
 	bool			Open(const FString& Filename);
 	int				Read(void* pDest, int nBytes);
 	void			Seek(ESeekOrigin, int Offset);
@@ -54,10 +53,8 @@ class FBlockFileReader : public FBlockReader
 {
 public:
 	FBlockFileReader();
-	FBlockFileReader(const char* pFilename);
 	FBlockFileReader(const FString& Filename);
 
-	bool			Open(const char* pFilename);
 	bool			Open(const FString& Filename);
 	void			Close();
 
@@ -77,10 +74,8 @@ public:
 	FFileWriter(const FString& Filename);
 	~FFileWriter();
 
-	bool			Open(const char* pFilename);
 	bool			Open(const FString& Filename);
 	int				Write(const void* pSrc, int nBytes);
-	int				Write(const char* pString, bool bNullTerminate = false);
 	void			Close();
 
 	bool			IsReady()		const;

@@ -1,0 +1,222 @@
+#ifndef ENGINE_RENDER_H
+#define ENGINE_RENDER_H
+
+#include <framework/base/array.h>
+#include <framework/math/vec2.h>
+#include <framework/math/vec3.h>
+#include <framework/render/image.h>
+#include <framework/render/color.h>
+
+const int VP_WIDTH		= 800;
+const int VP_HEIGHT		= 450;
+const fp32 VP_VFOV		= F_FP32_PI/3;
+const fp32 PROJ_FH		= FCot(VP_VFOV/2) * VP_HEIGHT / VP_WIDTH;
+const fp32 PROJ_FV		= FCot(VP_VFOV/2);
+
+class DDisplay;
+
+enum DWallType
+{
+	WALLTYPE_LOWER,
+	WALLTYPE_UPPER,
+	WALLTYPE_MIDDLE,
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DRenderView
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class DRenderView
+{
+public:
+	DRenderView()
+	{
+		SetAngle(0);
+	}
+
+	void SetPosition(const vec3& Position)
+	{
+		m_Position = Position;
+	}
+
+	void SetAngle(fp32 Angle)
+	{
+		m_Angle = Angle;
+		m_AngleSin = FSin(m_Angle);
+		m_AngleCos = FCos(m_Angle);
+	}
+
+	void SetShearing(fp32 Shearing)
+	{
+		m_Shearing = Shearing;
+	}
+
+	// Transform world-space to view-space
+	vec2 Transform(const vec2& WorldPos) const
+	{
+		fp32 x = WorldPos.x - m_Position.x;
+		fp32 y = WorldPos.y - m_Position.y;
+
+		return vec2(m_AngleCos*x - y*m_AngleSin, m_AngleCos*y + x*m_AngleSin);
+	}
+
+	// Transform world-space to view-space
+	vec3 Transform(const vec3& WorldPos) const
+	{
+		vec2 xz(WorldPos.x, WorldPos.z);
+		xz = Transform(xz);
+		return vec3(xz.x, WorldPos.y - m_Position.z, xz.y);
+	}
+
+	F_FORCEINLINE fp32 GetAngle() const { return m_Angle; }
+	F_FORCEINLINE fp32 GetAngleSin() const { return m_AngleSin; }
+	F_FORCEINLINE fp32 GetAngleCos() const { return m_AngleCos; }
+	F_FORCEINLINE fp32 GetShearing() const { return m_Shearing; }
+	F_FORCEINLINE vec2 GetPosition2D() const { return vec2(m_Position.x, m_Position.y); }
+	F_FORCEINLINE const vec3& GetPosition() const { return m_Position; }
+
+private:
+	vec3 m_Position;
+	fp32 m_AngleSin;
+	fp32 m_AngleCos;
+	fp32 m_Angle;
+	fp32 m_Shearing;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class DTexture
+{
+public:
+	DTexture()
+	{
+		m_pData = 0x0;
+	}
+
+	~DTexture()
+	{
+		FDeleteArray m_pData;
+	}
+
+	void Load(const char *pFilename)
+	{
+		FImage Image;
+
+		if (Image.Load(pFilename))
+			Load(Image);
+	}
+
+	void Load(const FImage& Image)
+	{
+		F_ASSERT(Image.IsValid());
+
+		m_Width = Image.GetWidth();
+		m_Height = Image.GetHeight();
+		m_WidthBit = FLog2((uint32)m_Width);
+		m_HeightBit = FLog2((uint32)m_Height);
+		m_pData = FNew uint32 [m_Width * m_Height];
+
+		for (int y = 0; y < m_Height; y++)
+		{
+			for (int x = 0; x < m_Width; x++)
+			{
+				FColor c = Image.GetPixel(y, x);
+				m_pData[y*m_Width+x] = c.GetARGB32();
+			}
+		}
+	}
+
+	int16 m_Width;
+	int16 m_WidthBit;
+	int16 m_Height;
+	int16 m_HeightBit;
+	uint32* m_pData;
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DRasterPlane
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class DRasterPlane
+{
+public:
+	DRasterPlane()
+	{
+		m_XMin = VP_WIDTH+1;
+		m_XMax = -1;
+		m_YMin = VP_HEIGHT+1;
+		m_YMax = -1;
+
+		for (int i = 0; i < VP_WIDTH; i++)
+		{
+			m_ColumnYMin[i] = VP_HEIGHT+1;
+			m_ColumnYMax[i] = -1;
+		}
+	}
+
+	DTexture* m_pTexture;
+
+	fp32 m_Height;
+	int16 m_XMin;					// inclusive
+	int16 m_XMax;					// exclusive
+	int16 m_YMin;					// inclusive
+	int16 m_YMax;					// exclusive
+	int16 m_ColumnYMin[VP_WIDTH];	// inclusive
+	int16 m_ColumnYMax[VP_WIDTH];	// exclisive
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DRenderContext
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class DRenderContext
+{
+	struct LClip
+	{
+		int32 m_Upper;
+		int32 m_Lower;
+	};
+
+public:
+	DRenderContext(DDisplay* pDisplay);
+	~DRenderContext();
+
+	void BeginFrame(const DRenderView*);
+	void EndFrame();
+
+	void SetPalette(const FPalette& Palette) { m_Palette = Palette; }
+
+	void RenderWall(DWallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture);
+	void AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture);
+	bool IsColumnsLeft() const { return m_ColumnsDone < VP_WIDTH; } 
+
+	void DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color);
+	void DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color);
+
+	DDisplay* GetDisplay() { return m_pDisplay; }
+	DRenderView const* GetView() const { return m_pView; }
+
+private:
+	void RenderPlanes();
+	void RenderColumn(int Shade, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture);
+
+public:
+	uint16 m_Stat_LeafsRendered;
+	uint16 m_Stat_NodesTraversed;
+
+private:
+	LClip m_Clip[VP_WIDTH];
+	FPalette m_Palette;
+
+	uint16 m_ColumnsDone;
+
+	DDisplay* m_pDisplay;
+	DRenderView const* m_pView;
+
+	FMemHeap_Incremental m_Heap;
+	FArrayPOD<DRasterPlane*> m_Planes;
+};
+
+#endif

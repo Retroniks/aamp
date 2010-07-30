@@ -26,18 +26,20 @@ void operator delete []			(void* pPtr);
 #define FNew					new (__FILE__, __LINE__)
 #define FPlacementNew			new
 #define FDelete					delete
+#define FDeleteArray			delete []
 
 #else
 
 #define FNew					new
 #define FPlacementNew			new
 #define FDelete					delete
+#define FDeleteArray			delete []
 
 #endif
 
 enum
 {
-	F_MEMHEAP_DEFAULT_ALIGN			= 4
+	F_MEMHEAP_DEFAULT_ALIGN		= 4
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

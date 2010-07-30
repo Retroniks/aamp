@@ -28,10 +28,6 @@ public:
 	static void WriteString(FOutputStream&, const char*);
 	static void WriteString(FOutputStream&, const FString&);
 	static void WriteNewLine(FOutputStream&);
-
-	static void WriteStringBinary(FOutputStream&, const char*);
-	static void WriteStringBinary(FOutputStream&, const FString&);
-	static void ReadStringBinary(FInputStream&, FString&);
 };
 
 #endif

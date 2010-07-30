@@ -5,6 +5,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #include <framework/base/libc.h>
+#include "stream.h"
 #include "string.h"
 
 FStaticString::FStaticString()
@@ -619,4 +620,28 @@ void FString::Split(FArray<FString> &rSubStrings, char Seperator) const
 
 		rSubStrings.PushBack(SubString);
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator >>
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FInputStream& operator >> (FInputStream& s, FString& o)
+{
+	int16 Len = s.ReadLE<int16>();
+	o.SetLength(Len);
+	s.Read(o.GetPtr(), Len);
+	return s;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	operator <<
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+FOutputStream& operator << (FOutputStream& s, const FString& o)
+{
+	int16 Len = o.GetLength();
+	s.WriteLE(Len);
+	s.Write(o.GetPtr(), Len);
+	return s;
 }

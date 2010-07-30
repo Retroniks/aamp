@@ -15,6 +15,18 @@ class FInputStream;
 class FOutputStream;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FPalette
+// Description: 256 color palette
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct FPalette
+{
+	uint32 operator [] (int i) const { return m_Data[i]; }
+	uint32& operator [] (int i) { return m_Data[i]; }
+
+	uint32 m_Data[256];
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FImage
 // Description: Graphical image representation
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

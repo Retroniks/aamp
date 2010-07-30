@@ -3,11 +3,11 @@
 
 #include <framework/base/base.h>
 
-class Display_t
+class DDisplay
 {
 public:
-	Display_t();
-	~Display_t();
+	DDisplay();
+	~DDisplay();
 
 	void Open(int Width, int Height);
 	void Close();
@@ -32,6 +32,8 @@ public:
 		SetPixelSafe(x, y, b | (g<<8) | (r<<16));
 	}
 
+	F_FORCEINLINE int GetWidth() const { return m_Width; }
+	F_FORCEINLINE int GetHeight() const { return m_Height; }
 	F_FORCEINLINE uint32* GetBuffer() const { return m_pPixels; }
 
 private:
