@@ -1,15 +1,11 @@
 #include <framework/base/hash.h>
 #include "wad.h"
 
+const int DWAD_MAXPATCHES = 64;
+
 struct DStr8
 {
 	char m_Data[8];
-
-	friend FInputStream& operator >> (FInputStream& s, DStr8& o)
-	{
-		s.Read(o.m_Data, 8);
-		return s;
-	}
 
 	operator FString()
 	{
@@ -21,6 +17,12 @@ struct DStr8
 			Str += m_Data[i];
 
 		return Str;
+	}
+
+	friend FInputStream& operator >> (FInputStream& s, DStr8& o)
+	{
+		s.Read(o.m_Data, 8);
+		return s;
 	}
 };
 
@@ -193,6 +195,20 @@ struct DWad_Thing
 	}
 };
 
+struct DWad_TextureDef
+{
+	struct DWad_Patch
+	{
+		int16 m_OffsetX;
+		int16 m_OffsetY;
+		int16 m_iPatch;
+	} m_Patches[DWAD_MAXPATCHES];
+
+	int16 m_Width;
+	int16 m_Height;
+	int16 m_nPatches;
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Open
 // Description: N/A
@@ -218,7 +234,7 @@ bool DWad::Open(const FString& Filename)
 	FTraceMsg(" * LUMPS    : %i\n", nLumps);
 
 	// Read directory
-	m_File.Seek(FFileReader::S_SET, DirectoryOffset);
+	m_File.Seek(F_SEEK_SET, DirectoryOffset);
 	m_Directory.SetSize(nLumps);
 
 	for (int i = 0; i < nLumps; i++)
@@ -234,6 +250,9 @@ bool DWad::Open(const FString& Filename)
 	FTraceMsg(" * HEXEN    : %s\n", m_bHexen ? "YES" : "NO");
 
 	LoadPlayPal();
+	LoadColorMap();
+	LoadTextureDef("TEXTURE1");
+	LoadTextureDef("TEXTURE2");
 
 	return true;
 }
@@ -245,6 +264,7 @@ bool DWad::Open(const FString& Filename)
 void DWad::Close()
 {
 	m_LoadedTextures.DeleteClear();
+	m_TextureDefs.DeleteClear();
 	m_File.Close();
 }
 
@@ -287,7 +307,7 @@ void DWad::LoadLump(DWorld* pWorld, int iEntry)
 {
 	const LDirectoryEntry& Entry = m_Directory[iEntry];
 
-	m_File.Seek(FFileReader::S_SET, Entry.m_Offset);
+	m_File.Seek(F_SEEK_SET, Entry.m_Offset);
 
 	// VERTEXES
 	if (FCStringCompare(Entry.m_pName, "VERTEXES", 8) == 0)
@@ -415,9 +435,9 @@ void DWad::LoadLump_SideDefs(DWorld* pWorld, int LumpSize)
 		pWorld->m_Sides[i].m_iSector = SideDef.m_iSector;
 		pWorld->m_Sides[i].m_OffsetX = SideDef.m_OffsetX;
 		pWorld->m_Sides[i].m_OffsetY = SideDef.m_OffsetY;
-		pWorld->m_Sides[i].m_iTextureUpper = FHash32(SideDef.m_TextureUpper) & 0xffff;
-		pWorld->m_Sides[i].m_iTextureLower = FHash32(SideDef.m_TextureLower) & 0xffff;
-		pWorld->m_Sides[i].m_iTextureMiddle = FHash32(SideDef.m_TextureMiddle) & 0xffff;
+		pWorld->m_Sides[i].m_pTextureUpper = LoadWall(SideDef.m_TextureUpper);
+		pWorld->m_Sides[i].m_pTextureLower = LoadWall(SideDef.m_TextureLower);
+		pWorld->m_Sides[i].m_pTextureMiddle = LoadWall(SideDef.m_TextureMiddle);
 	}
 
 	FTraceMsg(" * SIDEDEFS : %i\n", n);
@@ -438,10 +458,11 @@ void DWad::LoadLump_Sectors(DWorld* pWorld, int LumpSize)
 	{
 		m_File >> Sector;
 
+		pWorld->m_Sectors[i].m_LightLevel = 31 - FClamp(Sector.m_LightLevel >> 3, 0, 31); 
 		pWorld->m_Sectors[i].m_FloorHeight = Sector.m_FloorHeight; 
 		pWorld->m_Sectors[i].m_CeilingHeight = Sector.m_CeilingHeight; 
-		pWorld->m_Sectors[i].m_pFloorTexture = LoadFlat(Sector.m_FloorTexture); 
-		pWorld->m_Sectors[i].m_pCeilingTexture = LoadFlat(Sector.m_CeilingTexture); 
+		pWorld->m_Sectors[i].m_pTextureFloor = LoadFlat(Sector.m_FloorTexture); 
+		pWorld->m_Sectors[i].m_pTextureCeiling = LoadFlat(Sector.m_CeilingTexture); 
 	}
 
 	FTraceMsg(" * SECTORS  : %i\n", n);
@@ -565,13 +586,82 @@ void DWad::LoadPlayPal()
 
 	uint8 PlayPal[768];
 
-	m_File.Seek(FFileReader::S_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
 	m_File.Read(PlayPal, 768);
 
 	for (int i = 0; i < 256; i++)
 	{
 		int j = i*3;
-		m_PlayPal[i] = (PlayPal[j]<<24) | (PlayPal[j+1]<<16) | (PlayPal[j+2]<<8);
+		m_PlayPal[i] = (PlayPal[j]<<16) | (PlayPal[j+1]<<8) | (PlayPal[j+2]);
+	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LoadColorMap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void DWad::LoadColorMap()
+{
+	const LDirectoryEntry* pEntry = FindEntry("COLORMAP");
+
+	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	
+	for (int i = 0; i < 32; i++)
+		m_File.Read(m_ColorMap.m_Data[i], 256);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LoadTextureDef
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void DWad::LoadTextureDef(const char* pLumpName)
+{
+	const LDirectoryEntry* pEntry = FindEntry(pLumpName);
+	if (!pEntry)
+		return;
+
+	// Seek to lump data
+	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+
+	int32 nTextures = m_File.ReadLE<int32>();
+
+	// Read offsets
+	FArray<int32> Offsets;
+	Offsets.SetSize(nTextures);
+
+	for (int i = 0; i < nTextures; i++)
+		Offsets[i] = pEntry->m_Offset + m_File.ReadLE<int32>();
+
+	// Read texture defs
+	m_TextureDefs.Reserve(nTextures);
+
+	for (int i = 0; i < nTextures; i++)
+	{
+		DWad_TextureDef* pDef = FNew DWad_TextureDef;
+		DStr8 Name;
+
+		m_File.Seek(F_SEEK_SET, Offsets[i]);
+		m_File >> Name;
+
+		m_File.ReadLE<int32>(); // 0
+		m_File.ReadLE(pDef->m_Width);
+		m_File.ReadLE(pDef->m_Height);
+		m_File.ReadLE<int32>(); // 0
+		m_File.ReadLE(pDef->m_nPatches);
+
+		F_ASSERT(pDef->m_nPatches <= DWAD_MAXPATCHES);
+	
+		for (int j = 0; j < pDef->m_nPatches; j++)
+		{
+			DWad_TextureDef::DWad_Patch* pPatch = pDef->m_Patches+j;
+			m_File.ReadLE(pPatch->m_OffsetX);
+			m_File.ReadLE(pPatch->m_OffsetY);
+			m_File.ReadLE(pPatch->m_iPatch);
+			m_File.ReadLE<int32>();
+		}
+
+		uint32 Key = FHash32(Name);
+		m_TextureDefs[Key] = pDef;
 	}
 }
 
@@ -581,7 +671,7 @@ void DWad::LoadPlayPal()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 DTexture* DWad::LoadFlat(const FString& Name)
 {
-	uint32 Key = FHash32(Name);
+	uint32 Key = FHash32(Name.GetUpperCase());
 	FMap<uint32, DTexture*>::FIterator It = m_LoadedTextures.Find(Key);
 
 	if (It.IsValid())
@@ -595,28 +685,137 @@ DTexture* DWad::LoadFlat(const FString& Name)
 	if (!pEntry)
 		return 0x0;
 
-	m_File.Seek(FInputStream::S_SET, pEntry->m_Offset);
+	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
 
-	// Flats are always 64*64 bytes
-	uint8 TexelData[64*64];
-	m_File.Read(TexelData, 64*64);
+	// Flats are always 64x64
+	FImage Image;
+	Image.Create(FImage::FMT_GREY8, 64, 64);
 
-	FImage Tmp;
-	Tmp.Create(FImage::FMT_RGB8, 64, 64);
-	for (int y = 0; y < 64; y++)
-		for (int x = 0; x < 64; x++)
-		{
-			uint32 Texel = m_PlayPal[TexelData[y*64+x]];
-			Tmp.SetPixel(x, y, Texel);
-		}
-
-	DTexture* pTexture = FNew DTexture;
-	pTexture->Load(Tmp);
+	m_File.Read(Image.GetDataPtr(), 64*64);
 
 	// Restore file pointer
-	m_File.Seek(FFileReader::S_SET, SavedPos);
+	m_File.Seek(F_SEEK_SET, SavedPos);
+
+	// Create texture
+	DTexture* pTexture = FNew DTexture;
+	pTexture->Create(Image);
 
 	m_LoadedTextures[Key] = pTexture;
 
 	return pTexture;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LoadWall
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+DTexture* DWad::LoadWall(const FString& Name)
+{
+	if (Name == "-")
+		return 0x0;
+		
+	uint32 Key = FHash32(Name.GetUpperCase());
+	FMap<uint32, DTexture*>::FIterator It = m_LoadedTextures.Find(Key);
+
+	if (It.IsValid())
+		return *It;
+
+	// Find texture def
+	FMap<uint32, DWad_TextureDef*>::FIterator DefIt = m_TextureDefs.Find(Key);
+
+	if (!DefIt.IsValid())
+		return 0x0;
+
+	DWad_TextureDef* pDef = *DefIt;
+
+	// Save file pointer
+	int SavedPos = m_File.GetPosition();
+
+	FImage Image;
+	FImage PatchImage;
+	Image.Create(FImage::FMT_GREY8, pDef->m_Width, pDef->m_Height);
+	Image.ClearToBlack();
+
+	for (int i = 0; i < pDef->m_nPatches; i++)
+	{
+		DWad_TextureDef::DWad_Patch* pPatch = pDef->m_Patches+i;
+		DStr8 PatchName;
+	
+		const LDirectoryEntry* pPNameEntry = FindEntry("PNAMES");
+		
+		m_File.Seek(F_SEEK_SET, pPNameEntry->m_Offset + 4 + 8*pPatch->m_iPatch);
+		m_File >> PatchName;
+									   
+		LoadPicture(PatchName, PatchImage);
+		PatchImage.BlitSafe(Image, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchImage.GetDimensions());
+	}
+
+	Image.Save("c:/foo.tga");
+
+	// Restore file pointer
+	m_File.Seek(F_SEEK_SET, SavedPos);
+
+	// Create texture
+	DTexture* pTexture = FNew DTexture;
+	pTexture->Create(Image);
+
+	m_LoadedTextures[Key] = pTexture;
+
+	return pTexture;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	LoadPicture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void DWad::LoadPicture(const FString& Name, FImage& rImage)
+{
+	const LDirectoryEntry* pEntry = FindEntry(FString(Name).GetUpperCase());
+	if (!pEntry)
+		return;
+
+	int16 PatchWidth;
+	int16 PatchHeight;
+	int16 PatchOffsetLeft;
+	int16 PatchOffsetTop;
+
+	m_File.Seek(F_SEEK_SET, pEntry->m_Offset);
+	m_File >> PatchWidth >> PatchHeight >> PatchOffsetLeft >> PatchOffsetTop;
+
+	// Read column offsets
+	FFixedArray<int32> ColumnOffsets(PatchWidth);
+
+	for (int i = 0; i < PatchWidth; i++)
+		m_File >> ColumnOffsets[i];
+
+	// Build pixel data
+	rImage.Create(FImage::FMT_GREY8, PatchWidth, PatchHeight);
+	rImage.ClearToBlack();
+
+	for (int i = 0; i < PatchWidth; i++)
+	{
+		m_File.Seek(F_SEEK_SET, pEntry->m_Offset + ColumnOffsets[i]);
+
+		uint8 RowStart = 0;
+		uint8 PixelCount;
+		uint8 Dummy;
+
+		while (RowStart != 255)
+		{
+			m_File >> RowStart;
+			
+			if (RowStart == 255)
+				break;
+
+			m_File >> PixelCount >> Dummy;
+
+			for (int j = 0; j < PixelCount; j++)
+			{
+				m_File >> Dummy;		
+				rImage.SetPixel8Safe(i, PatchHeight - (RowStart + j), Dummy);
+			}
+
+			m_File >> Dummy;
+		}
+	}
 }

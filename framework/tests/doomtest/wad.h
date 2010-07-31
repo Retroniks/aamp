@@ -7,6 +7,7 @@
 #include "world.h"
 
 class DTexture;
+struct DWad_TextureDef;
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		DWad
@@ -22,10 +23,23 @@ class DWad
 	};
 
 public:
+	DWad() { }
+	~DWad() { Close(); }
+
 	bool Open(const FString& Filename);
 	void Close();
 
 	FSharedPtr<DWorld> LoadMap(const FString& Name);
+	const FPalette* GetPlayPal() const { return &m_PlayPal; }
+	const DColorMap* GetColorMap() const { return &m_ColorMap; }
+
+private:
+	const LDirectoryEntry* FindEntry(const FString& Name);
+
+	void LoadPlayPal();
+	void LoadColorMap();
+	void LoadTextureDef(const char* pLumpName);
+	void LoadPicture(const FString& Name, FImage&);
 
 	void LoadLump(DWorld* pWorld, int iEntry);
 	void LoadLump_Vertices(DWorld* pWorld, int LumpSize);
@@ -38,18 +52,18 @@ public:
 	void LoadLump_Nodes(DWorld* pWorld, int LumpSize);
 	void LoadLump_Things(DWorld* pWorld, int LumpSize);
 
-private:
-	const LDirectoryEntry* FindEntry(const FString& Name);
-
-	void LoadPlayPal();
 	DTexture* LoadFlat(const FString& Name);
+	DTexture* LoadWall(const FString& Name);
 
 private:
 	FBlockFileReader m_File;
 	FArray<LDirectoryEntry> m_Directory;
+
 	FMap<uint32, DTexture*> m_LoadedTextures;
+	FMap<uint32, DWad_TextureDef*> m_TextureDefs;
 
 	FPalette m_PlayPal;
+	DColorMap m_ColorMap;
 
 	bool m_bHexen;
 };

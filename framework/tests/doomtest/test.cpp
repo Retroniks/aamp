@@ -20,8 +20,6 @@
 #include "world.h"
 #include "wad.h"
 
-FArray<DTexture> g_Textures;
-
 //void R_RenderWorld(DRenderContext* pRC)
 //{
 //	const int nEdges = 8;
@@ -60,22 +58,16 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("doom2.wad");
+	Wad.Open("doom.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
+	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
 
 	DDisplay Display;
 	DRenderContext RenderContext(&Display);
+	RenderContext.SetPalette(Wad.GetPlayPal());
+	RenderContext.SetColorMap(Wad.GetColorMap());
 
 	Display.Open(VP_WIDTH, VP_HEIGHT);
-
-	g_Textures.SetSize(6);
-	g_Textures[0].Load("redbrick.png");
-	g_Textures[1].Load("eagle.png");
-	g_Textures[2].Load("greystone.png");
-	g_Textures[3].Load("colorstone.png");
-	g_Textures[4].Load("bluestone.png");
-	g_Textures[5].Load("wood.png");
 
 	FTimer TimerFPS;
 	FTimer TimerRFPS;
@@ -160,8 +152,6 @@ int main()
 			//PlayerPos.z = FLerp(PlayerPos.z, NewZ, 10*dT);
 			//PlayerPos.z += 0.1f*FSin(2*FGetTime32());
 		}
-
-		Display.Clear();
 
 		// Render view
 		{

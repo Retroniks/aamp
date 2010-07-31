@@ -1,8 +1,6 @@
 #include "display.h"
 #include "world.h"
 
-extern FArray<DTexture> g_Textures; // temp
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	Render
 // Description: N/A
@@ -83,16 +81,20 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 	const DSide& FrontSide = m_Sides[Line.m_iSides[pSeg->m_Side]];
 	const DSector& FrontSector = m_Sectors[FrontSide.m_iSector];
 
-	DTexture* pFrontTexture = &g_Textures[FrontSide.m_iTextureMiddle % g_Textures.GetSize()];
-	DTexture* pFloorTexture = FrontSector.m_pFloorTexture;
-	DTexture* pCeilingTexture = FrontSector.m_pCeilingTexture;
+	DTexture* pTextureLower = FrontSide.m_pTextureLower;
+	DTexture* pTextureUpper = FrontSide.m_pTextureUpper;
+	DTexture* pTextureMiddle = FrontSide.m_pTextureMiddle;
+	DTexture* pTextureFloor = FrontSector.m_pTextureFloor;
+	DTexture* pTextureCeiling = FrontSector.m_pTextureCeiling;
+
+	uint8 LightLevel = FrontSector.m_LightLevel;
 
 	bool bOneSided = Line.m_iSides[1] < 0;
 
 	if (bOneSided)
 	{
 		if (FrontSector.m_CeilingHeight > FrontSector.m_FloorHeight)
-			pRC->RenderWall(WALLTYPE_MIDDLE, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_FloorHeight, 0, 1, pFrontTexture, pFloorTexture);
+			pRC->RenderWall(WALLTYPE_MIDDLE, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_FloorHeight, 0, 1, pTextureMiddle, pTextureFloor, pTextureCeiling, LightLevel);
 	}
 	else
 	{
@@ -100,12 +102,14 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 		const DSector& BackSector = m_Sectors[BackSide.m_iSector];
 
 		if (BackSector.m_FloorHeight > FrontSector.m_FloorHeight)
-			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, BackSector.m_FloorHeight, FrontSector.m_FloorHeight, 0, 1, pFrontTexture, pFloorTexture);
+			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, BackSector.m_FloorHeight, FrontSector.m_FloorHeight, 0, 1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
 		else
-			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, FrontSector.m_FloorHeight+0.01f, FrontSector.m_FloorHeight, 0, 1, pFrontTexture, pFloorTexture);
+			pRC->RenderWall(WALLTYPE_LOWER, v0, v1, FrontSector.m_FloorHeight+0.01f, FrontSector.m_FloorHeight, 0, 1, pTextureLower, pTextureFloor, pTextureCeiling, LightLevel);
 
 		if (BackSector.m_CeilingHeight < FrontSector.m_CeilingHeight)
-			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, BackSector.m_CeilingHeight, 0, 1, pFrontTexture, pFloorTexture);
+			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, BackSector.m_CeilingHeight, 0, 1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
+		else
+			pRC->RenderWall(WALLTYPE_UPPER, v0, v1, FrontSector.m_CeilingHeight, FrontSector.m_CeilingHeight-0.01f, 0, 1, pTextureUpper, pTextureFloor, pTextureCeiling, LightLevel);
 
 		//pRC->DebugVector(
 		//	vec3(v0.x, FrontSector.m_FloorHeight, v0.y), 

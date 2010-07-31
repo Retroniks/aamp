@@ -84,6 +84,15 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		DColorMap
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+struct DColorMap
+{
+	uint8 m_Data[32][256];
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		DTexture
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,30 +109,21 @@ public:
 		FDeleteArray m_pData;
 	}
 
-	void Load(const char *pFilename)
+	void Create(const FImage& Image)
 	{
-		FImage Image;
-
-		if (Image.Load(pFilename))
-			Load(Image);
-	}
-
-	void Load(const FImage& Image)
-	{
-		F_ASSERT(Image.IsValid());
+		F_ASSERT(Image.IsValid() && Image.GetFormat() == FImage::FMT_GREY8);
 
 		m_Width = Image.GetWidth();
 		m_Height = Image.GetHeight();
 		m_WidthBit = FLog2((uint32)m_Width);
 		m_HeightBit = FLog2((uint32)m_Height);
-		m_pData = FNew uint32 [m_Width * m_Height];
+		m_pData = FNew uint8 [m_Width * m_Height];
 
 		for (int y = 0; y < m_Height; y++)
 		{
 			for (int x = 0; x < m_Width; x++)
 			{
-				FColor c = Image.GetPixel(y, x);
-				m_pData[y*m_Width+x] = c.GetARGB32();
+				m_pData[y*m_Width+x] = Image.GetPixel8(x, y);
 			}
 		}
 	}
@@ -132,7 +132,7 @@ public:
 	int16 m_WidthBit;
 	int16 m_Height;
 	int16 m_HeightBit;
-	uint32* m_pData;
+	uint8* m_pData;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,12 +159,15 @@ public:
 	DTexture* m_pTexture;
 
 	fp32 m_Height;
+	
 	int16 m_XMin;					// inclusive
 	int16 m_XMax;					// exclusive
 	int16 m_YMin;					// inclusive
 	int16 m_YMax;					// exclusive
 	int16 m_ColumnYMin[VP_WIDTH];	// inclusive
 	int16 m_ColumnYMax[VP_WIDTH];	// exclisive
+
+	uint8 m_LightLevel;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -186,10 +189,11 @@ public:
 	void BeginFrame(const DRenderView*);
 	void EndFrame();
 
-	void SetPalette(const FPalette& Palette) { m_Palette = Palette; }
+	void SetPalette(const FPalette* pPalette) { m_pPalette = pPalette; }
+	void SetColorMap(const DColorMap* pColorMap) { m_pColorMap = pColorMap; }
 
-	void RenderWall(DWallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture);
-	void AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture);
+	void RenderWall(DWallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture, DTexture* pCeilingTexture, uint8 LightLevel);
+	void AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture, uint8 LightLevel);
 	bool IsColumnsLeft() const { return m_ColumnsDone < VP_WIDTH; } 
 
 	void DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color);
@@ -200,7 +204,7 @@ public:
 
 private:
 	void RenderPlanes();
-	void RenderColumn(int Shade, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture);
+	void RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture);
 
 public:
 	uint16 m_Stat_LeafsRendered;
@@ -208,7 +212,8 @@ public:
 
 private:
 	LClip m_Clip[VP_WIDTH];
-	FPalette m_Palette;
+	FPalette const* m_pPalette;
+	DColorMap const* m_pColorMap;
 
 	uint16 m_ColumnsDone;
 

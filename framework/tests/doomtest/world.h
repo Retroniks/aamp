@@ -16,9 +16,9 @@ struct DLine
 
 struct DSide
 {
-	uint16 m_iTextureUpper;
-	uint16 m_iTextureLower;
-	uint16 m_iTextureMiddle;
+	DTexture* m_pTextureLower;
+	DTexture* m_pTextureUpper;
+	DTexture* m_pTextureMiddle;
 
 	uint16 m_iSector;
 	int16 m_OffsetX;
@@ -27,11 +27,13 @@ struct DSide
 
 struct DSector
 {
+	DTexture* m_pTextureFloor;
+	DTexture* m_pTextureCeiling;
+
 	fp32 m_FloorHeight;
 	fp32 m_CeilingHeight;
 
-	DTexture* m_pFloorTexture;
-	DTexture* m_pCeilingTexture;
+	uint8 m_LightLevel;
 };
 
 struct DLineSeg

@@ -1,5 +1,8 @@
+#include <framework/base/random.h>
 #include "display.h"
 #include "render.h"
+
+//#define DEBUG_PLANE_RENDERING
 
 const fp32 NEARCLIP = 0.1f;
 
@@ -7,7 +10,7 @@ const fp32 NEARCLIP = 0.1f;
 // Function:	DRenderContext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay), m_Heap(F_KILOBYTES(128))
+DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay), m_Heap(F_KILOBYTES(256))
 {
 }
 
@@ -54,7 +57,7 @@ void DRenderContext::EndFrame()
 // Function:	AddPlaneColumn
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture)
+void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture* pTexture, uint8 LightLevel)
 {
 	F_ASSERT(x >= 0 && x < VP_WIDTH && y0 < y1 && y0 >= 0 && y1 <= VP_HEIGHT);
 
@@ -64,7 +67,8 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 	for (int i = 0; i < m_Planes.GetSize(); i++)
 	{
 		DRasterPlane* pPlane2 = m_Planes[i];
-		if (pPlane2->m_Height == Height &&
+		if (pPlane2->m_LightLevel == LightLevel &&
+			pPlane2->m_Height == Height &&
 			pPlane2->m_pTexture == pTexture &&
 			(pPlane2->m_ColumnYMax[x] < pPlane2->m_ColumnYMin[x] || 
 			pPlane2->m_ColumnYMax[x] == y0 ||
@@ -80,6 +84,7 @@ void DRenderContext::AddPlaneColumn(int x, int y0, int y1, fp32 Height, DTexture
 		pPlane = m_Heap.New<DRasterPlane>();
 		pPlane->m_Height = Height;
 		pPlane->m_pTexture = pTexture;
+		pPlane->m_LightLevel = LightLevel;
 		m_Planes.PushBack(pPlane);
 	}
 
@@ -101,8 +106,12 @@ void DRenderContext::RenderPlanes()
 	fp32 SinAngle = m_pView->GetAngleSin();
 	fp32 CosAngle = m_pView->GetAngleCos();
 
-	//FRandom Rnd;
-	//Rnd.Seed(0);
+	uint32 const* F_RESTRICT pPalette = m_pPalette->m_Data;
+
+#ifdef DEBUG_PLANE_RENDERING
+	FRandom Rnd;
+	Rnd.Seed(0);
+#endif
 
 	for (int i = m_Planes.GetSize(); i--;)
 	{
@@ -112,16 +121,17 @@ void DRenderContext::RenderPlanes()
 		int TexWidth = pTexture->m_Width;
 		int TexHeight = pTexture->m_Height;
 		int TexHeightBit = pTexture->m_HeightBit;
-		uint32* F_RESTRICT pTexData = pTexture->m_pData;
 
 		int SxMin = pPlane->m_XMin;
 		int SxMax = pPlane->m_XMax;
 		int SyMin = pPlane->m_YMin;
 		int SyMax = pPlane->m_YMax;
 
-		//uint32 Color = Rnd.RandomInt32();
+		int Stride = VP_WIDTH + SxMin - SxMax;
+
+		uint8 const* F_RESTRICT pTexel = pTexture->m_pData;
+		uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[pPlane->m_LightLevel];
 		uint32* F_RESTRICT pScreen = m_pDisplay->GetBuffer() + SyMin*VP_WIDTH + SxMin;
-		int ScreenStride = VP_WIDTH + SxMin - SxMax;
 
 		fp32 ProjXMin = fp32(SxMin - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
 		fp32 ProjXMax = fp32(SxMax - VP_WIDTH/2) * (2.0f / (VP_WIDTH*PROJ_FH));
@@ -134,6 +144,10 @@ void DRenderContext::RenderPlanes()
 		int TvShift = 16 - TexHeightBit;
 		int TvMask = (TexHeight-1) << TexHeightBit;
 		int TuMask = TexWidth-1;
+
+#ifdef DEBUG_PLANE_RENDERING
+		uint32 Color = Rnd.RandomInt32();
+#endif
 
 		for (int Sy = SyMin; Sy < SyMax; Sy++)
 		{
@@ -165,7 +179,12 @@ void DRenderContext::RenderPlanes()
 
 				if (Sy >= SyMin && Sy < SyMax)
 				{
-					*pScreen = pTexData[((Tv>>TvShift)&TvMask) + ((Tu>>16)&TuMask)];
+#ifdef DEBUG_PLANE_RENDERING
+					*pScreen = Color;
+#else
+					register uint8 Texel = pTexel[((Tv>>TvShift)&TvMask) + ((Tu>>16)&TuMask)];
+					*pScreen = pPalette[pColorMap[Texel]];
+#endif
 				}
 
 				Tu += TuGrad;
@@ -173,12 +192,16 @@ void DRenderContext::RenderPlanes()
 				pScreen++;
 			}
 
-			pScreen += ScreenStride;
+			pScreen += Stride;
 		}
 	}
 }
 
-void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture)
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RenderWall
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2& Wp1, fp32 WyTop, fp32 WyBottom, fp32 Tu0, fp32 Tu1, DTexture* pTexture, DTexture* pFloorTexture, DTexture* pCeilingTexture, uint8 LightLevel)
 {
 	// Convensions:
 	//	Wx = World-space coordinate
@@ -187,11 +210,11 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	//	Sx = Screen-space coordinate (integral pixel value)
 	//  Tx = Texture coordinate
 
-	// Edge vertices in view-space
+	// Segment vertices in view-space
 	vec2 Vp0 = m_pView->Transform(Wp0);
 	vec2 Vp1 = m_pView->Transform(Wp1);
 
-	// Ignore edge if completely behind clipping plane
+	// Ignore segment if completely behind clipping plane
 	if (Vp0.y < NEARCLIP && Vp1.y < NEARCLIP)
 		return;
 
@@ -297,6 +320,9 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	int SxLeft = int(PxLeft);
 	int SxRight = int(PxRight);
 
+	// Do some fake lighting
+	int WallLightLevel = Wp1.x-Wp0.x < Wp1.y-Wp0.y ? FMin(31, LightLevel+4) : LightLevel;
+
 	for (int Sx = SxLeft; Sx < SxRight; Sx++)
 	{
 		int& rClipUpper = m_Clip[Sx].m_Upper;
@@ -307,30 +333,28 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 			int SyTop = int(FCeil(YTop));
 			int SyBottom = int(FCeil(YBottom));
 
-			RenderColumn(256, Sx, SyTop, SyBottom, TexU / ZRcp, 0, TexVBottom, pTexture);
+			if (pTexture)
+				RenderColumn(WallLightLevel, Sx, SyTop, SyBottom, TexU / ZRcp, 0, TexVBottom, pTexture);
 
-			if (WallType == WALLTYPE_UPPER)
-				rClipUpper = FClamp(SyBottom, rClipUpper, VP_HEIGHT);
-			if (WallType == WALLTYPE_LOWER)
+			if (WallType == WALLTYPE_UPPER || WallType == WALLTYPE_MIDDLE)
 			{
-				int FloorTopPixel = FMin(SyBottom, VP_HEIGHT);
+				int CeilingTopPixel = rClipUpper;
+				int CeilingBottomPixel = FClamp(SyTop, 0, rClipLower);
+
+				if (CeilingTopPixel < CeilingBottomPixel)
+					AddPlaneColumn(Sx, CeilingTopPixel, CeilingBottomPixel, WyTop, pCeilingTexture, LightLevel);
+
+				rClipUpper = FClamp(SyBottom, rClipUpper, VP_HEIGHT);
+			}
+			if (WallType == WALLTYPE_LOWER || WallType == WALLTYPE_MIDDLE)
+			{
+				int FloorTopPixel = FClamp(SyBottom, rClipUpper, VP_HEIGHT);
 				int FloorBottomPixel = rClipLower;
 
 				if (FloorTopPixel < FloorBottomPixel)
-					AddPlaneColumn(Sx, FloorTopPixel, FloorBottomPixel, WyBottom, pFloorTexture);
+					AddPlaneColumn(Sx, FloorTopPixel, FloorBottomPixel, WyBottom, pFloorTexture, LightLevel);
 
 				rClipLower = FClamp(SyTop, 0, rClipLower);
-			}
-			if (WallType == WALLTYPE_MIDDLE)
-			{
-				int FloorTopPixel = FMin(SyBottom, VP_HEIGHT);
-				int FloorBottomPixel = rClipLower;
-
-				if (FloorTopPixel < FloorBottomPixel)
-					AddPlaneColumn(Sx, FloorTopPixel, FloorBottomPixel, WyBottom, pFloorTexture);
-
-				rClipUpper = VP_HEIGHT;
-				rClipLower = 0;
 			}
 
 			if (rClipUpper >= rClipLower)
@@ -341,15 +365,14 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 		TexU += TexUGrad;
 		YTop += YTopGrad;
 		YBottom += YBottomGrad;
-
-		//if (SyTop-1 > 0)
-		//	AddPlaneColumn(Sx, 0, SyTop, WyTop, pTexture);
-		//if (SyBottom < VP_HEIGHT-1)
-		//	AddPlaneColumn(Sx, SyBottom, VP_HEIGHT, WyBottom, pTexture);
 	}
 }
 
-void DRenderContext::RenderColumn(int Shade, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture)
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	RenderColumn
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 u, fp32 v0, fp32 v1, DTexture* pTexture)
 {
 	int ClipUpper = m_Clip[x].m_Upper;
 	int ClipLower = m_Clip[x].m_Lower;
@@ -362,7 +385,10 @@ void DRenderContext::RenderColumn(int Shade, int x, int y0, int y1, fp32 u, fp32
 
 	int TexWidth = pTexture->m_Width;
 	int TexHeight = pTexture->m_Height;
+	int WidthRepeatBitmask = TexWidth-1;
+	int HeightRepeatBitmask = TexHeight-1;
 
+	int TexU = int(TexWidth * u) & WidthRepeatBitmask;
 	int TexV = int(FixOne * v0 * TexHeight);
 	int TexVGrad = int(FixOne * TexHeight * (v1 - v0) / (y1 - y0));
 
@@ -374,21 +400,18 @@ void DRenderContext::RenderColumn(int Shade, int x, int y0, int y1, fp32 u, fp32
 	if (y1 > ClipLower)
 		y1 = ClipLower;
 
-	int Stride = VP_WIDTH*4;
-	int WidthRepeatBitmask = TexWidth-1;
-	int HeightRepeatBitmask = TexHeight-1;
-
-	uint8* F_RESTRICT pScreen = (uint8*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);
-	uint32* F_RESTRICT pTexels = pTexture->m_pData + TexWidth*(int(TexWidth * u) & WidthRepeatBitmask);
-
-	register uint32 Texel;
+	uint8 const* F_RESTRICT pTexel = pTexture->m_pData;// + TexWidth*TexU;
+	uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
+	uint32 const* F_RESTRICT pPalette = m_pPalette->m_Data;
+	uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);
 
 	for (int i = y1 - y0; i--;)
 	{
-		Texel = pTexels[(TexV>>FixBits)&HeightRepeatBitmask];
+		//register uint8 Texel = pTexel[(TexV>>FixBits)&HeightRepeatBitmask];
+		register uint8 Texel = pTexel[((TexV>>FixBits)&HeightRepeatBitmask)*TexWidth+TexU];
+		*pScreen = pPalette[pColorMap[Texel]];
 
-		*(uint32*)pScreen = Texel;
-		pScreen += Stride;
+		pScreen += VP_WIDTH;
 		TexV += TexVGrad;
 	}
 }
