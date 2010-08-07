@@ -26,7 +26,7 @@ public:
 	F_FORCEINLINE FVector4(T a, T b, T c)									{ x = a; y = b; z = c; w = 1; }
 	F_FORCEINLINE FVector4(T a, T b, T c, T d)								{ x = a; y = b; z = c; w = d; }
 	F_FORCEINLINE explicit FVector4(T* p)									{ x = *p++; y = *p++; z = *p++; w = *p; }
-	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1)		{ x = xyz.x; y = xyz.y; z = xyz.z; w = w; }
+	F_FORCEINLINE explicit FVector4(const FVector3<T>& xyz, T w = 1)		{ x = xyz.x; y = xyz.y; z = xyz.z; this->w = w; }
 
 	F_FORCEINLINE bool operator == (const FVector4& a)				const	{ return (x == a.x && y == a.y && z == a.z && w == a.w); }
 	F_FORCEINLINE bool operator != (const FVector4& a)				const	{ return (x != a.x || y != a.y || z != a.z || w != a.w); }

@@ -101,6 +101,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, uint16 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint32 v)				{ s.Write(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, uint64 v)				{ s.Write(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, const char* v);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

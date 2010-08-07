@@ -628,9 +628,9 @@ void FString::Split(FArray<FString> &rSubStrings, char Seperator) const
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FInputStream& operator >> (FInputStream& s, FString& o)
 {
-	int16 Len = s.ReadLE<int16>();
-	o.SetLength(Len);
-	s.Read(o.GetPtr(), Len);
+	uint16 Length = s.ReadLE<uint16>();
+	o.SetLength(Length);
+	s.Read(o.GetPtr(), Length);
 	return s;
 }
 
@@ -640,8 +640,8 @@ FInputStream& operator >> (FInputStream& s, FString& o)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FOutputStream& operator << (FOutputStream& s, const FString& o)
 {
-	int16 Len = o.GetLength();
-	s.WriteLE(Len);
-	s.Write(o.GetPtr(), Len);
+	uint16 Length = o.GetLength();
+	s.WriteLE(Length);
+	s.Write(o.GetPtr(), Length);
 	return s;
 }

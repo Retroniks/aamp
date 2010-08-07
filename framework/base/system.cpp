@@ -47,10 +47,10 @@ struct SSystemInit
 
 	~SSystemInit()
 	{
+		FSystemFinalize();
+
 		NMemoryManager::DumpAllocations();
 		NMemoryManager::Finalize();
-
-		FSystemFinalize();
 
 		glfwCloseWindow();
 		glfwTerminate();

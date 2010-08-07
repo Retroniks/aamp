@@ -28,7 +28,6 @@ public:
 	bool		operator == (const FStaticString&) const;
 	bool		operator != (const FStaticString&) const;
 	char		operator [] (int) const;
-	operator	bool ()					{ return m_pString != 0x0; }
 
 	const char*	GetPtr() const			{ return m_pString; }
 	int			GetLength() const;

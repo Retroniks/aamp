@@ -18,7 +18,7 @@ static const char* pTypeNames[FProperty::T_MAX_TYPES] = {
 	"vec2",
 	"vec3",
 	"vec4",
-	"FMatrix4",
+	"mat4",
 	"string"
 };
 
