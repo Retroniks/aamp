@@ -11,6 +11,12 @@
 #include <framework/base/system.h>
 #include <framework/base/string.h>
 
+enum FSeekOrigin
+{
+	F_SEEK_SET,		// Set position where 0 is the begining
+	F_SEEK_OFFSET	// Offset position
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FInputStream
 // Description: N/A
@@ -20,17 +26,11 @@ class FInputStream
 	F_CLASS_COPYPROTECT(FInputStream);
 
 public:
-	enum ESeekOrigin
-	{
-		S_SET,		// Set position where 0 is the begining
-		S_OFFSET	// Offset position
-	};
-
 	FInputStream() { }
 	virtual ~FInputStream() { }
 
 	virtual int					Read(void* pDest, int nBytes)	pure;
-	virtual void				Seek(ESeekOrigin, int Offset)	{ F_BREAKPOINT; }
+	virtual void				Seek(FSeekOrigin, int Offset)	{ F_BREAKPOINT; }
 
 	virtual bool				IsEOF()							const;					// End of stream
 	virtual bool				IsReady()						const	pure;			// Ready to use
@@ -115,7 +115,7 @@ public:
 	FInputStreamChain(FInputStream* pStream) : m_rStream(*pStream) { }
 
 	int				Read(void* pDest, int nBytes)	{ return m_rStream.Read(pDest, nBytes); }
-	void			Seek(ESeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
+	void			Seek(FSeekOrigin S, int Offset)	{ return m_rStream.Seek(S, Offset); }
 
 	bool			IsReady()				const	{ return m_rStream.IsReady(); }
 	bool			IsEOF()					const	{ return m_rStream.IsEOF(); }
@@ -140,7 +140,7 @@ public:
 	virtual ~FBlockReader();
 
 	int		Read(void* pDest, int nBytes);
-	void	Seek(ESeekOrigin, int Offset);
+	void	Seek(FSeekOrigin, int Offset);
 
 	bool	IsEOF()					const;
 	int		GetPosition()			const;
@@ -225,7 +225,7 @@ public:
 	~FMemoryReader();
 
 	int				Read(void* pDest, int nBytes);
-	void			Seek(ESeekOrigin, int Offset);
+	void			Seek(FSeekOrigin, int Offset);
 
 	bool			IsReady()		const	{ return m_pData != 0x0 && m_Size > 0; }
 	int				GetSize()		const	{ return m_Size; }

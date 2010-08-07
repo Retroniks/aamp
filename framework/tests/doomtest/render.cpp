@@ -292,7 +292,7 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	Tu1 *= Vz1Rcp;
 
 	fp32 WidthRcp = 1 / fp32(PxRight - PxLeft);
-	fp32 TexVBottom = (WyTop - WyBottom) * 0.01f;
+	fp32 TexVBottom = (WyTop - WyBottom) * (1.0f / 128.0f);
 
 	fp32 YTop = PyTopLeft;
 	fp32 YBottom = PyBottomLeft;

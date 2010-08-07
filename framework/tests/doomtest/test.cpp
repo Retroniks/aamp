@@ -58,9 +58,9 @@ bool IsKeyDown(int Key)
 int main()
 {
 	DWad Wad;
-	Wad.Open("doom.wad");
+	Wad.Open("doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
 
 	DDisplay Display;
 	DRenderContext RenderContext(&Display);

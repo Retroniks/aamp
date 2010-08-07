@@ -116,11 +116,11 @@ int FFileReader::Read(void* pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFileReader::Seek(ESeekOrigin Origin, int Offset)
+void FFileReader::Seek(FSeekOrigin Origin, int Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == S_SET)
+	if (Origin == F_SEEK_SET)
 		fseek((FILE*)m_pHandle, Offset, SEEK_SET);
 	else /*if (Origin == S_CURRENT)*/
 		fseek((FILE*)m_pHandle, Offset, SEEK_CUR);

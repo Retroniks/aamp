@@ -752,6 +752,9 @@ DTexture* DWad::LoadWall(const FString& Name)
 
 	Image.Save("c:/foo.tga");
 
+	if (Name.GetUpperCase().Find("SW") != -1)
+		F_BREAKPOINT;
+
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);
 

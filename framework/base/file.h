@@ -26,7 +26,7 @@ public:
 
 	bool			Open(const FString& Filename);
 	int				Read(void* pDest, int nBytes);
-	void			Seek(ESeekOrigin, int Offset);
+	void			Seek(FSeekOrigin, int Offset);
 	void			Close();
 
 	bool			IsReady()			const;

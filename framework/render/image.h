@@ -20,8 +20,8 @@ class FOutputStream;
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 struct FPalette
 {
-	uint32 operator [] (int i) const { return m_Data[i]; }
-	uint32& operator [] (int i) { return m_Data[i]; }
+	F_FORCEINLINE uint32 operator [] (int i) const { return m_Data[i]; }
+	F_FORCEINLINE uint32& operator [] (int i) { return m_Data[i]; }
 
 	uint32 m_Data[256];
 };
@@ -87,7 +87,10 @@ public:
 	void			SetRawData(uint8* pData);
 	void			SetPixel(int x, int y, const FColor& Color);
 	void			SetPixelSafe(int x, int y, const FColor& Color);
+	void			SetPixel8(int x, int y, uint8 Color);
+	void			SetPixel8Safe(int x, int y, uint8 Color);
 	FColor			GetPixel(int x, int y) const;
+	uint8			GetPixel8(int x, int y) const;
 	FColor			GetPixelSafe(int x, int y) const;
 	FColor			MakeColor(int r, int g, int b, int a = 255);
 

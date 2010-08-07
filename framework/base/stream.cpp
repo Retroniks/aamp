@@ -124,12 +124,12 @@ int FBlockReader::Read(void* pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FBlockReader::Seek(ESeekOrigin Origin, int Offset)
+void FBlockReader::Seek(FSeekOrigin Origin, int Offset)
 {
-	if (Origin == S_SET)
-		FInputStreamChain::Seek(S_SET, Offset);
+	if (Origin == F_SEEK_SET)
+		FInputStreamChain::Seek(F_SEEK_SET, Offset);
 	else /*if (Origin == S_OFFSET)*/
-		FInputStreamChain::Seek(S_SET, GetPosition() + Offset);
+		FInputStreamChain::Seek(F_SEEK_SET, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
@@ -356,14 +356,14 @@ int FMemoryReader::Read(void* pDest, int nBytes)
 // Function:	Seek
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMemoryReader::Seek(ESeekOrigin Origin, int Offset)
+void FMemoryReader::Seek(FSeekOrigin Origin, int Offset)
 {
 	switch (Origin)
 	{
-		case S_SET:
+		case F_SEEK_SET:
 			m_Position = Offset;
 			break;
-		case S_OFFSET:
+		case F_SEEK_OFFSET:
 			m_Position += Offset;
 			break;
 	}

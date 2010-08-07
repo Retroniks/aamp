@@ -303,7 +303,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 		XM_Sample* pXMSamples = FNew XM_Sample [NumSamples];
 
 		// Seek to sample data
-		rStream.Seek(FInputStream::S_SET, StreamSampleOffset);
+		rStream.Seek(F_SEEK_SET, StreamSampleOffset);
 
 		// Allocate samples
 		rInstrument.AllocateSamples(NumSamples);
@@ -387,7 +387,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 	else
 	{
 		rInstrument.m_bValid = false;
-		rStream.Seek(FInputStream::S_SET, StreamSampleOffset);
+		rStream.Seek(F_SEEK_SET, StreamSampleOffset);
 	}
 
 	return true;
@@ -431,7 +431,7 @@ bool FMod::LoadXM(FInputStream& rStream, FModInfo* pModuleInfo)
 	}
 
 	// Header
-	rStream.Seek(FInputStream::S_SET, 60);
+	rStream.Seek(F_SEEK_SET, 60);
 
 	uint32 MainHeaderSize;
 	uint16 SongLength, RestartPosition;
@@ -474,7 +474,7 @@ bool FMod::LoadXM(FInputStream& rStream, FModInfo* pModuleInfo)
 		return false;
 
 	// Read pattern data
-	rStream.Seek(FInputStream::S_SET, 60 + MainHeaderSize);
+	rStream.Seek(F_SEEK_SET, 60 + MainHeaderSize);
 
 	AllocatePatterns( FMax(NumPatterns, NumRealPatterns) );
 

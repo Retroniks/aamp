@@ -258,7 +258,7 @@ bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 	// Signature
 	char Signature[4] = { 0 };
 
-	rStream.Seek(FInputStream::S_SET, 1080);
+	rStream.Seek(F_SEEK_SET, 1080);
 	rStream.Read(Signature, 4);
 
 	if (!MOD_CheckType(Signature, NumSamples, NumChannels, PlaybackMode))
@@ -270,7 +270,7 @@ bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 	// Song name
 	char SongName[21] = { 0 };
 
-	rStream.Seek(FInputStream::S_SET, 0);
+	rStream.Seek(F_SEEK_SET, 0);
 	rStream.Read(SongName, 20);
 
 	// Read samples
