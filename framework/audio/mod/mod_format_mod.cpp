@@ -130,7 +130,7 @@ static bool MOD_LoadSample(FInputStream& rStream, FMod::LInstrument& rInstrument
 	FMod::LSample& rSample = rInstrument.GetSampleRef(0);
 
 	// Read
-	rStream.Seek(FInputStream::S_OFFSET, 22); // Name
+	rStream.Seek(F_SEEK_OFFSET, 22); // Name
 	rStream.ReadBE(Length);
 	rStream.ReadBE(FineTune);
 	rStream.ReadBE(Volume);

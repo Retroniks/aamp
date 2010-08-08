@@ -211,7 +211,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 
 	rStream.ReadLE(InstrumentSize);
 	rStream.Read(InstrumentName, 22);
-	rStream.Seek(FInputStream::S_OFFSET, 1);
+	rStream.Seek(F_SEEK_OFFSET, 1);
 	rStream.ReadLE(NumSamples);
 
 	if (NumSamples > MOD_MAX_SAMPLES)
@@ -319,7 +319,7 @@ static bool XM_LoadInstrument(FInputStream& rStream, FMod::LInstrument& rInstrum
 			rStream.ReadLE(pXMSamples[j].m_Flags);
 			rStream.ReadLE(pXMSamples[j].m_Pan);
 			rStream.ReadLE(pXMSamples[j].m_RelativeNote);
-			rStream.Seek(FInputStream::S_OFFSET, 23);
+			rStream.Seek(F_SEEK_OFFSET, 23);
 
 			FMod::LSample& rSample = rInstrument.GetSampleRef(j);
 

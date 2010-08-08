@@ -225,7 +225,7 @@ bool FMod::LoadMTM(FInputStream& rStream, FModInfo* pModuleInfo)
 		rStream.Read(pModuleInfo->m_Comment.GetPtr(), h.m_CommentSize);
 	}
 	else
-		rStream.Seek(FInputStream::S_OFFSET, h.m_CommentSize);
+		rStream.Seek(F_SEEK_OFFSET, h.m_CommentSize);
 
 	// Load samples
 	for (int i = 0; i < m_nInstruments; i++)
