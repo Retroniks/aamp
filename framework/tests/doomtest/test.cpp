@@ -60,7 +60,7 @@ int main()
 	DWad Wad;
 	Wad.Open("doom2.wad");
 
-	FSharedPtr<DWorld> World = Wad.LoadMap("MAP01");
+	FSharedPtr<DWorld> World = Wad.LoadMap("MAP17");
 
 	DDisplay Display;
 	DRenderContext RenderContext(&Display);

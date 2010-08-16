@@ -4,7 +4,7 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#if defined PLATFORM_IPHONE
+#if defined F_PLATFORM_IPHONE
 	#define RD_OPENGL_ES2 // OpenGL ES 2.0
 #endif
 
@@ -40,7 +40,6 @@ public:
 
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions);
 	virtual void SetRenderTarget(FRenderTarget*);
-	virtual void SetBackbuffer();
 	virtual void SetColorClear(const vec4& ClearColor);
 	virtual void SetStencilClear(int Value);
 
@@ -1059,53 +1058,45 @@ void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 {
 	F_SCOPE(FRenderDevice_GL::SetRenderTarget);
 
-	const uint DrawBuffersConstants[] =
+	if (pRenderTarget)
 	{
-		GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1,
-		GL_COLOR_ATTACHMENT2, GL_COLOR_ATTACHMENT3,
-		GL_COLOR_ATTACHMENT4, GL_COLOR_ATTACHMENT5,
-		GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
-	};
+		const uint DrawBuffersConstants[] =
+		{
+			GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1,
+			GL_COLOR_ATTACHMENT2, GL_COLOR_ATTACHMENT3,
+			GL_COLOR_ATTACHMENT4, GL_COLOR_ATTACHMENT5,
+			GL_COLOR_ATTACHMENT6, GL_COLOR_ATTACHMENT7
+		};
 
-	RefreshRenderTarget(pRenderTarget);
+		RefreshRenderTarget(pRenderTarget);
 
-	int nColorAttachments = pRenderTarget->GetNumColorAttachments();
+		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
 
-	glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
-	glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_RenderTarget*>(pRenderTarget->m_pHandle)->m_hFBO);
+		glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
+		glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_RenderTarget*>(pRenderTarget->m_pHandle)->m_hFBO);
 
-	if (nColorAttachments > 0)
-	{
-		glDrawBuffers(nColorAttachments, DrawBuffersConstants);
-		glReadBuffer(GL_COLOR_ATTACHMENT0);
+		if (nColorAttachments > 0)
+		{
+			glDrawBuffers(nColorAttachments, DrawBuffersConstants);
+			glReadBuffer(GL_COLOR_ATTACHMENT0);
+		}
+		else
+		{
+			glDrawBuffer(GL_NONE);
+			glReadBuffer(GL_NONE);
+		}
 	}
 	else
 	{
-		glDrawBuffer(GL_NONE);
-		glReadBuffer(GL_NONE);
+		// Set backbuffer
+		glViewport(0, 0, m_Width, m_Height);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		glDrawBuffer(GL_BACK);
+		glReadBuffer(GL_BACK);
 	}
 
-	// ATI workaround
-	glStencilMask(m_MirrorState.m_StencilMask);
-
-	RD_CHECKERRORS;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetBackbuffer
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRenderDevice_GL::SetBackbuffer()
-{
-	F_SCOPE(FRenderDevice_GL::SetBackbuffer);
-
-	glViewport(0, 0, m_Width, m_Height);
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	glDrawBuffer(GL_BACK);
-	glReadBuffer(GL_BACK);
-
-	// ATI workaround
+	// ATI workaround (legacy?)
 	glStencilMask(m_MirrorState.m_StencilMask);
 
 	RD_CHECKERRORS;

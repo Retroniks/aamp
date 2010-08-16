@@ -750,10 +750,10 @@ DTexture* DWad::LoadWall(const FString& Name)
 		PatchImage.BlitSafe(Image, ivec2(0, 0), ivec2(pPatch->m_OffsetX, pPatch->m_OffsetY), PatchImage.GetDimensions());
 	}
 
-	Image.Save("c:/foo.tga");
+	//Image.Save("c:/foo.tga");
 
-	if (Name.GetUpperCase().Find("SW") != -1)
-		F_BREAKPOINT;
+	//if (Name.GetUpperCase().Find("SW") != -1)
+	//	F_BREAKPOINT;
 
 	// Restore file pointer
 	m_File.Seek(F_SEEK_SET, SavedPos);

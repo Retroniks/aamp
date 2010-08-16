@@ -396,10 +396,8 @@ public:
 
 	// Set viewport size
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
-	// Set active render target
+	// Set active render target, pass null pointer to set backbuffer
 	virtual void SetRenderTarget(FRenderTarget*) pure;
-	// Set backbuffer as active render target
-	virtual void SetBackbuffer() pure;
 	// Set color clear value
 	virtual void SetColorClear(const vec4& ClearColor) pure;
 	// Set stencil clear value
