@@ -86,6 +86,7 @@ private:
 
 	FRenderDeviceStat m_Stat;
 	FRenderAttrib m_MirrorState;
+	FRenderTarget* m_pRenderTarget;
 
 	GLint m_UniformBufferAlignment;
 
@@ -575,6 +576,7 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
 	m_Width = Width;
 	m_Height = Height;
 	m_bAlive = true;
+	m_pRenderTarget = 0x0;
 
 	glfwSetWindowTitle(pName);
 	glfwSetWindowSizeCallback(::OnContextResize);
@@ -1047,7 +1049,9 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
-	glViewport(Position.x, m_Height-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
+	int RenderTargetHeight = m_pRenderTarget ? m_pRenderTarget->GetHeight() : m_Height;
+
+	glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1057,6 +1061,8 @@ void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimension
 void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 {
 	F_SCOPE(FRenderDevice_GL::SetRenderTarget);
+
+	m_pRenderTarget = pRenderTarget;
 
 	if (pRenderTarget)
 	{
