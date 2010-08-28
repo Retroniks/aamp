@@ -1,10 +1,10 @@
 #include <cstdio>
 #include <framework/base/libc.h>
 #include <framework/base/file.h>
+#include <framework/base/filepath.h>
 #include <framework/base/string.h>
 #include <framework/audio/audiodevice.h>
 #include <framework/audio/mixer/mixer.h>
-#include <framework/audio/mixer/dsp/dsp_chorus.h>
 #include <framework/audio/mod/mod.h>
 #include <framework/audio/mod/mod_replayer.h>
 #include <framework/system/thread.h>
@@ -12,138 +12,273 @@
 
 F_CLASS_LINK(FAudioDevice_PortAudio);
 
-const char* OPTION_CHORUS = "--chorus";
-const char* OPTION_SAMPLE_RATE = "--sample-rate";
+#include <windows.h>
 
-class CApplication
+enum
+{
+	OPTION_RECURSIVE,
+	OPTION_SAMPLERATE,
+	OPTION_PT2,
+	OPTION_PT3,
+	OPTION_FT2,
+
+	ROW_PLAYER = 3
+};
+
+const char* g_pOptions[] =
+{
+	"-r",				"Collect files recursively",
+	"--sample-rate",	"Set mixing sample rate (default 44100)",
+	"--pt2",			"Use Protracker 2.x emulation for .MOD files",
+	"--pt3",			"Use Protracker 3.x emulation for .MOD files",
+	"--ft2",			"Use FastTracker 2 emulation for .MOD files",
+	0x0
+};
+
+const char* g_pVersion = "0.9";
+
+class AAMP
 {
 public:
 	void Initialize()
 	{
-		FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<CApplication>(this, &CApplication::Finalize));
+		FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::Finalize));
+
+		FMemZero(m_KeyState, sizeof m_KeyState);
 	}
 
 	void Finalize()
 	{
-		m_AudioDevice->Close();
+		if (m_AudioDevice)
+			m_AudioDevice->Close();
 
 		FTerminalUtil::Reset();
 	}
 
-	void PrintLayout(const FMod& Module, const FModInfo& Info)
+	void PrintHeading()
+	{
+		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		
+		printf("aamp - An Accurate Module Player, version %s, built %s\n", g_pVersion, __DATE__ " " __TIME__);
+		printf("       by Markus Buretorp (markus.buretorp@gmail.com)\n\n");
+	}
+
+	void PrintPlaylist()
+	{
+		int nModules = m_Playlist.GetSize();
+		int nVisible = FMin(nModules, 25 - ROW_PLAYER-2);
+		int iFirst = 0;
+		int iLast = iFirst + nVisible;
+
+		if (m_iModule > nVisible/2)
+		{
+			int Diff = m_iModule - nVisible/2;
+			iLast = FMin(iLast + Diff, nModules);
+			iFirst = FMin(iFirst + Diff, iLast);
+		}
+
+		int Row = ROW_PLAYER;
+
+		for (int iModule = iFirst; iModule < iLast; iModule++)
+		{
+			FFilePath File = m_Playlist[iModule];
+
+			FTerminalUtil::SetCursorPosition(45, Row++);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+			printf("%.02i", iModule + 1);
+			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			printf(": ");
+
+			if (iModule == m_iModule)
+				FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			else
+				FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+
+			if (iModule == iFirst && iFirst > 0 || iModule == iLast-1 && iLast < nModules)
+				printf("...");
+			else
+				printf(File.GetFile().GetPtr());
+		}
+	}
+
+	void PrintLayout()
 	{
 		FTerminalUtil::Clear();
 		FTerminalUtil::HideCursor();
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
 
-		printf("An Accurate Module Player (aamp) by Markus Buretorp\n\n");
+		PrintHeading();
+		PrintPlaylist();
 
-		for (int i = 0; i < Module.GetNumTracks(); i++)
+		for (int i = 0; i < m_Module->GetNumTracks(); i++)
 		{
+			FTerminalUtil::SetCursorPosition(2, ROW_PLAYER + i);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
-			printf("  %.02i", i + 1);
+			printf("%.02i", i + 1);
 			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-			printf(":\n");
+			printf(":");
+		}
+	}
+
+	bool TranslateOption(const char* pArg, const char** ppRetValue, int* piOption) const
+	{
+		const char** pOption = g_pOptions;
+		int iOption = 0;
+
+		while (*pOption)
+		{
+			if (FCStringFind(pArg, *pOption) != -1)
+			{
+				*piOption = iOption;
+				*ppRetValue = pArg + FCStringLength(*pOption);
+				if (**ppRetValue == '=')
+					(*ppRetValue)++;
+				return true;
+			}
+
+			iOption++;
+			pOption += 2;
 		}
 
-		printf("\n");
+		return false;
+	}
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		printf("  Name: ");
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
-		printf("%s\n", Info.m_Name.GetPtr());
+	void StartPlayback()
+	{
+		m_Replayer.Reset();
+		m_Module.Reset();
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		printf("  Format: ");
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
-		printf("%s\n", Info.m_pFormat);
+		FBlockFileReader Reader(m_Playlist[m_iModule]);
+   		if (!Reader.IsReady())
+			return;
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
-		printf("  Tracker: ");
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
-		printf("%s\n", Info.m_TrackerName.GetPtr());
+		// Load module
+		m_Module.Reset(FNew FMod);
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		if (!m_Module->Load(Reader))
+		{
+			// Module fail to load
+			m_Module.Reset();
+			
+			// Remove from playlist
+			m_Playlist.RemoveAt(m_iModule--);
+			
+			// Try the next song in list
+			NextSong();
+			return;
+		}
+
+		m_Replayer.Reset(FNew FModReplayer(m_AudioDevice));
+		m_Replayer->StartPlayback(m_Module, false);
 	}
 
 	void Execute(int nArgs, char** pArgs)
 	{
+		if (nArgs < 2)
+		{
+			PrintHeading();
+
+			printf("Usage: aamp <options> <file selection>\n\n");
+			printf("File formats:\n");
+			printf("  *.XM          - FastTracker 2 module\n");
+			printf("  *.S3M         - Scream Tracker 3 module\n");
+			printf("  *.MTM         - Multi Track module\n");
+			printf("  *.MOD         - Protracker module\n\n");
+
+			printf("Options:\n");
+
+			const char** pOptions = g_pOptions;
+
+			while (*pOptions)
+			{
+				FTerminalUtil::SetCursorColumn(2);
+				printf("%s", *pOptions++);
+				FTerminalUtil::SetCursorColumn(16);
+				printf("- %s\n", *pOptions++);
+			}
+
+			return;
+		}
+
 		// Parse command line
 		int SampleRate = 44100;
-		bool bChorus = false;
+		bool bRecursive = false;
 
 		for (int i = 1; i < nArgs - 1; i++)
 		{
-			if (FCStringFind(pArgs[i], OPTION_CHORUS))
-				bChorus = true;
-			else if (FCStringFind(pArgs[i], OPTION_SAMPLE_RATE))
-				SampleRate = FCStringToInt(pArgs[i] + FCStringLength(OPTION_SAMPLE_RATE) + 1);
+			const char* pValue = 0x0;
+			int iOption;
+
+			if (!TranslateOption(pArgs[i], &pValue, &iOption))
+				continue;
+
+			switch (iOption)
+			{
+				case OPTION_RECURSIVE:
+					bRecursive = true;
+					break;
+				case OPTION_SAMPLERATE:
+					SampleRate = FMax(8000, FCStringToInt(pValue));
+					break;
+			}
 		}
 
-		// Initialize Audio Kit
+		// Create audio device
 		m_AudioDevice = FClassFactory::Create("AudioDevice.PortAudio");
 		if (!m_AudioDevice->Open(AD_FMT_STEREO, SampleRate))
 		{
-			printf("Failed to initialize audio stream\n");
+			printf("Failed to initialize audio device\n");
 			return;
 		}
 
-		// Load module
-		FMod Module;
-		FModInfo Info;
-		FModReplayer Player(m_AudioDevice.GetPtr());
+		// Build playlist
+		BuildPlaylist(pArgs[nArgs-1], bRecursive);
 
-		FBlockFileReader Reader(pArgs[nArgs-1]);
-
-		if (!Reader.IsReady())
+		if (m_Playlist.IsEmpty())
 		{
-			printf("Failed to open file\n");
+			printf("No files selected, exiting\n");
 			return;
 		}
 
-		if (!Module.Load(Reader, &Info))
+		// Playlist might shrink if modules fail to load
+		while (m_Playlist.GetSize() > 0)
 		{
-			printf("Failed to load module file\n");
-			return;
+			StartPlayback();
+
+			if (m_Replayer)
+			{
+				PrintLayout();
+				PrintPlayback();
+			}
 		}
+	}
 
-		//if (bChorus)
+	void PrintPlayback()
+	{
+		int MeanOutput[64] = { 0 };
+
+		while (m_Replayer->IsPlaying())
 		{
-			//static CChorus Chorus(&m_AudioDevice, 3, 5000);
-			//Player.GetVoicePool()->SetDSP(&Chorus);
-		}
-
-		// Print layout
-		PrintLayout(Module, Info);
-
-		// Start playback
-		Player.StartPlayback(&Module, false);
-
-		int AverageOutput[64] = { 0 };
-
-		while (Player.IsPlaying())
-		{
-			int Row			= Player.GetCurrentRow();
-			int MaxRows		= Player.GetCurrentPatternLength();
-			int Position	= Player.GetCurrentPosition();
-			int nOrders		= Module.GetNumOrders();
-			int nMaxVoices	= Module.GetNumTracks();
+			int Row			= m_Replayer->GetCurrentRow();
+			int MaxRows		= m_Replayer->GetCurrentPatternLength();
+			int Position	= m_Replayer->GetCurrentPosition();
+			int nOrders		= m_Module->GetNumOrders();
+			int nMaxVoices	= m_Module->GetNumTracks();
 
 			FAudioDeviceInfo Info = m_AudioDevice->GetInfo();
 
-			FVoicePool* pMixer = Player.GetVoicePool();
+			FVoicePool* pMixer = m_Replayer->GetVoicePool();
 
 			for (int i = 0; i < nMaxVoices; i++)
 			{
 				const int MaxVisualLevels = 30;
 				int Sample = pMixer->GetVoice(i).GetOutputLevel();
 
-				if (Sample > AverageOutput[i])
-					AverageOutput[i] = Sample;
-				else if (AverageOutput[i] > 0)
-					AverageOutput[i] = FMax(0, AverageOutput[i] - 1000);
+				if (Sample > MeanOutput[i])
+					MeanOutput[i] = Sample;
+				else if (MeanOutput[i] > 0)
+					MeanOutput[i] = FMax(0, MeanOutput[i] - 1000);
 
-				int CurrentVisualLevel = MaxVisualLevels  * AverageOutput[i] / 0x7FFF;
+				int CurrentVisualLevel = MaxVisualLevels * MeanOutput[i] / 0x7FFF;
 
 				const char* pChar;
 				if (CurrentVisualLevel < MaxVisualLevels * 1/3)
@@ -157,7 +292,7 @@ public:
 				pChar = "#";
 #endif
 
-				FTerminalUtil::SetCursorPosition(6, 2 + i);
+				FTerminalUtil::SetCursorPosition(6, ROW_PLAYER + i);
 
 				for (int j = 0; j < MaxVisualLevels; j++)
 					printf(j < CurrentVisualLevel ? pChar : " ");
@@ -165,33 +300,95 @@ public:
 
 			FTerminalUtil::Flush();
 
-			FThread_Sleep(1.0f / 15.0f);
+			if (CheckKey(VK_LMENU, false) && CheckKey(VK_ADD))
+			{
+				NextSong();
+				return;
+			}
+			if (CheckKey(VK_LMENU, false) && CheckKey(VK_SUBTRACT))
+			{
+				PrevSong();
+				return;
+			}
+			if (CheckKey(VK_LMENU, false) && CheckKey(VK_MULTIPLY))
+			{
+				m_Replayer->NextPattern();
+			}
+			if (CheckKey(VK_LMENU, false) && CheckKey(VK_DIVIDE))
+			{
+				if (m_Replayer->GetMasterVolume() == 64)
+					m_Replayer->SetMasterVolume(0);
+				else
+					m_Replayer->SetMasterVolume(64);
+			}
+
+			FThread_Sleep(1.0f / 10.0f);
+		}
+
+		// Play next song in list
+		NextSong();
+	}
+
+	void BuildPlaylist(const char* pArg, bool bRecursive)
+	{
+		FFileCollector FileCollector(true);
+		FTraverseDirectory(pArg, bRecursive, &FileCollector);
+
+		m_iModule = 0;
+		m_Playlist.Reserve(FileCollector.m_Files.GetSize());
+
+		FString File;
+
+		for (int i = 0; i < FileCollector.m_Files.GetSize(); i++)
+		{
+			File = FileCollector.m_Files[i].GetLowerCase();
+			
+			if (File.Find(".xm")  != -1 ||
+				File.Find(".s3m") != -1 ||
+				File.Find(".mtm") != -1 ||
+				File.Find(".mod") != -1)
+			{
+				m_Playlist.PushBack(FileCollector.m_Files[i]);
+			}
 		}
 	}
 
+	void NextSong()
+	{
+		if (++m_iModule >= m_Playlist.GetSize())
+			m_iModule = 0;
+	}
+
+	void PrevSong()
+	{
+		if (--m_iModule < 0)
+			m_iModule = m_Playlist.GetSize() - 1;
+	}
+
+	bool CheckKey(uint8 Key, bool bPress = true)
+	{
+		bool bDown = (GetAsyncKeyState(Key) & 0x8000) != 0;
+		bool bWasDown = m_KeyState[Key];
+
+		m_KeyState[Key] = bDown;
+
+		return bPress ? bDown && !bWasDown : bDown;
+	}
+
 private:
+	int32 m_iModule;
+	bool m_bShuffle;
+	bool m_KeyState[256];
+
+	FArray<FString> m_Playlist;
+	FScopePtr<FMod> m_Module;
+	FScopePtr<FModReplayer> m_Replayer;
 	FSharedPtr<FAudioDevice> m_AudioDevice;
 };
 
-bool SystemMain(int, char**)
-{
-	return true;
-}
-
 int main(int nArgs, char** pArgs)
 {
-	if (nArgs < 2)
-	{
-		printf("An Accurate Module Player (aamp) by Markus Buretorp\n");
-		printf("Formats supported: mod, mtm, s3m, xm\n\n");
-		printf("Usage: aamp <options> <file>\n\n");
-		printf("Options:\n");
-		printf("  %s=x - Set mixer sampling rate (default 44100)\n", OPTION_SAMPLE_RATE);
-		printf("  %s - Adds a post-processing chorus effect\n", OPTION_CHORUS);
-		return 0;
-	}
-
-	CApplication App;
+	AAMP App;
 
 	App.Initialize();
 	App.Execute(nArgs, pArgs);
