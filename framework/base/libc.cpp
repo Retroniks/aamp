@@ -561,25 +561,3 @@ int64 FGetLocalTime()
 {
 	return (int64)time(0x0);
 }
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGenerateGUID
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-uint64 FGenerateGUID()
-{
-	uint32 a = FRandom::ms_Global.RandomInt32();
-	uint32 b = (uint32)FGetLocalTime();
-	return ((uint64)a << (uint64)32) | (uint64)b;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FGetStringFromGUID
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FGetStringFromGUID(uint64 GUID)
-{
-	FString Str;
-	Str.Format("%.8x%.8x", uint32(GUID >> 32), uint32(GUID & 0xFFFFFFFF));
-	return Str;
-}

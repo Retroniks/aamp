@@ -99,10 +99,10 @@ void FFilePath::StripFilename()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	StripExtension
+// Function:	StripFileExt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::StripExtension()
+void FFilePath::StripFileExt()
 {
 	if (IsDirectory())
 		return;
@@ -136,10 +136,10 @@ void FFilePath::StripLastDirectory()
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetFilename
+// Function:	SetFile
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::SetFilename(const FString& Filename)
+void FFilePath::SetFile(const FString& Filename)
 {
 	F_ASSERT(Filename.GetLength() > 0);
 
@@ -150,17 +150,17 @@ void FFilePath::SetFilename(const FString& Filename)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	SetExtension
+// Function:	SetFileExt
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FFilePath::SetExtension(const FString& Ext)
+void FFilePath::SetFileExt(const FString& Ext)
 {
 	F_ASSERT(Ext.GetLength() > 0);
 
 	if (IsDirectory())
 		return;
 
-	StripExtension();
+	StripFileExt();
 
 	m_Path += ".";
 	m_Path += Ext;

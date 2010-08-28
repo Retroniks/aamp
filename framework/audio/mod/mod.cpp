@@ -42,8 +42,12 @@ FMod::LPattern::~LPattern()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMod::LPattern::Allocate(int nNotes)
 {
-	m_pNotes = FNew LNote [nNotes];
+	F_ASSERT(m_pNotes == 0x0);
+
 	m_nNotes = nNotes;
+
+	if (nNotes > 0)
+		m_pNotes = FNew LNote [nNotes];
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -7,6 +7,7 @@
 #include <ctime>
 #include <framework/base/base.h>
 #include <framework/base/file.h>
+#include <framework/base/filepath.h>
 #include <framework/base/tracelog.h>
 #include "system.h"
 
@@ -143,3 +144,18 @@ bool FFileExist(const FString& Filename)
 	return FileReader.Open(Filename);
 }
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	OnFile
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FFileCollector::OnFile(const FFilePath& ParentDirectory, const char* pName)
+{
+	if (m_bAbsolute)
+	{
+		FFilePath Path = ParentDirectory;
+		Path.Concat(pName);
+		m_Files.PushBack(Path);
+	}
+	else
+		m_Files.PushBack(pName);
+}

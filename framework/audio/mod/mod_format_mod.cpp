@@ -47,9 +47,9 @@ static bool MOD_CheckType(char Signature[4], int& rNumSamples, int& rNumChannels
 
 	rPlaybackMode = MOD_MODE_PROTRACKER;
 
-	if(!FCStringCompare(Signature, "M.K.", 4) ||
-	        !FCStringCompare(Signature, "M!K!", 4) ||
-	        !FCStringCompare(Signature, "FLT4", 4))
+	if (!FCStringCompare(Signature, "M.K.", 4) ||
+		!FCStringCompare(Signature, "M!K!", 4) ||
+		!FCStringCompare(Signature, "FLT4", 4))
 	{
 		// 4 channels, 31 instruments
 		rNumSamples = 31;
@@ -198,16 +198,18 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int
 
 				// Reverse-search in the lookup table
 				for (int k = 0; k < 60; k++)
+				{
 					if (Period >= g_ModTable_AmigaPeriod[0][k] - 1 && Period <= g_ModTable_AmigaPeriod[0][k] + 1)
 					{
 						NoteNumber = k;
 						break;
 					}
+				}
 
 				if (NoteNumber == -1)
 				{
 					// FIXME: no note found
-					FTraceMsg("DEBUG: no matching note found for period '%d'\n", Note.m_Note);
+					FTraceMsg("DEBUG: no matching note found for period '%d'\n", Period);
 					return false;
 				}
 				else

@@ -44,7 +44,7 @@ local includepaths 		= {	path .. "..",
 							path .. "sdk/portaudio/os/unix" }
 
 local subprojects = {}
-subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp"), {}, {}, true )
+subprojects["base"		] = CreateSubproject( CollectRecursive(path .. "base/*.cpp", path .. "sdk/tlsf/*.c"), {}, {}, true )
 subprojects["system"	] = CreateSubproject( CollectRecursive(path .. "system/*.cpp"), {}, {}, true )
 subprojects["math"		] = CreateSubproject( CollectRecursive(path .. "math/*.cpp"), {}, {}, true )
 subprojects["input"		] = CreateSubproject( CollectRecursive(path .. "input/*.cpp"), {}, {}, true )
@@ -57,7 +57,6 @@ subprojects["zlib"		] = CreateSubproject( Collect(path .. "sdk/zlib/*.c"), {}, {
 subprojects["glew"		] = CreateSubproject( Collect(path .. "sdk/glew/*.c"), {}, {}, false )
 subprojects["glfw"		] = CreateSubproject( Collect(path .. "sdk/glfw/*.c"), {},  opengl_libs(), false )
 subprojects["portaudio"	] = CreateSubproject( Collect(path .. "sdk/portaudio/*.c"), {}, portaudio_libs(), false )
-subprojects["tlsf"		] = CreateSubproject( Collect(path .. "sdk/tlsf/*.c"), {}, {}, false )
 
 ---- global functions -----------------
 function Batch(input, batch_filename)

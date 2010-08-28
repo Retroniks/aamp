@@ -165,7 +165,7 @@ FShaderContext_GL::LShader* FShaderContext_GL::GetShader(int32 Shader, int32 Var
 void FShaderContext_GL::OnFile(const FFilePath& ParentDirectory, const char* pName)
 {
 	FFilePath CompletePath = ParentDirectory;
-	CompletePath.SetFilename(pName);
+	CompletePath.SetFile(pName);
 
 	if (CompletePath.GetExtension() != "glsl")
 		return;
@@ -200,7 +200,7 @@ bool FShaderContext_GL::LoadShader(const FFilePath& Filename)
 
 	// Compute shader hash name
 	FFilePath HashName(Filename);
-	HashName.StripExtension();
+	HashName.StripFileExt();
 	HashName.StripPath();
 
 	uint32 Hash = FHash32(HashName);

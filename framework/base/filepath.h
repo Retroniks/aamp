@@ -27,11 +27,11 @@ public:
 
 	void			StripPath();
 	void			StripFilename();
-	void			StripExtension();
+	void			StripFileExt();
 	void			StripLastDirectory();
 
-	void			SetFilename(const FString&);
-	void			SetExtension(const FString&);
+	void			SetFile(const FString&);
+	void			SetFileExt(const FString&);
 
 	FString 		GetPath() 			const;
 	FString 		GetFile()			const;

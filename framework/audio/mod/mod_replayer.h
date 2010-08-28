@@ -26,21 +26,22 @@ public:
 	~FModReplayer();
 
 	// Play control
-	void			StartPlayback(FMod*, bool bLooped);				// Start playing
-	void			StopPlayback();										// Stop playing
-	void			PausePlayback();									// Toggle pause on/off
-	void			NextPattern();								// Jump to next pattern
+	void			StartPlayback(FMod*, bool bLooped);		// Start playing
+	void			StopPlayback();							// Stop playing
+	void			PausePlayback();						// Toggle pause on/off
+	void			NextPattern();							// Jump to next pattern
 
-	// Player core
-	void			OnTick();											// Player code
+	// Player S
+	void			OnTick();
 
 	// Inlines
 	void			SetBPM(int BPM)												{ m_BPM = BPM; }
-	void			SetMasterVolume(uint8 Volume)								{ m_MasterVolume = Volume; }
+	void			SetMasterVolume(uint8 Volume);
 
 	bool			IsReady()											const	{ return m_pMod && m_pMod->IsReady(); }
 	bool			IsPlaying()											const	{ return m_bPlaying; }
 	int				GetBPM()											const	{ return m_BPM; }
+	int				GetMasterVolume()									const	{ return m_MasterVolume; }
 	int				GetCurrentRow()										const	{ return m_CurrentRow; }
 	int				GetCurrentPosition()								const	{ return m_iCurrentPosition; }
 	int				GetCurrentPatternLength()							const	{ return m_pMod->m_pPatterns[m_iCurrentPattern].m_Length; }

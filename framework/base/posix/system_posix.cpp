@@ -111,7 +111,7 @@ bool FTraverseDirectory(const FFilePath& Directory, bool bRecursive, FTraverseCa
 
 	closedir(pDir);
 
-	return false;
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -20,28 +20,6 @@ class FModReplayer;
 class FModTrack
 {
 public:
-	// Abstract functions that should be implemented by a tracker emulation layer
-	virtual ~FModTrack() { }
-
-	virtual void				OnReset()									pure;
-	virtual void				HandleNote(const FMod::LNote&)				pure;
-	virtual void				UpdateEffects(int Tick)						pure;
-
-	virtual int					ComputePeriod(int Note, int FineTune) const	pure;
-	virtual int					ComputeFrequency(int Period) const			pure;
-	virtual int					ComputeChannelVolume() const				pure;
-	virtual int					ComputeChannelPan() const					pure;
-
-	// Non-abstract functions
-	void						Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
-	void						ResetPatternRepeat();
-	void						ApplyMixerChanges();
-	void						StopSample();
-
-	bool						IsPlaying() 		const;
-	FVoice*						GetMixerVoice() 	const;
-
-protected:
 	enum
 	{
 		MIXERCHANGE_PERIOD		= 0x1,
@@ -50,6 +28,28 @@ protected:
 		MIXERCHANGE_RETRIG		= 0x8,
 	};
 
+	virtual ~FModTrack() { }
+
+	virtual void				OnReset()													pure;
+	virtual void				HandleNote(const FMod::LNote&)								pure;
+	virtual void				UpdateEffects(int Tick)										pure;
+
+	virtual int					ComputePeriod(int Note, int FineTune) const					pure;
+	virtual int					ComputeFrequency(int Period) const							pure;
+	virtual int					ComputeChannelVolume() const								pure;
+	virtual int					ComputeChannelPan() const									pure;
+
+	void						Initialize(FMod* pModule, FModReplayer* pPlayer, FVoice* pVoice, int DefaultPan);
+	void						ResetPatternRepeat();
+	void						StopSample();
+
+	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
+	void						ApplyMixerChanges();
+
+	bool						IsPlaying() 		const;
+	FVoice*						GetMixerVoice() 	const;
+
+protected:
 	void						Reset();
 
 	void						SetPeriod(int);
@@ -71,7 +71,6 @@ protected:
 	int							GetPlayerSpeed()									const	{ return m_pPlayer->m_Speed; }
 	int							GetPlayerTick()										const	{ return m_pPlayer->m_Tick; }
 
-	void						FlagMixerChange(int b)										{ m_MixerChanges |= b; }
 	bool						IsValidNote(int iInst, int Note)					const	{ return m_pModule->IsValidNote(iInst, Note); }
 	bool						IsValidInstrument(int iInst)						const	{ return m_pModule->IsValidInstrument(iInst); }
 

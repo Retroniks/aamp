@@ -114,10 +114,10 @@ void FVoice::EnableRetrigRamping()
 
 #ifdef MIXER_DSP
 		if (FAbs((Data * m_VolumeL >> VolumeBits) - m_LastLOutput) > RampSampleThreshold ||
-		        FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
+			FAbs((Data * m_VolumeR >> VolumeBits) - m_LastROutput) > RampSampleThreshold)
 #else
 		if (FAbs(Data * m_VolumeL - m_LastLOutput) > (RampSampleThreshold << VolumeBits) ||
-		        FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
+			FAbs(Data * m_VolumeR - m_LastROutput) > (RampSampleThreshold << VolumeBits))
 #endif
 			EnableRamping();
 	}
@@ -656,11 +656,11 @@ void FVoiceMixer::MixStereo(int32* pOutput, int Length, FVoice* pVoices, int nVo
 		if (pVoices[i].m_bEnabled)
 		{
 #ifdef MIXER_ZEROVOL_OPT
-#ifdef MIXER_VOLUME_RAMPING
+#	ifdef MIXER_VOLUME_RAMPING
 			if (!pVoices[i].m_bRamping && !pVoices[i].m_Volume)
-#else
+#	else
 			if (!pVoices[i].m_Volume)
-#endif
+#	endif
 			{
 				for (int j = 0; j < Length; j += 2)
 					pVoices[i].Step();

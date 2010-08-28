@@ -309,3 +309,15 @@ bool FModReplayer::IsLastPattern() const
 {
 	return m_iCurrentPosition == m_pMod->m_nOrders - 1;
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	SetMasterVolume
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FModReplayer::SetMasterVolume(uint8 Volume)
+{
+	m_MasterVolume = Volume;
+
+	for (int i = 0; i < m_nTracks; i++)
+		m_Tracks[i]->FlagMixerChange(FModTrack::MIXERCHANGE_VOLUME);
+}

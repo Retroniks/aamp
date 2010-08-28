@@ -48,50 +48,62 @@ static struct SSignalHandler
 // Function:	FTraverseDirectory
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FTraverseDirectory(const FFilePath& Directory, bool bRecursive, FTraverseCallback* pCallback)
+bool FTraverseDirectory(const FFilePath& PathPattern, bool bRecursive, FTraverseCallback* pCallback)
 {
-	if (!Directory.IsDirectory())
-		return false;
+	FString Path = PathPattern.GetPath();
+	FString Pattern = PathPattern.GetFile();
 
-	FString Path = Directory.GetString() + "*.*";
+	if (Pattern.IsEmpty())
+		Pattern = "*.*";
 
 	WIN32_FIND_DATA File;
-	HANDLE Handle = FindFirstFileA(Path.GetPtr(), &File);
 
-	if (Handle != INVALID_HANDLE_VALUE)
+	// Find files
 	{
-		do
+		HANDLE hHandle = FindFirstFileA((Path + Pattern).GetPtr(), &File);
+
+		if (hHandle != INVALID_HANDLE_VALUE) do
 		{
-			if (File.cFileName[0] == '.')
+			if (File.cFileName[0] == '.' || (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				continue;
 
-			if (File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-			{
-				pCallback->OnDirectory(Directory, File.cFileName);
-
-				if (bRecursive)
-				{
-					FString SubDirectory;
-					SubDirectory += File.cFileName;
-					SubDirectory += "/";
-
-					FFilePath NewDirectory = Directory;
-					NewDirectory.Concat(SubDirectory);
-
-					FTraverseDirectory(NewDirectory, true, pCallback);
-				}
-
-				pCallback->OnLeaveDirectory();
-			}
-			else
-				pCallback->OnFile(Directory, File.cFileName);
+			pCallback->OnFile(Path, File.cFileName);
 		}
-		while (FindNextFileA(Handle, &File));
+		while (FindNextFileA(hHandle, &File));
 
-		return true;
+		FindClose(hHandle);
 	}
 
-	return false;
+	// Find directories
+	if (bRecursive)
+	{
+		HANDLE hHandle = FindFirstFileA((Path + "*.").GetPtr(), &File);
+
+		if (hHandle != INVALID_HANDLE_VALUE) do
+		{
+			if (File.cFileName[0] == '.' || !(File.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+				continue;
+
+			pCallback->OnDirectory(Path, File.cFileName);
+
+			FString SubDirectory;
+			SubDirectory += File.cFileName;
+			SubDirectory += "/";
+
+			FFilePath NewPathPattern = Path;
+			NewPathPattern.Concat(SubDirectory);
+			NewPathPattern.SetFile(Pattern);
+
+			FTraverseDirectory(NewPathPattern, true, pCallback);
+
+			pCallback->OnLeaveDirectory();
+		}
+		while (FindNextFileA(hHandle, &File));
+
+		FindClose(hHandle);
+	}
+
+	return true;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

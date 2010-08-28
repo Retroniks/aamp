@@ -4,11 +4,12 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_SYSTEM
-#define FRAMEWORK_SYSTEM
+#ifndef FRAMEWORK_SYSTEM_H
+#define FRAMEWORK_SYSTEM_H
 
 #include "base.h"
 #include "signal.h"
+#include "string.h"
 
 // ----------------------------------------------------------------
 // System initialization
@@ -60,9 +61,27 @@ template <class T> void	FByteSwapCPUtoBE(T& v);
 class FTraverseCallback
 {
 public:
+	virtual ~FTraverseCallback() { }
 	virtual void OnFile(const FFilePath& ParentDirectory, const char* pName) { }
 	virtual void OnDirectory(const FFilePath& ParentDirectory, const char* pName) { }
 	virtual void OnLeaveDirectory() { }
+};
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FFileCollector
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class FFileCollector : public FTraverseCallback
+{
+public:
+	FFileCollector(bool bAbsolute) : m_bAbsolute(bAbsolute) { }
+
+	void OnFile(const FFilePath& ParentDirectory, const char* pName);
+
+	FArray<FString> m_Files;
+
+private:
+	bool m_bAbsolute;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

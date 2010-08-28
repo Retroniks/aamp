@@ -23,10 +23,6 @@
 #define F_KILOBYTES(Bytes)						(Bytes << 10) // Actually kibibyte but kilobyte sounds better
 #define F_MEGABYTES(Bytes)						(Bytes << 20) // Actually mebibyte but megabyte sounds better
 
-#ifdef NULL
-#undef NULL // Use 0x0 instead
-#endif
-
 // Compiler specifics
 #ifdef F_CONF_DEBUG__
 #	define F_FORCEINLINE						inline

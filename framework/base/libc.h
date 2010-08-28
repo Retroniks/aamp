@@ -10,8 +10,6 @@
 
 #include "base.h"
 
-class FString;
-
 // ----------------------------------------------------------------
 // Basic 
 
@@ -144,10 +142,6 @@ bool FMemEqual(void* pPtr0, const void* pPtr1, int Size);
 
 // Returns the local time in seconds since 1970
 int64 FGetLocalTime();
-// Returns a unique global 64-bit identifier
-uint64 FGenerateGUID();
-// Converts a 64-bit GUID to a string
-FString FGetStringFromGUID(uint64 GUID);
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FSqrtInvFast
