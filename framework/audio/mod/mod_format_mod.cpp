@@ -15,7 +15,6 @@
 #include "mod_tables.h"
 #include "mod.h"
 
-// Constants
 enum
 {
 	MOD_MODE_PROTRACKER,
@@ -185,7 +184,7 @@ static bool MOD_LoadPattern(FInputStream& rStream, FMod::LPattern& rPattern, int
 		Note.m_iInstrument		= (Bytes[0] & 0xF0) + (Bytes[2] >> 4) - 1;
 		Note.m_Effect			= Bytes[2] & 0xF;
 		Note.m_EffectParam		= Bytes[3];
-		Note.m_VolumeColumn		= 0; // Volume column note used in mod
+		Note.m_VolumeColumn		= 0; // Volume column not used in mod
 		Note.m_Index			= i;
 
 		// Convert Amiga periods to notes
@@ -294,22 +293,19 @@ bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 		return false;
 
 	// Read pattern orders
-	uint8 Orders[128];
-	rStream.Read(Orders, 128);
+	rStream.Read(m_PatternOrders, 128);
 
-	for (int i = 0; i < m_nOrders; i++)
-		m_PatternOrders[i] = Orders[i];
-
-	// Count patterns
+	// Count patterns on disk
 	int NumPatterns = 0;
 
-	for (int i = 0; i < m_nOrders; i++)
-		if (m_PatternOrders[i] > NumPatterns)
+	for (int i = 0; i < 128; i++)
+	{
+		if (NumPatterns < m_PatternOrders[i])
 			NumPatterns = m_PatternOrders[i];
+	}
 
-	++NumPatterns;
-
-	if (NumPatterns > MOD_MAX_PATTERNS)
+	// Increase pattern count by one and check if the value is sane
+	if (++NumPatterns > MOD_MAX_PATTERNS)
 		return false;
 
 	AllocatePatterns(NumPatterns);
@@ -330,7 +326,7 @@ bool FMod::LoadMOD(FInputStream& rStream, FModInfo* pModuleInfo)
 	{
 		LSample& rSample = m_pInstruments[i].GetSampleRef(0);
 
-		if (rSample.m_nSamples == 0)
+		if (!rSample.m_bValid)
 			continue;
 
 		// Convert fine tune if in FastTracker mode

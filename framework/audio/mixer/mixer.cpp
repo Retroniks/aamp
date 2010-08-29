@@ -69,7 +69,7 @@ inline void SampleStereoData(int32& rOutputL, int32& rOutputR, const volatile in
 	Data1 = pData[1][iSample + 1];
 	rOutputR = Data0 + int32(int64(Data1-Data0) * Weight >> FracBits);
 #else
-	int32 iSample = Position >> FracBits;
+	int32 iSample = int32(Position >> FracBits);
 	rOutputL = pData[0][iSample];
 	rOutputR = pData[1][iSample];
 #endif
