@@ -1,0 +1,5 @@
+[Visualizer]
+
+fix32 {
+	preview				((float)$c.n/65536.0f)
+}
