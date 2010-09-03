@@ -52,18 +52,18 @@ public:
 	template <typename T> void 	ReadBE(T& v) 							{ Read(v); FByteSwapBEtoCPU(v); }
 
 	// Support for C++ serialize syntax
-	friend FInputStream& operator >> (FInputStream& s, bool& v)			{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, char& v)			{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, fp32& v)			{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, fp64& v)			{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int8& v)			{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int16& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int32& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, int64& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint8& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint16& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint32& v)		{ s.Read(v); return s; }
-	friend FInputStream& operator >> (FInputStream& s, uint64& v)		{ s.Read(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, bool& v)			{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, char& v)			{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, fp32& v)			{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, fp64& v)			{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int8& v)			{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int16& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int32& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, int64& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint8& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint16& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint32& v)		{ s.ReadLE(v); return s; }
+	friend FInputStream& operator >> (FInputStream& s, uint64& v)		{ s.ReadLE(v); return s; }
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,29 +78,29 @@ public:
 	FOutputStream() { }
 	virtual ~FOutputStream() { }
 
-	virtual int					Write(const void* pSrc, int nBytes)				pure;
+	virtual int					Write(const void* pSrc, int nBytes)			pure;
 	
-	virtual bool				IsReady()								const	pure;
-	virtual int					GetPosition()							const	pure;
+	virtual bool				IsReady()							const	pure;
+	virtual int					GetPosition()						const	pure;
 
 	// Write function templates
-	template <typename T> void	Write(const T& v)								{ Write(&v, sizeof(T)); }
-	template <typename T> void	WriteLE(const T& v)								{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
-	template <typename T> void	WriteBE(const T& v)								{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
+	template <typename T> void	Write(const T& v)						{ Write(&v, sizeof(T)); }
+	template <typename T> void	WriteLE(const T& v)						{ T c=v; FByteSwapCPUtoLE(c); Write(c); }
+	template <typename T> void	WriteBE(const T& v)						{ T c=v; FByteSwapCPUtoBE(c); Write(c); }
 
 	// Support for C++ serialize syntax
-	friend FOutputStream& operator << (FOutputStream& s, bool v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, char v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, fp32 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, fp64 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, int8 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, int16 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, int32 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, int64 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, uint8 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, uint16 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, uint32 v)				{ s.Write(v); return s; }
-	friend FOutputStream& operator << (FOutputStream& s, uint64 v)				{ s.Write(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, bool v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, char v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, fp32 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, fp64 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, int8 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, int16 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, int32 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, int64 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, uint8 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, uint16 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, uint32 v)		{ s.WriteLE(v); return s; }
+	friend FOutputStream& operator << (FOutputStream& s, uint64 v)		{ s.WriteLE(v); return s; }
 	friend FOutputStream& operator << (FOutputStream& s, const char* v);
 };
 
