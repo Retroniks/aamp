@@ -5,6 +5,7 @@
 #include <framework/base/filepath.h>
 #include <framework/base/system.h>
 #include <framework/base/stepinfo.h>
+#include <framework/system/thread.h>
 #include <framework/input/inputkit.h>
 #include <framework/render/image.h>
 #include <framework/render/texture.h>
@@ -12,16 +13,14 @@
 
 #include <sdk/glew/glew.h>
 
-using namespace NFramework;
-
 const int MAX_PRECACHE = 8;
 
 struct SImagePrecache
 {
 	SImagePrecache() : m_pFilename(0x0) { }
 
-	CImage m_Image;
-	CMutex m_Mutex;
+	FImage m_Image;
+	FMutex m_Mutex;
 	const char* m_pFilename;
 	int* m_pThreadHandle;
 };
@@ -29,16 +28,16 @@ struct SImagePrecache
 static void LoadImageAsync(void* pData)
 {
 	SImagePrecache* pPrecache = (SImagePrecache*)pData;
-	CFileReader Stream(pPrecache->m_pFilename);
+	FBlockFileReader Stream(pPrecache->m_pFilename);
 
 	pPrecache->m_Mutex.Lock();
 	pPrecache->m_Image.Destroy();
 	pPrecache->m_Image.Load(Stream);
 	pPrecache->m_Mutex.Unlock();
-	*pPrecache->m_pThreadHandle = SYS_THREAD_INVALID;
+	*pPrecache->m_pThreadHandle = F_THREAD_INVALID;
 }
 
-class CApplication : public CTraverseCallback
+class CApplication : public FTraverseCallback
 {
 public:
 	CApplication(const char* pPath)
@@ -96,7 +95,7 @@ public:
 		m_RenderDevice.Destroy();
 	}
 
-	void OnFile(const CFilePath& ParentDirectory, const char* pName)
+	void OnFile(const FFilePath& ParentDirectory, const char* pName)
 	{
 		CString CompletePath = ParentDirectory;
 		CompletePath += pName;
@@ -227,7 +226,7 @@ public:
 			m_Order[i] = i;
 	}
 
-	void DrawTexture(const CTexture& Texture)
+	void DrawTexture(const FTexture& Texture)
 	{
 		uint glTexture = *((uint*)&Texture+3);
 

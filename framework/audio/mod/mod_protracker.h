@@ -178,15 +178,15 @@ public:
 		}
 
 		// FIXME: check this
-		//if (IsValidInstrument(m_iInstrument))
-		//{
-		//	if (!IsTonePortamento() && m_Period > 0)
-		//	{
-		//		FlagMixerChange(MIXERCHANGE_RETRIG);
-		//	}
-		//}
-		//else
-		//	StopSample();
+		if (IsValidInstrument(m_iInstrument))
+		{
+			//if (!IsTonePortamento() && m_Period > 0)
+			//{
+			//	FlagMixerChange(MIXERCHANGE_RETRIG);
+			//}
+		}
+		else
+			StopSample();
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

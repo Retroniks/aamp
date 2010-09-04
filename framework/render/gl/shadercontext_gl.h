@@ -40,7 +40,7 @@ public:
 		LShader() : m_hProgram(0) { }
 		~LShader() { }
 
-		uint m_hProgram;
+		GLuint m_hProgram;
 	};
 
 	FShaderContext_GL();
@@ -57,10 +57,10 @@ private:
 
 	bool LoadShader(const FFilePath& Filename);
 	void ParseShader(FInputStream&, const FFilePath&, LShaderContent&, LSection = SECTION_VOID);
-	void ParseVariationFlags(const LShaderContent&, FArray<FString> &rVariationFlags);
+	void ParseVariationFlags(const LShaderContent&, FArray<FString>& rVariationFlags);
 
 	bool CompileProgram(int hProgram);
-	bool CompileCombination(LShader&, const LShaderContent&, const FArray<FString> *pFlagCombination);
+	bool CompileCombination(LShader&, const LShaderContent&, const FArray<FString>* pFlagCombination);
 
 	void SetupShaderProgram(LShader&, const LShaderContent&);
 	void DeleteShaderPrograms();
@@ -269,7 +269,7 @@ bool FShaderContext_GL::LoadShader(const FFilePath& Filename)
 // Function:	CompileCombination
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FShaderContext_GL::CompileCombination(LShader& rShader, const LShaderContent& ShaderContent, const FArray<FString> *pFlagCombination)
+bool FShaderContext_GL::CompileCombination(LShader& rShader, const LShaderContent& ShaderContent, const FArray<FString>* pFlagCombination)
 {
 	FString VertexProgramSource;
 	FString GeometryProgramSource;
@@ -569,7 +569,7 @@ bool FShaderContext_GL::CompileProgram(int hProgram)
 // Function:	ParseVariationFlags
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FShaderContext_GL::ParseVariationFlags(const LShaderContent& ShaderContent, FArray<FString> &rVariationFlags)
+void FShaderContext_GL::ParseVariationFlags(const LShaderContent& ShaderContent, FArray<FString>& rVariationFlags)
 {
 	char pName[256];
 

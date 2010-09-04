@@ -16,6 +16,11 @@ class FString;
 
 typedef FRect<int> FCanvasRect;
 
+enum FCanvasTextStyle
+{
+	FCANVAS_TEXTSTYLE_OUTLINE = F_BIT(0),
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FCanvas
 // Description: Interface for drawing 2D elements
@@ -30,7 +35,7 @@ public:
 	virtual void PushClipRect(const ivec2& MinClip, const ivec2& MaxClip) pure;
 	virtual void PopClipRect() pure;
 
-	virtual void PaintText(FFont*, const ivec2& Position, const FColor& Color, const FString& Text, int Size, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
+	virtual void PaintText(FFont*, const ivec2& Position, const FColor& Color, const FString& Text, int Size, int TextStyle = 0, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintLine(const ivec2& p0, const ivec2& p1, const FColor& Color, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor&, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;
 	virtual void PaintTexture(const FCanvasRect& Rect, const FTextureSP&, const FColor & = F_COLOR_WHITE, ERenderDeviceBlendMode = RD_BLENDMODE_ALPHABLEND) pure;

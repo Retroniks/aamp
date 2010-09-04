@@ -183,3 +183,11 @@ const FMatrix4& UCamera::GetViewMat()
 	UpdateMatrices();
 	return m_ViewMat;
 }
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetRight
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+vec3 UCamera::GetRight()
+{
+	return GetViewMat().GetRow(0);
+}

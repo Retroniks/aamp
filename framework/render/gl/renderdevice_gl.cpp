@@ -48,7 +48,7 @@ public:
 
 	virtual bool IsAlive()							const { return m_bAlive; }
 	virtual int GetCapability(ERenderDeviceCaps);
-	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_Width, m_Height); }
+	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
 	virtual ERenderDeviceVendor GetVendor()			const { return ERenderDeviceVendor(m_Vendor); };
 	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
 
@@ -90,9 +90,12 @@ private:
 
 	GLint m_UniformBufferAlignment;
 
-	int32 m_Width;
-	int32 m_Height;
+	ivec2 m_ViewportPos;
+	ivec2 m_ViewportDim;
+
 	int32 m_Vendor;
+	int32 m_BackbufferWidth;
+	int32 m_BackbufferHeight;
 
 	bool m_bAlive;
 
@@ -117,7 +120,7 @@ public:
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Buffer
-// Description: N/A
+// Description: Buffer resource (index, vertex, uniform buffers)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderGL_Buffer : public FRenderGL_Resource
 {
@@ -126,24 +129,24 @@ public:
 	{
 		F_ASSERT(!pBuffer->m_pSuper);
 
-		GLenum Usage = FRenderDevice_GL::TranslateUsage(pBuffer->m_Usage);
-		m_Target = FRenderDevice_GL::TranslateBufferType(pBuffer->m_Type);
+		GLenum UsageGL = FRenderDevice_GL::TranslateUsage(pBuffer->m_Usage);
+		m_TargetGL = FRenderDevice_GL::TranslateBufferType(pBuffer->m_Type);
 
-		glGenBuffers(1, &m_hBuffer);
-		glBindBuffer(m_Target, m_hBuffer);
-		glBufferData(m_Target, pBuffer->m_ByteWidth, pBufferData, Usage);
+		glGenBuffers(1, &m_hBufferGL);
+		glBindBuffer(m_TargetGL, m_hBufferGL);
+		glBufferData(m_TargetGL, pBuffer->m_ByteWidth, pBufferData, UsageGL);
 	}
 
 	~FRenderGL_Buffer()
 	{
-		glDeleteBuffers(1, &m_hBuffer);
+		glDeleteBuffers(1, &m_hBufferGL);
 	}
 
 	void Update(void* pData, int ByteOffset, int ByteWidth)
 	{
-		glBindBuffer(m_Target, m_hBuffer);
-		glBufferSubData(m_Target, ByteOffset, ByteWidth, 0x0);
-		glBufferSubData(m_Target, ByteOffset, ByteWidth, pData);
+		glBindBuffer(m_TargetGL, m_hBufferGL);
+		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, 0x0);
+		glBufferSubData(m_TargetGL, ByteOffset, ByteWidth, pData);
 	}
 
 	static FRenderGL_Buffer* Get(FRenderBuffer* pBuffer)
@@ -158,13 +161,13 @@ public:
 		return static_cast<FRenderGL_Buffer*>(pResource);
 	}
 
-	GLuint m_Target;
-	GLuint m_hBuffer;
+	GLuint m_TargetGL;
+	GLuint m_hBufferGL;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FRenderGL_Texture
-// Description: N/A
+// Description: Texture resource
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FRenderGL_Texture : public FRenderGL_Resource
 {
@@ -177,17 +180,17 @@ public:
 		int bShadowMap = TexFlags & RD_TEXTURE_FLAG_SHADOWMAP;
 
 		glActiveTexture(GL_TEXTURE0);
-		glGenTextures(1, &m_hTexture);
-		glBindTexture(GL_TEXTURE_2D, m_hTexture);
+		glGenTextures(1, &m_hTextureGL);
+		glBindTexture(GL_TEXTURE_2D, m_hTextureGL);
 
 		SetGLClamp(pTexture->m_Clamp);
 		SetGLFilter(pTexture->m_Filter);
 
-		int GLType = GetGLType(pTexture->m_Format);
-		int GLFormat = GetGLFormat(pTexture->m_Format);
-		int GLInternalFormat = FRenderDevice_GL::TranslateTexFormat(pTexture->m_Format);
+		GLenum TypeGL = GetGLType(pTexture->m_Format);
+		GLenum FormatGL = GetGLFormat(pTexture->m_Format);
+		GLint InternalFormatGL = FRenderDevice_GL::TranslateTexFormat(pTexture->m_Format);
 
-		glTexImage2D(GL_TEXTURE_2D, 0, GLInternalFormat, pTexture->m_Width, pTexture->m_Height, 0, GLFormat, GLType, pTextureData);
+		glTexImage2D(GL_TEXTURE_2D, 0, InternalFormatGL, pTexture->m_Width, pTexture->m_Height, 0, FormatGL, TypeGL, pTextureData);
 
 		if (TexFlags & RD_TEXTURE_FLAG_SHADOWMAP)
 		{
@@ -203,7 +206,7 @@ public:
 
 	~FRenderGL_Texture()
 	{
-		glDeleteTextures(1, &m_hTexture);
+		glDeleteTextures(1, &m_hTextureGL);
 	}
 
 	void SetGLClamp(ERenderDeviceTexClamp Clamp)
@@ -295,20 +298,20 @@ public:
 		return 0;
 	}
 
-	GLuint m_hTexture;
+	GLuint m_hTextureGL;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FRenderGL_RenderTarget
-// Description: N/A
+// Class:		FRenderGL_Framebuffer
+// Description: Framebuffer object resource
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FRenderGL_RenderTarget : public FRenderGL_Resource
+class FRenderGL_Framebuffer : public FRenderGL_Resource
 {
 public:
-	FRenderGL_RenderTarget(FRenderTarget* pRenderTarget)
+	FRenderGL_Framebuffer(FRenderTarget* pRenderTarget)
 	{
-		glGenFramebuffers(1, &m_hFBO);
-		glBindFramebuffer(GL_FRAMEBUFFER, m_hFBO);
+		glGenFramebuffers(1, &m_hFramebufferGL);
+		glBindFramebuffer(GL_FRAMEBUFFER, m_hFramebufferGL);
 
 		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
 
@@ -318,7 +321,7 @@ public:
 			FTexture* pTexture = pRenderTarget->GetColorAttachment(i);
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0+i, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
 
 		// Attach depth texture
@@ -327,9 +330,9 @@ public:
 			FTexture* pTexture = pRenderTarget->GetDepthAttachment();
 			FRenderGL_Texture* pTextureGL = (FRenderGL_Texture*)pTexture->m_pHandle;
 
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 			if (pTexture->m_Format == RD_ZFMT_Z24_S8)
-				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTexture, 0);
+				glFramebufferTexture2D(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, pTextureGL->m_hTextureGL, 0);
 		}
 
 		// Verify
@@ -350,9 +353,9 @@ public:
 		}
 	}
 
-	~FRenderGL_RenderTarget()
+	~FRenderGL_Framebuffer()
 	{
-		glDeleteFramebuffers(1, &m_hFBO);
+		glDeleteFramebuffers(1, &m_hFramebufferGL);
 	}
 
 	void CheckStatus()
@@ -362,7 +365,7 @@ public:
 		F_ASSERT(Status == GL_FRAMEBUFFER_COMPLETE);
 	}
 
-	GLuint m_hFBO;
+	GLuint m_hFramebufferGL;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -573,8 +576,8 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
 		return false;
 	}
 
-	m_Width = Width;
-	m_Height = Height;
+	m_BackbufferWidth = Width;
+	m_BackbufferHeight = Height;
 	m_bAlive = true;
 	m_pRenderTarget = 0x0;
 
@@ -621,9 +624,10 @@ bool FRenderDevice_GL::Open(int Flags, int Width, int Height, const char* pName)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
 	glEnable(GL_DEPTH_TEST);
-	glViewport(0, 0, Width, Height);
 
 	ReplicateAttrib(0x0, &m_MirrorState, true);
+
+	SetViewport(ivec2(0, 0), ivec2(Width, Height));
 
 	// Get capabilities
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_UniformBufferAlignment);
@@ -771,8 +775,8 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 		FRenderGL_Buffer* pIBGL = FRenderGL_Buffer::Get(pGeometry->m_pIB);
 		FRenderGL_Buffer* pVBGL = FRenderGL_Buffer::Get(pGeometry->m_pVB);
 
-		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
-		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBuffer);
+		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBufferGL);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIBGL->m_hBufferGL);
 
 		ReplicateAttrib(pGeometry, pAttrib);
 
@@ -784,7 +788,7 @@ void FRenderDevice_GL::Render(const FRenderGeometry* pGeometry, const FRenderAtt
 
 		FRenderGL_Buffer* pVBGL = FRenderGL_Buffer::Get(pGeometry->m_pVB);
 
-		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBuffer);
+		glBindBuffer(GL_ARRAY_BUFFER, pVBGL->m_hBufferGL);
 
 		ReplicateAttrib(pGeometry, pAttrib);
 
@@ -899,7 +903,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			int MaxY = (m_MirrorState.m_ClipRect >> 36) & 0xFFF;
 
 			glEnable(GL_SCISSOR_TEST);
-			glScissor(MinX, m_Height-MaxY, MaxX-MinX, MaxY-MinY);
+			glScissor(MinX, m_BackbufferHeight-MaxY, MaxX-MinX, MaxY-MinY);
 		}
 		else
 			glDisable(GL_SCISSOR_TEST);
@@ -992,7 +996,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 				RefreshBuffer(pBuffer);
 
 				FRenderGL_Buffer* pBufferGL = FRenderGL_Buffer::Get(pBuffer);
-				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBuffer, pBuffer->m_ByteOffset, pBuffer->m_ByteWidth);
+				glBindBufferRange(GL_UNIFORM_BUFFER, i, pBufferGL->m_hBufferGL, pBuffer->m_ByteOffset, pBuffer->m_ByteWidth);
 			}
 		}
 	}
@@ -1033,7 +1037,7 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			if (pTexture)
 			{
 				RefreshTexture(pTexture);
-				glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pHandle)->m_hTexture);
+				glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pHandle)->m_hTextureGL);
 			}
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
@@ -1049,9 +1053,12 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
-	int RenderTargetHeight = m_pRenderTarget ? m_pRenderTarget->GetHeight() : m_Height;
+	int RenderTargetHeight = m_pRenderTarget ? m_pRenderTarget->GetHeight() : m_BackbufferHeight;
 
 	glViewport(Position.x, RenderTargetHeight-Position.y-Dimensions.y, Dimensions.x, Dimensions.y);
+
+	m_ViewportPos = Position;
+	m_ViewportDim = Dimensions;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1078,8 +1085,7 @@ void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 
 		int nColorAttachments = pRenderTarget->GetNumColorAttachments();
 
-		glViewport(0, 0, pRenderTarget->GetWidth(), pRenderTarget->GetHeight());
-		glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_RenderTarget*>(pRenderTarget->m_pHandle)->m_hFBO);
+		glBindFramebuffer(GL_FRAMEBUFFER, static_cast<FRenderGL_Framebuffer*>(pRenderTarget->m_pHandle)->m_hFramebufferGL);
 
 		if (nColorAttachments > 0)
 		{
@@ -1095,12 +1101,14 @@ void FRenderDevice_GL::SetRenderTarget(FRenderTarget* pRenderTarget)
 	else
 	{
 		// Set backbuffer
-		glViewport(0, 0, m_Width, m_Height);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 		glDrawBuffer(GL_BACK);
 		glReadBuffer(GL_BACK);
 	}
+
+	// Update viewport
+	SetViewport(m_ViewportPos, m_ViewportDim);
 
 	// ATI workaround (legacy?)
 	glStencilMask(m_MirrorState.m_StencilMask);
@@ -1358,8 +1366,8 @@ int FRenderDevice_GL::TranslateBufferType(FRD_BufferType Type)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FRenderDevice_GL::OnContextResize(const ivec2& Size)
 {
-	m_Width = Size.x;
-	m_Height = Size.y;
+	m_BackbufferWidth = Size.x;
+	m_BackbufferHeight = Size.y;
 
 	Signal_OnResize(this);
 }
@@ -1433,7 +1441,7 @@ void FRenderDevice_GL::RefreshRenderTarget(FRenderTarget* pRenderTarget)
 		for (int i = pRenderTarget->GetNumColorAttachments(); i--;)
 			RefreshTexture(pRenderTarget->m_ColorAttachments[i]);
 
-		pRenderTarget->m_pHandle = FNew FRenderGL_RenderTarget(pRenderTarget);
+		pRenderTarget->m_pHandle = FNew FRenderGL_Framebuffer(pRenderTarget);
 	}
 }
 
