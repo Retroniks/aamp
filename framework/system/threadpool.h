@@ -27,6 +27,11 @@ enum FJobPriority
 	CONC_PRIORITY_HIGHEST,
 };
 
+enum FThreadPoolFlag
+{
+	FJOB_FLAG_DELETE,
+};
+
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FThreadPoolJob
 // Description: N/A

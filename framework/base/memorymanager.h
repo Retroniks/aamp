@@ -48,6 +48,8 @@ enum
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FMemHeap
 {
+	F_CLASS_COPYPROTECT(FMemHeap);
+
 public:
 	FMemHeap(int Size, void* pStorage = 0x0, int DefaultAlignment = F_MEMHEAP_DEFAULT_ALIGN);
 	~FMemHeap();
@@ -116,6 +118,9 @@ public:
 	uint32 GetBytesFree() const { return m_Size - m_Cursor; }
 	// Returns allocated size in bytes
 	uint32 GetBytesAllocated() const { return m_Cursor; }
+
+	// Empty
+	void operator = (const FMemHeap_Incremental&) { }
 
 private:
 	uint8* m_pStorage;

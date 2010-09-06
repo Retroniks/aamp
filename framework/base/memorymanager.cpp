@@ -68,7 +68,6 @@ void FMemHeap::Free(void* pMem)
 
 
 
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Function:	FMemHeap_Incremental
 // Description: N/A
@@ -98,6 +97,8 @@ FMemHeap_Incremental::~FMemHeap_Incremental()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void* FMemHeap_Incremental::Alloc(int Size, int Alignment)
 {
+	F_ASSERT(m_pStorage != 0x0);
+
 	if (m_Cursor + Size > m_Size)
 	{
 		FTraceMsg("FMemHeap_Incremental: OUT OF MEMORY. HALTING!");

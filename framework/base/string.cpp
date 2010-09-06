@@ -33,8 +33,7 @@ void FStaticString::operator = (const char* pString)
 
 void FStaticString::operator = (const FStaticString& String)
 {
-	m_pString = String.GetPtr();
-	F_ASSERT(m_pString != 0x0);
+	m_pString = String.m_pString;
 }
 
 bool FStaticString::operator == (const FStaticString& String) const

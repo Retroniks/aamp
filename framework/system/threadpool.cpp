@@ -49,7 +49,7 @@ void FThreadPool::WorkerThread(void* pData)
 			if (pJobFunc)
 			{
 				(*pJobFunc)();
-				delete pJobFunc;
+				FDelete pJobFunc;
 
 				pThreadPool->m_Mutex.Lock();
 				pContext->m_hRunningJob = CONC_INVALID_JOB;
@@ -99,7 +99,7 @@ FThreadPool::~FThreadPool()
 
 	// Delete any remaning jobs
 	for (int i = m_Jobs.GetSize(); i--;)
-		delete m_Jobs[i].m_pFunc;
+		FDelete m_Jobs[i].m_pFunc;
 
 	m_Jobs.Clear();
 	m_Mutex.Unlock();
@@ -128,7 +128,7 @@ int FThreadPool::AddJob(FThreadPoolJob* pFunc, FJobPriority Priority)
 	if (m_bSingleThread)
 	{
 		(*pFunc)();
-		delete pFunc;
+		FDelete pFunc;
 		return CONC_INVALID_JOB;
 	}
 
