@@ -11,15 +11,11 @@
 // Function:	FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAtlasPacker::FAtlasPacker(int x, int y, int w, int h)
+FAtlasPacker::FAtlasPacker(const FImage& Image)
 {
-	F_ASSERT(x >= 0 && y >= 0 && w >= 0 && h >= 0);
-
 	m_bOccupied		= false;
-	m_RectPos.x		= x;
-	m_RectPos.y		= y;
-	m_RectSize.x	= w;
-	m_RectSize.y	= h;
+	m_RectPos		= ivec2(0, 0);
+	m_RectSize		= Image.GetDimensions();
 	m_pChilds[0]	= 0x0;
 	m_pChilds[1]	= 0x0;
 }
@@ -28,13 +24,13 @@ FAtlasPacker::FAtlasPacker(int x, int y, int w, int h)
 // Function:	FAtlasPacker
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FAtlasPacker::FAtlasPacker(const FImage& Image)
+FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 {
+	F_ASSERT(RectPos.x >= 0 && RectPos.y >= 0 && RectSize.x >= 0 && RectSize.y >= 0);
+
 	m_bOccupied		= false;
-	m_RectPos.x		= 0;
-	m_RectPos.y		= 0;
-	m_RectSize.x	= Image.GetWidth();
-	m_RectSize.y	= Image.GetHeight();
+	m_RectPos		= RectPos;
+	m_RectSize		= RectSize;
 	m_pChilds[0]	= 0x0;
 	m_pChilds[1]	= 0x0;
 }
@@ -53,44 +49,46 @@ FAtlasPacker::~FAtlasPacker()
 // Function:	Pack
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FAtlasPacker::Pack(int Width, int Height, ivec2& rPos)
+bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 {
-	F_ASSERT(Width >= 0 && Height >= 0);
+	F_ASSERT(RectSize.x > 0 && RectSize.y > 0);
 
 	if (IsLeaf())
 	{
-		if (m_bOccupied || Width > m_RectSize.x || Height > m_RectSize.y)
+		if (m_bOccupied || RectSize.x > m_RectSize.x || RectSize.y > m_RectSize.y)
 			return false;
 
-		if (m_RectSize.x == Width && m_RectSize.y == Height)
+		if (m_RectSize.x == RectSize.x && m_RectSize.y == RectSize.y)
 		{
 			m_bOccupied = true;
-			rPos = m_RectPos;
+			rRectPos = m_RectPos;
 			return true;
 		}
 
-		// Split
-		int dw = m_RectSize.x - Width;
-		int dh = m_RectSize.y - Height;
+		// Decide which way to split
+		int dw = m_RectSize.x - RectSize.x;
+		int dh = m_RectSize.y - RectSize.y;
 
 		if (dh >= dw)
 		{
-			m_pChilds[0] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y, m_RectSize.x, Height);
-			m_pChilds[1] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y + Height, m_RectSize.x, m_RectSize.y - Height);
+			// Horizontal split
+			m_pChilds[0] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(m_RectSize.x, RectSize.y)					);
+			m_pChilds[1] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y + RectSize.y),	ivec2(m_RectSize.x, m_RectSize.y - RectSize.y)	);
 		}
 		else
 		{
-			m_pChilds[0] = FNew FAtlasPacker(m_RectPos.x, m_RectPos.y, Width, m_RectSize.y);
-			m_pChilds[1] = FNew FAtlasPacker(m_RectPos.x + Width, m_RectPos.y, m_RectSize.x - Width, m_RectSize.y);
+			// Vertical split
+			m_pChilds[0] = FNew FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(RectSize.x, m_RectSize.y)					);
+			m_pChilds[1] = FNew FAtlasPacker(ivec2(m_RectPos.x + RectSize.x, m_RectPos.y),	ivec2(m_RectSize.x - RectSize.x, m_RectSize.y)	);
 		}
 
-		return m_pChilds[0]->Pack(Width, Height, rPos);
+		return m_pChilds[0]->Pack(RectSize, rRectPos);
 	}
 	else
 	{
-		if (m_pChilds[0]->Pack(Width, Height, rPos))
+		if (m_pChilds[0]->Pack(RectSize, rRectPos))
 			return true;
 
-		return m_pChilds[1]->Pack(Width, Height, rPos);
+		return m_pChilds[1]->Pack(RectSize, rRectPos);
 	}
 }

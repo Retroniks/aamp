@@ -265,7 +265,6 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 
 	int GlyphWidth = x1 - x0;
 	int GlyphHeight = y1 - y0;
-	F_ASSERT(GlyphWidth >= 0 && GlyphHeight >= 0);
 
 	rGlyph.m_bUsed = true;
 	rGlyph.m_bCached = true;
@@ -273,7 +272,17 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 	rGlyph.m_OffsetX = x0;
 	rGlyph.m_OffsetY = y0;
 
-	if (m_Packer->Pack(GlyphWidth, GlyphHeight, GlyphBitmapPos))
+	F_ASSERT(GlyphWidth >= 0 && GlyphHeight >= 0);
+
+	if (GlyphWidth == 0 || GlyphHeight == 0)
+	{
+		// Zero-area glyph
+		rGlyph.m_x0 = 0;
+		rGlyph.m_y0 = 0;
+		rGlyph.m_x1 = 0;
+		rGlyph.m_y1 = 0;
+	}
+	else if (m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphBitmapPos))
 	{
 		// Glyph fits in cache... raster it
 		uint8* pBitmap = m_CacheImage.GetDataPtr() + GlyphBitmapPos.y*m_CacheImage.GetWidth() + GlyphBitmapPos.x;
@@ -375,7 +384,7 @@ bool FTrueTypeFont::RepackGlyphs(const FArray<uint8, true> &iGlyphs, int Size)
 
 		F_ASSERT(rGlyph.m_bUsed);
 
-		if (!m_Packer->Pack(GlyphWidth, GlyphHeight, GlyphBitmapPos))
+		if (!m_Packer->Pack(ivec2(GlyphWidth, GlyphHeight), GlyphBitmapPos))
 			return false;
 
 		if (!rGlyph.m_bCached)

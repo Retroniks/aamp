@@ -18,19 +18,19 @@ class FImage;
 class FAtlasPacker
 {
 public:
-	FAtlasPacker(int x, int y, int w, int h);
 	FAtlasPacker(const FImage&);
+	FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize);
 	~FAtlasPacker();
 
-	bool			Pack(int Width, int Height, ivec2& rPos);
+	bool Pack(const ivec2& RectSize, ivec2& rRectPos);
 
 private:
-	bool			IsLeaf() const { return m_pChilds[0] == 0x0 && m_pChilds[1] == 0x0; }
+	bool IsLeaf() const { return m_pChilds[0] == 0x0 && m_pChilds[1] == 0x0; }
 
-	bool			m_bOccupied;
-	ivec2			m_RectPos;
-	ivec2			m_RectSize;
-	FAtlasPacker*	m_pChilds[2];
+	bool m_bOccupied;
+	ivec2 m_RectPos;
+	ivec2 m_RectSize;
+	FAtlasPacker* m_pChilds[2];
 };
 
 #endif

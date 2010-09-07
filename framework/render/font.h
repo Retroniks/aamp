@@ -4,8 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#ifndef FRAMEWORK_FONT
-#define FRAMEWORK_FONT
+#ifndef FRAMEWORK_FONT_H
+#define FRAMEWORK_FONT_H
 
 #include <framework/base/array.h>
 #include <framework/base/string.h>
