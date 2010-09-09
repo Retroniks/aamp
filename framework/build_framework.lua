@@ -146,7 +146,7 @@ function BuildFramework(conf, projects)
 	local libfile  = StaticLibrary(conf, "libframework", objfiles)
 
 	-- add library dependencies
-	conf.link.extrafiles:Add(libfile)
+	--conf.link.extrafiles:Add(libfile)
 
 	if family == "windows" then
 		conf.link.libs:Add("libframework" .. conf.config_ext)

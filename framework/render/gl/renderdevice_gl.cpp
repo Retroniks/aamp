@@ -49,7 +49,7 @@ public:
 	virtual bool IsAlive()							const { return m_bAlive; }
 	virtual int GetCapability(ERenderDeviceCaps);
 	virtual ivec2 GetBackbufferDimensions()			const { return ivec2(m_BackbufferWidth, m_BackbufferHeight); }
-	virtual ERenderDeviceVendor GetVendor()			const { return ERenderDeviceVendor(m_Vendor); };
+	virtual ERenderDeviceVendor GetVendor()			const { return m_Vendor; };
 	virtual const FRenderDeviceStat& GetStat()		const { return m_Stat; }
 
 	void OnContextResize(const ivec2& Size);
@@ -84,6 +84,7 @@ private:
 	FShaderContext_GL m_ShaderContext;
 	FShaderContext_GL::LShader* m_pLastShader;
 
+	ERenderDeviceVendor m_Vendor;
 	FRenderDeviceStat m_Stat;
 	FRenderAttrib m_MirrorState;
 	FRenderTarget* m_pRenderTarget;
@@ -93,7 +94,6 @@ private:
 	ivec2 m_ViewportPos;
 	ivec2 m_ViewportDim;
 
-	int32 m_Vendor;
 	int32 m_BackbufferWidth;
 	int32 m_BackbufferHeight;
 

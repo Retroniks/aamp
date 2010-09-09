@@ -54,7 +54,7 @@ class FThreadPool
 	{
 		int32 			m_Priority;
 		int32			m_hJob;
-		FThreadPoolJob*	m_pFunc;
+		FThreadPoolJob*	m_pfnJob;
 	};
 
 	struct SThreadContext
@@ -84,13 +84,12 @@ private:
 	static void WorkerThread(void*);
 
 private:
-	FArrayPOD<SJob> m_Jobs;
+	FArrayPOD<SJob> m_JobQueue;
 	FArrayPOD<SThreadContext> m_Threads;
 
-	FMutex m_Mutex;
-	FMutex m_MutexWait;
-	FCond m_Cond;
-	FCond m_CondWait;
+	FCond m_JobConsumed;
+	FCond m_JobQueueNotEmpty;
+	FMutex m_JobQueueMutex;
 
 	FThreadHandle m_hMainThread;
 	int32 m_hNextHandle;
