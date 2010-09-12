@@ -14,11 +14,11 @@ const fp32 EPSILON = 0.000001f;
 // Function:	GetCameraVectors
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMathUtil::GetCameraVectors(const FMatrix4& VMat, vec3& rFwd, vec3& rRight, vec3& rUp)
+void FMathUtil::GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
-	rUp = VMat.GetRow(1);
-	rFwd = -VMat.GetRow(2);
-	rRight = VMat.GetRow(0);
+	rUp = ViewMat.GetRow(1);
+	rFwd = -ViewMat.GetRow(2);
+	rRight = ViewMat.GetRow(0);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

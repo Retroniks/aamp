@@ -12,7 +12,7 @@
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FThreadPool::WorkerThread(void* pData)
 {
-	SThreadContext* pThreadContext = (SThreadContext*)pData;
+	LThreadContext* pThreadContext = (LThreadContext*)pData;
 	FThreadPool* pThreadPool = pThreadContext->m_pThreadPool;
 
 	while (1)
@@ -21,7 +21,7 @@ void FThreadPool::WorkerThread(void* pData)
 
 		while (pThreadPool->m_JobQueue.IsEmpty() && !pThreadPool->m_bTerminating)
 		{
-			// Job queue is empty - sleep until the queue is non-empty
+			// JobDef queue is empty - sleep until the queue is non-empty
 			pThreadPool->m_JobQueueNotEmpty.Wait(pThreadPool->m_JobQueueMutex);
 		}
 
@@ -33,11 +33,11 @@ void FThreadPool::WorkerThread(void* pData)
 		}
 
 		// Fetch next job from queue
-		const SJob& Job = pThreadPool->m_JobQueue.GetFirst();
+		const LJobDef* pJobDef = pThreadPool->FetchNext();
 
-		FThreadPoolJob* pfnJob = Job.m_pfnJob;
-		pThreadContext->m_hRunningJob = Job.m_hJob;
-		pThreadPool->m_JobQueue.RemoveAt(0);
+		FThreadPoolJob* pfnJob = pJobDef->m_pfnJob;
+		pThreadContext->m_hRunningJob = pJobDef->m_hJob;
+		pThreadPool->m_JobQueue.PopBack();
 		pThreadPool->m_JobQueueMutex.Unlock();
 
 		if (pfnJob)
@@ -49,11 +49,20 @@ void FThreadPool::WorkerThread(void* pData)
 			FDelete pfnJob;
 
 			pThreadPool->m_JobQueueMutex.Lock();
-			pThreadContext->m_hRunningJob = CONC_INVALID_JOB;
+			pThreadContext->m_hRunningJob = FTHREADPOOL_INVALID_JOB;
 			pThreadPool->m_JobQueueMutex.Unlock();
 			pThreadPool->m_JobConsumed.Signal();
 		}
 	}
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	Compare
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FThreadPool::Compare(const FThreadPool::LJobDef& Job0, const FThreadPool::LJobDef& Job1, void*)
+{
+	return Job0.m_Priority < Job1.m_Priority;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -62,6 +71,7 @@ void FThreadPool::WorkerThread(void* pData)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FThreadPool::FThreadPool(int nWorkerThreads)
 {
+	m_bNeedSort = false;
 	m_hNextHandle = 0;
 	m_bTerminating = false;
 	m_bSingleThread = nWorkerThreads <= 0;
@@ -78,8 +88,6 @@ FThreadPool::FThreadPool(int nWorkerThreads)
 			m_Threads[i].m_hThread = FThread_Create(WorkerThread, &m_Threads[i]);
 		}
 	}
-
-	m_hMainThread = FThread_GetHandle();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -116,37 +124,113 @@ FThreadPool::~FThreadPool()
 // Function:	AddJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-int FThreadPool::AddJob(FThreadPoolJob* pFunc, FJobPriority Priority)
+int FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 {
 	F_ASSERT(pFunc != 0x0);
-	F_ASSERT(m_hMainThread == FThread_GetHandle());
 
 	if (m_bSingleThread)
 	{
 		(*pFunc)();
 		FDelete pFunc;
-		return CONC_INVALID_JOB;
+		return FTHREADPOOL_INVALID_JOB;
 	}
 
-	SJob Job;
-	Job.m_hJob = m_hNextHandle++;
-	Job.m_pfnJob = pFunc;
-	Job.m_Priority = Priority;
+	LJobDef JobDef;
+	JobDef.m_pfnJob = pFunc;
+	JobDef.m_Priority = Priority;
 
+	// Acquire mutex
 	m_JobQueueMutex.Lock();
-	m_JobQueue.PushBack(Job);
-	m_JobQueueMutex.Unlock();
 
+	// Assign job handle
+	JobDef.m_hJob = m_hNextHandle++;
+
+	// Only flag for sorting if really needed it
+	if (!m_bNeedSort && m_JobQueue.GetSize() > 0 && m_JobQueue.GetLast().m_Priority > Priority)
+		m_bNeedSort = true;
+
+	// Add job definition
+	m_JobQueue.PushBack(JobDef);
+
+	// Unlock and signal
+	m_JobQueueMutex.Unlock();
 	m_JobQueueNotEmpty.Signal();
 
-	return Job.m_hJob;
+	return JobDef.m_hJob;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	IsJobDone
+// Function:	WaitJob
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FThreadPool::IsJobDone(int32 hJob)
+void FThreadPool::WaitJob(int32 hJob)
+{
+	if (m_bSingleThread || hJob == FTHREADPOOL_INVALID_JOB)
+		return;
+
+	m_JobQueueMutex.Lock();
+
+	while (!IsConsumed(hJob))
+	{
+		// Wait for a job to be consumed
+		m_JobConsumed.Wait(m_JobQueueMutex);
+	}
+
+	m_JobQueueMutex.Unlock();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	TryWaitJob
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FThreadPool::TryWaitJob(int32 hJob)
+{
+	if (m_bSingleThread || hJob == FTHREADPOOL_INVALID_JOB)
+		return true;
+
+	FMutexLock Lock(m_JobQueueMutex);
+	return IsConsumed(hJob);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	WaitAllJobs
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FThreadPool::WaitAllJobs()
+{
+	if (m_bSingleThread)
+		return;
+
+	m_JobQueueMutex.Lock();
+
+	// This could be done more efficient with another condition variable (JobQueueEmpty)
+	while (1)
+	{
+		bool bAllDone = m_JobQueue.IsEmpty();
+		for (int i = m_Threads.GetSize(); i--;)
+		{
+			if (m_Threads[i].m_hRunningJob != FTHREADPOOL_INVALID_JOB)
+			{
+				bAllDone = false;
+				break;
+			}
+		}
+
+		if (bAllDone)
+			break;
+
+		// Wait for a job to be consumed
+		m_JobConsumed.Wait(m_JobQueueMutex);
+	}
+
+	m_JobQueueMutex.Unlock();
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	IsConsumed
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+bool FThreadPool::IsConsumed(int32 hJob)
 {
 	// Check job queue
 	for (int i = m_JobQueue.GetSize(); i--;)
@@ -166,59 +250,18 @@ bool FThreadPool::IsJobDone(int32 hJob)
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WaitJob
+// Function:	FetchNext
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThreadPool::WaitJob(int32 hJob)
+const FThreadPool::LJobDef* FThreadPool::FetchNext()
 {
-	F_ASSERT(m_hMainThread == FThread_GetHandle());
+	F_ASSERT(m_JobQueue.IsNotEmpty());
 
-	if (m_bSingleThread || hJob == CONC_INVALID_JOB)
-		return;
-
-	m_JobQueueMutex.Lock();
-
-	while (!IsJobDone(hJob))
+	if (m_bNeedSort)
 	{
-		// Wait for a job to be consumed
-		m_JobConsumed.Wait(m_JobQueueMutex);
+		m_JobQueue.Sort(Compare, 0x0);
+		m_bNeedSort = false;
 	}
 
-	m_JobQueueMutex.Unlock();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	WaitAllJobs
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FThreadPool::WaitAllJobs()
-{
-	F_ASSERT(m_hMainThread == FThread_GetHandle());
-
-	if (m_bSingleThread)
-		return;
-
-	m_JobQueueMutex.Lock();
-
-	// This could be implemented more efficient with another condition variable (JobQueueEmpty)
-	while (1)
-	{
-		bool bAllDone = m_JobQueue.IsEmpty();
-		for (int i = m_Threads.GetSize(); i--;)
-		{
-			if (m_Threads[i].m_hRunningJob != CONC_INVALID_JOB)
-			{
-				bAllDone = false;
-				break;
-			}
-		}
-
-		if (bAllDone)
-			break;
-
-		// Wait for a job to be consumed
-		m_JobConsumed.Wait(m_JobQueueMutex);
-	}
-
-	m_JobQueueMutex.Unlock();
+	return &m_JobQueue.GetLast();
 }

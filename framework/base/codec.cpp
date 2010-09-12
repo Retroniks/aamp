@@ -121,7 +121,7 @@ bool FCodec_Huffman::Encode(FInputStream& rIn, FOutputStream& rOut)
 	rIn.Seek(F_SEEK_SET, SavedPos);
 
 	// Create nodes
-	FInplaceArray<FHuffmanNode*, 256, true> Nodes;
+	FArrayInplace<FHuffmanNode*, 256, true> Nodes;
 
 	for (int i = 0; i < 256; i++)
 	{

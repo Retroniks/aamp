@@ -300,7 +300,7 @@ void* FAtomicCompareExchange	(atomic_voidp& rDst, void* Cmp, void* Val)		{ retur
 int __stdcall WinMain(__in HINSTANCE hInstance, __in_opt HINSTANCE hPrevInstance, __in_opt LPSTR lpCmdLine, __in int nShowCmd)
 {
 	FArray<FString> Args;
-	FInplaceArray<char*, 16, true> ArgsPtr;
+	FArrayInplace<char*, 16, true> ArgsPtr;
 	{
 		FString ArgString = GetCommandLine();
 		ArgString.Split(Args);

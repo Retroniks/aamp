@@ -24,7 +24,7 @@ public:
 	// Creates a copy of another array
 	FArray(const FArray<T, TMemCopy> &v);
 	// Creates a zero length array from user allocated memory
-	FArray(void* pMem, int nBytes, bool bAllowGrow);
+	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Deallocates array memory
 	~FArray();
 
@@ -109,10 +109,10 @@ private:
 
 private:
 	T*		m_pData;
-	int32	m_Size;
-	int32	m_Capacity : 30;
-	int32	m_bUserAllocated : 1; // m_pData is user allocated
-	int32	m_bUserAllowGrow : 1; // If user allocated, array may grow beyond user memory by swtiching to heap memory
+	uint32	m_Size;						// Current number of elements
+	uint32	m_Capacity : 30;			// Maximum number of elements m_pData can hold
+	uint32	m_bUserAllocated : 1;		// Indicates that m_pData is user allocated
+	uint32	m_bUserAllowHeapGrow : 1;	// If user allocated, array may grow beyond user memory by swtiching to heap memory
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,7 +126,7 @@ FArray<T, TMemCopy>::FArray()
 	m_pData = 0x0;
 	m_Capacity = 0;
 	m_bUserAllocated = false;
-	m_bUserAllowGrow = false;
+	m_bUserAllowHeapGrow = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -139,7 +139,7 @@ FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy> &v)
 	m_Size = v.m_Size;
 	m_Capacity = v.m_Size;
 	m_bUserAllocated = false;
-	m_bUserAllowGrow = false;
+	m_bUserAllowHeapGrow = false;
 
 	if (m_Capacity > 0)
 	{
@@ -155,13 +155,13 @@ FArray<T, TMemCopy>::FArray(const FArray<T, TMemCopy> &v)
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T, bool TMemCopy>
-FArray<T, TMemCopy>::FArray(void* pMem, int nBytes, bool bAllowGrow)
+FArray<T, TMemCopy>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow)
 {
 	m_Size = 0;
 	m_Capacity = nBytes / sizeof(T);
 	m_pData = (T*)pMem;
 	m_bUserAllocated = true;
-	m_bUserAllowGrow = bAllowGrow;
+	m_bUserAllowHeapGrow = bAllowHeapGrow;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -638,7 +638,7 @@ void FArray<T, TMemCopy>::InternalAllocate(int Capacity, bool bAllocShrink)
 		if (m_bUserAllocated || !bAllocShrink || Capacity == m_Capacity)
 			return;
 	}
-	else if (m_bUserAllocated && !m_bUserAllowGrow)
+	else if (m_bUserAllocated && !m_bUserAllowHeapGrow)
 	{
 		FTraceMsg("ARRAY OUT OF USER-MEMORY. HALTING!\n");
 		F_BREAKPOINT;
@@ -765,37 +765,46 @@ void FArray<T, TMemCopy>::Copy(T& rDst, const T& rSrc)
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FArrayPOD
-// Description: Only for POD types
+// Description: POD specialization
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 template <typename T>
 class FArrayPOD : public FArray<T, true>
 {
 public:
-	FArrayPOD() { }
-	FArrayPOD(const FArrayPOD<T> &v) : FArray<T, true>(v) { }
 	~FArrayPOD() { FArray<T, true>::ClearAndDeallocate(); }
-
-	void operator = (const FArrayPOD<T> &v) { FArray<T, true>::operator = (v); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FInplaceArray
+// Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-template <typename T, int TSize, bool TMemCopy = false>
-class FInplaceArray : public FArray<T, TMemCopy>
+template <typename T, int TCapacity, bool TMemCopy = false>
+class FArrayInplace : public FArray<T, TMemCopy>
 {
 public:
-	FInplaceArray() : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), true) { }
-	FInplaceArray(const FInplaceArray<T, TSize, TMemCopy> &Array) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), true) { FArray<T, TMemCopy>::operator = (Array); }
-	~FInplaceArray() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
-
-	void operator = (const FInplaceArray<T, TSize, TMemCopy> &Array) { FArray<T, TMemCopy>::operator = (Array); }
+	FArrayInplace(bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
+	FArrayInplace(const FArrayInplace<T, TCapacity, TMemCopy>& v, bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
+	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
 
 private:
-	int8 m_StaticData[TSize* sizeof(T)];
+	uint8 m_StaticData[TCapacity * sizeof T];
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Class:		FInplaceArrayPOD
+// Description: POD specialization
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename T, int TCapacity>
+class FArrayInplacePOD : public FArrayInplace<T, TCapacity, true>
+{
+public:
+	FArrayInplacePOD(bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(bAllowHeapGrow) { }
+	FArrayInplacePOD(const FArrayInplacePOD<T, TCapacity>& v, bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(v, bAllowHeapGrow) { }
+	~FArrayInplacePOD() { FArrayInplace<T, TCapacity, true>::ClearAndDeallocate(); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

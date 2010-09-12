@@ -59,7 +59,8 @@ struct SSystemInit
 };
 
 #ifdef F_COMPILER_CL
-#pragma init_seg(user)
+#pragma warning(disable : 4073)
+#pragma init_seg(lib)
 SSystemInit g_SystemInit;
 #else
 SSystemInit g_SystemInit __attribute__ ((init_priority (101)));

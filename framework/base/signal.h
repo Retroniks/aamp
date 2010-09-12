@@ -19,7 +19,7 @@ template <typename T>
 class FSignalBase
 {
 public:
-	FSignalBase()				{ }
+	FSignalBase() { }
 	virtual ~FSignalBase()
 	{
 		for (int i = 0; i < m_Connections.GetSize(); i++)
@@ -27,7 +27,7 @@ public:
 	}
 
 	void AddListener(T* pFunc)		{ m_Connections.PushBack(pFunc); }
-	void RemoveListener(T* pFunc)	{ m_Connections.RemoveElement(pFunc); }
+	void RemoveListener(T* pFunc)	{ m_Connections.Remove(pFunc); }
 
 protected:
 	FSignalBase(const FSignalBase&) { }

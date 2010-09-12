@@ -29,7 +29,7 @@ public:
 	bool		operator != (const FStaticString&) const;
 	char		operator [] (int) const;
 
-	const char*	GetPtr() const			{ return m_pString; }
+	const char*	GetPtr() const { return m_pString; }
 	int			GetLength() const;
 	int			GetInt() const;
 	bool		GetBool() const;
@@ -79,7 +79,7 @@ public:
 	// Replace the specified substring with a new one
 	bool Replace(const FString& Replace, const FString& With);
 	// Split string into multiple substrings separated by a char
-	void Split(FArray<FString> &SubStrings, char Seperator = ' ') const;
+	void Split(FArray<FString>& rSubStrings, char Seperator = ' ') const;
 	// Removes all occurrences of a specified char
 	void RemoveAll(char Char);
 	// Convert string to lowercase
@@ -140,7 +140,7 @@ public:
 	friend FOutputStream& operator << (FOutputStream& s, const FString& o);
 
 protected:
-	FInplaceArray<char, 64-sizeof(FArray<char, true>), true> m_Array;
+	FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>)> m_Array;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

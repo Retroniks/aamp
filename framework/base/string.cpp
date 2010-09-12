@@ -91,7 +91,7 @@ int FStaticString::GetLength() const
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString()
+FString::FString() : m_Array(true)
 {
 	m_Array.PushBack(0); // Insert trailing zero
 }
@@ -100,7 +100,7 @@ FString::FString()
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const char* pString)
+FString::FString(const char* pString) : m_Array(true)
 {
 	m_Array.Append(pString, FCStringLength(pString)+1);
 }
@@ -109,7 +109,7 @@ FString::FString(const char* pString)
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const FString& String) : m_Array(String.m_Array)
+FString::FString(const FString& String) : m_Array(String.m_Array, true)
 {
 }
 
@@ -117,7 +117,7 @@ FString::FString(const FString& String) : m_Array(String.m_Array)
 // Function:	FString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString::FString(const FStaticString& String)
+FString::FString(const FStaticString& String) : m_Array(true)
 {
 	m_Array.Append(String.GetPtr(), String.GetLength()+1);
 }
@@ -602,7 +602,7 @@ FString FString::GetSubString(int iStart, int iEnd) const
 // Function:	Split
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FString::Split(FArray<FString> &rSubStrings, char Seperator) const
+void FString::Split(FArray<FString>& rSubStrings, char Seperator) const
 {
 	int Index = 0;
 

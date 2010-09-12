@@ -652,7 +652,7 @@ FArray< FArrayPOD<int> > FShaderContext_GL::GenCombination(int n)
 
 		res.Append(c);
 
-		FInplaceArray<FArrayPOD<int>, 1> a;
+		FArrayInplace<FArrayPOD<int>, 1> a;
 		a.Expand(1);
 		a[0].PushBack(n-1);
 
@@ -667,7 +667,7 @@ FArray< FArrayPOD<int> > FShaderContext_GL::GenCombination(int n)
 			t.Append(c[i]);
 			t.Append(b);
 
-			FInplaceArray< FArrayPOD<int>, 1 > k;
+			FArrayInplace< FArrayPOD<int>, 1 > k;
 			k.PushBack(t);
 
 			res.Append(k);

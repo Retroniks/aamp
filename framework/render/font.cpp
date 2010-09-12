@@ -298,7 +298,7 @@ bool FTrueTypeFont::CacheGlyph(uint8 iGlyph, int Size)
 		// Glyph does not fit in cache
 		// Try removing all unused glyphs and repack from largest to smallest
 		// and if that doesn't do it we resize cache texture
-		FInplaceArray<uint8, 256, true> iUsedGlyphs;
+		FArrayInplace<uint8, 256, true> iUsedGlyphs;
 
 		for (int i = 256; i--;)
 		{

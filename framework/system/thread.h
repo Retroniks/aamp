@@ -33,7 +33,7 @@ void FThread_Sleep(fp32 Seconds);
 // Yield execution in favor for threads
 void FThread_Yield();
 
-// POSIX condition variables
+// Condition variables
 FCondHandle	FCond_Create();
 void FCond_Destroy(FCondHandle);
 void FCond_Wait(FCondHandle, FMutexHandle);

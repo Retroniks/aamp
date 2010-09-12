@@ -29,8 +29,8 @@ public:
 	FInputStream() { }
 	virtual ~FInputStream() { }
 
-	virtual int					Read(void* pDest, int nBytes)	pure;
-	virtual void				Seek(FSeekOrigin, int Offset)	{ F_BREAKPOINT; }
+	virtual int					Read(void* pDest, int nBytes)			pure;
+	virtual void				Seek(FSeekOrigin, int Offset)			{ F_BREAKPOINT; }
 
 	virtual bool				IsEOF()							const;					// End of stream
 	virtual bool				IsReady()						const	pure;			// Ready to use
@@ -78,10 +78,10 @@ public:
 	FOutputStream() { }
 	virtual ~FOutputStream() { }
 
-	virtual int					Write(const void* pSrc, int nBytes)			pure;
+	virtual int					Write(const void* pSrc, int nBytes)		pure;
 	
-	virtual bool				IsReady()							const	pure;
-	virtual int					GetPosition()						const	pure;
+	virtual bool				IsReady()						const	pure;
+	virtual int					GetPosition()					const	pure;
 
 	// Write function templates
 	template <typename T> void	Write(const T& v)						{ Write(&v, sizeof(T)); }
@@ -142,8 +142,8 @@ public:
 	int		Read(void* pDest, int nBytes);
 	void	Seek(FSeekOrigin, int Offset);
 
-	bool	IsEOF()					const;
-	int		GetPosition()			const;
+	bool	IsEOF() const;
+	int		GetPosition() const;
 
 private:
 	int32	m_BufferSize;
@@ -188,7 +188,7 @@ public:
 	void	WriteByte(uint8 Byte);
 	void	Flush(FOutputStream&, bool bWriteTrailBits);
 
-	bool	IsReady() const { return true; }
+	bool	IsReady() const	{ return true; }
 	int		GetPosition() const { return m_Bytes.GetSize(); }
 
 private:
@@ -204,10 +204,10 @@ class FMemoryWriter : public FOutputStream
 {
 public:
 	int				Write(const void* pSrc, int nBytes);
-	bool			IsReady()		const	{ return true; }
-	int				GetSize()		const	{ return m_Bytes.GetSize(); }
-	int				GetPosition()	const	{ return m_Bytes.GetSize(); }
-	const uint8*	GetPtr()		const	{ return m_Bytes.GetPtr(); }
+	bool			IsReady() const		{ return true; }
+	int				GetSize() const		{ return m_Bytes.GetSize(); }
+	int				GetPosition() const	{ return m_Bytes.GetSize(); }
+	const uint8*	GetPtr() const		{ return m_Bytes.GetPtr(); }
 
 private:
 	FArrayPOD<uint8> m_Bytes;

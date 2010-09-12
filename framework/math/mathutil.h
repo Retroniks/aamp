@@ -26,7 +26,7 @@ public:
 	F_FORCEINLINE static fp32 RadToDeg(fp32 Rad);
 
 	// Returns the world-space forward, right, and up vectors from a view matrix
-	static void GetCameraVectors(const FMatrix4& VMat, vec3& rFwd, vec3& rRight, vec3& rUp);
+	static void GetCameraVectors(const FMatrix4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

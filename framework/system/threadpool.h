@@ -8,28 +8,22 @@
 #define FRAMEWORK_THREADPOOL_H
 
 #include <framework/base/array.h>
-#include <framework/base/system.h>
 #include <framework/base/function.h>
 #include <framework/system/thread.h>
 
 enum
 {
-	CONC_INVALID_JOB = -1,
-	CONC_MAX_DEPENDENCIES = 2,
+	FTHREADPOOL_INVALID_JOB = -1,
+	FTHREADPOOL_MAX_DEPENDENCIES = 2,
 };
 
-enum FJobPriority
+enum FThreadPoolPriority
 {
-	CONC_PRIORITY_LOWEST,
-	CONC_PRIORITY_LOW,
-	CONC_PRIORITY_MED,
-	CONC_PRIORITY_HIGH,
-	CONC_PRIORITY_HIGHEST,
-};
-
-enum FThreadPoolFlag
-{
-	FJOB_FLAG_DELETE,
+	FTHREADPOOL_PRIORITY_LOWEST,
+	FTHREADPOOL_PRIORITY_LOW,
+	FTHREADPOOL_PRIORITY_MED,
+	FTHREADPOOL_PRIORITY_HIGH,
+	FTHREADPOOL_PRIORITY_HIGHEST,
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -48,18 +42,16 @@ class FThreadPool
 {
 	typedef FFunction0<void> ThreadFuncT;
 
-	friend void WorkerThread(void*);
-
-	struct SJob
+	struct LJobDef
 	{
 		int32 			m_Priority;
 		int32			m_hJob;
 		FThreadPoolJob*	m_pfnJob;
 	};
 
-	struct SThreadContext
+	struct LThreadContext
 	{
-		SThreadContext() : m_hRunningJob(CONC_INVALID_JOB) { }
+		LThreadContext() : m_hRunningJob(FTHREADPOOL_INVALID_JOB) { }
 
 		int32			m_hRunningJob;
 		int16			m_iThread;
@@ -72,28 +64,35 @@ public:
 	~FThreadPool();
 
 	// Adds a new job and returns a handle to it
-	int32 AddJob(FThreadPoolJob*, FJobPriority Priority = CONC_PRIORITY_MED);
-	// Returns true if job is done
-	bool IsJobDone(int32 hJob);
+	int32 AddJob(FThreadPoolJob*, FThreadPoolPriority Priority = FTHREADPOOL_PRIORITY_MED);
 	// Wait for job to complete
 	void WaitJob(int32 hJob);
+	// Returns true if job is consumed and false if not
+	bool TryWaitJob(int32 hJob);
 	// Wait for all jobs to complete
 	void WaitAllJobs();
 
 private:
+	// Returns wether a job is consumed or not
+	bool IsConsumed(int32 hJob);
+	// Returns next job to process
+	const LJobDef* FetchNext();
+	// Worker thread function
 	static void WorkerThread(void*);
+	// Sort function
+	static bool Compare(const LJobDef&, const LJobDef&, void*);
 
 private:
-	FArrayPOD<SJob> m_JobQueue;
-	FArrayPOD<SThreadContext> m_Threads;
+	FArrayPOD<LJobDef> m_JobQueue;
+	FArrayPOD<LThreadContext> m_Threads;
 
 	FCond m_JobConsumed;
 	FCond m_JobQueueNotEmpty;
 	FMutex m_JobQueueMutex;
 
-	FThreadHandle m_hMainThread;
 	int32 m_hNextHandle;
 
+	bool m_bNeedSort;
 	bool m_bTerminating;
 	bool m_bSingleThread;
 };
