@@ -39,16 +39,30 @@ const char* g_pVersion = "0.9";
 
 class AAMP
 {
+	FMemberFunction0<AAMP> m_SignalFunc;
+	FSharedPtr<FAudioDevice> m_AudioDevice;
+	FScopePtr<FModReplayer> m_Replayer;
+	FScopePtr<FMod> m_Module;
+	FArray<FString> m_Playlist;
+
+	int32 m_iModule;
+
+	bool m_bShuffle;
+	bool m_KeyState[256];
+
 public:
 	void Initialize()
 	{
-		FSignalContext::ms_AbortSignal.AddListener(FNew FMemberFunction0<AAMP>(this, &AAMP::Finalize));
+		m_SignalFunc = FMemberFunction0<AAMP>(this, &AAMP::Finalize);
+		FSignalContext::ms_AbortSignal.AddListener(&m_SignalFunc);
 
 		FMemZero(m_KeyState, sizeof m_KeyState);
 	}
 
 	void Finalize()
 	{
+		FSignalContext::ms_AbortSignal.RemoveListener(&m_SignalFunc);
+
 		if (m_AudioDevice)
 			m_AudioDevice->Close();
 
@@ -374,16 +388,6 @@ public:
 
 		return bPress ? bDown && !bWasDown : bDown;
 	}
-
-private:
-	int32 m_iModule;
-	bool m_bShuffle;
-	bool m_KeyState[256];
-
-	FArray<FString> m_Playlist;
-	FScopePtr<FMod> m_Module;
-	FScopePtr<FModReplayer> m_Replayer;
-	FSharedPtr<FAudioDevice> m_AudioDevice;
 };
 
 int main(int nArgs, char** pArgs)
