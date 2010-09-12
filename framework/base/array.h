@@ -771,7 +771,11 @@ template <typename T>
 class FArrayPOD : public FArray<T, true>
 {
 public:
+	FArrayPOD() { }
+	FArrayPOD(const FArrayPOD<T> &v) : FArray<T, true>(v) { }
 	~FArrayPOD() { FArray<T, true>::ClearAndDeallocate(); }
+
+	void operator = (const FArrayPOD<T>& v) { FArray<T, true>::operator = (v); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -787,6 +791,8 @@ public:
 	FArrayInplace(bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { }
 	FArrayInplace(const FArrayInplace<T, TCapacity, TMemCopy>& v, bool bAllowHeapGrow = false) : FArray<T, TMemCopy>(m_StaticData, sizeof(m_StaticData), bAllowHeapGrow) { *this = v; }
 	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
+
+	void operator = (const FArrayInplace<T, TCapacity, TMemCopy>& v) { FArray<T, TMemCopy>::operator = (v); }
 
 private:
 	uint8 m_StaticData[TCapacity * sizeof T];
@@ -805,6 +811,8 @@ public:
 	FArrayInplacePOD(bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(bAllowHeapGrow) { }
 	FArrayInplacePOD(const FArrayInplacePOD<T, TCapacity>& v, bool bAllowHeapGrow = false) : FArrayInplace<T, TCapacity, true>(v, bAllowHeapGrow) { }
 	~FArrayInplacePOD() { FArrayInplace<T, TCapacity, true>::ClearAndDeallocate(); }
+
+	void operator = (const FArrayInplacePOD<T, TCapacity>& v) { FArrayInplace<T, TCapacity, true>::operator = (v); }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
