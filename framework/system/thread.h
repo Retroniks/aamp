@@ -72,16 +72,16 @@ private:
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FCond
+// Class:		FCondition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FCond
+class FCondition
 {
-	F_CLASS_COPYPROTECT(FCond);
+	F_CLASS_COPYPROTECT(FCondition);
 
 public:
-	FCond();
-	~FCond();
+	FCondition();
+	~FCondition();
 
 	void Wait(const FMutex&);
 	void Signal();

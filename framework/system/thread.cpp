@@ -219,19 +219,19 @@ void FMutex::Unlock()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond
+// Function:	FCondition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCond::FCond()
+FCondition::FCondition()
 {
 	m_hCond = FCond_Create();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	~FCond
+// Function:	~FCondition
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCond::~FCond()
+FCondition::~FCondition()
 {
 	FCond_Destroy(m_hCond);
 }
@@ -240,7 +240,7 @@ FCond::~FCond()
 // Function:	Wait
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond::Wait(const FMutex& Mutex)
+void FCondition::Wait(const FMutex& Mutex)
 {
 	FCond_Wait(m_hCond, Mutex);
 }
@@ -249,7 +249,7 @@ void FCond::Wait(const FMutex& Mutex)
 // Function:	Signal
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond::Signal()
+void FCondition::Signal()
 {
 	FCond_Signal(m_hCond);
 }
@@ -258,7 +258,7 @@ void FCond::Signal()
 // Function:	Broadcast
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond::Broadcast()
+void FCondition::Broadcast()
 {
 	FCond_Broadcast(m_hCond);
 }

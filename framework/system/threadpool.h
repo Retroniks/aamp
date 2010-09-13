@@ -86,8 +86,8 @@ private:
 	FArrayPOD<LJobDef> m_JobQueue;
 	FArrayPOD<LThreadContext> m_Threads;
 
-	FCond m_JobConsumed;
-	FCond m_JobQueueNotEmpty;
+	FCondition m_JobConsumed;
+	FCondition m_JobQueueNotEmpty;
 	FMutex m_JobQueueMutex;
 
 	int32 m_hNextHandle;
