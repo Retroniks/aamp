@@ -278,7 +278,7 @@ bool FRegistryUtil::SaveINI(FOutputStream& rStream, const FRegistryStr& Reg)
 // Name:		LoadBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<> &rReg)
+bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<>& rReg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -311,7 +311,7 @@ bool FRegistryUtil::LoadBinary(FInputStream& rStream, FRegistry<> &rReg)
 // Name:		SaveBinary
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FRegistry<> &Reg)
+bool FRegistryUtil::SaveBinary(FOutputStream& rStream, const FRegistry<>& Reg)
 {
 	if (!rStream.IsReady())
 		return false;
@@ -472,7 +472,7 @@ void FRegistryUtil::SaveBinaryProperty(FOutputStream& rStream, const FProperty* 
 // Function:	ConvertStringToHashKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<> &rOut)
+void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<>& rOut)
 {
 	rOut.Clear();
 
@@ -499,7 +499,7 @@ void FRegistryUtil::ConvertStringToHashKey(const FRegistryStr& In, FRegistry<> &
 // Name:		ConvertHashToStringKey
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FRegistryUtil::ConvertHashToStringKey(const FRegistry<> &In, FRegistryStr& rOut)
+void FRegistryUtil::ConvertHashToStringKey(const FRegistry<>& In, FRegistryStr& rOut)
 {
 	rOut.Clear();
 

@@ -71,87 +71,6 @@ void FThread_Yield()
 	FThread_Sleep(0.0f);
 }
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond_Create
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FCondHandle FCond_Create()
-{
-	return glfwCreateCond();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond_Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond_Destroy(FCondHandle Cond)
-{
-	glfwDestroyCond(Cond);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond_Wait
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond_Wait(FCondHandle Cond, FMutexHandle ExternalMutex)
-{
-	glfwWaitCond(Cond, ExternalMutex, GLFW_INFINITY);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond_Signal
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond_Signal(FCondHandle Cond)
-{
-	glfwSignalCond(Cond);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FCond_Broadcast
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FCond_Broadcast(FCondHandle Cond)
-{
-	glfwBroadcastCond(Cond);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex_Create
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutexHandle FMutex_Create()
-{
-	return glfwCreateMutex();
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex_Destroy
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMutex_Destroy(FMutexHandle hMutex)
-{
-	glfwDestroyMutex(hMutex);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutexLock
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMutex_Lock(FMutexHandle hMutex)
-{
-	glfwLockMutex(hMutex);
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex_Unlock
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FMutex_Unlock(FMutexHandle hMutex)
-{
-	glfwUnlockMutex(hMutex);
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -160,18 +79,8 @@ void FMutex_Unlock(FMutexHandle hMutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::FMutex()
 {
-	m_hMutex = FMutex_Create();
+	m_hMutex = glfwCreateMutex();
 	m_bOwner = true;
-}
-
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Function:	FMutex
-// Description: N/A
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FMutex::FMutex(FMutexHandle hMutex)
-{
-	m_hMutex = hMutex;
-	m_bOwner = false;
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -180,7 +89,7 @@ FMutex::FMutex(FMutexHandle hMutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FMutex::FMutex(const FMutex& Mutex)
 {
-	m_hMutex = Mutex;
+	m_hMutex = Mutex.m_hMutex;
 	m_bOwner = false;
 }
 
@@ -191,7 +100,7 @@ FMutex::FMutex(const FMutex& Mutex)
 FMutex::~FMutex()
 {
 	if (m_bOwner)
-		FMutex_Destroy(m_hMutex);
+		glfwDestroyMutex(m_hMutex);
 
 	m_hMutex = 0;
 }
@@ -202,8 +111,7 @@ FMutex::~FMutex()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMutex::Lock()
 {
-	if (m_hMutex != F_MUTEX_INVALID)
-		FMutex_Lock(m_hMutex);
+	glfwLockMutex(m_hMutex);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -212,8 +120,7 @@ void FMutex::Lock()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FMutex::Unlock()
 {
-	if (m_hMutex != F_MUTEX_INVALID)
-		FMutex_Unlock(m_hMutex);
+	glfwUnlockMutex(m_hMutex);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -224,7 +131,7 @@ void FMutex::Unlock()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCondition::FCondition()
 {
-	m_hCond = FCond_Create();
+	m_hHandle = glfwCreateCond();
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -233,7 +140,7 @@ FCondition::FCondition()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 FCondition::~FCondition()
 {
-	FCond_Destroy(m_hCond);
+	glfwDestroyCond(m_hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -242,7 +149,7 @@ FCondition::~FCondition()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCondition::Wait(const FMutex& Mutex)
 {
-	FCond_Wait(m_hCond, Mutex);
+	glfwWaitCond(m_hHandle, Mutex.m_hMutex, GLFW_INFINITY);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,7 +158,7 @@ void FCondition::Wait(const FMutex& Mutex)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCondition::Signal()
 {
-	FCond_Signal(m_hCond);
+	glfwSignalCond(m_hHandle);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -260,5 +167,5 @@ void FCondition::Signal()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void FCondition::Broadcast()
 {
-	FCond_Broadcast(m_hCond);
+	glfwBroadcastCond(m_hHandle);
 }

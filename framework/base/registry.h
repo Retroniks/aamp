@@ -167,6 +167,7 @@ public:
 
 	template <typename TValue> void SetValue(KeyCRef Key, const TValue& rValue);
 	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue) const;
+	template <typename TValue> bool GetValue(KeyCRef Key, TValue& rValue, const TValue& DefaultValue) const;
 	template <typename TValue> bool ParseFlags(KeyCRef Key, TValue& rValue, const char** ppTbl, int BaseBit = 0) const;
 	bool							GetValueAsString(KeyCRef Key, FString& rValue)	const;
 
@@ -441,6 +442,22 @@ bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue) const
 	FConstPropertyIterator It = m_Properties.Find(Key);
 	if (It)
 		return (*It)->GetValue(rValue);
+	return false;
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	GetValue
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+template <typename TKey>
+template <typename TValue>
+bool FRegistry<TKey>::GetValue(KeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
+{
+	FConstPropertyIterator It = m_Properties.Find(Key);
+	if (It && (*It)->GetValue(rValue))
+		return true;
+
+	rValue = DefaultValue;
 	return false;
 }
 

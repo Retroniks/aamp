@@ -9,13 +9,9 @@
 
 #include <framework/base/base.h>
 
-typedef void* FCondHandle;
-typedef void* FMutexHandle;
 typedef pint FThreadHandle;
 typedef void (*FThreadFunc)(void*);
 
-const FCondHandle F_COND_INVALID = 0;
-const FMutexHandle F_MUTEX_INVALID = 0;
 const FThreadHandle F_THREAD_INVALID = -1;
 
 // Creates a new thread
@@ -33,41 +29,27 @@ void FThread_Sleep(fp32 Seconds);
 // Yield execution in favor for threads
 void FThread_Yield();
 
-// Condition variables
-FCondHandle	FCond_Create();
-void FCond_Destroy(FCondHandle);
-void FCond_Wait(FCondHandle, FMutexHandle);
-void FCond_Signal(FCondHandle);
-void FCond_Broadcast(FCondHandle);
-
-// Mutex
-FMutexHandle FMutex_Create();
-void FMutex_Destroy(FMutexHandle hMutex);
-void FMutex_Lock(FMutexHandle hMutex);
-void FMutex_Unlock(FMutexHandle hMutex);
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class:		FMutex
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class FMutex
 {
+	friend class FCondition;
+
 public:
 	FMutex();
-	FMutex(FMutexHandle hMutex);
 	FMutex(const FMutex&);
 	~FMutex();
 
 	void Lock();
 	void Unlock();
 
-	operator FMutexHandle () const { return m_hMutex; }
-
 private:
 	void operator = (const FMutex&) {}
 
 private:
-	FMutexHandle m_hMutex;
+	void* m_hMutex;
 	bool m_bOwner : 1;
 };
 
@@ -88,7 +70,7 @@ public:
 	void Broadcast();
 
 private:
-	FCondHandle m_hCond;
+	void* m_hHandle;
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,6 +83,7 @@ class FMutexLock
 
 public:
 	F_FORCEINLINE FMutexLock(FMutex Mutex) : m_Mutex(Mutex) { m_Mutex.Lock(); }
+	F_FORCEINLINE FMutexLock(FMutex *Mutex) : m_Mutex(*Mutex) { m_Mutex.Lock(); }
 	F_FORCEINLINE ~FMutexLock() { m_Mutex.Unlock(); }
 
 private:
