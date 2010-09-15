@@ -557,6 +557,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\math\noise.h"
+				>
+			</File>
+			<File
 				RelativePath="..\math\plane.cpp"
 				>
 			</File>
