@@ -86,7 +86,7 @@ public:
 	~CGTK_Frame() { }
 
 	void				Initialize();
-	void				SetProperties(const FRegistry<> &);
+	void				SetProperties(const FRegistry<>& );
 	void				OnPaint(FCanvas* pCanvas);
 
 	int 				AddTab(const FString&);

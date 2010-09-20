@@ -28,7 +28,7 @@ public:
 	CGTK_ScrollBar();
 	virtual ~CGTK_ScrollBar() { }
 
-	void			SetProperties(const FRegistry<> &);
+	void			SetProperties(const FRegistry<>& );
 
 	void			Scroll(int Steps);
 
@@ -67,7 +67,7 @@ public:
 	CGTK_HorizontalScrollBar();
 
 	void			Initialize();
-	void			SetProperties(const FRegistry<> &);
+	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
@@ -113,7 +113,7 @@ public:
 	CGTK_VerticalScrollBar();
 
 	void			Initialize();
-	void			SetProperties(const FRegistry<> &);
+	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:

@@ -20,7 +20,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Standard::Create(const CGTK_Skin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<> &Container = pSkin->GetElementContainer("Button");
+		const FRegistry<>& Container = pSkin->GetElementContainer("Button");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -77,7 +77,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Toggle::Create(const CGTK_Skin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<> &Container = pSkin->GetElementContainer("ToggleButton");
+		const FRegistry<>& Container = pSkin->GetElementContainer("ToggleButton");
 
 		ivec4 ButtonUpRect;
 		ivec4 ButtonDownRect;
@@ -131,7 +131,7 @@ CGTK_ElementLook* CGTK_ButtonLook_Tab::Create(const CGTK_Skin* pSkin)
 
 	if (Look.IsNullPtr())
 	{
-		const FRegistry<> &Container = pSkin->GetElementContainer("TabButton");
+		const FRegistry<>& Container = pSkin->GetElementContainer("TabButton");
 
 		ivec4 ActiveRect;
 		ivec4 InactiveRect;
@@ -186,7 +186,7 @@ void CGTK_Button::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Button::SetProperties(const FRegistry<> &Reg)
+void CGTK_Button::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

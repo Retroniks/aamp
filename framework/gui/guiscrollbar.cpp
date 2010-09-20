@@ -26,7 +26,7 @@ CGTK_ScrollBar::CGTK_ScrollBar()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ScrollBar::SetProperties(const FRegistry<> &Reg)
+void CGTK_ScrollBar::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
@@ -72,7 +72,7 @@ CGTK_HorizontalScrollBar::CGTK_HorizontalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_HorizontalScrollBar::Initialize()
 {
-	const FRegistry<> &Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
+	const FRegistry<>& Container = m_pSkin->GetElementContainer("HorizontalScrollBar");
 
 	ivec4 LeftButtonUp;
 	ivec4 LeftButtonDown;
@@ -103,7 +103,7 @@ void CGTK_HorizontalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_HorizontalScrollBar::SetProperties(const FRegistry<> &Reg)
+void CGTK_HorizontalScrollBar::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_ScrollBar::SetProperties(Reg);
 
@@ -307,7 +307,7 @@ CGTK_VerticalScrollBar::CGTK_VerticalScrollBar()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_VerticalScrollBar::Initialize()
 {
-	const FRegistry<> &Container = m_pSkin->GetElementContainer("VerticalScrollBar");
+	const FRegistry<>& Container = m_pSkin->GetElementContainer("VerticalScrollBar");
 
 	ivec4 UpButtonUp;
 	ivec4 UpButtonDown;
@@ -340,7 +340,7 @@ void CGTK_VerticalScrollBar::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_VerticalScrollBar::SetProperties(const FRegistry<> &Reg)
+void CGTK_VerticalScrollBar::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_ScrollBar::SetProperties(Reg);
 

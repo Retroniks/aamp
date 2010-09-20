@@ -13,7 +13,7 @@
 // Function:	CreateElements
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<> &Container)
+void CGTK_Util::CreateElements(CGTK_Element* pRoot, const FRegistry<>& Container)
 {
 	FString ClassName;
 

@@ -21,7 +21,7 @@ void FThreadPool::WorkerThread(void* pData)
 
 		while (pThreadPool->m_JobQueue.IsEmpty() && !pThreadPool->m_bTerminating)
 		{
-			// JobDef queue is empty - sleep until the queue is non-empty
+			// Job queue is empty - sleep until the queue is non-empty
 			pThreadPool->m_JobQueueNotEmpty.Wait(pThreadPool->m_JobQueueMutex);
 		}
 
@@ -145,7 +145,7 @@ int FThreadPool::AddJob(FThreadPoolJob* pFunc, FThreadPoolPriority Priority)
 	// Assign job handle
 	JobDef.m_hJob = m_hNextHandle++;
 
-	// Only flag for sorting if really needed it
+	// Only flag for sorting if really needed
 	if (!m_bNeedSort && m_JobQueue.GetSize() > 0 && m_JobQueue.GetLast().m_Priority > Priority)
 		m_bNeedSort = true;
 

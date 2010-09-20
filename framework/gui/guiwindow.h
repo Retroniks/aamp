@@ -60,7 +60,7 @@ public:
 	virtual ~CGTK_Window() { }
 
 	void			Initialize();
-	void			SetProperties(const FRegistry<> &);
+	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			Close();

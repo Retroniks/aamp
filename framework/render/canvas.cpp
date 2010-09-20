@@ -39,3 +39,20 @@ int FCanvas::MeasureText(FFont* pFont, int FontSize, const FString& Text, int iB
 
 	return Width;
 }
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PaintTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FCanvas::PaintTexture(const FCanvasRect& Rect, const FTextureSP& Texture, const FColor& Color, ERenderDeviceBlendMode BlendMode)
+{
+	PaintTexture(Rect, Texture.GetPtr(), Color, BlendMode);
+}
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Function:	PaintTexture
+// Description: N/A
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+void FCanvas::PaintTexture(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FTextureSP& Texture, const FColor& Color, ERenderDeviceBlendMode BlendMode)
+{
+	PaintTexture(Rect, RectUV, Texture.GetPtr(), Color, BlendMode);
+}

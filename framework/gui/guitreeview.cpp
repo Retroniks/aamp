@@ -52,7 +52,7 @@ CGTK_TreeViewItem::CGTK_TreeViewItem(const FString& Text, int IconIndex) : m_Tex
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TreeViewItem::Initialize()
 {
-	const FRegistry<> &Container = m_pSkin->GetElementContainer("TreeView");
+	const FRegistry<>& Container = m_pSkin->GetElementContainer("TreeView");
 
 	ivec4 ExpandRect;
 	ivec4 ContractRect;
@@ -208,7 +208,7 @@ void CGTK_TreeView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TreeView::SetProperties(const FRegistry<> &Reg)
+void CGTK_TreeView::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

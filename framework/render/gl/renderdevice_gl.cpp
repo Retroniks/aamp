@@ -1037,7 +1037,11 @@ void FRenderDevice_GL::ReplicateAttrib(const FRenderGeometry* pGeometry, const F
 			if (pTexture)
 			{
 				RefreshTexture(pTexture);
-				glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pHandle)->m_hTextureGL);
+
+				if (pTexture->m_pHandle)
+					glBindTexture(GL_TEXTURE_2D, static_cast<FRenderGL_Texture*>(pTexture->m_pHandle)->m_hTextureGL);
+				else
+					glBindTexture(GL_TEXTURE_2D, 0);
 			}
 			else
 				glBindTexture(GL_TEXTURE_2D, 0);
@@ -1419,7 +1423,7 @@ void FRenderDevice_GL::RefreshTexture(FTexture* pTexture)
 {
 	void* pData = FAtomicExchange(pTexture->m_pData, 0x0);
 
-	if (pData || !pTexture->m_pHandle)
+	if ((pData || !pTexture->m_pHandle) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{
 		FDelete pTexture->m_pHandle;
 		pTexture->m_pHandle = FNew FRenderGL_Texture(pTexture, pData);

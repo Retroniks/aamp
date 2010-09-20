@@ -30,7 +30,7 @@ CGTK_TextBox::CGTK_TextBox()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_TextBox::Initialize()
 {
-	const FRegistry<> &Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -46,7 +46,7 @@ void CGTK_TextBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_TextBox::SetProperties(const FRegistry<> &Reg)
+void CGTK_TextBox::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

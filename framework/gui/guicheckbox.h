@@ -24,7 +24,7 @@ public:
 	CGTK_CheckBox();
 
 	void			Initialize();
-	void			SetProperties(const FRegistry<> &);
+	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 	void			SetChecked(bool b)			{ m_bChecked = b;}

@@ -21,12 +21,12 @@ class CGTK_ImageBox : public CGTK_Element
 
 public:
 	void			Initialize();
-	void			SetImage(const FTextureSP& Image) { m_Texture = Image; }
-	void			SetProperties(const FRegistry<> &);
+	//void			SetImage(const FTexture& Image) { m_Texture = Image; }
+	void			SetProperties(const FRegistry<>& );
 	void			OnPaint(FCanvas* pCanvas);
 
 private:
-	FTextureSP		m_Texture;
+	FTexture		m_Texture;
 };
 
 #endif

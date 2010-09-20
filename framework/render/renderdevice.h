@@ -394,7 +394,7 @@ public:
 	// Reloads all loaded shaders
 	virtual void ReloadShaders() pure;
 
-	// Set viewport size
+	// Set viewport
 	virtual void SetViewport(const ivec2& Position, const ivec2& Dimensions) pure;
 	// Set active render target, pass null pointer to set backbuffer
 	virtual void SetRenderTarget(FRenderTarget*) pure;

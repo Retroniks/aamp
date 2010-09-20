@@ -10,28 +10,23 @@
 #include "stream.h"
 #include "string.h"
 
-// Returns a unique global 64-bit identifier
-uint64 FGenerateGUID();
-// Converts a 64-bit GUID to a string
-FString FGetStringFromGUID(uint64 GUID);
-
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Class:		FGuid
-// Description: N/A
+// Class:		FGuid64
+// Description: 64-bit global unique identifier
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class FGuid
+class FGuid64
 {
 public:
-	FGuid() { Generate(); }
-	FGuid(uint64 Guid) : m_Guid64(Guid) { }
+	FGuid64() { Generate(); }
+	FGuid64(uint64 Guid) : m_Guid64(Guid) { }
 
 	void Generate();
 
 	uint64 GetUInt64() const { return m_Guid64; }
 	FString GetString() const; 
 
-	friend FInputStream& operator >> (FInputStream& s, FGuid& o)			{ return s >> o.m_Guid64; }
-	friend FOutputStream& operator << (FOutputStream& s, const FGuid& o)	{ return s << o.m_Guid64; }
+	friend FInputStream& operator >> (FInputStream& s, FGuid64& o)			{ return s >> o.m_Guid64; }
+	friend FOutputStream& operator << (FOutputStream& s, const FGuid64& o)	{ return s << o.m_Guid64; }
 
 private:
 	uint64 m_Guid64;

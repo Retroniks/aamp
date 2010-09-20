@@ -87,7 +87,7 @@ public:
 	~CGTK_TreeView();
 
 	void						Initialize();
-	void						SetProperties(const FRegistry<> &);
+	void						SetProperties(const FRegistry<>& );
 
 	void						Clear();
 	void						Select(const CGTK_TreeViewItemSP&);

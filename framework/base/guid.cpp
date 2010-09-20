@@ -12,7 +12,7 @@
 // Function:	Generate
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void FGuid::Generate()
+void FGuid64::Generate()
 {
 	uint32 a = FRandom::ms_Global.RandomInt32();
 	uint32 b = (uint32)FGetLocalTime();
@@ -23,7 +23,7 @@ void FGuid::Generate()
 // Function:	GetString
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-FString FGuid::GetString() const
+FString FGuid64::GetString() const
 {
 	return FStringFormat("%.8x%.8x", uint32(m_Guid64 >> 32), uint32(m_Guid64 & 0xFFFFFFFF));;
 }

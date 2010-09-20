@@ -104,7 +104,7 @@ public:
 	~CGTK_ListView();
 
 	void							Initialize();
-	void							SetProperties(const FRegistry<> &);
+	void							SetProperties(const FRegistry<>& );
 
 	void							OnPaint(FCanvas* pCanvas);
 	void							OnPainHierarchy(FCanvas* pCanvas, ivec2);

@@ -84,7 +84,7 @@ bool CGTK_Skin::Load(FInputStream& Stream)
 
 	// Read color palette
 	{
-		const FRegistry<> &Palette = SkinReg.GetContainer("ColorPalette");
+		const FRegistry<>& Palette = SkinReg.GetContainer("ColorPalette");
 
 		ivec3 Color;
 
@@ -118,7 +118,7 @@ bool CGTK_Skin::Load(FInputStream& Stream)
 
 	// Create fonts
 	{
-		const FRegistry<> &FontReg = SkinReg.GetContainer("Fonts");
+		const FRegistry<>& FontReg = SkinReg.GetContainer("Fonts");
 
 		FString Filename;
 
@@ -165,7 +165,7 @@ void CGTK_Skin::PaintIcon16(FCanvas* pCanvas, const ivec2& Position, int iIcon) 
 	int u = 16 * (iIcon % w);
 	int v = 16 * (iIcon / w);
 
-	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), m_Icons16);
+	pCanvas->PaintTexture(FCanvasRect(Position, Position + ivec2(16)), FCanvasRect(u, v, u+16, v+16), m_Icons16, F_COLOR_WHITE);
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

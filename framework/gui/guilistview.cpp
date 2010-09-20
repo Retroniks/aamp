@@ -199,7 +199,7 @@ CGTK_ListView::~CGTK_ListView()
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ListView::Initialize()
 {
-	const FRegistry<> &Container = m_pSkin->GetElementContainer("TextBox");
+	const FRegistry<>& Container = m_pSkin->GetElementContainer("TextBox");
 
 	ivec4 Coords;
 	ivec2 BorderSize;
@@ -221,7 +221,7 @@ void CGTK_ListView::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ListView::SetProperties(const FRegistry<> &Reg)
+void CGTK_ListView::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 

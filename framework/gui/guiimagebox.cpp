@@ -23,19 +23,21 @@ void CGTK_ImageBox::Initialize()
 // Function:	SetProperties
 // Description: N/A
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
+void CGTK_ImageBox::SetProperties(const FRegistry<>& Reg)
 {
 	CGTK_Element::SetProperties(Reg);
 
+	FImage Image;
 	FString Filename;
 
 	Reg.GetValue("Filename", Filename);
 	Reg.GetValue("Position", m_Position);
 
-	FBlockFileReader Stream(Filename);
-
-//	m_Texture = CResourceFactory::Load<CTexture>(Stream);
-	m_Size = m_Texture->GetDimensions();
+	if (Image.Load(Filename))
+	{
+		m_Texture.Create(Image, RD_TEXTURE_FILTER_NEAREST, RD_TEXTURE_CLAMP_EDGE);
+		m_Size = m_Texture.GetDimensions();
+	}
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,6 +46,5 @@ void CGTK_ImageBox::SetProperties(const FRegistry<> &Reg)
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 void CGTK_ImageBox::OnPaint(FCanvas* pCanvas)
 {
-	if (m_Texture.IsValidPtr())
-		pCanvas->PaintTexture(FCanvasRect(m_Position, m_Position + m_Texture->GetDimensions()), m_Texture, F_COLOR_WHITE);
+	pCanvas->PaintTexture(FCanvasRect(m_Position, m_Position + m_Texture.GetDimensions()), &m_Texture, F_COLOR_WHITE);
 }

@@ -99,7 +99,7 @@ public:
 	virtual ~CGTK_Element();
 
 	virtual void			Initialize()														{ }
-	virtual void			SetProperties(const FRegistry<> &);
+	virtual void			SetProperties(const FRegistry<>& );
 	virtual void			OnPaint(FCanvas* pCanvas);
 	virtual void			OnPainHierarchy(FCanvas* pCanvas, ivec2 AbsolutePosition = ivec2(0,0));
 
